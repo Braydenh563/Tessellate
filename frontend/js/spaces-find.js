@@ -466,7 +466,7 @@ function updateCaptureSpaceLabel() {
   const name = space ? space.name : "Default space";
   label.textContent =
     active === SPACE_ALL
-      ? `Filing into ${name} (pick a space above to file there instead).`
+      ? `Filing into ${name}. Pick a space above to change it.`
       : `Filing into ${name}.`;
   //: The row keeps one line beside a window's width and the hint takes the
   //: ellipsis (07-whiteboard-misc.css), so the whole sentence is its title.

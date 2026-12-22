@@ -2256,22 +2256,25 @@ dialog[data-panel-moved]::backdrop {
    spacing token because it is sized to the TEXT it holds, which is what a
    label column is: a spacing step would be a coincidence that broke the first
    time a label was reworded. */
-/* Shared by "Add to document" and "File under" so their dropdowns line up
-   on one left edge, 8.5rem was sized for the longer of the two, which left
-   a noticeably wider, oddly empty-looking gap after the shorter "File
-   under" (reported live). 7rem keeps both rows close enough to aligned
-   without stretching the short one so far past its own text. */
-.capture-field-label {
-  flex: 0 0 auto;
-  min-width: 7rem;
+/* **Capture's two fields, side by side, each under its own label** (owner,
+   2026-12-22: the labels stood in a loose left column while their controls
+   wrapped raggedly under them). A grid of equal columns: the tags and the
+   filing share a line where the card holds both, and stack where it does not
+   (a phone, a docked chat, 200% zoom), with no width written twice. */
+.capture-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin-block: var(--space-4);
 }
-
-/* One label column for every Capture row: "Add to this note" is wider than
-   the 7rem the others fit in, so its row started 28px right of Tags and
-   Filing. The column takes the longest label; the row's own gap is the
-   toolbar's tighter one, so the label keeps the others' distance by margin. */
-#capture .capture-field-label {
-  min-width: 8.5rem;
+.capture-field {
+  min-width: 0;
+}
+.capture-field-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 /* Rows of controls sit on one rhythm, and wrap as whole controls rather than
    letting one drop half a step. Also one *height*: measured live, the
@@ -2283,6 +2286,7 @@ dialog[data-panel-moved]::backdrop {
    the toolbars' smaller 2.3rem, since these are full-size `Save`/`Improve`
    actions, not a `.small` toolbar strip. */
 .capture-field-row {
+  display: flex;
   gap: var(--space-3);
   row-gap: var(--space-3);
   align-items: center;
@@ -2293,15 +2297,7 @@ dialog[data-panel-moved]::backdrop {
      "overflowing text at the bottom in the capture tab". */
   flex-wrap: wrap;
   --control-h: var(--control-h-body);
-  /* The two rows had gap *within* themselves (label→control→button) but
-     nothing *between* them: neither row carries its own margin, so "Add to
-     document" sat flush against "File under" below it. Reported live. */
-  margin-bottom: var(--space-4);
 }
-/* Same gap-within-but-not-between shape one row up: the template picker's
-   row has no margin of its own, and #entry-title's margin-bottom (from the
-   global input rule) only pushes the *textarea* below it away, not this row
-   above it. Reported live as the title touching the template row. */
 #capture > .row.space-between {
   margin-bottom: var(--space-4);
 }
@@ -2331,6 +2327,8 @@ dialog[data-panel-moved]::backdrop {
    one, for the reason the `:not(.menu-item)` above exists: a search box inside
    a popup that opens from this row is not one of this row's controls. */
 .capture-field-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
   height: var(--control-h);
   padding-block: 0;
   margin: 0;
@@ -2521,13 +2519,14 @@ dialog[data-panel-moved]::backdrop {
    no longer touches. */
 .note-composer-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-2) var(--space-3) var(--space-4);
+  gap: 0 var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
 }
 .note-composer-foot .char-count {
-  margin: 0 0 0 auto;
-  padding: 0;
+  padding: 0 var(--space-2);
+  margin: 0;
 }
 /* Clear in the foot sits below the text box, never on it (INBOX 545, the
    owner: it "clashes with the text box"; measured 6px over the box at 1440
@@ -2538,6 +2537,13 @@ dialog[data-panel-moved]::backdrop {
 }
 .note-composer-foot .field-clear {
   margin-block: 0;
+}
+/* The tools take the line; Clear and the count end it, on a second one at a phone's width. */
+.note-composer-foot > .capture-tools-row {
+  flex: 1 1 auto;
+}
+.note-composer-foot > .char-count:last-child {
+  margin-inline-start: auto;
 }
 
 .field-clear:hover,
@@ -2699,10 +2705,6 @@ dialog[data-panel-moved]::backdrop {
 
 .skill-row > .skill-blurb {
   margin-top: 0;
-}
-
-.capture-tools-row > .capture-field-label {
-  margin-inline-end: var(--space-2);
 }
 
 .chat-source-card > .chat-source-foot {
@@ -4537,6 +4539,10 @@ rect.board-minimap-card,
   align-items: center;
   gap: var(--space-2);
 }
+/* A card's paragraph measure stopped the hint at 545px, which left Save 220px short of the card's edge at 1440. */
+#capture .capture-space-hint {
+  max-width: none;
+}
 /* **One line beside a window's width** (the wrapzoom sweep: 78px and two
    lines at 768, 86px at 960 at 200%, Save dropped onto the Tags label under
    the sticky foot). The hint gives way first: it ends in an ellipsis with
@@ -4742,27 +4748,32 @@ rect.board-minimap-card,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* On a phone the hint is a line of its own and the three controls the
-   next; Private keeps its lock and its pressed state, its word clipped
-   (`.toolbar-word`'s recipe), so the three share that line at 390 (Save
-   was a third line, 121px of row). */
+/* On a phone the row is two lines: where the note goes beside Private, then
+   the two ways to save it, each half the card. Private keeps its word: the
+   lock alone was an icon nobody could guess. */
 @media (max-width: 599.98px) {
   .capture-commit-row > .capture-space-hint {
-    flex-basis: 100%;
-  }
-  .capture-commit-row > #entry-private .lock-toggle-label {
-    position: absolute;
-    clip-path: inset(50%);
+    flex: 1 1 50%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .capture-commit-row > #entry-private {
-    width: var(--control-h);
-    padding-inline: 0;
-    justify-content: center;
+  .capture-commit-row > :is(#save-draft-btn, #save-btn) {
+    flex: 1 1 40%;
   }
-  .capture-commit-row > #entry-private > .ph-lead {
+  /* The category on a line of its own, as wide as the tags; the two that add to it under it. */
+  .capture-filing-row > .select-shell {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 819.98px) {
+  #entry-template {
+    font-size: 0;
+  }
+  #entry-template > .ph {
     margin-inline-end: 0;
-    translate: none;
+    font-size: var(--text-h3);
   }
 }
 /* The mic was the one control in the panel with an icon and no label, in a
@@ -10894,18 +10905,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   will-change: scroll-position;
 }
 
-/* On a phone the column costs a third of the width (the tags field was left
-   150px), so each label goes above its controls, as a form's does there. */
-@media (max-width: 599.98px) {
-  #capture .capture-field-label {
-    flex-basis: 100%;
-    min-width: 0;
-  }
-  #capture .capture-field-row > input {
-    flex: 1 1 100%;
-  }
-}
-
 /* --- motion: a heavy page's first visit (INBOX 580) ------------------------
    Graph, Library and Documents fetch their code the first time they are
    opened. Until it and their first draw are in (`tabPlaceholder`,
@@ -14343,7 +14342,17 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    four that add. The Filing row's "Add to document" is the same kind of
    thing and is drawn the same way, beside the one real field on that row. */
 .capture-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1);
+  --control-h: var(--control-h-dense);
+}
+.capture-tools-row > button {
+  min-width: var(--target-min);
+  height: max(var(--control-h), var(--target-min));
+  margin: 0;
+  padding-block: 0;
 }
 
 .capture-tools-sep {

@@ -268,8 +268,24 @@ Link to another note with [[its first few words]]."></textarea>
                   title="Read: the finished note" aria-description="Read: the finished note, with headings, lists and links drawn"><i class="ph ph-book-open ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Read</span></button>
               </div>
             </div>
-            <!-- The box's own foot: Clear all (field-clear.js, INBOX 466) at the left, the count at the right; the title and the note have their own x (INBOX 1567). -->
+            <!-- The box's own foot: the tools at the left, Clear all (field-clear.js, INBOX 466) and the count at the right; the title and the note have their own x (INBOX 1567). -->
             <div class="note-composer-foot">
+              <!-- What can be put into this note, in the box it goes into (a composer's own foot, DESIGN.md): four adders,
+  a hairline, then Improve, which rewrites. The filing and the commit are the rows below the box. -->
+              <div class="capture-tools-row" role="group" aria-label="Add to this note">
+                <button id="entry-template" class="ghost" type="button" aria-haspopup="dialog"
+                  title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
+                <button id="entry-attach-file" class="ghost" type="button"
+                  title="Attach files" aria-label="Attach files"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach files</button>
+                <input id="entry-attach-file-input" aria-label="Choose files to attach to this note" title="Choose files to attach to this note" type="file" multiple class="hidden">
+                <!-- The other half of "attach": a picture already in the library, not a new upload. -->
+                <button id="entry-attach-existing" class="ghost" type="button"
+                  title="Attach an image already in your library" aria-label="From library: attach an image already in your library"><i class="ph ph-images-square ph-lead" aria-hidden="true"></i> From library</button>
+                <button id="sketch-btn" data-shortcut="quickSketch" class="ghost" type="button" title="Sketch a note" aria-description="Draw a quick sketch and save it as a note" aria-label="Open the sketch pad"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> Sketch</button>
+                <button id="mic-note" class="ghost" type="button" title="Dictate a note (local Whisper)" aria-label="Dictate a note"><i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Dictate</button>
+                <span class="capture-tools-sep" aria-hidden="true"></span>
+                <button id="improve-btn" class="ghost" type="button" title="Improve writing" aria-description="Proofread this before you save; with a model, Atlas can also rewrite it" aria-label="Improve writing"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Improve</button>
+              </div>
               <button type="button" id="capture-clear" class="ghost icon-only small field-clear hidden" title="Clear all" aria-label="Clear all"><i class="ph ph-eraser" aria-hidden="true"></i></button>
               <div class="char-count muted" id="entry-count" aria-live="polite">0 words</div>
             </div>
@@ -278,91 +294,33 @@ Link to another note with [[its first few words]]."></textarea>
   (INBOX 440 (2), `renderEntryAttachmentChips`): pictures, staged
   pictures, other files and files waiting for Save, in one row. -->
           <div id="entry-attachment-chips" class="att-cards hidden" role="group" aria-label="Files in this note"></div>
-          <!-- The tags field was a bare input in the column with nothing
-  saying what it was but its own placeholder, between the note
-  box and a labelled row. Every field below the composer is a
-  labelled row now, so this one is too, and the placeholder
-  stops repeating the word the label already says. -->
-          <div class="row capture-field-row">
-            <label for="entry-tags" class="muted capture-field-label">Tags</label>
-            <input id="entry-tags" type="text" autocomplete="off"
-              placeholder="Optional, comma separated (e.g. joke, work)">
-          </div>
-          <!-- Reported directly: "the ai and application doesnt suggest tags
-  either before creating a new note or after", a suggestion only
-  ever existed after saving, buried in a note's own kebab menu
-  ("Refresh AI confidence and suggest tags & links"). This is the
-  "before" half: a debounced read of the draft itself, click a
-  chip to add its tag to the field above. Empty and hidden until
-  there is enough text to be worth asking about. -->
-          <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
-          <!-- **Five ways to put something into this note, and nothing
-  else.** Measured before this: this row carried seven controls
-  of two families under one label reading "Add to document",
-  the document picker and its chips followed by these five, so
-  the label described a fifth of its own row. The picker moved
-  down to the filing row, where it belongs with the category,
-  and the label now names what is actually here. -->
           <div id="xn-voice"></div>
-          <div class="row capture-field-row capture-tools-row">
-            <span class="muted capture-field-label">Add to this note</span>
-            <!-- Moved up from the "File under" row below (reported live: that
-  row was crowded: Save/Save as draft/Improve/Sketch/mic/Attach/
-  From library was seven controls fighting one label for space).
-  These two attach files rather than filing the note, which is
-  the same "attach a thing to this note" family as the document
-  picker on this row, not the "commit the note" family below. -->
-            <!-- A button that opens the picker (`openNoteTemplateDialog`),
-  not a select that fills the box on every name it passes
-  (INBOX 410: choosing is not making). With the other adders,
-  not above the text (UI_MODERNISATION 13.2). -->
-            <button id="entry-template" class="ghost" type="button" aria-haspopup="dialog"
-              title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
-            <button id="entry-attach-file" class="ghost" type="button"
-              title="Attach files" aria-label="Attach files"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach files</button>
-            <input id="entry-attach-file-input" aria-label="Choose files to attach to this note" title="Choose files to attach to this note" type="file" multiple class="hidden">
-            <!-- The other half of "attach": something already in the
-  library, not a new upload. Reported directly: "I also want
-  to be able to attach images that are already in the image
-  library... to new notes in the capture subtab." Existing
-  documents already have their own control (the "Add to
-  document" select above): this is the image/file half of
-  the same ask. -->
-            <button id="entry-attach-existing" class="ghost" type="button"
-              title="Attach an image already in your library" aria-label="From library: attach an image already in your library"><i class="ph ph-images-square ph-lead" aria-hidden="true"></i> From library</button>
-            <!-- Sketch, Dictate and Improve moved up here from the "File
-  under" row. They are the same family as Attach and From
-  library, three more ways to *put something into* this note , 
-  whereas the row below is where you file it and commit it.
-  Splitting the panel that way is what makes Save findable: it
-  was the fifth of six controls in a row that also held a
-  label, a dropdown and three tools, so the one irreversible
-  action on the screen looked exactly like the four reversible
-  ones beside it. -->
-            <button id="sketch-btn" data-shortcut="quickSketch" class="ghost" type="button" title="Sketch a note" aria-description="Draw a quick sketch and save it as a note" aria-label="Open the sketch pad"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> Sketch</button>
-            <button id="mic-note" class="ghost" type="button" title="Dictate a note (local Whisper)" aria-label="Dictate a note"><i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Dictate</button>
-            <!-- Improve rewrites what is typed; the four before it add a
-  thing. Two families, one hairline between them. -->
-            <span class="capture-tools-sep" aria-hidden="true"></span>
-            <button id="improve-btn" class="ghost" type="button" title="Improve writing" aria-description="Proofread this before you save; with a model, Atlas can also rewrite it" aria-label="Improve writing"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Improve</button>
-          </div>
-          <!-- **Where this note goes**, both halves of it. A category and a
-  document are the same question asked twice, so they are one
-  row: the select holds a value and shows it, the adder holds a
-  set and shows it as chips (see the decision in
-  UI_MODERNISATION_PLAN). Splitting them across two rows was
-  what left the commit row holding a picker and two buttons. -->
-          <div class="row capture-field-row capture-filing-row">
-            <span class="muted capture-field-label">Filing</span>
-            <select id="entry-category" aria-label="File under a category"
-              title="File under a category"></select>
-            <!-- **An adder, not a select** (INBOX 116). A select shows the value it holds; this holds none, because a note can go on several documents and each pick becomes a chip.
-  The old select had to reset `value = ""` on every change, so it snapped back to "None". A pick that acts is a menu (DESIGN.md's recipe index); `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
-            <span id="entry-document-adder"></span>
-            <span id="entry-document-chips" class="entry-meta"></span>
-            <!-- The owner, 2026-11-11: a small filing options menu (a kebabMenu,
+          <!-- **Two fields side by side, each under its own label** (`.capture-fields`): the tags, and where the note goes.
+  A label column left the controls to wrap raggedly under it (owner, 2026-12-22); a card narrower than both stacks them. -->
+          <div class="capture-fields">
+            <div class="capture-field">
+              <label for="entry-tags" class="capture-field-label">Tags</label>
+              <div class="capture-field-row">
+                <input id="entry-tags" type="text" autocomplete="off"
+                  placeholder="Optional, comma separated (e.g. joke, work)">
+              </div>
+              <!-- A debounced read of the draft, before it is saved: press a chip to add its tag. Hidden until there is enough text to ask about. -->
+              <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
+            </div>
+            <!-- **Where this note goes**, both halves of it: a category and a document are the same question asked twice. The select holds a value and shows it; the adder holds a set and shows it as chips. -->
+            <div class="capture-field" role="group" aria-labelledby="capture-filing-label">
+              <span class="capture-field-label" id="capture-filing-label">Filing</span>
+              <div class="capture-field-row capture-filing-row">
+                <select id="entry-category" aria-label="File under a category"
+                  title="File under a category"></select>
+                <!-- **An adder, not a select** (INBOX 116): a note can go on several documents and each pick becomes a chip. A pick that acts is a menu (DESIGN.md's recipe index); `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
+                <span id="entry-document-adder"></span>
+                <!-- The owner, 2026-11-11: a small filing options menu (a kebabMenu,
   an IIFE in capture-ask.js): ask when unsure, and the way to Settings. -->
-            <span id="capture-filing-options" class="capture-filing-options"></span>
+                <span id="capture-filing-options" class="capture-filing-options"></span>
+              </div>
+              <span id="entry-document-chips" class="entry-meta"></span>
+            </div>
           </div>
           <!-- Commit, and nothing else on the row. The space line is this row's own left-hand text, not a loose paragraph between control rows.
   INBOX 1a/38: a capture made under "All spaces" carries the default workspace, which was invisible here. `updateCaptureSpaceLabel` (spaces-find.js) fills it from the same `spacesCache` the switcher reads, so it names the selected space. -->
