@@ -223,6 +223,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
 - Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
 - Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
+- Activity: a job you stop reads "Stopped", not "Stalled cancelled".
+- Code editor: words from your notes are no longer offered in a code file, so Tab takes the shown completion.
 - Code editor: JavaScript and TypeScript complete console, Math, JSON, document and the other standard names.
 - Packages: installing one asks with an Install button, not a red OK.
 - Code run: `alert()` prints and `confirm()` reads the Input box instead of stopping with a ReferenceError; the Input box shows on the Output tab only.
