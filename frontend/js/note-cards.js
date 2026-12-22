@@ -436,7 +436,7 @@ noteMetaFit.measure = (line, right, before) => {
 noteMetaFit.decide = (line, kept, width) => {
   //: 12px spare: the end padding is not in the overflow, and folding moves the gaps left by a few px. Without
   //: it a gallery line, which may wrap, dropped a lone "+" onto a second row.
-  let over = kept.natural === null ? 0 : kept.natural + 12 - width;
+  let over = kept.natural + 12 - width;
   line.fold = [];
   line.icons = [];
   //: The time's " · edited" goes first, on any width (the phone's rule, UX-13):

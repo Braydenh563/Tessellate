@@ -329,34 +329,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:510 |
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:505 |
 | `applyNotesViewMode` | frontend/js/notes-list-view.js:42 |
 | `captureBar` | frontend/js/notes-list-view.js:172 |
 | `captureBarPick` | frontend/js/notes-list-view.js:153 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:588 |
-| `categoryColour` | frontend/js/notes-list-view.js:596 |
-| `categoryDotColour` | frontend/js/notes-list-view.js:601 |
-| `categoryRing` | frontend/js/notes-list-view.js:543 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:678 |
-| `entryListItems` | frontend/js/notes-list-view.js:497 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:583 |
+| `categoryColour` | frontend/js/notes-list-view.js:591 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:596 |
+| `categoryRing` | frontend/js/notes-list-view.js:538 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:673 |
+| `entryListItems` | frontend/js/notes-list-view.js:492 |
 | `filterNotesBy` | frontend/js/notes-list-view.js:214 |
 | `filterNotesByTag` | frontend/js/notes-list-view.js:209 |
 | `libraryVisibleRows` | frontend/js/notes-list-view.js:228 |
 | `listedNoteIds` | frontend/js/notes-list-view.js:62 |
-| `loadCategories` | frontend/js/notes-list-view.js:625 |
+| `loadCategories` | frontend/js/notes-list-view.js:620 |
 | `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:199 |
 | `noteListGrownBy` | frontend/js/notes-list-view.js:260 |
 | `noteListed` | frontend/js/notes-list-view.js:195 |
-| `openDrafts` | frontend/js/notes-list-view.js:651 |
-| `paintCategoryDot` | frontend/js/notes-list-view.js:608 |
+| `openDrafts` | frontend/js/notes-list-view.js:646 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:603 |
 | `rememberNoteFilter` | frontend/js/notes-list-view.js:296 |
 | `renderEntries` | frontend/js/notes-list-view.js:329 |
-| `renderSidebar` | frontend/js/notes-list-view.js:660 |
+| `renderSidebar` | frontend/js/notes-list-view.js:655 |
 | `resetNoteList` | frontend/js/notes-list-view.js:270 |
 | `resolveNotePage` | frontend/js/notes-list-view.js:10 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:99 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:703 |
-| `showSkeletons` | frontend/js/notes-list-view.js:720 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:698 |
+| `showSkeletons` | frontend/js/notes-list-view.js:715 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:88 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:68 |
 

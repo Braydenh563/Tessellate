@@ -10911,7 +10911,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
      would float over the box it opens and offer what is already there. In the
      Writing room it lay on Draft and Refine; in an empty notebook the page
      has its own, and while picking notes nothing is being written. */
-  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room):not(.hidden), #browse:is(.is-empty, .selecting)) > #notes-new-note.dock-fab {
+  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
     display: none;
   }
   .tab-page:has(> #library-view-whiteboard:not(.hidden)) > .dock-fab {
@@ -16588,8 +16588,8 @@ header#top-bar[data-scrolled="1"],
 /* With no note yet there is nothing to filter, sort, pick or tidy, and the
    page's own New note is the one to press: the dock keeps its name and its
    menu (Archived, the bin). */
-#browse.is-empty > .dock > :is(.dock-find, .dock-arrange),
-#browse.is-empty > .dock :is(#select-btn, #notes-tidy, #notes-new-note) {
+#browse:has(#empty-message:not(.hidden)) > .dock > :is(.dock-find, .dock-arrange),
+#browse:has(#empty-message:not(.hidden)) > .dock :is(#select-btn, #notes-tidy, #notes-new-note) {
   display: none;
 }
 
