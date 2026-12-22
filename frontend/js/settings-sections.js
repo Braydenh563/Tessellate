@@ -425,10 +425,10 @@
     async function updateCurrencyRates() {
       const button = $("currency-rates-update");
       const form = button && shown;
+      //: Said beside the button, or in a notice when the press came from the palette with this pane out of sight.
+      const refuse = (sentence, field) => (button?.offsetParent ? currencyRatesWrong(sentence, field) : toast(sentence, "info"));
       if (form && $("currency-rates-text").value.trim() !== currencyRatesText(shown.rates)) {
-        const wait = "Save the lines you changed first, or put them back, then press Update rates.";
-        currencyRatesWrong(wait, "currency-rates-text");
-        return void toast(wait, true);
+        return refuse("Save the rates you changed in Settings first, or put them back, then update.", "currency-rates-text");
       }
       if (form) currencyRatesWrong("");
       if (button) setBusy(button, true, "Updating…");
@@ -438,8 +438,7 @@
         if (after.changed) currencyRatesUndo("Update exchange rates", after.message, before, after);
         else toast(after.message);
       } catch (error) {
-        if (form) currencyRatesWrong(error.message);
-        else toast(error.message, true);
+        refuse(error.message);
       } finally {
         if (button) setBusy(button, false);
       }

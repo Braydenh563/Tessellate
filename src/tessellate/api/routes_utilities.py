@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools.tool_read import _calculate
-from tessellate.core import deps, egress
+from tessellate.core import egress
 from tessellate.core.deps import get_session
 
 router = APIRouter(tags=["utilities"])
