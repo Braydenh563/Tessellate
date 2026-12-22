@@ -105,3 +105,14 @@ def test_the_obsidian_import_seals_it_too(client):
     listed = client.get("/entries").json()
     listed = listed if isinstance(listed, list) else listed["entries"]
     assert [e["is_private"] for e in listed if "secret note two" in e["content"]] == [True]
+
+
+def test_the_count_is_of_what_that_export_writes(client, session):
+    """Review 2026-12-22: a private board was counted for Markdown and CSV's
+    sake, though Markdown writes no board."""
+    from tessellate.core.database import Entry
+
+    session.add(Entry(content="a private board", is_board=True, is_private=True))
+    session.commit()
+    counts = {k: client.get(f"/export/private?kind={k}").json()["count"] for k in ("markdown", "json", "csv", "folder")}
+    assert counts == {"markdown": 0, "json": 1, "csv": 1, "folder": 1}

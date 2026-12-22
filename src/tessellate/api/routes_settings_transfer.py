@@ -69,10 +69,12 @@ def export_backup(background_tasks: BackgroundTasks):
 def export_private_count(
     session: Session = Depends(get_session),
     ids: str = Query(default="", max_length=6000),
+    kind: str = "markdown",
 ) -> dict:
     """How many private notes an export would write readable, so the person is asked first."""
     chosen = {int(part) for part in ids.split(",") if part.strip().isdigit()}
-    return {"count": sum(1 for e in export_rows(session)[1] if e.is_private and (not chosen or e.id in chosen))}
+    kinds = ("note",) if kind == "markdown" else ("note", "board")  # only Markdown writes no board
+    return {"count": sum(1 for e in export_rows(session, kinds)[1] if e.is_private and (not chosen or e.id in chosen))}
 
 
 @router.get("/export/json")

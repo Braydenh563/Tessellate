@@ -161,3 +161,9 @@ def test_a_dismissed_unlock_writes_nothing():
 def test_leaving_them_out_needs_no_unlock():
     said = run_dialog('downloadExport("json")', answer={"ok": True, "checked": True}, unlock=False)
     assert said["unlocks"] == 0 and said["downloads"]
+
+
+@needs_node
+def test_the_count_is_asked_for_the_kind_being_written():
+    said = run_dialog('downloadExport("csv")', count=0)
+    assert said["calls"] == ["/export/private?kind=csv"]
