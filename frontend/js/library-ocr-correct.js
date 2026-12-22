@@ -80,7 +80,7 @@
     state.action.edits = kept;
   }
 
-  async function save(job) {
+  async function saveCorrection(job) {
     sayState("Saving…");
     try {
       const out = await sendCorrection(job.image, job.page, sectionsOf(job.edits, "after"));
@@ -123,7 +123,7 @@
     const job = state.pending;
     if (job) {
       state.pending = null;
-      state.chain = state.chain.then(() => save(job));
+      state.chain = state.chain.then(() => saveCorrection(job));
     }
     return state.chain;
   }

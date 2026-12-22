@@ -205,7 +205,7 @@ def test_a_binned_private_card_keeps_no_copied_name(client, session):
 def test_the_command_line_export_runs_in_its_own_process(tmp_path):
     """In a test process the AI services are already wired; the launcher's own are not."""
     target = tmp_path / "out.zip"
-    env = {**os.environ, "TESSELLATE_DATA_DIR": str(tmp_path / "data"), "MEMORYMAP_DATA_DIR": str(tmp_path / "data")}
+    env = {**os.environ, "TESSELLATE_DATA_DIR": str(tmp_path / "data")}
     env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
     done = subprocess.run(
         [sys.executable, "-m", "tessellate", "--export", str(target), "--leave-private"],

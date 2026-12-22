@@ -326,7 +326,7 @@
   text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 /* What stands under a finished task is not finished by it: an inline-block takes no line-through from above. */
-#doc-preview .md-task > :is(ul, ol) {
+#doc-preview .md-task > ul, #doc-preview .md-task > ol {
   display: inline-block;
   inline-size: 100%;
   color: var(--ink);

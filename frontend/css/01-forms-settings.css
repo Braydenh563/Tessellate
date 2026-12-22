@@ -1322,9 +1322,9 @@ progress:indeterminate::-moz-progress-bar {
   margin-bottom: var(--space-1);
 }
 /* A list inside an item sits right under it, not a paragraph's gap away. */
-.answer li > :is(ul, ol),
-.bubble-answer li > :is(ul, ol),
-.dash-body li > :is(ul, ol) {
+.answer li > ul, .answer li > ol,
+.bubble-answer li > ul, .bubble-answer li > ol,
+.dash-body li > ul, .dash-body li > ol {
   margin-block-end: 0;
 }
 .answer code {
@@ -2386,7 +2386,7 @@ button:not(.ghost) > .spinner {
   }
 }
 
-.lock-card :is(#lock-password, #lock-password-confirm) {
+.lock-card #lock-password, .lock-card #lock-password-confirm {
   block-size: max(var(--target-min), var(--control-h-touch));
   padding-block: 0;
   font-size: var(--text-body);

@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from collections import Counter
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -64,8 +65,20 @@ class AskBody(BaseModel):
 _TOPICS_CACHE: dict[str, tuple[bytes, str]] = {}
 
 
+#: A word a topic's keywords say more often than this is said once in the slim index: "companion" stood 45 times
+#: in one entry, a tenth of its topic's bytes each. The search matches words, so none is lost.
+_SAID_OFTEN = 5
+
+
+def _said_once(find: str) -> str:
+    words = find.split()
+    often = {w for w, n in Counter(words).items() if n > _SAID_OFTEN and len(w) > 3}
+    seen: set[str] = set()
+    return " ".join(w for w in words if w not in often or not (w in seen or seen.add(w)))
+
+
 def _slim(topic: dict) -> dict:
-    return {k: v for k, v in topic.items() if k not in ("body", "image")}
+    return {k: _said_once(v) if k == "find" else v for k, v in topic.items() if k not in ("body", "image")}
 
 
 def _haystack(topic: dict) -> str:

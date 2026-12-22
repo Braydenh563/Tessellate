@@ -3281,7 +3281,7 @@ button.answer-figure-open {
 
 /* The column is the page's, the words keep a line a person reads: 930px of it held 115 characters (the owner,
    2026-12-22: "at full width??"). Tables, code, cards and the foot still take the column. */
-#chat-messages > .msg.assistant .bubble-answer > :is(p, ul, ol, blockquote, h3, h4, h5, h6) {
+#chat-messages > .msg.assistant .bubble-answer > p, #chat-messages > .msg.assistant .bubble-answer > ul, #chat-messages > .msg.assistant .bubble-answer > ol, #chat-messages > .msg.assistant .bubble-answer > blockquote, #chat-messages > .msg.assistant .bubble-answer > h3, #chat-messages > .msg.assistant .bubble-answer > h4, #chat-messages > .msg.assistant .bubble-answer > h5, #chat-messages > .msg.assistant .bubble-answer > h6 {
   max-width: 46rem;
 }
 
@@ -3356,7 +3356,7 @@ button.answer-figure-open {
   margin: 0 0 var(--space-4);
   padding-left: var(--space-7);
 }
-.msg.assistant .bubble-answer li > :is(ul, ol) {
+.msg.assistant .bubble-answer li > ul, .msg.assistant .bubble-answer li > ol {
   margin-block-end: 0;
 }
 

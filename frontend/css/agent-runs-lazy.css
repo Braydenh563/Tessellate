@@ -334,7 +334,7 @@
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-details[open] > summary > :is(.activity-name, .activity-facts) {
+details[open] > summary > .activity-name, details[open] > summary > .activity-facts {
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -349,7 +349,7 @@ details[open] > summary > :is(.activity-name, .activity-facts) {
   color: var(--accent-text);
 }
 /* A failure is the one row that takes more lines: what went wrong is read here. */
-.activity-row.is-failed :is(.activity-glyph, .activity-facts) {
+.activity-row.is-failed .activity-glyph, .activity-row.is-failed .activity-facts {
   color: var(--error);
 }
 .activity-row.is-failed .activity-name {

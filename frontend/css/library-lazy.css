@@ -3540,7 +3540,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
 #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
-#whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) :is(.wb-resize-handle, .wb-rotate-handle) {
+#whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) .wb-resize-handle, #whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) .wb-rotate-handle {
   display: block;
   opacity: 1;
   pointer-events: auto;
@@ -15663,7 +15663,7 @@ input[type="color"].wb-mixed {
 }
 
 /* The chevron, the steps and the option toggles are quiet glyph buttons; a toggle that is on is filled with the accent. */
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle) {
+:is(.doc-editor, .note-surface) .cm-search .cm-search-chevron, :is(.doc-editor, .note-surface) .cm-search .cm-search-step, :is(.doc-editor, .note-surface) .cm-search .cm-search-toggle {
   padding: 0;
   border-color: transparent;
   background: none;
@@ -15675,7 +15675,7 @@ input[type="color"].wb-mixed {
   outline-offset: 1px;
 }
 
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
+:is(.doc-editor, .note-surface) .cm-search .cm-search-chevron:hover, :is(.doc-editor, .note-surface) .cm-search .cm-search-step:hover, :is(.doc-editor, .note-surface) .cm-search .cm-search-toggle:hover,
 :is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
   color: var(--text);
@@ -16412,7 +16412,7 @@ input[type="color"].wb-mixed {
 #doc-preview > ol {
   padding-inline-start: var(--space-8);
 }
-#doc-preview li > :is(ul, ol) {
+#doc-preview li > ul, #doc-preview li > ol {
   padding-inline-start: var(--space-8);
 }
 
@@ -18387,7 +18387,7 @@ input[type="color"].wb-mixed {
    columns block, the title and the properties) takes the full width as a child of the body. */
 #doc-preview.doc-body-cols-2 { column-count: 2; column-gap: var(--space-8); }
 #doc-preview.doc-body-cols-3 { column-count: 3; column-gap: var(--space-8); }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h1, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h2, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h3, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h4, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h5, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h6 {
   break-inside: avoid;
   break-after: avoid;
 }
