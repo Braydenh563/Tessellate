@@ -1190,7 +1190,7 @@
     //: Enter goes back to the editing view last used, as the Edit button does.
     if (docView === "rendered") setDocView(lastEditView || "live");
     if (docCmView && docCmView.dom.isConnected && docCmView.dom.offsetParent !== null) {
-      docCmView.dispatch({ selection: { anchor: 0 }, scrollIntoView: true });
+      docCmView.dispatch({ selection: { anchor: docFrontmatterParse.bodyStart(docText()) }, scrollIntoView: true });
       docCmView.focus();
       return;
     }
@@ -1199,7 +1199,7 @@
     if (docBoxEl()?.offsetParent !== null && docBoxEl()) {
       const surface = docSurface();
       surface.focus();
-      surface.setSelection(0);
+      surface.setSelection(docFrontmatterParse.bodyStart(docText()));
     }
   });
 

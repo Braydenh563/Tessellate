@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A document with properties opens with the caret in its words, and Ctrl+Home and Enter in the title go there too. The caret sat on the hidden first line, where one letter typed turned the properties into text.
 - The Back to top arrow goes when a long document gives way to a short one. It stayed over a page with nothing to scroll.
 - The line being typed stays on screen when the document editor gets shorter, as when a phone's keyboard opens or a window is made smaller.
 - Find anything's row of kinds fits again when the window changes width. It kept the chips that fitted the width it opened at.

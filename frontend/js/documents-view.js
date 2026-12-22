@@ -168,6 +168,18 @@ docCmKeymap.insert = (apply) => [["Mod-;", "emoji"], ["Mod-Shift-;", "icon"], ["
 //: hands the key on to the command palette.
 docCmKeymap.link = (box) => !!box && docFileType().previewable && box.selectionStart !== box.selectionEnd && (applyMarkdown("link"), true);
 
+//: Ctrl+Home in Live goes to the first line shown, not onto the hidden properties; again from there, to the file's own start.
+docCmKeymap.home = {
+  key: "Mod-Home",
+  mac: "Cmd-ArrowUp",
+  run: (view) => {
+    const at = docView === "live" ? docFrontmatterParse.bodyStart(view.state.doc.sliceString(0)) : 0;
+    if (!at || view.state.selection.main.head <= at) return false;
+    view.dispatch({ selection: { anchor: at }, scrollIntoView: true, userEvent: "select" });
+    return true;
+  },
+};
+
 function docCmKeymap(CM) {
   const surface = () => docSurface();
   return [
@@ -351,6 +363,7 @@ function docCmExtensions(CM) {
     //: puts it.
     docCmParts.code.of(docCodeTools(CM)),
     docCmExtensions.keepCaret(CM),
+    CM.view.keymap.of([docCmKeymap.home]),
     //: Live's decorations, off until `setDocView` turns them on. Findings are
     //: a separate plugin because they are drawn in *every* view: an underline
     //: under a misspelling is not a rendering of the markdown, it is the

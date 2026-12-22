@@ -469,7 +469,7 @@
       } catch { state = null; }
     }
     docResetCount += 1;
-    docCmView.setState(state || CM.state.EditorState.create({ doc: text, extensions: docCmExtensions(CM) }));
+    docCmView.setState(state || CM.state.EditorState.create({ doc: text, selection: { anchor: docFrontmatterParse.bodyStart(text) }, extensions: docCmExtensions(CM) }));
     docCmStateBuilt();
     if (deferLanguage) {
       //: The flag holds until then, so the open's own syncs (`docCmSyncFileType`) see the compartment as what it is and send nothing.
