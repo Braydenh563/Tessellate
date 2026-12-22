@@ -798,6 +798,20 @@
     wbInitMenusPart5({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, selectWbTool, wbSetSpaceHeld });
   }
 
+  //: Up, Down, Home and End walk the rows (a flyout's own rows walk themselves, menus.js); Tab closes; nothing pressed
+  //: here reaches the board. Escape is the capture listener's, below.
+  function wbCtxMenuKeys(event) {
+    const rows = [...event.currentTarget.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item')].filter((row) => row.getClientRects().length);
+    const at = rows.indexOf(document.activeElement);
+    const to = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
+    if (event.key === "Tab") wbCloseContextMenu();
+    if (to !== undefined && at >= 0) {
+      event.preventDefault();
+      rows[to]?.focus();
+    }
+    if (event.key !== "Escape") event.stopPropagation();
+  }
+
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbInitMenus });
+  Object.assign(window, { wbInitMenus, wbCtxMenuKeys });
 })();

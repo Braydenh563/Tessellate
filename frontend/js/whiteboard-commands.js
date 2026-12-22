@@ -310,6 +310,7 @@
     { id: "clear-stamps", group: "Edit", icon: "ph:eraser", label: "Clear every reaction stamp on this board", menu: "Clear all stamps", keys: "", surface: "board", run: () => wbMapLazy.clearStamps() },
     { id: "clear-votes", group: "Edit", icon: "ph:eraser", label: "Clear every vote dot on this board", menu: "Clear all vote dots", keys: "", surface: "board", run: () => wbClearVotes() },
     { id: "timer", group: "Edit", icon: "ph:timer", label: "Start a workshop timer…", menu: "Workshop timer…", keys: "", surface: "board", run: () => wbOpenTimerMenu() },
+    { id: "select-more", group: "Edit", icon: "ph:selection-plus", label: "Select more: each item you press joins the selection", menu: "Select more", keys: "", surface: "both", needs: "selection", run: () => wbPickMore() },
     { id: "item-link", group: "Edit", icon: "ph:link-simple", label: "Link to a note or a web page…", menu: "Link…", keys: "Alt+Shift+L", surface: "board", needs: "linkable", run: () => wbEditItemLink() },
     { id: "sticky-remind", group: "Edit", icon: "ph:alarm", label: "Remind me about the selected stickies", menu: "Remind me…", keys: "", surface: "board", needs: "sticky", run: () => wbRemindStickies() },
     { id: "sticky-note", group: "Edit", icon: "ph:note", label: "Make a note from the selected stickies", menu: "Make a note", keys: "", surface: "board", needs: "sticky", run: () => wbNoteFromStickies() },
@@ -825,42 +826,42 @@
     }
   }
 
+  //: **The Arrange rows in the sheet are the desktop's submenus** (L-whiteboard-30): 24 flat rows
+  //: were a long scroll under a thumb. Same labels as the Arrange menu's `data-wb-submenu`
+  //: sections (`tests/test_wb_more_arrange_groups.py` holds the two together); a command in
+  //: none of them (the shape edits) stays a plain row.
+  const WB_MORE_ARRANGE_GROUPS = [
+    { label: "ph:stack Order", ids: ["order-forward", "order-backward", "order-front", "order-back"] },
+    { label: "ph:align-left Align", ids: ["align-left", "align-hcenter", "align-right", "align-top", "align-vcenter", "align-bottom", "key-object"] },
+    { label: "ph:columns Space and match size", ids: ["distribute-h", "distribute-v", "same-width", "same-height"] },
+    { label: "ph:flip-horizontal Turn and flip", ids: ["turn-90", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v"] },
+    { label: "ph:graph Lay out", ids: ["tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"] },
+    { label: "ph:share-network Connect and measure", ids: ["join-chain", "join-fan", "loop", "parallel-edges", "measure"] },
+  ];
+
+  //: **The sheet opens on what a phone is reached for, then one row per kind of thing** (the design pass of
+  //: 2026-12-22: 110 flat rows, 6,270px at 390, opening on four that could not be pressed). A command goes to the
+  //: first section that names it, else to the one that takes its `group`; `null` is a hairline.
+  const WB_MORE_LEAD = ["present", "present-start", "present-map", "present-build", "study-map", "format-panel"];
+  const WB_MORE_SECTIONS = [
+    null,
+    { label: "ph:paint-brush Style and text", ids: ["clear-labels", "edit-style", "set-default-style", "clear-default-style", "reset-style", "clear-format", "font-bigger", "font-smaller", "text-fit", "auto-size", "copy-size", "paste-size", "swap-size"] },
+    { label: "ph:cursor-click This item", groups: ["Item", "Edit"] },
+    { label: "ph:polygon Shape and points", ids: ["change-shape", "replace-library", "edit-points", "edit-ports", "reset-ports"] },
+    ...WB_MORE_ARRANGE_GROUPS,
+    { label: "ph:selection-all Group and lock", groups: ["Arrange"] },
+    null,
+    { label: "ph:plus Insert", groups: ["Insert"] },
+    { label: "ph:toolbox Tools", groups: ["Tools"] },
+    { label: "ph:books Library", groups: ["Library"] },
+    { label: "ph:thumbs-up Votes, stamps and timer", ids: ["vote", "unvote", "clear-votes", "react", "clear-stamps", "timer"] },
+    null,
+    { label: "ph:magnifying-glass Zoom", ids: WB_COMMANDS.filter((c) => /^(zoom|view-home|view-reset)/.test(c.id)).map((c) => c.id) },
+    { label: "ph:eye View", groups: ["View"] },
+    { label: "ph:file Board", groups: ["Board", "This board"] },
+  ];
+
   function wbInitMoreMenu() {
-    //: **The Arrange rows in the sheet are the desktop's submenus** (L-whiteboard-30): 24 flat rows
-    //: were a long scroll under a thumb. Same labels as the Arrange menu's `data-wb-submenu`
-    //: sections (`tests/test_wb_more_arrange_groups.py` holds the two together); a command in
-    //: none of them (the shape edits) stays a plain row.
-    const WB_MORE_ARRANGE_GROUPS = [
-      { label: "ph:stack Order", ids: ["order-forward", "order-backward", "order-front", "order-back"] },
-      { label: "ph:align-left Align", ids: ["align-left", "align-hcenter", "align-right", "align-top", "align-vcenter", "align-bottom", "key-object"] },
-      { label: "ph:columns Space and match size", ids: ["distribute-h", "distribute-v", "same-width", "same-height"] },
-      { label: "ph:flip-horizontal Turn and flip", ids: ["turn-90", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v"] },
-      { label: "ph:graph Lay out", ids: ["tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"] },
-      { label: "ph:share-network Connect and measure", ids: ["join-chain", "join-fan", "loop", "parallel-edges", "measure"] },
-    ];
-
-    //: **The sheet opens on what a phone is reached for, then one row per kind of thing** (the design pass of
-    //: 2026-12-22: 110 flat rows, 6,270px at 390, opening on four that could not be pressed). A command goes to the
-    //: first section that names it, else to the one that takes its `group`; `null` is a hairline.
-    const WB_MORE_LEAD = ["present", "present-start", "present-map", "present-build", "study-map", "format-panel"];
-    const WB_MORE_SECTIONS = [
-      null,
-      { label: "ph:paint-brush Style and text", ids: ["clear-labels", "edit-style", "set-default-style", "clear-default-style", "reset-style", "clear-format", "font-bigger", "font-smaller", "text-fit", "auto-size", "copy-size", "paste-size", "swap-size"] },
-      { label: "ph:cursor-click This item", groups: ["Item", "Edit"] },
-      { label: "ph:polygon Shape and points", ids: ["change-shape", "replace-library", "edit-points", "edit-ports", "reset-ports"] },
-      ...WB_MORE_ARRANGE_GROUPS,
-      { label: "ph:selection-all Group and lock", groups: ["Arrange"] },
-      null,
-      { label: "ph:plus Insert", groups: ["Insert"] },
-      { label: "ph:toolbox Tools", groups: ["Tools"] },
-      { label: "ph:books Library", groups: ["Library"] },
-      { label: "ph:thumbs-up Votes, stamps and timer", ids: ["vote", "unvote", "clear-votes", "react", "clear-stamps", "timer"] },
-      null,
-      { label: "ph:magnifying-glass Zoom", ids: WB_COMMANDS.filter((c) => /^(zoom|view-home|view-reset)/.test(c.id)).map((c) => c.id) },
-      { label: "ph:eye View", groups: ["View"] },
-      { label: "ph:file Board", groups: ["Board", "This board"] },
-    ];
-
     //: Folds the rows into their sections (they keep their `data-wb-cmd`, so the sync above still reaches them), each a
     //: `buildMenuGroupButton`: a flyout on a wide screen, a nested level with a back row in the phone's sheet. While
     //: something is typed the sections come off, so a match is one press away.

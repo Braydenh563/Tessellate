@@ -1,4 +1,6 @@
-"""The Library's document and board cards carry a preview of the real thing.
+"""Source text: the drawing half reads the script's own constants, which no request returns; the rest asks the app.
+
+The Library's document and board cards carry a preview of the real thing.
 
 Both sub-tabs were reported as "boring and should probably have previews".
 Each showed the same three facts for every row, an icon, a name, and a count

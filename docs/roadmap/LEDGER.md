@@ -153,6 +153,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3041** `ui-modernisation` open, S: Typed text in fields does not grow with 200% text on a phone (font-size is a flat 16px). From ux audit of Improve writing, 2026-12-22. Evidence: frontend/css/02-chat-graph.css:2679, 16px at a 32px root
 - [ ] **L-ui-modernisation-3160** `ui-modernisation` open, M: A board can be opened to look at only: no accidental drag or delete, said on the top bar, with one press to edit. From board controls pass, 2026-12-22. Evidence: Board settings and the Board menu have no such state; Lock everything (Ctrl+A, Ctrl+Shift+L) is the nearest
 - [ ] **L-ui-modernisation-3161** `ui-modernisation` open, M: A link to one card or frame on a board, to paste in a note or on another board. From board controls pass, 2026-12-22. Evidence: Miro's Copy link to item; [[Board]] links open the whole board only
+- [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both.
 
 ## timeline
 

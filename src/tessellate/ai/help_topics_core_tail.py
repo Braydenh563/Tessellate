@@ -139,7 +139,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Keys and clicks for selections, menus and presenting on a board.\n"
-                "## Select and move\n- Drag inside a selection's box to move it all. Shift+click adds, Ctrl+A selects all, Ctrl+D duplicates, Alt-drag copies.\n"
+                "## Select and move\n- Drag inside a selection's box to move it all. Shift+click adds (on a phone: hold, Select more), Ctrl+A selects all, Ctrl+D duplicates, Alt-drag copies.\n"
                 "- Ctrl+V pastes a step along (Ctrl+Shift+V in place). Arrows nudge (Shift further, Ctrl+Shift resizes).\n"
                 "- Shift+H and Shift+V flip. Shift and drag keeps to one axis, Shift and a corner keeps proportions, Alt resizes from centre.\n"
                 "- [ and ] step back or forward, Ctrl+[ and Ctrl+] send to back or front. Alt turns off guides.\n"
@@ -152,8 +152,7 @@ TAIL_TOPICS.extend(
                 "- Click a panel's body or a frame's edge to select it. Its menu exports or fits it; double-click a resize handle to fit that edge.\n"
                 "- Right-click an item, Comment…, starts a thread.\n"
                 "## Present and menus\n- Present, in the top bar: one frame at a time from the selected one, and the bar lists pages. Its arrow starts from the first. ? shows every key.\n"
-                "- {keys:palette} finds a board action.\n"
-                "- The menus are Insert, Edit, Arrange, View and Board; Present, beside them, has its other ways to start behind its arrow.\n"
+                "- The menus are Insert, Edit, Arrange, View and Board; Present, beside them, has its other ways to start behind its arrow. {keys:palette} finds a board action.\n"
                 "- Rename a board: Board, Rename; or Board, Suggest a name."
             ),
             "badge": {"label": "Library", "tab": "library"},

@@ -21,6 +21,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: each connector tool has one name everywhere, Straight connector and Curved connector; its two lists say Arrowhead at and Style.
 - Boards: Undo and Redo in the Edit menu are grey when there is nothing to undo; a sticky's colour button says Note colour.
 - Boards: a shape placed from the library keeps its name in Layers and for a screen reader.
+- Boards on a phone: "Select more", on a held item's menu, lets you tap several items to pick them.
+- Boards: locking what a drag picked locks the connectors between them too; Group and Ungroup are beside Lock on right-click.
+- Boards: a connector stays on its shape when you go to another board and back; a map's outline no longer stays open beside a board; a reference card on a board has no add-a-topic buttons.
+- Library: "Show" after saving a shape goes to that shape, and one shape is offered its own name in place of "1 item".
 - Presenting: Tab stays in the presentation, and the page behind takes no key.
 - Maps: the arrow that folds a branch is solid, so the branch's line does not run through it.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.

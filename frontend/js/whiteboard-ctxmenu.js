@@ -32,6 +32,16 @@
     }
   }
 
+  //: Out of Arrange, so every kind of item has them in the same place, as the Arrange menu itself does.
+  function wbCtxHoldRows(item) {
+    const more = matchMedia("(pointer: coarse)").matches && wbCommandMenuRow("select-more");
+    if (more) item("ph:selection-plus Select more", "Then tap each item to add", more[2]);
+    for (const [id, icon] of wbIsMap() ? [] : [["group", "ph:link"], ["ungroup", "ph:link-break"], ["lock", "ph:lock-simple"]]) {
+      const row = wbCommandMenuRow(id);
+      if (row) item(`${icon} ${row[0]}`, "", row[2], row[1]);
+    }
+  }
+
   //: One row: an icon, the words, and the key at the end where it has one
   //: (`keys`), the shape every other menu on this bar has.
   function wbCtxRow(menu, label, title, press, keys) {
@@ -68,20 +78,6 @@
     if (!remind) return;
     item("ph:alarm Remind me…", "A reminder with these words, on this board", remind[2]);
     item("ph:note Make a note", "A note with these words, in Notes", wbCommandMenuRow("sticky-note")[2]);
-  }
-
-  //: Up, Down, Home and End walk the rows (a flyout's own rows walk themselves, menus.js); Tab closes; nothing pressed
-  //: here reaches the board. Escape is the capture listener's, below.
-  function wbCtxMenuKeys(event) {
-    const rows = [...wbCtxMenuEl.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item')].filter((row) => row.getClientRects().length);
-    const at = rows.indexOf(document.activeElement);
-    const to = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
-    if (event.key === "Tab") wbCloseContextMenu();
-    if (to !== undefined && at >= 0) {
-      event.preventDefault();
-      rows[to]?.focus();
-    }
-    if (event.key !== "Escape") event.stopPropagation();
   }
 
   function wbBuildContextMenu(kind) {
@@ -470,23 +466,7 @@
     //: A frame is an export scope (WHITEBOARD_PLAN decision 18).
     const frameOn = commentOn?.kind === "object" && commentItem?.kind === "frame" ? commentItem : null;
     if (frameOn) wbExportFrame.rows(frameOn, item);
-    //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
-    //: card dropped inside sets that property on its note to the frame's title.
-    if (frameOn) item(frameOn.data?.binds ? `ph:tag Unbind from ${frameOn.data.binds.property}` : "ph:tag Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {
-      const title = String(frameOn.data?.content || "").trim();
-      let binds = null;
-      if (!frameOn.data?.binds) {
-        if (!title) return toast("Name the frame first: its title is the value cards take.", "info");
-        const prop = (await promptDialog("Bind to which note property?", "status"))?.trim();
-        if (!prop) return;
-        if (prop.includes(":")) return toast("A property's name can't hold a colon.", "info");
-        binds = { property: prop, value: title };
-      }
-      wbPushUndo({ action: "move", kind: "object", id: frameOn.id, before: WB_KIND_INFO.object.payload(frameOn) });
-      frameOn.data = { ...frameOn.data, binds };
-      await wbSaveObject(frameOn);
-      toast(binds ? `Cards dropped here get ${binds.property}: ${binds.value}.` : "Unbound. Cards dropped here leave their notes alone.");
-    });
+    if (frameOn) wbFrameBindRow(frameOn, item);
     rule();
     //: A selection leaves the board as a picture (K33): the dialog on its
     //: Selection scope, or straight to the clipboard as a PNG or as SVG text.
@@ -510,15 +490,13 @@
     //: map: a topic's place in a tree is its order (FEAT-17).
     if (!wbIsMap()) {
       subItem("Arrange", (sub) => {
-        for (const id of ["group", "ungroup", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v", "parallel-edges", "change-shape", "replace-library", "edit-ports", "edit-points", "reset-ports", "tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"]) {
+        for (const id of ["flip-h", "flip-v", "flip-layout-h", "flip-layout-v", "parallel-edges", "change-shape", "replace-library", "edit-ports", "edit-points", "reset-ports", "tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"]) {
           const row = wbCommandMenuRow(id);
           if (row) sub(...row);
         }
       });
     }
-    //: Out of Arrange, so every kind of item has it in the same place (a sticky's was here, a shape's in the flyout).
-    const lockRow = wbIsMap() ? null : wbCommandMenuRow("lock");
-    if (lockRow) item(`ph:lock-simple ${lockRow[0]}`, "", lockRow[2], lockRow[1]);
+    wbCtxHoldRows(item);
     //: A Free map can overlap, so it keeps Order; a tidied tree cannot
     //: (audit FEAT-17).
     if (!wbIsMap() || wbMapLayout() === "free") {

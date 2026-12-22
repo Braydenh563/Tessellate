@@ -202,6 +202,9 @@ function wbBuildMapNode(el, d) {
   //: hand-placed off the same corner is how they come to overlap by a few
   //: pixels that a screenshot does not show, which this file has already had
   //: to fix twice for the count badge.
+  //:
+  //: A board's reference card is built here too, and has no tree to add a child to.
+  if (!wbIsMap()) return;
   const actions = el.append("div").attr("class", "wb-map-actions");
   for (const [cls, title, label, icon, act] of [
     ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph ph-plus", wbMapAddChild],

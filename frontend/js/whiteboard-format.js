@@ -685,6 +685,11 @@
     if (fields.has("label2")) idle(any("label2"), "label2-t");
   }
 
+  function wbFmtTitle(selected) {
+    const title = document.getElementById("wb-format-title");
+    if (title) title.textContent = selected ? "Format" : wbIsMap() ? "Map settings" : "Board settings";
+  }
+
   function wbFormatSync() {
     const panel = wbFormatPanel();
     if (!panel || panel.classList.contains("hidden")) return;
@@ -716,8 +721,7 @@
     const boardOptions = document.getElementById("wb-board-options");
     if (boardOptions) boardOptions.hidden = entries.length > 0;
     //: **With nothing selected the panel is the board's own settings, and says so**; with something, it formats that.
-    const title = document.getElementById("wb-format-title");
-    if (title) title.textContent = entries.length ? "Format" : wbIsMap() ? "Map settings" : "Board settings";
+    wbFmtTitle(entries.length > 0);
     const empty = document.getElementById("wb-format-empty");
     if (empty) {
       empty.hidden = !entries.length || !map;

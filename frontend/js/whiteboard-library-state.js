@@ -75,8 +75,13 @@
     const shown = WB_SIDE_TABS_BY_KIND[map ? "map" : "board"];
     for (const tab of document.querySelectorAll("#wb-sidebar [data-side-tab]")) tab.hidden = !shown.includes(tab.dataset.sideTab);
     const state = wbSideState();
-    if (!shown.includes(state.tab)) wbSaveSideState({ ...state, tab: "library" });
-    if (!document.getElementById("wb-sidebar-panel")?.classList.contains("hidden")) {
+    const open = !document.getElementById("wb-sidebar-panel")?.classList.contains("hidden");
+    if (!shown.includes(state.tab)) {
+      wbSaveSideState({ ...state, tab: "library" });
+      //: The panel itself too: it went on showing the last map's outline beside the board.
+      if (open) return window.wbOpenSidebar?.("library", { focus: false });
+    }
+    if (open) {
       const tab = wbSideState().tab;
       if (tab === "library") window.wbRenderLibrary?.();
       else if (tab === "layers") kit.wbRenderLayers?.();

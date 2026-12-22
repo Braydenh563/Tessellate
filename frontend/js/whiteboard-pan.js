@@ -565,6 +565,45 @@
     return {};
   }
 
+  function wbInitGridControls() {
+    // Grid, snap-to-grid and a board background image (all asked for
+    // directly). Each is a per-browser display preference like the board
+    // colour beside them, so all three live in localStorage rather than
+    // costing the notebook a schema column the server would never read.
+    const gridSelect = $("wb-grid-select");
+    if (gridSelect) {
+      gridSelect.value = wbGridType();
+      gridSelect.addEventListener("change", (e) => {
+        prefs.set("wb-grid", e.target.value);
+        //: The pattern the View menu's Grid switch and Ctrl+' bring back.
+        if (e.target.value !== "none") prefs.set("wb-grid-last", e.target.value);
+        wbApplyGrid();
+        // Snap only bites while a grid is visible, so the checkbox has to
+        // follow the grid going away rather than silently staying "on".
+        wbSyncSnapReason();
+      });
+    }
+    $("wb-sticky-fold")?.addEventListener("change", (e) => wbSetBackground({ sticky_fold: e.target.checked }));
+    $("wb-rough-toggle")?.addEventListener("change", (e) => wbSetBackground({ rough: e.target.checked }));
+    //: A disabled switch says why (L-whiteboard-148): the row's title names the way out.
+    const wbSyncSnapReason = () => {
+      const toggle = $("wb-snap-toggle");
+      if (!toggle) return;
+      const off = wbGridType() === "none";
+      toggle.disabled = off;
+      const row = toggle.closest(".wb-snap-label");
+      if (row) row.title = off ? "Choose a grid pattern first" : "Snap items to the grid while dragging";
+    };
+    const snapToggle = $("wb-snap-toggle");
+    if (snapToggle) {
+      snapToggle.checked = prefs.get("wb-snap", null) === "on";
+      wbSyncSnapReason();
+      snapToggle.addEventListener("change", (e) => {
+        prefs.set("wb-snap", e.target.checked ? "on" : "off");
+      });
+    }
+  }
+
   function wbInitPanPart7() {
     // **The panels clear each other by measurement, not by a tuned constant.**
     //
@@ -678,42 +717,7 @@
       });
     }
 
-    // Grid, snap-to-grid and a board background image (all asked for
-    // directly). Each is a per-browser display preference like the board
-    // colour beside them, so all three live in localStorage rather than
-    // costing the notebook a schema column the server would never read.
-    const gridSelect = $("wb-grid-select");
-    if (gridSelect) {
-      gridSelect.value = wbGridType();
-      gridSelect.addEventListener("change", (e) => {
-        prefs.set("wb-grid", e.target.value);
-        //: The pattern the View menu's Grid switch and Ctrl+' bring back.
-        if (e.target.value !== "none") prefs.set("wb-grid-last", e.target.value);
-        wbApplyGrid();
-        // Snap only bites while a grid is visible, so the checkbox has to
-        // follow the grid going away rather than silently staying "on".
-        wbSyncSnapReason();
-      });
-    }
-    $("wb-sticky-fold")?.addEventListener("change", (e) => wbSetBackground({ sticky_fold: e.target.checked }));
-    $("wb-rough-toggle")?.addEventListener("change", (e) => wbSetBackground({ rough: e.target.checked }));
-    //: A disabled switch says why (L-whiteboard-148): the row's title names the way out.
-    const wbSyncSnapReason = () => {
-      const toggle = $("wb-snap-toggle");
-      if (!toggle) return;
-      const off = wbGridType() === "none";
-      toggle.disabled = off;
-      const row = toggle.closest(".wb-snap-label");
-      if (row) row.title = off ? "Choose a grid pattern first" : "Snap items to the grid while dragging";
-    };
-    const snapToggle = $("wb-snap-toggle");
-    if (snapToggle) {
-      snapToggle.checked = prefs.get("wb-snap", null) === "on";
-      wbSyncSnapReason();
-      snapToggle.addEventListener("change", (e) => {
-        prefs.set("wb-snap", e.target.checked ? "on" : "off");
-      });
-    }
+    wbInitGridControls();
     const bgImageInput = $("wb-bg-image-input");
     return { bgImageInput };
   }

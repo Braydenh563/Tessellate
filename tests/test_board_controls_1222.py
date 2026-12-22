@@ -1,4 +1,6 @@
-"""One place for each board control (WHITEBOARD_PLAN, 2026-12-22).
+"""Source text: which menu holds a control, and the order of rows, are facts about the markup and the command table; what a control does is run in node where it can be.
+
+One place for each board control (WHITEBOARD_PLAN, 2026-12-22).
 
 The owner, over a picture of the board's View menu: "I think all of the menus and controls and features and abilities
 on the whiteboard need a bit of an audit, expansion, and upgrade/redesign/rearrange." The look was judged in a browser
@@ -116,13 +118,13 @@ def test_a_previews_words_are_inked_for_the_block_they_stand_on():
 def test_the_canvas_menus_are_grouped_and_show_their_keys():
     """Right-click on empty canvas: nine rows in one flat list, their keys only in the hover title."""
     src = _src("whiteboard-pointer.js")
-    helper = src[src.index('const row = (group, label, title, run, keys = "")') :][:200]
+    helper = src[src.index('function wbCanvasMenuRow(group, label, title, run, keys = "")') :][:200]
     assert "keys: keys && chordLabel(keys)" in helper
     for name in ("openMapCanvasMenu", "openBoardCanvasMenu"):
         body = src[src.index(f"const {name} = (") :]
         body = body[: body.index("openMenuAtPoint(items")]
         assert "makeMenuItem(" not in body, name
-        groups = re.findall(r'row\(\s*"([\w-]+)"', body)
+        groups = re.findall(r'wbCanvasMenuRow\(\s*"([\w-]+)"', body)
         runs = [g for i, g in enumerate(groups) if i == 0 or groups[i - 1] != g]
         assert len(set(groups)) >= 3, groups
         assert name != "openBoardCanvasMenu" or [r for r in runs if not r.startswith("lock")] == ["paste", "add", "view", "look"]
@@ -199,7 +201,9 @@ def test_the_item_menu_takes_the_keys_while_it_is_open():
     menu = _src("whiteboard-ctxmenu.js")
     opened = menu[menu.index("function wbOpenContextMenuFor(") :]
     assert 'menu.querySelector(".menu-item")?.focus(' in opened[: opened.index("\n  }\n")]
-    keys = menu[menu.index("function wbCtxMenuKeys(") :]
+    assert 'addEventListener("keydown", wbCtxMenuKeys)' in menu
+    keys = _src("whiteboard-menus.js")
+    keys = keys[keys.index("function wbCtxMenuKeys(") :]
     keys = keys[: keys.index("\n  }\n")]
     assert "ArrowDown" in keys and "event.stopPropagation()" in keys
     closed = menu[menu.index("function wbCloseContextMenu(") :]
@@ -209,8 +213,8 @@ def test_the_item_menu_takes_the_keys_while_it_is_open():
 def test_every_item_has_lock_in_the_same_place_and_the_edit_menus_order():
     menu = _src("whiteboard-ctxmenu.js")
     arrange = menu[menu.index('subItem("Arrange"') :]
-    assert '"lock"' not in arrange[: arrange.index("});")]
-    assert 'wbCommandMenuRow("lock")' in menu
+    for once in ('"lock"', '"group"', '"ungroup"'):
+        assert once not in arrange[: arrange.index("});")] and once in menu, once
     assert menu.index('["cut", ') < menu.index('["copy", ') < menu.index('["duplicate", ')
 
 
@@ -253,3 +257,81 @@ def test_the_page_behind_a_presentation_takes_no_focus():
 def test_the_sidebar_button_says_whether_it_is_open():
     assert re.search(r'id="wb-add-note"[^>]*aria-pressed="false"', index_html_text())
     assert 'setAttribute("aria-pressed", String(on))' in _src("whiteboard-library-state.js")
+
+
+def _run(script: str) -> dict:
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+def _fn(name: str, start: str) -> str:
+    """One function of a wrapped script, whole."""
+    src = _src(name)
+    at = src.index(start)
+    return src[at : src.index("\n  }\n", at) + 5]
+
+
+def test_an_open_outline_gives_way_when_a_board_opens():
+    """A map's outline stayed beside the next board: the tab was changed in the store and the panel was not."""
+    got = _run("""
+const log = []; let state = { tab: "outline" }, hidden = false;
+const WB_SIDE_TABS_BY_KIND = { map: ["library", "map", "outline"], board: ["library", "notes", "layers", "pages"] };
+const document = { querySelectorAll: () => [], getElementById: () => ({ classList: { contains: () => hidden } }) };
+const wbIsMap = () => false, wbSideState = () => state, wbSaveSideState = (s) => { state = s; }, kit = {}, wbOutlineSync = () => {};
+const window = { wbOpenSidebar: (tab, o) => log.push([tab, o.focus]), wbRenderLibrary: () => log.push("drawn") };
+""" + _fn("whiteboard-library-state.js", "  function wbSyncSidebarKind(") + """
+wbSyncSidebarKind(); wbSyncSidebarKind(); hidden = true; state = { tab: "map" }; wbSyncSidebarKind();
+console.log(JSON.stringify({ log, tab: state.tab }));""")
+    assert got == {"log": [["library", False], "drawn"], "tab": "library"}
+
+
+def test_locking_a_sweep_locks_the_connectors_inside_it():
+    """A sweep picks the shapes; the lines between them stayed loose, while Select all then Lock held them."""
+    got = _run("""
+const link = (id, a, b) => ({ id, link: { sourceKind: "object", sourceId: a, targetKind: "object", targetId: b } });
+const wbState = { sketches: [link(1, 1, 2), link(2, 2, 3), link(3, 1, null), link(6, null, null), { id: 4 }, link(5, 2, 1)] };
+const wbIsLinkSketch = (s) => Boolean(s.link), wbLinkData = (s) => s.link, wbMultiKey = (k, i) => `${k}:${i}`;
+""" + _fn("whiteboard-locks.js", "  function wbLinksWithin(") + """
+console.log(JSON.stringify(wbLinksWithin(["object:1", "object:2", "sketch:5"]).map(([k, s]) => [k, s.id])));""")
+    assert got == [["sketch", 1], ["sketch", 3]]
+    assert "[...entries, ...wbLinksWithin(keys)]" in _src("whiteboard-locks.js")
+
+
+def test_a_connector_waits_for_the_box_it_joins():
+    """Coming back to a board drew its lines before its boxes, from sizes nothing had yet: one was 76px out."""
+    render = _src("whiteboard.js")
+    assert render.index("renderWbObjects(canvas, stackRank)") < render.index("parts.wbSettleLinks(late")
+
+
+def test_show_after_a_save_goes_to_the_saved_tile():
+    library = _src("whiteboard-library.js")
+    assert '"Show", () => wbLibReveal(made)' in library
+    reveal = _fn("whiteboard-library.js", "  async function wbLibReveal(")
+    assert "`lib:${made.library_id}`, true" in reveal and "flashRevealed(tile)" in reveal
+
+
+def test_one_item_is_offered_its_own_name_for_the_library():
+    got = _run("""
+let wbSelectedItem = { kind: "sketch", id: 3 }; const wbFindItem = () => ({ id: 3 }), wbItemSpokenName = () => "Rectangle";
+""" + _fn("whiteboard-library.js", "  function wbLibOneName(") + """
+const one = wbLibOneName({}); wbSelectedItem = null; console.log(JSON.stringify([one, wbLibOneName({}), wbLibOneName(null)]));""")
+    assert got == ["Rectangle", "", ""]
+
+
+def test_a_boards_reference_card_has_no_topic_buttons():
+    node = _src("whiteboard-map-node.js")
+    assert "if (!wbIsMap()) return;\n  const actions = " in node
+
+
+def test_a_finger_can_pick_several():
+    """Nothing on a phone said how: Shift+click has no key there, and a hold then drag was found by nobody."""
+    got = _run("""
+const wbMultiSelection = new Set(), wbAddGate = { picking: false }, log = []; let wbSelectedItem = { kind: "object", id: 1 };
+const wbMultiKey = (k, i) => `${k}:${i}`, wbApplySelectionHighlight = () => {}, toast = (t) => log.push(t);
+""" + _fn("whiteboard-groups.js", "  function wbPickMore(") + _fn("whiteboard-bar.js", "  function wbHandleItemClick(") + """
+wbPickMore(); const tap = (id) => wbHandleItemClick("object", id, { type: "click", shiftKey: false });
+tap(2); tap(3); tap(2); console.log(JSON.stringify([...wbMultiSelection]));""")
+    assert got == ["object:1", "object:3"]
+    assert "wbAddGate.picking = false" in _fn("whiteboard-bar.js", "  function clearWbSelection(")
+    assert 'wbCommandMenuRow("select-more")' in _src("whiteboard-ctxmenu.js")

@@ -354,15 +354,17 @@ renderWhiteboard.parts.wbSketchPaintKeys = function wbSketchPaintKeys() {
   //: placeholder (`%date%`, `%page%`, `%length%` change with the day, the frames and the line),
   //: a map's cross-links and a raw path string never skip.
   const linkEnds = new Map();
+  const late = [];
   const strokePaintKey = (d) => {
     if (typeof d.data !== "string" || !d.data.startsWith("{")) return null;
     if (!d.data.includes("link-")) {
       if (/"shape":\s*"(?:draw|highlighter)"/.test(d.data)) return `${d.data}|${strokeInk}`;
       return d.data.includes('"d"') && !d.data.includes("%") ? `${d.data}|${d.id}|${strokeInk}|${wbBoardBackground().rough}` : null;
     }
-    if (d.data.includes("%") || wbIsMap()) return null;
     let parsed = null;
     try { parsed = JSON.parse(d.data); } catch (e) { return null; }
+    if (renderWhiteboard.parts.wbLinkEndMissing(parsed)) late.push(d);
+    if (d.data.includes("%") || wbIsMap()) return null;
     if (!String(parsed?.type || "").startsWith("link-") || wbMapCrossLinkLook(parsed)) return null;
     const ends = wbResolveLinkEndpoints(parsed);
     linkEnds.set(d.id, ends);
@@ -379,7 +381,31 @@ renderWhiteboard.parts.wbSketchPaintKeys = function wbSketchPaintKeys() {
   //: (`wbItemElement`): the walk over all 500 and their reads were 2.3 ms of a 10 ms render.
   const hasLinks = wbIsMap() || (wbState.sketches || []).some((s) => typeof s.data === "string" && s.data.includes("link-"));
   if (hasLinks && wbState.sketches?.length) wbIndexMapNodeElements(!wbIsMap());
-  return { strokePaintKey, linkEnds };
+  return { strokePaintKey, linkEnds, late };
+};
+
+//: An end this render has not put in the document yet, so its size is the stored one and not the drawn one.
+renderWhiteboard.parts.wbLinkEndMissing = (link) => ["source", "target"].some((end) => {
+  const kind = link?.[`${end}Kind`];
+  return (kind === "object" || kind === "node") && link[`${end}Id`] != null && !wbItemElement(kind, link[`${end}Id`]);
+});
+
+//: **The lines are painted before the cards**, so on a board just opened a connector took its end from the card's stored
+//: box: one under a 44px reference card stored at 120 started 76px below it, and a picture exported then kept it there.
+//: Those whose end was not drawn yet are painted once more when it is; every other render has none.
+renderWhiteboard.parts.wbSettleLinks = (late, groups, painted) => {
+  if (!late.length) return;
+  wbItemElCache.clear();
+  wbItemElIndex.count = -1;
+  const { strokePaintKey, linkEnds } = renderWhiteboard.parts.wbSketchPaintKeys();
+  for (const d of new Set(late)) {
+    const el = groups.get(d.id);
+    if (el) renderWhiteboard.parts.wbPaintSketch.call(el, d, strokePaintKey, linkEnds);
+  }
+  if (!wbIsMap()) {
+    wbClearMapNodeSizeCache();
+    wbApplyLineJumps(painted);
+  }
 };
 
 //: What a sketch looks like, read from its data: path, ink, fill, dash and the link it is.

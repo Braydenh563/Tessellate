@@ -373,18 +373,21 @@
     return { ...board, preview_aspect: windowAspect, preview_items, preview_edges };
   }
 
+  //: **The board's own shape, letterboxed into the card's box**, `[width, height]`. The viewBox
+  //: is drawn at `preview_aspect` (the board's width/height) and `meet` fits
+  //: it inside the element rather than stretching it: stretched, every board
+  //: in the Library was the same shape, a picture of the card, not the board.
+  function mapPreviewPaper(board) {
+    const aspect = Number(board?.preview_aspect) > 0 ? Number(board.preview_aspect) : 1;
+    return aspect >= 1 ? [MAP_PREVIEW_BASE, MAP_PREVIEW_BASE / aspect] : [MAP_PREVIEW_BASE * aspect, MAP_PREVIEW_BASE];
+  }
+
   function mapPreviewDraw(svg, board, size) {
     if (svg.dataset?.crop) board = mapPreviewCrop(board, Number(svg.dataset.crop));
     const geo = MAP_PREVIEW_SIZES[size] || MAP_PREVIEW_SIZES.card;
     const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
     const NS = "http://www.w3.org/2000/svg";
-    //: **The board's own shape, letterboxed into the card's box.** The viewBox
-    //: is drawn at `preview_aspect` (the board's width/height) and `meet` fits
-    //: it inside the element rather than stretching it: stretched, every board
-    //: in the Library was the same shape, a picture of the card, not the board.
-    const aspect = Number(board?.preview_aspect) > 0 ? Number(board.preview_aspect) : 1;
-    const vw = aspect >= 1 ? MAP_PREVIEW_BASE : MAP_PREVIEW_BASE * aspect;
-    const vh = aspect >= 1 ? MAP_PREVIEW_BASE / aspect : MAP_PREVIEW_BASE;
+    const [vw, vh] = mapPreviewPaper(board);
     svg.setAttribute("viewBox", `0 0 ${round2(vw)} ${round2(vh)}`);
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     // The scale `meet` is about to apply, so every fixed size below can be

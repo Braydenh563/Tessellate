@@ -185,16 +185,7 @@
   }
 
   function wbItemSpokenName(kind, item) {
-    if (kind === "sketch" && wbIsLinkSketch(item)) {
-      const data = wbLinkData(item);
-      const label = String(data?.label || "").slice(0, 60);
-      const from = data ? wbLinkEndWords(data.sourceKind, data.sourceId) : "";
-      const to = data ? wbLinkEndWords(data.targetKind, data.targetId) : "";
-      let what = "Connector";
-      if (from) what += ` from ${from}`;
-      if (to) what += ` to ${to}`;
-      return label ? `${what}: ${label}` : what;
-    }
+    if (kind === "sketch" && wbIsLinkSketch(item)) return wbLinkSpokenName(wbLinkData(item));
     if (kind === "sketch") {
       const parsed = wbSketchParsedData(item);
       return WB_SHAPE_NAMES[parsed?.shape] || WB_MORE_SHAPES[parsed?.shape]?.label || parsed?.shapeName || (parsed?.shape === "custom" ? "Shape" : "Drawing");
@@ -261,6 +252,7 @@
 
   function clearWbSelection() {
     wbAddGate.cardRetypeId = null;
+    wbAddGate.picking = false;
     //: Deselecting clears every overlay, the link tool's dots included (INBOX 573).
     if (!wbLinkDragActive) wbClearAnchorHints();
     wbRevealSig = ""; // choosing the same item again is a new selection to keep clear of the docks
@@ -925,7 +917,8 @@
   // shift-click another" and "shift-click two in a row" end up in the same
   // state.
   function wbHandleItemClick(kind, id, event) {
-    if (event.shiftKey) {
+    //: `picking` is Shift for a finger ("Select more", `wbPickMore`), until the empty canvas is tapped.
+    if (event.shiftKey || (wbAddGate.picking && event.type === "click")) {
       if (wbSelectedItem) {
         wbMultiSelection.add(wbMultiKey(wbSelectedItem.kind, wbSelectedItem.id));
         wbSelectedItem = null;

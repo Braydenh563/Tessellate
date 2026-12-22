@@ -595,6 +595,11 @@
     return {};
   }
 
+  //: One row of either canvas menu: its group (a hairline stands between two) and its key, shown on the row.
+  function wbCanvasMenuRow(group, label, title, run, keys = "") {
+    return { ...makeMenuItem(label, title, run), group, keys: keys && chordLabel(keys) };
+  }
+
   function wbInitPointerPart5({ boardEl, getLogicalMouse, wbInitPointerState, wbIsEmptyCanvasTarget }) {
     //: **The two gestures a map has to answer on its own canvas** (MINDMAP_PLAN
     //: §13, the owner: the tools "dont show themselves how id expect"). Both
@@ -627,13 +632,10 @@
       else wbCreateTextBox(x, y);
     });
 
-    //: One builder for the canvas menu, because the right-click and the hold
-    //: are the same menu and a second copy is how the two come to disagree
+    //: One builder for the canvas menu: the right-click and the hold are the same menu
     //: (DESIGN.md: every `contextmenu` listener is counted against a
     //: `wireLongPress` call in the same file, and `tests/test_ui_recipes.py`
     //: fails a right-click menu with no long-press twin).
-    //: One row of either canvas menu: its group (a hairline stands between two) and its key, shown on the row.
-    const row = (group, label, title, run, keys = "") => ({ ...makeMenuItem(label, title, run), group, keys: keys && chordLabel(keys) });
     const openMapCanvasMenu = (clientX, clientY) => {
       const [x, y] = getLogicalMouse({ clientX, clientY });
       const index = wbMapIndex();
@@ -641,20 +643,20 @@
       const open = wbMapFoldToLevel.open(index);
       //: One more or one less level, each greyed unless it changes something (INBOX 1774).
       const hiddenByFold = wbMapHidden(index);
-      const moreLevel = row("fold", "ph:plus-circle Show one more level", "Open the shallowest folded branches (Alt+=)", () => wbMapFoldToLevel({ by: 1 }), "Alt+=");
-      const lessLevel = row("fold", "ph:minus-circle Show one less level", "Fold the deepest open branches (Alt+-)", () => wbMapFoldToLevel({ by: -1 }), "Alt+-");
+      const moreLevel = wbCanvasMenuRow("fold", "ph:plus-circle Show one more level", "Open the shallowest folded branches (Alt+=)", () => wbMapFoldToLevel({ by: 1 }), "Alt+=");
+      const lessLevel = wbCanvasMenuRow("fold", "ph:minus-circle Show one less level", "Fold the deepest open branches (Alt+-)", () => wbMapFoldToLevel({ by: -1 }), "Alt+-");
       moreLevel.disabled = !wbMapBuild.ring(index, hiddenByFold, 1).ids.length;
       lessLevel.disabled = !wbMapBuild.ring(index, hiddenByFold, -1).ids.length;
       const items = [
-        row("add", "ph:plus-circle Add a topic here", "A new trunk, where you pressed: or double-click the canvas", () => wbMapAddRootAt(x, y)),
-        row("add", "ph:broom Tidy the map", "Lay every unpinned topic out again", () => wbMapTidy()),
-        row(
+        wbCanvasMenuRow("add", "ph:plus-circle Add a topic here", "A new trunk, where you pressed: or double-click the canvas", () => wbMapAddRootAt(x, y)),
+        wbCanvasMenuRow("add", "ph:broom Tidy the map", "Lay every unpinned topic out again", () => wbMapTidy()),
+        wbCanvasMenuRow(
           "fold",
           folded ? `ph:arrows-out-line-vertical Open every folded branch (${folded})` : "ph:arrows-out-line-vertical Open every folded branch",
           folded ? "This map has folded branches" : "Nothing is folded on this map",
           () => wbMapExpandAll()
         ),
-        row(
+        wbCanvasMenuRow(
           "fold",
           `ph:arrows-in-line-vertical Fold every branch${open ? ` (${open})` : ""}`,
           open ? "Show the trunks only (Alt+1)" : "Every branch is already folded",
@@ -663,8 +665,8 @@
         ),
         moreLevel,
         lessLevel,
-        row("view", "ph:frame-corners Fit everything", "Show the whole map", () => document.getElementById("wb-zoom-fit")?.click(), "Ctrl+0"),
-        row("view", "ph:sliders-horizontal Background, grid and page…", "This map's settings", () => wbFmtState.look.settings()),
+        wbCanvasMenuRow("view", "ph:frame-corners Fit everything", "Show the whole map", () => document.getElementById("wb-zoom-fit")?.click(), "Ctrl+0"),
+        wbCanvasMenuRow("view", "ph:sliders-horizontal Background, grid and page…", "This map's settings", () => wbFmtState.look.settings()),
       ];
       openMenuAtPoint(items, "This map", clientX, clientY, boardEl());
     };
@@ -679,30 +681,30 @@
       const items = [];
       if (wbClipboard) {
         const count = wbClipboard.things;
-        items.push(row(
+        items.push(wbCanvasMenuRow(
           "paste",
           count > 1 ? `ph:clipboard-text Paste ${nounCount(count, "item")} here` : "ph:clipboard-text Paste here",
           "Ctrl+V pastes beside the original, Ctrl+Shift+V in place", () => wbPasteClipboard({ at: [x, y] })
         ));
-        items.push(row("paste", "ph:clipboard Paste here without comments", "", () => wbPasteClipboard({ at: [x, y], noComments: true }), "Ctrl+Alt+Shift+V"));
+        items.push(wbCanvasMenuRow("paste", "ph:clipboard Paste here without comments", "", () => wbPasteClipboard({ at: [x, y], noComments: true }), "Ctrl+Alt+Shift+V"));
       }
       items.push(
-        row("paste", "ph:clipboard-text Paste special", "Choose how the clipboard lands", () => wbPasteSpecialMenu()),
-        row("add", "ph:text-t Add a text box here", "Or double-click the canvas", () => wbCreateTextBox(x, y), "T"),
-        row("add", "ph:note Add a sticky note here", "", () => wbCreateSticky(x, y), "N"),
-        row("add", "ph:hash Add a frame here", "", () => wbCreateFrame(x, y), "F"),
-        row("view", "ph:selection-all Select all", "", () => wbSelectAllItems(), "Ctrl+A"),
-        row("view", "ph:magnifying-glass Zoom to 100%", "", wbZoomTo100, "Ctrl+1"),
-        row("view", "ph:frame-corners Fit everything", "", () => wbZoomToFit(), "Ctrl+0"),
-        row("look", wbGridType() === "none" ? "ph:grid-four Show the grid" : "ph:grid-four Hide the grid", "", () => wbFmtState.look.grid(), "Ctrl+'"),
-        row("look", "ph:sliders-horizontal Background, grid and page…", "This board's settings", () => wbFmtState.look.settings()),
+        wbCanvasMenuRow("paste", "ph:clipboard-text Paste special", "Choose how the clipboard lands", () => wbPasteSpecialMenu()),
+        wbCanvasMenuRow("add", "ph:text-t Add a text box here", "Or double-click the canvas", () => wbCreateTextBox(x, y), "T"),
+        wbCanvasMenuRow("add", "ph:note Add a sticky note here", "", () => wbCreateSticky(x, y), "N"),
+        wbCanvasMenuRow("add", "ph:hash Add a frame here", "", () => wbCreateFrame(x, y), "F"),
+        wbCanvasMenuRow("view", "ph:selection-all Select all", "", () => wbSelectAllItems(), "Ctrl+A"),
+        wbCanvasMenuRow("view", "ph:magnifying-glass Zoom to 100%", "", wbZoomTo100, "Ctrl+1"),
+        wbCanvasMenuRow("view", "ph:frame-corners Fit everything", "", () => wbZoomToFit(), "Ctrl+0"),
+        wbCanvasMenuRow("look", wbGridType() === "none" ? "ph:grid-four Show the grid" : "ph:grid-four Hide the grid", "", () => wbFmtState.look.grid(), "Ctrl+'"),
+        wbCanvasMenuRow("look", "ph:sliders-horizontal Background, grid and page…", "This board's settings", () => wbFmtState.look.settings()),
       );
       //: The way back to a locked item (decision 15): it lets the pointer
       //: through, so a right-click on it lands here, on the board.
       //: Right-click on the locked item itself unlocks that one, first.
       const lockedHere = wbLockedItemAt(x, y);
       if (lockedHere) {
-        items.unshift(row(
+        items.unshift(wbCanvasMenuRow(
           "lock",
           "ph:lock-simple-open Unlock this item", "It is locked, so the pointer passes through it",
           () => wbSetLocked([[lockedHere.kind, lockedHere.item]], false)
@@ -710,7 +712,7 @@
       }
       const locked = wbLockedItems().length;
       if (locked) {
-        items.push(row(
+        items.push(wbCanvasMenuRow(
           "lock-all",
           `ph:lock-simple-open Unlock ${locked} locked item${locked === 1 ? "" : "s"}`,
           "Ctrl+Shift+L with nothing selected", () => wbUnlockAll()

@@ -626,6 +626,19 @@ def _object_data(obj) -> dict:  # noqa: ANN001
     return parsed if isinstance(parsed, dict) else {}
 
 
+def _object_words_and_paper(kind: str | None, data: dict) -> tuple[str, str | None]:
+    """What a placed object says in a thumbnail, and the colour it stands on (None: the kind's own)."""
+    label = ""
+    if kind == MAP_TOPIC_KIND or kind == "text":
+        # A topic *is* its text, as a text box or a sticky is: unlabelled boxes tell two maps apart no better than
+        # a scatter of dots did (INBOX 68). An image has no label: what it says is a picture.
+        label = str(data.get("content") or "")[:PREVIEW_LABEL_CHARS]
+    #: The paper it has on the board: a sticky's yellow unless it was given another, any box's own fill.
+    paper = data.get("bg") if kind == "text" else None
+    paper = paper if isinstance(paper, str) and paper else (PREVIEW_STICKY_PAPER if data.get("sticky") else None)
+    return label, paper
+
+
 def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple], list[int | None], dict, dict, dict]:
     """The board's objects as preview rows, with the tree the branch colours need:
     `(rows, owners, parent_of, tree_parents, own_colors)`.
@@ -645,18 +658,7 @@ def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple]
     objects = whiteboard_repo.objects_by_id(db, board_id)
     for obj in objects:
         data = _object_data(obj)
-        label = ""
-        if obj.kind == MAP_TOPIC_KIND or obj.kind == "text":
-            # A map's thumbnail is mostly topics, and a topic *is* its text,
-            # a tree of unlabelled boxes tells two maps apart no better than
-            # a scatter of dots did. A whiteboard's text boxes and sticky notes
-            # are the same case (INBOX 68: "Boards & maps preview looks so
-            # bad"). An image object still has no label: what it says is a
-            # picture, and a thumbnail of a thumbnail is a different feature.
-            label = str(data.get("content") or "")[:PREVIEW_LABEL_CHARS]
-        #: The paper it has on the board: a sticky's yellow unless it was given another, any box's own fill.
-        paper = data.get("bg") if obj.kind == "text" else None
-        paper = paper if isinstance(paper, str) and paper else (PREVIEW_STICKY_PAPER if data.get("sticky") else None)
+        label, paper = _object_words_and_paper(obj.kind, data)
         rows.append(
             (
                 float(obj.x),
