@@ -183,3 +183,11 @@ def test_the_log_limiter_adds_no_line_to_a_run():
     """It is written into the first line of the script, so a second line moved every log's "Line N" by 27."""
     assert "\n" not in run_sandbox.LOG_LIMIT
     assert run_sandbox.LOG_LIMIT.startswith("function mmLimit(send)")
+
+
+def test_installing_a_package_is_asked_as_an_install_not_a_danger():
+    """The question had a red "OK": `confirmDialog` takes its defaults from a destructive ask."""
+    js = frontend_text("settings-packages.js")
+    ask = js[js.index("async function packagesInstallOne") : js.index("async function packagesReinstallOne")]
+    assert "Install “${extra.label}”?" in ask
+    assert '{ confirmLabel: "Install", danger: false }' in ask

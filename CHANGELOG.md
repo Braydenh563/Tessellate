@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Packages: installing one asks with an Install button, not a red OK.
 - Code run: `alert()` prints and `confirm()` reads the Input box instead of stopping with a ReferenceError; the Input box shows on the Output tab only.
 - Code editor on a phone: the gutter is one number column (44px, was 108); tap a number for a breakpoint, a problem tints its number.
 - Code editor: New code file starts on a blank file with a language picker that remembers the last one, titled with its extension.
