@@ -192,7 +192,7 @@ def test_each_caller_says_which_note_the_words_came_from(sends):
         "li.dataset.noteId = row.id",
         "panel.dataset.noteId = source.noteId",
         "openedFrom: lb.opener",
-        "const noteId = noteIdOf(at) ?? pictureOf(at);",
+        "const noteId = noteIdOf(at) ?? ((stage?.url || stage?._src || \"\").split(\"?\")[0] || null);",
     ],
 )
 def test_every_surface_showing_a_note_says_which(marks):

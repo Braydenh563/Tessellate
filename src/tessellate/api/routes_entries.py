@@ -159,7 +159,7 @@ def create_entry(body: EntryCreate, session: Session = Depends(get_session), res
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     out = entry_out.to_out(session, made.entry, filed_by=made.filed_by, similar=entry_out.similar_out(made.similar))
     capture.start_background(made)
-    _say_unchecked(session, body, made.entry, out)
+    private_words.say_unchecked(session, body, made.entry, out)
     if body.tags_clipped and response is not None:
         #: A tag over the limit was cut, not dropped: said, not silent (L-general-132).
         response.headers["X-Tessellate-Notice"] = "A tag was longer than 60 characters and was shortened."
@@ -701,11 +701,6 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     )
 
 
-def _say_unchecked(session: Session, body, entry: Entry, out: EntryOut) -> None:  # noqa: ANN001
-    """A writing desk save that stays readable says when its words could not be compared (vault shut)."""
-    out.private_unchecked = bool(body.from_desk and body.content is not None and not entry.is_private and private_words.unchecked(session))
-
-
 def _refuse_private_write(session: Session, entry: Entry, body: EntryUpdate) -> None:
     """Words from a private note are never written into a readable one (the writing desk carrying a note on)."""
     if not body.from_desk or body.content is None or entry.is_private or private_space.is_private_space(session, entry.workspace_id):
@@ -771,7 +766,7 @@ def update_entry(
     cannot clobber a background AI edit it never saw."""
     with one_save_at_a_time("entry", entry_id):
         out = _save_entry(session, entry_id, body, response, if_match)
-    _say_unchecked(session, body, NOTES.writable(session, entry_id), out)
+    private_words.say_unchecked(session, body, NOTES.writable(session, entry_id), out)
     return out
 
 

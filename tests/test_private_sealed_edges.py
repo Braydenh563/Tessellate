@@ -101,7 +101,8 @@ def test_words_sealed_by_putting_a_picture_in_a_private_note_leave_the_log_too(c
     session.close()
     note = client.post("/entries", json={"content": "secret", "private": True}).json()["id"]
     body = {"content": f"secret ![x]({upload.json()['url']})"}
-    assert client.put(f"/entries/{note}", json=body).status_code == 200
+    answer = client.put(f"/entries/{note}", json=body)
+    assert answer.status_code == 200
     path = deps.get_config().db_path
     for file in (path, path.parent / f"{path.name}-wal"):
         assert not file.exists() or b"Pemberton" not in file.read_bytes(), file.name

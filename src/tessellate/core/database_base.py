@@ -12,6 +12,8 @@ from sqlalchemy import (
     Text,
     TypeDecorator,
     event,
+    select,
+    type_coerce,
 )
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import (
@@ -19,6 +21,7 @@ from sqlalchemy.orm import (
     Mapped,
     Session,
     mapped_column,
+    object_session,
 )
 
 from tessellate.core import clock, text_memo
@@ -383,3 +386,33 @@ def _forget_sealed_words(session):  # noqa: ANN001, ANN202
 @event.listens_for(Session, "after_soft_rollback")
 def _seal_taken_back(session, previous_transaction):  # noqa: ANN001, ANN202
     session.info.pop(_SEALED_NOW, None)
+
+
+def unopenable(obj: object) -> set[str]:
+    """The sealed columns of a stored row whose ciphertext the key held now cannot open (another vault's, or no key).
+    They load as a placeholder ("" or none), so writing that back would destroy the words: they are left as they lie."""
+    from tessellate.core import crypto
+
+    state = sa_inspect(obj)
+    names = _SEALED_COLUMNS.get(type(obj), ())
+    session = object_session(obj)
+    if session is None or not state.has_identity or not names:
+        return set()
+    mapper = state.mapper
+    raw = select(*(type_coerce(mapper.columns[name], Text) for name in names))
+    raw = raw.where(*(column == value for column, value in zip(mapper.primary_key, state.identity)))
+    with session.no_autoflush:
+        stored = session.connection().execute(raw).first()
+    key = LinkReason.key_source()
+    closed = set()
+    for name, value in zip(names, stored or ()):
+        if state.attrs[name].history.has_changes() or not crypto.is_encrypted(value):
+            continue
+        try:
+            if key is None:
+                closed.add(name)
+            else:
+                crypto.decrypt(key, value)
+        except crypto.DecryptionError:
+            closed.add(name)
+    return closed

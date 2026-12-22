@@ -8,12 +8,6 @@ function noteIdOf(el) {
   return at ? Number(at.dataset.noteId || at.dataset.obj?.slice(5) || at.dataset.id) || null : null;
 }
 
-//: The picture on the text workspace's stage, by address, when `el` is inside it: the words there are read out of it.
-function pictureOf(el) {
-  if (!el?.closest?.("#ocr-workspace")) return null;
-  return (ocrWorkspaceCurrent?.url || ocrWorkspaceCurrent?._src || "").split("?")[0] || null;
-}
-
 function selectionMenuItems() {
   const text = selectionPopupText;
   const source = selectionPopupSource;
@@ -21,7 +15,9 @@ function selectionMenuItems() {
   //: is made from it can say where it came from. null elsewhere (a document, a chat answer).
   const node = selectionPopupField?.el || window.getSelection()?.anchorNode;
   const at = node && (node.nodeType === 1 ? node : node.parentElement);
-  const noteId = noteIdOf(at) ?? pictureOf(at);
+  //: A picture on the text workspace's stage is named by address: the words there are read out of it.
+  const stage = at?.closest?.("#ocr-workspace") && typeof ocrWorkspaceCurrent !== "undefined" ? ocrWorkspaceCurrent : null;
+  const noteId = noteIdOf(at) ?? ((stage?.url || stage?._src || "").split("?")[0] || null);
   const items = [];
 
   // **Where highlighting is discovered** ("I still dont know how to highlight

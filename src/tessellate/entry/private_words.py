@@ -234,3 +234,8 @@ def desk_in_private_space(session: Session, desk: dict) -> bool:
     if ids and any(space in hidden for _private, space in _note_rows(session, ids).values()):
         return True
     return holds_private(session, words, spaces_only=True)
+
+
+def say_unchecked(session, body, entry, out) -> None:  # noqa: ANN001
+    """A writing desk save that stays readable says when its words could not be compared (vault shut)."""
+    out.private_unchecked = bool(body.from_desk and body.content is not None and not entry.is_private and unchecked(session))

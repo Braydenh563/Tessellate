@@ -22,10 +22,12 @@ def made(client, session):
     upload = client.post("/media/upload", files={"file": ("p.png", b"\x89PNG\r\n\x1a\n" + b"0" * 40, "image/png")})
     assert upload.status_code < 300, upload.text
     media = session.scalar(select(MediaUpload.id))
-    assert client.post("/library/meta/bulk", json={"kind": "media", "ids": [media], "add": ["old"]}).status_code == 200
+    answer = client.post("/library/meta/bulk", json={"kind": "media", "ids": [media], "add": ["old"]})
+    assert answer.status_code == 200
     with vault.acting_for(token):
         body = {"content": f"secret ![x]({upload.json()['url']})"}
-        assert client.put(f"/entries/{secret}", json=body).status_code == 200
+        answer = client.put(f"/entries/{secret}", json=body)
+        assert answer.status_code == 200
     vault.revoke_all()
     return {"open": open_note, "secret": secret, "media": media}
 

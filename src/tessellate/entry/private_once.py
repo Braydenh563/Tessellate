@@ -79,7 +79,7 @@ def _empties_back(session, models) -> None:  # noqa: ANN001
         table = model.__table__
         for name in database._SEALED_COLUMNS.get(model, ()):  # noqa: SLF001
             column = table.c[name]
-            raw = select(table.c.id, type_coerce(column, Text)).where(column.like(f"{crypto.PREFIX}%"))
+            raw = select(table.c.id, type_coerce(column, Text)).where(column.startswith(crypto.PREFIX, autoescape=True))
             for row_id, value in connection.execute(raw).all():
                 try:
                     opened = crypto.decrypt(vault.key(), value)

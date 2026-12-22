@@ -1,4 +1,6 @@
-"""Second review of the private-copy guards (2026-12-22): a purge gives a reminder its own words back, a private
+"""Source text: the page's halves are asserted as shapes (the runs are browser drives).
+
+Second review of the private-copy guards (2026-12-22): a purge gives a reminder its own words back, a private
 contact's name leaves the database file, words read out of a private note's file start private, a restored folder
 keeps the words, and the writing desk keeps no private words in the browser."""
 
@@ -152,7 +154,7 @@ def test_the_page_can_ask_whether_a_pictures_words_are_private(client, session, 
     ("file", "shape"),
     [
         ("library-ocr-actions.js", "appendSelectionToNote(content, {\n    from: from_file,"),
-        ("selection-popup.js", "const noteId = noteIdOf(at) ?? pictureOf(at);"),
+        ("selection-popup.js", 'const noteId = noteIdOf(at) ?? ((stage?.url || stage?._src || "").split("?")[0] || null);'),
         ("selection-popup.js", 'sourceFields[typeof from === "string" ? "from_file" : "from_note_id"] = from;'),
         ("selection-popup.js", "/kept-words/private-source?url="),
         ("notes-lazy.js", "from: [draftFromNote, draftNoteId, ...draftSources.map((s) => s.id)]"),
@@ -164,7 +166,7 @@ def test_every_way_of_adding_words_to_a_note_names_where_they_came_from(file, sh
 
 
 def test_the_browser_keeps_only_the_words_the_server_judged():
-    """The immediate write is gone (review): a change typed after the last answer was never judged, so it is not
+    """Source text: the page's half, driven in a browser; the server's half is test_desk_locked_words.py. The immediate write is gone (review): a change typed after the last answer was never judged, so it is not
     written. Driven in a browser by hand; these are the shapes that keep it so."""
     desk = (JS / "writing-desk.js").read_text(encoding="utf-8")
     listener = desk[desk.index('document.addEventListener("mm-desk"'):desk.index("function keepDeskIn")]
