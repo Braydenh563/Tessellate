@@ -149,7 +149,7 @@ async function renderContents() {
   }
   if (!shown.length && !shownDocs.length) {
     if (noMatch) {
-      noMatch.textContent = `Nothing in the index matches “${needle}”.`;
+      nounCount.noMatch(noMatch, `Nothing in the index matches “${needle}”`, "contents-filter");
       noMatch.classList.remove("hidden");
     }
     return;

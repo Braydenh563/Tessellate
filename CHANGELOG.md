@@ -12,6 +12,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: a skill that needs a model says so in one quiet button beside Run (it was a boxed notice on each card).
 - Library: on a phone the bar of a selection is one line, its acts as icons with their names kept.
 - Library: an empty tab says so in one place at one height, with its own buttons as the only way in (Boards, Recordings and Contacts showed the toolbar's button as well).
+- Library: the heading counts what is showing ("26 chats", "3 of 20 documents") for a chip, a filter or a search on every tab but Contents; Bookmarks' separate "Showing 3 of 20" line is gone.
+- Library: a search that finds nothing looks the same on every tab, with a button that clears it (four tabs had a grey line, Recordings and Contacts no way out).
+- Library: choosing a chip with the keyboard keeps the focus on it on All, Boards and maps, and Bookmarks (it fell back to the page).
+- Library: a phone's rows on All, Documents, and Boards and maps are 60 to 80px (they were 82 to 102), and a bookmark's name has the row's width.
+- Library: Bookmarks has the Rows and Cards switch of the other tabs (it was a dropdown), one line of chips at every width, and a ⋯ that is always there.
+- Library: a recording's marks are behind their count, and the Bin and Activity notes are a plain line (they looked like a selection's bar).
+- Library: a board has one icon everywhere it is listed.
 - Attach from Library: a video shows a video icon, not a broken picture.
 - Library: a checklist's preview reads as its words ("Passport, Charger" with no "[ ]").
 - Library: Rows on All, Documents, and Boards and maps is one table with the same columns in the same order (it was three layouts, a box round every row); a document's card shows its opening lines at reading size, and phones open every list in rows.

@@ -682,7 +682,6 @@ async function renderBookmarks() {
     if (!liveLinkIds.has(id)) libraryLinksSelection.delete(id);
   }
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
-  nounCount.dock("library-links", bookmarksCache.length, "bookmark");
   //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length);
   LinkShelf.applyView();

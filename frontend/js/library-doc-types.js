@@ -78,9 +78,58 @@
 //: The sub-tab already names the thing, so "Documents" under "Documents" was an echo.
 //: A property of nounCount, not a global of its own (tests/test_global_scope_ratchet.py),
 //: and here, not in prefs.js: only the Library's docks call it (the boot scripts' gzip total).
-nounCount.dock = function (dock, n, one, many = `${one}s`) {
+//: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents".
+nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
-  if (title) title.textContent = n ? nounCount(n, one, many) : `No ${many}`;
+  if (!title) return;
+  if (n >= of) {
+    title.textContent = n ? nounCount(n, one, many) : `No ${many}`;
+    return;
+  }
+  title.textContent = `${n} of ${nounCount(of, one, many)}`;
+  announce(title.textContent, { settle: 600, once: true });
+};
+
+//: **One "nothing matched" for every Library list**: the empty state recipe with
+//: the one way out in it. It was a grey line on four tabs, a block with no way
+//: out on two and the whole recipe on two (design pass 1222).
+//: `field` is the search box to clear; `reset` undoes any other narrowing.
+nounCount.noMatch = function (host, title, field, { line = "Try fewer words, or clear the search.", action = "Clear the search", reset } = {}) {
+  host.classList.add("empty-state");
+  const icon = document.createElement("span");
+  icon.className = "empty-icon";
+  icon.setAttribute("aria-hidden", "true");
+  setLabel(icon, "ph:magnifying-glass");
+  const head = document.createElement("p");
+  head.className = "empty-title";
+  head.textContent = title;
+  const says = document.createElement("p");
+  says.textContent = line;
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "ghost small";
+  setLabel(clear, `ph:x ${action}`);
+  clear.addEventListener("click", () => {
+    const box = $(field);
+    reset?.();
+    box.value = "";
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.focus();
+  });
+  host.replaceChildren(icon, head, says, clear);
+  return host;
+};
+
+//: A chip row is rebuilt when one is chosen, and the button that had the
+//: keyboard went with the old row. Call it before the rebuild; the function it
+//: returns puts the focus on the same chip (`data-chip`) of the new one.
+nounCount.keepChip = function (box) {
+  const was = box.contains(document.activeElement) ? document.activeElement.dataset.chip : undefined;
+  return () => {
+    if (was === undefined) return;
+    const chips = [...box.querySelectorAll("[data-chip]")];
+    (chips.find((c) => c.dataset.chip === was) || chips[0])?.focus({ preventScroll: true });
+  };
 };
 
 //: [{ext, label, line_comment, block_comment, indent, previewable}], server
@@ -404,15 +453,15 @@ const LIBRARY_KINDS = [
   //: rows are what let this view draw and count them as what they are. Same
   //: icons the Boards and maps sub-tab uses, so one thing has one glyph
   //: wherever it appears.
-  { key: "board", icon: "ph:pencil-circle", label: "Boards", subtab: true },
+  { key: "board", icon: "ph:squares-four", label: "Boards", subtab: true },
   { key: "map", icon: "ph:tree-structure", label: "Mind maps", subtab: true },
   //: A Mermaid diagram is a document of the `mmd` type (1546 D5); the server lists it as
   //: its own kind, and it opens in the Documents editor like any document.
   { key: "diagram", icon: "ph:flow-arrow", label: "Diagrams" },
   //: A quiz or flashcard deck Chat keeps (L-chat-285, CHAT_PLAN decision 82): a
   //: marked document, opened by taking it again in Chat.
-  { key: "quiz", icon: "ph:exam", label: "Quizzes" },
-  { key: "deck", icon: "ph:cards", label: "Flashcards" },
+  { key: "quiz", icon: "ph:exam", label: "Quizzes", one: "quiz" },
+  { key: "deck", icon: "ph:cards", label: "Flashcards", one: "flashcard deck", many: "flashcard decks" },
   // Drafts used to be a Library sub-tab of its own. It is a *filter over
   // notes*, not a separate kind of thing, and it only sat up there because
   // this chip row did not exist when it was added, so it moved here, which
@@ -434,9 +483,9 @@ const LIBRARY_KINDS = [
   // _archive()), this app's real archive uses "shelved" specifically so
   // the two are never confused at the code level, even though the words
   // read almost the same to a user.
-  { key: "shelved", icon: "ph:archive", label: "Archived" },
-  { key: "archived", icon: "ph:trash", label: "Bin" },
-  { key: "activity", icon: "ph:scroll", label: "Activity" },
+  { key: "shelved", icon: "ph:archive", label: "Archived", one: "archived item", many: "archived items" },
+  { key: "archived", icon: "ph:trash", label: "Bin", one: "item in the bin", many: "items in the bin" },
+  { key: "activity", icon: "ph:scroll", label: "Activity", one: "action", many: "actions" },
 ];
 
 //: The overview strip. Each tile is a *state worth knowing*, and each one goes
@@ -548,12 +597,20 @@ async function loadLibrary() {
  *  chips never carried is the prose, how much disk the attachments take and
  *  how much writing is in the documents, so that stays, as one quiet line.
  */
-//: The dock's count follows the search: "12 of 238 items", then the total again when it is cleared (L-ui-modernisation-356).
+//: The dock's count follows the chip and the search: "12 of 238 items", "26 chats",
+//: then the total again when both are cleared (L-ui-modernisation-356).
 function libraryDockCount(shown, query) {
-  const title = document.querySelector('.dock[data-dock-name="library"] .dock-identity h2');
-  if (title && libraryEverything) {
-    title.textContent = query ? `${shown} of ${nounCount(libraryEverything, "item")}` : nounCount(libraryEverything, "item");
-  }
+  const kind = LIBRARY_KINDS.find((k) => k.key === libraryKind);
+  const whole = libraryKindCount(kind.key);
+  const many = kind.key === "all" ? "items" : kind.many || kind.label.toLowerCase();
+  const one = kind.key === "all" ? "item" : kind.one || many.replace(/s$/, "");
+  nounCount.dock("library", query ? shown : whole, one, many, whole);
+}
+
+function libraryKindCount(key) {
+  if (key === "all") return libraryEverything;
+  if (key === "meeting") return libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length;
+  return libraryCounts[key] || 0;
 }
 
 function renderLibraryOverview() {
@@ -579,6 +636,7 @@ function renderLibraryOverview() {
 function renderLibraryFilters() {
   const box = $("library-filters");
   if (!box) return;
+  const refocus = nounCount.keepChip(box);
   box.replaceChildren();
   // Not `libraryItems.length`: activity is unconditionally excluded from
   // the "Everything" view itself (see renderLibrary()'s own comment on
@@ -588,17 +646,9 @@ function renderLibraryFilters() {
     (sum, [key, n]) => sum + (key === "activity" || key === "draft" || key === "highlight" ? 0 : n),
     0,
   );
+  libraryEverything = everything;
   for (const kind of LIBRARY_KINDS) {
-    const count =
-      kind.key === "all"
-        ? everything
-        : kind.key === "meeting"
-          ? libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length
-          : libraryCounts[kind.key] || 0;
-    if (kind.key === "all") {
-      libraryEverything = count;
-      nounCount.dock("library", count, "item");
-    }
+    const count = libraryKindCount(kind.key);
     const button = document.createElement("button");
     button.type = "button";
     button.className =
@@ -606,7 +656,7 @@ function renderLibraryFilters() {
     button.setAttribute("aria-pressed", String(libraryKind === kind.key));
     //: What the Recycle bin row in Tools and features rings (`recycle-bin`
     //: in app.js's REVEAL_TARGETS).
-    button.dataset.kind = kind.key;
+    button.dataset.kind = button.dataset.chip = kind.key;
     // Reported live: "can the activity button be moved somewhere better", 
     // it isn't a *kind of thing you made* the way the ten chips before it
     // are (it is excluded from "Everything"'s own count above for exactly
@@ -663,6 +713,7 @@ function renderLibraryFilters() {
     });
     box.appendChild(button);
   }
+  refocus();
 }
 
 //: "Custom order" (obj-order.js, lazy): the order a drag or Alt+Arrow left. Until

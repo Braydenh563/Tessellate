@@ -259,7 +259,6 @@ function filterLibraryImagesGallery() {
   // search box.
   const ofKind = filterLibraryImagesGallery.ofKind();
   renderLibraryImageOrigins();
-  nounCount.dock("library-media", ofKind.length, libraryMediaKind === "files" ? "file" : "image");
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
@@ -276,6 +275,8 @@ function filterLibraryImagesGallery() {
   //: lightbox's own "N of M" and its prev/next, which index into the array
   //: this function hands them.
   const images = [...matched].sort(LIBRARY_MEDIA_SORTS[libraryMediaSort()]);
+  const noun = libraryMediaKind === "files" ? "file" : "image";
+  nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
   if (!ofKind.length) {
     empty?.classList.remove("hidden");
@@ -284,6 +285,7 @@ function filterLibraryImagesGallery() {
   }
   empty?.classList.add("hidden");
   noMatch?.classList.toggle("hidden", images.length > 0);
+  if (noMatch && !images.length) nounCount.noMatch(noMatch, `No ${noun}s match \u201C${query}\u201D`, "library-images-search");
   for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
 }
 

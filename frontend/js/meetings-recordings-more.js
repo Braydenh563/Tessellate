@@ -20,7 +20,7 @@
     const toggle = smallButton("ph:caret-down Transcript", "Show the transcript; a line plays from its moment", () => flip(toggle.getAttribute("aria-expanded") !== "true"));
     //: A mark opens it on its line (`recordingShowLine`).
     toggle.recordingOpen = () => flip(true);
-    toggle.classList.add("recording-transcript-toggle");
+    toggle.classList.add("recording-fold", "recording-transcript-toggle");
     toggle.setAttribute("aria-expanded", "false");
     return [toggle, list];
   }

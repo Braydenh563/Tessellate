@@ -18025,18 +18025,6 @@ input[type="color"].wb-mixed {
     background: none;
   }
 }
-/* Disjoint from `:is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark)` (boot, 07): the
-   actions strip is a `.row.bookmark-actions` and never an icon or mark, so no boot rule competes. */
-@media (hover: hover) {
-  .bookmark-row > .bookmark-actions {
-    opacity: 0;
-    transition: opacity var(--ui-fast) var(--ease-out);
-  }
-  .bookmark-row:is(:hover, :focus-within) > .bookmark-actions,
-  .bookmark-row > .bookmark-actions:has([aria-expanded="true"]) {
-    opacity: 1;
-  }
-}
 .doc-sidebar .doc-head-more {
   display: none;
 }
@@ -19320,15 +19308,24 @@ input[type="color"].wb-mixed {
   .library-list .menu-wrap.library-card-menu,
   #library-docs-list:not(.library-docs-cards) .menu-wrap.doc-list-menu {
     grid-column: 4;
-    align-self: start;
+    grid-row: 1 / 4;
+    align-self: center;
   }
 }
 
+/* The title keeps a finger's height and lies over the line under it, which is not a control, so a row is as tall as its
+   words. The tick and the menu sit beside the whole row, as they do on Files and Bookmarks. */
 @media (max-width: 819.98px) and (hover: none) {
+  .library-list .library-card-title,
+  #library-docs-list:not(.library-docs-cards) .doc-list-title {
+    z-index: 1;
+    margin-block: calc((1.4em - var(--target-min)) / 2);
+  }
   .library-list .library-card-tick,
-  #library-docs-list:not(.library-docs-cards) .doc-list-tick {
+  #library-docs-list:not(.library-docs-cards) .doc-list-top {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / 4;
+    align-self: center;
     justify-self: center;
     margin: 0;
   }
@@ -19449,7 +19446,7 @@ input[type="color"].wb-mixed {
 
 .library-file-rows > .library-image-tile {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 6fr) 7rem 6.5rem auto;
+  grid-template-columns: 2rem minmax(0, 5fr) minmax(0, 6fr) 7rem 6.5rem auto;
   align-items: center;
   column-gap: var(--space-4);
   padding: var(--space-3);
@@ -19470,8 +19467,8 @@ input[type="color"].wb-mixed {
 .library-file-rows .library-file-thumb {
   grid-column: 1;
   grid-row: 1 / 3;
-  inline-size: 3rem;
-  block-size: 3.75rem;
+  inline-size: 2rem;
+  block-size: 2.5rem;
   border: 1px solid var(--divider);
   border-radius: var(--radius-sm);
   color: var(--muted);
@@ -19555,16 +19552,16 @@ input[type="color"].wb-mixed {
 }
 
 @media (hover: hover) {
-  /* Over the middle of the thumbnail (3rem wide), not hanging off its corner. */
+  /* Over the middle of the thumbnail (2rem wide), not hanging off its corner. */
   .library-file-rows .library-tile-tick {
-    inset: 50% auto auto calc(var(--space-3) + 1.5rem);
+    inset: 50% auto auto calc(var(--space-3) + 1rem);
     translate: -50% -50%;
   }
 }
 
 @media (max-width: 819.98px) {
   .library-file-rows > .library-image-tile {
-    grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+    grid-template-columns: 2rem minmax(0, 1fr) auto auto;
     column-gap: var(--space-3);
     padding: var(--space-3) var(--space-1);
   }
@@ -19615,6 +19612,62 @@ input[type="color"].wb-mixed {
 
   .contents-heading {
     min-block-size: var(--target-min);
+  }
+
+  /* The chip stays small; what a finger can press reaches past it. */
+  .skill-card-facts > .skill-fact-toggle {
+    position: relative;
+  }
+  .skill-card-facts > .skill-fact-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    block-size: var(--target-min);
+    translate: 0 -50%;
+  }
+}
+
+/* On a phone the site's mark heads the facts, as a kind's mark does on All, and the name has the width. */
+@media (max-width: 599.98px) and (hover: none) {
+  .bookmark-list:not(.is-cards) .bookmark-row {
+    grid-template-columns: 1.75rem auto minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    row-gap: 0;
+    padding: var(--space-3) var(--space-1);
+  }
+  .bookmark-list:not(.is-cards) .bookmark-row > .doc-list-tick {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    justify-self: center;
+  }
+  .bookmark-list:not(.is-cards) .bookmark-main {
+    display: contents;
+  }
+  .bookmark-list:not(.is-cards) .bookmark-main > * {
+    grid-column: 2 / 4;
+  }
+  .bookmark-list:not(.is-cards) .bookmark-main > .bookmark-title {
+    z-index: 1;
+    grid-row: 1;
+  }
+  .bookmark-list:not(.is-cards) .bookmark-row > .bookmark-mark {
+    grid-column: 2;
+    grid-row: 2;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background: none;
+  }
+  .bookmark-list:not(.is-cards) .bookmark-row:not(.is-read) > .bookmark-mark::after {
+    top: calc(var(--space-1) * -1);
+    right: calc(var(--space-1) * -1);
+  }
+  .bookmark-list:not(.is-cards) .bookmark-main > .bookmark-meta {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .bookmark-list:not(.is-cards) .bookmark-row > .bookmark-actions {
+    grid-column: 4;
+    grid-row: 1 / 3;
   }
 }
 
@@ -19718,4 +19771,29 @@ input[type="color"].wb-mixed {
   .split-button.dock-fab .split-button-caret {
     border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
   }
+}
+
+/* What the Bin and the Activity record are, with their one act: a quiet line, not a selection's bar. */
+.library-kindline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-start: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.library-kindline > button {
+  flex: none;
+  margin: 0;
+}
+
+/* The folders are one row that scrolls, as every other chip row is. */
+#bookmark-group-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+#bookmark-group-chips > * {
+  flex: none;
 }

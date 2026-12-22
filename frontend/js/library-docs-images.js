@@ -246,7 +246,7 @@ async function renderLibraryDocuments() {
   //: Every document, before any filter or page: the first reorder stores this (obj-reorder.js).
   if (!needle) {
     libraryDocsAll = docs;
-    nounCount.dock("library-docs", scrolled ? libraryDocsScroll.total : docs.length, "document");
+    if (!scrolled) libraryDocsScroll.total = docs.length;
   } else if (!libraryDocsAll.length) seedLibraryDocsAll();
 
   //: The property filter's options come from what the *search* left, so the
@@ -257,6 +257,7 @@ async function renderLibraryDocuments() {
   renderLibraryDocsPropertyFilter(docs);
   const propertyFiltered = Boolean(libraryDocsProperty);
   if (propertyFiltered) docs = docs.filter(libraryDocsMatchesProperty);
+  nounCount.dock("library-docs", scrolled ? libraryDocsScroll.total : docs.length, "document", undefined, libraryDocsScroll.total || docs.length);
 
   // A reload can drop a document that was ticked (deleted, or filtered out
   // by a new search) - drop it from the selection too, or the bar's count
@@ -282,7 +283,11 @@ async function renderLibraryDocuments() {
     const parts = [];
     if (needle) parts.push(`match \u201C${needle}\u201D`);
     if (propertyFiltered) parts.push(`have ${key} set to \u201C${value}\u201D`);
-    noMatch.textContent = `No documents ${parts.join(" and ")}.`;
+    nounCount.noMatch(noMatch, `No documents ${parts.join(" and ")}`, "library-docs-search", propertyFiltered ? {
+      line: "Nothing fits the search and the property together.",
+      action: "Clear search and property",
+      reset: () => { libraryDocsProperty = ""; },
+    } : {});
   }
 
   // Sliced after the selection-cleanup above (which has to see every live
@@ -556,7 +561,6 @@ const LIBRARY_MEDIA_COPY = {
     emptyBody: "Paste, drop, or attach one to a note and it shows up here.",
     search: "Search filenames, captions and text found in images…",
     searchName: "Search the images",
-    noMatch: "No images match your search.",
   },
   files: {
     title: "Files",
@@ -566,7 +570,6 @@ const LIBRARY_MEDIA_COPY = {
       "Drop a PDF or a document into a note, or use Upload above, and it shows up here.",
     search: "Search filenames and text found in files…",
     searchName: "Search the files",
-    noMatch: "No files match your search.",
   },
 };
 
@@ -591,8 +594,6 @@ function setLibraryMediaKind(kind) {
     search.placeholder = copy.search;
     search.setAttribute("aria-label", copy.searchName);
   }
-  const noMatch = $("library-images-no-match");
-  if (noMatch) noMatch.textContent = copy.noMatch;
   // The upload button offers what this sub-tab is *for*. It still accepts
   // both: a person who picks a PDF on the Images tab gets the PDF, it just
   // appears under Files: because refusing a file the app can store would be

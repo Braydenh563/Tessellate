@@ -2574,18 +2574,11 @@ button:not(.ghost) > .spinner {
 .bookmark-row:not(.is-read) .bookmark-title {
   font-weight: 600;
 }
-.bookmark-count {
-  margin: 0 0 var(--space-2);
-}
-.bookmark-count:empty {
-  display: none;
-}
 .bookmark-row.is-open {
   background: var(--surface-2);
   border-color: var(--divider);
 }
 .bookmark-group-chips {
-  flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }

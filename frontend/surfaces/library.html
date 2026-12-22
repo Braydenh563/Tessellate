@@ -109,19 +109,15 @@
   bin's own controls when you are looking at the bin, and the bulk
   actions when something is selected. A management screen that shows
   every control it *could* offer is a toolbar you have to read. -->
-          <div id="library-binbar" class="library-contextbar hidden">
-            <span class="muted" id="library-bin-note"></span>
-            <span class="library-contextbar-end">
-              <button id="library-bin-empty" class="ghost small" type="button"
-                title="Permanently delete everything in the bin"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Empty the bin</button>
-            </span>
+          <div id="library-binbar" class="library-kindline muted hidden">
+            <span id="library-bin-note"></span>
+            <button id="library-bin-empty" class="ghost small" type="button"
+              title="Permanently delete everything in the bin"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Empty the bin</button>
           </div>
-          <div id="library-activitybar" class="library-contextbar hidden">
-            <span class="muted">Everything you and Atlas did. Export it to hand over.</span>
-            <span class="library-contextbar-end">
-              <button id="library-activity-export" class="ghost small" type="button"
-                title="Export the activity log" aria-description="Save the activity log as a spreadsheet: when, who, what, which item"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Export activity</button>
-            </span>
+          <div id="library-activitybar" class="library-kindline muted hidden">
+            <span>Everything you and Atlas did. Export it to hand over.</span>
+            <button id="library-activity-export" class="ghost small" type="button"
+              title="Export the activity log" aria-description="Save the activity log as a spreadsheet: when, who, what, which item"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Export activity</button>
           </div>
         <!-- The items sit in the dock's own card, as on every other sub-tab (L-ui-modernisation-543). -->
         <div id="library-selectbar" class="library-contextbar selectbar hidden" role="group"
@@ -305,7 +301,7 @@
           <p>A document is a longer piece of writing with its own editor, outline and history.</p>
           <button class="ghost small" type="button" data-empty-action="new-document"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New document</button>
         </div>
-        <p id="library-docs-no-match" class="muted hidden"></p>
+        <div id="library-docs-no-match" class="empty-state hidden"></div>
       </section>
     </div>
 
@@ -518,7 +514,7 @@
             <button class="ghost small" type="button" id="library-boards-new-map"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> New mind map</button>
           </span>
         </div>
-        <p id="library-boards-no-match" class="muted hidden"></p>
+        <div id="library-boards-no-match" class="empty-state hidden"></div>
       </section>
     </div>
     <div id="wb-canvas-view" class="hidden">
@@ -2691,7 +2687,7 @@
         <p id="library-media-empty-body">Paste, drop, or attach one to a note and it shows up here.</p>
         <button class="ghost small" type="button" data-empty-action="upload"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
       </div>
-      <p id="library-images-no-match" class="muted hidden">Nothing here matches your search.</p>
+      <div id="library-images-no-match" class="empty-state hidden"></div>
     </section>
   </div>
 
@@ -2730,10 +2726,10 @@
             <option value="za">Title Z → A</option>
             <option value="site">By site</option>
           </select>
-          <select id="bookmark-view" aria-label="View bookmarks as" title="Show the bookmarks as a list or as cards">
-            <option value="list">List</option>
-            <option value="cards">Cards</option>
-          </select>
+          <div class="seg seg-compact library-view" id="bookmark-view" role="group" aria-label="How to show bookmarks">
+            <button class="icon-only" data-view="list" type="button" title="Rows" aria-label="Rows"><i class="ph ph-rows" aria-hidden="true"></i></button>
+            <button class="icon-only" data-view="cards" type="button" title="Cards" aria-label="Cards"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
+          </div>
         </div>
         <div class="dock-actions">
           <div class="help-body hidden" id="bookmark-help" role="dialog" aria-label="About bookmarks">
@@ -2783,7 +2779,6 @@
       </form>
       <div id="bookmark-group-chips" class="row bookmark-group-chips edge-fade scroll-row" role="group" aria-label="Filter bookmarks"></div>
       <div id="bookmark-folder-bar" class="row bookmark-folder-bar hidden"></div>
-      <p id="bookmark-count" class="muted text-xs bookmark-count" role="status" aria-live="polite"></p>
       <div id="bookmark-list" class="bookmark-list"></div>
       <div id="bookmark-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-link ph-lead" aria-hidden="true"></i></span>
@@ -2943,7 +2938,7 @@
       <p id="contents-summary" class="muted text-xs contents-summary" role="status" aria-live="polite"></p>
       <p id="contents-hint" class="muted contents-folder-hint hidden"></p>
       <div id="contents-outline" class="contents-outline" role="tree" aria-label="Notebook index"></div>
-      <p id="contents-no-match" class="muted hidden"></p>
+      <div id="contents-no-match" class="empty-state hidden"></div>
       <div id="contents-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">Nothing to outline yet</p>
