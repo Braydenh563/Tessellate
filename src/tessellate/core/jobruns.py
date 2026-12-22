@@ -104,7 +104,7 @@ WATCH_ONLY_KINDS: dict[str, str] = {
 #: (`ai-call`, `model-info`). Everything else is "background". The server says
 #: it on every running and finished row so the panel, the Tasks history fold and
 #: the bell read one field and keep no list of their own.
-USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run"})
+USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run", "code-run"})
 
 
 def lane_of(kind: str) -> str:

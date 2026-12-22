@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10472, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33164, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10472, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33165, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10472)
 
@@ -40822,7 +40822,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33164)
+## Tests (33165)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41606,7 +41606,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_lows_2129.py | 5 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_audit_1222.py | 6 |
+| tests/test_code_panel_audit_1222.py | 7 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
 | tests/test_code_split_l232.py | 3 |

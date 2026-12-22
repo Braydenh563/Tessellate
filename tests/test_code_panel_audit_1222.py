@@ -14,6 +14,7 @@ import subprocess
 from pathlib import Path
 
 from tessellate.api import run_sandbox
+from tessellate.core import jobruns
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,3 +117,9 @@ def test_run_runs_the_program_when_the_file_also_holds_a_test():
     """Run switched to test mode on any test in the file, so the program never ran."""
     done = subprocess.run(["node", "-e", MIXED, str(ROOT / "frontend" / "js")], capture_output=True, text=True, check=True)
     assert json.loads(done.stdout) == [[True, False], [False, True], [False, False], [True, False], True, False, True, ["total"]]
+
+
+def test_a_run_on_screen_does_not_open_activity_and_a_preview_is_not_a_job():
+    """A run opened Activity over the file list, and an HTML preview counted as "1 running"."""
+    assert jobruns.lane_of("code-run") == "user"
+    assert "if (!prepared.shows || prepared.debug) docRunJobArm(id);" in frontend_text("documents-code.js")
