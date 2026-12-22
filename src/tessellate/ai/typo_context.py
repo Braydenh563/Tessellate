@@ -59,11 +59,14 @@ GIVEN: ContextVar[frozenset[str]] = ContextVar("given_words", default=frozenset(
 
 
 def note_words(notes: Iterable[dict] | None) -> frozenset:
-    """The words of the notes the question is asked of, lower case."""
+    """The words of the notes the question is asked of, lower case. A two-letter one counts ("jr") unless it is a small
+    word struck backwards ("ot")."""
+    from tessellate.ai.spelling import KNOWN_SHORT
+
     found: set[str] = set()
     for note in notes or []:
-        found.update(re.findall(r"[^\W\d_]{3,}", f"{note.get('title') or ''} {note.get('content') or ''}".lower()))
-    return frozenset(found)
+        found.update(re.findall(r"[^\W\d_]{2,}", f"{note.get('title') or ''} {note.get('content') or ''}".lower()))
+    return frozenset(w for w in found if len(w) > 2 or w in KNOWN_SHORT or w[::-1] not in KNOWN_SHORT)
 
 
 def _grow(own: dict[str, float], words: Iterable[str], weight: float) -> None:
@@ -73,7 +76,7 @@ def _grow(own: dict[str, float], words: Iterable[str], weight: float) -> None:
 
 
 def of_notes(notes: Iterable[dict] | None, names: Iterable[str] = (), previous: str = "", lists: Iterable[str] = (), history: Iterable[dict] = ()) -> Context:
-    """The context of a question asked of `notes`: titles, tags, categories, people and list names are the
+    """The context of a question asked of `notes`, whose words no repair changes: titles, tags, categories, people and list names are the
     notebook's own words (strong), the rest of the text is its topic (weak)."""
     own: dict[str, float] = {}
     pairs: set[tuple[str, str]] = set()
@@ -89,7 +92,7 @@ def of_notes(notes: Iterable[dict] | None, names: Iterable[str] = (), previous: 
     #: The turn before: what it asked and what it answered.
     last = list(history)[-1:] or [{}]
     said = f"{previous} {last[0].get('question') or ''}"
-    return Context(own, frozenset(_WORD.findall(said.lower())), frozenset(pairs))
+    return Context(own, frozenset(_WORD.findall(said.lower())), frozenset(pairs), note_words(notes))
 
 
 class Cues(NamedTuple):

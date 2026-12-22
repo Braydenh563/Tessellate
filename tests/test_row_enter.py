@@ -15,7 +15,7 @@ def test_the_list_remembers_what_was_on_screen_and_marks_new_cards():
     render = render[: render.index("list.replaceChildren();")]
     assert "rowEnterIds = new Set(" in render and "rowEnterTimer" in render
     card = code[code.index("function entryItem("):]
-    card = card[:600]
+    card = card[: card.index("\n}\n")]
     assert "rowEnterIds" in card and '"row-enter"' in card
 
 

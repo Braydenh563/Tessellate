@@ -6,7 +6,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from collections import Counter
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -67,16 +66,10 @@ _TOPICS_CACHE: dict[tuple, tuple[bytes, str]] = {}
 _TOPICS_CACHE_MAX = 8
 
 
-#: A word a topic's keywords say more often than this is said once in the slim index: "companion" stood 45 times
-#: in one entry, a tenth of its topic's bytes each. The search matches words, so none is lost.
-_SAID_OFTEN = 5
-
-
 def _said_once(find: str) -> str:
-    words = find.split()
-    often = {w for w, n in Counter(words).items() if n > _SAID_OFTEN and len(w) > 3}
-    seen: set[str] = set()
-    return " ".join(w for w in words if w not in often or not (w in seen or seen.add(w)))
+    """A topic's keywords with each word once: "companion" stood 45 times in one entry. The search matches words, so
+    none is lost, and the index is a tenth smaller."""
+    return " ".join(dict.fromkeys(find.split()))
 
 
 def _slim(topic: dict) -> dict:

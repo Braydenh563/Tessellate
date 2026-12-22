@@ -29,12 +29,7 @@ function recordBrowserLog(level, parts) {
   browserLogs.push(record);
   if (browserLogs.length > MAX_BROWSER_LOGS) browserLogs.shift();
 
-  // Live-push into the Logs page if it is currently open.
-  // `logRecords`, `logScreenOpen`, `sortLogRecords`, `renderActiveLogView`,
-  // `scrollLogToBottom` and `bumpLogErrorBadge` all live in settings.js now
-  // (§88.3 item 4; previously later in this same file), which loads after
-  // this one: so any `console.*` call during app.js's own early boot,
-  // before settings.js has run, skips the live push rather than throwing.
+  // Live-push into the Logs page if it is currently open. `logRecords`, `logScreenOpen`, `sortLogRecords`, `renderActiveLogView`, `scrollLogToBottom` and `bumpLogErrorBadge` all live in settings.js now (§88.3 item 4; previously later in this same file), which loads after this one: so any `console.*` call during app.js's own early boot, before settings.js has run, skips the live push rather than throwing.
   if (typeof logRecords !== "undefined" && typeof logScreenOpen !== "undefined") {
     logRecords.push({ ...record, source: "browser", logger: "browser", key: `b-live-${Math.random()}` });
     //: The four are settings.js's, beside `logRecords`.
@@ -64,12 +59,7 @@ for (const level of ["log", "info", "warn", "error"]) {
     original(...parts);
   };
 }
-//: "ResizeObserver loop completed with undelivered notifications" is the
-//: browser saying it delayed a resize callback one frame, not an
-//: exception (no `e.error`, nothing thrown): logged as ERROR it filled the
-//: owner's console from the Library's Files view (release, 2026-09-27).
-//: The observer behind it is in the carry-over list; this only stops the
-//: notice being reported as a failure.
+//: "ResizeObserver loop completed with undelivered notifications" is the browser saying it delayed a resize callback one frame, not an exception (no `e.error`, nothing thrown): logged as ERROR it filled the owner's console from the Library's Files view (release, 2026-09-27). The observer behind it is in the carry-over list; this only stops the notice being reported as a failure.
 const BENIGN_BROWSER_NOTICE = /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/;
 window.addEventListener("error", (e) =>
   BENIGN_BROWSER_NOTICE.test(e.message || "") || !e.filename ? undefined :
@@ -92,13 +82,7 @@ let allEntries = []; // latest GET /entries result, newest first
 // Whether that has ever come back. An empty notebook and a notebook that
 // has not loaded yet look identical from `allEntries.length` alone.
 let entriesEverLoaded = false;
-// Bumped by every loadEntries() call, checked by its own background page
-// fetches before they touch allEntries, the same "stale response" guard
-// loadOnboardingDiagnostics uses. loadEntries can page in the background for
-// a large notebook (see ENTRIES_PAGE_SIZE below), and loadEntries can also
-// be called again mid-page-load (saving a note, deleting a category), a
-// slow page from the *first* call landing after a second call already
-// replaced allEntries would silently splice stale/duplicate rows back in.
+// Bumped by every loadEntries() call, checked by its own background page fetches before they touch allEntries, the same "stale response" guard loadOnboardingDiagnostics uses. loadEntries can page in the background for a large notebook (see ENTRIES_PAGE_SIZE below), and loadEntries can also be called again mid-page-load (saving a note, deleting a category), a slow page from the *first* call landing after a second call already replaced allEntries would silently splice stale/duplicate rows back in.
 let _entriesLoadGeneration = 0;
 let activeCategory = null; // sidebar filter; null = All
 // A second, orthogonal sidebar filter (not a category): asked for
@@ -107,22 +91,7 @@ let activeCategory = null; // sidebar filter; null = All
 // exclusive with activeCategory: picking one clears the other, same as
 // switching categories already does.
 let draftsOnly = false;
-// **Favourites, as a third sidebar filter over a flag that already existed.**
-// Asked for: "there should be a favourites folder or side parallel category
-// that isnt an actual category but could be treated as one if toggled?? for
-// notes??"
-//
-// Built on `entry.pinned` rather than on a new "starred" column, and that is
-// the whole design decision. `pinned` is already per-note, already persisted,
-// already toggled from a note's own chip, and already searchable as
-// `is:pinned`, a second boolean meaning almost the same thing would be two
-// half-used flags and two places to star something, which is exactly the
-// "everything is different from everything else" this round is undoing. What
-// was missing was never the data; it was the *place*: a row in the sidebar you
-// can click, alongside the categories, the way Drafts already is.
-//
-// So `pinned` keeps its sort meaning (float to the top) and gains a collection
-// meaning (a group you can go to). The same note is in both readings.
+// **Favourites, as a third sidebar filter over a flag that already existed.** Asked for: "there should be a favourites folder or side parallel category that isnt an actual category but could be treated as one if toggled?? for notes??" Built on `entry.pinned` rather than on a new "starred" column, and that is the whole design decision. `pinned` is already per-note, already persisted, already toggled from a note's own chip, and already searchable as `is:pinned`, a second boolean meaning almost the same thing would be two half-used flags and two places to star something, which is exactly the "everything is different from everything else" this round is undoing. What was missing was never the data; it was the *place*: a row in the sidebar you can click, alongside the categories, the way Drafts already is. So `pinned` keeps its sort meaning (float to the top) and gains a collection meaning (a group you can go to). The same note is in both readings.
 let favouritesOnly = false;
 let linkSource = null; // entry id waiting for its link partner
 //: Set by the "No tags yet" chip: the next edit form for this id opens with
@@ -134,23 +103,13 @@ let inlineAction = null; // {id, kind: "context"|"continue"} open on a card
 let busyEntryId = null; // entry the AI is currently working on (spinner shown)
 let flashConfidenceId = null; // entry whose filing a re-read just changed (flash once)
 let noteSearch = ""; // Notes-tab text filter (Wave J)
-// Why each note is in the filtered list, keyed by id: `{explain, scores}` from
-// `GET /search` (the retrieval engine, Brief 11). The list itself is still
-// filtered here in the browser, which is what keeps typing instant; this is
-// the *explanation* the browser cannot produce, because two of the three
-// signals (meaning, and distance over the links) only exist on the server.
-// Cleared whenever the box is, so a stale reason can never outlive its query.
+// Why each note is in the filtered list, keyed by id: `{explain, scores}` from `GET /search` (the retrieval engine, Brief 11). The list itself is still filtered here in the browser, which is what keeps typing instant; this is the *explanation* the browser cannot produce, because two of the three signals (meaning, and distance over the links) only exist on the server. Cleared whenever the box is, so a stale reason can never outlive its query.
 const noteSearchWhy = new Map();
 //: UX-04: /search's typo correction for the Notes box.
 let noteSearchCorrection = null;
 let noteSearchCorrectionShown = false;
 let noteSort = "newest"; // newest | oldest | az | most-used (Wave J)
-// BACKLOG §77 item 1. "all" (the default) keeps the existing continuous
-// scroll (§86's renderIncrementally) untouched; a numeric size switches
-// renderEntries to a single flat page of that many notes instead. Persisted
-// the same way graph-gravity/graph-spread are, a plain localStorage read at
-// declaration time, not the async preferences endpoint, since this is a
-// display choice with no reason to round-trip the server.
+// BACKLOG §77 item 1. "all" (the default) keeps the existing continuous scroll (§86's renderIncrementally) untouched; a numeric size switches renderEntries to a single flat page of that many notes instead. Persisted the same way graph-gravity/graph-spread are, a plain localStorage read at declaration time, not the async preferences endpoint, since this is a display choice with no reason to round-trip the server.
 let notesPageSize = localStorage.getItem("notes-page-size") || "all";
 let notesCurrentPage = 1;
 
@@ -168,13 +127,7 @@ function authToken() {
 // resource load never sends X-Auth-Token, so each was a silent 401 on a locked
 // notebook. `require_unlock_media` takes the media cookie for those two prefixes
 // only; `mediaSrc` stays the one door every such URL goes through.
-//: **Declared up here, and the reason is the `SPACE_ALL` story below.** A
-//: `const` is in the temporal dead zone until its own line runs, and
-//: `mediaSrc` is called during boot, long before the capture composer's own
-//: section of this file is reached. Left where they logically belong (beside
-//: `handleFileUpload`), the very first render would throw
-//: `ReferenceError: Cannot access 'STAGED_URL_PREFIX' before initialization`,
-//: which `node --check` cannot see because the file is syntactically perfect.
+//: **Declared up here, and the reason is the `SPACE_ALL` story below.** A `const` is in the temporal dead zone until its own line runs, and `mediaSrc` is called during boot, long before the capture composer's own section of this file is reached. Left where they logically belong (beside `handleFileUpload`), the very first render would throw `ReferenceError: Cannot access 'STAGED_URL_PREFIX' before initialization`, which `node --check` cannot see because the file is syntactically perfect.
 const STAGED_URL_PREFIX = "staged:";
 
 //: Images waiting for a note to exist, the bytes stay in the browser until
@@ -228,34 +181,16 @@ function mediaSrc(url) {
   if (typeof url === "string" && url.startsWith(STAGED_URL_PREFIX)) {
     return stagedImageByUrl(url)?.objectUrl || url;
   }
-  //: **No credential goes in the URL** (WORLD_CLASS_PLAN §12, S1). This used
-  //: to append the session token as a query parameter, which put the key to
-  //: the whole notebook into history, the server's access log and any note an
-  //: image address was pasted into. The media cookie the server sets at
-  //: unlock (`MEDIA_COOKIE`, routes_auth.py) rides along on these loads by
-  //: itself, opens `/media` and `/files` only, and no script can read it;
-  //: `refreshMediaSession` (shell-reminders.js) re-asks for it when a token is restored.
+  //: **No credential goes in the URL** (WORLD_CLASS_PLAN §12, S1). This used to append the session token as a query parameter, which put the key to the whole notebook into history, the server's access log and any note an image address was pasted into. The media cookie the server sets at unlock (`MEDIA_COOKIE`, routes_auth.py) rides along on these loads by itself, opens `/media` and `/files` only, and no script can read it; `refreshMediaSession` (shell-reminders.js) re-asks for it when a token is restored.
   return url;
 }
 
-//: The media cookie for a token this tab already holds: called on the boot
-//: path before anything renders a picture, because a profile that kept the
-//: token in localStorage may have lost its cookies (cleared site data, a
-//: browser that drops them on exit). Unlock, setup and a password change set
-//: the cookie in their own responses, so they never need this. Never throws:
-//: a failure here is a broken picture, not a broken boot, and the first
-//: locked request will show the lock screen anyway if the token is stale.
+//: The media cookie for a token this tab already holds: called on the boot path before anything renders a picture, because a profile that kept the token in localStorage may have lost its cookies (cleared site data, a browser that drops them on exit). Unlock, setup and a password change set the cookie in their own responses, so they never need this. Never throws: a failure here is a broken picture, not a broken boot, and the first locked request will show the lock screen anyway if the token is stale.
 
 // A page-load-order bug lived here: this was declared down in the spaces section (appended at the end of the file), and `api()`, called from `initAuth()` at module load, long before that point in the script runs, reads it via `activeSpaceId()` on every request's headers below. A `const` is in the temporal dead zone until its own declaration executes, so the very first request the app ever made threw `ReferenceError: Cannot access 'SPACE_ALL' before initialization`, caught by api()'s own try/catch and surfaced only as "Can't reach the Tessellate server", the lock screen never appeared, with no console error and no failed network request, because the fetch was never reached. `node --check` cannot catch this: the file is syntactically valid, only wrong in execution order. Declared here, before `api()` is ever callable, so this cannot happen again regardless of what gets appended below.
 const SPACE_ALL = "all";
 
-//: Here and not with the spaces code: `api()` calls it on every request, and
-//: the first one is made at load, before spaces-find.js (a later classic
-//: script) has run ("activeSpaceId is not defined" on GET /health). prefs.js
-//: also loads after this file, so its absence reads as the default space.
-//: The space THIS window shows (`api.space`, read once from the pref, set by space-swap.js),
-//: not the pref itself: another window's switch writes the pref, and this window's open
-//: work must go on reaching its own space until it has heard and swapped (spaces-find.js).
+//: Here and not with the spaces code: `api()` calls it on every request, and the first one is made at load, before spaces-find.js (a later classic script) has run ("activeSpaceId is not defined" on GET /health). prefs.js also loads after this file, so its absence reads as the default space. The space THIS window shows (`api.space`, read once from the pref, set by space-swap.js), not the pref itself: another window's switch writes the pref, and this window's open work must go on reaching its own space until it has heard and swapped (spaces-find.js).
 function activeSpaceId() {
   if (typeof prefs === "undefined") return SPACE_ALL;
   return (api.space ??= prefs.get("spaceId", null) || SPACE_ALL);
@@ -316,13 +251,7 @@ async function api(path, options = {}) {
         `[Network] ${fetchOptions.method || 'GET'} ${path}: ${networkErr.message}`
       ]);
     }
-    //: **The backend is not there to answer, not just this one request.**
-    //: A `TimeoutError` is a slow answer (see the comment above), not proof
-    //: the server is down, so it does not raise the banner; every other
-    //: `fetch()` throw here (connection refused, DNS failure, offline) does.
-    //: `noteServerDown` (status.js) is idempotent, so the dozen requests a
-    //: busy tab fires while the server is stopped raise one banner, not
-    //: twelve.
+    //: **The backend is not there to answer, not just this one request.** A `TimeoutError` is a slow answer (see the comment above), not proof the server is down, so it does not raise the banner; every other `fetch()` throw here (connection refused, DNS failure, offline) does. `noteServerDown` (status.js) is idempotent, so the dozen requests a busy tab fires while the server is stopped raise one banner, not twelve.
     if (networkErr?.name !== "AbortError" && networkErr?.name !== "TimeoutError") {
       noteServerDown();
     }
@@ -350,31 +279,13 @@ async function api(path, options = {}) {
     //: the server restarted) got "Locked" in a toast with no lock screen.
     if (!silent || fetchOptions.method) showLockScreen(false); // token expired (e.g. app restarted)
     const locked = new Error("Locked");
-    // Marked, so `startApp()`'s bootstrap loop can tell "the session expired"
-    // apart from "this one endpoint failed". Reported: *"before signing in, a
-    // popup shows a message saying failed to load entries"*, a stale token
-    // in localStorage (server restarted since the last visit) makes `startApp`
-    // fire a dozen requests in parallel before the user has unlocked
-    // anything, every one of them hits this 401, and every one of them used
-    // to toast its own "Couldn't load X: Locked" on top of the lock screen
-    // that had already, correctly, just appeared. One state: not logged in
+    // Marked, so `startApp()`'s bootstrap loop can tell "the session expired" apart from "this one endpoint failed". Reported: *"before signing in, a popup shows a message saying failed to load entries"*, a stale token in localStorage (server restarted since the last visit) makes `startApp` fire a dozen requests in parallel before the user has unlocked anything, every one of them hits this 401, and every one of them used to toast its own "Couldn't load X: Locked" on top of the lock screen that had already, correctly, just appeared. One state: not logged in
     //, was being reported as a dozen unrelated failures.
     locked.isLockout = true;
     throw locked;
   }
   if (!response.ok) await api.refuse(response, path, fetchOptions, silent);
-  //: A write that can leave a model running on a background thread gets the
-  //: task poll looked at now, rather than up to ten seconds from now.
-  //:
-  //: Reported as *"notifications dont appear when generating image
-  //: captions"*, and the cause is a cadence, not a missing notification.
-  //: `refreshModelStatus` idles at 10s (120s behind a hidden tab), and
-  //: `noticeTaskTransitions` can only announce a job it has actually *seen*
-  //: in a `/tasks` payload. A caption is one model round-trip, often
-  //: shorter than the gap between two idle polls, so it began and ended
-  //: unobserved: no "Started" line, no status-bar job slot, nothing. The
-  //: long jobs this panel was built for (a re-index, a model pull) never hit
-  //: this because they outlive any poll interval.
+  //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
   if (fetchOptions.method && fetchOptions.method !== "GET" && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
   }
@@ -387,14 +298,7 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   const detail = await response.json().catch(() => ({}));
   const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
   let errMsg = plainHttpError(response.status, detail.detail);
-  //: **Out of space is the one failure the person can act on, so the part
-  //: that says how travels with it.** The server answers 507 with a
-  //: `hint` naming the folder, the room left and roughly how much to free
-  //: up (INBOX 266, item 6); every call site in this app toasts
-  //: `error.message` and nothing has ever read `hint`, so the actionable
-  //: half was being thrown away at this line. Appended here rather than
-  //: at fifty call sites, which is the only version that cannot be
-  //: forgotten by the next one.
+  //: **Out of space is the one failure the person can act on, so the part that says how travels with it.** The server answers 507 with a `hint` naming the folder, the room left and roughly how much to free up (INBOX 266, item 6); every call site in this app toasts `error.message` and nothing has ever read `hint`, so the actionable half was being thrown away at this line. Appended here rather than at fifty call sites, which is the only version that cannot be forgotten by the next one.
   if (response.status === 507 && typeof detail.hint === 'string' && detail.hint) {
     errMsg = `${errMsg} ${detail.hint}`;
   }
@@ -441,28 +345,11 @@ async function apiPagedList(path, pageSize, options = {}) {
 }
 
 
-//: Paths whose response can leave captioning, OCR or a librarian pass running
-//: on a background thread. Deliberately a short list rather than "every
-//: write": filing a note or a message is exactly when an attached image
-//: starts being read (`core/media_process.py` runs at *commit*, not at
-//: upload), but a rename or a preference save can start nothing and should
-//: not cost a poll.
+//: Paths whose response can leave captioning, OCR or a librarian pass running on a background thread. Deliberately a short list rather than "every write": filing a note or a message is exactly when an attached image starts being read (`core/media_process.py` runs at *commit*, not at upload), but a rename or a preference save can start nothing and should not cost a poll.
 const JOB_STARTING_PATH =
   /^\/(entries|documents|media\/upload|media\/\d+\/|files\/\d+\/|conversations\/\d+\/messages|extras\/|models\/pull|search\/reindex|tasks\/trigger-autonomous)/;
 
-// A short-lived cache for GET responses, opt-in per call.
-//
-// Every dashboard widget fetches its own data, and switching away from the
-// Dashboard and back re-ran all of them against data that is, in practice,
-// seconds old: a network round trip and a re-render for nothing new to
-// show. Opt-in (`cacheMs`) rather than global: silently serving a stale
-// answer to something that must be current the instant it changes (reminder
-// due-times, model status) would be a worse bug than the one this fixes.
-//
-// Invalidated wholesale by any mutating request (see `api()` below) rather
-// than tracked per-endpoint: simpler, and correct: the common case this
-// exists for is "nothing changed since I was last on this tab", and any
-// write at all means that's no longer true.
+// A short-lived cache for GET responses, opt-in per call. Every dashboard widget fetches its own data, and switching away from the Dashboard and back re-ran all of them against data that is, in practice, seconds old: a network round trip and a re-render for nothing new to show. Opt-in (`cacheMs`) rather than global: silently serving a stale answer to something that must be current the instant it changes (reminder due-times, model status) would be a worse bug than the one this fixes. Invalidated wholesale by any mutating request (see `api()` below) rather than tracked per-endpoint: simpler, and correct: the common case this exists for is "nothing changed since I was last on this tab", and any write at all means that's no longer true.
 const _apiCache = new Map();
 
 function clearApiCache() {
@@ -474,14 +361,7 @@ async function apiJson(path, options = {}) {
   if (cacheMs && (!rest.method || rest.method === "GET")) {
     const hit = _apiCache.get(path);
     if (hit && Date.now() - hit.at < cacheMs) return hit.pending || hit.data;
-    //: **A request already in flight is shared, not repeated.** Measured at
-    //: boot (`scratchpad/ui-sweeps/oi-dupfetch.js`): the Notes tab's "Ask
-    //: again" row and the dashboard's Recent questions widget both asked for
-    //: `/chat/recent` within the same second, and the same for
-    //: `/entries/most-accessed`, because the second caller arrived before the
-    //: first answer did and the cache only held finished answers. The promise
-    //: is cached with the entry and replaced by the data when it lands; a
-    //: failure is dropped from the cache so the next caller asks again.
+    //: **A request already in flight is shared, not repeated.** Measured at boot (`scratchpad/ui-sweeps/oi-dupfetch.js`): the Notes tab's "Ask again" row and the dashboard's Recent questions widget both asked for `/chat/recent` within the same second, and the same for `/entries/most-accessed`, because the second caller arrived before the first answer did and the cache only held finished answers. The promise is cached with the entry and replaced by the data when it lands; a failure is dropped from the cache so the next caller asks again.
     const pending = api(path, rest).then((response) => response.json());
     const entry = { pending, at: Date.now() };
     _apiCache.set(path, entry);
@@ -506,20 +386,7 @@ async function apiJson(path, options = {}) {
 
 // --- auth gate (Phase 4) -----------------------------------------------------
 
-//: **Optional sign-in** (INBOX 426 aa): "Ask for a password when the app
-//: opens", a switch in Settings, Account and security. Off, the server hands
-//: this computer a session without the password (`/auth/auto-session`,
-//: routes_auth.py, which decides from the connection itself and refuses
-//: anyone else), and the boot path skips the lock screen. The vault is not
-//: opened by that: private notes ask for the password when they are wanted,
-//: through the lock screen's own card in a prompt mode (`askPasswordPrompt`).
-//:
-//: `autoSessionOffered`: `/auth/status` said this caller may have one.
-//: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
-//: quietly start a new session; the next load does (the decision taken), but
-//: not the load `lockNow` makes itself (`loadAfresh`, vault-unlock.js; read once).
-//: `vaultOpen`: null until an unlock, the auto-session or the account
-//: answer says; false only when it is known to be locked (store.js).
+//: **Optional sign-in** (INBOX 426 aa): "Ask for a password when the app opens", a switch in Settings, Account and security. Off, the server hands this computer a session without the password (`/auth/auto-session`, routes_auth.py, which decides from the connection itself and refuses anyone else), and the boot path skips the lock screen. The vault is not opened by that: private notes ask for the password when they are wanted, through the lock screen's own card in a prompt mode (`askPasswordPrompt`). `autoSessionOffered`: `/auth/status` said this caller may have one. `lockedByHand`: the person pressed Lock, so a 401 afterwards must not quietly start a new session; the next load does (the decision taken), but not the load `lockNow` makes itself (`loadAfresh`, vault-unlock.js; read once). `vaultOpen`: null until an unlock, the auto-session or the account answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
 let lockedByHand = sessionStorage.getItem("locked-by-hand");
 sessionStorage.removeItem("locked-by-hand");
@@ -586,14 +453,7 @@ function showLockScreen(setupMode) {
   settleLockPrompt(false);
   $("lock-overlay").classList.remove("hidden");
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
-  //: **The trust moment, and it used to say nothing about trust.** This is the
-  //: first screen of the app and it asks for a credential; a person deciding
-  //: whether to hand one over is deciding whether to believe the product, and
-  //: the sentence that would persuade them ("it runs here, nothing goes out")
-  //: was three screens later, after the account already existed. It is here
-  //: now, along with the two facts that cost something to learn late: the
-  //: length rule, which was only ever shown after a failed attempt, and that
-  //: `/auth/setup` derives an encryption key from this password on the spot.
+  //: **The trust moment, and it used to say nothing about trust.** This is the first screen of the app and it asks for a credential; a person deciding whether to hand one over is deciding whether to believe the product, and the sentence that would persuade them ("it runs here, nothing goes out") was three screens later, after the account already existed. It is here now, along with the two facts that cost something to learn late: the length rule, which was only ever shown after a failed attempt, and that `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
     ? "A notebook that runs on this machine. Your notes stay here. Only model downloads, web search and the update check use the internet."
     : ""; // unlock wording is `lockFieldForPin`'s, below
@@ -646,15 +506,7 @@ function lockFieldForPin(pin) {
   }
 }
 
-//: **The containers that hold the user's own words**, cleared when the
-//: notebook locks. Enumerated explicitly rather than derived, because this is
-//: a privacy boundary and a reviewer should be able to read exactly what is
-//: purged without running anything.
-//:
-//: Static UI text (the Settings panels, the capture form's own labels) is
-//: deliberately not here: it belongs to the app, not to the user, and
-//: clearing markup that `startApp()` does not rebuild would break the app on
-//: unlock.
+//: **The containers that hold the user's own words**, cleared when the notebook locks. Enumerated explicitly rather than derived, because this is a privacy boundary and a reviewer should be able to read exactly what is purged without running anything. Static UI text (the Settings panels, the capture form's own labels) is deliberately not here: it belongs to the app, not to the user, and clearing markup that `startApp()` does not rebuild would break the app on unlock.
 const LOCK_PURGE_IDS = [
   "entry-list", // notes
   "chat-messages", // the conversation
@@ -670,19 +522,12 @@ const LOCK_PURGE_IDS = [
   "dash-more", // and its More menu, whose Continue row names the last note
 ];
 
-//: Empty everything the lock screen is covering.
-//:
-//: **The lock overlay was a visual cover, not a purge**, and the roadmap ranked auditing it first precisely because it is this app's only privacy boundary. Measured with the notebook locked: `#entry-list` still held 61 notes and 3,431 characters of their text, `#library-grid` 5,089, the documents list 6,422: all of it one devtools click, one screen reader, or one browser extension away from being read.
-//:
-//: The server side was already right (every endpoint answers 401 while locked, verified in the same audit), so this closes the client half.
-//:
-//: Safe because unlocking runs `startApp()`, which re-fetches and re-renders all of it. The codebase already reasons this way elsewhere, `hideBootSplash` removes itself from the DOM rather than leaving a hidden overlay, on the same principle that nothing should sit over the viewport invisibly.
+//: Empty everything the lock screen is covering. **The lock overlay was a visual cover, not a purge**, and the roadmap ranked auditing it first precisely because it is this app's only privacy boundary. Measured with the notebook locked: `#entry-list` still held 61 notes and 3,431 characters of their text, `#library-grid` 5,089, the documents list 6,422: all of it one devtools click, one screen reader, or one browser extension away from being read. The server side was already right (every endpoint answers 401 while locked, verified in the same audit), so this closes the client half. Safe because unlocking runs `startApp()`, which re-fetches and re-renders all of it. The codebase already reasons this way elsewhere, `hideBootSplash` removes itself from the DOM rather than leaving a hidden overlay, on the same principle that nothing should sit over the viewport invisibly.
 function purgeLockedContent() {
   const draftBox = $("entry-content");
   if (draftBox) {
     clearTimeout(draftBox.draftTimer);
-    //: memory only while locked, never localStorage (L-general-1119)
-    draftBox.held = draftBox.value.trim() && draftBox.value;
+    draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked, never localStorage (L-general-1119)
     draftBox.value = "";
   }
   prefs.remove("captureDraft");
@@ -725,19 +570,8 @@ async function lockNow() {
   if (kept && told && !recordingLive()) typedWords("afresh");
 }
 
-// Fades out and removes #boot-splash (index.html): called once, from
-// initAuth() below, the moment its /auth/status round trip resolves,
-// whichever of that function's four branches it turns out to be. Removed
-// from the DOM after the fade rather than left `hidden`: nothing should
-// keep sitting fixed over the whole viewport, even invisibly, once the app
-// has decided what it's actually showing.
-//:
-//: **It fades; it used to cut** (INBOX 577). The class was `hidden`, whose
-//: `display: none !important` (02-chat-graph.css) beat the splash's own
-//: opacity rule, so the fade written for it never ran and `transitionend`
-//: never came: the splash vanished between two frames and stayed in the DOM
-//: for good (measured: still there, `display: none`, after every boot). Its
-//: own leaving class, and a timer behind the event.
+// Fades out and removes #boot-splash (index.html): called once, from initAuth() below, the moment its /auth/status round trip resolves, whichever of that function's four branches it turns out to be. Removed from the DOM after the fade rather than left `hidden`: nothing should keep sitting fixed over the whole viewport, even invisibly, once the app has decided what it's actually showing.
+//: **It fades; it used to cut** (INBOX 577). The class was `hidden`, whose `display: none !important` (02-chat-graph.css) beat the splash's own opacity rule, so the fade written for it never ran and `transitionend` never came: the splash vanished between two frames and stayed in the DOM for good (measured: still there, `display: none`, after every boot). Its own leaving class, and a timer behind the event.
 function hideBootSplash() {
   const splash = $("boot-splash");
   if (!splash || splash.classList.contains("boot-splash-leaving")) return;
@@ -877,13 +711,7 @@ function startApp() {
     }))
   );
   step("load answer-length options", loadResponseModes);
-  // Here, not at module level beside initSpaceSwitcher(). The switcher's
-  // LISTENERS can be bound before there is a token, nothing about a click
-  // handler needs the server, but the LIST cannot: /spaces 401s before
-  // unlock, the catch leaves spacesCache empty, and nothing ever asks again.
-  // The menu would then offer "All spaces" and nothing else, for the whole
-  // session, on every fresh start. This is the same shape as the comment
-  // below about switchTab painting from a pile of 401s.
+  // Here, not at module level beside initSpaceSwitcher(). The switcher's LISTENERS can be bound before there is a token, nothing about a click handler needs the server, but the LIST cannot: /spaces 401s before unlock, the catch leaves spacesCache empty, and nothing ever asks again. The menu would then offer "All spaces" and nothing else, for the whole session, on every fresh start. This is the same shape as the comment below about switchTab painting from a pile of 401s.
   step("load spaces", loadSpaces);
   //: Only a page opened from the share sheet carries `share_*`; the rest of the
   //: intake is a lazy file (shared-intake.js).
@@ -898,12 +726,7 @@ function startApp() {
     if (prefsCache?.update_choice_made === false) return askUpdateChoiceOnce();
     if (prefsCache?.update_check_enabled) return checkForUpdate(true);
   }));
-  // Independent of update_check_enabled above, this isn't a network
-  // check, it's reporting a fact: start.sh/start.bat already git-pulled a
-  // real update before this process even started (their own step 0, no
-  // preference gates it either). "Only if the app auto updates though,
-  // not every time they login", the endpoint self-clears after one read,
-  // so this only ever fires the run right after a real update landed.
+  // Independent of update_check_enabled above, this isn't a network check, it's reporting a fact: start.sh/start.bat already git-pulled a real update before this process even started (their own step 0, no preference gates it either). "Only if the app auto updates though, not every time they login", the endpoint self-clears after one read, so this only ever fires the run right after a real update landed.
   step("check for an update notice", checkForSourceUpdateNotice);
   step("load conversations", () => onSurface("chat", () => revealTab.onFirst("chat", loadConversationList)));
   step("check the model status", refreshModelStatus);
@@ -938,12 +761,7 @@ function startApp() {
 // The per-tab data loads switchTab performs, without the tab-switching itself.
 // Kept beside switchTab's own dispatch so the two can't drift apart.
 async function refreshActiveTab() {
-  //: The tab on screen, not the stored name. Every load opens on the Dashboard
-  //: (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just
-  //: restored the notebook's mirrored `activeTab` over it, so the stored name
-  //: could say "notes" under a Dashboard that nothing drew (blind test 1031:
-  //: blank after unlock, no /statistics). The stored name is set back to what
-  //: is shown, so the readers of `activeTab` agree with the screen.
+  //: The tab on screen, not the stored name. Every load opens on the Dashboard (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just restored the notebook's mirrored `activeTab` over it, so the stored name could say "notes" under a Dashboard that nothing drew (blind test 1031: blank after unlock, no /statistics). The stored name is set back to what is shown, so the readers of `activeTab` agree with the screen.
   const name = document.body.dataset.tab || "dashboard";
   prefs.set("activeTab", name);
   //: The tab on screen may be one whose code arrives on demand (A1), and this
@@ -1245,17 +1063,12 @@ const LAZY_MODULES = {
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
-    //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
-    "/js/documents-warm.js",
-    //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/css/library-lazy.css",
-    //: First: both editors and the list read it.
-    "/js/undo-store.js", "/js/picture-name.js",
+    "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
+    "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
+    "/js/undo-store.js", "/js/picture-name.js", //: First: both editors and the list read it.
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
-    //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
-    "/js/editor.js",
-    //: The Attach picker's row, drawn synchronously by the board pickers.
-    "/js/chat-picker.js", "/js/pick-row.js",
+    "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
+    "/js/chat-picker.js", "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
     "/css/value-field.css",
     "/js/value-field.js",
     "/css/image-edit-lazy.css",
@@ -1290,8 +1103,7 @@ const LAZY_MODULES = {
     "/js/documents-columns.js",
     "/js/documents-notes.js",
     "/js/autocorrect.js",
-    //: Before documents.js, which calls into it at load.
-    "/js/documents-view.js",
+    "/js/documents-view.js", //: Before documents.js, which calls into it at load.
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
     "/js/documents-complete.js",
     "/js/documents-prose-check.js",
@@ -1324,10 +1136,8 @@ const LAZY_MODULES = {
     "/js/documents-instruments.js",
     "/js/documents-wiring.js",
     "/js/documents.js",
-    //: After documents.js: its top level binds through `docListen`.
-    "/js/documents-callouts.js",
-    //: After documents.js; called only once a document opens.
-    "/js/documents-tabs.js",
+    "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
+    "/js/documents-tabs.js", //: After documents.js; called only once a document opens.
     "/js/margin-reader.js",
   ],
 };
@@ -1342,15 +1152,7 @@ const TAB_MODULES = { graph: "graph", library: "libraryList", documents: "librar
 
 const lazyModuleLoads = new Map();
 
-//: **The stamp is read off the page, never rebuilt from `__version__`.** Every
-//: local URL carries `?v=<version>`, and `RevalidatedStatic`
-//: (src/tessellate/api/app.py) rewrites it in index.html's served body to
-//: `?v=<version>-<hash of that file>`, so an edited file is a new URL and an
-//: unchanged one keeps its cache across launches (audit 2026-10-05, FE-02).
-//: A script inserted later (a lazy bundle, a worker) takes its own file's
-//: stamp from the map the page carries (`<meta name="asset-stamps">`);
-//: a hard-coded `?v=0.3.0` here would be a second, staler cache key for the
-//: same file, which is the exact bug those stamps exist to prevent.
+//: **The stamp is read off the page, never rebuilt from `__version__`.** Every local URL carries `?v=<version>`, and `RevalidatedStatic` (src/tessellate/api/app.py) rewrites it in index.html's served body to `?v=<version>-<hash of that file>`, so an edited file is a new URL and an unchanged one keeps its cache across launches (audit 2026-10-05, FE-02). A script inserted later (a lazy bundle, a worker) takes its own file's stamp from the map the page carries (`<meta name="asset-stamps">`); a hard-coded `?v=0.3.0` here would be a second, staler cache key for the same file, which is the exact bug those stamps exist to prevent.
 let assetStampMap = null;
 function lazyAssetStamp(file) {
   if (assetStampMap === null) {

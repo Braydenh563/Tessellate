@@ -187,14 +187,13 @@ HELP_TOPICS: list[dict] = [
             "- Quick set adds your usual times.\n- A time unclear or gone, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
             "- Date and time read \"next friday\".\n"
             "- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
-            "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note and let the AI schedule it.\n"
+            "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note.\n"
             "- Tell the chat \"I need to call the dentist on Friday\" and press the chip that offers to set it.\n"
-            "- Nothing is made until you press it.\n"
-            "- Select words in a note and Set a reminder in the selection menu reads a reminder out of them.\n"
+            "- Select words in a note, then Set a reminder in the selection menu.\n"
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in a document's / menu.\n"
             "- A reminder's row opens what it is about. Right-click it, or hold it on a phone, for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Set a priority, snooze, edit inline or repeat one, with an early alert like \"1 day before\".\n"
+            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- A reminder you snooze comes back in ten minutes, an hour, or tomorrow at 9am.\n- Set a priority, edit inline or repeat one, with an early alert like \"1 day before\".\n"
             "- Repeats include \"every weekday\", \"every Monday and Thursday\", \"the 15th of every month\" and \"the last Friday\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies with its window closed.\n"
@@ -567,7 +566,7 @@ HELP_TOPICS: list[dict] = [
             "model by task",
         ),
         "body": (
-            "Connect a model in Settings, Models, which picks the chat model and an optional smaller utility model for background jobs.\n"
+            "You do not need to use a model: without one, Atlas answers from your notes. Connect one in Settings, Models, which picks the chat model and an optional smaller one for background jobs.\n"
             "## Connect one\n- Any OpenAI-compatible server works, not just Ollama, LM Studio, llama-server, Jan, vLLM.\n"
             "- Ollama is at ollama.com; capturing notes and keyword search work fine without it.\n"
             "- A blank address means the usual one: Ollama :11434, LM Studio :1234/v1.\n"

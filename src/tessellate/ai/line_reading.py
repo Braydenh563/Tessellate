@@ -452,6 +452,12 @@ def _beside(tokens: list[str], cores: list[str], plain: list[str]) -> list[tuple
     return list(zip(befores, afters, strict=False))
 
 
+def _the_other_side(before: list[str]) -> bool:
+    """Whether the next word is what something is compared to: it answers the first side ("walked compared to ran"),
+    not the word beside it, so "to ran" says nothing against it."""
+    return before[-2:] == ["compared", "to"] or before[-1:] in (["vs"], ["versus"])
+
+
 def _ways(tokens: list[str], cores: list[str], book: _Notebook, slang) -> list[list[tuple[tuple[str, ...], float]]]:
     """For each token, its readings: one only for what must stand."""
     plain = [_plain(c) for c in cores]
@@ -462,7 +468,7 @@ def _ways(tokens: list[str], cores: list[str], book: _Notebook, slang) -> list[l
     for i, (core, beside) in enumerate(zip(cores, _beside(tokens, cores, plain), strict=True)):
         found = [((plain[i],), 0.0)]
         if not said[i] and not _as_it_is(core):
-            found = _of_letters(core, plain[i], beside, book, i > 0, len(cores) < 3)
+            found = _of_letters(core, plain[i], beside, book, i > 0, len(cores) < 3 or _the_other_side(plain[:i]))
         if len(found) == 1 and core.islower() and core.isalpha() and not book.holds(core):
             found = [((core,), 0.0), *_titled(core, *beside, book)]
         out.append(found)

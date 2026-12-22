@@ -12,10 +12,13 @@ import subprocess
 
 import pytest
 
+from tessellate.ai import help_chat
 from tessellate.api.routes_whiteboard import WhiteboardObjectData
 from tessellate.api.wb_model import check_sketch_data
 from tessellate.core.validation_copy import Said
 from tests._app_js import frontend_text
+
+GUIDE = "\n".join(str(t["body"]) for t in help_chat.HELP_TOPICS)
 
 
 def _node(body: str):
@@ -44,7 +47,7 @@ def test_a_boxs_words_take_text_shadow_and_a_shapes_svg_label_takes_a_drop_shado
 
 def test_the_panel_has_the_switch_with_help_and_the_board_paints_it():
     html = frontend_text("index.html")
-    assert 'id="wb-fmt-tshadow"' in html and "<b>Text shadow</b>" in html
+    assert 'id="wb-fmt-tshadow"' in html and "A soft shadow under the words, not the box" in html and "Text shadow" in GUIDE
     fmt = frontend_text("whiteboard-format.js")
     assert '"tshadow"' in fmt and 'case "tshadow": case "glass": case "fillimg"' in fmt
     board = frontend_text("whiteboard.js")
@@ -69,7 +72,7 @@ def test_glass_is_a_shape_field_next_to_shadow():
     #: "Next to Shadow" is the Effects group they share; the old bound was the next group's help, which stands in the panel's head now (2026-12-22).
     effects = html.split('data-fmt-group="effects"')[1].split('data-fmt-group="')[0]
     assert effects.index('id="wb-fmt-shadow"') < effects.index('id="wb-fmt-glass"')
-    assert "<b>Glass</b>" in html
+    assert "A glossy sheen over the top half of the shape" in html and "Glass adds a glossy sheen" in GUIDE
     assert 'box.checked = fxValue(sharing[0], field) === true' in frontend_text("whiteboard-effects.js")
 
 
@@ -98,8 +101,8 @@ def test_the_picture_fill_row_reuses_the_upload_and_clips_to_the_outline():
     html = frontend_text("index.html")
     for ident in ("wb-fmt-fillimg", "wb-fmt-fillimg-clear", "wb-fmt-fillimg-file"):
         assert f'id="{ident}"' in html, ident
-    #: Its row is "Picture" under Fill's More (2026-12-22), and Fill's help names it.
-    assert "<b>Picture</b>: a picture from your computer fills the shape" in html.split('data-fmt-help="fill"')[1].split("</section>")[0]
+    #: Its row is "Picture" under Fill's More (2026-12-22): the button says what it does and the Guide names it.
+    assert "Pick a picture to fill the shape; it is cut to the shape's outline" in html and "Picture, under Fill's More" in GUIDE
     src = frontend_text("whiteboard-effects.js")
     #: The board outbox's upload (board-only, kept on the tab offline; L-whiteboard-118).
     assert "wbInstances.outbox.upload(file)" in src and 'form.append("board", "true")' in frontend_text("whiteboard-instances.js")

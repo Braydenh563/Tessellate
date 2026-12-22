@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import line_reading, meaning, question_noise, typo_context, variants
+from tessellate.ai import line_reading, meaning, question_noise, spelling, typo_context, variants
 from tessellate.search import own_vocabulary, query, search_manager
 
 #: Words in quotes, a link's or in code are given letter by letter.
@@ -62,7 +62,8 @@ def _context(session: Session, text: str, before: str = "") -> typo_context.Cont
     near = search_manager.nearest_words(session, odd) if odd else {}
     own.update((w, _BODY) for w in near.values() if w not in own)
     given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
-    kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | given
+    unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if not (w in question_noise.SLANG or w in question_noise.SOCIAL or spelling.is_word(w))}
+    kept = {w for w, found in near.items() if w == found} | own_vocabulary.spelt_so(session, unread) | {w for w in said if w in titles} | given
     return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
 
 
