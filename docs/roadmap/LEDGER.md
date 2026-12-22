@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 6 | 0 | 0 | 26 | 6 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 26 | 5 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 58 | 7 | 7 | 232 | 65 |
+| all | 0 | 57 | 7 | 7 | 232 | 64 |
 
 ## Dispatch
 
@@ -497,7 +497,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-graph-2601** `graph` partly, M: Graph first 10 s at 2,000 notes, 4x CPU: 21 to 39 long tasks (1.9 to 3.8 s, max 218 to 402 ms) run to run; no single function owns them: the long animation frames are style, layout and raster after 10 to 70 ms of script (the light settle frames, the reveal's whole frame at about 4 s, the surface's first paint at 0.1 to 0.9 s). Lines and dots in the light frame are not the cost (a line budget of 1 changed nothing). Needs a trace-based fix per frame class, with a quieter rig than this one (the spread is the same size as any change). From w-graph3-1221 (L-graph-2138 split). Evidence: scratchpad/ui-sweeps/graphfirst10.js, graphfirst10loaf.js, graphfirst10style.js Partly (w-graphboard-1222, 1440x900, 4x CPU): baseline 31 to 44 long tasks, 2.6 to 4.8 s, max 263 to 513 ms. Trace: the classes are the scene warm's 16 bands (about 110 to 135 ms each, half `drawImage` raster flush), lag-watch-wrapped draw frames followed by a 90 to 215 ms Commit, and one 420 ms first task. Culling lines outside a band was tried and reverted: a warm alone was 153 to 585 ms of long tasks without it, 259 to 610 with it. Next: cut raster per band (not script), on a rig whose spread is under 20%.
 - [ ] **L-general-2783** `general` open, S: Take .ui-settle off without restyling the whole list. From L-general-780, w-l2442-1222. Evidence: notes-list-load.js clearSkeletons takes .ui-settle off the list 600 ms after its rows land; '.ui-settle > *' (07-whiteboard-misc.css) has no class to narrow by, so the whole list restyles once: 455 elements, 14 ms at 4x on Library (1440, 500 notes). Naming the rows needs their arrival (Library and the chat list draw them after the call's microtask), which is a MutationObserver over the wake-source seed, or a call from each drawer
 - [ ] **L-chat-2881** `chat` open, S: A bare item name is not offered as the item. From agent report 2026-12-22 (L-chat-2880). Evidence: model off, seeded items: a bare item name or contact name answers 'Not sure what you mean'; no real-model run
-- [ ] **L-ui-modernisation-2870** `ui-modernisation` open, S: Dashboard Alarm widget: keep Set alarm in view when an alarm is already listed. From clock redesign 2026-12-22. Evidence: 1440x900, one alarm: the widget body scrolls at 392px; Set alarm is below the fold (the panel is fine)
 - [ ] **L-general-2950** `general` open, S: Numbers you keep: read figures under a heading that names them. From Numbers you keep, step 1. Evidence: "Weight", then "Mon 82.4" and "Tue 82.1" on their own lines, gives no reading; each line has to hold the name
 - [ ] **L-general-2951** `general` open, S: Opening a note from another tab before Notes was ever drawn scrolls past its card. From Numbers you keep, checked in the browser 2026-12-22. Evidence: flashEntry on a fresh load with 69 notes, 1440x900: the card settles at top -187px; the second open lands at 435px
 - [ ] **L-chat-3245** `chat` open, S: The how-to answer for adding a reminder no longer names Magic add: test or help topic to agree. From agent run 1222 (chat missing part). Evidence: tests/test_composer_owner_1017.py::test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it expects 'Magic add'; fails at 0854925459

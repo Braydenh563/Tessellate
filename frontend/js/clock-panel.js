@@ -573,7 +573,7 @@
 
   function alarmPane() {
     const pane = clockEl("div", "clock-pane");
-    const list = clockEl("ul", "clock-list");
+    const list = clockEl("ul", "clock-list clock-alarms");
     list.setAttribute("aria-label", "Alarms");
     const empty = clockEl("p", "muted clock-empty", "No alarms yet. Set one below and it rings like a reminder.");
     const form = alarmForm();

@@ -876,6 +876,19 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
   overflow-y: auto;
 }
 
+/* A widget's body stops at its height: the alarms listed scroll in their own box and Set alarm stays at the foot (L-ui-modernisation-2870). */
+.dash-body .clock-list.clock-alarms {
+  max-height: 7rem;
+}
+
+.dash-body .clock-alarm > .clock-actions {
+  position: sticky;
+  /* Past the body's own 4px, or the day chips showed under the button. */
+  bottom: calc(-1 * var(--space-1));
+  padding-bottom: var(--space-1);
+  background: var(--modal-bg-opaque);
+}
+
 /* The chart maker's values box (L171): full width, monospace so columns line up. */
 .chart-maker-box {
   width: 100%;

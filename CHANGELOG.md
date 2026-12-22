@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: the Alarm widget keeps Set alarm in view with alarms listed; the list scrolls in its own box.
 - Graph options: one help button for Layout, Shape, Colour and Size, and in the phone's sheet the content starts on the head's edge.
 - Docks: a row with an empty end (Contacts with no contacts) no longer folds its sort into the ⋯ at full width.
 - Library: Recordings and Contacts have a sort (recordings newest, oldest, A to Z or longest; contacts A to Z, Z to A or last contacted).
