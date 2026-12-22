@@ -28,6 +28,6 @@ def test_a_bare_new_chat_is_the_chat_tool(client, session, monkeypatch, question
     pin_clock(monkeypatch, base.NOW)
     base.seed(session)
     said = _chat(client, question)["text"]
-    #: Read aloud: "Escape or Ctrl+. stops the answer ..., Ctrl+Shift+O starts a new chat, ..."
-    assert "starts a new chat" in said, said
+    #: Chat opens it (`place_acts`), where it used to say which key does.
+    assert said == "Starting a new chat. This one stays in your chats.", said
     assert "deadlift" not in said.lower() and "not something in your notes" not in said, said
