@@ -63,8 +63,11 @@ def test_the_tidy_button_names_the_count_it_draws() -> None:
 def test_the_welcome_skip_button_is_named_by_its_own_words() -> None:
     # L-chat-956: the welcome is one card and its button says only "Skip", so the drawn words are the name and no
     # aria-label is set on it (the "Skip the tour" fold-down is gone with the slides).
+    # The word is in the markup now (it never changes), not set by the script.
     text = _read("onboarding.js")
-    assert '$("onboarding-skip").textContent = "Skip"' in text and 'skip.setAttribute("aria-label"' not in text
+    html = (JS.parent / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<button id="onboarding-skip"[^>]*>Skip</button>', html) and 'aria-label' not in re.search(r'<button id="onboarding-skip"[^>]*>', html)[0]
+    assert 'skip.setAttribute("aria-label"' not in text
 
 
 def test_a_select_wrapped_in_its_label_is_named_by_the_label_alone() -> None:

@@ -98,14 +98,14 @@ MORE_TOPICS: list[dict] = [
             "export csv", "export json", "exports folder", "zip",
         ),
         "body": (
-            "Settings, Import & export. Export full backup saves the database, media and attached files as one "
-            "file, sealed with a password if you type one (a .mmenc, else a .zip). "
+            "Settings, Import & export. Export notes only as JSON, CSV or Markdown. Export full backup saves the "
+            "database, media and attached files as one file, sealed with a password if you type one (a .mmenc, else a .zip). "
             "Restore from a file, under Backups, reads either back and "
-            "replaces the notebook after a safety snapshot. Markdown, JSON and CSV export the notes only. "
+            "replaces the notebook after a safety snapshot. "
             "Open exports folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
-            "needed; merging keeps every tag, bins the rest. Import notes takes "
-            "markdown files or a folder (Obsidian frontmatter is understood; a "
+            "needed; merging keeps every tag, bins the rest. Import "
+            "markdown files or a folder under Import notes (Obsidian frontmatter is understood; a "
             "preview lists the files first, so you can untick any), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
             "The same group brings notes in from another app. "
@@ -334,7 +334,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "lock",
         "keywords": (
-            "auto-lock", "lock timeout", "lock setting", "change my password", "reset password",
+            "auto-lock", "auto lock", "lock timeout", "lock setting", "change my password", "reset password",
             "other devices", "on my phone", "another computer", "sessions",
             "lock everywhere", "re-encrypt", "new key", "rotate key",
             "recovery key", "accounts", "signing in", "single-user",

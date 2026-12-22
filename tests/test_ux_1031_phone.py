@@ -42,6 +42,7 @@ FITS_AT_390 = {
     "privacy-tabs",
     "help-tabs",
     "about-tabs",
+    "extras-tabs",
 }
 
 

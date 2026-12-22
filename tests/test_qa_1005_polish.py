@@ -102,8 +102,9 @@ def test_a_settings_text_field_wraps_rather_than_shrinks():
     css = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
     rule = _rule(css, '#settings-modal .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"])')
     assert "min-width: min(100%, 15rem)" in rule
+    #: The template's description says so in a label above it, which nothing cuts off.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert 'placeholder="What it\'s for (optional)"' in html
+    assert '<label class="stacked-label" for="template-description">What it is for (optional)</label>' in html
 
 
 def test_a_note_cards_connection_pill_is_one_line():
