@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 18 | 0 | 0 | 2 | 18 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 25 | 0 | 0 | 26 | 25 |
+| ui-modernisation | 0 | 24 | 0 | 0 | 26 | 24 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 111 | 1 | 8 | 61 | 112 |
-| all | 0 | 175 | 8 | 10 | 233 | 183 |
+| all | 0 | 174 | 8 | 10 | 233 | 182 |
 
 ## Dispatch
 
@@ -630,5 +630,4 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3052** `general` open, S: A day named in a note edited after it was made ("Decided with Priya on 9 December", made 21 November) is read as last year's: read it from the day the note was last edited. From audit 1222 a1, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_slots.py:709
 - [ ] **L-general-3060** `general` open, S: "Remind me a month before" after a dated answer does not read the date the answer named. From w-composer-follow-1222 (audit c1, Follow-ons). Evidence: "when is mum's birthday" then "remind me a month before": "When's good for a reminder about a month?"; the frame holds dates [2027-01-03]; seed tests/_seed_follow_1222.py
 - [ ] **L-general-3061** `general` open, S: A list item asked about by its name is answered with the other items of its list. From w-composer-follow-1222 (audit b1, second one). Evidence: "what is on my reading list" then "the second one" is read as "The Second Sleep" (right) and answered "Piranesi ... Also: Middlemarch"; "tell me about The Second Sleep" alone does the same
-- [ ] **L-ui-modernisation-2700** `ui-modernisation` open, S: The constellation's larger view draws the card's eight biggest categories; it has the room for more, and the rest are only named, under the card. From the constellation's larger view, 2026-12-22. Evidence: a notebook with eleven categories lists eight in the view's picker; `GET /insights/sky` answers for eight (`SKY_CATEGORIES`).
 - [ ] **L-general-3460** `general` open, S: A contact whose private space was turned ordinary (Keep it private) or deleted into another space before 2026-12-22 is still sealed on disk but marked ordinary: its next edit is stored unsealed. New ones are marked private; the ones already so need one repair pass while the private spaces are open. From w-nicknames-1222. Evidence: src/tessellate/entry/private_space.py:376; reproduced before the fix: 1 edit and 1 other name written in the clear
