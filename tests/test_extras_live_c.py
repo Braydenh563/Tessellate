@@ -150,10 +150,14 @@ def test_a_blank_required_name_says_why_on_the_page(scenario) -> None:
 
 def test_targets_are_announced_and_big_enough_on_a_phone(scenario) -> None:
     """L-world-class-936: the tour's title and text are read out as it moves on; on a phone the chips
-    under a Statistics chart take the press (audit 1031 Z5) at 44 px; a .linklike is 24 px high."""
+    under a Statistics chart are targets (audit 1031 Z5) at 44 px; a .linklike is 24 px high.
+
+    The chips wait behind "Show each" on a page of charts, and the marks take a tap again, which goes to
+    the mark nearest it (2026-12-22, "phone chart taps"), so a mark no longer refuses the pointer."""
     got = scenario("targets", VIEW="phone")
     assert got["live"] == [True, True], got
-    assert got["chips"] and min(got["chips"]) >= 44 and got["marks"] == ["none"], got
+    assert got["chips"] and min(got["chips"]) >= 44 and got["marks"] == ["auto"], got
+    assert got["each"] and min(got["each"]) >= 24, got
     assert got["links"] and all(link["h"] >= 24 for link in got["links"]), got["links"]
 
 

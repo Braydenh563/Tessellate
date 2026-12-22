@@ -45,14 +45,15 @@ def test_full_screen_popups_stack_above_the_page():
     # layer token directly (L-ui-modernisation-224), and the test compares numbers.
     from tests._layers import resolve_z, z_in
 
-    m = re.search(r":root\[data-fullscreen~=\"documents\"\] :is\(([^)]*)\)\s*\{([^}]*)\}", LAZY_CSS)
+    m = re.search(r"((?::root\[data-fullscreen~=\"documents\"\] [^{}]*?,\n)+:root\[data-fullscreen~=\"documents\"\] [^,{}]+?)\s*\{([^}]*)\}", LAZY_CSS)
     assert m, "the focus-mode stacking rule is gone"
     page = FOCUS_CSS[FOCUS_CSS.index("#tab-documents.doc-focus {") :]
     page = page[: page.index("}")]
     assert z_in(m.group(2)) >= z_in(page)  # equal to the page and later in the DOM
     assert z_in(page) == resolve_z(None, "var(--layer-sheet)")
+    # One line each: `:where(name):is(name, #doc-suggest-menu)` is that element itself.
     for name in (".selection-bar", ".editor-menu", ".doc-block-bar"):
-        assert name in m.group(1)
+        assert f':root[data-fullscreen~="documents"] :where({name}):is({name}, #doc-suggest-menu)' in m.group(1)
 
 
 def test_focus_page_clears_its_floating_bar():

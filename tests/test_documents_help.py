@@ -21,6 +21,7 @@ INDEX = index_html_text()
 #: The one phrase the Guide uses for each ⋯ menu row, by id.
 DOCK_MENU_WORDS = {
     "doc-format-toggle": "formatting toolbar",
+    "doc-filed-menu": "Tags, category and space",
     "doc-paste-special": "Paste special",
     "doc-connections": "Connections",
     "doc-history": "History",

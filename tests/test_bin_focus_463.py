@@ -9,7 +9,7 @@ from tests._app_js import frontend_text
 def test_the_last_row_binned_focuses_the_lists_empty_state_before_the_capture_box():
     js = frontend_text("note-cards-late.js")
     fn = js[js.index("async function binNoteWithUndo(") :]
-    fn = fn[: fn.index("const restoreIt")]
+    fn = fn[: fn.index("toastAction(")]
     assert '["no-match-message", "empty-message"]' in fn
     focus = fn[fn.index("(heir || empty ||") :]
     assert focus.startswith('(heir || empty || document.getElementById("capture-bar-input"))?.focus()')

@@ -3710,10 +3710,10 @@ i.category-mark:not([data-emoji=""])::before {
 }
 
 /* The Recent head's tools hold one row at every sidebar width (220 to 320px);
-   the rules are in library-lazy.css. The sidebar is the container: under 16rem
-   of content New gives up its word (the `.toolbar-word` recipe, DESIGN.md);
-   under 14.5rem the help, template and diagram buttons fold into the head's ⋯
-   (the kebab built in `docTypeMount`). Measured before: head 58 px tall at 260 and 97 px at
+   the rules are in library-lazy.css. The sidebar is the container: up to 18.25rem
+   of content the help, template and diagram buttons fold into the head's ⋯ (the kebab
+   built in `docTypeMount`); under 14rem New gives up its word (the `.toolbar-word`
+   recipe, DESIGN.md). Measured before: head 58 px tall at 260 and 97 px at
    220, against 32 px on one row. */
 .doc-sidebar {
   container: doc-sidebar / inline-size;
@@ -3727,7 +3727,8 @@ i.category-mark:not([data-emoji=""])::before {
   padding-right: 0;
   margin-top: var(--ring-room);
 }
-@container doc-sidebar (max-width: 16rem) {
+/* 18.25rem is what the heading and all four tools need on one line; at 16rem they wrapped from 285 to 319px. */
+@container doc-sidebar (max-width: 18.25rem) {
   #doc-sidebar-list .doc-head-tools > :where(.graph-help-toggle):is(.graph-help-toggle, #doc-new-template),
   #doc-sidebar-list .doc-head-tools > #doc-new-template,
   #doc-sidebar-list .doc-head-tools > #doc-new-diagram {

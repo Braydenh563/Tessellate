@@ -56,7 +56,10 @@ def test_the_mmd_export_round_trips_byte_for_byte(ai_client):
 
 def test_the_mmd_download_is_the_stored_text():
     # The shelf's Download .mmd goes through the export route, which returns the row's content unchanged.
-    assert "downloadFromApi(`/documents/${item.id}/export.md`" in LIBRARY
+    # The row is in the one list of a document's actions, which the shelf draws from.
+    assert "libraryNewDocument.actions(item, reload)" in LIBRARY
+    actions = (JS / "documents-actions.js").read_text(encoding="utf-8")
+    assert 'downloadFromApi(`/documents/${doc.id}/export.md`, diagram ? "document.mmd"' in actions
 
 
 def test_the_library_rows_load_the_bundle_that_defines_diagram_model_first():

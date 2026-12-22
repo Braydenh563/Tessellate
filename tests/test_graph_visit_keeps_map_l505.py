@@ -102,7 +102,12 @@ def test_the_keep_draws_only_when_the_box_or_the_camera_moved() -> None:
 
 def test_only_the_tab_show_asks_for_the_keep_and_the_key_is_stored_when_a_render_finishes() -> None:
     nav = (ROOT / "frontend/js/navigation-tabs.js").read_text(encoding="utf-8")
-    assert "renderGraph.visit = true;" in nav and "drawing = renderGraph();" in nav
+    assert nav.count("switchTab.graph(") == 1 and 'if (name === "graph") drawing = switchTab.graph();' in nav
+    sources = {path.name: path.read_text(encoding="utf-8") for path in (ROOT / "frontend/js").glob("*.js")}
+    assert sum(text.count("switchTab.graph()") for text in sources.values()) == 1, "only the tab show calls it"
+    assert sum(text.count("renderGraph.visit = true;") for text in sources.values()) == 1
+    shown = sources["graph.js"][sources["graph.js"].index("switchTab.graph = () => {") :]
+    assert "renderGraph.visit = true;" in shown[: shown.index("\n};")] and "return renderGraph();" in shown[: shown.index("\n};")]
     render = (ROOT / "frontend/js/graph-render.js").read_text(encoding="utf-8")
     assert "renderGraphCanvas.visit = visit;" in render
     body = CANVAS[CANVAS.index("async function renderGraphCanvas("):]
