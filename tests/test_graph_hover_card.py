@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import gc_frame, canvas_text
-from tests._app_js import index_html_text, with_pieces
+from tests._app_js import frontend_text, index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -43,6 +43,7 @@ def _run(script: str) -> object:
 
 FACTS = (
     "const GC_ENTITY_HELP = 'An entity is a person';\n"
+    + re.search(r"^const wikiLinks = \{.*?^\};\n", frontend_text("shell-reminders.js"), re.S | re.M).group(0)
     + _function(CANVAS, "gcHoverCardFacts")
 )
 
