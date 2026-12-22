@@ -355,14 +355,14 @@ async function docRunCode(options = {}) {
   return true;
 }
 
-//: Run the selected lines (D9), or the caret's line: whole lines, their
+//: Run the selected lines (D9; one that ends at the start of a line leaves that line out), or the caret's statement: whole lines, their
 //: shared indent taken off so a block's body runs on its own, its line
 //: numbers the document's (the protocol's `lineOffset`).
 function docRunSelection() {
   if (!docCmView || !DOC_RUN_KINDS[docFileType().ext]) return false;
   const { doc, selection } = docCmView.state;
   const { from, to } = selection.main.empty ? docWordAt.statement(docCmView.state) : selection.main;
-  return docRunCode({ range: { from: doc.lineAt(from).from, to: doc.lineAt(to).to }, dedent: true });
+  return docRunCode({ range: { from: doc.lineAt(from).from, to: doc.lineAt(Math.max(from, to - 1)).to }, dedent: true });
 }
 
 //: The cell at the caret (D9): from the `# %%` (or `// %%`, `-- %%`) line

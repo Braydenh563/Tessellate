@@ -746,7 +746,7 @@
       return { from: 0, to, text: state.sliceDoc(0, to), whole: false, clipped: true };
     }
     const from = state.doc.lineAt(sel.from).from;
-    const to = state.doc.lineAt(sel.to).to;
+    const to = state.doc.lineAt(Math.max(sel.from, sel.to - 1)).to; // a selection that ends at a line's start leaves it out
     return { from, to, text: state.sliceDoc(from, to), whole: false };
   }
 

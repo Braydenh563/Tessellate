@@ -14,7 +14,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Code: Notebook data, behind the arrow beside Run, lets the next run read one CSV file or the notes with a tag as `notebook`; private notes are left out and nothing can be changed. A console line that names something from a file not run yet offers to run it first.
 - Code: the Assistant panel no longer repeats Format, Run tests and Quick fix; Rename joins Find usages there.
 - Code: Debug has the built-ins a run has (`includes`, `find`, `Object.entries`, `padStart`, Map, Set and the rest), debugs a file with `export`, and stops on the line that raised the error inside a `for...of`.
-- Code: with nothing selected, Shift+Enter runs the whole statement the caret is in, not one line of it.
+- Code: with nothing selected, Run this statement (the arrow beside Run) runs the whole statement the caret is in; whole lines selected no longer take the next one along, in a run or an ask.
 - Code: Shift+F5 stops any run, not only debugging, and Debug shows one Stop.
 - Code: on a phone all five panel tabs and Close are in sight at once; the status and the tab's buttons share the line under them.
 - Code: the focus stays where you were: on the tabs with the arrow keys, on the next file when a tab closes, in the editor after a menu.

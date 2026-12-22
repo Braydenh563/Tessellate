@@ -94,7 +94,14 @@ def test_with_nothing_selected_the_whole_statement_runs():
     """The caret's line alone was `function add(a, b) {`: an error for code that is right."""
     assert "docWordAt.statement(" in _fn(_js("documents-code.js"), "docRunSelection")
     assert "while (node.parent?.parent)" in _js("documents-code-tools.js")
-    assert "Run this statement" in _js("documents-file-kind.js")
+    #: Shift+Enter with nothing selected makes a new line: the row must not promise it.
+    assert re.search(r'"Run this statement", "run"\), keys: "" \}', _js("documents-file-kind.js"))
+
+
+def test_whole_lines_selected_leave_out_the_line_the_selection_ends_on():
+    """Two lines picked with Shift+Down end at the start of the third: a run and an ask took three."""
+    assert "doc.lineAt(Math.max(from, to - 1)).to" in _fn(_js("documents-code.js"), "docRunSelection")
+    assert "state.doc.lineAt(Math.max(sel.from, sel.to - 1)).to" in _fn(_js("documents-codekit.js"), "docAssistTarget")
 
 
 def test_no_name_at_the_caret_is_said_before_the_phone_sheet_closes():

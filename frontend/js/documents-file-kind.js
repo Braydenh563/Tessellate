@@ -175,7 +175,8 @@
       docRunShowStdin(docRun?.stdinWrap.classList.contains("hidden"));
     };
     return [
-      !page && docRunMenuRow("run-selection", docCmView?.state.selection.main.empty ? "Run this statement" : "Run selected lines", "run"),
+      //: Shift+Enter with nothing selected is a new line, so that row shows no keys.
+      !page && (docCmView?.state.selection.main.empty ? { ...docRunMenuRow("run-selection", "Run this statement", "run"), keys: "" } : docRunMenuRow("run-selection", "Run selected lines", "run")),
       cells && docRunMenuRow("run-cell", "Run this cell", "run"),
       DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
       DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
