@@ -736,6 +736,16 @@ def _prepare_turn(
     )
 
 
+@dataclass
+class OutsideSeen:
+    """What the finished steps of a run read from outside, handed to each step's turn. A step's answer is in the
+    next step's prompt, so a page read in step 1 speaks in step 2 too, where the turn used to start clean
+    (audit w-security-1222). `pages` are the addresses its searches returned, which later steps may open."""
+
+    outside: bool = False
+    pages: set[str] = field(default_factory=set)
+
+
 @dataclass(slots=True)
 class _TurnState:
     """The ledgers one turn carries from round to round.
@@ -808,6 +818,8 @@ class _TurnState:
     #: turn's searches returned (`agent_outbound.cleared_page`).
     named_hosts: set[str] = field(default_factory=set)
     result_pages: set[str] = field(default_factory=set)
+    #: What the whole run has read, when this turn is one step of it.
+    seen: OutsideSeen | None = None
     #: E66: the question, and the registry's card for every note an "all"
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
@@ -820,6 +832,12 @@ class _TurnState:
     #: L-chat-274: the registry's card for the sentence when it reads it exactly (worked out at the
     #: first write call; {} when it does not), and whether it has been parked.
     act_card: dict | None = None
+
+    def read_outside(self) -> None:
+        """Outside text is in the turn from here on, and in every later step of its run."""
+        self.outside = True
+        if self.seen is not None:
+            self.seen.outside = True
 
     def count_failure(self, tool_name: str) -> int:
         self.tool_failures[tool_name] = self.tool_failures.get(tool_name, 0) + 1
