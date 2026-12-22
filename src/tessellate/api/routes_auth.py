@@ -240,34 +240,10 @@ def _cookie_secure(request: Request) -> bool:
 # asks for the current password. tests/test_optional_sign_in.py holds that.
 PASSWORD_ON_OPEN_KEY = "ask_password_on_open"
 
-#: Headers a proxy or tunnel adds. Their presence on a loopback connection
-#: means the person asking is somewhere else, whatever address they claim, so
-#: a request carrying any of them is never given a password-free session.
-#: They are only ever *looked for*, never believed: the address used is
-#: `request.client.host`, the one uvicorn resolved for the connection.
-_FORWARDING_HEADERS = (
-    "forwarded",
-    "x-forwarded-for",
-    "x-forwarded-host",
-    "x-forwarded-proto",
-    "x-real-ip",
-)
-
 
 def password_on_open(config: ConfigManager) -> bool:
     """Whether the app asks for the password when it opens (default: yes)."""
     return config.get_preference(PASSWORD_ON_OPEN_KEY, True) is not False
-
-
-def _is_loopback_address(host: str) -> bool:
-    if host == "localhost":
-        return True
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        return False
-    mapped = getattr(address, "ipv4_mapped", None)
-    return bool(address.is_loopback or (mapped is not None and mapped.is_loopback))
 
 
 def _from_this_computer(request: Request) -> bool:
@@ -286,9 +262,9 @@ def _from_this_computer(request: Request) -> bool:
       core/security.py passes it; the Host it sends is still its own name.
     """
     client = request.client.host if request.client else ""
-    if not _is_loopback_address(client or ""):
+    if not netbind.is_loopback(client or ""):
         return False
-    if any(name in request.headers for name in _FORWARDING_HEADERS):
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
         return False
     hostname = request.url.hostname or ""
     return hostname in security.LOOPBACK_HOSTS or (bool(hostname) and hostname == netbind.local_name())
@@ -950,7 +926,7 @@ def _from_the_network(request: Request) -> bool:
         ipaddress.ip_address((host or "").split("%", 1)[0])
     except ValueError:
         return False
-    return not _is_loopback_address(host)
+    return not netbind.is_loopback(host)
 
 
 def _device_must_wait(request: Request, config: ConfigManager) -> bool:

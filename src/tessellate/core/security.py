@@ -26,14 +26,14 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
-from tessellate.core import egress
+from tessellate.core import egress, netbind
 from tessellate.core.json_body_routes import parses_json
 
 # Loopback spellings that all mean this machine. A person who typed
 # "localhost:8000" and a desktop shell that loaded "127.0.0.1:8000" are the
 # same user on the same notebook, and neither should be told they are
 # cross-origin.
-LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+LOOPBACK_HOSTS = netbind.LOOPBACK_NAMES
 
 # Methods a browser will send cross-origin without a preflight, and which
 # therefore reach the app before CORS has any say. GET and HEAD are here too
@@ -80,8 +80,6 @@ def _is_same_site(candidate: str, host_header: str | None, scheme: str) -> bool:
     #: TESSELLATE_ALLOWED_HOSTS, on a standard port, is this app's own page.
     #: Only a name the operator chose, and never an odd port.
     if mine is not None and host == mine[1] and port in (80, 443):
-        from tessellate.core import netbind
-
         return host in netbind.extra_allowed_hosts()
     return False
 
@@ -128,8 +126,6 @@ class HostCheckMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
-        from tessellate.core import netbind
-
         if scope.get("type") != "http":
             await self.app(scope, receive, send)
             return

@@ -55,9 +55,6 @@ NO_TOKEN = "This needs a tool server token from Settings, Tools it can use, sent
 #: only: there a request from the host arrives from the bridge's private
 #: gateway address, never from loopback (docs/DOCKER.md, L-world-class-560).
 PUBLISHED_ENV = "TESSELLATE_PUBLISHED_ON_LOOPBACK"
-#: The private ranges a container bridge hands out (RFC 1918); Python's
-#: `is_private` also takes documentation and reserved ranges, which a bridge never is.
-BRIDGE_NETWORKS = tuple(ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 
 
 def _through_the_published_port(client) -> bool:  # noqa: ANN001  # an ASGI scope's `client`
@@ -69,7 +66,7 @@ def _through_the_published_port(client) -> bool:  # noqa: ANN001  # an ASGI scop
         address = ipaddress.ip_address(str(client[0]))
     except ValueError:
         return False
-    return any(address in network for network in BRIDGE_NETWORKS)
+    return any(address in network for network in netbind.RFC1918)
 
 
 def _from_this_computer(request: Request) -> bool:

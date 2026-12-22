@@ -130,3 +130,12 @@ def test_the_first_line_of_a_note_is_read_one_way():
         if own.search(line) and "reversed(" not in line and 'startswith("%%")' not in line  # a last line, and a diagram's first word
     ]
     assert not found, f"use core/first_line.py: {found}"
+
+
+def test_who_is_on_this_computer_is_decided_in_one_place():
+    """The network ranges and the proxy headers guard sign-in, so a second copy is a door left open."""
+    found = sorted({
+        f"{name}:{line}" for name, line, text in _literals("core/netbind.py")
+        if re.fullmatch(r"x-forwarded-for|x-real-ip|192\.168\.0\.0/16|169\.254\.0\.0/16|fc00::/7", text)
+    })
+    assert not found, f"take the list from core/netbind.py: {found}"
