@@ -384,8 +384,9 @@ def test_packages_progress_stays_with_the_bundle_pressed_and_a_blocked_file_offe
     pkgs = frontend_text("settings-packages.js")
     assert "packagesUi.bulkBundle = bundleId;" in pkgs
     assert "shownIn(item.id) === bundle.id" in pkgs
-    view = frontend_text("lightbox-view.js")
-    assert 'revealFeature("extra-row", payload.extra);' in view
+    #: The note's own file since the viewer's body became `lightbox-doc.js` (2026-12-22): same two steps, in order.
+    view = frontend_text("lightbox-doc.js")
+    assert 'lb.close(), revealFeature("extra-row", extra)' in view
 
 
 def test_quick_access_has_its_own_menu_on_its_title_line():

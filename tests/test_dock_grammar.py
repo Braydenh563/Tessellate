@@ -101,10 +101,10 @@ ON_THE_GRAMMAR = {
     # the seven tabs) does not see it and `logsdock.js` measures it instead.
     "settings-logs",
     # Every Settings pane's head (INBOX 599): the panes written in the markup
-    # with a '?'; the rest get the same dock from `ensureSettingsPaneTitle`,
-    # and the section index goes inside it (`settingsIndexBuild`).
+    # with a '?'; the rest get the same dock from `ensureSettingsPaneTitle`.
     "settings-account",
     "settings-adapt",
+    "settings-extras",
     "settings-learned",
     "settings-memory",
     # Personas, in the markup since its dock carries New persona.

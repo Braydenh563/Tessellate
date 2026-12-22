@@ -54,7 +54,7 @@ def test_a_row_is_a_drawn_check_a_title_button_and_chips():
     assert ".task-check-box {" in css and "width: var(--space-7);" in css
     #: The title is a button (arrow keys and Enter reach it); the kebab is always drawn, so a row shows that it has a menu.
     assert 'title.className = "task-title"' in view
-    assert ".task-line > :is(.task-check, .task-actions, .task-meta) {" in css
+    assert ".task-line > .task-check,\n.task-line > .task-actions,\n.task-line > .task-meta {" in css
     assert not re.search(r"\.task-actions[^{}]*\{[^}]*(?:opacity|visibility|display: none)", css)
     #: The details sheet, the Inbox, the new-task button and the keys.
     for said in ('name: "task-details"', "const INBOX = ", '$("tasks-new-task")', 'event.key === "x"', '"Delete"'):

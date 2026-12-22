@@ -109,7 +109,7 @@
       contents.appendChild(jump);
       sections.push({ section, jump, rows });
     });
-    //: The contents mark the group being read, as Settings' "On this page" does.
+    //: The contents mark the group being read.
     const follow = () => {
       let current = null;
       for (const part of sections) if (!part.section.hidden && part.section.offsetTop <= topics.scrollTop + 8) current = part;

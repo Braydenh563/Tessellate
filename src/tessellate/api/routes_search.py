@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
-from tessellate.search import engine
+from tessellate.search import engine, literal
 from tessellate.search import code_literal
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
@@ -125,7 +125,7 @@ def search(
         #: The Notes list's filter box (INBOX 1525): its rows hold a note's first characters, the
         #: notes table the rest. Literal, so before any reading of the question: `null` says the
         #: box names no term, and the list keeps its own answer.
-        return {"query": q, "ids": engine.match_ids(session, q)}
+        return {"query": q, "ids": literal.match_ids(session, q)}
     #: Its ask and distinctive words, not the whole paste (audit 1031 AI9, INBOX 1528): a 20,000-character query took
     #: 2,233 ms to search, and the finder's box can be pasted into.
     q = search_manager.clip_query(session, q)

@@ -655,7 +655,7 @@
   //: to a place up to 60px off on a leader that crosses no dot, then called out of the crowd. `p` is
   //: `gcPlaceLabels`' own `clashes`, `coversDisc`, dot-grid `scan` and `discs`; the first free place wins.
   function gcLabelFar(box, mine, p) {
-    if (!mine) return null;
+    if (!mine || box.near) return null; // `near`: a small map's names stay beside their dots
     const off = (spot) => !p.clashes(spot) && !p.coversDisc(spot);
     return (
       gcLabelLeads(box, mine, (spot) => off(spot) && !gcLeadHits(spot.lead, p.scan, box.id)) ||

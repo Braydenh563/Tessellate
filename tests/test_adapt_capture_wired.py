@@ -4,6 +4,7 @@ from datetime import datetime
 
 from tessellate.ai import adapt, adapt_capture
 from tessellate.core import deps, vault
+from tests._clock import SUITE_LOCAL
 
 
 NONE = {"category": None, "tags": []}
@@ -82,7 +83,7 @@ def test_removing_a_chip_stops_it(client):
 def test_a_category_that_is_gone_is_not_guessed(client, app_state):
     from tessellate.core import deps
 
-    now = __import__("datetime").datetime.now()
+    now = SUITE_LOCAL
     for _ in range(3):
         adapt_capture.record_filed(deps.get_config().data_dir, "Nowhere", [], now)
     assert _guess(client)["category"] is None

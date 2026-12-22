@@ -22,7 +22,7 @@
 // and load after this file in the `settingsControls` bundle (lazy-entries.js).
 //: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
-  window.SettingsControlsKit = {};
+  window.SettingsControlsKit ||= {};
   const SC = window.SettingsControlsKit;
   const SETTINGS_CONTROLS_READY = true;
   //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.
@@ -1251,7 +1251,7 @@
   onSurface("settings-data", () => {
     apiJson("/capabilities", { silent: true })
       .then((caps) => {
-        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".fold-help-wrap")?.classList.add("hidden");
+        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".setting-row")?.classList.add("hidden");
       })
       .catch(() => {});
   });
@@ -1434,9 +1434,9 @@
       view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own virtualenv"}.`;
       return view;
     }
-    view.backend = info.backend === "docker"
-      ? "Docker is installed, so it runs as a container."
-      : "Docker isn't installed, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.";
+    //: The server's own detail already says how it will run; this line only stands in for it (2026-12-22).
+    const docker = "Docker is installed, so it runs as a container.";
+    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${info.docker_installed ? "isn't running" : "isn't installed"}, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.`;
     const port = info.port;
     view.port = port ? port.detail : "";
     view.portError = Boolean(port && !port.free && !port.held_by_searxng);

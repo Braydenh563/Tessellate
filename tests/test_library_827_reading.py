@@ -29,10 +29,13 @@ def test_reading_column_is_body_size_and_fades():
     assert re.search(r"\.library-file-reading-text:not\(\.is-at-end\) \{\s*mask-image", css)
 
 
-def test_disclosure_row_is_quiet():
+def test_the_rows_reading_control_is_quiet():
+    """The transcription's disclosure was a boxed line under every row. Since 2026-12-22 it is one quiet button in the
+    row's own Text column (DESIGN.md, "A file in a list"), and nothing draws a second box."""
     css = _read("frontend", "css", "library-lazy.css")
-    m = re.search(r"\.library-file-rows \.library-image-reading > summary:not\(\.icon-only\):not\(\.icon-button\) \{([^}]*)\}", css)
-    assert m and "background: transparent" in m.group(1) and "border-color: transparent" in m.group(1)
+    assert "ghost small library-read-open" in frontend_text("library.js")
+    for body in re.findall(r"\.library-read-open[^{,]*\{([^}]*)\}", css):
+        assert "border:" not in body and "background: var" not in body, body
 
 
 def test_pages_join_with_a_form_feed_and_the_row_marks_them():

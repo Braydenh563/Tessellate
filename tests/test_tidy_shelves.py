@@ -375,3 +375,34 @@ def test_a_note_the_person_placed_is_not_refiled_by_the_background_job(client, m
     filing_background._file_entry_in_background(note["id"], workspace)
 
     assert _categories(client)[note["id"]] == "Baking"
+
+
+def test_a_category_named_from_a_phrase_keeps_the_capitals_the_notes_write(client):
+    for text in [
+        "Jordan Ellis lent a ladder.",
+        "Lunch with Jordan Ellis again.",
+        "A postcard from Jordan Ellis arrived.",
+    ]:
+        _save(client, text)
+    _body, groups = _groups(client)
+
+    assert "Jordan Ellis" in groups
+
+
+def test_a_verb_or_a_bare_word_makes_no_category_name(client):
+    for text in [
+        "Owe Jordan £10 for the cinema.",
+        "Owe Jordan a coffee.",
+        "Owe Jordan the charger.",
+        "Owe Priya a lift.",
+        "Owe Priya some change.",
+        "Owe Priya a drink.",
+        "Allotment number is 12.",
+        "Ticket number for the allotment number board.",
+        "Gave out the allotment number twice.",
+    ]:
+        _save(client, text)
+    body, _ = _groups(client)
+
+    words = {w.casefold() for g in body["groups"] for w in g["name"].split()}
+    assert not words & {"owe", "number"}

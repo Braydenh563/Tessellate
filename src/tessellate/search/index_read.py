@@ -34,3 +34,14 @@ def newest(session: Session, kinds: list[str], cap: int) -> dict[tuple[str, str,
         {**{f"k{n}": kind for n, kind in enumerate(kinds)}, "cap": cap},
     ).mappings()
     return {(row["kind"], row["source"], int(row["ref_id"])): {key: row[key] for key in ("title", "body", "source", "written")} for row in rows}
+
+
+def titles(session: Session, kinds: list[str], cap: int) -> list[tuple[str, str, int, str]]:
+    """(kind, source, ref_id, title) of the `cap` newest rows of `kinds` in the space being read."""
+    from tessellate.search import engine
+
+    params = {**{f"k{n}": kind for n, kind in enumerate(kinds)}, "cap": cap}
+    space = " ".join(engine._space_clause(engine._session_space(session), params))
+    marks = ", ".join(f":k{n}" for n in range(len(kinds)))
+    rows = session.execute(text(f"SELECT kind, source, ref_id, title FROM search_docs WHERE kind IN ({marks}) {space} ORDER BY written DESC LIMIT :cap"), params)  # noqa: S608  # only placeholders are formatted in
+    return [(row[0], row[1], int(row[2]), row[3]) for row in rows]

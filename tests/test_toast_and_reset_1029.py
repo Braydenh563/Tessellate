@@ -86,13 +86,14 @@ def test_a_toast_steps_aside_for_the_whole_open_menu():
 
 def test_the_reset_for_a_shrunk_panel_is_the_one_recipe_with_three_ways_in():
     """The reset shipped in 4a1130b (head button, double-click on the head,
-    Home on the grip). Pinned here so the audit row cannot come back."""
+    Home on the grip). Pinned here so the audit row cannot come back. The head
+    button is a row of the head's position menu since 2026-12-22."""
     src = frontend_text("panel-movable.js")
-    assert "panel-reset" in src
+    assert "Put back in the middle" in frontend_text("panel-edges.js")
     assert "dblclick" in src
     assert 'e.key === "Home"' in src
 
 
-def test_the_reset_button_names_every_way_to_reset():
-    src = frontend_text("panel-movable.js")
-    assert "Double-clicking the title bar" in src
+def test_the_reset_row_names_every_way_to_reset():
+    src = frontend_text("panel-edges.js")
+    assert "The title bar's double-click" in src

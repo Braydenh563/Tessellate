@@ -48,7 +48,7 @@ def test_every_field_in_the_edit_row_takes_one_height_and_no_margin():
     form = _form()
     assert ".style." not in form
     css = (JS_DIR.parent / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
-    fields = css[css.index(':is(.reminder-form, .reminder-edit) :is(input:not([type="checkbox"]), .select-opener) {') :]
+    fields = css[css.index(':is(.reminder-form, .reminder-edit) :where(.select-opener):is(input:not([type="checkbox"]), .select-opener) {') :]
     assert "height: max(var(--control-h-body), var(--target-min));" in fields[: fields.index("}")]
-    whole = css[css.index(':is(.reminder-form, .reminder-edit) :is(input:not([type="checkbox"]), select,') :]
+    whole = css[css.index(':where(.select-opener):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener) {') :]
     assert "margin: 0;" in whole[: whole.index("}")]

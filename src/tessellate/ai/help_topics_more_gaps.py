@@ -37,7 +37,7 @@ GAPS_TOPICS.extend([
     {
         "id": "phone",
         "keywords": ("phone", "on my phone", "mobile", "iphone", "android", "tablet", "ipad", "use it on my phone",
-                     "open it on my phone", "install on my phone", "phone storage", "runs on my phone",
+                     "install on my phone", "phone storage", "runs on my phone",
                      "public wifi", "public network", "allow a device", "new device"),
         "body": (
             (
@@ -115,7 +115,7 @@ GAPS_TOPICS.extend([
         "body": (
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
-            "set in Settings, General, Bin (or Empty the bin at once). Everything "
+            "set in Settings, General, Bin and chat history (or Empty the bin at once). Everything "
             "else is in the data folder (Settings, Import & export shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
             "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
@@ -168,14 +168,14 @@ GAPS_TOPICS.append({
 })
 GAPS_META.update({
     "searxng": {"title": "SearXNG", "path": "Settings, Web search, SearXNG"},
-    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in"},
+    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in and locking"},
     "address-names": {"title": "A name instead of localhost", "path": "Settings, Account & security, Address names"},
     "lan-networks": {"title": "Other devices and networks", "path": "The wifi icon in the status bar, or Settings, Account & security, Other devices"},
     "phone": {"title": "On your phone", "path": "Settings, Account & security, Other devices"},
     "two-computers": {"title": "Two computers", "path": "Settings, Import & export", "target": "sync-group"},
-    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Your settings", "target": "settings-file-group"},
+    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Export your data", "target": "settings-file-group"},
     "encryption": {"title": "What is encrypted", "path": "Settings, Account & security"},
-    "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin, dates and chat history"},
+    "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin and chat history"},
     "share-note": {"title": "Sharing a note", "path": "A note's menu, Download .md"},
 })
 
@@ -265,7 +265,7 @@ GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
 #: The owner, 2026-12-13: tables, pictures, files, figures and checklists inside notes, cited as cards.
 GAPS_TOPICS.append({
     "id": "answer-items",
-    "keywords": ("show me my tables", "notes with images", "the table in", "what files do i have about", "item cards", "table in the answer", "cards in chat", "my checklists", "my diagrams in notes", "documents in matching records"),
+    "keywords": ("show me my tables", "my reminders in the answer", "open a reminder from an answer", "notes with images", "the table in", "what files do i have about", "item cards", "table in the answer", "cards in chat", "my checklists", "my diagrams in notes", "documents in matching records"),
     "body": (
         "Chat reads the tables, pictures, files, mermaid figures and checklists inside your notes, numbered per note (Table 1, Image 2). "
         "Ask show me my tables, notes with images, what files do I have about Lisbon, or the second table in Budget 2026: the answer quotes a table as a real table "
@@ -273,10 +273,12 @@ GAPS_TOPICS.append({
         "In the note opens the note at that item, and Open file opens a file. The same cards come with a model or without one, "
         "and an answer that quotes a cited note's table gets its card too. Only pictures and files kept in this notebook are shown. "
         "Matching records lists more than notes: a document, diagram, code file, board, mind map, recording, file, image, bookmark, "
-        "reminder, goal, saved chat, space, saved search or template that matches every word of the question (a file, image, recording, bookmark, reminder or goal also by meaning while the search model is on), or that the answer cites, has a card that says its kind and opens it "
+        "reminder, goal, contact, saved chat, space, saved search or template that matches every word of the question (a file, image, recording, bookmark, reminder or goal also by meaning while the search model is on), or that the answer cites, has a card that says its kind and opens it "
         "(a chat, space, saved search or template, or an item found by meaning alone, is listed, not read, and never the chat you are in); "
         "in Chat the same items are among the sources. The answer reads them too, with a model or without: it names each by its kind "
-        "(your document, your board, your recording) and its numbered mark opens it; a board or mind map with nothing on it yet is named as empty."
+        "(your document, your board, your recording) and its numbered mark opens it; a board or mind map with nothing on it yet is named as empty. "
+        "A reminder, goal, document, board, file, picture, recording, bookmark or contact the answer names is a link to it. "
+        "A reminder's card says when it is due and has Done and Tomorrow, in Matching records and in Chat's Sources."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })

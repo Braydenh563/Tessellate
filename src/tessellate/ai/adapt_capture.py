@@ -23,8 +23,9 @@ MIN_SCORE = 1.5  # about two recent notes before a chip appears
 MAX_TAGS = 3
 #: Rows kept, one per name a note got: about the last 300 notes.
 KEEP = 1200
-#: `named` holds the tags the person typed in Adapt to me: offered before any note has them.
-EMPTY: dict = {"filed": [], "removed": [], "named": []}
+#: `named` holds the tags the person typed in Adapt to me: offered before any note has them. `renamed` holds the
+#: rows (`category:Work`) they gave a new name there, so the reason does not say the notes were filed under it.
+EMPTY: dict = {"filed": [], "removed": [], "named": [], "renamed": []}
 
 
 def part(hour: int) -> str:
@@ -152,6 +153,9 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
         {"id": "tag:" + t["value"], "label": "Default tag", "value": t["value"], "why": t["why"]}
         for t in g["tags"]
     ]
+    for row in rows:
+        if row["id"] in _data(data_dir)["renamed"]:
+            row["why"] = "From your recent notes, under the name you gave it."
     return rows
 
 
@@ -166,6 +170,7 @@ def remove(data_dir: Path, item_id: str, now: datetime) -> None:
     data["filed"] = [f for f in data["filed"] if not _is(f, kind, value)]
     data["removed"] = [r for r in data["removed"] if r["value"] != value]
     data["named"] = [name for name in data["named"] if kind != "tag" or name != value]
+    data["renamed"] = [row for row in data["renamed"] if row != item_id]
     store.write(data_dir, NAME, data)
 
 
@@ -186,6 +191,8 @@ def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
             f = {**f, "category": new_value} if kind == "category" else {**f, "tags": [new_value]}
         filed.append(f)
     data["filed"] = filed
+    new_id = f"{kind}:{new_value}"
+    data["renamed"] = [*(row for row in data["renamed"] if row not in (item_id, new_id)), new_id]
     if kind == "tag" and new_value not in data["named"]:
         data["named"] = [*data["named"], new_value]
     store.write(data_dir, NAME, data)

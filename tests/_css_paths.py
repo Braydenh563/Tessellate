@@ -151,6 +151,9 @@ CSS_FILES = [
     #: loaded with its bundle in lazy-entries.js or app.js's LAZY_MODULES.
     CSS_DIR / "improve-lazy.css",
     CSS_DIR / "dash-orphans-lazy.css",
+    #: The dashboard's constellation and its hero's menu and look (`LAZY_MODULES.dashArt`, `LAZY_MODULES.dashHero`).
+    CSS_DIR / "dash-art-lazy.css",
+    CSS_DIR / "dash-hero-lazy.css",
     CSS_DIR / "dash-night-lazy.css",
     CSS_DIR / "inbox-lazy.css",
     CSS_DIR / "lightbox-lazy.css",

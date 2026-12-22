@@ -91,26 +91,82 @@
     }
   }
 
-  //: The file behind an object, in the viewer the Library uses.
-  function openPdf(object) {
-    const url = object?.data?.pdf;
-    if (!url || typeof openLightbox !== "function") return false;
-    openLightbox([{ filename: url.split("/").pop(), getUrl: () => mediaSrc(url) }], 0);
+  //: **What a board or map item opens** (the owner, 2026-12-22: "can the filed be linked and opened from boards and
+  //: maps if they are in them?? same with images and other attachments and documents"). The file behind an object: the
+  //: PDF it stands for, else the picture itself, a topic's picture included. `{ url, name }` or null.
+  function fileOf(object) {
+    const data = object?.data || {};
+    if (data.pdf) return { url: data.pdf, name: data.pdf_name || data.pdf.split("/").pop() };
+    const url = object?.kind === "image" ? data.url : WB_MAP_KINDS.has(object?.kind) ? data.image : "";
+    return url ? { url, name: data.alt || data.name || url.split("/").pop(), picture: true } : null;
+  }
+
+  //: In the viewer the Library uses, over the board.
+  function openFile(object) {
+    const file = fileOf(object);
+    if (!file || typeof openLightbox !== "function") return false;
+    openLightbox([{ filename: file.name, getUrl: () => mediaSrc(file.url) }], 0);
     return true;
   }
 
+  //: A link to one of the Library's files opens over the board too, not as a trip to the Library. False when the
+  //: link is something else; a file that is gone goes to the Library, which says so.
+  function openFileLink(link) {
+    const [, kind, id] = /^#\/library\/(file|image)\/(\d+)$/.exec(link) || [];
+    if (!id) return false;
+    apiPagedList(kind === "file" ? "/files/gallery" : "/media", 200, { silent: true }).then((rows) => {
+      const row = (rows || []).find((r) => r.id === Number(id));
+      if (!row) location.hash = link;
+      else openLightbox([{ filename: row.original_name || row.filename, getUrl: () => mediaSrc(kind === "file" ? `/files/${id}` : row.url) }], 0);
+    }).catch(() => toast(voiceLine("failed", "open that file"), true, { action: ["Try again", () => openFileLink(link)] }));
+    return true;
+  }
+
+  //: The one selected item's way out, for the right-click menu and the command: `{ label, about, run }` or null.
+  function opener() {
+    const { kind, id } = wbSelectedItem || {};
+    if (!kind || wbMultiSelection.size > 1) return null;
+    if (kind === "node") return { label: "Open the note", about: "Opens it in Notes; the toast brings you back", run: () => wbMapOpenReference.card(id) };
+    const item = wbFindItem(kind, id);
+    if (WB_MAP_REFERENCE_KINDS.has(item?.kind)) {
+      const word = item.kind === "link" ? "bookmark" : item.kind;
+      return { label: `Open the ${word}`, about: "Or double-click it", run: () => wbMapOpenReference(item) };
+    }
+    const file = fileOf(item);
+    if (file) return { label: file.picture ? "Open the picture" : "Open the file", about: item.data.image ? "" : "Or double-click it", run: () => openFile(item) };
+    const link = wbItemLink(kind, item);
+    if (!link && item?.data?.link && WB_MAP_KINDS.has(item.kind)) return { label: "Open the link", about: "Or press its mark", run: () => wbMapOpenLink(item) };
+    return link ? { label: "Open the link", about: "Or press its mark", run: () => wbItemLink.open(link) } : null;
+  }
+
+  //: "A document or file…": a PDF from the Library's uploads as its first page, anything else as a card with its
+  //: name whose link mark opens it.
+  async function placeFromLibrary() {
+    const chosen = await pickLibraryItemDialog("Put a document or file on the board", { sources: ["document", "file"] });
+    if (!chosen) return;
+    const [x, y] = wbViewCentre(true);
+    const upload = chosen.kind === "upload" ? String(chosen.row.url || "").split("/").pop() : "";
+    await wbRecordGesture(async () => {
+      if (/\.pdf$/i.test(upload)) return placeOne({ stored: upload, name: chosen.label }, await pageCount(upload), x, y);
+      return wbCreateObject("text", { content: chosen.label, link: linkFor(chosen) }, Math.round(x - 110), Math.round(y - 40), 220, 80);
+    });
+  }
+
+  //: The address of what the picker gave back; an upload is found by the id its table holds.
+  const linkFor = ({ kind, id }) => (kind === "upload" ? `#/library/image/${id}` : routeHashFor(kind, id));
+
   function onDblClick(event) {
-    if (event.target.closest?.(".wb-resize-handle, .wb-rotate-handle")) return;
+    if (event.target.closest?.(".wb-resize-handle, .wb-rotate-handle, .wb-crop-frame") || wbJustDrilled()) return;
     const el = event.target.closest?.(".wb-object");
     const object = el && (wbState?.objects || []).find((o) => o.id === Number(el.dataset.id));
-    if (object?.data?.pdf && openPdf(object)) {
+    if (object && !WB_MAP_KINDS.has(object.kind) && openFile(object)) {
       event.preventDefault();
       event.stopPropagation();
     }
   }
   document.addEventListener("dblclick", onDblClick, true);
 
-  Object.assign(wbFmtState, { pdf: { isPdf, place: placePdf, open: openPdf, MAX_PAGES } });
+  Object.assign(wbFmtState, { pdf: { isPdf, place: placePdf, open: openFile, openLink: openFileLink, opener, linkFor, fromLibrary: placeFromLibrary, MAX_PAGES } });
   //: Folded in from whiteboard-svg.js (the boards pack is one request per file); its own closure.
   (() => {
     // whiteboard-svg.js: an SVG dropped, pasted or chosen on a board (L-whiteboard-202, owner 2026-12-20). An SVG is
