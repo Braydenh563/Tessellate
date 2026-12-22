@@ -73,7 +73,7 @@ def _search_notes(session: Session, args: dict) -> dict:
     }
     if fell_back:
         result.update(_none_matched(notes))
-    elif missed := note_rank.not_matches(entries, notes, str(args["query"])):
+    elif found.mode != "recent" and (missed := note_rank.not_matches(entries, notes, str(args["query"]))):  # newest asked for: no words to find
         result["not_matches"] = missed
     if found.when_phrase:
         # The question carried a date range and it was applied. Said out loud
