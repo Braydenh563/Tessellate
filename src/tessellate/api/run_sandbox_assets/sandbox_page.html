@@ -145,7 +145,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     //: the other reads a line too and yes is y, yes, ok or true. On the first line, so the numbering holds.
     var asked = String(d && d.stdin || "").replace(/\n$/, "");
     var lines = asked ? asked.split("\n") : [];
-    var promptShim = "(function(){var q=" + JSON.stringify(lines) + ";function n(){return q.length?q.shift():null}self.prompt=n;self.alert=function mmAlert(m){console.log(m===undefined?'':m)};self.confirm=function mmConfirm(m){var y=/^\\s*(y|yes|ok|true)\\s*$/i.test(String(n()));console.log((m===undefined?'':m)+' '+(y?'yes':'no'));return y}})();";
+    var promptShim = "(function(){var q=" + JSON.stringify(lines) + ";self.prompt=function(){return q.length?q.shift():null};self.alert=function mmAlert(m){console.log(m===undefined?'':m)};self.confirm=function mmConfirm(m){var y=/^\\s*(y|yes|ok|true)\\s*$/i.test(String(self.prompt()));console.log((m===undefined?'':m)+' '+(y?'yes':'no'));return y}})();";
     var src = prelude("function(m){postMessage(m)}") + promptShim + timers + modules + repl + tests + opening + pad(d) + code + after;
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
     workerKind = "js";
