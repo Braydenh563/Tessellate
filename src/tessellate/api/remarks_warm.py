@@ -15,7 +15,7 @@ import time
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
-from tessellate.core import jobs
+from tessellate.core import jobs, text_memo
 from tessellate.core.config import user_now
 from tessellate.core.database import rescope, scope
 from tessellate.core.database import writes_total as _writes_total
@@ -34,6 +34,7 @@ def writes_total() -> int:
 #: Seconds without a write before the build starts.
 WARM_QUIET = 1.5
 MEMO: dict = {}
+text_memo.register(MEMO.clear)
 _lock = threading.Lock()
 _worker: threading.Thread | None = None
 _here = threading.local()
@@ -48,9 +49,11 @@ def found_for(session: Session, now) -> list:  # noqa: ANN001
     from tessellate.api import remarks_proactive
 
     key = memo_key(session, now)
-    if MEMO.get("key") != key:
-        MEMO.update(key=key, found=remarks_proactive.build(session, now.date(), now)[:6])
-    return MEMO["found"]
+    found = MEMO.get("found")
+    if MEMO.get("key") != key or found is None:
+        found = remarks_proactive.build(session, now.date(), now)[:6]
+        MEMO.update(key=key, found=found)
+    return found
 
 
 @event.listens_for(Session, "after_commit")

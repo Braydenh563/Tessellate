@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import deps, jobs, jobruns
+from tessellate.core import deps, jobruns, jobs, text_memo
 from tessellate.core.config import user_now
 from tessellate.core.database import every_open_space, rescope, scope, writes_total
 from tessellate.core.deps import get_session
@@ -26,6 +26,7 @@ from tessellate.entry import tidy
 
 router = APIRouter(prefix="/tidy", tags=["tidy"])
 _SUMMARY_MEMO: dict = {}
+text_memo.register(_SUMMARY_MEMO.clear)
 #: Held while a summary is built, so a badge request that lands during the
 #: after-unlock warm waits for it instead of building a second one beside it.
 _SUMMARY_LOCK = threading.Lock()
@@ -67,9 +68,11 @@ def _summary(session: Session) -> dict:
     config = deps.get_config()
     key = (scope(session), writes_total(), user_now(config).date(), id(config))
     with _SUMMARY_LOCK:
-        if _SUMMARY_MEMO.get("key") != key:
-            _SUMMARY_MEMO.update(key=key, found=tidy.summary(session, config))
-        return _SUMMARY_MEMO["found"]
+        found = _SUMMARY_MEMO.get("found")
+        if _SUMMARY_MEMO.get("key") != key or found is None:
+            found = tidy.summary(session, config)
+            _SUMMARY_MEMO.update(key=key, found=found)
+        return found
 
 
 def warm_summary() -> None:

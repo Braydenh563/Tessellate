@@ -77,9 +77,9 @@ def _earlier_rows(question: str, current: list, today) -> list:  # noqa: ANN001
     """The grounding rows an earlier question's answer would have: the ones
     that answer wrote when it is remembered, else the question answered again."""
     key = _rows_key(question, current, today)
-    if key in _ROWS_KEPT:
-        _ROWS_KEPT.move_to_end(key)
-        return _ROWS_KEPT[key]
+    held = _ROWS_KEPT.get(key)
+    if held is not None:
+        return held
     try:
         result = composer_digest.answer(question, current, today=today, voice=_cs()._answer_voice()) or composer.compose(
             question, current, today=today, voice=_composer_voice(), style=_composer_style(), now=user_now(deps.get_config()).replace(tzinfo=None)

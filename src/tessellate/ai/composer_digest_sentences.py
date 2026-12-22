@@ -22,6 +22,7 @@ from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
 from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led, weekday_alone
 from tessellate import data
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -1189,7 +1190,7 @@ _DEICTIC = frozenset(("today", "tonight", "yesterday"))
 _RELATIVE_TIME = re.compile(r"(?:tomorrow|yesterday)(?: at .+)?$|in \w+ (?:days?|weeks?)$|\w+ (?:days?|weeks?) ago$", re.I)
 
 
-@lru_cache(maxsize=4096)
+@text_memo.lru(4096)
 def _spans_at(text: str, written: date, tense: str | None = None) -> tuple:
     """The recogniser's first reading of each span in `text`, anchored at
     noon on the day the note was written (the one reader of date words and

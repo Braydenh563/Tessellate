@@ -1413,9 +1413,11 @@ def week_review(session: Session, now: datetime, first_day: int = 0) -> dict:
     turns (L-general-2440: under load each Statistics call counted three weeks' texts again)."""
     written = (writes(Entry), writes(EntryRevision), writes(Reminder))
     key = (scope(session), written, now.date(), str(now.utcoffset()), first_day)
-    if _WEEK_MEMO.get("key") != key:
-        _WEEK_MEMO.update(key=key, found=_week_review(session, now, first_day))
-    return copy.deepcopy(_WEEK_MEMO["found"])
+    found = _WEEK_MEMO.get("found")
+    if _WEEK_MEMO.get("key") != key or found is None:
+        found = _week_review(session, now, first_day)
+        _WEEK_MEMO.update(key=key, found=found)
+    return copy.deepcopy(found)
 
 
 _WEEK_MEMO: dict = {}

@@ -14,9 +14,9 @@ named exactly that sat at 18 of 39, below "Titled note 191".
 
 from __future__ import annotations
 
-import functools
 import re
 
+from tessellate.core import text_memo
 from tessellate.entry.properties import strip as strip_properties
 
 #: Nothing alike, the title starts with the words, the title is the words.
@@ -36,7 +36,7 @@ def plain(text: str | None) -> str:
     return _NOT_WORD.sub(" ", (text or "").lower()).strip()
 
 
-@functools.lru_cache(maxsize=4096)
+@text_memo.lru(4096)
 def flat(content: str) -> str:
     """A note's text with each run of marks one space, for finding a phrase in it; kept by the text, as every
     keyword search flattened every hit again (L-general-2440)."""

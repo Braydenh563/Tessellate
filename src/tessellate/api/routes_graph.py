@@ -24,7 +24,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
+from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
 from tessellate.core import activity, cjk, companion_events
@@ -233,6 +233,7 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
 # direction: `core/` is the bottom layer. This says "empty me when the
 # singletons go" without `core` needing to know this file exists.
 deps.register_cache_reset(reset_graph_cache)
+text_memo.register(reset_graph_cache)
 
 
 FULL_TITLE_CHARS = 120

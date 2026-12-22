@@ -16,12 +16,22 @@ from threading import Lock
 
 import numpy as np
 
+from tessellate.core import text_memo
+
 #: Boxes embedded for one question, and vectors kept between questions.
 EMBED_PER_QUERY = 200
 CACHE_MAX = 2000
 BOX_CHARS = 400
 _cache: OrderedDict[tuple[str, str], np.ndarray] = OrderedDict()
 _lock = Lock()
+
+
+def forget() -> None:
+    with _lock:
+        _cache.clear()
+
+
+text_memo.register(forget)
 
 
 def _unit(vector) -> np.ndarray | None:  # noqa: ANN001

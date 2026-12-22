@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import drafter
-from tessellate.core import deps, jobruns
+from tessellate.core import deps, jobruns, text_memo
 from tessellate.core.database import Entry, scope, writes
 from tessellate.core.deps import get_session
 from tessellate.entry import duplicates, manager
@@ -77,14 +77,17 @@ DUPLICATE_PAGE_SIZE_MAX = 500
 
 
 _GROUPS_MEMO: dict = {}
+text_memo.register(_GROUPS_MEMO.clear)
 
 
 def _groups(session: Session, threshold: float) -> list:
     """The scan, kept until a note changes (the scan's own job-run row does not count): each next page re-ran it (L-general-158: 0.16 s at 2,000 notes)."""
     key = (scope(session), writes(Entry), threshold)
-    if _GROUPS_MEMO.get("key") != key:
-        _GROUPS_MEMO.update(key=key, groups=duplicates.find_duplicates(session, threshold))
-    return _GROUPS_MEMO["groups"]
+    groups = _GROUPS_MEMO.get("groups")
+    if _GROUPS_MEMO.get("key") != key or groups is None:
+        groups = duplicates.find_duplicates(session, threshold)
+        _GROUPS_MEMO.update(key=key, groups=groups)
+    return groups
 
 
 @router.get("")

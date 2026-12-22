@@ -15,6 +15,7 @@ import functools
 import re
 
 from tessellate import data
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
@@ -418,7 +419,7 @@ def _holds(stem: str, words: set[str]) -> bool:
 SYNONYM_WEIGHT = 0.7
 
 
-@functools.lru_cache(maxsize=1 << 14)
+@text_memo.lru(1 << 14)
 def _words_of(text: str) -> tuple[str, ...]:
     return tuple(_stem(w) for w in query_understanding.search_terms(text))
 

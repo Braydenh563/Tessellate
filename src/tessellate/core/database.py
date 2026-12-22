@@ -46,6 +46,7 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.orm.attributes import flag_modified
 
+from tessellate.core import text_memo
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
 
@@ -471,9 +472,28 @@ def _seal_private_space_joins(session):
         JOIN_SEALER(session, obj)
 
 
+#: `session.info` key: a note or a document was sealed in this transaction.
+_SEALED_NOW = "sealed_now"
+
+
+@event.listens_for(Session, "after_flush")
+def _note_sealed(session, flush_context):
+    for obj in (*session.new, *session.dirty):
+        if isinstance(obj, (Entry, Document)) and obj.is_private and sa_inspect(obj).attrs["is_private"].history.has_changes():
+            session.info[_SEALED_NOW] = True
+
+
+@event.listens_for(Session, "after_commit")
+def _forget_sealed_words(session):
+    """After the commit, not at the seal: until then another request still reads the plain text, and keeps it."""
+    if session.info.pop(_SEALED_NOW, False):
+        text_memo.forget()
+
+
 @event.listens_for(Session, "after_soft_rollback")
 def _forget_private_space_joins(session, previous_transaction):
     session.info.pop(_JOINED_PRIVATE, None)
+    session.info.pop(_SEALED_NOW, None)
 
 
 class User(Base):
