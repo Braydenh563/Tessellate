@@ -92,8 +92,11 @@
     return LAG_EXT.test(String(url || ""));
   }
 
+  //: A bundle is named by its first file too: "bundle.js" is every lazy surface (the owner's log, 2026-12-22).
   function lagFile(url) {
-    return String(url || "").split("?")[0].split("/").pop() || "inline";
+    const [path, query = ""] = String(url || "").split("?");
+    const file = path.split("/").pop() || "inline";
+    return file === "bundle.js" ? `${file}[${/(?:^|&)f=([^,&]+)/.exec(query)?.[1] || "?"}]` : file;
   }
 
   //: The scripts that ran in a long frame, longest first: "documents.js
@@ -104,7 +107,8 @@
       .slice(0, 3)
       .map((s) => {
         if (lagIsExtension(s.sourceURL)) return `a browser extension ${Math.round(s.duration)}ms`;
-        const name = s.sourceFunctionName || s.invoker || s.invokerType || "?";
+        //: A callback with no name of its own is placed by its character in that file.
+        const name = s.sourceFunctionName || `${s.invoker || s.invokerType || "?"}${s.sourceCharPosition > 0 ? `@${s.sourceCharPosition}` : ""}`;
         const layout = s.forcedStyleAndLayoutDuration >= 20 ? ` (forced layout ${Math.round(s.forcedStyleAndLayoutDuration)}ms)` : "";
         //: The sampler's own wrapper runs every animation callback, so LoAF names this file for
         //: them: say what they are and which loop cost most this second.

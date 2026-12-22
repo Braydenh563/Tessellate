@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Lag log: a callback from a bundle is named by the bundle's first file and, when it has no name of its own, its place in it (`bundle.js[avatars-acts.js] ResizeObserverCallback@110885`), not "bundle.js" alone.
 - Closing Settings drops a log draw still due, instead of laying out up to 500 rows behind the closed window (24 ms forced at 4x CPU).
 - Opening Settings or a board no longer measures every text box again for its placeholder (92 ms and 54 ms forced at 4x CPU), and picking a Settings category scrolls its row in after the frame (96 ms forced, now none).
 - Boards: the eyedropper's press no longer restyles every element on the page (352 to 152 ms at 4x CPU, and 264 to 88 ms when it ends), and opening the side Library no longer lays the board out inside the press (145 to 187 ms forced, now at most 15).

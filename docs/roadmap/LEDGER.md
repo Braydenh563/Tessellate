@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 26 | 3 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 26 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 36 | 2 | 6 | 231 | 38 |
+| all | 0 | 37 | 2 | 6 | 231 | 39 |
 
 ## Dispatch
 
@@ -86,6 +86,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2862** `ui-modernisation` open, M: A tab press is the arriving page's own first style, layout and paint: cut the elements a surface builds and restyles on arrival (Chat, Library and Graph worst); no handler forces layout. From owner's lag log 2026-12-22 (rows 4, 5, 9). Evidence: navigation-tabs.js switchTab, 160 to 430ms pointerdown at 4x CPU; styles over 938 to 3,692 elements, 2,341 rules, no selector over 8ms
 - [ ] **L-ui-modernisation-2863** `ui-modernisation` open, S: The first Settings open and each panel open read layout between writes in panel-movable.js. From owner's lag log 2026-12-22 (row 7). Evidence: panel-movable.js:146 panelPinned then panelAdopt:500, 105 + 17ms at 4x CPU; panelShown:151 then panelPushSync:162, 13 to 21ms
+- [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 
 ## timeline
 
