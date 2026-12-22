@@ -732,7 +732,7 @@ MORE_TOPICS: list[dict] = [
             "The contents on the left jump to a group, the search box keeps only "
             "the topics that hold every word you type or what the words mean "
             "(\"trash\" keeps the bin's topic), those whose name holds them first, and the printer button "
-            "prints what is shown (or saves it as a PDF). It is made from the "
+            "opens the print dialog, with a preview, for what is shown. It is made from the "
             "Guide's own topics, so the two never disagree. What changed in each "
             "version is under Settings, About, What's new."
         ),
@@ -1280,7 +1280,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
-        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
+        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-print", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (

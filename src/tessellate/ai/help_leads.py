@@ -157,6 +157,7 @@ TOPIC_LEADS: dict[str, str] = {
     "document-ai-ask": "Ask the AI a question about a document and keep the answers in a thread beside it.",
     "document-subpages": "Put a document under another one and find it again in the Library's tree.",
     "document-board": "Show a whiteboard or a mind map in a document, live to read or in a panel to edit.",
+    "document-print": "See a document's real pages, choose how they look, then print them or save a PDF.",
     "document-reading": "Tick boxes, fold sections, run code and pick up where you left off in a document.",
     "document-notes": "Footnotes kept in order, a references list, a signature block and page numbers on print.",
     "document-columns": "Set text in columns, a selection or the whole document, and start a new printed page.",

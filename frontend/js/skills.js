@@ -563,6 +563,25 @@ downloadBlob.asWord = async (title, markdown) => {
   return docWordExport.save(title, markdown);
 };
 
+//: A file written to the exports folder, said out loud (the print dialog's PDF too): there is no downloads shelf on the desktop, so
+//: the toast opens the folder ("I have to dig in the app data files to find them"), and a notification keeps the path when the
+//: toast has gone (INBOX 159). A property of `saveFile`: one name in the shared scope.
+saveFile.tell = (saved) => {
+  toastAction(`Saved to ${saved.path}`, "Open folder", () => {
+    apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
+      toast(error.message || voiceLine("failed", "open the exports folder"), true);
+    });
+  }, { record: false });
+  renderExportsList();
+  recordNotification({
+    kind: "export",
+    title: `Saved ${saved.filename}`,
+    detail: saved.path,
+    key: `export:${saved.path}`,
+    action: { exports: true },
+  });
+};
+
 // Save a Blob under `filename`. Resolves once the file is somewhere the user
 // can find it, and says where when that isn't the browser's own downloads.
 async function saveFile(filename, blob) {
@@ -575,29 +594,7 @@ async function saveFile(filename, blob) {
           content_base64: await blobToBase64(blob),
         }),
       });
-      // Where it went matters more here than in a browser: there is no
-      // downloads shelf to look at, so an unannounced file is a lost one.
-      // An action button on the toast itself, not just a path in the text,
-      // is what makes that true rather than aspirational, asked for
-      // directly after "I have to dig in the app data files to find them".
-      toastAction(`Saved to ${saved.path}`, "Open folder", () => {
-        apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
-          toast(error.message || voiceLine("failed", "open the exports folder"), true);
-        });
-      }, { record: false });
-      renderExportsList();
-      //: **A saved file is a notification, not only a toast.** Asked for
-      //: (INBOX 159): "exported or downloaded files and images etc should
-      //: appear in the notifications to be accessible". A toast is gone in
-      //: seconds and the path in it was the only record of where the file
-      //: went; the notification stays, and opening it opens the folder.
-      recordNotification({
-        kind: "export",
-        title: `Saved ${saved.filename}`,
-        detail: saved.path,
-        key: `export:${saved.path}`,
-        action: { exports: true },
-      });
+      saveFile.tell(saved);
       return saved;
     } catch (error) {
       toast(voiceLine("failed", `save ${filename}`, error.message), true);

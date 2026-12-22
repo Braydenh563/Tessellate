@@ -260,8 +260,18 @@
     if (docPreviewHasTick(text)) return;
     preview.classList.remove("doc-body-cols-2", "doc-body-cols-3"); // L-documents-1104: a diagram keeps no old columns
     if (docFileType().ext === "mmd") return docPreviewDiagram(preview);
-    const title = ($("doc-title").value || "").trim();
     const back = renderMarkdown.tasks.keep(preview, currentDoc?.id);
+    docPreviewLineShift = docPreviewFill(preview, text, { comments: docPrintComments });
+    docRenderMermaidIn(preview);
+    docEmbedFill.editButtons(preview);
+    docEmbedFill.tagChips(preview);
+    docWireReadActs(preview, text);
+    back();
+  }
+  //: The document's text drawn into `preview`: the pane's own, and the paper's (documents-print.js), which is the same renderer in a box of
+  //: its own, so the page printed never depends on the view that is open. `comments` sets the remarks as footnotes, `suggestions: false`
+  //: leaves the proposed changes out. Answers how far the drawn text's line numbers are from the document's.
+  function docPreviewFill(preview, text, { comments = false, suggestions = true, title = ($("doc-title").value || "").trim() } = {}) {
     preview.replaceChildren();
     //: **The properties are not prose.** Rendered as markdown, a frontmatter
     //: block is a horizontal rule, a paragraph of `key: value` lines and
@@ -280,8 +290,9 @@
     const stripped = fm ? docFrontmatterStrip(text) : text;
     //: Suggested changes are drawn as struck and highlighted words (PROSE-TOOLS).
     const gone = [];
-    const remarks = docPrintComments ? docCommentFootnotes : (said) => docCommentStrip(said, gone);
-    const body = docSuggestForRead(remarks(docBlockStripIds(stripped)));
+    const remarks = comments ? docCommentFootnotes : (said) => docCommentStrip(said, gone);
+    const proposed = suggestions ? docSuggestForRead : (said) => docSuggestResolveAll(said, false);
+    const body = proposed(remarks(docBlockStripIds(stripped)));
     //: **How far the preview's line numbers are from the editor's.** Every
     //: block this renders carries the line it came from (`data-src-line`,
     //: `renderMarkdown` in navigation.js), but it came from the line in the string
@@ -299,8 +310,6 @@
     //: notes" over "Meeting notes", so the name only goes on when it is not.
     const opens = body.trimStart().split("\n", 1)[0];
     const lead = !!title && !(/^#\s/.test(opens) && opens.slice(1).trim().toLowerCase() === title.toLowerCase());
-    docPreviewLineShift =
-      (lead ? 2 : 0) - (text.split("\n").length - stripped.split("\n").length);
     docRenderBody(preview, lead ? `# ${title}\n\n${body}` : body);
     docPreviewRestamp(preview, gone, lead ? 2 : 0);
     docColumnsField.headings(preview, fm);
@@ -317,19 +326,16 @@
     }
     //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
     if (fm) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
-    if (!body.trim() && currentDoc && docView === "rendered") docEmbedFill.readEmpty(preview);
+    if (!body.trim() && currentDoc && docView === "rendered" && preview.id) docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);
-    docRenderMermaidIn(preview);
     docMathRender.graphIn(preview);
     docMathRender.baseIn(preview);
     docMathRender.queryIn(preview);
     docMathRender.sectionsIn(preview);
-    docEmbedFill.editButtons(preview);
-    docEmbedFill.tagChips(preview);
-    docWireReadActs(preview, text);
-    back();
+    return (lead ? 2 : 0) - (text.split("\n").length - stripped.split("\n").length);
   }
+  renderDocPreview.fill = docPreviewFill; //: For the paper; no name of its own in the shared scope.
   function docWireReadActs(preview, text) {
     docWireReadTasks(preview, text);
     const acts = renderMarkdown.acts;

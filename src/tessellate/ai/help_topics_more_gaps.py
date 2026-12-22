@@ -338,7 +338,7 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "different first page", "mirror odd and even pages", "page number format", "roman page numbers"),
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block"),
     "body": (
         "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation by key, References and Signature block, and the command palette has the same. "
         "Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end, then renumbers every numbered footnote 1, 2, 3 in reading order, marks and texts together; "
@@ -346,11 +346,11 @@ GAPS_TOPICS.append({
         "Citation by key lists the keys already used and takes a new one; it writes [@key] at the caret and an empty [@key]: line at the end if the key has no source yet. "
         "References adds or refreshes a numbered ## References list at the end, in the order the keys are first cited; a cited key with no source reads key (no source yet). "
         "Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row. "
-        "Print or save as PDF also offers Different first page (no title or number on page one), Mirror odd and even pages (the number on the outer side) and a Number format: 1, i, a or Page 1 of 3."
+        "What stands in the margins of a print (the title, the page number, a different first page) is under printing a document."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })
-GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert; Print, Page setup"}
+GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert"}
 #: L-documents-254: columns on a selection or the whole document, and the page break command.
 GAPS_TOPICS.append({
     "id": "document-columns",
@@ -626,3 +626,46 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["document-reading"] = {"title": "What you can do in Read", "path": "A document, Read"}
+GAPS_TOPICS.append(
+    {
+        "id": "document-print",
+        "keywords": (
+            "print",
+            "print a document",
+            "print or export",
+            "save as pdf",
+            "print preview",
+            "page preview",
+            "page setup",
+            "paper size",
+            "print margins",
+            "landscape",
+            "header and footer",
+            "page numbers",
+            "different first page",
+            "mirror odd and even pages",
+            "page number format",
+            "roman page numbers",
+            "cover page",
+            "contents page",
+            "print in black and white",
+            "print some pages",
+            "print selection",
+            "saved print sets",
+        ),
+        "body": (
+            "Print or export (a document's ⋯ menu, or {keys:palette} and Print) shows the real pages beside the options, on a phone below them: what you see is what prints. "
+            "The arrows or a typed number turn the page, and Fit sets the size. The pages are drawn again when you choose something, not while you type. "
+            "Pages prints all, some (1-3, 7) or what you had selected. Paper has A4, A3, A5, Letter, Legal and Own size; then orientation, margins (Own takes each side in mm), a style, the text size and Header and footer. "
+            "More options has the font, line spacing, columns, what stands left, middle and right in the header and the footer (the title, the date, the page number or your own words), the Number format (1, i, a or Page 1 of 3), "
+            "Different first page (nothing in the margins of page one), Mirror odd and even pages (the number on the outer side), a cover page, a contents page, a new page for each main heading, numbered headings, web addresses after links, comments, suggested changes, pictures, finished tasks and Black and white. "
+            "A choice the format cannot carry is not shown: Word has the page and the style, HTML the style, Markdown and plain text none. "
+            "Your choices are kept for next time; Saved sets keeps several by name, and Reset goes back to the start. "
+            "In the Windows app, Save as PDF writes the file to the exports folder, and Printer, Copies and Both sides send it with no Windows print window. "
+            "Headings stay with their text, table rows and pictures are never cut in two, and a long table says its head again on each page. "
+            "The browser's own Ctrl+P prints the open document with the same choices, and the manual prints from the same dialog."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_META["document-print"] = {"title": "Printing a document, or saving it as a PDF", "path": "A document, ⋯, Print or export"}

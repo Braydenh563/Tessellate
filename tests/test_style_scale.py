@@ -506,7 +506,9 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     # `--layer-stuck`): every `.theme-preview` that draws them gets all three from its palette
     # (settings-appearance.js; all 13 palettes carry card, accent and border in both themes), so the
     # `:root` defaults never rendered.
-    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--sw-card", "--sw-border", "--sw-accent"}
+    # `--print-*` (print-pages.js, print-dialog.js): one sheet's own size, margins, type size and zoom, written on every sheet by the
+    # script that builds it; no box that reads them is drawn by anything else, so a value in the sheet would be a second source.
+    SET_BY_JS = {"--print-w", "--print-h", "--print-t", "--print-b", "--print-l", "--print-r", "--print-size", "--print-scale", "--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--sw-card", "--sw-border", "--sw-accent"}
     missing = sorted({n for n in VAR_NO_FALLBACK.findall(text) if n not in declared} - SET_BY_JS)
     assert not missing, (
         "These tokens are used but declared nowhere, so they render as nothing "
@@ -1267,7 +1269,7 @@ IMPORTANT_ALLOWED = [
      "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
     ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 6,
      "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
-    ("print", r"printing-doc|printing-code|manual-print|^@media print", 9,
+    ("print", r"printing-pages|^@media print", 6,
      "print hides the app around the page and must beat every screen rule"),
     ("hidden utility", r"^\.hidden:where\(:not\(#settings-modal\)\)$|^\[hidden\]$", 2,
      "the utility that hides an element has to win over any display a component sets; closed Settings is skipped by content-visibility instead (L-general-1108)"),

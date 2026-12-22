@@ -173,7 +173,7 @@
   //: `prose: false` from `openDocument`, whose queued `renderDocTools` runs
   //: the same check a frame later (DOCUMENTS 25 row 7).
   //: The prose-only rows of the ⋯ menu: the image bundle, the Word file (`docCodeExportRefused`) and the heading map, which
-  //: read `#` lines. Print stays: a code file prints its own listing (`docCodePrintFill`). A slide deck is made from headings,
+  //: read `#` lines. Print stays: a code file prints its own listing (documents-print.js). A slide deck is made from headings,
   //: so plain text and CSV have none; the image bundle is markdown's alone, the server answers 400 to any other type (L-documents-2128).
   function docSyncExportRows(type) {
     for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());

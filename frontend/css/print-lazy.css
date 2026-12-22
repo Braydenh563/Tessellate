@@ -1,0 +1,582 @@
+/* print-lazy.css: the paper. How a document, an answer or the manual looks once it is a sheet, in the print dialog's preview and on
+   the printer alike: `frontend/js/print-pages.js` builds the sheets, and one set of rules draws both, so the two cannot differ.
+   Nothing here is under `@media print` but taking the app away: a content rule there would be a page the preview never showed.
+
+   The colours are the light theme's whatever the app is set to: print-pages.js puts the app's own `:root` values on
+   `.print-desk` and `.print-page` again, and the few below are what paper needs darker than a screen does. */
+
+:is(.print-desk, .print-page) {
+  --ink: black;
+  --text: black;
+  --muted: dimgray;
+  --border: silver;
+  --card: white;
+  --accent-text: black;
+  --shadow-sm: none;
+  color-scheme: light;
+  color: black;
+  font-family: var(--ui-font);
+  font-size: 11pt;
+  letter-spacing: normal;
+  text-align: start;
+  print-color-adjust: exact;
+}
+
+/* Where the text is laid out to find its page breaks: in the page, since only a laid-out box can be measured, and never seen. */
+.print-desk {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: calc(var(--print-w) - var(--print-l) - var(--print-r));
+  height: calc(var(--print-h) - var(--print-t) - var(--print-b));
+  overflow: hidden;
+  contain: strict;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* A text drawn for paper while its pictures and tables arrive: in the page, so what it fetches is fetched, and never seen. */
+.print-live {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 170mm;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.print-page {
+  position: relative;
+  width: var(--print-w);
+  height: var(--print-h);
+  overflow: hidden;
+  contain: strict;
+  background: white;
+}
+
+.print-window {
+  position: absolute;
+  inset: var(--print-t) var(--print-r) var(--print-b) var(--print-l);
+  overflow: hidden;
+}
+
+/* One column the size of the page's text box, and as many more beside it as the text needs: the browser's own page breaks. */
+.print-flow {
+  width: calc(var(--print-w) - var(--print-l) - var(--print-r));
+  height: calc(var(--print-h) - var(--print-t) - var(--print-b));
+  column-count: 1;
+  column-gap: 40mm;
+  column-fill: auto;
+  font-size: var(--print-size);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  orphans: 2;
+  widows: 2;
+}
+
+.print-room {
+  break-inside: avoid;
+}
+
+.print-flow[data-font="sans"] {
+  font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.print-flow[data-font="serif"] {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.print-flow[data-font="mono"] {
+  font-family: "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* --- the header and the footer --- */
+
+.print-head,
+.print-foot {
+  position: absolute;
+  inset-inline: var(--print-l) var(--print-r);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  gap: 4mm;
+  align-items: center;
+  font-size: 9pt;
+  line-height: 1.2;
+  color: dimgray;
+  white-space: nowrap;
+}
+
+.print-head {
+  inset-block-start: 0;
+  height: var(--print-t);
+}
+
+.print-foot {
+  inset-block-end: 0;
+  height: var(--print-b);
+}
+
+:is(.print-head, .print-foot) > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is(.print-head, .print-foot) > :last-child {
+  text-align: end;
+}
+
+/* --- the text --- */
+
+.print-flow :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.4em 0.4em;
+  color: black;
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+.print-flow :is(.md-h1, .md-h2) {
+  margin-block-start: 1.1em;
+}
+
+.print-flow > .doc-preview-title {
+  margin-block: 0 0.6em;
+}
+
+.print-flow :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-block-start: 0;
+}
+
+.print-flow :is(p, ul, ol, dl) {
+  margin-block: 0 0.7em;
+}
+
+/* Between items and never round them: an item's own margin ran out through the top of its list, and moved the list by as much on
+   the page it opened. */
+.print-flow li {
+  margin-block: 0;
+}
+
+.print-flow :is(li + li, li > ul, li > ol) {
+  margin-block: 0.3em 0;
+}
+
+.print-flow :is(ul, ol) {
+  padding-inline-start: 1.8em;
+}
+
+.print-flow p[align="left"] {
+  text-align: left;
+}
+
+.print-flow p[align="center"] {
+  text-align: center;
+}
+
+.print-flow p[align="right"] {
+  text-align: right;
+}
+
+.print-flow p[align="justify"] {
+  text-align: justify;
+}
+
+/* A link is dark ink with a line under it; where it goes stands after it, smaller (`.print-link`, a real word so a PDF can be
+   searched for it). */
+.print-flow a,
+.print-flow .wiki-link {
+  color: black;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.print-link {
+  font-size: 0.8em;
+  color: dimgray;
+  overflow-wrap: anywhere;
+}
+
+.print-flow .md-fn-ref a {
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+}
+
+/* A task: the item's own bullet or number, the box, then the words, whose next line starts under the words. */
+.print-flow ul > li.print-task {
+  list-style: none;
+  margin-inline-start: -1.6em;
+}
+
+.print-flow li.print-task > :is(ul, ol) {
+  margin-inline-start: 1.6em;
+}
+
+.print-task-words {
+  position: relative;
+  display: block;
+  padding-inline-start: 1.6em;
+}
+
+.print-box {
+  position: relative;
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-inline-end: 0.4em;
+  border: 0.75pt solid black;
+  border-radius: 1.5pt;
+  vertical-align: -0.08em;
+}
+
+.print-task-words > .print-box:first-child {
+  position: absolute;
+  inset: 0.33em auto auto 0;
+  margin: 0;
+}
+
+.print-box-on::after {
+  content: "";
+  position: absolute;
+  inset: 8% 32% 24%;
+  border: solid black;
+  border-width: 0 1.25pt 1.25pt 0;
+  transform: rotate(45deg);
+}
+
+.print-done {
+  text-decoration: line-through;
+}
+
+/* Kept whole: a row, a line of code, a picture, and anything here that is less than half a page tall (`.print-long` is what is not). */
+.print-flow :is(tr, img, svg, figure, .md-picture, .cm-md-image-frame, .callout-head, .print-task-words > .print-box) {
+  break-inside: avoid;
+}
+
+.print-flow :is(pre, table, blockquote, .code-block, .md-table-block, .callout, .md-mermaid, .md-math-block, .md-base, .md-graph):not(.print-long) {
+  break-inside: avoid;
+}
+
+.print-flow :is(.callout-head, thead, .callout-icon) {
+  break-after: avoid;
+}
+
+.print-flow .callout {
+  box-decoration-break: clone;
+}
+
+.print-flow .callout-head {
+  font-size: 1em;
+}
+
+.print-flow :is(.callout-foldable, .callout-toggle) > .callout-head::after {
+  display: none;
+}
+
+.print-flow :is(img, svg, video, canvas) {
+  max-width: 100%;
+}
+
+.print-flow img {
+  height: auto;
+  max-height: calc((var(--print-h) - var(--print-t) - var(--print-b)) * 0.9);
+  object-fit: contain;
+}
+
+.print-flow[data-images="small"] :is(.md-picture, .cm-md-image-frame, figure) img {
+  max-width: 45%;
+  max-height: 6cm;
+}
+
+/* Nothing scrolls on paper: what is wide wraps, and what has no space to wrap at breaks. */
+.print-flow :is(pre, .code-block, .md-table-wrap, .db-scroll, .md-math-block) {
+  overflow: visible;
+}
+
+.print-flow .code-block {
+  font-family: "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  background: whitesmoke;
+  box-decoration-break: clone;
+}
+
+.print-flow .code-block pre {
+  padding: 0.7em 0.9em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.print-flow .code-block pre code {
+  font-size: 0.85em;
+}
+
+.print-flow .code-block.md-table-block {
+  margin-block: 0.9em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+}
+
+.print-flow table {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  border-collapse: collapse;
+  font: inherit;
+  font-size: 0.94em;
+}
+
+.print-flow table:has(thead th:nth-child(3)) {
+  width: 100%;
+}
+
+.print-flow :is(th, td) {
+  white-space: normal;
+  overflow-wrap: break-word;
+  color: black;
+}
+
+.print-flow .print-tight td {
+  overflow-wrap: anywhere;
+}
+
+/* Not a head to the browser, which would say it again on every printed page and on none of the preview's (print-pages.js does). */
+.print-flow thead {
+  display: table-row-group;
+}
+
+.print-head-again {
+  break-after: avoid;
+}
+
+.print-flow :is(thead, .print-head-again) th {
+  position: static;
+  background: whitesmoke;
+}
+
+.print-flow blockquote {
+  margin: 0.9em 0;
+  padding-inline-start: 1em;
+  border-inline-start: 2.25pt solid silver;
+  color: black;
+}
+
+.print-flow .md-footnotes {
+  color: black;
+  font-size: 0.85em;
+}
+
+.print-flow .md-rule {
+  break-after: avoid;
+}
+
+.print-flow .doc-cols {
+  grid-template-columns: repeat(var(--doc-cols), minmax(0, 1fr));
+  gap: 1.6em;
+}
+
+/* `\newpage`: the next part on a new page, and no trace of the line it is on screen. The flow's pages are columns, so `column` is
+   what turns one. */
+.print-flow > :is(.md-page-break, .print-new-page) {
+  break-before: column;
+}
+
+.print-flow .md-page-break {
+  display: block;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.print-flow :is(.md-page-break > *, .md-page-break::before, .md-page-break::after) {
+  display: none;
+}
+
+.print-flow > .md-page-break + * {
+  margin-block-start: 0;
+}
+
+.print-cols {
+  column-gap: 2em;
+}
+
+/* What is wide takes the page's whole width, as in Read. */
+.print-cols > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes) {
+  column-span: all;
+}
+
+.print-cols > :first-child {
+  margin-block-start: 0;
+}
+
+/* --- a cover and a contents page --- */
+
+.print-cover {
+  box-sizing: border-box;
+  height: calc(var(--print-h) - var(--print-t) - var(--print-b));
+  padding-block-start: 32%;
+  text-align: center;
+  break-after: column;
+}
+
+.print-flow .print-cover-title {
+  margin: 0 0 0.6em;
+  font-size: 2.6em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.print-flow .print-cover-date {
+  color: dimgray;
+}
+
+.print-contents {
+  break-after: column;
+}
+
+.print-flow .print-contents-head {
+  margin-block: 0 0.8em;
+  font-size: 1.5em;
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.print-flow .print-contents-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  margin-block: 0.35em;
+  text-decoration: none;
+  break-inside: avoid;
+}
+
+.print-contents-1 {
+  padding-inline-start: 1.4em;
+}
+
+.print-contents-2 {
+  padding-inline-start: 2.8em;
+}
+
+.print-contents-dots {
+  flex: 1;
+  min-width: 1em;
+  border-block-end: 0.75pt dotted dimgray;
+}
+
+.print-contents-no {
+  flex: none;
+  width: 2.5em;
+  text-align: end;
+}
+
+/* --- a code file's listing: a number beside each line, a long line wrapped under its own words --- */
+
+.print-flow .doc-code-print-line {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr);
+  column-gap: 1.5ch;
+  min-height: 1.4em;
+  font-family: "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  font-size: 0.82em;
+  line-height: 1.4;
+  tab-size: 4;
+  break-inside: avoid;
+}
+
+.print-flow .doc-code-print-no {
+  text-align: end;
+  color: dimgray;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-flow .doc-code-print-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- the manual: a topic's name, its one line and where it is stay with the topic --- */
+
+.print-flow > :is(.manual-lead, .manual-where) {
+  break-after: avoid;
+}
+
+/* --- a table of notes: nothing scrolls on paper, and a name is written out in full --- */
+
+.print-flow .db-board {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.print-flow .db-day .doc-export-link {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.print-flow .db-hits {
+  padding: 0;
+}
+
+.print-flow .dsec-node rect {
+  fill: white;
+}
+
+/* The card of an embedded board or document: outlined, with nothing to press. */
+.print-flow :is(.board-embed-open, .embed-card) {
+  cursor: auto;
+  box-shadow: none;
+}
+
+.print-flow :is(.db-card, .db-day) {
+  text-align: start;
+}
+
+.print-flow .embed-card-tile {
+  display: none;
+}
+
+.print-flow :is(.db-col, .db-card, .db-day, .db-hit, .md-sections, .board-embed-open, .embed-card) {
+  break-inside: avoid;
+}
+
+/* --- black and white: print-pages.js turns the inks grey one by one, since a filter over the page would print it as a picture with
+   no words in it; the pictures are pictures already --- */
+
+.print-mono :is(img, svg, video) {
+  filter: grayscale(1);
+}
+
+/* --- the printer: these sheets and nothing else of the app --- */
+
+.print-paper {
+  display: none;
+}
+
+@media print {
+  html:has(> body.printing-pages),
+  body.printing-pages {
+    display: block !important;
+    width: auto !important;
+    min-width: 0;
+    height: auto !important;
+    margin: 0;
+    padding: 0;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  body.printing-pages > :not(.print-paper),
+  body.printing-pages ~ * {
+    display: none !important;
+  }
+
+  body.printing-pages > .print-paper {
+    display: block;
+  }
+
+  .print-paper > .print-page + .print-page {
+    break-before: page;
+  }
+}

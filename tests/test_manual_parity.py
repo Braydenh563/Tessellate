@@ -244,15 +244,15 @@ def test_the_manual_is_the_guides_topics_with_a_door_from_help_and_the_guide():
     manual = (FRONTEND / "js" / "manual.js").read_text(encoding="utf-8")
     #: One source: the Guide's own table, never a copy.
     assert 'apiJson("/help/topics")' in manual
-    assert "window.print()" in manual and 'search.placeholder = "Search the manual";' in manual
+    assert "printDialog(" in manual and 'search.placeholder = "Search the manual";' in manual
     html = index_html_text()
     assert 'id="help-open-manual"' in html
     find = unwrapped((FRONTEND / "js" / "settings-find.js").read_text(encoding="utf-8"))
     assert '$("help-open-manual")?.addEventListener("click", () => lazyScript("/js/manual.js")' in find
     guide = (FRONTEND / "js" / "help-chat.js").read_text(encoding="utf-8")
     assert '"ph:book-open-text Open the manual"' in guide
-    css = (FRONTEND / "css" / "manual-lazy.css").read_text(encoding="utf-8")
-    assert "@media print" in css and "body.manual-print > :not(.manual-overlay)" in css
+    #: Printed by the documents' own dialog and pages (tests/test_print_pages_1222.py prints it), so it has no print rules of its own.
+    assert "@media print" not in (FRONTEND / "css" / "manual-lazy.css").read_text(encoding="utf-8")
 
 
 def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_the_help():
@@ -1066,7 +1066,7 @@ def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> Non
     for words in ("Renumber footnotes", "Citation by key", "Signature block", "Ctrl+Alt+E", "Mirror odd and even pages", "Different first page"):
         assert words in text, words
     assert 'id: "insert-footnote"' in with_pieces("documents-commands.js")
-    assert "Different first page" in frontend_text("documents-print.js")
+    assert "Different first page" in frontend_text("print-dialog.js")
     assert 'key: "Mod-Alt-e"' in frontend_text("documents-view.js")
 def test_columns_and_page_break_are_in_the_guide_and_the_app() -> None:
     """L-documents-254: the Columns and Page break commands, the columns property and the no-key note are in the Guide."""

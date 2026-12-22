@@ -262,7 +262,7 @@ PRESSED_SETTERS = {
     "dashboard.js": "const chosen = focusTimer.mode",
     "capture-card.js": 'button.setAttribute("aria-pressed", String(button.dataset.mode === next));',
     "documents-history.js": 'other.setAttribute("aria-pressed", other === button ? "true" : "false");',
-    "documents-export.js": 'b.setAttribute("aria-pressed", String(setup[key] === value));',
+    "print-dialog.js": 'b.setAttribute("aria-pressed", String(on));',
     "math-editor.js": 'b.setAttribute("aria-selected", String(chosen));',
 }
 

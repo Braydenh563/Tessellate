@@ -219,18 +219,17 @@
     return (h * 60 + 360) % 360;
   }
 
-  function mermaidTokenColour(name, fallback) {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  function mermaidTokenColour(name, fallback, look) {
+    const raw = look?.paper ? printPages.token(name) : getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return mermaidRgba(raw || fallback);
   }
 
-  //: Light, dark and high contrast all come from the tokens in force, so a
-  //: theme switch needs no table here; the key says when they moved.
+  //: Light, dark and high contrast come from the tokens in force (on paper, the light theme's); the key says when they moved.
   function mermaidTheme(look = null) {
-    const ground = mermaidTokenColour("--modal-bg-opaque", "#ffffff");
-    const ink = mermaidTokenColour("--ink", "#1f2430");
-    const accent = mermaidTokenColour("--accent", "#4664f0");
-    const muted = mermaidTokenColour("--muted", "#5b6472");
+    const ground = mermaidTokenColour("--modal-bg-opaque", "#ffffff", look);
+    const ink = mermaidTokenColour("--ink", "#1f2430", look);
+    const accent = mermaidTokenColour("--accent", "#4664f0", look);
+    const muted = mermaidTokenColour("--muted", "#5b6472", look);
     const dark = mermaidLuma(ground) < 0.45;
     const strong = document.documentElement.dataset.contrast === "on";
     const hex = mermaidHex;
@@ -321,7 +320,8 @@
     const fill = raw.fill && raw.fill !== "transparent" ? mermaidRgba(raw.fill).slice(0, 3) : null;
     const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== "" && v !== undefined ? Math.max(0, Math.min(1, Number(v))) : null);
     const look = { fill, fillAlpha: num(raw.fillAlpha), lineAlpha: num(raw.lineAlpha) };
-    return look.fill || look.fillAlpha !== null || look.lineAlpha !== null ? look : null;
+    if (raw.paper) look.paper = true;
+    return look.paper || look.fill || look.fillAlpha !== null || look.lineAlpha !== null ? look : null;
   }
 
   //: The theme read once per burst: a page of figures asks for it per figure.
@@ -620,6 +620,7 @@
   //: once the picture (or the refusal) is known, whether that was at once or
   //: after the frame answered.
   function mermaidFill(figure, source, onDone) {
+    const look = figure.closest(".print-live") ? { paper: true } : null;
     figure.mermaidSource = source;
     figure.classList.add("md-mermaid");
     //: Drawn again (a theme switch) keeps its old picture until the new one is in.
@@ -627,13 +628,13 @@
       figure.classList.add("md-mermaid-pending");
       figure.setAttribute("aria-busy", "true");
     }
-    const hit = mermaidKnown(source);
+    const hit = mermaidKnown(source, look);
     if (hit) {
       mermaidShow(figure, hit, source);
       if (onDone) onDone(hit);
       return Promise.resolve(hit);
     }
-    const draw = mermaidRequest(source).then((result) => {
+    const draw = mermaidRequest(source, look).then((result) => {
       //: A figure that left the page while the frame worked has nothing to show.
       if (result.svg && figure.mermaidSource === source) mermaidShow(figure, result, source);
       if (onDone) onDone(result);

@@ -337,7 +337,11 @@ FAULTS = {
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
+    'manual.js': {
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
     'documents-export.js': {
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-md-actions.js': {

@@ -6823,13 +6823,13 @@ PANEL_FIXED_JS = {
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "documents-code-debug.js": "help bodies and anchored menus",
-    "documents-export.js": "an anchored overlay (the print setup)",
     "edit-conflict.js": "a blocking choice",
     "editor-inline-ai.js": "an anchored overlay",
     "editor-selection-bar.js": "the formatting bar",
     "graph-popup.js": "anchored node popups",
     "graph-trace.js": "anchored node popups",
     "icon-picker.js": "an anchored picker",
+    "print-dialog.js": "an anchored overlay (the print setup)",
     "whiteboard-library-more.js": "an anchored picker at the pointer, closed by a pick or Escape",
     "lightbox-actions.js": "the image viewer's overlays",
     "lightbox-view.js": "the image viewer",
@@ -7438,7 +7438,6 @@ GHOST_TILE_DRIFT: set[tuple[str, str]] = set()
 #: A `.seg` and the row it shares with the control it governs, by (file, id or class string): scripted
 #: (`.className = "seg ..."`) and in index.html's markup alike. A lone one says `seg-fill` instead.
 SEG_SHARES_ROW: dict[tuple[str, str], str] = {
-    ("documents-export.js", "seg"): "the print setup's `.doc-print-row`: the label, then its choices",
     ("skills.js", "seg seg-compact chat-skill-pace"): "`paceRow`: the label, then Auto and Manual",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "`.wb-export-row`: the option's name, then its choices, then what they come to",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "the calendar head, beside the month and its arrows",

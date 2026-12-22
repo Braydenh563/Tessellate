@@ -1,0 +1,160 @@
+/* print-dialog-lazy.css: the print and export dialog (print-dialog.js). Its options stand beside the page they make; on a narrow
+   window the page comes below them. The head and the foot stay put and each side scrolls by itself, so Print is never below the
+   window and the page is in view while an option far down the list is changed. */
+.card.doc-print-card {
+  width: min(34rem, calc(100vw - 2 * var(--space-8)));
+  overflow: hidden;
+}
+
+.card.doc-print-card.doc-print-wide {
+  width: min(68rem, calc(100vw - 2 * var(--space-8)));
+}
+
+.doc-print-split {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-block: var(--space-3);
+  overflow: hidden auto;
+}
+
+.doc-print-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.doc-print-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.doc-print-row > :is(.seg, .doc-print-number) {
+  justify-self: start;
+}
+
+.doc-print-row > .doc-print-label {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* A sentence about the row above it, and the page numbers asked for: under that row's choices. */
+.doc-print-says,
+.doc-print-row > #doc-print-range {
+  grid-column: 2;
+  margin: 0;
+}
+
+.doc-print-says {
+  padding-inline-start: calc(6.5rem + var(--space-3));
+}
+
+/* Several small controls that are one choice: the four margins, a header's three places. */
+.doc-print-several {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.doc-print-several.doc-print-sets {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+
+.doc-print-named {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.doc-print-number > .value-field {
+  width: 100%;
+}
+
+.doc-print-reset {
+  align-self: flex-start;
+}
+
+/* --- the preview --- */
+
+.doc-print-preview:not(.hidden) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The table the sheet lies on. A size container, so the sheet can be drawn as large as fits with no script measuring it. */
+.doc-print-tray {
+  display: grid;
+  align-items: safe center;
+  justify-items: safe center;
+  container-type: size;
+  min-height: 50dvh;
+  padding: var(--space-4);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--field-inset);
+}
+
+/* The sheet at its true size, scaled as one drawing by `--print-scale` (print-dialog.js: what fits the tray, or the zoom that was set). */
+.doc-print-frame {
+  width: calc(var(--print-w) * var(--print-scale));
+  height: calc(var(--print-h) * var(--print-scale));
+  box-shadow: var(--shadow-md);
+}
+
+.doc-print-frame > .print-page {
+  transform: scale(var(--print-scale));
+  transform-origin: 0 0;
+}
+
+.doc-print-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.doc-print-zoom {
+  margin-inline-start: var(--space-4);
+}
+
+@media (min-width: 820px) {
+  .doc-print-wide > .doc-print-split {
+    grid-template: minmax(0, 1fr) / minmax(22rem, 26rem) minmax(0, 1fr);
+    height: min(46rem, 100vh);
+    overflow: hidden;
+  }
+
+  .doc-print-wide > .doc-print-split > .doc-print-form {
+    padding-inline-end: var(--space-2);
+    overflow: hidden auto;
+  }
+
+  .doc-print-tray {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .doc-print-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doc-print-says,
+  .doc-print-row > #doc-print-range {
+    grid-column: 1;
+    padding-inline-start: 0;
+  }
+}

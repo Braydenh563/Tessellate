@@ -49,8 +49,8 @@ def test_find_in_selection_and_format_painter_1544():
 
 
 def test_print_hides_the_open_tabs_row_1105():
-    css = _t("css/library-lazy.css")
-    assert "body.printing-doc #doc-tabs-row," in css
+    #: Only the sheets print (2026-12-22): the row is hidden with everything else that is not one.
+    assert "body.printing-pages > :not(.print-paper)," in _t("css/print-lazy.css").split("@media print {")[1]
 
 
 def test_tabs_and_crumbs_share_one_row_and_python_banner_is_a_chip_1545():
