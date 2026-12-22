@@ -186,3 +186,12 @@ def test_the_activity_panel_is_wide_enough_for_its_three_tabs():
     assert "width: min(30rem, calc(100vw - var(--space-8) * 2));" in rule[: rule.index("}")]
     lazy = (ROOT / "frontend/css/popup-anatomy-lazy.css").read_text()
     assert ".activity-tabs .pop-tab-glyph" in lazy
+
+
+def test_an_off_screen_head_costs_no_style_recalculation():
+    """Forty `<use>` heads doubled the style pass on coming back to a long chat (audit b3)."""
+    css = (ROOT / "frontend/css/03-dashboard-widgets.css").read_text()
+    rule = css[css.index("\n.msg-avatar {") :]
+    rule = rule[: rule.index("\n}")]
+    assert "content-visibility: auto;" in rule
+    assert "contain-intrinsic-size: auto 1.25rem;" in rule

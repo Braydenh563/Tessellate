@@ -3068,6 +3068,10 @@ button.answer-figure-open {
      as, and adds nothing below the name line. */
   overflow: clip;
   border-radius: 50%;
+  /* A long chat's heads are `<use>` copies (atl-rest), each styled again when the tab comes back:
+     432ms of style at 4x on 40 turns, 181ms skipping those off screen (audit b3, 2026-12-22). */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.25rem;
 }
 
 /* The app emblem as an assistant's head (Appearance, Assistant avatar;
