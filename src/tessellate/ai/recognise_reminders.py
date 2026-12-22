@@ -263,12 +263,60 @@ _CLOCK_WINDOW = lazy_compile(
 _WINDOW_ENDS = lazy_compile(r"\s*(?:[,.;!?]|\Z|(?:tonight|tomorrow|today|morning|evening|night)\b)", re.I)
 
 
+#: Phrasings the readers took as words or as a second time (hub 13): each is said the way they read it.
+_HOUR_WORDS = "one two three four five six seven eight nine ten eleven twelve".split()
+_OCLOCK = lazy_compile(rf"\b(at|by)\s+(\d{{1,2}}|{'|'.join(_HOUR_WORDS)})\s*o['\u2019]?\s?clock\b", re.I)
+#: "tomorrow at one": the word alone is the hour only there ("look at one of them").
+_AT_WORD = lazy_compile(rf"\b(today|tomorrow|tonight|morning|afternoon|evening|arvo|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\s+at\s+({'|'.join(_HOUR_WORDS)})(?=\s*(?:[,;!?]|\.?$|to\s+[a-z]))", re.I)
+#: "this arvo" as the box's speller says it, for chat too.
+_ARVO = lazy_compile(r"\b(this|today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\s+arvo\b", re.I)
+_PART = r"(?:this (?:morning|afternoon|evening)|tonight)"
+#: "today at 1 this afternoon" says the day twice: the narrower one stays.
+_DAY_TWICE = lazy_compile(rf"\b(?:today|{_PART})\s+(?=(?:at\s+\d{{1,2}}(?::\d\d)?\s+)?{_PART}\b)", re.I)
+_DAY_WORD = r"(tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)"
+#: "friday at 1 this afternoon": the afternoon is Friday's, not today's.
+_PART_OF_DAY = lazy_compile(rf"\b{_DAY_WORD}\s+at\s+(1[0-2]|[1-9])(:\d\d)?\s+this (morning|afternoon|evening)\b", re.I)
+_OFFSET = r"(in\s+(?:half an|an?|\d+(?:\.\d+)?|one|two|three|four|five|six|ten|a couple of|a few)\s*(?:hours?|hrs?|minutes?|mins?)\b)"
+_TODAY = rf"(?:later today|today|{_PART})"
+#: "today in an hour": the length says when; the word for today adds nothing.
+_TODAY_THEN = lazy_compile(rf"\b{_TODAY}\s+{_OFFSET}", re.I)
+_THEN_TODAY = lazy_compile(rf"\b{_OFFSET}\s+{_TODAY}(?![\w'\u2019])", re.I)
+#: "friday from 1 to 5", "tomorrow from 1", "today for 1": right after a day word, ending the clause, it is the
+#: clock it opens. Elsewhere it stays words ("pages from 3 to 5 tomorrow", "from 1 Smith Street").
+_FROM_HOUR = lazy_compile(
+    r"\b(today|tomorrow|tonight|morning|afternoon|evening|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\s+(?:from|for)\s+"
+    r"(1[0-2]|[1-9])(:[0-5]\d)?(\s?[ap]\.?m\b\.?)?(?:\s+(?:to|until|till|-)\s+(?:1[0-2]|[1-9])(?::[0-5]\d)?(?:\s?[ap]\.?m\b\.?)?)?"
+    r"(?=\s*(?:[,;!?]|\.?$|to\s+[a-z]))",
+    re.I,
+)
+#: "a table tomorrow for 1" is how many, not when.
+_PARTY = lazy_compile(r"\b(?:table|tickets?|seats?|book(?:ing)?|reservation|dinner|lunch|breakfast|room|party|order)\b", re.I)
+
+
+def _from_hour(said: re.Match) -> str:
+    if " for " in said[0].lower() and _PARTY.search(said.string[:said.start()]):
+        return said[0]
+    return f"{said[1]} at {said[2]}{said[3] or ''}{(said[4] or '').strip()}"
+
+
+def said_plainly(text: str) -> str:
+    """`text` with those phrasings said as the readers read them; anything else as it stands."""
+    text = _OCLOCK.sub(lambda m: f"{m[1]} {_HOUR_WORDS.index(m[2].lower()) + 1 if m[2].isalpha() else m[2]}", text)
+    text = _AT_WORD.sub(lambda m: f"{m[1]} at {_HOUR_WORDS.index(m[2].lower()) + 1}", text)
+    text = _ARVO.sub(r"\1 afternoon", text)
+    text = _DAY_TWICE.sub("", text)
+    text = _PART_OF_DAY.sub(lambda m: f"{m[1]} at {m[2]}{m[3] or ''}{'am' if m[4].lower() == 'morning' else 'pm'}", text)
+    text = _THEN_TODAY.sub(r"\1", _TODAY_THEN.sub(r"\1", text))
+    return _FROM_HOUR.sub(_from_hour, text)
+
+
 def window_start(text: str) -> str:
     """A clock window said as the time it opens ("plumber thursday between 8
     and 10" is "plumber thursday at 8"): a reminder is due when the window
     starts, not at the day's default (audit G10). An end with am or pm lends
     its half of the day to a bare start, unless that would put the start
     after the end ("11 to 1pm" opens at 11am)."""
+    text = said_plainly(text)
     found = _CLOCK_WINDOW.search(text)
     if found is None:
         return text
