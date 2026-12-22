@@ -267,6 +267,7 @@
     });
     $("ocr-save-retry").addEventListener("click", flush);
     document.addEventListener("server-back", () => state.failed && flush());
+    window.addEventListener("online", () => state.failed && flush()); // the banner's own check may never have noticed
     document.addEventListener("visibilitychange", () => document.hidden && flush());
   }
 

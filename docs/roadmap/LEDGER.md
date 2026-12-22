@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 0 | 0 | 26 | 22 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 106 | 1 | 8 | 61 | 107 |
-| all | 0 | 167 | 8 | 10 | 233 | 175 |
+| general | 0 | 113 | 1 | 8 | 61 | 114 |
+| all | 0 | 174 | 8 | 10 | 233 | 182 |
 
 ## Dispatch
 
@@ -173,6 +173,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3191** `general` open, L: Sync carries no recordings, chats, contacts or goals; the last-synced line only counts them. Reminders and saved links travel since 2026-12-22 (`entry/sync_rows.py`; a new kind is one `Kind` in `sync_kinds.py`). From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:13, 4 kinds
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
+- [ ] **L-general-3340** `general` open, M: A picture pasted into a note that is not saved yet is lost on reload: the draft keeps the words, and says afterwards that it only held images; upload it as it is pasted, or keep it in the draft. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/settings-wiring.js:1583
+- [ ] **L-general-3341** `general` open, S: A PDF uploaded to the Library is under Files and not under All, whose count says Everything. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/library-cards.js:406
+- [ ] **L-general-3342** `general` open, S: Uploading lands where the file is not listed: Create, Upload a file with a picture opens Files, and a PDF uploaded on Images stays on Images; open the tab that has it, or say where it went. The command palette has no upload. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/library-create-skills.js:278
+- [ ] **L-general-3343** `general` open, S: Reloading at a picture's address (#/library/image/N) shows the dashboard under the OCR workspace, and on a phone the file list without it. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/router.js:36
+- [ ] **L-general-3344** `general` open, S: Pasting a picture on Library, Images does nothing and says nothing, where the help there counts pasted pictures. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/surfaces/library.html:2534
+- [ ] **L-general-3345** `general` open, S: A picture pasted into the note editor reads as its raw Markdown (a staged: address) until the note is saved. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/capture-stage.js:34
+- [ ] **L-general-3346** `general` open, S: The picture viewer shows text the reader was 40% sure of with no word about it; the OCR workspace says so. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/lightbox-read.js:300
 - [ ] **L-general-3480** `general` open, S: A weak word vote hides the new category the topic list would offer (decision 2 offers one only when nothing scored). From w-gifts-1222. Evidence: tests/_filing_gifts_table.py few notebook: vitamins, 5k and lentil soup offer Shopping on a weak vote (0.08 to 0.24) where the topic list would name Health, Fitness or Cooking
 - [ ] **L-general-3481** `general` open, S: test_one_reader is red on the hub branch: three files read dates outside recognise. From w-gifts-1222. Evidence: tests/test_one_reader.py fails on aa33d0ed, before this branch: composer_carry.py, composer_tidy.py, insights.py
 - [ ] **L-general-3400** `general` open, S: An open page keeps a note's task unticked after a reminder ticks it (in-app Done, chat or notification). From w-tasksthree 2026-12-22. Evidence: Chromium 1440x900: /reminders/{id}/complete or notification-act, then the Notes tab: the card's box stays unticked until reload; reminders-changed from sw.js only reloads reminders

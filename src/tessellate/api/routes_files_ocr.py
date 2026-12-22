@@ -1028,10 +1028,10 @@ def _page_read_text_map(kind: str, ids: list[int]) -> dict[int, str]:
         return {}
     out: dict[int, list[str]] = {}
     for row in rows:
-        text = (row.text or "").strip()
-        if text:
-            out.setdefault(row.source_id, []).append(text)
-    #: A form feed between pages: the Files row draws a "Page N" mark at each (the one reader of this map).
+        if text := (row.text or "").strip():
+            parts = out.setdefault(row.source_id, [])
+            parts.extend([""] * (row.page - len(parts)) + [text])
+    #: A form feed between pages, an unread one keeping its place: the Files row draws a "Page N" mark at each.
     return {source_id: "\n\n\f\n\n".join(parts) for source_id, parts in out.items()}
 
 

@@ -159,6 +159,7 @@
     if (!editable) return text;
     text.setAttribute("role", "textbox");
     text.setAttribute("aria-multiline", "true");
+    text.setAttribute("aria-description", "Type to correct it; it saves itself");
     text.setAttribute("aria-label", `Section ${(region.at ?? region.index) + 1} of page ${page + 1}`);
     text.addEventListener("input", () => {
       region.text = text.textContent;

@@ -69,16 +69,27 @@
     });
   }
 
-  async function ocrAskRange() {
+  //: The first part of what was typed that names no page here, or nothing.
+  function notAPage(spec, total) {
+    const isPage = (number) => Number(number) >= 1 && Number(number) <= total;
+    return spec.split(",").map((part) => part.trim()).find((part) => part && !(/^\d+(\s*-\s*\d+)?$/.test(part) && part.split("-").every(isPage)));
+  }
+
+  async function ocrAskRange(typed = "", wrong = "") {
     const total = ocrWorkspacePages;
     const spec = await promptDialog(
-      `Which pages? This document has ${total}. Type one page (3), a range (1-5) or a list (1,4,7-9).`,
-      ocrUi.lastRange || `1-${total}`,
+      `${wrong ? `“${wrong}” is not a page of it. ` : ""}Which pages? This document has ${total}. Type one page (3), a range (1-5) or a list (1,4,7-9).`,
+      typed || ocrUi.lastRange || `1-${total}`,
       { confirmLabel: "Read" }
     );
     if (spec === null || spec === undefined) return;
     const clean = String(spec).trim();
     if (!clean) return;
+    const bad = notAPage(clean, total);
+    if (bad) {
+      ocrAskRange(clean, bad); // asked again with what was typed, not half read
+      return;
+    }
     ocrUi.lastRange = clean;
     ocrReadRange(clean);
   }

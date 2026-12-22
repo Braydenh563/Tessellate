@@ -278,6 +278,14 @@
     const list = $("ocr-region-list");
     list.addEventListener("keydown", (event) => {
       const el = event.target.closest(".ocr-region-text");
+      //: Enter on a section just reached with Tab means "let me write here": a line break before its first word is no correction.
+      const chosenNow = window.getSelection();
+      if (el?.textContent && event.key === "Enter" && chosenNow.isCollapsed && offsetIn(el, chosenNow.focusNode, chosenNow.focusOffset) === 0) {
+        event.preventDefault();
+        chosenNow.selectAllChildren(el);
+        chosenNow.collapseToEnd();
+        return;
+      }
       const next = el && crossing(event, el);
       if (!next) return;
       event.preventDefault();
