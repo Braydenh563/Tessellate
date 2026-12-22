@@ -11160,36 +11160,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearWbSelection` | frontend/js/whiteboard-bar.js:265 |
-| `deleteWbSelection` | frontend/js/whiteboard-bar.js:1014 |
+| `clearWbSelection` | frontend/js/whiteboard-bar.js:263 |
+| `deleteWbSelection` | frontend/js/whiteboard-bar.js:1012 |
 | `selectWbItem` | frontend/js/whiteboard-bar.js:74 |
 | `wbAnnounce` | frontend/js/whiteboard-bar.js:214 |
-| `wbAnnounceDeleted` | frontend/js/whiteboard-bar.js:1012 |
+| `wbAnnounceDeleted` | frontend/js/whiteboard-bar.js:1010 |
 | `wbApplySelectionHighlight` | frontend/js/whiteboard-bar.js:9 |
-| `wbBarSideEdges` | frontend/js/whiteboard-bar.js:524 |
+| `wbBarSideEdges` | frontend/js/whiteboard-bar.js:522 |
 | `wbCardSpokenName` | frontend/js/whiteboard-bar.js:181 |
-| `wbCloseMapStripMenus` | frontend/js/whiteboard-bar.js:343 |
-| `wbFoldContextBar` | frontend/js/whiteboard-bar.js:574 |
-| `wbFoldPlan` | frontend/js/whiteboard-bar.js:620 |
-| `wbHandleItemClick` | frontend/js/whiteboard-bar.js:930 |
+| `wbCloseMapStripMenus` | frontend/js/whiteboard-bar.js:341 |
+| `wbFoldContextBar` | frontend/js/whiteboard-bar.js:572 |
+| `wbFoldPlan` | frontend/js/whiteboard-bar.js:618 |
+| `wbHandleItemClick` | frontend/js/whiteboard-bar.js:928 |
 | `wbItemSpokenName` | frontend/js/whiteboard-bar.js:188 |
-| `wbJustDrilled` | frontend/js/whiteboard-bar.js:995 |
-| `wbLinkSelectionBox` | frontend/js/whiteboard-bar.js:502 |
-| `wbMapStripClearOfHandle` | frontend/js/whiteboard-bar.js:468 |
-| `wbMapStripMenuOffTopic` | frontend/js/whiteboard-bar.js:375 |
-| `wbMapStripToggles` | frontend/js/whiteboard-bar.js:332 |
-| `wbPruneSelection` | frontend/js/whiteboard-bar.js:285 |
-| `wbQueueSelectionBar` | frontend/js/whiteboard-bar.js:442 |
-| `wbRenderRelease` | frontend/js/whiteboard-bar.js:545 |
+| `wbJustDrilled` | frontend/js/whiteboard-bar.js:993 |
+| `wbLinkSelectionBox` | frontend/js/whiteboard-bar.js:500 |
+| `wbMapStripClearOfHandle` | frontend/js/whiteboard-bar.js:466 |
+| `wbMapStripMenuOffTopic` | frontend/js/whiteboard-bar.js:373 |
+| `wbMapStripToggles` | frontend/js/whiteboard-bar.js:330 |
+| `wbPruneSelection` | frontend/js/whiteboard-bar.js:283 |
+| `wbQueueSelectionBar` | frontend/js/whiteboard-bar.js:440 |
+| `wbRenderRelease` | frontend/js/whiteboard-bar.js:543 |
 | `wbSelectAllItems` | frontend/js/whiteboard-bar.js:95 |
 | `wbSelectAllOfKind` | frontend/js/whiteboard-bar.js:112 |
 | `wbSelectExactly` | frontend/js/whiteboard-bar.js:100 |
 | `wbSelectSimilar` | frontend/js/whiteboard-bar.js:135 |
 | `wbSelectableItems` | frontend/js/whiteboard-bar.js:157 |
-| `wbSelectedGroupDepth` | frontend/js/whiteboard-bar.js:984 |
-| `wbTrackMapStripMenu` | frontend/js/whiteboard-bar.js:356 |
-| `wbUpdateSelectionBar` | frontend/js/whiteboard-bar.js:644 |
-| `wbWalkItems` | frontend/js/whiteboard-bar.js:225 |
+| `wbSelectedGroupDepth` | frontend/js/whiteboard-bar.js:982 |
+| `wbTrackMapStripMenu` | frontend/js/whiteboard-bar.js:354 |
+| `wbUpdateSelectionBar` | frontend/js/whiteboard-bar.js:642 |
+| `wbWalkItems` | frontend/js/whiteboard-bar.js:223 |
 
 ### frontend/js/whiteboard-boards.js (12)
 

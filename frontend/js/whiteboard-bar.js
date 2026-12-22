@@ -217,9 +217,7 @@
     // Emptied first, so the same words twice (two stickies saying "Idea") are
     // still read twice.
     el.textContent = "";
-    requestAnimationFrame(() => {
-      el.textContent = text;
-    });
+    requestAnimationFrame(() => { el.textContent = text; });
   }
 
   function wbWalkItems(dir) {
