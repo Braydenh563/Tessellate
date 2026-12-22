@@ -1,0 +1,179 @@
+"""Reminder phrases a person says every day, saved on the right day at the right
+time (audits b1, b2, c1, c2 and a1, 2026-12-22).
+
+Every row was saved wrong before: the wrong day, the wrong hour, half a repeat,
+or time words left in the reminder's own words. The clock is fixed: Tuesday
+22 December 2026, 03:20."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+import pytest
+
+from tessellate.ai import commands, reading, recognise as rec, reminder_parser
+
+NOW = datetime(2026, 12, 22, 3, 20)
+
+
+def _at(said: str) -> datetime:
+    return datetime.strptime(said, "%Y-%m-%d %H:%M")
+
+
+#: (what is typed, the reminder's words, when it is first due, the stored repeat)
+REPEATS = [
+    ("gym every monday and thursday at 6pm", "Gym", "2026-12-24 18:00", "FREQ=WEEKLY;BYDAY=MO,TH"),
+    ("gym every mon, wed and fri at 6am", "Gym", "2026-12-23 06:00", "FREQ=WEEKLY;BYDAY=MO,WE,FR"),
+    ("bins every tuesday and friday", "Bins", "2026-12-22 09:00", "FREQ=WEEKLY;BYDAY=TU,FR"),
+    ("gym on mondays and thursdays at 6pm", "Gym", "2026-12-24 18:00", "FREQ=WEEKLY;BYDAY=MO,TH"),
+    ("gym every monday to friday at 6am", "Gym", "2026-12-22 06:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("standup every day except friday at 9am", "Standup", "2026-12-22 09:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,SA,SU"),
+    ("standup every weekday but not friday at 9am", "Standup", "2026-12-22 09:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH"),
+    ("walk every day apart from weekends at 8am", "Walk", "2026-12-22 08:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("review every last friday of the month", "Review", "2026-12-25 09:00", "FREQ=MONTHLY;BYDAY=-1FR"),
+    ("pay rent on the 1st of every month at 9am", "Pay rent", "2027-01-01 09:00", "monthly"),
+    ("pay rent on the first of every month", "Pay rent", "2027-01-01 09:00", "monthly"),
+    ("water the plants on the 15th of each month at 9am", "Water the plants", "2027-01-15 09:00", "monthly"),
+    ("gym on the 3rd of every month at 7pm", "Gym", "2027-01-03 19:00", "monthly"),
+    ("bins on the 31st of every month", "Bins", "2026-12-31 09:00", "FREQ=MONTHLY;BYMONTHDAY=31"),
+    ("bins on the last day of every month", "Bins", "2026-12-31 09:00", "FREQ=MONTHLY;BYMONTHDAY=31"),
+    ("call gran once a week on sunday at 5pm", "Call gran", "2026-12-27 17:00", "weekly"),
+    ("stretch every weekday at 7am", "Stretch", "2026-12-22 07:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("bins every other tuesday at 7pm", "Bins", "2026-12-22 19:00", "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"),
+    ("pay rent every month on the 1st at 9am", "Pay rent", "2027-01-01 09:00", "monthly"),
+]
+
+DAYS = [
+    ("call mum a week on friday", "Call mum", "2027-01-01 09:00"),
+    ("call mum a week on friday at 3pm", "Call mum", "2027-01-01 15:00"),
+    ("call mum friday week", "Call mum", "2027-01-01 09:00"),
+    ("call mum at 3pm friday week", "Call mum", "2027-01-01 15:00"),
+    ("call mum a week tomorrow", "Call mum", "2026-12-30 09:00"),
+    ("call mum two weeks on friday", "Call mum", "2027-01-08 09:00"),
+    ("buy presents three days before christmas at 9am", "Buy presents", "2026-12-22 09:00"),
+    ("pay the bill the day before christmas", "Pay the bill", "2026-12-24 09:00"),
+    ("call mum 3 days after christmas", "Call mum", "2026-12-28 09:00"),
+    ("book mot 2 weeks before 1 march", "Book mot", "2027-02-15 09:00"),
+    ("report the week after next on tuesday", "Report", "2027-01-05 09:00"),
+    ("pack day after tomorrow", "Pack", "2026-12-24 09:00"),
+    ("pay rent on the 1st of the month at 9am", "Pay rent", "2027-01-01 09:00"),
+    ("bins on the last day of the month", "Bins", "2026-12-31 09:00"),
+]
+
+CLOCKS = [
+    ("call mum at 7 tonight", "Call mum", "2026-12-22 19:00"),
+    ("call mum tonight at 7", "Call mum", "2026-12-22 19:00"),
+    ("call mum at 7 this evening", "Call mum", "2026-12-22 19:00"),
+    ("call mum at 5 this morning", "Call mum", "2026-12-22 05:00"),
+    ("call mum at 4 this afternoon", "Call mum", "2026-12-22 16:00"),
+    ("call mum at half eight tomorrow", "Call mum", "2026-12-23 08:30"),
+    ("call mum half eight tomorrow", "Call mum", "2026-12-23 08:30"),
+    ("call mum tomorrow at half five", "Call mum", "2026-12-23 17:30"),
+    ("call mum tomorrow at 5.30pm", "Call mum", "2026-12-23 17:30"),
+    ("call mum tomorrow at 5.30", "Call mum", "2026-12-23 17:30"),
+    ("leave at 5.30pm", "Leave", "2026-12-22 17:30"),
+    ("check the starter in the morning", "Check the starter", "2026-12-22 09:00"),
+    ("check the starter tomorrow in the evening", "Check the starter", "2026-12-23 18:00"),
+]
+
+
+@pytest.mark.parametrize(("typed", "text", "due", "repeat"), REPEATS)
+def test_a_repeat_keeps_every_day_said(typed, text, due, repeat):
+    parsed = reminder_parser.read_by_rule(typed, NOW)
+    assert (parsed["text"], parsed["due_at"], parsed.get("recurring")) == (text, _at(due), repeat)
+
+
+@pytest.mark.parametrize(("typed", "text", "due"), DAYS + CLOCKS)
+def test_a_day_or_a_clock_is_the_one_said(typed, text, due):
+    parsed = reminder_parser.read_by_rule(typed, NOW)
+    assert (parsed["text"], parsed["due_at"], parsed.get("recurring")) == (text, _at(due), None)
+
+
+@pytest.mark.parametrize(("typed", "text", "due", "repeat"), REPEATS + [(*row, None) for row in DAYS + CLOCKS])
+def test_quick_add_shows_one_time_and_the_same_one(typed, text, due, repeat):
+    """The chips and the saved time are one reading: "at 7 tonight" showed 07:00 and 20:00 side by side."""
+    read = reading.read(typed, now=NOW, context={"surface": "reminder", "locale": "en-GB"})
+    assert (read.slots["text"], read.slots["due_at"], read.slots.get("recurring")) == (text, _at(due), repeat)
+    clocks = {s.value.strftime("%H:%M") for s in read.spans if s.rank == 0 and s.kind in ("time", "datetime")}
+    assert clocks <= {_at(due).strftime("%H:%M")}
+
+
+#: What could be two things, or cannot be kept: nothing is due until it is answered.
+ASKED = [
+    ("pay card on the 5th and 20th", "two days"),
+    ("pay card on the 5th and 20th of every month at 9am", "two days"),
+    ("call mum on friday or saturday", "two days"),
+    ("take the pills tomorrow at 9 and again at 5", "two times"),
+    ("call mum tomorrow and pay rent on friday", "two days"),
+    ("swim twice a week", "twice a week"),
+    ("stretch every 2 hours", "every 2 hours"),
+    ("stretch every hour", "every hour"),
+    ("take the pills three times a day", "three times a day"),
+    ("buy presents three weeks before christmas", "has passed"),
+]
+
+
+@pytest.mark.parametrize(("typed", "says"), ASKED)
+def test_a_time_that_could_be_two_things_is_asked(typed, says):
+    parsed = reminder_parser.read_by_rule(typed, NOW)
+    assert parsed["due_at"] is None and says in parsed["ask"]
+    read = reading.read(typed, now=NOW, context={"surface": "reminder", "locale": "en-GB"})
+    assert read.slots["due_at"] is None and read.band not in ("sure", "likely") and says in read.question
+
+
+@pytest.mark.parametrize(("typed", "repeat"), [
+    ("gym mon wed fri 6am", "FREQ=WEEKLY;BYDAY=MO,WE,FR"),
+    ("lunch on monday and tuesday at 12", "FREQ=WEEKLY;BYDAY=MO,TU"),
+    ("gym monday to friday at 6am", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+])
+def test_days_with_no_every_are_shown_as_a_repeat_and_asked(typed, repeat):
+    """"mon wed fri" is most likely a habit, and may be three days: shown, and asked once."""
+    read = reading.read(typed, now=NOW, context={"surface": "reminder", "locale": "en-GB"})
+    assert read.slots["recurring"] == repeat and read.slots["due_at"] and read.band == "unsure"
+    assert "every week" in read.question
+
+
+#: The readings that were right, and must stay.
+KEPT = [
+    ("call mum on the 15th", "Call mum", "2027-01-15 09:00", None),
+    ("do it in a week on friday", "Do it", "2027-01-01 09:00", None),
+    ("dentist friday 9", "Dentist", "2026-12-25 09:00", None),
+    ("weekly review every friday at 4pm", "Weekly review", "2026-12-25 16:00", "weekly"),
+    ("buy half a dozen eggs tomorrow", "Buy half a dozen eggs", "2026-12-23 09:00", None),
+    ("book the 2 week trip on friday", "Book the 2 week trip", "2026-12-25 09:00", None),
+    ("clean every weekend", "Clean", "2026-12-26 09:00", "FREQ=WEEKLY;BYDAY=SA,SU"),
+]
+
+
+@pytest.mark.parametrize(("typed", "text", "due", "repeat"), KEPT)
+def test_what_was_right_stays_right(typed, text, due, repeat):
+    parsed = reminder_parser.read_by_rule(typed, NOW)
+    assert (parsed["text"], parsed["due_at"], parsed.get("recurring")) == (text, _at(due), repeat)
+
+
+def test_an_early_alert_is_still_an_alert():
+    parsed = reminder_parser.read_by_rule("dentist friday at 3pm, alert me 1 day before", NOW)
+    assert (parsed["due_at"], parsed["alert_minutes"]) == (_at("2026-12-25 15:00"), 1440)
+
+
+def test_a_price_is_not_a_clock():
+    kinds = {s.kind for s in rec.recognise("sold at 5.30 each", now=NOW) if s.rank == 0}
+    assert "time" not in kinds and "datetime" not in kinds
+
+
+@pytest.mark.parametrize(("typed", "text", "due", "repeat"), [
+    ("every weekday at 7am remind me to stretch", "Stretch", "2026-12-22 07:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("remind me to stretch every weekday at 7am", "Stretch", "2026-12-22 07:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("remind me at 7 tonight to call mum", "Call mum", "2026-12-22 19:00", None),
+    ("nudge me tomorrow about the passport", "The passport", "2026-12-23 09:00", None),
+    ("remind me to check the starter in the morning", "Check the starter", "2026-12-22 09:00", None),
+])
+def test_chat_reads_the_same_reminder(typed, text, due, repeat):
+    act = commands.read(typed, NOW, "en-GB")
+    assert act and act["intent"] == "reminder"
+    assert (act["text"], act["due_at"], act.get("recurring")) == (text, _at(due), repeat)
+
+
+def test_chat_asks_what_it_cannot_tell():
+    act = commands.read("remind me to pay the card on the 5th and 20th", NOW, "en-GB")
+    assert act["due_at"] is None and "two days" in act["ask"]
