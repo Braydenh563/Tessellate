@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Recordings: Play on a file that cannot be played says so; it did nothing at all.
 - Library, Skills: deleting a skill is one step to undo (the second Ctrl+Z deleted it again), its Undo leaves the skills you made since where they are, and the cards follow an undo. The same holds for every list kept in Settings.
 - Images and Files: an upload finishing, or the list's own refresh, no longer takes away the name, description or text you are typing on a card; the list redraws when you leave the field.
 - Notes: selecting all with the keyboard, or any redraw of the list, leaves the focus on the row control you were using.

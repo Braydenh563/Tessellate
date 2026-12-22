@@ -221,7 +221,7 @@
     const play = smallButton("ph:play", `Play ${label}`, async () => {
       if (!audio.paused) return audio.pause();
       await recordingReady(audio);
-      audio.play();
+      recordingReady.play(audio);
     });
     play.classList.add("recording-play");
     audio.addEventListener("play", () => setLabel(play, "ph:pause"));
@@ -315,6 +315,17 @@
     });
     return audio.recordingReady;
   }
+  //: A file that cannot be decoded, or is gone, refuses to play: said, and loaded afresh on the next press. A pause that
+  //: lands while it loads refuses too (`AbortError`), and that is the person's own.
+  recordingReady.play = async (audio) => {
+    try {
+      await audio.play();
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      audio.recordingReady = null;
+      toast("That recording can't be played. Its file may be damaged or missing.", true);
+    }
+  };
 
   function recordingSpeed(audio) {
     const select = document.createElement("select");
@@ -508,7 +519,7 @@
     const { audio } = li.recording;
     await recordingReady(audio);
     audio.currentTime = ms / 1000;
-    audio.play();
+    recordingReady.play(audio);
     recordingShowLine(li, ms);
   }
 

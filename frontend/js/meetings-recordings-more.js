@@ -111,7 +111,7 @@
         anchor = i;
         await recordingReady(audio);
         audio.currentTime = seg.start / 1000;
-        audio.play();
+        recordingReady.play(audio);
       });
       buttons.push(button);
       const copy = smallButton("ph:copy", "Copy this line", () => copyLines([i], false, copy));
