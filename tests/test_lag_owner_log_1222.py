@@ -241,3 +241,31 @@ console.log(JSON.stringify([held, clean, written, next, ran]));
 """
     )
     assert got == [0, ["look"], [], ["look"], ["snap"]]
+
+
+def test_a_closed_log_is_not_drawn():
+    """The quarter-second draw outlived the Settings window that asked for it, and laid up to 500 rows out behind it."""
+    js = unwrapped(frontend_text("settings-controls-appearance.js"))
+    start = js.index("renderActiveLogView.soon = (toBottom) => {")
+    soon = js[start : js.index("\n};\n", start) + 4]
+    drawn = _node(
+        r"""
+let logScreenOpen = true, drawn = 0, ids = 0;
+const due = new Map();
+globalThis.setTimeout = (fn) => { due.set(++ids, fn); return ids; };
+globalThis.clearTimeout = (id) => due.delete(id);
+const later = () => { const now = [...due.values()]; due.clear(); now.forEach((fn) => fn()); return drawn; };
+const scrollLogToBottom = () => {}, stopLogStream = () => {}, setLogLive = () => {};
+const renderActiveLogView = () => { drawn += 1; };
+"""
+        + soon
+        + _function("settings-log.js", "closeLogs")
+        + r"""
+const out = [];
+renderActiveLogView.soon(); out.push(later());
+renderActiveLogView.soon(); closeLogs(); out.push(later());
+renderActiveLogView.soon(); out.push(later());
+console.log(JSON.stringify(out));
+"""
+    )
+    assert drawn == [1, 1, 2]
