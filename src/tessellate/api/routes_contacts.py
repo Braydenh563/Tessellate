@@ -7,12 +7,14 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import paging
+from tessellate.api.schemas import WikiRenameIn
 from tessellate.core.deps import get_session
+from tessellate.entry import people
 from tessellate.repo import contacts
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
@@ -94,14 +96,21 @@ def create_contact(body: ContactCreate, session: Session = Depends(get_session))
         entity_id=body.entity_id,
         is_private=body.is_private,
     )
+    people.adopt(session, contact)
     session.commit()
-    return contacts.page(session, contact)
+    return people.page(session, contact)
+
+
+@router.get("/people")
+def list_people(session: Session = Depends(get_session)) -> dict:
+    """Who an `@` can mean: contacts, then the people the notes name; private contacts only by name, only while open."""
+    return people.listing(session)
 
 
 @router.get("/{contact_id}")
 def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dict:
     """The whole record: details, fields, the log with each line's notes, the notes naming it, its events."""
-    return contacts.page(session, contacts.get(session, contact_id))
+    return people.page(session, contacts.get(session, contact_id))
 
 
 @router.patch("/{contact_id}")
@@ -110,22 +119,39 @@ def update_contact(contact_id: int, body: ContactUpdate, session: Session = Depe
     for key in ("details", "fields"):
         if changes.get(key) is None:
             changes.pop(key, None)
-    contact = contacts.update(session, contacts.get(session, contact_id), changes)
+    contact = contacts.get(session, contact_id)
+    old = contact.name
+    contacts.update(session, contact, changes)
+    renamed = people.renamed(session, contact, old)
     session.commit()
-    return contacts.page(session, contact)
+    return {**people.page(session, contact), "renamed_from": renamed}
+
+
+@router.post("/{contact_id}/wiki-rename")
+def contact_wiki_rename(contact_id: int, body: WikiRenameIn, session: Session = Depends(get_session)) -> dict:
+    """Rewrite the `[[@old name]]` links that meant this contact as its name now; `preview` counts them instead.
+    Undone by `POST /entries/wiki/undo`, as a renamed note's links are."""
+    contact = contacts.get(session, contact_id)
+    if body.preview:
+        return people.offer(session, contact, body.old) or {"old": body.old, "new": f"@{contact.name}", "notes": 0, "documents": 0}
+    done = people.rewrite(session, contact, body.old)
+    if done is None:
+        raise HTTPException(status_code=422, detail="A private contact's name is never written into other notes.")
+    return done
 
 
 @router.post("/{contact_id}/privacy")
 def set_privacy(contact_id: int, body: PrivacyIn, session: Session = Depends(get_session)) -> dict:
     contact = contacts.set_private(session, contacts.get(session, contact_id), body.private)
     session.commit()
-    return contacts.page(session, contact)
+    return people.page(session, contact)
 
 
 @router.delete("/{contact_id}")
-def delete_contact(contact_id: int, session: Session = Depends(get_session)) -> dict:
-    """Deletes the contact and its log; the person entity and the notes stay."""
-    contacts.delete(session, contacts.get(session, contact_id))
+def delete_contact(contact_id: int, unmade: bool = False, session: Session = Depends(get_session)) -> dict:
+    """Deletes the contact and its log; the person entity and the notes stay. `unmade` (Undo of making one) takes the
+    person it made too, where no note names them."""
+    contacts.delete(session, contacts.get(session, contact_id), unmade=unmade)
     session.commit()
     return {"deleted": contact_id}
 
@@ -135,7 +161,7 @@ def add_interaction(contact_id: int, body: InteractionIn, session: Session = Dep
     contact = contacts.get(session, contact_id)
     contacts.add_interaction(session, contact, at=body.at, text=body.text, note_ids=body.note_ids)
     session.commit()
-    return contacts.page(session, contact)
+    return people.page(session, contact)
 
 
 @router.patch("/{contact_id}/interactions/{interaction_id}")
@@ -148,7 +174,7 @@ def update_interaction(contact_id: int, interaction_id: int, body: InteractionUp
         changes.pop("note_ids", None)
     contacts.update_interaction(session, contact, interaction_id, changes)
     session.commit()
-    return contacts.page(session, contact)
+    return people.page(session, contact)
 
 
 @router.delete("/{contact_id}/interactions/{interaction_id}")
@@ -156,7 +182,7 @@ def remove_interaction(contact_id: int, interaction_id: int, session: Session = 
     contact = contacts.get(session, contact_id)
     contacts.remove_interaction(session, contact, interaction_id)
     session.commit()
-    return contacts.page(session, contact)
+    return people.page(session, contact)
 
 
 @router.post("/{contact_id}/interactions/{interaction_id}/notes/{entry_id}")
@@ -164,7 +190,7 @@ def link_note(contact_id: int, interaction_id: int, entry_id: int, session: Sess
     contact = contacts.get(session, contact_id)
     contacts.link_note(session, contact, interaction_id, entry_id)
     session.commit()
-    return contacts.page(session, contact)
+    return people.page(session, contact)
 
 
 @router.delete("/{contact_id}/interactions/{interaction_id}/notes/{entry_id}")
@@ -172,4 +198,4 @@ def unlink_note(contact_id: int, interaction_id: int, entry_id: int, session: Se
     contact = contacts.get(session, contact_id)
     contacts.unlink_note(session, contact, interaction_id, entry_id)
     session.commit()
-    return contacts.page(session, contact)
+    return people.page(session, contact)

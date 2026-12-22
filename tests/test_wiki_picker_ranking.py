@@ -34,6 +34,8 @@ def _run(entries: list[dict], query: str) -> list[str]:
 const allEntries = {json.dumps(entries)};
 const editorDocumentCache = [];
 const editorFileCache = [];
+const editorMenuState = {{}};
+const stripFrontmatter = (content) => String(content || '');
 // Boards come from the map-chip index (editor.js reads it on every `[[` keystroke); none are wanted here.
 const mapBoardRows = () => [];
 const loadMapBoardIndex = () => {{}};

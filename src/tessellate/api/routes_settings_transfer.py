@@ -28,7 +28,7 @@ from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager
-from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file
+from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file, people
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import relation_types, relations
 from tessellate.api.routes_settings_audit import _csv_safe
@@ -647,6 +647,7 @@ def _link_imported(session: Session, entries: list) -> None:
     for entry in entries:
         manager_wiki.sync_wiki_links(session, entry)
         manager_wiki.resolve_links_to(session, entry)
+        people.sync(session, entry)
     session.commit()
 
 

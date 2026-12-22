@@ -1,0 +1,42 @@
+{
+ "people": [
+  {"contact": 3, "entity": 1, "name": "Ada Lovelace", "names": ["Ada Lovelace", "Countess"], "detail": "ada@example.com"},
+  {"contact": 7, "entity": null, "name": "Sam Lee", "names": ["Sam Lee"], "detail": "Plumber"},
+  {"contact": 9, "entity": null, "name": "Sam Lee", "names": ["Sam Lee"], "detail": "Choir"},
+  {"contact": 11, "entity": 5, "name": "A|B #1 [x]", "names": ["A|B #1 [x]"], "detail": ""},
+  {"contact": null, "entity": 8, "name": "Ada", "names": ["Ada", "Countess"], "detail": "2 notes"},
+  {"contact": null, "entity": 9, "name": "Zoë O'Neil", "names": ["Zoë O'Neil"], "detail": "1 note"},
+  {"contact": 12, "entity": null, "name": "Grace Hopper", "names": ["Grace Hopper"], "detail": "Navy"}
+ ],
+ "written": [
+  ["Ada Lovelace", 3, "[[@Ada Lovelace]]"],
+  ["Sam Lee", 9, "[[@Sam Lee#9|@Sam Lee]]"],
+  ["Sam Lee", 7, "[[@Sam Lee#7|@Sam Lee]]"],
+  ["A|B #1 [x]", 11, "[[@A B 1 x]]"]
+ ],
+ "read": [
+  ["met [[@Ada Lovelace]] today", [["[[@Ada Lovelace]]", "c3"]]],
+  ["met [[@ada  lovelace|her]] today", [["[[@ada  lovelace|her]]", "c3"]]],
+  ["[[@Sam Lee]]", [["[[@Sam Lee]]", "c7"]]],
+  ["[[@Sam Lee#9|@Sam Lee]]", [["[[@Sam Lee#9|@Sam Lee]]", "c9"]]],
+  ["[[@Sam Lee#3]]", [["[[@Sam Lee#3]]", "c7"]]],
+  ["[[@A B 1 x]]", [["[[@A B 1 x]]", "c11"]]],
+  ["[[@Nobody Here]]", []],
+  ["@Ada Lovelace's note, and @Ada.", [["@Ada Lovelace", "c3"], ["@Ada", "e8"]]],
+  ["ask @zoë o'neil", [["@zoë o'neil", "e9"]]],
+  ["@Sam Lee is two people", []],
+  ["@Countess is two people", []],
+  ["@Adalbert", []],
+  ["mail a@ada.com or x@Ada", []],
+  ["5 @ Ada", []],
+  ["cite [@Ada] here", []],
+  ["`@Ada` and `[[@Ada]]`", []],
+  ["```\n@Ada\n```\n(@Ada)", [["@Ada", "e8"]]],
+  ["\\@Ada", []],
+  ["https://example.com/@Ada", []],
+  ["- [ ] ring back @Grace by Friday", [["@Grace", "c12"]]],
+  ["@Grace Kelly came", []],
+  ["@Sam", []],
+  ["see [@Ada](x) and [ask @Ada, p. 3]", []]
+ ]
+}

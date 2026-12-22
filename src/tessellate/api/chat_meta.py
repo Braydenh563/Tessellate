@@ -17,8 +17,9 @@ _META_TYPES = {"raw_results": list, "picture_alts": dict, "picture_sizes": dict,
 def lean_row(row: dict) -> dict:
     """A note row without its empty fields (L-general-513). `raw_results` rows are `EntryOut` dumps whose
     null, false, "" and {} fields (about 40 of 55) were 62 KB on a long answer; every frontend reader tests
-    them for truthiness, so a missing key reads the same. Lists and numbers stay: readers take `.length`."""
-    return {k: v for k, v in row.items() if v is not None and v is not False and v != "" and v != {}}
+    them for truthiness, so a missing key reads the same. Lists and numbers stay: readers take `.length`.
+    `content` stays too: `EntryOut` requires it, and a found contact's row has none, so POST /chat answered 422."""
+    return {k: v for k, v in row.items() if k == "content" or v is not None and v is not False and v != "" and v != {}}
 
 
 def check_meta(meta: dict) -> dict:
