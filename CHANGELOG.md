@@ -9,6 +9,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
 - Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
+- Review cards: a queue or category list that cannot be read says "Couldn't load your review cards" with Try again, instead of "Nothing is due".
+- Help: the Review cards topic opens the Dashboard, where the Cards due widget is; its button said Study and opened the assistant's tools.
+- Desktop companion: back from time out it walks home from the side it came in by; it could blink home instead.
+- Local model engine: the llama-server health check connects straight to 127.0.0.1, never through a proxy set on the computer and never after a redirect.
+- Goals and lists: the add line's hover and focus words use the readable accent colour.
+- Chat folders: a folder being renamed drops its own focus ring only while the name field has one.
 - Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
 - Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
 - Composer: "key points of X" no longer adds that no note mentions "key".
@@ -46,6 +52,48 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: the open-in-steps code adds no global names and no frame loop (it hangs off `renderWhiteboard.parts` and `wbExportPaint`), so both ratchets hold.
 - Boards: the thumbnail reads culled items' styles in idle slices before drawing; the first draw of a 250-topic map was a 307 to 539 ms task at 4x, now at most 155 ms (L-whiteboard-2131).
 - Boards: a map of 80 or more items opens in steps, a task each (items, measure, lines, framing), so a 250-topic map's one 620 ms task at 4x CPU is now at most 240 ms (L-whiteboard-2131).
+- Boards: a board opens without the library sidebar, layers panel and shape picker (519 to 488 KB of script served); the first use of any of them fetches them, and a board holding a library copy fetches them to keep it up to date (L-whiteboard-2500).
+- Graph: a lasso on a large map no longer repaints it on every pointer move (2,000 notes, 4x CPU: 32 long tasks, max 272 ms, to 7, max 115 ms). Drag, legend filter, group, saved view and PNG export driven in dark with no errors (L-graph-2602).
+- Graph: first 10 s at 2,000 notes traced by frame class; no change kept, row marked partly (L-graph-2601).
+- Graph: the 690 ms Tree-after-Radial frame no longer reproduces at 2,000 notes (1x, six switches each at 0.6 s, 2 s and 7 s spacing: max 229 ms), no code change (L-graph-2600).
+- Tests: two graph tests red at baseline follow the shortened Shape title and the chained popup-drag reset.
+- Chat: with a reminder card waiting, "make it Saturday", "actually 6pm" or "change it to 7pm instead" draws the reminder again at the new time; it answered that no reminder had the card's name (L-chat-1907).
+- Chat: "how do I make a mind map", "use the whiteboard", "back up" and "search" now give the app's steps, mid-conversation too, not a count of your own or a note that shares a word (L-chat-1907).
+- Docs: the desk Mind stretch row is marked partly, with what was tried, and two findings are recorded.
+- LEDGER: L-chat-2239 partly (composer forms built; model-emitted forms and artifacts left).
+- Chat forms: "Plan my week" offers a day and time per open task, a due answer offers done or snooze, drawn as a card (`ask-form.js`), saved with the chat and undoable.
+- Chat forms (L-chat-2239): `ai/forms.py`, a declarative field spec and the steps its values run, never HTML.
+- Chat forms: `POST /chat/form/submit` checks a card's values against the parked spec and runs its act once.
+- Notes: "Sort into categories" proposes named groups for notes with no category, with no AI model: rename or untick any, one Undo reverses it, and new notes like them then file themselves. Offered on the Notes tab (8 or more unfiled), in Tidy and in the command palette. On a six-week test notebook of 42 unfiled notes, where every Tidy row had read "No clear match", 24 fall into 5 groups in 0.1 s.
+- Documents: the Suggestions panel's resize grip keeps its own 8px hit area; its positioning was dropped, so it covered the whole editor, took every press and stayed stuck to the pointer. Suggestions rows stack (words, then their buttons) in a narrow panel, where the wide layout won before (owner, 2026-12-22).
+- Documents, read mode: the block bar stops above Back to top instead of sitting under it (owner, 2026-12-22).
+- Boards: a rotated card turns with the pointer; the turn was eased, so passing 0 degrees spun it a full circle (owner, 2026-12-22).
+- Mind map outline: a clicked topic no longer shows a caret and a field ring as if it were being edited; the ring comes back with the keyboard (owner, 2026-12-22).
+- Mind maps: the branch lines are redrawn when a topic's shape, icon, text size or weight changes from its toolbar, so they meet the new edge (owner, 2026-12-22).
+- New contact: the form opens tall enough for its fields and its buttons stay under the scrolling part, in view (owner, 2026-12-22).
+- Panels: the top edge is easier to catch, 12px deep and 8px beyond a dialog's edge (owner, 2026-12-22).
+- Keyboard: `t` then a letter works from an empty Chat or Ask box, which takes the caret on arrival and used to swallow it (owner, 2026-12-22).
+- The animated logo is never drawn with its top piece missing: it lands once per screen and is visible all the way (owner, 2026-12-22).
+- Settings: the jump row is one line that sticks under the page's bar, scrolls sideways (arrows, wheel, swipe) and keeps the section in view centred; Expand all no longer selects the last section (owner, 2026-12-22).
+- Desktop app: Ctrl+R and F5 reload the window (owner, 2026-12-22).
+- Logs: the live badge opens a small menu that says what it means and pauses, resumes or retries (owner, 2026-12-22).
+- Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).
+- Codemap regenerated.
+- Tests: the folder rename field's ring exception is listed, the new-map focus and the night sky glow branch are pinned as written.
+- Tests: the desk afield walk is sampled 10 s after it returns (the walk takes 5 s); at 20 s a rare act had already warped it.
+- Tests: the engine probe accepts the voiced no-answer leads, which carry the word unquoted.
+- Tests: `ai/llama_server.py`'s health check is listed as loopback in the egress and outbound guards.
+- Tests: the caret readout (line ending suffix), the slides row (`docSyncExportRows`) and the stream-mode table pins follow the code.
+- Tests: the document save and conflict harnesses stub `docEolApply`, which the save now calls.
+- Companion: two functions were both named nameMarkBuddySettle; the resting-choice one is renamed, and its pins follow the words measure it now uses.
+- Graph: the layout switch's busy line is set by the renderer, which already owns that region.
+- Documents: opening a document closes the block hover bar first (the pin's window is the first lines after the sequence number).
+- Goals: the add-item hover and focus words use the text-safe accent.
+- Review sheet: a failed category read shows Try again instead of an empty picker.
+- Help: the review cards answer's badge read "Study" and opened Tools it can use; it now opens the Dashboard.
+- Help: the blind comparison's body said "a tie", which made "how do I tie a tie?" answer with the capture steps; reworded.
+- Dashboard: the While you were away card asks for its three reads together, so it settles one round trip after first paint, not three (it grew 40px past `dashstay`'s first reading).
+- Dashboard: Edit layout's Done, the status bar's notes count and the skip-to-list link are wired at boot; their listeners waited for the Notes page to be built, so an earlier press did nothing (`dashstay`).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

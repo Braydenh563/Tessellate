@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import atexit
 import hashlib
+import http.client
 import json
 import re
 import shutil
@@ -19,8 +20,8 @@ import tarfile
 import threading
 import time
 import urllib.error
-import urllib.request
 import zipfile
+from contextlib import closing
 from pathlib import Path
 
 from tessellate.core import egress
@@ -161,10 +162,13 @@ def _free_port() -> int:
 
 
 def _healthy(port: int) -> bool:
+    #: `http.client`, not `urlopen`: that goes through a proxy set in the environment and follows a redirect, and
+    #: this must never leave the computer. One connection, to this address, and whatever it answers is the answer.
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as response:  # noqa: S310  # loopback
-            return response.status == 200
-    except OSError:
+        with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=2)) as conn:
+            conn.request("GET", "/health")
+            return conn.getresponse().status == 200
+    except (OSError, http.client.HTTPException):
         return False
 
 

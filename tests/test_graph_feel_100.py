@@ -198,7 +198,7 @@ def test_a_frame_of_a_hover_fade_builds_no_style_objects_or_keys():
 GLOW = """  if (gcHexToRgb(colour)) {
     const bloom = c.createRadialGradient(half, half, r * 0.9, half, half, half);
     const rgb = gcHexToRgb(colour).join(", ");
-    bloom.addColorStop(0, `rgba(${rgb}, ${hub ? 0.15 : 0.09})`);
+    bloom.addColorStop(0, `rgba(${rgb}, ${skin === "sky" ? (hub ? 0.45 : 0.3) : hub ? 0.15 : 0.09})`);
     bloom.addColorStop(1, `rgba(${rgb}, 0)`);"""
 
 
@@ -206,8 +206,9 @@ GLOW = """  if (gcHexToRgb(colour)) {
 def test_the_node_gets_a_shaded_core_and_a_rim_and_the_glow_is_unchanged():
     sprite = _fn("gcNodeSprite")
     assert GLOW in sprite
-    assert "const glow = hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;" in sprite
-    assert sprite.index(GLOW) < sprite.index("gcPaintCore(c, half, r, colour);")
+    # Unchanged in the plain skin; 32a3e0d419 (L-graph-117) gave the Night sky skin a wider, brighter light of its own.
+    assert 'const glow = skin === "sky" ? Math.round(r * (hub ? 1.6 : 1.1)) + 3 : hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;' in sprite
+    assert sprite.index(GLOW) < sprite.index("gcPaintCore(c, half, r, gcSkinColour(colour, skin));")
     core = _fn("gcPaintCore")
     assert "createRadialGradient" in core and "c.stroke()" in core
     out = _node(

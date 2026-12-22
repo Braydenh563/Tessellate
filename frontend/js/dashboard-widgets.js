@@ -37,6 +37,8 @@ sizeDashWidgets.held = (entries, grid) =>
 //: today-line and goals, landed after a press on another tab, from a render still in its widget loop). `render`
 //: stops before it starts and between two slices; the grid stays `dash-filling`, so the return (`switchTab`
 //: asks for a refresh) draws it whole.
+//: Home adapts (dash-home.js): the learned order, asked for before the first draw.
+renderDashboard.home = async () => (await lazyScript("/js/dash-home.js")) && dashLayout.home.load();
 renderDashboard.away = () => $("tab-dashboard")?.classList.contains("hidden") === true;
 
 async function renderDashboard({ refresh = false } = {}) {
@@ -49,7 +51,7 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The catalogue (app-features.js) loads beside the preferences, for Quick access.
   lazyScript("/js/app-features.js");
   await loadPreferences().catch(() => null);
-  if (await lazyScript("/js/dash-home.js")) await dashLayout.home.load();
+  await renderDashboard.home();
   if (refresh && renderDashboard.fresh()) return;
   if (renderDashboard.away()) return void (renderDashboard.drawn = null);
   const dashYield = mountWidgetBody.yield;

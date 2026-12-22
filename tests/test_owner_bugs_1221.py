@@ -21,4 +21,4 @@ def test_the_private_switch_has_a_gap_above_it() -> None:
 def test_the_folder_row_keeps_room_for_the_kebab_and_draws_one_ring() -> None:
     css = (CSS / "chat-folders-lazy.css").read_text(encoding="utf-8")
     assert "padding: 0 calc(var(--target-min) + var(--space-1)) 0 0;" in css
-    assert ".conv-folder-toggle:has(.conv-folder-input) {\n  outline: none;" in css
+    assert ".conv-folder-toggle:has(.conv-folder-input:focus) {\n  outline: none;" in css

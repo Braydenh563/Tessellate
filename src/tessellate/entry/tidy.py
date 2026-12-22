@@ -864,6 +864,7 @@ def _apply_move(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN00
             continue
         undo.append({"id": entry.id, "category": manager.category_name_for(session, entry), "user_filed": bool(entry.user_filed)})
         manager.update_entry(session, entry, category_name=row["change"][len("Move to "):])
+        undo[-1]["to"] = entry.category_id
     return len(undo), {"moved": undo}
 
 
@@ -935,7 +936,7 @@ def _apply_merge_categories(session, chosen: list[dict]) -> tuple[int, dict]:  #
             if fold is None:
                 continue
             held = session.scalars(select(Entry).where(Entry.category_id == fold.id, Entry.is_deleted == False))  # noqa: E712
-            moved.extend({"id": entry.id, "category": fold.name, "user_filed": bool(entry.user_filed)} for entry in held)
+            moved.extend({"id": entry.id, "category": fold.name, "user_filed": bool(entry.user_filed), "to": keep.id} for entry in held)
             for topic in taxonomy.name_topics(fold.name):
                 correction = learning.record(session, kind="alias", subject={"topic": topic}, from_value=fold.name, to_value=keep.name)
                 aliases.append(correction.id)
@@ -1032,7 +1033,7 @@ def _touched_entry_ids(session, undo: dict) -> list[int]:  # noqa: ANN001
     for item in undo.get("unlinked", []):
         found.update((int(item["source"]), int(item["target"])))
     found.update(int(key) for key in (undo.get("tags") or {}))
-    found.update(int(item["id"]) for item in undo.get("moved", []))
+    found.update(int(item["id"]) for item in undo.get("moved", []) + undo.get("shelved", []))
     for item in undo.get("merged", []):
         found.add(int(item["keeper"]))
         found.update(int(entry_id) for entry_id in item["binned"])
@@ -1105,7 +1106,7 @@ def _undo_moved(session, undo: dict) -> int:  # noqa: ANN001
     restored = 0
     for item in undo.get("moved", []):
         entry = session.get(Entry, item["id"])
-        if entry is None:
+        if entry is None or item.get("to", entry.category_id) != entry.category_id:  # moved since: that stands
             continue
         manager.update_entry(session, entry, category_name=item["category"])
         entry.user_filed = item["user_filed"]

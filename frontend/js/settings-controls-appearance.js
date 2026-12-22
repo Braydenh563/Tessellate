@@ -409,6 +409,7 @@
   wire("logs-copy").addEventListener("click", copyLogs);
   wire("logs-clear").addEventListener("click", clearLogs);
   wire("logs-bundle").addEventListener("click", downloadSupportBundle);
+  wire("log-live-toggle").addEventListener("click", () => renderLogs.toggleLive());
   wire("logs-email-bundle").addEventListener("click", () => emailSupportReport(""));
 
   wire("log-follow").addEventListener("change", (event) => {
@@ -425,6 +426,7 @@
   //: log line, and each draw rebuilt up to 500 rows and laid them out (190ms of forced layout at
   //: 4x across the draws on opening Logs, INBOX 1111). `toBottom` is the browser's own errors.
   renderActiveLogView.soon = (toBottom) => {
+    if ($("log-live").dataset.state === "paused") return;
     renderActiveLogView.bottom ||= toBottom;
     renderActiveLogView.frame ||= setTimeout(() => {
       renderActiveLogView.frame = 0;

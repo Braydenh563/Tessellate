@@ -230,5 +230,5 @@ def lead_counts(out, sides: tuple[str, ...], views: list, stems: list[set[str]],
     shared = sum(1 for row in held if sum(row) > 1)
     if shared and all(counts):
         word = out.count(shared)
-        out.t("stop", "space").m(word[:1].upper() + word[1:]).t("side_note" if shared == 1 else "side_notes")
+        out.t("stop", "gap").m(word[:1].upper() + word[1:]).t("side_note" if shared == 1 else "side_notes")
         out.t(("overlap_one_" if shared == 1 else "overlap_many_") + ("two" if len(sides) == 2 else "more"))

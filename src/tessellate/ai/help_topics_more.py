@@ -277,7 +277,7 @@ MORE_TOPICS: list[dict] = [
             "everything else in one place. Timeline: everything by date. "
             "Reminders: what is due. Settings (the gear, or Ctrl+,) holds the "
             "rest, and Atlas the guide (this chat) answers how-to questions "
-            "from any tab. Press t then a letter to jump between tabs (o opens the OCR workspace, y the tray, w a new note, f Find anything, k the calculator), and "
+            "from any tab. Press t then a letter to jump between tabs, also from an empty Chat or Ask box (o opens the OCR workspace, y the tray, w a new note, f Find anything, k the calculator), and "
             "Settings, Help starts the guided tour."
         ),
         "badge": {"label": "Help", "section": "help"},
@@ -1394,7 +1394,7 @@ MORE_TOPICS.append({
     "title": "Tasks in Chat",
     "keywords": (
         "add a task", "tick off", "complete a task", "cancel a task", "delete a task", "remove a task",
-        "snooze a task", "push back a task", "postpone a task", "undo a task", "untick", "tasks in chat",
+        "snooze a task", "push back a task", "postpone a task", "undo a task", "untick", "tasks in chat", "plan my week form", "done or snooze", "form in an answer",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
@@ -1407,10 +1407,10 @@ MORE_TOPICS.append({
         "Snooze: \"snooze the dentist task until Friday\" or \"push buy milk to tomorrow 5pm\" moves a reminder to the new time; "
         "a checklist line has no time, so only reminders can be snoozed. "
         "If more than one task fits the words, Chat asks which one before it changes anything, and a name that fits only in part "
-        "is asked about too. Each of these waits for Confirm (press it, or type yes or go ahead; Cancel or no drops it), then has Undo on the card, or Ctrl+Z: a ticked task is reopened, a cancelled "
+        "is asked about too. Each of these waits for Confirm (press it, or type yes or go ahead; Cancel or no drops it; for a reminder, say a new time such as make it 6pm), then has Undo on the card, or Ctrl+Z: a ticked task is reopened, a cancelled "
         "one comes back from the bin, a snoozed reminder returns to its old time. Small typos in the sentence are read through. "
         "A change to many notes lists the first five on the card, with Show all for the rest (up to 50 at a time); a note it cannot change is named after Done, with why. "
-        "A card, or an offer such as Gather them, stays in its chat when you leave and come back: a waiting one lasts about half an hour, then shows as expired, and an answered one shows what was done."
+        "A card, or an offer such as Gather them, stays in its chat when you leave and come back: a waiting one lasts about half an hour, then shows as expired, and an answered one shows what was done. Some answers carry a form: \"Plan my week\" offers a day and time for each open task (free days first) and a week note, and an answer listing reminders has a Tick off or snooze fold. Nothing changes until you send it, and it has Undo."
     ),
 })
 TOPIC_META["tasks"] = {"title": "Tasks in Chat", "path": "Chat tab"}

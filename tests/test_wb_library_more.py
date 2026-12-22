@@ -133,7 +133,7 @@ def test_the_replace_is_one_undo_step_and_a_drag_from_a_copy_arrow_opens_the_pic
     assert source.count('wbPushUndo({ action: "move"') == 1
     assert "if (from) selectWbItem(from.kind, from.id);" in source
     board = frontend_text("whiteboard.js")
-    assert "libraryMore?.gripPress(e, name)" in board and "async function wbCloneConnect(dirName, at = null)" in board
+    assert "wbLibGripPress(e, name)" in board and "async function wbCloneConnect(dirName, at = null)" in board
     assert "/js/whiteboard-library-more.js" in frontend_text("lazy-entries.js")
 
 
@@ -185,12 +185,12 @@ def test_update_from_the_library_and_unlink_are_board_commands_with_a_menu_row_a
         row = cmds.split(f'id: "{cid}"')[1].split("\n")[0]
         assert f'needs: "{need}"' in row and 'group: "Library"' in row and 'surface: "board"' in row
     board = frontend_text("whiteboard.js")
-    assert '"update-from-library"' in board and '"unlink-library"' in board and "libraryMore?.copies.refresh()" in board
+    assert '"update-from-library"' in board and '"unlink-library"' in board and "wbLibCopiesWarm();" in board
     lib = frontend_text("whiteboard-library.js")
     assert "Place linked" in lib and "Shape libraries" in lib and "intoLink" in lib
 
 
 def test_a_shape_set_that_is_off_is_not_fetched_listed_or_searched():
-    lib = frontend_text("whiteboard-library.js")
+    lib = frontend_text("whiteboard-library-state.js") + frontend_text("whiteboard-library.js")
     assert 'isOff: (key) => !["templates", "maps"].includes(key)' in lib
     assert lib.count("wbLibState.isOff(") >= 4

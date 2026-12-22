@@ -54,6 +54,13 @@ SETTING_NAMES = (
     ("personas", r"(?:using )?(?:the )?personas?(?: voices?)?"),
     ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
 )
+#: `app_howto.standalone` ("how do I make a mind map" names its own process), set when app_howto is imported (Chat's
+#: route does), for the composer's lists, which then leave the question to the Guide (L-chat-1907).
+def standalone_howto(question):  # noqa: ANN001, ARG001
+    """Replaced by `app_howto.standalone` when that module is imported."""
+    return False
+
+
 #: Any setting's name, for a reader elsewhere that must not take "turn off spell check" for a phone's verb (`composer_ood`).
 #: Settings `setting_asks` reads (web search is a server pref with its own card), so "turn off web search" is not a phone verb either.
 SETTING_WORDS = "|".join([*(pattern for _key, pattern in SETTING_NAMES), r"web ?search(?:ing)?"])

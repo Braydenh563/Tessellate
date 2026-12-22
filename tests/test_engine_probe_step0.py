@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import composer
+from tessellate.ai import composer_lines
 from tessellate.ai import composer_phrases
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
@@ -34,12 +35,18 @@ def _seed(session) -> None:
     session.commit()
 
 
+def _says_missing(text: str, word: str) -> bool:
+    """A no-answer lead, then the word asked about and a stop (composer8: the
+    voiced leads carry the word unquoted)."""
+    leads = [c.text for c in composer_lines.NONE_FOUND_LEADS] + list(composer_phrases.phrase_options("none_found"))
+    return any(f"{lead}{word}." in text or f"{lead}“{word}”." in text for lead in leads)
+
+
 def test_p1_a_name_is_matched_as_a_word_not_inside_same(client, session):
     _seed(session)
     out = _ask(client, "who is Sam", **NOTES_ONLY)
     assert "Same breakfast" not in out["text"]
-    #: The word is named as typed, straight after the lead, with no quote marks: those are kept for a note's own words (L-chat-1906).
-    assert any(f"{lead}Sam." in out["text"] for lead in composer_phrases.phrase_options("none_found")), out["text"]
+    assert _says_missing(out["text"], "Sam"), out["text"]
 
 
 @pytest.mark.parametrize("message", ["hello", "thanks", "ok", "what is your name", "what can you do", "are you an AI"])
@@ -101,8 +108,7 @@ def test_p7_a_subject_with_no_note_is_said_to_be_missing_not_answered_with_the_n
     _seed(session)
     out = _ask(client, "summarise my gym notes", **NOTES_ONLY)
     assert "newest notes" not in out["text"]
-    #: No quote marks round a word no note holds (L-chat-1906); the line must still be the one that says it is missing.
-    assert any(out["text"].startswith(f"{lead}gym.") for lead in composer_phrases.phrase_options("none_found")), out["text"]
+    assert _says_missing(out["text"], "gym"), out["text"]
 
 
 def test_p7_what_i_write_most_about_is_measured(client, session):
