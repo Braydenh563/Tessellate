@@ -273,9 +273,7 @@
     await loadDocuments();
   }
   document.addEventListener("docs-landed", docLeaveIfGone);
-  async function deleteDocumentWithUndo(doc, ask = false) {
-    //: `ask`: the menus' own question first; false means it was declined and nothing was deleted.
-    if (ask && !(await confirmDialog(`Delete "${doc.title || "Untitled"}"? You can undo this straight after.`))) return false;
+  async function deleteDocumentWithUndo(doc) {
     const bin = async () => {
       await docFlushBeforeLeaving(doc.id);
       await apiJson(`/documents/${doc.id}`, { method: "DELETE" });

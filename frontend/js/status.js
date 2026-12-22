@@ -1020,7 +1020,7 @@ function toastYield(target = document.activeElement) {
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
-    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || (!el.toastTimer && !/more/.test(el.className))) && work.some((r) => meets(b, r)));
+    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || (!el.toastTimer && !el.classList.contains("toast-more"))) && work.some((r) => meets(b, r)));
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));

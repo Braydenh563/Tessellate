@@ -54,7 +54,7 @@ def test_every_widget_that_paints_a_category_colour_is_named():
 
 
 def _grown(state: str) -> dict:
-    text = (JS / "dashboard-widgets.js").read_text(encoding="utf-8")
+    text = (JS / "dashboard-activity.js").read_text(encoding="utf-8")
     body = "".join(re.findall(r"^renderDashboard\.(?:filled|grown) = .*?^\};\n", text, re.M | re.S))
     assert "renderDashboard.grown" in body and "renderDashboard.filled" in body
     script = f"""

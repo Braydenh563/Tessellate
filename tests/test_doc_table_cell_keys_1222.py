@@ -143,6 +143,6 @@ def test_a_press_in_a_cell_can_be_dragged_into_a_selection():
 
 
 def test_the_editor_asks_the_cell_first():
-    keys = DOCS[DOCS.index("function docCmKeymap(CM)") :]
+    keys = DOCS[DOCS.index("function docCmKeymap(CM") :]
     assert keys.index("...docTableKeyMove.cell.keys") < keys.index('key: "Mod-/"')
     assert DOCS.index("docTableKeyMove.cell.typed(CM),") < DOCS.index("docProseToolExtensions(CM),")

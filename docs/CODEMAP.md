@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17163, test files 5197, tests 34203, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34203, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10662)
 
@@ -5074,10 +5074,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:345 |
-| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:494 |
+| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:343 |
+| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:492 |
 | `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:276 |
-| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:429 |
+| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:427 |
 | `docCodeExportRefused` | frontend/js/documents-export-ops.js:50 |
 | `docExportClean` | frontend/js/documents-export-ops.js:145 |
 | `docExportName` | frontend/js/documents-export-ops.js:7 |
@@ -5088,24 +5088,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docIsCodeFile` | frontend/js/documents-export-ops.js:42 |
 | `docLeaveIfGone` | frontend/js/documents-export-ops.js:266 |
 | `docLetGo` | frontend/js/documents-export-ops.js:251 |
-| `docOpenFailed` | frontend/js/documents-export-ops.js:504 |
-| `docPutFields` | frontend/js/documents-export-ops.js:315 |
-| `docSetBookmark` | frontend/js/documents-export-ops.js:422 |
-| `docSetNoteLink` | frontend/js/documents-export-ops.js:403 |
-| `docShowSaved` | frontend/js/documents-export-ops.js:458 |
-| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:446 |
+| `docOpenFailed` | frontend/js/documents-export-ops.js:502 |
+| `docPutFields` | frontend/js/documents-export-ops.js:313 |
+| `docSetBookmark` | frontend/js/documents-export-ops.js:420 |
+| `docSetNoteLink` | frontend/js/documents-export-ops.js:401 |
+| `docShowSaved` | frontend/js/documents-export-ops.js:456 |
+| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:444 |
 | `downloadDocumentExport` | frontend/js/documents-export-ops.js:20 |
 | `exportDocumentBundle` | frontend/js/documents-export-ops.js:56 |
 | `exportDocumentDocx` | frontend/js/documents-export-ops.js:71 |
 | `exportDocumentHtml` | frontend/js/documents-export-ops.js:217 |
 | `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:80 |
 | `exportDocumentPdf` | frontend/js/documents-export-ops.js:228 |
-| `offerCreateUndo` | frontend/js/documents-export-ops.js:372 |
-| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:389 |
+| `offerCreateUndo` | frontend/js/documents-export-ops.js:370 |
+| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:387 |
 | `openDocReplace` | frontend/js/documents-export-ops.js:64 |
-| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:319 |
-| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:479 |
-| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:416 |
+| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:317 |
+| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:477 |
+| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:414 |
 
 ### frontend/js/documents-export.js (10)
 
@@ -18742,7 +18742,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17163)
+## Backend modules (17164)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24453,7 +24453,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `nested` | src/tessellate/ai/composer_tree.py:27 |
 | `write` | src/tessellate/ai/composer_tree.py:87 |
 
-### src/tessellate/ai/composer_turn_frame.py (10)
+### src/tessellate/ai/composer_turn_frame.py (11)
 
 | Name | File:line |
 |---|---|
@@ -24466,7 +24466,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_plain` | src/tessellate/ai/composer_turn_frame.py:43 |
 | `asked_person` | src/tessellate/ai/composer_turn_frame.py:69 |
 | `frame_thing` | src/tessellate/ai/composer_turn_frame.py:126 |
-| `turn_frame` | src/tessellate/ai/composer_turn_frame.py:136 |
+| `judged_frame` | src/tessellate/ai/composer_turn_frame.py:136 |
+| `turn_frame` | src/tessellate/ai/composer_turn_frame.py:143 |
 
 ### src/tessellate/ai/composer_unfound.py (11)
 
@@ -47554,12 +47555,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:151 |
+| Needs hardware | docs/roadmap/LEDGER.md:152 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:135 |
+| Owner calls | docs/roadmap/LEDGER.md:144 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47742,7 +47743,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:371 |
+| Plan session briefs | docs/roadmap/LEDGER.md:372 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47800,27 +47801,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:387 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:471 |
-| documents | docs/roadmap/LEDGER.md:69 |
-| documents | docs/roadmap/LEDGER.md:89 |
-| documents | docs/roadmap/LEDGER.md:411 |
-| general | docs/roadmap/LEDGER.md:104 |
+| chat | docs/roadmap/LEDGER.md:388 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:472 |
+| documents | docs/roadmap/LEDGER.md:70 |
+| documents | docs/roadmap/LEDGER.md:93 |
+| documents | docs/roadmap/LEDGER.md:412 |
+| general | docs/roadmap/LEDGER.md:109 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:375 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:483 |
+| graph | docs/roadmap/LEDGER.md:376 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:484 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:80 |
-| mindmap | docs/roadmap/LEDGER.md:91 |
-| mindmap | docs/roadmap/LEDGER.md:423 |
-| timeline | docs/roadmap/LEDGER.md:98 |
-| timeline | docs/roadmap/LEDGER.md:447 |
-| ui-modernisation | docs/roadmap/LEDGER.md:93 |
-| ui-modernisation | docs/roadmap/LEDGER.md:435 |
-| whiteboard | docs/roadmap/LEDGER.md:66 |
-| whiteboard | docs/roadmap/LEDGER.md:399 |
-| world-class | docs/roadmap/LEDGER.md:100 |
-| world-class | docs/roadmap/LEDGER.md:459 |
+| mindmap | docs/roadmap/LEDGER.md:83 |
+| mindmap | docs/roadmap/LEDGER.md:95 |
+| mindmap | docs/roadmap/LEDGER.md:424 |
+| timeline | docs/roadmap/LEDGER.md:103 |
+| timeline | docs/roadmap/LEDGER.md:448 |
+| ui-modernisation | docs/roadmap/LEDGER.md:97 |
+| ui-modernisation | docs/roadmap/LEDGER.md:436 |
+| whiteboard | docs/roadmap/LEDGER.md:67 |
+| whiteboard | docs/roadmap/LEDGER.md:400 |
+| world-class | docs/roadmap/LEDGER.md:105 |
+| world-class | docs/roadmap/LEDGER.md:460 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

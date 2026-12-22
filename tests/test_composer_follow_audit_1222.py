@@ -73,8 +73,10 @@ def test_the_second_one_of_an_answer_that_named_one_says_so(chain, asked):
 
 
 def test_the_second_one_is_the_second_note_the_answer_used(chain):
-    said = chain("who is Priya?", "tell me about the second one")["text"]
-    assert "Northwind" in said and "Second Sleep" not in said, said
+    #: "who is Priya?" is answered from one note now, so the turn before is one that lays three out. The
+    #: "Fridays" in the first of them was taken for a name, and "the second one" asked for it.
+    said = chain("what do I know about Priya?", "tell me about the second one")["text"]
+    assert "data migration" in said and "Second Sleep" not in said, said
 
 
 def test_where_did_you_get_that_names_the_note_when_the_answer_did_not(chain):

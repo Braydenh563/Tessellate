@@ -56,7 +56,7 @@ def items_said(answer: str) -> list[str]:
     text = re.sub(r"\*\*[^*\n]+:\*\*", " ", answer or "")
     names = []
     for sentence in re.split(r"(?<=[.?!])\s+", text):
-        found = [n for n in _NAME.findall(" " + sentence.strip()) if n not in _CALENDAR and n.lower() not in WORDS]
+        found = [n for n in _NAME.findall(" " + sentence.strip()) if n.removesuffix("s") not in _CALENDAR and n.lower() not in WORDS]
         if found and found[0] not in names and not sentence.strip().lower().startswith(("from ", "your ")):
             names.append(found[0])
     return names if len(names) >= 2 else []

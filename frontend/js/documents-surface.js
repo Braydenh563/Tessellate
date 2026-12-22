@@ -769,7 +769,7 @@
             await archiveDocumentWithUndo(doc).catch((e) => toast(e.message, true));
           }),
           makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
-            if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
+            await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
             loadDocuments(currentDoc?.id);
           }),
         ],
