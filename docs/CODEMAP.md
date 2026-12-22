@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16619, test files 5046, tests 33387, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10567, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16619, test files 5046, tests 33387, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10566)
+## Frontend functions (10567)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7596,24 +7596,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryMetaProperty` | frontend/js/library-bulk.js:164 |
 | `libraryMetaTags` | frontend/js/library-bulk.js:42 |
 
-### frontend/js/library-cards.js (14)
+### frontend/js/library-cards.js (15)
 
 | Name | File:line |
 |---|---|
 | `activityDetailText` | frontend/js/library-cards.js:81 |
 | `activitySettingValue` | frontend/js/library-cards.js:65 |
-| `closeBinnedReader` | frontend/js/library-cards.js:516 |
-| `ensureLibraryGridStop` | frontend/js/library-cards.js:334 |
-| `flashLibraryItem` | frontend/js/library-cards.js:568 |
-| `libraryCard` | frontend/js/library-cards.js:100 |
+| `closeBinnedReader` | frontend/js/library-cards.js:521 |
+| `ensureLibraryGridStop` | frontend/js/library-cards.js:339 |
+| `flashLibraryItem` | frontend/js/library-cards.js:573 |
+| `libraryCard` | frontend/js/library-cards.js:105 |
 | `libraryTitleAndPreview` | frontend/js/library-cards.js:17 |
-| `openBinnedNote` | frontend/js/library-cards.js:487 |
-| `openLibraryItem` | frontend/js/library-cards.js:389 |
-| `refreshLibraryPhrase` | frontend/js/library-cards.js:649 |
-| `refreshLibraryServerSearch` | frontend/js/library-cards.js:620 |
-| `runLibrarySearch` | frontend/js/library-cards.js:664 |
-| `setLibraryCardStop` | frontend/js/library-cards.js:330 |
-| `syncLibraryFilterButton` | frontend/js/library-cards.js:706 |
+| `markNoteCard` | frontend/js/library-cards.js:101 |
+| `openBinnedNote` | frontend/js/library-cards.js:492 |
+| `openLibraryItem` | frontend/js/library-cards.js:394 |
+| `refreshLibraryPhrase` | frontend/js/library-cards.js:654 |
+| `refreshLibraryServerSearch` | frontend/js/library-cards.js:625 |
+| `runLibrarySearch` | frontend/js/library-cards.js:669 |
+| `setLibraryCardStop` | frontend/js/library-cards.js:335 |
+| `syncLibraryFilterButton` | frontend/js/library-cards.js:711 |
 
 ### frontend/js/library-contents-more.js (10)
 
