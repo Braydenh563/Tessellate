@@ -12,4 +12,5 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "02-chat-graph
 def test_a_user_bubble_has_a_max_width_under_the_answers():
     rule = re.search(r"\n\.msg\.user \{(.*?)\n\}", CSS, re.S).group(1)
     assert "max-width: min(72%, 42rem)" in rule
-    assert "max-width: 82%" in CSS, "the answer's cap the user's stays under"
+    answer = re.search(r"\n\.msg\.assistant \{(.*?)\n\}", CSS, re.S).group(1)
+    assert "max-width: 48rem" in answer, "the answer's cap the user's stays under"

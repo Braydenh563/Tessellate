@@ -117,7 +117,7 @@
 /* **At rest an answer says when it was written**; what it cost arrives with the pointer or the keyboard, in the room kept
    for it. A window over 80% full (`.msg-meta-tight`) and a stopped answer are news, so they stay. */
 @media (hover: hover) {
-  .msg.assistant:not(:hover, :focus-within) > .answer-foot-bar > .msg-meta:not(.msg-meta-tight) > :not(.msg-meta-when, .msg-meta-stopped) {
+  .msg.assistant:not(:hover, :focus-within) > .answer-foot-bar > .msg-meta:not(.msg-meta-tight) > :is(span, button, i, a):not(.msg-meta-when, .msg-meta-stopped) {
     opacity: 0;
   }
   .answer-foot-bar > .msg-meta > * {
