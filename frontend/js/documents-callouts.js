@@ -225,7 +225,11 @@
     const host = $("doc-preview").getBoundingClientRect();
     const width = bar.offsetWidth;
     const left = Math.min(rect.right + 4, host.right - width - 2);
-    const top = Math.min(Math.max(host.top + 2, rect.top), Math.max(host.top + 2, host.bottom - bar.offsetHeight - 2));
+    //: It stops above the back-to-top button, which floats in the same corner (the owner, 2026-12-22: "in read mode on
+    //: documents, sometimes these buttons can clash").
+    const up = document.querySelector("#scroll-top.visible")?.getBoundingClientRect();
+    const floor = up && up.left < left + width + 8 && up.top < host.bottom ? up.top - 6 : host.bottom;
+    const top = Math.min(Math.max(host.top + 2, rect.top), Math.max(host.top + 2, floor - bar.offsetHeight - 2));
     docPlaceFixed(bar, Math.max(host.left, left), top);
   }
 

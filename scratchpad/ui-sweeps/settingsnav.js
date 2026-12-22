@@ -78,13 +78,13 @@ const check = (name, ok, detail) => {
     check('scrolling tracks the group', top === idx.labels[0], { top, first: idx.labels[0] });
   }
 
-  // 2b. No element in Settings scrolls sideways, in any pane (INBOX 622).
+  // 2b. Nothing in Settings scrolls sideways, in any pane (INBOX 622), but the jump row (owner, 2026-12-22).
   const sideways = [];
   for (const name of await page.evaluate(() => [...document.querySelectorAll('#settings-nav button[data-section]')].map((b) => b.dataset.section))) {
     await page.evaluate((n) => openSettingsModal(n), name);
     await page.waitForTimeout(500);
     const found = await page.evaluate(() => [...document.querySelectorAll('#settings-modal *')].filter((el) => {
-      if (!el.getClientRects().length) return false;
+      if (!el.getClientRects().length || el.matches('.pane-tabs')) return false;
       const ox = getComputedStyle(el).overflowX;
       return (ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1;
     }).map((el) => (el.id ? '#' + el.id : '.' + [...el.classList].slice(0, 2).join('.')) + ` ${el.scrollWidth}/${el.clientWidth}`));
