@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16506, test files 5021, tests 33091, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16507, test files 5021, tests 33093, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10415)
 
@@ -18407,7 +18407,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16506)
+## Backend modules (16507)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -38728,37 +38728,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_filing` | src/tessellate/entry/service.py:413 |
 | `stop_filing_one` | src/tessellate/entry/service.py:604 |
 
-### src/tessellate/entry/shelves.py (27)
+### src/tessellate/entry/shelves.py (28)
 
 | Name | File:line |
 |---|---|
-| `_Group` | src/tessellate/entry/shelves.py:118 |
-| `_Vocabulary` | src/tessellate/entry/shelves.py:163 |
-| `_alone` | src/tessellate/entry/shelves.py:292 |
-| `_by_phrase` | src/tessellate/entry/shelves.py:257 |
-| `_by_subject` | src/tessellate/entry/shelves.py:232 |
-| `_by_word` | src/tessellate/entry/shelves.py:320 |
-| `_categories` | src/tessellate/entry/shelves.py:125 |
-| `_file_group` | src/tessellate/entry/shelves.py:417 |
-| `_group` | src/tessellate/entry/shelves.py:148 |
-| `_join_word` | src/tessellate/entry/shelves.py:353 |
-| `_label` | src/tessellate/entry/shelves.py:89 |
-| `_listed` | src/tessellate/entry/shelves.py:382 |
-| `_move` | src/tessellate/entry/shelves.py:303 |
-| `_move_note` | src/tessellate/entry/shelves.py:406 |
-| `_needs_tick` | src/tessellate/entry/shelves.py:93 |
-| `_opener` | src/tessellate/entry/shelves.py:311 |
-| `_own_name` | src/tessellate/entry/shelves.py:223 |
-| `_phrase_home` | src/tessellate/entry/shelves.py:280 |
-| `_phrases` | src/tessellate/entry/shelves.py:107 |
-| `_quoted` | src/tessellate/entry/shelves.py:253 |
-| `_split` | src/tessellate/entry/shelves.py:134 |
-| `_subject` | src/tessellate/entry/shelves.py:206 |
-| `_word_home` | src/tessellate/entry/shelves.py:339 |
-| `_words` | src/tessellate/entry/shelves.py:103 |
-| `apply` | src/tessellate/entry/shelves.py:441 |
-| `suggest` | src/tessellate/entry/shelves.py:368 |
-| `undo_shelved` | src/tessellate/entry/shelves.py:473 |
+| `_Group` | src/tessellate/entry/shelves.py:128 |
+| `_Vocabulary` | src/tessellate/entry/shelves.py:173 |
+| `_alone` | src/tessellate/entry/shelves.py:321 |
+| `_as_written` | src/tessellate/entry/shelves.py:267 |
+| `_by_phrase` | src/tessellate/entry/shelves.py:284 |
+| `_by_subject` | src/tessellate/entry/shelves.py:242 |
+| `_by_word` | src/tessellate/entry/shelves.py:349 |
+| `_categories` | src/tessellate/entry/shelves.py:135 |
+| `_file_group` | src/tessellate/entry/shelves.py:446 |
+| `_group` | src/tessellate/entry/shelves.py:158 |
+| `_join_word` | src/tessellate/entry/shelves.py:382 |
+| `_label` | src/tessellate/entry/shelves.py:99 |
+| `_listed` | src/tessellate/entry/shelves.py:411 |
+| `_move` | src/tessellate/entry/shelves.py:332 |
+| `_move_note` | src/tessellate/entry/shelves.py:435 |
+| `_needs_tick` | src/tessellate/entry/shelves.py:103 |
+| `_opener` | src/tessellate/entry/shelves.py:340 |
+| `_own_name` | src/tessellate/entry/shelves.py:233 |
+| `_phrase_home` | src/tessellate/entry/shelves.py:309 |
+| `_phrases` | src/tessellate/entry/shelves.py:117 |
+| `_quoted` | src/tessellate/entry/shelves.py:263 |
+| `_split` | src/tessellate/entry/shelves.py:144 |
+| `_subject` | src/tessellate/entry/shelves.py:216 |
+| `_word_home` | src/tessellate/entry/shelves.py:368 |
+| `_words` | src/tessellate/entry/shelves.py:113 |
+| `apply` | src/tessellate/entry/shelves.py:470 |
+| `suggest` | src/tessellate/entry/shelves.py:397 |
+| `undo_shelved` | src/tessellate/entry/shelves.py:502 |
 
 ### src/tessellate/entry/staleness.py (1)
 
@@ -40712,7 +40713,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33091)
+## Tests (33093)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45138,7 +45139,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tidy_own_titles.py | 2 |
 | tests/test_tidy_peer_count.py | 1 |
 | tests/test_tidy_proposals_memo_2441.py | 2 |
-| tests/test_tidy_shelves.py | 20 |
+| tests/test_tidy_shelves.py | 22 |
 | tests/test_tidy_shelves_screen.py | 1 |
 | tests/test_tidy_ui.py | 14 |
 | tests/test_tie_chip_b9.py | 5 |
