@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 244 | 1 | 7 | 17 | 245 |
-| all | 0 | 425 | 8 | 10 | 65 | 433 |
+| general | 0 | 247 | 1 | 7 | 17 | 248 |
+| all | 0 | 428 | 8 | 10 | 65 | 436 |
 
 ## Dispatch
 
@@ -369,6 +369,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
 - [ ] **L-general-4100** `general` open, S: The Category mix pie and the Statistics charts name a category beside a colour swatch, not its icon: the chart's own legend is SVG text and has no place for the mark. From w-caticons-1222. Evidence: frontend/js/ask-chart.js
 - [ ] **L-general-4670** `general` open, M: Start-up: the Dashboard stays an empty hero with only its search box and bare background for a couple of seconds, then tiles arrive one by one; wanted one composed first frame that fills in place (w-pageload-1222). From owner 2026-12-22 15:39Z, screenshot and Windows log.
+- [ ] **L-general-4671** `general` open, S: Reminders: typing only 'tomorrow' with no time saves nothing and says nothing. Evidence: the design audit's Reminders page, 2026-12-22. From design audit 2026-12-22.
+- [ ] **L-general-4672** `general` open, S: Capture: Enter in the title does not move to the body. Evidence: the design audit's Capture page, 2026-12-22. From design audit 2026-12-22.
+- [ ] **L-general-4673** `general` open, S: Row heights differ side by side: Dashboard goal rows 56 and 78.1px, Reminders month cells 40 and 42.8px. Evidence: measured in the design audit, 2026-12-22. From design audit 2026-12-22.
 
 ## Owner calls
 
