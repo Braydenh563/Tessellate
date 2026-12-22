@@ -6,10 +6,11 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Attachment, Bookmark, Contact, Conversation, Document, Entry, Goal, Recording, Reminder, impersonate_workspace
+from tessellate.core.database import Attachment, Bookmark, Contact, Conversation, Document, Entry, Goal, Recording, impersonate_workspace
+from tessellate.entry import sync_kinds, sync_rows
 
 #: What no sync carries: (its table, its name). A kind that starts to travel leaves this list.
-_NEVER = ((Reminder, "reminder"), (Bookmark, "saved link"), (Recording, "recording"), (Conversation, "chat"),
+_NEVER = ((Bookmark, "saved link"), (Recording, "recording"), (Conversation, "chat"),
           (Contact, "contact"), (Goal, "goal"))
 
 
@@ -33,6 +34,7 @@ def said(session: Session, via: str) -> str:
                 parts.append(f"{_several(sealed, 'private item')} (never put in a folder)")
         if files := _count(session, Attachment, Attachment.entry_id.in_(select(Entry.id).where(Entry.is_private.is_(True)))):
             parts.append("1 file on a private note" if files == 1 else f"{files:,} files on private notes")
+        parts += [_several(count, f"private {kind.name}") for kind in sync_kinds.KINDS if (count := sync_rows.staying(session, kind))]
         parts += [_several(count, word) for model, word in _NEVER if (count := _count(session, model))]
     if not parts:
         return ""

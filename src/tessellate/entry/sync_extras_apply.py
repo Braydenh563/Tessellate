@@ -39,7 +39,8 @@ from tessellate.core.database import (
 )
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import (
-    export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_keys, sync_links, sync_spaces,
+    export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_keys, sync_kinds, sync_links,
+    sync_rows, sync_spaces,
 )
 from tessellate.entry.bin import purge_document
 from tessellate.repo import documents as document_repo
@@ -492,6 +493,9 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
                 session.commit()
             links = sync_links.pull(session, me, answer.get("links"), both)
             report["applied"] += sync_spaces.pull(session, apply.names, answer.get("spaces"))
+            for kind in sync_kinds.KINDS:
+                for outcome, count in sync_rows.pull(session, data_dir, apply.names, peer, answer.get(kind.name), kind).items():
+                    report[outcome] += count
     finally:
         apply.flush()
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10664, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17177, test files 5199, tests 34226, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10664, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17193, test files 5200, tests 34241, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10664)
 
@@ -18744,7 +18744,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17177)
+## Backend modules (17193)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32013,7 +32013,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `has_ended` | src/tessellate/api/reminder_events.py:47 |
 | `is_its_own_time` | src/tessellate/api/reminder_events.py:26 |
 | `naive_utc` | src/tessellate/api/reminder_events.py:22 |
-| `same_instant` | src/tessellate/api/reminder_events.py:101 |
+| `same_instant` | src/tessellate/api/reminder_events.py:103 |
 | `stored` | src/tessellate/api/reminder_events.py:42 |
 
 ### src/tessellate/api/routes_activity_runs.py (6)
@@ -38513,29 +38513,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `clean_svg` | src/tessellate/core/svg_clean.py:135 |
 | `is_wellformed_svg` | src/tessellate/core/svg_clean.py:156 |
 
-### src/tessellate/core/sync_state.py (20)
+### src/tessellate/core/sync_state.py (21)
 
 | Name | File:line |
 |---|---|
-| `_landed` | src/tessellate/core/sync_state.py:188 |
+| `_landed` | src/tessellate/core/sync_state.py:201 |
 | `_locked` | src/tessellate/core/sync_state.py:35 |
-| `_pass_hash` | src/tessellate/core/sync_state.py:124 |
+| `_pass_hash` | src/tessellate/core/sync_state.py:137 |
 | `_path` | src/tessellate/core/sync_state.py:44 |
 | `_read` | src/tessellate/core/sync_state.py:48 |
 | `_write` | src/tessellate/core/sync_state.py:56 |
-| `arrived` | src/tessellate/core/sync_state.py:195 |
+| `arrived` | src/tessellate/core/sync_state.py:208 |
 | `device_id` | src/tessellate/core/sync_state.py:66 |
-| `forget_link` | src/tessellate/core/sync_state.py:179 |
-| `issue_pass` | src/tessellate/core/sync_state.py:129 |
-| `last_peer` | src/tessellate/core/sync_state.py:109 |
-| `link` | src/tessellate/core/sync_state.py:164 |
-| `pass_device` | src/tessellate/core/sync_state.py:152 |
+| `forget_link` | src/tessellate/core/sync_state.py:192 |
+| `held_with_peers` | src/tessellate/core/sync_state.py:109 |
+| `issue_pass` | src/tessellate/core/sync_state.py:142 |
+| `last_peer` | src/tessellate/core/sync_state.py:122 |
+| `link` | src/tessellate/core/sync_state.py:177 |
+| `pass_device` | src/tessellate/core/sync_state.py:165 |
 | `peer` | src/tessellate/core/sync_state.py:90 |
 | `reset_device` | src/tessellate/core/sync_state.py:78 |
-| `revoke_passes` | src/tessellate/core/sync_state.py:143 |
-| `save_arrived` | src/tessellate/core/sync_state.py:207 |
-| `save_arrived_many` | src/tessellate/core/sync_state.py:219 |
-| `save_link` | src/tessellate/core/sync_state.py:171 |
+| `revoke_passes` | src/tessellate/core/sync_state.py:156 |
+| `save_arrived` | src/tessellate/core/sync_state.py:220 |
+| `save_arrived_many` | src/tessellate/core/sync_state.py:232 |
+| `save_link` | src/tessellate/core/sync_state.py:184 |
 | `save_peer` | src/tessellate/core/sync_state.py:99 |
 
 ### src/tessellate/core/syntaxcheck.py (8)
@@ -39884,24 +39885,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_canvas` | src/tessellate/entry/sync_extras.py:137 |
 | `_file_sha1` | src/tessellate/entry/sync_extras.py:249 |
 | `_file_stays` | src/tessellate/entry/sync_extras.py:276 |
-| `_find_row` | src/tessellate/entry/sync_extras.py:316 |
+| `_find_row` | src/tessellate/entry/sync_extras.py:317 |
 | `_json` | src/tessellate/entry/sync_extras.py:175 |
 | `_line` | src/tessellate/entry/sync_extras.py:197 |
 | `_no_id` | src/tessellate/entry/sync_extras.py:193 |
 | `_portable_board` | src/tessellate/entry/sync_extras.py:209 |
 | `_rows` | src/tessellate/entry/sync_extras.py:283 |
 | `_stamp` | src/tessellate/entry/sync_extras.py:154 |
-| `_state` | src/tessellate/entry/sync_extras.py:339 |
+| `_state` | src/tessellate/entry/sync_extras.py:340 |
 | `_still` | src/tessellate/entry/sync_extras.py:109 |
 | `board_state` | src/tessellate/entry/sync_extras.py:160 |
 | `digest` | src/tessellate/entry/sync_extras.py:76 |
 | `document_state` | src/tessellate/entry/sync_extras.py:121 |
-| `file_bytes` | src/tessellate/entry/sync_extras.py:347 |
+| `file_bytes` | src/tessellate/entry/sync_extras.py:348 |
 | `file_state` | src/tessellate/entry/sync_extras.py:268 |
 | `folder_canvas` | src/tessellate/entry/sync_extras.py:183 |
 | `iso` | src/tessellate/entry/sync_extras.py:72 |
 | `item_hash` | src/tessellate/entry/sync_extras.py:230 |
-| `items` | src/tessellate/entry/sync_extras.py:326 |
+| `items` | src/tessellate/entry/sync_extras.py:327 |
 | `lines` | src/tessellate/entry/sync_extras.py:299 |
 | `manifest` | src/tessellate/entry/sync_extras.py:307 |
 | `mark` | src/tessellate/entry/sync_extras.py:104 |
@@ -39913,18 +39914,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Apply` | src/tessellate/entry/sync_extras_apply.py:107 |
-| `_apply_files` | src/tessellate/entry/sync_extras_apply.py:464 |
-| `_apply_kind` | src/tessellate/entry/sync_extras_apply.py:450 |
-| `_gone_files` | src/tessellate/entry/sync_extras_apply.py:442 |
-| `_key` | src/tessellate/entry/sync_extras_apply.py:410 |
-| `_opened` | src/tessellate/entry/sync_extras_apply.py:88 |
-| `_plain` | src/tessellate/entry/sync_extras_apply.py:100 |
-| `_theirs_win` | src/tessellate/entry/sync_extras_apply.py:79 |
-| `_wanted` | src/tessellate/entry/sync_extras_apply.py:414 |
-| `_when` | src/tessellate/entry/sync_extras_apply.py:52 |
-| `checked` | src/tessellate/entry/sync_extras_apply.py:66 |
-| `pull_extras` | src/tessellate/entry/sync_extras_apply.py:474 |
+| `Apply` | src/tessellate/entry/sync_extras_apply.py:108 |
+| `_apply_files` | src/tessellate/entry/sync_extras_apply.py:465 |
+| `_apply_kind` | src/tessellate/entry/sync_extras_apply.py:451 |
+| `_gone_files` | src/tessellate/entry/sync_extras_apply.py:443 |
+| `_key` | src/tessellate/entry/sync_extras_apply.py:411 |
+| `_opened` | src/tessellate/entry/sync_extras_apply.py:89 |
+| `_plain` | src/tessellate/entry/sync_extras_apply.py:101 |
+| `_theirs_win` | src/tessellate/entry/sync_extras_apply.py:80 |
+| `_wanted` | src/tessellate/entry/sync_extras_apply.py:415 |
+| `_when` | src/tessellate/entry/sync_extras_apply.py:53 |
+| `checked` | src/tessellate/entry/sync_extras_apply.py:67 |
+| `pull_extras` | src/tessellate/entry/sync_extras_apply.py:475 |
 
 ### src/tessellate/entry/sync_facts.py (16)
 
@@ -39961,11 +39962,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_count` | src/tessellate/entry/sync_left.py:16 |
-| `_several` | src/tessellate/entry/sync_left.py:22 |
-| `held` | src/tessellate/entry/sync_left.py:43 |
-| `line` | src/tessellate/entry/sync_left.py:53 |
-| `said` | src/tessellate/entry/sync_left.py:26 |
+| `_count` | src/tessellate/entry/sync_left.py:17 |
+| `_several` | src/tessellate/entry/sync_left.py:23 |
+| `held` | src/tessellate/entry/sync_left.py:45 |
+| `line` | src/tessellate/entry/sync_left.py:55 |
+| `said` | src/tessellate/entry/sync_left.py:27 |
 
 ### src/tessellate/entry/sync_link.py (13)
 
@@ -40015,6 +40016,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `status` | src/tessellate/entry/sync_pull.py:169 |
 | `transport` | src/tessellate/entry/sync_pull.py:73 |
 | `use_transport` | src/tessellate/entry/sync_pull.py:67 |
+
+### src/tessellate/entry/sync_reminders.py (1)
+
+| Name | File:line |
+|---|---|
+| `Reminders` | src/tessellate/entry/sync_reminders.py:23 |
+
+### src/tessellate/entry/sync_rows.py (14)
+
+| Name | File:line |
+|---|---|
+| `Kind` | src/tessellate/entry/sync_rows.py:37 |
+| `_Apply` | src/tessellate/entry/sync_rows.py:187 |
+| `_Held` | src/tessellate/entry/sync_rows.py:73 |
+| `_Here` | src/tessellate/entry/sync_rows.py:94 |
+| `_Unnamed` | src/tessellate/entry/sync_rows.py:146 |
+| `_changed_at` | src/tessellate/entry/sync_rows.py:84 |
+| `_checked` | src/tessellate/entry/sync_rows.py:161 |
+| `_gone` | src/tessellate/entry/sync_rows.py:136 |
+| `_hash` | src/tessellate/entry/sync_rows.py:183 |
+| `_landed` | src/tessellate/entry/sync_rows.py:122 |
+| `export` | src/tessellate/entry/sync_rows.py:126 |
+| `naive` | src/tessellate/entry/sync_rows.py:79 |
+| `pull` | src/tessellate/entry/sync_rows.py:265 |
+| `staying` | src/tessellate/entry/sync_rows.py:155 |
 
 ### src/tessellate/entry/sync_segments.py (29)
 
@@ -41034,7 +41060,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `by_ids` | src/tessellate/repo/reminders.py:32 |
-| `complete` | src/tessellate/repo/reminders.py:257 |
+| `complete` | src/tessellate/repo/reminders.py:259 |
 | `count` | src/tessellate/repo/reminders.py:136 |
 | `counts_for_notes` | src/tessellate/repo/reminders.py:140 |
 | `create` | src/tessellate/repo/reminders.py:221 |
@@ -41049,15 +41075,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `its_note` | src/tessellate/repo/reminders.py:37 |
 | `matches` | src/tessellate/repo/reminders.py:97 |
 | `matching` | src/tessellate/repo/reminders.py:155 |
-| `move_to_bin` | src/tessellate/repo/reminders.py:290 |
+| `move_to_bin` | src/tessellate/repo/reminders.py:292 |
 | `on_note` | src/tessellate/repo/reminders.py:151 |
-| `open_on_notes` | src/tessellate/repo/reminders.py:313 |
+| `open_on_notes` | src/tessellate/repo/reminders.py:315 |
 | `open_stamp` | src/tessellate/repo/reminders.py:114 |
 | `page` | src/tessellate/repo/reminders.py:61 |
 | `people_links` | src/tessellate/repo/reminders.py:198 |
-| `purge` | src/tessellate/repo/reminders.py:304 |
-| `restore` | src/tessellate/repo/reminders.py:297 |
-| `snooze` | src/tessellate/repo/reminders.py:280 |
+| `purge` | src/tessellate/repo/reminders.py:306 |
+| `restore` | src/tessellate/repo/reminders.py:299 |
+| `snooze` | src/tessellate/repo/reminders.py:282 |
 | `twin` | src/tessellate/repo/reminders.py:184 |
 
 ### src/tessellate/repo/resurface.py (1)
@@ -41965,7 +41991,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34226)
+## Tests (34241)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -46478,6 +46504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sync_lan.py | 24 |
 | tests/test_sync_left_1222.py | 5 |
 | tests/test_sync_links_1222.py | 17 |
+| tests/test_sync_reminders_1222.py | 15 |
 | tests/test_sync_segments.py | 11 |
 | tests/test_sync_settings_group.py | 5 |
 | tests/test_sync_spaces_1222.py | 11 |

@@ -106,6 +106,19 @@ def save_peer(data_dir: Path, name: str, **fields: object) -> dict:
     return record
 
 
+def held_with_peers(data_dir: Path, kind: str) -> dict[str, list[str]]:
+    """{sid: what each paired computer's copy of the row was when it was last taken from there} (`entry/sync_rows.py`).
+    One that was read and not taken, ours being later, has a third part and is left out."""
+    peers = _read(data_dir).get("peers")
+    out: dict[str, list[str]] = {}
+    for row in peers.values() if isinstance(peers, dict) else ():
+        rows = row.get("rows") if isinstance(row, dict) else None
+        for sid, was in ((rows if isinstance(rows, dict) else {}).get(kind) or {}).items():
+            if len(was) == 2:
+                out.setdefault(sid, []).append(was[0])
+    return out
+
+
 def last_peer(data_dir: Path) -> tuple[str, dict] | None:
     """The peer pulled from most recently, for the Settings line."""
     peers = _read(data_dir).get("peers")

@@ -42,7 +42,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder, import_spaces, private_board, sync_links, sync_spaces
+from tessellate.entry import export_folder, import_spaces, private_board, sync_kinds, sync_links, sync_rows, sync_spaces
 from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
 
@@ -83,7 +83,7 @@ class Names:
     def __init__(self, session: Session, device: str, landed: dict[str, dict[str, list]]) -> None:
         self.session, self.device = session, device
         self.arrived = {kind: {sid: local for sid, (local, stamp) in rows.items() if _still(session, kind, local, stamp)}
-                        for kind, rows in landed.items()}
+                        for kind, rows in landed.items() if kind in KINDS}  # `sync_rows` reads its own
         self._back = {kind: {i: s for s, i in rows.items()} for kind, rows in self.arrived.items()}
 
     def of(self, kind: str, local_id: int) -> str:
@@ -305,12 +305,13 @@ def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, str]]
 
 
 def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
-    """The lines, and beside them the links between notes and the space each item is in (`sync_links`, `sync_spaces`;
-    an older version reads past those)."""
-    listed = lines(session, data_dir, device)
+    """The lines, and beside them the links between notes, the space each item is in and the kinds of row `sync_rows`
+    carries (`sync_links`, `sync_spaces`; an older version reads past those)."""
+    listed, names = lines(session, data_dir, device), names_for(session, data_dir, device)
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
             "links": sync_links.export(session, device, folder),
-            "spaces": sync_spaces.export(session, names_for(session, data_dir, device), folder)}
+            "spaces": sync_spaces.export(session, names, folder),
+            **{kind.name: sync_rows.export(session, data_dir, names, kind) for kind in sync_kinds.KINDS}}
 
 
 def _find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
