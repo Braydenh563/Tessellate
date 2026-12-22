@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
 from datetime import datetime, timedelta
 
 import pytest
@@ -102,3 +105,26 @@ def test_the_learned_tab_never_overrides_where_the_person_went():
     js = (JS_DIR / "dash-home.js").read_text("utf-8")
     assert "tabHistory.fresh && tabHistory.stack.length < 2" in js
     assert "tabHistory.fresh = !routerBootHash;" in (JS_DIR / "router.js").read_text("utf-8")
+
+
+def test_the_page_ranks_the_widgets_on_it_so_a_hidden_one_moves_nothing():
+    """A hidden widget with a habit was ranked first, unseen, so the moved one beside it slid a place on a reload."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    probe = """
+      const asked = [];
+      const dashLayout = () => ({ order: ["art", "digest", "reminders", "stats"], hidden: ["stats"], locked: ["reminders"] });
+      require("vm").runInNewContext(require("fs").readFileSync(process.argv[1], "utf8"), {
+        dashLayout, URLSearchParams, console, usageCount() {}, tabHistory: { fresh: false, stack: [] },
+        document: { querySelectorAll: () => [], addEventListener() {}, body: { dataset: {} } },
+        apiJson: async (path) => (asked.push(path), { order: ["digest", "art", "reminders"], tab: null }),
+      });
+      dashLayout.home.load().then(() => console.log(JSON.stringify({
+        widgets: new URL(asked[0], "http://x").searchParams.get("widgets"), shown: dashLayout.home.order(dashLayout().order),
+      })));
+    """
+    out = subprocess.run([node, "-e", probe, str(JS_DIR / "dash-home.js")], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    got = json.loads(out.stdout)
+    assert got == {"widgets": "art,digest,reminders", "shown": ["digest", "art", "reminders", "stats"]}
