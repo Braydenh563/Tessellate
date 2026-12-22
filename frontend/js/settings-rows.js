@@ -67,6 +67,7 @@
     { key: "auto_read_image_text", id: "pref-auto-read-image-text" },
     { key: "file_pasted_pictures", id: "pref-file-pasted-pictures" },
     { key: "autonomous_tasks_enabled", id: "pref-autonomous-tasks" },
+    { key: "category_icons_auto", id: "pref-category-icons" },
     { key: "auto_tag_enabled", id: "pref-auto-tag" },
     { key: "auto_link_enabled", id: "pref-auto-link" },
     { key: "auto_dedupe_enabled", id: "pref-auto-dedupe" },

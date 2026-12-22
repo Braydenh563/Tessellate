@@ -834,15 +834,6 @@ body.scroll-top-visible #library-view-skills {
   border-bottom: 1px solid var(--border);
 }
 
-.library-card-meta > .library-card-category::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
-}
-
 .library-grid:not(.library-list) .library-board-card > .library-card-top {
   padding-right: 0;
 }
@@ -4563,16 +4554,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-}
-
-/* A category's own colour (`paintCategoryDot`), the dot every surface uses. */
-.contents-dot {
-  --category-dot: var(--accent);
-  flex: 0 0 auto;
-  width: 0.6em;
-  height: 0.6em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
 }
 
 .contents-list > li {

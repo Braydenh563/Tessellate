@@ -740,7 +740,7 @@ async function renderCategoriesWidget(body, asPie = false) {
     row.title = `Show the ${name} notes`;
     const label = document.createElement("span");
     label.className = "cat-name";
-    label.textContent = name;
+    label.append(categoryMark(name), name);
     const track = document.createElement("span");
     track.className = "cat-track";
     const fill = document.createElement("span");

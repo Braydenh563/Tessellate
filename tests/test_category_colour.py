@@ -257,7 +257,7 @@ def test_every_surface_asks_the_one_function():
     assert "hueFor(group.name)" not in dash
     #: L-ui-modernisation-487: the three automatic palettes are one, `categoryAutoDot`.
     art = frontend_text("dash-art.js")
-    assert "categoryDotColour(name)" in art and "categoryDotColour(cat.name)" in art
+    assert "categoryDotColour(name)" in art and "categoryMark(" in art
     assert "categoryDotColour" in frontend_text("graph-canvas-render.js")
 
 

@@ -111,7 +111,7 @@
     ctx.globalCompositeOperation = "source-over";
     ctx.setTransform(s.dpr * scale, 0, 0, s.dpr * scale, 0, 0);
     const rows = [...document.querySelectorAll("#graph-legend .legend-toggle:not(.legend-off)")]
-      .map((item) => ({ text: item.textContent.trim(), colour: item.querySelector(".legend-dot")?.style.background || GC.s.gcTokens.muted }))
+      .map((item) => ({ text: item.textContent.trim(), colour: item.dataset.ink || GC.s.gcTokens.muted }))
       .filter((row) => row.text)
       .slice(0, 14);
     const noteCount = s.nodes.filter((n) => !n.isGroup).length;

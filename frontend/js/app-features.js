@@ -781,7 +781,7 @@ function paletteRowParts(match, abouts) {
     icon: icon || "ph:dot-outline",
     //: Atlas's own face stands in its tile (the owner: "find anything
     //: search" should have the avatar too).
-    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : null,
+    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : match.category ? categoryMark(match.category) : null,
     label: text,
     about: match.about || abouts.get(match.reveal) || chordLabel || "",
     keys: paletteKeys(match),

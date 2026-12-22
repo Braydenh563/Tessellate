@@ -142,7 +142,7 @@ function filingChoices(status) {
   const move = (name) => moveNotesToCategory([status.id], name);
   const choices = (status.suggestions || []).slice(0, 3).map((name) => {
     const why = status.suggestion_reasons?.[name];
-    return { icon: "ph:folder", label: name, title: why ? `File it under ${name}. ${why}` : `File it under ${name}`, done: `Filed by you under “${name}”.`, run: () => move(name) };
+    return { mark: name, label: name, title: why ? `File it under ${name}. ${why}` : `File it under ${name}`, done: `Filed by you under “${name}”.`, run: () => move(name) };
   });
   const rule = status.held_sensitive?.offer;
   if (rule) {
@@ -197,12 +197,13 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
     }
     //: **One tap to file it** (INBOX 434): the same choices the toast offers (`filingChoices`).
     for (const choice of filingChoices(status)) {
-      const pick = smallButton(`${choice.icon} ${choice.label}`, choice.title, async () => {
+      const pick = smallButton(`${choice.icon || ""} ${choice.label}`.trim(), choice.title, async () => {
         if (!(await choice.run())) return;
         for (const other of line.querySelectorAll(".capture-suggest")) other.remove();
         line.querySelector(".jump-to-note")?.remove();
         text.nodeValue = choice.done;
       });
+      if (choice.mark) pick.prepend(categoryMark(choice.mark));
       if (choice.detail) pick.setAttribute("aria-description", choice.detail);
       pick.classList.add("capture-suggest");
       line.appendChild(pick);

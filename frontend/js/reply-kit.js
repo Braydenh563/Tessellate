@@ -908,10 +908,10 @@
           span.className = className;
           span.textContent = text;
           span.title = title;
-          line.appendChild(span);
+          return line.appendChild(span);
         };
         const category = old.querySelector(".chip.category")?.textContent.trim();
-        if (category) fact("record-cat", category, `Filed under ${category}`);
+        if (category) paintCategoryDot(fact("record-cat", category, `Filed under ${category}`), category);
         const date = old.querySelector(".entry-date");
         if (date) fact("record-date", date.textContent.trim(), date.title);
         //: Dates the note mentions ("Mentions 15 Nov"), a fact the old row had.
@@ -1234,7 +1234,7 @@
   //: One card, the document embed's (`.embed-card`): a tile, its title, one
   //: facts line (what it is, where it is filed, when, how long) and its first
   //: words; the whole card is the one button that opens it.
-  function replyCard({ glyph, tip, title: name, facts: said, opening, open }) {
+  function replyCard({ glyph, tip, title: name, facts: said, opening, open, category = "" }) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "embed-card reply-note-card";
@@ -1247,6 +1247,7 @@
     text.className = "embed-card-text";
     const title = Object.assign(document.createElement("span"), { className: "embed-card-title", textContent: name });
     const facts = Object.assign(document.createElement("span"), { className: "embed-card-meta", textContent: said.filter(Boolean).join(" · ") });
+    if (category) paintCategoryDot(facts, category);
     text.append(title, facts);
     if (opening) text.appendChild(Object.assign(document.createElement("span"), { className: "embed-card-preview", textContent: clipText(opening, 180) }));
     const go = document.createElement("i");
@@ -1269,7 +1270,7 @@
     const opening = (rest.length ? plainText(rest.join("\n")) : title.endsWith("…") ? plainText(content) : "").trim();
     return replyCard({
       glyph: "ph-note", tip: "Open this note", title, opening, open: () => openNoteAtPassage(id, ""),
-      facts: ["Note", entry?.category, entry?.created_at ? relativeTime(entry.created_at) : "", words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : ""],
+      category: entry?.category, facts: [entry?.category || "Note", entry?.created_at ? relativeTime(entry.created_at) : "", words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : ""],
     });
   }
 

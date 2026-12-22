@@ -197,7 +197,9 @@
 
       const meta = document.createElement("div");
       meta.className = "entry-meta";
-      meta.appendChild(chip(note.category || "Uncategorised", "tag"));
+      const filed = chip(note.category || "Uncategorised", "tag");
+      paintCategoryDot(filed, note.category || "Uncategorised");
+      meta.appendChild(filed);
       const when = document.createElement("span");
       when.className = "entry-date";
       when.textContent = new Date(note.created_at).toLocaleDateString();

@@ -46,7 +46,7 @@ const wired = (el) => { const add = el.classList; add.add = (c) => { el.classNam
 globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t) => t, querySelector: () => null, body: {}, documentElement: { dataset: {} }, fonts: { status: "loaded" } };
 globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false }); globalThis.getComputedStyle = () => ({ fontFamily: "x" });
 Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", currentAccentHex: () => "#336699",
-  categoryDotColour: () => "#884422", observeSize: Object.assign(() => {}, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
+  categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")), observeSize: Object.assign(() => {}, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
   smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }) });
 let sky = [{ id: 1, category: "Work", title: "a", length: 40, created_at: "2026-12-01" }, { id: 2, category: "Work", title: "b", length: 90, created_at: "2026-12-01" }, { id: 3, category: "Home", title: "c", length: 60, created_at: "2026-12-01" }];
 let fetchDashStats = async () => ({ total_entries: 3, categories: [{ name: "Work", count: 2 }, { name: "Home", count: 1 }] });

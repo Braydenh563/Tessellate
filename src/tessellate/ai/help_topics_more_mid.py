@@ -420,7 +420,7 @@ MID_TOPICS.extend(
                 "rename a category", "notes in a category", "view category",
                 "category chip", "duplicate categories", "similar categories",
                 "empty categories", "sort categories", "colour several categories",
-                "category icon", "category emoji", "icon for a category",
+                "category icon", "category emoji", "icon for a category", "automatic category icons",
             ),
             "body": (
                 "Manage categories (the Categories head in the notes sidebar, a "
@@ -430,11 +430,12 @@ MID_TOPICS.extend(
                 "go; every change can be undone, and deleting one can always keep "
                 "its notes in Uncategorised. To rename a category, choose Rename in its three-dot menu. To "
                 "delete a category, choose Delete there; it asks where its notes go. A split can be suggested from the notes' tags or by Atlas, which reads the notes and proposes "
-                "named groups to review. Colour gives a category one of twelve "
-                "swatches (or Automatic), shown on its dots, chips, graph nodes, "
-                "the Timeline and the Dashboard; Icon puts an emoji or icon in "
-                "place of its dot in the sidebar and this panel (No icon brings "
-                "the dot back); select several to colour, merge "
+                "named groups to review. Colour and icon (a category's menu, the menu of the badge on a note, New category) "
+                "gives it one of twelve swatches (or Automatic) and a mark, shown wherever "
+                "the category is named. An icon is chosen for you from its name and "
+                "notes when one fits; Pick another, Choose and Use the colour dot change it, your own "
+                "choice is never replaced. To turn the automatic ones off, open Settings, Background tasks, "
+                "Automatic category icons. Select several to colour, merge "
                 "or delete them together, with one question and one Undo. Sort by "
                 "name, notes or the one used most recently, Empty lists the ones "
                 "with no notes, Tidy suggestions offer names alike (in spelling or "

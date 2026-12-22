@@ -387,7 +387,7 @@ noteMetaFit.key = () => {
   return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => (a.name === "data-scrolling" ? "" : `${a.name}=${a.value}`))].join("|");
 };
 //: The line's words but the "+N", which the fit itself rewrites.
-noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent)).join("\u0001");
+noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent + (el.dataset.categoryDot ? el.firstElementChild?.className : ""))).join("\u0001");
 //: Every width the fit asks of a line, read once in the state it measures in (every tag shown, the "+N" counting them).
 //: A line's kept fit is good while the sizing key, its card's view and its words are the same (L-general-1114).
 noteMetaFit.keyOf = (meta, key) => key + meta.parentElement?.parentElement?.className;
@@ -470,6 +470,8 @@ function fitNoteMetasDue() {
 }
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
+//: Nor does a category's icon taking its dot's place.
+document.addEventListener("categorycolours", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
   if (!metas.length) return;

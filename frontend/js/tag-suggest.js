@@ -548,11 +548,12 @@
       catLabel.textContent = "Could also go in:";
       catRow.appendChild(catLabel);
       for (const option of categories) {
-        const catChip = chip(`ph:folder-simple ${option.name}`, "tag", async () => {
+        const catChip = chip(option.name, "tag", async () => {
           await moveNotesToCategory([entry.id], option.name);
           inlineAction = null;
           renderEntries();
         });
+        paintCategoryDot(catChip, option.name);
         catChip.title = option.why || `Move this note to “${option.name}”`;
         catRow.appendChild(catChip);
       }

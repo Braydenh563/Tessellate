@@ -336,9 +336,6 @@
     const unsaid = [...artGroups.filter((group) => cut.has(group.name)), ...artRest];
     const row = (cat) => {
       const drawn = cut.has(cat.name);
-      const dot = document.createElement("span");
-      dot.className = "art-legend-dot";
-      dot.style.background = categoryDotColour(cat.name);
       const count = document.createElement("span");
       count.className = "muted";
       count.textContent = cat.count;
@@ -351,7 +348,7 @@
       item.classList.add("art-legend-item");
       if (drawn) item.setAttribute("aria-pressed", String(artInstance?.focused() === cat.name));
       item.dataset.category = cat.name;
-      item.append(dot, document.createTextNode(cat.name), count);
+      item.append(categoryMark(cat.name), document.createTextNode(cat.name), count);
       return item;
     };
     const room = artLastWidth < 480 ? ART_UNSAID_NARROW : ART_UNSAID;

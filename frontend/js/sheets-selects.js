@@ -133,8 +133,9 @@ function enhanceSelect(select) {
   menu.setAttribute("aria-label", label); // the listbox is named like its button
   opener.title = select.title || label;
 
-  //: An option's `data-icon` picture (U27), decorative.
+  //: An option's `data-icon` picture (U27), or the mark of the category it names (`data-category`), decorative.
   const optionGlyph = (option) => {
+    if (option?.dataset.category) return categoryMark(option.dataset.category);
     const name = option?.dataset.icon;
     if (!name) return null;
     const glyph = document.createElement("i");
