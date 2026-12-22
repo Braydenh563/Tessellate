@@ -308,7 +308,7 @@
     if (!bar.dataset.watched) {
       bar.dataset.watched = "1";
       //: The row's own width is what decides how many fit (the dialog's, less Sort), so a resize re-fits it.
-      observeSize(bar, () => render(), true);
+      observeSize(bar, { write: render }, true);
     }
   }
 
