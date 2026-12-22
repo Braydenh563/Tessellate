@@ -24,6 +24,8 @@ from __future__ import annotations
 import re
 from datetime import date
 
+from tessellate.ai.recognise import NUMBER
+
 MAX_ROWS = 60
 LABEL_CHARS = 60
 NAME_CHARS = 24
@@ -53,12 +55,11 @@ _UNITS = {
     "h": "hours", "minutes": "minutes", "minute": "minutes", "mins": "minutes", "min": "minutes", "steps": "steps",
     "pages": "pages", "words": "words", "reps": "reps", "kcal": "kcal", "calories": "kcal", "%": "%",
 }
-_NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 _UNIT_WORDS = "|".join(sorted((re.escape(u) for u in _UNITS if u != "%"), key=len, reverse=True))
-_MEASURE = re.compile(rf"(?<![\w.])(?:(?P<cur>[£$€])\s?(?P<money>{_NUMBER})|(?P<num>{_NUMBER})\s?(?:(?P<unit>{_UNIT_WORDS})\b|(?P<pct>%)))", re.I)
+_MEASURE = re.compile(rf"(?<![\w.])(?:(?P<cur>[£$€])\s?(?P<money>{NUMBER})|(?P<num>{NUMBER})\s?(?:(?P<unit>{_UNIT_WORDS})\b|(?P<pct>%)))", re.I)
 #: A row as typed: a label, a separator, a number (a currency sign before it, a known unit after).
-_ROW = re.compile(rf"^(?P<label>.*?)[\s:=,;\t|]*[£$€]?(?P<value>{_NUMBER})\s*(?:%|(?:{_UNIT_WORDS})\b)?[\s.!]*$", re.I)
-_PAIR = re.compile(rf"([^\W\d_][^\d,;]*?)\s*[:=]?\s*[£$€]?({_NUMBER})\b\s*")
+_ROW = re.compile(rf"^(?P<label>.*?)[\s:=,;\t|]*[£$€]?(?P<value>{NUMBER})\s*(?:%|(?:{_UNIT_WORDS})\b)?[\s.!]*$", re.I)
+_PAIR = re.compile(rf"([^\W\d_][^\d,;]*?)\s*[:=]?\s*[£$€]?({NUMBER})\b\s*")
 _BULLET = re.compile(r"^\s*(?:[-*+•]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?")
 
 #: What a question's words say the measure is ("my running times" is minutes).
@@ -127,7 +128,7 @@ def _table(lines: list[str]) -> tuple[list[tuple[str, float]], str]:
         cells = _cells(line)
         if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
             continue
-        at = next((i for i, c in enumerate(cells[1:], 1) if re.fullmatch(rf"[£$€]?(?:{_NUMBER})\s*%?", c)), None)
+        at = next((i for i, c in enumerate(cells[1:], 1) if re.fullmatch(rf"[£$€]?(?:{NUMBER})\s*%?", c)), None)
         if at is None:
             header = header or cells
         elif _label(cells[0]):

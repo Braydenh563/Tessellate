@@ -10,6 +10,7 @@ from datetime import date
 from tessellate.ai import composer_versus, recognise as rec, recognise_questions, when
 from tessellate.ai.composer_ask import _holds
 from tessellate.ai.composer_read import NoteView
+from tessellate.core.calendar_words import WEEKDAYS_LOWER
 
 
 def _days_named(view: NoteView, today: date, tense: str) -> list[tuple[date, int]]:
@@ -73,7 +74,7 @@ def _a_schedule_day(content: str, fact) -> bool:  # noqa: ANN001
     return rec.recurring_schedule(content[start: min(stops) if stops else len(content)])
 
 
-_WEEKDAY_WORDS = frozenset("monday tuesday wednesday thursday friday saturday sunday".split())
+_WEEKDAY_WORDS = frozenset(WEEKDAYS_LOWER)
 
 
 def on_day(said: str) -> str:

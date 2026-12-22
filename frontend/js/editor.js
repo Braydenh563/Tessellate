@@ -1106,7 +1106,7 @@ async function editorLoadFiles() {
   //: `library.js` makes for the gallery.
   editorFileCache = rows.map((row) => ({
     ...row,
-    _isImage: /\.(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif|tiff?)$/i.test(row.original_name || ""),
+    _isImage: isPictureName(row.original_name),
   }));
 }
 

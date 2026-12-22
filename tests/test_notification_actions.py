@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._design import design_text
 from tests._js_scope import unwrapped
 
 from tests._app_js import app_js_text
@@ -196,7 +197,7 @@ def test_the_controls_are_the_rows_centred_right_column_and_always_drawn():
 # The corner's toast stack: identical notices merge with a count, three show and the rest fold into the bell (owner 2026-10-11).
 _STACK_JS = (ROOT / "frontend/js/status.js").read_text(encoding="utf-8")
 _STACK_CSS = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
-_STACK_DESIGN = (ROOT / "docs/DESIGN.md").read_text(encoding="utf-8")
+_STACK_DESIGN = design_text()
 
 
 def _stack_fn(name: str) -> str:

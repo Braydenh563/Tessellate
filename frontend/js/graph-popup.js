@@ -414,18 +414,7 @@ function openGraphLinkPanel(edge, nodes) {
   textarea.rows = 3;
   card.appendChild(textarea);
 
-  const returnFocus = document.activeElement;
-  //: Escape closes it as every dialog here does (tests/test_escape_closes.py).
-  const onKey = (event) => {
-    if (event.key !== "Escape") return;
-    event.stopPropagation();
-    close();
-  };
-  const close = () => {
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
+  const { close, open } = dialogLife(overlay);
 
   const row = document.createElement("div");
   row.className = "row confirm-actions";
@@ -482,9 +471,7 @@ function openGraphLinkPanel(edge, nodes) {
   row.append(saveBtn, generateBtn, removeBtn, cancelBtn);
   card.appendChild(row);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => close());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   textarea.focus();
 }
 

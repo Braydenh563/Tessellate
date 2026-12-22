@@ -15,12 +15,11 @@ from datetime import date, datetime, time, timedelta, timezone
 from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.ai.recognise_units import UNITS
 from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
+from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
-_NAMES = "monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
-_NAMED_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_NAMES = WEEKDAY_ALT_LOWER + "|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
 _COUNT = r"\d{1,2}|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve"
-_ORDINAL_DAYS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10}
 
 #: "a week on friday", "two weeks from friday", "a week tomorrow". Never after "in" ("in a week on friday" is that
 #: week's Friday, `recognise._weeks_on_day`), "for" (how long), or a word of how often ("once a week on friday").
@@ -43,7 +42,7 @@ _WEEK_AFTER_NEXT = lazy_compile(rf"\b(?:(?:on )?(?P<a>{_NAMES}) )?(?:in )?(?:the
 #: next" with a Friday still to come this week is one of two days, and asked (`which_after_next`).
 _DAY_AFTER_NEXT = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>{_NAMES}|weekend) after next\b(?! (?:week|month|year|{_NAMES})\b)")
 #: "the 1st of the month": one day, the next to come, its "of the month" with it.
-_OF_THE_MONTH = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>last day|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(_ORDINAL_DAYS)})(?: day)?) of the month\b")
+_OF_THE_MONTH = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>last day|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})(?: day)?) of the month\b")
 
 #: (start, end, the day, the part of it said).
 Base = tuple[int, int, date, "str | None"]
@@ -88,7 +87,7 @@ def _next_numbered(said: str, today: date) -> date:
     if said.startswith("last"):
         return _month_end(today)
     word = said.split(" ")[0]
-    number = _ORDINAL_DAYS.get(word) or int(re.sub(r"\D", "", word))
+    number = ORDINALS.get(word) or int(re.sub(r"\D", "", word))
     first = today.replace(day=1) if today.day <= number else _month_end(today) + timedelta(days=1)
     while _month_end(first).day < min(number, 31):
         first = _month_end(first) + timedelta(days=1)
@@ -115,7 +114,7 @@ def which_after_next(low: str, today: date) -> str:
     if not open_:
         return ""
     later = first + timedelta(days=7)
-    return f"Is that {_NAMED_DAYS[first.weekday()]} {first.day} {first:%B} or {_NAMED_DAYS[later.weekday()]} {later.day} {later:%B}?"
+    return f"Is that {WEEKDAYS[first.weekday()]} {first.day} {first:%B} or {WEEKDAYS[later.weekday()]} {later.day} {later:%B}?"
 
 
 def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:

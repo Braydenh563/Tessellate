@@ -15,7 +15,9 @@ the clock's sentences and the numbers (`gather`) that make them true.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+
+from tessellate.core import clock
 
 #: Seven slots, not four: "Good evening" at 22:40 and "Still up" at 01:00
 #: are different moments, and so are 06:00 and 10:30.
@@ -96,13 +98,6 @@ def slot_for(hour: int) -> str:
     return SLOTS[-1][1]
 
 
-def _naive(value):  # noqa: ANN001, ANN202
-    """A stored instant as naive UTC, whichever way the column hands it back."""
-    if value is None or value.tzinfo is None:
-        return value
-    return value.astimezone(timezone.utc).replace(tzinfo=None)
-
-
 def _streak(days: set[int]) -> int:
     """Consecutive days with a note, counting back from today (or yesterday)."""
     streak = 0
@@ -151,11 +146,11 @@ def gather(session, now: datetime) -> NotebookFacts:  # noqa: ANN001  # a Sessio
     offset = now.utcoffset() or timedelta(0)
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0).replace(tzinfo=None) - offset
     since = midnight - timedelta(days=60)
-    stamps = [_naive(s) for s in session.scalars(select(Entry.created_at).where(*live, Entry.created_at >= since)).all()]
+    stamps = [clock.naive_utc(s) for s in session.scalars(select(Entry.created_at).where(*live, Entry.created_at >= since)).all()]
     days = {(s - midnight).days for s in stamps if s is not None}
     today = sum(1 for s in stamps if s is not None and s >= midnight)
     week = sum(1 for s in stamps if s is not None and s >= midnight - timedelta(days=6))
-    last = _naive(session.scalar(select(func.max(Entry.created_at)).where(*live)))
+    last = clock.naive_utc(session.scalar(select(func.max(Entry.created_at)).where(*live)))
     days_since = None if last is None else max(0, (midnight - last).days + (0 if last >= midnight else 1))
     streak = _streak(days)
     category = _recent_category(session, live, midnight)

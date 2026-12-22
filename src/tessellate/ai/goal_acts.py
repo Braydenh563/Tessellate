@@ -17,39 +17,37 @@ import difflib
 import re
 
 from tessellate.ai import goal_asks
+from tessellate.core.request_words import ACT_LEAD, QUOTE_CLOSE, QUOTE_OPEN
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"goal_link", "goal_set", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_progress"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
-_Q = "[“\"]?"
-_QE = "[”\"]?"
 _G = r"(?:my\s+|the\s+)?(?P<g>.+?)\s+goal"
 _MAKE = lazy_compile(
-    rf"{_LEAD}(?:(?:make|create|start|set up|add|set|i want|i need)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?goal(?:\s+(?:called|named|to|for))?|new goal:?)\s+{_Q}(?P<name>.+?){_QE}"
+    rf"{ACT_LEAD}(?:(?:make|create|start|set up|add|set|i want|i need)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?goal(?:\s+(?:called|named|to|for))?|new goal:?)\s+{QUOTE_OPEN}(?P<name>.+?){QUOTE_CLOSE}"
     r"(?:\s+(?:with|having)\s+(?:the\s+)?(?:steps?|items?|tasks?)\s+(?P<steps>.+?))?\W*$", re.I)
-_ADD = lazy_compile(rf"{_LEAD}add\s+(?:a\s+|the\s+)?(?:(?:step|item)\s+)?(?:called\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:to|onto|on)\s+{_G}\W*$", re.I)
+_ADD = lazy_compile(rf"{ACT_LEAD}add\s+(?:a\s+|the\s+)?(?:(?:step|item)\s+)?(?:called\s+)?{QUOTE_OPEN}(?P<step>.+?){QUOTE_CLOSE}\s+(?:to|onto|on)\s+{_G}\W*$", re.I)
 #: "add a step to the golf goal: practise putting" (L-chat-732): the step after the colon.
-_ADD_COLON = lazy_compile(rf"{_LEAD}add\s+(?:a\s+|an\s+)?(?:step|item|task)\s+(?:to|onto|on)\s+{_G}\s*:\s*{_Q}(?P<step>.+?){_QE}\W*$", re.I)
+_ADD_COLON = lazy_compile(rf"{ACT_LEAD}add\s+(?:a\s+|an\s+)?(?:step|item|task)\s+(?:to|onto|on)\s+{_G}\s*:\s*{QUOTE_OPEN}(?P<step>.+?){QUOTE_CLOSE}\W*$", re.I)
 _TICK = lazy_compile(
-    rf"{_LEAD}(?P<verb>tick(?:\s+off)?|check\s+off|cross\s+off|untick|un-tick|uncheck)\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:on|in|from|of|for)\s+{_G}\W*$", re.I)
-_MARK = lazy_compile(rf"{_LEAD}mark\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:as\s+)?(?P<state>done|complete|finished|not done)\s+(?:on|in|for)\s+{_G}\W*$", re.I)
-_FINISH = lazy_compile(rf"{_LEAD}(?P<verb>finish|reopen|re-open)\s+{_G}\W*$", re.I)
-_FINISH_MARK = lazy_compile(rf"{_LEAD}mark\s+{_G}\s+(?:as\s+)?(?P<state>done|complete|finished)\W*$", re.I)
-_DELETE = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+{_G}\W*$", re.I)
+    rf"{ACT_LEAD}(?P<verb>tick(?:\s+off)?|check\s+off|cross\s+off|untick|un-tick|uncheck)\s+(?:the\s+)?(?:step\s+)?{QUOTE_OPEN}(?P<step>.+?){QUOTE_CLOSE}\s+(?:on|in|from|of|for)\s+{_G}\W*$", re.I)
+_MARK = lazy_compile(rf"{ACT_LEAD}mark\s+(?:the\s+)?(?:step\s+)?{QUOTE_OPEN}(?P<step>.+?){QUOTE_CLOSE}\s+(?:as\s+)?(?P<state>done|complete|finished|not done)\s+(?:on|in|for)\s+{_G}\W*$", re.I)
+_FINISH = lazy_compile(rf"{ACT_LEAD}(?P<verb>finish|reopen|re-open)\s+{_G}\W*$", re.I)
+_FINISH_MARK = lazy_compile(rf"{ACT_LEAD}mark\s+{_G}\s+(?:as\s+)?(?P<state>done|complete|finished)\W*$", re.I)
+_DELETE = lazy_compile(rf"{ACT_LEAD}(?:delete|remove|bin|get rid of)\s+{_G}\W*$", re.I)
 #: "delete the list “Groceries”": kind first, so "delete the groceries list" stays a note's to read (L-chat-934).
-_DELETE_LIST = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+(?:the\s+|my\s+)?list\s+[“\"](?P<g>[^”\"]+)[”\"]\W*$", re.I)
+_DELETE_LIST = lazy_compile(rf"{ACT_LEAD}(?:delete|remove|bin|get rid of)\s+(?:the\s+|my\s+)?list\s+[“\"](?P<g>[^”\"]+)[”\"]\W*$", re.I)
 
 
 _LINK = lazy_compile(
-    rf"{_LEAD}(?P<verb>link|attach|connect|tie|unlink|detach)\s+(?:the\s+|my\s+)?{_Q}(?P<note>.+?){_QE}\s+note\s+(?:to|onto|from)\s+(?:{_Q}(?P<step>.+?){_QE}\s+on\s+)?{_G}\W*$", re.I)
+    rf"{ACT_LEAD}(?P<verb>link|attach|connect|tie|unlink|detach)\s+(?:the\s+|my\s+)?{QUOTE_OPEN}(?P<note>.+?){QUOTE_CLOSE}\s+note\s+(?:to|onto|from)\s+(?:{QUOTE_OPEN}(?P<step>.+?){QUOTE_CLOSE}\s+on\s+)?{_G}\W*$", re.I)
 
 
 _PERIOD = r"(?P<value>daily|weekly|monthly|every\s+day|every\s+week|every\s+month|each\s+day|each\s+week|each\s+month)"
-_REPEAT = lazy_compile(rf"{_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+(?:to\s+)?repeat\s+{_PERIOD}\W*$", re.I)
-_REPEAT_OFF = lazy_compile(rf"{_LEAD}(?:stop|end)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+repeating\W*$", re.I)
+_REPEAT = lazy_compile(rf"{ACT_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+(?:to\s+)?repeat\s+{_PERIOD}\W*$", re.I)
+_REPEAT_OFF = lazy_compile(rf"{ACT_LEAD}(?:stop|end)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+list\s+repeating\W*$", re.I)
 _TERM = lazy_compile(
-    rf"{_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+goal\s+(?:to\s+be\s+|to\s+|a\s+|an\s+)?(?P<value>[a-z]+)(?:[- ]term|\s+goal)?\W*$", re.I)
+    rf"{ACT_LEAD}(?:make|set)\s+(?:my\s+|the\s+)?(?P<g>.+?)\s+goal\s+(?:to\s+be\s+|to\s+|a\s+|an\s+)?(?P<value>[a-z]+)(?:[- ]term|\s+goal)?\W*$", re.I)
 _WORD_OF = {"day": "daily", "week": "weekly", "month": "monthly"}
 
 

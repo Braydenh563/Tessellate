@@ -31,6 +31,7 @@ from tests._app_js import app_js_text
 from tests._css_paths import CSS_DIR
 from tests._app_js import frontend_text
 from tests._css_paths import FORMER_10, sheets
+from tests._design import design_text
 
 ROOT = CSS_DIR.parents[1]
 JS = app_js_text()
@@ -220,7 +221,7 @@ def test_every_animation_on_atlas_head_keeps_its_scale():
 
 
 def test_design_names_the_recipe_and_its_lints():
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     row = next(line for line in design.splitlines() if line.startswith("| Motion (a selection that moves"))
     for needle in ("from 0.4", "tabPlaceholder", "curtainShell", "tests/test_smooth_boot.py", "smooth1005-boot.js", "smooth1005-tabs.js"):
         assert needle in row, needle

@@ -4,6 +4,7 @@ can read it without the composer cycle (`tests/test_no_import_cycles.py`)."""
 
 from __future__ import annotations
 
+from tessellate.core.calendar_words import WEEKDAYS_LOWER
 import re
 
 _NEWEST = frozenset({"last", "latest", "newest", "recent"})
@@ -24,7 +25,7 @@ _COUNTS = {
 #: "last week", "last night": a time window, not an order.
 _TIME_AFTER = frozenset({
     "week", "weeks", "month", "months", "year", "years", "night", "nights", "weekend", "day", "days", "time", "times",
-    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "summer", "winter", "spring", "autumn",
+    *WEEKDAYS_LOWER, "summer", "winter", "spring", "autumn",
 })
 _DEFAULT_MANY = 5
 _WORD = re.compile(r"[a-z0-9']+")

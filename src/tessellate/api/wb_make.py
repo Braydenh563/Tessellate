@@ -71,7 +71,7 @@ def _note_titles(db: Session, notes: list[Entry]) -> list[tuple[Entry, str, str]
     out = []
     for entry in notes:
         text = manager_text.readable_content(entry)
-        title = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled")[:100]
+        title = (manager_text.named(text) or "Untitled")[:100]
         body = " ".join(text.replace(title, "", 1).split())[: librarian.MAP_PROPOSAL_CHARS]
         out.append((entry, title, body))
     return out
@@ -281,7 +281,7 @@ def _draft_cards(db: Session, board_id: int) -> list[_Box]:
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         text = manager_text.readable_content(entry)
-        title = (manager_text.extract_title(text) or text.strip().split("\n")[0]).strip()
+        title = manager_text.named(text)
         if title:
             cards.append((node.x, node.y, node.width or 250.0, node.height or 150.0, f"[[{title[:100]}]]"))
     return cards

@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import re
 
-#: A checkbox line, ticked or not: a bullet, then `[ ]` or `[x]`.
-TASK_LINE = re.compile(r"^[ \t]*[-*+][ \t]*\[[ xX]\]", re.M)
+from tessellate.core.note_marks import TASK_LINE
+
 #: The same, open only.
 OPEN_TASK_LINE = re.compile(r"^[ \t]*[-*+][ \t]*\[ \]", re.M)
 

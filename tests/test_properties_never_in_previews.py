@@ -141,12 +141,12 @@ def test_the_dashboards_note_widgets_read_past_the_block():
     which opened the dashboard on a notebook with properties)."""
     from pathlib import Path
 
-    text = frontend_text("dashboard.js")
+    text = frontend_text("dashboard.js") + frontend_text("dashboard-focus.js")
     #: A private note shows "Private note" instead (L-general-464, 7caf620f5); every other note is still stripped first.
     #: The row is drawn in dashboard-cards.js, its blocks (checklist, picture, link) shown as themselves.
-    assert "const raw = entry.is_private ? \"Private note\" : previewBlocks(stripFrontmatter(entry.content || \"\")" in frontend_text("dashboard-cards.js")
+    assert "const raw = entry.is_private ? \"Private note\" : previewBlocks(wikiLinks.words(stripFrontmatter(entry.content || \"\")))" in frontend_text("dashboard-cards.js")
     #: L-ui-modernisation-67 unwraps `[[links]]` between the strip and the cut; the strip still comes first.
-    assert "truncateMarkdownSafe(stripFrontmatter(note.content).replace(" in text
+    assert "truncateMarkdownSafe(wikiLinks.words(stripFrontmatter(note.content))" in text
     #: The unfinished-checklists title is a note's name, which `noteNamePlain` (INBOX 820) cuts
     #: past the block itself; the shared helper replaced a hand-rolled `.split("\n")[0]`.
     assert "noteNamePlain(row.entry.content)" in text

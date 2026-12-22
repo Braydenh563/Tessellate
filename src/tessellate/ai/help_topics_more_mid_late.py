@@ -219,7 +219,7 @@ MID_LATE_TOPICS.extend(
                 "nickname", "nicknames", "also called", "another name", "other names",
             ),
             "body": (
-                "To mention someone, type @ and a name wherever you write (notes, documents, boards, reminders, tasks, comments): "
+                "Mention someone by typing @ and a name wherever you write (notes, documents, boards, reminders, tasks, comments): "
                 "contacts come first, then people your notes name, and New contact makes one without stopping you, with Undo. "
                 "A mention opens the contact, and hovering it shows who they are; renaming the contact offers to change its mentions. "
                 "In Chat and Ask, a question with @Name in it reads the notes that name them. "

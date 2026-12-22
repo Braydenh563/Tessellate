@@ -12,7 +12,7 @@
 // a decade in years. Without d3 (the file blocked or offline), the strip is
 // what it was: a shape with no labels.
 
-//: A label's line (`--text-xs`, about 11 px) and some air; the months of a
+//: A label's line (`--text-sm`, about 11 px) and some air; the months of a
 //: 28-day February against a 31-day July differ by 10%, so the gap is chosen
 //: with that already taken off: the closest two ticks still clear 12 px.
 (() => {

@@ -28,7 +28,9 @@ def test_the_boards_press_draws_no_placeholders_over_a_known_empty_page():
 def test_every_library_panel_fills_the_window_and_centres_its_empty_state():
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     rule = css.split(".library-view-section > section.card,\n#wb-boards-landing > section.card {", 1)[1].split("}", 1)[0]
-    assert "min-height: 100%" in rule and "flex-direction: column" in rule
+    assert "min-height: 100%" in rule and "display" not in rule, "tests/test_library_panel_layout_1222.py says why"
+    empty = css.split(":has(> .empty-state:not(.hidden), .recordings-empty, .contacts-empty) {", 1)[1].split("\n}\n", 1)[0]
+    assert "flex-direction: column" in empty and "margin-block: auto" in empty
     page = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
     for view in ("documents", "docs", "media", "links", "contacts", "recordings", "contents"):
         after = page.split(f'id="library-view-{view}"', 1)[1]

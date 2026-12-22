@@ -57,12 +57,6 @@ CA_KEY_FILE = "ca-key.pem"
 VALID_DAYS = 825
 #: The authority outlives many server certificates, so trusting it is rare.
 CA_VALID_DAYS = 3650
-#: Where the authority may vouch (its name constraints): every private,
-#: shared (carrier and Tailscale) and link-local range, and loopback.
-PRIVATE_NETS = (
-    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
-    "169.254.0.0/16", "127.0.0.0/8", "fc00::/7", "fe80::/10", "::1/128",
-)
 #: Made again this close to the end, so a phone is never met by an expired one.
 RENEW_BEFORE = dt.timedelta(days=30)
 
@@ -203,7 +197,9 @@ def _constraint_trees(names: list[str]):  # noqa: ANN202  # list[x509.GeneralNam
     gets a working certificate)."""
     from cryptography import x509
 
-    nets = [ipaddress.ip_network(n) for n in PRIVATE_NETS]
+    from tessellate.core import netbind
+
+    nets = [*netbind.NEARBY]
     dns = ["localhost", "local"]
     for name in names:
         try:

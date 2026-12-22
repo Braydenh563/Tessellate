@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
+from tessellate.core import clock
 from tessellate.ai import recognise_reminders
 from tessellate.core.lazyre import lazy_compile
 
@@ -29,7 +30,7 @@ def own_wall(item_due: datetime) -> datetime:
     from tessellate.core import deps
     from tessellate.core.config import user_now
 
-    own = item_due.replace(tzinfo=timezone.utc) if item_due.tzinfo is None else item_due
+    own = clock.aware_utc(item_due)
     return own.astimezone(user_now(deps.get_config()).tzinfo).replace(tzinfo=None)
 
 

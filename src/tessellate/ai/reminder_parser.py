@@ -17,11 +17,12 @@ import json
 import re
 from datetime import datetime, timedelta
 
+from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.ai import presets
 from tessellate.ai import recognise, recognise_reminders
 from tessellate.ai.recognise_days import ahead
 
-_PRIORITIES = ("low", "normal", "high")
+PRIORITIES = ("low", "normal", "high")
 
 # --- clock-level phrases, resolved without asking a model ------------------------
 #
@@ -173,7 +174,7 @@ def parse_reminder(text: str, ollama, model_manager, now: datetime) -> dict:
     if isinstance(parsed.get("text"), str) and parsed["text"].strip():
         result["text"] = parsed["text"].strip()[:500]
     priority = str(parsed.get("priority", "")).lower()
-    if priority in _PRIORITIES:
+    if priority in PRIORITIES:
         result["priority"] = priority
     due_raw = parsed.get("due_at")
     if isinstance(due_raw, str):
@@ -317,8 +318,7 @@ def worded(text: str) -> str:
     return said[:1].upper() + said[1:] if said else (text or "")
 
 
-_TIME_FIRST = ("every ", "each ", "a week ", "on ", "at ", "this ", "next ", "tomorrow", "today", "tonight", "in ", "monday", "tuesday",
-               "wednesday", "thursday", "friday", "saturday", "sunday")
+_TIME_FIRST = ("every ", "each ", "a week ", "on ", "at ", "this ", "next ", "tomorrow", "today", "tonight", "in ", *WEEKDAYS_LOWER)
 
 
 _REMINDER_HEADS = (

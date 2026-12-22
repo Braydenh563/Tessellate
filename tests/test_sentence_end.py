@@ -59,7 +59,7 @@ def test_the_readers_share_the_rule(text):
     more = f"{text} Another line follows here."
     assert composer_tidy.sentences(more)[0] == text
     assert composer_chips._sentences(more)[0] == text  # noqa: SLF001
-    assert supersede._SENTENCE.split(more)[0] == text  # noqa: SLF001
+    assert supersede.SENTENCE_GAP.split(more)[0] == text  # noqa: SLF001
     assert composer_read._SPLIT.search(text) is None  # noqa: SLF001
     assert chunks._SENTENCE_END.search(text) is None  # noqa: SLF001
     assert [text] == [text[a:b].strip() for a, b in facts._sentence_spans(text)]  # noqa: SLF001

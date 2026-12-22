@@ -17,14 +17,14 @@ like no change at all, and the two computers would stay different.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import sync_state
+from tessellate.core import clock, sync_state
 from tessellate.core.database import Space, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import import_spaces, manager, stay_home
@@ -79,11 +79,6 @@ class _Held(NamedTuple):
     row: Any
     record: dict[str, Any]
     at: datetime
-
-
-def naive(value: datetime | None) -> datetime | None:
-    """A time as the columns hold it."""
-    return utc(value).astimezone(timezone.utc).replace(tzinfo=None) if value else None
 
 
 def _changed_at(session: Session, kind: str) -> dict[int, datetime]:
@@ -269,7 +264,7 @@ class _Apply:
             return "same"
         before = self.kind.words(held.row) if held else ""
         values["workspace_id"] = import_spaces.land(self.session, line)
-        row = held.row if held else self.kind.model(created_at=naive(when(line["created_at"])))
+        row = held.row if held else self.kind.model(created_at=clock.naive_utc(when(line["created_at"])))
         values.update(self.kind.changing(row, values) if held else {})
         for name, value in values.items():
             setattr(row, name, value)

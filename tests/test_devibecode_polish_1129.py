@@ -39,7 +39,7 @@ def test_897_focused_page_editor_draws_a_hairline_accent_edge():
     rule = _rule(css, ".doc-dock:has(~ .doc-panes .doc-editor:focus-within)")
     assert "border-bottom-color: var(--accent)" in rule
     # The line itself is the dock's own, always drawn, so nothing moves on focus.
-    assert "border-bottom: 1px solid var(--divider)" in _rule(_css("04-chat-dock-appearance.css"), ".doc-main > .doc-dock")
+    assert "border-bottom: 1px solid var(--divider)" in _rule(_css("04-chat-dock-appearance.css"), ".doc-main > .doc-dock.dock:first-child")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb", rule)
     # Forced colours draw every border alike, so the box stays there.
     assert re.search(r"@media \(forced-colors: active\) \{\s*\.doc-editor \.cm-editor\.cm-focused \{\s*outline: 1px solid", css)

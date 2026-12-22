@@ -27,6 +27,7 @@ from datetime import date, datetime, timedelta
 
 from tessellate.ai import facts
 from tessellate.ai.verdicts import Known, norm
+from tessellate.core.calendar_words import ISO_DATE
 
 RETIRE = "retire"
 FLAG = "flag"
@@ -56,7 +57,6 @@ _MONTHS = {
     for name in names.split()
 }
 _MONTH_NAMES = "|".join(sorted(_MONTHS, key=len, reverse=True))
-_ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _DAY_MONTH_YEAR = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_NAMES})\.?,?\s+(\d{{4}})\b", re.I)
 _MONTH_DAY_YEAR = re.compile(rf"\b({_MONTH_NAMES})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I)
 
@@ -186,7 +186,7 @@ def _contradictions(judged: _Judged, rows: list[FactView], notes: dict[int, Note
 
 
 def _dates_in(text: str) -> list[date]:
-    found = [_make_date(m.group(1), m.group(2), m.group(3)) for m in _ISO_DATE.finditer(text)]
+    found = [_make_date(m.group(1), m.group(2), m.group(3)) for m in ISO_DATE.finditer(text)]
     found += [_make_date(m.group(3), _MONTHS[m.group(2).lower()], m.group(1)) for m in _DAY_MONTH_YEAR.finditer(text)]
     found += [_make_date(m.group(3), _MONTHS[m.group(1).lower()], m.group(2)) for m in _MONTH_DAY_YEAR.finditer(text)]
     return [day for day in found if day is not None]

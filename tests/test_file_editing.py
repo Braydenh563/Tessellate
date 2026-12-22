@@ -271,11 +271,7 @@ def test_keywords_do_not_use_the_user_chosen_accent():
     assert "var(--syntax-keyword)" in rule
     assert "var(--accent)" not in rule
     tokens = (css_dir / "00-tokens-shell.css").read_text(encoding="utf-8")
-    assert tokens.count("--syntax-keyword:") == 3, (
-        "light, the manual dark toggle, and the OS-default dark block, CSS "
-        "has no variables-for-variables, which is why that file already "
-        "carries the dark palette twice"
-    )
+    assert tokens.count("--syntax-keyword:") == 2, "light and dark: the dark palette is written once"
 
 
 def test_export_names_the_file_after_what_the_text_is():

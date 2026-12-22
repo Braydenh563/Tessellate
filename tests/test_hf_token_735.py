@@ -53,8 +53,11 @@ def test_the_embedding_download_sends_it_to_the_hub(client, monkeypatch):
     fake = types.ModuleType("huggingface_hub")
     fake.snapshot_download = lambda **kw: seen.update(kw)  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "huggingface_hub", fake)
-    embedmodels.fetch("BAAI/bge-small-en-v1.5")
+    embedmodels.fetch("BAAI/bge-base-en-v1.5")
     assert seen["token"] is None
     client.put("/models/hf-token", json={"token": TOKEN})
-    embedmodels.fetch("BAAI/bge-small-en-v1.5")
+    embedmodels.fetch("BAAI/bge-base-en-v1.5")
     assert seen["token"] == TOKEN
+    #: The pinned search model is public, so its request never carries the token (5d70764b72).
+    embedmodels.fetch("BAAI/bge-small-en-v1.5")
+    assert seen["token"] is False

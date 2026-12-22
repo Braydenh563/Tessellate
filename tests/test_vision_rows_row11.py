@@ -11,6 +11,7 @@ from tests._app_js import app_js_text
 from tests import _js_scope
 import pytest
 from tests._clock import SUITE_NOW, pin_clock
+from tests._design import design_text
 
 
 @pytest.fixture(autouse=True)
@@ -146,7 +147,7 @@ def test_the_ask_box_draws_the_chart_with_its_table_and_png():
     assert "<table" not in chart_js and 'createElement("table")' in chart_js
     assert "toBlob" in chart_js
     assert "#" not in "".join(line for line in chart_js.splitlines() if "fill" in line and "var(" not in line and "//" not in line)
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "renderAskChart" in design
 
 

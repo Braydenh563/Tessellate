@@ -20,52 +20,52 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, screensaver_asks, setting_asks
+from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples"})
 OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _BOARD_WORD = r"(?:board|mind ?map|map)"
 _NO_NAME = frozenset({"a", "an", "the", "my", "this", "that", "it", "all", "every", "note", "notes"})
 _PREPOSITION_END = lazy_compile(r"\b(?:on|in|off|from|of|to|onto|into|the|a|an|my)$", re.I)
 
-_RENAME = lazy_compile(rf"{_LEAD}(?:rename|retitle)\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+(?:to|as)\s+(?P<new>.+)$", re.I)
-_RENAME_NAMED = lazy_compile(rf"{_LEAD}change the name of\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+to\s+(?P<new>.+)$", re.I)
+_RENAME = lazy_compile(rf"{ACT_LEAD}(?:rename|retitle)\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+(?:to|as)\s+(?P<new>.+)$", re.I)
+_RENAME_NAMED = lazy_compile(rf"{ACT_LEAD}change the name of\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+to\s+(?P<new>.+)$", re.I)
 _COPY = (
-    lazy_compile(rf"{_LEAD}(?:duplicate|copy|clone)\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
-    lazy_compile(rf"{_LEAD}make a copy of\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:duplicate|copy|clone)\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}make a copy of\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
 )
 _EXPORT = lazy_compile(
-    rf"{_LEAD}(?:export|download)\s+(?:the |my )?(?P<n>.+?)(?:\s+(?:note|document|doc))?(?:\s+(?:as|to|in)\s+(?:a\s+)?(?P<f>markdown|md|text|txt|pdf|html|word|docx))?$", re.I)
+    rf"{ACT_LEAD}(?:export|download)\s+(?:the |my )?(?P<n>.+?)(?:\s+(?:note|document|doc))?(?:\s+(?:as|to|in)\s+(?:a\s+)?(?P<f>markdown|md|text|txt|pdf|html|word|docx))?$", re.I)
 #: Several notes as one zip (L-chat-1647): by tag, category or topic.
 _EXPORT_MANY = lazy_compile(
-    rf"{_LEAD}(?:(?:export|download|zip up|zip|bundle(?: up)?)\s+(?:all\s+)?(?:of\s+)?(?:the |my )?notes?)\s+(?P<by>tagg?ed|with the tag|in the|in|about|on)\s+(?:the\s+)?[\"“']?(?P<v>.+?)[\"”']?(?:\s+(?:category|tag|topic|folder))?(?:\s+(?:as|to|in|into)\s+(?:a\s+)?(?:zip|zip file|archive|markdown zip))?$", re.I)
+    rf"{ACT_LEAD}(?:(?:export|download|zip up|zip|bundle(?: up)?)\s+(?:all\s+)?(?:of\s+)?(?:the |my )?notes?)\s+(?P<by>tagg?ed|with the tag|in the|in|about|on)\s+(?:the\s+)?[\"“']?(?P<v>.+?)[\"”']?(?:\s+(?:category|tag|topic|folder))?(?:\s+(?:as|to|in|into)\s+(?:a\s+)?(?:zip|zip file|archive|markdown zip))?$", re.I)
 _MARKDOWN = frozenset({"", "markdown", "md", "text", "txt"})
 _STUDY_OPEN = lazy_compile(
-    rf"{_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
+    rf"{ACT_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
 
-_SEED = lazy_compile(rf"{_LEAD}(?:add|load|insert|try|use|give me|put in|show me)\s+(?:me\s+)?(?:the |some |a |my |your )?(?:example|sample|demo|starter)\s+(?:notes?|notebook|data)(?:\s+(?:please|pls|now))?$", re.I)
+_SEED = lazy_compile(rf"{ACT_LEAD}(?:add|load|insert|try|use|give me|put in|show me)\s+(?:me\s+)?(?:the |some |a |my |your )?(?:example|sample|demo|starter)\s+(?:notes?|notebook|data)(?:\s+(?:please|pls|now))?$", re.I)
 
 _ON_OFF = r"(?P<on>on|off|of)"
 _TURN = (
-    lazy_compile(rf"{_LEAD}(?:turn|switch|set)\s+(?P<on>on|off|of)\s+(?:the |my )?(?P<what>.+)$", re.I),
-    lazy_compile(rf"{_LEAD}(?:turn|switch)\s+(?:the |my )?(?P<what>.+?)\s+{_ON_OFF}$", re.I),
-    lazy_compile(rf"{_LEAD}(?P<on>enable|disable|stop|start|hide|show)\s+(?:the |my )?(?P<what>.+)$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:turn|switch|set)\s+(?P<on>on|off|of)\s+(?:the |my )?(?P<what>.+)$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:turn|switch)\s+(?:the |my )?(?P<what>.+?)\s+{_ON_OFF}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?P<on>enable|disable|stop|start|hide|show)\s+(?:the |my )?(?P<what>.+)$", re.I),
     #: "set the spell checker to off", "spellchecker off": the value last, with or without a verb.
-    lazy_compile(rf"{_LEAD}(?:set\s+)?(?:the |my )?(?P<what>.+?)\s+(?:to\s+)?{_ON_OFF}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:set\s+)?(?:the |my )?(?P<what>.+?)\s+(?:to\s+)?{_ON_OFF}$", re.I),
 )
 _HOW = (r"(?P<how>extra[- ]large|extra[- ]small|largest|biggest|smallest|bigger|larger|smaller|small|normal|default|regular|medium|standard|large|big|huge|tiny|up|down)")
 _TEXT_NOUN = r"(?:text|font|writing|type)"
 _TEXT_STEP = lazy_compile(
-    rf"{_LEAD}(?:make|set|turn|increase|decrease|reduce|raise|lower|bump)\s+(?:up\s+)?(?:the |my )?{_TEXT_NOUN}(?:\s+size)?\s*(?:a bit |a little |much )?(?:to |up |down )?{_HOW}$", re.I)
-_TEXT_SIZE = lazy_compile(rf"{_LEAD}(?:(?:make|set|change)\s+)?(?:the |my )?{_TEXT_NOUN} size\s*(?:to\s+|is\s+)?{_HOW}$", re.I)
-_TEXT_NUDGE = lazy_compile(rf"{_LEAD}(?P<d>increase|raise|bump(?: up)?|enlarge|grow|decrease|reduce|lower|shrink)\s+(?:the |my )?{_TEXT_NOUN}(?:\s+size)?$", re.I)
+    rf"{ACT_LEAD}(?:make|set|turn|increase|decrease|reduce|raise|lower|bump)\s+(?:up\s+)?(?:the |my )?{_TEXT_NOUN}(?:\s+size)?\s*(?:a bit |a little |much )?(?:to |up |down )?{_HOW}$", re.I)
+_TEXT_SIZE = lazy_compile(rf"{ACT_LEAD}(?:(?:make|set|change)\s+)?(?:the |my )?{_TEXT_NOUN} size\s*(?:to\s+|is\s+)?{_HOW}$", re.I)
+_TEXT_NUDGE = lazy_compile(rf"{ACT_LEAD}(?P<d>increase|raise|bump(?: up)?|enlarge|grow|decrease|reduce|lower|shrink)\s+(?:the |my )?{_TEXT_NOUN}(?:\s+size)?$", re.I)
 _PERSONA_TAIL = r"(?:\s+(?:from now on|please|now))*$"
 _PERSONA = (
-    lazy_compile(rf"{_LEAD}(?:change|switch|set|swap)\s+(?:my |the )?persona\s+to\s+(?:the )?(?P<n>.+?)(?:\s+persona)?{_PERSONA_TAIL}", re.I),
-    lazy_compile(rf"{_LEAD}(?:use|switch to|be|put on|wear|activate|go with|try)\s+(?:the |my )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
-    lazy_compile(rf"{_LEAD}(?:use|switch to|activate|go with|try)\s+(?:the |my )?persona\s+(?:called |named )?(?P<n>.+?){_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:change|switch|set|swap)\s+(?:my |the )?persona\s+to\s+(?:the )?(?P<n>.+?)(?:\s+persona)?{_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:use|switch to|be|put on|wear|activate|go with|try)\s+(?:the |my )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:use|switch to|activate|go with|try)\s+(?:the |my )?persona\s+(?:called |named )?(?P<n>.+?){_PERSONA_TAIL}", re.I),
     lazy_compile(rf"^(?:i want|i['’]d like|i would like|give me|let me have|let['’]s have)\s+(?:the |a )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
 )
 
@@ -167,7 +167,7 @@ def _read_persona_switch(text: str) -> dict | None:
 @functools.lru_cache(maxsize=64)
 def _form(form: str, names: tuple[str, ...]) -> re.Pattern:
     named = "(?P<n>" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + ")"
-    return re.compile(rf"{_LEAD}{form.format(n=named)}{_PERSONA_TAIL}", re.I)
+    return re.compile(rf"{ACT_LEAD}{form.format(n=named)}{_PERSONA_TAIL}", re.I)
 
 
 def _read_board(text: str) -> dict | None:

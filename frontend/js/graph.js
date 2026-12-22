@@ -733,12 +733,12 @@ function initGraphViews() {
 //: canvas renderer (the default) never ran the SVG render that used to do it,
 //: so Curved links and Cluster glow came back on after a
 //: reload while drawn from the box.
-const GRAPH_STORED_SWITCHES = ["graph-curved", "graph-nebula", "graph-length-score", "graph-group", "graph-card-on",
-  "graph-focus-in", "graph-focus-out", "graph-focus-neighbours", "graph-pane-in", "graph-pane-out", "graph-pane-neighbours", "graph-autofit"];
-//: Off by default, so stored "1" means on; and the sliders' stored values.
-const GRAPH_STORED_OFF = ["graph-arrows", "graph-tidy", "graph-label-plates"];
-const GRAPH_STORED_SLIDERS = ["graph-label-fade", "graph-link-width", "graph-focus-depth", "graph-pane-depth"];
-function graphRestoreSwitches() {
+(function graphRestoreSwitches() {
+  const GRAPH_STORED_SWITCHES = ["graph-curved", "graph-nebula", "graph-length-score", "graph-group", "graph-card-on",
+    "graph-focus-in", "graph-focus-out", "graph-focus-neighbours", "graph-pane-in", "graph-pane-out", "graph-pane-neighbours", "graph-autofit"];
+  //: Off by default, so stored "1" means on; and the sliders' stored values.
+  const GRAPH_STORED_OFF = ["graph-arrows", "graph-tidy", "graph-label-plates"];
+  const GRAPH_STORED_SLIDERS = ["graph-label-fade", "graph-link-width", "graph-focus-depth", "graph-pane-depth"];
   for (const id of GRAPH_STORED_SWITCHES) {
     const box = $(id);
     if (box) box.checked = prefs.get(id, null) !== "0";
@@ -748,8 +748,7 @@ function graphRestoreSwitches() {
     const stored = prefs.get(id, null);
     if ($(id) && stored !== null && Number.isFinite(Number(stored))) $(id).value = stored;
   }
-}
-graphRestoreSwitches();
+})();
 
 //: The owner, 2026-10-26: views "need to better fit the user's screen and
 //: readjust to fit when switching between views (maybe make that togglable

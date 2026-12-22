@@ -31,7 +31,9 @@ from sqlalchemy.orm import Session
 from tessellate.ai import learning, taxonomy
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
+from tessellate.api.schemas import NOTE_COLOURS
 from tessellate.core import deps
+from tessellate.core.database import UNCATEGORISED
 from tessellate.core.deps import get_session
 from tessellate.core.emoji import icon_or_none
 from tessellate.core.validation_copy import Said
@@ -56,15 +58,6 @@ class RenameBody(BaseModel):
     _clean = field_validator("name")(_no_nul)
 
 
-#: The swatches the Manage categories panel offers, in the order it draws them
-#: (notes-list.js `CATEGORY_PALETTE` holds the same keys with their hexes, and
-#: `tests/test_category_colour.py` compares the two). Twelve hues picked so each
-#: reads at 3:1 or better as a dot on both the lightest and the darkest surface
-#: of either theme, so one hex serves light and dark.
-CATEGORY_PALETTE_KEYS = (
-    "red", "orange", "amber", "lime", "green", "teal",
-    "cyan", "blue", "indigo", "violet", "magenta", "pink",
-)
 _HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -84,7 +77,7 @@ class ColourBody(BaseModel):
     def _known_colour(cls, value: str | None) -> str | None:
         if value is None:
             return None
-        if value in CATEGORY_PALETTE_KEYS:
+        if value in NOTE_COLOURS:
             return value
         if _HEX_COLOUR.fullmatch(value):
             return value.lower()
@@ -201,7 +194,7 @@ def _learned(session: Session, seen: int) -> list[dict]:
     category, with the note's first topic. `id` is what Undo deletes (`DELETE /learned/corrections/{id}`)."""
     out = []
     for row in learning.corrections(session, kind="refile"):
-        if row.id <= seen or not row.to_value or row.from_value in (None, "", "Uncategorised"):
+        if row.id <= seen or not row.to_value or row.from_value in (None, "", UNCATEGORISED):
             continue
         topics = list(taxonomy.strong_topics(row.excerpt)) if row.excerpt else []
         if topics:

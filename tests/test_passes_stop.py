@@ -35,3 +35,13 @@ def test_a_stop_asked_ends_resurfacing_part_way_and_keeps_what_it_scored(session
     jobruns.stop_asked.add("resurface")
     written = resurface.compute_scores(session)
     assert 0 < written < 120
+
+
+def test_a_stop_ends_with_the_run_it_was_pressed_on():
+    """A scheduled run has no `run_pass` round it, so its Stop stayed and ended the next one at its first step."""
+    with jobruns.job_run("resurface", persist=False):
+        jobruns.stop_asked.add("resurface")
+        jobruns.stop_asked.add("maintenance")
+        assert passes.stop_requested("resurface")
+    assert not passes.stop_requested("resurface")
+    assert passes.stop_requested("maintenance"), "another pass keeps its own"

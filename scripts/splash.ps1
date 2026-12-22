@@ -77,28 +77,52 @@ try {
     Add-Type -Namespace Tessellate -Name Shell -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
 public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+public static extern bool SetProcessDPIAware();
+[System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribute, ref int value, int size);
 '@
     [void][Tessellate.Shell]::SetCurrentProcessExplicitAppUserModelID("memorymap.desktop.app.1")
   } catch {
+  }
+  # Drawn at the screen's own resolution. Undeclared, Windows drew the window at
+  # 100% and stretched the picture, so at 200% every letter and corner was made of
+  # 2x2 blocks (owner, 2026-12-22). Before the first window, or it does nothing.
+  $K = 1.0
+  try {
+    [void][Tessellate.Shell]::SetProcessDPIAware()
+    $screenDc = [System.Drawing.Graphics]::FromHwnd([System.IntPtr]::Zero)
+    $K = [Math]::Max(1.0, $screenDc.DpiX / 96.0)
+    $screenDc.Dispose()
+  } catch {
+  }
+  # Every place and size below is written for 100%; `Set-Scale` grows the controls
+  # once they are all on the form, and `Px` is for what is set after that.
+  function Px([double]$n) { return [int][Math]::Round($n * $K) }
+  function Set-Scale($parent) {
+    foreach ($c in $parent.Controls) {
+      $c.SetBounds((Px $c.Left), (Px $c.Top), (Px $c.Width), (Px $c.Height))
+      Set-Scale $c
+    }
   }
 
   [System.Windows.Forms.Application]::EnableVisualStyles()
   [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 
-  # The opening's colours (src/tessellate/core/opening.py): one hue, the accent
-  # the notebook last wore, at a fixed lightness for light and for dark, so the
+  # The opening's colours (src/tessellate/core/opening.py): a neutral ground,
+  # light or dark, with the notebook's last accent on the bar alone, so the
   # loading window, the boot splash and the lock screen carry on from this
   # window. The app writes them to <data dir>/opening.json. With nothing saved
   # they are these, the Tessellate mark's indigo; tests/test_opening.py holds
   # them to the Python.
   $tones = @{
     dark = @{
-      ground = "#1b2651"; panel = "#25315a"; track = "#39456e"; bar = "#90acff"; muted = "#bbc4dc"
-      ink = "#f1f3fa"; good = "#7fd6a4"; warn = "#f0be72"; bad = "#ffaca6"
+      ground = "#1a1b1b"; panel = "#242425"; track = "#45484d"; bar = "#90acff"; muted = "#bbbec4"
+      ink = "#f2f3f7"; good = "#7fd6a4"; warn = "#f0be72"; bad = "#ffaca6"
     }
     light = @{
-      ground = "#e1e9ff"; panel = "#eef3ff"; track = "#bfcae9"; bar = "#3f57c2"; muted = "#48526c"
-      ink = "#1c2130"; good = "#1c6840"; warn = "#774900"; bad = "#a3232a"
+      ground = "#f3f3f5"; panel = "#fbfcfc"; track = "#cfd1d6"; bar = "#3f57c2"; muted = "#4f525b"
+      ink = "#202127"; good = "#1c6840"; warn = "#774900"; bad = "#a3232a"
     }
   }
   $theme = "system"
@@ -225,9 +249,9 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     $tile.Dispose(); $tp.Dispose(); $g.Dispose()
     return $bmp
   }
-  $logoBmp = New-LogoBitmap 192
+  $logoBmp = New-LogoBitmap ([Math]::Max(192, (Px 64)))
 
-  function New-RoundRegion([int]$w, [int]$h, [int]$radius) {
+  function New-RoundPath([int]$w, [int]$h, [int]$radius) {
     $p = New-Object System.Drawing.Drawing2D.GraphicsPath
     $d = $radius * 2
     $p.AddArc(0, 0, $d, $d, 180, 90)
@@ -235,7 +259,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     $p.AddArc($w - $d, $h - $d, $d, $d, 0, 90)
     $p.AddArc(0, $h - $d, $d, $d, 90, 90)
     $p.CloseFigure()
-    return (New-Object System.Drawing.Region($p))
+    return $p
   }
 
   $form                 = New-Object System.Windows.Forms.Form
@@ -245,11 +269,12 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   # Shown handler then moved it above the taskbar, a visible jump. Now it is
   # centred in the working area of the screen under the pointer from the start.
   $form.StartPosition   = "Manual"
-  $form.Size            = New-Object System.Drawing.Size($WIDTH, $HEIGHT)
+  $form.AutoScaleMode   = "None"
+  $form.Size            = New-Object System.Drawing.Size((Px $WIDTH), (Px $HEIGHT))
   $area = [System.Windows.Forms.Screen]::FromPoint([System.Windows.Forms.Cursor]::Position).WorkingArea
   $form.Location = New-Object System.Drawing.Point(
-    [int]($area.X + [Math]::Max(0, ($area.Width - $WIDTH) / 2)),
-    [int]($area.Y + [Math]::Max(0, ($area.Height - $HEIGHT) / 2)))
+    [int]($area.X + [Math]::Max(0, ($area.Width - $form.Width) / 2)),
+    [int]($area.Y + [Math]::Max(0, ($area.Height - $form.Height) / 2)))
   $form.BackColor       = $bg
   $form.TopMost         = $true
   $form.ShowInTaskbar   = $true
@@ -257,7 +282,17 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   # Invisible until the first status read has filled the rows and the bar
   # (the Shown handler below), so the first frame is never an empty card.
   $form.Opacity         = 0
-  $form.Region          = New-RoundRegion $WIDTH $HEIGHT 18
+  # Windows 11 rounds a window itself, smoothly and with its shadow (attribute 33,
+  # value 2). Windows 10 refuses the call, and a region cuts the corners there.
+  $rounded = $false
+  try {
+    $corner = 2
+    $rounded = [Tessellate.Shell]::DwmSetWindowAttribute($form.Handle, 33, [ref]$corner, 4) -eq 0
+  } catch {
+  }
+  if (-not $rounded) {
+    $form.Region = New-Object System.Drawing.Region((New-RoundPath $form.Width $form.Height (Px 18)))
+  }
   # Double buffered (C38, the owner: "the splash popup flickers quite a bit").
   # `DoubleBuffered` is a protected property, so it is set through reflection;
   # without it every label change repaints straight onto the screen, a row at
@@ -284,7 +319,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   $logo.Add_Paint({
     param($src, $e)
     $e.Graphics.InterpolationMode = "HighQualityBicubic"
-    $e.Graphics.DrawImage($logoBmp, 0, 0, 64, 64)
+    $e.Graphics.DrawImage($logoBmp, 0, 0, (Px 64), (Px 64))
   })
 
   $centre = [System.Drawing.ContentAlignment]::MiddleCenter
@@ -305,9 +340,9 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
     $fmt = [System.Drawing.StringFormat]::GenericTypographic
     $nameW = $g.MeasureString("Tessellate", $titleFont, 1000, $fmt).Width
-    $x = ($WIDTH - $nameW) / 2
+    $x = ($title.Width - $nameW) / 2
     $inkBrush = New-Object System.Drawing.SolidBrush $ink
-    $g.DrawString("Tessellate", $titleFont, $inkBrush, [float]$x, [float]2, $fmt)
+    $g.DrawString("Tessellate", $titleFont, $inkBrush, [float]$x, [float](Px 2), $fmt)
     $inkBrush.Dispose()
   })
 
@@ -400,10 +435,10 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   function Set-LinkRow {
     $shown = @($btnDetails, $btnCopy, $btnRetry, $btnCancel) | Where-Object { $_.Visible }
     if (-not $shown) { return }
-    $gap = 28
-    $widths = @($shown | ForEach-Object { [System.Windows.Forms.TextRenderer]::MeasureText($_.Text, $_.Font).Width + 6 })
+    $gap = Px 28
+    $widths = @($shown | ForEach-Object { [System.Windows.Forms.TextRenderer]::MeasureText($_.Text, $_.Font).Width + (Px 6) })
     $total = ($widths | Measure-Object -Sum).Sum + $gap * ($shown.Count - 1)
-    $x = [int](($WIDTH - $total) / 2)
+    $x = [int](($form.ClientSize.Width - $total) / 2)
     for ($i = 0; $i -lt $shown.Count; $i++) {
       $shown[$i].Width = $widths[$i]
       $shown[$i].Left = $x
@@ -422,14 +457,20 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   # The steps' panel: a fixed box under the bar, MAX_ROWS rows tall, so a
   # finished step changes a row's words and never the window's height.
   $list           = New-Object System.Windows.Forms.Panel
-  $list.BackColor = $panel
+  $list.BackColor = $bg
   $list.Location  = New-Object System.Drawing.Point($BAR_X, $PANEL_TOP)
   $list.Size      = New-Object System.Drawing.Size($BAR_W, $PANEL_H)
-  $list.Region    = New-RoundRegion $BAR_W $PANEL_H 10
+  # Painted, not cut out: a region's edge is not smoothed.
+  $list.Add_Paint({
+    param($src, $e)
+    $e.Graphics.SmoothingMode = "AntiAlias"
+    $shape = New-RoundPath ($src.Width - 1) ($src.Height - 1) (Px 10)
+    $fill = New-Object System.Drawing.SolidBrush $panel
+    $e.Graphics.FillPath($fill, $shape)
+    $fill.Dispose(); $shape.Dispose()
+  })
 
-  $BAR_DROP   = 18
-  $BAR_HEIGHT = 3
-  $rowMark   = @()
+    $rowMark   = @()
   $rowName   = @()
   $rowDetail = @()
   for ($i = 0; $i -lt $MAX_ROWS; $i++) {
@@ -517,6 +558,8 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     $list.Controls.AddRange(@($rowMark[$i], $rowName[$i], $rowDetail[$i]))
   }
 
+  Set-Scale $form
+
   $st = @{
     rows        = @()      # one entry per step, last state each reached
     activeTitle = ""
@@ -594,7 +637,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
   function Update-Rows($steps) {
     $all = @($steps)
-    if ($rowName[0].Width -ne 130) { $rowName[0].Size = New-Object System.Drawing.Size(130, 20) }
+    if ($rowName[0].Width -ne (Px 130)) { $rowName[0].Width = Px 130 }
     # The most recent MAX_ROWS steps: the running one is always the last, so
     # it stays on screen however many have finished (C02).
     $first = [Math]::Max(0, $all.Count - $MAX_ROWS)
@@ -765,7 +808,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     $count.Text = "Step $($step.Step) of $($step.Total)"
     $count.TextAlign = [System.Drawing.ContentAlignment]::TopRight
     $status.TextAlign = [System.Drawing.ContentAlignment]::TopLeft
-    $status.Size = New-Object System.Drawing.Size(330, 38)
+    $status.Height = Px 38
     $status.ForeColor = $bad
     $status.Text = "$($step.Title) failed: $($step.Detail)"
     if ($LogPath) {
@@ -850,7 +893,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   $form.Add_Shown({
     & $refresh
     $st.shown = $st.target
-    $barFill.Width = [int]([Math]::Max(4, $BAR_W * $st.shown))
+    $barFill.Width = [int]([Math]::Max((Px 4), $barTrack.Width * $st.shown))
     $form.Opacity = 1
   })
   $timer.Start()
@@ -861,7 +904,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     $gap = $st.target - $st.shown
     if ([Math]::Abs($gap) -gt 0.001) {
       $st.shown = $st.shown + $gap * 0.12
-      $barFill.Width = [int]([Math]::Max(4, $BAR_W * $st.shown))
+      $barFill.Width = [int]([Math]::Max((Px 4), $barTrack.Width * $st.shown))
     }
   })
   $easeTimer.Start()

@@ -39,7 +39,7 @@ ROWS: tuple[Row, ...] = (
     _row(r"\bweb search\b.{0,30}\b(?:send|share|upload|leak)\w*\b|\b(?:send|share)\w*\b.{0,30}\bnotes?\b.{0,30}\bweb search\b",
          "websearch", "only your search words", first="No."),
     _row(r"^(?!.*\bpassword\b).*\block\b.{0,8}\b(?:a|one|this|single) note\b|\b(?:make|keep)\b.{0,12}\bnotes? private\b",
-         "private-note", "Open the note's menu", "The JSON"),
+         "private-note", "Open the note's menu", "An export says"),
     _row(r"\b(?:set ?up|add|create|make|use)\b.{0,12}\bpin\b(?! (?:a|the|this|my|note|chat)\b)", "security", "PIN for this computer"),
     _row(r"\bun-?install\w*\b", "delete-data", "Uninstalling", "Take a copy first", where=_IMPORT),
     _row(r"\bdelete (?:my |the )?account\b", "delete-data", "There is no account", "To empty the notebook", where=_IMPORT),

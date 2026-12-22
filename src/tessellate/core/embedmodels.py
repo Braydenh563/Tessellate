@@ -58,12 +58,6 @@ logger = logging.getLogger("tessellate.embedmodels")
 #: The built-in engine's name, stored as the `embedding_backend` preference
 #: and in front of every vector's `model_version` (`ai/embeddings.py`).
 BUILTIN_BACKEND = "fastembed"
-#: What the preference said before fastembed replaced sentence-transformers
-#: (2026-10-27). The same models in the same space, so a saved setting reads as
-#: the new engine; migration f1b3c5d7e9a2 renames the stored vectors of the two
-#: models whose engines were measured equal (its docstring has the numbers) and
-#: the backfill embeds the notes of any other model again.
-LEGACY_BACKENDS = frozenset({"sentence-transformers"})
 #: The models whose vectors from the old engine are kept (renamed, never
 #: embedded again): measured equal to fastembed's. Mirrors the migration's
 #: list (`tests/test_fastembed_vector_ids.py` holds the two together).

@@ -42,7 +42,7 @@
      may add to it: no floor, no vertical padding, the plate's type size. */
   min-height: 0;
   padding: 0 var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: 1;
   box-sizing: border-box;
 }
@@ -219,10 +219,10 @@
 }
 
 .graph-popup-props-label {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
   color: var(--muted);
 }
 
@@ -596,7 +596,7 @@
   white-space: pre-line;
 }
 .graph-hovercard-hint {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* Its tags: chips that light their notes on the map (`gcCardTagChip`). */
 .graph-hovercard-tags {
@@ -722,10 +722,6 @@
 .graph-options .doc-dock-menu-item {
   font-size: var(--text-md);
 }
-/* The switches' accent, not the browser's own blue. */
-.graph-options input[type="range"] {
-  accent-color: var(--accent);
-}
 .graph-options .graph-view-tools > .doc-dock-menu-item,
 .graph-options .graph-options-foot > .doc-dock-menu-item {
   flex: 1 1 0;
@@ -733,12 +729,6 @@
   white-space: nowrap;
 }
 
-/* The dock's title is its count: the notes in the heading's ink, the rest the quiet text a count beside a title is. */
-.graph-stats > strong {
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
 /* A highlight box, not a filter: it stays short beside the title, with its match count inside it. */
 .dock[data-dock-name="graph"] .dock-search {
   max-width: 18rem;

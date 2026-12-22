@@ -12,9 +12,11 @@ digest's (`composer_digest_sentences.about_this`), read from the attachment alon
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
+from tessellate.core import clock
 from tessellate.ai import composer_frame, realise, study
+from tessellate.core.calendar_words import MONTHS, day_said
 
 #: A question about the note itself, not a subject in it: the asking words,
 #: then "this", "it" or "this note" ("when did I make this note", "when was
@@ -72,10 +74,9 @@ def _day(moment: datetime | None, today: date) -> str:
     if moment is None:
         return ""
     day = moment.date()
-    said = f"{day.day} {realise._MONTHS[day.month - 1]}" + ("" if day.year == today.year else f" {day.year}")
     near = realise.relative_day(day, today)
     #: "today" and "yesterday" say more than the date; a date says it exactly.
-    return near if near in ("today", "yesterday") else f"on {said}"
+    return near if near in ("today", "yesterday") else f"on {day_said(day, today)}"
 
 
 def _which(content: str) -> str:
@@ -105,7 +106,7 @@ def local(now: datetime, *whens: datetime | None) -> list[datetime | None]:
     def one(when):  # noqa: ANN001, ANN202
         if when is None:
             return None
-        aware = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+        aware = clock.aware_utc(when)
         return aware.astimezone(now.tzinfo).replace(tzinfo=None) if now.tzinfo else aware.replace(tzinfo=None)
 
     return [one(w) for w in whens]
@@ -140,7 +141,7 @@ def how_soon(day_iso: str, today: date) -> str | None:
         day = date.fromisoformat(day_iso[:10])
     except ValueError:
         return None
-    gap, said = (day - today).days, f"{day.day} {realise._MONTHS[day.month - 1]}"
+    gap, said = (day - today).days, f"{day.day} {MONTHS[day.month - 1]}"
     if gap < 0:
         return f"That has passed: {said} was {realise.count_noun(-gap, 'day')} ago."
     if gap == 0:

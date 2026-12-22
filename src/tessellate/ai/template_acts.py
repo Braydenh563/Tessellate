@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template"})
@@ -24,15 +25,14 @@ BUILTIN_TEMPLATE_NAMES = frozenset({
     "Journal", "Daily plan", "Weekly review", "Meeting", "Project", "Decision", "Idea", "Book notes", "Class notes", "Trip", "Recipe", "Contact",
 })
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _NAME = r"(?:the\s+|my\s+|a\s+)?(?:template\s+(?:called\s+|named\s+)?[“\"]?(?P<n1>.+?)[”\"]?|[“\"]?(?P<n2>.+?)[”\"]?\s+template)"
 _MAKE = lazy_compile(
-    rf"{_LEAD}(?:make|create|add|start|build|set up|write)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?template\s+(?:called\s+|named\s+|for\s+)?[“\"]?(?P<name>.+?)[”\"]?"
+    rf"{ACT_LEAD}(?:make|create|add|start|build|set up|write)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?template\s+(?:called\s+|named\s+|for\s+)?[“\"]?(?P<name>.+?)[”\"]?"
     r"(?:\s+(?:with|having)\s+(?:the\s+)?(?:sections?|headings?|parts?)\s+(?P<sections>.+?)|\s*:\s*(?P<listed>.+?))?\W*$", re.I)
 _SECTION = lazy_compile(
-    rf"{_LEAD}(?P<verb>add|remove|drop|take out|delete)\s+(?:a\s+|the\s+)?(?:section|heading|part)\s+(?:called\s+|named\s+)?[“\"]?(?P<section>.+?)[”\"]?\s+(?:to|from|in)\s+{_NAME}\W*$", re.I)
-_DELETE = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+{_NAME}\W*$", re.I)
-_SHOW = lazy_compile(rf"{_LEAD}(?:show|preview|open|read|what(?:'s| is) in)\s+(?:me\s+)?{_NAME}\W*$", re.I)
+    rf"{ACT_LEAD}(?P<verb>add|remove|drop|take out|delete)\s+(?:a\s+|the\s+)?(?:section|heading|part)\s+(?:called\s+|named\s+)?[“\"]?(?P<section>.+?)[”\"]?\s+(?:to|from|in)\s+{_NAME}\W*$", re.I)
+_DELETE = lazy_compile(rf"{ACT_LEAD}(?:delete|remove|bin|get rid of)\s+{_NAME}\W*$", re.I)
+_SHOW = lazy_compile(rf"{ACT_LEAD}(?:show|preview|open|read|what(?:'s| is) in)\s+(?:me\s+)?{_NAME}\W*$", re.I)
 
 
 def _named(found: re.Match) -> str:

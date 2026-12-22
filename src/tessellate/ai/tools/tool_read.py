@@ -7,6 +7,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
+from tessellate.ai.context import CHARS_PER_TOKEN
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
 from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _visible
 import tessellate.ai.tools.names as names
@@ -937,4 +938,3 @@ def _summarize_notes(session: Session, args: dict) -> dict:
             "list_notes to page through the rest."
         )
     return result
-CHARS_PER_TOKEN = 4  # close enough for a stop rule; a real tokeniser per model is not

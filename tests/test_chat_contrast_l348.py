@@ -30,7 +30,7 @@ def _ratio(a: str, b: str) -> float:
 def test_the_danger_ink_clears_4_5_on_each_themes_ground():
     """Source text: the tokens are stylesheet facts; the Chat screenshot sweep measures the rendered rows."""
     inks = re.findall(r"^\s*--error: (#[0-9a-f]{6});", CSS, re.M)
-    assert len(inks) >= 3, inks
+    assert len(inks) == 2, inks  # light, then the one dark palette
     light, dark = inks[0], inks[1]
     assert _ratio(light, "#ffffff") >= 4.5
     assert _ratio(dark, "#1e1e1c") >= 4.5

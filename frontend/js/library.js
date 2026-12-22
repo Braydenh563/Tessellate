@@ -186,7 +186,7 @@ onDomReady(() => onSurface("library", () => {
 
 //: **Where a picture came from: the sketch pad, or anywhere else.** Asked for
 //: directly (2026-09-23): filter the Images sub-tab by sketches and uploaded
-//: images. A sketch has no table or flag of its own: `saveSketch` (media.js)
+//: images. A sketch has no table or flag of its own: `saveSketch` (sketch-host.js)
 //: sends its PNG through `/media/upload` as `sketch-<stamp>.png` and files a
 //: note in "Sketches" that shows it, so the name is the one thing the gallery
 //: row carries that says which it is. Anchored at the start, so a photo

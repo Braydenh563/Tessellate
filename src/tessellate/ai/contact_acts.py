@@ -10,15 +10,15 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.request_words import ACT_LEAD
+from tessellate.repo.contacts import DETAIL_KINDS
 from tessellate.ai import nickname_words
 
 INTENTS = frozenset({"contact_add", "contact_log", "contact_nickname", "contact_unnickname"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
-_ADD = re.compile(rf"{_LEAD}(?:add|make|create|save|new)\s+(?:me\s+)?(?:a\s+|the\s+)?(?:new\s+)?contact(?:\s+(?:called|named|for))?[\s:]+(?P<rest>.+)$", re.I)
-_LOG = re.compile(rf"{_LEAD}(?:log|record|note down|add)\s+(?:a\s+|an\s+|my\s+)?(?P<kind>call|meeting|message|chat|email|visit|text)\s+(?:with|to|from)\s+(?P<rest>.+)$", re.I)
+_ADD = re.compile(rf"{ACT_LEAD}(?:add|make|create|save|new)\s+(?:me\s+)?(?:a\s+|the\s+)?(?:new\s+)?contact(?:\s+(?:called|named|for))?[\s:]+(?P<rest>.+)$", re.I)
+_LOG = re.compile(rf"{ACT_LEAD}(?:log|record|note down|add)\s+(?:a\s+|an\s+|my\s+)?(?P<kind>call|meeting|message|chat|email|visit|text)\s+(?:with|to|from)\s+(?P<rest>.+)$", re.I)
 _DETAIL = re.compile(r"[,;]\s*(?P<k>phone|email|address|link)(?:\s+(?:number|is))?\s*:?\s*(?P<v>[^,;]+)", re.I)
-_KINDS = ("phone", "email", "address", "link")
 
 
 def _clean(text: str) -> str:
@@ -74,7 +74,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
         return _plan_nickname(session, parsed, c)
     if parsed["intent"] == "contact_add":
         name = parsed["name"][:60]
-        extra = {k: v for k, v in parsed["details"].items() if k in _KINDS and v}
+        extra = {k: v for k, v in parsed["details"].items() if k in DETAIL_KINDS and v}
         label = f"Add the contact “{name}”" + (f" ({', '.join(extra.values())})" if extra else "")
         step = [{"name": "edit_contacts", "arguments": {"action": "add", "name": parsed["name"], **extra}}]
         return {"line": c["confirm"](label), "card": c["card"](label, step)}

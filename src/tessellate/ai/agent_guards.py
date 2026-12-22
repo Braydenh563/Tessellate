@@ -1,6 +1,5 @@
 """The per-call guard chain: the checks one tool call passes before it runs.
 
-Moved out of `agent.py` whole (line cap, `tests/test_module_line_caps.py`).
 Each guard takes the `_Call` and returns a `_Verdict` (the result the model is
 handed in place of running the tool, and the events the person sees) or None
 to let the call through; `agent._dispatch_call` runs them in the order set by

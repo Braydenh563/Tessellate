@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec, _readable, _require_note
+from tessellate.core import first_line
 from tessellate.ai.tools.tool_read import _named
 from tessellate.core.database import Entry
 from tessellate.entry import manager, manager_text, task_lines
@@ -52,8 +53,8 @@ def _list_tasks(session: Session, args: dict) -> dict:
         rows = [r for r in rows if wanted == "all" or r["status"] == wanted]
         total += len(rows)
         if rows and len(notes) < LIST_NOTES and shown < LIST_TASKS * 2:
-            _readable(entry)  # marks the turn when an imported note's words go in (SEC-02)
-            notes.append({"note_id": entry.id, "title": task_lines.shown(text.strip().split("\n", 1)[0].lstrip("# "))[:80], "tasks": rows[:LIST_TASKS], "more": max(0, len(rows) - LIST_TASKS)})
+            text = _readable(entry)  # marks the turn when an imported note's words go in (SEC-02)
+            notes.append({"note_id": entry.id, "title": task_lines.shown(first_line.unmarked(text))[:80], "tasks": rows[:LIST_TASKS], "more": max(0, len(rows) - LIST_TASKS)})
             shown += min(len(rows), LIST_TASKS)
     return {"tasks": notes, "count": total, "status": wanted, "note": "" if len(notes) < LIST_NOTES else f"Only the first {LIST_NOTES} notes are shown; pass note_id for one note."}
 

@@ -614,7 +614,7 @@
 .nm-atlas .atl-ds-shoot { opacity: 0; }
 .nm-atlas .atl-ds-blanket { fill: color-mix(in oklab, var(--atl-lilac) 78%, var(--atl-navy)); stroke: var(--atl-glow-c); stroke-width: 0.5; stroke-linejoin: round; }
 .nm-atlas .atl-ds-cuff { fill: color-mix(in oklab, var(--atl-lilac) 70%, var(--atl-hi)); stroke: var(--atl-glow-c); stroke-width: 0.4; stroke-linejoin: round; }
-.nm-atlas .atl-ds-fold { fill: none; stroke: var(--atl-navy); stroke-width: 1; stroke-linecap: round; opacity: 0.4; }
+.nm-atlas .atl-ds-fold { fill: none; stroke: var(--atl-navy); stroke-width: 1; stroke-linecap: round; }
 .nm-atlas .atl-ds-crease { fill: none; stroke: var(--atl-navy); stroke-width: 0.7; stroke-linecap: round; opacity: 0.3; }
 .nm-atlas .atl-ds-pillow { fill: color-mix(in oklab, var(--atl-hi) 78%, var(--atl-lilac)); stroke: var(--atl-glow-c); stroke-width: 0.5; stroke-linejoin: round; }
 .nm-atlas .atl-ds-pillow-seam { fill: none; stroke: var(--atl-lilac); stroke-width: 0.6; stroke-linecap: round; opacity: 0.7; }

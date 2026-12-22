@@ -17,7 +17,7 @@ from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables
 from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_ask import _MONTHS, _holds, _overview, _stem, _words, asks_time, compare_sides, rephrase, subject_terms
+from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, asks_time, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _overview_line
 from tessellate.ai.composer_dialogue import Dialogue, NEXT_MAX_CHARS
 from tessellate.ai.composer_empty import _as_typed, window_said
@@ -26,6 +26,7 @@ from tessellate.ai.composer_intent import AROUND_DAYS, Plan, plan
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence, _ITEM, _distinct_ids, _heading_text, _title, _unit, as_written, read_note
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS
 
 
 #: A recall by time lists at most this many notes; the count says how many.
@@ -364,7 +365,7 @@ def _overview_rest(out: _Answer, left: int) -> None:
 def _month(out: _Answer, when: date) -> str:
     """"July", or "July 2025" outside this year: a span's ends, by month, so
     the days the lines below give are not said twice (decision 52)."""
-    name = _MONTHS[when.month - 1]
+    name = MONTHS[when.month - 1]
     return name if when.year == out.today.year else f"{name} {when.year}"
 
 

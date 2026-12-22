@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from tessellate.ai import composer_numbers, question_noise, recognise as rec, utilities, when as when_words
+from tessellate.ai import composer_numbers, question_noise, realise, recognise as rec, utilities, when as when_words
 from tessellate.ai import composer_most_named, recognise_questions
 from tessellate.ai.composer_ask import _ASKING_WORDS, _holds, _stem, _words, classify, rephrase, subject_terms, user_today
 from tessellate.ai.composer_body import length_wish
@@ -23,14 +23,6 @@ from tessellate.core.lazyre import lazy_compile
 
 
 # --- the query plan (CHAT_PLAN Phase 6, decision 31) ------------------------------
-
-#: The answer kinds a plan names (decision 31's discourse schemas): the shape
-#: a question is read in, plus what only the plan sees (a time window, a
-#: utility, a recall by time, an insight, a recommendation).
-PLAN_KINDS = (
-    "fact", "when", "list", "timeline", "comparison", "count", "yesno", "why", "how", "status",
-    "recommendation", "recall", "insight", "utility",
-)
 
 
 _SHAPE_KIND = {
@@ -348,7 +340,7 @@ _TAG_FILLER = frozenset("my the a an that this one note notes entry".split())
 
 def _spoken(tags: list[str]) -> str:
     named = [f"#{t}" for t in tags]
-    return named[0] if len(named) == 1 else ", ".join(named[:-1]) + " and " + named[-1]
+    return realise.listed(named)
 
 
 def _named_note(question: str, notes: list[dict]) -> tuple[dict | None, list[str]]:

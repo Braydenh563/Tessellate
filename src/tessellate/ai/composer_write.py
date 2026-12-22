@@ -36,6 +36,7 @@ from datetime import date
 
 from tessellate.ai import composer_tidy
 from tessellate.ai.composer_tidy import _FILLERS, _cap, _matched_case, concise, sentences
+from tessellate.core.calendar_words import WEEKDAYS, day_said
 
 #: A sentence longer than this many words is split at its middle joint.
 LONG_WORDS = 24
@@ -539,15 +540,11 @@ def _when(source: dict) -> date | None:
         return None
 
 
-_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
 def _day_heading(day: date, today: date) -> str:
     """"Thursday 29 October" ("Thursday 29 October 2025" in another year)."""
-    from tessellate.ai import realise
-
-    year = f" {day.year}" if day.year != today.year else ""
-    return f"{_WEEKDAYS[day.weekday()]} {day.day} {realise._MONTHS[day.month - 1]}{year}"
+    return f"{WEEKDAYS[day.weekday()]} {day_said(day, today)}"
 
 
 def write_up(thoughts: str, sources: list[dict] | None, today: date) -> str:
