@@ -30,8 +30,10 @@ from tessellate.core.backup_records import (
     age_hours,
     forget_record,
     keep_when_making,
+    make_private,
     own,
     past_keep,
+    private_copy,
     read_record,
     record_path,
     write_record,
@@ -257,20 +259,23 @@ def _copy_aside(destination: Path, target: Path, keep: int) -> None:
         raise OSError(f"{target} cannot be written to.")
     partial = target / f"{destination.name}.partial"
     try:
-        shutil.copyfile(destination, partial)
+        private_copy(destination, partial)
         os.replace(partial, target / destination.name)
     except OSError as exc:
         partial.unlink(missing_ok=True)
         raise OSError(f"could not copy to {target}: {exc.strerror or exc}") from exc
     record = record_path(destination)
     if record.exists():
-        shutil.copyfile(record, target / record.name)
+        private_copy(record, target / record.name)
     copies = sorted(
         (p for p in _snapshots(target) if p.is_file() and p.stat().st_size > 0), key=_newest_key, reverse=True
     )
     for old in past_keep(copies, keep):
         old.unlink(missing_ok=True)
         record_path(old).unlink(missing_ok=True)
+    for kept in copies:
+        make_private(kept)
+        make_private(record_path(kept))
 
 
 class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
