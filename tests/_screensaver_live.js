@@ -282,8 +282,32 @@ async function chat(out) {
   await browser.close();
 }
 
+//: The companion home between two things: it is at rest, so nothing of it runs or is drawn, whatever "Motion at rest" says.
+async function rest(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  await page.evaluate(() => { prefs.set('avatar-buddy-rest', 'always'); let at = 0; Math.random = () => [0.1, 0.9, 0.5, 0.7, 0.3][at++ % 5]; });
+  await start(page, { moves: 'usual' });
+  const acts = () => page.evaluate(() => /nmb-(walking|act-)/.test(document.getElementById('nm-buddy').className));
+  out.acts = await page.waitForFunction(() => /nmb-(walking|act-)/.test(document.getElementById('nm-buddy').className), null, { timeout: 12000 }).then(() => true, () => false);
+  out.rests = await page.waitForFunction(() => !/nmb-(walking|act-)/.test(document.getElementById('nm-buddy').className) && !document.getAnimations().some((one) => one.playState === 'running' && one.effect?.target?.closest?.('body > .screensaver')), null, { timeout: 30000, polling: 500 }).then(() => true, () => false);
+  await wait(page, 2500);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const count = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((one) => [one.name, one.value]));
+  await page.evaluate(() => { window.writes = 0; new MutationObserver((all) => (writes += all.length)).observe(document.querySelector('body > .screensaver'), { subtree: true, attributes: true, childList: true }); });
+  const from = await count();
+  await wait(page, 5000);
+  const to = await count();
+  out.writes = await page.evaluate(() => writes);
+  out.acting = await acts();
+  out.busy = Math.round((to.TaskDuration - from.TaskDuration) / (to.Timestamp - from.Timestamp) * 1000) / 10;
+  await page.keyboard.press('k'); await wait(page, 400);
+  out.shedAfter = await page.evaluate(() => Boolean(atlasTailCalm.rest.shed));
+  await browser.close();
+}
+
 (async () => {
   const out = {};
-  await { presses, record, waits, quiet, settings, doors, chat }[process.env.PART](out);
+  await { presses, record, waits, quiet, settings, doors, chat, rest }[process.env.PART](out);
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

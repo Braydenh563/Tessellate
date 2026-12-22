@@ -8,8 +8,9 @@ for Confirm. The AI's own `set_setting` reads its value with the same words (`as
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
-from tessellate.ai import composer_numbers
+from tessellate.ai import recognise as rec
 from tessellate.core.lazyre import lazy_compile
 
 #: The record's choices a sentence can name, as the page holds them (`CHOICES` in screensaver-control.js).
@@ -21,7 +22,8 @@ WAIT_LINE = "The screensaver can wait 1 to 60 minutes."
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|now|so|and|then|can you|could you|would you|i want you to|i want to|i'?d like to|let'?s|just)\s+)*"
 _TAIL = r"(?:\s+(?:please|now|thanks|thank you|for me|right now))*$"
 _IT = r"(?:the |my |a |this )?(?:screen ?-?saver|lock[- ]?screen (?:picture|scene))"
-_WAIT = r"(?P<n>\d+|a|an|half an)\s*(?P<u>minutes?|mins?|m|hours?|hrs?)"
+#: A length of time as `_words` leaves it: "ten minutes" is "~10".
+_WAIT = r"~(?P<n>\d+)"
 _SCENES = {
     "home": r"(?:the |my )?(?:companion(?:'s)? (?:at )?home|(?:companion(?:'s)? )?(?:room|home))",
     "still": r"(?:the |my )?(?:companion (?:at rest|resting|asleep|sleeping)|(?:companion )?at rest)",
@@ -65,17 +67,31 @@ _SCENE_ASKS = (
 )
 
 
-def _minutes(found: re.Match) -> int:
-    said, unit = found.group("n").lower(), found.group("u").lower()
-    if said == "half an":
-        return 30 if unit.startswith("h") else 0
-    count = 1 if said in ("a", "an") else int(said)
-    return count * (60 if unit.startswith("h") else 1)
+#: 1 to 60 said as words; no more is a wait it takes. (`recognise` reads "twenty five minutes" as five.)
+_ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60}
+_COUNT = lazy_compile(rf"\b(?:(?P<tens>{'|'.join(_TENS)})(?:[ -](?P<unit>{'|'.join(_ONES[:9])}))?|(?P<one>{'|'.join(sorted(_ONES, key=len, reverse=True))}))\b", re.I)
+
+
+def _digits(found: re.Match) -> str:
+    tens, unit = found.group("tens"), found.group("unit") or found.group("one")
+    return str((_TENS[tens.lower()] if tens else 0) + (_ONES.index(unit.lower()) + 1 if unit else 0))
 
 
 def _words(text: str) -> str:
-    said = re.sub(r"\bmins?\b", "minutes", " ".join(str(text or "").split()).rstrip(" .!"), flags=re.I)
-    return composer_numbers.normalise(said)
+    """`text` with its lengths of time in minutes, as the one reader (`recognise`) has them: "wait an hour" is "wait ~60"."""
+    said = _COUNT.sub(_digits, " ".join(str(text or "").split()).rstrip(" .!"))
+    if len(said) > 100:
+        return said
+    now = datetime(2026, 1, 1, 9)
+    #: What each kind of span keeps round its number: "in ten minutes" is a moment, "10 minutes before" a warning ahead.
+    for span in reversed(rec.recognise(said, now=now)):
+        if span.kind == "alert":
+            said = f"{said[:span.start]}~{span.value} before{said[span.end:]}"
+        elif span.kind in ("datetime", "duration"):
+            length = span.value - now if span.kind == "datetime" else span.value
+            said = f"{said[:span.start]}{'in ' * (span.kind == 'datetime')}~{int(length.total_seconds() // 60)}{said[span.end:]}"
+    return said
 
 
 def _patch(said: str) -> dict | None:
@@ -84,7 +100,7 @@ def _patch(said: str) -> dict | None:
         if any(p.match(said) for p in patterns):
             return dict(patch)
     if found := next((m for p in _WAITS if (m := p.match(said))), None):
-        return {"wait": _minutes(found)}
+        return {"wait": int(found.group("n"))}
     if found := next((m for p in _SCENE_ASKS if (m := p.match(said))), None):
         return {"scene": next(name for name in _SCENES if found.group(name))}
     return None
@@ -106,7 +122,7 @@ def read(text: str) -> dict | None:
 
 #: What can be said right after a sentence about it, with "it" or nothing in its place: (the words, the whole sentence).
 _NEXT = (
-    (_c(rf"(?:(?:make|have|let) it )?(?:wait|start after|come on after|after)(?: for)? {_WAIT}(?: instead)?"), "make the screensaver wait {n} {u}"),
+    (_c(rf"(?:(?:make|have|let) it )?(?:wait|start after|come on after|after)(?: for)? {_WAIT}(?: instead)?"), "make the screensaver wait ~{n}"),
     (_c(r"(?:turn|switch) it (?:back )?(?P<n>on|off)(?: again)?"), "turn the screensaver {n}"),
     (_c(rf"(?:make|change|set|switch) it (?:to |be )?(?P<n>{'|'.join(_SCENES.values())})(?: instead)?"), "set the screensaver to {n}"),
     (_c(r"(?P<n>hide|show) the time(?: on it)?"), "{n} the time on the screensaver"),
@@ -121,7 +137,7 @@ def follow(text: str, before: str) -> str | None:
     said = _words(text)
     for pattern, whole in _NEXT:
         if found := pattern.match(said):
-            return whole.format(**{k: v for k, v in found.groupdict().items() if k in ("n", "u")})
+            return whole.format(**{k: v for k, v in found.groupdict().items() if k == "n"})
     return None
 
 
@@ -131,7 +147,7 @@ def asked(value: object) -> dict | None:
     if said in ("start", "start now", "now", "run", "show"):
         return {"start": True}
     whole = {"on": "turn on the screensaver", "off": "turn off the screensaver", "true": "turn on the screensaver", "false": "turn off the screensaver"}.get(said)
-    tries = [whole] if whole else [said, f"set the screensaver to {said} minutes" if said.isdigit() else f"set the screensaver to {said}", follow(said, "start the screensaver") or ""]
+    tries = [whole] if whole else [said, f"set the screensaver to ~{said}" if said.isdigit() else f"set the screensaver to {said}", follow(said, "start the screensaver") or ""]
     return next((patch for one in tries if one and (patch := _patch(one)) and fits(patch)), None)
 
 

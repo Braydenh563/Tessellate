@@ -1,4 +1,6 @@
-"""The screensaver by a sentence (L-general-3386): start it, turn it off, make it wait, choose its scene, in Chat with
+"""Source text: only the page's own list of choices is read, since Python cannot call it; the rest is behaviour.
+
+The screensaver by a sentence (L-general-3386): start it, turn it off, make it wait, choose its scene, in Chat with
 and without a model, and through the AI's own `set_setting`. One start (`screensaver`), one record (the
 page setting `screensaver`, a patch `screensaverDo` checks again); a change is a card that waits for Confirm."""
 

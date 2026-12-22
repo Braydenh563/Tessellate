@@ -615,6 +615,11 @@ def _day_phrase(new, old) -> str:  # noqa: ANN001
     return said
 
 
+def _follow_last(raw: str, turn: dict, now: datetime) -> str | None:
+    """What only the last turn can complete: a slot it left open, or a word more about the screensaver."""
+    return _follow_slot(raw, turn, now) or screensaver_asks.follow(raw, str(turn["text"]))
+
+
 def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str] | None:
     """A spoken reference resolved against the last `FOLLOW_TURNS` turns
     (each {"text", "objects"?}, oldest first): (the sentence it stands for,
@@ -626,7 +631,7 @@ def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str
     if not turns or not raw:
         return None
     low = raw.lower().rstrip("?.")
-    slot = _follow_slot(raw, turns[-1], now) or screensaver_asks.follow(raw, str(turns[-1]["text"]))
+    slot = _follow_last(raw, turns[-1], now)
     if slot:
         return slot, "slot"
     if re.match(_AGAIN, low):

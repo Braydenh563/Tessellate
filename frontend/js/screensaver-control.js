@@ -163,7 +163,7 @@
     lock?.setAttribute("inert", "");
     shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec, { byLock: Boolean(lock) }) };
     //: Written once the line is on the page, so a screen reader hears it.
-    afterFrames(() => { hint.textContent = lock ? "Press any key to unlock" : "Press any key to go back"; });
+    afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to ${lock ? "unlock" : "go back"}`; });
     shown.quiet = setTimeout(() => layer.classList.add("is-quiet"), 8000);
     if (rec.dim) shown.dim = setTimeout(rest, rec.dim * 60000);
     letGo(); //: what was left of the press that ended the last one, or its timer would take these away

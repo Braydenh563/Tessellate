@@ -9,8 +9,11 @@
 // draws inside `afterFrames`, which a hidden window or a sleeping display never answers.
 (() => {
   const WALK_PX_S = 64; // the companion's own stride is unhurried
-  //: How long it stays between two things, by how much is to move.
-  const REST_MS = { calm: [15000, 30000], usual: [6000, 13000], lively: [3000, 6000] };
+  //: How long it stays between two things, by how much is to move: it does the place's act for `ACT_MS` at most and is at
+  //: rest for the remainder, when none of its loops run. That share is the scene's cost: walking or in an act the figure
+  //: takes 40 to 50% of a core drawn in software, at rest 4%.
+  const REST_MS = { calm: [60000, 110000], usual: [30000, 55000], lively: [10000, 18000] };
+  const ACT_MS = 7000;
   const GLINT_MS = { calm: 14000, usual: 7000, lively: 3000 };
   const AGAIN_MS = 5 * 60 * 1000; // a new arrangement of the same stars, so no star burns in
   const still = () => AvatarKit.nameMarkMotionStill();
@@ -56,9 +59,19 @@
     return box ? Math.round(Math.min(bounds.max, Math.max(bounds.min, box.left + box.width / 2 - layer.clientWidth / 2))) : null;
   }
 
+  //: Atlas's own rest, held whatever its setting is while the scene is up. Asked at each step: its file may come after the scene.
+  function resting(run) {
+    const rest = globalThis.atlasTailCalm?.rest;
+    if (!rest || run.resting) return;
+    const was = rest.shed;
+    run.resting = rest.shed = true;
+    run.ends.push(() => (rest.shed = was));
+  }
+
   //: One step of the day: walk to a prop and use it (or to a free spot), stand there a while, again.
   function step(at) {
     const { layer, figure, buddy, bounds, run, stay } = at;
+    resting(run);
     const from = Number(figure.dataset.x || 0);
     //: Two steps in three go to a prop other than the one it is at.
     const names = Object.keys(USES).filter((name) => name !== figure.dataset.use);
@@ -84,7 +97,7 @@
       if (spot === null) delete figure.dataset.use;
       else {
         figure.dataset.use = use;
-        nameMarkBuddyAct(USES[use], ms - 800);
+        nameMarkBuddyAct(USES[use], ACT_MS);
       }
       run.later("step", ms, () => step(at));
     };
@@ -101,6 +114,10 @@
     buddy?.classList.remove("nmb-away");
     const home = buddy && nameMarkBuddyVisit(figure);
     if (!home) return null;
+    //: The scene says what it does and when: the large view's own beat (an act every 2.5 to 6 seconds) is off, and between
+    //: acts it is at rest whatever "Motion at rest" says (`resting`), since this may run all night.
+    nmb.visit.staged = true;
+    clearTimeout(nmb.timer);
     //: The visit makes the lock no cover for the companion; its flag is read now, not on the next perch check.
     AvatarKit.nameMarkBuddyCoverCheck();
     //: Standing on the floor, in the stride's own pose (the large view floats it; here there is ground).

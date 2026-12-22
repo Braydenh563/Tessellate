@@ -1834,8 +1834,8 @@ def test_nothing_runs_behind_the_lock_and_an_idle_page_is_not_polled() -> None:
     life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     frame = _fn("atlasTailFrame", life)
     assert 'data-atlas-hidden' in frame and "tail.calm" in frame and "ATLAS_TAIL_CALM_MS" in frame
-    # The large view keeps the frame loop: it is the one thing on screen.
-    assert '!box.closest(".nm-viewer-figure")' in _fn("atlasTailCalm", life)
+    # The large view keeps the frame loop: it is the one thing on screen. The screensaver, which borrows it, rests.
+    assert '!box.closest(".nm-viewer-figure:not(.screensaver-figure)")' in _fn("atlasTailCalm", life)
     # At rest the tail is a held drawing swayed on the compositor (Brief 34
     # continues, step 2): its layer root's transform, nothing drawn per beat.
     assert "atlasTailRest(tail, p)" in frame and "tail.resting" in frame

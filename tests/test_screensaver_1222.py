@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = ("presses", "record", "waits", "quiet", "settings", "doors", "chat")
+PARTS = ("presses", "record", "waits", "quiet", "settings", "doors", "chat", "rest")
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -159,3 +159,11 @@ def test_chat_starts_it_and_changes_its_record(live: dict) -> None:
     assert got["starts"] and got["ended"], got
     assert got["asks"] == [True, 3, "home"] and got["wait"] == [True, 10, "home"]
     assert got["off"] == [False, 10, "home"] and got["undone"] == [True, 10, "home"]
+
+
+def test_the_companion_home_is_at_rest_between_two_things(live):
+    """It may run all night: the large view's own beat (an act every few seconds) kept a core half busy."""
+    rest = live["rest"]
+    assert rest["acts"] and rest["rests"] and not rest["acting"]
+    assert rest["writes"] < 300, rest
+    assert rest["shedAfter"] is False
