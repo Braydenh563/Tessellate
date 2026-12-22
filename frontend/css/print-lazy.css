@@ -311,6 +311,16 @@
   max-width: 100%;
 }
 
+/* A video has no picture to print: its name line stands in. */
+.print-flow .doc-video video {
+  display: none;
+}
+
+.print-flow .doc-video-name {
+  display: block;
+  font-style: italic;
+}
+
 .print-flow img {
   height: auto;
   max-height: calc((var(--print-h) - var(--print-t) - var(--print-b)) * 0.9);

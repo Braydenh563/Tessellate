@@ -73,8 +73,8 @@ def test_the_picker_offers_video_and_both_views_draw_a_player():
     assert "imageLayout.isVideo(this.src)" in js, "Live draws it"
     assert "window.imageLayout?.isVideo(imageUrl)" in js, "Read draws it"
     assert '.querySelector(".doc-video-name")' in js, "an export keeps its name"
-    print_css = (ROOT / "frontend" / "css" / "09-editor.css").read_text(encoding="utf-8")
-    assert "#doc-preview .doc-video video {\n    display: none;" in print_css
+    print_css = (ROOT / "frontend" / "css" / "print-lazy.css").read_text(encoding="utf-8")
+    assert ".print-flow .doc-video video {\n  display: none;" in print_css
 
 
 def test_a_note_card_drawn_before_the_bundle_loads_still_gets_a_player():

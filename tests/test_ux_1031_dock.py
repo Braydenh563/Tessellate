@@ -65,6 +65,7 @@ def test_a_dock_that_is_not_shown_is_not_measured():
     init = frontend_text("phone-dock-folding.js").split("function initDockFolding()", 1)[1]
     #: L-ui-modernisation-396 moved the check into the dock's resize-phase `read`, still ahead of
     #: the `offsetParent` read and of `fitDock`: a dock reporting 0 with no width is not moved.
+    #: `size` is the box's width, or its height said negative when it has none (2026-12-22).
     read = init.split("write: (width) => width && fitDockNarrower(owner, width)", 1)[0]
-    assert "if (contentRect.width || owner.clientWidth) moved = true;" in read
+    assert "if (size || owner.clientWidth) moved = true;" in read
     assert read.index("owner.clientWidth) moved") < read.index("moved && !!owner.offsetParent")

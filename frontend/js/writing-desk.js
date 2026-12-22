@@ -378,7 +378,7 @@
     const texts = found.flatMap((one) => [...(one.versions || []).map((v) => v.text), one.thoughts, one.draft]);
     if (!empty) texts.push(held.thoughts, held.draft, now.draft);
     else if (found.length) texts.push(held.draft);
-    const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() });
     const shown = empty ? held : now; // what the boxes show is no earlier version of itself
     const other = texts.filter((text) => text && text !== shown.draft && text !== shown.thoughts);
     const versions = [...(held.versions || []), ...now.versions, ...other.map((text) => ({ text, words: wordCount(text), at }))];

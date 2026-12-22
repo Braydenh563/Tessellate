@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tessellate.ai import help_chat
+
 HTML = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
@@ -41,7 +43,8 @@ def test_the_code_rows_are_phone_rows_and_code_only_where_prose_has_none():
 
 
 def test_help_says_where_the_phone_rows_are():
-    assert "first rows of the ⋯ menu" in HTML
+    #: The Guide's topic says it since the help cards were cut to four rows (2026-12-22).
+    assert "on a phone, rows of the ⋯ menu" in next(t["path"] for g in help_chat.help_listing()["groups"] for t in g["topics"] if t["id"] == "code-panel")
 
 
 def test_the_scripted_code_rows_follow_assistant_not_split_the_three():

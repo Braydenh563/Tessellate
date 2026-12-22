@@ -282,7 +282,7 @@ def test_the_document_shows_blocks_for_a_diagram_and_hands_its_edits_to_the_hist
     assert "docUndoBreak()" in pane and "docSurface().text = next" in pane and "docUndo()" in pane and "docRedo()" in pane
     assert 'ensureModule("diagramBuilder")' in pane and "diagramModel.builder.show(preview, io, text)" in pane
     # Before the preview is emptied: the pane keeps its own DOM between changes.
-    assert preview.index('docFileType().ext === "mmd"') < preview.index("preview.replaceChildren()")
+    assert preview.index("return docPreviewDiagram(preview)") < preview.index("docPreviewFill(preview")
     assert "function docDiagramPane" not in docs, "a named function is a new global name"
 
 
