@@ -38,7 +38,7 @@ const noop = () => {}, stored = {};
 const prefs = { set: (k, v) => { stored[k] = v; }, remove: (k) => { delete stored[k]; } };
 const withTitle = (content, title) => content, captureNeedsWords = noop;
 captureNeedsWords.overLimit = () => false;
-const createNoteSafely = {}, resolveCategoryChoice = async () => null, setLabel = noop;
+const createNoteSafely = {}, resolveCategoryChoice = async () => null, setLabel = noop, drawSidebar = {};
 let prefsCache = {}, modelStatus = null, answer = null, fail = null, posted = null;
 const captureDocuments = new Set();
 let captureStagedFiles = [], captureStagedImages = [], revoked = [];

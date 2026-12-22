@@ -364,7 +364,9 @@
   function announceSavedNote(saved, reminded = "", opts = {}) {
     const pending = saved.filing_state === "pending";
     const said = opts.message || (pending ? "Saved. Filing it now." : `Filed under “${saved.category}”.`);
-    toastAction(said + reminded, "Open", () => flashEntry(saved.id), { go: { open: "entry", id: saved.id } });
+    //: With no model the filing's own answer is moments away: one message, not two (L-general-4656).
+    const unsaid = pending && !opts.message && aiIsOff();
+    if (!unsaid || reminded) toastAction((unsaid ? "Saved." : said) + reminded, "Open", () => flashEntry(saved.id), { go: { open: "entry", id: saved.id } });
     //: In the list now, not when filing settles: measured, 2 to 4 s later
     //: on every tab but the dashboard when this waited on the watch.
     refreshEntries([saved.id]).then(() => flashSavedRow(saved.id)).catch(() => {});

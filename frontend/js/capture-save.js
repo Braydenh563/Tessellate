@@ -108,7 +108,7 @@ async function watchFiling(entry, { quiet = false } = {}) {
       const shown = settleCaptureStatus(status);
       if (quiet) return;
       nameMarkBuddyFiled(status, entry.id);
-      const text = filingOutcomeText(status);
+      const text = watchFiling.said(status);
       if (status.filed_by === "none" || status.filing_state === "failed") {
         //: The toast offers the same one-tap choices as the saved line, three at most (L-general-614).
         if (!shown) toastAction(text, "Choose category", () => chooseNoteCategory([entry.id], status.category), { also: filingChoices(status).slice(0, 3) });
@@ -130,6 +130,14 @@ async function watchFiling(entry, { quiet = false } = {}) {
     await refreshEntries([entry.id]);
   }
 }
+
+//: With no model, why a note waits is said once a session, not per note (L-general-4656).
+watchFiling.said = (status) => {
+  if (status.filed_by !== "none" || status.held_sensitive || !aiIsOff()) return filingOutcomeText(status);
+  const text = watchFiling.explained ? `Saved in “${status.category}”.` : filingOutcomeText(status);
+  watchFiling.explained = true;
+  return text;
+};
 
 //: **The one-tap choices for a note that waits or was filed unsurely**, one list for the saved
 //: line and the toast (L-general-614: the toast, the quick-capture card's only word, offered
@@ -365,7 +373,7 @@ async function saveEntry() {
 
   const guessed = [...$("capture-defaults").children].filter((c) => c.offsetParent).map((c) => c.value);
 
-  const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...createNoteSafely.lock?.ask() };
+  const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...(view.pinned && { pinned: true }), ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   //: Saving settles at once, so it stays words; the model's wait has the ring.
@@ -390,7 +398,6 @@ async function saveEntry() {
     const stagedUrls = await commitCaptureImages(content);
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
-    if (view.pinned) await apiJson(`/entries/${saved.id}`, { method: "PUT", body: JSON.stringify({ pinned: true }) });
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
     //: for their own filing, and the first answer used to overwrite the

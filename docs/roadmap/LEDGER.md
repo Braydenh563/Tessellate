@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 310 | 1 | 7 | 17 | 311 |
-| all | 0 | 496 | 8 | 10 | 66 | 504 |
+| general | 0 | 309 | 1 | 7 | 17 | 310 |
+| all | 0 | 495 | 8 | 10 | 66 | 503 |
 
 ## Dispatch
 
@@ -341,7 +341,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4651** `general` open, S: Confirm cards say "Nothing changes until you confirm" twice. From w-screensaver-1222.
 - [ ] **L-general-4652** `general` open, S: The shortcut recorder takes a bare letter ("a") or F5 as a shortcut without a warning. From w-screensaver-1222.
 - [ ] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix).
-- [ ] **L-general-4656** `general` open, S: With no model, each saved note raises two notices, the first a promise to file that is not kept. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:269 (steps, numbers, cause, fix).
 - [ ] **L-general-4657** `general` open, S: An empty category says no notes match your filter. From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:270 (steps, numbers, cause, fix).
 - [ ] **L-general-4658** `general` open, S: Ctrl or Shift and a press on a note selects text, not notes, until Select is on. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:271 (steps, numbers, cause, fix).
 - [ ] **L-general-4659** `general` open, S: "Open the bin" shows Pictures or Documents when that was the last Library tab. From audit2-b-gap1-1222. Evidence: high, bug; scratchpad/audit2-1222/a-gap1.md:278 (steps, numbers, cause, fix).

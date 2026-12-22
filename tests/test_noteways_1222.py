@@ -19,7 +19,7 @@ def test_a_new_note_takes_the_open_view_as_a_removable_chip():
     sidebar = script_file_text("notes-sidebar.js")
     assert "drawSidebar.viewChip = (anchor)" in sidebar and "drawSidebar.viewTaken = (anchor)" in sidebar
     for name in ("capture-card.js", "capture-save.js"):
-        assert "drawSidebar.viewTaken?.(" in script_file_text(name), name
+        assert re.search(r"drawSidebar\??\.viewTaken\?\.\(", script_file_text(name)), name
 
 
 @pytest.mark.parametrize("name", ["plan.zip", "sheet.xlsx", "tool.exe", "data.db", "noending"])
@@ -147,13 +147,23 @@ def test_enter_carries_a_note_list_on_and_a_paste_takes_the_mark():
     rule = boot[boot.index("//: note-list-keys") : boot.index("//: end note-list-keys")]
     probe = """
 const cases = [["- milk", 6], ["1. a", 4], ["- [x] done", 10], ["- milk\\n- ", 9], ["plain", 5], ["```\\n- a", 7]];
+const noteListKeys = editorDocIsCode.lists;
 console.log(JSON.stringify([
   ...cases.map(([v, p]) => noteListKeys.enter(v, p)),
   noteListKeys.paste("- [ ] ", 6, "milk\\neggs\\nbread"),
   noteListKeys.paste("", 0, "milk\\neggs"),
 ]));
 """
-    stub = "const document = { addEventListener() {} }; const EDITOR_SURFACES = {};\n"
+    stub = "const document = { addEventListener() {} }; const EDITOR_SURFACES = {}; function editorDocIsCode() {}\n"
     out = json.loads(subprocess.run(["node", "-"], input=stub + rule + probe, capture_output=True, text=True, check=True).stdout)
     assert [c and c["text"] for c in out] == ["\n- ", "\n2. ", "\n- [ ] ", "", None, None, "milk\n- [ ] eggs\n- [ ] bread", None]
     assert out[3]["from"] == 7
+
+
+def test_with_no_model_a_save_says_one_thing():
+    """L-general-4656: no "Filing it now" first, and the why once per session."""
+    note = (ROOT / "frontend/js/quick-note.js").read_text(encoding="utf-8")
+    assert "const unsaid = pending && !opts.message && aiIsOff();" in note
+    save = (ROOT / "frontend/js/capture-save.js").read_text(encoding="utf-8")
+    assert "const text = watchFiling.said(status);" in save
+    assert "watchFiling.explained = true;" in save

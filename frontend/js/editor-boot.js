@@ -53,34 +53,34 @@ const EDITOR_SURFACES = {
 //: note-list-keys
 //: Enter carries a list on in a note's plain box, an empty item ends it, and a pasted list takes the mark it lands on
 //: (L-general-4655, 4642). The document editor's engine does this itself; these boxes are textareas.
-const noteListKeys = (() => {
-  const MARK = /^([ \t]*)(?:([-*+])[ \t]+(\[[ xX]\](?:[ \t]+|$))?|(\d{1,3})([.)])[ \t]+)/;
-  //: The list line the caret is on, past its mark and outside a code fence.
-  const at = (value, pos) => {
-    const from = value.lastIndexOf("\n", pos - 1) + 1;
-    const mark = MARK.exec(value.slice(from, pos));
-    return mark && (value.slice(0, from).match(/^```/gm) || []).length % 2 === 0 ? { from, mark } : null;
-  };
-  const next = ([, indent, bullet, box, number, dot], n = 1) =>
-    bullet ? `${indent}${bullet} ${box ? "[ ] " : ""}` : `${indent}${Number(number) + n}${dot} `;
-  return {
-    enter(value, pos) {
-      const here = at(value, pos);
-      if (!here) return null;
-      const end = value.indexOf("\n", pos);
-      const empty = !value.slice(here.from + here.mark[0].length, end < 0 ? value.length : end).trim();
-      return empty ? { from: here.from, to: pos, text: "" } : { from: pos, to: pos, text: `\n${next(here.mark)}` };
-    },
-    paste(value, pos, text) {
-      const here = at(value, pos);
-      const lines = text.split(/\r?\n/).filter((line) => line.trim());
-      if (!here || lines.length < 2) return null;
-      const out = lines.map((line, i) => (i ? next(here.mark, i) : "") + line.replace(MARK, "").trimStart());
-      return { from: pos, to: pos, text: out.join("\n") };
-    },
-  };
-})();
 (() => {
+  const noteListKeys = (() => {
+    const MARK = /^([ \t]*)(?:([-*+])[ \t]+(\[[ xX]\](?:[ \t]+|$))?|(\d{1,3})([.)])[ \t]+)/;
+    //: The list line the caret is on, past its mark and outside a code fence.
+    const at = (value, pos) => {
+      const from = value.lastIndexOf("\n", pos - 1) + 1;
+      const mark = MARK.exec(value.slice(from, pos));
+      return mark && (value.slice(0, from).match(/^```/gm) || []).length % 2 === 0 ? { from, mark } : null;
+    };
+    const next = ([, indent, bullet, box, number, dot], n = 1) =>
+      bullet ? `${indent}${bullet} ${box ? "[ ] " : ""}` : `${indent}${Number(number) + n}${dot} `;
+    return {
+      enter(value, pos) {
+        const here = at(value, pos);
+        if (!here) return null;
+        const end = value.indexOf("\n", pos);
+        const empty = !value.slice(here.from + here.mark[0].length, end < 0 ? value.length : end).trim();
+        return empty ? { from: here.from, to: pos, text: "" } : { from: pos, to: pos, text: `\n${next(here.mark)}` };
+      },
+      paste(value, pos, text) {
+        const here = at(value, pos);
+        const lines = text.split(/\r?\n/).filter((line) => line.trim());
+        if (!here || lines.length < 2) return null;
+        const out = lines.map((line, i) => (i ? next(here.mark, i) : "") + line.replace(MARK, "").trimStart());
+        return { from: pos, to: pos, text: out.join("\n") };
+      },
+    };
+  })();
   const change = (event, box, make) => {
     if (event.defaultPrevented || EDITOR_SURFACES[box?.id] !== "note" || box.selectionStart !== box.selectionEnd) return;
     const made = make(box.value, box.selectionStart);
@@ -109,6 +109,7 @@ const noteListKeys = (() => {
     const box = el.tagName === "TEXTAREA" ? el : typeof noteSurfaceFor === "function" ? noteSurfaceFor(el) : null;
     change(event, box, (value, pos) => noteListKeys.paste(value, pos, event.clipboardData?.getData("text/plain") || ""));
   }, true);
+  editorDocIsCode.lists = noteListKeys;
 })();
 //: end note-list-keys
 

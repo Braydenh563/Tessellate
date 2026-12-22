@@ -38,6 +38,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Search and the Notes filter read `on:`, `created:` and `date:`, and an unknown filter word says so.
 - Ctrl+K finds bold, move to another space, share, copy link and groups.
 - Enter carries a list on in a note, and a list pasted into a to-do becomes a list of to-dos.
+- With no AI model a saved note raises one notice, and the reason it waits is said once a session.
 - Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
 - Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
 - Notes: a file no note takes is said when it is chosen, with "Keep in Library".

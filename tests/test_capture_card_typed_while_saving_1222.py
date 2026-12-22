@@ -47,7 +47,7 @@ const document = { activeElement: null, body: { name: "page" }, querySelectorAll
 const inCard = { name: "card" }, elsewhere = { name: "search" };
 const captureCard = { mode: "note", colour: null, due: null, pictures: [], files: [], made: null, settle: noop, lockSync: noop, lockAsk: () => ({}),
   root: { hidden: false, dataset: {}, contains: (el) => el === inCard },
-  host: { classList: { remove: noop }, querySelector: () => ({ focus: () => focused.push("bar") }) } };
+  host: { closest: () => null, classList: { remove: noop }, querySelector: () => ({ focus: () => focused.push("bar") }) } };
 const CAPTURE_DRAFT_KEY = "captureCardDraft", CAPTURE_TASK_LINE = /^\\s*(?:[-*+]\\s+(?:\\[[ xX]\\]\\s+)?)?/;
 const captureNeedsWords = { overLimit: () => false }, captureDraftCue = noop, captureCardStatus = noop, focusCaptureCard = () => focused.push("card");
 const withTitle = (words, title) => (title ? `# ${title}\\n\\n${words}` : words), ensureModule = async () => true, announceSavedNote = noop, toast = noop;

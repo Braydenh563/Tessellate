@@ -470,16 +470,6 @@ function noteQueryIsEmpty(query) {
   );
 }
 
-//: Days compared as YYYY-MM-DD in local time, the date the card shows.
-function matchesDay(query, createdAt) {
-  const made = createdAt ? new Date(createdAt) : null;
-  if (!made || Number.isNaN(made.getTime())) return false;
-  const day = `${made.getFullYear()}-${String(made.getMonth() + 1).padStart(2, "0")}-${String(made.getDate()).padStart(2, "0")}`;
-  if (query.before && !(day < query.before)) return false;
-  if (query.after && !(day > query.after)) return false;
-  return !query.on || (day >= query.on.first && day <= query.on.last);
-}
-
 function matchesTagCount(tagCount, n) {
   switch (tagCount.op) {
     case "<":
@@ -494,6 +484,17 @@ function matchesTagCount(tagCount, n) {
       return n === tagCount.n;
   }
 }
+
+//: Days compared as YYYY-MM-DD in local time, the date the card shows.
+parseNoteQuery.made = (query, createdAt) => {
+  const made = createdAt ? new Date(createdAt) : null;
+  if (!made || Number.isNaN(made.getTime())) return false;
+  const day = `${made.getFullYear()}-${String(made.getMonth() + 1).padStart(2, "0")}-${String(made.getDate()).padStart(2, "0")}`;
+  if (query.before && !(day < query.before)) return false;
+  if (query.after && !(day > query.after)) return false;
+  return !query.on || (day >= query.on.first && day <= query.on.last);
+};
+
 
 //: True while the list on screen is the engine's answer to the box (the
 //: Semantic toggle is on and its results were loaded for this very text).
@@ -535,7 +536,7 @@ function matchesSearch(entry) {
     const title = foldText(noteSortName(entry));
     if (!query.titles.every((t) => title.includes(t))) return false;
   }
-  if ((query.before || query.after || query.on) && !matchesDay(query, entry.created_at)) return false;
+  if ((query.before || query.after || query.on) && !parseNoteQuery.made(query, entry.created_at)) return false;
   if (query.categories.length && !query.categories.some((c) => category.includes(c))) {
     return false;
   }
