@@ -229,7 +229,7 @@ async function seen(out) {
   out.date = await page.isVisible('#screensaver-preview .screensaver-date');
   out.wait = await page.$eval('#screensaver-wait', (el) => [el.getAttribute('aria-label'), el.labels[0].textContent, (el.getAttribute('aria-describedby') || '').split(' ').map((id) => document.getElementById(id)?.textContent.trim())]);
   const help = () => page.$eval('#screensaver-help', (el) => el.textContent.replace(/\s+/g, ' '));
-  out.help = (await help()).includes(`with ${await page.evaluate(() => shortcutHint('screensaver'))},`);
+  out.help = (await help()).includes(`now with ${await page.evaluate(() => shortcutHint('screensaver'))}`);
   await page.evaluate(() => screensaverDo('set', { on: true, wait: 7 })); await wait(page, 200);
   out.waits = [];
   for (const typed of ['0', '999', '']) {

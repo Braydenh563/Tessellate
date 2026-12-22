@@ -12,6 +12,7 @@ from datetime import datetime
 import pytest
 
 from tessellate.ai import app_acts, commands, reading, screensaver_asks
+from tessellate.ai.help_topics_more import TOPIC_META
 from tests._app_js import app_js_text
 from tests.test_setting_asks_l797 import _ask, _step
 
@@ -171,4 +172,6 @@ def test_a_plain_way_to_ask_is_not_answered_with_a_description(client, said, sur
 
 def test_help_does_not_promise_keys_that_were_changed(client):
     body = client.post("/help/ask", json={"question": "how do i start the screensaver?"}).json()["content"]
-    assert "unless you chose other keys" in body
+    #: The help reads the binding now, so it can name the key: the one the registry holds, never one typed in the step.
+    assert "{keys:screensaver}" in "".join(dict.__getitem__(TOPIC_META["screensaver"], "steps"))
+    assert "{keys:" not in body and "from anywhere" in body
