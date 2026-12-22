@@ -589,34 +589,37 @@ body.scroll-top-visible .library-view-section {
   padding-bottom: var(--scroll-top-clearance);
 }
 
-/* A tab's panel reaches the foot of the window however little is in it, and an
-   empty state sits in the middle of that room (owner 2026-12-22: "half screened
-   when empty"; the panels were 276 to 311px of 476). */
+/* A tab's panel reaches the foot of the window however little is in it (owner 2026-12-22: "half screened
+   when empty"; the panels were 276 to 311px of 476). Only the height: what is in a panel keeps the layout it
+   has, a file beside its list or a row of cards. */
 .library-view-section > section.card,
 #wb-boards-landing > section.card {
-  display: flex;
-  flex-direction: column;
   box-sizing: border-box;
   min-height: 100%;
+  align-content: start;
 }
 
-.library-view-section > section.card > *,
-#wb-boards-landing > section.card > * {
-  flex: none;
-}
-
-.library-view-section > section.card > .empty-state,
-#wb-boards-landing > section.card > .empty-state,
-.recordings-empty,
-.contacts-empty {
-  margin-block: auto;
-}
-
-/* These two draw theirs as the list's one row. */
-.library-view-section > section.card > :is(.recordings-list, .contacts-list) {
+/* With nothing in it, its empty state sits in the middle of that room. */
+:is(.library-view-section, #wb-boards-landing) > section.card:has(> .empty-state:not(.hidden), .recordings-empty, .contacts-empty) {
   display: flex;
-  flex: 1 0 auto;
   flex-direction: column;
+
+  & > * {
+    flex: none;
+  }
+
+  & > .empty-state,
+  & .recordings-empty,
+  & .contacts-empty {
+    margin-block: auto;
+  }
+
+  /* These two draw theirs as the list's one row. */
+  & > :is(.recordings-list, .contacts-list) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
 }
 
 /* The ring room (08-consistency.css) is padding with the same negative
@@ -9130,7 +9133,7 @@ body.printing-doc #doc-preview p,
   height: var(--space-6);
   border-top-left-radius: var(--radius-sm);
   background: linear-gradient(to top left, var(--wb-board-bg) 50%, color-mix(in srgb, var(--wb-paper) 78%, black) 50%);
-  box-shadow: var(--shadow-hair-up);
+  box-shadow: -1px -1px 2px rgb(0 0 0 / 0.12);
   pointer-events: none;
 }
 

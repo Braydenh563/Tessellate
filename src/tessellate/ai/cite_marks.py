@@ -29,7 +29,7 @@ _PARTIAL = re.compile(r"[ \t]?[\[(](?:S\d{0,3})?$")
 _UNCLOSED = re.compile(r"[ \t]?[\[(]S\d{0,3}")
 #: A model's own "[1]" or "[1, 2]" after a word: the app puts its own numbers in, and one it made up names
 #: nothing. Not a link's text, an index in code (`rows[1]`) or a line that is the list of sources itself.
-_NUMBERS = re.compile(r"(?<=\S)[ \t]+(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])|(?<=[.!?,;])(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])")
+_NUMBERS = re.compile(r"(?<=\S)[ \t]+(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])|(?:(?<=[,;])|" + SENTENCE_END + r")(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])")
 _CODE = re.compile(r"(```.*?(?:```|\Z)|`[^`\n]*`)", re.S)
 #: The answer's words before a mark, kept to find its sentence afterwards.
 TAIL_CHARS = 48

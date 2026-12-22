@@ -16,7 +16,9 @@
   function dateFieldKeydown(event, panel, opener, isTime, render) {
     if (event.key === "Escape") { opener.focus(); return; }
     //: Tab off either end goes back to the field's face; the panel is drawn on the page, so the body came next.
+    //: A month on the page itself (beside the Reminders list) has no face to go back to: Tab goes on through the page.
     if (event.key === "Tab") {
+      if (!opener) return;
       const stops = [...panel.querySelectorAll("input, button")].filter((el) => !el.disabled && el.tabIndex >= 0);
       if (event.target !== stops.at(event.shiftKey ? 0 : -1)) return;
       event.preventDefault();

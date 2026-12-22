@@ -47,7 +47,8 @@ def test_documents_and_reminders_are_named(session):
     session.commit()
     assert tools.confirm_label("edit_document", {"document_id": document.id}, session) == "Change the document “Site plan”"
     assert tools.confirm_label("delete_document", {"document_id": document.id}, session) == "Delete the document “Site plan”"
-    assert tools.confirm_label("delete_reminder", {"reminder_id": reminder.id}, session) == "Cancel the reminder “Call the plumber”"
+    #: "Remove", never "Cancel" on a card whose other button is Cancel (d75a90798f).
+    assert tools.confirm_label("delete_reminder", {"reminder_id": reminder.id}, session) == "Remove the reminder “Call the plumber”"
     assert tools.confirm_label("complete_reminder", {"reminder_id": reminder.id}, session) == "Mark the reminder “Call the plumber” done"
 
 

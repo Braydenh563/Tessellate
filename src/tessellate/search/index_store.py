@@ -98,14 +98,18 @@ _TRIGGERS = (
 SECURE_DELETE_FROM = (3, 46, 1)
 
 
+def _secure(connection, table: str) -> bool:  # noqa: ANN001
+    row = _run(connection, f"SELECT v FROM {table}_config WHERE k = 'secure-delete'").fetchone()  # noqa: S608  # a fixed name
+    return bool(row and row[0])
+
+
 def secure_delete(connection, table: str) -> None:  # noqa: ANN001
     """Have FTS5 take a deleted row's words out as it goes, not leave them behind a marker for a
     later merge (SEC-03). An SQLite that cannot do it safely keeps the merge alone, and an index it
-    was on for there is filled again."""
-    safe = sqlite3.sqlite_version_info >= SECURE_DELETE_FROM
-    found = _run(connection, f"SELECT v FROM {table}_config WHERE k = 'secure-delete'").fetchone()  # noqa: S608  # a fixed name
-    was_on = bool(found and found[0])
-    if safe or was_on:
+    was on for there is filled again. Written only when it changes: each write moves the index's own
+    counter, so a restored notebook would differ from its backup on every start."""
+    safe, was_on = sqlite3.sqlite_version_info >= SECURE_DELETE_FROM, _secure(connection, table)
+    if safe != was_on:
         _run(connection, f"INSERT INTO {table} ({table}, rank) VALUES ('secure-delete', {int(safe)})")  # noqa: S608  # a fixed name
     if was_on and not safe:
         _fill(connection, table)

@@ -132,10 +132,15 @@ def _how_to_unsaid(asked: str, result: dict, notes: list[dict]) -> bool:
     return not re.search(rf"\b{re.escape(found.group(1).lower())}", _shown_text(result, notes))
 
 
+def phone_only(asked: str) -> bool:
+    """A phone assistant's verb with no act here; "call Genevieve Gen" is a nickname (`nickname_words`), no call."""
+    return bool(NOT_AN_ACT.match(asked)) and not act_registry.names_a_nickname(asked)
+
+
 def kind(question: str, result: dict, notes: list[dict]) -> str:
     """"act", "world" or "" for an answer that stays as it was."""
     asked = " ".join((question or "").split()).strip(" ?.!")
-    if NOT_AN_ACT.match(asked):
+    if phone_only(asked):
         return "act"
     if ("phrase", "utility_weather") in (result.get("parts") or []) or result.get("text") == PHRASES["utility_weather"]:
         return "world"

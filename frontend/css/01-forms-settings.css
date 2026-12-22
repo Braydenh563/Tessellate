@@ -2335,7 +2335,7 @@ button:not(.ghost) > .spinner {
   & #lock-title {
     margin: 0;
     font-size: var(--text-h1);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 34px;
   }
   & #lock-message {
@@ -2345,6 +2345,10 @@ button:not(.ghost) > .spinner {
   }
   & input {
     border-color: var(--muted);
+  }
+  /* Clear of the focus ring, which all but touched Unlock (owner's screenshot, 2026-12-22). */
+  & .lock-password-wrap {
+    margin-block-end: var(--space-5);
   }
 }
 .lock-card #lock-error:empty {

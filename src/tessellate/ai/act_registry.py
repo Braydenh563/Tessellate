@@ -698,3 +698,10 @@ def act_topic(intent: str) -> dict:
 
 #: Said when a reminder is asked for with no words and no time; the reply that follows is read as both.
 ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
+
+
+def names_a_nickname(text: str) -> bool:
+    """"call Genevieve Gen" gives a nickname (`nickname_words`), though it opens on a phone assistant's verb."""
+    from tessellate.ai import nickname_words  # it reads the notebook's tables: not part of the composer's cold import
+
+    return nickname_words.read(text) is not None

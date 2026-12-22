@@ -24,6 +24,8 @@ JS = ROOT / "frontend" / "js"
 STUBS = (
     "const wbFmtState = {}; const WB_TEXT_LOOK_KEYS = { shape: [] }, WB_SKETCH_RESET_KEYS = [];"
     "const onSurface = () => {}; const wbFmtApply = () => {}; const wbFmtSketch = (e) => e;"
+    # renderMarkdown hands a body's @names to editor-boot.js; these words hold none (test_mention_menu_1222.py is its test).
+    "globalThis.drawMentions = () => {};"
 )
 
 
