@@ -14,10 +14,11 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Document, MediaUpload
+from tessellate.core.database import Bookmark, Category, Document, MediaUpload
 from tessellate.entry.manager import category_label, get_or_create_category, tags_from_json
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import Invalid
+from tessellate.repo.bookmarks import clean_tags, tag_list
 
 MODELS = {"document": Document, "media": MediaUpload}
 #: How many properties one row may hold, and how long a name and a value may be.
@@ -142,3 +143,39 @@ def restore(session: Session, kind: str, items: list[dict]) -> list[dict]:
         row.properties = json.dumps(props, ensure_ascii=False)
     session.flush()
     return before
+
+
+def _tag_rows(session: Session, kind: str) -> list:
+    model = Bookmark if kind == "bookmark" else _model(kind)
+    return list(session.scalars(select(model).where(model.tags.not_in(("", "[]")))))
+
+
+def _tags(row) -> list[str]:  # noqa: ANN001
+    return tag_list(row.tags) if isinstance(row, Bookmark) else tags_from_json(row.tags)
+
+
+def _write_tags(row, tags: list[str]) -> None:  # noqa: ANN001
+    row.tags = clean_tags(tags) if isinstance(row, Bookmark) else json.dumps(normalise_tags(tags, split=False), ensure_ascii=False)
+
+
+def retag_everywhere(session: Session, olds: list[str], new: str = "") -> dict[str, dict[int, list[str]]]:
+    """`repo/tags.py`'s rename and remove (`new` empty) on the documents, files and bookmarks: a tag is one
+    name wherever it is, and it used to stay behind on these. Answers each changed row's tags from before, by kind."""
+    gone, held = {t.casefold() for t in olds}, {}
+    for kind in (*MODELS, "bookmark"):
+        for row in _tag_rows(session, kind):
+            tags = _tags(row)
+            if any(t.casefold() in gone for t in tags):
+                held.setdefault(kind, {})[row.id] = tags
+                _write_tags(row, [t for t in tags if t.casefold() not in gone] + ([new] if new else []))
+    session.flush()
+    return held
+
+
+def restore_tags(session: Session, held: dict[str, dict[int, list[str]]]) -> None:
+    """The undo of `retag_everywhere`; a row gone since is passed over."""
+    for kind, rows in held.items():
+        model = Bookmark if kind == "bookmark" else _model(kind)
+        for row in session.scalars(select(model).where(model.id.in_(rows))):
+            _write_tags(row, rows[row.id])
+    session.flush()

@@ -66,6 +66,11 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
     ]
 
 
+#: `[[board:12|Plan]]`, what the board picker writes: one board by its id, so a renamed board keeps the link.
+#: Only the browser read it, so a board named that way had no backlink and no line in the graph.
+_BOARD_REF = re.compile(r"board:(\d{1,18})")
+
+
 def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:
     """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
 
@@ -77,6 +82,9 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     wanted = wiki_target(name).lower()
     if not wanted:
         return None
+    if board := _BOARD_REF.fullmatch(wanted):
+        found = session.get(Entry, int(board[1]))
+        return found if found and found.is_board and found.is_deleted == deleted and not found.is_private else None
     for entry in vault_matches(session, wanted, deleted):
         return entry
     #: **A note that opens with a heading is named by the heading** (INBOX

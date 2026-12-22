@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from tessellate.core.database import Category, EmbeddingRecord, Entry, EntryCategory
+from tessellate.core.database import Category, Document, EmbeddingRecord, Entry, EntryCategory, MediaUpload
 from tessellate.entry.cleantext import is_blank, name_key
 from tessellate.entry.manager import BROKEN_BAR, UNCATEGORISED, category_label, category_space, get_or_create_category, log_action, note_filter
 from tessellate.repo import memberships
@@ -161,15 +161,21 @@ def delete_category(session: Session, category_id: int) -> dict:
     fallback = get_or_create_category(
         session, UNCATEGORISED, workspace_id=category_space(session, category.workspace_id)
     )
-    moved = _reassign(session, category.id, fallback.id)
+    moved = _reassign(session, category.id, fallback.id, filed=False)
     log_action(session, "deleted", "category", category.id, category.name)
     session.delete(category)
     session.commit()
     return {"deleted": True, "moved": moved}
 
 
-def _reassign(session: Session, from_id: int, to_id: int) -> int:
-    """Point every entry in one category at another. Returns how many moved."""
+def _reassign(session: Session, from_id: int, to_id: int, filed: bool = True) -> int:
+    """Point every entry in one category at another. Returns how many moved.
+
+    Its documents and files go too, or with `filed` False (the category is deleted) are in none, which is
+    what an unfiled one is: left naming the row, they refused the whole delete or merge (a foreign key)."""
+    for model in (Document, MediaUpload):
+        for row in session.scalars(select(model).where(model.category_id == from_id)):
+            row.category_id = to_id if filed else None
     entries = list(session.scalars(select(Entry).where(Entry.category_id == from_id)))
     for entry in entries:
         entry.category_id = to_id

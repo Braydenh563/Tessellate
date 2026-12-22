@@ -14,7 +14,7 @@ from __future__ import annotations
 from sqlalchemy import Row, func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import Category, Document, Entry, MediaUpload
 
 
 def find(session: Session, category_id: int) -> Category | None:
@@ -81,6 +81,13 @@ def note_ids_in(session: Session, category_id: int) -> list[int]:
     """Every note filed in the category, binned ones included (a merge names
     them all for its undo)."""
     return list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))
+
+
+def library_ids_in(session: Session, category_id: int) -> dict[str, list[int]]:
+    """The documents and files filed in the category, by kind, for the same undo."""
+    kinds = {"document": Document, "media": MediaUpload}
+    found = {kind: list(session.scalars(select(m.id).where(m.category_id == category_id))) for kind, m in kinds.items()}
+    return {kind: ids for kind, ids in found.items() if ids}
 
 
 def live_notes(session: Session, entry_ids: list[int]) -> list[Entry]:

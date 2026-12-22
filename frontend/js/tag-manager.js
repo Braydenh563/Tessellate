@@ -71,24 +71,26 @@
       toast(error.message, true);
       return null;
     }
-    if (!result.changed) {
+    if (!result.changed && !result.also) {
       toast("Nothing needed changing.");
       return result;
     }
-    let before = result.before;
+    let { before, library } = result;
     await refreshAfterTagEdit();
     if (moves) retargetTagFilter(moves);
     const undo = async () => {
-      await apiJson("/tags/restore", { method: "POST", body: JSON.stringify({ notes: before }) });
+      await apiJson("/tags/restore", { method: "POST", body: JSON.stringify({ notes: before, library }) });
       await refreshAfterTagEdit();
     };
     const redo = async () => {
       const again = await apiJson(path, { method: "POST", body: JSON.stringify(body) });
-      before = again.before;
+      ({ before, library } = again);
       await refreshAfterTagEdit();
     };
     const action = pushUndo(message, undo, redo);
-    toastAction(`${message} (${tagNotesWord(result.changed)}).`, "Undo", async () => {
+    //: Documents, files and saved links wear the same tags and follow (`also`).
+    const also = result.also ? ` and ${nounCount(result.also, "item")} in the Library` : "";
+    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).`, "Undo", async () => {
       settleUndoFromToast(action);
       await undo();
     });
