@@ -71,6 +71,7 @@ _UNSEEN, _RARE_FROM = 16.0, 40.0
 _MANY = frozenset(("many", "few", "these", "those", "several", "both"))
 _OF_MANY = frozenset(("are", "were"))
 _ONE_OF_MANY = 3.5
+_LONGEST = 30
 _SMALL_HALVES = frozenset(("a", "i"))
 #: A line longer than this is a passage, not a question typed in a hurry: its words are read one at a time.
 MAX_WORDS = 40
@@ -211,7 +212,10 @@ def _gap(word: str, i: int) -> float:
 
 @lru_cache(maxsize=8192)
 def _one_slip(word: str) -> tuple[tuple[str, float], ...]:
-    """Every string one slip from `word`, with what that slip costs; most are no word."""
+    """Every string one slip from `word`, with what that slip costs; most are no word. None for a run of letters longer
+    than any word, whose slips would be as many as its letters and each as long."""
+    if len(word) > _LONGEST:
+        return ()
     out: dict[str, float] = {}
 
     def add(made: str, cost: float) -> None:
@@ -475,6 +479,9 @@ def _ways(tokens: list[str], cores: list[str], book: _Notebook, slang) -> list[l
 def _of_letters(core: str, word: str, beside: tuple[str, str], book: _Notebook, inside: bool, few: bool) -> list[tuple[tuple[str, ...], float]]:
     """The readings of `core`, by how it is cased: two words run together at a capital, a name, or a word."""
     before, after = beside
+    #: Typed twice, it was meant once: "the the" is not "them the".
+    if word in beside:
+        return [((word,), 0.0)]
     if two := _joined(core, before, book):
         return [((word,), _UNREAD), (two, 0.0)]
     if len(core) > 1 and not core[1:].islower():

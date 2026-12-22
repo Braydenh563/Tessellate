@@ -660,8 +660,10 @@ def slips_only(text: str, known=frozenset()) -> str:  # noqa: ANN001
 
 
 def put_right(text: str, known=frozenset(), fixed: list | None = None) -> str:  # noqa: ANN001
-    """`repair` of the slips alone, run-together words split: a word spelled out ("uni", "tmrw") stays as typed."""
+    """`repair` of the slips alone, run-together words split: a word spelled out ("uni", "tmrw") stays as typed, and so
+    does a hello drawn out ("heyy"), which is answered as warmly."""
     spoken = {w for w in (t.lower().strip("?.,!") for t in text.split()) if w in SLANG and (" " in SLANG[w] or distance(w, SLANG[w]) > 1.0)}
+    spoken |= {w for w in (t.lower().strip("?.,!") for t in text.split()) if w[-2:-1] == w[-1:] and SOCIAL.get(w[:-1]) == SOCIAL["hey"]}
     return repair(tidy(text), known=frozenset(known) | spoken, fixed=fixed)
 
 
@@ -988,8 +990,8 @@ def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=
 
 def _may_be_a_command(core: str, at: int) -> bool:
     """Whether a slip of a command's word is looked for in the word at `at`. Two letters are near many words, so only
-    the first of a line is read ("ad bread to my list")."""
-    return core.isalpha() and len(core) >= (3 if at else 2) and core.lower() not in _HOW_MANY and not (at and core[0].isupper())
+    the first of a line is read, when nobody writes it ("ad bread to my list", not "no need to")."""
+    return core.isalpha() and len(core) >= (3 if at or line_reading.written(core.lower()) else 2) and core.lower() not in _HOW_MANY and not (at and core[0].isupper())
 
 
 def _one_slip_from(low: str, pool) -> list[str]:  # noqa: ANN001

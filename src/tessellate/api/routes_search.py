@@ -284,12 +284,24 @@ def _ids_of(session: Session, q: str, near: bool) -> dict:
     return {"query": q, "ids": literal.match_ids(session, read) if read else ids, "read": read}
 
 
+def _as_notes_say(session: Session, typed: list[str], near: list[str], read: list[str]) -> str:
+    """`read`, word for word, with the note's word `near` for one no note holds: "lisst" is a note's "lists", not "list"."""
+    from tessellate.search import search_manager
+
+    if not len(typed) == len(near) == len(read):
+        return " ".join(read)
+    apart = [w.lower() for t, n, w in zip(typed, near, read, strict=True) if n not in (t, w)]
+    held = search_manager.nearest_words(session, apart)
+    return " ".join(n if w.lower() in apart and held.get(w.lower()) != w.lower() else w for w, n in zip(read, near, strict=True))
+
+
 def _near_name(session: Session, q: str) -> str:
     """`q`, a name typed at an "@", a "[[" or a note picker, with its slips put right, or "" when it stands: the
     reading the composer and the search box have (`typed_line`), so no menu keeps a speller of its own."""
     if not all(map(_PLAIN_WORD.fullmatch, q.split())):
         return ""
     read = _corrected_query(session, typed_line.read(q, session).line)
+    read = _as_notes_say(session, q.split(), _corrected_query(session, q).split(), read.split())
     return "" if read.lower() == q.lower() else read
 
 

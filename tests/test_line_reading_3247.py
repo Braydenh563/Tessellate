@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._clock import cpu_now
 from tessellate.ai import line_reading, question_noise
 
 CLEAN = json.loads((Path(__file__).parent / "fixtures" / "clean_lines_3247.json").read_text(encoding="utf-8"))
@@ -99,3 +100,16 @@ def test_a_first_name_nobody_told_it_is_never_respelt(name):
 @pytest.mark.parametrize("line", ["qzxv wplk", "fghj wrtp", "wplk qzxv brmft"])
 def test_letters_beside_letters_are_read_as_nothing(line):
     assert question_noise.repair(line) == line
+
+
+@pytest.mark.parametrize("line", ["we met the the supplier", "heyy", "no need to set a reminder"])
+def test_a_word_typed_twice_and_a_hello_drawn_out_stand(line):
+    """"the the" became "them the", and "heyy" was answered as a plain "hey"."""
+    assert question_noise.put_right(line) == line
+    assert question_noise.put_right("whatt did I write last week") == "what did I write last week"
+
+
+def test_a_run_of_letters_longer_than_any_word_costs_nothing():
+    a = cpu_now()
+    question_noise.repair("a" * 10_000 + " or b which one")
+    assert cpu_now() - a < 1.0
