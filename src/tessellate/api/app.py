@@ -44,6 +44,7 @@ from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
     afterunlock,
     backup,
+    clock_sight,
     concurrency,
     daily_backup,
     deadline,
@@ -563,6 +564,8 @@ def _purge_expired_bin_entries() -> None:
         try:
             config = deps.get_config()
             days = int(config.get_preference("recycle_bin_days", 30))
+            if not clock_sight.believable(session):
+                return
             with events.acting_as("system:recycle-bin"):
                 manager_purge.purge_expired_deleted(session, days, uploads_dir=config.uploads_dir)
                 # The bin's documents and reminders, on the same rule.
@@ -600,6 +603,8 @@ def _compact_event_log() -> None:
             days = int(
                 config.get_preference("event_log_days", events.COMPACT_AFTER_DAYS)
             )
+            if not clock_sight.believable(session):
+                return
             summary = events.compact(session, older_than_days=days)
             if summary["events"]:
                 # Worth a line: this is the one background job that makes a

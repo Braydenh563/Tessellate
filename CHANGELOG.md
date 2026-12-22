@@ -3,6 +3,8 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Recycle bin, older versions and old chats: a start with the computer's clock years ahead clears none of them; they went for good. After a long time away the bin is cleared a day later.
+- Reminders: a repeating reminder keeps its hour when the clocks change for daylight saving; it moved an hour.
 - Saving: on a full disk an edit is refused with the reason; it could be answered as saved while the old text stayed.
 - Starting: a full disk, a folder that cannot be written or a notebook file held by another program is said in one sentence with what to do (the app stopped with a traceback, on Windows with no window at all); a file held for a moment is waited for.
 - Saving: when the notebook's drive drops out or turns read-only, the refusal says so and that earlier work is safe.

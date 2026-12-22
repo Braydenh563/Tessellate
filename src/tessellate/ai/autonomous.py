@@ -46,7 +46,7 @@ from datetime import timedelta
 from sqlalchemy import select, text
 
 from tessellate.ai.lazy import LazyModule
-from tessellate.core import deps, events, jobruns
+from tessellate.core import clock_sight, deps, events, jobruns
 from tessellate.core.database import Conversation, utcnow
 
 logger = logging.getLogger("tessellate.autonomous")
@@ -814,6 +814,8 @@ def purge_old_conversations() -> int:
         # filter would scope the purge to whichever space happened to be
         # active, and the others would grow forever regardless of the setting.
         session.info["workspace_id"] = "all"
+        if not clock_sight.believable(session):
+            return 0
         stale = list(
             session.scalars(
                 select(Conversation).where(
