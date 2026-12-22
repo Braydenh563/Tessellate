@@ -15,7 +15,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 PAD = ROOT / "frontend" / "js" / "sketch-pad.js"
 LIB = ROOT / "frontend" / "vendor" / "perfect-freehand" / "perfect-freehand.min.js"
-MEDIA = (ROOT / "frontend" / "js" / "media.js").read_text(encoding="utf-8")
+LAZY = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+HOST = (ROOT / "frontend" / "js" / "sketch-host.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -58,7 +59,8 @@ def test_the_pad_never_names_the_library_and_the_host_loads_it_lazily():
     pad = PAD.read_text(encoding="utf-8")
     assert "perfectFreehand" not in pad
     assert "getStroke" in pad
-    assert "/vendor/perfect-freehand/perfect-freehand.min.js" in MEDIA
-    assert "host.getStroke = window.perfectFreehand.getStroke" in MEDIA
+    bundle = LAZY[LAZY.index("  sketchPad: [") :]
+    assert "/vendor/perfect-freehand/perfect-freehand.min.js" in bundle[: bundle.index("]")]
+    assert "getStroke: window.perfectFreehand?.getStroke" in HOST
     boot = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "perfect-freehand" not in boot

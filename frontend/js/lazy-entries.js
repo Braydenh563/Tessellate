@@ -283,9 +283,20 @@ Object.assign(LAZY_MODULES, {
   boardInk: [
     ...LAZY_MODULES.boards, //: Its own files call the board's: loaded already (the door is in the board code), this is nothing to fetch.
     "/vendor/perfect-freehand/perfect-freehand.min.js", //: Before whiteboard-ink-more.js: it sets `window.perfectFreehand` (MIT, 5 KB).
+    "/js/ink-shapes.js", //: Before whiteboard-ink-recognise.js: the shape reader it shares with the quick sketch.
     "/js/whiteboard-ink-more.js", //: Free-line hollow ends, smoothed pen strokes, shape clean-up, replay and the GIF; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
     "/js/whiteboard-ink-recognise.js", //: Turns a rough stroke into a clean shape; pure, joins `wbFmtState` and runs after whiteboard-ink-more.js.
     "/js/whiteboard-ink-replay.js", //: Replay ink and its GIF; joins `wbFmtState`, names whiteboard.js at run time only.
+  ],
+  //: The quick sketch (media.js `openSketch`), in load order: each file adds to `window.SketchParts` before the pad reads it.
+  sketchPad: [
+    "/css/sketch-pad.css",
+    "/vendor/perfect-freehand/perfect-freehand.min.js",
+    "/js/ink-shapes.js",
+    "/js/sketch-ink.js",
+    "/js/sketch-file.js",
+    "/js/sketch-host.js",
+    "/js/sketch-pad.js",
   ],
 });
 //: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never

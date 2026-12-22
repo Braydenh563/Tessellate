@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10377, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32620, plan headings 683, app scripts 44, boot scripts 59, script files 672.
 
-## Frontend functions (10334)
+## Frontend functions (10377)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:421 |
-| `charactersLost` | frontend/js/lazy-entries.js:430 |
-| `emblemHead` | frontend/js/lazy-entries.js:438 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:467 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:619 |
-| `lazyFiles` | frontend/js/lazy-entries.js:638 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:500 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:461 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:488 |
-| `onDomReady` | frontend/js/lazy-entries.js:512 |
-| `plainHead` | frontend/js/lazy-entries.js:444 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:452 |
-| `screensaverArm` | frontend/js/lazy-entries.js:600 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:527 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:554 |
+| `afterCharacters` | frontend/js/lazy-entries.js:432 |
+| `charactersLost` | frontend/js/lazy-entries.js:441 |
+| `emblemHead` | frontend/js/lazy-entries.js:449 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:478 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:630 |
+| `lazyFiles` | frontend/js/lazy-entries.js:649 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:511 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:472 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:499 |
+| `onDomReady` | frontend/js/lazy-entries.js:523 |
+| `plainHead` | frontend/js/lazy-entries.js:455 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:463 |
+| `screensaverArm` | frontend/js/lazy-entries.js:611 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:538 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:565 |
 
 ### frontend/js/att-chip.js (9)
 
@@ -858,19 +858,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setZoom` | frontend/js/settings-panes.js:842 |
 | `watchOverlays` | frontend/js/settings-panes.js:480 |
 
-### frontend/js/media.js (9)
+### frontend/js/media.js (7)
 
 | Name | File:line |
 |---|---|
-| `closeSketch` | frontend/js/media.js:106 |
-| `hideSketchOverlay` | frontend/js/media.js:114 |
+| `closeSketch` | frontend/js/media.js:76 |
+| `hideSketchOverlay` | frontend/js/media.js:84 |
 | `highlighterWidth` | frontend/js/media.js:48 |
-| `keptAsLockedPicture` | frontend/js/media.js:278 |
-| `openSketch` | frontend/js/media.js:91 |
-| `replaceMissingMedia` | frontend/js/media.js:232 |
-| `saveSketch` | frontend/js/media.js:122 |
-| `sketchHost` | frontend/js/media.js:67 |
-| `speakText` | frontend/js/media.js:168 |
+| `keptAsLockedPicture` | frontend/js/media.js:210 |
+| `openSketch` | frontend/js/media.js:65 |
+| `replaceMissingMedia` | frontend/js/media.js:164 |
+| `speakText` | frontend/js/media.js:100 |
 
 ### frontend/js/status.js (85)
 
@@ -2846,14 +2844,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addCaptureSketch` | frontend/js/capture-card-more.js:160 |
+| `addCaptureSketch` | frontend/js/capture-card-more.js:159 |
 | `askCaptureSuggestions` | frontend/js/capture-card-more.js:100 |
 | `captureBell` | frontend/js/capture-card-more.js:52 |
 | `captureSketchHost` | frontend/js/capture-card-more.js:144 |
 | `clearCaptureSuggestions` | frontend/js/capture-card-more.js:93 |
 | `mountCaptureDraw` | frontend/js/capture-card-more.js:135 |
 | `mountCaptureExtras` | frontend/js/capture-card-more.js:19 |
-| `openCaptureDraw` | frontend/js/capture-card-more.js:156 |
+| `openCaptureDraw` | frontend/js/capture-card-more.js:155 |
 | `paintCaptureBell` | frontend/js/capture-card-more.js:73 |
 | `renderCaptureSuggestions` | frontend/js/capture-card-more.js:108 |
 | `scheduleCaptureSuggestions` | frontend/js/capture-card-more.js:85 |
@@ -7384,6 +7382,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openImprove` | frontend/js/improve-panel.js:4 |
 | `runImprove` | frontend/js/improve-panel.js:45 |
 
+### frontend/js/ink-shapes.js (9)
+
+| Name | File:line |
+|---|---|
+| `angleAt` | frontend/js/ink-shapes.js:50 |
+| `closedShape` | frontend/js/ink-shapes.js:86 |
+| `corners` | frontend/js/ink-shapes.js:29 |
+| `dist` | frontend/js/ink-shapes.js:6 |
+| `offLine` | frontend/js/ink-shapes.js:10 |
+| `openShape` | frontend/js/ink-shapes.js:57 |
+| `r1` | frontend/js/ink-shapes.js:7 |
+| `recognise` | frontend/js/ink-shapes.js:124 |
+| `simplifyRange` | frontend/js/ink-shapes.js:17 |
+
 ### frontend/js/lag-watch.js (27)
 
 | Name | File:line |
@@ -10097,6 +10109,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openShortcuts` | frontend/js/shortcut-sheet.js:77 |
 | `renderShortcutList` | frontend/js/shortcut-sheet.js:7 |
 
+### frontend/js/sketch-file.js (19)
+
+| Name | File:line |
+|---|---|
+| `at` | frontend/js/sketch-file.js:145 |
+| `boardItems` | frontend/js/sketch-file.js:186 |
+| `chunks` | frontend/js/sketch-file.js:34 |
+| `crc32` | frontend/js/sketch-file.js:22 |
+| `curve` | frontend/js/sketch-file.js:149 |
+| `finite` | frontend/js/sketch-file.js:96 |
+| `pack` | frontend/js/sketch-file.js:88 |
+| `path` | frontend/js/sketch-file.js:146 |
+| `points` | frontend/js/sketch-file.js:97 |
+| `readPng` | frontend/js/sketch-file.js:71 |
+| `shapePath` | frontend/js/sketch-file.js:159 |
+| `shaped` | frontend/js/sketch-file.js:98 |
+| `sketchData` | frontend/js/sketch-file.js:169 |
+| `tenth` | frontend/js/sketch-file.js:78 |
+| `tenths` | frontend/js/sketch-file.js:80 |
+| `unpack` | frontend/js/sketch-file.js:126 |
+| `validOp` | frontend/js/sketch-file.js:114 |
+| `validPage` | frontend/js/sketch-file.js:119 |
+| `writePng` | frontend/js/sketch-file.js:49 |
+
+### frontend/js/sketch-host.js (2)
+
+| Name | File:line |
+|---|---|
+| `parts` | frontend/js/sketch-host.js:8 |
+| `saveSketch` | frontend/js/sketch-host.js:40 |
+
+### frontend/js/sketch-ink.js (24)
+
+| Name | File:line |
+|---|---|
+| `around` | frontend/js/sketch-ink.js:140 |
+| `box` | frontend/js/sketch-ink.js:152 |
+| `boxOf` | frontend/js/sketch-ink.js:169 |
+| `collapse` | frontend/js/sketch-ink.js:178 |
+| `even` | frontend/js/sketch-ink.js:229 |
+| `finish` | frontend/js/sketch-ink.js:335 |
+| `fit` | frontend/js/sketch-ink.js:199 |
+| `holds` | frontend/js/sketch-ink.js:163 |
+| `meets` | frontend/js/sketch-ink.js:162 |
+| `paint` | frontend/js/sketch-ink.js:342 |
+| `parts` | frontend/js/sketch-ink.js:22 |
+| `softBrush` | frontend/js/sketch-ink.js:261 |
+| `spArrow` | frontend/js/sketch-ink.js:63 |
+| `spBox` | frontend/js/sketch-ink.js:31 |
+| `spBrushRing` | frontend/js/sketch-ink.js:74 |
+| `spFillRun` | frontend/js/sketch-ink.js:108 |
+| `spFloodMask` | frontend/js/sketch-ink.js:85 |
+| `spGrow` | frontend/js/sketch-ink.js:126 |
+| `spLineEnds` | frontend/js/sketch-ink.js:54 |
+| `spSnap45` | frontend/js/sketch-ink.js:45 |
+| `steady` | frontend/js/sketch-ink.js:217 |
+| `tidy` | frontend/js/sketch-ink.js:237 |
+| `trace` | frontend/js/sketch-ink.js:253 |
+| `union` | frontend/js/sketch-ink.js:165 |
+
 ### frontend/js/sketch-pad.js (149)
 
 | Name | File:line |
@@ -11896,21 +11968,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `takesInk` | frontend/js/whiteboard-ink-more.js:47 |
 | `trimShaft` | frontend/js/whiteboard-ink-more.js:13 |
 
-### frontend/js/whiteboard-ink-recognise.js (11)
+### frontend/js/whiteboard-ink-recognise.js (2)
 
 | Name | File:line |
 |---|---|
-| `angleAt` | frontend/js/whiteboard-ink-recognise.js:51 |
-| `cleanup` | frontend/js/whiteboard-ink-recognise.js:152 |
-| `closedShape` | frontend/js/whiteboard-ink-recognise.js:87 |
-| `corners` | frontend/js/whiteboard-ink-recognise.js:30 |
-| `dist` | frontend/js/whiteboard-ink-recognise.js:7 |
-| `offLine` | frontend/js/whiteboard-ink-recognise.js:11 |
-| `openShape` | frontend/js/whiteboard-ink-recognise.js:58 |
-| `r1` | frontend/js/whiteboard-ink-recognise.js:8 |
-| `recognise` | frontend/js/whiteboard-ink-recognise.js:125 |
-| `simplifyRange` | frontend/js/whiteboard-ink-recognise.js:18 |
-| `target` | frontend/js/whiteboard-ink-recognise.js:143 |
+| `cleanup` | frontend/js/whiteboard-ink-recognise.js:21 |
+| `target` | frontend/js/whiteboard-ink-recognise.js:12 |
 
 ### frontend/js/whiteboard-ink-replay.js (7)
 
@@ -40087,7 +40150,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32620)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44204,6 +44267,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_size_ramp_488.py | 2 |
 | tests/test_skeleton_memory_k1.py | 4 |
 | tests/test_sketch_brush_freehand_l107.py | 4 |
+| tests/test_sketch_ink_1222.py | 13 |
 | tests/test_sketch_margin_a11y_343.py | 2 |
 | tests/test_sketch_media.py | 15 |
 | tests/test_sketch_pad.py | 18 |

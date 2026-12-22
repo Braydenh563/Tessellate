@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PAD = (ROOT / "frontend" / "js" / "sketch-pad.js").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend" / "css" / "sketch-pad.css").read_text(encoding="utf-8")
-MEDIA = (ROOT / "frontend" / "js" / "media.js").read_text(encoding="utf-8")
+MEDIA = (ROOT / "frontend" / "js" / "sketch-host.js").read_text(encoding="utf-8")
 
 
 def _fn(name: str) -> str:

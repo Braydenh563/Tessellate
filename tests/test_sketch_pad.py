@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PAD = ROOT / "frontend" / "js" / "sketch-pad.js"
 PAD_CSS = ROOT / "frontend" / "css" / "sketch-pad.css"
 MEDIA = ROOT / "frontend" / "js" / "media.js"
+LAZY = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+HOST = ROOT / "frontend" / "js" / "sketch-host.js"
 STANDALONE = ROOT / "tools" / "sketch-standalone"
 
 
@@ -122,9 +124,9 @@ def test_the_pad_reads_no_app_global():
 def test_the_host_has_a_fallback_for_every_hook():
     pad = PAD.read_text(encoding="utf-8")
     defaults = pad[pad.index("const SKETCH_HOST_DEFAULTS") : pad.index("};", pad.index("const SKETCH_HOST_DEFAULTS"))]
-    media = MEDIA.read_text(encoding="utf-8")
-    host = media[media.index("function sketchHost()") :]
-    host = host[: host.index("\n}")]
+    app = HOST.read_text(encoding="utf-8")
+    host = app[app.index("const APP = {") :]
+    host = host[: host.index("\n  };")]
     for hook in ("save", "toast", "confirm", "prefs", "highlighter", "menu", "wireHelp", "singleKeys", "close"):
         assert f"{hook}:" in defaults, hook
         assert f"{hook}:" in host, hook
@@ -135,8 +137,10 @@ def test_the_app_loads_the_pad_lazily_and_keeps_no_markup_for_it():
     assert '<div class="card glass" id="sketch-card"></div>' in html
     assert "sketch-toolbar" not in html and "sketch-canvas" not in html
     assert '<script src="/js/sketch-pad.js"' not in html
-    media = MEDIA.read_text(encoding="utf-8")
-    assert '"/js/sketch-pad.js"' in media and '"/css/sketch-pad.css"' in media
+    assert 'ensureModule("sketchPad")' in MEDIA.read_text(encoding="utf-8")
+    bundle = LAZY[LAZY.index("  sketchPad: [") :]
+    bundle = bundle[: bundle.index("]")]
+    assert '"/js/sketch-pad.js"' in bundle and '"/css/sketch-pad.css"' in bundle
 
 
 def test_every_tool_has_a_key_and_says_it():
