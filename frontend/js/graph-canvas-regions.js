@@ -248,7 +248,7 @@
     for (const [topic, points] of byTopic) {
       if (points.length < 24) continue;
       const hull = d3.polygonHull(points);
-      if (!hull) continue;
+      if (!hull || !GC.gcSitsTogether(hull, points.length / 8, s.nodes)) continue;
       const top = hull.reduce((a, b) => (b[1] < a[1] ? b : a));
       const text = names.get(topic) || "";
       shapes.push({
