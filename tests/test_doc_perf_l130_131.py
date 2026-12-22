@@ -10,6 +10,7 @@ Measured numbers are in the commit messages (sweeps dgm130.js and type131.js, 4x
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 
@@ -87,8 +88,7 @@ def test_a_very_long_paragraph_is_parsed_inline_only_at_its_start():
     load = frontend_text("documents-cm-load.js")
     start = load.index("extensions: [{ remove:")
     #: The list names the shortcode parser (audit b2), so it comes with it.
-    short = load.index("const docCmShortcode = ")
-    shortcode = load[short : load.index("\n  };\n", short) + 5]
+    shortcode = re.search(r"const docCmShortcode = .*?\n *\};\n", load, re.S)[0]
     ext = load[start + len("extensions: ") : load.index("\n", start)].rstrip().rstrip(",")
     vendor = json.dumps(str(FRONTEND_DIR / "vendor/codemirror/codemirror.min.js"))
     body = f"""
