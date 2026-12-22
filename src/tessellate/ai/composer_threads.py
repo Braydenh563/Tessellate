@@ -31,7 +31,7 @@ from collections import Counter
 from tessellate.ai import common_words, realise
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED, SENTENCE_END
-from tessellate.core.calendar_words import MONTHS, MONTH_ALT, MONTH_ALT_LOWER
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT
 
 # --- link reasons -------------------------------------------------------------
 
@@ -240,7 +240,7 @@ def _day_said(note: dict) -> str:
     iso = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(note.get("created_at") or ""))
     if iso:
         return f"{int(iso.group(3))} {MONTHS[int(iso.group(2)) - 1]}"
-    words = re.search(rf"\b(\d{{1,2}}) ({MONTH_ALT_LOWER})\b", str(note.get("written") or ""))
+    words = re.search(rf"\b(\d{{1,2}}) ({MONTH_ALT})\b", str(note.get("written") or ""))
     return f"{int(words.group(1))} {words.group(2)}" if words else ""
 
 
