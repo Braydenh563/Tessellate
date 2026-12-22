@@ -199,3 +199,10 @@ def test_a_js_file_completes_the_standard_globals():
     js = frontend_text("documents-code-check.js")
     body = js[js.index("function docNativeSnippets") : js.index("function docPyStdlibTable")]
     assert "Object.keys(DOC_JS_MEMBERS)" in body and "document window" in body
+
+
+def test_a_code_file_offers_no_words_from_the_notes():
+    """Source text: Tab after `pri` took "Private" from a note over the shown `print`."""
+    js = frontend_text("documents-complete.js")
+    body = js[js.index("function docCompleteRowsAt") : js.index("function docCompleteGhostAt")]
+    assert 'type.previewable || type.ext === "txt" || type.ext === "csv"' in body
