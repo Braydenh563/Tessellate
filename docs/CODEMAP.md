@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10477, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33171, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10477, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33173, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10477)
 
@@ -4503,16 +4503,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCodeSnippetOptions` | frontend/js/documents-code-check.js:553 |
 | `docDiagnosticRange` | frontend/js/documents-code-check.js:21 |
 | `docHtmlDiagnostics` | frontend/js/documents-code-check.js:209 |
-| `docJsMemberSource` | frontend/js/documents-code-check.js:739 |
-| `docJsObjectKeys` | frontend/js/documents-code-check.js:734 |
+| `docJsMemberSource` | frontend/js/documents-code-check.js:742 |
+| `docJsObjectKeys` | frontend/js/documents-code-check.js:737 |
 | `docJsonDiagnostics` | frontend/js/documents-code-check.js:160 |
 | `docJsonErrorAt` | frontend/js/documents-code-check.js:42 |
 | `docNativeSnippets` | frontend/js/documents-code-check.js:622 |
 | `docP5Source` | frontend/js/documents-code-check.js:593 |
-| `docPyImports` | frontend/js/documents-code-check.js:661 |
-| `docPyStdlibRows` | frontend/js/documents-code-check.js:679 |
-| `docPyStdlibSource` | frontend/js/documents-code-check.js:687 |
-| `docPyStdlibTable` | frontend/js/documents-code-check.js:647 |
+| `docPyImports` | frontend/js/documents-code-check.js:664 |
+| `docPyStdlibRows` | frontend/js/documents-code-check.js:682 |
+| `docPyStdlibSource` | frontend/js/documents-code-check.js:690 |
+| `docPyStdlibTable` | frontend/js/documents-code-check.js:650 |
 | `docRemoteDiagnostics` | frontend/js/documents-code-check.js:239 |
 | `docTreeDiagnostics` | frontend/js/documents-code-check.js:183 |
 
@@ -10069,8 +10069,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `packagesBulk` | frontend/js/settings-packages.js:725 |
-| `packagesBulkFromBar` | frontend/js/settings-packages.js:773 |
+| `packagesBulk` | frontend/js/settings-packages.js:726 |
+| `packagesBulkFromBar` | frontend/js/settings-packages.js:774 |
 | `packagesBundledItems` | frontend/js/settings-packages.js:622 |
 | `packagesCan` | frontend/js/settings-packages.js:278 |
 | `packagesCheckNewer` | frontend/js/settings-packages.js:656 |
@@ -10081,9 +10081,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `packagesMore` | frontend/js/settings-packages.js:450 |
 | `packagesPaintRows` | frontend/js/settings-packages.js:205 |
 | `packagesPick` | frontend/js/settings-packages.js:431 |
-| `packagesPost` | frontend/js/settings-packages.js:709 |
-| `packagesReinstallOne` | frontend/js/settings-packages.js:689 |
-| `packagesRemoveOne` | frontend/js/settings-packages.js:699 |
+| `packagesPost` | frontend/js/settings-packages.js:710 |
+| `packagesReinstallOne` | frontend/js/settings-packages.js:690 |
+| `packagesRemoveOne` | frontend/js/settings-packages.js:700 |
 | `packagesRenderBundles` | frontend/js/settings-packages.js:291 |
 | `packagesRow` | frontend/js/settings-packages.js:471 |
 | `packagesRowKey` | frontend/js/settings-packages.js:185 |
@@ -10093,7 +10093,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `packagesStatusLine` | frontend/js/settings-packages.js:263 |
 | `packagesStatusRow` | frontend/js/settings-packages.js:231 |
 | `packagesSwitchBundled` | frontend/js/settings-packages.js:644 |
-| `packagesSyncBar` | frontend/js/settings-packages.js:752 |
+| `packagesSyncBar` | frontend/js/settings-packages.js:753 |
 | `renderExtras` | frontend/js/settings-packages.js:31 |
 | `voiceModelsPaint` | frontend/js/settings-packages.js:103 |
 | `voiceModelsWire` | frontend/js/settings-packages.js:127 |
@@ -40827,7 +40827,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33171)
+## Tests (33173)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41611,7 +41611,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_lows_2129.py | 5 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_audit_1222.py | 13 |
+| tests/test_code_panel_audit_1222.py | 15 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
 | tests/test_code_split_l232.py | 3 |

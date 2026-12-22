@@ -191,3 +191,10 @@ def test_installing_a_package_is_asked_as_an_install_not_a_danger():
     ask = js[js.index("async function packagesInstallOne") : js.index("async function packagesReinstallOne")]
     assert "Install “${extra.label}”?" in ask
     assert '{ confirmLabel: "Install", danger: false }' in ask
+
+
+def test_a_js_file_completes_the_standard_globals():
+    """Source text: `cons`, `Mat`, `JSO` and `docu` offered nothing; members came only after the dot."""
+    js = frontend_text("documents-code-check.js")
+    body = js[js.index("function docNativeSnippets") : js.index("function docPyStdlibTable")]
+    assert "Object.keys(DOC_JS_MEMBERS)" in body and "document window" in body
