@@ -9994,29 +9994,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addMemoryByHand` | frontend/js/settings-controls.js:1885 |
-| `addPersona` | frontend/js/settings-controls.js:1526 |
-| `addTemplate` | frontend/js/settings-controls.js:1686 |
-| `applyBackendChoice` | frontend/js/settings-controls.js:1452 |
-| `applyChatModel` | frontend/js/settings-controls.js:1666 |
-| `applyModelPick` | frontend/js/settings-controls.js:1649 |
-| `applyOcrModel` | frontend/js/settings-controls.js:1671 |
-| `applyUtilityModel` | frontend/js/settings-controls.js:1675 |
-| `applyVisionModel` | frontend/js/settings-controls.js:1679 |
+| `addMemoryByHand` | frontend/js/settings-controls.js:1893 |
+| `addPersona` | frontend/js/settings-controls.js:1534 |
+| `addTemplate` | frontend/js/settings-controls.js:1694 |
+| `applyBackendChoice` | frontend/js/settings-controls.js:1460 |
+| `applyChatModel` | frontend/js/settings-controls.js:1674 |
+| `applyModelPick` | frontend/js/settings-controls.js:1657 |
+| `applyOcrModel` | frontend/js/settings-controls.js:1679 |
+| `applyUtilityModel` | frontend/js/settings-controls.js:1683 |
+| `applyVisionModel` | frontend/js/settings-controls.js:1687 |
 | `changePassword` | frontend/js/settings-controls.js:209 |
-| `findDuplicates` | frontend/js/settings-controls.js:1843 |
+| `findDuplicates` | frontend/js/settings-controls.js:1851 |
 | `firstRunAnswered` | frontend/js/settings-controls.js:33 |
 | `lanSwitch` | frontend/js/settings-controls.js:88 |
-| `refreshSearxngHost` | frontend/js/settings-controls.js:1330 |
-| `resetAllFeatureModels` | frontend/js/settings-controls.js:1623 |
-| `restartMemoryMap` | frontend/js/settings-controls.js:1794 |
-| `runEmbeddingFallback` | frontend/js/settings-controls.js:1559 |
-| `saveExportSaveDir` | frontend/js/settings-controls.js:1868 |
-| `saveModelContextWindow` | frontend/js/settings-controls.js:1493 |
-| `saveRunBudget` | frontend/js/settings-controls.js:1724 |
-| `saveWebSearchSettings` | frontend/js/settings-controls.js:1761 |
-| `showVoiceSample` | frontend/js/settings-controls.js:712 |
-| `waitForRestart` | frontend/js/settings-controls.js:1820 |
+| `refreshSearxngHost` | frontend/js/settings-controls.js:1338 |
+| `resetAllFeatureModels` | frontend/js/settings-controls.js:1631 |
+| `restartMemoryMap` | frontend/js/settings-controls.js:1802 |
+| `runEmbeddingFallback` | frontend/js/settings-controls.js:1567 |
+| `saveExportSaveDir` | frontend/js/settings-controls.js:1876 |
+| `saveModelContextWindow` | frontend/js/settings-controls.js:1501 |
+| `saveRunBudget` | frontend/js/settings-controls.js:1732 |
+| `saveWebSearchSettings` | frontend/js/settings-controls.js:1769 |
+| `showVoiceSample` | frontend/js/settings-controls.js:720 |
+| `waitForRestart` | frontend/js/settings-controls.js:1828 |
 | `wire` | frontend/js/settings-controls.js:31 |
 
 ### frontend/js/settings-data.js (59)
@@ -19287,20 +19287,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_Call` | src/tessellate/ai/agent_guards.py:54 |
-| `_audit_parked` | src/tessellate/ai/agent_guards.py:187 |
-| `_barred` | src/tessellate/ai/agent_guards.py:90 |
-| `_confirm_gate` | src/tessellate/ai/agent_guards.py:131 |
-| `_confirm_unless_dry` | src/tessellate/ai/agent_guards.py:287 |
-| `_first_verdict` | src/tessellate/ai/agent_guards.py:296 |
-| `_not_permitted` | src/tessellate/ai/agent_guards.py:102 |
-| `_note_copy` | src/tessellate/ai/agent_guards.py:235 |
-| `_repeated_failure` | src/tessellate/ai/agent_guards.py:216 |
-| `_repeated_read` | src/tessellate/ai/agent_guards.py:260 |
-| `_repeated_write` | src/tessellate/ai/agent_guards.py:246 |
-| `_tool_spent` | src/tessellate/ai/agent_guards.py:200 |
-| `_unreadable_arguments` | src/tessellate/ai/agent_guards.py:114 |
-| `plan_now` | src/tessellate/ai/agent_guards.py:44 |
+| `_Call` | src/tessellate/ai/agent_guards.py:53 |
+| `_audit_parked` | src/tessellate/ai/agent_guards.py:186 |
+| `_barred` | src/tessellate/ai/agent_guards.py:89 |
+| `_confirm_gate` | src/tessellate/ai/agent_guards.py:130 |
+| `_confirm_unless_dry` | src/tessellate/ai/agent_guards.py:286 |
+| `_first_verdict` | src/tessellate/ai/agent_guards.py:295 |
+| `_not_permitted` | src/tessellate/ai/agent_guards.py:101 |
+| `_note_copy` | src/tessellate/ai/agent_guards.py:234 |
+| `_repeated_failure` | src/tessellate/ai/agent_guards.py:215 |
+| `_repeated_read` | src/tessellate/ai/agent_guards.py:259 |
+| `_repeated_write` | src/tessellate/ai/agent_guards.py:245 |
+| `_tool_spent` | src/tessellate/ai/agent_guards.py:199 |
+| `_unreadable_arguments` | src/tessellate/ai/agent_guards.py:113 |
+| `plan_now` | src/tessellate/ai/agent_guards.py:43 |
 
 ### src/tessellate/ai/agent_outbound.py (10)
 
@@ -45117,7 +45117,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_models_doc_sizes.py | 4 |
 | tests/test_models_offline_cards_e38.py | 4 |
 | tests/test_models_status_cold_1591.py | 3 |
-| tests/test_module_line_caps.py | 2 |
 | tests/test_money_query_l628.py | 22 |
 | tests/test_money_records_l628.py | 7 |
 | tests/test_money_scan_notice_1103.py | 6 |
@@ -46187,6 +46186,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_row_bar.py | 7 |
 | tests/test_settings_row_heads.py | 2 |
 | tests/test_settings_rows.py | 16 |
+| tests/test_settings_say_failure.py | 2 |
 | tests/test_settings_search_bytes_l_general_514.py | 7 |
 | tests/test_settings_section_wrap.py | 1 |
 | tests/test_settings_sections_once.py | 3 |
