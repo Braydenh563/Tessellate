@@ -38,6 +38,12 @@ TWO_PAGE_PDF = (
     b"trailer<</Root 1 0 R>>"
 )
 
+
+@pytest.fixture(autouse=True)
+def _a_folder_of_its_own(app_state):
+    """Which reader is there is asked of the settings, so each test has a data folder of its own."""
+
+
 needs_pdfium = pytest.mark.skipif(
     not pdfpages.available(), reason="the pdfpages extra is not installed"
 )
