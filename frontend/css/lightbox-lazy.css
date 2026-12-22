@@ -16,8 +16,6 @@
   /* The stage sits a step below the bars and the panel, which are the app's
      modal ground. */
   --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 94%, black);
-  /* What an arrow takes from its side: its inset, itself, a gap. */
-  --lightbox-nav-room: calc(var(--space-4) + 2.5rem + var(--space-4));
   display: grid;
   grid-template:
     "bar bar" auto
@@ -123,7 +121,7 @@
 /* **The file never goes under an arrow** (the owner, 2026-09-24: "the image
    clashes with the side left and right arrow buttons on the lightbox"). */
 .lightbox-stage-wrap.lightbox-paged {
-  padding-inline: var(--lightbox-nav-room);
+  padding-inline: calc(var(--space-4) + var(--control-h-touch) + var(--space-4)); /* what an arrow takes: its inset, itself, a gap */
 }
 .lightbox-stage-wrap:not(.lightbox-paged) > .lightbox-nav {
   display: none;

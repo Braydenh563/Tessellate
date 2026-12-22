@@ -54,7 +54,7 @@ def test_the_picture_never_goes_under_an_arrow():
     side whenever there are arrows, and the picture is capped by the stage."""
     assert 'stageWrap.classList.toggle("lightbox-paged", lb.items.length > 1)' in LIGHTBOX
     rule = re.search(r"\n\.lightbox-stage-wrap\.lightbox-paged \{([^}]*)\}", CSS)
-    assert rule and "padding-inline: var(--lightbox-nav-room)" in rule.group(1)
+    assert rule and "padding-inline: calc(var(--space-4) + var(--control-h-touch) + var(--space-4))" in rule.group(1)
     capped = re.search(r"\n\.lightbox-stage > img,\s*\.lightbox-stage > \.lightbox-doc,\s*\.lightbox-stage > \.lightbox-player \{([^}]*)\}", CSS)
     assert capped and "max-width: 100%" in capped.group(1) and "max-height: 100%" in capped.group(1)
 

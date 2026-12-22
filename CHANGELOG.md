@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - The Settings search box looks like every other search box in a side panel.
 - The note you jumped to, a picked recording line, the current layer and the current Help topic take the selected fill, not a stripe down the side.
 - Tapping a button twice quickly on a phone no longer zooms the page.
+- A side panel's title and buttons are level with the page's own title beside them.
 - For developers: 90 stylesheet lines that a later line always overrode are gone, with 124 selector exclusions that could never apply (32 KB of the Library's sheet); nothing on screen moved.
 - Every look: hover, border and divider greys come from the look's own ink, so the default look's greys are warm like its page (they were blue-grey). Titles are one weight, and rows and hints share the same few line heights.
 - Every page: small group labels are in sentence case in the default look (a few still shouted in capitals); the Classic look keeps its capitals. The two smallest text sizes, half a pixel apart, are one.

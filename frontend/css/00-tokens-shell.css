@@ -523,6 +523,9 @@ select optgroup {
      literal in one rule and a guess in the other, the two drifted apart by
      exactly this much, which is the reported misalignment. */
   --sidebar-toggle-inset: 0.5rem;
+  /* Its top, and the head row's: half the difference between this square and a
+     dock's controls higher, so a panel's title is level with the page's. */
+  --sidebar-toggle-top: calc(var(--sidebar-toggle-inset) - (max(var(--sidebar-toggle-size), var(--target-min)) - max(var(--control-h-dense), var(--target-min))) / 2);
   /* The lane a heading row keeps clear on its right for the collapse toggle.
      It was toggle + 1rem + a gap, which over-reserved: the toggle overhangs
      the card's content box by only a few pixels, so the extra 1rem left the

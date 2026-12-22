@@ -43,7 +43,7 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
    already names it, the title is how much is there ("145 items"), in the same type; never a third way.
 6. **The dock sticks**. While stuck it is opaque and the rows fade out under it over `--space-6`. Nothing shows above
    or beside it. Never blur.
-7. **The body** starts `--space-4` under the head. Side panels are the same card with the same head height.
+7. **The body** starts `--space-4` under the head. Side panels are the same card, their title level with the page's (`--sidebar-toggle-top`).
 
 A phone keeps this order. The dock's search takes its own row, and the filled action becomes the floating button.
 

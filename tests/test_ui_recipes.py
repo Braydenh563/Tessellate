@@ -9039,6 +9039,16 @@ def test_high_contrast_outranks_every_looks_own_colours() -> None:
     assert len(blocks) == 1 and looks
     assert blocks[0].count("[") > max(s.count("[") for s in looks)
 
+def test_a_side_panels_title_is_level_with_the_pages() -> None:
+    """The panel's head row is a control-h-lg tall and a dock's a dense control: started at the same inset, "Chats"
+    stood 2px under "New chat". Row and toggle both start at `--sidebar-toggle-top`, which takes the half off."""
+    css = _css_all()
+    assert re.search(r"--sidebar-toggle-top: calc\(var\(--sidebar-toggle-inset\) - \(.*--control-h-dense.*\) / 2\);", css)
+    assert "margin-top: calc(var(--sidebar-toggle-top) - var(--card-pad-y));" in css
+    toggle = [b for s, b in _rules(css) if s.strip().endswith(".sidebar-collapse-toggle") and "position: absolute" in b]
+    assert toggle and any("top: var(--sidebar-toggle-top);" in b for b in toggle)
+
+
 #: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
 #: the layout another listener has just written. Work on a resize is a job in the one phase
 #: (prefs.js `onViewportResize`, `observeSize`); the listeners left only fall.

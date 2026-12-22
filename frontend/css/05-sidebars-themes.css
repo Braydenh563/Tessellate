@@ -127,7 +127,7 @@
      difference is the gap that made "Chats", "Categories" and "Recent" all
      sit below the collapse button rather than level with it. The toggle is
      not moved: it was in the right place; the row comes up to meet it. */
-  margin-top: calc(var(--sidebar-toggle-inset) - var(--card-pad-y));
+  margin-top: calc(var(--sidebar-toggle-top) - var(--card-pad-y));
   margin-bottom: var(--space-5);
   padding-right: var(--sidebar-toggle-lane);
 }

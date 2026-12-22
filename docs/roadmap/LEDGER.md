@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
+| ui-modernisation | 0 | 14 | 0 | 0 | 26 | 14 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| all | 0 | 66 | 7 | 7 | 232 | 73 |
 
 ## Dispatch
 
@@ -99,6 +99,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 - [ ] **L-ui-modernisation-2867** `ui-modernisation` open, M: Settings lists draw their rows four ways (Templates and Personas as cards, Skills, Memory and Backups as divided rows): one list row recipe in DESIGN.md, then every list on it. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:953
 - [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
+- [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
+- [ ] **L-ui-modernisation-3061** `ui-modernisation` open, M: Shorten the :where(:not()) chains in the Library's sheet until each rule is plain. From design system pass 2026-12-22. Evidence: frontend/css/library-lazy.css, 360 lines with :where(:not(; 124 names that could never apply went in the same pass
+- [ ] **L-ui-modernisation-3062** `ui-modernisation` open, M: A save made offline is sent when the connection returns. From design system pass 2026-12-22. Evidence: a blind tester saved a note offline: the status said Retrying, and the note was not saved after the connection came back; reproduce first
+- [ ] **L-ui-modernisation-3063** `ui-modernisation` open, S: Bring the last odd radii, gaps and heights onto the scale, page by page. From design system pass 2026-12-22. Evidence: computed on seven tabs at 1440 light: 12 radii (five in use on more than 20 elements), 20 gaps, 12 control heights (52.9, 61.3 and 70.9 px are card rows)
+- [ ] **L-ui-modernisation-3064** `ui-modernisation` open, S: Map node icons and the active board tool's caret and focus ring reach 3:1. From design system pass 2026-12-22. Evidence: contrastui.js: 26 map node icons at 1.63 to 2.35:1, the active board tool's caret at 2.89:1, its focus ring 1.00:1 on the accent
 
 ## timeline
 
