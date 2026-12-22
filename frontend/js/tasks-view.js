@@ -26,6 +26,7 @@
     const settle = async (key) => {
       for (const r of saved.reminders || []) await apiJson(`/reminders/${r.id}`, { method: "PUT", body: JSON.stringify({ ...r[key], restore: true }) });
       await loadTasks();
+      renderRemindersWidget.redraw?.();
       if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path === "/tick" ? ".task-check input" : ".task-title"}`));
     };
     const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
@@ -42,6 +43,9 @@
     }
     return saved;
   }
+
+  //: The Dashboard's Today ticks a task the way its own row here does (dash-today.js).
+  loadReminders.tickTask = (project, task, done) => send(project, "/tick", { line: task.line, text: task.text, done }, done ? "Ticked a task" : "Unticked a task", done);
 
   //: Every change reloads the list: the server reads the note again, so a line edited elsewhere shows here too.
   async function change(run, failed) {
@@ -645,7 +649,7 @@
 
   async function loadTasks() {
     const list = $("tasks-list");
-    if (!list) return;
+    if (!list || !tasksView.ready) return;
     const seq = ++tasksView.seq;
     let reply;
     try {

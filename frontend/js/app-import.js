@@ -33,6 +33,47 @@
     state: (row) => (!row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
   });
 
+  //: Read on a row that carries all its words (`asks.find`): they open under it, drawn at the first press.
+  function readRow(row) {
+    const whole = document.createElement("div");
+    whole.className = "markdown-body import-read";
+    whole.hidden = true;
+    const button = smallButton("Read", `Read all of “${row.title || "Untitled"}”`, () => {
+      whole.hidden = !whole.hidden;
+      if (!whole.childNodes.length) renderMarkdown(whole, row.words);
+      button.setAttribute("aria-expanded", String(!whole.hidden));
+      setLabel(button, whole.hidden ? "Read" : "Close");
+    });
+    button.setAttribute("aria-expanded", "false");
+    return [button, whole];
+  }
+
+  //: The words around what was looked for, for a row whose first ones do not hold it.
+  function around(row, needle) {
+    const words = (row.words || "").replace(/\s+/g, " ");
+    const at = needle ? words.toLowerCase().indexOf(needle) : -1;
+    if (at < 0) return plainText(row.snippet || "");
+    const from = Math.max(0, at - 50);
+    return `${from ? "…" : ""}${plainText(words.slice(from, at + needle.length + 90))}`;
+  }
+
+  //: The search over the rows (`asks.find` is its placeholder): `narrow(needle)` on each change.
+  function findWell(placeholder, narrow) {
+    const well = document.createElement("div");
+    well.className = "search-field";
+    const lens = document.createElement("i");
+    lens.className = "ph ph-magnifying-glass search-field-icon";
+    lens.setAttribute("aria-hidden", "true");
+    const input = document.createElement("input");
+    input.type = "search";
+    input.className = "search-field-input";
+    input.placeholder = placeholder;
+    input.setAttribute("aria-label", placeholder);
+    input.addEventListener("input", () => narrow(input.value.replace(/\s+/g, " ").trim().toLowerCase()));
+    well.append(lens, input);
+    return well;
+  }
+
   //: Resolves to the keys left unticked, or null when it was closed.
   function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {} }) {
     return new Promise((resolve) => {
@@ -46,6 +87,11 @@
       const ticked = rows.map((row) => !row.already || row.missing > 0);
       if (asks.off) ticked.fill(false);
       const boxes = [];
+      //: What the search holds, and the rows it leaves: a tick stays while its row is out of sight.
+      let needle = "";
+      const hays = asks.find ? rows.map((row) => `${row.title}\n${row.words || row.snippet || ""}`.replace(/\s+/g, " ").toLowerCase()) : [];
+      const shows = (at) => !needle || hays[at].includes(needle);
+      const drawn = [];
       openSheet({
         label: asks.title,
         sub: asks.sub,
@@ -68,8 +114,9 @@
             run.disabled = n === 0;
           };
           const all = (on) => () => {
-            ticked.fill(on);
-            boxes.forEach((box) => { box.checked = on; });
+            if (!needle) ticked.fill(on);
+            else for (let at = 0; at < rows.length; at += 1) if (shows(at)) ticked[at] = on;
+            boxes.forEach((box, at) => { box.checked = ticked[at]; });
             refresh();
           };
           const tools = document.createElement("div");
@@ -109,9 +156,27 @@
             tick.append(box, name);
             const detail = document.createElement("p");
             detail.className = "muted task-detail";
-            detail.textContent = asks.state(row) + (row.folder ? `${row.folder}: ` : "") + (row.snippet || "");
-            li.append(tick, detail);
+            const say = () => {
+              li.hidden = !shows(at);
+              detail.textContent = asks.state(row) + (row.folder ? `${row.folder}: ` : "") + around(row, needle);
+            };
+            say();
+            drawn.push(say);
+            const [read, whole] = row.words ? readRow(row) : [];
+            const top = document.createElement("div");
+            top.className = "row space-between";
+            top.append(tick, ...(read ? [read] : []));
+            li.append(top, detail, ...(whole ? [whole] : []));
             return li;
+          };
+          const none = document.createElement("p");
+          none.className = "muted small";
+          none.setAttribute("role", "status");
+          const narrow = (typed) => {
+            needle = typed;
+            for (const say of drawn) say();
+            const left = hays.filter((_, at) => shows(at)).length;
+            none.textContent = !needle ? "" : left ? `${left} of ${rows.length} shown.` : `Nothing here says “${typed}”.`;
           };
           //: A screenful now and the rest a hundred a task: a thousand rows built
           //: at once were one long task of 125 to 229 ms idle, 1.1 s on a loaded
@@ -133,7 +198,7 @@
           left.className = "muted small";
           left.textContent = skipped;
           left.hidden = !skipped;
-          card.append(summary, left, tools, list, actions);
+          card.append(summary, left, ...(asks.find ? [findWell(asks.find, narrow), none] : []), tools, list, actions);
           refresh();
         },
       });

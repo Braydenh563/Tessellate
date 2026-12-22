@@ -560,7 +560,8 @@ async function renderRemindersWidget(body) {
 
 //: The reminders list's own done check on the widget's row (L-general-4674). The row's button moves to the words,
 //: since a button cannot hold a checkbox.
-renderRemindersWidget.check = (li, reminder) => {
+//: `tick(box)` for a row that is a task of a note (dash-today.js).
+renderRemindersWidget.check = (li, reminder, tick = null) => {
   const words = li.querySelector(".dash-list-text");
   words.tabIndex = 0;
   words.setAttribute("role", "button");
@@ -573,11 +574,28 @@ renderRemindersWidget.check = (li, reminder) => {
   box.setAttribute("aria-label", `Mark done: ${reminder.text}`);
   for (const type of ["click", "keydown"]) box.addEventListener(type, (event) => event.stopPropagation());
   box.addEventListener("change", async () => {
-    await loadReminders.tick(reminder, box);
+    if (tick) await tick(box).catch((error) => toast(error.message, true));
+    else await loadReminders.tick(reminder, box);
     renderDashboard();
   });
   li.prepend(box);
 };
+
+//: The two lists of what is due drawn again after an Undo, a Redo or a change made in another place.
+renderRemindersWidget.redraw = async () => {
+  const grid = renderDashboard.away() ? null : await renderDashboard.filled();
+  if (grid) refreshDashWidgets(grid, (widget) => widget.due);
+};
+{
+  //: Drawing them reads the list too, so only a list that says something else draws them.
+  const said = (rows) => JSON.stringify((rows || []).map((r) => [r.id, r.due_at, r.text, r.done]));
+  let last = null;
+  appState.subscribe("reminders", (rows) => {
+    const now = said(rows);
+    if (last !== null && now !== last) renderRemindersWidget.redraw();
+    last = now;
+  });
+}
 
 //: "Today, 4:00 PM", "Tomorrow, 9:00 AM", "Friday, 9:00 AM" inside a week, then the day by its date.
 function dashDueWords(iso, now = new Date()) {

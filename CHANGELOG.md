@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Dashboard: a Today widget (Customise, Widgets) lists what is overdue and due today, reminders and tasks in time order, each with its tick; the Reminders widget's ticks stand beside their words, and both follow an Undo. (L-general-4727)
+- Look inside a backup lists boards that changed, links, contacts, goals, lists, reminders and lost chats too, searches every word, reads one whole, and Undo puts back what was there. (L-general-4799)
+- Answers no longer show "[[", "#" or a second date style, and call a list a list. (L-general-4735)
+- "How much flour do I need for the pizza?" gives the flour, not every ingredient. (L-general-4736)
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

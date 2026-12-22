@@ -75,6 +75,8 @@ HANDS_ON = {
     "api/chat_request.py::_image_caption_context": "_caption_of unseals or skips",
     "entry/export_folder.py::write": "import_files.write_files seals a private space's file",
     "entry/export_folder.py::_write_first": "import_files.put_back, as below",
+    "entry/folder_files.py::take_note_files": "copy_plain reads a sealed one through sealed_files.iter_plain",
+    "entry/import_files.py::beside": "write_files seals a private space's file",
     "entry/import_files.py::put_back": "write_files seals a private space's file",
     "entry/backup_inside.py::_note": "hands the folder's name to note_record; the bytes come from _at, which reads a sealed one through sealed_files",
     "entry/backup_inside.py::_pictures_here": "asks whether the file is there; reads nothing",

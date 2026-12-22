@@ -97,7 +97,7 @@ def test_graph_reads_each_notes_text_once_per_version(client, monkeypatch):
     notes = [_save(client, f"# Note {i}\n\nwords here") for i in range(5)]
     reads = []
     original = manager_text.readable_content
-    monkeypatch.setattr(routes_graph.manager_text, "readable_content", lambda e: reads.append(e.id) or original(e))
+    monkeypatch.setattr(routes_graph.manager_text, "readable_content", lambda e: (hasattr(e, "id") and reads.append(e.id)) or original(e))
     client.get("/graph")
     assert len(reads) == 5
     client.get("/graph")

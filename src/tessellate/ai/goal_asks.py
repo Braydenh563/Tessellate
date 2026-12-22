@@ -7,6 +7,7 @@ import calendar
 import re
 from datetime import date
 
+from tessellate.ai import realise
 from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER, MONTHS_SHORT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
@@ -59,15 +60,15 @@ def progress_line(session, goal) -> str:  # noqa: ANN001
 
     items = goals.items_of(session, goal.id)
     done = sum(1 for i in items if i.done_at)
-    title = goal.title[:50]
+    title, part = goal.title[:50], "item" if goal.kind == "list" else "step"
     if goal.done_at:
-        return f"The goal “{title}” is finished ({done} of {len(items)} steps done)."
-    head = f"The goal “{title}” has {done} of {len(items)} step{'' if len(items) == 1 else 's'} done" if items else f"The goal “{title}” has no steps yet"
+        return f"The {goal.kind} “{title}” is finished ({done} of {len(items)} {part}s done)."
+    head = f"The {goal.kind} “{title}” has {done} of {len(items)} {part}{'' if len(items) == 1 else 's'} done" if items else f"The {goal.kind} “{title}” has no {part}s yet"
     when = ""
     if goal.target_date:
         try:
             day = date.fromisoformat(goal.target_date)
-            when = f", target {day.day} {MONTHS[day.month - 1]} {day.year}"
+            when = f", target {realise.localised_days(f'{day.day} {MONTHS[day.month - 1]} {day.year}')}"
         except ValueError:
             when = f", target {goal.target_date}"
     nxt = next((i.text for i in items if not i.done_at), "")

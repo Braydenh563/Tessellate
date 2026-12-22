@@ -9,6 +9,8 @@ back text replaces goes to that note's or document's history first.
 **A copy of the copy is opened.** An old backup lacks what later versions added, so it is brought up
 to date as a restore's is; the backup file itself is only read.
 
+What the folder does not carry (contacts, goals), what a board shows, and how each kind reads are `entry/backup_rows.py`'s.
+
 What private notes hold stays theirs: with them locked, a note private now, or in a private space, is
 counted and never named, even in a backup from before it was made private.
 """
@@ -20,7 +22,7 @@ import shutil
 import tempfile
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy import select
@@ -30,14 +32,16 @@ from tessellate.core import backup, backup_files, crypto, sealed_files, undo_bin
 from tessellate.core.backup_read import readable
 from tessellate.core.database import Attachment, Document, Entry, MediaUpload, Recording, Space
 from tessellate.core.database_manager import DatabaseManager
-from tessellate.entry import export_folder, folder_files, import_files, manager, manager_text
+from tessellate.entry import backup_rows, export_folder, folder_files, import_files, manager, manager_text
+from tessellate.entry.bin import including_binned
 from tessellate.entry.import_types import Imported, ReadResult
 from tessellate.entry.rows import _row, day_of
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as document_repo
 
-#: Rows the list sends; the rest are counted.
-MOST = 500
+#: Rows the list sends, and the characters of their words between them, which its search and Read use; the rest are counted.
+MOST = 2000
+MOST_WORDS = 4_000_000
 #: In the order the list shows them.
 WHYS = ("gone", "bin", "changed")
 
@@ -74,13 +78,16 @@ class Item:
     here: int | None  # its id in the notebook now
     version: int | None = None  # what its history keeps of the words it replaced
     files: tuple[int, ...] = ()  # the attachments that came back to a note here
+    words: str = ""  # all of it, for the search and Read
+    canvas: dict | None = None  # what a board that is different now shows in the backup
+    more: dict = field(default_factory=dict)  # what the undo of one put to its old words needs
 
     def done(self) -> dict:
         """What the undo needs: where it is now, and what coming back changed there."""
-        return {"kind": self.kind, "id": self.here, "why": self.why, "version": self.version, "files": list(self.files)}
+        return {"kind": self.kind, "id": self.here, "why": self.why, "version": self.version, "files": list(self.files), **self.more}
 
     def out(self) -> dict:
-        return {name: getattr(self, name) for name in ("key", "kind", "title", "snippet", "why", "missing")}
+        return {name: getattr(self, name) for name in ("key", "kind", "title", "snippet", "why", "missing", "words")}
 
 
 class Copy:
@@ -92,8 +99,9 @@ class Copy:
         self.shut = self._shut()
         self.private = self.lost = 0
         self.items: list[Item] = []
-        #: The backup's note ids by what they are here, for links and cards.
+        #: The backup's note ids by what they are here, for links and cards; and its documents'.
         self.idmap: dict[int, int] = {}
+        self.docmap: dict[int, int] = {}
 
     def _shut(self) -> set[str]:
         """The spaces this caller may not see into: closed here, or private in the backup and since deleted."""
@@ -109,6 +117,8 @@ class Copy:
         self._documents()
         self._pictures()
         self._recordings()
+        for kind in backup_rows.KINDS:
+            self._rows(kind)
         self.items.sort(key=lambda item: WHYS.index(item.why))
         return self
 
@@ -116,7 +126,7 @@ class Copy:
         """The backup's rows and the notebook's, read past every space's filter: a row in another
         space is here, not gone."""
         table = model.__table__
-        wanted = select(*(table.c[name] for name in ("id", "created_at", "workspace_id", *columns)))
+        wanted = select(*(table.c[name] for name in ("id", "created_at", "workspace_id", *columns) if name in table.c))
         rows = list(self.then.execute(wanted.order_by(table.c.created_at.desc(), table.c.id.desc())))
         return rows, _Here(list(self.now.execute(wanted)), rows)
 
@@ -130,6 +140,8 @@ class Copy:
             live = here.of(row)
             if live is not None and not live.is_deleted:
                 self.idmap[row.id] = live.id
+        for row in rows:
+            live = here.of(row)
             if not (row.is_deleted or row.is_draft):
                 lost = 0 if live is None else len(set(had.get(row.id, ())) - set(has.get(live.id, ())))
                 self._note_item(row, live, lost)
@@ -139,10 +151,15 @@ class Copy:
         if text is None or now is None or self._hidden(row, live):
             self.private += 1
             return
-        changed = bool(lost) or (text != now and not row.is_board)
-        why = _why(live, live is not None and live.is_deleted, changed)
+        shown = backup_rows.canvas(self.then, row.id) if row.is_board else {}
+        moved = bool(row.is_board) and live is not None and not backup_rows.same_canvas(
+            backup_rows.canvas_here(shown, self.idmap), backup_rows.canvas(self.now, live.id))
+        why = _why(live, live is not None and live.is_deleted, bool(lost) or moved or text != now)
         if why:
-            self._add("board" if row.is_board else "note", row, live, why, text, lost)
+            item = self._add("board" if row.is_board else "note", row, live, why, text, lost)
+            if shown:
+                item.words = f"{text}\n\n{backup_rows.canvas_words(shown)}".strip()
+                item.canvas = shown if moved else None
 
     def _attached(self, session) -> dict[int, list[str]]:  # noqa: ANN001
         """The names of the files on each note, the ones whose bytes there still are."""
@@ -157,6 +174,8 @@ class Copy:
         rows, here = self._both(Document, "title", "content", "deleted_at")
         for row in rows:
             live = here.of(row)
+            if live is not None:
+                self.docmap[row.id] = live.id
             if row.deleted_at is not None:
                 continue
             if self._hidden(row, live):
@@ -207,31 +226,54 @@ class Copy:
             elif why:
                 self._add("recording", row, live, why, "", title=row.title or "Recording")
 
+    def _rows(self, kind: str) -> None:
+        """A kind that is rows alone: chats, links, contacts, goals and lists, reminders on no note."""
+        has = backup_rows.KINDS[kind]
+        rows = backup_rows.rows(self.then, kind)
+        with including_binned(self.now):
+            here = _Here(list(self.now.scalars(select(has.model))), rows)
+        for row in rows:
+            live = here.of(row)
+            if self._hidden(row, live) or (vault.key() is None and getattr(row, "is_private", False)):
+                self.private += 1
+                continue
+            binned = live is not None and getattr(live, "deleted_at", None) is not None
+            why = _why(live, binned, live is not None and has.differs(self, row, live))
+            if why:
+                words = has.words(self.then, row)
+                self._add(kind, row, live, why, words, title=has.title(row))
+
     def _hidden(self, row, live) -> bool:  # noqa: ANN001
-        if row.workspace_id in self.shut or (live is not None and live.workspace_id in self.shut):
+        if any(getattr(one, "workspace_id", None) in self.shut for one in (row, live)):
             return True
         return vault.key() is None and bool(live is not None and getattr(live, "is_private", False))
 
-    def _add(self, kind, row, live, why, text, missing=0, title=None) -> None:  # noqa: ANN001
+    def _add(self, kind, row, live, why, text, missing=0, title=None) -> Item:  # noqa: ANN001
         name = title or manager_text.display_title(text)
         body = manager_text.preview(text, 200)
-        self.items.append(Item(f"{kind}:{row.id}", kind, name, body.removeprefix(name).strip()[:140], why, missing,
-                               row, None if live is None else live.id))
+        item = Item(f"{kind}:{row.id}", kind, name, body.removeprefix(name).strip()[:140], why, missing,
+                    row, None if live is None else live.id, words=text)
+        self.items.append(item)
+        return item
 
     # --- what comes back --------------------------------------------------------
 
-    def bring(self, items: list[Item], uploads_dir: Path, unbin: Callable[[str], object]) -> None:
+    def bring(self, items: list[Item], uploads_dir: Path, unbin: Callable[[str], object], put_canvas: Callable) -> None:
         """Bring `items` in, and the pictures their words show. `unbin` puts a deleted picture back by its
-        token in the bin. What is gone comes first: a full disk refuses before a word here is changed."""
+        token in the bin, `put_canvas` a board to what it showed, with its history. What is gone comes first: a full disk refuses before a word here is changed."""
         mend = {item.row.id: item for item in items if item.missing}
         result, notes, binned = self._gone(items, mend)
         folder_files.room_for(result.extra, list(notes.values()))
         for token in binned:
             unbin(token)
-        export_folder.write(self.now, result, uploads_dir, known=self.idmap)
+        self.idmap = export_folder.write(self.now, result, uploads_dir, known=self.idmap)["idmap"]
+        spaces: dict = {}
         for item in items:
+            make = getattr(backup_rows.KINDS.get(item.kind), "make", None)
             if item.here is not None:
-                self._here_again(item)
+                self._here_again(item, put_canvas)
+            elif make is not None:
+                item.here = make(self, item.row, export_folder.folder_rest.space_names(self.then), spaces)
         had = self._files_of(mend.values())
         import_files.put_back(self.now, {at: item.here for at, item in mend.items()}, notes.items(), uploads_dir, [])
         for at, came in self._files_of(mend.values()).items():
@@ -243,7 +285,7 @@ class Copy:
         the bin's tokens of the pictures it holds."""
         related = export_folder._related(self.then)
         gone = {kind: {item.row.id for item in items if item.kind == kind and item.why == "gone"}
-                for kind in ("note", "board", "document", "recording")}
+                for kind in ("note", "board", "document", "recording", *backup_rows.KINDS)}
         notes = {entry.id: self._note(entry, related) for entry in self.then.scalars(
             select(Entry).where(Entry.id.in_(gone["note"] | gone["board"] | set(mend))))}
         documents = list(self.then.scalars(select(Document).where(Document.id.in_(gone["document"]))))
@@ -253,6 +295,7 @@ class Copy:
             "documents": [export_folder.document_record(document, related) for document in documents],
             "media": media,
             "recordings": [self._file(row, "recordings", related.spaces, note=row.entry_id, source=row.source_id) for row in takes],
+            **backup_rows.records(self.then, gone, related.spaces), "docmap": self.docmap,
         }), notes, binned
 
     def _files_of(self, items: Iterable[Item]) -> dict[int, set[int]]:
@@ -260,32 +303,39 @@ class Copy:
         table = Attachment.__table__
         return {item.row.id: set(self.now.scalars(select(table.c.id).where(table.c.entry_id == item.here))) for item in items}
 
-    def _here_again(self, item: Item) -> None:
-        """Out of the bin, and to its old words; the ones it had stay in its history."""
+    def _here_again(self, item: Item, put_canvas: Callable) -> None:
+        """Out of the bin, and to its old words; the ones it had stay in its history, or go with the answer."""
         if item.why == "bin":
             content_repo.restore(self.now, item.kind, item.here)
-        if item.kind == "document":
+        kind = backup_rows.KINDS.get(item.kind)
+        if kind is not None:
+            if item.why == "changed":
+                item.more = kind.back(self, item.row, self.now.get(kind.model, item.here))
+        elif item.kind == "document":
             old, live = item.row, document_repo.get_any(self.now, item.here)
             if (old.title, old.content) != (live.title, live.content):
                 document_repo.record_revision(self.now, live, "restore", old.content, quiet_seconds=0, keep=document_repo.MAX_REVISIONS)
                 item.version = document_repo.revisions(self.now, live.id)[0].id
                 live.title, live.content, live.updated_at = old.title, old.content, manager.utcnow()
-        elif item.kind == "note":
+        elif item.kind in ("note", "board"):
             old, live = _words(item.row), self.now.get(Entry, item.here)
             if old != _words(live):
                 item.version = manager.record_revision(self.now, live).id
                 manager.update_entry(self.now, live, content=old)
+            if item.canvas is not None and item.why == "changed":
+                item.more = {"canvas": put_canvas(self.now, item.here, backup_rows.canvas_here(item.canvas, self.idmap))}
         self.now.commit()
 
     def _find_again(self, items: list[Item]) -> None:
         """The id each new one was given, for the undo."""
-        models = {"note": Entry, "board": Entry, "document": Document, "recording": Recording}
+        models = {"note": Entry, "board": Entry, "document": Document, "recording": Recording,
+                  **{name: kind.model for name, kind in backup_rows.KINDS.items()}}
         pictures = self._pictures_here()
         for item in items:
             if item.kind == "picture":
                 item.here = pictures.get(item.row.filename)
             elif item.here is None:
-                columns = ("content",) if item.kind != "recording" else ()
+                columns = ("content",) if item.kind in ("note", "board", "document") else ()
                 found = self._both(models[item.kind], *columns)[1].of(item.row)
                 item.here = None if found is None else found.id
 
@@ -418,15 +468,20 @@ def opened(session, name: str, data_dir: Path) -> Iterator[Copy]:  # noqa: ANN00
 
 def look(session, name: str, data_dir: Path) -> dict:  # noqa: ANN001
     with opened(session, name, data_dir) as copy:
-        return {"items": [item.out() for item in copy.items[:MOST]], "more": max(0, len(copy.items) - MOST),
-                "private": copy.private, "lost": copy.lost}
+        listed, room = [], MOST_WORDS
+        for item in copy.items[:MOST]:
+            room -= len(item.words)
+            if room < 0:
+                break
+            listed.append(item.out())
+        return {"items": listed, "more": len(copy.items) - len(listed), "private": copy.private, "lost": copy.lost}
 
 
-def bring_back(session, name: str, keys: Iterable[str], data_dir: Path, unbin: Callable[[str], object]) -> list[dict]:  # noqa: ANN001
+def bring_back(session, name: str, keys: Iterable[str], data_dir: Path, unbin: Callable[[str], object], put_canvas: Callable) -> list[dict]:  # noqa: ANN001
     """Bring those things in: each one as `Item.done` tells it."""
     asked = set(keys)
     with opened(session, name, data_dir) as copy:
         items = [item for item in copy.items if item.key in asked]
         if items:
-            copy.bring(items, data_dir / "uploads", unbin)
+            copy.bring(items, data_dir / "uploads", unbin, put_canvas)
         return [item.done() for item in items if item.here]

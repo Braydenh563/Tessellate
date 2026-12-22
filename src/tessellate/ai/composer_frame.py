@@ -29,6 +29,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from tessellate.ai import composer_casing, composer_note_words_cache, composer_threads, realise
+from tessellate.entry import manager_text
 
 #: A group leads as "the closest" only when its notes score this far above
 #: every note outside it; nearer than that, no group is closer than another.
@@ -269,8 +270,26 @@ def strip_end_emoticon(text: str) -> str:
     return text[: face.start()].rstrip() if face else text
 
 
+#: A hashtag's word, where one stands inside a sentence.
+_TAG_WORD = lazy_compile(r"(?<![\w&/])#([A-Za-z][\w-]*)")
+_TAG_AT_END = lazy_compile(r"#[A-Za-z][\w-]*\.?")
+
+
+def plain_marks(text: str) -> str:
+    """A note's words as an answer says them (L-general-4735): a `[[link]]` as the words it draws, the hashtags it ends
+    with gone (they are filing), one inside a sentence as its word. Word by word, not one trailing-run regex, which is
+    polynomial on tabs (CodeQL 2192). A line that is only hashtags is left as it is: they are all it says."""
+    text = kept = manager_text.wiki_plain(text)
+    while len(parts := kept.rsplit(None, 1)) == 2 and _TAG_AT_END.fullmatch(parts[1]):
+        kept = parts[0]
+    if _TAG_AT_END.fullmatch(kept.strip()):
+        return text
+    text = kept
+    return _TAG_WORD.sub(r"\1", text)
+
+
 def _plain(text: str) -> str:
-    return SPLIT_HYPHEN.sub("-", _MARK.sub("", text)).strip()
+    return SPLIT_HYPHEN.sub("-", _MARK.sub("", plain_marks(text))).strip()
 
 
 def _list_item(line: str) -> bool:
@@ -377,7 +396,7 @@ def name_rest(note: dict, body: str) -> str:
     """`body` without the words the note is named by, so a line after the name shows the rest, not the same
     words again (L-chat-333): one rule for a summary line and a recap row."""
     untitled = link_text(note) != note_title(note)
-    body = body or (" ".join(str(note.get("content") or "").split()) if untitled else "")
+    body = plain_marks(body or (" ".join(str(note.get("content") or "").split()) if untitled else ""))
     name = clipped_words(note).rstrip("…") if untitled else note_title(note)
     if name and body.lower().startswith(name.lower()):
         #: A name cut mid-sentence is carried on ("…sore."), a name that ends a sentence is followed by the next.

@@ -191,7 +191,7 @@ def _files_out(archive: zipfile.ZipFile, folder: str, records: list[dict], missi
     return len(records)
 
 
-def _partners(session, model, column: str) -> dict:  # noqa: ANN001
+def partners(session, model, column: str) -> dict:  # noqa: ANN001
     out: dict = {}
     for row in session.scalars(select(model).order_by(model.id)):
         out.setdefault(row.bookmark_id, []).append(getattr(row, column))
@@ -205,7 +205,7 @@ def export(session, archive: zipfile.ZipFile, spaces: dict, rows: Kept, missing:
              for r in rows.media]
     takes = [{"id": r.id, **_row(r, _LEFT), "note": r.entry_id, "source": r.source_id, "space": spaces.get(r.workspace_id)}
              for r in rows.recordings]
-    notes, documents = _partners(session, EntryBookmark, "entry_id"), _partners(session, DocumentBookmark, "document_id")
+    notes, documents = partners(session, EntryBookmark, "entry_id"), partners(session, DocumentBookmark, "document_id")
     links = [{"id": r.id, **_row(r, _LEFT), "space": spaces.get(r.workspace_id), "notes": notes.get(r.id, []),
               "documents": documents.get(r.id, [])} for r in rows.bookmarks]
     archive.writestr(BOOKMARKS, json.dumps(links, ensure_ascii=False, indent=1))

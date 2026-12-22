@@ -107,7 +107,7 @@ MORE_TOPICS: list[dict] = [
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day while the app is in use.\n"
             "- Each holds notes and documents with their pictures, files and recordings (each stored once).\n"
-            "## Restore\n- Restore first says what comes back, and snapshots, so it can be undone. Look inside, in a row's menu, brings back one thing.\n"
+            "## Restore\n- Restore first says what comes back, and snapshots, so it can be undone. Look inside, in a row's menu, searches it, reads a thing whole and brings it back.\n"
             "## Schedule and rows\n- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
             "- The Dashboard's Backups card (add it from Customise, Widgets) shows both, with Backup settings.\n"
             "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose, such as an external drive (it asks once on first run).\n"

@@ -40,6 +40,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -635,6 +636,22 @@ def restore_board(
             detail="That moment is older than the board's history keeps in full, so it cannot be put back.",
         )
     scope = set(body.keys) if body.keys is not None else set(states) | set(current)
+    counts = _put_to(db, board_id, scope, current, states, f"board put back to event {event_id}", {"event_id": event_id})
+    db.commit()
+    return {**counts, "event_id": event_id}
+
+
+def put_canvas(db: Session, board_id: int, states: dict[str, dict]) -> int:
+    """The board as `states` has it (`backup_rows.canvas`: one out of a backup). The event it was at before,
+    which `restore_board` puts back."""
+    before = db.scalar(select(func.max(AuditLog.id))) or 0
+    current = _current_rows(db, board_id)
+    _put_to(db, board_id, set(states) | set(current), current, states, "board put back from a backup", {})
+    return before
+
+
+def _put_to(db: Session, board_id: int, scope: set[str], current: dict, states: dict, said: str, why: dict) -> dict:
+    """The items of `scope` as `states` has them, each with its own event."""
     made: dict[str, int] = {}
     counts = {"made": 0, "changed": 0, "removed": 0}
     touched: list[tuple[str, object]] = []
@@ -651,7 +668,5 @@ def restore_board(
         if row.id in made.values():
             events.record(db, "created", KINDS[kind][0], row.id, f"{kind} on board {board_id} (history)",
                           payload={"after": _state_of(kind, row)})
-    events.record(db, "restored", "board", board_id, f"board put back to event {event_id}"[:80],
-                  payload={"event_id": event_id, **counts})
-    db.commit()
-    return {**counts, "event_id": event_id}
+    events.record(db, "restored", "board", board_id, said[:80], payload={**why, **counts})
+    return counts

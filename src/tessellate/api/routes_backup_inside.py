@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_files
+from tessellate.api import routes_board_history, routes_files
 from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps
 from tessellate.core.deps import get_session
@@ -49,7 +49,7 @@ def bring_back(body: BringBackBody, session: Session = Depends(get_session)) -> 
         return routes_files.restore_media(routes_files.RestoreBody(token=token), session)
 
     with _said():
-        done = backup_inside.bring_back(session, body.name, body.keys, deps.get_config().data_dir, unbin)
+        done = backup_inside.bring_back(session, body.name, body.keys, deps.get_config().data_dir, unbin, routes_board_history.put_canvas)
     if not done:
         raise HTTPException(status_code=409, detail="Nothing came back. Look inside that backup again to see what it has now.")
     manager.log_action(session, "restored", "data", detail=f"{len(done)} from {body.name}")

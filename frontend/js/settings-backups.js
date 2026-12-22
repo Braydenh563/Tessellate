@@ -73,7 +73,10 @@
 
   // --- One thing out of a backup (L-general-4644) ---------------------------
 
-  const KIND = { note: "Note", board: "Board", document: "Document", picture: "Picture", recording: "Recording" };
+  const KIND = {
+    note: "Note", board: "Board", document: "Document", picture: "Picture", recording: "Recording",
+    chat: "Chat", bookmark: "Link", contact: "Contact", goal: "Goal", list: "List", reminder: "Reminder",
+  };
   const WHY = { gone: "Gone now", bin: "In the bin", changed: "Different now" };
 
   function state(row) {
@@ -93,19 +96,42 @@
   const asks = (when) => ({
     title: "Inside this backup",
     sub: `What the backup of ${when} has that is gone, in the bin or different now. Nothing else is changed.`,
-    verb: "Bring back", what: "thing", stop: "Bring nothing back", off: true, state,
+    verb: "Bring back", what: "thing", stop: "Bring nothing back", off: true, state, find: "Search this backup",
     count: (ticked) => `${ticked.filter(Boolean).length} of ${ticked.length} ticked.`,
   });
 
   //: Every space, not the one on screen: each thing went back to its own.
-  const everywhere = (path, method) => apiJson(path, { method, headers: { "X-Workspace-ID": SPACE_ALL } });
+  const everywhere = (path, method, body) =>
+    apiJson(path, { method, headers: { "X-Workspace-ID": SPACE_ALL }, ...(body && { body: JSON.stringify(body) }) });
+
+  const ROUTE = {
+    note: "entries", board: "entries", document: "documents", picture: "media", recording: "recordings",
+    chat: "conversations", bookmark: "bookmarks", contact: "contacts", goal: "goals", list: "goals", reminder: "reminders",
+  };
 
   //: Takes one thing back out, the way it came in: to the bin, or to the words and files it had.
-  async function takeOut({ kind, id, why, version, files: came }) {
-    const at = { note: "entries", board: "entries", document: "documents", picture: "media", recording: "recordings" }[kind];
-    if (why !== "changed") return everywhere(`/${at}/${id}`, "DELETE");
+  async function takeOut(one) {
+    const { kind, id, why, version, files: came } = one;
+    const at = ROUTE[kind];
+    if (why !== "changed") return everywhere(`/${at}/${id}${kind === "contact" ? "?unmade=true" : ""}`, "DELETE");
+    if (one.was) return oldWords(one, at);
     for (const file of came) await everywhere(`/files/${file}`, "DELETE");
-    if (version) await everywhere(`/${at}/${id}/${kind === "note" ? "history" : "revisions"}/${version}/restore`, "POST");
+    if (version) await everywhere(`/${at}/${id}/${kind === "document" ? "revisions" : "history"}/${version}/restore`, "POST");
+    if (one.canvas !== undefined) await everywhere(`/whiteboard/history/${one.canvas}/restore?board_id=${id}`, "POST", {});
+  }
+
+  //: The words it had before, sent back the way the person's own edit sends them; a goal whole, under its own id.
+  async function oldWords({ kind, id, was, log = [] }, at) {
+    for (const line of log) await everywhere(`/${at}/${id}/interactions/${line}`, "DELETE");
+    if (at !== "goals") return everywhere(`/${at}/${id}`, kind === "contact" ? "PATCH" : "PUT", was);
+    await everywhere(`/${at}/${id}`, "DELETE");
+    await everywhere(`/${at}`, "POST", was);
+  }
+
+  //: The lists that may show one of them draw it again.
+  function shown() {
+    loadEntries().catch(() => {});
+    if (typeof loadReminders === "function") loadReminders().catch(() => {});
   }
 
   async function lookInside(item) {
@@ -119,7 +145,7 @@
     }
     const rows = inside.items;
     const skipped = leftOut(inside);
-    busy.done(rows.length ? `${nounCount(rows.length, "thing")} to bring back.` : `Every note, document, picture and recording in it is still here. ${skipped}`.trim(), { record: false });
+    busy.done(rows.length ? `${nounCount(rows.length, "thing")} to bring back.` : `Everything in it is still here. ${skipped}`.trim(), { record: false });
     if (!rows.length) return;
     const left = await importPreview({ rows, skipped, asks: asks(whenText(item.created_at)) });
     if (!left) return;
@@ -127,7 +153,7 @@
     let back = [];
     const bring = async () => {
       back = (await apiJson("/backups/bring-back", { method: "POST", body: JSON.stringify({ name: item.name, keys }) })).items;
-      loadEntries().catch(() => {});
+      shown();
     };
     try {
       await bring();
@@ -136,7 +162,7 @@
         `${nounCount(back.length, "thing")} back from the backup.`,
         async () => {
           for (const one of back) await takeOut(one);
-          loadEntries().catch(() => {});
+          shown();
         },
         bring
       );

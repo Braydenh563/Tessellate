@@ -28,11 +28,11 @@ _NOTE_LISTS = ("note_ids", "board_ids", "connected_ids")
 _NOT_CARRIED = ("file_ids", "media_file_ids", "image_media_ids")
 
 
-def _record(row, spaces: dict) -> dict:  # noqa: ANN001
+def record(row, spaces: dict) -> dict:  # noqa: ANN001
     return {"id": row.id, **_row(row, _LEFT_OUT), "space": spaces.get(row.workspace_id)}
 
 
-def _transcript(title: str, messages: str) -> str:
+def transcript(title: str, messages: str) -> str:
     turns = "".join(f"\n**{t.get('question') or ''}**\n\n{t.get('answer') or ''}\n" for t in _turns(messages))
     return f"# {title}\n{turns}"
 
@@ -48,15 +48,14 @@ def _turns(messages: str) -> list[dict]:
 def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[str]) -> dict:  # noqa: ANN001
     """Write them into `archive`; the manifest's counts. `kept` is what the Library holds (`folder_files.kept`)."""
     loose = select(Reminder).where(Reminder.entry_id.is_(None), Reminder.document_id.is_(None)).order_by(Reminder.id)
-    reminders = [_record(r, spaces) for r in session.scalars(loose)]
+    reminders = [record(r, spaces) for r in session.scalars(loose)]
     archive.writestr(REMINDERS, json.dumps(reminders, ensure_ascii=False, indent=1))
     chats = 0
     for chat in session.scalars(select(Conversation).order_by(Conversation.id)):
-        record = _record(chat, spaces)
-        record["forked_from_id"] = chat.forked_from_id
+        kept_chat = {**record(chat, spaces), "forked_from_id": chat.forked_from_id}
         base = f"{CHATS}{chat.id}-{paths.slug(chat.title)}"
-        archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
-        archive.writestr(f"{base}.md", _transcript(chat.title, chat.messages))
+        archive.writestr(f"{base}.json", json.dumps(kept_chat, ensure_ascii=False, indent=1))
+        archive.writestr(f"{base}.md", transcript(chat.title, chat.messages))
         chats += 1
     return {"reminders": len(reminders), "chats": chats, **folder_files.export(session, archive, spaces, kept, missing)}
 
