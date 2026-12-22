@@ -747,8 +747,8 @@
   (whiteboard-commands.js); tests/test_wb_commands.py holds
   the words and the key to the table's. -->
             <div class="wb-menu-section" role="group" aria-label="History">
-              <button type="button" class="wb-menu-item" data-wb-cmd="undo"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i><span>Undo</span><kbd>Ctrl+Z</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="redo"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i><span>Redo</span><kbd>Ctrl+Y</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="undo"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i><span>Undo</span><kbd data-keys="undo"></kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="redo"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i><span>Redo</span><kbd data-keys="redo"></kbd></button>
             </div>
             <div class="wb-menu-section" role="group" aria-label="Clipboard">
               <button type="button" class="wb-menu-item" data-wb-cmd="cut"><i class="ph ph-scissors ph-lead" aria-hidden="true"></i><span>Cut</span><kbd>Ctrl+X</kbd></button>
@@ -1317,10 +1317,10 @@
       <div class="wb-tool-section" role="group" aria-label="Edit">
         <span class="wb-tool-section-label" title="Undo and redo">Edit</span>
         <div class="wb-tool-section-row">
-        <button data-wb-quick id="wb-undo" class="ghost icon-button" title="Undo (Ctrl+Z)" disabled aria-label="Undo (Ctrl+Z)">
+        <button data-wb-quick id="wb-undo" class="ghost icon-button" data-shortcut="undo" title="Undo" disabled aria-label="Undo">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
         </button>
-        <button id="wb-redo" class="ghost icon-button" title="Redo (Ctrl+Y)" disabled aria-label="Redo (Ctrl+Y)">
+        <button id="wb-redo" class="ghost icon-button" data-shortcut="redo" title="Redo" disabled aria-label="Redo">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg>
         </button>
         </div>
@@ -2118,7 +2118,7 @@
             <li><b>Something selected</b> You see only what fits it: colour, line, text or picture.</li>
             <li><b>Nothing selected</b> You set the whole board: colours, grid and page.</li>
             <li><b>Same look again</b> Under Style, copy the look and paste it on another.</li>
-            <li><b>Not right</b> Undo takes back any change <kbd data-key="undo"></kbd></li>
+            <li><b>Not right</b> Undo takes back any change <kbd data-keys="undo"></kbd></li>
           </ul>
         </div>
         <section id="wb-board-style" class="wb-fmt-section" aria-label="Board style" hidden>

@@ -41,7 +41,7 @@ def test_problems_panel_says_checking_is_off_when_large():
 
 def test_over_limit_save_offers_no_retry():
     src = (JS / "documents-save.js").read_text(encoding="utf-8")
-    assert "error.status >= 400 && error.status < 500 ? undefined" in src and "docSaveRetryOption(error)" in src
+    assert "error.status >= 400 && error.status < 500 ? {} : { action:" in src and "docSaveRetryOption(error)" in src
 
 
 def test_references_menu_one_row_per_line():

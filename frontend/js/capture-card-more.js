@@ -140,14 +140,14 @@
   }
 
   //: Draw: the app's sketch pad in its overlay, saving into this card instead of
-  //: filing a note of its own.
+  //: filing a note of its own (sketch-host.js puts these over the app's host).
   function captureSketchHost() {
     captureCard.sketchHost ||= {
-      ...sketchHost(),
       title: "Draw for this note",
       saveLabel: "Add to note",
       saveTitle: "Add this drawing to the note",
       captionHint: "Caption (optional)",
+      more: [],
       save: addCaptureSketch,
     };
     return captureCard.sketchHost;

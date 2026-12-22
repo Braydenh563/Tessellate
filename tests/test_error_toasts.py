@@ -183,9 +183,6 @@ EXPECTED = {
         'body.running ? busy : extra.unavailable',
         'busy',
     ],
-    'settings-wiring.js': [
-        '"Only images can be attached to a chat message right now."',
-    ],
     'quick-note.js': [
         'voiceLine("failed", "read the clipboard here", "paste into Capture instead")',
         '"There is no text on the clipboard to save."',
@@ -270,6 +267,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'citation-peek.js': {
+        'voiceLine("failed", "load the Library")': "the list of uploads was not read, so a file's absence is unknown",
+    },
     'mention.js': {
         '"Your contacts could not be read. Try again."': 'the contacts request failed',
     },
@@ -458,7 +458,7 @@ FAULTS = {
 #: Calls whose second argument is computed. Each is pinned to what it computes.
 DYNAMIC = {
     "status.js": {"isError"},  # agentActivityNotice and toast(): passes the caller's flag through
-    "media.js": {"isError"},  # the sketch pad's host toast: passes the pad's flag through (a failed save is red)
+    "sketch-host.js": {"isError"},  # the sketch pad's host toast: passes the pad's flag through (a failed save is red)
     "status-settings.js": {'!/already running/i.test(error.message || "")'},  # a 409 "already running" is plain
     #: A failed request is red; the server's own refusal (started or removed false) is a plain notice.
     "settings-packages.js": {'result.failed ? true : result.started ? false : "info"', 'result.failed ? true : result.removed ? false : "info"'},

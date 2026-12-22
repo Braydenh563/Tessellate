@@ -737,7 +737,10 @@ function setNoteSource(on) {
   if (pane) {
     pane.classList.toggle("hidden", !reading);
     pane.parentNode.classList.toggle("is-reading", reading);
-    if (reading) renderMarkdown(pane, $("entry-content").value);
+    if (reading) {
+      renderMarkdown(pane, $("entry-content").value);
+      ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.box(pane));
+    }
   }
   //: A box not mounted yet reads the choice when it mounts.
   for (const id of ["entry-content", "entry-edit-content"]) {
@@ -841,8 +844,6 @@ if (dashFind) {
     const input = $("finder-input");
     if (input) input.setSelectionRange(input.value.length, input.value.length);
   });
-  const keysHint = dashFind.querySelector(".dash-find-keys");
-  if (keysHint) keysHint.textContent = shortcutHint("findAnything") || (STATUS_META_KEY.startsWith("\u2318") ? "\u2318P" : "Ctrl+P");
 }
 
 // Paint it before any poll lands, so the bar is furniture from the first frame

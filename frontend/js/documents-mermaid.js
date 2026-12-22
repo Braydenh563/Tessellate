@@ -267,6 +267,8 @@
   const DGM_CLASSDEF = /^classDef\s+([\w-]+)\s+(\S.*)$/;
   const DGM_CLASS = /^class\s+([\w-]+(?:\s*,\s*[\w-]+)*)\s+([\w-]+)$/;
   const DGM_CLICK = /^click\s+([\w-]+)\s+(?:href\s+)?"([^"]*)"(?:\s+"([^"]*)")?$/;
+
+  //: Where a block may lead: a web address or a `[[note]]`, never `javascript:`. The one rule, for every reader of a click.
   const dgmSafeTarget = (url) => /^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(url);
 
   const DGM_LINKSTYLE = /^linkStyle\s+(\d+)\s+stroke:(#[0-9a-f]{6}),stroke-width:2px$/;
@@ -472,7 +474,7 @@
   }
 
   //: `decode`, `front` and `statements` are the readers the other kinds share (diagram-kinds.js).
-  const diagramModel = { MAX_NODES: DGM_MAX_NODES, parse: dgmParse, print: dgmPrint, decode: dgmDecode, front: dgmFront, statements: dgmStatements, fence: dgmFence, title: dgmTitle, fresh: dgmFreshTitle, clean: dgmCleanTitle };
+  const diagramModel = { MAX_NODES: DGM_MAX_NODES, safeTarget: dgmSafeTarget, parse: dgmParse, print: dgmPrint, decode: dgmDecode, front: dgmFront, statements: dgmStatements, fence: dgmFence, title: dgmTitle, fresh: dgmFreshTitle, clean: dgmCleanTitle };
   // DIAGRAM-MODEL-END
 
   //: Read (and so the print and the HTML export, which are drawn from it): each

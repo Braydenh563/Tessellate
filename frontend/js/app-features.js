@@ -40,12 +40,15 @@ function paletteAbouts() {
   const catalog = featureCatalog();
   for (const group of catalog) {
     for (const item of group.items || []) {
-      if (item.reveal && item.desc && !abouts.has(item.reveal)) abouts.set(item.reveal, item.desc);
+      if (item.reveal && item.desc && !abouts.has(item.reveal)) abouts.set(item.reveal, item.about || item.desc);
     }
   }
   return abouts;
 }
 
+
+//: A row whose action has keys (`chord`) says the ones it has now, in the tools' own words.
+const withKeys = (item) => (item.chord && shortcutHint(item.chord) ? { ...item, about: item.desc, desc: `${item.desc} Keys: ${shortcutHint(item.chord)}.` } : item);
 
 // --- the "everything this app does" browser ----------------------------------
 // Grouped, searchable, and every entry either jumps you there or explains
@@ -62,14 +65,14 @@ function featureCatalog() {
       { name: "Live captions", desc: "Write what the microphone hears as you go, on this computer; run it again to stop and save a note.", act: () => toggleLiveCaptions() },
     ] },
     { group: "Capture & notes", items: [
-      { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture" },
+      { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture", chord: "newNote" },
       { name: "Templates", desc: "Start a note from a prefilled shape (daily plan, project, decision, trip…).", reveal: "notes-template" },
       { name: "Improve writing", desc: "Proofread a note before saving, no model needed; rewrite or condense it with AI.", reveal: "notes-improve" },
       // The writing room is a sub-tab of Notes and was in the palette but in no catalogue row, the
       // shape this audit was for: a surface that shipped, got a command, and never got its line in
       // the list of what the app can do.
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
-      { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch" },
+      { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch", chord: "quickSketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
       // Beside Attachments, which is the entry a person who has files in the
       // notebook is already reading. Asked for directly: "I want an easier and
@@ -101,11 +104,11 @@ function featureCatalog() {
       { name: "Saved conversations", desc: "Every chat is kept, searchable, and can be picked up later.", reveal: "chat-conversations" },
       { name: "Personas", desc: "Change the voice Atlas writes in: its own, Coach, Analyst, or yours.", reveal: "settings:personas" },
       { name: "Run a skill", desc: "One-click requests like “Summarise my week”; can act on your notes.", reveal: "settings:skills" },
-      { name: "Agent mode", desc: "Let Atlas use its tools, search your notes, open a page, create, tag, link and organise.", reveal: "chat-agent-mode" },
+      { name: "Agent mode", desc: "Let Atlas use its tools, search your notes, open a page, create, tag, link and organise.", reveal: "chat-agent-mode", chord: "agentMode" },
       // The popup agent has the same capability as Chat's agent mode and is
       // reachable from every tab, which is exactly why it needs a row: a chord
       // nobody has been told about is not a feature anyone has.
-      { name: "Ask from anywhere", desc: "Ctrl+Shift+A opens Atlas over whatever you are working on.", reveal: "agent-palette" },
+      { name: "Ask from anywhere", desc: "The agent, over whatever you are working on, in any tab.", reveal: "agent-palette", chord: "askAgent" },
       { name: "What it knows about you", desc: "See, correct or forget what Atlas remembers and has learned.", reveal: "settings:memory" },
       { name: "Web search", desc: "Opt-in, off by default: one of the two features that can go online.", reveal: "chat-web-search" },
       { name: "Export chat", desc: "Download a conversation as Markdown.", reveal: "chat-export" },
@@ -122,7 +125,7 @@ function featureCatalog() {
     // all it rings New document instead: a document-scoped action with no
     // document open is a row that would otherwise do nothing.
     { group: "Documents", items: [
-      { name: "New document", desc: "Long-form writing in Markdown, with live formatting as you type.", reveal: "doc-new" },
+      { name: "New document", desc: "Long-form writing in Markdown, with live formatting as you type.", reveal: "doc-new", chord: "newDocument" },
       { name: "Document templates", desc: "Start from a prefilled document instead of a blank page.", reveal: "doc-templates" },
       { name: "Code editor", desc: "A code file with highlighting, formatting and its own keys, kept beside your documents.", reveal: "doc-code" },
       { name: "Blocks and the “/” menu", desc: "Type / for headings, quotes, callouts, tables, columns and embeds.", reveal: "doc-insert" },
@@ -183,7 +186,7 @@ function featureCatalog() {
       { name: "Timeline bands", desc: "Group the timeline by category, tag or kind of thing.", reveal: "timeline-bands" },
       { name: "On this day", desc: "Notes you captured on this date in past months resurface.", reveal: "widget-on-this-day" },
       { name: "Related notes", desc: "See notes that mean something similar to the one you're reading.", reveal: "notes-related" },
-      { name: "Find on this screen", desc: "Ctrl+F searches whatever tab you are looking at.", reveal: "global-find" },
+      { name: "Find on this screen", desc: "Searches the words of whatever tab you are looking at.", reveal: "global-find", chord: "find" },
     ]},
     { group: "Plan & focus", items: [
       { name: "Reminders", desc: "Due dates with priority, repeats, snooze and notifications.", tab: "reminders" },
@@ -206,12 +209,12 @@ function featureCatalog() {
       { name: "Streaks", desc: "How many days in a row you've captured something.", reveal: "widget-streak" },
     ]},
     { group: "Make it yours", items: [
-      { name: "Theme", desc: "Light, dark, or follow your system.", reveal: "set-theme" },
+      { name: "Theme", desc: "Light, dark, or follow your system.", reveal: "set-theme", chord: "toggleTheme" },
       { name: "Accent colour", desc: "Presets or any custom colour you like.", reveal: "set-accent" },
       { name: "Typography & density", desc: "Font, text size, and how roomy the layout feels.", reveal: "set-typography" },
       { name: "Corner rounding & glass", desc: "Tune the shape and blur of every surface.", reveal: "set-radius" },
       { name: "Animated background", desc: "Aurora, constellations, blobs or particles behind the app.", reveal: "set-background" },
-      { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion" },
+      { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion", chord: "toggleCompanion" },
       { name: "Your look", desc: "Shuffle the face drawn from your name, or choose its parts yourself.", reveal: "settings:preferences" },
       { name: "Accessibility", desc: "High-contrast mode and the Motion choice.", reveal: "set-contrast" },
       { name: "Custom CSS", desc: "For tinkerers: your own style overrides.", reveal: "set-custom-css" },
@@ -237,15 +240,15 @@ function featureCatalog() {
       { name: "Account & security", desc: "Change your password, and what happens when the app locks.", reveal: "settings:account" },
       { name: "Where your data went", desc: "Every connection the app made, and whether anything left this computer.", reveal: "settings:privacy" },
       { name: "Logs", desc: "What the app and the models have been doing, in plain text.", reveal: "settings:logs" },
-      { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
-      { name: "Command palette", desc: "Ctrl/⌘-K to run a command or go to a place; its last row searches everything.", reveal: "palette" },
+      ...featureCatalog.restItems(),
+      { name: "Command palette", desc: "Run a command or go to a place; its last row searches everything.", reveal: "palette", chord: "palette" },
       //: Brief 90: the search over everything had no line here, so Ctrl+K
       //: "find anything" found nothing (deepen72b.js).
-      { name: "Find anything", desc: "One search over notes, documents, boards, files, bookmarks, reminders and chats, with filters.", reveal: "finder" },
-      { name: "Keyboard shortcuts", desc: "Press ? any time for the full list.", reveal: "shortcuts" },
+      { name: "Find anything", desc: "One search over notes, documents, boards, files, bookmarks, reminders and chats, with filters.", reveal: "finder", chord: "findAnything" },
+      { name: "Keyboard shortcuts", desc: "The full list, over any screen; change any of them in Settings.", reveal: "shortcuts", chord: "help" },
       { name: "Help", desc: "How the parts of the app fit together, in the app itself.", reveal: "settings:help" },
       { name: "Updates", desc: "Which version you are on, and whether a newer one is out.", reveal: "set-updates" },
-      { name: "Welcome tour", desc: "Replay the introduction to Tessellate.", reveal: "onboarding" },
+      { name: "Welcome card", desc: "Show the first start's card again.", reveal: "onboarding" },
     ]},
     //: Each row declares where it goes (`tab`, `reveal` or `act`) and
     //: `catalogueRun` (below) makes the `run` the dialog calls, so every row
@@ -254,10 +257,17 @@ function featureCatalog() {
   //: The popup tools (settings-panes.js `POPUP_TOOLS`) join their groups from
   //: the registry, so a new tool is listed here by adding one entry there.
   for (const tool of POPUP_TOOLS) {
-    groups.find((group) => group.group === tool.group)?.items.push({ name: tool.name, desc: `${tool.about} Keys: ${tool.keys}.`, act: tool.open });
+    groups.find((group) => group.group === tool.group)?.items.push({ name: tool.name, desc: `${tool.about} Keys: ${tool.keys.split(" or ").map(chordLabel).join(" or ")}.`, act: tool.open });
   }
-  return groups.map((group) => ({ ...group, items: group.items.map(catalogueRun) }));
+  return groups.map((group) => ({ ...group, items: group.items.map((item) => catalogueRun(withKeys(item))) }));
 }
+
+//: Lock and the screensaver, apart so the list above stays within its line seed.
+featureCatalog.restItems = () => [
+  { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
+  { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start") },
+  { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
+];
 
 //: A row's declaration, turned into the `run` the three lists call.
 function catalogueRun(row) {
@@ -441,12 +451,12 @@ function paletteCommands() {
     //: Capture is a sub-tab of Notes, and focusing its box while another
     //: sub-tab was showing did nothing (the dashboard's own New note says so).
     { label: "ph:pencil-simple New note", reveal: "notes-capture", chord: "newNote" },
-    //: Ctrl+D had no palette row (tests/test_consistency_contract.py: every
-    //: chord is in the palette or says why it cannot be).
+    //: Every chord is in the palette or says why it cannot be (tests/test_consistency_contract.py).
     { label: "ph:calendar-check Open today's note", reveal: "todays-note", chord: "todaysNote", about: "Today's page, or a new one titled with the day." },
     { label: "ph:lightning Quick note", about: "A note saved without leaving this page.", chord: "quickNote", act: () => openQuickNote() },
     { label: "ph:clipboard-text Paste as a note", about: "What you copied, saved as a new note.", chord: "pasteNote", act: () => pasteClipboardAsNote() },
     { label: "ph:file-text New document", reveal: "doc-new", chord: "newDocument" },
+    { label: "ph:upload-simple Upload a file", keywords: "add picture image photo pdf video import library", about: "A picture, a PDF or any file, added to your Library.", act: () => ensureModule("libraryAdd").then(() => addLibraryFiles.pick()) },
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
     { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
@@ -574,8 +584,8 @@ function paletteCommands() {
     { label: "ph:compass Take the guided tour", keywords: "tour walkthrough guide how to start show me around", about: "A short walk round the app, pointing at the real controls.", act: () => openTour("basics") },
     //: INBOX 1304: Get started, hidden or done, comes back from the palette too.
     { label: "ph:list-checks Show first steps", keywords: "unhide get started", act: () => lazyScript("/js/first-run.js").then(() => getStartedShow()) },
-    { label: "ph:arrow-u-up-left Undo", keywords: "undo take back revert", about: "Undo the last change, wherever it was made.", act: () => performUndo() },
-    { label: "ph:arrow-u-up-right Redo", keywords: "redo", about: "Do again what Undo took back.", act: () => performRedo() },
+    { label: "ph:arrow-u-up-left Undo", keywords: "undo take back revert", about: "Undo the last change, wherever it was made.", chord: "undo", act: () => performUndo() },
+    { label: "ph:arrow-u-up-right Redo", keywords: "redo", about: "Do again what Undo took back.", chord: "redo", act: () => performRedo() },
     {
       label: "ph:magnifying-glass What can I type in the filter?",
       reveal: "notes-filter-help",
@@ -648,7 +658,7 @@ function paletteCommands() {
     { label: "ph:arrows-clockwise Reload the app", about: "Clears cached files first, so the newest version loads.", chord: "forceReload", act: () => forceReloadApp() },
     //: The one way in to private notes was a chip on a card (audit 1031 N49).
     { label: "ph:lock-key Unlock private notes", keywords: "unlock private notes vault password open", about: "Enter your password to read your private notes.", act: () => unlockPrivateNotes() },
-    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    ...paletteCommands.restRows(),
     { label: "ph:clock-counter-clockwise Where you left off", keywords: "unsaved typed draft recent resume pick up", about: "Every box that holds words you typed and have not saved, one press to jump back to it.", act: () => typedWords("open") },
     //: The top bar's other controls, so each is in the palette too (ledger 1410).
     { label: "ph:gear Open Settings", chord: "settings", act: () => openSettingsModal() },
@@ -683,6 +693,16 @@ paletteCommands.captureRows = function () {
     { label: "ph:quotes Paste a highlight", about: "A passage with its address and title, saved as a quote note.", keywords: "paste highlight quote passage source url clipping cite", act: () => pasteHighlight() },
     { label: "ph:microphone Record a thought", quick: "record-thought", keywords: "record thought voice note speak dictate say microphone quick idea transcribe", about: "Say it, and it is written down and filed as a note, on this computer. Run it again to stop.", act: () => recordThought() },
     { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
+  ];
+};
+
+//: Lock, and the screensaver's two rows beside it, first for the words people use for it (`was`; the owner asked for it by name).
+paletteCommands.restRows = function () {
+  const was = ["screensaver", "screen saver", "lock screen picture", "lock screen scene"];
+  return [
+    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
+    { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
   ];
 };
 

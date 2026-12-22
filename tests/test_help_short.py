@@ -85,7 +85,7 @@ def _static_cards() -> dict[str, dict]:
             #: One list, or one per kind of file with the others hidden by CSS (`doc-dock-help`): the reader sees one.
             lists = [
                 [
-                    (_plain(m[1]), _plain(m[2]), re.findall(r'<kbd\b[^>]*data-key="([^"]+)"', m[2]))
+                    (_plain(m[1]), _plain(m[2]), re.findall(r'<kbd\b[^>]*data-keys="([^"]+)"', m[2]))
                     for m in re.finditer(r"<li>\s*<b>(.*?)</b>(.*?)</li>", rows, re.S)
                 ]
                 for rows in re.findall(r"<ul\b[^>]*>(.*?)</ul>", inner, re.S)
@@ -165,7 +165,7 @@ def test_every_help_card_is_a_sentence_and_four_short_rows() -> None:
 def test_nothing_else_is_in_a_help_card() -> None:
     odd = {i: c["rest"][:80] for i, c in _static_cards().items() if c["rest"]}
     assert not odd, f"more than a sentence and its rows: {odd}"
-    typed = {i: c["kbd"] for i, c in _static_cards().items() if any("data-key=" not in k for k in c["kbd"])}
+    typed = {i: c["kbd"] for i, c in _static_cards().items() if any("data-keys=" not in k for k in c["kbd"])}
     assert not typed, f"a key typed by hand: name its action in data-key, or leave it to the Guide: {typed}"
     hand = [p.name for p in sorted(JS.glob("*.js")) if re.search(r"""["']help-body hidden""", p.read_text(encoding="utf-8")) and p.name != "menus-help.js"]
     assert not hand, f"a help card built by hand: use helpCard (menus-help.js): {hand}"

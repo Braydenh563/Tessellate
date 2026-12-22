@@ -878,6 +878,9 @@
   margin-bottom: var(--space-8);
   max-width: 14rem;
 }
+#screensaver-wait:disabled {
+  opacity: 0.5;
+}
 .model-groups {
   display: flex;
   flex-direction: column;

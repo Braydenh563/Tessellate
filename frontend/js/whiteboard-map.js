@@ -1553,5 +1553,5 @@ async function wbMapAddChosenBranches(node, boardId, chosen) {
   });
   if (!made.length) return;
   selectWbItem("object", made[0].id);
-  wbAnnounce(`Added ${made.length} branch${made.length === 1 ? "" : "es"} from your notes. Ctrl+Z takes them back.`);
+  wbAnnounce(`Added ${made.length} branch${made.length === 1 ? "" : "es"} from your notes. ${keysOr("undo", "Undo")} takes them back.`);
 }

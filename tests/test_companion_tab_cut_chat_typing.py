@@ -134,8 +134,8 @@ def test_the_listener_focuses_the_box_inside_the_keydown_and_inserts_nothing_by_
 
 
 def test_the_keys_sheet_and_the_guide_say_so() -> None:
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "On Chat or Ask, start typing and the box takes it" in html
+    sheet = (ROOT / "frontend" / "js" / "shortcut-fixed.js").read_text(encoding="utf-8")
+    assert "On Chat or Ask, start typing and the box takes it" in sheet
     late = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail_late.py").read_text(encoding="utf-8")
     assert "On Chat, any typed key starts a message, t and m too" in late
 

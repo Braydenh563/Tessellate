@@ -24,7 +24,7 @@ def _block(open_tag: str) -> str:
 
 def test_the_palette_help_points_to_find_anything() -> None:
     block = _block('id="palette-help"')
-    assert "Find anything searches all you keep" in block and 'data-key="findAnything"' in block
+    assert "Find anything searches all you keep" in block and 'data-keys="findAnything"' in block
 
 
 def test_find_anything_help_points_to_the_palette() -> None:

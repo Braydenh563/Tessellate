@@ -10,6 +10,9 @@ def test_a_failed_fetch_toasts_and_repaints_the_list() -> None:
     #: The fetch starts before the editor bundle (`early`) and is awaited after it; the failure check still follows the awaited result.
     fetch = body.index("const doc = await (early || get())")
     after = body[fetch : fetch + 600]
-    assert "if (!doc) {" in after
-    assert "toast(" in after and "renderDocList()" in after
+    #: `"gone"` is a document deleted elsewhere: `docOpenFailed` says which of the two it was.
+    assert 'if (!doc || doc === "gone") {' in after
+    assert "docOpenFailed(doc, id);" in after and "renderDocList()" in after
+    failed = text[text.index("function docOpenFailed(") :][:1200]
+    assert "toast" in failed
     assert "if (!doc || seq" not in after

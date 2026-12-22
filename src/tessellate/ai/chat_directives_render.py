@@ -21,6 +21,7 @@ from functools import lru_cache
 
 from tessellate.ai import persona_answer, persona_voices, variants
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTH_ALT
 
 #: Spans no directive touches: code, a markdown link (its title is a note's
 #: name), a bare address, a quotation and a quoted line.
@@ -28,7 +29,7 @@ _KEEP = lazy_compile(
     r"```.*?```|`[^`\n]*`|!?\[[^\]\n]*\]\([^)\n]*\)|\[\[[^\]\n]*\]\]|https?://\S+|\"[^\"\n]{1,600}\"|“[^”\n]{1,600}”|^>[^\n]*",
     re.S | re.M,
 )
-_WORD = lazy_compile(r"[A-Za-z][A-Za-z']*")
+WORD = lazy_compile(r"[A-Za-z][A-Za-z']*")
 
 
 def _outside(text: str, change) -> str:  # noqa: ANN001
@@ -53,7 +54,7 @@ def _swap_words(text: str, table: dict[str, str]) -> str:
         to = table.get(said.lower())
         return _cased(said, to) if to else said
 
-    return _WORD.sub(one, text)
+    return WORD.sub(one, text)
 
 
 # The clock ---------------------------------------------------------------
@@ -108,7 +109,7 @@ def _to12(text: str) -> str:
 
 # Dates -------------------------------------------------------------------
 
-_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_MONTHS = MONTH_ALT
 _MONTH_DAY = lazy_compile(rf"\b({_MONTHS}) (\d{{1,2}})(?:st|nd|rd|th)?\b(?!:)")
 _DAY_MONTH = lazy_compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)? ({_MONTHS})\b")
 
@@ -263,7 +264,7 @@ def short(text: str) -> tuple[str, int]:
 def _lowered_start(text: str) -> str:
     """The answer's first word in lower case when it is an ordinary word, so
     "Arr, " or "Sam, " can stand before it; a name or "I" keeps its capital."""
-    m = _WORD.match(text)
+    m = WORD.match(text)
     plain_word = m.group(0).lower() if m else ""
     if not m or m.group(0) == "I" or m.group(0).isupper() or not (variants.is_english(plain_word) or plain_word in _PIRATE.values()):
         return text

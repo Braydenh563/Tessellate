@@ -515,7 +515,7 @@ const CARD_KINDS = {
     //: searches for the name, the three steps this would otherwise be.
     open: (item) => focusLibraryFile(item.label, item.url || item.label),
     actions: (item) =>
-      isImageCardUrl(item.url)
+      isPictureName(item.url)
         ? [
             smallButton("ph:image View", "Open the full-size image", () =>
               openLightbox([{ filename: item.label, getUrl: () => mediaSrc(item.url) }], 0),
@@ -554,46 +554,29 @@ const CARD_KINDS = {
     icon: "ph:alarm",
     title: "Open this reminder",
     open: (item) => flashReminder(item.id),
-    actions: (item) =>
-      item.done
-        ? []
-        : [
-            smallButton("ph:check-circle Mark done", "Complete this reminder", async () => {
-              try {
-                await reminderPutUndoably(item.id, "Completed a reminder", { done: false }, { done: true });
-                item.done = true;
-                toast("Reminder marked done.");
-                //: Only when the tab is actually showing them, `loadReminders`
-                //: re-renders a list that is not on screen otherwise, and the
-                //: dashboard's own poll will pick the change up regardless.
-                if (prefs.get("activeTab", null) === "reminders") loadReminders();
-              } catch (error) {
-                toast(error?.message || "That reminder could not be updated.");
-              }
-            }),
-          ],
+    //: Always made, and hidden while the reminder is settled, so an undo anywhere brings it back.
+    actions: (item) => {
+      const done = smallButton("ph:check-circle Mark done", "Complete this reminder", () =>
+        lazyScript("/js/reminder-follow.js").then(() => followReminder.done(item.id)));
+      done.classList.add("reminder-card-done");
+      done.classList.toggle("hidden", Boolean(item.done || item.gone));
+      return [done];
+    },
     preview: (item, holder) => {
-      holder.replaceChildren();
       const line = document.createElement("div");
       line.className = "tool-preview-body";
-      const due = item.due_at ? new Date(item.due_at) : null;
-      line.textContent = due && !Number.isNaN(due.valueOf())
-        ? `${item.done ? "Done" : "Due"} ${whenText(due)}`
-        : item.done
-          ? "Done"
-          : "No due date.";
-      holder.appendChild(line);
+      const draw = () => {
+        const due = item.due_at ? new Date(item.due_at) : null;
+        const when = due && !Number.isNaN(due.valueOf()) ? ` ${whenText(due)}` : "";
+        line.textContent = item.gone ? "In the bin." : item.done ? `Done${when}` : when ? `Due${when}` : "No due date.";
+        holder.parentElement?.querySelector(".reminder-card-done")?.classList.toggle("hidden", Boolean(item.done || item.gone));
+      };
+      draw();
+      holder.replaceChildren(line);
+      lazyScript("/js/reminder-follow.js").then(() => followReminder(item.id, holder, (now) => { Object.assign(item, now); draw(); }, item)).catch(() => {});
     },
   },
 };
-
-//: Which file urls have a full-size view worth offering. A local test rather
-//: than library.js's `isImageUrl`, which is not on `window`, duplicating one
-//: regex is cheaper than widening another file's surface, and this list only
-//: has to be right about what the lightbox can show.
-function isImageCardUrl(url) {
-  return /\.(png|jpe?g|jfif|gif|webp|bmp|svg|avif|heic|heif|tiff?)$/i.test(String(url || ""));
-}
 
 //: The preview for a kind whose text the card already carries. `empty` is
 //: said out loud rather than left blank: a panel that opens on nothing reads

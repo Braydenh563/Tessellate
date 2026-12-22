@@ -155,7 +155,7 @@ function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li"
   if (keys) {
     const cap = document.createElement("kbd");
     cap.className = "rich-picker-keys";
-    cap.textContent = keys;
+    cap.textContent = keys.split(" or ").map(chordLabel).join(" or ");
     //: The space keeps "in order1." from running together in the row's text.
     row.append(" ", cap);
   }
@@ -205,7 +205,7 @@ function richPickerPreview(pane, { icon, tint, face, label, about, sample, keys,
     syntax.className = "rich-picker-preview-keys";
     syntax.append(`${keysLead} `);
     const code = document.createElement("code");
-    code.textContent = keys;
+    code.textContent = keys.split(" or ").map(chordLabel).join(" or ");
     syntax.append(code, ` ${keysTail}`);
     pane.appendChild(syntax);
   }

@@ -28,7 +28,6 @@ _ROW = re.compile(
 )
 #: Places in one call: a walk the person can follow and stop, not a film.
 MAX_PLACES = 6
-OUTCOMES = frozenset({"shown", "missing", "stopped"})
 #: Reveal keys whose opener does more than move and point (security review, L-chat-990): they create a
 #: board, a document, a chat or a space, open today's note (made if absent), start a recorder, or
 #: export. The tool is a read with no consent card, so a tainted turn must not reach them

@@ -42,8 +42,8 @@ CANVAS_TOPICS: list[dict] = [
             "## Structure a branch\n- A topic's menu, Structure, lays out the branch as a logic chart, org chart, tree table, timeline or fishbone.\n"
             "- It also offers both sides, a tree to the right or left, or radial. The rest keeps its layout.\n"
             "- The branch is laid out as one block, so nothing else overlaps it; Follow the map's layout takes it back.\n"
-            "- Ctrl+Z undoes it in one step.\n"
-            "## Boundaries and notes\n- To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or Ctrl+K.\n"
+            "- {keys:undo} undoes it in one step.\n"
+            "## Boundaries and notes\n- To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or {keys:palette}.\n"
             "- Box this branch has a Fill the boundary row that cycles seven colours.\n"
             "- Add a sticky note… pins up to 200 characters beside a topic. Both export with the map.\n"
             "## Find a command\n- To find any command of a board or map by name, type in the filter field at the top of the More sheet."
@@ -66,7 +66,7 @@ CANVAS_TOPICS: list[dict] = [
             "- Drag it round the topic to choose the side the line leaves or enters; it stays there when topics move.\n"
             "- Double-click the dot, or the topic's menu, Lines, Line ends: back to Auto, to let the layout choose again.\n"
             "- A topic's Box picker offers Rounded, Pill, Box, Ellipse, Circle, Hexagon, Diamond, Cloud, Chevron, Underline and Plain, the words kept inside the shape.\n"
-            "- Ctrl+Z undoes each change."
+            "- {keys:undo} undoes each change."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -104,7 +104,7 @@ CANVAS_TOPICS: list[dict] = [
         ),
         "body": (
             "The current layer works as in draw.io.\n"
-            "## Draw on a layer\n- In a board's sidebar, Layers (also Ctrl+K, Board layers), press a named layer's name.\n"
+            "## Draw on a layer\n- In a board's sidebar, Layers (also {keys:palette}, Board layers), press a named layer's name.\n"
             "- Everything new then goes on it, drawn, typed, pasted, imported or placed. Its row is tinted.\n"
             "- Press the name again, or its ⋯ menu's Stop drawing on it, for no layer.\n"
             "- A hidden or locked layer takes nothing new.\n"
@@ -122,7 +122,7 @@ CANVAS_TOPICS: list[dict] = [
             "save panel layout", "workspaces", "which panels are open",
         ),
         "body": (
-            "Double-click a grouped item (or Ctrl+K, Edit inside the group) to edit inside it.\n"
+            "Double-click a grouped item (or {keys:palette}, Edit inside the group) to edit inside it.\n"
             "## Inside a group\n- The rest of the board dims and cannot be clicked, swept or reached with Select all or Tab.\n"
             "- The group's own items select one at a time.\n"
             "- Escape leaves it.\n"
@@ -140,9 +140,9 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "Tag items, collapse or stack frames, and find within one.\n"
             "## Tags\n- Select a shape, drawing, connector or object and type words in the Format panel's Data tab.\n"
-            "- Enter adds, a comma adds several, and you press a tag to remove it. Ctrl+K, Edit tags does too.\n"
+            "- Enter adds, a comma adds several, and you press a tag to remove it. {keys:palette}, Edit tags does too.\n"
             "- In the find bar (Ctrl+F) the tag list shows only one tag and dims everything without it; closing the bar clears it.\n"
-            "## Frames\n- A frame's Collapsed switch in the Format panel, or Ctrl+K, Collapse this frame, folds it to its title bar.\n"
+            "## Frames\n- A frame's Collapsed switch in the Format panel, or {keys:palette}, Collapse this frame, folds it to its title bar.\n"
             "- It hides what it holds and shows a count. Expand puts it back, and export and presenting skip hidden items.\n"
             "- A frame outlines while you carry an item over it.\n"
             "- Padding is the space between a box's edge and its words, or a frame's edge and its contents, in pixels.\n"
@@ -183,7 +183,7 @@ CANVAS_TOPICS: list[dict] = [
         ),
         "body": (
             "Drawn shapes are a set of 40 outlines in the shape picker and in the Library tab under Drawn shapes.\n"
-            "## Find them\n- Use Insert, Shape picker, or Ctrl+K and type the name.\n"
+            "## Find them\n- Use Insert, Shape picker, or {keys:palette} and type the name.\n"
             "- They include cylinder, tube, cube, callout, step, UML actor and lifeline, folder, note, tape and document.\n"
             "- Also process, the flowchart and UML sets, arrows, brackets and isometric tiles.\n"
             "## Resize and import\n- Unlike a stretched picture, one is drawn again when you resize it, so a step keeps the size of its notch and a folder its tab.\n"
@@ -302,7 +302,7 @@ CANVAS_TOPICS: list[dict] = [
             "Edit a shape's corners and its connection points.\n"
             "## Draw a polygon\n- Insert, Polygon draws a new one: click each corner, double-click or press Enter to close it (Backspace takes the last corner back, Escape cancels).\n"
             "- It is one Undo step and its corners are connection points.\n"
-            "## Edit corners\n- Edit shape points, in a straight-sided shape's More, the right-click Arrange and Ctrl+K, shows a square handle on each corner.\n"
+            "## Edit corners\n- Edit shape points, in a straight-sided shape's More, the right-click Arrange and {keys:palette}, shows a square handle on each corner.\n"
             "- Drag a handle to move that corner (it snaps to a grid that is on), or press the outline to add one and drag it.\n"
             "- Press a corner without moving to take it out; three stay.\n"
             "- The connectors on the shape follow.\n"
@@ -329,7 +329,7 @@ CANVAS_TOPICS: list[dict] = [
             "- Both opacities run 0 to 100, where 100 is solid, and the boxes redraw.\n"
             "- Double-click it to change it in the block editor (Source is one button away); a mistake shows the reason in the box instead of a picture.\n"
             "## Turn into shapes\n- Turn into shapes, in the editor's ... menu, replaces a flowchart, state, class or sequence diagram.\n"
-            "- Its shapes and connectors move one by one, and Ctrl+Z puts the diagram back.\n"
+            "- Its shapes and connectors move one by one, and {keys:undo} puts the diagram back.\n"
             "- Insert, Diagram, Mermaid, draw.io or board SVG brings a diagram in as shapes straight away.\n"
             "- A Mermaid style line's fill and stroke colour the shape, and a linkStyle stroke its connector."
         ),
@@ -344,7 +344,7 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "The Diagram builder makes a flowchart, mind map, timeline, sequence, Gantt, pie, state, class or ER diagram from blocks. Mermaid is only its file format.\n"
             "## Open the builder\n- Every door is the same Diagram builder row and icon. In Documents and the Library's document list, it is the flow arrow beside New.\n"
-            "- Ctrl+K, Diagram builder, and Find anything, Tools and features and Quick access list it too.\n"
+            "- {keys:palette}, Diagram builder, and Find anything, Tools and features and Quick access list it too.\n"
             "- Over a note, document or Chat box, use Insert, or / then diagram. Done saves a diagram file and draws it through a link to it.\n"
             "- Over a board or a mind map, Insert, Diagram, Diagram builder adds a diagram object to double-click later.\n"
             "- In the Library's Create, New, Diagram, and elsewhere, the builder opens empty, and Done saves a new diagram file.\n"
@@ -622,7 +622,7 @@ CANVAS_META: dict[str, dict] = {
     "board-tables": {"title": "Tables on a board", "path": "A board's Insert menu, Table"},
     "board-shape-points": {"title": "Edit the corners of a shape", "path": "A board, a shape's More, Edit shape points"},
     "board-mermaid": {"title": "Live Mermaid diagrams on a board", "path": "A board's Insert menu, Diagram, Diagram builder..."},
-    "diagram-builder": {"title": "The Diagram builder", "path": "Ctrl+K, Diagram builder; Insert in a note, a document or a board; Library, Create, New diagram"},
+    "diagram-builder": {"title": "The Diagram builder", "path": "{keys:palette}, Diagram builder; Insert in a note, a document or a board; Library, Create, New diagram"},
     "diagram-blocks": {"title": "Editing a diagram as blocks", "path": "A diagram document, Blocks"},
     "diagram-reading": {"title": "Reading a diagram: list order, fit and direction", "path": "A diagram document, Blocks"},
     "diagram-kinds": {"title": "Mind maps, timelines and sequence diagrams as blocks", "path": "A diagram document, Blocks"},

@@ -42,7 +42,7 @@ def _place(name: str, kind: str) -> dict:
     script = (
         "const said = []; let sent = 0; let svg = 0; const toast = (m, kind) => said.push([m, kind]);\n"
         "const wbFmtState = { svg: { place: async () => { svg += 1; } } }; const wbPictureCap = 1e9; const wbPictureTooBig = () => {}; const authHeaders = () => ({});\n"
-        "const wbPictureAltFromName = () => '';\n"
+        "const wbPictureAltFromName = () => ''; const heldFilesKeep = (slot, file, send) => send();\n"
         "class FormData { append() {} }\n"
         "const apiJson = async () => { sent += 1; return { url: '/media/x.png' }; }; const wbPlaceImageUrl = async () => {};\n"
         + door.group(0)

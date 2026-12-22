@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai import realise
+from tessellate.core.calendar_words import MONTH_ANY
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry import properties
 
@@ -181,6 +182,7 @@ def sections(content: str) -> list[Section]:
 
 #: A list marker before a line's words: "- ", "* ", "3. ", "[ ] ", "- [x] ".
 _TITLE_MARK = re.compile(r"^(?:[-*+]\s+|\d{1,3}[.)]\s+)?(?:\[[ xX]\]\s+)?")
+_FIRST_END = re.compile(SENTENCE_END + r"\s")
 
 
 def note_title(content: object, *, size: int = 80) -> str:
@@ -203,7 +205,10 @@ def title_of(content: str, *, size: int = 80) -> str:
         text = clean(_TITLE_MARK.sub("", _heading_text(heading) if heading else line.strip(), count=1))
         if heading:
             return realise.cut_title(text, size)
-        first = re.split(SENTENCE_END + r"\s", text, maxsplit=1)[0]
+        #: Only the first end is wanted, and only where the cut below can still see it: a line can be a whole pasted file.
+        text = text[: size * 40]
+        end = _FIRST_END.search(text)
+        first = text[: end.start()] if end else text
         return realise.cut_title(first.rstrip(".") if len(first.split()) >= 3 else text, size)
     return ""
 
@@ -430,10 +435,9 @@ def _section_cards(sec: Section, where: str) -> list[Card]:
     return out
 
 
-_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 #: What a plain fact turns on: a date, a sum, a time, a count with its unit, in the order a sentence leans on them.
 _FACT_VALUE = re.compile(
-    rf"\b\d{{1,2}}\s+{_MONTH}(?:\s+\d{{4}})?\b|\b{_MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
+    rf"\b\d{{1,2}}\s+{MONTH_ANY}(?:\s+\d{{4}})?\b|\b{MONTH_ANY}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
     r"|\b\d[\d,.]*(?:\s?[-–]\s?\d[\d,.]*)?\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*(?:\s?[-–]\s?\d[\d,]*)?\b", re.I)
 _FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
 #: Fewer real cards than this and a note (or a set of notes) is asked from its plain facts.

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord, Entry, EntryLink, LIKE_ESCAPE
 from tessellate.entry import link_facts
+from tessellate.entry.link_wording import AUTO_REASON_TEXT
 from tessellate.repo import relation_types
 from tessellate.entry.manager import _placeholder_link, entry_dates_bulk, log_action, sealed_stand_ins
 
@@ -21,7 +22,6 @@ from tessellate.entry.manager import _placeholder_link, entry_dates_bulk, log_ac
 # suggestions` ranks by, so a link made from approving a suggestion and a
 # link the AI made unprompted read the same way if they're equally close.
 AUTO_REASON_THRESHOLD = 0.55
-AUTO_REASON_TEXT = "similar in meaning"
 AUTO_REASON_TEXT_TEMPORAL = "similar in meaning, and around the same time"
 #: How much a shared date pushes a borderline embedding score over
 #: AUTO_REASON_THRESHOLD. Asked for directly (ROADMAP.md Tier 2 item 9):

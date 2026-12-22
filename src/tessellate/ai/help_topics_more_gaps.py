@@ -29,7 +29,7 @@ GAPS_TOPICS.extend([
             "- A dotted underline is a word the reader was unsure of: F8 goes to the next one, Shift+F8 to the one before.\n"
             "- Drag on the picture to read or describe one part.\n"
             "## Fix and keep\n- A correction saves itself, and the line under the text says so. Offline, it saves when the app is back.\n"
-            "- Ctrl+Z takes it back, Put back restores a section, and Undo my corrections (the ⋯) the whole page.\n"
+            "- {keys:undo} takes it back, Put back restores a section, and Undo my corrections (the ⋯) the whole page.\n"
             "- Save keeps it as a new note. The arrow beside Save keeps it as a document or adds it to a note you have.\n"
             "- The note names its file, and that link opens the picture beside its text.\n"
             "- On a phone Read, Copy, Ask and Save are along the foot.\n"
@@ -73,7 +73,7 @@ GAPS_TOPICS.extend([
             "- On Android, open the phone's own security settings: Encryption and credentials, Install a certificate, CA certificate.\n"
             "## Sign in and networks\n- The first sign-in waits, up to three minutes, until you choose Allow on this computer.\n"
             "- On a network you have not trusted (a cafe, an airport) nothing can reach the notebook until you trust it.\n"
-            "- The wifi icon (Alt+L) shows open, closed or off, with the switch, address and networks.\n"
+            "- The wifi icon ({keys:lanPanel}) shows open, closed or off, with the switch, address and networks.\n"
             "- A phone's hotspot works too, with no restart.\n"
             "## If it cannot connect\n- Both must be on the same Wi-Fi, not a guest one, and the address must start with https.\n"
             "- This computer's firewall must let the app in; on Windows, choose Private networks.\n"
@@ -92,7 +92,7 @@ GAPS_TOPICS.extend([
         "keywords": ("keep two computers in step", "same notes on two computers", "two computers", "another computer", "second computer", "sync", "syncing", "laptop and desktop",
                      "move to a new computer", "new computer", "other computer", "use it on two"),
         "body": (
-            "One notebook lives on one computer, in its data folder (Settings, Import & export shows where).\n"
+            "One notebook lives on one computer, in its data folder (Settings, About shows where).\n"
             "## Move or open\n- To move to a new computer, save a full backup and restore it there, or copy the data folder while the app is closed.\n"
             "- To use one notebook from a second computer, open it over your network: Settings, Account & security, Other devices.\n"
             "## Keep two level\n- To keep two notebooks level, Sync between computers (Settings, Import & export) has two ways in with one result.\n"
@@ -131,7 +131,7 @@ GAPS_TOPICS.extend([
                      "start over", "delete all my notes"),
         "body": (
             "Empty the notebook, or see where deleted things go first.\n"
-            "## Delete everything\n- Everything else is in the data folder (Settings, Import & export shows where).\n"
+            "## Delete everything\n- Everything else is in the data folder (Settings, About shows where).\n"
             "- To empty the notebook, press Delete everything in Settings, Import & export.\n"
             "- It asks your password and DELETE, saves a copy first, and keeps password and settings.\n"
             "## The bin\n- Single things wait in the bin, where Restore brings one back. Undo works right after.\n"
@@ -172,7 +172,7 @@ GAPS_TOPICS.append({
         "The wifi icon in the status bar says whether other devices on your network can open the app.\n"
         "## The icon\n- Green is open, amber closed on this network (one you have not trusted, or none), plain off.\n"
         "- It shows on this computer only.\n"
-        "## The panel\n- Press it, or Alt+L, for the switch, the address to type and Trust this network.\n"
+        "## The panel\n- Press it, or {keys:lanPanel}, for the switch, the address to type and Trust this network.\n"
         "- Two lists show one row per network, by Wi-Fi name where readable, with its address range.\n"
         "- Trusted networks have Stop trusting and Forget.\n"
         "- Untrusted networks, seen but kept closed, have Trust (asks your password) and Forget.\n"
@@ -482,7 +482,7 @@ GAPS_TOPICS.extend([
             "## What changes\n- It leaves search, the graph, the timeline and Atlas until you open it again.\n"
             "- Make readable takes it back.\n"
             "## Copies and exports\n- A backup made before still has the text: Make private counts them and offers a fresh one in their place.\n"
-            "- Exports made while unlocked can hold its text: they say how many notes, and can leave them out.\n"
+            "- An export says how many private notes it would write as readable text, and can leave them out.\n"
             "- A board's card only reads Private note.\n"
             "- python -m tessellate --export writes them without text; --leave-private drops them.\n"
             "## Many notes\n- To keep many notes private, use a private space (Private spaces).\n"
@@ -625,3 +625,86 @@ GAPS_TOPICS.append(
 )
 GAPS_META["private-by-default"] = {"title": "New notes start private", "path": "Settings, Account & security"}
 GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "The OCR workspace, the text beside the picture"}
+
+#: L-documents-3256: what a person can do in Read without editing the words.
+GAPS_TOPICS.append(
+    {
+        "id": "document-reading",
+        "keywords": (
+            "read mode",
+            "read view",
+            "tick a checkbox in a document",
+            "tick a box while reading",
+            "checklist in read",
+            "fold a heading in read",
+            "continue where i left off",
+            "where i left off",
+            "reading place",
+            "back to top",
+            "run a code block",
+            "press a date in a document",
+            "double click to edit",
+            "archived document read-only",
+        ),
+        "body": (
+            "Read is a document as a finished page, and you can still act on it.\n"
+            "## Tick, fold and run\n"
+            "- Press a tick box, or focus it and press Space. The line is saved, and {keys:undo} takes it back.\n"
+            "- Boxes in nested items, quotes, callouts and table cells work too.\n"
+            "- A note's boxes tick as well: in its Read view, on its card once opened out, and in the Timeline.\n"
+            "- The arrow beside a heading folds its section. A print still has all of it.\n"
+            "- Double-click a word to edit exactly there.\n"
+            "- Run on a JavaScript, TypeScript, SQL or Python code block prints under the block.\n"
+            "- It runs in a sandbox, for ten seconds at most. Python needs the Python runner from Settings, Packages.\n"
+            "- Press a date written like 2026-12-30 to open that day's page or set a reminder for it.\n"
+            "## Pick up where you left off\n"
+            "- A document you had read past the first screen offers Continue at its heading when you open it again.\n"
+            "- In Edit it opens where you were and offers Go to top.\n"
+            "- The line goes by itself once you scroll or after a few seconds.\n"
+            "- The arrow at the bottom right goes back to the top.\n"
+            "## Read-only\n"
+            "- An archived document, or one in the bin, is read-only and says so above the page, with Unarchive or Restore."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_META["document-reading"] = {"title": "What you can do in Read", "path": "A document, Read"}
+GAPS_TOPICS.append(
+    {
+        "id": "screensaver",
+        "keywords": (
+            "screensaver", "screen saver", "lock screen picture", "lock screen scene", "companion home on the lock screen",
+            "start the screensaver", "turn off the screensaver", "idle scene", "screensaver settings", "screensaver minutes",
+        ),
+        "body": (
+            "A quiet scene over the whole window after the lock screen has stood for a while, three minutes unless you change it.\n"
+            "## Start and stop\n"
+            "- Press {keys:screensaver}, or Start screensaver in the command palette or Find anything.\n"
+            "- Right-click Lock in the top bar, use the App menu on a phone, or the lock screen's own button.\n"
+            "- In Chat, say start the screensaver, turn the screensaver off, make the screensaver wait ten minutes, or reset the screensaver.\n"
+            "- Any key, press, touch or move of the mouse ends it. The first one does nothing else, and you are back where you were.\n"
+            "## Choose the scene\n"
+            "- Settings, Account & security, Screensaver has the scenes, with a live preview.\n"
+            "- They are Companion home, Companion at rest, Notebook constellation and Clock.\n"
+            "- Each scene has its own choices: the room's hour, who is in it, its colours and how much moves.\n"
+            "- Set how long it waits (1 to 60 minutes), when it dims, and if it shows the time.\n"
+            "- It may also start while the app is open and idle, and lock the app as it starts.\n"
+            "- Reset to default can be undone.\n"
+            "## When it stays away\n"
+            "- In the open app it never starts by itself over words you have not saved, a recording or sound.\n"
+            "- Nor over a running timer, a presentation or an open dialog.\n"
+            "- It shows no note, name or reminder.\n"
+            "- With reduced motion every scene is still, and once it dims nothing moves."
+        ),
+        "badge": {"label": "Screensaver", "section": "account", "target": "screensaver-preview"},
+    }
+)
+GAPS_META["screensaver"] = {
+    "title": "The screensaver",
+    "path": "Settings, Account & security, Screensaver",
+    "steps": (
+        "Open Settings, Account & security, Screensaver.",
+        "Pick a scene and how long it waits; the preview shows it.",
+        "Press Start now, or {keys:screensaver} from anywhere, the lock screen too.",
+    ),
+}

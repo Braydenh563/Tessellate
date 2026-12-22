@@ -32,7 +32,6 @@ from tessellate.core.sentence_end import SENTENCE_END
 
 logger = logging.getLogger("tessellate.natural_voice")
 
-ENGINE_ID = "naturalvoice"
 VOICE_ID = "naturalvoice-voice"
 VOICE_FILE = "en_US-ljspeech-medium.onnx"
 VOICE_CONFIG = VOICE_FILE + ".json"

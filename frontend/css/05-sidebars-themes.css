@@ -3449,6 +3449,7 @@ body.resizing-sidebar {
    holds 5.3:1 on white; the grey ground is warm rather than blue-grey so the
    one blue on the page is the thing that acts. -------------------------------- */
 :root[data-palette="utilitarian"] {
+  --opening-hue: #4f6df5;
   --page: #f4f3f1;
   --blob-a: transparent;
   --blob-b: transparent;
@@ -3781,75 +3782,6 @@ button.is-on {
   color: var(--muted);
   line-height: 1.4;
 }
-/* --- the first steps (first-run.js; the head row, the fold and the bar are
-   first-run-lazy.css) ------------------------------------------------------
-   Three tiles of one height in a row, one column on a phone: ticking a step
-   changes its words and its tone, never the card's size (INBOX 1301 D2). */
-.start-steps {
-  display: grid;
-  /* min(13rem, 100%) rather than a bare 13rem: a fixed track minimum cannot
-     shrink, so on a container narrower than one column the grid overflowed
-     its card and took the page with it. */
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-  /* One row height for every tile, on the grid rather than the tile (a
-     touch rule floors a button at the target size and outranks a tile's own
-     min-height): the name field's tile is the tallest, so a step that ticks
-     moves nothing (INBOX 1301 D2). */
-  grid-auto-rows: minmax(4.5rem, auto);
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  text-align: left;
-  min-width: 0;
-}
-/* Top-aligned, the icon in a fixed box: centred, the three titles stood at
-   y 433, 419 and 430 in tiles of one height, and a wider glyph pushed one
-   title 6px right; a button tile also took the button's centred justify,
-   so a shorter text block stood 5px in at 390 (UI pass 2026-12-21). */
-.start-step {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  /* A grid item's automatic minimum is its content, so a long step label
-     widened its track past the 1fr it was given, the same cause as the
-     chat-bubble overflow, in a different grid. */
-  min-width: 0;
-  /* Inside the empty-state card, so a tone, not a second bordered pane
-     (the border budget). Same radius as every other tile. Hover changes
-     tone, never position: a row that moves on hover is Phase 4's rule. */
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--ink);
-  box-shadow: none;
-  cursor: pointer;
-  text-align: left;
-}
-.start-step:hover,
-.start-step:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-3);
-}
-.start-step-icon {
-  flex: none;
-  inline-size: 1.25em;
-  text-align: center;
-  font-size: var(--text-h3);
-  line-height: 1.2;
-}
-/* The Quick access tile's two lines, exactly (INBOX 472): the button's 600
-   made the description 600 and `strong` inside it 900, so the empty
-   dashboard drew one tile recipe two ways, a row apart. */
-.start-step strong {
-  display: block;
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-.start-step .muted {
-  font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: 1.3;
-}
 /* Keyboard focus on the map. The graph takes one tab stop and the arrows move
    between notes inside it; without a visible ring there is no way to tell
    which note you're on, which makes the whole thing unusable by keyboard even
@@ -3932,9 +3864,6 @@ button.is-on {
   }
   #chat-sidebar {
     overflow: visible;
-  }
-  .start-steps {
-    grid-template-columns: minmax(0, 1fr);
   }
   .theme-grid {
     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -4309,7 +4238,7 @@ textarea.autogrow {
    few pixels below, larger than the icon above it. Measured: 28px against
    the frame's 16px. The wordmark stays and moves to the gutter, as it does on
    a phone; a browser tab has no title-bar icon of its own, so it keeps the
-   tile. `data-chrome` is set from `GET /desktop/fullscreen` (app.js). */
+   tile. `data-chrome` is set from `GET /desktop/fullscreen` (app-fullscreen.js). */
 html[data-chrome="native"] #top-bar #brand-logo {
   display: none;
 }
@@ -6061,7 +5990,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 
 /* Graph skins (L-graph-117, 118; GRAPH_PLAN decision 4.5): the canvas reads its tokens off the box, the same in
    both themes, so a skin is the box's ground and the four tokens the canvas draws with (graph-canvas-legend.js). */
-:root[data-graph-skin="sky"] :is(#graph-box, #graph-pane-box) { background: radial-gradient(120% 120% at 50% 0%, #1b2a5a, transparent 60%), #0b1430; }
-:root[data-graph-skin="sea"] :is(#graph-box, #graph-pane-box) { background: radial-gradient(120% 120% at 50% 40%, #f8eed6, transparent 70%), #f2e4c4; }
+:root[data-graph-skin="sky"] #graph-box, :root[data-graph-skin="sky"] #graph-pane-box { background: radial-gradient(120% 120% at 50% 0%, #1b2a5a, transparent 60%), #0b1430; }
+:root[data-graph-skin="sea"] #graph-box, :root[data-graph-skin="sea"] #graph-pane-box { background: radial-gradient(120% 120% at 50% 40%, #f8eed6, transparent 70%), #f2e4c4; }
 :root[data-graph-skin="sky"] :is(#graph-box, #graph-pane-box) canvas { --card: #0b1430; --ink: #e3e9ff; --muted: #93a0c8; --accent: #a8bbff; }
 :root[data-graph-skin="sea"] :is(#graph-box, #graph-pane-box) canvas { --card: #f2e4c4; --ink: #3f2c17; --muted: #7d6446; --accent: #1f5f80; }

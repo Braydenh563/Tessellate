@@ -192,12 +192,12 @@
 
   //: **The help card** (docs/DESIGN.md, "Words"; owner, 2026-12-22: the "?"s were "walls of text"). A '?' says what the thing
   //: is for in one sentence, then at most four short rows, then one link into the Guide, which holds the rest. The key caps
-  //: are read from the shortcut table at each open, and an unbound key's cap is left out (`:empty`).
+  //: are read from the shortcut table at each open, and an unbound key's cap is hidden (`paintKeys`).
   //: A card in the page every start parses waits in a `<template>` (tests/test_boot_diet3.py), stamped here.
   function dressHelpCard(panel) {
     const kept = panel.querySelector("template");
     if (kept) kept.replaceWith(kept.content);
-    for (const cap of panel.querySelectorAll("kbd[data-key]")) cap.textContent = shortcutHint(cap.dataset.key);
+    paintKeys(panel);
     const { guide } = panel.dataset;
     if (!guide || panel.querySelector(".help-more")) return;
     const more = document.createElement("button");
@@ -223,7 +223,7 @@
     for (const [lead, text, key] of rows) {
       const row = make("li");
       row.append(make("b", lead), ` ${text} `);
-      if (key) row.appendChild(make("kbd")).dataset.key = key;
+      if (key) row.appendChild(make("kbd")).dataset.keys = key;
       list.append(row);
     }
     if (rows.length) card.append(list);

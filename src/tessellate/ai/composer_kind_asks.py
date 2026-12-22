@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import activity, composer_reminders
+from tessellate.core import shortcut_keys
 
 log = logging.getLogger(__name__)
 
@@ -141,7 +142,7 @@ def _events(session: Session, typed: str, now: datetime) -> list[dict] | None:
         rows += _open_lines(session, subject)
     word = _WORD.get(kind, kind)
     if not rows:
-        return [{"type": "answer", "delta": f"No {word} matches “{subject}”. Find anything (Ctrl+P) searches every kind at once."}]
+        return [{"type": "answer", "delta": f"No {word} matches “{subject}”. Find anything{shortcut_keys.brackets('findAnything')} searches every kind at once."}]
     return [{"type": "answer", "delta": f"You have {_counted(kind, len(rows))} about “{subject}”:\n\n" + _lines(rows)}]
 
 
@@ -154,7 +155,7 @@ def _counted(kind: str, n: int) -> str:
 
 
 def _lines(rows: list[str]) -> str:
-    more = [f"\nFind anything (Ctrl+P) lists the other {activity._n(len(rows) - _SHOWN)}."] if len(rows) > _SHOWN else []
+    more = [f"\nFind anything{shortcut_keys.brackets('findAnything')} lists the other {activity._n(len(rows) - _SHOWN)}."] if len(rows) > _SHOWN else []
     return "\n".join([f"- {row}" for row in rows[:_SHOWN]] + more)
 
 

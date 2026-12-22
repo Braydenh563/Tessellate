@@ -54,7 +54,7 @@ FRONT_TOPICS: list[dict] = [
             "- Atlas also juggles stars, reads its map and meditates.\n"
             "## Its menu\n- Right-click it, or press Shift+F10: Say hello, Enlarge, Stay here on every page and Let it choose its spot here.\n"
             "- The menu also has a size, Quieter (only blinks and looks), Call back and reset its place, and Hide.\n"
-            "- Ctrl+Shift+Y, the command palette and Find anything show or hide it. Focus companion puts the keyboard on it."
+            "- {keys:toggleCompanion}, the command palette and Find anything show or hide it. Focus companion puts the keyboard on it."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -117,8 +117,8 @@ FRONT_TOPICS: list[dict] = [
             "## Quiet it\n- It stays quiet for 20 seconds after you type, with Motion off, while you carry it, or while it sleeps.\n"
             "- To stop it, turn off Say something from your notes under What it does on its own.\n"
             "- That is in Settings, Appearance, Atlas and faces, Corner companion.\n"
-            "## Lock screen\n- After the app has been locked a few minutes, the companion is at home on the lock screen.\n"
-            "- Settings, Account & security, Screensaver after the lock screen: companion home, companion at rest or off."
+            "## Lock screen\n- While the app is locked, the companion at home is the screensaver.\n"
+            "- Settings, Account & security, Screensaver changes it."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -199,7 +199,7 @@ FRONT_TOPICS: list[dict] = [
             "- A side of the window squashes it flat for a moment as it bounces off, and holds it flat while it slides.\n"
             "- A long drop makes it flail.\n"
             "## Landing\n- It lands as it was turned, on its feet or flat, skidding a little before getting up to shake it off.\n"
-            "- On its feet it is soft after a short fall, stumbles after a longer one and rolls after a fast one.\n"
+            "- On its feet it is soft after a short fall and stumbles after a longer one.\n"
             "- Carry its panel, or scroll a list under it, fast and it is shaken off (not with Motion off).\n"
             "- Then it looks worried or miffed. When you throw it, it can also tumble and get up.\n"
             "- Once down it settles in its own way: sitting with its legs dangling or kicking, lying down, stretching, or swinging from the bar.\n"
@@ -220,7 +220,7 @@ FRONT_TOPICS: list[dict] = [
             "- It finds, tags, moves and links notes, and opens the part of the app you name.\n"
             "- A change that cannot be taken back waits for your Confirm.\n"
             "- With no model connected it answers from your notes by itself.\n"
-            "## Where to find it\n- Ask lives in Notes, Chat has its own tab, and Ctrl+Shift+A opens it over any tab.\n"
+            "## Where to find it\n- Ask lives in Notes, Chat has its own tab, and {keys:askAgent} opens it over any tab.\n"
             "- There its paperclip, a drop or a paste adds files as chips, saved only when you send.\n"
             "- An empty Chat greets you with what is due today or your newest note.\n"
             "- Its starters, some from your tags, ask in Chat.\n"

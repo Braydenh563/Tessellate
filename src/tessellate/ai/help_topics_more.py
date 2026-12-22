@@ -170,7 +170,7 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything (Ctrl+P, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions.\n"
+            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions.\n"
             "## What it finds\n- Notes, boards, mind maps, diagrams, documents, code, files, links, reminders, goals and chats.\n"
             "- Pictures by caption or text, and recordings by what was said.\n"
             "- It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates.\n"
@@ -185,7 +185,7 @@ MORE_TOPICS: list[dict] = [
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
             "- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
             "- Settings, General, Search turns that off.\n"
-            "## Ask instead\n- The command palette (Ctrl+K) is for commands and places. Its Search everything for row opens this box.\n"
+            "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
             "- So does how many images do I have. Each find has an Open button, and a picture or file shows as a card.\n"
             "- They list notes holding a table, checklist, picture, code or link, and say when something was edited (how many times did I edit it)."
@@ -237,7 +237,7 @@ MORE_TOPICS: list[dict] = [
             "- It also has Page background and Build a scheme from one colour.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
-            "- Ctrl+Shift+L switches light and dark from anywhere.\n"
+            "- {keys:toggleTheme} switches light and dark from anywhere.\n"
             "## Type and layout\n- Text size, Font (System, Serif, Mono, Arial or Readable), Note text and Code (Courier New).\n"
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
             "- Note text can be Serif, Readable or Mono.\n"
@@ -268,7 +268,7 @@ MORE_TOPICS: list[dict] = [
             "- Library: documents, whiteboards, mind maps, files and everything else in one place.\n"
             "- Timeline: everything by date.\n"
             "- Reminders: what is due.\n"
-            "## Get around\n- Settings (the gear, or Ctrl+,) holds the rest. Atlas the guide (this chat) answers how-to questions from any tab.\n"
+            "## Get around\n- Settings (the gear, or {keys:settings}) holds the rest. Atlas the guide (this chat) answers how-to questions from any tab.\n"
             "- Press t then a letter to jump between tabs, also from an empty Chat or Ask box.\n"
             "- There, o opens the OCR workspace, y the tray, w a new note, f Find anything and k the calculator.\n"
             "- Settings, Help starts the guided tour."
@@ -302,7 +302,7 @@ MORE_TOPICS: list[dict] = [
             "find by meaning",
         ),
         "body": (
-            "Settings opens from the gear in the top bar or Ctrl+,.\n"
+            "Settings opens from the gear in the top bar or {keys:settings}.\n"
             "## What is where\n- AI: Models, Search and index, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
             "- Notebook: Profile, General, Templates, and Import & export. Look and feel: Appearance and Keyboard shortcuts.\n"
             "- Then Privacy and security (Account & security, Privacy), System (Packages, Background tasks, Logs), and Help and About.\n"
@@ -331,7 +331,7 @@ MORE_TOPICS: list[dict] = [
             "Settings, Account & security. Passwords, other devices, idle locking and recovery are all set here.\n"
             "## Signing in and devices\n- Signing in and locking: ask for a password when the app opens (private notes and other devices always ask).\n"
             "- Other devices lets a phone or computer on your network in, always with your password.\n"
-            "- It uses https on port 8443, only on trusted networks (the wifi icon, Alt+L).\n"
+            "- It uses https at the address shown there, only on trusted networks (the wifi icon, {keys:lanPanel}).\n"
             "- Ask before a new device signs in holds one until you Allow; Allowed devices have Remove.\n"
             "- Loosening needs your password.\n"
             "- The first visit warns the certificate is not trusted; compare its SHA-256 fingerprint first.\n"
@@ -458,7 +458,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, General, Simple mode: Show only Dashboard, Notes, Chat and Library.\n"
             "## What it hides\n- It hides the Graph, Timeline and Reminders tab, Library's Boards & maps and advanced response settings.\n"
-            "- Nothing is turned off. Hidden places still open from the command palette (Ctrl+K), and reminders still ring.\n"
+            "- Nothing is turned off. Hidden places still open from the command palette ({keys:palette}), and reminders still ring.\n"
             "- It is remembered on this device; turn it off in the same place to bring the tabs back."
         ),
         "badge": {"label": "Simple mode", "section": "general", "target": "simple-mode-box"},
@@ -493,7 +493,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Statistics counts your notebook with no model.\n"
             "## Open it\n- Press the Statistics button under the Dashboard's Activity heatmap, or click the heatmap.\n"
-            "- The This week card's All statistics and Statistics in the command palette (Ctrl+K) open it too.\n"
+            "- The This week card's All statistics and Statistics in the command palette ({keys:palette}) open it too.\n"
             "- Ask \"notebook stats\" or type /stats in Chat, Ask or the popup agent for cards with small charts.\n"
             "- Open Statistics is in their head. A chart of your notes in Chat has a Statistics button too.\n"
             "## What it shows\n- It counts notes, words, tags, categories, documents, links and notes with no link.\n"
@@ -522,13 +522,13 @@ MORE_TOPICS: list[dict] = [
             "calculator and equations", "equation tab", "insert as equation",
         ),
         "body": (
-            "Do a sum, convert units or write an equation in the calculator: press Ctrl+K and type calculator.\n"
-            "## Open it\n- Ctrl+K has Calculator and equations, and Convert units. Typing /calc works too.\n"
+            "Do a sum, convert units or write an equation in the calculator: press {keys:palette} and type calculator.\n"
+            "## Open it\n- {keys:palette} has Calculator and equations, and Convert units. Typing /calc works too.\n"
             "- Both are in the / menu too.\n"
             "- Or press Open the calculator under an answer that worked something out.\n"
             "- Alt+= in a note, document, board, Chat or Ask opens the Equation tab over that box.\n"
             "## Sum\n- Type or key a sum (12 * (3 + 4), 15% of 80, 5 km to miles). It previews and says how it read it.\n"
-            "- Enter or = keeps it in History, and = leaves the figure in the box. ( ) is a bracket.\n"
+            "- Enter or = keeps it in History, and = leaves the figure in the box. The ( ) key opens or closes a bracket.\n"
             "- A negative length, weight, area or volume gets a note.\n"
             "- Scientific adds trig, logs, powers, roots, a factorial, pi, e, Degrees or Radians and a memory.\n"
             "- The memory keys are MC, MR, M+ and M-, and no model is used.\n"
@@ -574,7 +574,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "A private chat is a chat that is not kept.\n"
             "## Start one\n- Use the gear under the message box (Private chat), or the chat's ⋯ menu (Private chat).\n"
-            "- Or open the command palette (Ctrl+K, Private chat).\n"
+            "- Or open the command palette ({keys:palette}, Private chat).\n"
             "- A Private mark in its head says it is on and dashed edges mark the box.\n"
             "- Empty, it says Off the record, what is kept, and End private chat.\n"
             "## What is not kept\n- The chat is not saved in the chat list and does not come back after a reload.\n"
@@ -598,7 +598,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "A private space seals everything in it with your vault password, as a private note is. That covers notes, documents and boards, and the bytes on disk of recordings, pictures and note files.\n"
             "## Make one\n- Turn on Private in New space or Edit space, which asks once with the count of what gets sealed.\n"
-            "- Edit space opens from Ctrl+K, Rename space, or the pencil beside a space in the picker.\n"
+            "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
             "- Turning it off asks the same.\n"
             "## Unlock and lock\n- Opening it asks for your vault password, or your PIN or Windows Hello on this computer.\n"
             "- One password opens every private space.\n"
@@ -630,7 +630,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "The Clock is one window for timers, a stopwatch and alarms.\n"
-            "## Open it\n- In the command palette (Ctrl+K), use Start a timer, Start a stopwatch or Set an alarm.\n"
+            "## Open it\n- In the command palette ({keys:palette}), use Start a timer, Start a stopwatch or Set an alarm.\n"
             "- Or ask Chat to \"set a timer for 25 minutes\", or press the timer chip in the status bar.\n"
             "- The chip never stops the clock.\n"
             "- The palette also takes a length, such as timer 10 minutes or 90s timer.\n"
@@ -667,21 +667,21 @@ MORE_TOPICS: list[dict] = [
             "- After it closes, a note offers the tour. The tour never starts by itself.\n"
             "- Settings holds regional choices such as week start and date order.\n"
             "## The three steps\n- A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook.\n"
-            "- The steps are your name,\n"
+            "- The steps are Add your name,\n"
             "- Write a note and Ask your notes. A bar shows how many are done.\n"
-            "- The name is typed in its tile and saved by Enter or by leaving the field.\n"
+            "- The name is typed in its row and saved by Enter or by leaving the field.\n"
             "- Each is ticked when done, and none needs an AI model. Ask answers from your notes' own words.\n"
             "- Saving your first note offers Ask about it beside Saved.\n"
             "- The caret folds the steps to one line.\n"
             "## The card's menu\n- The ... menu holds Connect a model, which opens Settings, Models.\n"
             "- Try a sample notebook adds eight example notes, tagged sample-notebook. Saying add example notes in Chat does it too, after you confirm.\n"
             "- Undo removes them. It is offered until you write your own first note.\n"
-            "- Try asking \"where is the spare key?\" and look for two linked notes in the Graph.\n"
+            "- Try asking \"where is the spare key?\" and see them linked in the Graph, whose empty page offers them too.\n"
             "- Remove the sample notes moves them all to the bin, and takes away the categories they made. Restore brings one back.\n"
-            "- The card's menu also has Take the tour.\n"
+            "- Take the tour is in the card's head.\n"
             "## Hide it or bring it back\n- The steps leave once all three are done and the sample notes are gone.\n"
             "- Mark all as done ticks every step and puts the card away; Hide first steps hides the card.\n"
-            "- Show first steps brings them back, from Settings, Help, or Customise, the palette (Ctrl+K) or the hide notice's Show again.\n"
+            "- Show first steps brings them back, from Settings, Help, or Customise, the palette ({keys:palette}) or the hide notice's Show again.\n"
             "- The same checklist is the first row of the notifications bell until all three are done."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
@@ -695,7 +695,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "The manual is every topic Atlas answers from, on one page. It is made from the Guide's own topics, so the two never disagree.\n"
-            "## Open it\n- Press Ctrl+K or Find anything and choose Open the manual.\n"
+            "## Open it\n- Press {keys:palette} or Find anything and choose Open the manual.\n"
             "- Settings, Help, Open the manual and the Guide's More actions menu open it too.\n"
             "- It can also sit on the dashboard as a quick link (Quick access, Customise).\n"
             "## Find a topic\n- The contents on the left jump to a group. The printer button prints what is shown, or saves it as a PDF.\n"
@@ -715,7 +715,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Live captions write what the microphone hears, on this computer and never over the internet.\n"
             "## Start and stop\n- Press Captions in Library, Recordings, or Live captions in a Voice note before you record.\n"
-            "- It is also in Tools and features, Audio, and the command palette (Ctrl+K, captions).\n"
+            "- It is also in Tools and features, Audio, and the command palette ({keys:palette}, captions).\n"
             "- Edit quick access can add it to the Dashboard as a tile.\n"
             "- A bar appears over what you are looking at.\n"
             "- The bottom line is still being written; the three above it are done.\n"
@@ -736,7 +736,7 @@ MORE_TOPICS: list[dict] = [
         "id": "record-thought",
         "keywords": ("record a thought", "record thought", "say a note", "speak a note", "one tap voice", "dictate and file"),
         "body": (
-            "Record a thought in the command palette (Ctrl+K) listens, then saves the words as a note and files it.\n"
+            "Record a thought in the command palette ({keys:palette}) listens, then saves the words as a note and files it.\n"
             "## Stop and add a tile\n- Run it again to stop.\n"
             "- Edit quick access on the Dashboard can add it as a one-tap tile.\n"
             "## What it needs\n- It uses the speech helper on this computer (the Voice notes add-on), and nothing is sent anywhere.\n"
@@ -751,7 +751,7 @@ MORE_TOPICS: list[dict] = [
             "make an audio overview", "piper", "read aloud voice", "listen to my notes",
         ),
         "body": (
-            "Make an audio overview in the command palette (Ctrl+K) reads your notes aloud and saves a recording. It goes to Library, Recordings, marked overview, with timed lines like a transcript.\n"
+            "Make an audio overview in the command palette ({keys:palette}) reads your notes aloud and saves a recording. It goes to Library, Recordings, marked overview, with timed lines like a transcript.\n"
             "## Choose what it reads\n- Say what it is about (notes holding those words, or the newest) and how long.\n"
             "- The reading is made and kept on this computer.\n"
             "- Pick about 1, 3 or 5 minutes, or tick A brief before a meeting for a short run-down.\n"
@@ -774,7 +774,7 @@ MORE_TOPICS: list[dict] = [
             "Sync between computers (Settings, Import & export; or the command palette) has two ways in with one result.\n"
             "## Pick a way\n- Sync over the home network (Two computers) when both share a network.\n"
             "- Sync through a folder when not: a USB stick, Syncthing or a cloud drive folder.\n"
-            "- Type the folder and a sync passphrase (8 characters or more, the same everywhere, never saved), then Sync now.\n"
+            "- Type the folder and a sync passphrase (at least 8 characters, the same everywhere, never saved), then Sync now.\n"
             "- Each computer writes its own encrypted file and reads the others', so press Sync now on each.\n"
             "## What travels\n- Notes, links, replies, documents, boards, reminders, saved links and files travel, each in its space (never a private one).\n"
             "- Refresh fetches a saved link's icon and text. Recordings, chats, contacts and goals do not travel yet.\n"
@@ -798,7 +798,7 @@ MORE_TOPICS: list[dict] = [
             "count the selection", "how long is this",
         ),
         "body": (
-            "Select text in any editor and run Count words from the command palette (Ctrl+K).\n"
+            "Select text in any editor and run Count words from the command palette ({keys:palette}).\n"
             "- It says the words, the characters with and without spaces, and the reading time, counted as wc counts.\n"
             "- With nothing selected it counts the whole editor you were in.\n"
             "- The Capture box and a document also show a running count as you type; a document leaves out its Markdown marks, code and comments, and so matches its Document statistics."
@@ -812,7 +812,7 @@ MORE_TOPICS: list[dict] = [
             "translate to spanish", "bergamot", "ai free translation",
         ),
         "body": (
-            "Select a passage in a note, document or reading and run Translate this from the command palette (Ctrl+K).\n"
+            "Select a passage in a note, document or reading and run Translate this from the command palette ({keys:palette}).\n"
             "## Translate it\n- It turns English into Spanish, French, German, Italian or Portuguese, or back, on this computer with no model.\n"
             "- It takes about a second. Copy it or Replace the selection.\n"
             "- With nothing selected it takes the whole editor you were in.\n"
@@ -832,7 +832,7 @@ MORE_TOPICS: list[dict] = [
             "template into a note", "paste a template",
         ),
         "body": (
-            "Type insert template in the command palette (Ctrl+K), pick one, and Enter puts it at your cursor. Template and part of its name works too, in any editor, and with no editor open it goes into Capture.\n"
+            "Type insert template in the command palette ({keys:palette}), pick one, and Enter puts it at your cursor. Template and part of its name works too, in any editor, and with no editor open it goes into Capture.\n"
             "## What fills in\n- {{date}}, {{time}}, {{weekday}}, {{title}}, {{space}} and {{clipboard}} are filled in.\n"
             "- {{cursor}} is where the caret lands, and {{title}} is the Capture title.\n"
             "- A ${Label} is a field, asked for once and put everywhere that label stands.\n"
@@ -857,7 +857,7 @@ MORE_TOPICS: list[dict] = [
             "- Linux: your Keyboard settings, a custom shortcut.\n"
             "## Use it\n- The key opens a one-line box on the running Tessellate. Enter saves the note, filed like any other, and the box closes.\n"
             "- On a phone, Share to Tessellate does the same.\n"
-            "## The capture hotkey\n- The Windows app, and Linux under X11, have a capture hotkey, Ctrl+Alt+N until you change it.\n"
+            "## The capture hotkey\n- The Windows app, and Linux under X11, have a capture hotkey, Ctrl+Alt+N until you type another.\n"
             "- It raises the window on a new note from any app.\n"
             "- Wayland and macOS have none yet, and the row says so. Use the system shortcut there.\n"
             "- If another program uses the keys, the row says so. Type another combination, such as Ctrl+Alt+J."
@@ -963,7 +963,7 @@ TOPIC_META: dict[str, dict] = {
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
     "capture": {"title": "Capturing a note", "path": "Notes tab", "steps": (
         "Open the Notes tab (t then n).", "Type into Capture a thought.", "Press Save: a local AI files it and suggests tags.")},
-    "ask-chat": {"title": "Asking and chatting", "path": "Chat tab, or Ctrl+Shift+A over any tab"},
+    "ask-chat": {"title": "Asking and chatting", "path": "Chat tab, or {keys:askAgent} over any tab"},
     "skills": {"title": "Skills", "path": "Settings, Skills"},
     "graph": {"title": "The graph", "path": "Graph tab"},
     "reminders": {"title": "Reminders", "path": "Reminders tab", "steps": (
@@ -1008,22 +1008,22 @@ TOPIC_META: dict[str, dict] = {
     "websearch": {"title": "Web search", "path": "Settings, Web search"},
     "assistant-browser": ASSISTANT_BROWSER_META, "mcp-links": MCP_LINKS_META, "mcp-outside": MCP_OUTSIDE_META, "review-queue": REVIEW_QUEUE_META, "model-blind": MODEL_BLIND_META, "llama-engine": LLAMA_ENGINE_META,
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
-    "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or Ctrl+Z right after (the app's Undo lasts for the session)"},
+    "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "Status bar, the compass (Ctrl+Shift+H)"},
-    "command-palette": {"title": "The command palette", "path": "Ctrl+K"},
+    "guide": {"title": "Atlas, the guide", "path": "Status bar, the compass ({keys:askAtlas})"},
+    "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
         "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press Clear app cache.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
     "tour": {"title": "The guided tour", "path": "Settings, Help", "steps": (
-        "Open Settings, Help, or press Ctrl+K and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish, Skip or Escape ends it and takes you back to the page you started from.")},
+        "Open Settings, Help, or press {keys:palette} and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish, Skip or Escape ends it and takes you back to the page you started from.")},
     "personas": {"title": "Personas", "path": "Settings, Personas"},
     "templates": {"title": "Templates", "path": "Settings, Templates"},
     "updates": {"title": "Updates", "path": "Settings, About"},
     "name": {"title": "The name, formerly MemoryMap AI", "path": "Settings, About"},
     "notifications": {"title": "Notifications", "path": "The bell in the top bar"},
     "companion": {"title": "The corner companion", "path": "Settings, Appearance, Atlas and faces, Corner companion", "steps": (
-        "Open Settings, Appearance, Atlas and faces.", "Pick who it is under Corner companion.", "Right-click it on the page for its menu; Ctrl+Shift+Y shows or hides it.")},
+        "Open Settings, Appearance, Atlas and faces.", "Pick who it is under Corner companion.", "Right-click it on the page for its menu; {keys:toggleCompanion} shows or hides it.")},
     "image-viewer": {"title": "The picture and PDF viewer", "path": "Library, open a picture or PDF"},
     "companion-throw": {"title": "Throwing the companion", "path": "Settings, Appearance, Atlas and faces, Corner companion"},
     "companion-travel": {"title": "How the companion moves", "path": "Settings, Appearance, Atlas and faces, Corner companion"},
@@ -1032,7 +1032,7 @@ TOPIC_META: dict[str, dict] = {
     "companion-activities": {"title": "What the companion does on its own", "path": "Settings, Appearance, Atlas and faces, Corner companion"},
     "desktop-companion": {"title": "The companion on the desktop", "path": "On the computer Tessellate runs on, Settings, Appearance, Corner companion, Show the companion on the desktop"},
     "desktop-companion-moods": {"title": "When the desktop companion looks sad, glad or confused", "path": "On the computer Tessellate runs on, Settings, Appearance, Corner companion, Show the companion on the desktop"},
-    "what-is-atlas": {"title": "What Atlas does", "path": "The Chat tab, or Ctrl+Shift+A over any tab"},
+    "what-is-atlas": {"title": "What Atlas does", "path": "The Chat tab, or {keys:askAgent} over any tab"},
     "atlas-look": {"title": "How Atlas looks", "path": "Settings, Appearance, Atlas and faces, Atlas style and Atlas look"},
     "faces": {"title": "Generated faces", "path": "Settings, Appearance, Atlas and faces"},
     "profile": {"title": "Your profile", "path": "Settings, Profile"},
@@ -1054,13 +1054,13 @@ TOPIC_META: dict[str, dict] = {
     "import-export": {"title": "Import and export", "path": "Settings, Import & export"},
     "logs": {"title": "Logs and reporting a problem", "path": "Settings, Logs", "steps": (
         "Open Settings, Logs.", "Open the three dots and press Copy diagnostics, then paste it into your message.", "For a bug that is not about speed, press Email it under the support bundle and attach the bundle.")},
-    "find-anything": {"title": "Find anything", "path": "Ctrl+P, or the magnifying glass in the status bar"},
+    "find-anything": {"title": "Find anything", "path": "{keys:findAnything}, or the magnifying glass in the status bar"},
     "background-art": {"title": "The animated background", "path": "Settings, Appearance, Animated background"},
     "themes": {"title": "Themes, colour and type", "path": "Settings, Appearance"},
-    "appearance-panel": {"title": "The Appearance panel", "path": "Ctrl+K, Appearance, or right-click the light and dark button"},
+    "appearance-panel": {"title": "The Appearance panel", "path": "{keys:palette}, Appearance, or right-click the light and dark button"},
     "tabs-overview": {"title": "The app at a glance", "path": "The tabs along the top"},
     "phone-nav": {"title": "The app on a phone", "path": "The bar along the bottom, then More"},
-    "settings-overview": {"title": "Finding your way round Settings", "path": "The gear in the top bar, or Ctrl+,"},
+    "settings-overview": {"title": "Finding your way round Settings", "path": "The gear in the top bar, or {keys:settings}"},
     "lock": {"title": "Passwords and locking", "path": "Settings, Account & security"},
     #: Titles for the entries that had none (INBOX 448): Settings, Help lists
     #: every entry by its title, and an id read aloud ("Files images") is not one.
@@ -1079,7 +1079,7 @@ TOPIC_META: dict[str, dict] = {
     "studyhelp": {"title": "Study help with no model", "path": "Chat tab, or Ask on the Notes tab"},
     "contradictions": {"title": "Notes that disagree", "path": "Dashboard tab"},
     "write-with-atlas": {"title": "Writing room", "path": "Notes tab, Writing room"},
-    "search": {"title": "Searching everything", "path": "Ctrl+P, or the dashboard's search box"},
+    "search": {"title": "Searching everything", "path": "{keys:findAnything}, or the dashboard's search box"},
     #: `ways`: every way to link two notes, one line each, as (id, tab, line); asked "how do I
     #: link" from a tab, that tab's way leads and `tab_badges` is its button (hub, 2026-12-01:
     #: on the Graph the answer named only [[ and its button was Notes).
@@ -1150,7 +1150,7 @@ TOPIC_META: dict[str, dict] = {
     "mind-map-import-export": {"title": "Mind map templates, import and export", "path": "Library tab, Boards & maps"},
     "mind-map-study": {"title": "Study the map", "path": "Library tab, Boards & maps, a map's board menu"},
     "mind-map-look": {"title": "How a map's topics look", "path": "Library tab, Boards & maps, a map"},
-    "emoji-and-icons": {"title": "Emoji, icons and symbols", "path": "A document's Insert menu, Ctrl+K, the note editor strip; the smiley on a board's or map's tool dock; a topic's Text menu"},
+    "emoji-and-icons": {"title": "Emoji, icons and symbols", "path": "A document's Insert menu, {keys:palette}, the note editor strip; the smiley on a board's or map's tool dock; a topic's Text menu"},
     "board-comments": {"title": "Comments on boards and maps", "path": "An item's right-click menu, Comment…"},
     "sticky-notes": {"title": "Sticky notes and text boxes", "path": "A board's tool dock, Add"},
     "callouts": {"title": "Callouts", "path": "Library tab, Documents"},
@@ -1173,7 +1173,7 @@ TOPIC_META: dict[str, dict] = {
     "reminders-controls": {"title": "Reminders controls", "path": "Reminders tab"},
     "dashboard-controls": {"title": "Dashboard controls", "path": "Dashboard tab"},
     "hidden-features": {"title": "Hidden features and power keys", "path": "Everywhere"},
-    "quick-note": {"title": "Quick note", "path": "Alt+N, from any tab"},
+    "quick-note": {"title": "Quick note", "path": "{keys:quickNote}, from any tab"},
     "package-models": {"title": "Models in Packages", "path": "Settings, Packages"},
     "spelling-packs": {"title": "Spelling in other languages", "path": "Settings, Packages, or a document's Suggestions panel"},
     "answer-offers": {"title": "Offers and charts in an answer", "path": "Chat tab, or Ask on the Notes tab"},
@@ -1240,7 +1240,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
-        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
+        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (
@@ -1260,7 +1260,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Look and feel", (
         "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
-        "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "atlas-look", "faces",
+        "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "atlas-look", "faces",
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "mcp-outside", "review-queue", "model-blind", "llama-engine", "autonomous", "websearch", "assistant-browser", "searxng",
@@ -1352,7 +1352,7 @@ MORE_TOPICS.append({
         "- Only reminders can be snoozed, since a checklist line has no time.\n"
         "## Confirm and undo\n- Each waits for Confirm (or type yes or go ahead); Cancel or no drops it.\n"
         "- For a reminder, say a new time such as make it 6pm.\n"
-        "- Undo on the card or Ctrl+Z then reopens, restores from the bin or returns the old time.\n"
+        "- Undo on the card or {keys:undo} then reopens, restores from the bin or returns the old time.\n"
         "- If more than one task fits, or a name fits only in part, Chat asks first.\n"
         "- Small typos in the sentence are read through.\n"
         "## Cards and forms\n- A change to many notes lists five on the card, with Show all for up to 50 at a time.\n"
@@ -1503,31 +1503,39 @@ TOPIC_META["patterns"] = {"title": "Patterns", "path": "The dashboard's line und
 MORE_TOPICS.append({
     "id": "quick-sketch",
     "keywords": (
-        "quick sketch", "sketch pad", "draw a picture", "paint", "drawing tools" "remove a recent colour", "delete a custom colour",
-        "brush", "pencil", "eraser", "highlighter", "bucket fill", "paint bucket",
+        "quick sketch", "sketch pad", "draw a picture", "paint", "drawing tools", "remove a custom colour", "delete a custom colour", "add a colour",
+        "brush", "pencil", "eraser", "highlighter", "bucket fill", "paint bucket", "edit a sketch", "sketch page size", "sketch on a board",
         "eyedropper", "colour picker", "draw a rectangle", "draw a circle",
         "polygon", "annotate a picture", "draw on a picture", "download png",
     ),
     "body": (
-        "Quick sketch (q, Ctrl+Shift+K, or Sketch on the dashboard) is a paint pad.\n"
-        "## Tools\n- Tools are down the left: S select, P pencil, B brush, H highlighter, E eraser, L line, A arrow.\n"
-        "- Also R rectangle, O ellipse, G polygon, T text, F fill and I colour picker.\n"
-        "- Shapes draw corner to corner. Alt draws from the centre, and Shift makes a square, circle or 45 degree line.\n"
-        "- Escape cancels a shape. With the Text tool it places the text.\n"
-        "## Colours, size and more\n- The bar holds ink and fill colours (X swaps them), the palette and a custom colour.\n"
-        "- A swatch sets the ringed well. The ink well colours lines, text and the bucket, the fill well inside shapes.\n"
-        "- Shape style is outline, outline and fill, or fill only.\n"
-        "- The last six picks show as recent colours, each with an x (or Delete) to remove, with Undo. The plus saves one.\n"
-        "- [ and ] change the size (text size for Text). Undo, Redo (Ctrl+Shift+Z or Ctrl+Y) and Clear sit here.\n"
-        "- More sets the paper colour or a picture under the ink, and Clear keeps both.\n"
-        "- On a narrow window the palette, size and style are under Colour, size and style.\n"
-        "## Zoom and save\n- Ctrl and the wheel, or + and -, zoom, and 0 fits the page. Ctrl+Z undoes and Ctrl+A selects the page.\n"
-        "- Once drawn, Save as note adds it to a new note, with Open on the toast. Download PNG saves the picture.\n"
-        "- A picture's Annotate opens it here."
+        "Quick sketch (q, {keys:quickSketch}, or Sketch on the dashboard) is a paint pad.\n"
+        "## Tools\n"
+        "- Each tool has a letter: S select, I pick a colour, P pencil, B brush, H highlighter, E eraser, L line.\n"
+        "- Also A arrow, R rectangle, O ellipse, G polygon, F fill, T text and M picture (or paste or drop one).\n"
+        "- A shape is drawn corner to corner. Shift makes it a square or circle, and snaps a line to 45 degrees.\n"
+        "- Alt draws it from the centre. Escape cancels it.\n"
+        "- Hold a pencil or brush still at the end of a stroke and it becomes the line, box, circle or arrow it looks like.\n"
+        "- Select takes a mark, or a box round several, to move, resize, copy, cut and paste.\n"
+        "## Colours, size and page\n"
+        "- Press Ink or Fill, then a colour (X swaps them). [ and ] change the size.\n"
+        "- Add makes a colour of your own, by eye, by its hex code or picked from the page.\n"
+        "- It is kept first under Yours. The small x on it, or Delete, takes it off, with an Undo.\n"
+        "- The button at the foot named for the page sets its size, pattern and paper, see-through included.\n"
+        "- It also puts a picture under the ink. On a narrow window colours, size and style are under one button.\n"
+        "- Ctrl and the wheel, or two fingers, zoom. 0 fits the page.\n"
+        "## Save and carry on\n"
+        "- Save as note keeps the sketch in a new note.\n"
+        "- To carry on, hover its picture in the note and press the button at its corner, then Draw on this picture.\n"
+        "- More actions in the viewer has it too. Any other picture goes under the ink.\n"
+        "- Save to the note puts the new one in its place, and Undo brings the old one back.\n"
+        "- The marks travel inside the saved picture, without anything you covered up.\n"
+        "- Download and Copy as a picture give the picture alone.\n"
+        "- More, Open on a board makes a board where each mark is an item."
     ),
     "badge": {"label": "Notes", "tab": "notes"},
 })
-TOPIC_META["quick-sketch"] = {"title": "Quick sketch", "path": "Notes, the sketch button; q or Ctrl+Shift+K anywhere"}
+TOPIC_META["quick-sketch"] = {"title": "Quick sketch", "path": "Notes, the sketch button; q or {keys:quickSketch} anywhere"}
 
 
 #: DOCUMENTS_PLAN item 11 (OPEN F1, s9-1110): equation numbers and references.
@@ -1712,7 +1720,7 @@ MORE_TOPICS.append({
         "The equation editor writes maths as it will look.\n"
         "## Open it\n- It is the Equation tab of Calculator and equations (see that topic).\n"
         "- Use /equation in a note, document, board text or Chat box, a document's Insert menu, or Alt+= there and in Ask.\n"
-        "- Ctrl+K, Insert equation opens it over the box you were in. Ctrl+K, Calculator and equations opens the same dialog on Sum.\n"
+        "- {keys:palette}, Insert equation opens it over the box you were in. {keys:palette}, Calculator and equations opens the same dialog on Sum.\n"
         "- Click a drawn equation in a note or document to edit it. Enter or a click outside keeps it as one undo step; Escape reverts.\n"
         "## Type the maths\n- Click a dotted box to fill it. Tab goes to the next and the arrows move through the equation.\n"
         "- Backspace in an empty box selects its whole structure, and a second removes it.\n"

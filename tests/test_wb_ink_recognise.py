@@ -19,8 +19,8 @@ def _recognise(points):
     if not node:
         pytest.skip("node is not installed")
     script = (
-        "const wbFmtState = {};\n" + frontend_text("whiteboard-ink-recognise.js")
-        + f"\nconsole.log(JSON.stringify(wbFmtState.inkRecognise.recognise({json.dumps(points)})));"
+        "global.window = {};\n" + frontend_text("ink-shapes.js")
+        + f"\nconsole.log(JSON.stringify(window.InkShapes.recognise({json.dumps(points)})));"
     )
     return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
 

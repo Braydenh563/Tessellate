@@ -50,8 +50,9 @@ def test_a_thrown_figure_is_drawn_at_a_new_angle_every_tick_in_small_steps(gait:
     assert len(f["steps"]) > 60
     # measured (soft toss, throw, hard throw, 60 Hz): max step 2.2, 3.7, 3.9 degrees; before 7.5, 7.5, 15
     assert max(f["air"]) <= 4.5
-    # no tick holds the angle: before, 58 to 74 percent of ticks repeated the last picture
-    assert sum(1 for s in f["steps"] if s == 0.0) / len(f["steps"]) < 0.02
+    # no tick holds the angle: before, 58 to 74 percent of ticks repeated the last picture. Read in the air, as the step
+    # above is: a body lying on the floor is still (it crept there on a spring until the landing was one move)
+    assert sum(1 for s in f["air"] if s == 0.0) / len(f["air"]) < 0.02
 
 
 @pytest.mark.parametrize("speed", [450.0, 900.0, 2500.0])

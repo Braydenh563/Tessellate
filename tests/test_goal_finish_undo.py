@@ -78,4 +78,4 @@ def test_a_prompt_dialog_leaves_enter_and_escape_in_the_date_panel_alone():
     start = text.index("function promptDialog(")
     body = text[start:text.index("\nfunction ", start + 10)]
     assert 'closest?.(".timeline-monthpop")' in body
-    assert body.index("inPanel") < body.index('event.key === "Enter") {')
+    assert "if (inPanel ||" in body and body.index("if (inPanel ||") < body.index("accept();")

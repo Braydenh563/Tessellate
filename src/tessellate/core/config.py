@@ -8,7 +8,6 @@ construct it.
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import sys
@@ -19,8 +18,8 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from tessellate.core import secrets_store
-from tessellate.core.atomic_io import atomic_write_json
+from tessellate.core import secrets_store, clock
+from tessellate.core.atomic_io import atomic_write_json, loads_stored
 
 # Defaults for every user-changeable preference. Stored as data in one
 # place so the future Preferences screen has one list to show.
@@ -484,7 +483,7 @@ class ConfigManager:
         # `update_choice_made` records (routes_update.record_update_choice).
         if self.preferences_path.exists():
             try:
-                saved = json.loads(self.preferences_path.read_text(encoding="utf-8"))
+                saved = loads_stored(self.preferences_path.read_text(encoding="utf-8"))
                 if not isinstance(saved, dict):
                     raise ValueError("not a set of settings")
                 prefs.update(saved)
@@ -618,7 +617,7 @@ def loaded_user_now() -> datetime:
 def loaded_users_clock(stored: datetime) -> datetime:
     """A stored moment (UTC, naive or not) on the same clock as `loaded_user_now`."""
     deps = sys.modules.get("tessellate.core.deps")
-    return on_users_clock(deps.peek_config() if deps else None, stored if stored.tzinfo else stored.replace(tzinfo=timezone.utc))
+    return on_users_clock(deps.peek_config() if deps else None, clock.aware_utc(stored))
 
 
 def user_now(config: "ConfigManager | None") -> datetime:

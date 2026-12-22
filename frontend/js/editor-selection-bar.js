@@ -156,7 +156,7 @@ const SELECTION_BAR_ACTIONS = [
   //: other because the choice between them is the whole decision, and a
   //: selection is the moment it gets made. Document surfaces only: see
   //: `inlineAiAvailable`, so the button is skipped where it could not work.
-  { inlineAi: true, label: "ph:sparkle", title: "Rewrite this with AI (Ctrl+J)" },
+  { inlineAi: true, label: "ph:sparkle", title: "Rewrite this with AI", chord: "inlineAi" },
 ];
 
 const selectionBarState = { textarea: null };
@@ -193,7 +193,7 @@ function selectionBarElement() {
     if (action.md) button.dataset.md = action.md;
     if (action.turn) button.dataset.turn = "1";
     if (action.note) button.dataset.note = "1";
-    button.title = action.title;
+    button.title = shortcutTitle(action.title, action.chord);
     button.setAttribute("aria-label", action.title);
     setLabel(button, action.label);
     //: `mousedown`, not `click`, and prevented: a click would first move focus
@@ -560,23 +560,8 @@ function editorChoiceDialog(message, choices) {
     const row = document.createElement("div");
     row.className = "row confirm-actions";
 
-    let settled = false;
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve(answer);
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close(null);
-      }
-    };
+    const { close, open } = dialogLife(overlay, resolve, { leave: null });
 
-    const returnFocus = document.activeElement;
     const cancel = smallButton("Cancel", "Leave the link unresolved", () => close(null));
     row.appendChild(cancel);
     //: **At most one filled button** (L-ui-modernisation-316: five equal primaries ran off the card's edge and took the
@@ -587,9 +572,7 @@ function editorChoiceDialog(message, choices) {
     });
     card.append(text, row);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close(null));
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     // Cancel takes focus: a stray Enter must not be the thing that creates a
     // note, the same reasoning confirmDialog uses for its destructive button.
     cancel.focus();

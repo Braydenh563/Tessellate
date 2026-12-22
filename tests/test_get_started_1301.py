@@ -48,8 +48,9 @@ def test_the_card_is_one_head_row_over_the_steps():
 
 
 def test_every_tile_has_one_height_so_a_tick_moves_nothing():
-    steps = CSS05[CSS05.index(".start-steps {") :].split("}")[0]
-    assert "grid-auto-rows: minmax(4.5rem, auto);" in steps
+    #: 60px rows since 2026-12-22, measured alike at 390 to 2000; they were 82 to 106px tiles.
+    steps = LAZY[LAZY.index(".start-steps {") :].split("}")[0]
+    assert "grid-auto-rows: minmax(3.5rem, auto);" in steps
     form = LAZY[LAZY.index(".start-step-form input {") :].split("}")[0]
     assert "margin: 0;" in form, "the field's own bottom margin was the extra 10px"
     assert ".dash-getting-started" not in CSS05, "the centred 2rem panel is gone"

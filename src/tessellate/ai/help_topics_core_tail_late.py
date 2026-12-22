@@ -20,7 +20,7 @@ TAIL_LATE_TOPICS.extend(
                 "- Dragging snaps to a quarter, half, three quarters or the whole column (hold Alt for any size).\n"
                 "- Its Size and alignment button makes it small, medium, full width or its original size, and puts it left, centre or right.\n"
                 "- In a document that button also removes it (Undo brings it back).\n"
-                "- A note card and the timeline's note view have the same button and corner. The size is kept in the Markdown, so it looks the same everywhere.\n"
+                "- A note card and the timeline's note view have the same button and corner. Draw on this picture opens it in Quick sketch.\n- The size is kept in the Markdown, so it looks the same everywhere.\n"
                 "- Wrap, picture left or right lets the text flow beside it.\n"
                 "## Keys and copy format\n- Click a picture to select it: Enter or Down opens a line below it, Up a line above, Delete removes it.\n"
                 "- The command palette has Format painter. Copy format reads the bold, italic, strike, highlight, code and heading level of the selection.\n"
@@ -48,7 +48,7 @@ TAIL_LATE_TOPICS.extend(
             ),
             "body": (
                 "Align, in a document's formatting bar, sets the paragraphs your selection touches.\n"
-                "## Align text\n- The palette (Ctrl+K) has Align left, Align centre, Align right and Justify.\n"
+                "## Align text\n- The palette ({keys:palette}) has Align left, Align centre, Align right and Justify.\n"
                 "- Each is saved as <p align=\"center\">text</p>, a wrapper other Markdown readers honour.\n"
                 "- Align left takes the wrapper off, and choosing another side changes it.\n"
                 "- Headings, lists, tables, quotes and code are left alone, with a note saying so.\n"
@@ -78,7 +78,7 @@ TAIL_LATE_TOPICS.extend(
             ),
             "body": (
                 "The greeting's menu, the page layout and Quick access.\n"
-                "## The menus\n- Under the greeting is the search box (Ctrl+P), then Customise and a ... menu.\n"
+                "## The menus\n- Under the greeting is the search box ({keys:findAnything}), then Customise and a ... menu.\n"
                 "- The ... beside the greeting has Write it again, the greeting's voice and Clock and text look.\n"
                 "- Clock and text look sets digits, tiles or a dial, typeface, size, weight, colour and position.\n"
                 "- It also sets date, seconds, 12 or 24 hour, and Reset.\n"
@@ -124,17 +124,17 @@ TAIL_LATE_TOPICS.extend(
             #: tables, so a letter added there has to be added here.
             "body": (
                 "Keys and shortcuts that are easy to miss.\n"
-                "## Open things\n- Ctrl+K is the command palette (jump anywhere, run an action). Ctrl+P is Find anything (notes, files and actions).\n"
+                "## Open things\n- {keys:palette} is the command palette (jump anywhere, run an action). {keys:findAnything} is Find anything (notes, files and actions).\n"
                 "- Press ? to list every shortcut. Settings, Keyboard shortcuts rebinds them.\n"
-                "- Ctrl+Shift+A opens the agent over any tab, Ctrl+Shift+H asks Atlas about the app, and Ctrl+J writes at the cursor.\n"
-                "- Ctrl+Shift+E acts on selected text, as does a right-click on the selection. Ctrl+Shift+K opens the quick sketch pad.\n"
-                "- Ctrl+Alt+R reloads the app and clears cached files.\n"
+                "- {keys:askAgent} opens the agent over any tab, {keys:askAtlas} asks Atlas about the app, and {keys:inlineAi} writes at the cursor.\n"
+                "- {keys:selectionActions} acts on selected text, as does a right-click on the selection. {keys:quickSketch} opens the quick sketch pad.\n"
+                "- {keys:forceReload} reloads the app and clears cached files.\n"
                 "## Press t, then a letter\n- Press t (or m) then a letter to jump: d (Dashboard), n (Notes), c (Chat), g (Graph), l (Library).\n"
                 "- Also i (Timeline), r (Reminders) and o (OCR workspace).\n"
                 "- To act: q (Quick sketch), v (Record a meeting), a (Guide), p (Popup agent), y (Tray), s (Settings).\n"
                 "- Also w (New note), f (Find anything) and k (Calculator).\n"
                 "- A second t, m or Esc closes the panel.\n"
-                "- On Chat, any typed key starts a message, t and m too (use Ctrl+K).\n"
+                "- On Chat, any typed key starts a message, t and m too (use {keys:palette}).\n"
                 "## Menus and lists\n- Down on a menu button opens it, the arrows move, Home and End jump, Enter picks, and Esc or Tab closes.\n"
                 "- Every menu works from the keyboard, and typing a few letters jumps to the row that starts with them.\n"
                 "- Select in Notes, the Timeline and the Library acts on many items at once. The notes filter takes tag:, cat: and is:.\n"

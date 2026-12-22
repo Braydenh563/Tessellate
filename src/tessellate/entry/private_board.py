@@ -99,11 +99,11 @@ def _board_items(session: Session, board_id: int) -> list:
     return rows
 
 
-def _forget_thumb(board_id: int) -> None:
+def _forget_thumb(*board_ids: int) -> None:
     """A board's cached picture is the board in the clear."""
     from tessellate.core import board_thumbs
 
-    board_thumbs.forget(board_thumbs.data_dir_source(), [board_id])
+    board_thumbs.forget(board_thumbs.data_dir_source(), list(board_ids))
 
 
 def seal_board_items(session: Session, entry: Entry, key: bytes, *, hide_log: bool = False) -> None:
@@ -211,6 +211,8 @@ def seal_card_threads(session: Session, entry: Entry, key: bytes, *, seal: bool)
             seal_row(card, every_column=True)
         elif not note_private(session, card.board_id):
             unseal_row(card)
+    if seal and cards:  # each board's picture was drawn with the note's words on its card (0: the default board)
+        _forget_thumb(*{card.board_id or 0 for card in cards})
     open_ids = [card.id for card in cards if seal or not note_private(session, card.board_id)]
     if open_ids:
         _thread_log(session, whiteboard_repo.events_of(session, "whiteboard_node", open_ids), key, seal=seal)

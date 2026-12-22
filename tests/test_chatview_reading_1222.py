@@ -187,10 +187,13 @@ def test_switching_ask_or_agent_raises_no_settings_toast():
 
 
 def test_the_activity_panel_is_wide_enough_for_its_three_tabs():
-    """444px of tabs stood in a 356px strip, History cut off (audit c1)."""
+    """444px of tabs stood in a 356px strip, History cut off (audit c1).
+
+    30rem fixed it first; since the count stands under its word (e5a9a6b0e0) three equal tabs fit
+    26rem: 388px of strip, 388px of tabs at 1440, 310 and 310 at 390 (measured 2026-12-22)."""
     css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text()
     rule = css[css.index("\n.agent-monitor {") :]
-    assert "width: min(30rem, calc(100vw - var(--space-8) * 2));" in rule[: rule.index("}")]
+    assert "width: min(26rem, calc(100vw - var(--space-8) * 2));" in rule[: rule.index("}")]
     lazy = (ROOT / "frontend/css/popup-anatomy-lazy.css").read_text()
     assert ".activity-tabs .pop-tab-glyph" in lazy
 

@@ -42,6 +42,8 @@ async function keepUnreadableChatFile(file, error) {
 //: image does (`attachImageFiles`), and `commitStagedDocuments` imports it on send. Removing the chip,
 //: or leaving the message unsent, leaves nothing on the server: no document, no Library file.
 async function importChatDocuments(files) {
+  const over = Array.from(files).slice(Math.max(0, MAX_CHAT_DOCUMENTS - attachedDocuments.length)).map((file) => `“${file.name}”`);
+  if (over.length) toast(`One message takes ${MAX_CHAT_DOCUMENTS} files. Left out: ${over.join(", ")}.`, "info");
   for (const file of files) {
     if (attachedDocuments.length >= MAX_CHAT_DOCUMENTS) break;
     attachedDocuments.push({ key: `staged-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, file, name: file.name });

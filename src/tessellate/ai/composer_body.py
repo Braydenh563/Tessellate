@@ -18,7 +18,7 @@ from tessellate.ai import composer_frame, composer_rank, composer_sides, compose
 from tessellate.ai.composer_named_days import _days_named
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
-from tessellate.ai.composer_quote import _ENDED, _joined, _list_block, _list_lead, _list_sentence, _lowered, _pick, _quotes, _said_before, _sentence_case, _unlike_before, _with_context, decap
+from tessellate.ai.composer_quote import ENDS, _joined, _list_block, _list_lead, _list_sentence, _lowered, _pick, _quotes, _said_before, _sentence_case, _unlike_before, _with_context, decap
 from tessellate.ai.composer_read import NoteView, Sentence, _NUMBER_CUE, _cue
 from tessellate.ai.composer_select import _Meaning, _was_said, centrality, disagree, select
 from tessellate.ai.composer_unfound import _says_every
@@ -1220,7 +1220,7 @@ def _overview_line(out: _Answer, units: list[Sentence], stems: set[str]) -> None
             out.t("space")
         followed = i + 1 < len(units) and units[i + 1].kind == "picture_text"
         out.q(s, terms, s.text.rstrip(".") if followed else None)
-        if not followed and not _ENDED.search(s.text):
+        if not followed and not ENDS.search(s.text):
             out.t("stop")
     if units and units[-1].kind == "picture_text":
         out.t("stop")

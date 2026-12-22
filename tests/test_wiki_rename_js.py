@@ -105,7 +105,7 @@ console.log(JSON.stringify([resolveWikiTarget("Old")?.entry.id, resolveWikiTarge
 
 
 def test_a_board_undo_leaves_a_note_that_has_changed_since():
-    source = _function("whiteboard-map-notes.js", "wbWriteNoteText")
+    source = _function("whiteboard-map-notes.js", "wbPutNoteText") + "\n" + _function("whiteboard-map-notes.js", "wbWriteNoteText")
     got = _run(
         f"""const puts = [], said = [];
 let text = "See [[New]]";
@@ -125,7 +125,7 @@ const apiJson = async (path, opts) => {{
 
 
 def _save_card(answer: str) -> list:
-    source = _function("whiteboard-map-notes.js", "wbSaveCardText")
+    source = _function("whiteboard-map-notes.js", "wbPutNoteText") + "\n" + _function("whiteboard-map-notes.js", "wbSaveCardText")
     return _run(
         f"""const sent = [];
 const isEditConflict = (e) => e.status === 409;

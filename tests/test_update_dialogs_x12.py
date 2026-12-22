@@ -24,7 +24,7 @@ def test_escape_on_the_update_choice_stores_nothing():
     confirm = _body("confirmDialog")
     #: Escape and the backdrop answer undefined, falsy like "no" for every
     #: caller, but a caller that stores the answer can tell leaving apart.
-    assert confirm.count("close()") == 2 and confirm.count("close(false)") == 1
+    assert "dialogLife(overlay," in confirm and "leave:" not in confirm and confirm.count("close(false)") == 1
 
 
 def test_the_copy_names_the_app():

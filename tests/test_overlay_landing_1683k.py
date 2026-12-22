@@ -53,9 +53,10 @@ def test_decide_feet_near_upright_and_down_past_forty_degrees() -> None:
     assert ld.decide(1.5, 0.0, 1) == ("belly", ld.QUARTER)
     assert ld.decide(1.5, 0.0, -1) == ("back", ld.QUARTER)
     assert ld.decide(-1.5, 0.0, 1) == ("back", -ld.QUARTER)
-    # head first it is not stable: it topples the way it was turning
-    assert ld.decide(math.pi, 1.0, 1)[1] == ld.QUARTER
-    assert ld.decide(math.pi, -1.0, 1)[1] == -ld.QUARTER
+    # head first it is not stable: it topples the way it was turning. The sides were the wrong way round until 2026-12-22
+    # (a body past its head clockwise is nearer to minus a quarter): it lay down by turning back against its own spin
+    assert ld.decide(math.pi, 1.0, 1)[1] == -ld.QUARTER
+    assert ld.decide(math.pi, -1.0, 1)[1] == ld.QUARTER
 
 
 @pytest.mark.parametrize("angle", [1.4, -1.4, 2.8, -2.8, 3.1])
@@ -104,14 +105,14 @@ def test_a_hard_wall_smack_can_stick_and_slide_down_scrabbling(monkeypatch: pyte
     e.x = 300.0
     t, seen = run(e, t, 0.6, until=lambda en: en.wall != 0)
     assert e.wall == -1 and e.outcome == "slide" and e.vx == 0.0
-    ux0 = e._ride_limits("fly")[0]
     wobbled, vys = 0.0, []
     for _ in range(60):
         t += STEP
         e.update(t)
         if e.grounded:
             break
-        assert e.x == pytest.approx(ux0)
+        # the body as it is drawn touches the wall, one tick's scrabble at most behind: the tallest picture of the tumble did
+        assert e.x == pytest.approx(e._ride_limits("body")[0], abs=1.5)
         wobbled = max(wobbled, abs(e.wob))
         vys.append(e.vy)
     assert wobbled > 0.04  # it scrabbles
@@ -204,15 +205,15 @@ def test_a_wrap_low_to_the_floor_never_dips_below_it(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(ld, "smack", lambda speed, scale, rng: "through")
     e, t = dropped(0.0, vx=-2600.0, y=300.0)
     e.x = 200.0
-    floor = e.floor_y(e.current_monitor())
-    e.y = floor - 2.0
+    m = e.current_monitor()
+    e.y = e._pose_floor(m) - 2.0
     e.vy = 900.0
     e._start_wrap(-1, e._ride_limits("fly")[0], e._ride_limits("fly")[1], t)  # a hit at the floor's height
     low = 0.0
     for _ in range(120):
         t += STEP
         e.update(t)
-        low = max(low, e.y - floor)
+        low = max(low, e.y - e._pose_floor(m))  # the floor line of the body as it is turned now
         if e.wrapping is None and e.outcome == "through":
             break
     assert low <= 0.5, low

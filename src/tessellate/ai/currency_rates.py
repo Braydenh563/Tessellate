@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from tessellate.core.calendar_words import MONTHS
+
 #: Units of each currency to one US dollar: approximate mid-market rates, set
 #: by hand on `RATES_DATE` and said with every answer. A person who needs
 #: today's rate knows from the date that this is not it.
@@ -112,11 +114,8 @@ def current_rates() -> tuple[dict[str, float], date]:
     return saved_rates(table_of(_OWN))
 
 
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-
-
 def _said_day(day: date) -> str:
-    return f"{day.day} {_MONTHS[day.month - 1]} {day.year}"
+    return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
 def source_said(src: str, target: str) -> str:

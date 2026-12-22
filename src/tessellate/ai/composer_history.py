@@ -14,14 +14,15 @@ activity recap's (`activity.py`), so it is never read here.
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity
+from tessellate.core import clock
+from tessellate.ai import activity, realise
 from tessellate.ai.toolwords import asks
-from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.sentence_end import SENTENCE_GAP
 
 #: "... and what did I add": the sentences its edits brought in and took out, said after the count.
 _WHAT_CHANGED = re.compile(r"\bwhat (?:did|have) i (?:add|remov|delet|chang|writ|wrote)\w*|\bwhat (?:was|were|got|has been) (?:added|removed|changed)", re.I)
@@ -89,10 +90,6 @@ def _hinted(things: list[dict], hints: set[str], said: set[str]) -> dict | None:
     return scored[0][1]
 
 
-def _aware(at: datetime | None) -> datetime | None:
-    return at.replace(tzinfo=timezone.utc) if at is not None and at.tzinfo is None else at
-
-
 def _note_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
     from tessellate.core.database import AuditLog
 
@@ -100,7 +97,7 @@ def _note_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]
         select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id == thing["id"], AuditLog.action == "edited").order_by(AuditLog.id)
     ).all()
     pairs = [(row, (row.payload or {}).get("before") or {}, (row.payload or {}).get("after") or {}) for row in rows]
-    return [(_aware(row.created_at), b["content"], a["content"]) for row, b, a in pairs
+    return [(clock.aware_utc(row.created_at), b["content"], a["content"]) for row, b, a in pairs
             if isinstance(b.get("content"), str) and isinstance(a.get("content"), str) and b["content"] != a["content"]]
 
 
@@ -112,17 +109,17 @@ def _board_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str
         for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch)
         for at in session.scalars(select(model.created_at).where(model.board_id == thing["id"])).all()
     ]
-    return [(_aware(at), "", "") for at in sorted(a for a in stamps if a is not None)]
+    return [(clock.aware_utc(at), "", "") for at in sorted(a for a in stamps if a is not None)]
 
 
 def _document_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
     from tessellate.core.database import DocumentRevision
 
     revisions = session.scalars(select(DocumentRevision).where(DocumentRevision.document_id == thing["id"]).order_by(DocumentRevision.id)).all()
-    out = [(_aware(r.created_at), "", "") for r in revisions if r.created_at is not None]
+    out = [(clock.aware_utc(r.created_at), "", "") for r in revisions if r.created_at is not None]
     doc = thing["row"]
     if not out and doc.updated_at and doc.created_at and doc.updated_at - doc.created_at > timedelta(minutes=1):
-        out = [(_aware(doc.updated_at), "", "")]
+        out = [(clock.aware_utc(doc.updated_at), "", "")]
     return out
 
 
@@ -143,15 +140,13 @@ def _days(days: list[date], today: date) -> str:
     said = [activity._say_day(d, today) for d in days[-_DAYS_SHOWN:]]
     if len(days) > _DAYS_SHOWN:
         said.insert(0, f"{activity._n(len(days) - _DAYS_SHOWN)} earlier days")
-    return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
-
-_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 
 
 def _sentences(text: str) -> list[str]:
     out = []
-    for part in _SENTENCE.split(text or ""):
+    for part in SENTENCE_GAP.split(text or ""):
         part = part.strip().lstrip("#").strip()
         if part and part not in out:
             out.append(part)
@@ -204,7 +199,7 @@ def answer(session: Session, typed: str, now: datetime) -> str | None:
     found = edits(session, thing)
     if window and re.search(r"\bsince\b", text, re.I):
         return _since_said(thing, said, found, window[1][0], today)
-    made = activity._say_day(_aware(thing["made"]).date(), today) if thing["made"] else ""
+    made = activity._say_day(clock.aware_utc(thing["made"]).date(), today) if thing["made"] else ""
     since_made = f" since you made it on {made}" if made else ""
     verb = "changed" if thing["kind"] in ("board", "map") else "edited"
     if not found:

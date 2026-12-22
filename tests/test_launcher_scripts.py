@@ -845,9 +845,9 @@ class TestTheWindowsSplash:
         fixed panel and Details swaps the log into it. Not verified on
         Windows."""
         t = self.text
-        assert "$form.Size            = New-Object System.Drawing.Size($WIDTH, $HEIGHT)" in t
+        assert "$form.Size            = New-Object System.Drawing.Size((Px $WIDTH), (Px $HEIGHT))" in t
         assert "$form.Height =" not in t and "$form.Height=" not in t
-        assert t.count("New-RoundRegion $WIDTH") == 1, "the region is cut once, at the one size"
+        assert t.count("New-RoundPath $form.Width $form.Height") == 1, "the corners are cut once, at the one size"
         layout = t[t.index("  function Set-Layout {") : t.index("  Set-Layout\n")]
         assert "Size" not in layout.replace("SuspendLayout", "").replace("ResumeLayout", "")
         assert "$on = -not $details.Visible" in layout, "the log replaces the rows, in place"
@@ -859,14 +859,15 @@ class TestTheWindowsSplash:
         #: moved it was a visible jump, 2026-10-26), and drawn only once the
         #: first status read has filled it.
         placed = t[t.index('$form.StartPosition   = "Manual"') : t.index("$form.Opacity         = 0")]
-        assert "WorkingArea" in placed and "[Math]::Max(0, ($area.Height - $HEIGHT) / 2)" in placed
+        assert "WorkingArea" in placed and "[Math]::Max(0, ($area.Height - $form.Height) / 2)" in placed
         shown = t[t.index("  $form.Add_Shown({") :].split("})")[0]
         assert "& $refresh" in shown and "$form.Opacity = 1" in shown
 
     def test_it_says_which_step_of_how_many(self):
         t = self.text
         assert '$counted = "Step $([Math]::Min($total, $done + 1)) of $total"' in t
-        assert '$count.Text = "Stopped at step $($step.Step) of $($step.Total)"' in t
+        # The status line says "failed"; "Stopped at step 4 of 6" was cut by its own label (2026-12-22).
+        assert '$count.Text = "Step $($step.Step) of $($step.Total)"' in t
 
     def test_it_does_not_repaint_what_did_not_change(self):
         """C38: "the splash popup flickers quite a bit". The form is double
@@ -912,7 +913,7 @@ class TestTheWindowsSplash:
         lockup lopsided. The name is drawn alone, centred on the form."""
         t = self.text
         assert '"notes"' not in t and "$noteFont" not in t
-        assert "$x = ($WIDTH - $nameW) / 2" in t
+        assert "$x = ($title.Width - $nameW) / 2" in t
         assert "Starting Tessellate Notes" not in t
 
     def test_the_mark_is_decoded_before_the_window_is_shown(self):
@@ -930,7 +931,9 @@ class TestTheWindowsSplash:
         t = self.text
         assert '"Your notes, pieced together"' in t
         assert '$form.FormBorderStyle = "None"' in t
-        assert "New-RoundRegion" in t
+        # Windows 11 rounds the window itself; the cut region is Windows 10's.
+        assert "DwmSetWindowAttribute($form.Handle, 33" in t
+        assert "if (-not $rounded) {" in t and "New-RoundPath $form.Width $form.Height (Px 18)" in t
 
     def test_the_links_and_the_list_show_at_once(self):
         """The list waited a second and then grew the window; since INBOX
@@ -1031,7 +1034,7 @@ class TestOneDesignThreeSurfaces:
         shared = "Your notes never leave this machine."
         assert shared in main and shared in ps1 and shared in html
         for tip in (
-            "Ctrl+K opens the command palette.",
+            "The command palette runs any command by name.",
             "The first run installs about 300 MB once. Later starts take seconds.",
         ):
             assert tip in main, tip

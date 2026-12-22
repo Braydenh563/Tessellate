@@ -80,11 +80,12 @@
     state.action.edits = kept;
   }
 
-  async function save(job) {
+  async function saveCorrection(job) {
     sayState("Saving…");
     try {
       const out = await sendCorrection(job.image, job.page, sectionsOf(job.edits, "after"));
       state.failed = false;
+      toast.over("ocr-corrections");
       sayState(state.pending ? "Saving…" : "Saved");
       rememberUndo(job);
       adopt(job.image, job.page, out);
@@ -123,7 +124,7 @@
     const job = state.pending;
     if (job) {
       state.pending = null;
-      state.chain = state.chain.then(() => save(job));
+      state.chain = state.chain.then(() => saveCorrection(job));
     }
     return state.chain;
   }
@@ -254,7 +255,7 @@
   function ocrLeaveCorrections(image) {
     ocrFlushCorrections().then(() => {
       if (!state.failed || !state.pending) return;
-      toastAction(`Your corrections to ${image?.original_name || "this reading"} are not saved.`, "Try again", flush, { sticky: true });
+      toastAction(`Your corrections to ${image?.original_name || "this reading"} are not saved.`, "Try again", () => ocrLeaveCorrections(image), { sticky: true, about: "ocr-corrections" });
     });
     if (!ocrUi.galleryStale) return;
     ocrUi.galleryStale = false;

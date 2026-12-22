@@ -11,10 +11,10 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
         "body": (
             "The keys for writing, and for walking the category list from the keyboard.\n"
-            "## While writing\n- Ctrl+S saves.\n"
-            "- Ctrl+/ opens the blocks and commands menu. In a document it comments the line instead.\n"
-            "- Ctrl+J has Atlas write at the cursor.\n"
-            "- Ctrl+Shift+E opens actions for the selected text. A right-click on the selection brings its popup back.\n"
+            "## While writing\n- {keys:save} saves.\n"
+            "- {keys:editorMenu} opens the blocks and commands menu. In a document it comments the line instead.\n"
+            "- {keys:inlineAi} has Atlas write at the cursor.\n"
+            "- {keys:selectionActions} opens actions for the selected text. A right-click on the selection brings its popup back.\n"
             "## The category list\n- The category list is one Tab stop. Arrows, Home and End walk it.\n"
             "- The right arrow reaches a row's menu.\n"
             "- The first Tab offers Skip to the list."
@@ -145,8 +145,8 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Chat", "tab": "chat"},
         "body": (
             "The popup agent asks or acts from any tab, without leaving it.\n"
-            "## Open and type\n- Ctrl+Shift+A opens and closes it, as does Agent in the status bar. On a phone it is a sheet from More.\n"
-            "- Ctrl+/ where you are not writing opens it with the command list.\n"
+            "## Open and type\n- {keys:askAgent} opens and closes it, as does Agent in the status bar. On a phone it is a sheet from More.\n"
+            "- {keys:editorMenu} where you are not writing opens it with the command list.\n"
             "- Enter sends, Shift+Enter starts a line, Down moves into the starters and Escape closes.\n"
             "- The ... menu's Open in chat carries the conversation on in the Chat tab.\n"
             "## What it uses\n- It has the same model, tools and notebook as Chat, so what it writes or files is real.\n"
@@ -154,7 +154,7 @@ PAGE_TOPICS: list[dict] = [
             "- It remembers the conversation until you press Start over.\n"
             "## With no model\n- Every starter answers from your notes.\n"
             "- An act (remind me, tag, link, add to today's note) is a card you confirm and can undo.\n"
-            "## Plans and files\n- A plan it draws waits for Run the plan, listing each step's writes. Stop ends it between steps, and Ctrl+Z undoes its last write.\n"
+            "## Plans and files\n- A plan it draws waits for Run the plan, listing each step's writes. Stop ends it between steps, and {keys:undo} undoes its last write.\n"
             "- While it works, Enter queues what you type, with Edit and Remove.\n"
             "- Add up to four files of any kind by paperclip, drop or paste. Nothing is saved until you send."
         ),
@@ -393,7 +393,7 @@ PAGE_TOPICS: list[dict] = [
             "## What it covers\n- It can only vouch for addresses on your own network.\n"
             "- A new computer address gets a new certificate under it, so trusted phones are not asked.\n"
             "- Before trusting it, compare its SHA-256 fingerprint; if it differs, stop.\n"
-            "- Traffic uses https on port 8443; Regenerate certificate makes every device warn once more.\n"
+            "- Traffic uses https at the address shown there; Regenerate certificate makes every device warn once more.\n"
             "- Download it from Settings on the phone with Trust this certificate on your phone.\n"
             "## Hotspot\n- Join this computer to the phone's hotspot; a certificate for the new address is made at once.\n"
             "- Bluetooth only carries a hotspot; the app cannot use it directly.\n"

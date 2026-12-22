@@ -77,7 +77,7 @@ MID_TOPICS: list[dict] = [
             "- After a few wrong passwords the lock screen counts down the wait.\n"
             "- While it is locked, an open dialog or popover is put away and comes back after you unlock.\n"
             "- Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
-            "- Where you left off, in the toast and the Ctrl+K palette, lists those boxes and jumps there.\n"
+            "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
             "## Private notes\n- To make a note private, open its ... menu and press Make private; Make readable undoes it.\n"
             "- Private notes are never sent to the AI, so their menu has no Tag and file or Improve writing.\n"
             "- Private documents too; a chat inside an open private space reads it.\n"
@@ -112,7 +112,7 @@ MID_TOPICS: list[dict] = [
             "search chats",
         ),
         "body": (
-            "Find anything (Ctrl+P, or the dashboard's search box) searches your notes and everything else, by your words and by meaning.\n"
+            "Find anything ({keys:findAnything}, or the dashboard's search box) searches your notes and everything else, by your words and by meaning.\n"
             "## What it looks through\n- Notes, documents, boards, mind maps, files, links, reminders, chats and recordings (by title and by what was said).\n"
             "- Each result wears its kind, and the chips narrow to one.\n"
             "- Each result has a line saying why it was found, and a note you open from one has your words marked.\n"
@@ -219,7 +219,7 @@ MID_TOPICS: list[dict] = [
             "- Recent searches are kept on this device; previews come back by themselves.\n"
             "- Dismissed suggestions are merges, links, link types, contradictions, old-note reminders and insights.\n"
             "- Under the dismissed suggestions, Review them one by one lists each with its own Restore, which offers just that one again.\n"
-            "- Every setting change is undoable: the toast, Ctrl+Z and Recent changes (the last twenty).\n"
+            "- Every setting change is undoable: the toast, {keys:undo} and Recent changes (the last twenty).\n"
             "- Recent changes also lists clears, stays on this device, and leaves out notes (status bar and bin)."
         ),
         "badge": {"label": "Models", "section": "models"},
@@ -425,7 +425,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About says which version you have and has the Check for updates button.\n"
-            "## What About shows\n- The grid has build, start time, address and port, and whether the data folder is writable.\n"
+            "## What About shows\n- The grid has build, start time, address and port, and where the data folder is.\n"
             "- Copy details puts them on the clipboard for a bug report.\n"
             "## Installing\n- A found update shows a bar with Update and close; the Windows app installs only when pressed.\n"
             "- Closing the bar hides it for that version, and Show the update bar turns it off.\n"

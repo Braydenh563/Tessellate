@@ -31,6 +31,7 @@ from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
 from tessellate.ai.study import note_title
 from tessellate.core import clock, config
+from tessellate.core.listing import listed
 from tessellate.repo import promises as rows
 
 STATES = ("open", "quiet", "settled", "dropped")
@@ -458,7 +459,7 @@ class Ledger:
     def names(self, keys: list[str]) -> str:
         """"Gene", "Gene and Jayden", "Gene, Jayden and Sam"."""
         said = [self.name(key) for key in keys]
-        return said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"
+        return listed(said)
 
     def name(self, key: str) -> str:
         return self.people.name(key)

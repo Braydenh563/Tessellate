@@ -341,6 +341,8 @@ Tessellate/
 │   │   ├── secrets_store.py # secret settings (the model API key, the MCP
 │   │   │                    #   token): the OS keyring, else a 0600 file
 │   │   ├── crypto.py        # scrypt key derivation, encrypt/decrypt
+│   │   ├── file_drop.py     # deletes a file once the row that named it is gone on disk
+│   │   ├── zipread.py       # reads a zip against the bytes it unpacks to, not the size it claims
 │   │   ├── atomic_io.py     # temp-file + fsync + rename for preferences.json
 │   │   ├── logbuffer.py     # in-memory log capture + safe_value()
 │   │   ├── subproc.py       # spawn a child process without a console
@@ -555,7 +557,7 @@ Tessellate/
 │   ├── css/                 # ten boot files, 00-tokens-shell to 10-responsive (no 08;
 │   │                        #   10 holds only the shell bands, UI plan 13b);
 │   │                        #   index.html's <link> order is load-bearing; and
-│   │                        #   about 65 lazy sheets (`*-lazy.css` and a few
+│   │                        #   about 80 lazy sheets (`*-lazy.css` and a few
 │   │                        #   others: icon-picker, sketch-pad, value-field)
 │   │                        #   fetched with their scripts
 │   └── vendor/              # d3 v7, p5, CodeMirror, Mermaid 12.2.0, Phosphor icons, the
@@ -1675,7 +1677,8 @@ there moves out on the next start (`core/secrets_store.py`).
   `tests/test_skills_evals.py::test_the_evals_seam_is_the_only_thing_that_reaches_the_runner`
   asserts rather than trusting.
 - **CI** (`.github/workflows/ci.yml`): lint with ruff, then run the full test
-  suite on Python 3.11 / 3.12 / 3.13, the tests that need the PDF rasteriser in
+  suite (on Python 3.13 for a pull request; on 3.11, 3.12 and 3.13 for every
+  merge into main and nightly), the tests that need the PDF rasteriser in
   their own job, and the Playwright smoke suite in `tests-e2e/`. No GPU, no
   Ollama, no models required. `package-check.yml` builds and smoke-tests the
   frozen Windows app and the installer before release day, and `release.yml`

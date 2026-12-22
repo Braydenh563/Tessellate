@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.listing import listed
 from tessellate.ai import phrasing
 
 _WHO = re.compile(
@@ -74,5 +75,5 @@ def answer(question: str, title: str, personas: list[str], recent=(), seed: str 
         asked = "yes" if match else "no"
     pool = HOW[asked]
     line = phrasing.choose(pool, f"persona-identity:{asked}", list(recent), seed)
-    shown = ", ".join(names[:-1]) + f" and {names[-1]}" if len(names) > 1 else (names[0] if names else title)
+    shown = listed(names) or title
     return line.format(t=title, names=shown)

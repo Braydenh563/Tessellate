@@ -132,13 +132,13 @@ def test_links_wear_their_category_and_curve_by_default():
     assert '"graph-curved": true,' in graph
     # Restored when graph.js loads, not only by the SVG render the canvas
     # path never runs (a stored "off" came back on after a reload).
-    stored = graph[graph.index("const GRAPH_STORED_SWITCHES") :].split("\n", 1)[0]
+    stored = graph[graph.index("const GRAPH_STORED_SWITCHES") :].split("];", 1)[0]
     for box in ("graph-curved", "graph-nebula", "graph-length-score", "graph-group"):
         assert f'"{box}"' in stored, box
     # Off unless asked for since 2026-12-22 (a box behind every name: "looks really busy again").
     assert '"graph-label-plates"' in graph[graph.index("const GRAPH_STORED_OFF") :].split("\n", 1)[0]
     assert "if (box) box.checked = prefs.get(id, null) !== \"0\";" in graph
-    assert "\ngraphRestoreSwitches();\n" in graph
+    assert "\n(function graphRestoreSwitches() {\n" in graph
     assert 'id="graph-curved" checked' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     # The pointer finds a link where it is drawn: the hit test samples the
     # same bow the paint strokes.

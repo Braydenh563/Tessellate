@@ -20,6 +20,7 @@ EXPECTED_ORDER = [
     "GZipMiddleware",
     "OriginCheckMiddleware",
     "VaultScope",
+    "ShortcutScope",
     "HostCheckMiddleware",
     "SpaceGuard",
     "RequestPulse",

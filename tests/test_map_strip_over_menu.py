@@ -48,6 +48,8 @@ def test_the_top_bar_with_a_menu_open_stacks_above_every_floating_bar() -> None:
     lifted = _level(re.search(Z_VALUE, rule.group(1)).group(1))
     assert lifted > _z(".wb-map-strip")
     assert lifted > _z(".wb-context")
+    #: Level with it, the side panels' strip of tabs stood over the View menu's first column (the owner, 2026-12-22).
+    assert lifted > _z(".wb-sidebar")
 
 
 def test_the_bar_is_lifted_only_while_a_menu_is_open() -> None:

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
@@ -253,7 +254,8 @@ def _plain_lower(text: str) -> str:
 #: Only real marks: "**", "__" and "~~" runs, backticks, and a "*" or "_"
 #: at a word's edge. "my_file_name", "2 * 3" and "5*" keep theirs (1696).
 _MARK = lazy_compile(r"\*\*|~~|`+|(?<!\w)__|__(?!\w)|(?<![\w*])[*_](?=\w)|(?<=[^\W\d])[*_](?![\w*])")
-_SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
+#: "Follow- Up" as typed on a phone: the hyphen's word goes on (INBOX 1420).
+SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
 _ARTICLE = lazy_compile(r"(?:the|a|an)\b", re.I)
 #: Searched on right-stripped text with no leading `\s*`: `\s*(face)\s*$`
 #: re-scanned every whitespace run from each start, quadratic on a line of
@@ -268,7 +270,7 @@ def strip_end_emoticon(text: str) -> str:
 
 
 def _plain(text: str) -> str:
-    return _SPLIT_HYPHEN.sub("-", _MARK.sub("", text)).strip()
+    return SPLIT_HYPHEN.sub("-", _MARK.sub("", text)).strip()
 
 
 def _list_item(line: str) -> bool:
@@ -413,7 +415,7 @@ def with_titles(notes: list[dict]) -> list[dict]:
     for note in notes:
         title = " ".join(str(note.get("title") or "").split())
         body = str(note.get("content") or "")
-        first = _plain(re.sub(r"^#{1,6}\s+", "", body.lstrip().split("\n", 1)[0])).strip(" .:").lower()
+        first = _plain(re.sub(r"^#{1,6}\s+", "", first_line.of(body))).strip(" .:").lower()
         out.append(note if not title or first == title.strip(" .:").lower() else {**note, "content": f"# {title}\n{body}"})
     return out
 
@@ -474,11 +476,6 @@ def note_label(note: dict) -> str:
     if not label or len(label.split()) > 5 or key in SECTION_LABELS or key == str(note.get("category") or "").strip().lower():
         return ""
     return label
-
-
-def lower_name(text: str) -> str:
-    """A name in running text: "Trip planning" as "trip planning", "League of Legends" as written."""
-    return _lower(text)
 
 
 NON_LATIN = lazy_compile(r"[\u0400-\u052f\u0590-\u06ff\u0900-\u097f\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
@@ -569,9 +566,7 @@ def _names(ids: list[int], by_id: dict[int, dict], lower) -> str:  # noqa: ANN00
     if len(said) > NAMED_MAX:
         rest = len(said) - 2
         said = [*said[:2], f"{realise.count_word(rest)} more"]
-    if len(said) <= 2:
-        return " and ".join(said)
-    return ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
 
 def reason_said(reason: str) -> str:

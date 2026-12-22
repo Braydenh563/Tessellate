@@ -19,6 +19,7 @@ import re
 from collections.abc import Callable
 
 from tessellate.ai import phrasing, question_noise
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Words that make a message a question or an order, never a remark.
@@ -27,7 +28,7 @@ _ASKING = frozenset(
     "show find search list tell give remind add make create open delete remove write note save set call send read help explain count "
     "summarise summarize compare plan draft translate convert calculate remember log record store jot put keep pin tag move rename archive mark schedule book buy text email message ring phone check cancel turn".split()
 )
-_TIMED = lazy_compile(r"\b(?:tomorrow|next|monday|tuesday|wednesday|thursday|friday|saturday|sunday|at \d|\d{1,2}(?::\d\d)? ?(?:am|pm)|on the \d)\b")
+_TIMED = lazy_compile(r"\b(?:tomorrow|next|" + WEEKDAY_ALT_LOWER + r"|at \d|\d{1,2}(?::\d\d)? ?(?:am|pm)|on the \d)\b")
 _END = r"[\s?.!,]*$"
 
 
@@ -227,10 +228,6 @@ _LIKE = lazy_compile(r"^(?:do|did|would) you (?:really |actually |even )?(?:like
 _WHATSUP = lazy_compile(r"^(?:hey |hi |so )*(?:what'?s|whats|what is|wassup|wazzup|whassup) (?:up|new with you|going on)(?: with you)?$")
 _WHATSUP_LINES = ("Not much, just keeping your notes in order. What is up with you?", "All quiet here. What are you up to?", "Nothing much on my side. How about you?")
 _LIKE_LINES = ("I am a program, so I do not have tastes, but I am curious about yours. Do you like {what}?", "Not the way you do, being a program. What about you, do you like {what}?")
-
-
-def _is_question(said: str) -> bool:
-    return _asks(said) if said else True
 
 
 def _wish_back(said: str) -> tuple[str, str] | None:

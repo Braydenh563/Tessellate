@@ -10,6 +10,7 @@ default prevented. These pin the handlers a refactor would otherwise drop."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from tests._app_js import frontend_text
 
@@ -20,7 +21,7 @@ def test_the_ocr_page_pane_zooms_on_a_ctrl_wheel_and_on_two_fingers():
     src = frontend_text("library-ocr-wire.js")
     src = src[src.index('const pane = $("ocr-page-pane");') :]
     wheel = src[src.index('pane.addEventListener("wheel"') :][:700]
-    assert "if (!event.ctrlKey) return;" in wheel and "event.preventDefault()" in wheel
+    assert re.search(r"if \(!event\.ctrlKey\) \{[^}]*return;\s*\}", wheel) and "event.preventDefault()" in wheel
     assert "{ passive: false }" in src[src.index('pane.addEventListener("wheel"') :][:1400]
     for ev in ("touchstart", "touchmove"):
         assert f'pane.addEventListener("{ev}"' in src

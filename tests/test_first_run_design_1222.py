@@ -52,3 +52,25 @@ def test_the_tour_puts_notices_away_as_it_opens():
 def test_a_phone_is_not_told_a_key_chord():
     note = frontend_text("first-run.js").split("function writeNoteHint() {", 1)[1].split("\n}\n", 1)[0]
     assert 'matchMedia("(hover: hover)")' in note
+
+
+def test_an_answered_welcome_is_kept_at_once():
+    """Measured 2026-12-22: the notebook heard of it 15 seconds later, so a window closed before then asked again."""
+    close = WELCOME.split("function closeOnboarding() {", 1)[1].split("\n}\n", 1)[0]
+    assert close.index('prefs.set("tourDone", "1");') < close.index("flushUiState();")
+    assert "keepalive: true" in frontend_text("ai-tools.js").split("function flushUiState() {", 1)[1].split("\n}\n", 1)[0]
+
+
+def test_the_steps_are_rows_of_one_card_not_cards_in_it():
+    """They were three filled tiles in a card, and each step's words were typed twice (the card's and the bell's)."""
+    row = LAZY.split("\n.start-step {", 1)[1].split("}", 1)[0]
+    assert "background: transparent;" in row and "border-top: 1px solid var(--divider);" in row
+    steps = frontend_text("first-run.js")
+    assert "getStartedSteps(state).map(" in steps and steps.count('"Write a note"') == 1
+
+
+def test_the_welcome_does_not_repeat_the_setup_screen():
+    """Setup's line says where the notes stay and what goes online; the card keeps it under its question."""
+    text = re.search(r'text: "([^"]+)"', WELCOME).group(1)
+    assert len(text.split()) <= 15 and "internet" not in text
+    assert 'kept: "Your notes stay on this computer. Only model downloads' in WELCOME

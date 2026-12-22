@@ -18,7 +18,8 @@ from pathlib import Path
 import pytest
 from tests._design import design_text
 from tests._js_scope import gc_frame, canvas_text
-from tests._app_js import index_html_text, with_pieces
+from tests._guide import guide
+from tests._app_js import frontend_text, index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -44,6 +45,7 @@ def _run(script: str) -> object:
 
 FACTS = (
     "const GC_ENTITY_HELP = 'An entity is a person';\n"
+    + re.search(r"^const wikiLinks = \{.*?^\};\n", frontend_text("shell-reminders.js"), re.S | re.M).group(0)
     + _function(CANVAS, "gcHoverCardFacts")
 )
 
@@ -113,8 +115,8 @@ def test_the_card_is_on_the_recipe_and_styled_with_tokens() -> None:
 
 
 def test_the_help_says_hover_shows_the_card() -> None:
-    help_panel = HTML[HTML.index('id="graph-help-panel"') :][:3400]
-    assert "dates" in help_panel and "Hover a note" in help_panel
+    #: The card opens with what a new person needs; the hover card is in the Guide topic (standing order 13).
+    assert "Hover a note for its dates, links" in guide("graph-controls")
 
 
 def test_the_card_closes_with_its_x_or_escape_and_stays_while_the_x_is_reached() -> None:
@@ -138,7 +140,7 @@ def test_the_card_closes_with_its_x_or_escape_and_stays_while_the_x_is_reached()
 
 def test_show_details_on_hover_is_a_stored_display_switch_default_on() -> None:
     assert 'id="graph-card-on" checked' in HTML and "Show details on hover" in HTML
-    stored = GRAPH[GRAPH.index("const GRAPH_STORED_SWITCHES") :].split("\n", 1)[0]
+    stored = GRAPH[GRAPH.index("const GRAPH_STORED_SWITCHES") :].split("];", 1)[0]
     assert '"graph-card-on"' in stored
     assert 'prefs.set("graph-card-on"' in GRAPH and '"graph-card-on": true,' in GRAPH
     on = _function(CANVAS, "gcHoverCardOn")

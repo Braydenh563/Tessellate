@@ -19,7 +19,7 @@ def test_a_set_whose_frames_changed_since_the_preload_is_dropped(tmp_path, monke
     assert not preload.take("masculine")._source
 
 
-def test_attach_preloads_only_when_the_companion_is_on(monkeypatch):
+def test_attach_preloads_only_when_the_companion_is_on(app_state, monkeypatch):
     ran: list[str] = []
     companion = desk_companion.DeskCompanion(
         None, None, lambda _s: None, lambda: "", dispatch=lambda name, fn: ran.append(name), overlay_factory=object,

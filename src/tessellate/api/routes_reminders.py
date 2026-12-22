@@ -23,7 +23,7 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, deps, ics_import, reminder_token, textdecode
+from tessellate.core import activity, clock, deps, ics_import, reminder_token, textdecode
 from tessellate.core.config import on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
@@ -34,6 +34,7 @@ from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo.reminders import PRIVATE_REMINDER
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
 #: The one route outside the unlock gate: a notification's Done and Snooze,
@@ -124,7 +125,7 @@ def _reject_if_in_the_past(due_at: datetime) -> None:
     slack covers submit latency and clock skew, not a real mistake.
     """
     now = utcnow()  # the module's one clock, so a test fixes both checks at once
-    compare_at = due_at if due_at.tzinfo else due_at.replace(tzinfo=timezone.utc)
+    compare_at = clock.aware_utc(due_at)
     if compare_at < now - timedelta(minutes=1):
         raise HTTPException(
             status_code=422,
@@ -156,10 +157,6 @@ def _target(session: Session, reminder) -> tuple[str | None, str | None]:
         return ("map" if kind == "map" else "board"), title
     return "note", title
 
-
-#: A private space's reminder in a notification (INBOX 1727); the desktop
-#: notifier says the same (`reminder_notifier.PRIVATE_REMINDER`).
-PRIVATE_REMINDER = "A private reminder"
 
 
 def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
@@ -249,6 +246,13 @@ REMINDERS_PAGE_SIZE_MAX = 1000
 REMINDER_COUNT_IDS_MAX = 60
 
 
+def _id_list(ids: str) -> list[int]:
+    """The ids in "3, 4,x,5", in their order, once each, up to the cap; an id past SQLite's range names nothing."""
+    parts = (part.strip() for part in ids.split(","))
+    wanted = dict.fromkeys(int(part) for part in parts if part.isascii() and part.isdigit() and len(part) <= 18)
+    return list(wanted)[:REMINDER_COUNT_IDS_MAX]
+
+
 @router.get("/counts")
 def reminder_counts(
     ids: str = Query(default="", description="Comma-separated note ids"),
@@ -273,12 +277,7 @@ def reminder_counts(
     A static path declared before `/{reminder_id}` routes so FastAPI, which
     matches in declaration order, does not try "counts" as an int and 422.
     """
-    wanted: list[int] = []
-    for part in ids.split(","):
-        part = part.strip()
-        if part.isdigit():
-            wanted.append(int(part))
-    wanted = wanted[:REMINDER_COUNT_IDS_MAX]
+    wanted = _id_list(ids)
     if not wanted:
         return {"counts": {}}
     found = reminder_repo.counts_for_notes(session, wanted, include_done=include_done)
@@ -289,6 +288,16 @@ def reminder_counts(
     for entry_id, count in found.items():
         counts[str(entry_id)] = count
     return {"counts": counts}
+
+
+@router.get("/now")
+def reminders_now(
+    ids: str = Query(default="", description="Comma-separated reminder ids"),
+    session: Session = Depends(get_session),
+) -> list[dict]:
+    """Where these reminders stand: done, in the bin, or due at another time. What a card in Ask and a row in the
+    bell read, so that one ticked, undone or moved anywhere says the same everywhere (reminder-follow.js)."""
+    return reminder_repo.states(session, _id_list(ids))
 
 
 @router.get("/due")
@@ -327,7 +336,7 @@ def _ics_text(value: str) -> str:
 
 
 def _ics_time(value: datetime) -> str:
-    moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    moment = clock.aware_utc(value)
     return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
@@ -442,7 +451,7 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
 
 def _outlook_time(value: datetime) -> str:
     """Outlook's deep link reads ISO 8601 with its separators."""
-    moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    moment = clock.aware_utc(value)
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -698,7 +707,7 @@ def _move_start(reminder, body: ReminderUpdate) -> None:
         return
     if not body.restore and "event" not in (body.kind, reminder.kind):
         _reject_if_in_the_past(body.due_at)
-    if reminder_events.naive_utc(body.due_at) != reminder_events.naive_utc(reminder.due_at):
+    if clock.naive_utc(body.due_at) != clock.naive_utc(reminder.due_at):
         reminder.repeat_day = None
     reminder.due_at = body.due_at
 

@@ -241,15 +241,6 @@
     return { x: 0, y: Math.sign(dy) || 1 };
   }
 
-  //: Attach a direction to an endpoint without changing its shape, so every
-  //: existing `wbLinkPathD(type, endpoints.source, …)` call site keeps working
-  //: and simply gains the better curve. An endpoint with no direction (a free
-  //: dangling point, or the live drag preview) falls back to the old
-  //: behaviour.
-  function wbWithDir(pt, dir) {
-    return dir ? { x: pt.x, y: pt.y, dir } : pt;
-  }
-
   //: A link's resolved end for the path: the point, the side it leaves by,
   //: and for an elbow (`wbElbowRoute`) the box it must go round and whether
   //: the end floats (no fixed anchor), which an elbow settles on the facing
@@ -583,7 +574,7 @@
   //: One path for a link, shared by the render and the live drag preview.
   //: **A curved link leaves and enters along the edge it is attached to**, and
   //: its caps point along the curve: each end's control point is pushed along
-  //: its edge's outward normal (`wbEdgeNormal` via `wbWithDir`), by an offset
+  //: its edge's outward normal (`wbEdgeNormal` via `wbLinkEnd`), by an offset
   //: proportional to the ends' distance and clamped, and a cap's angle is read
   //: from that control point, so it always agrees with the drawn curve. An end
   //: with no edge (a free point, the preview) keeps the horizontal curve.
@@ -674,7 +665,7 @@
   // of the side it is anchored to, turns only at right angles, and goes round
   // the two shapes it joins rather than through them. `wbElbowRoute` is the
   // pure part (tested in node, `tests/test_wb_elbow.py`): the two ends with
-  // their outward direction (`wbWithDir`), the two boxes, and any waypoints the
+  // their outward direction (`wbLinkEnd`), the two boxes, and any waypoints the
   // person dragged in, to a polyline of axis-aligned segments.
 
   const WB_ELBOW_PAD = 24;

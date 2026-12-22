@@ -84,7 +84,9 @@ def test_no_registered_act_is_called_one_the_app_cannot_do():
     from tessellate.ai import act_registry, composer_ood
 
     for act in act_registry.ACTS.values():
-        assert not composer_ood.NOT_AN_ACT.match(act.example), act.example
+        assert not composer_ood.phone_only(act.example), act.example
+    #: "call X Y" is a nickname only when Y is short for X (a5ce0ce1a8); a phone call stays one.
+    assert composer_ood.phone_only("call Tom Smith")
 
 
 def test_a_note_sentence_is_said_back_to_its_writer_exactly():

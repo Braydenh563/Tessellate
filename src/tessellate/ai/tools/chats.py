@@ -13,13 +13,13 @@ tool of its own tipped the 32k window's schema budget.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, _clip, _limit_arg
-from tessellate.core import deps
+from tessellate.core import clock, deps
 from tessellate.core.config import user_now
 from tessellate.core.database import Conversation
 
@@ -46,8 +46,7 @@ def _facts(conversation: Conversation) -> dict:
 
 def _local(iso: str, now: datetime) -> datetime:
     moment = datetime.fromisoformat(iso)
-    if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=timezone.utc)
+    moment = clock.aware_utc(moment)
     return moment.astimezone(now.tzinfo)
 
 

@@ -223,8 +223,9 @@ def _planned_tail(planned: dict, parsed: dict, card: dict | None, say: dict) -> 
 
         yield open_acts.panel(parsed, planned["open"])
     elif planned.get("navigate"):
-        detail = {key: planned[key] for key in ("url", "title") if planned.get(key)}  # a link to clip, a document's title (L-chat-1112)
-        yield {"type": "navigate", "surface": planned["navigate"], **detail, **({"minutes": planned.get("minutes"), "tab": planned["tab"]} if planned.get("tab") else {})}
+        from tessellate.ai import place_acts
+
+        yield place_acts.event(planned)
 
 
 def _deck_review_events(req: _StreamRequest, parsed: dict) -> list[dict] | None:

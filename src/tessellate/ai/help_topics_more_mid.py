@@ -72,7 +72,7 @@ MID_TOPICS.extend(
                 "clear the box", "clear what i typed", "clear button", "eraser", "undo clear", "start over on a note",
             ),
             "body": (
-                "Quick note (Alt+N, or in the command palette) opens a small box over any tab.\n"
+                "Quick note ({keys:quickNote}, or in the command palette) opens a small box over any tab.\n"
                 "## Save one\n- Type and press Ctrl+Enter. The note is saved and filed in the background while you stay put.\n"
                 "- Escape closes it and keeps the words for next time; Open in Capture moves them to the full composer.\n"
                 "- A word you are typing is finished in grey (Tab takes it).\n"
@@ -343,7 +343,7 @@ MID_TOPICS.extend(
                 "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Empty ones come last.\n"
                 "- Press a row to open one, and back to return.\n"
                 "- Tick rows (each says why and what the button does), then press it. One Undo puts the batch back.\n"
-                "- The toast, Ctrl+Z or Recent runs undo it.\n"
+                "- The toast, {keys:undo} or Recent runs undo it.\n"
                 "- A row's cross dismisses it for good (Undo restores it).\n"
                 "- Apply automatically runs a review after each note is filed.\n"
                 "- Merging, renaming, binning and removing once-used tags never run on their own.\n"
@@ -446,7 +446,7 @@ MID_TOPICS.extend(
                 "- Add tag takes Enter or a comma, and pressing a tag removes it. Formatting icons sit above, the rest behind More.\n"
                 "- Related notes fold into one \"suggested links\" line.\n"
                 "- The foot has Attach a link (a saved bookmark), the word count, Cancel and Save.\n"
-                "- In the text, Ctrl+F finds and Ctrl+H replaces.\n"
+                "- In the text, {keys:find} finds and Ctrl+H replaces.\n"
                 "## Connections column\n- In windows 1280 wide or more, the note you are reading has a Connections column beside the list.\n"
                 "- Link there turns those words into a [[link]].\n"
                 "- Drag its left edge to change its width, or use arrow keys on the edge, 16 pixels a press.\n"
@@ -863,7 +863,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "The Appearance panel is Settings, Appearance beside the app, so you see each change as you make it.\n"
-                "## Open and move\n- Use the command palette (Ctrl+K, Appearance), right-click the light and dark button, or Pop out in Settings, Appearance.\n"
+                "## Open and move\n- Use the command palette ({keys:palette}, Appearance), right-click the light and dark button, or Pop out in Settings, Appearance.\n"
                 "- Pop out closes Settings and leaves the panel.\n"
                 "- Drag its head to move it, to a screen edge to dock it, or drag the corner to resize.\n"
                 "- Back to Settings or Bring it back here returns the page.\n"
@@ -990,12 +990,12 @@ MID_TOPICS.extend(
                 "attach to a comment",
             ),
             "body": (
-                "Right-click a card, sticky, shape or topic and choose Comment… for a thread on it; the count on its corner opens it again.\n"
-                "## Comment actions\n- Reply answers one step in under a comment. Edit changes it in place; Enter keeps, Esc restores, and it says edited.\n"
+                "Right-click a card, sticky, shape or topic and choose Comment… for a thread on it; the count at its top right opens it again.\n"
+                "## Comment actions\n- The count moves when covered and is a dot when small. Too small to press, use the menu. Hover or focus outlines the item.\n- Reply answers one step in under a comment. Edit changes it in place; Enter keeps, Esc restores, and it says edited.\n"
                 "- Resolve folds it under N resolved, and the corner counts only open ones. Delete removes it with its replies.\n"
                 "## Write one\n- In the box, Attach adds a bookmark, note, document or board, / offers links, a bookmark, an emoji or the date, and [[ links a note.\n"
                 "- A link alone on its line shows as a link card.\n"
-                "- Enter posts, Shift+Enter breaks the line, and Ctrl+Z takes back any change.\n"
+                "- Enter posts, Shift+Enter breaks the line, and {keys:undo} takes back any change.\n"
                 "- Threads are not exported."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1049,7 +1049,7 @@ MID_TOPICS.extend(
                 "## In text\n- In a note or document, the note toolbar smiley, Insert or / menu puts one at the caret.\n"
                 "- An icon is written :ph-name: and shows as the icon in reading, Live and HTML export.\n"
                 "- A document's Insert menu (and /) has Emoji or icon, Symbol, Equation and Calculator. The note editor strip has three of them.\n"
-                "- Ctrl+K lists Emoji, Icons, Symbols and calculator over any text box; with none, a pick is copied.\n"
+                "- {keys:palette} lists Emoji, Icons, Symbols and calculator over any text box; with none, a pick is copied.\n"
                 "- Ctrl+; is emoji, Ctrl+Shift+; icons, Ctrl+' symbols, Alt+= equation and Ctrl+Shift+' calculator.\n"
                 "- Chat's box has a smiley beside the mic (Emoji and Symbols) and the same Ctrl+; and Ctrl+'."
             ),
@@ -1178,10 +1178,10 @@ MID_TOPICS.extend(
                 "- With no model, Fix applies the quick fix, and Quick fix, Format, Run tests and Find usages work as they are.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
                 "- Any other goes to the needle extra when installed; otherwise a Needs a model line links to Settings.\n"
-                "- Explain, Write tests, Refactor and the selection bar's Ask row (Ctrl+J) stay on screen, disabled, and a press says why.\n"
+                "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"
                 "## Snippets\n- The Snippets tab holds ready-made code and your own; a row goes in at the caret, or drag a row into the text.\n"
                 "- Tab walks a built-in row's stops.\n"
-                "## Sections\n- In a text document the same panel is Sections (the dock's Sections button, or Ctrl+K).\n"
+                "## Sections\n- In a text document the same panel is Sections (the dock's Sections button, or {keys:palette}).\n"
                 "- It holds ready-made blocks: a meeting block, a risk table or a callout, with today's date filled in and prompts Tab walks.\n"
                 "- A row goes in at the caret or where you drop it, with blank lines round it. One Ctrl+Z takes it out.\n"
                 "- Save keeps the selected text as a section of your own."

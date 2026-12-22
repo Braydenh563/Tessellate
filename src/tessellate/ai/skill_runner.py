@@ -52,6 +52,7 @@ from typing import NamedTuple
 from sqlalchemy.orm import Session
 
 from tessellate.ai import presets, tool_says
+from tessellate.ai import agent_policy, agent_turn
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai import budget as run_budget, plan_writes, skills, tools
 from tessellate.ai import skill_scan as scan_steps
@@ -1378,7 +1379,7 @@ def _run_skill(
     state: dict = {}
     turn = _turn_for(
         session, notes, model_manager, ollama, style, profile, persona_prompt, allowed, bool(steps),
-        bool(skill.get("origin")),
+        bool(skill.get("origin")), resumed=bool(steps and history and (start_at > 0 or only_step)),
     )
 
     if not steps:
@@ -1506,12 +1507,16 @@ def _turn_for(
     allowed: list[str] | None,
     has_steps: bool,
     outside: bool = False,
+    resumed: bool = False,
 ) -> Callable[..., Iterator[dict]]:
     """One agent turn, bound to this run's notes, style, persona and allowlist.
 
     `outside`: the skill was saved by a program outside the app (L-chat-510).
     Starting it is not the person approving its writes, so each one asks,
-    and the turn is tainted as a clipped page's would be."""
+    and the turn is tainted as a clipped page's would be. A `resumed` run has its
+    earlier steps' answers but not what they read, so one that can read outside
+    counts as having done so."""
+    seen = agent_turn.OutsideSeen(outside=outside or (resumed and any(map(agent_policy.reads_outside, allowed or tools.TOOLS))))
 
     def turn(
         question: str,
@@ -1550,7 +1555,7 @@ def _turn_for(
             # The run draws its own card; a step's rounds are not a second one.
             show_plan=False,
             approved=not outside,
-            outside=outside,
+            seen=seen,
             must_call=must_call,
         )
 

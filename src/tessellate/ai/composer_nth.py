@@ -13,13 +13,11 @@ import re
 
 from tessellate.ai import realise
 from tessellate.ai.composer_ask import _words
+from tessellate.core.calendar_words import PLACES_IN_LIST
 
-_ORDINALS = {
-    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "last": -1,
-}
 _THING = r"(?:item|thing|entry|line|task|bullet|step|row)"
 _PLACE = r"\s+(?:in|on|of|from)\s+(?:my\s+|the\s+|our\s+)?(?P<note>.+?)"
-_ORD = rf"(?P<nth>{'|'.join(_ORDINALS)}|\d{{1,2}}(?:st|nd|rd|th))\s+{_THING}"
+_ORD = rf"(?P<nth>{'|'.join(PLACES_IN_LIST)}|\d{{1,2}}(?:st|nd|rd|th))\s+{_THING}"
 #: "What is the third item in X", or the short forms people type ("third item in
 #: the Tokyo packing list", "show me the last item in my to-do"). A short form
 #: must name the list: "first thing in the morning" is not an ask for one.
@@ -31,7 +29,7 @@ _NOT_NAMING = frozenset({"list", "note", "checklist", "lists", "notes", "for", "
 
 def _nth_of(word: str) -> int:
     word = word.lower()
-    return _ORDINALS.get(word) or int(re.sub(r"\D", "", word))
+    return PLACES_IN_LIST.get(word) or int(re.sub(r"\D", "", word))
 
 
 def _view_for(note: str, views: list):  # noqa: ANN001, ANN202

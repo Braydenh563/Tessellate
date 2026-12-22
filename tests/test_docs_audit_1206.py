@@ -103,11 +103,15 @@ def test_the_replace_in_all_confirm_reads_as_a_sentence():
 def test_a_slash_word_that_matches_nothing_says_so():
     """Row 21: "/zzzz" closed the menu silently. It now stays open on one disabled row until Escape or a space."""
     src = (JS / "editor.js").read_text(encoding="utf-8")
+    #: L-ui-modernisation-476 widened the guard: the `[[` menu keeps its empty row too. The row's words are `editorMenuNote`'s.
+    note = src[src.index("function editorMenuNote()"):]
+    note = note[: note.index("\n}\n")]
+    assert 'if (items.length || (trigger !== "[[" && !(trigger === "/" && query))) return null;' in note
     body = src[src.index("function editorRenderMenu()"):]
     body = body[: body.index("\n}\n")]
-    #: L-ui-modernisation-476 widened the guard: the `[[` menu keeps its empty row too.
-    assert 'if (!items.length && trigger !== "[[" && !(trigger === "/" && query)) return editorCloseMenu();' in body
-    assert '"No command matches"' in body and '"No notes yet"' in body and '"No match"' in body and 'none.setAttribute("aria-disabled", "true");' in body
+    assert "editorMenuNote()" in body and "return editorCloseMenu();" in body
+    body += note
+    assert '"No command matches"' in body and '"No notes yet"' in body and '"No match"' in body and 'said.setAttribute("aria-disabled", "true");' in body
     design = design_text()
     assert "`.editor-menu-empty` row" in design
 

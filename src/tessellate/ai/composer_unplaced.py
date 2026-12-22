@@ -139,12 +139,6 @@ def unplaced(message: str) -> bool:
     return bool((message or "").strip()) and not worthy(message) and not names_notes(message) and not about_the_person(message) and not composer_property.asked(message)
 
 
-def bare_word(message: str) -> str:
-    """The one word (or short name) a message is, else "": what to offer notes on."""
-    q = clean(message)
-    return q if q and len(q.split()) <= 2 and not _TO_THE_APP.search(q) and re.search(r"[^\W\d_]{3}", q) else ""
-
-
 #: The question back. `{what}` is the message in the person's words, quoted by
 #: `_said_back` (one pair of marks, opened before closed: lane DT).
 CLARIFY: dict[str, tuple[str, ...]] = {

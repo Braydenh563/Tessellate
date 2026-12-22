@@ -741,6 +741,11 @@
   margin-top: 0;
   border-top: 0;
 }
+/* The feed's hang (`.timeline-row-actions`) is wider than this cell's padding: the first button's hover fill ran under
+   the table's edge and was cut there. In the table it starts on the note's own edge. */
+.timeline-detail-row .timeline-row-actions {
+  margin-inline-start: 0;
+}
 /* Nothing counted, nothing to stand in the dock: the search box starts at the bar's own edge. */
 .dock[data-dock-name="timeline"] > .dock-identity:has(> #timeline-count:empty) {
   display: none;
@@ -1928,6 +1933,7 @@
 }
 .notif-tools-acts {
   display: flex;
+  gap: var(--space-1);
   margin-inline-start: auto;
 }
 .notif-tools .notif-activity-mode {

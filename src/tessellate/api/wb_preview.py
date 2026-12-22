@@ -1,8 +1,7 @@
 """A board's card in the library: the preview drawn from its items, its cache and fingerprint, and the thumbnail routes.
 
-Moved whole from `routes_whiteboard.py` (audit AR3, gods-2): the code is unchanged, and
-`routes_whiteboard` re-exports every name here that anything reads. Imports run one way,
-down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes_whiteboard`.
+`routes_whiteboard` re-exports every name here that anything reads; imports run one way,
+down the layer list in its docstring, never back to it.
 """
 
 from __future__ import annotations
@@ -514,7 +513,7 @@ def _card_label(entry: Entry | None) -> str:
     # on it. A private note contributes its position and nothing else: the
     # same rule the Connections block and the Library's file-usage chips follow.
     text = manager_text.readable_content(entry)
-    return (manager_text.extract_title(text) or text.strip().split("\n")[0])[:PREVIEW_LABEL_CHARS]
+    return manager_text.named(text)[:PREVIEW_LABEL_CHARS]
 
 
 def _card_preview_rows(db: Session, board_id: int | None) -> list[tuple]:
@@ -803,18 +802,11 @@ PREVIEW_CACHE_STATS = {"hits": 0, "misses": 0}
 def _preview_fingerprint(db: Session, board_id: int | None, stamps: list | None = None) -> tuple:
     """Everything a board's thumbnail depends on, as a cheap tuple.
 
-    Three counts and three high-water marks, one per table, plus the same
-    pair for the *notes* the board's cards stand for: a card's label is the
-    note's title, so renaming a note has to change this key even though
-    nothing on the board was touched. Six aggregates over indexed columns
-    against a full scan of every row on the board plus one `Entry` fetch per
-    card, which is what the miss path costs.
-
-    The database's own identity is in the key as well. The cache is module
-    state and the test suite builds a fresh database per test, so two
-    databases whose board 1 is empty in the same way would otherwise share an
-    entry: harmless today (both previews are empty) and exactly the sort of
-    cross-test leak that is diagnosed at three in the morning.
+    A count and a high-water mark per table, and the same pair for the *notes*
+    the cards stand for: renaming a note changes a card's label with nothing on
+    the board touched. Six indexed aggregates, against a scan of the board.
+    The database's own identity is in the key too: the cache is module state,
+    and two databases whose board 1 is empty would share an entry.
     """
     if stamps is None:
         stamps = whiteboard_repo.board_stamps(db, board_id)
@@ -916,6 +908,12 @@ def _current_thumb_fp(db: Session, board_id: int) -> str:
     return _thumb_fp(db, (*_preview_fingerprint(db, scope), palette_name, bool(theme.get("rainbow"))))
 
 
+def _tells_a_private_note(db: Session, board_id: int, fp: str) -> bool:
+    """A picture drawn before one of the board's notes was made private."""
+    notes = whiteboard_repo.card_notes(db, board_id or None)
+    return any(note.is_private for note in notes) and fp != _current_thumb_fp(db, board_id)
+
+
 @router.get("/boards/{board_id}/thumbnail/state")
 def thumbnail_state(board_id: int, db: Session = Depends(get_session)) -> dict:
     """What the client needs to decide whether to draw a thumbnail: the
@@ -948,6 +946,8 @@ async def put_thumbnail(
         data += chunk
         if len(data) > board_thumbs.MAX_BYTES:
             raise HTTPException(status_code=413, detail="That thumbnail is too large.")
+    if await run_in_threadpool(_tells_a_private_note, db, board_id, fp):
+        raise HTTPException(status_code=409, detail="The board changed while its thumbnail was drawn.")
     body = bytes(data)
     mime = board_thumbs.sniff(body)
     if mime is None:
@@ -973,6 +973,9 @@ def get_thumbnail(
     if found is None:
         raise HTTPException(status_code=404, detail="That board has no thumbnail yet.")
     path, fp, mime = found
+    if _tells_a_private_note(db, board_id, fp):
+        board_thumbs.forget(deps.get_config().data_dir, [board_id])
+        raise HTTPException(status_code=404, detail="That board has no thumbnail yet.")
     etag = f'"{fp}"'
     headers = {
         "ETag": etag,
