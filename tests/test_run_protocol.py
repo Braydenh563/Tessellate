@@ -319,10 +319,9 @@ def test_run_jobs_are_bounded_and_leased(client):
     activity.clear()
 
 
-def test_python_without_the_runtime_shows_run_disabled_and_one_prompt():
+def test_python_without_the_runtime_keeps_run_live_and_offers_it():
     """DOCUMENTS_PLAN 25 row 2, narrowed by L-documents-294: Run stays on the
-    toolbar for a .py document, disabled; the card's notice is the one install
-    prompt, so the dock has no link and the panel no button."""
+    toolbar for a .py document; the dock has no link."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "doc-code-run-why" not in html and "Install Python in Settings, Packages" not in html
     docs = _js("documents.js")
@@ -330,7 +329,13 @@ def test_python_without_the_runtime_shows_run_disabled_and_one_prompt():
     code = _js("documents-code.js")
     body = code[code.index("async function docRunSyncAvailability") :]
     body = body[: body.index("\n}\n")]
-    assert "run.disabled = !ready;" in body and "doc-code-run-why" not in body
+    #: Moved by the owner, 2026-12-22 (L-documents-2684): a grey Run was dead on
+    #: a phone, where its title is never seen. It stays live and the press
+    #: offers the install.
+    assert "run.disabled" not in body and "doc-code-run-why" not in body
+    missing = code[code.index("function docRunPythonMissing(") :]
+    missing = missing[: missing.index("\n}\n")]
+    assert 'revealFeature("extra-row", "pyodide")' in missing
     # L-documents-1545: the banner became a status-bar chip.
     assert 'extraNoticeMount(card, "pyodide"' not in body and '$("doc-py-chip")' in body
 

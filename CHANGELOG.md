@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code: Run on a Python file without the Python package is no longer a grey button; pressing it says why and offers the package.
 - Code assistant with no model: a typed question is answered "That question needs a model." instead of repeating the panel's notice.
 - Code: Problems names a misspelt CSS property, a trailing comma in JSON is marked on the comma (with its fix there), and `os.pa` offers `path`.
 - Code run panel: an error row's "Line N" link reads in the light theme, and a phone shows the status in two lines rather than "Stopped…".

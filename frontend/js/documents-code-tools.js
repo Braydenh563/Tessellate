@@ -559,7 +559,6 @@ async function docRunSyncAvailability(type) {
   //: A chip in the status bar, not a 59px banner above the code (L-documents-1545); it opens Settings at the package's row.
   const chip = $("doc-py-chip");
   if (chip) chip.hidden = !(python && !ready);
-  run.disabled = !ready;
   //: A stylesheet, a drawing and a table are shown, not run: the button and its title say so (L-documents-166).
   const shown = docRunSyncAvailability.shown[type.ext];
   run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run in a sandbox (Ctrl+Shift+Enter)") : "Needs the Python package";
@@ -569,7 +568,6 @@ async function docRunSyncAvailability(type) {
   run.setAttribute("aria-label", word);
   const wordEl = run.querySelector(".toolbar-word");
   if (wordEl) wordEl.textContent = ` ${word}`;
-  //: A disabled Run says why to a screen reader through its title (L-documents-231).
   run.removeAttribute("aria-describedby");
 }
 
@@ -769,12 +767,17 @@ docDebugBreaks.notice = function (prepared, type) {
   return breaks ? "Run does not stop at breakpoints. Press F5 to debug and stop at them." : "";
 };
 
-//: Run pressed with no Python: the panel repeats the card notice's sentence
-//: and nothing else, so the one install prompt is the notice's (L-documents-294).
+//: Run pressed with no Python: the panel says so and offers the package (the
+//: owner, 2026-12-22, L-documents-2684; Run was grey, its reason a tooltip).
 function docRunPythonMissing() {
   if (!docRun) return;
   const text = "Running Python files needs the Python runner.";
   docRunRow("info", text, null);
+  const row = docRun.log.lastElementChild;
+  if (row && !row.querySelector("button")) {
+    row.classList.add("is-offer");
+    row.append(smallButton("ph:download-simple Get the Python runner", "Open Settings, Packages at Run Python files", () => revealFeature("extra-row", "pyodide")));
+  }
   docRunSetStatus("", false);
   //: Said on the pane in view: Debug stayed at "Running to the next breakpoint" and Tests empty, this line behind both.
   if (docRun.debug) {

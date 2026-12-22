@@ -4524,13 +4524,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmDebugRules` | frontend/js/documents-cm-theme-rules.js:134 |
-| `docCmLiveFenceRules` | frontend/js/documents-cm-theme-rules.js:484 |
-| `docCmLiveHeadRules` | frontend/js/documents-cm-theme-rules.js:271 |
-| `docCmLiveListRules` | frontend/js/documents-cm-theme-rules.js:387 |
-| `docCmLiveTailRules` | frontend/js/documents-cm-theme-rules.js:586 |
+| `docCmDebugRules` | frontend/js/documents-cm-theme-rules.js:137 |
+| `docCmLiveFenceRules` | frontend/js/documents-cm-theme-rules.js:487 |
+| `docCmLiveHeadRules` | frontend/js/documents-cm-theme-rules.js:274 |
+| `docCmLiveListRules` | frontend/js/documents-cm-theme-rules.js:390 |
+| `docCmLiveTailRules` | frontend/js/documents-cm-theme-rules.js:589 |
 | `docCmRunRules` | frontend/js/documents-cm-theme-rules.js:10 |
-| `docCmThemeRules` | frontend/js/documents-cm-theme-rules.js:703 |
+| `docCmThemeRules` | frontend/js/documents-cm-theme-rules.js:706 |
 
 ### frontend/js/documents-cm-theme.js (7)
 
@@ -4754,15 +4754,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCodeSymbols` | frontend/js/documents-code-tools.js:8 |
-| `docDebugAct` | frontend/js/documents-code-tools.js:644 |
-| `docDebugBegin` | frontend/js/documents-code-tools.js:615 |
-| `docDebugBreaks` | frontend/js/documents-code-tools.js:682 |
-| `docDebugEnded` | frontend/js/documents-code-tools.js:632 |
-| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:717 |
-| `docDebugKey` | frontend/js/documents-code-tools.js:672 |
-| `docDebugOn` | frontend/js/documents-code-tools.js:583 |
-| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:706 |
-| `docDebugStopped` | frontend/js/documents-code-tools.js:603 |
+| `docDebugAct` | frontend/js/documents-code-tools.js:642 |
+| `docDebugBegin` | frontend/js/documents-code-tools.js:613 |
+| `docDebugBreaks` | frontend/js/documents-code-tools.js:680 |
+| `docDebugEnded` | frontend/js/documents-code-tools.js:630 |
+| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:715 |
+| `docDebugKey` | frontend/js/documents-code-tools.js:670 |
+| `docDebugOn` | frontend/js/documents-code-tools.js:581 |
+| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:704 |
+| `docDebugStopped` | frontend/js/documents-code-tools.js:601 |
 | `docDefinitionsOf` | frontend/js/documents-code-tools.js:289 |
 | `docFindInDocuments` | frontend/js/documents-code-tools.js:386 |
 | `docGoToDefinition` | frontend/js/documents-code-tools.js:333 |
@@ -4772,10 +4772,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPyWarm` | frontend/js/documents-code-tools.js:522 |
 | `docPythonDefines` | frontend/js/documents-code-tools.js:278 |
 | `docReferencesOf` | frontend/js/documents-code-tools.js:253 |
-| `docRenameSymbol` | frontend/js/documents-code-tools.js:738 |
+| `docRenameSymbol` | frontend/js/documents-code-tools.js:736 |
 | `docRunFloodCheck` | frontend/js/documents-code-tools.js:463 |
 | `docRunKeys` | frontend/js/documents-code-tools.js:470 |
-| `docRunPythonMissing` | frontend/js/documents-code-tools.js:774 |
+| `docRunPythonMissing` | frontend/js/documents-code-tools.js:772 |
 | `docRunPythonReady` | frontend/js/documents-code-tools.js:486 |
 | `docRunSelectFrame` | frontend/js/documents-code-tools.js:531 |
 | `docRunSyncAvailability` | frontend/js/documents-code-tools.js:551 |
