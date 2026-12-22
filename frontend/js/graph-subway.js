@@ -196,7 +196,7 @@
       tree._routes = new Map();
       if (!open) return packed(tree, lines, rings, room.width - (room.corner ? room.corner.right : 0), room.height, room);
       seatOpen(lines, open);
-      [tree.rowNames, tree.slant] = ["slant", 45];
+      [tree.rowNames, tree.slant, tree.nameWalls] = ["slant", 45, null];
       describe(tree, lines, rings, { font: NAME_MIN, rows: 1 }, room.width);
       //: The links leave over their stations, and rather pass round a line's names than through them; none runs under the minimap.
       tree.subway.labels.over = true;
@@ -212,8 +212,9 @@
     const aspect = Math.min(3, Math.max(0.5, width / height));
     const band = nameBand(lines, width, height, aspect);
     const size = seat(lines, true, band.rows, band.cols, aspect);
-    tree.rowNames = null;
+    tree.rowNames = "beside";
     describe(tree, lines, rings, band, size.width);
+    tree.nameWalls = tree.subway.labels.slice();
     const [w, h] = [size.width + 2 * GRID, size.height + 2 * GRID];
     const k = Math.min(1, width / w, height / h);
     const [x, y] = room ? [size.width / 2 - (room.width - width / 2) / k, size.height / 2 - height / 2 / k] : [-GRID, -GRID];

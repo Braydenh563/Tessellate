@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph on a phone: the key is one row with "N more", which opens all of it with counts and what each line means, instead of a row four swipes long.
+- Graph, Timeline layout: the dates stay at the foot of the map when you zoom in or pan, instead of scrolling out of sight, and read clearly over a coloured region.
+- Graph, Subway layout: a map too big for a name under every note names them beside their dots where there is room; it named three or four.
+- Graph, Arc layout on a phone: every category in bold has its name; the first one lost its place to the notebook's.
+- Graph, a note's card: after Escape from renaming the topic, the keyboard is back on the pencil instead of at the top of the page.
 - Graph: the opened key is one compact panel with each category's note count, every kind of line on the map named and Fewer inside it, and the map slides up clear of it at the same zoom; Fewer puts the view back. On a small laptop the key folds behind "N more" instead of scrolling sideways. Pressing an entry with the keyboard no longer loses your place.
 - Graph: the foot of a note's card is the note's own properties table: tags as chips you open, remove or add, the topic only when no tag says the same word, and Add property as the last row, all one height. It is shown whole when there is room, and stands clear of the row in Timeline, Arc and Subway.
 - Tags: the list of tags you have used no longer offers one the note already has.

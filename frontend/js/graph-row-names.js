@@ -34,7 +34,7 @@
   const spotOf = (s, n) => (s.gliding && n._toX !== undefined ? { x: n._toX, y: n._toY } : { x: n.x, y: n.y });
 
   //: The row's notes with their places and sizes, left to right, and in the order their names are seated:
-  //: the notebook, the categories, then the best connected.
+  //: the categories, the notebook, then the best connected.
   function rowBook(f) {
     const { s, k, hl } = f;
     const asked = new Set([s.hoveredId, gcKeyboardId(s), hl.current, f.focusId].filter((id) => id != null));
@@ -42,7 +42,7 @@
     for (const node of s.nodes) {
       if (!Number.isFinite(node.x) || !gcVisibleAtTime(node, s)) continue;
       const at = spotOf(s, node);
-      notes.push({ node, x: at.x * k, y: at.y * k, r: gcDotR(node, s) * k, weight: GC.gcNameWeight(node, s) + (node.isGroup ? (node.id === "root" ? 2e6 : 1e6) : 0), asked: asked.has(node.id) });
+      notes.push({ node, x: at.x * k, y: at.y * k, r: gcDotR(node, s) * k, weight: GC.gcNameWeight(node, s) + (node.isGroup ? (node.id === "root" ? 5e5 : 1e6) : 0), asked: asked.has(node.id) });
     }
     notes.sort((a, b) => a.x - b.x || a.y - b.y);
     return { notes, order: notes.slice().sort((a, b) => Number(b.asked) - Number(a.asked) || b.weight - a.weight || a.x - b.x) };
@@ -221,7 +221,8 @@
     const scale = (b) => ({ left: b.left * k, right: b.right * k, top: b.top * k, bottom: b.bottom * k });
     const inset = 4;
     const edge = { left: -t.x + inset, top: -t.y + inset, right: s.dims.w - t.x - inset, bottom: s.dims.h - t.y - inset };
-    if (Number.isFinite(s.tree.nameFloor)) edge.bottom = Math.min(edge.bottom, s.tree.nameFloor * k);
+    if (Number.isFinite(s.tree.nameFloor)) edge.bottom = Math.min(edge.bottom, s.tree.nameFloor * k, s.tree.foot ? s.tree.foot(s) * k - 2 : Infinity);
+    for (const [left, top, right, bottom] of s.tree.nameWalls || []) blocked.push({ left, top, right, bottom });
     const placed = (how === "slant" ? slantNames : besideNames)(f, drawn, blocked.map(scale), edge);
     book.labelsWanted = drawn.length;
     book.labelsPriority = placed.filter((b) => b.rank < 2).length;
@@ -291,7 +292,8 @@
     }
     const [a, b] = s.tree.frame;
     const k = Math.min(1, room.width / (b.x - a.x), room.height / (b.y - a.y));
-    return d3.zoomIdentity.translate(ins.left - a.x * k, ins.top - a.y * k).scale(k);
+    const home = d3.zoomIdentity.translate(ins.left - a.x * k, ins.top - a.y * k).scale(k);
+    return (s.tree.home = home);
   }
 
   //: Whether an arc drawing really runs under the corner its box touches: the row, or an arc's height over that stretch.

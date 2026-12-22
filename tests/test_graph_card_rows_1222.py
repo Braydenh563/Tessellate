@@ -1,4 +1,6 @@
-"""The foot of the graph's card is the note's own properties table (owner, 2026-12-22).
+"""Source text: what the card shows is measured in the app; the rules under it are CSS and the lazy bundle's order, with no browser in the suite.
+
+The foot of the graph's card is the note's own properties table (owner, 2026-12-22).
 
 Measured before, at 1000x513: a filled topic badge 24px high with a loose pencil at 28, a bordered box 37px high
 holding the tag's word, and a button at 32, on two rows, the last one cut 15px short by the dock. After: one label
@@ -166,3 +168,10 @@ def test_the_card_takes_the_side_that_hides_fewest_of_a_row() -> None:
 def test_the_guide_says_what_the_card_shows() -> None:
     text = help_chat_text()
     assert "Add property under them" in text and "Edit beside its Properties heading" not in text
+
+
+def test_the_keyboard_goes_back_to_the_pencil_after_a_rename() -> None:
+    """Escape in the name's field left the focus on the page's body: the field was removed with it."""
+    code = (ROOT / "frontend/js/graph-canvas-regions.js").read_text(encoding="utf-8")
+    finish = code[code.index("const finish = async (save)") :]
+    assert finish.index("const held = ") < finish.index("field.remove();") < finish.index("if (held) tools?.focus();")

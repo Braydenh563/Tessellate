@@ -26,7 +26,7 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "Three graph layouts stand notes in rows, under Options, View, Layout. Timeline runs left to right by "
             "when each note was made: a busy week is drawn wider and a quiet month narrower, a break in the date line "
-            "marks where time is cut short, and zooming in brings out weeks and days. Arc is one line of notes, "
+            "marks where time is cut short, and zooming in brings out weeks and days, the dates staying at the foot of the map. Arc is one line of notes, "
             "category by category, each name at a slant under it with categories in bold. Subway draws each category "
             "as a coloured line of stations. All three name every note while there is room; when dots are "
             "closer than a line of text, the categories and the best-connected notes keep their names, and pointing "

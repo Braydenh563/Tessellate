@@ -1,4 +1,6 @@
-"""The map's key, opened (owner, 2026-12-22): one compact surface, and the map steps aside for it.
+"""Source text: the key's surface is CSS and canvas chrome, with no browser in the suite; the slide itself runs in node below.
+
+The map's key, opened (owner, 2026-12-22): one compact surface, and the map steps aside for it.
 
 Measured in the app with 42 notes in 12 categories (`legend.js`, session scratch): at 1000x573 the key was three loose
 rows with "Fewer" in a box of its own and notes under it; now 672x131, the map slides up 44px at the same zoom, no note
@@ -125,7 +127,9 @@ def test_the_open_key_is_one_surface_with_its_button_inside() -> None:
     assert "grid-column: 1 / -1" in facts[: facts.index("}")]
     row = CSS[CSS.index(".graph-legend-row.legend-open {") :]
     assert "background: transparent" in row[: row.index("}")], "one box, not a box beside a box"
-    assert "@media (max-width: 599.98px), (pointer: coarse) {\n  .graph-legend-row #graph-legend {" in CSS, "it folds on a small laptop too"
+    assert ".graph-legend-row #graph-legend {" not in "".join(re.findall(r"@media [^{]*coarse[^{]*\{.*?\n\}", CSS, re.S)), "a phone folds as a laptop does"
+    edge = CSS[CSS.index(".legend-open .legend-edge-key {") :]
+    assert "min-width: 0" in edge[: edge.index("}")], "the kinds of line wrap inside a phone's key"
 
 
 def test_a_category_says_how_many_notes_it_holds() -> None:

@@ -327,7 +327,7 @@ function tagChipsField(store, { changed, typed = null, open = null, plus = false
   }
   const remove = (tag) => {
     set(list().filter((t) => t !== tag));
-    (add || input).focus();
+    (add && !add.classList.contains("hidden") ? add : input).focus();
   };
   const chipFor = (tag) => {
     const mark = Object.assign(document.createElement("i"), { className: "ph ph-x" });

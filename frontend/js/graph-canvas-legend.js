@@ -177,7 +177,7 @@
 
   //: One Tab stop for the legend's toggles (audit 1029 G20): seven buttons were
   //: seven stops before the map. The arrows, Home and End walk them.
-  //: Arrow-key roving, and the phone's one sideways row saying what lies behind its edge (L-graph-2137).
+  //: Arrow-key roving, and the one row that folds behind "N more" (graph-canvas-key.js).
   function graphLegendWire(legend) {
     graphLegendRove(legend);
     edgeFadeWire(legend);
@@ -219,11 +219,35 @@
     if (count !== undefined) item.append(" ", span(`legend-count${said ? " is-said" : ""}`, String(count)));
   }
 
-  function graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour = null, groups = [], s = gcTab) {
-    const legend = document.getElementById("graph-legend");
-    if (!legend) return;
-    if (legend.contains(document.activeElement)) legend.dataset.held = gcLegendWord(document.activeElement) || "";
-    legend.replaceChildren();
+  //: How many notes each value of the rule holds.
+  function gcLegendCounts(data, colourMode) {
+    const counts = new Map();
+    for (const n of data.nodes) if (!n.isGroup) counts.set(gcRuleKey(colourMode, n), (counts.get(gcRuleKey(colourMode, n)) || 0) + 1);
+    return counts;
+  }
+
+  //: One entry for each value of a rule that is not a category's or a group's, pressed to hide or show its notes.
+  function gcLegendRule(legend, data, colourMode, ruleColour, counts) {
+    for (const key of gcRuleDomain(colourMode, data)) {
+      const token = `${colourMode}:${key}`, word = gcKeyName(colourMode, key);
+      const off = graphHiddenKeys.has(token);
+      const item = document.createElement("button");
+      item.className = "legend-item legend-toggle";
+      item.title = off ? `Show ${word} again` : `Hide ${word} from the map`;
+      item.classList.toggle("legend-off", off);
+      item.setAttribute("aria-pressed", String(!off));
+      gcLegendFill(item, ruleColour(key), word, counts.get(key) || 0, false);
+      item.addEventListener("click", () => {
+        if (graphHiddenKeys.has(token)) graphHiddenKeys.delete(token);
+        else graphHiddenKeys.add(token);
+        renderGraph();
+      });
+      legend.appendChild(item);
+    }
+  }
+
+  //: What leads the key whatever the rule: the way back for hidden notes, then the reader's own groups.
+  function gcLegendLead(legend, groups, s) {
     if (s.hiddenIds.size) {
       const hidden = document.createElement("button");
       hidden.className = "legend-item legend-toggle legend-off";
@@ -251,25 +275,17 @@
       });
       legend.appendChild(item);
     });
-    const counts = new Map();
-    for (const n of data.nodes) if (!n.isGroup) counts.set(gcRuleKey(colourMode, n), (counts.get(gcRuleKey(colourMode, n)) || 0) + 1);
+  }
+
+  function graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour = null, groups = [], s = gcTab) {
+    const legend = document.getElementById("graph-legend");
+    if (!legend) return;
+    if (legend.contains(document.activeElement)) legend.dataset.held = gcLegendWord(document.activeElement) || "";
+    legend.replaceChildren();
+    gcLegendLead(legend, groups, s);
+    const counts = gcLegendCounts(data, colourMode);
     if (ruleColour && !["category", "cluster", "topic"].includes(colourMode)) {
-      for (const key of gcRuleDomain(colourMode, data)) {
-        const token = `${colourMode}:${key}`, word = gcKeyName(colourMode, key);
-        const off = graphHiddenKeys.has(token);
-        const item = document.createElement("button");
-        item.className = "legend-item legend-toggle";
-        item.title = off ? `Show ${word} again` : `Hide ${word} from the map`;
-        item.classList.toggle("legend-off", off);
-        item.setAttribute("aria-pressed", String(!off));
-        gcLegendFill(item, ruleColour(key), word, counts.get(key) || 0, false);
-        item.addEventListener("click", () => {
-          if (graphHiddenKeys.has(token)) graphHiddenKeys.delete(token);
-          else graphHiddenKeys.add(token);
-          renderGraph();
-        });
-        legend.appendChild(item);
-      }
+      gcLegendRule(legend, data, colourMode, ruleColour, counts);
       return;
     }
     const entry = (title, dotColour, text, onClick, off, count, said) => {

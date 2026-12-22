@@ -10,7 +10,7 @@
   //: **One quiet row, the rest behind "N more"** (owner, 2026-12-22: a map of 12 categories stood under two full rows
   //: of key). What wraps past the first row is folded: out of sight, off the Tab order, counted on the button. Open,
   //: the key is one surface over the map (`.graph-legend-key`) while the row's own box keeps its size, so nothing is
-  //: framed again for it. A phone's row does not wrap (it scrolls sideways), so nothing folds there.
+  //: framed again for it. The phone's key is the same one: its row was 1,525px of entries to swipe through (L-graph-2753).
   const gcLegendFold = {
     read() {
       const row = document.querySelector(".graph-legend-row");

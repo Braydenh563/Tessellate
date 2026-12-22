@@ -308,6 +308,8 @@
       return `M${ax.toFixed(1)},${ay.toFixed(1)}C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
     };
     tree.paint = (ctx, s, k) => paintAxis(ctx, s, k);
+    tree.front = (ctx, s, k) => paintAxis(ctx, s, k, true);
+    tree.foot = axisAt;
     //: Its names go beside their dots, in the room the rows keep for them (graph-row-names.js).
     tree.rowNames = "beside";
     return tree;
@@ -365,7 +367,16 @@
     return tl.marks;
   }
 
-  function paintAxis(ctx, s, k) {
+  //: Where the date line stands: its own place, or the foot of the view where a zoom or a pan has taken that out of
+  //: sight, so a closer look never loses its dates.
+  function axisAt(s) {
+    const { timeline, home } = s.tree;
+    const t = s.transform || { y: 0, k: 1 };
+    return home ? Math.min(timeline.axisY, (home.y + timeline.axisY * home.k - t.y) / t.k) : timeline.axisY;
+  }
+
+  //: Painted twice a frame: the upright rules under the notes, then the line, its marks and its words over them.
+  function paintAxis(ctx, s, k, front = false) {
     const tl = s.tree && s.tree.timeline;
     if (!tl) return;
     const tokens = window.GraphCanvasKit.s.gcTokens;
@@ -373,8 +384,13 @@
     const seen = (x) => x > (-t.x - 60) / k && x < (s.dims.w - t.x + 60) / k;
     const { main, fine } = marksAt(tl, k, tokens);
     const top = Math.max(-t.y / k, 0);
-    const y = tl.axisY;
+    const y = axisAt(s);
     ctx.save();
+    if (front && y < tl.axisY - 1 / k) {
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = tokens.card;
+      ctx.fillRect(-t.x / k, y, s.dims.w / k, (s.dims.h - t.y) / k - y);
+    }
     ctx.strokeStyle = tokens.muted;
     ctx.lineWidth = 1 / k;
     const rule = (alpha, segments) => {
@@ -383,22 +399,25 @@
       for (const [x0, y0, x1, y1] of segments) ctx.moveTo(x0, y0), ctx.lineTo(x1, y1);
       ctx.stroke();
     };
+    if (!front) {
+      rule(0.16, main.filter((m) => m.major && seen(m.x)).map((m) => [m.x, top, m.x, y + 5 / k]));
+      rule(0.08, main.filter((m) => !m.major && !m.from && seen(m.x)).map((m) => [m.x, top, m.x, y + 5 / k]));
+      return ctx.restore();
+    }
     const breaks = tl.breaks.filter((b) => seen(b.x));
     //: The line itself, open at each break, whose two strokes stand where it is cut.
     const cuts = breaks.flatMap((b) => [b.x - 4 / k, b.x + 4 / k]);
     const ends = [tl.left, ...cuts, tl.width];
     rule(0.45, Array.from({ length: ends.length / 2 }, (_, i) => [ends[2 * i], y, ends[2 * i + 1], y]));
     rule(0.8, breaks.flatMap((b) => [-4, 4].map((d) => [b.x + (d - 2.5) / k, y + 5 / k, b.x + (d + 2.5) / k, y - 5 / k])));
-    rule(0.16, main.filter((m) => m.major && seen(m.x)).map((m) => [m.x, top, m.x, y + 5 / k]));
-    rule(0.08, main.filter((m) => !m.major && !m.from && seen(m.x)).map((m) => [m.x, top, m.x, y + 5 / k]));
     rule(0.45, fine.filter((m) => seen(m.x)).map((m) => [m.x, y, m.x, y + 3 / k]));
     ctx.font = `${11 / k}px ${tokens.font || "sans-serif"}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.globalAlpha = 1;
+    ctx.fillStyle = tokens.ink;
     for (const m of [...fine, ...main]) {
       if (!seen(m.x)) continue;
-      ctx.fillStyle = main.includes(m) ? tokens.ink : tokens.muted;
+      ctx.globalAlpha = main.includes(m) ? 1 : 0.75; // the muted ink over a category's glow was 4.1:1
       ctx.fillText(m.label, m.x, y + 7 / k);
     }
     ctx.restore();

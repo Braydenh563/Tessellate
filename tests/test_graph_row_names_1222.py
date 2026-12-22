@@ -30,7 +30,8 @@ const row = (count, step, down = false) => Array.from({ length: count }, (_, i) 
 const seat = (nodes, tree, w, h, more = {}) => {
   const s = { nodes, tree: { rowNames: 'slant', slant: 45, ...tree }, dims: { w, h }, hoveredId: null, ...more };
   const book = {};
-  const f = { s, k: 1, t: { x: 0, y: 0, k: 1 }, hl: { active: false, current: null, searchOk: () => false }, focusId: null, labelsOn: more.labelsOn ?? true };
+  const t = more.t || { x: 0, y: 0, k: 1 };
+  const f = { s, k: t.k, t, hl: { active: false, current: null, searchOk: () => false }, focusId: null, labelsOn: more.labelsOn ?? true };
   return GC.gcRowNames(f, nodes, book);
 };
 const axes = (p) => p.map((a, i) => { const b = p[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; });
@@ -150,7 +151,7 @@ const show = (n, cats, room) => {
   const tree = S.layout(nodes, room.width, room.height, info);
   tree.fill(room);
   const [a, b] = tree.frame, k = Math.min(1, room.width / (b.x - a.x), room.height / (b.y - a.y));
-  const names = tree.rowNames ? seat(tree.nodes, tree, room.width, room.height) : [];
+  const names = tree.rowNames ? seat(tree.nodes, tree, room.width, room.height, { t: { x: -a.x * k, y: -a.y * k, k } }) : [];
   const c = room.corner || { right: -99, bottom: -99 }, by = new Map(tree.nodes.map((p) => [p.id, p]));
   const heads = tree.subway.labels.slice(0, tree.subway.lines.length).map(([left, top, right, bottom]) => box({ left, top, right, bottom }));
   const dots = tree.nodes.map((p) => box({ left: p.x - 4, right: p.x + 4, top: p.y - 4, bottom: p.y + 4 }));
@@ -177,7 +178,38 @@ def test_every_subway_station_has_its_name_while_there_is_room(notes, room):
 
 
 @needs_node
-def test_a_subway_too_big_for_that_is_packed_whole_beside_the_minimap():
-    got = _subway("say(show(1000, 12, { width: 986, height: 353, corner: { right: 186, bottom: 134 } }));")
-    assert got["names"] == 0 and got["under"] == 0 and got["out"] == 0
-    assert 0.2 < got["k"] < 1
+@pytest.mark.parametrize("notes,room,least", [(42, "{ width: 362, height: 451, corner: null }", 15), (200, "{ width: 986, height: 353, corner: null }", 40), (1000, "{ width: 986, height: 353, corner: { right: 186, bottom: 134 } }", 20)])
+def test_a_subway_too_big_for_that_is_packed_whole_beside_the_minimap(notes, room, least):
+    """Packed, it named 0 of 42 on a phone, 4 of 200 and 3 of 1,000 at 1000x513: its names now stand beside their dots."""
+    got = _subway(f"say(show({notes}, 12, {room}));")
+    assert got["names"] >= least and got["clashes"] == 0 and got["heads"] == 0
+    assert got["under"] == 0 and got["out"] == 0
+    assert 0.2 < got["k"] <= 1
+
+
+@needs_node
+def test_every_category_is_named_before_the_notebook_where_the_two_stand_too_close():
+    """On a phone the notebook's dot stood 8 px from the first category's and took its place: 11 of 12 were named."""
+    got = _run(
+        """
+const nodes = row(40, 8, true);
+nodes[1].isGroup = true;
+nodes[1].preview = 'First';
+const ids = seat(nodes, { slant: 0, vertical: true }, 380, 700).map((b) => b.id);
+say({ first: ids.includes('n1'), root: ids.includes('root') });
+"""
+    )
+    assert got == {"first": True, "root": False}
+
+
+@needs_node
+def test_a_name_beside_its_dot_keeps_off_what_the_layout_writes_itself():
+    got = _run(
+        """
+const nodes = [{ id: 'a', x: 100, y: 100, preview: 'A note of some length' }];
+const at = (nameWalls) => seat(nodes, { rowNames: 'beside', nameWalls }, 700, 700).map((b) => b.align);
+say([at(null), at([[120, 90, 400, 110]])]);
+"""
+    )
+    assert got[0] == ["left"]
+    assert got[1] != ["left"], "a line's own name is in the way on the right"

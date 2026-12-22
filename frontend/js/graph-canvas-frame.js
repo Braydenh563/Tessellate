@@ -116,6 +116,11 @@
     if (scene) GC.gcDrawTrace(ctx, k, s);
   }
 
+  //: What a layout keeps readable over its notes (the Timeline's dates); the hover layer never repaints it.
+  function gcDrawFront({ s, ctx, k, over }) {
+    if (!over && s.tree?.front) s.tree.front(ctx, s, k);
+  }
+
   //: The fit balance waits for the timed label seating (L-graph-67).
   function gcFitWhenSeated(s, placedLabels) {
     if (!(s.fitCheck > 0) || GC.gcSeatPending(s)) return;
@@ -237,6 +242,7 @@
       else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
       if (!tess) GC.gcDrawRefMarks(f, drawn);
+      gcDrawFront(f);
     }
     const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.

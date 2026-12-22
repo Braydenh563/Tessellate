@@ -131,6 +131,22 @@ console.log(JSON.stringify([near(1), near(4), near(12)]));
     assert not any(step["tight"] for step in got), "no two marks touch"
 
 
+@needs_node
+def test_the_dates_stay_in_view_when_a_zoom_takes_the_line_off_the_map():
+    """Zoomed in four times at 1000x513 the date line was at 1,054 px of a 455 px map: no date anywhere."""
+    got = _run(
+        """
+const tree = lay({ width: 986, height: 353, corner: null });
+const y = tree.timeline.axisY, foot = (t) => { const s = { tree, transform: t }; return tree.foot(s) * t.k + t.y; };
+tree.home = { x: 0, y: 52, k: 1 };
+console.log(JSON.stringify([foot({ x: 0, y: 52, k: 1 }) - 52 - y, foot({ x: -900, y: -600, k: 4 }) - 52 - y, foot({ x: 0, y: -60, k: 1 }) + 60 - y]));
+"""
+    )
+    assert got == [0, 0, 0], "at home, pinned to the same place under a zoom, and carried up with the map"
+    code = script_file_text("graph-canvas-frame.js")
+    assert code.index("GC.gcDrawRefMarks(f, drawn)") < code.index("gcDrawFront(f);"), "over the dots, not under them"
+
+
 def test_the_fit_lays_a_filling_layout_out_for_the_free_room():
     assert "GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant)" in script_file_text("graph-layout.js")
     assert "gcFitInsets(s, false)" in script_file_text("graph-row-names.js").split("function gcFillRoom", 1)[1][:200]

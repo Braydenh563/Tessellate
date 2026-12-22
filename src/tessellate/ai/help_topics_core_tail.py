@@ -1477,7 +1477,7 @@ TAIL_TOPICS.extend(
                 " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
                 "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin (Night sky or Sea chart), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer) "
-                "and Legend (hides the key; N more opens it whole with counts, and the map slides up clear). Then the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
+                "and Legend (hides the key; N more opens it all). Then the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
                 "Unwritten links, Hide unlinked), a Filter with a time slider you can play, Groups that paint notes matching some "
                 "words one colour, Display (Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change, "
                 "the minimap's position, size and fold), Physics (Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls "
