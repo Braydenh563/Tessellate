@@ -167,3 +167,20 @@ def test_with_no_model_a_save_says_one_thing():
     save = (ROOT / "frontend/js/capture-save.js").read_text(encoding="utf-8")
     assert "const text = watchFiling.said(status);" in save
     assert "watchFiling.explained = true;" in save
+
+
+def test_an_empty_category_says_so_and_offers_a_note():
+    """L-general-4657."""
+    hint = script_file_text("notes-lazy.js")
+    assert "`Nothing in ${place} yet`" in hint
+    notes = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
+    box = notes[notes.index('id="no-match-message"') :]
+    assert 'data-empty-action="capture"' in box[: box.index("</div>")]
+
+
+def test_double_click_and_ctrl_click_do_what_they_do_elsewhere():
+    """L-general-4654, L-general-4658."""
+    nav = (ROOT / "frontend/js/notes-lazy.js").read_text(encoding="utf-8")
+    assert 'document.addEventListener("dblclick"' in nav
+    assert "openNoteEditor(" in nav and "#category-list > li" in nav
+    assert "await enterSelectMode();" in nav and '"mousedown"' in nav
