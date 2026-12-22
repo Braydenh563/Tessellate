@@ -304,6 +304,8 @@ Object.assign(LAZY_MODULES, {
     "/js/sketch-page.js",
     "/js/sketch-select.js",
     "/js/sketch-host.js",
+    "/css/value-field.css",
+    "/js/value-field.js",
     "/js/sketch-pad.js",
   ],
 });

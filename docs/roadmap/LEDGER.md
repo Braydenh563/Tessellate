@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 42 | 0 | 0 | 10 | 42 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 222 | 1 | 7 | 15 | 223 |
-| all | 0 | 402 | 8 | 10 | 63 | 410 |
+| general | 0 | 221 | 1 | 7 | 15 | 222 |
+| all | 0 | 401 | 8 | 10 | 63 | 409 |
 
 ## Dispatch
 
@@ -273,7 +273,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4500** `general` open, M: Gaps above and between things are missing in many popovers, sheets and Settings pages: one rule and a lint, then every surface (w-gaps-1222). From owner 2026-12-22.
 - [ ] **L-general-4501** `general` open, M: Tooltips and "?" help are walls of text: short first line, the rest behind it, one length limit (w-helpshort-1222). From owner 2026-12-22.
 - [ ] **L-general-4502** `general` open, M: Improve writing: edit the answer in the sheet, undo it, ask for a change, say before Start what needs a model, and use the app's tab strip (w-improve-1222). From owner 2026-12-22.
-- [ ] **L-general-4503** `general` open, S: Quick Sketch zoom: type a number or choose one from the list, as on boards (w-sketch-1222). From owner 2026-12-22.
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
 - [ ] **L-general-4506** `general` open, S: The order of the main tabs: suggest one, let a person drag them, with a reset. From owner 2026-12-22. Evidence: needs the owner's answer before a tab moves
 - [ ] **L-general-4507** `general` open, M: Opening the app, signing in and changing page show pieces one at a time: smoother transitions, placeholders and first paint on every page (w-pageload-1222). From owner 2026-12-22.

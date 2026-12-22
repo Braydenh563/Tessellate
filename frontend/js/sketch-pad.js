@@ -307,7 +307,7 @@
       page.buildButton(),
       h("span", { class: "sp-zoom", role: "group", "aria-label": "Zoom", "data-sp": "zoom-group", "data-rove": "" },
         iconButton("magnifying-glass-minus", "Zoom out", () => stepZoom(-1), { key: "-" }),
-        h("button", { type: "button", class: "ghost sp-zoom-value", "data-sp": "zoom", title: "Fit the page (0); press again for 100%", "aria-label": "Zoom 100%, fit the page", onclick: toggleFit }, "100%"),
+        h("span", { class: "sp-zoom-value", "data-sp": "zoom" }),
         iconButton("magnifying-glass-plus", "Zoom in", () => stepZoom(1), { key: "+" })),
       wordButton("download-simple", "Download", downloadPng, { class: `${saving ? "ghost" : ""} sp-word-btn sp-download`.trim(), "data-sp": "download", title: "Download PNG", "aria-label": "Download PNG" }),
       saving ? h("button", { type: "button", class: "sp-word-btn sp-save", "data-sp": "save", "aria-disabled": "true", title: "Draw something first", onclick: saveNote }, S.host.saveLabel) : null);
@@ -330,6 +330,7 @@
     const file = h("input", { type: "file", accept: "image/png, image/jpeg, image/gif, image/webp", class: "sp-hidden", "data-sp": "picture-file", "aria-label": "Choose a picture to put on the page", onchange: onPicture });
     root.append(buildHead(), bar, h("div", { class: "sp-body", "data-sp": "body" }, buildTools(), buildStage()), buildFoot(), colour.buildPicker(), page.buildPanel(), file);
     S.el = {};
+    S.zoomField = null;
     for (const node of root.querySelectorAll("[data-sp]")) S.el[camel(node.dataset.sp)] = node;
     S.el.inkCtx = S.el.inkCanvas.getContext("2d", { willReadFrequently: true });
     S.el.previewCtx = S.el.preview.getContext("2d");
@@ -651,6 +652,23 @@
 
   // --- Zoom -------------------------------------------------------------------------
 
+  //: The level is the app's one number field (value-field.js): typed, or picked from its list (the owner, 2026-12-22:
+  //: "cant type a number or select from more zoom numbers").
+  function zoomField() {
+    return (S.zoomField ||= valueField(S.el.zoom, {
+      value: 100,
+      min: ZOOMS[0] * 100,
+      max: ZOOMS.at(-1) * 100,
+      label: "Zoom percent",
+      format: (v) => `${Math.round(v)}%`,
+      presets: [...ZOOMS.map((z) => Math.round(z * 100)), { label: "Fit the page", run: fit }],
+      onCommit: (v) => {
+        S.fitted = false;
+        applyZoom(v / 100);
+      },
+    }));
+  }
+
   //: `anchor` is a point of the window ({ x, y }): what is under it stays under it.
   function applyZoom(z, anchor = null) {
     const vp = S.el.viewport;
@@ -659,10 +677,7 @@
     S.zoom = Math.max(ZOOMS[0], Math.min(ZOOMS[ZOOMS.length - 1], z));
     S.el.stage.style.width = `${Math.round(S.doc.w * S.zoom)}px`;
     S.el.stage.style.height = `${Math.round(S.doc.h * S.zoom)}px`;
-    const pct = `${Math.round(S.zoom * 100)}%`;
-    S.el.zoom.textContent = pct;
-    //: Its name says what it shows and what a press does (it read "100%").
-    S.el.zoom.setAttribute("aria-label", `Zoom ${pct}, ${S.fitted && Math.abs(S.zoom - 1) > 0.01 ? "show at 100%" : "fit the page"}`);
+    zoomField().set(Math.round(S.zoom * 100));
     S.rect = null;
     if (from) {
       const to = S.el.stage.getBoundingClientRect();
@@ -684,13 +699,6 @@
   function fit() {
     S.fitted = true;
     applyZoom(fitZoom());
-  }
-
-  function toggleFit() {
-    if (S.fitted && Math.abs(S.zoom - 1) > 0.01) {
-      S.fitted = false;
-      applyZoom(1);
-    } else fit();
   }
 
   function stepZoom(dir, anchor = null) {

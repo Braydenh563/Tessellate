@@ -1888,9 +1888,6 @@ function openLockMenu(event) {
   event.preventDefault?.();
   screensaverDo("menu", $("lock-btn"));
 }
-function startScreensaver() {
-  screensaverDo("start");
-}
 $("lock-btn").addEventListener("contextmenu", openLockMenu);
 wireLongPress($("lock-btn"), openLockMenu);
-$("lock-screensaver").addEventListener("click", startScreensaver);
+$("lock-screensaver").addEventListener("click", () => screensaverDo("start"));

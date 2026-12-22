@@ -30,7 +30,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 #: Every action, as the setting it changes ("chip"), or why none carries its keys. A new action must be placed here.
 SETTING_OF = {
-    "toggleTheme": "chip", "toggleCompanion": "chip", "lanPanel": "chip",
+    "toggleTheme": "chip", "toggleCompanion": "chip", "lanPanel": "chip", "screensaver": "chip",
 }  # fmt: skip
 NO_SETTING = {
     "goes to a place or opens a tool": (

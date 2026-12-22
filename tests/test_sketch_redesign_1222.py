@@ -184,3 +184,11 @@ def test_a_notes_picture_controls_do_not_wait_for_the_library():
     entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert 'notePicture: ["/css/image-edit-lazy.css", "/js/image-layout.js"]' in entries
     assert 'warmOnFirst(type, "li[data-id], [data-image-edit]", "notePicture")' in entries
+
+
+def test_the_zoom_is_the_apps_number_field() -> None:
+    #: The owner, 2026-12-22: "cant type a number or select from more zoom numbers on the zoom controls in the quick sketch".
+    pad = (Path(__file__).resolve().parents[1] / "frontend/js/sketch-pad.js").read_text(encoding="utf-8")
+    field = pad[pad.index("function zoomField()") :][:700]
+    assert "valueField(S.el.zoom" in field and "ZOOMS.map" in field and "run: fit" in field
+    assert "S.zoomField = null" in pad[pad.index("function build(root)") :], "a pad built again gets a field of its own"
