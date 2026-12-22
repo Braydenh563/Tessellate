@@ -87,7 +87,9 @@ def test_an_empty_board_says_so_with_the_recipe_and_one_filled_action():
     filled = re.findall(r'<button id="([\w-]+)" class="small"', card)
     assert filled == ["wb-empty-hint-sticky"]
     assert re.search(r'id="wb-map-empty-add" class="small"', html)
-    assert 'getElementById("wb-present-btn")?.classList.toggle("ghost", wbBoardHolds === 0)' in _js("whiteboard-render-more.js")
+    assert 'getElementById("wb-present-btn")?.classList.toggle("ghost", wbBoardHolds === 0)' in _js(
+        "whiteboard-render-more.js"
+    )
 
 
 def test_the_select_hint_waits_for_something_to_select():
@@ -115,7 +117,9 @@ def test_a_layer_row_shows_the_name_and_leaves_the_kind_to_its_icon():
     """ "Connector from Diamond to ..." and "Topic: shot-list.csv" were cut or wrong in a 250px panel."""
     js = _js("whiteboard-library-layers.js")
     assert 'const wbLayerShown = (name) => name.replace(WB_LAYER_KIND_WORDS, "");' in js
-    assert "name.title = row.name;" in js and 'li.setAttribute("aria-label", `${row.name}' in js, "the full name is still said"
+    assert "name.title = row.name;" in js and 'li.setAttribute("aria-label", `${row.name}' in js, (
+        "the full name is still said"
+    )
     assert "if (WB_MAP_REFERENCE_KINDS.has(item.kind)) return WB_MAP_ICONS[item.kind];" in js
     assert 'smallButton("ph:plus New layer"' in js
 
@@ -124,7 +128,11 @@ def test_the_sidebars_help_is_behind_a_question_mark_in_its_head():
     """Three lines of keys sat over the foot of the Library, Layers and Pages lists for good."""
     html = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
     head = html[html.index('<div class="wb-sidebar-head">') : html.index('id="wb-sidebar-close"')]
-    for tab, body in (("library", "wb-lib-keys"), ("layers", "wb-layers-keys"), ("pages", "wb-pages-keys")):
+    for tab, body in (
+        ("library", "wb-lib-keys"),
+        ("layers", "wb-layers-keys"),
+        ("pages", "wb-pages-keys"),
+    ):
         assert f'data-side-only="{tab}" data-help-for="{body}"' in head
         assert f'<div class="help-body hidden" id="{body}" role="dialog"' in html
 
@@ -134,8 +142,12 @@ def test_a_slide_stands_alone_and_shows_its_cards_whole():
     notes = _js("whiteboard-present-notes.js")
     assert "Object.assign(wbStartPresenting, { stage: notesStage, slide: notesSlide });" in notes
     show = _js("whiteboard-present.js")
-    assert "wbStartPresenting.stage(steps[at].frameId == null ? null : box);" in show, "a map's branch has no edge"
-    assert "wbStartPresenting.stage(null);" in show[show.index("function wbStopPresenting()") :][:400]
+    assert "wbStartPresenting.stage(steps[at].frameId == null ? null : box);" in show, (
+        "a map's branch has no edge"
+    )
+    assert (
+        "wbStartPresenting.stage(null);" in show[show.index("function wbStopPresenting()") :][:400]
+    )
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index(".wb-present-stage {") :].split("}")[0]
     assert "var(--wb-stage" in rule and "pointer-events: none" in rule
@@ -154,7 +166,9 @@ def test_a_slide_grows_for_a_card_over_its_edge_but_not_for_a_line_to_the_next_f
         + fn
         + "console.log(JSON.stringify(notesSlide({ x: 0, y: 0, width: 400, height: 300 })));"
     )
-    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    out = subprocess.run(
+        ["node", "-e", script], capture_output=True, text=True, check=True, timeout=30
+    )
     assert json.loads(out.stdout) == {"x": 0, "y": -28, "w": 400, "h": 368}
 
 

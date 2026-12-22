@@ -15657,7 +15657,6 @@ sheet-host.doc-history-dialog {
     box-sizing: border-box;
     min-height: var(--target-min);
     min-width: var(--target-min);
-    text-align: center;
   }
 }
 
