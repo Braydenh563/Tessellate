@@ -315,7 +315,7 @@ class Recording(Base, WorkspaceMixin, PermanentIds):
     #: The waveform the recorder drew, as a JSON list of 0 to 100 levels.
     peaks: Mapped[str] = mapped_column(Text, default="[]")
     #: Markers pressed while recording, a JSON list of milliseconds.
-    markers: Mapped[str] = mapped_column(Text, default="[]")
+    markers: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")  # a mark carries a typed note
     #: The add-on's transcript, a JSON list of `{start, end, text, speaker}`
     #: in milliseconds (WORLD_CLASS 28.5 row 7, `core/transcript.py`); added
     #: by the auto-migrator to a database made before it.
@@ -372,7 +372,7 @@ class DocumentRevision(Base):
     #: A named version (DOCUMENTS 24 row 4, Google Docs's "Name current
     #: version"): null for an ordinary sitting. A named row is never coalesced
     #: into by the next edit, so the text it names stays the text it names.
-    name: Mapped[str | None] = mapped_column(String(120), nullable=True, default=None)
+    name: Mapped[str | None] = mapped_column(SealedTitle(120), nullable=True, default=None)
 
 
 class WhiteboardNode(Base, WorkspaceMixin, PermanentIds):

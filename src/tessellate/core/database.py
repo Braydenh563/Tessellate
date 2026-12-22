@@ -1866,7 +1866,7 @@ __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactIntera
 _SEALED_COLUMNS.update(
     {
         Document: ("title", "content", "threads", "tags"),
-        DocumentRevision: ("title", "content"),
+        DocumentRevision: ("title", "content", "name"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         WhiteboardNode: ("comments",),  # L-whiteboard-204
@@ -1876,7 +1876,7 @@ _SEALED_COLUMNS.update(
         Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text"),
         PageRead: ("text", "caption", "regions"),
         BinnedReading: ("text", "caption", "regions", "label"),
-        Recording: ("title", "segments"),
+        Recording: ("title", "segments", "markers"),
         MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text", "tags"),
         Attachment: ("filename", "ocr_text", "caption", "vision_ocr_text"),
     }

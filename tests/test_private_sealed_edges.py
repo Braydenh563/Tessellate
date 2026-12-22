@@ -8,9 +8,10 @@ import os
 from sqlalchemy import select
 from sqlalchemy import text as sql
 
-from tessellate.core import crypto, database, deps, vault
-from tessellate.core.database import Bookmark, MediaUpload
+from tessellate.core import crypto, database, deps, recordings, vault
+from tessellate.core.database import Bookmark, Document, MediaUpload, Recording
 from tessellate.entry import private_files, private_once
+from tessellate.repo import documents
 from tests.test_private_sealed_columns import PASSWORD, _attach, _note, signed_in  # noqa: F401  (the fixture)
 
 
@@ -104,3 +105,31 @@ def test_words_sealed_by_putting_a_picture_in_a_private_note_leave_the_log_too(c
     path = deps.get_config().db_path
     for file in (path, path.parent / f"{path.name}-wal"):
         assert not file.exists() or b"Pemberton" not in file.read_bytes(), file.name
+
+
+def test_a_private_owners_mark_notes_and_version_names_are_sealed(client, session):
+    space = client.post("/spaces", json={"name": "Quiet", "is_private": True}).json()["id"]
+    client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    with database.impersonate_workspace(session, space):
+        recording = Recording(workspace_id=space, markers=recordings.clean_markers([{"at": 1, "note": "Quillfeather"}]))
+        document = Document(workspace_id=space, title="t", content="c")
+        session.add_all([recording, document])
+        session.commit()
+        revision = documents.name_version(session, document, "Larkspur")
+        session.commit()
+        for table, column, row_id in (("recordings", "markers", recording.id), ("document_revisions", "name", revision.id)):
+            assert crypto.is_encrypted(_stored(session, table, column, row_id)), f"{table}.{column}"
+        session.expire_all()
+        assert "Quillfeather" in session.get(Recording, recording.id).markers
+        assert session.get(database.DocumentRevision, revision.id).name == "Larkspur"
+    #: As an earlier build left them: readable, sealed by the one pass.
+    session.execute(sql("UPDATE recordings SET markers = '[{\"at\": 1, \"note\": \"Ashcombe\"}]'"))
+    session.execute(sql("UPDATE document_revisions SET name = 'Bracknell'"))
+    _forget_the_new_pass(session)
+    private_once.run(session)
+    assert crypto.is_encrypted(_stored(session, "recordings", "markers", recording.id))
+    assert crypto.is_encrypted(_stored(session, "document_revisions", "name", revision.id))
+
+
+def test_a_waveform_holds_numbers_only():
+    assert recordings.clean_peaks(["Quillfeather", 5, {"note": "Larkspur"}, 400, -3]) == "[5, 100, 0]"

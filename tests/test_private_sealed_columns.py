@@ -131,7 +131,10 @@ _SHARED = "no private owner: it is a list the whole notebook shares"
 _OWN = "sealed by its own path (note text, its history, link reasons), not the flush hook"
 _REMOVED = "rows are deleted or scrubbed when the note is made private"
 _OPEN = "a person's words may be here for a private owner: LEDGER L-general-3094"
+_NUMBERS = "numbers or one of the app's own words, never typed ones"
 PLAIN = {
+    #: `clean_peaks` keeps numbers only (test_private_sealed_edges); `derived` is one of the app's own words.
+    _NUMBERS: "recordings.peaks recordings.derived",
     _APP: """activity_runs.run_id activity_runs.kind activity_runs.icon activity_runs.state ask_turns.raw_result_ids
         ask_turns.search_mode ask_turns.connected_ids ask_turns.workspace_id audit_log.action audit_log.entity_type
         audit_log.actor binned_readings.kind binned_readings.field binned_readings.reader binned_readings.model
@@ -163,9 +166,9 @@ PLAIN = {
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text
         derived_facts.original_text derived_facts.payload tensions.reason entities.name""",
     _OPEN: """activity_runs.name activity_runs.detail ask_turns.when_phrase ask_turns.match_info ask_turns.grounding
-        audit_log.detail board_library_items.name conversations.folder document_revisions.name job_run_log.title
+        audit_log.detail board_library_items.name conversations.folder job_run_log.title
         job_run_log.label job_run_log.why job_run_log.detail job_runs.result job_runs.error jobs.name jobs.payload
-        jobs.dedupe_key jobs.result jobs.error recordings.peaks recordings.markers recordings.derived
+        jobs.dedupe_key jobs.result jobs.error
         documents.properties media_uploads.properties""",
 }
 
