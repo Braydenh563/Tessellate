@@ -15,8 +15,9 @@
       await streamChat({
         progress: pendingLine,
         question,
-        history: chatHistoryToSend(),
+        history: opts.continueFrom ? chatHistoryToSend().slice(0, -1) : chatHistoryToSend(), // the stopped turn is the one being asked
         attempt: opts.attempt,
+        continueFrom: opts.continueFrom,
         persona: sentPersona,
         personaAsked: Boolean(opts.persona),
         oneModel: opts.oneModel,

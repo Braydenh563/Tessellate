@@ -1041,17 +1041,22 @@
       //: A stopped run with no step to name, a plain agent turn, or a skill
       //: stopped before its first step finished. It still did work worth not
       //: repeating, so the offer is the same one the round limit gets.
+      //: Words with nothing done are one answer that grows: the question that was asked goes again with them
+      //: (`continue_from`). The notes were searched for the canned sentence's own words.
+      const words = !spec.skill && !spec.hasTools;
       bubble.appendChild(
         continueRunControls({
-          label: spec.skill || spec.hasTools ? "ph:play Resume" : "ph:arrow-right Continue",
-          hint: "Picks up from what it had already done.",
+          label: words ? "ph:arrow-right Continue" : "ph:play Resume",
+          hint: words ? "Picks up from where it stopped." : "Picks up from what it had already done.",
           onClick: () =>
-            sendChatMessage(
-              "Continue from where you stopped. Don't redo what you have " +
-                "already done: carry on with what is left, and say when it is " +
-                "all finished.",
-              { useTools: Boolean(spec.skill || spec.hasTools || spec.useTools) }
-            ),
+            words
+              ? regenerateFromBubble(bubble, { continueFrom: bubble.answerText })
+              : sendChatMessage(
+                  "Continue from where you stopped. Don't redo what you have " +
+                    "already done: carry on with what is left, and say when it is " +
+                    "all finished.",
+                  { useTools: true }
+                ),
         })
       );
     } else if (!stopped && stoppedAtStep !== null && spec.skill && pausedForManual) {

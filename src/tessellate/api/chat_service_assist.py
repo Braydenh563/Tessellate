@@ -146,6 +146,7 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
         or not prepared["notes"]
         or not intent.needs_retrieval(prepared["intent"])
         or req.images_raw
+        or req.body.continue_from  # the stopped answer is on screen, not a draft
         or librarian.PICTURE_ASK.search(req.question or "")
     ):
         return

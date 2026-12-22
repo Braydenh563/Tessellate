@@ -553,7 +553,7 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     # cannot tell them apart, which is what gives a plan the ticked steps, the
     # change list and the Undo on each without a second implementation.
     skill = _resolve_skill(body) or _resolve_plan(body)
-    if body.as_of is not None and not skill:
+    if (body.as_of is not None or body.continue_from) and not skill:
         use_tools = False
     question, address, full_question = _asked(body, session, skill)
     if not skill and (filled := chat_extra.slot_reply(session, question, history)) != question:

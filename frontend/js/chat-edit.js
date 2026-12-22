@@ -188,7 +188,7 @@ function showCopyFallback(text) {
 //: Regenerate from a given answer (chat.js `regenerateFromBubble` loads this file).
 //: `opts.persona` answers it once in another persona (audit 1028 E60), the picker unchanged.
 async function regenerateFrom(bubble, opts = {}) {
-  if (chatController) return toast("Wait for the current answer to finish.");
+  if (chatController) return toast("Wait for the current answer to finish."), false;
   const asked = questionForBubble(bubble);
   if (!asked) return toast("There is no question above this answer to re-ask.");
   if (!(await confirmRerun(bubble))) return;
@@ -218,9 +218,12 @@ async function regenerateFrom(bubble, opts = {}) {
   //: How many times this question has been asked again, kept on its bubble:
   //: the server words the answer anew and, from the first retry, reads more
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
+  //: Continue asks it no more often: the stopped answer grows, and comes back if nothing more is said.
+  const { continueFrom } = opts;
+  if (continueFrom) return sendChatMessage(asked.text, { ...askedWith(asked.text), skipUserBubble: true, replaceLast: true, restore: bubble, continueFrom, useTools: false });
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
-  sendChatMessage(asked.text, { skipUserBubble: true, replaceLast: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
+  sendChatMessage(asked.text, { ...askedWith(asked.text), skipUserBubble: true, replaceLast: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
 }
 
 //: **An answer that changed the notebook is not re-run silently.** A composer
@@ -261,6 +264,20 @@ function chatTooLong(text, fromBox) {
   );
 }
 
+//: What the last question was asked with, for a turn that asks it again: files and maps ride along too, or the new
+//: answer loses what the first one read (INBOX 1687). An older question's attachments are not known any more.
+function askedWith(question) {
+  if (question !== lastChatQuestion) return {};
+  return {
+    noteIds: lastChatAttachments,
+    imageMediaIds: lastChatImageAttachments.map((img) => img.id),
+    documentIds: lastChatDocumentAttachments.map((d) => d.id),
+    fileIds: lastChatFileAttachments.filter((f) => typeof f.id === "number").map((f) => f.id),
+    mediaFileIds: lastChatFileAttachments.filter((f) => typeof f.id === "string").map((f) => Number(f.id.slice(1))),
+    boardIds: lastChatBoardAttachments.map((b) => b.id),
+  };
+}
+
 // Try again on the last answer: lazy, reached only from its button.
 async function regenerateLast() {
   if (!lastChatQuestion || chatController) return;
@@ -275,13 +292,7 @@ async function regenerateLast() {
     skipUserBubble: true,
     replaceLast: true,
     restore: lastAssistant,
-    noteIds: lastChatAttachments,
-    imageMediaIds: lastChatImageAttachments.map((img) => img.id),
-    documentIds: lastChatDocumentAttachments.map((d) => d.id),
-    //: Files and maps ride along on a retry too, or the new answer loses what the first one read (INBOX 1687).
-    fileIds: lastChatFileAttachments.filter((f) => typeof f.id === "number").map((f) => f.id),
-    mediaFileIds: lastChatFileAttachments.filter((f) => typeof f.id === "string").map((f) => Number(f.id.slice(1))),
-    boardIds: lastChatBoardAttachments.map((b) => b.id),
+    ...askedWith(lastChatQuestion),
     attempt: regenerateLastAnswer.retries,
   });
 }

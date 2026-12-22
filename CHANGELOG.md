@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Continue on an answer you stopped carries on from its last word in the same answer. It was sent as a new question, so your notes were searched for the word "stopped" and a second answer began.
 - A skill step that keeps getting the same answer stops at the first repeat and says how many times it tried, instead of asking the model nine times.
 - Confirm cards name notes, documents and reminders by their title instead of a number; three at most, then "and N more". A private note is still named by number only.
 - A skill run's plan and its reasons name what it can do in words ("list your tags") instead of tool ids.

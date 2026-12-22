@@ -132,7 +132,7 @@
     onWhy, onWaiting,
     onOffer, onTip,
     peek,
-    attempt,
+    attempt, continueFrom,
     isPrivate,
     oneModel,
   }) {
@@ -143,6 +143,7 @@
     body.turn_id = crypto.randomUUID ? crypto.randomUUID() : `t${Date.now()}${Math.random().toString(36).slice(2, 12)}`;
     //: "Try again" (CHAT_PLAN decision 34): an answer from the notes reworded.
     if (attempt) body.attempt = attempt;
+    if (continueFrom) body.continue_from = continueFrom;
     if (isPrivate) body.private = true;
     if (persona) Object.assign(body, { persona }, personaAsked ? { persona_asked: true } : {}); // Regenerate as <persona>: an edit is written in it too (`persona_scope`).
     //: Regenerate with (L165): a model name for this answer, or "composer" for the app's own words.
