@@ -92,6 +92,22 @@ def test_a_download_that_misses_its_hash_is_not_kept(served):
     assert llama_server.status()["downloaded"] is False and not (llama_server.folder() / "download.part").exists()
 
 
+def test_a_stop_part_way_through_unpacking_leaves_no_half_program(served, monkeypatch):
+    """The name is only there with the whole program under it."""
+    blob, url, _ = served
+    _pin(url, blob)
+    seen = []
+
+    def stopped(path, mode):
+        seen.append(llama_server.binary_path())
+        raise OSError("stopped")
+
+    monkeypatch.setattr(type(llama_server.folder()), "chmod", stopped)
+    with pytest.raises(llama_server.EngineError):
+        llama_server.download()
+    assert seen == [None] and llama_server.status()["downloaded"] is False
+
+
 def test_a_pinned_download_installs_starts_answers_and_stops(served, tmp_path):
     blob, url, _ = served
     _pin(url, blob)

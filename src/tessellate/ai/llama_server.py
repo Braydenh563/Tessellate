@@ -93,7 +93,9 @@ def binary_path() -> Path | None:
 def _unpack(kind: str, fetched: Path, binary: str, bin_dir: Path) -> None:
     """Keep only the one program (by base name), never a path from inside the archive."""
     bin_dir.mkdir(parents=True, exist_ok=True)
-    target = bin_dir / binary
+    whole = bin_dir / binary
+    #: Under another name until it is all there: half a program with the right name read as downloaded.
+    target = bin_dir.parent / "unpacked.part"
     if kind == "file":
         shutil.copyfile(fetched, target)
     elif kind == "tar":
@@ -109,6 +111,7 @@ def _unpack(kind: str, fetched: Path, binary: str, bin_dir: Path) -> None:
                 raise EngineError(f"{binary} is not in the download.")
             target.write_bytes(archive.read(name))
     target.chmod(0o755)
+    target.replace(whole)
 
 
 @egress.labelled("Downloading the model engine (llama-server) from its pinned release")
@@ -144,6 +147,7 @@ def download() -> dict:
         raise EngineError(f"The download failed: {exc}") from exc
     finally:
         part.unlink(missing_ok=True)
+        (folder() / "unpacked.part").unlink(missing_ok=True)
         with _lock:
             _state["downloading"] = False
     return status()
