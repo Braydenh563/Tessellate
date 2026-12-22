@@ -96,7 +96,7 @@ DISPOSITION = {
     "promise_marks": "a sentence hash and a state only; the words are read from the note each time",
     "recordings": "private_files.seal",
     "review_cards": "a schedule and a question hash only; the words are read from the note at review time (L-chat-828)",
-    "reminders": "text stays (fires while locked); search row and audit words go (L-general-638)",
+    "reminders": "words quoting the note are replaced, the person's own stay (fires while locked); search row and audit words go (L-general-638)",
     "tensions": "set_private blanks the reason, keeps the status (L-general-1010)",
     "whiteboard_nodes": "a card's thread sealed in place with its note or its board (L-whiteboard-204)",
 }

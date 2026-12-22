@@ -162,7 +162,7 @@
       const preview = shown.length > 40 ? shown.slice(0, 39) + "…" : shown;
       const textInput = document.createElement("input");
       textInput.type = "text";
-      textInput.value = `Follow up: ${preview}`;
+      textInput.value = entry.is_private ? "Follow up on a private note" : `Follow up: ${preview}`;
       const dueInput = document.createElement("input");
       dueInput.type = "datetime-local";
       dueInput.value = defaultDueValue();

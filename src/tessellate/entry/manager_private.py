@@ -371,8 +371,8 @@ def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa
 def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
     """A note's reminders: their search rows go (or come back) with it, and sealing scrubs the words their audit rows quote.
 
-    The reminder's own text stays, since it fires a notification with the vault locked and every lister already words
-    it as a private one; what is removed is the copy in the search index and the first 80 characters in the log.
+    Text of the person's own stays (words quoted from the note are replaced first, `reminders.reword_quotes`); what is
+    removed here is the copy in the search index and the first 80 characters in the log.
     """
     from tessellate.core.database_models_more import AuditLog
     from tessellate.core.database import Reminder
@@ -471,6 +471,8 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         # (a space that seals its notes): L-general-794.
         if plain is not None:
             private_files.embed_media(session, plain)
+            #: A reminder prints its words when due, locked or not (`importlib`: repo imports the manager).
+            importlib.import_module("tessellate.repo.reminders").reword_quotes(session, entry, plain)
         entry.is_private = True
         private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))

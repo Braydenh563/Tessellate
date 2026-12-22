@@ -717,6 +717,9 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
         # Answered in the user's wall-clock time, as asked.
         due_at = due_at.replace(tzinfo=user_zone)
     due_at = due_at.astimezone(timezone.utc)
+    #: The parse rewords the sentence; the note's words are told from what was sent.
+    if reminder_repo.quotes_private_note(session, body.entry_id, body.text):
+        parsed["text"] = reminder_repo.PRIVATE_NOTE_REMINDER
     reminder = reminder_repo.create(
         session,
         text=parsed["text"],

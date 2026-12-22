@@ -540,7 +540,7 @@ function graphPopupActionList(entry) {
       run: async () => {
         if (!(await closeGraphPopup())) return;
         switchTab("reminders"); revealReminderMore();
-        $("reminder-text").value = `Follow up: ${stripFrontmatter(entry.content).trim().slice(0, 60)}`;
+        $("reminder-text").value = entry.is_private ? "Follow up on a private note" : `Follow up: ${stripFrontmatter(entry.content).trim().slice(0, 60)}`;
         setDue(defaultDueValue()); // keeps the visible date/time fields in step
         $("reminder-text").focus();
       },
