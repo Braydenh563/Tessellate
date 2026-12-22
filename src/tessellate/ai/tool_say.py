@@ -23,6 +23,7 @@ for each) through `say`.
 
 from __future__ import annotations
 
+from collections import Counter
 import re
 from collections.abc import Callable
 from datetime import date, datetime
@@ -32,6 +33,7 @@ from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.realise import count_noun, cut_title, join_items, named_lead
 from tessellate.ai.tool_say_lists import _did, _entities, _history_said, _records_said, _studying, _summary_said
 from tessellate.ai.tool_say_links import BOARDS, CHATS, CONTACTS, DOCUMENTS, FILES, GOALS, GRAPH, TASKS, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
+from tessellate.core.database import UNCATEGORISED
 
 
 Said = tuple[str, str, str]
@@ -279,10 +281,7 @@ def _summary(result: dict, args: dict) -> Said:
     if not notes:
         empty = "You have no notes yet." if whole else f"You wrote no notes in the {period}."
         return empty, "", _chips(("Open your notes", NOTES))
-    kinds: dict[str, int] = {}
-    for note in notes:
-        kinds[str(note.get("category") or "Uncategorised")] = kinds.get(str(note.get("category") or "Uncategorised"), 0) + 1
-    top = sorted(kinds.items(), key=lambda kv: -kv[1])
+    top = Counter(str(note.get("category") or UNCATEGORISED) for note in notes).most_common()
     said = f"You have {count_noun(n, 'note')}" if whole else f"In the {period} you wrote {count_noun(n, 'note')}"
     lead = f"{said}, most in {top[0][0]}." if len(top) > 1 else f"{said}, all in {top[0][0]}."
     body = _table(["Category", "Notes"], [[k, v] for k, v in top]) + "\n\n" + "\n".join(_note_row(x) for x in notes[:6])

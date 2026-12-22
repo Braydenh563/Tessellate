@@ -41,9 +41,9 @@ def test_escape_stops_ask_only_while_its_stop_is_on_screen():
     js = (JS_DIR / "settings-wiring.js").read_text(encoding="utf-8")
     handler = re.search(r"//: \*\*Escape stops Ask's answer\*\*.*?document\.addEventListener\(\"keydown\", (.*?\n  \})\);", js, re.S)
     assert handler, "Escape does nothing in Ask"
-    got = _node(f"""const log = [], button = {{ offsetParent: 1 }}, $ = () => button, stopAnswer = () => log.push("stop"), document = {{ querySelector: () => over }};
+    got = _node(f"""const log = [], button = {{ shown: true, checkVisibility: () => button.shown }}, $ = () => button, stopAnswer = () => log.push("stop"), document = {{ querySelector: () => over }};
 let over = null;
 const press = (key, defaultPrevented = false) => ({handler.group(1)})({{ key, defaultPrevented, preventDefault: () => log.push("taken") }});
-press("a"); press("Escape", true); over = {{}}; press("Escape"); over = null; button.offsetParent = null; press("Escape"); log.push("then"); button.offsetParent = 1; press("Escape");
+press("a"); press("Escape", true); over = {{}}; press("Escape"); over = null; button.shown = false; press("Escape"); log.push("then"); button.shown = true; press("Escape");
 console.log(JSON.stringify(log));""")
     assert got == ["then", "taken", "stop"]

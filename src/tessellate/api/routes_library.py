@@ -26,8 +26,10 @@ import json
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from tessellate.api.library_found import PER_KIND_LIMIT
 from tessellate.core import cjk, filetypes, question_seal
 from tessellate.core.database import (
+    UNCATEGORISED,
     Conversation,
     Entry,
     like_escape,
@@ -47,10 +49,6 @@ from tessellate.repo import tags as tags_repo
 
 router = APIRouter(tags=["library"])
 
-#: Per kind, not overall. A notebook with 300 documents and 4 chats should not
-#: hand back 300 documents and no chats, every kind gets its own allowance, so
-#: the filter chips are never empty for a reason nobody can see.
-PER_KIND_LIMIT = 200
 #: The document type a diagram is (1546 D5): listed as `kind: "diagram"`, counted apart.
 DIAGRAM_FILE_TYPE = "mmd"
 
@@ -69,15 +67,6 @@ NOTE_PREVIEW_CHARS = 420
 #: length made "majority of the logs cut off in half", which is a log that has
 #: stopped being a record.
 ACTIVITY_DETAIL_CHARS = 400
-
-
-def _human_size(size: int) -> str:
-    if size < 1024:
-        return f"{size} B"
-    if size < 1024 * 1024:
-        return f"{size / 1024:.0f} KB"
-    return f"{size / (1024 * 1024):.1f} MB"
-
 
 
 
@@ -222,7 +211,7 @@ def _images(rows: list, q: str = "", found: dict | None = None) -> list[dict]:
                 # filename, and the reason you kept it is the note.
                 "preview": own_text or _clip(entry.content),
                 "updated_at": attachment.created_at.isoformat(),
-                "detail": f"{_human_size(attachment.size)} · {kind_word}",
+                "detail": f"{library_found.human_size(attachment.size)} · {kind_word}",
                 "size": attachment.size,
                 "entry_id": entry.id,
                 "mime": attachment.mime,
@@ -470,7 +459,7 @@ def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # no
         "title": own_title or ((_clip(text)[:60] if text else "Private note") or "Empty note"),
         "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
         "updated_at": entry.created_at.isoformat(),
-        "detail": category or "Uncategorised",
+        "detail": category or UNCATEGORISED,
         "size": len(text),
         "entry_id": entry.id,
         "mime": None,
@@ -681,7 +670,7 @@ def _drafts(session: Session) -> list[dict]:
                 or ((_clip(text)[:60] if text else "Private note") or "Empty draft"),
                 "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
                 "updated_at": entry.created_at.isoformat(),
-                "detail": category or "Uncategorised",
+                "detail": category or UNCATEGORISED,
                 "size": len(text),
             }
         )
@@ -788,7 +777,7 @@ def _overview(session: Session, items: list[dict]) -> dict:
         "binned": kinds.get("archived", 0),
         "shelved": kinds.get("shelved", 0),
         "attachment_bytes": stored,
-        "attachment_size": _human_size(stored),
+        "attachment_size": library_found.human_size(stored),
         "words": sum(
             item["size"] for item in items if item["kind"] == "document"
         ),
@@ -835,6 +824,7 @@ def library(
         + _documents(session, q)
         + _chats(session, q)
         + _images(files, q, found)
+        + library_found.uploads(session, q, found)
         + library_found.pictures(session, q, found, files)
         + library_found.recordings(session, found)
         + library_found.links(session, found)

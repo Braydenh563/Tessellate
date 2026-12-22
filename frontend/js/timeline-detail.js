@@ -111,9 +111,23 @@
       body.textContent = "Couldn't load this note.";
       return;
     }
-    body.replaceChildren();
-    renderMarkdown(body, entry.content || "");
-    dropSaidTitle(detail, body, row);
+    //: Its boxes tick here, as in a document's Read (read-tasks.js).
+    const draw = (content) => {
+      const back = renderMarkdown.tasks?.keep(body, row.id);
+      renderMarkdown(body, content);
+      dropSaidTitle(detail, body, row);
+      ensureModule("readTasks").then((ok) => {
+        if (!ok || !body.isConnected) return;
+        renderMarkdown.tasks.note(body, { id: row.id, content }, redraw);
+        back?.();
+      });
+    };
+    const redraw = async (content) => {
+      draw(content);
+      await lazyScript("/js/image-layout.js");
+      imageWireAll(body);
+    };
+    draw(entry.content || "");
     //: A picture here takes the same grip and align menu as in the note form
     //: (image-layout.js), and the view draws itself again with the saved text.
     body.dataset.imageEdit = String(row.id);
@@ -125,11 +139,7 @@
     body.imageEditAfter = (content) => {
       const el = document.querySelector(`.timeline-row[data-key="${CSS.escape(row.key)}"]`);
       if (el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
-      else {
-        renderMarkdown(body, content);
-        dropSaidTitle(detail, body, row);
-        imageWireAll(body);
-      }
+      else redraw(content);
     };
     renderTimelineRowMedia(entry, media);
   }

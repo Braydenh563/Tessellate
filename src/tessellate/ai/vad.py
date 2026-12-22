@@ -153,13 +153,6 @@ def speech_segments(samples) -> list[Segment]:  # noqa: ANN001
     return segments_from(probabilities(samples), round(len(samples) * 1000 / RATE))
 
 
-def speech_in(audio_path: Path) -> list[Segment]:
-    """Where speech is in an audio file (decoded to 16 kHz mono, as Whisper reads it)."""
-    from tessellate.ai import voice
-
-    return speech_segments(voice._decode_samples(audio_path, rate=RATE))
-
-
 def speech_share(segments: Sequence[Segment], total_ms: int) -> float:
     """The fraction of the clip that is speech, 0 to 1."""
     return min(1.0, sum(stop - start for start, stop in segments) / total_ms) if total_ms > 0 else 0.0

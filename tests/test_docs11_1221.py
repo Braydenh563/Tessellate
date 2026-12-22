@@ -38,7 +38,7 @@ def test_pictures_snap_select_and_wrap_1355_1543():
     assert "[0.25, 0.5, 0.75, 1]" in il
     em = _t("js/documents-embeds.js")
     assert "frame.tabIndex = 0" in em and '"ArrowDown"' in em
-    assert ".cm-md-image-frame:focus" in _t("css/library-lazy.css")
+    assert ".cm-md-image-frame:focus" in _t("css/image-edit-lazy.css")
 
 
 def test_find_in_selection_and_format_painter_1544():

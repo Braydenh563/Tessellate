@@ -31,12 +31,19 @@ function focusNoteRow(id) {
   });
 }
 
+//: One piece of a card's text, with the lines it was drawn from: with `noteText`, the text drawn, what its boxes are
+//: paired by when the card is whole (read-tasks.js).
+function notePiece(element, piece, from, to) {
+  piece.dataset.noteLines = `${from} ${to}`;
+  element.appendChild(piece);
+}
+
 // A note card's text: block constructs first, then the inline pass.
 // Not renderMarkdown: this pass keeps search-term highlighting. Block
 // constructs are handled here; the rest is inline, appended to `element`.
 function renderNoteText(element, text, terms, prose = (s) => s) {
   element.replaceChildren();
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = (element.noteText = String(text ?? "")).replace(/\r\n/g, "\n").split("\n");
   let buffer = [];
   const flush = () => {
     if (!buffer.length) return;
@@ -48,10 +55,10 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
   while (i < lines.length) {
     const line = lines[i];
 
-    const embedded = line.match(/^\s*!\[\[([^[\]]{1,120})\]\]\s*$/);
-    if (embedded) {
+    const embedded = wikiLinks.embed(line);
+    if (embedded !== undefined) {
       flush();
-      element.appendChild(mdEmbedElement(embedded[1].trim(), 0));
+      element.appendChild(mdEmbedElement(embedded, 0));
       i++;
       continue;
     }
@@ -63,7 +70,7 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     const columns = mdColumnsFrom(lines, i);
     if (columns) {
       flush();
-      element.appendChild(mdColumnsElement(columns.columns, (host, body) => renderNoteText(host, body, terms, prose)));
+      notePiece(element, mdColumnsElement(columns.columns, (host, body) => renderNoteText(host, body, terms, prose)), i, columns.end);
       i = columns.end;
       continue;
     }
@@ -76,7 +83,7 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
       const box = document.createElement("div");
       box.className = "entry-md-block";
       renderMarkdown(box, lines.slice(i, blockEnd).join("\n"));
-      element.appendChild(box);
+      notePiece(element, box, i, blockEnd);
       i = blockEnd;
       continue;
     }
@@ -128,14 +135,14 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
       const box = mdCalloutElement(quoted, 0);
       if (box) {
         flush();
-        element.appendChild(box);
+        notePiece(element, box, i, j);
         i = j;
         continue;
       }
       //: A plain quote draws as one (audit 1031 N26); its body goes back through this
       //: function, so nested quotes nest and search words stay marked.
       flush();
-      element.appendChild(mdQuoteElement(quoted, (host, body) => renderNoteText(host, body.join("\n"), terms, prose)));
+      notePiece(element, mdQuoteElement(quoted, (host, body) => renderNoteText(host, body.join("\n"), terms, prose)), i, j);
       i = j;
       continue;
     }
@@ -145,8 +152,8 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     //: document draw the same line as a box (`.md-task`, navigation.js).
     //: Inline, so the card stays one paragraph and its clamp and highlighting
     //: work as before; the line breaks either side stay in the text, and the
-    //: empty buffer entry is the break after it (`flush` joins with "\n").
-    const task = line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/);
+    //: empty buffer entry is the break after it (`flush` joins with "\n"). A numbered one keeps its number.
+    const task = line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/) || line.match(/^\s*\d+[.)]\s+\[([ xX])\]\s+(.*)$/);
     if (task) {
       flush();
       if (element.childNodes.length) element.append("\n");
@@ -161,15 +168,15 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
       //: before the sentence, and the words are the task with its markdown
       //: marks taken off, as the card draws them.
       box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ${task[2].replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`);
-      //: A disabled control says why (vibecheck, "muted disabled"): the card is
-      //: a preview, and a note's tasks are ticked on its own page. The words
+      //: A disabled control says why (vibecheck, "muted disabled"): a clamped card is
+      //: a preview, and a note's tasks are ticked where it is drawn whole (`noteRowGlance`). The words
       //: carry it, not the box: a disabled box swallows the tap (no click, an
       //: 18px dead spot in a card that opens on tap), so the box lets it fall
       //: through (`pointer-events: none`) and the tooltip cannot live on it.
       item.title = "Open the note to tick this off";
-      item.appendChild(box);
+      item.append(/^\s*(\d+[.)] )?/.exec(line)[1] || "", box);
       renderNoteInline(item, task[2], terms);
-      element.appendChild(item);
+      notePiece(element, item, i, i + 1);
       buffer.push("");
       i++;
       continue;
@@ -221,6 +228,10 @@ ensureMapChipsFor.landed = (generation) => {
 //: one-line brief ("Table, 3 columns") before it, drawn only by the row (`.entry-md-brief`, 01-forms-settings.css).
 function noteRowGlance(content, li, entry) {
   if (li) {
+    //: A note that can be changed from its card (one with a Bin swipe) and is drawn whole ticks where it stands.
+    if (li.dataset.swipeLeft && !selectMode && content.querySelector("input[type=checkbox]")) {
+      ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.card(content, entry));
+    }
     li.querySelector(".entry-row-thumb")?.remove();
     const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
     const files = entry.attachments || [];

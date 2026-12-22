@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
@@ -325,7 +326,7 @@ def _copies_what_was_read(arguments: dict, messages: list[dict], wrote: bool) ->
     content = str(arguments.get("content") or "")
     if _FENCE_TEXT.search(content):
         return True
-    first = content.strip().split("\n", 1)[0].strip()
+    first = first_line.of(content)
     if not wrote or len(first) < 20:
         return False
     return any(
@@ -736,6 +737,16 @@ def _prepare_turn(
     )
 
 
+@dataclass
+class OutsideSeen:
+    """What the finished steps of a run read from outside, handed to each step's turn. A step's answer is in the
+    next step's prompt, so a page read in step 1 speaks in step 2 too, where the turn used to start clean
+    (audit w-security-1222). `pages` are the addresses its searches returned, which later steps may open."""
+
+    outside: bool = False
+    pages: set[str] = field(default_factory=set)
+
+
 @dataclass(slots=True)
 class _TurnState:
     """The ledgers one turn carries from round to round.
@@ -808,6 +819,8 @@ class _TurnState:
     #: turn's searches returned (`agent_outbound.cleared_page`).
     named_hosts: set[str] = field(default_factory=set)
     result_pages: set[str] = field(default_factory=set)
+    #: What the whole run has read, when this turn is one step of it.
+    seen: OutsideSeen | None = None
     #: E66: the question, and the registry's card for every note an "all"
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
@@ -820,6 +833,12 @@ class _TurnState:
     #: L-chat-274: the registry's card for the sentence when it reads it exactly (worked out at the
     #: first write call; {} when it does not), and whether it has been parked.
     act_card: dict | None = None
+
+    def read_outside(self) -> None:
+        """Outside text is in the turn from here on, and in every later step of its run."""
+        self.outside = True
+        if self.seen is not None:
+            self.seen.outside = True
 
     def count_failure(self, tool_name: str) -> int:
         self.tool_failures[tool_name] = self.tool_failures.get(tool_name, 0) + 1
@@ -1081,12 +1100,15 @@ def unrun_act_events(session: Session, state: _TurnState, called_any: bool, answ
     answered with invented XML; "Remember that I prefer short answers" with "Understood"). When the
     sentence is an act the registry reads (the reader the no-model path uses) and no tool ran, the card
     waits for Confirm: a reply that claims a write is replaced ([answer_final, card]), any other reply
-    stays and the card follows it. [] otherwise."""
-    from tessellate.ai import act_registry
+    stays and the card follows it. A place to open ("start the screensaver") opens, with its own line. [] otherwise."""
+    from tessellate.ai import act_registry, place_acts
 
     if called_any or state.did_write or not state.asked or act_registry.proposer is None:
         return []
-    card = (act_registry.propose(session, state.asked, now) or {}).get("card")
+    planned = act_registry.propose(session, state.asked, now) or {}
+    card = planned.get("card")
+    if planned.get("navigate") and not card:
+        return [{"type": "answer_final", "text": planned["line"]}, place_acts.event(planned)]
     if not card:
         return []
     if unsupported_claims(answer, state.ran_writes | state.implied) or claims_a_write(answer):

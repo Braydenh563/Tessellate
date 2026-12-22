@@ -48,8 +48,7 @@ _VERBS_ON = (
     r"called|calls|call|rang|rings|ring|phoned|phone|texted|text|emailed|email|messaged|message|asked|ask|told|tell|met|"
     r"meet|meeting|thanked|thank|visited|visit|invited|invite|hugged|owe|owes|dear|hi|hey|hello|chase|remind|see"
 )
-#: What stands right before a person: a verb done to one, or a word that takes one.
-_BEFORE = re.compile(rf"\b(?:{_VERBS_ON}|saw|paid|lent|gave|with|from|for|to|by|and|about|at)\s+$", re.IGNORECASE)
+#: A verb done to a person, right before one.
 _BEFORE_SURE = re.compile(rf"\b(?:{_VERBS_ON})\s+$", re.IGNORECASE)
 #: What stands right after one: something only a person does.
 _AFTER = re.compile(

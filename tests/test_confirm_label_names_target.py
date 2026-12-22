@@ -4,6 +4,8 @@ model steered by a note's text could swap the target behind a yes."""
 
 from __future__ import annotations
 
+import pytest
+
 from tessellate.ai import tools
 from tessellate.ai.tools.tool_focus import needs_confirm
 from tessellate.ai.tools.tool_table import TOOLS
@@ -48,6 +50,8 @@ def _sample(name: str) -> tuple[dict, list[str]]:
         args["action"] = "rename"
     if name == "edit_goals":
         args["action"] = "tick"
+    if name == "edit_contacts":
+        args["action"] = "log"  # the last action is a nickname since a5ce0ce1a8, checked by name below
     if name == "tag_note":
         args.pop("note_ids", None)
     if name == "archive_note":
@@ -78,6 +82,12 @@ def test_every_confirm_label_names_its_target():
         if lost:
             missing.append(f"{name}: {label!r} lacks {lost}")
     assert not missing, "\n".join(missing)
+
+
+@pytest.mark.parametrize("action", ["nickname", "unnickname"])
+def test_a_nickname_card_names_the_person_and_the_name(action):
+    label = tools.confirm_label("edit_contacts", {"action": action, "contact": "Genevieve", "name": "Gen"})
+    assert "Genevieve" in label and "Gen”" in label, label
 
 
 def test_a_note_target_is_named_by_its_title(session):

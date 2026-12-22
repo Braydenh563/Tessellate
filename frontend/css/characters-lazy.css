@@ -529,7 +529,7 @@
   opacity: 0;
 }
 
-.nm-buddy-z i:nth-child(2) { font-size: var(--text-xs); }
+.nm-buddy-z i:nth-child(2) { font-size: var(--text-sm); }
 
 /* Its emotes (avatars.js, `nameMarkBuddyEmote`): by its head, hidden until
    one is played. */
@@ -2580,7 +2580,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 /* A prop's own motion holds still (INBOX 623): the bell's ring too. */
 /* The sky of the stars and the arms of tea and knitting hold their pose too, not a slowed loop. */
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy .nmp-skyline,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy:is(.nmb-act-tea, .nmb-act-knit) :is(.nmb-arm-l, .nmb-arm-r),
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy:is(.nmb-act-tea, .nmb-act-knit) .nmb-arm-l, :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy:is(.nmb-act-tea, .nmb-act-knit) .nmb-arm-r,
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy .nmp-bell { animation: none !important; }
 
 /* Its hands over its face, so drawn over its head (the figure keeps its
@@ -3136,7 +3136,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas .atl-juggle-arc { opacity: 0.45; stroke-dasharray: 0.8 1.6; }
 
-.nm-atlas .atl-juggle-star { fill: white; stroke: var(--atl-amber); stroke-width: 0.4; }
+.nm-atlas .atl-juggle-star { fill: white; }
 
 .nm-atlas .atl-prop-map { fill: var(--atl-navy); opacity: 0.92; }
 
@@ -4154,23 +4154,23 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas .atl-prop-note-head { fill: var(--ink); }
 
-.nm-atlas .atl-prop-moon { fill: var(--atl-gold); stroke: var(--atl-gold-line); stroke-width: 0.8; }
+.nm-atlas .atl-prop-moon { fill: var(--atl-gold); }
 
 .nm-atlas .atl-prop-moon-glow { fill: var(--atl-gold); opacity: 0.25; }
 
-.nm-atlas .atl-prop-lens { fill: var(--atl-hi); fill-opacity: 0.22; stroke: var(--atl-hi); stroke-width: 0.9; }
+.nm-atlas .atl-prop-lens { fill: var(--atl-hi); fill-opacity: 0.22; stroke-width: 0.9; }
 
-.nm-atlas .atl-prop-rim { fill: none; stroke: var(--atl-hi); stroke-width: 0.9; }
+.nm-atlas .atl-prop-rim { fill: none; stroke-width: 0.9; }
 
-.nm-atlas .atl-prop-bell { fill: var(--atl-gold); stroke: var(--atl-gold-line); stroke-width: 0.9; stroke-linejoin: round; }
+.nm-atlas .atl-prop-bell { fill: var(--atl-gold); }
 
 .nm-atlas .atl-prop-bell-dot { fill: var(--atl-gold-line); }
 
 .nm-atlas .atl-prop-string { fill: none; stroke: var(--atl-line); stroke-width: 0.8; }
 
-.nm-atlas .atl-prop-link { fill: none; stroke: var(--atl-md); stroke-width: 1.6; stroke-linecap: round; }
+.nm-atlas .atl-prop-link { fill: none; stroke-width: 1.6; stroke-linecap: round; }
 
-.nm-atlas .atl-prop-zap { fill: none; stroke: var(--atl-gold-line); stroke-width: 0.9; stroke-linecap: round; }
+.nm-atlas .atl-prop-zap { fill: none; stroke-width: 0.9; stroke-linecap: round; }
 
 /* **A prop reads against the body** (Brief 88 a, the owner: "sometimes
    when icons appear on atlas it is hard to see them or make them out").

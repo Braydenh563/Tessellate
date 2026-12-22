@@ -478,7 +478,7 @@
         const dd = document.createElement("dd");
         //: Each value finds its notes (`prop:key=value` in the filter box).
         for (const value of (values || []).filter(Boolean)) {
-          const shown = String(value).replace(/^\[\[|\]\]$/g, "");
+          const shown = wikiLinks.name(value);
           const find = chip(shown, "refs", (event) => {
             event.stopPropagation();
             filterNotesBy(propQuery(key, shown));

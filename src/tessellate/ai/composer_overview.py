@@ -267,7 +267,7 @@ def shared_names(views: list, skip: set[str], known: list | None = None, least: 
 #: and two lines together under this many.
 LINE_WORDS = 24
 PAIR_WORDS = 30
-_ENDS = lazy_compile(r"[.!?…:;\"”’)\]]\s*$")
+ENDS = lazy_compile(r"[.!?…:;\"”’)\]]\s*$")
 
 
 def _prose_line(units: list, stems: set[str]) -> list:
@@ -282,7 +282,7 @@ def _prose_line(units: list, stems: set[str]) -> list:
     after = prose[at + 1] if at + 1 < len(prose) else None
     if after is not None and len(pick.text.split()) + len(after.text.split()) <= PAIR_WORDS:
         return [pick, after]
-    if after is not None and not _ENDS.search(pick.text):
+    if after is not None and not ENDS.search(pick.text):
         return [after]
     return [pick]
 

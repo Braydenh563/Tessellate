@@ -10,14 +10,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise_reminders, reminder_detail
+from tessellate.ai.reminder_parser import PRIORITIES
+from tessellate.core import clock
 from tessellate.core.database import Document, Entry, Reminder
 from tessellate.entry.sync_facts import iso, when
-from tessellate.entry.sync_rows import Kind, naive
+from tessellate.entry.sync_rows import Kind
 from tessellate.entry.sync_segments import _find, note_sid
 
 _TIMES = ("due_at", "end_at", "deleted_at", "done_at")
 _COUNTS = {"alert_minutes": 43200, "repeat_day": 31}
-_PRIORITIES = ("low", "normal", "high")
 
 
 class Reminders(Kind):
@@ -50,7 +51,7 @@ class Reminders(Kind):
                 **{k: iso(getattr(row, k)) for k in _TIMES}}
 
     def values(self, line: dict) -> dict[str, Any]:
-        text, times = str(line.get("text") or "").strip()[:500], {k: naive(when(line.get(k))) for k in _TIMES}
+        text, times = str(line.get("text") or "").strip()[:500], {k: clock.naive_utc(when(line.get(k))) for k in _TIMES}
         if not text or times["due_at"] is None:
             raise ValueError("a reminder needs its words and its time")
         counts = {k: line.get(k) for k in _COUNTS}
@@ -58,7 +59,7 @@ class Reminders(Kind):
             "text": text, "description": str(line.get("description") or "")[:2000],
             "location": str(line.get("location") or "")[:200], "people": json.dumps(reminder_detail.as_list(line.get("people") or [])),
             "kind": "event" if line.get("kind") == "event" else "reminder",
-            "priority": line["priority"] if line.get("priority") in _PRIORITIES else "normal",
+            "priority": line["priority"] if line.get("priority") in PRIORITIES else "normal",
             "importance": reminder_detail.importance_of(line.get("importance")),
             "recurring": recognise_reminders.kept_repeat(str(line.get("recurring") or "none")),
             **{k: n if type(n) is int and 0 < n <= _COUNTS[k] else None for k, n in counts.items()},

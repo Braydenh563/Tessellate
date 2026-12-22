@@ -56,7 +56,11 @@
   //: "kind:id" as a card writes it, or null.
   function objParseKey(text) {
     const at = String(text || "").indexOf(":");
-    return at < 1 ? null : { kind: text.slice(0, at), id: text.slice(at + 1) };
+    if (at < 1) return null;
+    //: A Library card's key names the table its id is in (`libraryKeyOf`): `image:media:6`, `file:media:5`.
+    const [, kind, table, id] = /^(image|file):(media|attachment):(.+)$/.exec(text) || [];
+    if (table) return { kind: table === "attachment" ? "file" : kind === "image" ? "image" : "upload", id };
+    return { kind: text.slice(0, at), id: text.slice(at + 1) };
   }
 
   function objNoteTitle(id) {

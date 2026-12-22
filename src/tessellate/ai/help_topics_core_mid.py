@@ -79,7 +79,7 @@ MID_TOPICS: list[dict] = [
             "comes back after you unlock. "
             "Words you typed and had not saved are sealed with your password when it locks, "
             "emptied from the page, and put back after you unlock; Where you left off, in the "
-            "toast that follows and in the Ctrl+K palette, lists each box that holds them and jumps to it. "
+            "toast that follows and in the {keys:palette} palette, lists each box that holds them and jumps to it. "
             "To make a note private, open its ... menu and press Make private; Make readable undoes it. "
             "Private notes are encrypted with that password and are never sent "
             "to the AI, so a private note's menu has no Tag and file, Improve writing or title acts. Private documents too; "
@@ -118,7 +118,7 @@ MID_TOPICS: list[dict] = [
             "search chats",
         ),
         "body": (
-            "Find anything (Ctrl+P, or the search box on the dashboard) looks "
+            "Find anything ({keys:findAnything|its row in the command palette}, or the search box on the dashboard) looks "
             "through notes, documents, boards, mind maps, files, links, reminders, "
             "chats and recordings (by title and by what was said) at once, by your words and by meaning; each result wears "
             "its kind, and the chips narrow it to one. Operators: tag:work, "
@@ -242,7 +242,7 @@ MID_TOPICS: list[dict] = [
             "Atlas guide's conversation and the suggestions you dismissed, each with "
             "an Undo for ten seconds. Under the dismissed suggestions, Review them "
             "one by one lists each with its own Restore, which offers just that one again. Every setting you change, here or from a switch in the dock, is undoable too, from "
-            "the toast, Ctrl+Z and Recent changes in the same section (the last twenty)."
+            "the toast, {keys:undo} and Recent changes in the same section (the last twenty)."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -464,7 +464,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About says which version you have and has the Check for updates button, with the build and when it started, the address and port "
-            "the app runs at, and whether the data folder is writable, as a grid of facts; Copy details puts them on the clipboard for a bug report. When a check finds one, a bar appears at the top with an "
+            "the app runs at, and where the data folder is, as a grid of facts; Copy details puts them on the clipboard for a bug report. When a check finds one, a bar appears at the top with an "
             "Update button and a close; the Windows app installs it when you "
             "press Update, and nothing installs before that. Closing the bar "
             "hides it for that version, and Show the update bar turns it off. "
@@ -552,7 +552,7 @@ MID_TOPICS: list[dict] = [
             "panel, hover notes, colour swatches, indent guides and self-closing "
             "brackets. Completions and snippets open as you type "
             "(the Code completions topic). HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type ! or ul>li*3 "
-            "and press Enter or Tab; the command palette (Ctrl+K) has Emmet "
+            "and press Enter or Tab; the command palette ({keys:palette}) has Emmet "
             "wrap and balance inward or outward. Keys: Shift+Alt+F formats or trims, "
             "Ctrl+/ toggles a line comment, Shift+Alt+A a block comment, Alt+Z "
             "wraps long lines, Ctrl+G goes to a line, "

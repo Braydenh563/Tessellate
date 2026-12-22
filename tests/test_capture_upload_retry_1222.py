@@ -21,11 +21,13 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 STUBS = """
 let captureStagedImages = [], captureStagedFiles = [], refuse = new Set(), loads = 0;
 const sent = [], notices = [], drawn = [];
-class FormData { append(k, file) { this.file = file; } }
+class FormData { append(k, value) { this[k] = value; } }
 const authHeaders = () => ({}), lazyScript = async () => {};
 const toast = (m) => notices.push({ m }), toastAction = (m, label, run) => notices.push({ m, label, run });
 const renderCaptureFiles = () => drawn.push(captureStagedFiles.length), refreshEntries = async () => { loads += 1; };
-const apiJson = async (path, { body }) => { sent.push(body.file.name); return { url: "/media/" + sent.length }; };
+const prefsCache = { new_notes_private: false }, stagedImageUrl = (key) => "staged:" + key, createNoteSafely = {};
+const heldFilesKeep = (slot, file, send) => send(), privately = [];
+const apiJson = async (path, { body }) => { sent.push(body.file.name); privately.push(body.private || ""); return { url: "/media/" + sent.length }; };
 const api = { upload: async (path, form) => { if (refuse.has(form.file.name)) throw new Error("Disk full"); sent.push(path + " " + form.file.name); } };
 """
 
@@ -42,11 +44,27 @@ def test_a_second_press_of_save_sends_the_picture_once():
     got = _node(
         """
   captureStagedImages = [{ key: "a", file: { name: "pic.png" } }];
-  const first = await commitCaptureImages(), second = await commitCaptureImages();
+  const words = "![pic.png](staged:a)", first = await commitCaptureImages(words), second = await commitCaptureImages(words);
   console.log(JSON.stringify([sent, first, second]));
 """
     )
     assert got == [["pic.png"], {"a": "/media/1"}, {"a": "/media/1"}]
+
+
+def test_a_private_note_seals_its_picture_even_one_already_sent_readable():
+    """L-general-3340: Private pressed after a refused save sends the picture again, sealed; a picture no longer in
+    the words is not sent at all, and one whose bytes are not here stops the save instead of leaving a dead address."""
+    got = _node(
+        """
+  captureStagedImages = [{ key: "a", file: { name: "a.png" } }, { key: "b", file: { name: "b.png" } }];
+  const words = "![a.png](staged:a)";
+  await commitCaptureImages(words, {}); await commitCaptureImages(words, { private: true }); await commitCaptureImages(words, { private: true });
+  let refused = ""; try { await commitCaptureImages("![c.png](staged:c)", {}); } catch (error) { refused = error.message; }
+  console.log(JSON.stringify([sent, privately, refused]));
+"""
+    )
+    assert got[:2] == [["a.png", "a.png"], ["", "true"]]
+    assert "c.png" in got[2]
 
 
 def test_a_refused_file_can_be_sent_again_to_the_same_note():

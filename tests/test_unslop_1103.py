@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests._css_paths import FORMER_10, sheets
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_DIR = ROOT / "frontend" / "css"
@@ -82,7 +83,7 @@ def test_6_dock_search_is_the_docks_control_height():
     """The search was 32 (`--control-h-lg`) in a bar of 28s; DESIGN says 28."""
     body = _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dock .dock-search")
     assert "height: max(var(--control-h), var(--target-min))" in body
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "(32px, 44 under touch; refresh" not in design
 
 
@@ -204,7 +205,8 @@ def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
     assert "Hide first steps" in topic["body"] and "Hide Get started" not in topic["body"]
     # The longer title takes two lines beside the buttons on a phone; the count joins the bar below it.
     phone = _css("first-run-lazy.css")
-    phone = phone[phone.index("max-width: 599.98px") :]
+    #: By the card's own width since 2026-12-22: the same two lines beside Quick capture at 1024.
+    phone = phone[phone.index("@container first-steps (max-width: 599.98px)") :]
     assert "grid-area: title" in phone and "grid-area: count" in phone and "grid-area: bar" in phone
 
 
@@ -223,7 +225,7 @@ def test_17_the_empty_chat_sidebar_is_the_empty_state_recipe():
     body = js[helper : js.index("\n}\n", helper)]
     for part in ('icon.className = "empty-icon"', 'setLabel(icon, "ph:chats")', 'title.className = "empty-title"', 'start.dataset.emptyAction = "new-chat"', '"ph:plus New chat"'):
         assert part in body, part
-    assert 'action === "new-chat"' in frontend_text("navigation.js")
+    assert '"new-chat": () => {' in frontend_text("navigation.js")
 
 
 def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():

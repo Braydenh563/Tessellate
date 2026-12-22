@@ -39,7 +39,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry
+from tessellate.core.database import Entry, UNCATEGORISED
 from tessellate.repo import categories as categories_repo
 from tessellate.core.deps import get_session
 from tessellate.core.sentence_end import SENTENCE_END
@@ -65,7 +65,6 @@ MAX_CROSS_LINKS = 60
 #: wide, so 300 leaves the branch its run) and a row per leaf (56 tall).
 LAYOUT_COL = 300.0
 LAYOUT_ROW = 84.0
-UNCATEGORISED = "Uncategorised"
 
 
 def _key_category(info: dict, note_id: int) -> str:

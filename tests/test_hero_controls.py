@@ -135,7 +135,7 @@ def test_a_refused_change_goes_back_to_what_is_stored_not_to_the_change_before_i
     script = f"""
 let prefsCache = {{ dashboard_hero: {{}} }}; let answers = []; const said = []; const undo = [];
 const lookNow = () => prefsCache.dashboard_hero;
-const dress = () => {{}}; const syncPanel = dress; const toast = (words) => said.push(words);
+const dress = () => {{}}; const syncPanel = dress; const toast = (words) => said.push(words); toast.over = dress;
 const pushRequestUndo = (name, url, verb, before, after) => undo.push([before.dashboard_hero, after.dashboard_hero]);
 const apiJson = () => new Promise((done, no) => setTimeout(() => (answers.shift() ? done({{}}) : no(new Error("500"))), 1));
 {writes}

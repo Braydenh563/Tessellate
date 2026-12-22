@@ -39,7 +39,10 @@ def test_the_welcome_fact_is_whole_or_not_drawn():
 
 def test_an_expired_offer_has_no_dead_buttons():
     js = frontend_text("ask-compose.js")
-    assert 'if (event.state === "expired") return void (row.remove(), holder.appendChild(card));' in js
+    ask = js.split("const ask = () => {", 1)[1]
+    assert 'if (event.state === "expired") return void row.remove();' in ask
+    #: 43f4d707a0 puts every card in the page in one place after `ask()`, so the card still shows, without the row.
+    assert ask.index("else ask();") < ask.index("if (card.childElementCount) holder.appendChild(card);")
 
 
 def test_send_is_the_one_filled_button():

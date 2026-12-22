@@ -271,7 +271,7 @@ select optgroup {
   /* The shadowed bottom rim, the other half of a pane with thickness. Much
      weaker than the highlight on purpose: a rim light comes from somewhere,
      and two edges of equal strength read as a border instead. */
-  --glass-underline: rgba(31, 36, 48, 0.07);
+  --glass-underline: color-mix(in srgb, var(--ink) 7%, transparent);
   --modal-bg: rgba(252, 253, 255, 0.96);
   /* Fully opaque (alpha 1, not 0.96), for a floating surface read over dense
      text, not just glanced at. Verified by sampling raw screenshot pixels,
@@ -381,13 +381,13 @@ select optgroup {
      mode: the tonal tier of the button ramp (DESIGN.md) carries a button on
      its fill alone, and the fill went up a step (0.11→0.12 light,
      0.14→0.16 dark) to pay for the edge it no longer draws. */
-  --ghost-btn-bg: rgba(31, 36, 48, 0.12);
-  --ghost-btn-bg-hover: rgba(31, 36, 48, 0.18);
+  --ghost-btn-bg: color-mix(in srgb, var(--ink) 12%, transparent);
+  --ghost-btn-bg-hover: color-mix(in srgb, var(--ink) 18%, transparent);
   /* A hovered row (a settings switch row, a radio option): "you are
      pointing at this", lighter than a pressed button, because a row
      carries muted hint text and the pressed tone (0.18) put that hint at
      3.85:1 (rowhover.js). At 0.07 the hint holds 4.5:1 on the grey well. */
-  --row-hover-bg: rgba(31, 36, 48, 0.07);
+  --row-hover-bg: color-mix(in srgb, var(--ink) 7%, transparent);
   /* **The quiet button's edge is the whole of its affordance, so it is
      measured, not tasted** (the owner, 2026-09-27, five screenshots of "grey,
      bordered, raised boxes": redesign the default buttons to the Documents
@@ -396,7 +396,7 @@ select optgroup {
      "press me" is this hairline, so it clears WCAG 1.4.11's 3:1 against the
      ground it stands on: 3.2:1 on a light card, 3.0:1 on the grey well of a
      settings group or the reminder form (btnshots.js). */
-  --ghost-btn-border: rgba(31, 36, 48, 0.52);
+  --ghost-btn-border: color-mix(in srgb, var(--ink) 52%, transparent);
   /* **The edge of anything you aim at, at 3:1** (WCAG 1.4.11; INBOX 464, "there
      is still some colour contrast issues"; scratchpad/ui-sweeps/contrastui.js).
      One name for the quiet button's measured hairline, so a text field, a
@@ -418,7 +418,7 @@ select optgroup {
      box read as a second input of the same height. The tint says "control"
      where the field says "type here", without turning grey or filled. */
   --btn-quiet-bg: color-mix(in srgb, var(--accent) 8%, rgba(255, 255, 255, 0.8));
-  --ghost-btn-border-hover: rgba(31, 36, 48, 0.68);
+  --ghost-btn-border-hover: color-mix(in srgb, var(--ink) 68%, transparent);
   /* A select's chevron: a stroked "v" in the muted ink, as an image because
      a select has no pseudo-elements to draw one in. */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%235b6472' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -433,7 +433,7 @@ select optgroup {
      in black, a track raised in white). 0.10 is the light `--border`'s
      weight: one step deeper than every light palette's chip tint (0.05 to
      0.08), still a tint and not an edge. */
-  --field-inset: rgba(31, 36, 48, 0.1);
+  --field-inset: color-mix(in srgb, var(--ink) 10%, transparent);
   /* ============ SURFACE TIERS, and the border budget ========================
      Three depths, and a rule about which of them may draw a line. Measured
      before this existed (Settings, Tools it can use): the modal drew a
@@ -452,15 +452,17 @@ select optgroup {
      --surface-3  a row inside a group, or a hover: one step deeper.
      --divider    the line *between* two rows in a list, lighter than
                   --border -- a separator, not an edge. */
-  --surface-2: rgba(31, 36, 48, 0.04);
-  --surface-3: rgba(31, 36, 48, 0.08);
-  --divider: rgba(31, 36, 48, 0.08);
+  --surface-2: color-mix(in srgb, var(--ink) 4%, transparent);
+  --surface-3: color-mix(in srgb, var(--ink) 8%, transparent);
+  --divider: color-mix(in srgb, var(--ink) 8%, transparent);
+  /* The one bar beside quoted words: neutral, so the accent stays for what acts. */
+  --quote-bar: 3px solid color-mix(in srgb, var(--muted) 70%, transparent);
   /* The specular top edge that reads as light catching the lip of a glass
      panel. Kept low in the light theme for the reason the sheen gradient
      below already records: white on near-white adds nothing. */
   /* User-tunable in Settings, Appearance (set inline on <html> by JS). */
   /* --- the type scale (§35L) ------------------------------------------------
-     Ten steps, extracted the same way the spacing scale was. This file had
+     Nine steps, extracted the same way the spacing scale was. This file had
      thirty-seven distinct font sizes, nine of them between 0.74rem and
      0.85rem: text that is *almost* the same size in adjacent components is
      precisely the texture the report called "a bunch of ai generated slop
@@ -468,10 +470,8 @@ select optgroup {
      means anything.
      Snapping moved nothing by more than 0.05rem, except 1.6→1.7rem. Sizes
      above 2.2rem are single hero elements and are left alone. */
-  --text-xs: 0.75rem;
-  /* badges, counters */
+  /* facts, counts, badges, group labels */
   --text-sm: 0.75rem;
-  /* dense metadata */
   --text-base: 0.8rem;
   /* secondary UI text */
   --text-md: 0.85rem;
@@ -487,6 +487,10 @@ select optgroup {
      and its clock, the only users, were the largest type in the app and the
      first "demo" tell the owner named. Still a full step over --text-h2. */
   --text-display: 2.2rem;
+  /* A group label's case and tracking: capitals in Classic and its colour looks, sentence case in the default look
+     (its rule is above the dark palette). A rule reads these; none writes `uppercase` itself. */
+  --label-case: uppercase;
+  --label-track: 0.04em;
   /* How tall the scrolling page area is, the viewport minus the top bar.
      Sidebars need this as a *definite* length: they are sticky, and a sticky
      box only scrolls internally if it has a height that does not depend on its
@@ -519,6 +523,9 @@ select optgroup {
      literal in one rule and a guess in the other, the two drifted apart by
      exactly this much, which is the reported misalignment. */
   --sidebar-toggle-inset: 0.5rem;
+  /* Its top, and the head row's: half the difference between this square and a
+     dock's controls higher, so a panel's title is level with the page's. */
+  --sidebar-toggle-top: calc(var(--sidebar-toggle-inset) - (max(var(--sidebar-toggle-size), var(--target-min)) - max(var(--control-h-dense), var(--target-min))) / 2);
   /* The lane a heading row keeps clear on its right for the collapse toggle.
      It was toggle + 1rem + a gap, which over-reserved: the toggle overhangs
      the card's content box by only a few pixels, so the extra 1rem left the
@@ -822,11 +829,7 @@ select optgroup {
      accent glow under a filled primary: the drop shadows that repeat, so a
      fourth hand-written one fails `test_a_drop_shadow_is_an_elevation_token`. */
   --shadow-hair: 0 1px 2px rgba(0, 0, 0, 0.14);
-  --shadow-hair-md: 0 1px 2px rgba(0, 0, 0, 0.18);
-  --shadow-hair-lg: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-accent-glow: 0 2px 10px color-mix(in srgb, var(--accent) 25%, transparent);
-  --shadow-spot-glow: 0 0 var(--space-4) color-mix(in srgb, var(--accent) 35%, transparent);
-  --shadow-hair-up: -1px -1px 2px rgb(0 0 0 / 0.12);
   /* Layers (docs/DESIGN.md, Layers). One scale, declared only here: a component
      reads `var(--layer-*)` or `calc(var(--layer-*) +/- 1|2)`, never a number above 2.
      Stage B1 folded the root stacking context's old values (30 up to 1042) onto
@@ -945,8 +948,12 @@ select,
   border-style: var(--border-style) !important;
 }
 @layer tokens {
-/* Dark palette. CSS has no variables-for-variables, so the block
-   appears twice: once for the manual toggle, once for the OS default. */
+/* The default look's group labels are sentence case. Here and not in its palette, whose colours are pinned. */
+:root[data-palette="utilitarian"] {
+  --label-case: none;
+  --label-track: 0;
+}
+/* Dark palette. */
 :root[data-mode="dark"] {
   --page: linear-gradient(135deg, #0e1017 0%, #171a26 45%, #0f1720 100%);
   --blob-a: rgba(123, 144, 247, 0.24);
@@ -1022,80 +1029,21 @@ select,
   --surface-3: rgba(255, 255, 255, 0.09);
   --divider: rgba(255, 255, 255, 0.08);
 }
+/* Before a script has said which mode it is (origin-bridge.html, which loads none): the splash's own colours in the
+   system's dark. Every other page sets data-mode in theme-boot.js, so this list stays short. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-mode]) {
     color-scheme: dark;
     --page: linear-gradient(135deg, #0e1017 0%, #171a26 45%, #0f1720 100%);
     --blob-a: rgba(123, 144, 247, 0.24);
-    --scrim: rgba(5, 7, 14, 0.60);
     --blob-b: rgba(88, 235, 245, 0.13);
-    --card: color-mix(in srgb, rgba(29, 33, 46, 0.55) calc(var(--glass-opacity) * 100%), transparent);
-    --inner: color-mix(in srgb, rgba(255, 255, 255, 0.05) calc(var(--glass-opacity) * 100%), transparent);
-    --input-bg: color-mix(in srgb, rgba(14, 16, 23, 0.55) calc(var(--glass-opacity) * 100%), transparent);
-    --glass-border: rgba(255, 255, 255, 0.10);
-    --glass-highlight: rgba(255, 255, 255, 0.11);
-    --glass-underline: rgba(0, 0, 0, 0.28);
-    --glass-edge: rgba(255, 255, 255, 0.05);
-    --glass-filter: blur(var(--glass-blur)) saturate(140%);
-    /* **Dark's shadows answer the same slider light's do, and there are three
-       of them, not two.** Reported as "glass looks better on light mode and not
-       dark but idk if thats an actual thing or if the values are different".
-       Measured (`scratchpad/ui-sweeps/shadowpref.js`), and two of the values
-       really are different in ways nothing intended:
-         - `--shadow-sm` had **no dark value at all**. It is declared once, in
-           the alias block, as `rgba(31, 38, 135, ...)`, a blue-violet ink that
-           reads on white paper and is invisible on a #0e1017 page, so the whole
-           small-raised tier (buttons, chips, selects, the toolbar strips) lost
-           its depth in dark while `--shadow-md` and `--shadow-lg` kept theirs.
-         - The Appearance shadow-strength slider moved nothing in dark. Measured
-           at 5% and at 40%: light's `--shadow-md` went 0.05 to 0.4 and its
-           `--shadow-lg` with it; dark's were byte-identical at both settings,
-           because these were literals rather than multiples of the token the
-           slider writes.
-       The literals are kept exactly, as multiples of `--shadow-intensity` that
-       land on them at its 5% default (7x, 8.4x, 11x), so nothing about the
-       default look changes and the control now reaches both modes. The inks
-       stay black rather than being mirrored from light: an alpha over a dark
-       ground and an alpha over a light one are not comparable numbers, which is
-       the reasoning already written out for the rim in 10-responsive.css. */
-    --glass-shadow:
-      0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--shadow-low) + 0.55 * var(--shadow-t))),
-      0 12px 32px rgba(0, 0, 0, calc(0.42 * var(--shadow-low) + 0.48 * var(--shadow-t)));
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, calc(0.35 * var(--shadow-low) + 0.55 * var(--shadow-t)));
-    /* Same fix as the light value above: color-mix so --glass-sheen-strength (unwired here before) actually scales it. */
-    --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.075) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
-    --shadow-lg: 0 20px 48px rgba(0, 0, 0, calc(0.55 * var(--shadow-low) + 0.35 * var(--shadow-t)));
-    --modal-bg: rgba(24, 27, 37, 0.97);
-    --modal-bg-opaque: rgb(24, 27, 37);
-    --wb-fill-strength: 32%;
     --ink: #e7e9ee;
     --muted: #a8b0bd;
     --accent: #8b9df8;
     --accent-soft: rgba(123, 144, 247, 0.20);
-    /* The third copy, for the OS-default dark path, CSS has no
-       variables-for-variables, which is why this block exists at all. */
-    --syntax-keyword: #c4a5ff;
     --warn: #fbbf24;
-    --warn-soft: rgba(251, 191, 36, 0.16);
-    --ok: #4ade80;
-    --ok-soft: rgba(74, 222, 128, 0.15);
-    --error: #fa8585;
-    --on-error: #2a0b0b;
-    --error-soft: rgba(248, 113, 113, 0.16);
     --border: rgba(255, 255, 255, 0.10);
-    --chip-bg: rgba(255, 255, 255, 0.08);
-    --ghost-btn-bg: rgba(255, 255, 255, 0.16);
-    --ghost-btn-border: rgba(255, 255, 255, 0.4);
-    --control-edge: rgba(255, 255, 255, 0.4);
-    --btn-quiet-bg: color-mix(in srgb, var(--accent) 6%, rgba(255, 255, 255, 0.045));
-    --ghost-btn-bg-hover: rgba(255, 255, 255, 0.24);
-    --row-hover-bg: rgba(255, 255, 255, 0.08);
-    --ghost-btn-border-hover: rgba(255, 255, 255, 0.56);
-    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%239aa1ad' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --field-inset: rgba(0, 0, 0, 0.28);
-    --surface-2: rgba(255, 255, 255, 0.045);
     --surface-3: rgba(255, 255, 255, 0.09);
-    --divider: rgba(255, 255, 255, 0.08);
   }
 }
 }
@@ -1107,6 +1055,8 @@ select,
    between the gradient and the app content (Wave J). */
 html {
   min-height: 100%;
+  /* Inherited: every native radio, checkbox, slider and bar draws in the accent, never the browser's blue. */
+  accent-color: var(--accent);
   /* Pre-paint fallback for the WebView shell (pywebview/WebView2): before
      CSS variables resolve and before the gradient layers paint, the canvas
      is whatever `background-color` says. Without this it is transparent,
@@ -1687,7 +1637,7 @@ button.scroll-row-arrow[hidden] {
 }
 .ai-status-dot {
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   display: block;
   text-align: center;
@@ -1789,7 +1739,7 @@ button.scroll-row-arrow[hidden] {
   color: var(--muted);
   /* The embedding error is a real multi-line message. */
   white-space: pre-line;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 /* --- optional extras (Settings) ---------------------------------------------- */
 .extras-list {
@@ -2121,7 +2071,7 @@ p.status {
 }
 
 .library-chip-count {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   /* Quieter than the chip's name by colour, not opacity: at 0.75 over the
      chip it read 3.21:1 in light (axe, WCAG 1.4.3, INBOX 433). An active
@@ -2282,7 +2232,7 @@ p.status {
   font-size: var(--text-sm);
 }
 .text-xs {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 #status-bar {
   /* One height for the strip and everything in it, DESIGN.md's control-height
@@ -2510,9 +2460,9 @@ p.status {
   padding: 0 var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-family: var(--mono, ui-monospace, monospace);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 /* In the bar the dot is one item among several rather than the only round
    thing in a row of squares, so it comes down to the strip's own height. */
@@ -3236,19 +3186,67 @@ summary.small.icon-button {
    The highest layer in the app on purpose (lock + 1): it only exists for
    the few hundred ms before initAuth() resolves, before any dialog, menu or
    toast could plausibly be open. */
+/* The opening's ground and words (src/tessellate/core/opening.py): one hue at
+   a fixed lightness, so the launcher's splash, the desktop loading window,
+   this splash and the lock screen are one neutral ground; the accent is only the bar and the button. The
+   numbers are `RECIPE` there and tests/test_opening.py holds the two equal.
+   `--opening-hue` is the accent; the default look, which is grey, wears the
+   mark's own indigo (05-sidebars-themes.css). The page's own tokens are set
+   again here rather than new ones added, so what stands on the ground reads
+   it without knowing; a browser without relative colours keeps the page's. */
+@layer tokens {
+  :root {
+    --opening-hue: var(--accent);
+  }
+}
+.boot-splash,
+#lock-overlay:not([data-mode="prompt"]) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  /* The notebook's own two soft lights, in the looks that have them (the quiet one's are clear). */
+  background:
+    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
+    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
+    var(--page);
+  color: var(--ink);
+}
+@supports (color: light-dark(oklch(from red 0.5 min(c, 0.1) h), red)) {
+  .boot-splash,
+  #lock-overlay:not([data-mode="prompt"]) {
+    --page: light-dark(oklch(from var(--opening-hue) 0.965 min(c, 0.002) h), oklch(from var(--opening-hue) 0.22 min(c, 0.002) h));
+    --ink: light-dark(oklch(from var(--opening-hue) 0.25 min(c, 0.01) h), oklch(from var(--opening-hue) 0.965 min(c, 0.005) h));
+    --muted: light-dark(oklch(from var(--opening-hue) 0.44 min(c, 0.015) h), oklch(from var(--opening-hue) 0.8 min(c, 0.01) h));
+    --card: light-dark(oklch(from var(--opening-hue) 0.99 min(c, 0.001) h), oklch(from var(--opening-hue) 0.262 min(c, 0.002) h));
+    --input-bg: color-mix(in oklab, var(--page), light-dark(white, black) 40%);
+  }
+  .boot-splash {
+    --surface-3: light-dark(oklch(from var(--opening-hue) 0.86 min(c, 0.008) h), oklch(from var(--opening-hue) 0.4 min(c, 0.01) h));
+    --accent: light-dark(oklch(from var(--opening-hue) 0.5 min(c, 0.17) h), oklch(from var(--opening-hue) 0.76 min(c, 0.13) h));
+  }
+  :root[data-contrast="on"] .boot-splash,
+  :root[data-contrast="on"] #lock-overlay:not([data-mode="prompt"]) {
+    --muted: var(--ink);
+  }
+}
+/* The mark's top edge stands 196px over the middle of the window, where the
+   splash and the loading window draw it; the space above gives way first when
+   what follows is tall. The lock screen keeps the same line. */
+.boot-splash::before,
+#lock-overlay:not([data-mode="prompt"])::before {
+  content: "";
+  flex: 0 1 calc(50% - 196px);
+  min-height: var(--space-4);
+}
 .boot-splash {
   position: fixed;
   inset: 0;
   z-index: calc(var(--layer-lock) + 1);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  background:
-    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
-    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
-    var(--page);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  text-align: center;
   /* Opacity, not display:none, so the fade in hideBootSplash() (app.js) has
      something to transition: the element is removed from the DOM entirely
      once that transition ends, so nothing sits behind it accepting clicks
@@ -3262,28 +3260,32 @@ summary.small.icon-button {
   opacity: 0;
   pointer-events: none;
 }
-/* Desktop hand-off (theme-boot.js): no second splash. boot-guard.js drops the flag on a failure. */
-[data-boot] .boot-splash > * {
+.boot-splash-mark {
+  flex: none;
+  width: 64px;
+  height: 70px; /* 64 and the 6 under it, in one: a gap here would follow the density */
+  object-fit: contain;
+  object-position: top;
+}
+.boot-splash-name {
+  color: var(--ink);
+  font-size: var(--text-h1);
+  font-weight: 600;
+  line-height: 34px;
+}
+/* The tagline's line, and the line over the bar the page has nothing to say on. */
+.boot-splash-name + span {
+  height: 62px;
+}
+/* Desktop hand-off (theme-boot.js): the loading window has just filled this
+   same bar in this same place, so it stays full and says nothing new.
+   boot-guard.js drops the flag on a failure. */
+[data-boot] .boot-splash-tip {
   visibility: hidden;
 }
-.boot-splash-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-h3);
-  font-weight: 600;
-  color: var(--ink);
-}
-.boot-splash-mark img {
-  width: 40px;
-  height: 40px;
-}
-/* Reuses .typing-dots (01-forms-settings.css) rather than a second spinner
-   component: same visual language the chat/dashboard "thinking" states
-   already use, so the very first thing a user sees matches the last. */
-.boot-splash-dots span {
-  background: var(--muted);
+[data-boot] .boot-splash-progress-fill {
+  animation: none;
+  transform: none;
 }
 /* Reported: the splash "doesn't actually progress", it never had a real
    progress bar, only the dots above. `/auth/status` is one round trip, so
@@ -3293,28 +3295,15 @@ summary.small.icon-button {
    the real request actually resolves, so it never finishes before the
    work it represents does, on a fast connection or a slow one. */
 .boot-splash-progress {
-  width: 11rem;
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
+  flex: none;
+  width: min(440px, 100vw - 48px);
+  height: 4px;
   background: var(--surface-3);
   overflow: hidden;
 }
-/* Full width, scaled down, rather than a growing width (INBOX 308, the
-   owner: animations should be "done the cheapest they can be"). A width
-   animation lays out on every frame of the 2.4s crawl; measured on this
-   bar with scratchpad/ui-sweeps/animcost.js, 121 layouts against a control
-   floor of 3. `transform` is composited, so the same crawl costs none.
-   Two things the conversion has to get right, both of them here:
-   - The rounded ends belong to the track above, not to this element: a
-     scaled box scales its own border-radius into an ellipse. The track is
-     `overflow: hidden` with the pill radius, so it clips this fill's left
-     end round for free. What that costs is the 2.4px rounding the leading
-     edge used to carry (999px clamped to half of a 0.3rem bar); a squared
-     leading edge inside a rounded track is what a progress bar normally
-     looks like, and it is the right side of the trade against a radius
-     that visibly distorts as the bar moves.
-   - The track keeps the geometry: 11rem wide and 0.3rem tall, painted, so
-     scaling this fill cannot change the size of the thing on screen. */
+/* Full width, scaled down, rather than a growing width (INBOX 308): a width
+   animation lays out on every frame of the crawl (121 layouts against a floor
+   of 3, scratchpad/ui-sweeps/animcost.js); `transform` is composited. */
 .boot-splash-progress-fill {
   height: 100%;
   background: var(--accent);
@@ -3332,9 +3321,6 @@ summary.small.icon-button {
   animation: none;
   transform: scaleX(1);
 }
-:where(:root[data-motion="reduced"]) .boot-splash-dots span {
-  animation: none;
-}
 :where(:root[data-motion="reduced"]) .boot-splash {
   transition: none;
 }
@@ -3349,20 +3335,20 @@ summary.small.icon-button {
 .boot-splash-tip {
   max-width: 24rem;
   margin: var(--space-5) var(--space-6) 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  text-align: center;
 }
 /* The splash's own failure line. Only ever created by the watchdog in
    index.html: a boot that works removes the splash before this can exist. */
+.boot-splash[data-failed] .boot-splash-progress,
+.boot-splash[data-failed] .boot-splash-tip {
+  display: none;
+}
+
 .boot-splash-error {
   max-width: 28rem;
   margin: var(--space-6) var(--space-6) 0;
-  color: var(--warn);
+  color: var(--ink);
   font-size: var(--text-md);
   line-height: 1.5;
-  text-align: center;
 }
 /* The way out. Styled by hand rather than with the app's own button classes:
    this may be on screen because a stylesheet or a script never arrived, so it
@@ -3370,17 +3356,17 @@ summary.small.icon-button {
 .boot-splash-reload {
   margin-top: var(--space-4);
   padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--border);
+  border: 1px solid var(--muted);
   border-radius: var(--radius-md);
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: none;
+  color: var(--ink);
   font: inherit;
   font-size: var(--text-md);
   cursor: pointer;
 }
 .boot-splash-reload:hover,
 .boot-splash-reload:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ink);
 }
 /* --- one ⋯ button, everywhere (INBOX 722) ---------------------------------------
    This block used to give the Library's tiles, cards and lines an opaque chip

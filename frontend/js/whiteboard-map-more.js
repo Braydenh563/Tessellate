@@ -242,8 +242,8 @@
         undo.type = "button";
         undo.className = "ghost small";
         undo.textContent = "Undo";
-        undo.title = "Undo the last change (Ctrl+Z)";
-        undo.setAttribute("aria-description", "Undo the last change on this board (Ctrl+Z)");
+        undo.title = shortcutTitle("Undo the last change", "undo");
+        undo.setAttribute("aria-description", shortcutTitle("Undo the last change on this board", "undo"));
         const hint = document.createElement("span");
         hint.className = "muted";
         hint.textContent = "Drag a bar to move its dates.";
@@ -361,7 +361,7 @@
     const live = wbAudioLive(node.id);
     if (id == null || !live) return;
     await wbMapSetNodeStyle(live, { recording: id });
-    toast("Audio note attached. Ctrl+Z takes it off.", "info");
+    toast(`Audio note attached. ${keysOr("undo", "Undo")} takes it off.`, "info");
   }
 
   //: **Voice to map** (12.4, reopened 2026-11-14): a recording's local
@@ -387,14 +387,14 @@
     }
     if (wbAudioLive(node.id)) selectWbItem("object", node.id);
     const made = await wbRecordGesture(wbMapPasteText, [lines.join("\n")]);
-    if (made) toast(`${nounCount(made, "topic")} from the transcript. Ctrl+Z takes them off.`, "info");
+    if (made) toast(`${nounCount(made, "topic")} from the transcript. ${keysOr("undo", "Undo")} takes them off.`, "info");
   }
 
   async function wbAudioRemove(node) {
     const live = wbAudioLive(node.id);
     if (!live?.data?.recording) return;
     await wbMapSetNodeStyle(live, { recording: null });
-    toast("Audio note removed. Ctrl+Z puts it back.", "info");
+    toast(`Audio note removed. ${keysOr("undo", "Undo")} puts it back.`, "info");
   }
 
   let wbAudioPop = null;
@@ -559,7 +559,7 @@
       await wbMapSetNodeStyle(node, { ...wbShapeCopied });
       renderWhiteboardNow();
     });
-    wbAnnounce("Pasted the shape. Ctrl+Z takes it back.");
+    wbAnnounce(`Pasted the shape. ${keysOr("undo", "Undo")} takes it back.`);
   }
 
   //: **Topic templates** (row 7; XMind's templates for one topic): a ready
@@ -761,7 +761,7 @@
   function wbMapStickyMenuItems(sub, node) {
     const has = Boolean(node.data?.topic_sticky);
     sub(has ? "Change the sticky note…" : "Add a sticky note…", "A paper note beside this topic that moves with it", () => wbMapEditSticky(node));
-    if (has) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(node, { topic_sticky: null }, "Sticky removed."));
+    if (has) sub("Remove the sticky note", `The topic stays; ${keysOr("undo", "Undo")} brings it back`, () => wbMapSetStructure(node, { topic_sticky: null }, "Sticky removed."));
   }
 
   //: The last entries of a drawn boundary's menu: its fill (the next colour round) and Remove.
@@ -770,7 +770,7 @@
       const fills = [null, ...WB_BOUNDARY_FILLS];
       wbMapFillBoundary(node, fills[(fills.indexOf(node.data?.boundary_fill || null) + 1) % fills.length]);
     });
-    sub("Remove the boundary", "The topics stay; Ctrl+Z brings it back", () =>
+    sub("Remove the boundary", `The topics stay; ${keysOr("undo", "Undo")} brings it back`, () =>
       wbMapSetStructure(node, { boundary: null, boundary_label: null, boundary_set: null, boundary_fill: null }, "Boundary removed."));
   }
 

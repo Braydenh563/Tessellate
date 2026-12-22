@@ -97,7 +97,8 @@ def test_the_notes_box_finds_a_group_whose_name_has_quote_marks():
     """`groupQuery` leaves the marks out (they would end the quotes), so the comparison must as well."""
     source = (JS / "notes-list.js").read_text(encoding="utf-8")
     line = re.search(r"if \(query\.groups\.length && (!query\.groups\.every.*)\) return false;", source).group(1)
-    code = f"""const entry = {{ groups: ['The "big" trip'] }}; const no = (query) => {line};
+    fold = source[source.index("function foldText(") :].split("\n}\n", 1)[0] + "\n}\n"
+    code = f"""{fold}const entry = {{ groups: ['The "big" trip'] }}; const no = (query) => {line};
 console.log(JSON.stringify([no({{ groups: ["the big trip"] }}), no({{ groups: ["big trip"] }})]));"""
     done = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=True)
     assert json.loads(done.stdout) == [False, True]

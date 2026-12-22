@@ -7,6 +7,7 @@ numbers in the commit).
 
 from __future__ import annotations
 
+from tests._design import design_text
 from tests._help_text import help_more_text
 from tests._js_scope import unwrapped_copy
 import json
@@ -72,7 +73,7 @@ def test_the_width_is_the_grid_track_and_the_handle_follows_the_rail() -> None:
 
 
 def test_the_recipe_and_the_guide_say_it() -> None:
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "`notesRailResize`" in design and "INBOX 1443" in design
     topics = help_more_text()
     assert "Drag its left edge" in topics and "Home puts it back" in topics

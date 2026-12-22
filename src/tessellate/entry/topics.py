@@ -32,6 +32,7 @@ import math
 import re
 from collections import defaultdict
 
+from tessellate.core.listing import listed
 from tessellate.entry.paths import Connections, degree
 
 #: A topic smaller than this is a pair and a hanger-on, not a subject.
@@ -175,7 +176,7 @@ def terms_sentence(size: int, terms: list[str]) -> str:
     named = [t for t in terms if t][:3]
     if not named:
         return f"{size} notes that link to each other more than to the rest."
-    joined = named[0] if len(named) == 1 else ", ".join(named[:-1]) + f" and {named[-1]}"
+    joined = listed(named)
     return f"{size} notes about {joined}."
 
 

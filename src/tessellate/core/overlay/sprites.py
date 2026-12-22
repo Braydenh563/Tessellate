@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from tessellate.core.overlay.sprites_taper import ALPHA_FLOOR, idle_cut_row, tapered
+from tessellate.core.overlay.sprites_turn import turned_boxes
 
 logger = logging.getLogger(__name__)
 
@@ -72,9 +73,8 @@ WALK_FRAMES = tuple(f"walk{i}" for i in range(WALK_COUNT))
 #: Rotated copies of the "tumble" frame, for a thrown figure: `spin0` to `spin47` are 7.5 degree steps
 #: (INBOX 1670, 17:05Z: eight 45 degree frames turned "by 45 degrees each time"). Each is built on first use
 #: per dpi (and flip) with Pillow and cached, so a throw pays for the angles it passes through and a session
-#: that never throws pays for none. `SPIN_COARSE` of them (45 degrees apart) give the engine its boxes.
+#: that never throws pays for none. The engine's boxes come from the outline (`_spin_boxes`), not from the pictures.
 SPIN_STEPS = 48
-SPIN_COARSE = 8
 SPIN_FRAMES = tuple(f"spin{i}" for i in range(SPIN_STEPS))
 SPIN_BASE = "tumble"
 #: A thrown figure is drawn at its true angle (INBOX 1683: "rotating when thrown ... still horrible"; the 48 steps of
@@ -664,19 +664,21 @@ class SpriteSet:
             self._metrics = {dpi: found}
             return found
         found = {}
-        step = SPIN_STEPS // SPIN_COARSE
-        for name in (*self.available(), *DERIVED_FRAMES):
-            if name in SPIN_FRAMES:  # a spin's box is its nearest 45 degree neighbour's: not 48 frames built up front
-                near = SPIN_FRAMES[round(SPIN_FRAMES.index(name) / step) * step % SPIN_STEPS]
-            else:
-                near = name
+        for flip in (False, True):
+            found.update(self._spin_boxes(dpi, flip))
+        for name in (*self.available(), LID_FRAME):
             for flip in (False, True):
-                f = self._build(near, dpi, flip)  # not kept: the cache holds what is drawn, not every frame of the set
+                f = self._build(name, dpi, flip)  # not kept: the cache holds what is drawn, not every frame of the set
                 left, top, right, bottom = f.box
                 found[(name, flip)] = (left - f.pad_x, top - f.pad_y, right - f.pad_x, bottom - f.pad_y)
         self._metrics = {dpi: found}
         self._metrics_base = (self.size(dpi), found)
         return found
+
+    def _spin_boxes(self, dpi: int, flip: bool) -> dict[tuple[str, bool], tuple[int, int, int, int]]:
+        side, pad_x, pad_y = self._spin_canvas(dpi)
+        boxes = turned_boxes(self._pose_image(SPIN_BASE, dpi, flip), side / 2 - pad_x, side / 2 - pad_y, SPIN_STEPS)
+        return {(name, flip): box for name, box in zip(SPIN_FRAMES, boxes, strict=True)}
 
     def spun_at(self, angle: float, dpi: int = 96, flip: bool = False) -> Frame:
         """The tumble turned by `angle` radians (clockwise on screen positive), on the canvas of `spin0`.

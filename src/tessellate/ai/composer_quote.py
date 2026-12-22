@@ -15,6 +15,7 @@ from datetime import date
 
 from tessellate.ai import composer_done, composer_tables, composer_threads, composer_tree
 from tessellate.ai.composer_answer import _RETRY, _SESSION, _Answer, _address_of
+from tessellate.ai.composer_overview import ENDS
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
 from tessellate.core.lazyre import lazy_compile
@@ -96,7 +97,7 @@ def _quotes(out: _Answer, sentences: list[Sentence], terms: list[str], lower_fir
             _picture_said(out, sentences, i, terms)
         else:
             out.q(s, terms)
-            if s.kind == "prose" and i + 1 < len(sentences) and not _ENDED.search(s.text):
+            if s.kind == "prose" and i + 1 < len(sentences) and not ENDS.search(s.text):
                 #: A first line with no full stop ("Side project ideas from
                 #: the hackathon") ran into the next quote (INBOX 787).
                 out.t("stop")
@@ -136,7 +137,7 @@ def _picture_said(out: _Answer, sentences: list[Sentence], i: int, terms: list[s
     else:
         out.t("picture_reads")
     _quoted_lines(out, reads, terms)
-    if reads or s.kind == "picture" or not _ENDED.search(s.text):
+    if reads or s.kind == "picture" or not ENDS.search(s.text):
         out.t("stop")
 
 
@@ -164,9 +165,6 @@ def _picture_run(out: _Answer, sentences: list[Sentence], i: int) -> list[Senten
             break
         run.append(later)
     return run
-
-
-_ENDED = lazy_compile(r"[.!?…:;\"”’)\]]\s*$")
 
 
 #: A list the person wrote reads as one sentence when every entry is a short

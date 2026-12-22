@@ -18,21 +18,33 @@ there now and the words here, one key at a time, until the edit is saved or
 dropped. A lock's set of fields, and the unlock that hands it back, leave
 `held` alone. A draft of something in a private space is handed back only while
 the private spaces are open.
+
+**`file-key`** is for the bytes that wait in the browser: a picture or file put
+into a note, message or board that is not saved yet (`held-files.js`). They are
+too big for this file and may be a private note's, so the page seals them where
+they rest with the key given here and keeps the key in memory only: a lock, a
+crash or a closed browser leaves ciphertext. The key is made from the vault
+key, never the vault key itself, and a private space's files have one of their
+own, given only while the private spaces are open.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import secrets
 import threading
 import time
 
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, spacelock, vault
+from tessellate.core.atomic_io import loads_stored
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_config, get_session
@@ -62,7 +74,7 @@ def _path(config: ConfigManager):  # noqa: ANN202
 def _load(config: ConfigManager, dek: bytes) -> dict:
     """The file's contents, or none. An unreadable file (another key) reads as none."""
     try:
-        data = json.loads(crypto.decrypt(dek, _path(config).read_text(encoding="utf-8")))
+        data = loads_stored(crypto.decrypt(dek, _path(config).read_text(encoding="utf-8")))
     except (crypto.DecryptionError, ValueError, OSError):
         data = {}
     return {"fields": data.get("fields", {}), "held": data.get("held", {}), "at": data.get("at")}
@@ -193,3 +205,26 @@ def forget(config: ConfigManager = Depends(get_config)) -> Response:
         else:
             _store(config, dek, {}, _load(config, dek)["held"])
     return Response(status_code=204)
+
+
+def _file_key(dek: bytes, scope: str) -> str:
+    info = f"tessellate held files: {scope}".encode()
+    made = HKDF(algorithm=hashes.SHA256(), length=crypto.KEY_BYTES, salt=None, info=info).derive(dek)
+    return base64.b64encode(made).decode("ascii")
+
+
+@router.get("/file-key")
+def file_key(session: Session = Depends(get_session), x_auth_token: str | None = Header(default=None)) -> dict:
+    """The keys the page seals waiting files with, and which one the open space `use`s. `needed` is
+    False only where there is no vault, so nothing can be private; with one shut, no key is given."""
+    dek = vault.key()
+    if dek is None:
+        return {"needed": vault.exists(session), "use": None, "vault": None, "space": None}
+    inside = private_space.is_private_space(session, session.info.get("workspace_id"))
+    shut = not spacelock.opened(x_auth_token)
+    return {
+        "needed": True,
+        "use": "space" if inside else "vault",
+        "vault": _file_key(dek, "vault"),
+        "space": None if shut else _file_key(dek, "space"),
+    }

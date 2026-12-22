@@ -195,6 +195,8 @@ and `gir1.2-webkit2-4.1` on Debian and Ubuntu).
 Python environment, installs dependencies and opens <http://localhost:8000>.
 Add `--doctor` to check the machine and print a fix for each problem.
 
+<img src="docs/screenshots/launcher-splash.png" alt="The Windows launcher's splash, drawn from its geometry: dark, light, and stopped at a failed step with the reason" width="850">
+
 **A first install needs the internet once.** Setup downloads the packages you
 chose; after that Tessellate works offline. The Windows and Linux installers carry
 search by meaning, so it works from the first launch with no network; a copy run
@@ -342,7 +344,7 @@ slowest of four runs' medians, and the budget is 1.5 times it.
 | [VS Code extension](editors/vscode/README.md) | Save a selection and search notes from VS Code |
 | [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) | Common problems and fixes |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit together |
-| [DESIGN](docs/DESIGN.md) | The design system |
+| [DESIGN](docs/DESIGN.md) | The design system; its [recipe index](docs/DESIGN_RECIPES.md) |
 | [ROADMAP](docs/ROADMAP.md) | Direction and plans |
 | [RELEASING](docs/RELEASING.md) | How a release is cut |
 | [CHANGELOG](CHANGELOG.md) | Changes by release |

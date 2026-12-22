@@ -1716,7 +1716,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
     const shape = {
       label: (row) => noteLabel(row, 200),
       icon: () => "ph:note",
-      meta: notePickerShape("notes").meta,
+      meta: openNotePicker.shape("notes").meta,
       isOn: (row) => chosen.has(row.id),
       add: (row) => {
         if (chosen.size >= limit) return false;
@@ -1743,7 +1743,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
           return li;
         })
       );
-      notePickerRoving(list, 0);
+      openNotePicker.roving(list, 0);
     };
     //: The keys: Down from the field enters the list, Up and Down walk it
     //: (Up from the first row goes back), Space ticks, Enter confirms.
@@ -1764,7 +1764,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
       if (to === undefined) return;
       event.preventDefault();
       if (to < 0) return shell.search.focus();
-      notePickerRoving(list, Math.min(to, boxes.length - 1))[Math.min(to, boxes.length - 1)].focus();
+      openNotePicker.roving(list, Math.min(to, boxes.length - 1))[Math.min(to, boxes.length - 1)].focus();
     });
     shell.search.addEventListener("input", paint);
     paint();

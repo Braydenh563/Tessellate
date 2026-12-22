@@ -17,6 +17,9 @@ def test_the_sample_notes_arrive_filed_tagged_and_linked(client):
     assert {note["category"] for note in notes} == {n["category"] for n in SAMPLE_NOTES}
     kickoff = next(note for note in notes if note["content"].startswith("Project Juniper kickoff"))
     assert kickoff["links"], "the [[wiki link]] to the checklist was not made"
+    # Enough of them name each other for an empty graph's Try a sample notebook to draw a map (owner, 2026-12-22).
+    linked = {i for note in notes for link in note["links"] for i in (note["id"], link["entry_id"])}
+    assert len(linked & set(ids)) >= 6, linked
     # Offered once: a second press while they are here is refused, and the
     # notebook remembers it was added (the dashboard stops offering it).
     again = client.post("/help/sample-notebook")

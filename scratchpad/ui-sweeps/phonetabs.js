@@ -155,6 +155,7 @@ const TABS = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'rem
       const region = [...page_.querySelectorAll('*')]
         .find((el) => el.scrollHeight - el.clientHeight > 200 && getComputedStyle(el).overflowY !== 'visible')
         || document.scrollingElement;
+      region.dispatchEvent(new Event('touchmove', { bubbles: true })); // a reader's scroll: only that folds the captions
       region.scrollTop += dy;
     }, dy);
     await page.waitForTimeout(450);

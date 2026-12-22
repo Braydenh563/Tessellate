@@ -57,6 +57,7 @@ def _client(monkeypatch, responses):
 
     monkeypatch.setattr(oc.requests, "post", post)
     client = oc.OllamaClient("http://ollama.test")
+    monkeypatch.setattr(client, "show", lambda model: {})
     monkeypatch.setattr(client, "runtime_options", lambda model, mode=None: {})
     monkeypatch.setattr(client, "request_extras", lambda mode, model: {})
     monkeypatch.setattr(client, "_stats_from", lambda data, model: {})

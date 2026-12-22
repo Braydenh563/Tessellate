@@ -2,7 +2,7 @@
 
 * 589: Quick capture is as tall as its own content, not the steps card beside it.
 * 590: the steps card stays at the top of its row when folded (it dropped to the middle).
-* 591: the name field's whole placeholder fits in its field (it was a 50px field showing "Your fi").
+* 591: the name field has room for a name (it was a 50px field showing "Your fi"; a row since 2026-12-22, no placeholder).
 """
 
 from __future__ import annotations
@@ -65,6 +65,5 @@ def test_capture_is_its_own_height_and_steps_stay_on_top(measured, width) -> Non
 
 
 @pytest.mark.parametrize("width", ["1440", "1000"])
-def test_the_name_placeholder_fits_its_field(measured, width) -> None:
-    open_ = measured[width]["open"]
-    assert open_["text"] <= open_["field"], open_
+def test_the_name_field_has_room_for_a_name(measured, width) -> None:
+    assert measured[width]["open"]["field"] >= 120, measured[width]["open"]

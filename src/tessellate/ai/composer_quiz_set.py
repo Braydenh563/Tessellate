@@ -17,7 +17,6 @@ from tessellate.core.lazyre import lazy_compile
 #: What each wording asks for, as the study.Card kinds it keeps.
 KINDS = {"gap": ("gap",), "list": ("list",), "define": ("define", "term", "about", "pair")}
 HARD = ("gap", "list")
-EASY = ("define",)
 #: Question styles this app does not write; said plainly instead of ignored.
 UNSUPPORTED = lazy_compile(r"\b(multiple choice|true or false|true/false|short essay)\b", re.I)
 _LEAD = r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you[, ]+|could you[, ]+|now[, ]+|and[, ]+)*"

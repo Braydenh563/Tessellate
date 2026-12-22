@@ -46,19 +46,22 @@ import logging
 import posixpath
 import re
 import zipfile
-from datetime import datetime, time, timezone
+from datetime import datetime, time
 from typing import BinaryIO
 from urllib.parse import unquote
+from tessellate.core import zipread
 from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
+from tessellate.entry.importer import NOTE_SUFFIXES
+from tessellate.entry.provenance import APP_LABELS
 
 SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
-LABELS = {"notion": "Notion", "obsidian": "Obsidian", "evernote": "Evernote", "apple": "Apple Notes",
-          "memorymap": "a Tessellate folder", "readwise": "Readwise", "kindle": "Kindle"}
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 200 * 1024 * 1024
 MAX_NOTES = 5000
+#: Every empty member costs memory too: a small zip of a million filled 400 MB (w-security-1222).
+MAX_MEMBERS = 50_000
 
 #: Every pattern here runs on an uploaded file, so none may backtrack
 #: quadratically (CodeQL's `py/polynomial-redos`; the final scan measured
@@ -67,7 +70,6 @@ MAX_NOTES = 5000
 #: `[^<>]`), and the Notion id is a fixed-width tail, not a regex.
 _NOTION_LINK = re.compile(r"\[([^\[\]]*)\]\(([^()\[\]\s]+?\.(?:md|html))\)")
 _HEX = frozenset("0123456789abcdefABCDEF")
-_TEXT_SUFFIXES = (".md", ".markdown", ".txt")
 _HTML_SUFFIXES = (".html", ".htm")
 
 
@@ -108,28 +110,37 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     """
     skipped = [] if skipped is None else skipped
     out: list[tuple[str, bytes]] = []
-    total = 0
+    total = members = 0
 
     def add(name: str, data: "bytes | BinaryIO", depth: int) -> None:
-        nonlocal total
+        nonlocal total, members
         if name.lower().endswith(".zip") and depth < 2:
             try:
                 archive = zipfile.ZipFile(io.BytesIO(data) if isinstance(data, bytes) else data)
             except zipfile.BadZipFile:
                 skipped.append(f"{name}: not a zip that can be opened")
                 return
-            for info in archive.infolist():
+            infos = archive.infolist()
+            members += len(infos)
+            if members > MAX_MEMBERS:
+                raise TooBig(f"That export holds more files than this app will unpack ({MAX_MEMBERS:,}).")
+            for info in infos:
                 if info.is_dir():
                     continue
                 #: The declared size, checked before a byte is inflated; a
-                #: member that lies about it is cut by `read`'s own CRC check.
+                #: member that lies about it is cut at it (`core/zipread.py`).
                 total += info.file_size
                 if total > MAX_ARCHIVE_BYTES:
                     raise TooBig("That export is larger than 200 MB unpacked.")
                 inner = info.filename.replace("\\", "/")
                 if inner.startswith("__MACOSX/") or posixpath.basename(inner).startswith("._"):
                     continue
-                add(inner, archive.read(info), depth + 1)
+                try:
+                    body = zipread.member_bytes(archive, info, MAX_ARCHIVE_BYTES)
+                except (zipread.MemberTooLarge, zipread.MemberUnreadable) as exc:
+                    skipped.append(f"{inner}: {zipread.why_not(info, exc, MAX_ARCHIVE_BYTES)}")
+                    continue
+                add(inner, body, depth + 1)
             return
         if size_of(data) > max_file and not name.lower().endswith(".enex"):
             skipped.append(f"{name}: larger than {max_file // (1024 * 1024)} MB")
@@ -198,7 +209,7 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
         if lower.endswith(".csv"):
             result.skipped.append(f"{name}: a database table (its rows are imported as pages)")
             continue
-        if not lower.endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if not lower.endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -238,7 +249,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
         parts = name.split("/")
         if any(p.startswith(".") for p in parts):  # .obsidian/, .trash/
             continue
-        if not name.lower().endswith(_TEXT_SUFFIXES):
+        if not name.lower().endswith(NOTE_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -286,7 +297,7 @@ def _targets(text: str) -> list[str]:
     out = []
     for match in _REF.finditer(text):
         target = unquote(next(g for g in match.groups() if g)).strip()
-        if "://" in target or target.startswith("data:") or target.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if "://" in target or target.startswith("data:") or target.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         out.append(target)
     return out
@@ -300,7 +311,7 @@ def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) ->
     by_path = dict(files)
     by_base: dict[str, bytes] = {}
     for name, data in files:
-        if not name.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
+        if not name.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
             by_base.setdefault(posixpath.basename(name).lower(), data)
     for note in notes:
         text = _text(by_path.get(note.path) or b"")
@@ -416,7 +427,7 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
     result = ReadResult()
     for name, data in files:
         lower = name.lower()
-        if not lower.endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if not lower.endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -491,7 +502,7 @@ def _absolute_day(text: str) -> datetime | None:
             continue
         value = span.value
         if isinstance(value, datetime):
-            return value.astimezone(timezone.utc).replace(tzinfo=None) if value.tzinfo else value
+            return clock.naive_utc(value)
         #: Midday, so the day stays the day in every zone the timeline is read in.
         return datetime.combine(value, time(12))
     return None
@@ -589,7 +600,7 @@ def kept_under(note: Imported) -> str:
 
 def source_why(source_path: str | None, category: str) -> str:
     """The reason said for a note filed by its folder in the app it came from."""
-    label = LABELS.get((source_path or "").partition(":")[0])
+    label = APP_LABELS.get((source_path or "").partition(":")[0])
     return f"It was kept under “{category}” in {label}." if label else ""
 
 

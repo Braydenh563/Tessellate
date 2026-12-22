@@ -52,7 +52,8 @@ def test_two_categories_named_in_a_merge_are_merged_and_nothing_else_is(client):
     line, act = ask(client, "merge Reading into Ideas")
     assert act and act["steps"][0]["name"] == "merge_categories", line
     line, act = ask(client, "merge Reading into Nowhere")
-    assert act is None and "Merge" in line and "category" not in line
+    #: The app-verb line, in the words 5893c70bce gave it (it no longer names a Merge button there is not).
+    assert act is None and "I do not merge notes from here" in line and "category" not in line
 
 
 def test_a_list_that_is_a_note_is_renamed_as_the_note(client):

@@ -403,8 +403,6 @@ CONTEXTUAL_CHORDS = {
     "renameRow": "renames the list row that has focus; with the palette open no row has it",
     "findAnything": "the other palette; Find anything lists the same commands",
     "search": "focuses the search box of the tab you are on",
-    "undo": "acts on the last change of the surface in front",
-    "redo": "acts on the last undone change of the surface in front",
     "save": "saves whichever editor has focus",
     "selectionActions": "needs a text selection",
     "editorMenu": "needs a focused editing surface",
@@ -419,7 +417,12 @@ CONTEXTUAL_CHORDS = {
 def _palette_source() -> str:
     text = frontend_text("settings-panes.js")
     start = text.index("function paletteCommands(")
-    return text[start : text.index("\n}\n", start)]
+    rows = text[start : text.index("\n}\n", start)]
+    #: Lock and the screensaver's rows are a function of their own, called there (app-features.js).
+    assert "paletteCommands.restRows()" in rows
+    rest = frontend_text("app-features.js")
+    start = rest.index("paletteCommands.restRows = function")
+    return rows + rest[start : rest.index("\n};\n", start)]
 
 
 def test_every_tab_button_has_a_go_to_row_in_the_palette():

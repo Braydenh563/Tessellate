@@ -16,9 +16,9 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import recognise_questions
+from tessellate.ai.chat_directives_render import WORD
 
 
-_WORD = re.compile(r"[A-Za-z][A-Za-z']*")
 _SENTENCE_START = re.compile(r"(^|[.!?]\s+|\n\s*)([a-z])")
 _LONE_I = re.compile(r"(?<![\w'])i(?=(?:'m|'ve|'ll|'d)?(?![\w']))")
 _SPACES = re.compile(r"[ \t]{2,}")
@@ -81,7 +81,7 @@ def _proofread_plain(text: str, known, changes: list) -> str:  # noqa: ANN001
         fixed: list[tuple[str, str]] = []
         question_noise.repair(line, fixed=fixed, known=known)
         for typed, made in fixed:
-            if not _WORD.fullmatch(typed) or not made or typed.lower() == made.lower():
+            if not WORD.fullmatch(typed) or not made or typed.lower() == made.lower():
                 continue
             made = _modal(typed, line) or made
             made = made[:1].upper() + made[1:] if typed[:1].isupper() else made

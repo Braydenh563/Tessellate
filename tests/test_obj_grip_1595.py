@@ -13,6 +13,7 @@ The real mouse drags are measured in `scratchpad/ui-sweeps/objgrip.js`."""
 
 from __future__ import annotations
 
+from tests._design import design_text
 from tests._help_text import help_more_text
 import re
 from pathlib import Path
@@ -94,5 +95,5 @@ def test_the_grip_is_one_floating_element_drawn_from_tokens() -> None:
 def test_help_and_design_say_where_the_grip_is() -> None:
     help_text = help_more_text()
     assert "grip" in help_text.split('"id": "object-move"', 1)[1].split('"badge"', 1)[0]
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "A drag grip on a card" in design

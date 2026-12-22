@@ -58,10 +58,10 @@
   gap: var(--space-2);
   margin: 0 0 var(--space-1);
   padding-inline: var(--space-3);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
   color: var(--muted);
 }
 
@@ -136,7 +136,7 @@ button.connection-row:is(:hover, :focus-visible) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 

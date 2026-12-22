@@ -282,9 +282,8 @@ _live_lock = threading.Lock()
 #: so the owner decides, not the times.
 _owners: dict[str, "Run"] = {}
 
-#: The scheduled passes someone pressed Stop on (`core/passes.py` adds and
-#: clears; a pass's own loop reads it between steps). Here, below both, so
-#: `ai/embeddings.py` can read it without importing the module that imports it.
+#: The passes someone pressed Stop on (`core/passes.py` adds; a pass's own loop reads it between steps). Cleared as
+#: that run ends (`Run.finish`): kept, it would end the next scheduled run at its first step.
 stop_asked: set[str] = set()
 
 
@@ -520,6 +519,7 @@ class Run:
         with _live_lock:
             if self in _live:
                 _live.remove(self)
+        stop_asked.discard(self.kind)
         self._to_ledger()
         if not self._skipped and not self._finished:
             word = "failed" if self._status == "failed" else "finished"

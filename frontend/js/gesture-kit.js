@@ -646,7 +646,6 @@
   //: quote note a web clipping makes (`saveSelectionAsNote` with a `source`, so `source_url` and `source_title` are real
   //: columns). The address is optional; when given it must be http(s), as the server's own check says.
   function pasteHighlight() {
-    const returnFocus = document.activeElement;
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
     overlay.setAttribute("role", "dialog");
@@ -655,20 +654,7 @@
     const card = document.createElement("div");
     card.className = "card modal-card confirm-card";
     //: The head is the app's `.dialog-head` recipe (title and Close), through `dialogHead`.
-    let settled = false;
-    const close = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-    };
-    const onKey = (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    };
+    const { close, open } = dialogLife(overlay);
     const field = (id, label, node) => {
       const name = document.createElement("label");
       name.className = "stacked-label";
@@ -703,12 +689,11 @@
     row.append(smallButton("Cancel", "Close without saving", close), save);
     card.append(dialogHead("Paste a highlight", close), about, ...field("highlight-text", "Passage", passage), ...field("highlight-url", "Address (optional)", address), ...field("highlight-title", "Title (optional)", title), problem, row);
     overlay.append(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.append(overlay);
+    open();
     passage.focus();
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  toggleDictation.on = () => Boolean(recorder); // the screensaver asks (screensaver-control.js)
   Object.assign(window, { chatTurnTranscript, clearNotifications, commitExtractPreview, editChatAnswer, explainNote, openChatModelPanel, openKebabSheet, pasteHighlight, recordThought, showAskAsOf, toggleDictation });
 })();

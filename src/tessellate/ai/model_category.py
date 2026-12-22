@@ -36,12 +36,6 @@ def remember_proposal(session, entry_id: int, name: str) -> None:  # noqa: ANN00
         session.flush()
 
 
-def forget_proposal(entry) -> None:  # noqa: ANN001
-    """The person chose a category (this one or another): the chip is answered."""
-    if getattr(entry, "filing_proposal", ""):
-        entry.filing_proposal = ""
-
-
 def proposal_for(entry) -> str | None:  # noqa: ANN001
     return getattr(entry, "filing_proposal", "") or None
 

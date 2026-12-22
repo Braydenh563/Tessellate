@@ -258,12 +258,16 @@
     //: section's own count of the same thing, and the two disagreed.
     const aboutHealth = await apiJson("/health").catch(() => null);
     //: Where it is served from, read from the page itself so it is the address in use (the owner, 2026-11-07).
+    let folder = "";
     const fill = () => {
       const facts = aboutFacts(aboutHealth);
       aboutFactsNow = facts;
       for (const [name, value] of facts) $(ABOUT_FACT_IDS[name]).textContent = value;
+      if (folder) $("about-data").textContent = `${folder}. ${$("about-data").textContent}`;
     };
     fill();
+    //: Where it is on disk, on the page only: Copy details goes into bug reports, and a path carries a person's name.
+    apiJson("/storage", { silent: true }).then((storage) => ((folder = storage?.data_dir || ""), fill()), () => {});
     //: The motion line waits for the companion's file (`afterCharacters`), not a `typeof` that skipped it.
     afterCharacters(fill);
     $("pref-update-check").checked = Boolean(prefsCache?.update_check_enabled);

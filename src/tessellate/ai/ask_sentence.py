@@ -15,6 +15,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import ask_claim, ask_focus, realise, recognise, recognise_units, study
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 
 _END = r"[?.!\s]*$"
 _DID = re.compile(rf"^what (?:does|do|did) (?!i\b)(?:(?:the|my) )?(?P<who>[a-z][a-z' ]*?) (?P<verb>want|ask|cover|need|say|like|recommend)(?:s|ed)?(?: (?:me|us))?(?: (?:to do|for [a-z' ]+))?{_END}", re.I)
@@ -22,7 +23,7 @@ _WHO = re.compile(rf"^who is (?!my\b|the\b)(?P<name>[a-z]+(?: [a-z]+)?){_END}", 
 _PROVIDER = re.compile(rf"^which (?:airline|insurer|carrier|provider|telco) (?:am|do|did|is) .*?\b(?P<verb>[a-z]+?)(?:ing)?{_END}", re.I)
 _WHERE = re.compile(rf"^where (?:(?:does|do) my (?P<who>[a-z]+) (?P<verb>meet|train|practise|rehearse)|is my (?P<thing>[a-z]+)){_END}", re.I)
 _BEFORE = re.compile(rf"^what (?:should|do) i (?:need to )?do before (?:the |my )?(?P<event>[a-z]+){_END}", re.I)
-_WHICH_IN = re.compile(rf"^which (?P<noun>[a-z]+) is in (?P<month>january|february|march|april|may|june|july|august|september|october|november|december){_END}", re.I)
+_WHICH_IN = re.compile(rf"^which (?P<noun>[a-z]+) is in (?P<month>{MONTH_ALT_LOWER}){_END}", re.I)
 _QUICKER = re.compile(rf"^which (?:was|is) my (?P<dir>faster|fastest|quicker|quickest|slower|slowest) (?P<noun>[a-z]+){_END}", re.I)
 _CODE = re.compile(rf"^what(?: is|'s) (?:the |my )(?P<what>(?:(?!(?:on|of|in|about|for|with) )[a-z0-9']+ ){{1,3}}(?:code|password|pin)){_END}", re.I)
 _PAY = re.compile(rf"^how much does (?!it\b|my\b)(?P<name>[a-z]+) (?:earn|make|get paid){_END}", re.I)

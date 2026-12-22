@@ -101,7 +101,7 @@
 }
 
 .reply-stat-line {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -842,8 +842,8 @@ button.reply-by.chip.item-label {
 
 .answer-grounding-label {
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
 }
 
 /* The heading is the toggle (a native details, the Thinking fold's summary);
@@ -987,7 +987,7 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 }
 
 .answer-grounding-more {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* The number badge leads; the note icon would be a second lead. */

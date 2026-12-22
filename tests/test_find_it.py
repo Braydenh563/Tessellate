@@ -103,3 +103,10 @@ def test_the_page_opens_a_reveal_link_and_a_choice():
     assert "offer.also" in body
     chat = with_pieces("chat-attach.js")
     assert "onOffer:" in chat and "digestOffer(" in chat
+
+
+def test_an_outing_of_yours_is_not_a_place_in_the_app():
+    """"where did I go running?" answered with the Run a skill help."""
+    for asked in ("where did I go running?", "where do I go running", "where did I usually go swimming"):
+        assert find_it.answer(asked) is None, asked
+    assert find_it.answer("where do I go to run a skill")["places"]

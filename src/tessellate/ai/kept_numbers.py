@@ -78,7 +78,7 @@ _ALONE = frozenset(("steps", "reps", "press ups", "push ups", "pull ups", "sit u
 _EXACT = frozenset("to at by until till from before after of number no".split())
 
 _WORD = lazy_compile(r"(?<![^\W_])[^\W\d_]\w*(?:['’][^\W\d_]+)?")
-_POSSESSIVE = lazy_compile(r"['’]s?$")
+POSSESSIVE = lazy_compile(r"['’]s?$")
 _SENTENCES = lazy_compile(SENTENCE_END + r"\s+")
 _PARTS = lazy_compile(r",(?!\d{3}\b)\s*|;\s*|\s+[-–]\s+|\s*\(")
 _BULLET = lazy_compile(r"^\s*(?:#{1,6}\s+|[-*+•]\s+(?!\[)|[-*+]\s+\[[xX]\]\s+|\d{1,3}[.)]\s+)")
@@ -253,12 +253,12 @@ def _tokens(text: str) -> tuple[list[str], str]:
     meaning: list[str] = []
     start = end = 0
     for match in _WORD.finditer(text):
-        low = _POSSESSIVE.sub("", match.group(0)).lower()
+        low = POSSESSIVE.sub("", match.group(0)).lower()
         if not low or low in _FILLER:
             continue
         start, end = (match.start() if not meaning else start), match.end()
         meaning += _SYNONYM.get(low, low).split()
-    return meaning, " ".join(_POSSESSIVE.sub("", text[start:end]).replace(":", " ").split())
+    return meaning, " ".join(POSSESSIVE.sub("", text[start:end]).replace(":", " ").split())
 
 
 def names(text: str, words: Iterable[str]) -> bool:

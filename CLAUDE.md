@@ -72,7 +72,7 @@ latest dated additions are at the top of
    README's numbers. Every merge: CHANGELOG line, README if a number or name
    moved, INBOX entry resolved (`python scratchpad/inbox_resolve.py <n>`),
    the plan's Built block moved.
-11. **New UI comes from `docs/DESIGN.md`'s recipe index**, never from scratch:
+11. **New UI follows `docs/DESIGN.md` and takes its part from `docs/DESIGN_RECIPES.md`**:
    a menu is `kebabMenu`, a bar is `.dock`, help is `data-help-for`, a blurred
    surface is on the glass-off list, spacing and radius are tokens. A new need
    gets its recipe and lint in the same commit (`tests/test_ui_recipes.py`).

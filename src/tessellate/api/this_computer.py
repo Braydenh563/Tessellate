@@ -18,9 +18,7 @@ import ipaddress
 
 from fastapi import HTTPException, Request
 
-#: Headers a tunnel or reverse proxy adds: a loopback connection carrying
-#: one is asking for somebody somewhere else (routes_auth reads the same).
-_FORWARDING = ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-real-ip")
+from tessellate.core import netbind
 
 #: The owner, 2026-10-11: "Shouldn't the notice be ... action denied on
 #: this device??" It names the device, not the computer, because the phone
@@ -32,15 +30,14 @@ REFUSAL = "Not available on this device. Do it on the computer Tessellate runs o
 def is_another_device(request: Request) -> bool:
     """A connection from anywhere but this machine. A real socket always has
     an IP; a test transport's placeholder name ("testclient") is local."""
-    host = (request.client.host if request.client else "") or ""
-    if any(name in request.headers for name in _FORWARDING):
+    host = ((request.client.host if request.client else "") or "").split("%", 1)[0]
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
         return True
     try:
-        address = ipaddress.ip_address(host.split("%", 1)[0])
+        ipaddress.ip_address(host)
     except ValueError:
         return False
-    mapped = getattr(address, "ipv4_mapped", None)
-    return not (address.is_loopback or (mapped is not None and mapped.is_loopback))
+    return not netbind.is_loopback(host)
 
 
 def this_computer_only(request: Request) -> None:

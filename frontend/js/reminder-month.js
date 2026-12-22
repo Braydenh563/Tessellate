@@ -42,7 +42,7 @@
     row.classList.toggle("is-late", due < new Date());
     const time = document.createElement("span");
     time.className = "reminder-day-time";
-    time.textContent = due.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    time.textContent = due.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
     const words = document.createElement("span");
     words.className = "reminder-day-words";
     words.textContent = reminder.text;

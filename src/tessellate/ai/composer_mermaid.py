@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai.composer_ask import user_today
+from tessellate.core.calendar_words import MONTHS_SHORT, MONTHS_SHORT_LOWER
 
 MAX_NODES = 16
 #: The most of a note the line readers look at: a diagram shows 16 boxes, and the cap bounds every pattern's work (CodeQL, PR 234).
@@ -37,7 +38,6 @@ LABEL_CHARS = 60
 #: A mind map's branch shows at most this many points under it.
 BRANCH_POINTS = 3
 
-_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 _MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 #: A date as written: 2026-04-02, 2/4/2026, 2 April (2026), April 2(nd)(, 2026), April 2026, 2026.
 _DATE = re.compile(
@@ -232,7 +232,7 @@ def _sort_key(found: str, index: int) -> tuple:
     if iso:
         return (int(iso.group(1)), int(iso.group(2)), int(iso.group(3)), index)
     low = found.lower()
-    month = next((i + 1 for i, m in enumerate(_MONTHS) if re.search(rf"\b{m}", low)), 0)
+    month = next((i + 1 for i, m in enumerate(MONTHS_SHORT_LOWER) if re.search(rf"\b{m}", low)), 0)
     year = re.search(r"\b(\d{4})\b", found)
     day = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\b", re.sub(r"\b\d{4}\b", "", found))
     return (int(year.group(1)) if year else 0, month, int(day.group(1)) if day and month else 0, index)
@@ -439,7 +439,7 @@ def _note_day(note: dict) -> date | None:
 
 
 def _day_words(day: date) -> str:
-    return f"{day.day} {('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')[day.month - 1]} {day.year}"
+    return f"{day.day} {MONTHS_SHORT[day.month - 1]} {day.year}"
 
 
 def _notes_flowchart(named: list) -> Diagram:

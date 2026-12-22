@@ -8,7 +8,7 @@ LOAD = (ROOT / "documents-cm-load.js").read_text()
 
 
 def test_slash_menu_skips_code_and_front_matter():
-    assert "if (doc && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;" in SRC
+    assert 'if (doc && (trigger === "/" || trigger === "@") && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;' in SRC
     body = LOAD[LOAD.index("docCmParts.caretInCode"):][:600]
     for name in ("FencedCode", "CodeBlock", "InlineCode", "FrontMatter"):
         assert name in body

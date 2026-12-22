@@ -26,7 +26,7 @@ const prefs = { get: () => "documents" };
 const NO_SCROLL_TOP_TABS = new Set();
 const setLabel = () => {}, positionScrollTopForNested = () => {}, coversAFormPrimary = () => false;
 const observeSize = () => {}; observeSize.stop = () => {};
-const onViewportResize = () => {};
+const onViewportResize = () => {}; const ensureModule = async () => {}, liftScrollTop = () => {};
 const requestAnimationFrame = (fn) => fn(), setTimeout = (fn) => fn();
 """
 

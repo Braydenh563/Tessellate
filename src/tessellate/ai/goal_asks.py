@@ -7,9 +7,10 @@ import calendar
 import re
 from datetime import date
 
+from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER, MONTHS_SHORT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
-_MONTHS = {m.lower(): i for i, m in enumerate(calendar.month_name) if m} | {m.lower(): i for i, m in enumerate(calendar.month_abbr) if m}
+_MONTHS = {m: i for names in (MONTHS_LOWER, MONTHS_SHORT_LOWER) for i, m in enumerate(names, 1)}
 _MONTH = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + ")"
 _BY = lazy_compile(rf"^(?P<name>.+?)\s+by\s+(?:the\s+end\s+of\s+|end\s+of\s+)?(?P<when>(?:\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?)?{_MONTH}(?:\s+\d{{1,2}}(?:st|nd|rd|th)?)?(?:,?\s+\d{{4}})?|\d{{4}}-\d{{2}}-\d{{2}})$", re.I)
 _PROGRESS = lazy_compile(
@@ -66,7 +67,7 @@ def progress_line(session, goal) -> str:  # noqa: ANN001
     if goal.target_date:
         try:
             day = date.fromisoformat(goal.target_date)
-            when = f", target {day.day} {calendar.month_name[day.month]} {day.year}"
+            when = f", target {day.day} {MONTHS[day.month - 1]} {day.year}"
         except ValueError:
             when = f", target {goal.target_date}"
     nxt = next((i.text for i in items if not i.done_at), "")

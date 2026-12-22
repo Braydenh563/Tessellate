@@ -359,8 +359,9 @@
     //: commands (guesses by the search model) would only sit above it.
     const noteRows = paletteObjectRows(typed);
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
-    //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention it.
-    const lead = [typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
+    //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention
+    //: it, unless they are the words of a command's own name: "back up now" is that command (L-general-3233).
+    const lead = [!shownCommands.some((row) => paletteName(row).toLowerCase().includes(lowered)) && typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
     return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
   }
 
@@ -606,7 +607,7 @@
     //: Settings, Models first by list position (blind test 2026-12-21).
     const place = row.tab ? label.replace(/^go to /, "") : !row.help && label.startsWith("open ") ? label.slice(5) : "";
     //: `row.was` is the name the place had before, still the one people say (L-ui-modernisation-2868).
-    if ([place, row.was].some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
+    if ([place].concat(row.was || []).some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
     if (label.includes(phrase)) return 3;
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;

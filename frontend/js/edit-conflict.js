@@ -27,22 +27,7 @@
       const row = document.createElement("div");
       row.className = "row confirm-actions";
 
-      let settled = false;
-      const returnFocus = document.activeElement;
-      const close = (answer) => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        returnFocus?.focus?.();
-        resolve(answer);
-      };
-      const onKey = (event) => {
-        if (event.key === "Escape") {
-          event.stopPropagation();
-          close(null);
-        }
-      };
+      const { close, open } = dialogLife(overlay, resolve, { leave: null });
       let compareBtn = null;
       //: A second press while the diff builder is still loading drew the
       //: comparison twice, one under the other.
@@ -63,7 +48,7 @@
         } finally {
           drawing = false;
         }
-        if (settled) return;
+        if (!overlay.isConnected) return;
         const legend = document.createElement("p");
         legend.className = "muted edit-conflict-legend";
         legend.textContent = "Removed lines are the other window's, added lines are yours.";
@@ -80,9 +65,7 @@
       row.append(later, compareBtn, theirsBtn, mineBtn);
       card.append(text, compare, row);
       overlay.appendChild(card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      document.body.appendChild(overlay);
+      open();
       //: Focus on "Not now": a stray Enter must neither overwrite the other
       //: window's text nor throw away this one.
       later.focus();

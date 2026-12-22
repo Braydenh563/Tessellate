@@ -13,7 +13,7 @@
      the single biggest reason a wide window makes this app's transcript look
      unlike theirs. The percentage stays as the *narrow*-window rule: `min`
      takes whichever is smaller, so nothing changes below ~1000px. */
-  max-width: min(82%, 54rem); /* the reading measure: the widest a line of prose goes */
+   /* the reading measure: the widest a line of prose goes */
   /* The per-message action row floats over this bubble's corner (see
      `.msg-actions`), so the bubble has to be its containing block. */
   position: relative;
@@ -22,7 +22,6 @@
   white-space: pre-wrap;
   /* A flex item's automatic minimum is its content, which is how a pasted
      URL or a wide table stretched the bubble past the column. */
-  min-width: 0;
   overflow-wrap: break-word; /* and its words ran out of it, cut at the pane's edge */
 }
 /* Nothing inside a bubble may be wider than the bubble. Blocks that genuinely
@@ -147,10 +146,10 @@
 }
 /* Role label above each bubble, makes the thread readable at a glance. */
 .msg-role {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
   margin-bottom: var(--space-1);
 }
@@ -217,7 +216,7 @@
   /* A hairline, not `--shadow-sm`: this row hangs two pixels under a bubble
      that has a shadow of its own, and the two stacked into the "excessive
      shadow" the owner reported (03-dashboard-widgets.css, `.msg`). */
-  box-shadow: var(--shadow-hair-md);
+  box-shadow: var(--shadow-hair);
   opacity: 0;
   /* Not clickable while invisible, an unhovered bubble must not swallow a
      click aimed at the text under this. */
@@ -362,7 +361,7 @@
 .chat-empty:not(.chat-empty-private) > .empty-title {
   margin: var(--space-2) 0 0;
   font-size: var(--text-h1);
-  line-height: 1.25;
+  line-height: 1.3;
   text-wrap: balance;
 }
 .chat-empty-fact {
@@ -402,6 +401,7 @@
    drawn as a form field, a 58% ink edge round white, its words at 12px
    (unslop 1103, 7). The same three declarations, in a sidebar. */
 .search-field.chat-sidebar-search,
+.search-field.settings-search-field,
 .search-field.sidebar-search {
   margin-bottom: var(--space-2); /* E47: a gap above the list it filters */
   border-color: transparent;
@@ -410,17 +410,19 @@
 }
 
 .search-field.chat-sidebar-search:focus-within,
+.search-field.settings-search-field:focus-within,
 .search-field.sidebar-search:focus-within {
   background: var(--input-bg);
 }
 
 .search-field.chat-sidebar-search > .search-field-input,
+.search-field.settings-search-field > .search-field-input,
 .search-field.sidebar-search > .search-field-input {
   font-size: var(--text-md);
 }
 
 /* L592: the Notes sidebar's Find box, the same field. */
-.search-field.sidebar-search { margin-bottom: var(--space-3); }
+.search-field:is(.sidebar-search, .settings-search-field) { margin-bottom: var(--space-3); }
 
 /* In a centred empty state the rule has no paragraph edge to run along: it
    was a 215px hairline floating between the welcome's line and the chip
@@ -506,7 +508,7 @@
 }
 /* --- Wave B: threads, inline actions, templates ------------------------------ */
 .entry-list li.thread-child {
-  border-left: 3px solid var(--accent-soft);
+  border-left: 1px solid var(--border);
 }
 .inline-action {
   margin-top: var(--space-3);
@@ -606,9 +608,6 @@ input.backup-retention-input {
   font-size: var(--text-md);
   cursor: pointer;
   white-space: nowrap;
-}
-.tools-toggle input {
-  accent-color: var(--accent);
 }
 .tool-chip {
   display: block;
@@ -1048,9 +1047,6 @@ details.tool-chip[open] > .tool-chip-body {
   height: min(65vh, 620px);
   border: 1px solid var(--border);
   /* A soft radial wash gives the map depth without competing with nodes. */
-  background:
-    radial-gradient(120% 120% at 50% 0%, var(--accent-soft), transparent 60%),
-    var(--card);
 }
 /* The Canvas 2D renderer's surface (GRAPH_PLAN.md §5 Phase 1): the map fills
    the card and swallows the scroll gesture.
@@ -1415,14 +1411,8 @@ body.graph-fullscreen-on .sidebar-panel {
   header {
     padding: var(--space-6) var(--space-6) var(--space-3);
   }
-  #tab-bar {
-    padding: 0 var(--space-6);
-  }
   #tab-bar button {
     white-space: nowrap;
-  }
-  #dash-grid {
-    grid-template-columns: 1fr;
   }
   .row {
     flex-wrap: wrap;
@@ -1722,6 +1712,35 @@ kbd {
   background: var(--chip-bg);
   font-size: var(--text-base);
   font-family: inherit;
+}
+/* A setting's own shortcut beside its name: the key chip again, quieter, and a button to the row that changes it
+   (`paintKeys`, settings-wiring.js). It takes no height of its own, so a row with one is as tall as a row without. */
+button.ghost.setting-keys {
+  position: relative;
+  flex: none;
+  --settings-control-h: 1.5rem;
+  min-height: 1.5rem;
+  margin-block: calc(-1 * var(--space-1));
+  padding: 0 var(--space-2);
+  border: 1px solid var(--control-edge);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: normal;
+  white-space: nowrap;
+}
+/* A name too long for a phone's row wraps: the keys go under it, not beside the gap its last line leaves. */
+@media (max-width: 599.98px) {
+  .setting-hint-row:has(> .setting-keys) {
+    flex-wrap: wrap;
+  }
+}
+button.ghost.setting-keys:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  color: var(--ink);
 }
 .shortcut-list {
   list-style: none;
@@ -2032,7 +2051,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .accent-preview > span {
   padding: var(--space-1) var(--space-3);
@@ -2194,8 +2213,9 @@ kbd {
   }
 }
 /* High-contrast mode: stronger ink, solid panels, no glass blur, layered
-   on top of whatever theme/accent is active. */
-:root[data-contrast="on"] {
+   on top of whatever theme/accent is active. The attribute is named twice to
+   outrank a look's own dark palette: at one class less, only Classic changed. */
+:root[data-contrast="on"][data-contrast][data-mode] {
   --card: var(--modal-bg);
   --inner: var(--modal-bg);
   --muted: var(--ink);
@@ -2227,6 +2247,9 @@ kbd {
 }
 /* Same for the tonal button tier: its edge is transparent by default and
    the tokens it used to draw are kept for exactly this. */
+:root[data-contrast="on"] .search-field {
+  border-color: var(--control-edge);
+}
 :root[data-contrast="on"] button.ghost,
 :root[data-contrast="on"] button.icon-only:not(.active),
 :root[data-contrast="on"] button.icon-button:not(.active) {
@@ -2380,13 +2403,11 @@ kbd {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
   /* Fully opaque, not `--modal-bg`'s 96%: see that token's own comment in
      00-tokens-shell.css. This popup opens over the note editor, whose form
      is the densest block of small text in the app, and 4% see-through was
      enough there for the labels underneath to read as ghosted text through
      the menu. */
-  background: var(--modal-bg-opaque);
 }
 .nav-history-menu.hidden {
   display: none;
@@ -2429,7 +2450,7 @@ kbd {
    list reads as a map with a "you are here" pin rather than a plain stack. */
 .nav-history-item.nav-history-current {
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: 600;
   cursor: default;
 }
 /* Reported directly: the last row sat flush against the bottom edge with
@@ -2674,9 +2695,6 @@ html {
   /* Categories become a chip row instead of a tall list. */
   #sidebar ul#category-list {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-9);
   }
   #sidebar ul#category-list li {
     /* The filter-chip recipe (DESIGN.md → Surfaces): a tint, no outline. */
@@ -2969,9 +2987,6 @@ html {
   padding-inline-start: calc(0.5em + var(--space-2));
   text-indent: calc(-0.5em - var(--space-2));
 }
-.select-check {
-  accent-color: var(--accent);
-}
 /* An .action-menu that has to open somewhere other than down-and-right.
    The default (`right: 0; top: calc(100% + 4px)`) suits a kebab sitting in a
    card near the top of a page; the text-selection kebab can appear anywhere,
@@ -3226,7 +3241,7 @@ html {
   font-weight: 600;
 }
 .link-kind-hint {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--muted);
 }
@@ -3253,8 +3268,8 @@ html {
   color: var(--accent-text);
   /* Never under the ramp's smallest step: 0.7em of a 12 px answer was 8.59 px
      (deep audit 1212 composer row 36). */
-  font-size: max(0.7em, var(--text-xs));
-  font-weight: 700;
+  font-size: max(0.7em, var(--text-sm));
+  font-weight: 600;
   line-height: 1.5;
   text-align: center;
   cursor: pointer;
@@ -3353,8 +3368,8 @@ html {
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-align: center;
 }
 .citation-peek-title {
@@ -3433,7 +3448,7 @@ html {
 }
 .evidence-verdict {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .evidence-verdict-supported {
@@ -3452,8 +3467,8 @@ html {
 .evidence-signal-name,
 .evidence-signal-value {
   color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: 1.2;
+  font-size: var(--text-sm);
+  line-height: 1.3;
   min-width: 4ch;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -3922,7 +3937,7 @@ details[open] > .fold-summary::after {
 }
 .chat-source-row-date {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -4042,8 +4057,8 @@ details[open] > .fold-summary::after {
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -4057,7 +4072,7 @@ details[open] > .fold-summary::after {
   overflow-wrap: anywhere;
 }
 .chat-source-meta {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* The preview. Two lines, clamped: enough to tell whether this is the source
    you meant, and never enough to become a second answer under the answer. */
@@ -4073,13 +4088,11 @@ details[open] > .fold-summary::after {
    highlights the passage"). Shown under the card's own two-line preview while
    a mark in the answer is hovered or focused, and removed when it is not, so
    the panel at rest is the list of sources it was. Not clamped: the point of
-   it is to be readable, and a passage is forty words. The accent rail is what
-   ties it to the mark that opened it, the same rail an active row wears
-   elsewhere in this app. */
+   it is to be readable, and a passage is forty words. */
 .chat-source-passage {
   margin: var(--space-2) 0 0;
   padding-left: var(--space-3);
-  border-left: 2px solid var(--accent);
+  border-left: var(--quote-bar);
   color: var(--ink);
   font-size: var(--text-sm);
 }
@@ -4104,7 +4117,7 @@ details[open] > .fold-summary::after {
   justify-content: flex-start;
 }
 .chat-source-foot {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4135,7 +4148,7 @@ details[open] > .fold-summary::after {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* Markdown inside the clamped preview must not reintroduce block layout: a
    `<code>` or a former link is inline, and an image the renderer produced

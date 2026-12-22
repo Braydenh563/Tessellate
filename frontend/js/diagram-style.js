@@ -123,7 +123,7 @@
     const text = await promptDialog(`Link for ${n.text}: an https address or [[a note]]`, n.href || "", { confirmLabel: "Save" });
     if (text === null) return;
     const url = text.trim();
-    if (url && !/^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(url)) return h.say(S, "Only https addresses and [[note]] links are kept.");
+    if (url && !window.diagramModel.safeTarget(url)) return h.say(S, "Only https addresses and [[note]] links are kept.");
     if (url) n.href = url;
     else delete n.href, delete n.tip;
     h.commit(S, url ? `${n.text} links to ${url}.` : `Removed the link from ${n.text}.`);

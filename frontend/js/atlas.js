@@ -169,7 +169,7 @@ function atlasTailMasks(defs, id, spec) {
 //: gradient's colours resolve where it lives, so there is one set per
 //: look (the feminine palette differs), the set carries the look's data
 //: attribute, and the lab's tuned colours are set on the sets as well as
-//: on each drawing (`atlasRetune`). The pages that copy a drawing's
+//: on each drawing. The pages that copy a drawing's
 //: markup elsewhere (the sheet scripts) copy the sets with it.
 function atlasDefs(svg, look) {
   const id = `atl-${look}`;

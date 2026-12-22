@@ -68,5 +68,21 @@
     appToggleFullscreen();
   });
   appFullscreenSync();
-  window.appFullscreen = { state: appFsState, set: appFsSet, desktopToggle: appDesktopFsToggle, toggle: appToggleFullscreen };
+  // The desktop window's own title bar already shows the app's icon, so the
+  // header's logo tile under it is the same mark twice (INBOX 705). The server
+  // says whether this page runs in that window (`window_hook`, the same
+  // answer the documents full screen asks); the answer is kept on this
+  // device so the next launch paints without the tile, rather than drawing
+  // it and pulling it back when the reply lands. A browser tab keeps it.
+  async function appFsAsk() {
+    document.documentElement.dataset.chrome = prefs.get("windowChrome", "");
+    const state = await apiJson("/desktop/fullscreen", { silent: true }).catch(() => null);
+    if (!state) return;
+    appFsSet(state);
+    const chrome = state.available ? "native" : "";
+    document.documentElement.dataset.chrome = chrome;
+    prefs.set("windowChrome", chrome);
+  }
+
+  window.appFullscreen = { ask: appFsAsk, state: appFsState, set: appFsSet, desktopToggle: appDesktopFsToggle, toggle: appToggleFullscreen };
 })();

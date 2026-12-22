@@ -42,7 +42,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise
-from tessellate.core import text_memo
+from tessellate.core import clock, text_memo
 from tessellate.core.database import EmbeddingRecord, Entry, EntryRevision
 from tessellate.entry import manager
 
@@ -65,12 +65,6 @@ class Then:
     since: datetime | None = None
 
 
-def _aware(when: datetime | None) -> datetime | None:
-    if when is None:
-        return None
-    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
-
-
 def _revisions(session: Session, entry_ids: list[int]) -> dict[int, list[EntryRevision]]:
     """Every kept revision of these notes, oldest first, in one query."""
     out: dict[int, list[EntryRevision]] = {}
@@ -89,21 +83,21 @@ def _revisions(session: Session, entry_ids: list[int]) -> dict[int, list[EntryRe
 def _then(entry: Entry, revisions: list[EntryRevision], when: datetime) -> Then | None:
     if entry.is_private or entry.is_deleted:
         return None
-    created = _aware(entry.created_at)
+    created = clock.aware_utc(entry.created_at)
     if created is not None and created > when:
         return None
     for index, revision in enumerate(revisions):
-        if _aware(revision.created_at) > when:
+        if clock.aware_utc(revision.created_at) > when:
             pruned = len(revisions) >= manager.MAX_REVISIONS and index == 0
-            since = _aware(revisions[index - 1].created_at) if index else created
+            since = clock.aware_utc(revisions[index - 1].created_at) if index else created
             return Then(entry, revision.content or "", revision.id, exact=not pruned, since=since)
-    return Then(entry, entry.content or "", None, since=_aware(revisions[-1].created_at) if revisions else created)
+    return Then(entry, entry.content or "", None, since=clock.aware_utc(revisions[-1].created_at) if revisions else created)
 
 
 def text_as_of(session: Session, entry: Entry, when: datetime) -> Then | None:
     """`entry`'s text at `when`, or None when it did not exist then (or is
     private or binned, which time travel does not read)."""
-    when = _aware(when)
+    when = clock.aware_utc(when)
     return _then(entry, _revisions(session, [entry.id]).get(entry.id, []), when)
 
 
@@ -141,7 +135,7 @@ def changed_since(session: Session, when: datetime, limit: int = 200) -> list[En
     they said then. The most recently edited first, at most `limit`."""
     rows = session.execute(
         select(EntryRevision.entry_id, func.max(EntryRevision.created_at).label("last"))
-        .where(EntryRevision.created_at > _aware(when).astimezone(timezone.utc).replace(tzinfo=None))
+        .where(EntryRevision.created_at > clock.naive_utc(when))
         .group_by(EntryRevision.entry_id)
         .order_by(func.max(EntryRevision.created_at).desc())
         .limit(limit)
@@ -276,7 +270,7 @@ def rewind(session: Session, question: str, when: datetime, candidates: list[Ent
     ties; those that did not exist are dropped. When a then-text shares a
     word or clears the meaning floor, those that do neither are dropped;
     when none does, the engine's own order stands."""
-    when = _aware(when)
+    when = clock.aware_utc(when)
     seen: set[int] = set()
     unique = [e for e in candidates if not (e.id in seen or seen.add(e.id))]
     history = _revisions(session, [e.id for e in unique])

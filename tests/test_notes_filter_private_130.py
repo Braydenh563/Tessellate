@@ -5,4 +5,4 @@ from tests._app_js import app_js_text
 
 def test_notes_filter_ignores_private_bodies():
     js = app_js_text()
-    assert 'const content = entry.is_private ? "" : (entry.content || "").toLowerCase();' in js
+    assert 'const content = entry.is_private ? "" : foldText(entry.content || "");' in js

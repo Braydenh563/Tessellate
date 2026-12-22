@@ -23,6 +23,7 @@ from pathlib import Path
 
 from tessellate.api.routes_whiteboard import _is_one_emoji
 from tests import _js_scope
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -117,7 +118,7 @@ def test_no_third_emoji_table():
 
 
 def test_the_recipe_index_names_it():
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "`openIconPicker(" in design
 
 

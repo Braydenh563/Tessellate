@@ -12,6 +12,7 @@ from pathlib import Path
 
 from tests._app_js import app_js_text, frontend_text
 from tests._css_paths import css_glob_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = css_glob_text()
@@ -371,7 +372,7 @@ def test_every_help_button_has_the_icon_button_corner():
         rule = css[css.index(selector) :]
         rule = rule[: rule.index("\n}")]
         assert "border-radius: var(--radius-md);" in rule and "border-radius: 50%" not in rule, selector
-    assert "Some tooltip buttons are circles" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "Some tooltip buttons are circles" in design_text()
 
 
 def test_packages_progress_stays_with_the_bundle_pressed_and_a_blocked_file_offers_install():

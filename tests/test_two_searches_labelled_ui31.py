@@ -22,11 +22,11 @@ def _block(open_tag: str) -> str:
 
 
 def test_the_palette_help_points_to_find_anything() -> None:
-    assert "use Find anything (Ctrl+P)" in _block('id="palette-help"')
+    assert 'use Find anything <kbd data-keys="findAnything"></kbd>' in _block('id="palette-help"')
 
 
 def test_find_anything_help_points_to_the_palette() -> None:
-    assert "the command palette (Ctrl+K) is quicker" in _block('id="finder-help"')
+    assert 'the command palette <kbd data-keys="palette"></kbd> is quicker' in _block('id="finder-help"')
 
 
 def test_the_guide_topic_says_which_is_for_what() -> None:

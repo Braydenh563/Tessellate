@@ -57,7 +57,7 @@ def test_chat_attach_imports_use_the_shared_headers():
 
 
 def test_auth_headers_helper_sends_both():
-    text = (JS / "spaces-find.js").read_text(encoding="utf-8")
+    text = (JS / "prefs.js").read_text(encoding="utf-8")  # it reads the prefs, and the page loads it right after app.js
     body = text[text.index("function authHeaders()") :][:300]
     assert '"X-Auth-Token": authToken()' in body
     assert '"X-Workspace-ID"' in body and "activeSpaceId()" in body
