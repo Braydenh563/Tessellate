@@ -1,4 +1,6 @@
-"""A closed Settings window kept the back to top arrow away.
+"""Source text: what is laid out but unseen needs a browser; the functions run in node on stand-ins, and one call is pinned.
+
+A closed Settings window kept the back to top arrow away.
 
 It closes to `visibility: hidden`, so its 400 buttons still have boxes: every scroll measured them all (10 ms at 4x CPU),
 and at 390 and 1024 px wide one of them lay where the arrow goes, so for five minutes after a visit it never came.

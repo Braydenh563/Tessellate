@@ -1,4 +1,6 @@
-"""The Library's page is built by a visit, never by its scripts arriving.
+"""Source text: which script builds a page as it loads is one line in any of the bundle's files, so all of them are read.
+
+The Library's page is built by a visit, never by its scripts arriving.
 
 The bundle is warmed while the reader is on another tab. Two `onDomReady` blocks in it looked up a Library id with `$`,
 and `$` builds the surface an unbuilt id lives in: the whole page went in, in the task that ran the bundle (94 of its

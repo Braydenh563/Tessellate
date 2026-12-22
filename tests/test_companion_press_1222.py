@@ -1,4 +1,6 @@
-"""The owner's lag log, 2026-12-22: a press on the companion, slow style after a handler that took no time.
+"""Source text: the restyle is measured in a browser (4x CPU, a trace), which pytest has none of; this pins the rules that stop it.
+
+The owner's lag log, 2026-12-22: a press on the companion, slow style after a handler that took no time.
 
 `cursor` is inherited, and the press sets `grabbing` on the face and takes it off again: with Atlas on, 715 parts were
 restyled twice a press (97 and 82 ms at 4x CPU). Nothing in the drawing takes the pointer, so it holds its own cursor.

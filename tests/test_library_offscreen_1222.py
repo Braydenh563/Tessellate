@@ -1,8 +1,10 @@
-"""The owner's lag log, 2026-12-22: Library sub-tab presses 104 to 176 ms, a chooser on Contents opened by key 536 ms.
+"""Source text: the CSS halves need a layout engine and pytest has none; the observer runs in node.
+
+The owner's lag log, 2026-12-22: Library sub-tab presses 104 to 176 ms, a chooser on Contents opened by key 536 ms.
 
 Contents drew every note's row (9,757 elements restyled for 20 on screen) and Skills built its cards twice a visit: put
 away, its grid measured 0 wide and was dealt into one column. At 4x CPU with 1,180 notes, a press on Contents took 880 ms
-and takes 376. The CSS halves are source text (pytest lays nothing out); the observer runs in node.
+and takes 376.
 """
 
 from __future__ import annotations
