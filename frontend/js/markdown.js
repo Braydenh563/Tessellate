@@ -224,7 +224,7 @@ function mdCalloutHead(line) {
 
 // A `.callout` element for a run of blockquote lines, or null when the quote
 // is an ordinary one (no `[!kind]` marker) or nesting is already too deep.
-function mdCalloutElement(quoted, depth) {
+function mdCalloutElement(quoted, depth, line = 0) {
   // **The `-`/`+` after the marker is the fold flag**, REDESIGN.md §R7.3
   // item 3, Kortex's "typed collapsible blocks", asked for again directly:
   // "I want the structured note features and elements from kortex with the
@@ -282,9 +282,8 @@ function mdCalloutElement(quoted, depth) {
 
   const body = document.createElement("div");
   body.className = "callout-body";
-  // Rendered rather than inlined, so a callout can hold a list, a code block
-  // or a link: which is most of why it beats a bold paragraph.
-  renderMarkdown(body, quoted.slice(1).join("\n"), depth + 1);
+  // Rendered rather than inlined, so a callout can hold a list, a code block or a link.
+  renderMarkdown(body, quoted.slice(1).join("\n"), depth + 1, line + 1);
   box.appendChild(body);
   return box;
 }
@@ -300,15 +299,16 @@ function mdCalloutElement(quoted, depth) {
 //: (09-editor.css), so all three places agree about what a column is.
 function mdColumnsElement(columns, renderInto) {
   const box = document.createElement("div");
-  //: The count as a class as well as the variable: an exported file loses
-  //: every style attribute (`docExportClean`), and its stylesheet reads this.
+  //: The count as a class too: an exported file loses every style attribute (`docExportClean`) and reads this.
   box.className = `doc-cols md-cols md-cols-${columns.length}`;
   box.style.setProperty("--doc-cols", String(Math.max(1, columns.length)));
+  let at = 0; // each column's first line, counted from the first one's
   for (const text of columns) {
     const col = document.createElement("div");
     col.className = "doc-col";
-    renderInto(col, text);
+    renderInto(col, text, at);
     box.appendChild(col);
+    at += text.split("\n").length + 1;
   }
   return box;
 }

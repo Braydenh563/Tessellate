@@ -31,6 +31,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Command palette: typing a command's own name puts the command first, above a note that says the same words.
 - Settings: two quick changes to one list, such as deleting a skill and adding another, are two undos; a slider's ticks are still one.
 - Notices: "Couldn't save" goes as soon as the save goes through, and so do the lasting ones: a reading's corrections, a new device answered in Settings, other devices turned back on, the greeting, the clock and a map's pins.
+- Documents, Read: a checkbox ticks its own line, by mouse, touch or Space, in lists, quotes, callouts and table cells; it is saved, and Ctrl+Z or Undo takes it back. A note's Read view, its card or page drawn whole, and a note opened in the Timeline tick the same way.
+- Documents: two windows on one document: a tick made in one lands on the words typed in the other instead of asking which to keep.
+- Documents, Read: headings fold, a double-click edits exactly there, a JavaScript, TypeScript, SQL or Python block has Run, and a date like 2026-12-30 opens its day or sets a reminder.
+- Code run: a script that prints from a timer prints before the run says Finished; a chain of timers was called finished at its first.
+- Documents: a long checklist item's second line starts under its words, not under its box, and the box stands level with the words.
+- Documents: Back to top comes after half a screen; in Read a list of under two screens could never reach the old mark. It works in full screen too.
+- Documents: opening one read past its first screen offers "Continue at" its heading; in Edit it says you are back where you were, with Go to top.
+- Notes: a list inside a callout on a note's card is drawn as text, not as a card of its own with a large box; a numbered item's box is a box, not brackets.
+- Documents: an archived or binned document can no longer be changed in Edit by a checkbox, a spelling fix or a table tool, to be saved when it came back.
+- Documents, Read: another document opens at its own top, not as far down as the last one was scrolled.
+- Documents: an archived document, or one binned in another window, is read-only and says so above the page, with Unarchive or Restore; words typed there were refused. An earlier version and a binned note say they are read-only.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

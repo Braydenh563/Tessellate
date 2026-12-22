@@ -402,7 +402,7 @@ function mdAppLinkRow(container, para) {
   return false;
 }
 
-function renderMarkdown(container, text, depth = 0) {
+function renderMarkdown(container, text, depth = 0, base = 0) {
   container.replaceChildren();
   let lines = unlatex(text).replace(/\r\n/g, "\n").split("\n");
   const footnotes = depth === 0 ? mdFootnotePrepare(lines) : null;
@@ -445,7 +445,7 @@ function renderMarkdown(container, text, depth = 0) {
 
   while (i < lines.length) {
     stampNewBlocks();
-    blockLine = i;
+    blockLine = base + i;
     const line = lines[i];
 
     // Fenced code block. Gets a header strip with the language (when the
@@ -596,7 +596,7 @@ function renderMarkdown(container, text, depth = 0) {
     if (columns) {
       closeList();
       container.appendChild(
-        mdColumnsElement(columns.columns, (host, body) => renderMarkdown(host, body, depth + 1))
+        mdColumnsElement(columns.columns, (host, body, at) => renderMarkdown(host, body, depth + 1, blockLine + 1 + at))
       );
       i = columns.end;
       continue;
@@ -689,7 +689,7 @@ function renderMarkdown(container, text, depth = 0) {
         i++;
       }
 
-      const box = mdCalloutElement(quoted, depth);
+      const box = mdCalloutElement(quoted, depth, blockLine);
       if (box) {
         container.appendChild(box);
         continue;
@@ -698,7 +698,9 @@ function renderMarkdown(container, text, depth = 0) {
       //: `-- Name` as the quote's last line is its attribution: a figure
       //: with the words and a caption, which is how a pull quote is marked
       //: up, and still a quote with a signature line to any other reader.
-      container.appendChild(mdQuoteElement(quoted, (host, body) => appendInline(host, body.join(" "))));
+      //: A plain quote is one run of words; one that holds a list draws it, or a checklist in it reads "- [ ] a - [ ] b" on one line.
+      container.appendChild(mdQuoteElement(quoted, (host, body) => depth < MD_MAX_DEPTH && body.some((each) => mdList.item(each, false))
+        ? renderMarkdown(host, body.join("\n"), depth + 1, blockLine) : appendInline(host, body.join(" "))));
       continue;
     }
 
@@ -706,9 +708,10 @@ function renderMarkdown(container, text, depth = 0) {
     if (entry) {
       if (!lists.joins(entry)) {
         closeList();
-        listLine = i;
+        listLine = blockLine;
       }
       const li = document.createElement("li");
+      li.dataset.srcLine = blockLine;
       let itemText = entry.text;
       // GFM task list: "- [ ] item" / "- [x] done" → a real checkbox.
       const task = itemText.match(/^\[([ xX])\]\s+(.*)$/);

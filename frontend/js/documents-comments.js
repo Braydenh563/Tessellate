@@ -184,7 +184,9 @@
   //: word count has always counted (a comment is not prose you wrote for a
   //: reader). The highlights stay, because a highlight is something the author
   //: did to their own text and renders as one.
-  function docCommentStrip(text) {
+  //: `gone` collects the lines a remark alone on its line takes with it (`{ line, count }`, first to last): from that line of
+  //: what is left, the text is that much further down in the document.
+  function docCommentStrip(text, gone = []) {
     const body = typeof text === "string" ? text : "";
     if (!body) return "";
     const comments = docCommentsParse(body);
@@ -192,6 +194,10 @@
     //: Backwards, so every span is still at the offset it was parsed at.
     for (let index = comments.length - 1; index >= 0; index -= 1) {
       const edit = docCommentResolveEdit(out, { ...comments[index], target: "" });
+      const breaks = (part) => part.split("\n").length - 1;
+      const count = breaks(out.slice(edit.from, edit.to)) - breaks(edit.insert);
+      const starts = !edit.from || out[edit.from - 1] === "\n";
+      if (count > 0) gone.unshift({ line: breaks(out.slice(0, edit.from)) + (starts ? 0 : 1), count });
       out = out.slice(0, edit.from) + edit.insert + out.slice(edit.to);
     }
     return out;

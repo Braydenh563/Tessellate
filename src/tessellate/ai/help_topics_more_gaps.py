@@ -589,3 +589,40 @@ GAPS_TOPICS.append(
 )
 GAPS_META["private-by-default"] = {"title": "New notes start private", "path": "Settings, Account & security"}
 GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "The OCR workspace, the text beside the picture"}
+
+#: L-documents-3256: what a person can do in Read without editing the words.
+GAPS_TOPICS.append(
+    {
+        "id": "document-reading",
+        "keywords": (
+            "read mode",
+            "read view",
+            "tick a checkbox in a document",
+            "tick a box while reading",
+            "checklist in read",
+            "fold a heading in read",
+            "continue where i left off",
+            "where i left off",
+            "reading place",
+            "back to top",
+            "run a code block",
+            "press a date in a document",
+            "double click to edit",
+            "archived document read-only",
+        ),
+        "body": (
+            "In Read, a document's boxes can be ticked: press one, or focus it and press Space. That line changes in the document, is saved, "
+            "and Ctrl+Z or Undo takes it back. Boxes in nested items, quotes, callouts and table cells work too, and so do a note's, in its "
+            "Read view, on its card once it is opened out, and in the Timeline. "
+            "The arrow beside a heading folds its section; a print still has all of it. Double-click a word to edit exactly there. "
+            "Run on a JavaScript, TypeScript, SQL or Python code block runs it in a sandbox and prints under the block, for ten seconds at most "
+            "(Python needs the Python runner from Settings, Packages). Press a date written like 2026-12-30 to open that day's page or set a "
+            "reminder for it. "
+            "A document you had read past the first screen offers Continue at its heading when you open it again; in Edit it opens where you "
+            "were and offers Go to top. The line goes by itself once you scroll or after a few seconds. The arrow at the bottom right goes back to the top. "
+            "An archived document, or one in the bin, is read-only and says so above the page, with Unarchive or Restore."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_META["document-reading"] = {"title": "What you can do in Read", "path": "A document, Read"}

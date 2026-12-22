@@ -187,6 +187,7 @@
   //: (4xx) is not retried: the same request would be refused again.
   const docSaveRetry = { timer: null, wait: 0 };
   function docRetrySave(error) {
+    if (error?.status === 409) lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.recheck()); //: archived or binned elsewhere: said above the page
     if (error?.status && error.status < 500) return;
     clearTimeout(docSaveRetry.timer);
     //: The first failure of a run (none said yet) starts again from two seconds.
@@ -206,7 +207,22 @@
   //: as every content change does). "Take theirs" puts the other text in the
   //: editor as saved. No answer leaves the text here, unsaved, and the next
   //: edit asks again.
+  //: Two windows on one list: this one only ticked, so its ticks go onto the other's words and nothing is asked
+  //: (read-tasks.js `rebase`). A changed name, a remark's thread or any other word is the person's to settle.
+  function docMergeTicks(current) {
+    const mine = docEolApply(docText());
+    const threads = (list) => JSON.stringify(list || []);
+    if (mine === currentDoc.content || $("doc-title").value.trim() !== currentDoc.title || threads(renderDocComments.threads()) !== threads(currentDoc.threads)) return false;
+    const merged = renderMarkdown.tasks.rebase(currentDoc.content, mine, current.content);
+    if (merged === null) return false;
+    docTakeTheirs(current);
+    docUndoBreak();
+    if (merged !== current.content) docSurface().text = merged;
+    toast(voiceLine("done", "Updated from another window"));
+    return true;
+  }
   async function docResolveConflict(current, mine, silent, fromSave = true) {
+    if (fromSave && currentDoc?.id === current.id && docMergeTicks(current)) return;
     $("doc-saved").textContent = "Not saved";
     if (silent) {
       docConflictPending = { id: current.id, current };
@@ -262,6 +278,7 @@
     if (!open || docDirty || docSaveQueue.inFlight || docConflictOpen || docConflictPending || docSaveQueue.purged || document.hidden) return;
     const fresh = await apiJson(`/documents/${open.id}`).catch(() => null);
     if (!fresh || currentDoc?.id !== open.id || docDirty || docSaveQueue.inFlight) return;
+    if (Boolean(fresh.archived_at) !== Boolean(currentDoc.archived_at)) lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.recheck());
     if (!fresh.content_hash || fresh.content_hash === currentDoc.content_hash) return;
     docTakeTheirs(fresh);
     if (quiet !== true) toast(voiceLine("done", "Updated from another window")); // the events pass an event

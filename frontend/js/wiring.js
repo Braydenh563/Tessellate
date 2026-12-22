@@ -772,7 +772,10 @@ function setNoteSource(on) {
   if (pane) {
     pane.classList.toggle("hidden", !reading);
     pane.parentNode.classList.toggle("is-reading", reading);
-    if (reading) renderMarkdown(pane, $("entry-content").value);
+    if (reading) {
+      renderMarkdown(pane, $("entry-content").value);
+      ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.box(pane));
+    }
   }
   //: A box not mounted yet reads the choice when it mounts.
   for (const id of ["entry-content", "entry-edit-content"]) {

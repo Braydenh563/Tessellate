@@ -1,0 +1,307 @@
+/* read-tasks-lazy.css: the task box a person ticks, in the Live editors and in every reading view (read-tasks.js), and
+   what the reading views add round a text you can act on. Beside library-lazy.css because an open timeline note
+   needs the box without the Library's bundle. */
+
+.cm-md-task-hit::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--target-min);
+  /* The line's height, and never under the 24px a target needs (audit 1102
+     DX21: 1.6em is 23.5px at the editor's size). */
+  height: max(1.6em, 24px);
+  transform: translateY(-50%);
+}
+
+/* A box in the middle of a sentence has words on both sides: its strip is its own span and no wider. */
+.cm-md-task-hit:has(> .md-task-inline)::before {
+  width: 100%;
+}
+
+.cm-md-task-hit > .md-task-inline {
+  margin-inline: 0.25em;
+}
+
+/* A note card's task line with its box to tick (01-forms-settings.css draws the preview's). */
+.entry-task:has(> .cm-md-task-hit > input:checked) {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* A box that cannot be ticked here (the document is read-only, or its line could not be found) does not look live. */
+#doc-preview .md-task > input:disabled,
+#doc-preview input.md-task-inline:disabled {
+  opacity: 0.55;
+}
+
+#doc-panes .cm-content[contenteditable="false"] .cm-md-task {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Under a finger the checklist's lines stand further apart, and each strip fills its line. */
+@media (pointer: coarse) {
+  #doc-preview .md-task {
+    padding-block: var(--space-1);
+  }
+
+  #doc-preview .md-task > .cm-md-task-hit:first-child::before {
+    height: calc(max(1.6em, 24px) + 2 * var(--space-1));
+  }
+}
+
+/* **One task box, drawn once, for the note editor and the document editor**
+   (INBOX 710: "the rendering of the selection tick boxes is different on the
+   notes to the document editor"). Both mount the same CodeMirror live view
+   (`docLiveExtensions`, one `DocTaskWidget`), and the same input drew two
+   ways: native and 15px in a document, but in a note's edit form, which is an
+   `.entry-list` row, the list's own tick rule (07-whiteboard-misc.css) made
+   it a 28px outlined slab. That rule now skips `.cm-md-task`, and this is the
+   look for both: the text's size, the app's tick (muted outline, accent fill
+   and a drawn checkmark when done, the square radius every other tick has),
+   so the two editors can only differ if this rule does. */
+.cm-md-task-hit > .cm-md-task {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 1.1em;
+  height: 1.1em;
+  min-width: 0;
+  min-height: 0;
+  /* Room before the task's words (the owner, 2026-10-06: "no gap next to
+     radio button on document templates"). */
+  margin: 0 var(--space-2) 0 0;
+  vertical-align: top;
+  cursor: pointer;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius) * 0.4);
+  background: transparent;
+  box-shadow: none;
+  transition:
+    background var(--ui-fast) var(--ease-out),
+    border-color var(--ui-fast) var(--ease-out);
+}
+
+.cm-md-task {
+  accent-color: var(--accent);
+}
+
+/* The task box at the text's size, and its press area at the app's floor
+   (the reason is beside `DocTaskWidget` in documents.js). Two classes, so the
+   global `input[type="checkbox"]` floor (0,1,1) does not size the box again.
+   The strip is `--target-min` wide, its right edge where the text begins,
+   and one line tall (1.6em, the editor's line height), so it reaches left
+   over the list's bullet rather than over the words, and the strips of two
+   task lines meet without overlapping. The box sits above its strip so a
+   press on the box is a press on the box. */
+.cm-md-task-hit {
+  position: relative;
+  display: inline-block;
+  /* The list's whole hanging indent, so a wrapped line sits under the words. */
+  width: 1.6em;
+  line-height: 1;
+  /* The box's middle on the capitals' middle (measured: it stood 3px under it). */
+  vertical-align: 0.05em;
+  /* An inline-block is a block container, so it inherits the list line's
+     hanging `text-indent` (minus one indent) and drew the box a whole indent
+     left of its own span, out of the strip's reach. */
+  text-indent: 0;
+}
+
+.cm-md-task-hit > .cm-md-task:hover,
+.cm-md-task-hit > .cm-md-task:is(:focus-visible, :has(:focus-visible)) {
+  border-color: var(--accent);
+}
+
+.cm-md-task-hit > .cm-md-task:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cm-md-task-hit > .cm-md-task:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0.28em;
+  height: 0.56em;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* **Read's own acts** (read-acts.js). A heading's fold stands in the page's left margin, so no word moves for it; it is
+   faint while the page is pointed at, full on its own heading, and stays while the section is shut. A device that cannot
+   hover keeps it in view. */
+#doc-panes:not(.reading) .read-fold {
+  display: none;
+}
+
+#doc-preview .read-fold {
+  float: inline-start;
+  width: var(--target-min);
+  min-width: 0;
+  /* The heading's own line, so the arrow stands on the middle of its words. */
+  height: max(1lh, var(--control-h-hit));
+  min-height: 0;
+  margin-inline-start: calc(-1 * var(--target-min));
+  padding: 0;
+  font: inherit;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+
+#doc-preview:is(:hover, :focus-visible, :has(:focus-visible)) .read-fold {
+  opacity: 0.7;
+}
+
+#doc-preview :is(:hover, :focus-within, .read-shut) > .read-fold {
+  opacity: 1;
+}
+
+.read-fold > i {
+  font-size: var(--text-md);
+  transition: transform var(--ui-fast) var(--ease-out);
+}
+
+.read-fold[aria-expanded="false"] > i {
+  transform: rotate(-90deg);
+}
+
+/* Shut only on the page being read: Split pairs its panes by line, and a print is the whole document. */
+body:not(.printing-doc) #doc-panes.reading > #doc-preview > .read-away {
+  display: none;
+}
+
+/* No hover, and no margin to stand in: the fold is always in view at the line's end. */
+@media (hover: none) {
+  #doc-preview .read-fold {
+    float: inline-end;
+    position: relative;
+    margin-inline-start: 0;
+    opacity: 1;
+  }
+
+  #doc-preview .read-fold::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: var(--target-min);
+    transform: translateY(-50%);
+  }
+}
+
+#doc-preview .read-date {
+  min-height: 0;
+  margin-block: -2px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+#doc-preview .read-date:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+}
+
+/* With Run in it a phone's code bar has no room for the language's name as well: the words stay, their icons go. */
+@media (max-width: 599.98px) {
+  .code-actions:has(> .read-run-go) > .code-copy:not(.icon-only) > i {
+    display: none;
+  }
+}
+
+.read-run {
+  max-height: min(16rem, 50vh);
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--divider);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+}
+
+.read-run-row {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.read-run-row.is-error {
+  color: var(--error);
+}
+
+.read-run-row.is-info {
+  color: var(--muted);
+}
+
+.read-run-frame {
+  display: none;
+}
+
+/* Where you were: one line at the pane's foot, over the page, taking no room from it, and clear of the back-to-top arrow. */
+#doc-panes:has(> .read-place) {
+  position: relative;
+}
+
+.read-place {
+  position: absolute;
+  bottom: var(--space-4);
+  inset-inline: 0 calc(var(--target-min) + 2 * var(--space-6));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - var(--target-min) - 2 * var(--space-6));
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+}
+
+/* Read's line is not Edit's: a change of view while it stands puts it away. */
+#doc-panes:not(.reading) > .read-place.in-read,
+#doc-panes.reading > .read-place:not(.in-read) {
+  display: none;
+}
+
+.read-place > button {
+  flex: none;
+}
+
+.read-place > button:not(.icon-only) {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A phone's width has no room for a heading on one line: it takes two. */
+@media (max-width: 599.98px) {
+  .read-place > button:not(.icon-only) {
+    height: auto;
+    white-space: normal;
+    text-align: start;
+  }
+}
+
+.read-place > .muted {
+  min-width: 0;
+}
+
+.read-place > .muted + button:not(.icon-only) {
+  flex: none;
+}

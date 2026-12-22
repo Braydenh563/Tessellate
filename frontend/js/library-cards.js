@@ -508,7 +508,7 @@ async function openBinnedNote(entryId) {
   const binned = entry.deleted_at ? relativeTime(entry.deleted_at) : "recently";
   $("binned-meta").textContent =
     `Deleted ${binned} · written ${relativeTime(entry.created_at)} · ` +
-    `kept for ${nounCount(days, "day")} from deletion, then cleared automatically.`;
+    `kept for ${nounCount(days, "day")} from deletion, then cleared automatically. Read-only until restored.`;
   // The note's own markdown, as the notebook renders it everywhere else. A
   // binned note is still a note, and showing it as flat text here would make
   // it look like a different, lesser thing than the one you deleted.

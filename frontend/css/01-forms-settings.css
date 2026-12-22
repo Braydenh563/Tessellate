@@ -1411,9 +1411,15 @@ progress:indeterminate::-moz-progress-bar {
 .dash-body del {
   opacity: 0.7;
 }
+/* The words hang: a long item's second line starts under its words, not under its box (the owner, 2026-12-22). The box
+   stands in the 1.6em before them, which a list under the item gives back. */
 .md-task {
   list-style: none;
   margin-left: -1.1rem;
+  padding-inline-start: 1.6em;
+}
+.md-task > :is(input:first-child, .cm-md-task-hit:first-child, ul, ol) {
+  margin-inline-start: -1.6em;
 }
 /* What is under a task starts at the task's words, not at its box: the task was pulled back to put the box there. */
 .md-task > :is(ul, ol) > li {
@@ -1432,7 +1438,7 @@ progress:indeterminate::-moz-progress-bar {
 .md-ol-1-paren > li::marker { content: counter(list-item) ") "; }
 .md-task input {
   width: auto;
-  margin-right: var(--space-2);
+  margin-right: 0.5em;
   vertical-align: middle;
 }
 /* A rendered task's box is always disabled (navigation.js), so it is a mark,
@@ -1475,6 +1481,31 @@ input.md-task-inline:disabled,
   color: var(--muted);
   text-decoration: line-through;
   text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+/* A list inside a note's text (a callout's, a column's) is text: the row's fill, padding and corner are the card's own,
+   and its boxes are the card's marks, not the list's 28px tick. */
+.entry-list .entry-content.entry-content li,
+#entry-list .entry-content.entry-content li {
+  padding: 0;
+  margin-bottom: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.entry-list .entry-content.entry-content .md-task.md-task,
+#entry-list .entry-content.entry-content .md-task.md-task {
+  padding-inline-start: 1.6em;
+}
+.entry-list:not(#tool-list) .entry-content :is(li, td, th) input[type="checkbox"]:disabled {
+  width: 1.125rem;
+  height: 1.125rem;
+  min-width: 0;
+  min-height: 0;
+  margin-inline-end: var(--space-2);
+  vertical-align: middle;
+  box-shadow: none;
+  cursor: default;
 }
 /* The chat bubble reuses the same block treatments. */
 .bubble-answer h3,
