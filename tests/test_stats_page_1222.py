@@ -150,3 +150,13 @@ def test_the_route_reads_the_period_and_refuses_one_it_does_not_know(client, not
     assert client.get("/statistics?period=range&from=2026-06-01&to=2026-06-30").json()["period"]["days"].endswith("30 June")
     assert client.get("/statistics?period=fortnight").status_code == 422
     assert client.get("/statistics/items?thing=secrets").json()["total"] == 0
+
+
+def test_how_long_since_is_asked_in_the_past():
+    """ "How long since I last write notes": a next question on the page (2026-12-22)."""
+    from tessellate.ai import stats_phrase
+    from tessellate.ai.stats_read import Ask
+
+    said = {key: stats_phrase._did(Ask(things=(key,), since=True)) for key in stats_phrase._ASKED if "did I" in stats_phrase._ASKED[key][1]}
+    assert said["notes"] == "wrote notes" and said["reminders_done"] == "finished reminders", said
+    assert not [one for one in said.values() if one.split()[0] in ("write", "make", "finish", "use", "add", "edit", "mention")], said

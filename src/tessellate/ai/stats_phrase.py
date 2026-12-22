@@ -228,9 +228,14 @@ def _sides(kept: list[str], when: list[str]) -> list[tuple[str, str]]:
     return [(kept[min(i, len(kept) - 1)], when[min(i, len(when) - 1)]) for i in range(n)]
 
 
+#: "How long since I last wrote", beside "when did I last write".
+_PAST = {"write": "wrote", "make": "made", "set": "set", "use": "used", "add": "added"}
+
+
 def _did(ask: Ask) -> str:
     """"write notes", "finish reminders": the doing of a thing, for "when did I last"."""
     noun, did, _ = _ASKED[ask.things[0]]
     verb = did.removeprefix("did I ").removeprefix("do I ").removeprefix("were ")
     first, _, rest = verb.partition(" ")
+    first = _PAST.get(first, f"{first}ed") if ask.since else first
     return f"{first} {noun.removeprefix('how many ').removeprefix('how much ')}" + (f" {rest}" if rest else "")

@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Statistics: one period (week, month, year, all time or your own dates) that every figure and chart follows, each with its change against the stretch before.
+- Statistics: every figure, bar and column opens the things it counts, and the list holds the number shown.
+- Statistics: sections for writing, subjects, links, tasks and reminders, files, storage and the app itself; hide or move them, copy a figure, save the page as CSV or a picture.
+- Statistics: a chart is drawn only where there is a shape to see, and an empty section stays away.
+- Ask your statistics: reads far more questions (periods, comparisons, misspellings, "and last month?"), charts several numbers, offers next questions it can answer, and says what it can count when it cannot answer.
+- Ask your statistics: a short thread with Clear, the up arrow for your last question, and Continue in Chat.
+- Chat and Statistics give the same number for the same question, with or without a model.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.

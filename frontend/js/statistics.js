@@ -184,7 +184,7 @@
       line.type = "button";
       const track = el("span", "cat-track");
       const fill = el("span", "cat-fill");
-      fill.style.width = `${Math.max(2, (row.value / top) * 100)}%`;
+      fill.style.width = row.value ? `${Math.max(2, (row.value / top) * 100)}%` : "0";
       track.appendChild(fill);
       const name = el("span", "cat-name", row.label);
       name.title = row.label;

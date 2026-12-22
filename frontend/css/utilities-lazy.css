@@ -96,7 +96,8 @@
   font-size: var(--text-lg);
 }
 
-.stats-block > h4 {
+.stats-block > h4,
+.stats-card .ask-chart-title {
   font-size: var(--text-base);
   font-weight: 600;
 }
