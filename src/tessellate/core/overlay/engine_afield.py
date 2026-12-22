@@ -71,7 +71,7 @@ class AfieldMixin:
     def _afield_in(self, now: float) -> None:
         self.afield_until = None
         if self.home_x is not None:
-            self._go_home(now)
+            self._go_home(now, plain=True)  # on foot, as it went: a chosen leg could blink it home from the side
         else:
             self._enter("stand", now)
 
