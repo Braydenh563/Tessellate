@@ -8,16 +8,20 @@
 // `RunTask` carries `tdur`, the thread's CPU time for that task, which waiting does
 // not add to.
 //
-// **Rate 4.** `Emulation.setCPUThrottlingRate` makes the renderer do 4x the work,
-// so each task is four times longer in `tdur` and the signal stands four times
-// higher above the scheduler's noise (measured: open at 200 topics 252 to 384ms at
-// rate 1, 1374 to 1394ms at rate 4). Every figure returned is divided by the rate
-// again, so it is "CPU ms on this machine" and is held to the budgets as written
-// (50ms for a task, 1s for the open); nothing is widened.
+// **Rate 4, of a reference machine.** `Emulation.setCPUThrottlingRate` makes the
+// renderer do 4x the work, so each task is four times longer in `tdur` and the
+// signal stands four times higher above the scheduler's noise (measured: open at
+// 200 topics 252 to 384ms at rate 1, 1374 to 1394ms at rate 4). The rate is set
+// by calibrate.js so the throttled page runs at one stated speed on any runner,
+// and every figure returned is "CPU ms on the reference machine", held to the
+// budgets as written (50ms for a task, 1s for the open); nothing is widened.
 //
-// No imports, like budget-measure.js: the spec and the sweep load different
-// copies of Playwright. Every function takes a Playwright `page` whose whiteboard
-// view is already showing (`initWhiteboard` has run).
+// Only calibrate.js is imported (it imports nothing), like budget-measure.js: the
+// spec and the sweep load different copies of Playwright. Every function takes a
+// Playwright `page` whose whiteboard view is already showing (`initWhiteboard`
+// has run).
+
+const { calibrate, traceTasks } = require("./calibrate");
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -43,30 +47,18 @@ function outline(n) {
   return lines.join("\n");
 }
 
-// Run `gesture` under a CDP trace at CPU throttle `rate`; return the main thread's
-// task CPU, in ms at rate 1: the sum, the worst task, and the task count.
-async function traced(cdp, rate, gesture) {
-  const events = [];
-  const onData = (d) => events.push(...d.value);
-  cdp.on("Tracing.dataCollected", onData);
-  const done = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate });
-  await cdp.send("Tracing.start", { categories: "devtools.timeline,disabled-by-default-devtools.timeline", transferMode: "ReportEvents" });
-  let value;
+// Run `gesture` under a CDP trace at the calibrated throttle; return the main
+// thread's task CPU in reference ms: the sum, the worst task, and the task count.
+async function traced(cdp, cal, gesture) {
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: cal.throttle });
+  let trace;
   try {
-    value = await gesture();
+    trace = await traceTasks(cdp, gesture);
   } finally {
-    await cdp.send("Tracing.end");
-    await done;
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    cdp.off("Tracing.dataCollected", onData);
   }
-  const main = events.find((e) => e.name === "thread_name" && e.args && e.args.name === "CrRendererMain");
-  const tasks = main
-    ? events.filter((e) => e.name === "RunTask" && e.ph === "X" && e.pid === main.pid && e.tid === main.tid && e.tdur !== undefined)
-    : [];
-  const cpu = tasks.map((e) => e.tdur / 1000 / rate);
-  return { value, sum: r1(cpu.reduce((a, b) => a + b, 0)), worst: r1(Math.max(0, ...cpu)), tasks: cpu.length };
+  const cpu = trace.events.filter((e) => e.name === "RunTask" && e.tdur !== undefined).map((e) => cal.ms(e.tdur));
+  return { value: trace.value, sum: r1(cpu.reduce((a, b) => a + b, 0)), worst: r1(Math.max(0, ...cpu)), tasks: cpu.length };
 }
 
 async function importMap(page, n) {
@@ -84,12 +76,12 @@ async function canvasCentre(page) {
 }
 
 // Open to painted: the call, every node in the DOM, two frames (as mapperf.js).
-async function openCpu(page, cdp, rate, board, n) {
+async function openCpu(page, cdp, cal, board, n) {
   await page.evaluate(() => switchTab("notes"));
   await page.waitForTimeout(300);
   await page.evaluate(() => switchTab("library"));
   await page.waitForFunction(() => typeof window.openWhiteboardBoard === "function", null, { timeout: 30_000 });
-  return traced(cdp, rate, () =>
+  return traced(cdp, cal, () =>
     page.evaluate(async ([id, want]) => {
       await openWhiteboardBoard(id);
       const deadline = performance.now() + 60000;
@@ -102,11 +94,11 @@ async function openCpu(page, cdp, rate, board, n) {
   );
 }
 
-async function panCpu(page, cdp, rate) {
+async function panCpu(page, cdp, cal) {
   const c = await canvasCentre(page);
   await page.click('#wb-tool-group button[data-tool="pan"]');
   await page.waitForTimeout(300);
-  const r = await traced(cdp, rate, async () => {
+  const r = await traced(cdp, cal, async () => {
     await page.mouse.move(c.x - 250, c.y);
     await page.mouse.down();
     for (let i = 1; i <= 30; i++) {
@@ -120,12 +112,12 @@ async function panCpu(page, cdp, rate) {
   return r;
 }
 
-async function zoomCpu(page, cdp, rate) {
+async function zoomCpu(page, cdp, cal) {
   const c = await canvasCentre(page);
   const before = await page.evaluate(() => { const t = d3.zoomTransform(document.getElementById("whiteboard-container")); return { k: t.k, x: t.x, y: t.y }; });
   await page.mouse.move(c.x, c.y);
   await page.keyboard.down("Control");
-  const r = await traced(cdp, rate, async () => {
+  const r = await traced(cdp, cal, async () => {
     for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 12); await page.waitForTimeout(16); }
     for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, -12); await page.waitForTimeout(16); }
   });
@@ -140,7 +132,7 @@ async function zoomCpu(page, cdp, rate) {
 }
 
 // One branch drag on the biggest branch on screen, from the view the open leaves.
-async function branchCpu(page, cdp, rate) {
+async function branchCpu(page, cdp, cal) {
   await page.evaluate(() => {
     const root = wbMapIndex().roots[0];
     if (root) wbCenterOn(wbItemBBox("object", root), { animate: false, minScale: 1 });
@@ -165,7 +157,7 @@ async function branchCpu(page, cdp, rate) {
   if (!pt) return { sum: 0, worst: 0, tasks: 0, moved: 0, size: 0 };
   const at = () => page.evaluate((i) => { const o = (wbState.objects || []).find((x) => x.id === i); return o ? { x: o.x, y: o.y } : null; }, pt.id);
   const from = await at();
-  const r = await traced(cdp, rate, async () => {
+  const r = await traced(cdp, cal, async () => {
     await page.mouse.move(pt.x, pt.y);
     await page.mouse.down();
     for (let i = 1; i <= 25; i++) {
@@ -204,14 +196,14 @@ async function addLinks(page, count) {
 }
 
 // One full pass at one size. `links` sketches go on after the plain branch drag.
-async function mapCpu(page, cdp, n, { rate = 4, links = 300 } = {}) {
+async function mapCpu(page, cdp, n, { cal, links = 300 } = {}) {
   const board = await importMap(page, n);
-  const open = await openCpu(page, cdp, rate, board, n);
-  const pan = await panCpu(page, cdp, rate);
-  const zoom = await zoomCpu(page, cdp, rate);
-  const plain = await branchCpu(page, cdp, rate);
+  const open = await openCpu(page, cdp, cal, board, n);
+  const pan = await panCpu(page, cdp, cal);
+  const zoom = await zoomCpu(page, cdp, cal);
+  const plain = await branchCpu(page, cdp, cal);
   const madeLinks = await addLinks(page, links);
-  const linked = await branchCpu(page, cdp, rate);
+  const linked = await branchCpu(page, cdp, cal);
   return {
     n, drawn: open.value, openCpu: open.sum, panWorst: pan.worst, zoomWorst: zoom.worst, zoomed: zoom.zoomed,
     branchPlain: plain.worst, branchLinked: linked.worst, branchSize: plain.size, moved: Math.min(plain.moved, linked.moved),
@@ -221,11 +213,13 @@ async function mapCpu(page, cdp, n, { rate = 4, links = 300 } = {}) {
 
 // `rounds` passes at one size, each on a fresh import, the median of every figure.
 async function mapCpuMedians(page, cdp, n, { rounds = 3, ...opts } = {}) {
+  // Timed afresh before each size's rounds: a shared runner's speed drifts.
+  opts.cal = await calibrate(page, { base: 4 });
   const rows = [];
   for (let i = 0; i < rounds; i++) rows.push(await mapCpu(page, cdp, n, opts));
   const med = (k) => r1(median(rows.map((r) => r[k])));
   return {
-    n, rounds, rows,
+    n, rounds, rows, loopMs: r1(opts.cal.loopMs), rate: r1(opts.cal.rate),
     drawn: Math.min(...rows.map((r) => r.drawn)), zoomed: rows.every((r) => r.zoomed),
     moved: Math.min(...rows.map((r) => r.moved)), links: Math.min(...rows.map((r) => r.links)), branchSize: rows[0].branchSize,
     openCpu: med("openCpu"), panWorst: med("panWorst"), zoomWorst: med("zoomWorst"),
@@ -248,4 +242,4 @@ function failures(row) {
   return out;
 }
 
-module.exports = { median, outline, traced, mapCpu, mapCpuMedians, failures, BUDGET };
+module.exports = { median, outline, traced, importMap, openCpu, branchCpu, addLinks, mapCpu, mapCpuMedians, failures, BUDGET };
