@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 1 | 0 | 9 | 2 |
+| graph | 0 | 0 | 1 | 0 | 9 | 1 |
 | chat | 0 | 11 | 1 | 0 | 51 | 12 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 32 | 3 | 6 | 231 | 35 |
+| all | 0 | 31 | 3 | 6 | 231 | 34 |
 
 ## Dispatch
 
@@ -477,4 +477,3 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-documents-2581** `documents` open, M: Cut the keystroke cost in a 10,000-line code file. From w-code2-1221 from L-documents-2129. Evidence: findings-code F16: 10,000-line file keystroke 58 ms at 4x CPU
 - [ ] **L-ui-modernisation-2861** `ui-modernisation` open, S: Reveal a newly added row in every add-row list (properties, checklist, table rows) as focusAddedRow does, one helper. From owner 2026-12-21 (hub 12), bug 10. Evidence: contacts.js focusAddedRow:484 does focus plus nearestScrollParent.reveal; note-properties.js:116 addRow, checklist and table-row adders do not reveal the new row
 - [ ] **L-graph-2601** `graph` partly, M: Graph first 10 s at 2,000 notes, 4x CPU: 21 to 39 long tasks (1.9 to 3.8 s, max 218 to 402 ms) run to run; no single function owns them: the long animation frames are style, layout and raster after 10 to 70 ms of script (the light settle frames, the reveal's whole frame at about 4 s, the surface's first paint at 0.1 to 0.9 s). Lines and dots in the light frame are not the cost (a line budget of 1 changed nothing). Needs a trace-based fix per frame class, with a quieter rig than this one (the spread is the same size as any change). From w-graph3-1221 (L-graph-2138 split). Evidence: scratchpad/ui-sweeps/graphfirst10.js, graphfirst10loaf.js, graphfirst10style.js Partly (w-graphboard-1222, 1440x900, 4x CPU): baseline 31 to 44 long tasks, 2.6 to 4.8 s, max 263 to 513 ms. Trace: the classes are the scene warm's 16 bands (about 110 to 135 ms each, half `drawImage` raster flush), lag-watch-wrapped draw frames followed by a 90 to 215 ms Commit, and one 420 ms first task. Culling lines outside a band was tried and reverted: a warm alone was 153 to 585 ms of long tasks without it, 259 to 610 with it. Next: cut raster per band (not script), on a rig whose spread is under 20%.
-- [ ] **L-graph-2602** `graph` open, S: Graph payload and unreached audit ids at 2,000 notes: /graph 1.62 MB and /graph/projection 0.43 s (audit, authenticated; not remeasured here), hover p95 67 ms, drag, lasso, legend filters, groups, saved views, export, dark theme not driven. From w-graph3-1221 (L-graph-2138 split).
