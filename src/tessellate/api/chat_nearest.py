@@ -11,11 +11,11 @@ from tessellate.api.chat_request import _StreamRequest
 Words = Callable[[str], list[str]]
 
 
-def _events(found: tuple[str, list[dict], str]) -> list[dict]:
+def _events(found: tuple[str, list[dict], str], asks: list[str] | tuple = ()) -> list[dict]:
     text, rows, subject = found
     frame = {"note_ids": [rows[0]["note_id"]], "subject": subject, "refs": []}
     return [{"type": "answer", "delta": text},
-            {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True},
+            {"type": "grounding", "sentences": rows, "next": list(asks)[:4], "support": grounding.composed_support(None, rows), "exact": True},
             {"type": "frame", "frame": frame}]
 
 
@@ -33,7 +33,7 @@ def instead_of_a_miss(req: _StreamRequest, result: dict, follow, missed: bool, w
         found = ask_nearest.said(req.session, question, words, everything=personal.general(question)) or ask_nearest.priced(req.session, question, words)
     else:
         found = _better(req, question, result, words)
-    return _events(found) if found else None
+    return _events(found, result.get("next") or ()) if found else None
 
 
 def _better(req: _StreamRequest, question: str, result: dict, words: Words) -> tuple | None:
@@ -53,7 +53,7 @@ def off_subject(req: _StreamRequest, result: dict, follow, words: Words) -> dict
     if not missing:
         return result
     named = " or ".join(f"“{w}”" for w in missing[:3])
-    return {**result, "grounding": [], "next": [], "text": f"There's nothing in your notes about {named}. Want to try a different word?"}
+    return {**result, "grounding": [], "text": f"There's nothing in your notes about {named}. Want to try a different word?"}
 
 
 def with_verdict(req: _StreamRequest, text: str, result: dict, follow, words: Words) -> str:  # noqa: ANN001

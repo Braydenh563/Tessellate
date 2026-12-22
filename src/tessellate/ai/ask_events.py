@@ -28,9 +28,8 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
         if judged is None:
             return None
         text, frame = judged[0], {"note_ids": [judged[1]] if judged[1] else [], "subject": judged[2], "refs": []}
-    led, quote = _LINKED.search(text), _QUOTED.search(text)
-    rows = [{"note_id": int(led.group(1)), "sentence": quote.group(1) if quote else text}] if led else []
-    if led:
+    rows = _rows(text)
+    if rows:
         frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}
     cited = [{"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}] if rows else []
     return [{"type": "answer", "delta": text}, *cited, {"type": "frame", "frame": frame}]
@@ -39,3 +38,17 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
 #: The note an answer names (`_cited`) and the sentence it quotes, read back for the grounding row.
 _LINKED = re.compile(r"\]\(#/notes/(\d+)\)")
 _QUOTED = re.compile(r"“([^”]+)”")
+#: A line shown as the note wrote it: a quoted line or a list item.
+_SHOWN = re.compile(r"^(?:> |[-*+] |\d+\. )(?P<said>.*\S)", re.M)
+
+
+def _rows(text: str) -> list[dict]:
+    """The grounding rows of an answer: each sentence it quotes with the note named after it, else the lines it shows."""
+    led = [int(i) for i in _LINKED.findall(text)]
+    quoted = _QUOTED.findall(text)
+    if not led:
+        return []
+    if quoted:
+        return [{"note_id": i, "sentence": q} for i, q in zip(led, quoted, strict=False)]
+    shown = [m["said"] for m in _SHOWN.finditer(text)]
+    return [{"note_id": led[0], "sentence": s} for s in shown or [text]]

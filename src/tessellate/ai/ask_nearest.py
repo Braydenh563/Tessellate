@@ -20,6 +20,8 @@ _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?:what|which|wh
 _POLAR = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?:is|are|was|were|does|did|has|have|had|should|will|would)\b", re.I)
 #: Words of the asking, not of the thing asked about: a note is never the nearest for holding one of these.
 _ASKING = frozenset("deal call look like work go going get thing things stuff mean kind sort say said tell know much many need want use happen come made make do doing best way ever still again next last right now today good bad new time long".split())
+#: The kind of answer wanted, which the note that gives it need not name: "the number for the dentist" is a number.
+_KINDS = frozenset("number phone email address date day time name place price cost decide choose plan agree happen".split())
 _FENCE = re.compile(r"^\s*(?:```|~~~)")
 _LONG = 600
 
@@ -108,15 +110,30 @@ def elsewhere(session: Session, question: str, cited: list[int], words: ask_clai
     thing asked for and another note does. None when the answer stands."""
     asked = " ".join((question or "").split())
     said = _said_by_note(session, words)
-    if not cited or not set(cited) <= set(said):
+    if not cited or not set(cited) <= set(said) or re.search(r"\bnotes?\b", asked, re.I):
         return None
-    terms, held = _terms(asked, words), set().union(*(said[i] for i in cited))
+    terms, held = _things(asked, words), set().union(*(said[i] for i in cited))
     if _all_held(terms, held):
         return None
     if len(terms) > 1 and any(_all_held(terms, s) for s in said.values()):
         return {"everything": True}
-    must = next((w for w in _owed(asked) if not _all_held(words(w)[:1], held) and any(_all_held(words(w)[:1], s) for s in said.values())), None)
+    must = _missed(_owed(asked), held, said, words)
     return {"must": must} if must else None
+
+
+def _things(asked: str, words: ask_claim.Words) -> list[str]:
+    """The question's words less the kind of answer it wants."""
+    kinds = {s for w in _KINDS for s in words(w)}
+    return [t for t in _terms(asked, words) if t not in kinds]
+
+
+def _missed(owed: list[str], held: set[str], said: dict[int, set[str]], words: ask_claim.Words) -> str | None:
+    """The first word owed that the cited notes (`held`) do not say and another note does."""
+    for word in owed:
+        stem = words(word)[:1]
+        if not _all_held(stem, held) and any(_all_held(stem, s) for s in said.values()):
+            return word
+    return None
 
 
 def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words) -> list[str]:
@@ -147,7 +164,7 @@ def priced(session: Session, question: str, words: Callable) -> tuple[str, list[
 def _owed(asked: str) -> list[str]:
     """The names typed, then the thing asked for."""
     head = _HEAD.match(asked)
-    return [*_names(asked), *([head["head"]] if head else [])]
+    return [*_names(asked), *([head["head"]] if head and head["head"].lower() not in _KINDS else [])]
 
 
 def _names(question: str) -> list[str]:
@@ -196,8 +213,9 @@ def _enough(asked: int, everything: bool) -> int:
 
 
 def _names_held(question: str, content: str) -> bool:
-    """A name typed in the question that the note lacks is another thing's note."""
-    return all(re.search(rf"\b{re.escape(n)}", content, re.I) for n in _names(question))
+    """A name or a figure (a day, a year) typed in the question that the note lacks is another thing's note."""
+    figures = re.findall(r"\b\d+\b", question)
+    return all(re.search(rf"\b{re.escape(n)}", content, re.I) for n in [*_names(question), *figures])
 
 
 def said(session: Session, question: str, words: Callable, *, everything: bool = False, within: str = "", must: str = "") -> tuple[str, list[dict], str] | None:
@@ -207,7 +225,8 @@ def said(session: Session, question: str, words: Callable, *, everything: bool =
     asked = " ".join((question or "").split())
     if not _ASKS.search(asked):
         return None
-    found = _rows(session, asked, words, everything, within, must)
+    #: "Did I pay the gas bill" is not near the water bill: a yes or no question is about its every word.
+    found = _rows(session, asked, words, everything or bool(_POLAR.match(asked)), within, must)
     if not found:
         return None
     best, note_id, content = found[0]
@@ -216,11 +235,18 @@ def said(session: Session, question: str, words: Callable, *, everything: bool =
     if not shown:
         return None
     settle = f"{UNSETTLED} " if _POLAR.match(asked) else ""
-    title = study.note_title(content, size=60) or "Untitled"
-    text = f"{settle}The closest note is [{title}](#/notes/{note_id}):\n\n" + "\n\n".join(map(_quoted, shown))
-    also = [(i, c) for held, i, c in found[1:3] if held == best]
+    text = f"{settle}The closest note is {_link(content, note_id)}:\n\n" + "\n\n".join(map(_quoted, shown))
+    also = [_link(c, i) for held, i, c in found[1:3] if held == best]
     if also:
-        links = realise.join_items([f"[{study.note_title(c, size=60) or 'Untitled'}](#/notes/{i})" for i, c in also])
-        text += f"\n\n**Also:** {links}."
+        text += f"\n\n**Also:** {realise.join_items(also)}."
+    return text, _cites(note_id, shown), " ".join(terms)
+
+
+def _link(content: str, note_id: int) -> str:
+    return f"[{study.note_title(content, size=60) or 'Untitled'}](#/notes/{note_id})"
+
+
+def _cites(note_id: int, shown: list[str]) -> list[dict]:
+    """A grounding row for each sentence shown; what is no sentence (a bare list) is one row whole."""
     rows = [{"note_id": note_id, "sentence": s} for b in shown for s in ([b] if _is_code(b) else ask_focus._sentences(b))]  # noqa: SLF001
-    return text, rows, " ".join(terms)
+    return rows or [{"note_id": note_id, "sentence": shown[0]}]

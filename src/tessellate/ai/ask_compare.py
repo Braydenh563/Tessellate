@@ -173,6 +173,14 @@ def _sides(a: str, b: str, way: str, rows: list, now: datetime, words: ask_claim
     return _side_verdict(a, b, way, one, two, polar=polar), one[2], f"{a} {b}"
 
 
+_BASE = {"cheapest": "cheaper", "dearest": "dearer", "priciest": "pricier", "most expensive": "more expensive", "least expensive": "less expensive", "most": "more", "least": "less"}
+
+
+def _plural(name: str) -> bool:
+    """"Lemons are cheaper", "Netflix is": only a lower-case common noun is read as more than one."""
+    return name.islower() and re.search(r"[^su']s$", name) is not None
+
+
 def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bool) -> str:
     low = way.lower().split()[0] in _LOW
     cites = f"{_quoted(one[1])}, {ask_focus._cited(one[2], one[3])}"  # noqa: SLF001
@@ -181,8 +189,11 @@ def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bo
     if one[0].value == two[0].value:
         return f"{'No, they' if polar else 'They'} are the same, {one[0].shown}: {cites}."
     first = (one[0].value < two[0].value) == low
-    lead = ("Yes" if first else "No") if polar else _capital(a if first else b)
-    return f"{lead}. {_capital(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
+    if not polar:
+        (name, held), (other, against) = ((a, one), (b, two)) if first else ((b, two), (a, one))
+        said = _BASE.get(way.lower(), way.lower())
+        return f"{_capital(name)} {'are' if _plural(name) else 'is'} {said}: {held[0].shown} against {against[0].shown} for {other}. {cites[:1].upper() + cites[1:]}."
+    return f"{'Yes' if first else 'No'}. {_capital(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
 
 
 def _days(sentence: str, now: datetime) -> list[tuple[int, date]]:

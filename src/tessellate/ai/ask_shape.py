@@ -54,14 +54,10 @@ def _notes(session: Session) -> list[Row]:
     return [(row.id, row.content or "") for row in visible_notes.all_rows(session, boards=False)]
 
 
-def _title(content: str) -> str:
-    return study.note_title(content, size=60)
-
-
 def _titled(notes: list[Row], thing: str, words: ask_claim.Words, holds: re.Pattern) -> Row | None:
     """The one note whose title holds the thing and whose lines hold what is asked; None when two do."""
     stems = words(thing)
-    found = [n for n in notes if stems and all(ask_claim.same(w, set(words(_title(n[1])))) for w in stems) and any(holds.match(line) for line in n[1].splitlines())]
+    found = [n for n in notes if stems and all(ask_claim.same(w, set(words(study.note_title(n[1], size=60)))) for w in stems) and any(holds.match(line) for line in n[1].splitlines())]
     return found[0] if len(found) == 1 else None
 
 
@@ -72,7 +68,7 @@ def _checklist(notes: list[Row], thing: str, words: ask_claim.Words, *, done: bo
     note_id, content = note
     tasks = [m for m in map(_TASK.match, content.splitlines()) if m]
     asked = [m["text"].strip() for m in tasks if (m["x"] != " ") == done]
-    what, name = ("done" if done else "still to do"), f"[{_title(content)}](#/notes/{note_id})"
+    what, name = ("done" if done else "still to do"), f"[{study.note_title(content, size=60)}](#/notes/{note_id})"
     if not asked:
         return f"{'Nothing is ticked yet' if done else 'Nothing is left to do'} in your {name} note: {len(tasks)} item{'s' if len(tasks) != 1 else ''}, {'none' if done else 'all'} done.", note_id, thing
     return f"{len(asked)} {what} in your {name} note:\n\n" + "\n".join(f"- {t}" for t in asked), note_id, thing
@@ -100,11 +96,12 @@ def _sections(content: str) -> list[tuple[str, list[str]]]:
 def _section(notes: list[Row], question: str, words: ask_claim.Words) -> Said | None:
     """The section headed with the question's own words, "not" among them; the question's other words name its note."""
     asked = _heading_words(question)
-    if not re.match(rf"{_LEAD}what\b", question, re.I) or len(asked) < 2:
+    #: "What is my gym plan" names a note or a thing to define, which the composer reads: only a doing names a section.
+    if not re.match(rf"{_LEAD}what (?!(?:is|are|was|were|about)\b)", question, re.I) or len(asked) < 2:
         return None
     found = []
     for note_id, content in notes:
-        named = _heading_words(_title(content))
+        named = _heading_words(study.note_title(content, size=60))
         for head, body in _sections(content):
             held = _heading_words(head)
             if body and len(held) >= 2 and held <= asked and ("not" in held) == ("not" in asked) and asked - held <= named:
@@ -150,7 +147,7 @@ def _often(session: Session, notes: list[Row], question: str, what: str, words: 
     """The rate a note gives; with "should", a note on the thing that gives none is shown as that."""
     stems = [w for w in words(re.sub(r"\b(?:i|we|be|need|needs|to|have)\b", " ", what, flags=re.I))]
     for note_id, content in _holding(notes, stems, words):
-        title = set(words(_title(content)))
+        title = set(words(study.note_title(content, size=60)))
         for sentence in ask_focus._sentences(content):  # noqa: SLF001
             said = set(words(sentence))
             #: "The cat is brushed daily" is no rate for feeding the cat: what the line leaves out, the title says.
@@ -183,7 +180,7 @@ def _why(notes: list[Row], what: str, words: ask_claim.Words) -> Said | None:
         if not rest or not all(ask_claim.same(w, held) for w in rest):
             continue
         if chosen:
-            if held & _CHOICE and set(rest) <= set(words(_title(content))) and (shown := _decision(content, words)):
+            if held & _CHOICE and set(rest) <= set(words(study.note_title(content, size=60))) and (shown := _decision(content, words)):
                 return f"{shown}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
         elif guess := _guess(content, rest, words):
             return f"{ask_compare._quoted(guess)}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
@@ -192,7 +189,7 @@ def _why(notes: list[Row], what: str, words: ask_claim.Words) -> Said | None:
 
 def _decision(content: str, words: ask_claim.Words) -> str:
     """What a decision's note says besides that it was decided and when."""
-    title = set(words(_title(content)))
+    title = set(words(study.note_title(content, size=60)))
     own = [s for s in ask_focus._sentences(content) if not set(words(s)) & _CHOICE and set(words(s)) - title and not _TASK.match(s)]  # noqa: SLF001
     return ask_compare._quoted(" ".join(own[:2])) if own else ""  # noqa: SLF001
 
