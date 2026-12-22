@@ -1,0 +1,76 @@
+"""Source text: the wiring and the erase put back need a touch screen; the finger bookkeeping itself is run in node.
+
+Two fingers on a board or a map are the camera, never the tool in hand (docs/DESIGN.md, gestures).
+
+Audit b2: at 390 with touch, pinching with the pen chosen drew a line and saved it each time; the highlighter,
+line, arrow, shapes and frame did the same and the eraser deleted what it crossed.
+"""
+
+import json
+import subprocess
+from pathlib import Path
+
+from tests.test_phone_touch import needs_node
+
+
+def _file(name: str) -> str:
+    return (Path(__file__).resolve().parents[1] / "frontend" / "js" / name).read_text(encoding="utf-8")
+
+
+def _run(script: str) -> list:
+    source = _file("whiteboard-gesture.js")
+    start = source.index("  function wbTwoFingers(")
+    body = source[start : source.index("\n  }\n", start) + 5] + """
+const handlers = {};
+const seen = [];
+const win = {
+  PointerEvent: class { constructor(type, init) { Object.assign(this, init, { type, isTrusted: false }); } },
+  addEventListener(type, fn) { (handlers[type] ||= []).push(fn); },
+};
+const board = { isConnected: true, closest: (s) => (s === "#whiteboard-container" ? board : null),
+  dispatchEvent(e) { seen.push(["sent", e.type, e.pointerId]); } };
+wbTwoFingers(win);
+function fire(type, pointerId, extra = {}) {
+  let stopped = false;
+  const event = { type, pointerId, pointerType: "touch", isTrusted: true, isPrimary: pointerId === 1, target: board,
+    stopPropagation() { stopped = true; }, ...extra };
+  for (const fn of handlers[type] || []) fn(event);
+  seen.push([type, pointerId, stopped ? "stopped" : "heard"]);
+}
+""" + script + "console.log(JSON.stringify(seen));\n"
+    result = subprocess.run(["node", "-e", body], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+@needs_node
+def test_a_second_finger_cancels_the_first_and_neither_reaches_a_tool():
+    seen = _run("""
+fire("pointerdown", 1); fire("pointermove", 1); fire("pointerdown", 2); fire("pointermove", 1);
+fire("pointermove", 2); fire("pointerup", 2); fire("pointermove", 1); fire("pointerup", 1);
+fire("pointerdown", 1); fire("pointermove", 1);
+""")
+    assert seen == [
+        ["pointerdown", 1, "heard"], ["pointermove", 1, "heard"],
+        ["sent", "pointercancel", 1], ["pointerdown", 2, "stopped"],
+        ["pointermove", 1, "stopped"], ["pointermove", 2, "stopped"], ["pointerup", 2, "stopped"],
+        ["pointermove", 1, "stopped"], ["pointerup", 1, "stopped"],
+        ["pointerdown", 1, "heard"], ["pointermove", 1, "heard"],
+    ]
+
+
+@needs_node
+def test_a_mouse_and_a_pen_are_left_alone():
+    seen = _run("""
+fire("pointerdown", 1, { pointerType: "pen" }); fire("pointerdown", 2, { pointerType: "mouse", isPrimary: true });
+fire("pointermove", 1, { pointerType: "pen" });
+""")
+    assert [row[2] for row in seen] == ["heard", "heard", "heard"]
+
+
+def test_the_board_wires_it_and_a_cancelled_erase_is_put_back():
+    assert "wbTwoFingers(window);" in _file("whiteboard-pan.js")
+    source = _file("whiteboard-pointer.js")
+    erase = source[source.index("function wbEraseSettle(back)"):]
+    erase = erase[: erase.index("function wbEraseAt(")]
+    assert 'addEventListener("pointercancel", () => wbEraseSettle(true))' in erase and "wbUndo()" in erase

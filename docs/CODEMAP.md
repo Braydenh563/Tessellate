@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10492, frontend ids 3138, CSS sections 555, backend routes 894, backend modules 16538, test files 5027, tests 33192, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10493, frontend ids 3138, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33195, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10492)
+## Frontend functions (10493)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11901,34 +11901,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSelectFrameAt` | frontend/js/whiteboard-frames.js:362 |
 | `wbTurnAbout` | frontend/js/whiteboard-frames.js:187 |
 
-### frontend/js/whiteboard-gesture.js (24)
+### frontend/js/whiteboard-gesture.js (25)
 
 | Name | File:line |
 |---|---|
-| `wbAxisLock` | frontend/js/whiteboard-gesture.js:229 |
+| `wbAxisLock` | frontend/js/whiteboard-gesture.js:262 |
 | `wbBeginGesture` | frontend/js/whiteboard-gesture.js:7 |
-| `wbBulkUndoEntries` | frontend/js/whiteboard-gesture.js:239 |
+| `wbBulkUndoEntries` | frontend/js/whiteboard-gesture.js:272 |
 | `wbCancelGesture` | frontend/js/whiteboard-gesture.js:19 |
-| `wbCarryWaypoints` | frontend/js/whiteboard-gesture.js:393 |
-| `wbCreateCopies` | frontend/js/whiteboard-gesture.js:293 |
-| `wbDropCopies` | frontend/js/whiteboard-gesture.js:271 |
+| `wbCarryWaypoints` | frontend/js/whiteboard-gesture.js:426 |
+| `wbCreateCopies` | frontend/js/whiteboard-gesture.js:326 |
+| `wbDropCopies` | frontend/js/whiteboard-gesture.js:304 |
 | `wbEndGesture` | frontend/js/whiteboard-gesture.js:12 |
-| `wbFinishDrag` | frontend/js/whiteboard-gesture.js:375 |
+| `wbFinishDrag` | frontend/js/whiteboard-gesture.js:408 |
 | `wbIsSecondTouch` | frontend/js/whiteboard-gesture.js:45 |
-| `wbPresentSteady` | frontend/js/whiteboard-gesture.js:55 |
-| `wbPushDragUndo` | frontend/js/whiteboard-gesture.js:367 |
-| `wbRestoreBox` | frontend/js/whiteboard-gesture.js:216 |
-| `wbRestoreMove` | frontend/js/whiteboard-gesture.js:188 |
-| `wbSaveBulkMove` | frontend/js/whiteboard-gesture.js:471 |
-| `wbSaveMapBulkMove` | frontend/js/whiteboard-gesture.js:445 |
-| `wbShiftLinkGeometry` | frontend/js/whiteboard-gesture.js:358 |
+| `wbPresentSteady` | frontend/js/whiteboard-gesture.js:88 |
+| `wbPushDragUndo` | frontend/js/whiteboard-gesture.js:400 |
+| `wbRestoreBox` | frontend/js/whiteboard-gesture.js:249 |
+| `wbRestoreMove` | frontend/js/whiteboard-gesture.js:221 |
+| `wbSaveBulkMove` | frontend/js/whiteboard-gesture.js:504 |
+| `wbSaveMapBulkMove` | frontend/js/whiteboard-gesture.js:478 |
+| `wbShiftLinkGeometry` | frontend/js/whiteboard-gesture.js:391 |
 | `wbTouchSlopStep` | frontend/js/whiteboard-gesture.js:32 |
-| `wbTrashDelete` | frontend/js/whiteboard-gesture.js:147 |
-| `wbTrashHide` | frontend/js/whiteboard-gesture.js:123 |
-| `wbTrashSetHot` | frontend/js/whiteboard-gesture.js:116 |
-| `wbTrashTake` | frontend/js/whiteboard-gesture.js:132 |
-| `wbTrashTarget` | frontend/js/whiteboard-gesture.js:78 |
-| `wbWithoutComments` | frontend/js/whiteboard-gesture.js:348 |
+| `wbTrashDelete` | frontend/js/whiteboard-gesture.js:180 |
+| `wbTrashHide` | frontend/js/whiteboard-gesture.js:156 |
+| `wbTrashSetHot` | frontend/js/whiteboard-gesture.js:149 |
+| `wbTrashTake` | frontend/js/whiteboard-gesture.js:165 |
+| `wbTrashTarget` | frontend/js/whiteboard-gesture.js:111 |
+| `wbTwoFingers` | frontend/js/whiteboard-gesture.js:53 |
+| `wbWithoutComments` | frontend/js/whiteboard-gesture.js:381 |
 
 ### frontend/js/whiteboard-groups.js (37)
 
@@ -13190,13 +13191,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbInitPan` | frontend/js/whiteboard-pan.js:770 |
+| `wbInitPan` | frontend/js/whiteboard-pan.js:771 |
 | `wbInitPanPart1` | frontend/js/whiteboard-pan.js:4 |
-| `wbInitPanPart2` | frontend/js/whiteboard-pan.js:147 |
-| `wbInitPanPart5` | frontend/js/whiteboard-pan.js:295 |
-| `wbInitPanPart6` | frontend/js/whiteboard-pan.js:443 |
-| `wbInitPanPart7` | frontend/js/whiteboard-pan.js:566 |
-| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:717 |
+| `wbInitPanPart2` | frontend/js/whiteboard-pan.js:148 |
+| `wbInitPanPart5` | frontend/js/whiteboard-pan.js:296 |
+| `wbInitPanPart6` | frontend/js/whiteboard-pan.js:444 |
+| `wbInitPanPart7` | frontend/js/whiteboard-pan.js:567 |
+| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:718 |
 
 ### frontend/js/whiteboard-pdf.js (16)
 
@@ -13253,15 +13254,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbInitPointer` | frontend/js/whiteboard-pointer.js:1109 |
+| `wbInitPointer` | frontend/js/whiteboard-pointer.js:1110 |
 | `wbInitPointerPart1` | frontend/js/whiteboard-pointer.js:4 |
-| `wbInitPointerPart2` | frontend/js/whiteboard-pointer.js:150 |
-| `wbInitPointerPart3` | frontend/js/whiteboard-pointer.js:329 |
-| `wbInitPointerPart4` | frontend/js/whiteboard-pointer.js:460 |
-| `wbInitPointerPart5` | frontend/js/whiteboard-pointer.js:600 |
-| `wbInitPointerPart6` | frontend/js/whiteboard-pointer.js:743 |
-| `wbInitPointerPart7` | frontend/js/whiteboard-pointer.js:886 |
-| `wbInitPointerPart8` | frontend/js/whiteboard-pointer.js:973 |
+| `wbInitPointerPart2` | frontend/js/whiteboard-pointer.js:151 |
+| `wbInitPointerPart3` | frontend/js/whiteboard-pointer.js:330 |
+| `wbInitPointerPart4` | frontend/js/whiteboard-pointer.js:461 |
+| `wbInitPointerPart5` | frontend/js/whiteboard-pointer.js:601 |
+| `wbInitPointerPart6` | frontend/js/whiteboard-pointer.js:744 |
+| `wbInitPointerPart7` | frontend/js/whiteboard-pointer.js:887 |
+| `wbInitPointerPart8` | frontend/js/whiteboard-pointer.js:974 |
 
 ### frontend/js/whiteboard-present-notes.js (13)
 
@@ -40867,7 +40868,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33192)
+## Tests (33195)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41284,6 +41285,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_templates_715.py | 12 |
 | tests/test_board_thumbnail.py | 11 |
 | tests/test_board_tool_click_drops_selection.py | 1 |
+| tests/test_board_two_fingers.py | 3 |
 | tests/test_board_view_kept.py | 3 |
 | tests/test_boardfill2_1031.py | 15 |
 | tests/test_boardfill_1031.py | 13 |

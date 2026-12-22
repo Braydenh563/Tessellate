@@ -46,6 +46,39 @@
     return String(event?.type || "").startsWith("touch") && (event.touches?.length || 0) > 1;
   }
 
+  //: **A second finger takes the gesture from the first** (audit b2: a pinch with any drawing tool drew a line or a box,
+  //: and the eraser deleted). Pointer events come before the touch events the zoom reads, so they are stopped here:
+  //: the first finger gets the `pointercancel` every one-finger gesture already ends on, and no finger of this touch
+  //: reaches a tool again until all have lifted. Boards and maps alike.
+  function wbTwoFingers(win) {
+    const down = new Map();
+    let two = false;
+    const on = (type, run) => win.addEventListener(type, (event) => {
+      if (event.pointerType === "touch" && event.isTrusted) run(event);
+    }, true);
+    on("pointerdown", (event) => {
+      if (!event.target?.closest?.("#whiteboard-container")) return;
+      if (event.isPrimary) { down.clear(); two = false; }
+      down.set(event.pointerId, event.target);
+      if (down.size < 2) return;
+      event.stopPropagation();
+      if (two) return;
+      two = true;
+      const board = event.target.closest("#whiteboard-container");
+      for (const [pointerId, target] of down) {
+        if (pointerId === event.pointerId) continue;
+        (target.isConnected ? target : board).dispatchEvent(new win.PointerEvent("pointercancel", { pointerId, pointerType: "touch", bubbles: true }));
+      }
+    });
+    on("pointermove", (event) => { if (two && down.has(event.pointerId)) event.stopPropagation(); });
+    for (const type of ["pointerup", "pointercancel"]) {
+      on(type, (event) => {
+        if (!down.delete(event.pointerId) || !two) return;
+        event.stopPropagation();
+      });
+    }
+  }
+
   //: **The presentation bar holds still between pages** (L-whiteboard-141). The bar is centred and
   //: its picker sized to its words, so Next moved under a presenter who clicked one spot (x 674,
   //: 778, 686, 760 across four frames at 1440): the words keep the widest page's caption as a
@@ -509,5 +542,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbPresentSteady, wbBeginGesture, wbEndGesture, wbCancelGesture, wbTouchSlopStep, wbIsSecondTouch, wbTrashTarget, wbTrashSetHot, wbTrashHide, wbTrashTake, wbTrashDelete, wbRestoreMove, wbRestoreBox, wbAxisLock, wbCreateCopies, wbPushDragUndo, wbFinishDrag, wbCarryWaypoints, wbSaveBulkMove });
+  Object.assign(window, { wbPresentSteady, wbBeginGesture, wbEndGesture, wbCancelGesture, wbTouchSlopStep, wbIsSecondTouch, wbTwoFingers, wbTrashTarget, wbTrashSetHot, wbTrashHide, wbTrashTake, wbTrashDelete, wbRestoreMove, wbRestoreBox, wbAxisLock, wbCreateCopies, wbPushDragUndo, wbFinishDrag, wbCarryWaypoints, wbSaveBulkMove });
 })();
