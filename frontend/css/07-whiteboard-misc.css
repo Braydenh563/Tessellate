@@ -8886,6 +8886,46 @@ summary > .ph-lead,
   }
 }
 
+@media (max-width: 599.98px) {
+  /* **A closed row is two lines on a phone too**: the title with the ⋯ at its end, then the facts with the
+     time at theirs (wrapped, a row stood 127px, three to a screen). Adding a tag waits for the open row.
+     The ⋯ hangs off the facts line, which the swipe's transform makes its containing block anyway. */
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) {
+    grid-template-columns: auto minmax(0, 1fr) var(--target-min);
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta.note-meta:not(.is-measuring) {
+    position: relative;
+    flex-wrap: nowrap;
+    column-gap: var(--space-4);
+    overflow: visible;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .untagged {
+    display: none;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .entry-date {
+    margin-inline-end: 0;
+  }
+  /* Four facts beside a tick box at 360: the category's name shortens before the time is cut. */
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category,
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category > .ph-text {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) .entry-meta-end > .entry-actions {
+    position: absolute;
+    top: auto;
+    bottom: 100%;
+    right: 0;
+    height: var(--target-min);
+    align-items: center;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:has(> .chip.suggested-tag) .entry-actions {
+    bottom: calc(100% + (1.5rem - var(--target-min)) / 2);
+  }
+}
+
 /* The time ends the details line, at the right, and stays when the card is
    pointed at (INBOX 446); the corner above is the actions' alone. */
 #entry-list > li .entry-meta > .entry-date {
@@ -9023,6 +9063,14 @@ header#top-bar {
    something half-drawn. */
 .dock-menu-list > .dock-arrange-folded > .seg > button {
   flex: 1 1 0;
+}
+/* The Notes view is three words there: nobody guesses a view from its picture inside a menu. */
+.dock-arrange-folded > .notes-view-toggle > button.icon-only {
+  width: auto;
+  gap: var(--space-1);
+}
+.dock-arrange-folded > .notes-view-toggle > button::after {
+  content: attr(data-word);
 }
 .dock-arrange-label {
   display: block;
@@ -10867,8 +10915,10 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    mechanism would be a second thing to keep in step. */
 @media (max-width: 599.98px) {
   /* The Notes + opens Capture, so while Capture is the section showing it
-     would float over the box it opens and offer what is already there. */
-  .tab-page:where(#tab-notes):has(#capture:not(.hidden)) > #notes-new-note.dock-fab {
+     would float over the box it opens and offer what is already there. In the
+     Writing room it lay on Draft and Refine; in an empty notebook the page
+     has its own, and while picking notes nothing is being written. */
+  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room):not(.hidden), #browse:is(.is-empty, .selecting)) > #notes-new-note.dock-fab {
     display: none;
   }
   .tab-page:has(> #library-view-whiteboard:not(.hidden)) > .dock-fab {
@@ -15766,6 +15816,13 @@ input[type="file"]:active::file-selector-button {
 #entry-list.is-rows > li:not(.row-expanded):not(.list-window-sentinel) > .entry-meta.entry-meta {
   margin-top: 0;
 }
+@media (max-width: 819.98px), (pointer: coarse) {
+  /* A 44px suggested tag's box hangs out of the line both ways (01-forms-settings.css): without the top
+     half its row's facts sat 5px under the others'. */
+  #entry-list.is-rows > li:not(.row-expanded):not(.list-window-sentinel) > .entry-meta.entry-meta:has(> .chip.suggested-tag) {
+    margin-top: calc((1.5rem - var(--target-min)) / 2);
+  }
+}
 
 /* 2. One anchor for the chevron and the cluster: the centre of the row's
       first line, in both states. A collapsed row's line is at least one
@@ -15795,6 +15852,12 @@ input[type="file"]:active::file-selector-button {
   align-items: center;
   min-height: var(--target-min);
   padding-inline-end: calc(var(--target-min) * 5);
+}
+@media (max-width: 599.98px) {
+  /* The buttons are in the facts line here: "Harbor launch plan" stood three lines tall beside nothing. */
+  #entry-list.is-rows > li.row-expanded > .entry-title {
+    padding-inline-end: 0;
+  }
 }
 
 /* An opened row with no title starts with its text, and that first line is
@@ -16551,6 +16614,9 @@ header#top-bar[data-scrolled="1"],
   white-space: nowrap;
 }
 @media (max-width: 819.98px) {
+  #batch-bar {
+    row-gap: 0; /* two 44px rows, and the break between them is a third line */
+  }
   #batch-bar > .library-contextbar-end {
     display: contents;
   }
@@ -16566,14 +16632,26 @@ header#top-bar[data-scrolled="1"],
   #batch-bar > .library-contextbar-end > :not(#batch-cancel) {
     order: 2;
   }
+  /* The tick box takes a row's last 40px, and "+ Tag" was cut to "+ T": the bar's Tags does it for every pick. */
+  #browse.selecting .entry-list.is-rows .tag-add {
+    display: none;
+  }
 }
 @media (max-width: 599.98px) {
   #batch-bar {
-    gap: var(--space-2);
+    column-gap: var(--space-2);
     padding-inline: var(--space-3);
   }
   #batch-bar button:not(.icon-only) {
     padding-inline: var(--space-2);
+  }
+  /* ⋯ beside Done: after the three words it wrapped onto a third row at 360. */
+  #batch-bar > .library-contextbar-end > #batch-more-host {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  #batch-bar #batch-cancel {
+    margin-inline-start: 0;
   }
   #batch-bar button:not(.icon-only) > .ph-lead {
     display: none;

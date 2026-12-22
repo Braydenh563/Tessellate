@@ -3630,6 +3630,11 @@ span > .chip {
 .draft-run-row > button {
   flex: 0 0 auto;
 }
+/* One filled button: Draft until there is a draft, then Save as note. */
+.draft-columns:has(#draft-save:not(:disabled)) #draft-compose {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
 /* Nothing said and a model connected: Draft still ends the row. */
 .draft-run-row > #draft-cancel {
   margin-left: auto;
@@ -3679,6 +3684,7 @@ span > .chip {
    right read as two. */
 .draft-actions-row {
   justify-content: flex-end;
+  margin-top: auto; /* the foot's last line, level with Draft's however many notes the brief holds */
   /* **One line at every width.** Two columns give the draft 30rem (above);
      one column is the card's width from 600 up. Under 600 Copy and Insert
      keep their icon and clip their word (the `.toolbar-word` recipe,

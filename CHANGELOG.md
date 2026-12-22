@@ -4,6 +4,14 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Your notes: on a phone a closed row is two lines, its title with the ⋯ and its facts with the time (89px, was 127), and an opened row's title takes the full width.
+- Your notes: Rows, Cards and Gallery say their names in the ⋯ menu, and the add row's to-do button has a list icon, no longer the same tick as Select.
+- Your notes: "Forgotten, and close to this" leaves out notes already linked, and says its reason in full.
+- Notes on a phone: the floating New note stays away from the Writing room (it lay on Draft), an empty notebook and picking notes; the picked notes' bar keeps to two rows at 360.
+- Capture: "Clear the note" is in the box's corner again, not half off the card's left edge, when the line gutter mounts first.
+- Writing room: one filled button at a time, Draft until there is a draft and then Save as note.
+- Your notes: while you pick rows in a narrow window, "+ Tag" gives its room to the title (the bar's Tags does it for every pick), rows with a suggested tag no longer sit 5px low, and the bar's two rows stand close.
+- Writing room: Save as note's caret waits for a draft as Save does, and the two panes' last lines are level however many notes the brief holds.
 - Capture: the folded formatting strip's Live, Source and Read stand level with its other buttons on touch, and the line beside Save says only where the note files (Capture's help says how to change it), so it is no longer cut short.
 - Your notes: a held note's category chip itself reads "Needs a category" in the warning colour (it stood beside "Uncategorised", one fact twice).
 - Your notes: Tidy says its word with the count beside it, folding into the ⋯ menu when the bar is tight as Select does; on touch and phones the bulk bar is two rows with Done at the end of the first; a selected card keeps one even outline and its tint, and picking hides the add row.

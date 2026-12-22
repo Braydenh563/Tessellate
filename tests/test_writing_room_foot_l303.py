@@ -60,6 +60,17 @@ def test_an_empty_desk_has_one_filled_button_and_each_pane_ends_in_its_own_actio
     count = (ROOT / "frontend" / "js" / "chat-agent.js").read_text(encoding="utf-8")
     body = count[count.index("function updateDraftCount()") :][:600]
     assert '".draft-actions-row button"' in body and 'button.disabled = !$("draft-text").value.trim()' in body
+    # The caret is made when the room first opens, after that first count: it starts as Save does.
+    desk = (ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+    assert 'opener.disabled = !$("draft-text").value.trim();' in desk[desk.index("function draftSaveMenuInit()") :][:1800]
+
+
+def test_the_filled_button_is_the_next_step():
+    """Draft and Save as note stood filled side by side (the design review of 2026-12-22): with a draft to save,
+    Draft is tinted and Save is the one filled button."""
+    css = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    rule = re.search(r"\n\.draft-columns:has\(#draft-save:not\(:disabled\)\) #draft-compose \{([^}]*)\}", css)
+    assert rule and "background: var(--accent-soft);" in rule.group(1)
 
 
 def test_a_bare_box_has_no_margin_so_it_matches_its_mounted_surface():

@@ -325,12 +325,6 @@ noteWindow.reused = (entry, depth, build) => {
   return li;
 };
 
-//: An empty notebook says so, and its dock drops what needs a note to act on (07-whiteboard-misc.css).
-function showNotebookEmpty(empty) {
-  $("empty-message").classList.toggle("hidden", !empty);
-  $("browse").classList.toggle("is-empty", empty);
-}
-
 //: `appendOnly` (a page arriving into a long list) draws nothing unless the rows can be added.
 function renderEntries(appendOnly = false) {
   if (!$("tab-notes").classList.contains("hidden") && ($("entry-list").dataset.stale || window.notesSidebarOwed)) renderSidebar();
@@ -445,7 +439,7 @@ function renderEntries(appendOnly = false) {
   // Distinguish "empty notebook" from "filter matched nothing".
   //: A meaning-search answer with no rows is "nothing matched", never an empty notebook (L-ui-modernisation-324).
   const notebookEmpty = allEntries.length === 0 && !noteSemanticLoaded();
-  showNotebookEmpty(notebookEmpty);
+  renderEntries.empty(notebookEmpty);
   noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
   noMatchHint(noMatch);
 
@@ -482,6 +476,11 @@ function renderEntries(appendOnly = false) {
   );
   restoreNoteControl(carried);
 }
+//: An empty notebook says so, and its dock drops what needs a note to act on (07-whiteboard-misc.css).
+renderEntries.empty = (empty) => {
+  $("empty-message").classList.toggle("hidden", !empty);
+  $("browse").classList.toggle("is-empty", empty);
+};
 
 // --- note-list keyboard navigation (ROADMAP Tier 3 §30a / BACKLOG §16) ------------
 // Named directly as "the one interaction pattern used constantly enough that
