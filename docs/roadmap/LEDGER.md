@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 33 | 1 | 5 | 60 | 34 |
-| all | 0 | 60 | 7 | 7 | 232 | 67 |
+| general | 0 | 32 | 1 | 5 | 60 | 33 |
+| all | 0 | 59 | 7 | 7 | 232 | 66 |
 
 ## Dispatch
 
@@ -132,7 +132,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3212** `general` open, M: Duplicating a note blocks the page for a second and a half on a slow computer. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/entry-menu.js:448 fillEntryMenu.duplicate; long tasks 1,526 ms at 4x CPU, 4.9 s to quiet on 2,000 notes
 - [ ] **L-general-3190** `general` open, M: Sync does not carry spaces: a note from a space the other computer lacks lands in its default space. From w-sync-1222. Evidence: src/tessellate/entry/sync_segments.py:193, 1 space
 - [ ] **L-general-3191** `general` open, L: Sync carries no reminders, saved links, recordings, chats, contacts or goals; the last-synced line only counts them. From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:12, 6 kinds
-- [ ] **L-general-3192** `general` open, S: Two link changes do not sync: a reason the background audit rewrote (no log line), and a reply moved to another parent. From w-sync-1222. Evidence: src/tessellate/entry/manager_links.py:523, src/tessellate/entry/sync_links.py:243, 2 cases
 - [ ] **L-general-3193** `general` open, M: Importing a large .zip shows no progress and no Stop: one request for the whole file, unlike the import from another app. From w-sync-1222. Evidence: src/tessellate/api/routes_settings_transfer.py:680, 1,000 notes 15.5 s
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap

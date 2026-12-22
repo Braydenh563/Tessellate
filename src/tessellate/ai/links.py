@@ -103,17 +103,18 @@ def restore_link_reasons(session, log_id: int) -> int:
     overwrites newer work. Returns how many links went back."""
     row = session.get(AuditLog, int(log_id))
     items = ((row.payload or {}).get("links") or []) if row is not None and row.action == "audited" else []
-    restored = 0
+    restored = []
     for item in items:
         link = session.get(EntryLink, item.get("id"))
         if link is None or link.reason != item.get("now"):
             continue
         link.reason, link.reason_confidence = item.get("reason"), item.get("confidence")
-        restored += 1
+        restored.append({"id": link.id})
     if restored:
-        manager.log_action(session, "restored", "entry", detail=f"put back {restored} link reason(s)")
+        manager.log_action(session, "restored", "entry", detail=f"put back {len(restored)} link reason(s)",
+                           payload={"links": restored})  # what `sync_facts.said_of_links` reads
         session.commit()
-    return restored
+    return len(restored)
 
 
 def audit_vague_links(
