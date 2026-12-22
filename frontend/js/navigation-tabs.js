@@ -30,6 +30,10 @@ pageArrives.live = new Set();
 pageArrives.waiting = [];
 pageArrives.after = (run) => (pageArrives.live.size ? pageArrives.waiting.push(run) : (window.requestIdleCallback || setTimeout)(run));
 pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains(el)) return a; };
+//: A page that is one thing (the graph: `wait`'s `sole`) has nothing else to show: its outline stays, four times as long at most.
+pageArrives.late = (a, timers, whole) => (a.sole && a.owed && performance.now() < a.until + 4 * PAGE_LATE_MS ? timers.push(setTimeout(pageArrives.late, PAGE_HOLD_MS, a, timers, whole)) : whole());
+//: A window comes with the dim behind it: the dim alone was a grey screen for a third of a second.
+pageArrives.veil = (to) => to.closest(".modal-overlay") || to;
 function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {
   const around = pageArrives.over(to);
   if (around) return around.keep(), around; //: a section of a page that is itself arriving comes with it
@@ -58,12 +62,13 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
   //: The caller hides it after this, in the same task; it goes when the new page comes (`leave`).
   a.keep = () => queueMicrotask(() => a.held && a.from?.classList.remove("hidden"));
   a.keep();
-  to.classList.add("page-arriving");
+  const veil = pageArrives.veil(to);
+  veil.classList.add("page-arriving");
   const leave = () => {
     if (!a.held) return;
     a.held = false;
     a.from?.classList.replace("page-staying", "hidden");
-    to.classList.remove("page-arriving");
+    veil.classList.remove("page-arriving");
     a.shown?.();
     a.shown = null;
   };
@@ -90,7 +95,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     to.classList.add("page-in");
     setTimeout(() => to.classList.remove("page-in"), 400);
   };
-  const timers = [setTimeout(outline, hold), setTimeout(whole, Math.max(hold, 0) + PAGE_LATE_MS - PAGE_HOLD_MS)];
+  const timers = [setTimeout(outline, hold), setTimeout(() => pageArrives.late(a, timers, whole), Math.max(hold, 0) + PAGE_LATE_MS - PAGE_HOLD_MS)];
   const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton"));
   //: Looked at a frame on and again after it: a loader that goes from one list to the next is still loading.
   a.look = () => {
@@ -98,7 +103,8 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (drawn()) afterFrames(() => setTimeout(() => (drawn() ? whole() : a.look())), 1);
     else timers.push(setTimeout(a.look, 50)); //: a list that filled itself without `clearSkeletons`
   };
-  a.wait = (work) => {
+  a.wait = (work, sole) => {
+    a.sole ||= sole;
     a.owed += 1;
     a.works.push(work);
     Promise.resolve(work).catch(() => {}).finally(() => { a.owed -= 1; a.look(); });
@@ -109,7 +115,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     a.wait(work);
     if (el === to && !a.asked) a.owed -= a.asked = 1;
   };
-  inside.forEach(a.wait);
+  for (const work of inside) a.wait(work);
   return a;
 }
 

@@ -46,6 +46,7 @@
     if (name !== "logs") closeLogs();
     if (name === "logs") renderLogs();
     const read = ["preferences", "general", "searchindex", "personas", "account"].includes(name) && renderPrefs().catch(() => {});
+    renderPrefs.arrives(name, read);
     if (name === "websearch") renderWebSearch().catch(() => {});
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
     if (name === "personas") renderPersonas(read).catch(() => {});

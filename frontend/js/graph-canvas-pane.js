@@ -405,7 +405,7 @@
     box.classList.toggle("graph-arriving", on);
     //: A page still arriving waits for its map (`pageArrives`), and shows both as one.
     if (!on) s.arrived = s.arrived?.();
-    else if (!s.arrived) pageArrives.over(box)?.wait(new Promise((go) => { s.arrived = go; }));
+    else if (!s.arrived) pageArrives.over(box)?.wait(new Promise((go) => { s.arrived = go; }), true);
     clearTimeout(s.arrivingTimer);
     if (on) s.arrivingTimer = setTimeout(() => box.classList.remove("graph-arriving"), 6000);
   }

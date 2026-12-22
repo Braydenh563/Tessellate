@@ -619,8 +619,8 @@ async function renderTimeline() {
   //: than before it, because neither needs the other's answer.
   const feed = $("timeline-feed");
   if (!quiet && !feed.closest(".hidden")) showSkeletons(feed, 5);
-  //: The recall row moves the rows under it, so on the page's arrival it comes with them (1.5 s later it was a second one).
-  pageArrives.over(feed)?.wait(renderTimelineRecall());
+  const arrival = pageArrives.over(feed); //: both reads come with the page (the recall row moves the rows under it), not after it
+  if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work));
   const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
   //: A newer render started while this one waited (a range chosen after the
   //: tab's own render, L483): its answer is the one painted, this one is not.
@@ -668,7 +668,7 @@ async function renderTimeline() {
     setTimeout(() => {
       //: The strip, the recall row and the row gap's 0.3s ease all move Today.
       drawTimelineScrubber();
-      renderTimelineDayStrip({ fresh: true });
+      if (!arrival) renderTimelineDayStrip({ fresh: true });
       if (!quiet) setTimeout(timelineScrollToToday, 700);
       //: **The two reads nobody is waiting for come after the first screen**
       //: (perf 1031 row 53: seven requests on open, the second page of rows and

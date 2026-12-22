@@ -465,10 +465,8 @@
       warm: reframe && !restoring && !(viewSeed && viewSeed.alpha === 0),
       //: And then play those steps back, framed on where they end (the
       //: worker's `INTRO_HOLD`), unless the reader asked for less motion: they
-      //: get the settled map at once, as before. So does a page on its way
-      //: (`pageArrives`): it arrives once, with the map in its place, and the
-      //: page's own fade is the movement (the owner, 2026-12-22).
-      intro: !gcStill() && !restoring && !pageArrives.over(s.canvas),
+      //: get the settled map at once, as before.
+      intro: !gcStill() && !restoring,
       //: Behind the first fade the playback starts near the settled map
       //: (the worker's `BLOOM`); on a map already showing, from where its
       //: notes stand.

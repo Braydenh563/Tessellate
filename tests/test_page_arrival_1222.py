@@ -19,7 +19,7 @@ TABS = (JS_DIR / "navigation-tabs.js").read_text(encoding="utf-8")
 STAGE = """
 let now = 0, jobs = [], log = [];
 const performance = { now: () => now };
-const setTimeout = (run, ms = 0) => { const job = { at: now + ms, run }; jobs.push(job); return job; };
+const setTimeout = (run, ms = 0, ...args) => { const job = { at: now + ms, run: () => run(...args) }; jobs.push(job); return job; };
 const clearTimeout = (job) => { jobs = jobs.filter((j) => j !== job); };
 const window = {};
 const afterFrames = (run, frames) => setTimeout(run, 16 * frames);
@@ -49,6 +49,7 @@ class El {
   contains(el) { for (; el; el = el.parent) if (el === this) return true; return false; }
   closest(sel) {
     if (sel === ".hidden") { for (let el = this; el; el = el.parent) if (el.set.has("hidden")) return el; return null; }
+    if (sel === ".modal-overlay") return this.parent?.overlay ? this.parent : null;
     return this;
   }
   querySelector() { return this.skeletons ? {} : null; }
@@ -72,7 +73,7 @@ const later = (ms, value) => new Promise((done) => setTimeout(() => done(value),
 def _run(body: str):
     consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
     rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
-    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over) = .*;$", TABS, re.M))
+    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil) = .*;$", TABS, re.M))
     script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
@@ -106,6 +107,34 @@ def test_a_very_late_panel_does_not_hold_the_rest_past_the_late_limit():
         await tick(PAGE_LATE_MS - 20); const before = seen(home, notes);
         await tick(40); console.log(JSON.stringify([before, seen(home, notes), pageArrives.live.size]));""")
     assert out == ["notes outline", "notes", 0]
+
+
+def test_a_page_that_is_one_thing_keeps_its_outline_until_that_is_there():
+    """The graph with no map is an empty box: it was shown at the late limit, then its map."""
+    out = _run(PAGES + """
+        const a = press(notes, home, later(20)); a.wait(later(2_400), true);
+        await tick(PAGE_LATE_MS + 100); const at = [seen(home, notes)];
+        await tick(1_000); at.push(seen(home, notes));
+        press(chat, notes, later(20)).wait(later(60_000), true);
+        await tick(5 * PAGE_LATE_MS); at.push(seen(notes, chat));
+        console.log(JSON.stringify(at));""")
+    assert out == ["notes outline", "notes", "chat"]
+
+
+def test_a_window_and_the_dim_behind_it_come_together():
+    out = _run("""
+        const dim = new El("dim"), card = new El("card", dim, false); dim.overlay = true;
+        const a = pageArrives(card); dim.set.delete("hidden"); a.ready(later(100));
+        await tick(50); const at = [dim.set.has("page-arriving")];
+        await tick(200); at.push(dim.set.has("page-arriving"));
+        console.log(JSON.stringify(at));""")
+    assert out == [True, False]
+
+
+def test_the_settings_window_waits_for_its_switches_and_the_timeline_for_its_days():
+    assert "renderPrefs.arrives(name, read)" in frontend_text("js/settings-sections.js")
+    assert '?.wait(Promise.all([read, name === "general" && renderPrefs.regions()' in frontend_text("js/settings-prefs.js")
+    assert "[renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work));" in frontend_text("js/timeline.js")
 
 
 def test_a_page_waits_for_the_list_still_showing_its_skeletons():

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 - Every page arrives as one piece: signing in, a tab, a sub-tab and Settings are laid out whole behind what you were looking at and shown in one short fade, instead of a panel at a time from the top. A slow page shows its outline first, and a page you have already opened is there at once.
+- Dashboard: the notebook constellation no longer blanks and fades in again when its card is refreshed. Settings opens with its switches as you saved them, and no row pushes the others down a moment later.
 - Dashboard: signing in fades to a finished page, with every widget in its final place from the first frame.
 - Graph, Library and Documents ask for their data with the press, beside their code, so the first visit is sooner.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
