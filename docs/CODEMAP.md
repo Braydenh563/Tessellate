@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10602, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16923, test files 5064, tests 33584, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10602, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16931, test files 5064, tests 33590, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10602)
 
@@ -18662,7 +18662,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (16923)
+## Backend modules (16931)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25231,16 +25231,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `kind_of` | src/tessellate/ai/filing_first.py:93 |
 | `read_first` | src/tessellate/ai/filing_first.py:194 |
 
-### src/tessellate/ai/filing_noise.py (6)
+### src/tessellate/ai/filing_noise.py (7)
 
 | Name | File:line |
 |---|---|
-| `fold` | src/tessellate/ai/filing_noise.py:91 |
-| `is_noise` | src/tessellate/ai/filing_noise.py:67 |
-| `plain_links` | src/tessellate/ai/filing_noise.py:31 |
-| `proper_names` | src/tessellate/ai/filing_noise.py:81 |
-| `without_places` | src/tessellate/ai/filing_noise.py:55 |
-| `without_senses` | src/tessellate/ai/filing_noise.py:60 |
+| `fold` | src/tessellate/ai/filing_noise.py:102 |
+| `is_noise` | src/tessellate/ai/filing_noise.py:78 |
+| `plain_links` | src/tessellate/ai/filing_noise.py:33 |
+| `proper_names` | src/tessellate/ai/filing_noise.py:92 |
+| `telling_shared` | src/tessellate/ai/filing_noise.py:118 |
+| `without_places` | src/tessellate/ai/filing_noise.py:65 |
+| `without_senses` | src/tessellate/ai/filing_noise.py:70 |
 
 ### src/tessellate/ai/filing_pace.py (4)
 
@@ -26406,24 +26407,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_add_word` | src/tessellate/ai/meaning.py:171 |
-| `_at` | src/tessellate/ai/meaning.py:208 |
+| `_add_word` | src/tessellate/ai/meaning.py:176 |
+| `_at` | src/tessellate/ai/meaning.py:213 |
 | `_group_of` | src/tessellate/ai/meaning.py:106 |
-| `_may_fold` | src/tessellate/ai/meaning.py:150 |
-| `_take_phrases` | src/tessellate/ai/meaning.py:157 |
-| `_text` | src/tessellate/ai/meaning.py:204 |
+| `_may_fold` | src/tessellate/ai/meaning.py:154 |
+| `_take_phrases` | src/tessellate/ai/meaning.py:162 |
+| `_text` | src/tessellate/ai/meaning.py:209 |
 | `_vocabulary` | src/tessellate/ai/meaning.py:117 |
-| `alts` | src/tessellate/ai/meaning.py:187 |
-| `closeness` | src/tessellate/ai/meaning.py:226 |
-| `cosine` | src/tessellate/ai/meaning.py:270 |
+| `alts` | src/tessellate/ai/meaning.py:192 |
+| `closeness` | src/tessellate/ai/meaning.py:231 |
+| `cosine` | src/tessellate/ai/meaning.py:275 |
 | `fold_allowed` | src/tessellate/ai/meaning.py:142 |
-| `fold_refused` | src/tessellate/ai/meaning.py:275 |
+| `fold_refused` | src/tessellate/ai/meaning.py:280 |
 | `fold_typo` | src/tessellate/ai/meaning.py:125 |
-| `holds` | src/tessellate/ai/meaning.py:221 |
-| `missing` | src/tessellate/ai/meaning.py:215 |
-| `near` | src/tessellate/ai/meaning.py:241 |
+| `holds` | src/tessellate/ai/meaning.py:226 |
+| `missing` | src/tessellate/ai/meaning.py:220 |
+| `near` | src/tessellate/ai/meaning.py:246 |
 | `stem` | src/tessellate/ai/meaning.py:97 |
-| `table` | src/tessellate/ai/meaning.py:280 |
+| `table` | src/tessellate/ai/meaning.py:285 |
 | `words_of` | src/tessellate/ai/meaning.py:91 |
 
 ### src/tessellate/ai/meeting_summary.py (11)
@@ -28801,19 +28802,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `split_run_on` | src/tessellate/ai/spelling.py:812 |
 | `warm_in_background` | src/tessellate/ai/spelling.py:889 |
 
-### src/tessellate/ai/starter_acts.py (31)
+### src/tessellate/ai/starter_acts.py (32)
 
 | Name | File:line |
 |---|---|
-| `_append_today` | src/tessellate/ai/starter_acts.py:416 |
+| `_append_today` | src/tessellate/ai/starter_acts.py:424 |
 | `_best_pairs` | src/tessellate/ai/starter_acts.py:320 |
-| `_carried` | src/tessellate/ai/starter_acts.py:384 |
-| `_carry_refusal` | src/tessellate/ai/starter_acts.py:391 |
+| `_carried` | src/tessellate/ai/starter_acts.py:392 |
+| `_carry_refusal` | src/tessellate/ai/starter_acts.py:399 |
 | `_changed` | src/tessellate/ai/starter_acts.py:130 |
 | `_conversation` | src/tessellate/ai/starter_acts.py:160 |
 | `_digest_lines` | src/tessellate/ai/starter_acts.py:121 |
 | `_due` | src/tessellate/ai/starter_acts.py:144 |
-| `_link_related` | src/tessellate/ai/starter_acts.py:342 |
+| `_link_related` | src/tessellate/ai/starter_acts.py:350 |
 | `_linked` | src/tessellate/ai/starter_acts.py:316 |
 | `_list_answer` | src/tessellate/ai/starter_acts.py:126 |
 | `_listed` | src/tessellate/ai/starter_acts.py:245 |
@@ -28823,19 +28824,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_open_links` | src/tessellate/ai/starter_acts.py:227 |
 | `_open_note` | src/tessellate/ai/starter_acts.py:194 |
 | `_outline_answer` | src/tessellate/ai/starter_acts.py:172 |
-| `_own_journal` | src/tessellate/ai/starter_acts.py:398 |
-| `_referred_notes` | src/tessellate/ai/starter_acts.py:365 |
+| `_own_journal` | src/tessellate/ai/starter_acts.py:406 |
+| `_referred_notes` | src/tessellate/ai/starter_acts.py:373 |
 | `_save_answer` | src/tessellate/ai/starter_acts.py:293 |
 | `_since_a_day` | src/tessellate/ai/starter_acts.py:100 |
 | `_tag_open` | src/tessellate/ai/starter_acts.py:279 |
 | `_tag_untagged` | src/tessellate/ai/starter_acts.py:258 |
 | `_tags_of` | src/tessellate/ai/starter_acts.py:250 |
-| `_today_card` | src/tessellate/ai/starter_acts.py:433 |
-| `_today_note` | src/tessellate/ai/starter_acts.py:353 |
+| `_today_card` | src/tessellate/ai/starter_acts.py:441 |
+| `_today_note` | src/tessellate/ai/starter_acts.py:361 |
 | `_vectors` | src/tessellate/ai/starter_acts.py:306 |
 | `events` | src/tessellate/ai/starter_acts.py:105 |
+| `pair_line` | src/tessellate/ai/starter_acts.py:345 |
 | `read` | src/tessellate/ai/starter_acts.py:74 |
-| `step` | src/tessellate/ai/starter_acts.py:479 |
+| `step` | src/tessellate/ai/starter_acts.py:487 |
 
 ### src/tessellate/ai/stat_answer.py (6)
 
@@ -29033,52 +29035,58 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `stem` | src/tessellate/ai/tag_stem.py:24 |
 
-### src/tessellate/ai/tagging.py (42)
+### src/tessellate/ai/tagging.py (48)
 
 | Name | File:line |
 |---|---|
-| `_Ask` | src/tessellate/ai/tagging.py:202 |
-| `_Vocab` | src/tessellate/ai/tagging.py:237 |
-| `_choose` | src/tessellate/ai/tagging.py:489 |
-| `_common_words` | src/tessellate/ai/tagging.py:570 |
-| `_damp` | src/tessellate/ai/tagging.py:388 |
-| `_key` | src/tessellate/ai/tagging.py:231 |
-| `_lexicon_grounds` | src/tessellate/ai/tagging.py:125 |
-| `_link_votes` | src/tessellate/ai/tagging.py:332 |
-| `_name_vote` | src/tessellate/ai/tagging.py:296 |
-| `_name_votes` | src/tessellate/ai/tagging.py:311 |
-| `_named_topics` | src/tessellate/ai/tagging.py:578 |
-| `_neighbour_votes` | src/tessellate/ai/tagging.py:276 |
-| `_offer` | src/tessellate/ai/tagging.py:420 |
-| `_offered_again` | src/tessellate/ai/tagging.py:367 |
-| `_owns_topic` | src/tessellate/ai/tagging.py:289 |
-| `_purpose_grounds` | src/tessellate/ai/tagging.py:135 |
-| `_query_bag` | src/tessellate/ai/tagging.py:224 |
-| `_read` | src/tessellate/ai/tagging.py:213 |
-| `_rides_a_sibling` | src/tessellate/ai/tagging.py:321 |
-| `_said` | src/tessellate/ai/tagging.py:94 |
-| `_said_outright` | src/tessellate/ai/tagging.py:284 |
-| `_said_twice` | src/tessellate/ai/tagging.py:550 |
-| `_sensitive_words` | src/tessellate/ai/tagging.py:559 |
-| `_slip` | src/tessellate/ai/tagging.py:446 |
-| `_slips_as_tags` | src/tessellate/ai/tagging.py:454 |
-| `_subsumed` | src/tessellate/ai/tagging.py:394 |
-| `_vocabulary` | src/tessellate/ai/tagging.py:253 |
-| `filled` | src/tessellate/ai/tagging.py:509 |
-| `grounded` | src/tessellate/ai/tagging.py:188 |
-| `grounded_keys` | src/tessellate/ai/tagging.py:504 |
-| `grounds` | src/tessellate/ai/tagging.py:147 |
-| `lead` | src/tessellate/ai/tagging.py:72 |
-| `merged` | src/tessellate/ai/tagging.py:613 |
-| `new_topics` | src/tessellate/ai/tagging.py:596 |
-| `offer_again` | src/tessellate/ai/tagging.py:378 |
-| `own_words` | src/tessellate/ai/tagging.py:530 |
-| `reason` | src/tessellate/ai/tagging.py:172 |
-| `stems` | src/tessellate/ai/tagging.py:82 |
-| `suggest` | src/tessellate/ai/tagging.py:401 |
-| `tag_stems` | src/tessellate/ai/tagging.py:90 |
-| `tag_words` | src/tessellate/ai/tagging.py:86 |
-| `turned_down` | src/tessellate/ai/tagging.py:348 |
+| `_Ask` | src/tessellate/ai/tagging.py:237 |
+| `_Vocab` | src/tessellate/ai/tagging.py:271 |
+| `_as_written` | src/tessellate/ai/tagging.py:607 |
+| `_choose` | src/tessellate/ai/tagging.py:545 |
+| `_common_words` | src/tessellate/ai/tagging.py:634 |
+| `_damp` | src/tessellate/ai/tagging.py:422 |
+| `_key` | src/tessellate/ai/tagging.py:265 |
+| `_lexicon_grounds` | src/tessellate/ai/tagging.py:133 |
+| `_link_votes` | src/tessellate/ai/tagging.py:366 |
+| `_name_vote` | src/tessellate/ai/tagging.py:330 |
+| `_name_votes` | src/tessellate/ai/tagging.py:345 |
+| `_named_topics` | src/tessellate/ai/tagging.py:642 |
+| `_names_of` | src/tessellate/ai/tagging.py:212 |
+| `_neighbour_votes` | src/tessellate/ai/tagging.py:310 |
+| `_offer` | src/tessellate/ai/tagging.py:454 |
+| `_offered_again` | src/tessellate/ai/tagging.py:401 |
+| `_opening` | src/tessellate/ai/tagging.py:490 |
+| `_owns_topic` | src/tessellate/ai/tagging.py:323 |
+| `_purpose_grounds` | src/tessellate/ai/tagging.py:143 |
+| `_query_bag` | src/tessellate/ai/tagging.py:258 |
+| `_read` | src/tessellate/ai/tagging.py:248 |
+| `_related_words` | src/tessellate/ai/tagging.py:495 |
+| `_rides_a_sibling` | src/tessellate/ai/tagging.py:355 |
+| `_said` | src/tessellate/ai/tagging.py:96 |
+| `_said_outright` | src/tessellate/ai/tagging.py:318 |
+| `_said_twice` | src/tessellate/ai/tagging.py:614 |
+| `_sensitive_words` | src/tessellate/ai/tagging.py:623 |
+| `_slip` | src/tessellate/ai/tagging.py:482 |
+| `_slips_as_tags` | src/tessellate/ai/tagging.py:507 |
+| `_subsumed` | src/tessellate/ai/tagging.py:428 |
+| `_topic_hits` | src/tessellate/ai/tagging.py:155 |
+| `_topic_tag` | src/tessellate/ai/tagging.py:660 |
+| `_vocabulary` | src/tessellate/ai/tagging.py:287 |
+| `filled` | src/tessellate/ai/tagging.py:565 |
+| `grounded` | src/tessellate/ai/tagging.py:224 |
+| `grounded_keys` | src/tessellate/ai/tagging.py:560 |
+| `grounds` | src/tessellate/ai/tagging.py:165 |
+| `lead` | src/tessellate/ai/tagging.py:74 |
+| `merged` | src/tessellate/ai/tagging.py:681 |
+| `new_topics` | src/tessellate/ai/tagging.py:664 |
+| `offer_again` | src/tessellate/ai/tagging.py:412 |
+| `own_words` | src/tessellate/ai/tagging.py:586 |
+| `reason` | src/tessellate/ai/tagging.py:192 |
+| `stems` | src/tessellate/ai/tagging.py:84 |
+| `suggest` | src/tessellate/ai/tagging.py:435 |
+| `tag_stems` | src/tessellate/ai/tagging.py:92 |
+| `tag_words` | src/tessellate/ai/tagging.py:88 |
+| `turned_down` | src/tessellate/ai/tagging.py:382 |
 
 ### src/tessellate/ai/task_acts.py (52)
 
@@ -38762,27 +38770,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_and` | src/tessellate/entry/filing_offer.py:174 |
-| `_answer_link` | src/tessellate/entry/filing_offer.py:300 |
+| `_and` | src/tessellate/entry/filing_offer.py:176 |
+| `_answer_link` | src/tessellate/entry/filing_offer.py:302 |
 | `_empty` | src/tessellate/entry/filing_offer.py:54 |
-| `_heading` | src/tessellate/entry/filing_offer.py:277 |
-| `_label` | src/tessellate/entry/filing_offer.py:257 |
-| `_live` | src/tessellate/entry/filing_offer.py:242 |
+| `_heading` | src/tessellate/entry/filing_offer.py:279 |
+| `_label` | src/tessellate/entry/filing_offer.py:259 |
+| `_live` | src/tessellate/entry/filing_offer.py:244 |
 | `_model_title` | src/tessellate/entry/filing_offer.py:108 |
-| `_name` | src/tessellate/entry/filing_offer.py:178 |
-| `_nearest` | src/tessellate/entry/filing_offer.py:154 |
+| `_name` | src/tessellate/entry/filing_offer.py:180 |
+| `_nearest` | src/tessellate/entry/filing_offer.py:155 |
 | `_shared_words` | src/tessellate/entry/filing_offer.py:130 |
-| `answer` | src/tessellate/entry/filing_offer.py:281 |
-| `derive` | src/tessellate/entry/filing_offer.py:185 |
-| `keep` | src/tessellate/entry/filing_offer.py:203 |
+| `answer` | src/tessellate/entry/filing_offer.py:283 |
+| `derive` | src/tessellate/entry/filing_offer.py:187 |
+| `keep` | src/tessellate/entry/filing_offer.py:205 |
 | `link_type` | src/tessellate/entry/filing_offer.py:121 |
 | `own_title` | src/tessellate/entry/filing_offer.py:79 |
 | `read` | src/tessellate/entry/filing_offer.py:58 |
-| `related` | src/tessellate/entry/filing_offer.py:135 |
-| `scrub` | src/tessellate/entry/filing_offer.py:209 |
-| `shown` | src/tessellate/entry/filing_offer.py:224 |
-| `titled` | src/tessellate/entry/filing_offer.py:261 |
-| `untitled` | src/tessellate/entry/filing_offer.py:270 |
+| `related` | src/tessellate/entry/filing_offer.py:136 |
+| `scrub` | src/tessellate/entry/filing_offer.py:211 |
+| `shown` | src/tessellate/entry/filing_offer.py:226 |
+| `titled` | src/tessellate/entry/filing_offer.py:263 |
+| `untitled` | src/tessellate/entry/filing_offer.py:272 |
 
 ### src/tessellate/entry/filing_retry.py (9)
 
@@ -41509,7 +41517,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33584)
+## Tests (33590)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45869,7 +45877,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_suggest_rows_l268.py | 2 |
 | tests/test_suggest_tags_no_model.py | 3 |
 | tests/test_suggested_tag_chip_1583.py | 3 |
-| tests/test_suggestion_precision.py | 5 |
+| tests/test_suggestion_precision.py | 11 |
 | tests/test_suggestions_inbox_kg9.py | 22 |
 | tests/test_suggestions_reads_ids.py | 1 |
 | tests/test_supersede_links_l163.py | 2 |

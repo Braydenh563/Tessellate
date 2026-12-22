@@ -11,6 +11,8 @@ from __future__ import annotations
 import functools
 import re
 
+from tessellate.ai import plain_words
+
 _WHEN = (
     "monday tuesday wednesday thursday friday saturday sunday "
     "january february march april june july august september october november december "
@@ -33,8 +35,16 @@ def plain_links(text: str) -> str:
     return _URL.sub(lambda m: " ".join(w for w in re.split(r"[^A-Za-z0-9]+", m.group(1)) if w.lower() not in _HOST_ENDINGS), text)
 
 
-#: "book the ryokan", "Book a table": the verb, said before an article. "A book of poems" and "Book club" are the noun.
-_BOOK_VERB = re.compile(r"\bbook(?=\s+(?:the|a|an|my|our|your|it|them|us)\b)", re.I)
+#: "book the ryokan", "Book a table", "book before the prices rise": the verb, said before an article or a time. "A book of poems" and "Book club" are the noun.
+_BOOK_VERB = re.compile(r"\bbook(?=\s+(?:the|a|an|my|our|your|it|them|us|before|by|early|ahead|now|online|tickets?|flights?|hotels?|trains?)\b)", re.I)
+#: "Quote from Ali 18,500", "get two other quotes": a price asked for, not a saying kept.
+_QUOTE_PRICE = re.compile(
+    r"\bquotes?(?=\s+(?:from|by|for)\s+(?:\w+\s+){1,3}?[£$€]?\d)|(?<=\btwo )quotes\b|(?<=\bthree )quotes\b|(?<=\bother )quotes?\b"
+    r"|(?<=\banother )quote\b|(?<=\bmore )quotes\b",
+    re.I,
+)
+#: A tax return's own name, not a course's assessment.
+_SELF_ASSESSMENT = re.compile(r"\bself[- ]assessment\b", re.I)
 #: "250 a night", "180 dollars per night": the price of a stay, not a night.
 _PRICE_NIGHT = re.compile(r"(?<=\d)(\s?(?:dollars|bucks|aud|usd)?\s?)(?:a|per)\s+night\b", re.I)
 #: "Run the numbers", "runs out of memory", "ran the meeting", "running late": doing or lasting, never exercise.
@@ -59,7 +69,8 @@ def without_places(text: str) -> str:
 
 def without_senses(text: str) -> str:
     """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
-    exercise and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
+    exercise, the quote that is a price, the self assessment that is tax and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
+    text = _QUOTE_PRICE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text))
     return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", without_places(text))))
 
 
@@ -97,3 +108,13 @@ def fold(word: str) -> str:
     if len(word) > 6 and word.endswith("ed") and not word.endswith("eed"):
         return word[:-2]
     return word
+
+
+#: Two notes are worth linking when they share at least this many telling words: one uncommon word in two
+#: short notes ("fridge" in a wifi password and a bin day) says nothing about both (audit 2026-12-22, b1).
+PAIR_WORDS = 2
+
+
+def telling_shared(one, other) -> list[str]:  # noqa: ANN001
+    """The words two notes share that say what a note is about, in `one`'s order: no everyday word and no number."""
+    return [word for word in dict.fromkeys(one) if word in other and len(word) > 2 and word.isalpha() and word not in plain_words.EVERYDAY]

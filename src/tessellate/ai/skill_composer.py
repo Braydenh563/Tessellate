@@ -164,13 +164,13 @@ def health(session: Session) -> str:
 
 
 def combine(session: Session) -> str:
-    from tessellate.ai import commands, starter_acts
+    from tessellate.ai import starter_acts
 
     entries = session.scalars(starter_acts._listed().order_by(starter_acts.Entry.id.desc()).limit(starter_acts.LINK_SCAN)).all()
     pairs = [p for p in starter_acts._best_pairs(entries, starter_acts._vectors(entries), starter_acts._linked(session)) if p[0] >= COMBINE_FLOOR]
     if not pairs:
         return "No two notes share enough words to be worth combining. I changed nothing."
-    lines = "\n".join(f"- {commands._item(a)} and {commands._item(b)}" for _, a, b in pairs)
+    lines = "\n".join(f"- {starter_acts.pair_line(*pair)}" for pair in pairs)
     return f"These pairs share the most words, so they may be one note:\n\n{lines}\n\nI combined nothing and deleted nothing."
 
 

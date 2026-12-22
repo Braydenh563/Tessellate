@@ -128,8 +128,9 @@ def link_type(content: str) -> str:
 
 
 def _shared_words(query: dict[str, float], bag: dict[str, float], idf) -> list[str]:  # noqa: ANN001
-    shared = [word for word in query if word in bag and word.isalpha() and len(word) > 2]
-    return sorted(shared, key=lambda word: -idf(word))[:3]
+    from tessellate.ai import filing_noise
+
+    return sorted(filing_noise.telling_shared(query, bag), key=lambda word: -idf(word))
 
 
 def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN001
@@ -144,7 +145,7 @@ def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN00
         other = session.get(Entry, other_id)
         if other is None or other.is_deleted or getattr(other, "is_private", False) or getattr(other, "is_draft", False):
             continue
-        why = f"Both mention {_and(shared)}" if shared else "Written alike"
+        why = f"Both mention {_and(shared[:3])}"
         out.append({"id": other_id, "name": _name(other), "type": kind, "why": why, "score": round(score, 2)})
         if len(out) >= LINK_MAX:
             break
@@ -153,7 +154,7 @@ def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN00
 
 def _nearest(session: Session, entry, content: str, linked: set[int]) -> list[tuple[float, int, list[str]]]:  # noqa: ANN001
     """The notes in scope `content` reads most like, at `LINK_MIN` or more: (score, id, the words they share)."""
-    from tessellate.ai import lexical_filing
+    from tessellate.ai import filing_noise, lexical_filing
 
     words = lexical_filing.note_words(content)
     if not words:
@@ -164,11 +165,12 @@ def _nearest(session: Session, entry, content: str, linked: set[int]) -> list[tu
         scope = lexical_filing._scope(session)
         docs = [(i, doc) for i, doc in corpus.docs.items() if i != entry.id and i not in linked and not doc.board and scope(doc)]
         ids = {id(doc): i for i, doc in docs}
-        return [
+        near = [
             (score, ids[id(doc)], _shared_words(query, doc.tagged, lambda w: corpus._idf("tagged", w)))
             for score, doc in (corpus.nearest(query, "tagged", docs)[: LINK_MAX * 2] if docs else [])
             if score >= LINK_MIN
         ]
+    return [row for row in near if len(row[2]) >= filing_noise.PAIR_WORDS]
 
 
 def _and(words: list[str]) -> str:

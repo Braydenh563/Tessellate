@@ -52,7 +52,7 @@ def pairs(session, notes: dict[int, dict]) -> tuple[list, list]:
 
     entries = session.scalars(starter_acts._listed()).all()
     right, wrong = [], []
-    for _score, a, b in starter_acts._best_pairs(entries, starter_acts._vectors(entries), set()):
+    for _score, a, b, _shared in starter_acts._best_pairs(entries, starter_acts._vectors(entries), set()):
         same = notes[a.id]["topic"] == notes[b.id]["topic"]
         (right if same else wrong).append((notes[a.id]["content"][:50], notes[b.id]["content"][:50]))
     return right, wrong
