@@ -644,11 +644,8 @@
       // paragraph in a wide card is three lines that fit with room to spare,
       // and gets a "Show more" that expands nothing.
       //
-      // So: guess first so the markup is right when it cannot be measured,
-      // then measure once the text has a size (`noteClampFit`, above
-      // `entryItem`: a ResizeObserver, so a card built hidden or in a later
-      // chunk is measured when it is laid out, not never) and take the control
-      // back off when the text was never clipped.
+      // So: guess first, then measure once the text has a size (`noteClampFit`, note-cards.js: a ResizeObserver, so
+      // a card built hidden is measured when it is laid out) and take the control off when nothing was clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");

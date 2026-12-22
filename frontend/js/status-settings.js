@@ -128,7 +128,10 @@
     if (typeof renderEmbeddingPicker === "function") renderEmbeddingPicker(status);
     renderReindex(status);
     const embeddingError = $("embedding-error");
-    embeddingError.classList.toggle("hidden", !status.embedding_error);
+    //: Said once (2026-12-22): a missing package is the notice above this one (`#xn-semantic`, with its Install),
+    //: and an install under way is the health line's; this line is for an engine that is here and failing.
+    const packageSays = status.embedding_backend !== "ollama" && status.builtin_embedding_installed === false;
+    embeddingError.classList.toggle("hidden", !status.embedding_error || packageSays);
     //: A missing optional package arrives as a sentence the backend wrote for
     //: people ("Search by meaning is being installed..."), not an exception, so
     //: it is shown as it is with the one alternative that needs no install: an

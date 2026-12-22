@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
-from tessellate.ai import backend_hint, learning, librarian, links, model_errors, ollama_client, relations
+from tessellate.ai import adapt_feeds, backend_hint, learning, librarian, links, model_errors, ollama_client, relations
 from tessellate.ai import tensions as tensions_module
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
@@ -23,6 +23,7 @@ from tessellate.api.schemas import (
 )
 from tessellate.core import deps, jobruns
 from tessellate.core.deps import get_session
+from tessellate.core.read_scope import scope
 from tessellate.entry import duplicates, link_facts, manager
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
@@ -95,13 +96,11 @@ def _count_statement(state) -> None:  # noqa: ANN001
 @router.get("/link-suggestions")
 def link_suggestions(session: Session = Depends(get_session)) -> list[dict]:
     """The pairs `_link_suggestions` finds, kept until something is written."""
-    key = (id(deps.get_db()), _writes[0], deps.get_embeddings().is_ready())
+    key = (scope(session), id(deps.get_db()), _writes[0], deps.get_embeddings().is_ready())
     now = time.monotonic()
-    if _link_cache["key"] == key and now - _link_cache["at"] < _LINK_CACHE_SECONDS:
-        return _link_cache["value"]
-    value = _link_suggestions(session)
-    _link_cache.update(key=key, at=now, value=value)
-    return value
+    if _link_cache["key"] != key or now - _link_cache["at"] >= _LINK_CACHE_SECONDS:
+        _link_cache.update(key=key, at=now, value=_link_suggestions(session))
+    return _link_cache["value"][: adapt_feeds.limit("link", 12)]
 
 
 def _already_linked(session: Session, entries: list) -> set[frozenset[int]]:
@@ -314,6 +313,7 @@ def find_tensions(
     ran gets reported as a feature that found nothing.
     """
 
+    limit = adapt_feeds.limit("tension", limit)
     ollama = deps.get_ollama()
     blocked = _tension_scan_blocker(ollama, deps.get_embeddings())
     if blocked:
@@ -367,12 +367,17 @@ def find_tensions(
 def known_tensions(
     status: str = Query(default="open", pattern="^(open|accepted|dismissed|all)$"),
     limit: int = Query(default=20, ge=1, le=100),
+    unprompted: bool = False,
     session: Session = Depends(get_session),
 ) -> dict:
     """The tensions the notebook already knows (WORLD_CLASS_PLAN B4): the
     derived table, rebuilt from its sources when one moved, in the shape the
     scan returns plus who decided each and when. Reads nothing with a model,
     so the Tensions widget can show it on every Dashboard draw."""
+    if unprompted and adapt_feeds.quiet():
+        return {"tensions": [], "counts": {}, "quiet": True}
+    if status == "open":  # the suggestions; the decided ones are a record, not paced
+        limit = adapt_feeds.limit("tension", limit)
     rows, counts = tensions_module.listing(session, status=None if status == "all" else status, limit=limit)
     session.commit()
     notes = entities_repo.notes_by_ids(session, list({r.earlier_id for r in rows} | {r.later_id for r in rows}))

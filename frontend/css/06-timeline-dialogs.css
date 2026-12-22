@@ -963,6 +963,7 @@
   display: none;
 }
 .log-live-btn:hover > .log-live,
+.log-live-btn:focus-visible > .log-live,
 .log-live-menu[open] .log-live {
   background: color-mix(in srgb, currentColor 20%, transparent);
 }
@@ -1615,71 +1616,6 @@
   cursor: default;
   user-select: none;
 }
-/* **The current page's sections are one short block** (INBOX 698, the owner:
-   "annoying when I am trying to flick through multiple settings pages"). Open,
-   a page used to push the next one 463px down (Help, thirteen links). Now it
-   shows its "On this page" head and the section you are reading, with a toggle
-   for the rest, remembered per device. */
-.settings-nav-groups-head {
-  display: flex;
-  /* The label and the toggle stack when the rail is too narrow for both on a
-     line, rather than the toggle being clipped to "Show all 8 sectio..." and
-     the label breaking in two (unslop 1103, 10: 110px of text in 105). */
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3) 0 calc(var(--space-6) + var(--space-3));
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-.settings-nav-groups-head > * {
-  white-space: nowrap;
-}
-.settings-nav-groups-head .linklike {
-  flex: none;
-  /* Its veil's padding is in settings-controls-lazy.css (boot budget). */
-  padding: 0;
-  font-size: var(--text-xs);
-  overflow: visible;
-  text-overflow: clip;
-}
-
-/* 8. **Settings' "On this page" head stays on one line.** The label (72px) and
-      "Show all 8 sections" (116px) need 194px and the rail's head had 180 after
-      its link indent, so the toggle dropped under the label at 125 to 175 %.
-      The head's indent closes up a step and its gap and right edge give way. */
-.settings-nav-groups-head {
-  gap: var(--space-1);
-  padding-inline: var(--space-5) 0;
-}
-/* The id's weight: `#settings-nav .settings-nav-group` sets `display: block` for its
-   one-line ellipsis (01-forms-settings.css), which outranked a class-only hide, so
-   neither the short list nor the fold below hid a link. */
-#settings-nav .settings-nav-groups:not(.is-open) .settings-nav-group:not([aria-current="location"]) {
-  display: none;
-}
-/* The head is a disclosure that folds the whole list (settings-find.js): it keeps the
-   head's own small muted words, so only the caret is new. */
-.settings-nav-groups-head button.ghost.settings-nav-fold {
-  width: auto;
-  gap: var(--space-1);
-  /* Room either side of the words under the hover veil (the owner: "no gap on sides of
-     text"); the negative margins give it back, so the head's line is as wide as before. */
-  padding: 0 var(--space-2);
-  /* The caret hangs in the head's gutter, so the words and Show all keep the one
-     line they had (at 1440: 90 + 4 + 110px wanted 199 and wrapped the head to 72px). */
-  margin-inline: calc(-1 * (var(--space-4) + var(--space-2))) 0;
-  color: inherit;
-  font: inherit;
-}
-.settings-nav-fold[aria-expanded="false"] .contents-caret {
-  transform: rotate(-90deg);
-}
-#settings-nav .settings-nav-groups.is-folded .settings-nav-group,
-#settings-nav .settings-nav-groups.is-folded .settings-nav-groups-head .linklike {
-  display: none;
-}
 /* --- the chat toolbar, grouped (§36B) ---------------------------------------
    Eight controls used to sit as peers in one row despite answering four
    different questions: what the AI may touch, how it should sound, how hard
@@ -1763,18 +1699,6 @@
   font-size: var(--text-sm);
 }
 
-@media (hover: hover) and (min-width: 600px) {
-  /* **On hover the strip takes the time's place, not a slice of it**
-     (wrapzoom, every width: the strip is 222px and the time 250, so the
-     first 29px of "Wed," showed beside "+1h"; with a short time the strip
-     ran over the words instead). The time leaves the row and the strip
-     joins it, so the words end where the strip starts and ellipsise there.
-     The negative block margin keeps the row's height: the worded snoozes
-     are 4px taller than the line they sit in. */
-  #reminder-groups li:is(:hover, :focus-within) .entry-meta > .entry-date {
-    display: none;
-  }
-}
 /* Links to other notes are the least important thing on the card and were the
    widest: full sentences of the linked note's text. Capped, so a card is a
    card and not a paragraph of somewhere else. */
@@ -2765,27 +2689,6 @@
   pointer-events: auto;
   max-height: 100%;
   overflow-y: auto;
-}
-.wb-empty-hint-inner>* {
-  max-width: 26rem;
-  text-align: center;
-  color: var(--muted);
-}
-/* Part of the content flow, not absolutely positioned over it, an
-   absolutely-placed corner is exactly the "sits under a floating panel"
-   problem this hint was just fixed for, just moved to a different corner. */
-.wb-empty-hint-close {
-  pointer-events: auto;
-  margin-top: var(--space-2);
-}
-.wb-empty-hint-title {
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  margin-bottom: var(--space-3);
-}
-.wb-empty-hint p {
-  margin: var(--space-2) 0;
 }
 
 .whiteboard-floating-panel {

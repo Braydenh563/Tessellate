@@ -18,14 +18,20 @@ ROOT = Path(__file__).resolve().parent.parent
 def _surface_of(element_id: str) -> str:
     """The `data-surface` template that holds `id="element_id"` in index.html.
 
-    By position, not by matching the template's end tag: a surface can nest
-    another script template (the Library holds the board)."""
+    By position: a surface can nest another template (the Library holds the
+    board), and a nested one that has closed before the element is not its
+    surface (Upload sits in the Library after the board's end)."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    starts = [(m.start(), m.group(1)) for m in re.finditer(r'<(?:script type="text/x-surface"|template) data-surface="([^"]+)"', html)]
+    marks = r'<(?:script type="text/x-surface"|template) data-surface="([^"]+)"|</template>'
     for hit in re.finditer(rf'<\w+[^>]*\bid="{re.escape(element_id)}"', html):
-        before = [name for pos, name in starts if pos < hit.start()]
-        if before:
-            return before[-1]
+        open_now: list[str] = []
+        for mark in re.finditer(marks, html[: hit.start()]):
+            if mark.group(1):
+                open_now.append(mark.group(1))
+            elif open_now:
+                open_now.pop()
+        if open_now:
+            return open_now[-1]
     raise AssertionError(f"#{element_id} is not inside a lazy surface")
 
 

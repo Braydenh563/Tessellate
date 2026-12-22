@@ -420,6 +420,12 @@
       $("wb-empty-cue")?.classList.add("hidden");
     });
     $("wb-empty-hint-keys")?.addEventListener("click", () => wbOpenHelpSheet());
+    //: The two ways a board starts. The card steps aside so the sticky can land under it.
+    $("wb-empty-hint-sticky")?.addEventListener("click", () => {
+      $("wb-empty-hint")?.classList.add("hidden");
+      wbRunCommand("insert-sticky");
+    });
+    $("wb-empty-hint-template")?.addEventListener("click", () => wbOpenSidebar("library"));
 
     // Board background colour, asked for directly, the ambient generative-art
     // canvas showed straight through the board before this (`--wb-board-bg`,

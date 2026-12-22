@@ -619,7 +619,7 @@ function skillCard(skill, lastRun) {
   // chat itself. (startSkill(skill.name) was the earlier bug here, a name
   // string where a skill object was expected, and no `values` at all.)
   run.addEventListener("click", () => runSkill(skill));
-  footer.appendChild(run);
+  footer.append(run, skillCard.gate(skill, run));
 
   // A built-in has nothing to edit, it is defined in the app, not in your
   // preferences: so offering Edit on one would open a form that cannot save.
@@ -652,17 +652,19 @@ function skillCard(skill, lastRun) {
 
   card.append(header, desc);
   if (facts.children.length) card.append(facts, ...panels);
-  card.append(when, skillCard.gate(skill, run), footer);
+  card.append(when, footer);
   return card;
 }
 //: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
 skillCard.gate = function skillCardGate(skill, run) {
   //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
-  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason on the card and not
-  //: only in a tooltip (L-chat-294).
-  const gate = document.createElement("p");
-  gate.className = "skill-card-gate muted text-xs";
-  gate.textContent = "Needs a model: it writes in its own words. Connect one in Settings, Models.";
+  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason beside it and not
+  //: only in a tooltip (L-chat-294). Two words that open the offer, not a sentence repeated on every card.
+  const gate = smallButton("Needs a model", "Why, and where to connect one", () => openModelOffer(gate));
+  gate.classList.add("quiet", "skill-card-gate");
+  gate.setAttribute("aria-haspopup", "dialog");
+  gate.dataset.needsModel = "This skill writes in its own words";
+  gate.dataset.modelOffer = "";
   //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
   //: closure keeps this a card-local rule, not another name in the shared scope.
   const syncGate = () => {

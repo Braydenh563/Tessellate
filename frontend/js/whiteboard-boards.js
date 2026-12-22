@@ -173,6 +173,42 @@
     }
   }
 
+  //: **A board on its way says which one it is** (1,501 items at 4x CPU: "Default board" over an empty canvas for 4 s).
+  //: The picker takes its name before the fetch, and the canvas waits under the loading line, so the last board's items
+  //: are not shown under this one's name until `run` ends, however it ends; a second open's line is not the first one's to take.
+  //: `board`: the row a list opened it from; from anywhere else the board index knows it, or is asked.
+  fetchWhiteboardState.opening = async (boardId, board, run) => {
+    const view = $("wb-canvas-view");
+    const select = $("wb-board-select");
+    if (!view || !select || boardId === (window.currentBoardId ?? null)) return run();
+    const known = boardId == null ? { title: "Default board" } : board || mapBoardById(boardId);
+    if (![...select.options].some((o) => o.value === String(boardId ?? ""))) {
+      const opt = new Option(known?.title || "Opening…", boardId ?? "");
+      opt.dataset.icon = known?.type === "map" ? "tree-structure" : "squares-four";
+      select.append(opt);
+      if (!known) loadMapBoardIndex().then((index) => (opt.textContent = index.get(boardId)?.title || opt.textContent));
+    }
+    select.value = boardId ?? "";
+    view.querySelector(":scope > .wb-opening-line")?.remove();
+    const line = loadingLine(known?.type === "map" ? "Opening the map…" : "Opening the board…");
+    line.classList.add("wb-opening-line");
+    view.append(line);
+    view.classList.add("wb-opening");
+    const phases = renderWhiteboard.parts.phases;
+    phases.coming = line;
+    try {
+      await run();
+    } finally {
+      //: The open ended before its draw (the fetch failed, or another board took over): what was held is drawn now.
+      if (phases.coming === line) {
+        phases.coming = null;
+        wbScheduleRender();
+      }
+      if (line.isConnected) view.classList.remove("wb-opening");
+      line.remove();
+    }
+  };
+
   //: A save found an item already deleted or undone (a 404 from save-many): the board is read again and the person is told (L-whiteboard-136).
   const WB_STALE_SAVE_NOTE = "Something on this board changed before your last move was saved, so the board was read again. Check it and move it again if needed.";
   //: On the exported name, so the shared scope does not grow.
@@ -234,41 +270,31 @@
     //: `<optgroup>` for exactly that in three other selects, so this is the
     //: recipe rather than a fourth idea.
     //:
-    //: Grouped only when both kinds are actually present: with nothing to tell
-    //: it apart from, a lone "Whiteboards" heading above every row is a label
-    //: that answers a question nobody asked.
-    const mapsPresent = boards.some((b) => b.type === "map");
-    const boardsPresent = boards.some((b) => b.type !== "map");
+    //: Always grouped, one kind or two: the group is where the kind is said in
+    //: words, since a row is its name and the kind's own icon (below).
     const groups = new Map();
-    if (mapsPresent && boardsPresent) {
-      for (const [key, label] of [["map", "Mind maps"], ["board", "Whiteboards"]]) {
-        const group = document.createElement("optgroup");
-        group.label = label;
-        groups.set(key, group);
-        select.appendChild(group);
-      }
+    for (const [key, label] of [["map", "Mind maps"], ["board", "Whiteboards"]]) {
+      if (!boards.some((b) => (b.type === "map") === (key === "map"))) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      groups.set(key, group);
+      select.appendChild(group);
     }
     for (const board of boards) {
       const opt = document.createElement("option");
       opt.value = board.id ?? "";
-      // Images and text boxes count too, a board holding only those (no
-      // cards or sketches) read as "(0 items)" here, which is exactly what
-      // exposed this: a board with three text boxes on it, live-verified.
       //: **Each row says what it is** (INBOX 179: "I cant tell with this boards
-      //: dropdown menu which is a whitebaord and which is a mindmap"). The
-      //: optgroups above only appear when both kinds exist, so a list of two
-      //: maps, or of one map and one board on a browser that draws optgroups
-      //: quietly, said nothing. A word costs less than a guess, and a native
-      //: <option> can carry nothing but text.
-      const kind = board.type === "map" ? "Mind map" : "Board";
+      //: dropdown menu which is a whitebaord and which is a mindmap"): the
+      //: kind's icon, which `enhanceSelect` draws from `data-icon`, under a
+      //: group of its name. It was words in front of the title and a count in
+      //: brackets after it, one run-on line that lost the end of the name at
+      //: 1024; the count is the chip beside the picker (`wbSyncBoardCount`).
+      const isMap = board.type === "map";
       opt.dataset.title = board.title;
-      opt.dataset.kind = kind;
-      opt.dataset.faceNarrow = board.title;
-      opt.textContent = board.id === null
-        ? `${kind} · ${board.title}`
-        : `${kind} · ${board.title} (${wbBoardCountWords(board.type === "map",
-        board.node_count, board.sketch_count - (board.link_count || 0), board.object_count || 0)})`;
-      (groups.get(board.type === "map" ? "map" : "board") || select).appendChild(opt);
+      opt.dataset.kind = isMap ? "Mind map" : "Board";
+      opt.dataset.icon = isMap ? "tree-structure" : "squares-four";
+      opt.textContent = board.title;
+      groups.get(isMap ? "map" : "board").appendChild(opt);
     }
     select.value = window.currentBoardId || "";
     // The default scratch board (`board_id=null`) has no underlying note to
@@ -279,10 +305,10 @@
     if (suggestBtn) suggestBtn.disabled = !window.currentBoardId;
   }
 
-  //: **What the picker says a board holds** (audit 2026-10-05, UX-06). A map
+  //: **What the bar says a board holds** (audit 2026-10-05, UX-06). A map
   //: counts topics; a board counts what was put on it, and not the lines
-  //: between cards, which are links rather than items. The open board's row is
-  //: kept current from what is on screen (`wbSyncBoardCount`): it read
+  //: between cards, which are links rather than items. The open board's count
+  //: is kept current from what is on screen (`wbSyncBoardCount`): it read
   //: "Pets (1 item)" with three cards on the board, because the list is
   //: fetched when the board opens and was never told about a Tab.
   function wbBoardCountWords(isMap, nodes, drawings, objects) {
@@ -293,17 +319,17 @@
 
   //: Also names #wb-canvas-heading, the view's h2 (L-whiteboard-140): the sidebar and Format panel heads are h3 under it.
   function wbSyncBoardCount() {
-    const opt = document.getElementById("wb-board-select")?.selectedOptions?.[0];
-    if (!opt || !window.currentBoardId || !opt.dataset.title) return;
-    //: The picker is rebuilt after an open's first render, so until then its
-    //: selected row is the last board's.
-    if (opt.value !== String(window.currentBoardId)) return;
+    if (!window.currentBoardId) return;
     const sketches = wbState.sketches || [];
     let links = 0;
     for (const sk of sketches) if (wbIsLinkSketch(sk)) links++;
-    const text = `${opt.dataset.kind} · ${opt.dataset.title} (${wbBoardCountWords(wbIsMap(),
-    (wbState.nodes || []).length, sketches.length - links, (wbState.objects || []).length)})`;
-    if (opt.textContent !== text) opt.textContent = text;
+    const text = wbBoardCountWords(wbIsMap(), (wbState.nodes || []).length, sketches.length - links, (wbState.objects || []).length);
+    const count = document.getElementById("wb-board-count");
+    if (count && count.textContent !== text) count.textContent = text;
+    //: The picker is rebuilt after an open's first render, so until then its
+    //: selected row is the last board's.
+    const opt = document.getElementById("wb-board-select")?.selectedOptions?.[0];
+    if (!opt?.dataset.title || opt.value !== String(window.currentBoardId)) return;
     //: The view's own heading says which board it is (L-whiteboard-140).
     const head = document.getElementById("wb-canvas-heading");
     const name = `${opt.dataset.kind}: ${opt.dataset.title}`;

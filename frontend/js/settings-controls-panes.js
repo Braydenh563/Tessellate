@@ -102,8 +102,8 @@
   //: **A pane's glyph tab row** (INBOX 1478, DESIGN.md "A popup's anatomy"): a
   //: `.pane-tabs` nav in the markup whose buttons name a section by
   //: `data-target`. A press opens the section's fold and goes to it (the pane is
-  //: one scroll, so nothing is hidden and Find, "On this page" and Expand all
-  //: still reach everything); a scroll marks the section it stops in (`paneTabsFollow`).
+  //: one scroll, so nothing is hidden and Find and Expand all still reach
+  //: everything); a scroll marks the section it stops in (`paneTabsFollow`).
   function ensurePaneTabs(box) {
     const nav = box?.querySelector(":scope > .pane-tabs");
     if (!nav || nav.dataset.wired) return;
@@ -509,7 +509,11 @@
       const fold = document.createElement("button");
       fold.type = "button";
       fold.className = "linklike tool-group-fold";
-      fold.textContent = `${title}, ${members.length}`;
+      const size = document.createElement("span");
+      size.className = "muted";
+      size.textContent = String(members.length);
+      setLabel(fold, `ph:caret-right ${title}`);
+      fold.append(" ", size);
       fold.setAttribute("aria-expanded", String(!shut));
       fold.addEventListener("click", () => {
         const open = fold.getAttribute("aria-expanded") !== "true";

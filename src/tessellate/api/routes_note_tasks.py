@@ -133,6 +133,16 @@ class PriorityIn(_Line):
     priority: str = Field(pattern="^(high|low|normal)$")
 
 
+class NotesIn(_Line):
+    notes: str = Field(max_length=4000)
+
+
+class MoveIn(_Line):
+    target_line: int = Field(ge=0, le=200_000)
+    target_text: str = Field(min_length=1, max_length=2000)
+    after: bool = False
+
+
 class AddIn(BaseModel):
     text: str = Field(min_length=1, max_length=task_lines.MAX_TASK)
     under_line: int | None = Field(default=None, ge=0, le=200_000)
@@ -174,6 +184,18 @@ def rename(entry_id: int, body: RenameIn, session: Session = Depends(get_session
 @router.post("/{entry_id}/priority")
 def priority(entry_id: int, body: PriorityIn, session: Session = Depends(get_session)) -> dict:
     entry, texts = _rewrite(session, entry_id, lambda text: task_lines.prioritise(text, body.line, body.text, body.priority))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/notes")
+def notes(entry_id: int, body: NotesIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.annotate(text, body.line, body.text, body.notes))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/move")
+def move(entry_id: int, body: MoveIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.move(text, body.line, body.text, body.target_line, body.target_text, body.after))
     return {**_one(session, entry), **texts}
 
 

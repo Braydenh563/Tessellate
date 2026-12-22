@@ -34,5 +34,6 @@ def test_both_buttons_are_in_the_one_actions_row():
 
 def test_the_actions_row_spreads_its_two_buttons():
     css = css_text()
-    rule = re.search(r"\.wb-empty-hint-actions\s*\{([^}]*)\}", css[css.rindex(".wb-empty-hint-actions") - 5 :])
+    # The rule at every width; a phone's own block (centred, taller) follows it since 1222.
+    rule = re.search(r"\n\.wb-empty-hint-actions\s*\{([^}]*)\}", css)
     assert rule and "justify-content: space-between" in rule.group(1)

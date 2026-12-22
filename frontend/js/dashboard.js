@@ -514,7 +514,7 @@ async function renderDashSubmessage() {
     openReminders().catch(() => []),
     //: The Patterns line (CHAT_PLAN decision 32), its short form here and
     //: the measured sentence on hover; Tidy shows it whole.
-    apiJson("/insights/patterns", { silent: true }).catch(() => null),
+    apiJson("/insights/patterns?unprompted=1", { silent: true }).catch(() => null),
     dashTodayLine(dashLine.bucket + refreshAiGreeting.rotation).catch(() => ""),
     spaceLine,
     //: `cacheMs`: the glance and the Goals widget ask the same at the same draw (L-general-516).
@@ -1015,7 +1015,7 @@ const QUICK_START = [
     //: `focus()` landed on a page not yet shown (the caret stayed on the body).
     run: async () => {
       await switchTab("reminders");
-      $("reminder-magic").focus();
+      openReminderCompose();
     },
   },
   //: **A meeting, not a recorder** (INBOX 644: "tucked away"). This tile

@@ -13,10 +13,12 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
 from tessellate.core import bundled
+from tests import _bundled_evals
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -61,7 +63,7 @@ class Upstream:
         if "/api/models?" in url:
             owner = re.search(r"author=(\w+)", url)[1]
             return json.dumps([m for m in self.family if m["id"].startswith(owner + "/")]).encode()
-        if "pypi.org" in url:
+        if urlsplit(url).hostname == "pypi.org":
             name = url.split("/")[4]
             releases = {v: [{"upload_time_iso_8601": at, "yanked": False}] for v, at in self.packages[name].items()}
             return json.dumps({"releases": releases}).encode()
@@ -330,9 +332,68 @@ def test_the_job_that_runs_new_code_cannot_write_and_the_one_that_writes_runs_no
 def test_a_pull_request_needs_the_quality_tests_to_have_passed():
     tries, proposes = _job("try"), _job("propose")
     assert "tests/test_bundled_model_evals_2907.py" in tries and "tests/test_composer_cosine_evals.py" in tries
-    #: The files are handed over only after the tests, and `needs` stops on a failure.
-    assert tries.index("test_bundled_model_evals_2907") < tries.index("upload-artifact")
-    assert "needs: try" in proposes and "always()" not in proposes
+    #: The proposal is uploaded before the tests, and `needs` stops on a failed one.
+    assert "continue-on-error" not in tries
+    assert "needs: try" in proposes and "always()" not in proposes and "failure()" not in proposes
+
+
+def _in_order(text: str, *marks: str) -> None:
+    places = [text.index(mark) for mark in marks]
+    assert places == sorted(places), dict(zip(marks, places, strict=True))
+
+
+def test_what_was_true_before_is_measured_with_the_engine_pinned_before():
+    """The new engine reading the old files would agree with itself, whatever it changed."""
+    tries = _job("try")
+    _in_order(
+        tries,
+        "pip install --require-hashes --no-deps -r requirements/extras/semantic.txt",
+        "pip install -r requirements.txt",
+        "python -m tests._bundled_evals",
+        "lock_extras.py --upgrade",
+        "Install the engine being tried",
+        "tests/test_bundled_model_evals_2907.py",
+    )
+    assert tries.count("pip install --require-hashes --no-deps -r requirements/extras/semantic.txt") == 2
+
+
+def test_the_proposal_is_handed_over_before_a_release_nobody_read_is_installed():
+    tries = _job("try")
+    _in_order(tries, "lock_extras.py --upgrade", "tests/test_bundled_pins_2900.py", "upload-artifact", "Install the engine being tried")
+    after = tries[tries.index("Install the engine being tried") :]
+    assert "GITHUB_OUTPUT" not in after and "proposal" not in after
+
+
+def test_no_cache_outlives_the_job_that_runs_a_new_release():
+    assert "cache:" not in _workflow()
+
+
+# --- the comparison (tests/_bundled_evals.py) ---------------------------------------
+
+
+def _measure(monkeypatch, tmp_path, name: str, vector) -> Path:  # noqa: ANN001
+    monkeypatch.setattr(_bundled_evals, "embedder", lambda folder: lambda texts: [vector(i) for i, _ in enumerate(texts)])
+    monkeypatch.setattr(_bundled_evals, "heard", lambda folder, samples: [True, False])
+    monkeypatch.setattr(_bundled_evals, "samples_of", lambda path: [0.0])
+    monkeypatch.setattr(_bundled_evals, "engine", lambda: {"onnxruntime": name})
+    out = tmp_path / f"{name}.json"
+    _bundled_evals.write(out, "files", "speech.wav")
+    return out
+
+
+def test_an_engine_that_changes_the_vectors_is_seen_beside_the_written_ones(monkeypatch, tmp_path):
+    before = _bundled_evals.read(_measure(monkeypatch, tmp_path, "1.0", lambda i: [1.0, i / 100]))
+    same = _bundled_evals.read(_measure(monkeypatch, tmp_path, "1.1", lambda i: [1.0, i / 100]))
+    moved = _bundled_evals.read(_measure(monkeypatch, tmp_path, "2.0", lambda i: [i / 100, 1.0]))
+    assert _bundled_evals.least_alike(same["vectors"], before["vectors"]) == pytest.approx(1)
+    assert _bundled_evals.least_alike(moved["vectors"], before["vectors"]) < _bundled_evals.SAME_VECTOR
+    assert before["engine"] == {"onnxruntime": "1.0"} and before["speech"] == [True, False]
+
+
+def test_vectors_written_for_other_texts_are_not_compared(monkeypatch, tmp_path):
+    before = _bundled_evals.read(_measure(monkeypatch, tmp_path, "1.0", lambda i: [1.0, 0.0]))["vectors"]
+    with pytest.raises(ValueError):
+        _bundled_evals.least_alike(before, {"another text": [1.0, 0.0]})
 
 
 def test_the_proposing_job_takes_only_the_pins_and_the_locks():

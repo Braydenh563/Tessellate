@@ -581,8 +581,8 @@ MID_TOPICS.extend(
                 "place; New folder makes one. Duplicates appears when the same "
                 "address is saved twice (a www, a trailing slash or tracking marks "
                 "do not make it different) and Keep one of each deletes the extra "
-                "copies. Selecting several offers Move to folder, Mark read and "
-                "Pin; pinned links lead every order but By site, and every delete "
+                "copies. Pin is in a link's menu; selecting several offers Move to folder, "
+                "Mark read and Pin; pinned links lead every order but By site, and every delete "
                 "has Undo. In a note or document, the / menu's Bookmark link "
                 "inserts a saved bookmark as a link. The ... menu's Import "
                 "bookmarks file adds the links of a file your browser exported, "
@@ -652,19 +652,23 @@ MID_TOPICS.extend(
                 "pinch to zoom", "swipe pictures", "download a picture",
                 "open in a new tab", "picture details", "copy an image", "copy image",
                 "copy a picture", "save a picture",
+                "play a video", "where is this picture used",
             ),
             "body": (
                 "A picture or file opens in the viewer. The bar at the top names "
-                "it and says where you are (2 of 5), with Copy text when it has "
-                "a reading, Download, Open in a new tab, Details (the size, the "
-                "caption and the text read off it, shown or hidden), the '?' "
-                "and the ⋯ (rename, delete, see the text on the page). The bar at "
-                "the foot zooms: out, in, back to fit, 1:1 for actual size, and "
+                "it and says where you are (2 of 5), with Download, Details, the ⋯ "
+                "and Close. Details opens a panel beside the file (under it on a "
+                "phone): its size, when it was added, where it is used, your mark, "
+                "the caption and the text read off it. The ⋯ has the rest: copy the "
+                "picture or its text, export the text, open in a new tab, describe "
+                "or read it with AI, see the text on the page, rename and delete. "
+                "The foot zooms: out, in, back to fit, 1:1 for actual size, and "
                 "Rotate; the percentage between out and in is a field: type 150 and Enter, "
                 "or open its arrow for 25 to 400 and Fit. A PDF adds its page stepper, and its 'Page 3 of 12' "
                 "is a field too: type 7 and Enter to jump to page 7, or open its arrow for a list of pages. "
                 "On a trackpad, pinch to zoom. With more than one file a "
-                "filmstrip above it jumps to any of them. Scroll zooms where the "
+                "filmstrip beside it jumps to any of them. A video or a sound file "
+                "plays here. Scroll zooms where the "
                 "pointer is, drag moves a zoomed picture, double-click switches "
                 "between fit and actual size. Keys: Left and Right, plus and "
                 "minus, 0, 1, R, I, Ctrl+C (copy the picture), Escape. Right-click a picture here, "
@@ -1098,8 +1102,8 @@ MID_TOPICS.extend(
                 "the page so a focused control stays in view. Settings, Keyboard "
                 "shortcuts has Single-key shortcuts: turn it off so speech input "
                 "or a stray key cannot set off m, / or ? and the other keys with "
-                "no Ctrl or Alt. A toast steps aside, fading and letting clicks "
-                "through, while the focused control is under it. For a screen "
+                "no Ctrl or Alt. A toast moves clear of the field in use, Send and the page title; with no room it "
+                "fades and lets clicks through. For a screen "
                 "reader every tab has one main landmark, editors and panels have "
                 "names, and resize grips say how wide a panel is. After Notes or "
                 "the Library loads or you filter it, one polite line says how "
@@ -1107,7 +1111,7 @@ MID_TOPICS.extend(
                 "Appearance has High contrast, Motion, Interface animations, "
                 "Text size and Zoom. Every slider's number is a field: Tab to it, "
                 "type a value, Enter applies it, Esc puts it back, and the arrow "
-                "keys step it (Shift for ten)."
+                "keys step it (Shift for ten). A message's buttons are one Tab stop: Left, Right, Home and End move among them."
             ),
             "badge": {"label": "Appearance", "section": "appearance"},
         },
@@ -1163,15 +1167,15 @@ MID_TOPICS.extend(
                 "text size for some words", "different font for some words", "colour some words", "highlight colour on a board",
             ),
             "body": (
-                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open the note, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
+                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open what this card shows, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
                 "on the tool dock) is paper: its colour, a lift, and a folded "
-                "corner. A text box (T) is words on the board, with no fill and a "
-                "faint dashed edge. Select a sticky and its bar starts with a Paper "
+                "corner. A text box (T) is words on the board, with no fill and no edge; a "
+                "dashed one shows while it is empty, pointed at or selected. Select a sticky and its bar starts with a Paper "
                 "button that drops down seven papers (yellow, orange, pink, purple, blue, green, grey); any other "
                 "colour, and a text box's own fill or edge, are under the bar's ... "
                 "menu, Box. The folded corner can be switched off for one note (Format "
                 "panel, Folded corner) or as the board's default (View, Folded sticky "
-                "corners). The Format panel's Fill opacity (0, 25, 50, 75, 100) makes a "
+                "corners). Opacity under Fill in the Format panel (0 to 100) makes a "
                 "sticky's or text box's fill solid or see-through. Each change is one Undo step. Typing in either, / offers "
                 "lists, a to-do, headings, links and an emoji, and [[ links a note. "
                 "To format part of the text while typing, select words: the "
@@ -1181,7 +1185,7 @@ MID_TOPICS.extend(
                 "selected words only, kept in the text as {{size=24|words}}; its "
                 "last button opens the Format panel's Text tab for the whole box. "
                 "The box keeps "
-                "markdown and shows it rendered once you finish (Format panel, "
+                "markdown and shows it rendered once you finish (the bar's ... menu, "
                 "Rendered markdown, to see the marks)."
             ),
             "badge": {"label": "Library", "tab": "library"},

@@ -274,62 +274,33 @@ function wbShowMapStats() {
 //: The facts as a list: the dialog's body, and the sidebar's This map tab
 //: (INBOX 596), one builder so the two never say different things.
 //:
-//: `tiles` is the sidebar's shape (INBOX 791, the owner: "this side tab looks
-//: a little messy"): the seven counts as a grid of number-over-label tiles
-//: two across, the two sentences (the widest branch, loose roots) as stacked
-//: lines under it, instead of a two-column list whose values wrapped to three
-//: lines in 130px. The facts and their words are the same rows.
-function wbMapStatsList(stats, { tiles = false } = {}) {
+//: `brief` is the sidebar's: a word and its number per row, the whole sentence
+//: as the row's title. Six bordered tiles there read as six things to press,
+//: over the four that are.
+function wbMapStatsList(stats, { brief = false } = {}) {
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const rows = [
-    ["Nodes", `${stats.nodes} (${stats.references} from the library, ${stats.topics} topics of their own)`, stats.nodes],
-    ["Depth", `${plural(stats.depth, "level", "levels")}`, stats.depth],
-    ["Ends", `${plural(stats.leaves, "node", "nodes")} with nothing under them`, stats.leaves],
-    ["Widest branch", stats.widest ? `${stats.widest.label} (${stats.widest.kids} children)` : "None yet", null],
+    ["Topics", `${stats.nodes} (${stats.references} from the library, ${stats.topics} of their own)`, stats.nodes],
+    ["Levels", `${plural(stats.depth, "level", "levels")} deep`, stats.depth],
+    ["Ends", `${plural(stats.leaves, "topic", "topics")} with nothing under them`, stats.leaves],
+    ["Widest branch", stats.widest ? `${stats.widest.label} (${stats.widest.kids} children)` : "None yet", stats.widest?.label || "None yet"],
     ["Cross-links", `${stats.crossLinks}`, stats.crossLinks],
-    ["Categories behind it", `${stats.categories}`, stats.categories],
-    ["Collapsed", `${stats.collapsed}`, stats.collapsed],
+    ["Categories", `${stats.categories}`, stats.categories],
+    ["Folded", `${plural(stats.collapsed, "branch", "branches")}`, stats.collapsed],
   ];
   if (stats.orphans) {
-    rows.push([
-      "Loose roots",
-      `${plural(stats.orphans, "branch", "branches")} not hanging off the first one`,
-      null,
-    ]);
+    rows.push(["Loose roots", `${plural(stats.orphans, "branch", "branches")} not hanging off the first one`, stats.orphans]);
   }
-  const body = document.createElement(tiles ? "div" : "dl");
-  body.className = tiles ? "wb-map-tiles" : "wb-map-stats";
-  const counts = document.createElement("dl");
-  counts.className = "wb-map-stat-grid";
+  const body = document.createElement("dl");
+  body.className = `wb-map-stats${brief ? " is-brief" : ""}`;
   for (const [term, value, count] of rows) {
     const name = document.createElement("dt");
     name.textContent = term;
     const said = document.createElement("dd");
-    if (!tiles) {
-      said.textContent = value;
-      body.append(name, said);
-      continue;
-    }
-    if (count === null) {
-      //: A sentence, not a count: a line of its own under the grid.
-      const line = document.createElement("p");
-      line.className = "wb-map-stat-line";
-      const label = document.createElement("span");
-      label.className = "muted";
-      label.textContent = term;
-      line.append(label, document.createTextNode(value));
-      body.append(line);
-      continue;
-    }
-    const tile = document.createElement("div");
-    tile.className = "wb-map-stat";
-    tile.title = value;
-    name.textContent = term === "Categories behind it" ? "Categories" : term;
-    said.textContent = String(count);
-    tile.append(said, name);
-    counts.append(tile);
+    said.textContent = brief ? String(count) : value;
+    if (brief) name.title = said.title = value;
+    body.append(name, said);
   }
-  if (tiles) body.prepend(counts);
   return body;
 }
 

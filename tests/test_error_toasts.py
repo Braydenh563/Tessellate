@@ -283,9 +283,6 @@ FAULTS = {
     'goals-view.js': {
         'voiceLine("failed", "load that history")': "the read of a repeating list's past periods failed (L-chat-303)",
     },
-    'reminder-edit.js': {
-        'voiceLine("failed", "add the outcome to its note", e.message)': 'the read or the save of the note failed (a refused write, a locked note)',
-    },
     'shared-intake.js': {
         'voiceLine("failed", "take the shared image", "share it again")': 'the share target\'s cached files could not be read back or uploaded',
     },
@@ -318,6 +315,9 @@ FAULTS = {
     },
     'chat-attach.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
+    },
+    'whiteboard-pdf.js': {
+        'voiceLine("failed", "open that file")': 'reading the Library\'s list to open a linked file failed; it offers Try again',
     },
     'documents-code-emmet.js': {
         '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',

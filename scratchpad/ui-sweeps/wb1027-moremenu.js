@@ -21,7 +21,7 @@ const { check, summary } = checker();
   const measure = async (label, kind, id) => {
     await page.evaluate(([k, i]) => { clearWbSelection(); selectWbItem(k, i); }, [kind, id]);
     await page.waitForTimeout(500);
-    await page.evaluate(() => document.querySelector("#wb-context [data-wb-menu-toggle]")?.click());
+    await page.evaluate(() => document.querySelector("#wb-context [aria-controls=wb-context-menu]")?.click());
     await page.waitForTimeout(400);
     const m = await page.evaluate(() => {
       const menu = document.getElementById("wb-context-menu");
@@ -37,7 +37,7 @@ const { check, summary } = checker();
     console.log(label, JSON.stringify(m));
     await page.screenshot({ path: `/tmp/claude-0/wb1027-shots/more-${label}-${W}.png` });
     await page.keyboard.press("Escape");
-    await page.evaluate(() => { const m = document.getElementById("wb-context-menu"); if (m && !m.classList.contains("hidden")) document.querySelector("#wb-context [data-wb-menu-toggle]")?.click(); });
+    await page.evaluate(() => { const m = document.getElementById("wb-context-menu"); if (m && !m.classList.contains("hidden")) document.querySelector("#wb-context [aria-controls=wb-context-menu]")?.click(); });
     return m;
   };
   require("fs").mkdirSync("/tmp/claude-0/wb1027-shots", { recursive: true });

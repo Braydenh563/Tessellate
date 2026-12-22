@@ -22,13 +22,12 @@ import re
 import zlib
 from datetime import datetime, timezone
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.api.schemas import EntryOut
 from tessellate.core import docmeta
-from tessellate.core.database import Reminder
 from tessellate.core.database_base import utcnow
+from tessellate.repo import reminders as reminders_repo
 from tessellate.search import engine
 from tessellate.search.index_read import indexed, newest
 
@@ -102,7 +101,7 @@ def timed(session: Session, rows: list[EntryOut]) -> list[EntryOut]:
     ids = [row.id for row in rows if row.kind == "reminder"]
     if not ids:
         return rows
-    own = {r.id: r for r in session.scalars(select(Reminder).where(Reminder.id.in_(ids)))}
+    own = reminders_repo.by_ids(session, ids)
     for row in rows:
         if row.kind == "reminder" and (rem := own.get(row.id)) is not None:
             row.created_at = rem.due_at if rem.due_at.tzinfo else rem.due_at.replace(tzinfo=timezone.utc)

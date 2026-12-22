@@ -87,7 +87,7 @@
     waiting = change;
     root.classList.add("chat-private-shift");
     const shift = (latest = document.startViewTransition(settle));
-    shift.ready?.catch(() => {}); // skipped by a newer one: not an error
+    for (const promise of [shift.ready, shift.updateCallbackDone]) promise?.catch(() => {}); // skipped by a newer one: not an error
     shift.finished.catch(() => {}).then(() => {
       if (shift === latest) root.classList.remove("chat-private-shift");
     });

@@ -17,6 +17,13 @@ def test_the_library_cross_fade_handles_a_skipped_transition():
     assert ".catch?.(" in call
 
 
+def test_the_private_chat_shift_handles_a_skipped_transition():
+    js = frontend_text("chat-private.js")
+    call = js[js.index("document.startViewTransition(") :]
+    call = call[: call.index("function chatPrivateRepaint")]
+    assert "[shift.ready, shift.updateCallbackDone]" in call and "promise?.catch(" in call and "shift.finished.catch(" in call
+
+
 def test_no_other_view_transition_is_started_unguarded():
     import re
     from pathlib import Path
@@ -27,4 +34,4 @@ def test_no_other_view_transition_is_started_unguarded():
         text = path.read_text(encoding="utf-8")
         for at in starts:
             line = text[text.rfind("\n", 0, at) + 1 : text.index("\n", at)]
-            assert path.name in {"library-render.js", "tour.js"} or ".catch" in line, f"{path.name}: {line.strip()}"
+            assert path.name in {"library-render.js", "tour.js", "chat-private.js"} or ".catch" in line, f"{path.name}: {line.strip()}"

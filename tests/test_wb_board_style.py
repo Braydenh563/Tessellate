@@ -53,7 +53,8 @@ console.log(JSON.stringify(out));
 
 def test_the_panel_offers_them_only_with_nothing_selected():
     assert 'id="wb-board-style"' in HTML and 'id="wb-board-style-list"' in HTML
-    assert 'data-help-for="wb-fmt-help-boardstyle"' in HTML
+    #: The panel has one '?' (2026-12-22); each group's help is a part of its popover, no longer a popover of its own.
+    assert 'data-fmt-help="boardstyle" id="wb-fmt-help-boardstyle"' in HTML
     sync = FMT[FMT.index("function wbFormatSync() {"):]
     assert 'getElementById("wb-board-style")' in sync[:3000]
     assert "wbFmtState.board.show(" in sync[:3000]

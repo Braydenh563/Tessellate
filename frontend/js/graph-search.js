@@ -118,7 +118,14 @@ function graphSearchRefresh(query) {
   const found = graphSearchFor(graphSearchNodes(), query);
   const box = $("graph-search-count");
   const text = !query || (graphPhrase.waiting && !found.list.length) ? "" : graphSearch.positionText(found.at, found.list.length);
-  if (box && box.textContent !== text) box.textContent = text;
+  if (box && box.textContent !== text) {
+    //: The word apart from the number: a phone's bar draws "4" and reads "4 matches" aloud.
+    const [, number, word] = text.match(/^(\d+)( .+)$/) || [null, text, ""];
+    const said = document.createElement("span");
+    said.className = "graph-search-word";
+    said.textContent = word;
+    box.replaceChildren(number, said);
+  }
   const hiddenBox = $("graph-search-hidden");
   const hiddenText = !query || graphPhrase.waiting ? "" : graphSearch.hiddenText(graphSearch.hiddenCount(found));
   if (hiddenBox && hiddenBox.textContent !== hiddenText) hiddenBox.textContent = hiddenText;

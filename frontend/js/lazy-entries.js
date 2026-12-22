@@ -595,6 +595,13 @@ installStandIns({ chatList: ["loadConversationList", "openConversation"] });
 //: Forking a chat and the tree of its forks (chat-forks.js, L-chat-1654): fetched on the first press.
 LAZY_MODULES.chatForks = ["/css/chat-forks-lazy.css", "/js/chat-forks.js"];
 installStandIns({ chatForks: ["chatForks"] });
+//: Asking about a passage, from the selection bar and the OCR workspace: a press, so not boot bytes.
+installStandIns({
+  askHistory: ["attachSelectionContext"],
+});
+//: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
+LAZY_MODULES.reminders = ["/css/reminders-lazy.css"];
+LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"];
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });

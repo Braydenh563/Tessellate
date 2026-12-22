@@ -15,13 +15,18 @@ from dataclasses import replace
 from importlib import metadata
 from pathlib import Path
 
-from tessellate.core import bundled, extra_downloads
+from tessellate.core import bundled, embedmodels, extra_downloads
 
 logger = logging.getLogger("tessellate.bundled")
 
 TURN_ON = "{label} came with the app and is turned off. Turn it on from its menu in Settings, Packages."
 STAYS = "{label} came with the app, so there is nothing to remove. Turn it off instead."
 WITH_THE_APP = "{label} came with the app and is updated with it. Update Tessellate to get a newer one."
+
+MISSING_FILES = (
+    "The search files that came with the app are missing or damaged. Download the missing files from this row's menu, "
+    "or install Tessellate again. Search uses keywords until then."
+)
 
 #: What each engine row carries, for its size: packages beside the app's own.
 _ENGINE_FOLDERS = {
@@ -35,13 +40,16 @@ def current(extra):  # noqa: ANN001, ANN201
     """A row's entry at the version in use: the newer speech model the person took
     with Check for a newer version, else the one this app was built with."""
     newer = bundled.adopted(bundled.model_for_extra(extra.id)) if bundled.model_for_extra(extra.id) else None
-    return at_pin(extra, newer) if newer is not None else extra
+    if newer is not None:
+        return at_pin(extra, newer)
+    #: The app's own copy is later than any version in `older`, so it is read first.
+    return replace(extra, older=()) if bundled.extra_bundled(extra.id) else extra
 
 
 def at_pin(extra, pin: bundled.Pin):  # noqa: ANN001, ANN201
     item = pin.files[0]
     download = replace(extra.downloads[0], url=pin.url(item), sha256=item.sha256, size=item.size)
-    return replace(extra, version=pin.marker, downloads=(download,))
+    return replace(extra, version=pin.marker, older=(), downloads=(download,))
 
 
 def _own_packages(extra, target: Path | None) -> bool:  # noqa: ANN001
@@ -64,16 +72,38 @@ def own_copy(extra, target: Path | None) -> bool:  # noqa: ANN001
 
 
 def facts(extra, target: Path | None) -> dict:  # noqa: ANN001
-    """The three fields every row in `GET /extras` has about this."""
+    """The fields every row in `GET /extras` has about this."""
     here = bundled.extra_bundled(extra.id)
     row = {
         "bundled": here,
         "off": here and bundled.switched_off(extra.id),
         "own_copy": here and own_copy(extra, target),
+        "damaged": bundled.damaged(extra.id) and not embedmodels.downloaded_whole(_search_repo()),
     }
+    if row["damaged"]:
+        row["caveat"] = MISSING_FILES
     if here and extra.id in _LICENCES:
         row["licence"] = _LICENCES[extra.id]
     return row
+
+
+def _search_repo() -> str:
+    return embedmodels.EMBED_MODELS_BY_ID[bundled.SEARCH_MODEL].repo
+
+
+def settle_earlier_answer(config) -> None:  # noqa: ANN001
+    """Once, on the first start of an app that carries search by meaning: a No to the
+    download this person was asked about before stays a no, as "turned off" in Packages.
+
+    `bundled_off` is None until this or a press of Turn off has written it, so Turn on
+    is never undone by the next start, and a later No (about another model's download)
+    is not read as one to search by meaning. The old switch, off, also meant "don't
+    repair it by yourself"; beside a copy that worked, search by meaning was on."""
+    if config.get_preference("bundled_off") is not None or not bundled.extra_bundled("semantic"):
+        return
+    said_no = config.get_preference("semantic_choice_made", False) and not config.get_preference("semantic_auto_install", False)
+    repo = config.get_preference("embedding_st_model", "") or _search_repo()
+    config.set_preference("bundled_off", ["semantic"] if said_no and not embedmodels.downloaded_whole(repo) else [])
 
 
 def install_refusal(extra, reinstall: bool) -> str:  # noqa: ANN001
@@ -113,7 +143,7 @@ def footprint(extra) -> tuple[str, int | None]:  # noqa: ANN001
     home, runtime = _engine_home(), bundled.runtime()
     total = sum(_folder_bytes(home / name) for name in _ENGINE_FOLDERS[extra.id]) if home else 0
     if extra.id == "semantic":
-        return runtime["fastembed"], total + bundled.pins()[bundled.SEARCH_MODEL].size
+        return runtime["fastembed"], total + (0 if bundled.damaged(extra.id) else bundled.pins()[bundled.SEARCH_MODEL].size)
     return runtime["onnxruntime"], total or None
 
 

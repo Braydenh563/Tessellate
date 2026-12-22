@@ -15,7 +15,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
+from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
     _greets_a_stranger,
@@ -466,19 +466,22 @@ def _refine_within(lines: list[dict], say) -> list[dict]:  # noqa: ANN001
 
 
 @router.get("/patterns")
-def patterns(session: Session = Depends(get_session)) -> dict:
+def patterns(unprompted: bool = False, session: Session = Depends(get_session)) -> dict:
     """The Patterns line (CHAT_PLAN decision 32): what the notes measure,
     each a count or a date with one fixed hedge, never a claim; Tidy and the
     dashboard show it. No model, nothing filed as a fact."""
     from tessellate.ai import insights
 
+    if unprompted and adapt_feeds.quiet():
+        return {"patterns": []}
     found = insights.from_session(session, user_now(deps.get_config()).date())
+    found = found[: adapt_feeds.limit("insight", len(found))] if found else found
     known = insights.memory(session)
     return {"patterns": [insights.as_row(i, known) for i in found]}
 
 
 @router.get("/remarks")
-def remarks(session: Session = Depends(get_session)) -> dict:
+def remarks(unprompted: bool = False, session: Session = Depends(get_session)) -> dict:
     """What the companion could say about the notebook, best first
     (`composer_voice.remarks`, INBOX 743): a reminder due, a note from this
     day in an earlier year, an open item, a quiet day. Each carries a `key`
@@ -492,6 +495,9 @@ def remarks(session: Session = Depends(get_session)) -> dict:
     # changes or five minutes pass (a due time moves with the clock). After a write it is rebuilt in the
     # background once the notebook is quiet (L-general-675), so this call is normally a memo read.
     found = remarks_warm.found_for(session, user_now(deps.get_config()))
+    #: In a quiet hour only what the person set themselves (a reminder due) is said unasked.
+    if unprompted and adapt_feeds.quiet():
+        found = [r for r in found if r["kind"] == "due"]
     if found:
         companion_events.record("remark")  # something to say: a kind and a time, never the line (W31)
     return {"remarks": [{"text": r["text"].replace("**", ""), "key": r["key"], "kind": r["kind"], "sources": r["sources"], "fact": r["fact"], "ttl_days": r["ttl_days"], "act": r.get("act")} for r in found]}

@@ -58,4 +58,6 @@ def test_the_ocr_workspace_shows_it_when_nothing_can_read() -> None:
 
 
 def test_the_lightbox_shows_it_for_an_image_with_no_reader() -> None:
-    assert re.search(r'tesseract_available === false && !modelStatus\.vision_model_resolved\) \{\s*extraNoticeMount\(lb\.info, "rapidocr"\)', LIGHTBOX)
+    #: In the Text section it would fill, and only while that has nothing: it was the first thing in the panel.
+    assert re.search(r"const noReader = [^;]*tesseract_available === false && !modelStatus\.vision_model_resolved;", LIGHTBOX)
+    assert 'if (noReader && !shown.text) extraNoticeMount(offer, "rapidocr");' in LIGHTBOX

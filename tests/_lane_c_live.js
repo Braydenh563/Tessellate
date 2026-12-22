@@ -343,6 +343,12 @@ const SCENARIOS = {
       const chips = await page.evaluate(() => [...document.querySelectorAll('.ask-chart-chip')].filter((c) => c.offsetParent).map((c) => Math.round(c.getBoundingClientRect().height)));
       const marks = await page.evaluate(() => [...new Set([...document.querySelectorAll('.stats-chart .ask-chart-pt')].map((g) => getComputedStyle(g).pointerEvents))]);
       await page.keyboard.press('Escape');
+      //: The verdict links to the list only when the list has a row, so the record names one place.
+      await page.route('**/privacy/receipt', async (route) => {
+        const receipt = await (await route.fetch()).json();
+        receipt.destinations = [{ host: 'example.com', port: 443, scope: 'internet', purposes: ['web search'], count: 1 }];
+        await route.fulfill({ json: receipt });
+      });
       await page.evaluate(() => openSettingsModal('privacy'));
       await page.waitForSelector('#privacy-verdict .linklike', { timeout: 15000 });
       const links = await page.evaluate(() => [...document.querySelectorAll('#settings-modal .linklike')].filter((b) => b.offsetParent).map((b) => ({ text: b.textContent.trim().slice(0, 30), h: Math.round(b.getBoundingClientRect().height * 10) / 10 })));

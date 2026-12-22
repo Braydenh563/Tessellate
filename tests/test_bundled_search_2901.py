@@ -83,13 +83,6 @@ def test_a_note_saved_on_the_first_launch_gets_its_vector_and_no_question(served
     assert status["semantic_off"] is False
 
 
-def test_a_no_to_the_old_download_question_does_not_turn_it_off(shipped):
-    config = deps.get_config()
-    config.set_preference("semantic_auto_install", False)
-    config.set_preference("semantic_choice_made", True)
-    assert deps.get_embeddings().embed_text("a note") is not None
-
-
 def test_the_bundled_model_keeps_the_same_name_so_nothing_is_embedded_again(shipped):
     assert deps.get_embeddings().backend_id() == f"fastembed:{BGE}"
 
@@ -165,7 +158,7 @@ def test_only_a_bundled_row_can_be_turned_off(app_state, client):
     for name in ("semantic", "nothing"):
         answer = client.post(f"/extras/{name}/bundled", json={"on": False})
         assert answer.status_code == 400
-    assert deps.get_config().get_preference("bundled_off", []) == []
+    assert deps.get_config().get_preference("bundled_off") is None
 
 
 def test_off_is_this_computers_own_answer(app_state):

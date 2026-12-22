@@ -40,7 +40,13 @@
     // the same three for ever, which teaches people to ignore the panel. So
     // `/resurface` answers with nothing there and this falls through to the
     // shuffle, which is what that size actually wants.
-    const cards = await apiJson("/resurface?limit=3", { silent: true, cacheMs: 30000 }).catch(() => null);
+    const cards = await apiJson("/resurface?limit=3&unprompted=1", { silent: true, cacheMs: 30000 }).catch(() => null);
+    //: A quiet hour (L-general-2321): no old note is offered, ranked or shuffled.
+    if (cards?.quiet) {
+      body.replaceChildren();
+      dashEmpty(body, "No old note is offered at this hour.", { label: "ph:moon Quiet hours", run: "tab", section: "adapt" });
+      return;
+    }
     const items = (cards && cards.items) || [];
     if (items.length) {
       paintFadedNotes(body, items);
@@ -103,7 +109,10 @@
         }
       });
       dismiss.classList.add("faded-dismiss");
-      card.appendChild(dismiss);
+      const actions = document.createElement("span");
+      actions.className = "faded-actions";
+      actions.append(adaptPace.menu("resurface", title.textContent), dismiss);
+      card.appendChild(actions);
       list.appendChild(card);
     }
     body.appendChild(list);
@@ -650,5 +659,35 @@
     ul.appendChild(li);
   }
 
-  Object.assign(window, { dashActionRow, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
+  //: **The pace of one kind of suggestion** (L-general-2321), one name in the shared scope. `rows` is
+  //: "More of this" and "Less of this" for a card's own menu, `menu` the two on their own, `quiet` whether
+  //: this is a quiet hour. `kind` is the one accept and dismiss are learned under (`learning.KINDS` less
+  //: the prefix; "tag" for suggested tags). Undo takes the press back by its token, not the opposite press.
+  const adaptPace = {
+    rows(kind) {
+      return [
+        { action: "more", icon: "thumbs-up", name: "More of this", title: "Show more suggestions like this one", said: "You will see more of these." },
+        { action: "less", icon: "thumbs-down", name: "Less of this", title: "Show fewer suggestions like this one", said: "You will see fewer of these." },
+      ].map(({ action, icon, name, title, said }) => ({
+        label: `ph:${icon} ${name}`,
+        title,
+        run: async () => {
+          let token = null;
+          const press = async () => (token = (await apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) })).undo);
+          const back = async () => token && (await api(`/adapt/undo/${token}`, { method: "POST" }));
+          try {
+            await press();
+          } catch (error) {
+            return toast(error.message, true);
+          }
+          if (token) offerUndo(name, said, back, press);
+          else toast("Adapt to me is off, so nothing was learned.");
+        },
+      }));
+    },
+    menu: (kind, label) => kebabMenu(adaptPace.rows(kind), `How often: ${label}`),
+    quiet: async () => Boolean((await apiJson("/adapt/quiet", { silent: true, cacheMs: 60000 }).catch(() => null))?.quiet),
+  };
+
+  Object.assign(window, { adaptPace, dashActionRow, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
 })();

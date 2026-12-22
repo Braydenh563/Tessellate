@@ -436,7 +436,9 @@
   margin: var(--space-1) 0;
 }
 
-.chat-form :is(input:not([type="checkbox"]), select, textarea) {
+.chat-form :where(input:not([type="checkbox"])):is(input:not([type="checkbox"]), select, textarea),
+.chat-form :where(select):is(input:not([type="checkbox"]), select, textarea),
+.chat-form :where(textarea):is(input:not([type="checkbox"]), select, textarea) {
   width: 100%;
 }
 

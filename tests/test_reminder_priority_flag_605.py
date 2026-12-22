@@ -14,6 +14,6 @@ def test_a_high_priority_row_carries_a_flag_next_to_its_hidden_words():
 
 
 def test_only_the_snoozes_wait_for_hover_and_edit_stays_drawn():
-    css = (ROOT / "frontend" / "css" / "03-dashboard-widgets.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
     assert "#tab-reminders .entry-actions > button:not(:last-of-type) {\n  opacity: 0;" in css
     assert "#tab-reminders .entry-actions > :not(.menu-wrap) {" not in css
