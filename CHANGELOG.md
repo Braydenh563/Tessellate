@@ -25,6 +25,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- A picture put into a note you are saving as private is sealed as it arrives: it was readable on disk until the note was saved, and a picture over 1 MB passed through the system's temporary folder.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".

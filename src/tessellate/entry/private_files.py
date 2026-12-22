@@ -156,6 +156,21 @@ def embed_media(session: Session, content: str | None) -> None:
     _embed(session, media_names(content))
 
 
+def lands_sealed(session: Session, private: bool) -> bool | None:
+    """Whether an upload is sealed as it lands: its space is private, or it is for a note about to be saved
+    private (L-general-3340: it was plain on disk until the note was). None with the vault shut: refuse it."""
+    if private and vault.key() is None and vault.exists(session):
+        return None
+    return (private and vault.key() is not None) or sealed_files.wanted(session, None)
+
+
+def landed(session: Session, row: MediaUpload, private: bool) -> None:
+    """Its row is flagged and sealed with it, as `embed_media` leaves it once the note is in."""
+    if private and vault.key() is not None:
+        row.in_private_note = True
+        seal_row(row, every_column=True)
+
+
 def _embed(session: Session, names: set[str]) -> None:
     if not names:
         return
