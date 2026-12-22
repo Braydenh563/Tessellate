@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Back to top stays off an open note editor's Save.
 - Editing a long note keeps the formatting bar clear of Cancel and Save.
 - A message pop-up moves off an open note's Cancel and Save row.
 - Windows High Contrast outlines today in the calendars and a picked item; tabs, switches and categories were already marked.

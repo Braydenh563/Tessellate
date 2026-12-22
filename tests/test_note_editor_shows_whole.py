@@ -12,7 +12,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import app_js_text, frontend_text
 
 
 def test_an_opened_editor_is_scrolled_to_again_when_it_grows():
@@ -41,3 +41,10 @@ console.log(JSON.stringify([before, list.scrollTop]));
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
     #: Short, it was already in view; grown to 600 its foot is 8px clear of the list's: 300 + 600 - 750 + 8.
     assert json.loads(out) == [0, 158]
+
+
+def test_the_back_to_top_button_keeps_off_an_open_editors_save():
+    """Audit 1222 (b3): at 720x450 a corner of Save changes was under the round button."""
+    js = app_js_text()
+    scopes = js[js.index("const FORM_PRIMARY_SCOPE_CLASSES") :]
+    assert '"note-edit-foot"' in scopes[: scopes.index(";")]
