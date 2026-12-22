@@ -1443,3 +1443,19 @@ def test_a_wrapped_file_s_window_exports_are_its_globals():
     assert "docMathRender" in _top_level_functions(FRONTEND / "js" / "documents-math.js")
     funcs, _ = _top_level_bindings(FRONTEND / "js" / "documents-history.js")
     assert "docDiffLines" in funcs
+
+
+def test_no_bundle_is_named_twice() -> None:
+    """The later of two entries with one name wins, and the files only the
+    earlier one listed never load: two branches each gave `contacts` an entry,
+    and the merged contact sheet called a function no script had brought."""
+    import re
+    from collections import Counter
+
+    names: Counter[str] = Counter()
+    for name in ("app.js", "lazy-entries.js", "documents-mermaid.js"):
+        source = re.sub(r"^\s*//.*$", "", (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"), flags=re.M)
+        for block in re.findall(r"LAZY_MODULES(?:, | = )\{(.*?)^\s*\}|LAZY_MODULES, \{(.*)\}\);", source, re.S | re.M):
+            names.update(re.findall(r"(?:^|[,{]|\s)(\w+): \[", "".join(block)))
+    assert len(names) > 60, names
+    assert not [name for name, count in names.items() if count > 1]
