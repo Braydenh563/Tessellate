@@ -376,8 +376,8 @@ GAPS_TOPICS.append({
     "keywords": ("generate a persona", "draft a persona", "make a persona", "create a persona", "write a persona for me", "persona with atlas",
                  "new persona from a few words"),
     "body": (
-        "Draft with Atlas makes a persona from a few words, such as a blunt editor who hates adverbs. In Settings, Personas, "
-        "Add your own, type them and press it: it fills in a name and a prompt for you to edit; "
+        "Draft with Atlas makes a persona from a few words, such as a blunt editor who hates adverbs. Type them in Settings, Personas, "
+        "Add your own. The button fills in a name and a prompt for you to edit; "
         "nothing is saved until you press Add persona. Stop ends a draft part way and Undo puts back what the form held. "
         "With no model connected the draft is put together from your words alone and the form says so."
     ),
