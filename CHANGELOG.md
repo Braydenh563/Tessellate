@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Menus: rows sit closer so groups read as groups, submenu arrows line up at the right edge, and Copy and arrange no longer sits against Move to bin.
+- Spaces: each space in the switcher has one named actions menu instead of up to four small icon buttons, and shows at rest whether it is private or hidden from All spaces.
+- Undo: the list of recent actions (right-click or hold Undo) is a real menu again: no bullets, the keyboard walks it, Escape closes it, and on a phone it opens under its button.
 - Look: a chosen tab, segment or chip is the accent's tint, label and ring everywhere (`--accent-soft`, `--pick-ring`), not a grey box with a dark edge; the phone's tab bar marks its tab by colour alone again.
 - Notifications: a toast is a plain card without the accent stripe, a fault leads with its glyph, and "+N more" is a small pill instead of a button inside a card.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.

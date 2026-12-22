@@ -2719,16 +2719,11 @@ kbd {
 .menu-item.menu-item-unavailable:focus-visible {
   background: none;
 }
-/* Grouped submenus: a side flyout for related actions. */
-.menu-item.has-submenu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-}
+/* A submenu's arrow stands at the row's trailing edge, so the arrows of a
+   menu line up whatever the words' lengths are. */
 .menu-submenu-arrow {
-  opacity: 0.6;
+  margin-inline-start: auto;
+  color: var(--muted);
 }
 /* Opens upward when the menu would spill past its scrolling ancestor. */
 .action-menu.action-menu-flip {

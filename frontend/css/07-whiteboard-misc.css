@@ -1922,9 +1922,6 @@ html.is-farewell {
   top: calc(100% + var(--space-3));
   left: 0;
   z-index: var(--layer-panel);
-  /* Wide enough that a name never sits against the edge, and wide enough that
-     the row's four trailing buttons (hide, rename, export, delete) leave a name room. Reported: popup
-     text with no gap from the edge. */
   min-width: 17rem;
   max-width: min(20rem, calc(100vw - var(--space-8)));
   max-height: 60vh;
@@ -1950,9 +1947,6 @@ html.is-farewell {
 }
 .space-option {
   width: 100%;
-  /* The trailing padding is bigger than the leading one because the row's
-     hover actions live in it; without the reserve, the actions appear on
-     hover and shove the name sideways. */
   padding: 0 var(--space-2) 0 var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--text-md);
@@ -1967,7 +1961,7 @@ html.is-farewell {
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 0;
-  min-height: var(--target-min);
+  min-height: max(var(--control-h-lg), var(--target-min));
   padding: 0;
   border: 0;
   background: none;
@@ -1995,33 +1989,19 @@ html.is-farewell {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A private space's lock (INBOX 1727). */
-.space-option .space-option-lock {
+/* What a space is (private, hidden from All spaces), after its name. */
+.space-option .space-option-mark {
   color: var(--muted);
 }
-/* Rename/delete for a space, revealed on hover or keyboard focus. Kept in the
-   flow with opacity rather than display:none so the row does not change width
-   when they appear. */
-.space-option-actions>button {
-  padding: var(--space-1);
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-}
-.space-option-actions {
-  display: flex;
-  gap: var(--space-1);
+/* The row's kebab, revealed on hover or keyboard focus. In the flow with
+   opacity, so the row does not change width; always shown where there is no
+   hover, which would hide the feature. */
+.space-option > .menu-wrap {
   flex: 0 0 auto;
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
 }
-.space-option:is(:hover, :focus-within) .space-option-actions {
-  opacity: 1;
-}
-/* Touch and keyboard have no hover, so hiding the actions there hides the
-   feature. Reveal them permanently where hover is not available. */
-@media (hover: none) {
-  .space-option-actions {
-    opacity: 1;
+@media (hover: hover) {
+  .space-option:not(:hover, :focus-within, :has([aria-expanded="true"])) > .menu-wrap {
+    opacity: 0;
   }
 }
 .space-menu-divider {
@@ -7890,14 +7870,16 @@ input[type="file"] {
 /* One padding on the shell, so the gap above the first row equals the gap
    beside it. `.wb-board-menu` was on `--space-3` with a `--space-3` row gap
    between sections, which put more air between two rows than around the
-   whole list. */
+   whole list. The rows nearly touch: a row's height already holds its air,
+   and with 6.4px more between them the note menu's rows stood 41px apart,
+   so a group read no closer than the hairline between two groups. */
 .action-menu,
 .select-menu,
 .doc-dock-menu-list,
 .nav-history-menu,
 .wb-board-menu {
   padding: var(--space-2);
-  gap: var(--space-2);
+  gap: 2px;
 }
 
 /* ---------------------------------------------------------------------------
