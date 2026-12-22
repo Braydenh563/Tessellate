@@ -80,6 +80,7 @@ Drove: new contact, details, fields, log, search, sort, asking the chat for a nu
 
 - [high] [missing] An address book cannot be brought in or taken out: no vCard and no CSV, so a person with 200 contacts on their phone must type each one | repro: Contacts, every menu; Ctrl+K "import contacts"; Settings, Import & export | measured: no match for vcard, .vcf or BEGIN:VCARD in src or frontend | fix: read and write .vcf (every phone and mail app exports it) with the "what it found" step the other imports have, in Contacts' menu and in Settings | size: M
 - [medium] [missing] A birthday on a contact does nothing: it is not on the calendar and makes no reminder | repro: Ann Lee, field Birthday "28 December 1990", open December in the calendar with only reminders off | measured: nothing on 28 December | fix: a Birthday field with a day, drawn each year on the calendar under a Birthdays kind, with "Remind me" on it | size: M
+- [medium] [missing] Two contacts with the same name are kept side by side with no word, and nothing joins them into one | repro: New contact, "Ann Lee", Keep contact, with an Ann Lee already there | measured: GET /contacts returns three named Ann Lee, no notice in the form or after | cause: no name check in src/tessellate/api/routes_contacts.py; no merge anywhere in frontend/js/contacts.js | fix: "Ann Lee is already here: open, or keep both" in the form, and "Join with another contact" in the row's menu | size: M
 
 ## Clock
 
@@ -105,3 +106,125 @@ Drove: 2 and then 10 notes with links, find, open, right-click, Options. Read: n
 
 - [medium] [ux] With hashtags and no categories the whole map is one grey, so it says nothing until Options is found | repro: 8 notes with #house, #travel, #food, #money, open Graph | measured: 10 of 10 dots grey, the key says "Uncategorised" | fix: when fewer than two categories are in use, colour by first tag, which Options already has | size: S
 - [low] [idea] Options asks a new user to choose among 10 layouts and 9 colourings before any of them has been explained | repro: Graph, Options | measured: Force, Tree, Radial, Arc, Map of meaning, Treemap, Tessellation, Matrix, Timeline, Subway | fix: show Force, Tree and Timeline, the rest under More | size: S
+
+## Chat and Ask (no model)
+
+Drove: about 25 questions and acts at 1440 and 390, message menu, chat menu, side list, search in chats, a note as the start. Works as hoped: right dates, phone numbers and sums; every change asks first and can be undone; copy, edit my question, delete, regenerate, fork, read aloud, rename, pin, folder, archive, export. Not reached: any answer from a model.
+
+- [medium] [bug] "What is on my calendar next week?" leaves out what repeats: a daily reminder is not among the "three dated items" | repro: "Water plants" every day at 8, ask it | measured: three items named, Water plants not one of them, GET /reminders has it as daily | cause: not traced; the calendar shows the same gap | fix: count each day a repeat falls on, or say "and Water plants every day" | size: M
+- [medium] [bug] "What did I write today?" counts boards and maps as notes | repro: 10 notes, one board, one map, ask it | measured: "You wrote twelve notes"; the bottom bar and "How many notes do I have?" say 10 | cause: src/tessellate/ai/composer_voice.py:719-721 counts every view | fix: count notes as notes and name the board and the map apart | size: S
+- [medium] [ux] An event is told as a reminder and its end is never said | repro: Conference 9 to 12, Holiday in Rome over several days, ask when each is | measured: "Conference (reminder, 9am)"; "Your reminder for Holiday in Rome is Wednesday 30 December at 00:00" | cause: not traced | fix: "Conference is on Tuesday 29 December, 9 to 12", and "from 30 December to 2 January" | size: S
+- [low] [copy] Marks and other names leak into answers: "[[Garden]]", "#house", "goal Groceries" for a list, and two date shapes in one answer ("22 December 2026" and "Dec 22, 2026") | repro: ask about notes with a link and a hashtag, ask about the Groceries list | measured: as quoted | fix: write the link's words, call a list a list, use one date form | size: S
+- [low] [ai] A question for one amount gets the whole line: "How much flour do I need for the pizza?" reads out every ingredient | repro: a note with "500 g flour, 325 g water, 10 g salt, 7 g yeast" | measured: whole line, not "500 g" | fix: when the question names one thing on a list of amounts, answer with that amount | size: S
+
+## Guide and help
+
+Drove: 12 questions to the Guide, `?`, Ctrl+K, Settings Help and About. Works as hoped: printing, phone, password, calendar import, birthdays and repeats are answered well; `?` lists every key and lets it be changed. Not reached: the whole tour.
+
+- [medium] [ux] "How do I change the text size?" tells only how to size text in a document, not the app's own Text size | repro: Guide, ask it | measured: no mention of Settings, Appearance, Typography & layout, Text size | cause: not traced to a topic | fix: lead with the app's setting, then the document's | size: S
+- [medium] [missing] After an update nobody is told what changed: the Guide says "I don't have help on that" to "What is new in this version?", and Ctrl+K and Settings have no such page; About has the version number and a link to GitHub | repro: ask it; open About, Updates | measured: version 0.8.0, no list of changes in the app | fix: a "What is new" fold in About, Updates, read from the changelog that ships with the app, and a Guide topic pointing to it | size: S
+
+## Settings and appearance
+
+Drove: every pane opened, about 20 searches, clock form, day order, reset, simple mode seen but not used. Works as hoped: search finds font, text size, week, backup, accent; week start, day order, 12 or 24 hours, reset of the look, export of settings. Not reached: "Reset all settings".
+
+- [medium] [bug] Changing Clock to 24 or 12 hour leaves the Reminders list on the old form, even after going to another tab and back | repro: Reminders open, Settings, General, Clock, change, close, Notes, Reminders | measured: list "08:00, 18:00, 15:00" while the app's own formatter already gives "6:00 PM"; right after a reload | cause: frontend/js/settings-controls.js:708 only saves the value, nothing redraws the lists | fix: redraw the open lists when the clock form changes | size: S
+- [medium] [ux] Settings search misses plain words, two of them for things that are there: "24 hour" (words of the option itself) and "date format"; "startup" also gives nothing | repro: type each in Settings, Search | measured: "24 hour" lists three help topics and not the Clock row, "date format" six about documents and diagrams, "startup" none; the text indexed for the row is only "clock clock" | cause: the row text built at frontend/js/settings-find.js:112 holds the label, not the choices of its list | fix: add each list's choices and a few plain words per row | size: S
+- [low] [ux] No default time or snooze lengths to choose, and no quiet hours | repro: look in General and search "snooze", "quiet" | measured: no such row; nothing about it in the ledger or backlog | fix: one row in General, "Reminders with no time ring at", and one for quiet hours | size: M
+
+## Backup, import, sync, updates and starting
+
+Drove: Import & export, Back up now, list of backups, Updates, first-start questions. Read: the backup routes. Not reached: a real restore, a second computer, an installed copy on Windows or a Mac.
+
+- [high] [missing] The app cannot start with the computer, so reminders are silent until somebody opens it; Maintenance offers a desktop shortcut and nothing else | repro: Settings, About, Maintenance; search "startup" | measured: no such row, and no start-up entry is written anywhere in src or scripts; not in the ledger or backlog (WORLD_CLASS_PLAN has only "delivery when the window is closed", which is smaller) | fix: "Start with this computer, in the background" beside Desktop shortcut, off at first, offered once after the first reminder is made; reuses the shortcut maker | size: M
+- [medium] [missing] One note cannot be taken back from a backup: Restore replaces the whole notebook, so mending one spoiled note loses the week since | repro: Import & export, Backups | measured: one button per backup, Restore; "Replaces this notebook with the one in a full backup file" | cause: src/tessellate/api/routes_backups.py has only whole restores | fix: "Look inside": open the backup to read, search it, "Bring this note back" as a copy | size: L
+- [low] [missing] A Todoist list cannot be brought in, though notes from seven other places can | repro: Import & export | measured: Markdown, Notion, Obsidian, Evernote, Apple Notes, Readwise, Kindle; none for tasks | fix: read a CSV with a name, a date and a project into Tasks | size: M
+- [low] [misplaced] The page called Import & export does not name the calendar import, which is only in the Reminders menu | repro: open the page, look for a calendar | measured: no row | fix: a row that opens the same import | size: S
+- [low] [ux] The offer to download search by meaning stays over the bottom right corner until answered and is back at the next start | repro: start, do not answer, start again | measured: covers about 480 by 120 px, over the last week of the month view | fix: show it once, then keep it in Settings, Search and index | size: S
+
+## Phone width
+
+Drove at 390 by 844 with touch: home, notes, reminders and the add sheet, timeline and its month, chat, More, Settings, browser Back. Works as hoped: "Remind me" is the best form in the app (date chips, repeat, priority); Back closes Settings and sheets; nothing scrolls sideways. Not reached: a real phone, 360 wide.
+
+- [medium] [ux] The phone's calendar runs backwards: the last day of the month is on top and the days count down | repro: More, Timeline, Options, Calendar | measured: Dec 30, 29, 28, 27, 26, 25, 24, 23 from top to bottom | cause: frontend/js/timeline-calendar.js:246 sorts newest first for the agenda as for the feed | fix: oldest first in the calendar, opened at today | size: S
+- [medium] [ux] The calendar is hard to find on a phone, and the strip of days above the list stops at today, so what is coming looks missing | repro: More, Timeline; press the arrow for later days | measured: later-days button off at 22 December with six things ahead; Calendar is inside Options | cause: frontend/js/timeline.js:1348 | fix: let the strip go on while something is ahead, and put Calendar on the bar | size: S
+- [medium] [ux] Home shows a star picture first and Reminders last | repro: home at 390 | measured: "Notebook constellation" at y 412, Reminders at y 1649, two screens down | fix: on a phone put what is due first | size: S
+- [low] [ux] Goals, Tasks and Promises are off the right edge of the Notes bar with nothing to say so | repro: Notes at 390 | measured: they sit at x 456 to 590 of 390 | fix: a fade or an arrow at the edge | size: S
+
+## Keyboard and companion
+
+Drove: Tab from the top of home and Reminders, `?`, Ctrl+K, Ctrl+P, the companion's settings. Works as hoped: Tab order is sensible, every key is listed and can be changed, the companion is off until asked for. Not reached: the companion's acts, a screen reader.
+
+- [low] [unexpected] Ctrl+P opens Find anything, not printing, and the calendar, Tasks and Reminders have no Print anywhere | repro: calendar, Ctrl+P; look in Options | measured: the finder opens, the browser's print is not called; no print call in the timeline or reminders files | fix: Print in the calendar's Options and the Tasks menu, on the documents' print page | size: M
+
+## The jobs, in short
+
+Where I looked first and what it took. "Yes" is as I assumed.
+
+| Job | Looked first | Result |
+| --- | --- | --- |
+| 1 see today | Home | partly: due list, no day view |
+| 2, 3, 4 arrange home, one new button, go back | Home | yes |
+| 5, 7, 9, 10, 12 write, tick, sub-task, date, priority | Tasks | yes, 1 to 2 presses |
+| 6 paste a list | Tasks | no: one long task |
+| 8, 13 order, group | Tasks | order yes; not to another project by dragging |
+| 11 repeat | Tasks | no: the tick ends it |
+| 14, 16 rename, finished list | Tasks | yes |
+| 15, 17 several at once, print | Tasks, Reminders | no |
+| 18 snooze | the bell | yes for a reminder; harms an event |
+| 19, 21 views, drag to a day | Timeline | yes |
+| 20 click a day to add | Timeline | yes only if the words hold the time |
+| 22 stretch an event | its edge | no |
+| 23 all-day | the add sheet | no |
+| 24, 25 .ics in and out | Settings, then Reminders' dots | yes, hard to find |
+| 26 birthdays | Contacts | no |
+| 27, 28 jump to a date, print a month | the month's name | no |
+| 29 to 32 goals | Notes, Goals | yes; steps cannot be edited |
+| 33, 34, 37 contacts in, out, joined | Contacts | no |
+| 35, 36 birthday reminds, all about a person | Contacts | no; yes |
+| 38 board basics | Library | yes |
+| 39, 40 map keys, map files | Library | yes; import only by dropping |
+| 41 find in the graph | Graph | yes |
+| 42, 43 chat | Chat | yes |
+| 44 what is new, keys, help | Guide | no; yes; yes |
+| 45 clocks | Ctrl+K | yes |
+| 46 settings and look | Settings | yes; search misses some words |
+| 47 back up, one thing back | Settings | yes; no. Second computer not tried |
+| 48 phone | More | mostly; calendar runs backwards |
+| 49 no mouse | Tab | yes where tried |
+
+## Beside the well-known apps
+
+Has it: sub-tasks, plain-word dates, priority, repeats, month, week and day views, drag to a day, holidays, .ics both ways, board basics, map keys, links and graph, command list, changeable keys, themes, version history, daily backups, chat over notes with sources, timers.
+
+Has it, weaker or hard to find: Todoist's repeats (Tasks ends them) and Today view (none); Google Calendar's quick add ("from 9am to 11am" is not read), agenda on a phone (backwards), event card (none); Notion's calendar import (behind three dots); Apple Reminders' lists (under Goals).
+
+Lacks it, would be missed: all-day events, stretching an event, several chosen at once, jump to a date, pasted lines as tasks, contacts in and out, birthdays on the calendar, printing a month or a task list, start with the computer, one note back from a backup, what is new.
+
+Lacks it, rightly: accounts, live co-editing, comments from others, invitations with replies, shared calendars, e-mail reminders, a plugin shop. Each needs a server or other people's machines; this is one person's private notebook.
+
+## Fit
+
+- Things to do live in five places (see Goals and lists). Smallest mend: Reminders and Tasks each name the other, and Lists moves beside Tasks.
+- Two ways that differ: the same words with a date work in Tasks and Reminders, not in Goals or the calendar's end time; Repeat and alert are in the Reminders form, not the calendar's.
+- Stops half way: birthday fields that remind nobody, boards that cannot hand on a task, a repeat shown once.
+- Should just work: search by meaning asking at each start; the clock form needing a reload.
+- Nobody would miss, as first choices: most of the graph's 10 layouts and 9 colourings.
+
+## Top fifteen
+
+1. A repeating task ticked once is finished for good (Tasks).
+2. The app cannot start with the computer, so reminders stay silent (Starting).
+3. A repeating reminder is on the calendar once, and chat leaves it out of next week (Calendar, Chat).
+4. The calendar's add form refuses words without a time though the time is filled in (Calendar).
+5. An event cannot be moved to a later day from its form (Reminders).
+6. Snoozing an event makes it days long (Reminders).
+7. "From 9am to 11am" is ignored for an event (Calendar).
+8. Ctrl+Shift+L locks a sticky and flips the theme, and still unlocks a board already left (Boards).
+9. Contacts cannot be brought in or taken out (Contacts).
+10. One note cannot be taken back from a backup (Backup).
+11. No all-day events, and no stretching (Calendar).
+12. Pasted lines become one task, one list item, or a refusal (Tasks, Lists, Reminders).
+13. No Today or This week in Tasks, and no day on home (Tasks, Home).
+14. The phone's calendar runs backwards and is hidden in Options (Phone).
+15. Things to do are in five places that do not name each other (Goals and lists).
