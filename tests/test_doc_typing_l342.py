@@ -179,7 +179,7 @@ const docTuneSeen = () => {}; // what the menu learns from the rows it showed (t
 const editorMenuState = { open: false };
 const docCompleteRowsAt = () => rows;
 const docFillAt = () => null;
-const docTuneSeen = () => {}, docLiftToViewport = () => {}, docPlaceFixed = () => {};
+const docLiftToViewport = () => {}, docPlaceFixed = () => {};
 const docCompletePlace = () => ({ left: 0, top: 0 });
 const applyDocComplete = (box, match) => applied.push([box.id, match.word]);
 """

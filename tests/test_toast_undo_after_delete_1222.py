@@ -33,7 +33,7 @@ const box = {{ children: [{{ toastTimer: 1, getBoundingClientRect: () => rect(10
   classList: {{ remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }} }};
 const $ = (id) => (id === "toast-box" ? box : null);
 const document = {{ body: {{}}, activeElement: null, querySelectorAll: () => [] }}, innerWidth = 390, innerHeight = 844;
-const target = {{ closest: (sel) => (sel.startsWith("form") ? {{ querySelectorAll: () => [button] }} : null), getBoundingClientRect: () => rect(13, 531, 360, 155),
+const target = {{ closest: (sel) => (sel.startsWith("form") ? {{ querySelector: () => null, querySelectorAll: () => [button] }} : null), getBoundingClientRect: () => rect(13, 531, 360, 155),
   matches: (sel) => (sel === ":focus-visible" ? {json.dumps(focus_visible)} : {json.dumps(is_place)}) }};
 {body}
 toastYield(target);
