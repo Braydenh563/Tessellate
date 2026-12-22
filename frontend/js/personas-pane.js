@@ -40,12 +40,12 @@
     return badWord ? `"${badWord}": no exclamation marks or em dashes.` : "";
   }
 
-  //: "Suggest with AI" under the thinking words: about sixteen, put in the box to be edited, never saved.
+  //: "Suggest with Atlas" under the thinking words: about sixteen, put in the box to be edited, never saved.
   function suggestWords(persona, wordsBox, now) {
     const wrap = Object.assign(document.createElement("div"), { className: "row" });
     const said = Object.assign(document.createElement("span"), { className: "status" });
     said.setAttribute("role", "status");
-    const suggest = smallButton("Suggest with AI", "Ask the local model for about sixteen, in this persona's voice", async () => {
+    const suggest = smallButton("Suggest with Atlas", "Write about sixteen, in this persona's voice", async () => {
       suggest.disabled = true;
       setLabel(said, "ph:spin Asking the model…");
       try {
@@ -64,7 +64,9 @@
         suggest.disabled = false;
       }
     });
+    suggest.dataset.needsModel = "Suggesting words needs a model";
     wrap.append(suggest, said);
+    queueMicrotask(syncModelGatedControls); // once it is in the page
     return wrap;
   }
 
@@ -161,7 +163,7 @@
       const actions = document.createElement("span");
       actions.className = "entry-actions";
       actions.appendChild(
-        rowEdit.button("Edit this persona's prompt", () => editPersona(persona))
+        rowEdit.button(persona.name, () => editPersona(persona))
       );
       if (persona.builtin && persona.overridden) {
         actions.appendChild(

@@ -240,7 +240,7 @@ def test_the_editor_has_a_textarea_a_suggest_button_and_client_side_validation()
     assert "Thinking words (one per line, 8 to 40)" in editor
     assert "after: ({ control }, now) => suggestWords(persona, control, now)" in editor
     suggest = _function(SHEETS, "suggestWords")
-    assert '"Suggest with AI"' in suggest
+    assert '"Suggest with Atlas"' in suggest
     assert "/personas/suggest-thinking-words" in suggest
     #: The same three rules the backend enforces (PersonaItem, routes_settings.py),
     #: checked here too so a mistake reads as one sentence beside the box

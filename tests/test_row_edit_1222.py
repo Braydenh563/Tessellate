@@ -154,3 +154,14 @@ def test_an_add_form_has_no_edit_state() -> None:
 
 def test_the_page_guard_reads_an_open_row() -> None:
     assert ".row-editor.is-dirty" in (JS_DIR / "navigation.js").read_text(encoding="utf-8")
+
+
+def test_every_edit_button_names_its_item_and_a_wrong_field_is_marked() -> None:
+    """The audit of 2026-12-22: a list of buttons all called "Edit", and `aria-invalid=""`, which means not invalid. Read from the
+    source: the names come from data this file has no server for."""
+    source = (JS_DIR / "row-edit.js").read_text(encoding="utf-8")
+    assert 'edit.setAttribute("aria-label", `Edit ${name}`)' in source
+    for path in JS_DIR.glob("*.js"):
+        text = path.read_text(encoding="utf-8")
+        assert 'toggleAttribute("aria-invalid"' not in text, path.name
+        assert not re.search(r"rowEdit\.button\(\"", text), path.name

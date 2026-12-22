@@ -941,7 +941,7 @@
                 <input id="currency-rates-date" type="date" class="setting-control">
               </div>
               <label for="currency-rates-text" class="stacked-label">Per US dollar, one per line</label>
-              <textarea id="currency-rates-text" rows="6" spellcheck="false"></textarea>
+              <textarea id="currency-rates-text" rows="6" spellcheck="false" aria-describedby="currency-rates-status"></textarea>
               <div class="row">
                 <button id="currency-rates-save" class="ghost small" type="button">Save rates</button>
                 <button id="currency-rates-reset" class="ghost small" type="button">Use the built-in table</button>
@@ -1153,6 +1153,7 @@
               <button id="persona-draft" class="ghost small" type="button"
                 title="Draft a name and a voice" aria-description="Atlas writes the name and the prompt into the fields below; nothing is saved until you press Add persona"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
             </div>
+            <p id="persona-draft-status" class="status" role="status"></p>
             <label class="stacked-label" for="persona-name">Name</label>
             <input id="persona-name" type="text" maxlength="40" placeholder="Pirate">
             <label class="stacked-label" for="persona-prompt">How it talks</label>
@@ -1161,7 +1162,7 @@
             <p class="muted text-sm" id="persona-placeholder-hint">Write <code>{ai_name}</code> where the name should go and it is replaced with Atlas. Optional.</p>
             <div class="row">
               <button id="persona-add" class="small">Add persona</button>
-              <span id="persona-status" class="status"></span>
+              <span id="persona-status" class="status" role="status"></span>
             </div>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-share">
@@ -1333,7 +1334,7 @@
                  own value): this one had been missed. -->
             <div class="row settings-row-spaced-6">
               <button id="skill-add" class="small">Add skill</button>
-              <span id="skill-status" class="status"></span>
+              <span id="skill-status" class="status" role="status"></span>
             </div>
             </details>
             <!-- Writing guides (L-chat-842): a format contract for one answer, attached
@@ -1361,7 +1362,7 @@
             </label>
             <div class="row settings-row-spaced-6">
               <button id="guide-save" class="ghost small">Add guide</button>
-              <span id="guide-status" class="status"></span>
+              <span id="guide-status" class="status" role="status"></span>
             </div>
             </details>
             <details class="settings-group settings-fold" id="skill-share" data-fold-key="skills-share">
@@ -1434,7 +1435,7 @@
               <button id="template-draft" class="ghost small edged" type="button" data-needs-model="Drafting a template needs the local AI"
                 data-model-offer="Writing the template by hand and saving it works without one."
                 title="Draft the template with Atlas" aria-description="Atlas writes the template from its name and line; press again for another version"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
-              <span id="template-status" class="status"></span>
+              <span id="template-status" class="status" role="status"></span>
             </div>
             </div>
           </template>

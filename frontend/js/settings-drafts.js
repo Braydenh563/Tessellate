@@ -27,6 +27,7 @@
       }
       running = new AbortController();
       const face = [...button.childNodes];
+      button.style.minWidth = `${button.offsetWidth}px`; // Stop stays under the pointer that pressed it
       const { title } = button;
       button.replaceChildren();
       setLabel(button, "ph:stop-circle Stop");
@@ -44,7 +45,11 @@
         offerUndo(label, `${label} in the form.`, () => {
           after = read(fields);
           put(fields, before);
-        }, () => put(fields, after));
+          line.textContent = "The draft is undone.";
+        }, () => {
+          put(fields, after);
+          line.textContent = said;
+        });
       } catch (error) {
         const stopped = error.name === "AbortError";
         line.classList.toggle("error", !stopped);
@@ -53,6 +58,7 @@
         running = null;
         button.replaceChildren(...face);
         button.title = title;
+        button.style.minWidth = "";
       }
     });
   }
@@ -84,7 +90,7 @@
   }
 
   drafts("persona-draft", {
-    status: "persona-status",
+    status: "persona-draft-status",
     fields: ["persona-name", "persona-prompt"],
     path: "/personas/draft",
     label: "Drafted a persona",
@@ -119,6 +125,7 @@
       return;
     }
     for (const id of ["persona-words", "persona-name", "persona-prompt"]) $(id).value = "";
+    $("persona-draft-status").textContent = "";
     status.textContent = `Added “${name}”.`;
   }
 

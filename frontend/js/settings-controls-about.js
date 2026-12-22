@@ -168,7 +168,7 @@
       const actions = document.createElement("span");
       actions.className = "entry-actions";
       actions.appendChild(
-        rowEdit.button("Edit this skill", () => skillEditor("edit", skill))
+        rowEdit.button(skill.name, () => skillEditor("edit", skill))
       );
       actions.appendChild(
         smallButton("Delete", "Remove this skill", async () => {
@@ -423,7 +423,7 @@
     row.appendChild(when);
     const actions = document.createElement("span");
     actions.className = "entry-actions";
-    actions.appendChild(rowEdit.button(`Edit the ${guide.name} guide`, () => editGuide(guide)));
+    actions.appendChild(rowEdit.button(guide.name, () => editGuide(guide)));
     if (!guide.builtin) {
       const word = guidesNow.shipped.has(guide.name.toLowerCase()) ? "Reset" : "Delete";
       actions.appendChild(smallButton(word, `${word} the ${guide.name} guide`, () =>

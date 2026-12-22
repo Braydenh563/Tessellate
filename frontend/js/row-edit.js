@@ -17,8 +17,10 @@
   }
 
   //: The row's Edit. `rowEdit` marks it so focus comes back here after Save or Cancel.
-  function button(title, run) {
-    const edit = smallButton("Edit", title, run);
+  //: `name` is the item's, so a list of them does not read "Edit, Edit, Edit" to a screen reader.
+  function button(name, run) {
+    const edit = smallButton("Edit", `Edit ${name}`, run);
+    edit.setAttribute("aria-label", `Edit ${name}`);
     edit.dataset.rowEdit = "";
     return edit;
   }
@@ -92,7 +94,7 @@
     const { status, fields } = held;
     status.textContent = message;
     status.classList.toggle("error", Boolean(message) && name !== null);
-    for (const one of fields) one.control?.toggleAttribute("aria-invalid", one.name === name);
+    for (const one of fields) one.control?.setAttribute("aria-invalid", String(one.name === name));
     fields.find((one) => one.name === name)?.control?.focus();
   }
 
@@ -156,6 +158,7 @@
     const form = document.createElement("form");
     form.className = "row-editor";
     form.noValidate = true;
+    form.tabIndex = -1; // a press beside a field keeps the focus here, so Escape still only cancels
     const heading = Object.assign(document.createElement("strong"), { className: "row-editor-title", id: "row-edit-title", textContent: title });
     form.setAttribute("aria-labelledby", heading.id);
     const status = Object.assign(document.createElement("span"), { className: "status" });

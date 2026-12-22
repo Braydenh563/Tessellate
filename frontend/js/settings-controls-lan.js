@@ -615,8 +615,7 @@
         const row = rowEdit.row(document.createElement("div"), pref.id);
         row.className = "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
 
-        const text = Object.assign(document.createElement("span"), { className: "memory-text" });
-        text.textContent = pref.content;
+        const text = Object.assign(document.createElement("span"), { className: "memory-text", textContent: pref.content });
         text.title = pref.created_at
           ? `Saved ${whenText(new Date(pref.created_at))}`
           : "";
@@ -703,7 +702,7 @@
           renderMemorySettings();
         });
 
-        row.append(text, memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), rowEdit.button("Change these words", () => editMemory(pref)), toggle, remove);
+        row.append(text, memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), rowEdit.button(`“${pref.content}”`, () => editMemory(pref)), toggle, remove);
         return row;
       })
     );

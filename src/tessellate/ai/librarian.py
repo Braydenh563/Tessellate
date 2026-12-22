@@ -1307,7 +1307,7 @@ def draft_template(
 #: The `PersonaItem.thinking_words` field's own rules (routes_settings.py),
 #: kept alongside the one place that generates a list rather than accepting
 #: one by hand: a model-written word that fails validation there is dropped
-#: here first, so "Suggest with AI" cannot hand back something the save
+#: here first, so "Suggest with Atlas" cannot hand back something the save
 #: would refuse a moment later.
 _EM_DASH = chr(0x2014)
 

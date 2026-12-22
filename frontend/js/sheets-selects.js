@@ -418,7 +418,7 @@ function enhanceDateField(input) {
   if (!input || input.dataset.dateField || !/^(date|time|datetime-local)$/.test(input.type)) return;
   input.dataset.dateField = "1";
   const isTime = input.type === "time";
-  const label = input.getAttribute("aria-label") || (isTime ? "Time" : input.type === "date" ? "Date" : "Date and time");
+  const label = input.getAttribute("aria-label") || input.labels[0]?.textContent.trim() || (isTime ? "Time" : input.type === "date" ? "Date" : "Date and time");
   const shell = document.createElement("span");
   shell.className = "select-shell date-field";
   const opener = document.createElement("button");
@@ -453,6 +453,7 @@ function enhanceDateField(input) {
     set(value) { native.set.call(this, value); paint(); },
   });
   input.focus = (options) => opener.focus(options);
+  input.addEventListener("focus", input.focus); // a press on its label
   paint();
   const first = async (event) => {
     event.preventDefault();
@@ -1272,7 +1273,7 @@ function builtinThinkingWords() {
 
 //: **What rotates beside the thinking dots for a given persona.** A custom
 //: override (`PersonaItem.thinking_words`, saved through the persona editor
-//: or "Suggest with AI") wins; a built-in persona's own list is next; the
+//: or "Suggest with Atlas") wins; a built-in persona's own list is next; the
 //: app's default list is what everyone else, including a person's own
 //: from-scratch persona, gets. `personaName` is whatever `typingDots`/
 //: `progressLine` were handed, the same value `personaDisplayName` already

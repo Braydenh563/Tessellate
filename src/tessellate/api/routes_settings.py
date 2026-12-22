@@ -181,7 +181,7 @@ class SuggestThinkingWordsBody(BaseModel):
 
 @router.post("/personas/suggest-thinking-words")
 def suggest_persona_thinking_words(body: SuggestThinkingWordsBody) -> dict:
-    """"Suggest with AI" in the persona editor: about sixteen thinking
+    """"Suggest with Atlas" in the persona editor: about sixteen thinking
     words in this persona's own voice, from its prompt, the same
     utility-model-completion shape `POST /suggest-tags` uses. Takes the name
     and prompt directly (not a saved persona) so this works for one not

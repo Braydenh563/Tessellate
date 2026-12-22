@@ -121,3 +121,11 @@ def test_a_draft_goes_through_the_shared_helper() -> None:
     source = (JS_DIR / "settings-drafts.js").read_text(encoding="utf-8")
     assert set(buttons) >= {"template-draft", "persona-draft"}
     assert not [one for one in buttons if f'drafts("{one}", {{' not in source]
+
+
+def test_a_draft_says_how_it_went_beside_its_button_and_aloud() -> None:
+    """The audit of 2026-12-22: the line sat under Add persona, off the screen at 390 px, and no reader announced it."""
+    html = (JS_DIR.parent / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    assert re.search(r'id="persona-draft".*?</button>\s*</div>\s*<p id="persona-draft-status" class="status" role="status">', html, re.S)
+    for one in ("persona", "skill", "guide", "template"):
+        assert f'<span id="{one}-status" class="status" role="status">' in html, one

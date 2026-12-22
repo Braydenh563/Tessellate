@@ -75,7 +75,7 @@
     row.appendChild(note);
     const actions = document.createElement("span");
     actions.className = "entry-actions";
-    actions.appendChild(rowEdit.button("Edit this template", () => editTemplate(template, others)));
+    actions.appendChild(rowEdit.button(template.name, () => editTemplate(template, others)));
     const drop = () => saveTemplateList(customTemplates().filter((t) => t.name !== template.name));
     if (template.builtin && template.overridden) {
       actions.appendChild(smallButton("Reset", "Restore the original template", drop));

@@ -984,7 +984,7 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-  const SETTING_NAMES = { sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
+  const SETTING_NAMES = { custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
   function settingName(key) {
     const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
@@ -1017,13 +1017,11 @@
     const next = Array.isArray(change.new) ? change.new : change.new == null ? [] : null;
     if (!old || !next) return "";
     const nameOf = (item) => String(item?.name ?? item?.title ?? item).replace(/[_-]+/g, " ");
-    const had = new Set(old.map(settingItemKey));
-    const has = new Set(next.map(settingItemKey));
-    const added = next.filter((item) => !had.has(settingItemKey(item)));
-    const removed = old.filter((item) => !has.has(settingItemKey(item)));
+    const apart = (list, other, by) => ((seen) => list.filter((item) => !seen.has(by(item))))(new Set(other.map(by)));
+    const added = apart(next, old, settingItemKey);
+    const removed = apart(old, next, settingItemKey);
     const where = settingName(change.key).toLowerCase(); // below: one item edited in its row, or "Skills: 1 item to 1 item"
-    const was = new Set(old.map((item) => JSON.stringify(item)));
-    const [edited, second] = old.length === next.length ? next.filter((item) => !was.has(JSON.stringify(item))) : [];
+    const [edited, second] = old.length === next.length ? apart(next, old, (item) => JSON.stringify(item)) : [];
     if (edited && !second) return added.length ? `Renamed ${nameOf(removed[0])} to ${nameOf(edited)} in ${where}` : `Edited ${nameOf(edited)} in ${where}`;
     if (added.length + removed.length !== 1) return "";
     const [item] = added.length ? added : removed;

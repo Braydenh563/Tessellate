@@ -399,17 +399,21 @@
       return body;
     }
 
+    //: What is wrong, in the error colour, with the caret in the field it is about; "" clears it.
+    function currencyRatesWrong(sentence, field) {
+      const status = $("currency-rates-status");
+      status.classList.toggle("error", Boolean(sentence));
+      if (sentence) status.textContent = sentence;
+      $("currency-rates-text").setAttribute("aria-invalid", String(field === "currency-rates-text"));
+      if (field) $(field).focus();
+    }
+
     async function saveCurrencyRates({ reset = false } = {}) {
       const status = $("currency-rates-status");
       const parsed = reset ? { rates: null } : currencyRatesParse($("currency-rates-text").value);
-      if (parsed.error) {
-        status.textContent = parsed.error;
-        return;
-      }
-      if (!reset && !$("currency-rates-date").value) {
-        status.textContent = "Say the date your rates are from.";
-        return;
-      }
+      if (parsed.error) return currencyRatesWrong(parsed.error, "currency-rates-text");
+      if (!reset && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
+      currencyRatesWrong("");
       if (!reset && shown && !currencyRatesChanged(parsed.rates, $("currency-rates-date").value)) {
         status.textContent = `No rate changed, so there is nothing to save. ${currencyRatesSaid(shown)}`;
         return;
@@ -421,7 +425,7 @@
         const was = before.built_in ? null : { date: before.date, rates: Object.fromEntries(Object.keys(before.own).map((code) => [code, before.rates[code]])), dates: before.own };
         offerUndo(reset ? "Use the built-in rates" : "Save currency rates", reset ? "Currency rates are the built-in ones." : "Saved the currency rates.", () => writeCurrencyRates(was), () => writeCurrencyRates(after));
       } catch (error) {
-        status.textContent = error.message;
+        currencyRatesWrong(error.message);
       }
     }
 
