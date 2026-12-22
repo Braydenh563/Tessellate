@@ -197,8 +197,11 @@
         ring.arc.setAttribute("stroke-dashoffset", offset);
         fill.style.transform = `scaleX(${left.toFixed(3)})`;
       }
-      clockFace(main, paused ? "ph:play Resume" : "ph:pause Pause", `${paused ? "Resume" : "Pause"} ${label}`);
-      clockFace(side, paused ? "ph:arrow-counter-clockwise Reset" : "ph:plus 1 min", paused ? `Reset ${label}` : `1 min more on ${label}`);
+      //: A short card's buttons are words alone: with icons they left a long time no room at 360.
+      const run = compact ? (paused ? "Resume" : "Pause") : paused ? "ph:play Resume" : "ph:pause Pause";
+      const spare = paused ? (compact ? "Reset" : "ph:arrow-counter-clockwise Reset") : compact ? "+1 min" : "ph:plus 1 min";
+      clockFace(main, run, `${paused ? "Resume" : "Pause"} ${label}`);
+      clockFace(side, spare, paused ? `Reset ${label}` : `1 min more on ${label}`);
       clockName(remove, `Stop ${label}`);
     };
     return { el, paint };

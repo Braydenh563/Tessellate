@@ -9849,7 +9849,7 @@ def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():
     #: Two or more timers are short cards, their buttons quiet and in columns that hold still when a word changes.
     assert "const compact = items.size > 1;" in js and 'main.classList.toggle("ghost", compact)' in js
     short = next(body for sel, body in _rules(css) if sel.strip() == ".is-timer.is-compact > .clock-actions")
-    assert "grid-auto-columns: 5.75rem" in short
+    assert "grid-auto-columns: 4.5rem" in short
 
 
 def test_a_form_in_an_answer_is_the_form_card():

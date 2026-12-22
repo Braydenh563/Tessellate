@@ -554,10 +554,11 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   margin-block-start: var(--space-2);
 }
 
-/* One column width whatever the words, so Pause turning into Resume moves nothing. */
+/* One column width whatever the words, so Pause turning into Resume moves nothing;
+   words only, so the time keeps its room on a 360px phone (icons ran it 27px under them). */
 .is-timer.is-compact > .clock-actions {
   grid-area: actions;
-  grid-auto-columns: 5.75rem;
+  grid-auto-columns: 4.5rem;
   gap: var(--space-2);
 }
 

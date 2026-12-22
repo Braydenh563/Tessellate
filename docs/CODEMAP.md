@@ -3309,33 +3309,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `alarmForm` | frontend/js/clock-panel.js:494 |
-| `alarmItem` | frontend/js/clock-panel.js:439 |
-| `alarmPane` | frontend/js/clock-panel.js:571 |
+| `alarmForm` | frontend/js/clock-panel.js:497 |
+| `alarmItem` | frontend/js/clock-panel.js:442 |
+| `alarmPane` | frontend/js/clock-panel.js:574 |
 | `clockActions` | frontend/js/clock-panel.js:111 |
 | `clockEl` | frontend/js/clock-panel.js:46 |
 | `clockFace` | frontend/js/clock-panel.js:61 |
 | `clockHead` | frontend/js/clock-panel.js:102 |
 | `clockIcon` | frontend/js/clock-panel.js:78 |
-| `clockKeys` | frontend/js/clock-panel.js:612 |
+| `clockKeys` | frontend/js/clock-panel.js:615 |
 | `clockName` | frontend/js/clock-panel.js:54 |
-| `clockPanelBuild` | frontend/js/clock-panel.js:630 |
-| `clockPanelHelp` | frontend/js/clock-panel.js:705 |
+| `clockPanelBuild` | frontend/js/clock-panel.js:633 |
+| `clockPanelHelp` | frontend/js/clock-panel.js:708 |
 | `clockRing` | frontend/js/clock-panel.js:85 |
-| `clockSync` | frontend/js/clock-panel.js:229 |
+| `clockSync` | frontend/js/clock-panel.js:232 |
 | `clockText` | frontend/js/clock-panel.js:69 |
-| `doneItem` | frontend/js/clock-panel.js:207 |
-| `lapsTable` | frontend/js/clock-panel.js:324 |
+| `doneItem` | frontend/js/clock-panel.js:210 |
+| `lapsTable` | frontend/js/clock-panel.js:327 |
 | `openClockPanel` | frontend/js/clock-panel.js:28 |
-| `paintClockPanel` | frontend/js/clock-panel.js:730 |
+| `paintClockPanel` | frontend/js/clock-panel.js:733 |
 | `resetClock` | frontend/js/clock-panel.js:128 |
 | `say` | frontend/js/clock-panel.js:74 |
-| `timerForm` | frontend/js/clock-panel.js:244 |
+| `timerForm` | frontend/js/clock-panel.js:247 |
 | `timerItem` | frontend/js/clock-panel.js:148 |
-| `timerPane` | frontend/js/clock-panel.js:300 |
+| `timerPane` | frontend/js/clock-panel.js:303 |
 | `toggleClock` | frontend/js/clock-panel.js:117 |
-| `watchItem` | frontend/js/clock-panel.js:363 |
-| `watchPane` | frontend/js/clock-panel.js:413 |
+| `watchItem` | frontend/js/clock-panel.js:366 |
+| `watchPane` | frontend/js/clock-panel.js:416 |
 
 ### frontend/js/code-colour.js (4)
 
@@ -17540,7 +17540,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/ui-reveal-lazy.css | 142 |
 | frontend/css/update-bar-lazy.css | 15 |
 | frontend/css/usage-lazy.css | 46 |
-| frontend/css/utilities-lazy.css | 892 |
+| frontend/css/utilities-lazy.css | 893 |
 | frontend/css/value-field.css | 58 |
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
