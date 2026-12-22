@@ -342,7 +342,8 @@
     //: Today is the dock's own button (and T), not a second one here.
     back.dataset.calAct = "earlier";
     on.dataset.calAct = "later";
-    head.prepend(back, title, on);
+    //: Both steps before the title: after it, the later one moved with the date's length.
+    head.prepend(back, on, title);
     //: The way in without a double click (a touch screen, the agenda).
     const add = smallButton("ph:plus Add", "Add a reminder or an event on the chosen day (or double-click a day, or press N)", () => timelineCalAdd(timelineCal.focus));
     add.classList.add("timeline-cal-add");

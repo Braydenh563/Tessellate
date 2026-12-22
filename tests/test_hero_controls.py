@@ -109,3 +109,18 @@ console.log(JSON.stringify([first.ms, ticks, timers.length]));
     dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
     assert "paintDashClock.look?.seconds?.(paintDashClock) || startMinuteTicker(paintDashClock)" in dashboard
     assert 'look.seconds === "on" ? secondTicker : null' in HERO
+
+
+def test_a_phone_leads_with_the_position_and_tab_leaves_to_the_greeting() -> None:
+    """The review of 2026-12-22: at 390 the clock is hidden until its position is Below, and that row stood sixth, under
+    the fold; and Tab past the panel's end went to the top of the page."""
+    js = (ROOT / "frontend/js/dash-hero.js").read_text(encoding="utf-8")
+    assert """body.prepend(body.querySelector('[data-look="place"]'), note)""" in js
+    assert 'event.key === "Tab"' in js
+    assert ".dash-hero-menu .kebab-opener" in js
+
+
+def test_the_calendars_arrows_stand_together_before_the_date() -> None:
+    """After the title, Later moved 87px between Month and Day."""
+    js = (ROOT / "frontend/js/timeline-calendar.js").read_text(encoding="utf-8")
+    assert "head.prepend(back, on, title);" in js

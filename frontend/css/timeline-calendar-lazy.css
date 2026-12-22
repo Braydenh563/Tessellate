@@ -106,10 +106,10 @@
    one a faded sliver under half-empty cells). The floor holds the head, a chip and its "+n"; 17.5rem is what stands
    above the first week. */
 .timeline-cal-month[data-weeks="5"] {
-  --cal-month-cell: clamp(6.5rem, calc((100dvh - 17.5rem) / 5), 12rem);
+  --cal-month-cell: clamp(5.5rem, calc((100dvh - 17.5rem) / 5), 12rem);
 }
 .timeline-cal-month[data-weeks="6"] {
-  --cal-month-cell: clamp(6.5rem, calc((100dvh - 17.5rem) / 6), 12rem);
+  --cal-month-cell: clamp(5.5rem, calc((100dvh - 17.5rem) / 6), 12rem);
 }
 .timeline-cal-monthcell {
   height: var(--cal-month-cell);

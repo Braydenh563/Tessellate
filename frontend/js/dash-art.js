@@ -323,7 +323,7 @@
     const group = artGroups.find((g) => g.name === name);
     if (!caption) return;
     if (!group) {
-      caption.textContent = "Each star is a note. Press one to open it.";
+      caption.textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a star for its name, again to open it. Tap a category to look closer." : "Press a star to open its note, or a category to look closer.";
       return;
     }
     const newest = group.notes.length < group.count ? `, the newest ${group.notes.length} here` : "";

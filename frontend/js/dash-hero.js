@@ -364,8 +364,9 @@
     if (window.matchMedia("(max-width: 599.98px)").matches) {
       const note = document.createElement("p");
       note.className = "dash-look-note muted";
-      note.textContent = "On a phone the clock shows when its position is below the greeting.";
-      body.prepend(note);
+      note.textContent = "A phone shows the clock when it is below the greeting.";
+      //: The one choice that shows the clock here leads; sixth, the rest seemed to do nothing.
+      body.prepend(body.querySelector('[data-look="place"]'), note);
     }
     const foot = document.createElement("div");
     foot.className = "dash-look-foot";
@@ -383,6 +384,13 @@
         event.preventDefault();
         event.stopPropagation();
         closeLook();
+      }
+      //: The panel is last in the page, so Tab off either end goes back to the ⋯ that opened it, not to the top.
+      if (event.key === "Tab") {
+        const stops = [...panel.querySelectorAll("button, select, [tabindex='0']")].filter((el) => el.offsetParent && !el.disabled && el.tabIndex >= 0);
+        if (event.target !== stops.at(event.shiftKey ? 0 : -1)) return;
+        event.preventDefault();
+        document.querySelector("#dash-hero .dash-hero-menu .kebab-opener")?.focus();
       }
     });
     return panel;

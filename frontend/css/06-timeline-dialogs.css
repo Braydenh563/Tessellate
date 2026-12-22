@@ -387,12 +387,10 @@
   border-radius: var(--radius-inner);
   cursor: zoom-in;
 }
+/* A quiet button's word starts under the note's words, not its own padding in; every wrapped line of them does. */
 .timeline-row-actions {
   gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-/* A quiet button's word starts under the note's words, not its own padding in. */
-.timeline-row-actions > .ghost:first-child {
+  margin-block-start: var(--space-3);
   margin-inline-start: calc(-1 * var(--space-5));
 }
 /* Density follows the bucket (decision 4). A day's rows carry their snippet; a

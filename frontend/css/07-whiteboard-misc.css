@@ -9000,7 +9000,12 @@ header#top-bar {
   flex: 1 1 0;
 }
 /* In a menu the Timeline's three views say their names. */
-.dock-arrange-folded > .timeline-view-seg > button::after {
+.dock-menu-list > .seg.timeline-view-seg.dock-folded-control > button {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  padding-inline: var(--space-1);
+}
+.dock-menu-list .timeline-view-seg > button::after {
   content: attr(data-timeline-view);
   text-transform: capitalize;
 }
