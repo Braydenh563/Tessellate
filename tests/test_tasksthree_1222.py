@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 import json
 import re
 import shutil
@@ -11,6 +11,7 @@ import subprocess
 import pytest
 
 from tests._app_js import frontend_text
+from tests._clock import SUITE_NOW, pin_clock
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -165,3 +166,34 @@ def test_a_fold_above_the_window_leaves_the_row_being_read_where_it_was():
     held();
     console.log(scrolled);
     """).strip() == "-2187"
+
+
+# --- L-general-3252: Done on a system notification ticks the task -----------
+
+
+def _note_with_reminder(client, private=False):
+    note = client.post("/entries", json={"content": "Errands\n- [ ] call Sam about the roof", "is_private": private}).json()
+    due = (SUITE_NOW + timedelta(days=1)).isoformat()
+    reminder = client.post("/reminders", json={"text": "call Sam about the roof", "due_at": due, "entry_id": note["id"]}).json()
+    return note, reminder
+
+
+def test_done_on_a_notification_ticks_the_task_and_says_no_words(client, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
+    note, reminder = _note_with_reminder(client)
+    token = client.post(f"/reminders/{reminder['id']}/notification-token").json()["token"]
+    done = client.post(f"/reminders/{reminder['id']}/notification-act", json={"token": token, "action": "done"})
+    assert done.json() == {"ok": True, "action": "done"}
+    assert "- [x] call Sam about the roof" in client.get(f"/entries/{note['id']}").json()["content"]
+
+
+def test_the_chats_done_ticks_the_task_too(client, session, monkeypatch):
+    from tessellate.ai import tools
+
+    pin_clock(monkeypatch, SUITE_NOW)
+
+    note, reminder = _note_with_reminder(client)
+    tools.execute_tool(session, "complete_reminder", {"reminder_id": reminder["id"]})
+    assert "- [x] call Sam about the roof" in client.get(f"/entries/{note['id']}").json()["content"]
+    tools.execute_tool(session, "complete_reminder", {"reminder_id": reminder["id"], "done": False})
+    assert "- [ ] call Sam about the roof" in client.get(f"/entries/{note['id']}").json()["content"]

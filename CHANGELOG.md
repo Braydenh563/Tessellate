@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: Done on a system notification, or said in chat, ticks the task on its note as Done in the app does.
 - Notes: opening an editor on a note far down the list keeps it on screen; folding the rows far above could take the reading place with it (cards and gallery).
 - Notes: a jump to a note lands on it in the gallery and on a phone; the Connections column and late-built rows moved it off screen after the scroll.
 - Numbers you keep: dated figures under a name on its own line ("Weight", then "Mon 82.4") are read, and "Weight 12 July - 82.4" keeps its day.

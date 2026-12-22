@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 30 | 1 | 5 | 60 | 31 |
-| all | 0 | 57 | 7 | 7 | 232 | 64 |
+| general | 0 | 28 | 1 | 5 | 60 | 29 |
+| all | 0 | 55 | 7 | 7 | 232 | 62 |
 
 ## Dispatch
 
@@ -136,7 +136,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3193** `general` open, M: Importing a large .zip shows no progress and no Stop: one request for the whole file, unlike the import from another app. From w-sync-1222. Evidence: src/tessellate/api/routes_settings_transfer.py:680, 1,000 notes 15.5 s
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
-- [ ] **L-general-3133** `general` open, S: Opening an editor on an off-screen card right after the first Notes visit can leave it scrolled above the window. From audit 1222 b3 probe. Evidence: 390x844: after #/docs/999999 then Notes, openNoteEditor on a card 48th in the list leaves it at top -471, bottom 179; base code is the same or worse (-1243 without the missing link)
 
 ## Owner calls
 
@@ -498,7 +497,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2783** `general` open, S: Take .ui-settle off without restyling the whole list. From L-general-780, w-l2442-1222. Evidence: notes-list-load.js clearSkeletons takes .ui-settle off the list 600 ms after its rows land; '.ui-settle > *' (07-whiteboard-misc.css) has no class to narrow by, so the whole list restyles once: 455 elements, 14 ms at 4x on Library (1440, 500 notes). Naming the rows needs their arrival (Library and the chat list draw them after the call's microtask), which is a MutationObserver over the wake-source seed, or a call from each drawer
 - [ ] **L-chat-2881** `chat` open, S: A bare item name is not offered as the item. From agent report 2026-12-22 (L-chat-2880). Evidence: model off, seeded items: a bare item name or contact name answers 'Not sure what you mean'; no real-model run
 - [ ] **L-ui-modernisation-2870** `ui-modernisation` open, S: Dashboard Alarm widget: keep Set alarm in view when an alarm is already listed. From clock redesign 2026-12-22. Evidence: 1440x900, one alarm: the widget body scrolls at 392px; Set alarm is below the fold (the panel is fine)
-- [ ] **L-general-2951** `general` open, S: Opening a note from another tab before Notes was ever drawn scrolls past its card. From Numbers you keep, checked in the browser 2026-12-22. Evidence: flashEntry on a fresh load with 69 notes, 1440x900: the card settles at top -187px; the second open lands at 435px
 - [ ] **L-chat-3245** `chat` open, S: The how-to answer for adding a reminder no longer names Magic add: test or help topic to agree. From agent run 1222 (chat missing part). Evidence: tests/test_composer_owner_1017.py::test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it expects 'Magic add'; fails at 0854925459
 - [ ] **L-chat-2428** `chat` open, S: Verify first: Regenerate on a skill run or on a message with a selection re-sends only the words shown. From bug hunt 2026-12-22. Evidence: from reading the code, not reproduced
 - [ ] **L-chat-2429** `chat` open, S: The first question of a new chat is sent without its chat id. From bug hunt 2026-12-22. Evidence: the server cannot leave the chat being written out of 'other items mention it'; chat_elsewhere.py now drops a chat that holds only this question, a chat id would settle it

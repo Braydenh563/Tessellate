@@ -824,6 +824,8 @@ def act_from_notification(
         reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
     session.commit()
     adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
+    if reminder.done:
+        _tick_its_task(session, reminder)  # as Done in the app does; the answer below carries none of the note
     return {"ok": True, "action": body.action}
 
 
