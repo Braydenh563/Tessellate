@@ -647,7 +647,7 @@ def write_contents(body: ContentBatch, session: Session = Depends(get_session)) 
         document = documents[item.id]
         if item.content == document.content:
             continue
-        _record_document_revision(session, document, source="edit")
+        _record_document_revision(session, document, item.content)
         document.content = item.content
         document.updated_at = utcnow()
         updated.append(document.id)
@@ -821,7 +821,7 @@ def _save_document(document_id: int, body: DocumentPatch, session: Session) -> d
     #: Only on a real content change: a title-only edit or an autosave that
     #: sends the identical text must not add an entry saying nothing happened.
     if content_changed:
-        _record_document_revision(session, document, source=body.revision_source)
+        _record_document_revision(session, document, body.content, source=body.revision_source)
     if body.content is not None:
         document.content = body.content
     if body.file_type is not None:
@@ -851,11 +851,11 @@ REVISION_QUIET_SECONDS = 300
 MAX_DOCUMENT_REVISIONS = 40
 
 
-def _record_document_revision(session: Session, document: Document, source: str = "edit") -> None:
-    """Snapshot the document as it is *now*, before the caller changes it
+def _record_document_revision(session: Session, document: Document, new_content: str, source: str = "edit") -> None:
+    """Snapshot the document as it is *now*, before the caller writes `new_content`
     (`repo/documents.record_revision`, which never raises). See `DocumentRevision`."""
     document_repo.record_revision(
-        session, document, source, quiet_seconds=REVISION_QUIET_SECONDS, keep=MAX_DOCUMENT_REVISIONS
+        session, document, source, new_content, quiet_seconds=REVISION_QUIET_SECONDS, keep=MAX_DOCUMENT_REVISIONS
     )
 
 
@@ -1476,17 +1476,9 @@ def restore_document_revision(
     """
     document = DOCUMENTS.writable(session, document_id)
     row = document_repo.revision(session, document_id, revision_id)
-    #: **Read before writing, and this is not a style preference.** The
-    #: snapshot below coalesces into the most recent revision when one is
-    #: recent enough: and on the common path ("I rewrote this, undo that")
-    #: the most recent revision *is* the one being restored. Recording first
-    #: and reading `row.content` afterwards therefore restored the document to
-    #: the text it had just overwritten that row with: the restore silently
-    #: did nothing, and the version being rescued was destroyed on the way.
-    #: Caught by `test_restoring_puts_the_text_back_and_keeps_the_one_it_replaced`.
     wanted_content = row.content or ""
     wanted_title = row.title
-    _record_document_revision(session, document, source="restore")
+    _record_document_revision(session, document, wanted_content, source="restore")
     document.content = wanted_content
     if wanted_title:
         document.title = wanted_title

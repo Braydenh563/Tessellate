@@ -169,6 +169,97 @@ def test_deleting_a_document_takes_its_history_with_it(client):
     assert left == 0, "a deleted document must not leave its text behind"
 
 
+# --- what a sitting keeps: the text from before it -------------------------
+
+ORIGINAL = "\n\n".join(f"Paragraph {n}: the words that were here before this sitting." for n in range(30))
+
+
+def _save(client, doc, content, **extra):
+    saved = client.put(f"/documents/{doc['id']}", json={"content": content, **extra})
+    assert saved.status_code == 200
+
+
+def _kept(client, doc) -> list[str]:
+    url = f"/documents/{doc['id']}/revisions"
+    return [client.get(f"{url}/{row['id']}").json()["content"] for row in client.get(url).json()]
+
+
+def test_select_all_and_retype_keeps_the_original_after_many_autosaves(client):
+    doc = _make(client, ORIGINAL)
+    text = "notes to self"
+    for n in range(60):
+        text += f" and more {n}"
+        _save(client, doc, text)
+    assert ORIGINAL in _kept(client, doc)
+
+
+def test_a_bad_paste_mid_sitting_keeps_what_was_written_in_it(client):
+    """The pre-sitting text is one row; what the sitting wrote and the paste removed is another."""
+    doc = _make(client, "Start.")
+    _save(client, doc, ORIGINAL)
+    _save(client, doc, "https://example.com/pasted-over-everything")
+    _save(client, doc, "https://example.com/pasted-over-everything and on")
+    kept = _kept(client, doc)
+    assert "Start." in kept and ORIGINAL in kept
+    assert len(kept) == 2
+
+
+def test_deleting_a_big_section_of_a_long_document_is_kept(client):
+    long = "\n\n".join(f"Section {n}: " + "word " * 60 for n in range(20))
+    doc = _make(client, "Start.")
+    _save(client, doc, long)
+    _save(client, doc, long[: len(long) * 3 // 4])
+    assert long in _kept(client, doc)
+
+
+def test_edits_at_both_ends_between_autosaves_add_no_rows(client):
+    """Two small changes far apart are not a cut, or the history fills with keystrokes."""
+    doc = _make(client, ORIGINAL)
+    text = ORIGINAL
+    for n in range(10):
+        text = f"{n} {text} {n}"
+        _save(client, doc, text)
+    assert _kept(client, doc) == [ORIGINAL]
+
+
+def test_typing_in_one_long_paragraph_adds_no_rows(client):
+    text = "word " * 200
+    doc = _make(client, text)
+    for n in range(10):
+        _save(client, doc, text + "more " * n + "end")
+    assert _kept(client, doc) == [text]
+
+
+def test_a_restore_straight_after_a_restore_keeps_what_it_replaces(client):
+    doc = _make(client, "The original.")
+    _save(client, doc, "A rewrite.")
+    first = client.get(f"/documents/{doc['id']}/revisions").json()[0]["id"]
+    url = f"/documents/{doc['id']}/revisions/{first}/restore"
+    client.post(url)
+    _save(client, doc, "The original, and a line typed since.")
+    client.post(url)
+    assert "The original, and a line typed since." in _kept(client, doc)
+
+
+def test_an_ai_edit_inside_a_sitting_keeps_the_text_it_replaced(client):
+    doc = _make(client, "v0")
+    _save(client, doc, "My own words.")
+    _save(client, doc, "The model's words.", revision_source="ai")
+    assert _kept(client, doc) == ["My own words.", "v0"]
+
+
+def test_pruning_never_drops_a_named_version(client, monkeypatch):
+    monkeypatch.setattr(routes_documents, "MAX_DOCUMENT_REVISIONS", 3)
+    monkeypatch.setattr(routes_documents, "REVISION_QUIET_SECONDS", 0)
+    doc = _make(client, "Sent to Sam.")
+    client.post(f"/documents/{doc['id']}/revisions", json={"name": "Sent"})
+    for n in range(8):
+        _save(client, doc, f"v{n}")
+    rows = client.get(f"/documents/{doc['id']}/revisions").json()
+    assert [row["name"] for row in rows].count("Sent") == 1
+    assert len([row for row in rows if not row["name"]]) == 3
+
+
 # --- named versions (DOCUMENTS_PLAN 24 row 4, Brief 76) ----------------------
 
 

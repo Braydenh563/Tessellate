@@ -1130,7 +1130,8 @@ HELP_TOPICS: list[dict] = [
             "the version it replaced: Ctrl+Z or the toast's Undo returns the text "
             "you had. Rename, archive, a detached note or link and a dictionary "
             "word undo the same way. A stretch of "
-            "editing counts as one entry rather than one per autosave. The AI "
+            "editing is one entry, holding the text from before it, however many "
+            "autosaves follow; a save that cuts much of the text adds another. The AI "
             'panel has a separate "AI edits" log for reverting one specific '
             "suggestion the model made."
         ),
