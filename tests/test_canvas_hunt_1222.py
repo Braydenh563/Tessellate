@@ -166,3 +166,48 @@ def test_a_branch_brought_back_by_undo_keeps_its_place_among_its_siblings() -> N
     wbMapRestoreRows(rows).then(() => console.log(JSON.stringify(sent.map((d) => d.order))));
     """)
     assert got == [5, 2.5]
+
+
+def test_a_renamed_topic_that_grew_makes_room_in_the_renames_own_undo_step() -> None:
+    """A long name wrapped over the topics below it and hid them until the map was opened again."""
+    source = (JS / "whiteboard-map-record.js").read_text()
+    start = source.index("wbMapTidy.makeRoom = async function (node, step) {")
+    body = source[start : source.index("\n  };\n", start) + 5]
+    got = _node(f"""
+    const row = (id, y) => ({{ id, y, x: 0, parent_id: 1 }});
+    const live = row(2, 0), below = row(3, 60), saved = [];
+    const wbState = {{ objects: [live, below] }};
+    const step = {{ action: "move", kind: "object", id: 2, before: "old name" }};
+    const wbStacks = {{ depth: 0, undo: [step] }};
+    const wbIsMap = () => true, wbMapLaysOut = () => true, wbMapTidyBranchScope = () => null, renderWhiteboardNow = () => {{}};
+    const wbMapTidyOrigin = () => new Map([["a", {{ kind: "object", id: 2, item: live, x: 0, y: -50 }}], ["b", {{ kind: "object", id: 3, item: below, x: 0, y: 200 }}]]);
+    const wbApplyBulkMove = (origin) => {{ for (const e of origin.values()) e.item.y = e.y; }};
+    const wbSaveBulkMove = async (origin) => saved.push(...[...origin.values()].map((e) => e.id));
+    const WB_KIND_INFO = {{ object: {{ payload: (o) => o.y }} }};
+    const wbPushUndo = (e) => wbStacks.undo.push(e), wbSaveObject = () => {{}}, wbMapTidy = {{}};
+    {body}
+    wbMapTidy.makeRoom(live, step).then(() => console.log(JSON.stringify([below.y, saved, wbStacks.undo.map((e) => e.entries.map((m) => [m.id, m.before]))])));
+    """)
+    assert got == [200, [2, 3], [[[3, 60], [2, "old name"]]]]
+
+
+def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
+    """And never while a press is down, or the topic being pressed would move from under it."""
+    source = (JS / "whiteboard-map-node.js").read_text()
+    start = source.index("wbBuildMapNode.rename = function (text, live, edited) {")
+    body = source[start : source.index("\n};\n", start) + 4]
+    got = _node(f"""
+    let pressed = false, asked = 0, release = null;
+    const wbBuildMapNode = {{}}, text = {{}}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
+    const wbMapInlineText = (el, words) => {{ el.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}};
+    const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn) => fn() }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
+    const document = {{ querySelector: () => (pressed ? {{}} : null) }}, window = {{ addEventListener: (_name, fn) => {{ release = fn; }} }};
+    {body}
+    const live = {{ id: 2, data: {{ content: "Short" }} }};
+    wbBuildMapNode.rename(text, live, "Other"); out.push(asked);
+    wbBuildMapNode.rename(text, live, "A name long enough to wrap"); out.push(asked, wbMapNodeSizeCache.size);
+    pressed = true; wbBuildMapNode.rename(text, live, "Short"); out.push(asked);
+    release(); out.push(asked, live.data.content);
+    console.log(JSON.stringify(out));
+    """)
+    assert got == [0, 1, 0, 1, 2, "Short"]

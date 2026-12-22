@@ -766,6 +766,34 @@
     return origin.size;
   });
 
+  //: **A topic whose new name changed its height** has its lines drawn to its
+  //: new middle and, in a layout, its branch laid out again: a pasted sentence
+  //: wrapped to eight lines over the topics below it and hid them until a
+  //: reopen. Part of `step`, the rename's own Undo step, while that is still
+  //: the last one; inside a recorded gesture the recorder keeps the moves.
+  wbMapTidy.makeRoom = async function (node, step) {
+    const live = (wbState.objects || []).find((o) => o.id === node.id);
+    if (!live || !wbIsMap()) return;
+    const origin = wbMapLaysOut() ? wbMapTidyOrigin(wbMapTidyBranchScope(live.parent_id ?? null)) : new Map();
+    const moves = [...origin.values()].map(({ kind, id, item }) => ({ action: "move", kind, id, before: WB_KIND_INFO[kind].payload(item) }));
+    if (origin.size) wbApplyBulkMove(origin, 0, 0);
+    renderWhiteboardNow();
+    if (!origin.size) return;
+    if (wbStacks.depth === 0) {
+      const undo = wbStacks.undo;
+      if (step && undo[undo.length - 1] === step) {
+        //: The step already holds this topic as it was; the others go first.
+        undo[undo.length - 1] = { action: "batch", entries: [...moves.filter((m) => m.id !== live.id), ...(step.entries || [step])] };
+      } else wbPushUndo({ action: "batch", entries: moves });
+    }
+    for (const [key, { item }] of [...origin]) {
+      if (!item._creating) continue;
+      origin.delete(key);
+      wbSaveObject(item);
+    }
+    if (origin.size) await wbSaveBulkMove(origin);
+  };
+
   //: The moves a tidy would make, as a bulk-move origin, touching nothing
   //: (`wbMapTidy` applies, paints and saves them; the optimistic add applies
   //: them and leaves the paint to its one render).

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32617, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32619, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -12572,18 +12572,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbBuildMapNode` | frontend/js/whiteboard-map-node.js:85 |
-| `wbColourChannels` | frontend/js/whiteboard-map-node.js:284 |
-| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:331 |
-| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:320 |
+| `wbColourChannels` | frontend/js/whiteboard-map-node.js:301 |
+| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:348 |
+| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:337 |
 | `wbMapInlineText` | frontend/js/whiteboard-map-node.js:4 |
 | `wbMapLiveDatum` | frontend/js/whiteboard-map-node.js:71 |
-| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:520 |
-| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:498 |
-| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:525 |
-| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:460 |
-| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:352 |
-| `wbReadableInk` | frontend/js/whiteboard-map-node.js:341 |
-| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:300 |
+| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:537 |
+| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:515 |
+| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:542 |
+| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:477 |
+| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:369 |
+| `wbReadableInk` | frontend/js/whiteboard-map-node.js:358 |
+| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:317 |
 
 ### frontend/js/whiteboard-map-notes.js (13)
 
@@ -12637,7 +12637,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:814 |
+| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:842 |
 | `wbMapAddChild` | frontend/js/whiteboard-map-record.js:352 |
 | `wbMapAddReference` | frontend/js/whiteboard-map-record.js:588 |
 | `wbMapAddRootAt` | frontend/js/whiteboard-map-record.js:554 |
@@ -12646,7 +12646,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapClearEveryTopicNow` | frontend/js/whiteboard-map-record.js:68 |
 | `wbMapClearToOneTopic` | frontend/js/whiteboard-map-record.js:694 |
 | `wbMapClearToOneTopicNow` | frontend/js/whiteboard-map-record.js:698 |
-| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:870 |
+| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:898 |
 | `wbMapDuplicateTopic` | frontend/js/whiteboard-map-record.js:617 |
 | `wbMapExpandAll` | frontend/js/whiteboard-map-record.js:191 |
 | `wbMapFoldToLevel` | frontend/js/whiteboard-map-record.js:212 |
@@ -12654,25 +12654,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapInsertBetween` | frontend/js/whiteboard-map-record.js:301 |
 | `wbMapMoveAmongSiblings` | frontend/js/whiteboard-map-record.js:100 |
 | `wbMapOutdent` | frontend/js/whiteboard-map-record.js:646 |
-| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:943 |
-| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:947 |
-| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1081 |
-| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1085 |
-| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1115 |
-| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1121 |
+| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:971 |
+| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:975 |
+| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1109 |
+| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1113 |
+| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1143 |
+| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1149 |
 | `wbMapSetNumbered` | frontend/js/whiteboard-map-record.js:163 |
 | `wbMapSetNumberedNow` | frontend/js/whiteboard-map-record.js:167 |
 | `wbMapSetTheme` | frontend/js/whiteboard-map-record.js:19 |
 | `wbMapSetThemeNow` | frontend/js/whiteboard-map-record.js:23 |
-| `wbMapSever` | frontend/js/whiteboard-map-record.js:997 |
-| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1001 |
+| `wbMapSever` | frontend/js/whiteboard-map-record.js:1025 |
+| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1029 |
 | `wbMapSortChildren` | frontend/js/whiteboard-map-record.js:140 |
-| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:823 |
+| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:851 |
 | `wbMapTidy` | frontend/js/whiteboard-map-record.js:738 |
-| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:842 |
-| `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:772 |
+| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:870 |
+| `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:800 |
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:721 |
-| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1035 |
+| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1063 |
 
 ### frontend/js/whiteboard-map-stamps.js (38)
 
@@ -40088,7 +40088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32617)
+## Tests (32619)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40548,7 +40548,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_calc_widget_436.py | 12 |
 | tests/test_calculator_equations.py | 10 |
 | tests/test_callout_chip_note_box_1206.py | 2 |
-| tests/test_canvas_hunt_1222.py | 10 |
+| tests/test_canvas_hunt_1222.py | 12 |
 | tests/test_cap_cut_sentence_l953.py | 5 |
 | tests/test_capability_chips_l468.py | 1 |
 | tests/test_capability_model_facts_l790.py | 1 |
