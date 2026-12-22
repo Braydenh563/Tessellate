@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10565, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16612, test files 5045, tests 33379, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16612, test files 5045, tests 33379, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10565)
+## Frontend functions (10566)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -510,58 +510,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `updateDraftCount` | frontend/js/chat-agent.js:870 |
 | `userMarkSeed` | frontend/js/chat-agent.js:259 |
 
-### frontend/js/chat-attach.js (48)
+### frontend/js/chat-attach.js (47)
 
 | Name | File:line |
 |---|---|
-| `attachBoardToChat` | frontend/js/chat-attach.js:259 |
-| `attachChatFiles` | frontend/js/chat-attach.js:173 |
-| `attachDocumentToChat` | frontend/js/chat-attach.js:305 |
-| `attachImageFiles` | frontend/js/chat-attach.js:120 |
-| `attachLibraryFile` | frontend/js/chat-attach.js:215 |
-| `attachedNotes` | frontend/js/chat-attach.js:387 |
-| `chatDeleteUndo` | frontend/js/chat-attach.js:1097 |
-| `chatDockMoreOpen` | frontend/js/chat-attach.js:851 |
-| `chatLeaveHeld` | frontend/js/chat-attach.js:1002 |
-| `chatTidyTyped` | frontend/js/chat-attach.js:903 |
-| `chatWriteRecord` | frontend/js/chat-attach.js:1126 |
-| `clearSelectionAttachment` | frontend/js/chat-attach.js:358 |
-| `closeChatDockMore` | frontend/js/chat-attach.js:891 |
-| `closeExtractPreview` | frontend/js/chat-attach.js:63 |
-| `closeNotePicker` | frontend/js/chat-attach.js:835 |
-| `deleteCurrentChat` | frontend/js/chat-attach.js:1071 |
-| `exportChatMarkdown` | frontend/js/chat-attach.js:1131 |
-| `flattenNoteMarkdown` | frontend/js/chat-attach.js:416 |
-| `followupMatches` | frontend/js/chat-attach.js:945 |
-| `newChatConversation` | frontend/js/chat-attach.js:1014 |
-| `noteIdOf` | frontend/js/chat-attach.js:24 |
-| `noteLabel` | frontend/js/chat-attach.js:393 |
-| `noteNamePlain` | frontend/js/chat-attach.js:455 |
-| `notePickerColumns` | frontend/js/chat-attach.js:695 |
-| `notePickerEmpty` | frontend/js/chat-attach.js:659 |
-| `notePickerFacts` | frontend/js/chat-attach.js:504 |
-| `notePickerKeydown` | frontend/js/chat-attach.js:709 |
-| `notePickerOpen` | frontend/js/chat-attach.js:845 |
-| `notePickerPage` | frontend/js/chat-attach.js:676 |
-| `notePickerRoving` | frontend/js/chat-attach.js:685 |
-| `notePickerShape` | frontend/js/chat-attach.js:514 |
-| `notePickerUsedIn` | frontend/js/chat-attach.js:496 |
-| `openChatDockMore` | frontend/js/chat-attach.js:864 |
-| `openExtractPreview` | frontend/js/chat-attach.js:29 |
-| `openNotePicker` | frontend/js/chat-attach.js:797 |
-| `plainText` | frontend/js/chat-attach.js:435 |
-| `promptTitle` | frontend/js/chat-attach.js:1115 |
-| `releaseChatComposer` | frontend/js/chat-attach.js:963 |
-| `renderAttachments` | frontend/js/chat-attach.js:461 |
-| `renderBoardAttachments` | frontend/js/chat-attach.js:272 |
-| `renderDocumentAttachments` | frontend/js/chat-attach.js:318 |
-| `renderFileAttachments` | frontend/js/chat-attach.js:224 |
-| `renderImageAttachments` | frontend/js/chat-attach.js:88 |
-| `renderSelectionAttachment` | frontend/js/chat-attach.js:363 |
-| `sendChatMessage` | frontend/js/chat-attach.js:911 |
-| `setActiveChoice` | frontend/js/chat-attach.js:441 |
-| `setNotePickerSource` | frontend/js/chat-attach.js:770 |
-| `syncChatPrivate` | frontend/js/chat-attach.js:1009 |
+| `attachBoardToChat` | frontend/js/chat-attach.js:252 |
+| `attachChatFiles` | frontend/js/chat-attach.js:166 |
+| `attachDocumentToChat` | frontend/js/chat-attach.js:298 |
+| `attachImageFiles` | frontend/js/chat-attach.js:113 |
+| `attachLibraryFile` | frontend/js/chat-attach.js:208 |
+| `attachedNotes` | frontend/js/chat-attach.js:380 |
+| `chatDeleteUndo` | frontend/js/chat-attach.js:1090 |
+| `chatDockMoreOpen` | frontend/js/chat-attach.js:844 |
+| `chatLeaveHeld` | frontend/js/chat-attach.js:995 |
+| `chatTidyTyped` | frontend/js/chat-attach.js:896 |
+| `chatWriteRecord` | frontend/js/chat-attach.js:1119 |
+| `clearSelectionAttachment` | frontend/js/chat-attach.js:351 |
+| `closeChatDockMore` | frontend/js/chat-attach.js:884 |
+| `closeExtractPreview` | frontend/js/chat-attach.js:56 |
+| `closeNotePicker` | frontend/js/chat-attach.js:828 |
+| `deleteCurrentChat` | frontend/js/chat-attach.js:1064 |
+| `exportChatMarkdown` | frontend/js/chat-attach.js:1124 |
+| `flattenNoteMarkdown` | frontend/js/chat-attach.js:409 |
+| `followupMatches` | frontend/js/chat-attach.js:938 |
+| `newChatConversation` | frontend/js/chat-attach.js:1007 |
+| `noteLabel` | frontend/js/chat-attach.js:386 |
+| `noteNamePlain` | frontend/js/chat-attach.js:448 |
+| `notePickerColumns` | frontend/js/chat-attach.js:688 |
+| `notePickerEmpty` | frontend/js/chat-attach.js:652 |
+| `notePickerFacts` | frontend/js/chat-attach.js:497 |
+| `notePickerKeydown` | frontend/js/chat-attach.js:702 |
+| `notePickerOpen` | frontend/js/chat-attach.js:838 |
+| `notePickerPage` | frontend/js/chat-attach.js:669 |
+| `notePickerRoving` | frontend/js/chat-attach.js:678 |
+| `notePickerShape` | frontend/js/chat-attach.js:507 |
+| `notePickerUsedIn` | frontend/js/chat-attach.js:489 |
+| `openChatDockMore` | frontend/js/chat-attach.js:857 |
+| `openExtractPreview` | frontend/js/chat-attach.js:22 |
+| `openNotePicker` | frontend/js/chat-attach.js:790 |
+| `plainText` | frontend/js/chat-attach.js:428 |
+| `promptTitle` | frontend/js/chat-attach.js:1108 |
+| `releaseChatComposer` | frontend/js/chat-attach.js:956 |
+| `renderAttachments` | frontend/js/chat-attach.js:454 |
+| `renderBoardAttachments` | frontend/js/chat-attach.js:265 |
+| `renderDocumentAttachments` | frontend/js/chat-attach.js:311 |
+| `renderFileAttachments` | frontend/js/chat-attach.js:217 |
+| `renderImageAttachments` | frontend/js/chat-attach.js:81 |
+| `renderSelectionAttachment` | frontend/js/chat-attach.js:356 |
+| `sendChatMessage` | frontend/js/chat-attach.js:904 |
+| `setActiveChoice` | frontend/js/chat-attach.js:434 |
+| `setNotePickerSource` | frontend/js/chat-attach.js:763 |
+| `syncChatPrivate` | frontend/js/chat-attach.js:1002 |
 
 ### frontend/js/sidebar-resize.js (20)
 
@@ -7118,26 +7117,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeGraphLinkPeek` | frontend/js/graph-popup.js:248 |
-| `graphLinkKind` | frontend/js/graph-popup.js:255 |
-| `graphNodeLabel` | frontend/js/graph-popup.js:355 |
+| `closeGraphLinkPeek` | frontend/js/graph-popup.js:247 |
+| `graphLinkKind` | frontend/js/graph-popup.js:254 |
+| `graphNodeLabel` | frontend/js/graph-popup.js:354 |
 | `graphPanToNode` | frontend/js/graph-popup.js:15 |
-| `graphPanelRoom` | frontend/js/graph-popup.js:573 |
-| `graphPopupCap` | frontend/js/graph-popup.js:724 |
-| `graphPopupMediaRefs` | frontend/js/graph-popup.js:492 |
+| `graphPanelRoom` | frontend/js/graph-popup.js:572 |
+| `graphPopupCap` | frontend/js/graph-popup.js:723 |
+| `graphPopupMediaRefs` | frontend/js/graph-popup.js:491 |
 | `graphPopupShows` | frontend/js/graph-popup.js:108 |
-| `graphRemoveLink` | frontend/js/graph-popup.js:213 |
+| `graphRemoveLink` | frontend/js/graph-popup.js:212 |
 | `graphSearchClear` | frontend/js/graph-popup.js:44 |
 | `graphSearchGo` | frontend/js/graph-popup.js:24 |
 | `graphSearchKey` | frontend/js/graph-popup.js:54 |
 | `graphSearchStepIndex` | frontend/js/graph-popup.js:9 |
-| `openGraphLinkPanel` | frontend/js/graph-popup.js:370 |
-| `openGraphLinkPeek` | frontend/js/graph-popup.js:263 |
+| `openGraphLinkPanel` | frontend/js/graph-popup.js:369 |
+| `openGraphLinkPeek` | frontend/js/graph-popup.js:262 |
 | `openGraphPopup` | frontend/js/graph-popup.js:112 |
 | `renderGraphPopupHeader` | frontend/js/graph-popup.js:71 |
-| `renderGraphPopupMedia` | frontend/js/graph-popup.js:513 |
-| `syncGraphPopupSave` | frontend/js/graph-popup.js:202 |
-| `watchGraphPopupSize` | frontend/js/graph-popup.js:699 |
+| `renderGraphPopupMedia` | frontend/js/graph-popup.js:512 |
+| `syncGraphPopupSave` | frontend/js/graph-popup.js:201 |
+| `watchGraphPopupSize` | frontend/js/graph-popup.js:698 |
 
 ### frontend/js/graph-render.js (21)
 
@@ -9673,19 +9672,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncFinderStar` | frontend/js/search.js:667 |
 | `wireFinder` | frontend/js/search.js:677 |
 
-### frontend/js/selection-popup.js (9)
+### frontend/js/selection-popup.js (11)
 
 | Name | File:line |
 |---|---|
-| `appendSelectionToNote` | frontend/js/selection-popup.js:322 |
-| `clampSelectionMenu` | frontend/js/selection-popup.js:222 |
-| `clippingMarkdown` | frontend/js/selection-popup.js:261 |
-| `remindFromSelection` | frontend/js/selection-popup.js:189 |
-| `saveSelectionAsNote` | frontend/js/selection-popup.js:271 |
-| `selectionMenuItems` | frontend/js/selection-popup.js:10 |
-| `selectionNoteId` | frontend/js/selection-popup.js:5 |
-| `showSelectionPopupAt` | frontend/js/selection-popup.js:112 |
-| `wrapFieldSelection` | frontend/js/selection-popup.js:211 |
+| `appendSelectionToNote` | frontend/js/selection-popup.js:338 |
+| `clampSelectionMenu` | frontend/js/selection-popup.js:230 |
+| `clippingMarkdown` | frontend/js/selection-popup.js:269 |
+| `mayTakeWordsFrom` | frontend/js/selection-popup.js:332 |
+| `noteIdOf` | frontend/js/selection-popup.js:5 |
+| `remindFromSelection` | frontend/js/selection-popup.js:197 |
+| `saveSelectionAsNote` | frontend/js/selection-popup.js:279 |
+| `selectionMenuItems` | frontend/js/selection-popup.js:18 |
+| `selectionNoteId` | frontend/js/selection-popup.js:13 |
+| `showSelectionPopupAt` | frontend/js/selection-popup.js:120 |
+| `wrapFieldSelection` | frontend/js/selection-popup.js:219 |
 
 ### frontend/js/semantic-notice.js (4)
 

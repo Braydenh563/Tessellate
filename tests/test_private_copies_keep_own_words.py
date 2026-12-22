@@ -263,7 +263,7 @@ def test_each_caller_says_which_note_the_words_came_from(sends):
         "card.dataset.noteId = item.id",
         "li.dataset.noteId = row.id",
         "panel.dataset.noteId = source.noteId",
-        "dataset.noteId = noteIdOf(lb.opener)",
+        "openedFrom: lb.opener",
         "return noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));",
     ],
 )

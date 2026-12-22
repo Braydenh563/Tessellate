@@ -1,5 +1,13 @@
 // selection-popup.js: the selected-text popup menu, built when a selection first asks for it (boot gzip budget; a stand-in in app.js loads it).
 
+//: The note an element is showing, from the closest thing that says so: a list row, a dashboard card, or
+//: anything marked `data-note-id` (board card, popup, Library card, timeline row, citation, lightbox).
+function noteIdOf(el) {
+  el = el?.closest?.(".lightbox")?.openedFrom ?? el; // the viewer answers for what opened it
+  const at = el?.closest?.('[data-note-id], [data-obj^="note:"], #entry-list li[data-id], .note-page-list li[data-id]');
+  return at ? Number(at.dataset.noteId || at.dataset.obj?.slice(5) || at.dataset.id) || null : null;
+}
+
 //: The note a selection was made in (`noteIdOf`), so what is made from it can say where it came from. null
 //: elsewhere (a document, a chat answer), where it stands alone.
 function selectionNoteId() {
@@ -319,14 +327,18 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
 // Attach picker is the composer's). `jump` is for the writing desk's "Insert
 // into a note": `flashEntry` would walk off its half-written draft, so the
 // trip is offered (`toastAction`) instead.
+//: A private note's words into a readable note is the person's call, asked, never done quietly. A source
+//: that cannot be read is taken as private.
+async function mayTakeWordsFrom(from, target) {
+  if (!from || target.is_private) return true;
+  if (!(await apiJson(`/entries/${from}`).then((n) => n.is_private, () => true))) return true;
+  return confirmDialog("These words come from a private note, and that note is readable. Add them to it anyway?");
+}
+
 async function appendSelectionToNote(text, { jump = true, message = null, what = "the selected text", from = null } = {}) {
   const entry = await pickEntryDialog(message || "Add the selected text to which note?");
   if (!entry) return;
-  //: A private note's words into a readable note is the person's call, asked, never done quietly. A source
-  //: that cannot be read is taken as private.
-  if (from && !entry.is_private && (await apiJson(`/entries/${from}`).then((n) => n.is_private, () => true))) {
-    if (!(await confirmDialog("These words come from a private note, and that note is readable. Add them to it anyway?"))) return;
-  }
+  if (!(await mayTakeWordsFrom(from, entry))) return;
   const before = entry.content;
   const after = `${before.trimEnd()}\n\n${text}`;
   try {

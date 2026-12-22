@@ -19,13 +19,6 @@
 // keep/drop), not those.
 let extractProposal = null;
 
-//: The note an element is showing, from the closest thing that says so: a list row, a dashboard card, or
-//: anything marked `data-note-id` (board card, popup, Library card, timeline row, citation, lightbox).
-function noteIdOf(el) {
-  const at = el?.closest?.('[data-note-id], [data-obj^="note:"], #entry-list li[data-id], .note-page-list li[data-id]');
-  return at ? Number(at.dataset.noteId || at.dataset.obj?.slice(5) || at.dataset.id) || null : null;
-}
-
 async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId = null } = {}) {
   const trimmed = (text || "").trim();
   if (!trimmed) {
