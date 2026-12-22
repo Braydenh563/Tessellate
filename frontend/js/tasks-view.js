@@ -431,8 +431,10 @@
     let text = field.value.trim();
     let due = null;
     const slots = await quickAddSlots(field).catch(() => null);
-    if (slots?.date) {
-      const when = new Date(`${slots.date}T${slots.time || "09:00"}`);
+    //: "every friday" says a repeat and no day of its own: `first` is the day it starts, so the repeat is kept (L-general-2907).
+    const day = slots?.date || slots?.first;
+    if (day) {
+      const when = new Date(`${day}T${slots.time || "09:00"}`);
       //: "today" with no hour, typed after nine: an hour from now, not a time gone by (the server refused it and the task had no due time).
       if (!slots.time && when < Date.now() && when.toDateString() === new Date().toDateString()) when.setTime(Math.min(Date.now() + 3600000, new Date(when).setHours(23, 59)));
       if (!Number.isNaN(when.getTime())) due = when;
@@ -483,7 +485,7 @@
           typed = !!mark;
         });
         form.append(level);
-        //: Date and time are all a task keeps from the words: the priority has its own picker here, and a task has no repeat.
+        //: The add chips offer a date and a time: the priority has its own picker here, and a repeat is only what the words say.
         quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] });
       },
     });
