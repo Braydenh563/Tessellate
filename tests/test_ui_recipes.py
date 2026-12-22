@@ -9835,8 +9835,7 @@ def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
     css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
     assert "grid-template-columns: 22rem minmax(0, 72rem);" in css
     assert "@media (max-width: 1099.98px) {\n  #tab-reminders > #reminder-compose {\n    display: none;" in css
-    app = app_js_text()
-    assert 'reminders: ["/css/reminders-lazy.css"]' in app
+    assert 'LAZY_MODULES.reminders = ["/css/reminders-lazy.css"];' in frontend_text("lazy-entries.js")
     form = frontend_text("reminder-edit.js")
     assert "function editField(" in form and ".style." not in form[form.index("function reminderEditForm(") :]
     rows = frontend_text("shell-reminders.js")

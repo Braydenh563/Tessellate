@@ -12,6 +12,13 @@ LAZY = re.sub(r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "library-lazy.css")
 HTML = (ROOT / "frontend" / "surfaces" / "documents.html").read_text(encoding="utf-8")
 
 
+def _hidden_in_read(control: str) -> bool:
+    """The control is one of the selectors of a rule that draws nothing while a document is read."""
+    rules = re.findall(r"([^{}]+)\{\s*display: none;\s*\}", LAZY)
+    lines = [line.strip() for rule in rules for line in rule.split(",\n")]
+    return any(line.startswith("#tab-documents:has(#doc-panes.reading) ") and line.endswith(control) for line in lines)
+
+
 def _js(name: str) -> str:
     return (JS / name).read_text(encoding="utf-8")
 
@@ -44,8 +51,9 @@ def test_the_editing_views_are_in_the_menu_only_where_the_edit_menu_is_not():
 
 
 def test_read_mode_offers_no_control_that_only_an_open_editor_can_use():
-    rule = re.search(r"#tab-documents:has\(#doc-panes\.reading\) :is\(([^{]*)\) \{\s*display: none", LAZY)
-    assert rule and "#doc-format-show" in rule.group(1) and "#doc-code-snippets-open" in rule.group(1)
+    #: One selector per line since the lists were written out (443c346e95): each control is still named.
+    for control in ("#doc-format-show", "#doc-format-toggle", "#doc-code-snippets-open", '[data-click-proxy="doc-code-snippets-open"]'):
+        assert _hidden_in_read(control), control
 
 
 def test_split_keeps_the_text_beside_its_preview_and_the_side_panel_at_the_edge():
@@ -142,8 +150,8 @@ def test_the_empty_outline_speaks_of_the_file_it_is_in():
 
 
 def test_read_has_no_formatting_strip_and_its_lists_start_where_the_editor_draws_them():
-    assert re.search(r"#tab-documents:has\(#doc-panes\.reading\) :is\([^{]*#doc-toolbar\) \{\s*display: none", LAZY)
-    assert re.search(r"#doc-preview > :is\(ul, ol\) \{\s*padding-inline-start: var\(--space-8\)", LAZY)
+    assert _hidden_in_read("#doc-toolbar")
+    assert re.search(r"#doc-preview > ul,\n#doc-preview > ol \{\s*padding-inline-start: var\(--space-8\)", LAZY)
 
 
 def test_the_open_tab_is_in_sight():
