@@ -367,6 +367,16 @@ def _webview2_runtime_missing() -> bool:
         return False
 
 
+def message_box(message: str) -> None:
+    """A native message box: for what has to be said before there is a window to say it in."""
+    try:
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(0, message, "Tessellate", 0x30)  # MB_ICONWARNING
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("could not show a message box: %s", exc)
+
+
 def _warn_webview2_missing() -> None:
     """A native message box, since the thing it is reporting is the absence
     of the only rendering surface this launcher has. `ShellExecuteW` opens
@@ -380,12 +390,7 @@ def _warn_webview2_missing() -> None:
         "Opening the Microsoft installer page now. Run the installer, then "
         "start Tessellate again."
     )
-    try:
-        import ctypes
-
-        ctypes.windll.user32.MessageBoxW(0, message, "Tessellate", 0x30)  # MB_ICONWARNING
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("could not show the WebView2 message box: %s", exc)
+    message_box(message)
     try:
         import ctypes
 
