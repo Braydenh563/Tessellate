@@ -64,8 +64,8 @@ async function switchTab(name) {
     // get back with.
     if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
   }
-  // The generative-art animation only needs to run while it's on screen.
-  if (name !== "dashboard") stopArt();
+  //: The constellation is not taken down here: it stops drawing by itself out of view (dash-art.js `sight`). Its
+  //: canvas was removed, and a return within the minute redraws nothing, so its waiting shimmer ran for good.
   // The Library's Images/Files sub-tab polls `/media` every six seconds
   // (library.js), and only another Library *sub-tab* stopped it: leaving the
   // Library itself left it fetching on every other tab until the person came

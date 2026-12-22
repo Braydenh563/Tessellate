@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: the Notebook constellation is still there when you come back to the tab; it was left on its loading shimmer for good.
 - Timeline: a row's category and tags start in a column near its title, where they stood 877px from it at the far edge.
 - Timeline: Tab lands on the first row in view; it went to the newest one and threw the list back to its top.
 - Timeline: the week strip is named Day pages, since its days open pages and do not move the list; its help says so.

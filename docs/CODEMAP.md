@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3109, CSS sections 558, backend routes 876, backend modules 16148, test files 4966, tests 32634, plan headings 683, app scripts 44, boot scripts 59, script files 670.
+Counts: frontend functions 10333, frontend ids 3109, CSS sections 558, backend routes 876, backend modules 16148, test files 4967, tests 32636, plan headings 683, app scripts 44, boot scripts 59, script files 670.
 
-## Frontend functions (10334)
+## Frontend functions (10333)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1368,23 +1368,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `withDisplayName` | frontend/js/dashboard.js:273 |
 | `withoutLeadingEmoji` | frontend/js/dashboard.js:1129 |
 
-### frontend/js/dashboard-widgets.js (13)
+### frontend/js/dashboard-widgets.js (12)
 
 | Name | File:line |
 |---|---|
 | `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:348 |
 | `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:404 |
-| `dashStatsButton` | frontend/js/dashboard-widgets.js:720 |
-| `dashStreak` | frontend/js/dashboard-widgets.js:708 |
+| `dashStatsButton` | frontend/js/dashboard-widgets.js:717 |
+| `dashStreak` | frontend/js/dashboard-widgets.js:705 |
 | `dashWidgetRow` | frontend/js/dashboard-widgets.js:466 |
 | `dashWidgetToggle` | frontend/js/dashboard-widgets.js:440 |
 | `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:578 |
 | `moveDashWidget` | frontend/js/dashboard-widgets.js:447 |
-| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:679 |
+| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:676 |
 | `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:607 |
 | `renderDashboard` | frontend/js/dashboard-widgets.js:42 |
-| `renderStreakWidget` | frontend/js/dashboard-widgets.js:726 |
-| `stopArt` | frontend/js/dashboard-widgets.js:676 |
+| `renderStreakWidget` | frontend/js/dashboard-widgets.js:723 |
 
 ### frontend/js/dashboard-cards.js (22)
 
@@ -40088,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32634)
+## Tests (32636)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41437,6 +41436,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_constellation_glide_686.py | 11 |
 | tests/test_constellation_modal_rest_1620.py | 2 |
 | tests/test_constellation_once_1110.py | 1 |
+| tests/test_constellation_return_1222.py | 2 |
 | tests/test_constellation_veil_584.py | 1 |
 | tests/test_contact_acts_1908.py | 6 |
 | tests/test_contacts_api_747.py | 22 |

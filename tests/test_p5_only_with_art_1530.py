@@ -26,7 +26,7 @@ def test_the_constellation_is_a_lazy_bundle_behind_a_stand_in():
     assert 'dashArt: ["/js/dash-art-still.js", "/js/dash-art.js"],' in entries  # the still canvas split out, L624
     assert 'dashArt: ["renderArtWidget"],' in entries
     art = frontend_text("dash-art.js")
-    assert "Object.assign(window, { renderArtWidget, dashArtStop: stopArt, dashArtRefresh: refreshArtForTheme });" in art
+    assert "Object.assign(window, { renderArtWidget, dashArtRefresh: refreshArtForTheme });" in art
 
 
 def test_p5_is_fetched_only_with_background_art_on():

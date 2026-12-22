@@ -671,11 +671,8 @@ function renderDashWidgetsList(filterText = "") {
 // --- Wave J: the notebook constellation ----------------------------------------------
 //: **Its code is dash-art.js, fetched with the widget** (INBOX 1530 d, audit 1031
 //: row 21): the sketch, its draw and p5's loader were boot bytes for one card.
-//: `renderArtWidget` is a stand-in (lazy-entries.js); these two do nothing
-//: until it has drawn, because nothing is on screen to stop or recolour.
-function stopArt() {
-  window.dashArtStop?.();
-}
+//: `renderArtWidget` is a stand-in (lazy-entries.js); this does nothing
+//: until it has drawn, because nothing is on screen to recolour.
 function refreshArtForTheme() {
   window.dashArtRefresh?.();
   //: The graph's canvas reads the theme's tokens once, so it is told here too.
