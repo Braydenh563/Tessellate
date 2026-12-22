@@ -36,5 +36,5 @@ def test_quick_presses_each_start_from_the_one_before():
 
 def test_a_layout_that_was_not_saved_says_so_and_goes_back():
     body = _fn(DASH, "async function saveDashLayout(")
-    assert "sent.catch((error) => void toast(`Could not save the layout: " in body
+    assert 'sent.catch((error) => void toast(voiceLine("failed", "save the layout", ' in body
     assert "prefsCache = saved || { ...prefsCache, dashboard_layout: before };" in body
