@@ -2070,7 +2070,7 @@
           <section data-fmt-help="boardpage" id="wb-fmt-help-boardpage">
             <h4>Page</h4>
             <p><b>Page view</b>: shows the page frames on the board.</p>
-            <p><b>Paper, Direction</b>: the page the frames draw and a PDF export starts from; a custom size is in millimetres.</p>
+            <p><b>Paper, Direction</b>: the page the frames draw and a PDF export starts from. <b>Size</b>, for a custom paper, is in millimetres.</p>
           </section>
           <section data-fmt-help="fill" id="wb-fmt-help-fill">
             <h4>Fill</h4>
@@ -2136,7 +2136,7 @@
           </section>
           <section data-fmt-help="style" id="wb-fmt-help-style">
             <h4>Style</h4>
-            <p><b>Style</b>: copy this item's look (Ctrl+Alt+C), paste it on another (Ctrl+Alt+V), or save it to the library; Ctrl+Alt+D makes it the default style for new shapes, connectors, text boxes, pen and highlighter strokes on this board.</p>
+            <p><b>Copy or save</b>: copy this item's look (Ctrl+Alt+C), paste it on another (Ctrl+Alt+V), or save it to the library; Ctrl+Alt+D makes it the default style for new shapes, connectors, text boxes, pen and highlighter strokes on this board.</p>
           </section>
           <section data-fmt-help="font" id="wb-fmt-help-font">
             <h4>Font</h4>
@@ -2157,7 +2157,7 @@
           </section>
           <section data-fmt-help="shapelabel" id="wb-fmt-help-shapelabel">
             <h4>Label</h4>
-            <p><b>Background, Outline</b>: a box behind the words; the tick turns it on or off.</p>
+            <p><b>Background, Outline</b>: a box behind the words; the switch turns it on or off.</p>
             <p><b>Position</b>: inside the shape, or above, below, left or right of it.</p>
             <p><b>Width</b>: where the words wrap, in pixels; empty follows the shape.</p>
             <p><b>Wrap words</b>: off keeps each line whole until you break it yourself.</p>
@@ -2178,7 +2178,7 @@
             <p><b>Aspect</b>: sets the height from the width to a common ratio.</p>
             <p><b>Angle</b>: turns it about its centre, in degrees.</p>
             <p><b>Flip</b>: mirrors it left to right or top to bottom. A picture flips its pixels, a sticky note turns its folded corner (the words stay readable), and a frame mirrors what it holds about its middle.</p>
-            <p><b>Connection points</b> (one shape): the points a connector can join. Pick one to hold it on the outline when the shape is resized, or nudge it by pixels; add one by pressing the outline, or remove the chosen one. Each change is one Undo step, and draw.io files keep them.</p>
+            <p><b>Connection points</b> (one shape): where a connector can join. <b>Point</b> picks one and can hold it on the outline when the shape is resized; <b>Edit</b> adds one by pressing the outline, or removes the chosen one; <b>Nudge</b> moves it by pixels. Each change is one Undo step, and draw.io files keep them.</p>
           </section>
           <section data-fmt-help="order" id="wb-fmt-help-order">
             <h4>Order and align</h4>
@@ -2335,7 +2335,7 @@
             <label class="wb-fmt-row" data-fmt="arrowhead" data-unit="px"><span class="wb-fmt-label">Arrow head</span><input type="number" id="wb-fmt-arrowhead" min="2" max="400" step="1" placeholder="Auto" aria-label="Arrow head width" title="Arrowhead width" aria-description="How wide the head of a block or flex arrow is; empty sizes it from the line width"></label>
             <details class="settings-fold wb-fmt-more">
               <summary>More<span class="visually-hidden"> connector settings</span></summary>
-              <div class="wb-fmt-row" data-fmt="gaps" data-unit="px" role="group" aria-label="Gaps at the ends"><span class="wb-fmt-label">Gaps</span><span class="wb-fmt-quad"><label class="wb-fmt-num wb-fmt-num-word"><span class="wb-fmt-letter" aria-hidden="true">Start</span><input type="number" id="wb-fmt-gapstart" min="0" max="60" step="1" aria-label="Gap at the start" title="Gap at the start" aria-description="Stop this far short of the shape at the start; 0 touches it"></label><label class="wb-fmt-num wb-fmt-num-word"><span class="wb-fmt-letter" aria-hidden="true">End</span><input type="number" id="wb-fmt-gapend" min="0" max="60" step="1" aria-label="Gap at the end" title="Gap at the end" aria-description="Stop this far short of the shape at the end; 0 touches it"></label></span></div>
+              <div class="wb-fmt-row" data-fmt="gaps" data-unit="px" role="group" aria-label="Gaps at the ends"><span class="wb-fmt-label">Gaps</span><span class="wb-fmt-quad"><label class="wb-fmt-num wb-fmt-num-word" data-fmt="gapstart"><span class="wb-fmt-letter" aria-hidden="true">Start</span><input type="number" id="wb-fmt-gapstart" min="0" max="60" step="1" aria-label="Gap at the start" title="Gap at the start" aria-description="Stop this far short of the shape at the start; 0 touches it"></label><label class="wb-fmt-num wb-fmt-num-word" data-fmt="gapend"><span class="wb-fmt-letter" aria-hidden="true">End</span><input type="number" id="wb-fmt-gapend" min="0" max="60" step="1" aria-label="Gap at the end" title="Gap at the end" aria-description="Stop this far short of the shape at the end; 0 touches it"></label></span></div>
               <label class="wb-fmt-row" data-fmt="waypoints"><span class="wb-fmt-label">Bend points</span><input type="text" id="wb-fmt-waypoints" maxlength="600" placeholder="None" aria-label="Bend points as x, y pairs" title="Line bends" aria-description="The line's bends in board units, one x, y pair each, separated by semicolons; empty clears them"></label>
             </details>
           </div>

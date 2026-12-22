@@ -115,7 +115,6 @@
   //: PaintZ's fill toggle), its line's and its words', and where a connector's labels sit. The number beside
   //: the slider says it (value-field.js makes it a field to type in), and an opacity has the five presets.
   const WB_FMT_SLIDERS = { alpha: "alpha", fillalpha: "fillalpha", strokealpha: "strokealpha", inkalpha: "text", "label-t": "label-t", "label2-t": "label2-t" };
-  const WB_FMT_PRESETS = [0, 25, 50, 75, 100];
 
   function wbFmtShowSlider(name, isMixed, value) {
     const slider = document.getElementById(`wb-fmt-${name}`);
@@ -123,30 +122,6 @@
     if (slider && document.activeElement !== slider) slider.value = value;
     if (out) out.textContent = isMixed ? "Mixed" : `${value}%`;
     slider?.vfRefresh?.();
-  }
-
-  //: The presets are one menu behind a chevron at the end of the slider's line, where five buttons took a second line.
-  function wbFmtPresetMenu(host) {
-    const slider = document.getElementById(`wb-fmt-${host.dataset.alphaFor}`);
-    const word = slider.getAttribute("aria-label");
-    const menu = kebabMenu(
-      WB_FMT_PRESETS.filter((pct) => pct >= Number(slider.min)).map((pct) => ({
-        label: `${pct}%`,
-        run: () => {
-          slider.value = String(pct);
-          for (const type of ["input", "change"]) slider.dispatchEvent(new Event(type, { bubbles: true }));
-        },
-      })),
-      `${word}: choose`
-    );
-    menu.querySelector(":scope > .action-menu")?.classList.add("value-field-list");
-    const opener = menu.querySelector(":scope > button");
-    opener.title = "Choose a value";
-    const caret = document.createElement("i");
-    caret.className = "ph ph-caret-down";
-    caret.setAttribute("aria-hidden", "true");
-    opener.replaceChildren(caret);
-    host.replaceWith(menu);
   }
 
   function wbFmtCanRound(entry) {
@@ -1042,7 +1017,7 @@
     const panel = wbFormatPanel();
     if (!panel) return;
     wbFormatCommandButtons();
-    for (const host of panel.querySelectorAll("span[data-alpha-for]")) wbFmtPresetMenu(host);
+    for (const host of panel.querySelectorAll("span[data-alpha-for]")) wbFmtState.presetMenu(host);
     //: Capture phase: a drag's own handlers stop the event, and the read waits
     //: for the next frame, after they have moved the item.
     SURFACES.on("board", document, "pointermove", wbFormatLiveSoon, true);

@@ -5,6 +5,31 @@
   const kit = window.WbFormatKit;
   const { wbFmtApply, wbFmtEntries, wbFmtKind, wbFmtSketch, wbFmtState, wbFmtValue, wbFormatOpen, wbFormatSyncSoon } = kit;
 
+  //: The presets are one menu behind a chevron at the end of the slider's line, where five buttons took a second line.
+  const WB_FMT_PRESETS = [0, 25, 50, 75, 100];
+  wbFmtState.presetMenu = function wbFmtPresetMenu(host) {
+    const slider = document.getElementById(`wb-fmt-${host.dataset.alphaFor}`);
+    const word = slider.getAttribute("aria-label");
+    const menu = kebabMenu(
+      WB_FMT_PRESETS.filter((pct) => pct >= Number(slider.min)).map((pct) => ({
+        label: `${pct}%`,
+        run: () => {
+          slider.value = String(pct);
+          for (const type of ["input", "change"]) slider.dispatchEvent(new Event(type, { bubbles: true }));
+        },
+      })),
+      `${word}: choose`
+    );
+    menu.querySelector(":scope > .action-menu")?.classList.add("value-field-list");
+    const opener = menu.querySelector(":scope > button");
+    opener.title = "Choose a value";
+    const caret = document.createElement("i");
+    caret.className = "ph ph-caret-down";
+    caret.setAttribute("aria-hidden", "true");
+    opener.replaceChildren(caret);
+    host.replaceWith(menu);
+  };
+
   //: **Board style presets** (draw.io's Diagram style panel): with nothing selected, the Format panel's
   //: Style tab lists twelve colour schemes (fill, line, text); one press writes them across every shape,
   //: line, connector, sticky and text box on the board in one undo step. A shape with no fill stays

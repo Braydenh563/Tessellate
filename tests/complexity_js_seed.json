@@ -267,7 +267,7 @@
  "whiteboard-format-colour-menu.js::wbOpenColourMenu#0": 34,
  "whiteboard-format-table.js::wbTableReshape#0": 26,
  "whiteboard-format.js::wbFmtValue#0": 225,
- "whiteboard-format.js::wbFormatSync#0": 102,
+ "whiteboard-format.js::wbFormatSync#0": 91,
  "whiteboard-frames.js::wbFrameFit#0": 33,
  "whiteboard-gesture.js::wbCarryWaypoints#0": 26,
  "whiteboard-guides.js::axis#0": 27,
