@@ -57400,6 +57400,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-documents-3254** `documents` open, S: The editor's Ctrl+Shift+A opens the Agent and selects everything as well. From bug hunt 2026-12-22. Evidence: Ctrl+Shift+A with the caret in a document: the Agent opens and the whole text is selected, so the next key can replace it Built: false without Caps Lock (selection stays 3-3), true with it (0-36, nine chords); tests/test_caps_lock_chords_l3254.py
 - [x] **L-general-3233** `general` open, S: A note that holds a command's words stands above the command in the palette. From bug hunt 2026-12-22. Evidence: write a note with a command's name in it, Ctrl+K, type the command's name: the note is first and Enter opens it Built: tests/test_palette_command_leads_l3233.py
 - [x] **L-general-3231** `general` open, S: Two changes to the skills list within 2.5 seconds are one undo. From bug hunt 2026-12-22. Evidence: Settings, Skills: delete one skill and duplicate another at once, Ctrl+Z undoes both; settings-data.js Built: tests/test_undo_apart_l3231.py
 - [x] **L-general-3232** `general` open, S: A 'could not save' toast stays after the save has gone through. From bug hunt 2026-12-22. Evidence: fail one save, let the retry succeed: the error toast is still up beside 'Saved' Built: tests/test_toast_outlives_cause_l3232.py

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 7 | 2 | 0 | 9 | 9 |
 | chat | 0 | 11 | 5 | 0 | 51 | 16 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
-| documents | 0 | 18 | 0 | 0 | 2 | 18 |
+| documents | 0 | 17 | 0 | 0 | 2 | 17 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 108 | 1 | 8 | 61 | 109 |
-| all | 0 | 167 | 8 | 10 | 233 | 175 |
+| all | 0 | 166 | 8 | 10 | 233 | 174 |
 
 ## Dispatch
 
@@ -90,7 +90,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-3251** `documents` open, S: Find in a rendered table marks a match only once it is the current one. From bug hunt 2026-12-22. Evidence: Ctrl+F for a word that is in a drawn table and in the text: the text's matches are lit, the table's are not
 - [ ] **L-documents-3252** `documents` open, S: Back to a document binned from its menu shows a not-found error. From bug hunt 2026-12-22. Evidence: open two documents, delete the second from its menu, press Back: an error toast instead of the next place
 - [ ] **L-documents-3253** `documents` open, M: Undoing a restore ends the undo: typing from before it cannot be undone. From bug hunt 2026-12-22. Evidence: type, restore a version from History, Ctrl+Z (the restore is undone), Ctrl+Z again: nothing, the typing before the restore stays
-- [ ] **L-documents-3254** `documents` open, S: The editor's Ctrl+Shift+A opens the Agent and selects everything as well. From bug hunt 2026-12-22. Evidence: Ctrl+Shift+A with the caret in a document: the Agent opens and the whole text is selected, so the next key can replace it
 - [ ] **L-documents-3255** `documents` open, M: Long documents: CodeMirror gives up measuring. From bug hunt 2026-12-22. Evidence: scroll a long document quickly: the console says 'Measure loop restarted more than 5 times'
 - [ ] **L-documents-2681** `documents` open, M: [medium] Code editor: Format does nothing for Python with Ruff installed. From audit b3 code 2026-12-22. Evidence: frontend/js/documents-code-format.js:616
 - [ ] **L-documents-2682** `documents` open, M: [low] Code run: a failed Python test should print both sides of the comparison. From audit b3 code 2026-12-22. Evidence: frontend/js/run-tests.js: a failed assert says only that it was false

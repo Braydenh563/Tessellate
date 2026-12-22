@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Shortcuts: with Caps Lock on, Ctrl+Shift and a letter does what it says; in a document Ctrl+Shift+A opened the Agent and selected everything, and Ctrl+Shift+S saved instead of striking through.
 - Command palette: typing a command's own name puts the command first, above a note that says the same words.
 - Settings: two quick changes to one list, such as deleting a skill and adding another, are two undos; a slider's ticks are still one.
 - Notices: "Couldn't save" goes as soon as the save goes through, and so do the lasting ones: a reading's corrections, a new device answered in Settings, other devices turned back on, the greeting, the clock and a map's pins.
