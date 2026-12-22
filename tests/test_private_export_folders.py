@@ -54,7 +54,7 @@ def _board_folder(client, ids, **extra):
 def test_the_boards_notes_folder_never_carries_a_private_note(client, two):
     """No board export writes one out (owner, 2026-12-22), so there is nothing to ask."""
     files = "".join(_board_folder(client, two).values())
-    assert WORDS not in files.replace(f"{WORDS} plain", "") and "plain note" in files
+    assert WORDS not in files and "plain note" in files
 
 
 def test_the_notebook_folder_names_and_marks_a_private_note(client, two):
