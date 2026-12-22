@@ -73,4 +73,4 @@ def test_back_to_top_waits_under_an_open_status_bar_panel() -> None:
 def test_a_topics_chosen_shadow_can_be_seen():
     """A panel's 40px blur vanished round a 44px topic in light; the effect somebody picked has to show."""
     rule = re.search(r'\.wb-map-node\[data-effect="shadow"\][^{]*\{(.*?)\n\}', (ROOT / "frontend/css/library-lazy.css").read_text(), re.S)
-    assert "box-shadow: 0 1px 3px" in rule.group(1)
+    assert "box-shadow: var(--wb-sticky-shadow);" in rule.group(1)
