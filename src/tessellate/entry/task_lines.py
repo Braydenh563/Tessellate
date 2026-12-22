@@ -171,8 +171,8 @@ def prioritise(text: str, line: int, words: str, level: str) -> str:
     return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{found.group(3)}] {said}")
 
 
-def remove(text: str, line: int, words: str) -> str:
-    """The task's line and the boxes indented under it; the rest of the note as it was."""
+def _span(text: str, line: int, words: str) -> tuple[int, int]:
+    """The task's first line and the last box indented under it."""
     number, found = _find(text, line, words)
     depth = _indent(found.group(1))
     last = number
@@ -181,6 +181,31 @@ def remove(text: str, line: int, words: str) -> str:
             if _indent(box.group(1)) <= depth:
                 break
             last = later
+    return number, last
+
+
+def remove(text: str, line: int, words: str) -> str:
+    """The task's line and the boxes indented under it; the rest of the note as it was."""
+    number, last = _span(text, line, words)
     lines = text.split("\n")
     del lines[number : last + 1]
     return "\n".join(lines)
+
+
+def block(text: str, line: int, words: str) -> list[str]:
+    """What `remove` takes out, as lines at the left edge: the task, its marks and what is under it."""
+    number, last = _span(text, line, words)
+    lines = text.split("\n")[number : last + 1]
+    lead = lines[0][: len(lines[0]) - len(lines[0].lstrip())]
+    return [each.removeprefix(lead) for each in lines]
+
+
+def add_block(text: str, lines: list[str]) -> str:
+    """`block`'s lines put where `add` puts a new top-level task."""
+    into = (text or "").split("\n")
+    boxes = list(_boxes(text))
+    if not boxes:
+        return (text or "").rstrip("\n") + "\n\n" + "\n".join(lines)
+    at = boxes[-1][0] + 1
+    into[at:at] = lines
+    return "\n".join(into)

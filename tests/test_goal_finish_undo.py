@@ -58,11 +58,15 @@ def test_a_copy_through_the_api_is_open_with_steps_unticked(client):
     assert copy["id"] in [g["id"] for g in client.get("/goals?state=open").json()["goals"]]
 
 
-def test_use_again_returns_show_through_its_own_change_handler():
-    """There is no "open" option in Show (All, Goals, Lists, Finished); `value = "open"` left it blank."""
-    body = _body("useAgain")
-    assert 'show.value = "open"' not in body.replace('`value = "open"`', '')
-    assert 'show.value = ""' in body and 'new Event("change"' in body
+def test_what_was_just_made_is_never_behind_the_show_filter():
+    """There is no "open" option in Show (All, Goals, Lists, Finished); `value = "open"` left it blank.
+    Use again, New goal and New list share the step (hunt-daily 1222: a goal made in Finished was not shown)."""
+    start = GOALS.index("function showKind(")
+    body = GOALS[start:GOALS.index("\n  }\n", start)]
+    assert '$("goals-show").value = goalsView.kind = ""' in body and 'goalsView.state = "open"' in body
+    assert '.value = "open"' not in body
+    assert "showKind(goal.kind, goal.term)" in _body("useAgain") and "showKind(kind)" in _body("makeOne")
+    assert 'showKind("goal", made.term)' in GOALS
 
 
 def test_a_prompt_dialog_leaves_enter_and_escape_in_the_date_panel_alone():

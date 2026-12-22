@@ -610,6 +610,12 @@ def loaded_user_now() -> datetime:
     return user_now(deps.peek_config() if deps else None)
 
 
+def loaded_users_clock(stored: datetime) -> datetime:
+    """A stored moment (UTC, naive or not) on the same clock as `loaded_user_now`."""
+    deps = sys.modules.get("tessellate.core.deps")
+    return on_users_clock(deps.peek_config() if deps else None, stored if stored.tzinfo else stored.replace(tzinfo=timezone.utc))
+
+
 def user_now(config: "ConfigManager | None") -> datetime:
     """Right now, on the user's own clock.
 

@@ -173,7 +173,7 @@ def _quiet(session: Session, now: datetime) -> list[dict]:
     ).all()
     lines = []
     for name, count, last in rows:
-        days = (_naive(now).date() - _naive(last).date()).days
+        days = (due_summary.wall(now, now).date() - due_summary.wall(last, now).date()).days
         if days < QUIET_DAYS:
             continue
         lines.append({"part": "quiet", "kind": "count", "counts": [days, count], "category": name, "links": [name, realise.count_noun(days, "day"), f"{count} notes"],
@@ -238,4 +238,5 @@ def _empty(session: Session, now: datetime) -> str:
     ).first()
     if row is None:
         return "Nothing is due and nothing changed since yesterday."
-    return f"Nothing is due today. Next up: {_cut(row.text)}, {row.due_at:%A} {row.due_at.day} {row.due_at:%B}."
+    day = due_summary.wall(row.due_at, now)
+    return f"Nothing is due today. Next up: {_cut(row.text)}, {day:%A} {day.day} {day:%B}."

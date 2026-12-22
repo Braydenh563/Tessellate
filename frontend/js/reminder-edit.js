@@ -19,9 +19,15 @@
     return select;
   }
 
+  //: The open forms by reminder, dropped on Save and Cancel: a list drawn again (a filter, a search, a reminder come due)
+  //: or Edit pressed on another row gives the form back with the words typed in it.
+  const forms = new Map();
+
   function reminderEditForm(reminder) {
+    if (forms.has(reminder.id)) return forms.get(reminder.id);
     const wrap = document.createElement("div");
     wrap.className = "inline-action";
+    forms.set(reminder.id, wrap);
     const textInput = document.createElement("input");
     textInput.type = "text";
     textInput.maxLength = 500;
@@ -111,6 +117,7 @@
         editingReminderId = null;
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
+          forms.delete(reminder.id);
           //: The same Undo toast delete and snooze give (it was Ctrl+Z only).
           toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo", async () => {
             settleUndoFromToast(action);
@@ -129,6 +136,7 @@
     );
     row.appendChild(
       smallButton("Cancel", "", () => {
+        forms.delete(reminder.id);
         editingReminderId = null;
         loadReminders();
       })
@@ -265,7 +273,11 @@
     const before = { due_at: reminder.due_at, done: Boolean(reminder.done) };
     const put = (body) =>
       apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-    await put({ due_at: when.toISOString(), done: false });
+    try {
+      await put({ due_at: when.toISOString(), done: false });
+    } catch (error) {
+      return toast(error.message, true);
+    }
     loadReminders();
     //: Undo puts the old time and state back (WORLD_CLASS_PLAN row 32, from
     //: the world-class branch's 2d867a1); `restore` lets a time already past
@@ -286,7 +298,11 @@
 
   //: A reminder to the bin, and its Undo restores rather than recreating (row 30).
   loadReminders.binOne = async function (reminder) {
-    await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+    try {
+      await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+    } catch (error) {
+      return toast(error.message, true);
+    }
     loadReminders();
     const restore = async () => {
       await apiJson(`/reminders/${reminder.id}/restore`, { method: "POST" });
