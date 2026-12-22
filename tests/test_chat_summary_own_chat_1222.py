@@ -21,7 +21,7 @@ PARTS = ("compressChatContext", "showCompressReview", "renderCompressionState")
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_summary_is_reviewed_only_over_its_own_chat():
-    js = (JS_DIR / "chat.js").read_text(encoding="utf-8")
+    js = "\n".join((JS_DIR / name).read_text(encoding="utf-8") for name in ("chat.js", "chat-late.js"))
     code = "\n".join(re.search(rf"^(?:async )?function {name}\(.*?^\}}", js, re.S | re.M).group(0) for name in PARTS)
     script = f"""const KEEP_RECENT_TURNS = 2, els = {{}}, setBusy = () => {{}}, compressSizeText = String, setLabel = () => {{}}, voiceLine = () => "", toastAction = () => {{}}, toast = () => {{}};
 const $ = (id) => els[id] ??= {{ dataset: {{}}, focus() {{ this.focused = true; }}, off: new Set(id === "chat-compress-panel" ? ["hidden"] : []), get classList() {{ return {{ add: (c) => this.off.add(c), remove: (c) => this.off.delete(c), toggle: (c, on) => on ? this.off.add(c) : this.off.delete(c) }}; }} }};

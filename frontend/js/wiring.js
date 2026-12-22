@@ -635,7 +635,7 @@ onSurface("chat", () => {
       renameCurrentConversation();
     }
   });
-  $("chat-compress").addEventListener("click", compressChatContext);
+  $("chat-compress").addEventListener("click", () => lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed())));
   $("chat-compress-apply").addEventListener("click", applyCompression);
   $("chat-compress-cancel").addEventListener("click", () =>
     $("chat-compress-panel").classList.add("hidden")

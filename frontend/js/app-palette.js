@@ -900,6 +900,18 @@
     return paletteView.query === typed ? paletteView.matches : paletteMatches(typed);
   }
 
+  //: **Enter pressed before a sentence was read waits for its reading**, under a second: "remind me to water plants
+  //: tomorrow at 9am" entered in one go ran the row that stood first until the reading came, and no reminder was made.
+  function paletteEnter(match) {
+    const input = $("palette-input"), asked = input.value;
+    if (paletteIndex || match.group === "Do it" || match.group === "Answer" || asked.trim().split(/\s+/).length < 3) return paletteRun(match);
+    Promise.race([quickAddSlots(input).catch(() => null), new Promise((done) => setTimeout(done, 900))]).then(() => {
+      if ($("palette-overlay").classList.contains("hidden") || input.value !== asked) return;
+      const first = paletteIndex ? paletteShown()[paletteIndex] : paletteMatches(asked)[0];
+      if (first) paletteRun(first);
+    });
+  }
+
   function paletteArrow(step) {
     if (paletteFrame || paletteRank) paletteRenderNow();
     const last = paletteShown().length - 1;
@@ -922,18 +934,6 @@
       event.preventDefault();
       paletteEnter(match);
     }
-  }
-
-  //: **Enter pressed before a sentence was read waits for its reading**, under a second: "remind me to water plants
-  //: tomorrow at 9am" entered in one go ran the row that stood first until the reading came, and no reminder was made.
-  function paletteEnter(match) {
-    const input = $("palette-input"), asked = input.value;
-    if (paletteIndex || match.group === "Do it" || match.group === "Answer" || asked.trim().split(/\s+/).length < 3) return paletteRun(match);
-    Promise.race([quickAddSlots(input).catch(() => null), new Promise((done) => setTimeout(done, 900))]).then(() => {
-      if ($("palette-overlay").classList.contains("hidden") || input.value !== asked) return;
-      const first = paletteIndex ? paletteShown()[paletteIndex] : paletteMatches(asked)[0];
-      if (first) paletteRun(first);
-    });
   }
 
   // Reported live: arrowing past the visible rows left the selection off

@@ -88,7 +88,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     else empty?.classList.remove("hidden");
     return;
   }
-  if (!libraryImagesLoaded && ifUnchanged !== "skip") toast("Some of your files could not be loaded. Trying again shortly.", true);
+  if (!libraryImagesLoaded && ifUnchanged !== "skip") toast("Some of your files could not be loaded. Trying again shortly.", "info");
   surfaceRecovered(empty);
   filterLibraryImagesGallery();
 }

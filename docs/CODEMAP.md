@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10346, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16149, test files 5025, tests 32787, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10346, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16149, test files 5026, tests 32789, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10346)
 
@@ -410,12 +410,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stampDate` | frontend/js/capture-ask.js:77 |
 | `withTitle` | frontend/js/capture-ask.js:96 |
 
-### frontend/js/chat.js (25)
+### frontend/js/chat.js (24)
 
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:52 |
-| `applyCompression` | frontend/js/chat.js:602 |
+| `applyCompression` | frontend/js/chat.js:571 |
 | `atlasSuggestion` | frontend/js/chat.js:257 |
 | `bodyTextWithCitations` | frontend/js/chat.js:84 |
 | `chatEmptySettle` | frontend/js/chat.js:278 |
@@ -425,8 +425,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearChatEmptyState` | frontend/js/chat.js:441 |
 | `clipFor` | frontend/js/chat.js:58 |
 | `compactTokens` | frontend/js/chat.js:98 |
-| `compressChatContext` | frontend/js/chat.js:556 |
-| `compressSizeText` | frontend/js/chat.js:582 |
+| `compressSizeText` | frontend/js/chat.js:551 |
 | `copyDone` | frontend/js/chat.js:148 |
 | `copyToClipboard` | frontend/js/chat.js:155 |
 | `copyViaTextarea` | frontend/js/chat.js:107 |
@@ -435,9 +434,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `regenerateFromBubble` | frontend/js/chat.js:245 |
 | `regenerateLastAnswer` | frontend/js/chat.js:250 |
 | `renderChatEmptyState` | frontend/js/chat.js:310 |
-| `renderCompressionState` | frontend/js/chat.js:615 |
+| `renderCompressionState` | frontend/js/chat.js:584 |
 | `replyOpenNow` | frontend/js/chat.js:193 |
-| `showCompressReview` | frontend/js/chat.js:589 |
+| `showCompressReview` | frontend/js/chat.js:558 |
 | `syncChatModeLine` | frontend/js/chat.js:302 |
 
 ### frontend/js/chat-model-panel.js (9)
@@ -1785,18 +1784,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `closePalette` | frontend/js/app-palette.js:213 |
 | `openPalette` | frontend/js/app-palette.js:146 |
 | `paletteActRows` | frontend/js/app-palette.js:469 |
-| `paletteArrow` | frontend/js/app-palette.js:903 |
+| `paletteArrow` | frontend/js/app-palette.js:915 |
 | `paletteAskNotes` | frontend/js/app-palette.js:41 |
 | `paletteBase` | frontend/js/app-palette.js:414 |
 | `paletteDistance` | frontend/js/app-palette.js:744 |
 | `paletteDrawRows` | frontend/js/app-palette.js:815 |
 | `paletteEditorMatches` | frontend/js/app-palette.js:260 |
-| `paletteEnter` | frontend/js/app-palette.js:929 |
+| `paletteEnter` | frontend/js/app-palette.js:905 |
 | `paletteFeature` | frontend/js/app-palette.js:77 |
 | `paletteFeatureRows` | frontend/js/app-palette.js:445 |
 | `paletteFind` | frontend/js/app-palette.js:790 |
 | `paletteFuzzyScore` | frontend/js/app-palette.js:240 |
-| `paletteKeydown` | frontend/js/app-palette.js:913 |
+| `paletteKeydown` | frontend/js/app-palette.js:925 |
 | `paletteLight` | frontend/js/app-palette.js:877 |
 | `paletteMatches` | frontend/js/app-palette.js:274 |
 | `paletteName` | frontend/js/app-palette.js:596 |
@@ -3071,10 +3070,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatGhostRest` | frontend/js/chat-ghost.js:25 |
 | `openChatGhost` | frontend/js/chat-ghost.js:88 |
 
-### frontend/js/chat-late.js (2)
+### frontend/js/chat-late.js (3)
 
 | Name | File:line |
 |---|---|
+| `compressChatContext` | frontend/js/chat-late.js:30 |
 | `webPageMarkdown` | frontend/js/chat-late.js:6 |
 | `webReaderIsOpen` | frontend/js/chat-late.js:19 |
 
@@ -7450,10 +7450,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `libraryMeta` | frontend/js/library-bulk.js:9 |
-| `libraryMetaCategory` | frontend/js/library-bulk.js:133 |
-| `libraryMetaMenu` | frontend/js/library-bulk.js:173 |
-| `libraryMetaProperty` | frontend/js/library-bulk.js:164 |
-| `libraryMetaTags` | frontend/js/library-bulk.js:42 |
+| `libraryMetaCategory` | frontend/js/library-bulk.js:136 |
+| `libraryMetaMenu` | frontend/js/library-bulk.js:176 |
+| `libraryMetaProperty` | frontend/js/library-bulk.js:167 |
+| `libraryMetaTags` | frontend/js/library-bulk.js:44 |
 
 ### frontend/js/library-cards.js (14)
 
@@ -7875,10 +7875,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `filterLibraryImagesGallery` | frontend/js/library.js:268 |
-| `libraryImageOrigin` | frontend/js/library.js:187 |
-| `libraryMediaSort` | frontend/js/library.js:143 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:205 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:271 |
+| `libraryImageOrigin` | frontend/js/library.js:190 |
+| `libraryMediaSort` | frontend/js/library.js:146 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:208 |
 | `renderLibraryImagesGallery` | frontend/js/library.js:10 |
 
 ### frontend/js/lightbox-actions.js (3)
@@ -40105,7 +40105,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32787)
+## Tests (32789)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42868,6 +42868,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_docs_page_size.py | 1 |
 | tests/test_library_ergonomics.py | 5 |
 | tests/test_library_failed_acts_1222.py | 2 |
+| tests/test_library_failed_refresh_1222.py | 2 |
 | tests/test_library_gallery_split_ui17.py | 3 |
 | tests/test_library_image_origin.py | 5 |
 | tests/test_library_images_field_open_1222.py | 3 |
@@ -45543,12 +45544,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:121 |
+| Needs hardware | docs/roadmap/LEDGER.md:139 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:114 |
+| Owner calls | docs/roadmap/LEDGER.md:131 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45731,7 +45732,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:340 |
+| Plan session briefs | docs/roadmap/LEDGER.md:358 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45789,27 +45790,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:356 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:440 |
-| documents | docs/roadmap/LEDGER.md:74 |
-| documents | docs/roadmap/LEDGER.md:82 |
-| documents | docs/roadmap/LEDGER.md:380 |
-| general | docs/roadmap/LEDGER.md:95 |
+| chat | docs/roadmap/LEDGER.md:374 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:458 |
+| documents | docs/roadmap/LEDGER.md:78 |
+| documents | docs/roadmap/LEDGER.md:92 |
+| documents | docs/roadmap/LEDGER.md:398 |
+| general | docs/roadmap/LEDGER.md:105 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:344 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:452 |
+| graph | docs/roadmap/LEDGER.md:362 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:470 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:78 |
-| mindmap | docs/roadmap/LEDGER.md:84 |
-| mindmap | docs/roadmap/LEDGER.md:392 |
-| timeline | docs/roadmap/LEDGER.md:88 |
-| timeline | docs/roadmap/LEDGER.md:416 |
-| ui-modernisation | docs/roadmap/LEDGER.md:86 |
-| ui-modernisation | docs/roadmap/LEDGER.md:404 |
-| whiteboard | docs/roadmap/LEDGER.md:70 |
-| whiteboard | docs/roadmap/LEDGER.md:368 |
-| world-class | docs/roadmap/LEDGER.md:90 |
-| world-class | docs/roadmap/LEDGER.md:428 |
+| mindmap | docs/roadmap/LEDGER.md:88 |
+| mindmap | docs/roadmap/LEDGER.md:94 |
+| mindmap | docs/roadmap/LEDGER.md:410 |
+| timeline | docs/roadmap/LEDGER.md:98 |
+| timeline | docs/roadmap/LEDGER.md:434 |
+| ui-modernisation | docs/roadmap/LEDGER.md:96 |
+| ui-modernisation | docs/roadmap/LEDGER.md:422 |
+| whiteboard | docs/roadmap/LEDGER.md:74 |
+| whiteboard | docs/roadmap/LEDGER.md:386 |
+| world-class | docs/roadmap/LEDGER.md:100 |
+| world-class | docs/roadmap/LEDGER.md:446 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
