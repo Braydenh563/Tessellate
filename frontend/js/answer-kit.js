@@ -401,6 +401,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     actions = actions.filter(Boolean);
     const row = document.createElement("div");
     row.className = "msg-actions";
+    //: One Tab stop per message (L-chat-2425): the arrows walk it, by the app's one toolbar helper (the file holding it only declares).
+    row.setAttribute("role", "toolbar");
+    row.setAttribute("aria-label", "Message actions");
     const make = (action) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -446,6 +449,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       if (spoken >= 0) more.querySelectorAll(":scope > .action-menu > .menu-item, :scope > .action-menu > .menu-group > .menu-item")[spoken].dataset.speak = "1";
       row.appendChild(more);
     }
+    lazyScript("/js/documents-mermaid.js").then((ok) => ok && wireToolbarRoving(row));
     return row;
   }
 

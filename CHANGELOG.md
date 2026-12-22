@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: the buttons under each message are one Tab stop (Left, Right, Home and End move among them); a thread of 8 answers went from 72 Tab stops in those rows to 16, one for each answer and question.
 - Composer: "when does the marathon start" says the day ("14 March") as well as the start time, and the line that leads is not said again under Also.
 - Composer: "the first one" and "and the other" after an answer pick the notes or checklist items it showed, not its sentences (L-chat-2424).
 - Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
