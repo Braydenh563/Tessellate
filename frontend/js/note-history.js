@@ -131,27 +131,26 @@ async function openEntryHistory(entry) {
       gone.className = "muted";
       gone.textContent = "The text from this change is no longer kept.";
       row.appendChild(gone);
-    } else if (item.content) {
+    } else if (item.content && item.content !== entry.content) {
+      //: The text as it is now is already on the sheet, under "Now" (c1#15).
       const body = document.createElement("p");
       body.textContent = notePreviewText(item.content);
       row.appendChild(body);
       // Only a version that differs from what is on screen is worth putting
       // back: offering "restore" on the state the note is already in reads as
       // a broken button rather than a safe one.
-      if (item.content !== entry.content) {
-        const putBack = smallButton("ph:arrow-u-up-left Put this back", "Restore this version", () =>
-          restoreTo(`/entries/${entry.id}/restore/${item.id}`, "Earlier version restored.")
-        );
-        putBack.setAttribute("aria-label", `Put back version ${item.id}, from ${whenText(item.created_at)}`); // L-general-489: one name per row
-        row.appendChild(putBack);
-        //: Then and now (WORLD_CLASS_PLAN I5, row 23): what this note
-        //: claimed at the end of that day against what it claims today.
-        row.appendChild(
-          smallButton("ph:arrows-left-right Then and now", "Compare what this note said then with what it says now", (event) =>
-            toggleThenAndNow(entry, item.content, row, event.currentTarget)
-          )
-        );
-      }
+      const putBack = smallButton("ph:arrow-u-up-left Put this back", "Restore this version", () =>
+        restoreTo(`/entries/${entry.id}/restore/${item.id}`, "Earlier version restored.")
+      );
+      putBack.setAttribute("aria-label", `Put back version ${item.id}, from ${whenText(item.created_at)}`); // L-general-489: one name per row
+      row.appendChild(putBack);
+      //: Then and now (WORLD_CLASS_PLAN I5, row 23): what this note
+      //: claimed at the end of that day against what it claims today.
+      row.appendChild(
+        smallButton("ph:arrows-left-right Then and now", "Compare what this note said then with what it says now", (event) =>
+          toggleThenAndNow(entry, item.content, row, event.currentTarget)
+        )
+      );
     }
     return row;
   };

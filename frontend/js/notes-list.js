@@ -332,6 +332,26 @@ const MEANING_ENGINE_WORDS = "The meaning engine is not ready, so only the words
 //: filter that does not exist, and an empty list says so (audit 1031 N18).
 const NOTE_FLAGS = "pinned favourite favourites favorite starred private linked draft drafts untagged untitled review".split(" ");
 
+//: A linked note's chip names this one (c1#11: it outlived the bin, "No such note."), so the notes linked to
+//: one whose words changed, or that left or came back, are read again too (`refreshEntries`).
+function linkNeighbours(wanted, rows) {
+  const now = new Map(rows.map((row) => [row.id, row]));
+  const near = new Set();
+  for (const id of wanted) {
+    const was = allEntries.find((entry) => entry.id === id);
+    if (was?.content === now.get(id)?.content) continue;
+    for (const link of [...(was?.links || []), ...(now.get(id)?.links || [])]) near.add(link.entry_id);
+    for (const entry of allEntries) if (entry.links?.some((link) => link.entry_id === id)) near.add(entry.id);
+  }
+  return [...near].filter((id) => !wanted.includes(id));
+}
+
+//: Text as the filter compares it: no accents, no commas between thousands (a1#11: "18500" is "$18,500"), lower case.
+//: `search/literal.py` `_fold` is the server's half.
+function foldText(text) {
+  return String(text).normalize("NFD").replace(/[\u0300-\u036f]|(?<=\d),(?=\d{3}(?!\d))/g, "").normalize("NFC").toLowerCase();
+}
+
 function parseNoteQuery(raw) {
   const query = {
     words: [],
@@ -369,7 +389,7 @@ function parseNoteQuery(raw) {
   });
   // Pull quoted phrases out first so their spaces don't become word breaks.
   const remainder = named.replace(/"([^"]+)"/g, (_, phrase) => {
-    query.phrases.push(phrase.toLowerCase().trim());
+    query.phrases.push(foldText(phrase.toLowerCase().trim()));
     return " ";
   });
   for (const token of remainder.split(/\s+/)) {
@@ -395,8 +415,8 @@ function parseNoteQuery(raw) {
     else if (lower.startsWith("is:")) query.flags.push(lower.slice(3));
     else if (tagCountMatch) {
       query.tagCount = { op: tagCountMatch[1] || "=", n: Number(tagCountMatch[2]) };
-    } else if (lower.startsWith("-") && lower.length > 1) query.exclude.push(lower.slice(1));
-    else query.words.push(lower);
+    } else if (lower.startsWith("-") && lower.length > 1) query.exclude.push(foldText(lower.slice(1)));
+    else query.words.push(foldText(lower));
   }
   return query;
 }
@@ -1613,32 +1633,47 @@ function highlightInto(element, text, terms) {
     element.textContent = text;
     return;
   }
+  //: Matched as the filter matches (`foldText`): each folded character remembers where it starts and ends in `text`.
+  let folded = "";
+  const from = [];
+  const to = [];
+  for (let at = 0, ch; at < text.length; at += ch.length) {
+    ch = String.fromCodePoint(text.codePointAt(at));
+    const comma = ch === "," && /^\d,\d{3}(?!\d)/.test(text.slice(Math.max(0, at - 1), at + 5));
+    const piece = comma ? "" : foldText(ch);
+    for (let k = 0; k < piece.length; k++) {
+      from.push(at);
+      to.push(at + ch.length);
+    }
+    folded += piece;
+    //: A combining accent folds to nothing and stays with the letter before it.
+    if (!piece && !comma && to.length) to[to.length - 1] = at + ch.length;
+  }
   // One pass, longest terms first so "bread rolls" wins over "bread".
-  const ordered = [...terms].sort((a, b) => b.length - a.length);
-  const lower = text.toLowerCase();
+  const ordered = terms.map(foldText).filter(Boolean).sort((a, b) => b.length - a.length);
   let cursor = 0;
-  while (cursor < text.length) {
+  let seen = 0;
+  while (seen < folded.length) {
     let bestAt = -1;
     let bestTerm = "";
     for (const term of ordered) {
-      const at = lower.indexOf(term, cursor);
+      const at = folded.indexOf(term, seen);
       if (at !== -1 && (bestAt === -1 || at < bestAt)) {
         bestAt = at;
         bestTerm = term;
       }
     }
-    if (bestAt === -1) {
-      element.appendChild(document.createTextNode(text.slice(cursor)));
-      return;
-    }
-    if (bestAt > cursor) {
-      element.appendChild(document.createTextNode(text.slice(cursor, bestAt)));
-    }
+    if (bestAt === -1) break;
+    seen = bestAt + bestTerm.length;
+    const start = from[bestAt];
+    const end = to[seen - 1];
+    if (start > cursor) element.appendChild(document.createTextNode(text.slice(cursor, start)));
     const mark = document.createElement("mark");
-    mark.textContent = text.slice(bestAt, bestAt + bestTerm.length);
+    mark.textContent = text.slice(Math.max(start, cursor), end);
     element.appendChild(mark);
-    cursor = bestAt + bestTerm.length;
+    cursor = end;
   }
+  if (cursor < text.length) element.appendChild(document.createTextNode(text.slice(cursor)));
 }
 
 // Sort comparator for the chosen mode (Wave J). Pinned always floats to

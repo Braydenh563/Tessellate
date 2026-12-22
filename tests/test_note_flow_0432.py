@@ -349,6 +349,7 @@ def test_a_filter_still_being_typed_narrows_nothing():
         line = notes[notes.index(name):]
         regex += line[: line.index("\n") + 1]
     parse = "function parseNoteQuery(" + _function(notes, "parseNoteQuery") + "}\n"
+    parse += "function foldText(" + _function(notes, "foldText") + "}\n"
     script = regex + parse + (
         "const out = {};"
         "for (const q of ['tag:', 'tag:#', '#', 'in:', 'title:', 'is:', 'tag:trip in:home'])"

@@ -35,8 +35,8 @@ refreshEntries(%(ids)s).then(() => process.stdout.write(JSON.stringify({ list: a
 """
 
 
-def _function(name: str) -> str:
-    text = (JS / "notes-list-load.js").read_text(encoding="utf-8")
+def _function(name: str, file: str = "notes-list-load.js") -> str:
+    text = (JS / file).read_text(encoding="utf-8")
     match = re.search(rf"^(?:async )?function {name}\(.*?^\}}", text, re.S | re.M)
     assert match, f"{name} is gone"
     return match.group(0)
@@ -45,7 +45,7 @@ def _function(name: str) -> str:
 def _patched(before: list, answer, ids: list[int]) -> dict:
     limit = re.search(r"^const REFRESH_ENTRIES_MAX = \d+;", (JS / "notes-list-load.js").read_text(encoding="utf-8"), re.M)
     script = HARNESS % {
-        "source": "\n".join([limit.group(0), _function("entryListOrder"), _function("refreshEntries")]),
+        "source": "\n".join([limit.group(0), _function("entryListOrder"), _function("refreshEntries"), _function("linkNeighbours", "notes-list.js")]),
         "before": json.dumps(before),
         "answer": json.dumps(answer.json()),
         "total": json.dumps(answer.headers["X-Total-Count"]),

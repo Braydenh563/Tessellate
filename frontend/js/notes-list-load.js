@@ -78,10 +78,10 @@ function noteFold(entry) {
   const key = `${entry.is_private ? 1 : 0}\u0001${entry.content || ""}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
   const kept = _noteFolds.get(entry);
   if (kept && kept.key === key) return kept;
-  const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
+  const content = entry.is_private ? "" : foldText(entry.content || "");
   const tags = (entry.tags || []).map((t) => t.toLowerCase());
   const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
-  const fold = { key, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
+  const fold = { key, content, tags, category, haystack: `${content} ${foldText(tags.join(" "))}` };
   _noteFolds.set(entry, fold);
   return fold;
 }
@@ -318,16 +318,22 @@ async function refreshEntries(ids) {
   const generation = _entriesLoadGeneration;
   let rows;
   let total;
+  const touched = new Set(wanted);
+  //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
+  const read = (some) => api(`/entries?ids=${some.join(",")}${some.includes(appState.get("note")) ? "" : "&preview=300"}`);
   try {
-    //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
-    const response = await api(`/entries?ids=${wanted.join(",")}${wanted.includes(appState.get("note")) ? "" : "&preview=300"}`);
+    const response = await read(wanted);
     rows = await response.json();
     total = Number(response.headers.get("X-Total-Count"));
+    const also = linkNeighbours(wanted, rows).slice(0, REFRESH_ENTRIES_MAX);
+    if (also.length) {
+      rows.push(...(await (await read(also)).json()));
+      for (const id of also) touched.add(id);
+    }
   } catch {
     return loadEntries(); // which says what went wrong, where the list is
   }
   if (generation !== _entriesLoadGeneration || !entriesComplete) return; // a full read took over
-  const touched = new Set(wanted);
   const next = allEntries.filter((entry) => !touched.has(entry.id));
   next.push(...rows);
   next.sort(entryListOrder);
@@ -335,7 +341,7 @@ async function refreshEntries(ids) {
   allEntries = next;
   publishNotes(allEntries);
   noteEngine.body.q = noteEngine.body.pending = "";
-  for (const id of wanted) {
+  for (const id of touched) {
     referenceCountsCache.delete(id);
     reminderCountsCache.delete(id);
   }

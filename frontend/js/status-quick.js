@@ -43,26 +43,12 @@ async function loadMostUsed() {
   box.classList.toggle("hidden", entries.length === 0);
   for (const entry of entries) {
     const li = document.createElement("li");
-    li.title = entry.content;
     const text = document.createElement("span");
-    // Reported directly: a clip landing mid-token (`` `code` `` cut before
-    // its closing backtick) left a stray `` ` `` sitting in the rendered
-    // text: `safeMdSlice` drops the dangling marker instead of the plain
-    // `slice(0, 25)` this used to do.
-    //
-    // Block syntax stripped first. renderInlineMarkdown is inline-only, so a
-    // note beginning "# Groceries" rendered the literal "# Groceries", the
-    // same gap the dashboard's mini-lists had, here too since this list uses
-    // the same two-function combination.
-    //: A picture's markdown is not words: cut at 25 characters it showed as a
-    //: raw `![Sketch...` (dog3-1026 row 15).
-    const flat = stripFrontmatter(entry.content)
-      .replace(/!\[[^\]\n]{0,99}\]\([^)\n]{0,999}\)/g, "")
-      .replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+\.\s+)/gm, "")
-      .trim() || "Picture";
-    const { text: sliced, truncated } = safeMdSlice(flat, 25);
-    renderInlineMarkdown(text, sliced, [], true);
-    if (truncated) text.appendChild(document.createTextNode("…"));
+    //: The note's title line in plain words (a1#12: checklist markup showed); a picture's markdown is not words, and
+    //: a private note is named nowhere but its own row (L-general-464).
+    const name = entry.is_private ? "Private note" : noteNamePlain(stripFrontmatter(entry.content).replace(/!\[[^\]\n]{0,99}\]\([^)\n]{0,999}\)/g, ""), 25) || "Picture";
+    text.textContent = name;
+    li.title = entry.is_private ? name : entry.content;
     const count = document.createElement("span");
     count.className = "count";
     count.textContent = `×${entry.access_count}`;
