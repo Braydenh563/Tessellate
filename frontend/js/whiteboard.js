@@ -568,12 +568,12 @@ renderWhiteboard.parts.nodeResizeDrag = function nodeResizeDrag(handle) {
       const startH = d._resizeStartH ?? (d._resizeStartH = d.height || WB_CARD_DEFAULT_SIZE.h);
       const startX = d._resizeStartX ?? (d._resizeStartX = d.x);
       const startY = d._resizeStartY ?? (d._resizeStartY = d.y);
-      const box = wbResizeBox({ x: startX, y: startY, w: startW, h: startH }, handle, rawDX, rawDY,
+      const box = wbResizeBox({ x: startX, y: startY, w: startW, h: startH, turn: d.rotation || 0 }, handle, rawDX, rawDY,
         event.sourceEvent.shiftKey, event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
       let width = box.w, height = box.h, x = box.x, y = box.y;
       //: Guided, never preset (INBOX 825 item 2): a neighbour's edge, width
-      //: or height, the grid, or the text's own height; Alt and Shift hold them off.
-      if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
+      //: or height, the grid, or the text's own height; Alt, Shift and a turned card hold them off.
+      if (!d.rotation && !event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
         ({ width, height } = wbGuidedResize("node", d, handle, { x: startX, y: startY, w: startW, h: startH }, width, height, { fit: d._fitH }));
         if (handle.includes("w")) x = startX + (startW - width);
         if (handle.includes("n")) y = startY + (startH - height);

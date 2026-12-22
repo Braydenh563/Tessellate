@@ -48,7 +48,8 @@ async function wbMapRestoreRows(rows, links = []) {
         body: JSON.stringify({
           kind: made.kind,
           board_id: made.board_id,
-          data: { ...made.data, ...(row.data || {}) },
+          //: A topic never moved sorts by its id, and it has a new one: the old id keeps its place among its siblings.
+          data: { ...made.data, order: row.id, ...(row.data || {}) },
           x: row.x,
           y: row.y,
           z: row.z ?? made.z,

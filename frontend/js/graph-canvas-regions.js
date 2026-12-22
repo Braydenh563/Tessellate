@@ -687,7 +687,7 @@
       if (rect) items.push({ label: "ph:corners-out Frame it", title: "Zoom to this category", run: () => frame(rect, s) });
       const meta = typeof categoryMeta !== "undefined" && category ? categoryMeta.get(category) : null;
       if (meta && category !== "Uncategorised") items.push(...categoryMenuItems(meta));
-      openMenuAtPoint(items, `Actions for ${category || "Unfiled"}`, clientX, clientY);
+      openMenuAtPoint(items, `Actions for ${category || "Unfiled"}`, clientX, clientY, document.getElementById("graph-box"));
     }
     //: The shown hover card as a box in world units, for the names to keep off.
     function cardBoxes(s, t) {

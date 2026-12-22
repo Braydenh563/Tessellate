@@ -618,7 +618,7 @@
     const index = wbMapIndex();
     const parentId = node.parent_id != null && index.byId.has(node.parent_id) ? node.parent_id : null;
     const created = await wbMapCreateNode({
-      parentId, kind: node.kind, text: node.data?.text ?? "", refId: node.data?.ref_id ?? null,
+      parentId, kind: node.kind, text: node.data?.content ?? "", refId: node.data?.ref_id ?? null,
     });
     if (!created) return null;
     const siblings = wbMapSiblingsOf(index, node);
@@ -627,7 +627,7 @@
     const look = { ...(node.data || {}) };
     delete look.collapsed;
     delete look.order;
-    created.data = { ...look, ...created.data, text: node.data?.text ?? "" };
+    created.data = { ...look, ...created.data };
     if (neighbour) created.data.order = wbMapKeyBetween(node, neighbour);
     await wbSaveObject(created);
     selectWbItem("object", created.id);
@@ -765,6 +765,31 @@
     await wbSaveBulkMove(origin);
     return origin.size;
   });
+
+  //: **A topic whose new name changed its height** has its lines drawn to its
+  //: new middle and, in a layout, its branch laid out again: a pasted sentence
+  //: wrapped to eight lines over the topics below it and hid them until a
+  //: reopen. Part of `step`, the rename's own Undo step, while that is still
+  //: the last one; inside a recorded gesture the recorder keeps the moves.
+  wbMapTidy.makeRoom = async function (node, step) {
+    const live = (wbState.objects || []).find((o) => o.id === node.id);
+    if (!live || !wbIsMap()) return;
+    const origin = wbMapLaysOut() ? wbMapTidyOrigin(wbMapTidyBranchScope(live.parent_id ?? null)) : new Map();
+    const moves = [...origin.values()].map(({ kind, id, item }) => ({ action: "move", kind, id, before: WB_KIND_INFO[kind].payload(item) }));
+    if (origin.size) wbApplyBulkMove(origin, 0, 0);
+    renderWhiteboardNow();
+    if (!origin.size) return;
+    if (wbStacks.depth === 0) {
+      const undo = wbStacks.undo;
+      if (step && undo[undo.length - 1] === step) {
+        //: The step already holds this topic as it was; the others go first.
+        undo[undo.length - 1] = { action: "batch", entries: [...moves.filter((m) => m.id !== live.id), ...(step.entries || [step])] };
+      } else wbPushUndo({ action: "batch", entries: moves });
+    }
+    //: A topic still on its way to the server is saved once it has its id.
+    await Promise.all([...origin.values()].map(({ item }) => item._creating));
+    await wbSaveBulkMove(origin);
+  };
 
   //: The moves a tidy would make, as a bulk-move origin, touching nothing
   //: (`wbMapTidy` applies, paints and saves them; the optimistic add applies

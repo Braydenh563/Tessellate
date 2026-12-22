@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10341, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16160, test files 4974, tests 32653, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10342, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16160, test files 4974, tests 32663, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10341)
+## Frontend functions (10342)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7004,15 +7004,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:603 |
+| `fitGraphToView` | frontend/js/graph-render.js:597 |
 | `focusGraphNode` | frontend/js/graph-render.js:277 |
-| `gcFitFloor` | frontend/js/graph-render.js:531 |
+| `gcFitFloor` | frontend/js/graph-render.js:525 |
 | `graphCalmScheme` | frontend/js/graph-render.js:153 |
 | `graphEndpoint` | frontend/js/graph-render.js:195 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
 | `graphFill` | frontend/js/graph-render.js:221 |
-| `graphFitClear` | frontend/js/graph-render.js:577 |
-| `graphFitFrame` | frontend/js/graph-render.js:551 |
+| `graphFitClear` | frontend/js/graph-render.js:571 |
+| `graphFitFrame` | frontend/js/graph-render.js:545 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
 | `graphKeyboardZoomPan` | frontend/js/graph-render.js:328 |
 | `graphLocalQuery` | frontend/js/graph-render.js:186 |
@@ -11817,39 +11817,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbClearSketchHandles` | frontend/js/whiteboard-handles.js:240 |
-| `wbDetectArrowStyle` | frontend/js/whiteboard-handles.js:167 |
-| `wbDrawSketchHandles` | frontend/js/whiteboard-handles.js:1166 |
-| `wbEntryBox` | frontend/js/whiteboard-handles.js:657 |
-| `wbEntryOutlineBox` | frontend/js/whiteboard-handles.js:690 |
-| `wbFollowLiveShape` | frontend/js/whiteboard-handles.js:1132 |
-| `wbFollowMultiOutline` | frontend/js/whiteboard-handles.js:762 |
-| `wbForwardGripContextMenu` | frontend/js/whiteboard-handles.js:254 |
+| `wbClearSketchHandles` | frontend/js/whiteboard-handles.js:251 |
+| `wbDetectArrowStyle` | frontend/js/whiteboard-handles.js:178 |
+| `wbDrawSketchHandles` | frontend/js/whiteboard-handles.js:1177 |
+| `wbEntryBox` | frontend/js/whiteboard-handles.js:668 |
+| `wbEntryOutlineBox` | frontend/js/whiteboard-handles.js:701 |
+| `wbFollowLiveShape` | frontend/js/whiteboard-handles.js:1143 |
+| `wbFollowMultiOutline` | frontend/js/whiteboard-handles.js:773 |
+| `wbForwardGripContextMenu` | frontend/js/whiteboard-handles.js:265 |
 | `wbKeepAspect` | frontend/js/whiteboard-handles.js:10 |
-| `wbLinkDrawnLine` | frontend/js/whiteboard-handles.js:536 |
-| `wbLinkLabelT` | frontend/js/whiteboard-handles.js:579 |
-| `wbLinkNearestT` | frontend/js/whiteboard-handles.js:586 |
-| `wbLinkWaypoints` | frontend/js/whiteboard-handles.js:524 |
-| `wbMultiLiveLinks` | frontend/js/whiteboard-handles.js:747 |
-| `wbMultiMemberOutline` | frontend/js/whiteboard-handles.js:752 |
-| `wbMultiSelectionEntries` | frontend/js/whiteboard-handles.js:630 |
-| `wbMultiSnapshot` | frontend/js/whiteboard-handles.js:713 |
-| `wbRegenerateShapeCaps` | frontend/js/whiteboard-handles.js:147 |
-| `wbRenderLinkEndpointHandles` | frontend/js/whiteboard-handles.js:272 |
-| `wbRenderMultiSelectionHandles` | frontend/js/whiteboard-handles.js:797 |
-| `wbRenderSketchHandles` | frontend/js/whiteboard-handles.js:1144 |
-| `wbRenderWaypointHandles` | frontend/js/whiteboard-handles.js:424 |
-| `wbResizeBox` | frontend/js/whiteboard-handles.js:20 |
-| `wbRestoreMultiSnapshot` | frontend/js/whiteboard-handles.js:726 |
-| `wbSaveMultiSnapshot` | frontend/js/whiteboard-handles.js:778 |
-| `wbSketchCaps` | frontend/js/whiteboard-handles.js:203 |
-| `wbSketchIsArrow` | frontend/js/whiteboard-handles.js:116 |
-| `wbSketchIsClosedShape` | frontend/js/whiteboard-handles.js:84 |
-| `wbSketchResizeTransform` | frontend/js/whiteboard-handles.js:37 |
-| `wbSketchTakesCaps` | frontend/js/whiteboard-handles.js:123 |
-| `wbToolCaps` | frontend/js/whiteboard-handles.js:131 |
-| `wbTurnMultiOutline` | frontend/js/whiteboard-handles.js:758 |
-| `wbWaypointAddSpots` | frontend/js/whiteboard-handles.js:549 |
+| `wbLinkDrawnLine` | frontend/js/whiteboard-handles.js:547 |
+| `wbLinkLabelT` | frontend/js/whiteboard-handles.js:590 |
+| `wbLinkNearestT` | frontend/js/whiteboard-handles.js:597 |
+| `wbLinkWaypoints` | frontend/js/whiteboard-handles.js:535 |
+| `wbMultiLiveLinks` | frontend/js/whiteboard-handles.js:758 |
+| `wbMultiMemberOutline` | frontend/js/whiteboard-handles.js:763 |
+| `wbMultiSelectionEntries` | frontend/js/whiteboard-handles.js:641 |
+| `wbMultiSnapshot` | frontend/js/whiteboard-handles.js:724 |
+| `wbRegenerateShapeCaps` | frontend/js/whiteboard-handles.js:158 |
+| `wbRenderLinkEndpointHandles` | frontend/js/whiteboard-handles.js:283 |
+| `wbRenderMultiSelectionHandles` | frontend/js/whiteboard-handles.js:808 |
+| `wbRenderSketchHandles` | frontend/js/whiteboard-handles.js:1155 |
+| `wbRenderWaypointHandles` | frontend/js/whiteboard-handles.js:435 |
+| `wbResizeBox` | frontend/js/whiteboard-handles.js:24 |
+| `wbRestoreMultiSnapshot` | frontend/js/whiteboard-handles.js:737 |
+| `wbSaveMultiSnapshot` | frontend/js/whiteboard-handles.js:789 |
+| `wbSketchCaps` | frontend/js/whiteboard-handles.js:214 |
+| `wbSketchIsArrow` | frontend/js/whiteboard-handles.js:127 |
+| `wbSketchIsClosedShape` | frontend/js/whiteboard-handles.js:95 |
+| `wbSketchResizeTransform` | frontend/js/whiteboard-handles.js:48 |
+| `wbSketchTakesCaps` | frontend/js/whiteboard-handles.js:134 |
+| `wbToolCaps` | frontend/js/whiteboard-handles.js:142 |
+| `wbTurnMultiOutline` | frontend/js/whiteboard-handles.js:769 |
+| `wbWaypointAddSpots` | frontend/js/whiteboard-handles.js:560 |
 
 ### frontend/js/whiteboard-hints.js (5)
 
@@ -12578,18 +12578,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbBuildMapNode` | frontend/js/whiteboard-map-node.js:85 |
-| `wbColourChannels` | frontend/js/whiteboard-map-node.js:284 |
-| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:331 |
-| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:320 |
+| `wbColourChannels` | frontend/js/whiteboard-map-node.js:301 |
+| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:348 |
+| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:337 |
 | `wbMapInlineText` | frontend/js/whiteboard-map-node.js:4 |
 | `wbMapLiveDatum` | frontend/js/whiteboard-map-node.js:71 |
-| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:520 |
-| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:498 |
-| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:525 |
-| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:460 |
-| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:352 |
-| `wbReadableInk` | frontend/js/whiteboard-map-node.js:341 |
-| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:300 |
+| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:537 |
+| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:515 |
+| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:542 |
+| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:477 |
+| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:369 |
+| `wbReadableInk` | frontend/js/whiteboard-map-node.js:358 |
+| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:317 |
 
 ### frontend/js/whiteboard-map-notes.js (13)
 
@@ -12643,7 +12643,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:814 |
+| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:839 |
 | `wbMapAddChild` | frontend/js/whiteboard-map-record.js:352 |
 | `wbMapAddReference` | frontend/js/whiteboard-map-record.js:588 |
 | `wbMapAddRootAt` | frontend/js/whiteboard-map-record.js:554 |
@@ -12652,7 +12652,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapClearEveryTopicNow` | frontend/js/whiteboard-map-record.js:68 |
 | `wbMapClearToOneTopic` | frontend/js/whiteboard-map-record.js:694 |
 | `wbMapClearToOneTopicNow` | frontend/js/whiteboard-map-record.js:698 |
-| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:870 |
+| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:895 |
 | `wbMapDuplicateTopic` | frontend/js/whiteboard-map-record.js:617 |
 | `wbMapExpandAll` | frontend/js/whiteboard-map-record.js:191 |
 | `wbMapFoldToLevel` | frontend/js/whiteboard-map-record.js:212 |
@@ -12660,25 +12660,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapInsertBetween` | frontend/js/whiteboard-map-record.js:301 |
 | `wbMapMoveAmongSiblings` | frontend/js/whiteboard-map-record.js:100 |
 | `wbMapOutdent` | frontend/js/whiteboard-map-record.js:646 |
-| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:943 |
-| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:947 |
-| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1081 |
-| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1085 |
-| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1115 |
-| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1121 |
+| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:968 |
+| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:972 |
+| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1106 |
+| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1110 |
+| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1140 |
+| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1146 |
 | `wbMapSetNumbered` | frontend/js/whiteboard-map-record.js:163 |
 | `wbMapSetNumberedNow` | frontend/js/whiteboard-map-record.js:167 |
 | `wbMapSetTheme` | frontend/js/whiteboard-map-record.js:19 |
 | `wbMapSetThemeNow` | frontend/js/whiteboard-map-record.js:23 |
-| `wbMapSever` | frontend/js/whiteboard-map-record.js:997 |
-| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1001 |
+| `wbMapSever` | frontend/js/whiteboard-map-record.js:1022 |
+| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1026 |
 | `wbMapSortChildren` | frontend/js/whiteboard-map-record.js:140 |
-| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:823 |
+| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:848 |
 | `wbMapTidy` | frontend/js/whiteboard-map-record.js:738 |
-| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:842 |
-| `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:772 |
+| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:867 |
+| `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:797 |
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:721 |
-| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1035 |
+| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1060 |
 
 ### frontend/js/whiteboard-map-stamps.js (38)
 
@@ -12794,22 +12794,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbMapColumnPositions` | frontend/js/whiteboard-map-tidy.js:254 |
-| `wbMapEdgeStyle` | frontend/js/whiteboard-map-tidy.js:250 |
-| `wbMapLayoutPositions` | frontend/js/whiteboard-map-tidy.js:477 |
+| `wbMapColumnPositions` | frontend/js/whiteboard-map-tidy.js:255 |
+| `wbMapEdgeStyle` | frontend/js/whiteboard-map-tidy.js:251 |
+| `wbMapLayoutPositions` | frontend/js/whiteboard-map-tidy.js:478 |
 | `wbMapRestoreRows` | frontend/js/whiteboard-map-tidy.js:18 |
-| `wbMapStructuredPositions` | frontend/js/whiteboard-map-tidy.js:408 |
-| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:757 |
-| `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:735 |
-| `wbMapTidyPositions` | frontend/js/whiteboard-map-tidy.js:394 |
-| `wbTidyAncestor` | frontend/js/whiteboard-map-tidy.js:176 |
-| `wbTidyApportion` | frontend/js/whiteboard-map-tidy.js:185 |
-| `wbTidyDistance` | frontend/js/whiteboard-map-tidy.js:142 |
-| `wbTidyExecuteShifts` | frontend/js/whiteboard-map-tidy.js:164 |
-| `wbTidyFirstWalk` | frontend/js/whiteboard-map-tidy.js:114 |
-| `wbTidyMoveSubtree` | frontend/js/whiteboard-map-tidy.js:154 |
-| `wbTidyNextLeft` | frontend/js/whiteboard-map-tidy.js:146 |
-| `wbTidyNextRight` | frontend/js/whiteboard-map-tidy.js:150 |
+| `wbMapStructuredPositions` | frontend/js/whiteboard-map-tidy.js:409 |
+| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:758 |
+| `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:736 |
+| `wbMapTidyPositions` | frontend/js/whiteboard-map-tidy.js:395 |
+| `wbTidyAncestor` | frontend/js/whiteboard-map-tidy.js:177 |
+| `wbTidyApportion` | frontend/js/whiteboard-map-tidy.js:186 |
+| `wbTidyDistance` | frontend/js/whiteboard-map-tidy.js:143 |
+| `wbTidyExecuteShifts` | frontend/js/whiteboard-map-tidy.js:165 |
+| `wbTidyFirstWalk` | frontend/js/whiteboard-map-tidy.js:115 |
+| `wbTidyMoveSubtree` | frontend/js/whiteboard-map-tidy.js:155 |
+| `wbTidyNextLeft` | frontend/js/whiteboard-map-tidy.js:147 |
+| `wbTidyNextRight` | frontend/js/whiteboard-map-tidy.js:151 |
 
 ### frontend/js/whiteboard-map-waypoints.js (22)
 
@@ -13034,10 +13034,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbCloneConnect` | frontend/js/whiteboard-place.js:239 |
 | `wbCloneNoteCard` | frontend/js/whiteboard-place.js:305 |
 | `wbCloneSource` | frontend/js/whiteboard-place.js:226 |
-| `wbCutSelection` | frontend/js/whiteboard-place.js:439 |
+| `wbCutSelection` | frontend/js/whiteboard-place.js:451 |
 | `wbDuplicateSelection` | frontend/js/whiteboard-place.js:421 |
 | `wbFreeCanvasRect` | frontend/js/whiteboard-place.js:59 |
-| `wbIsEditingTarget` | frontend/js/whiteboard-place.js:472 |
+| `wbIsEditingTarget` | frontend/js/whiteboard-place.js:484 |
 | `wbLayoutCloneGrips` | frontend/js/whiteboard-place.js:392 |
 | `wbNum` | frontend/js/whiteboard-place.js:95 |
 | `wbOnBoardCopy` | frontend/js/whiteboard-place.js:36 |
@@ -13045,7 +13045,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRenderCloneGrips` | frontend/js/whiteboard-place.js:340 |
 | `wbViewCentre` | frontend/js/whiteboard-place.js:102 |
 | `wbVisibleCanvasRect` | frontend/js/whiteboard-place.js:81 |
-| `wbWireContextMenu` | frontend/js/whiteboard-place.js:481 |
+| `wbWireContextMenu` | frontend/js/whiteboard-place.js:493 |
 
 ### frontend/js/whiteboard-pointer-more.js (2)
 
@@ -13401,7 +13401,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `splitScripts` | frontend/js/whiteboard-text-more.js:13 |
 | `wrapScript` | frontend/js/whiteboard-text-more.js:28 |
 
-### frontend/js/whiteboard-textedit.js (40)
+### frontend/js/whiteboard-textedit.js (41)
 
 | Name | File:line |
 |---|---|
@@ -13413,14 +13413,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBulletTextLines` | frontend/js/whiteboard-textedit.js:265 |
 | `wbCommitOpenEdit` | frontend/js/whiteboard-textedit.js:1014 |
 | `wbCreateObject` | frontend/js/whiteboard-textedit.js:1083 |
-| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1172 |
-| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1243 |
+| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1195 |
+| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1257 |
+| `wbCreateTyped` | frontend/js/whiteboard-textedit.js:1174 |
 | `wbDetachEditorMenu` | frontend/js/whiteboard-textedit.js:377 |
 | `wbEditableSurface` | frontend/js/whiteboard-textedit.js:383 |
 | `wbEditedText` | frontend/js/whiteboard-textedit.js:605 |
 | `wbEditorSurfaceById` | frontend/js/whiteboard-textedit.js:527 |
 | `wbEndTextEdit` | frontend/js/whiteboard-textedit.js:696 |
-| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1194 |
+| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1208 |
 | `wbGrowBoxToWords` | frontend/js/whiteboard-textedit.js:683 |
 | `wbIndentEditableLines` | frontend/js/whiteboard-textedit.js:616 |
 | `wbIsSticky` | frontend/js/whiteboard-textedit.js:1135 |
@@ -13434,7 +13435,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRunApply` | frontend/js/whiteboard-textedit.js:110 |
 | `wbRunChars` | frontend/js/whiteboard-textedit.js:85 |
 | `wbSelectionBarFit` | frontend/js/whiteboard-textedit.js:556 |
-| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1224 |
+| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1238 |
 | `wbSketchAngleFromCenterDeg` | frontend/js/whiteboard-textedit.js:722 |
 | `wbSketchData` | frontend/js/whiteboard-textedit.js:1263 |
 | `wbSketchLiveEls` | frontend/js/whiteboard-textedit.js:731 |
@@ -40107,7 +40108,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32653)
+## Tests (32663)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40567,7 +40568,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_calc_widget_436.py | 12 |
 | tests/test_calculator_equations.py | 10 |
 | tests/test_callout_chip_note_box_1206.py | 2 |
-| tests/test_canvas_hunt_1222.py | 4 |
+| tests/test_canvas_hunt_1222.py | 14 |
 | tests/test_cap_cut_sentence_l953.py | 5 |
 | tests/test_capability_chips_l468.py | 1 |
 | tests/test_capability_model_facts_l790.py | 1 |
