@@ -162,7 +162,8 @@ def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, 
 def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     """The reminder's own words (the time cut out) and its priority."""
     #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
-    cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else s.start, s.end) for s in spans if _is_time_words(s, text, spans)]
+    #: A clock takes its own "at" or "by" too, or "golf at 1am at the park" is kept as "golf at at the park".
+    cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else _clock_start(text, s), s.end) for s in spans if _is_time_words(s, text, spans)]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
@@ -177,6 +178,12 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     if not any(s.kind == "recurrence" for s in spans):
         rest = _keep_due_day(rest, [s.text for s in sorted(spans, key=lambda s: s.start) if _is_time_words(s, text, spans)])
     return (rest or text.strip() or "Reminder"), priority
+
+
+def _clock_start(text: str, span) -> int:  # noqa: ANN001
+    """Where a clock's cut starts: its "at" or "by" goes with it; a day's words keep theirs."""
+    found = re.search(r"\b(?:at|by)\s+\Z", text[: span.start], re.I) if re.match(r"\d|noon|midnight", span.text, re.I) else None
+    return found.start() if found else span.start
 
 
 def _lead_prep(text: str, start: int) -> int:

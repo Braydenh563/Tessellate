@@ -1009,16 +1009,24 @@ input[type="range"] {
 .shortcut-list {
   margin: var(--space-2) 0;
 }
+/* What it does, then its keys at the row's end: the words are what you look
+   down for, and the keys line up under each other whatever their length. */
 .shortcut-list li {
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border);
+  min-height: var(--control-h-lg);
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--divider);
 }
-.shortcut-list li:last-child {
+.shortcut-list li:is(:last-child, .shortcut-group, :has(+ .shortcut-group)) {
   border-bottom: none;
 }
-.shortcut-list span {
-  color: var(--muted);
-  font-size: var(--text-lg);
+.shortcut-group > h3 {
+  margin: var(--space-6) 0 0;
+}
+.shortcut-group:first-child > h3 {
+  margin-top: 0;
+}
+.list-filter:has(input:not(:placeholder-shown)) + .shortcut-list > .shortcut-group {
+  display: none;
 }
 kbd {
   color: var(--ink);
@@ -1567,10 +1575,10 @@ input.md-task-inline:disabled,
 }
 /* The notes list's cards only (the owner: "at least 4 note cards above the
    fold" at 1093x614), not reminders, backups or sessions, and not the rows
-   view's own tuned padding. --space-2 each way: the owner at release, "a
+   view's own tuned padding. --space-3 each way: the owner at release, "a
    slightly larger top margin". */
 #entry-list:not(.is-rows) li {
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-5);
   /* 0.15rem read as cards touching (the owner at release: "a slightly
      larger gap between notes"). */
   margin-bottom: var(--space-3);
@@ -1578,6 +1586,13 @@ input.md-task-inline:disabled,
      token for border, fill and corner). */
   background: var(--card);
   border-radius: var(--radius-lg);
+}
+/* A laptop's short window keeps the tight card: four whole notes above the
+   fold at 1093x614 is the owner's gate (L-ui-modernisation-504). */
+@media (min-width: 600px) and (max-height: 720px) {
+  #entry-list:not(.is-rows) li {
+    padding-block: var(--space-2);
+  }
 }
 /* The edge at (0,1,1), so a thread child's own edge still wins. */
 .entry-list:where(#entry-list:not(.is-rows)) li {
@@ -2739,24 +2754,17 @@ button:not(.ghost) > .spinner {
   color: var(--ink);
 }
 /* A connection is its chip and one quiet menu (INBOX 319). The menu's
-   opener is the recipe's own `.icon-only` small button, shown on approach
-   like the rest of a card's actions and always on touch. */
+   opener is the recipe's own `.icon-only` small button: always drawn on
+   touch, and with a mouse laid over the pill's end while the pill is pointed
+   at, so at rest a pill ends where its words do (it kept 24px blank). */
 .link-connection {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
 }
-#entry-list .link-connection > .menu-wrap {
-  opacity: 0;
-  transition: opacity var(--ui-base) var(--ease-out);
-}
-#entry-list li:hover .link-connection > .menu-wrap,
-#entry-list li:focus-within .link-connection > .menu-wrap {
-  opacity: 1;
-}
-
 #entry-list .link-connection {
+  position: relative;
   gap: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -2888,17 +2896,6 @@ li.link-source {
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
-}
-/* The Capture form's pre-save tag-suggestion row (app.js's
-   scheduleCaptureTagSuggestions) sits between the tags input and the
-   "Add to document" row below it: `.recent`'s own margin-top gives it a
-   gap above, but nothing gave it one below, so it read as glued to the row
-   after it. Scoped to this one id rather than widening `.recent` itself,
-   which other pages reuse (the reevaluate tag row, the dashboard's "recent"
-   box, the graph legend) in layouts already spaced by their own next
-   sibling's margin. */
-#entry-tag-suggestions {
-  margin-bottom: var(--space-3);
 }
 /* --- Ask history: the personal-notes-browser panel (§ROADMAP item 6) ------
    Every notes-only question the Ask box has answered, searchable and
@@ -3138,6 +3135,12 @@ body.notebook-locked #toast-box {
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
+/* No hover, no way to read it again: gone, not a ghost over the words. */
+@media (hover: none) {
+  #toast-box.is-yielding > .toast.toast {
+    opacity: 0;
+  }
+}
 /* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
 #toast-box.is-yielding.is-peek > .toast.toast {
   opacity: 1;
@@ -3146,9 +3149,8 @@ body.notebook-locked #toast-box {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
   background: var(--modal-bg-opaque);
   border: 1px solid var(--glass-border);
-  border-left: 4px solid var(--accent);
   border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
   /* 24rem, not 340px (INBOX 584): with a real button and a gap after it,
      "Finished reading this file." wrapped to two lines beside its Show it.
      30rem since INBOX 811: a one-sentence notice with Undo and its close
@@ -3186,10 +3188,12 @@ body.notebook-locked #toast-box {
 .toast.is-folded {
   display: none;
 }
+/* A pill at the stack's end, not a card holding a button. */
 .toast.toast-more {
   display: flex;
-  padding: var(--space-1);
-  border-left-width: 1px;
+  align-self: flex-end;
+  padding: 0;
+  border-radius: var(--radius-pill);
 }
 /* One card at rest (`toastLayout`, INBOX 1300 C33): the others wait behind
    the "+N more" card until a pointer or the keyboard is on the stack, which
@@ -3238,11 +3242,18 @@ body.notebook-locked #toast-box {
 }
 
 .toast-more > .toast-more-open {
-  flex: 1;
-  justify-content: flex-start;
+  border-color: transparent;
+  border-radius: inherit;
+  background: none;
+  color: var(--muted);
+}
+.toast-more > .toast-more-open:is(:hover, :focus-visible) {
+  background: var(--hover-veil);
+  color: var(--ink);
 }
 /* The count on a notice that came again ("×3"), after its words. */
 .toast-msg > .toast-count {
+  white-space: nowrap;
   margin-inline-start: var(--space-2);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -3271,9 +3282,32 @@ body.notebook-locked #toast-box {
 #global-find-bar.hidden {
   display: none;
 }
-.global-find-field {
-  width: 16rem;
-  max-width: 40vw;
+/* The field gives the count its room, so the bar keeps its width as you type. */
+.global-find-bar {
+  min-width: 29.5rem;
+}
+#global-find-bar > .global-find-field {
+  flex: 1 0 14rem;
+}
+/* A phone: the whole width under the header. Hung from the right edge the bar
+   was wider than the window, and its field began off the left of it. */
+@media (max-width: 599.98px) {
+  #global-find-bar {
+    min-width: 0;
+    inset-inline: var(--space-4);
+    top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + var(--space-2));
+    gap: var(--space-1);
+  }
+  #global-find-bar > .global-find-field {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  #global-find-count {
+    min-width: 0;
+  }
+}
+.global-find-count:empty {
+  display: none;
 }
 .global-find-count {
   min-width: 5.5rem;
@@ -3332,8 +3366,15 @@ mark.global-find-hit.global-find-current {
   margin: var(--space-1) 0 0;
   font-size: var(--text-xs);
 }
+/* A fault: its edge and the glyph before its words (`toast`, status.js). */
 .toast.error {
-  border-left-color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 55%, var(--glass-border));
+}
+.toast.error > .toast-msg {
+  display: flex;
+}
+.toast.error > .toast-msg > .ph-lead {
+  color: var(--error);
 }
 /* Jumping to a note used to fade a thin outline over 1.6s starting the moment
    the scroll began: so it was mostly gone by the time the note arrived on
@@ -5813,6 +5854,11 @@ select {
   }
   /* A save toast sits over the bottom of the sheet (371x113 at 390x844) and took the press of any switch under it for its
      whole life (CI put-back of Echo cancellation, L-world-class-875): over any open dialog (`html.modal-open`; a `body:has` is banned, test_css_body_has) only its own buttons take a press. */
+  /* In the page a sheet leaves in view above it (`toastYield`). */
+  :root body #toast-box.is-above {
+    top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+    bottom: auto;
+  }
   :root.modal-open #toast-box > .toast {
     pointer-events: none;
   }

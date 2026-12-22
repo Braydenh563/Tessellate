@@ -767,6 +767,9 @@ function syncStatusHide() {
   const on = statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on");
   if (on) lazyScript("/css/status-hide.css");
   document.documentElement.dataset.statusHide = on ? "on" : "off";
+  //: A tap on the sliver has to open the bar: a finger sets no hover, so the bar itself takes the focus.
+  $("status-bar")?.toggleAttribute("tabindex", on);
+  if (on) $("status-bar").tabIndex = -1;
 }
 statusHideShort.addEventListener("change", syncStatusHide);
 statusHideWide.addEventListener("change", syncStatusHide);

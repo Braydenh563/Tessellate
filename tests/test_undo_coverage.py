@@ -687,6 +687,7 @@ EXEMPT: dict[str, str] = {
     "questions-view.js:initQuestionsView": "job: starts or stops work or a model; deletes no user data",
     "quickadd.js:noteOffersFetch": "read: reads or asks the model; shows a result, writes nothing",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
+    "reminder-notify.js:openSystemSettings": "settings: opens the system's own settings window; the app changes nothing",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:restartMemoryMap": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:runEmbeddingFallback": "job: starts or stops work or a model; deletes no user data",

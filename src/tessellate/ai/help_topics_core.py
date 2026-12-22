@@ -179,8 +179,8 @@ HELP_TOPICS: list[dict] = [
         #: that rule deliberately does not guess at.
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
-            "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add one, type it in plain words on the "
+            "Reminders groups items into Overdue / Today / Upcoming / "
+            "Done. To add one, type it in plain words on the Reminders tab's "
             "Magic add line and press the sparkle (hedges like “probably "
             "around 7pm” are read as the time, and a place like “when I get "
             "home” is left out of the title; a chip's pencil edits it, a dashed one adds a field), or fill in Remind me to, the "
@@ -195,9 +195,8 @@ HELP_TOPICS: list[dict] = [
             'let the AI schedule it. The chat reads "remind me two hours before '
             'midnight" on your own clock. Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
-            "on them; the desktop app notifies with its window closed. If the "
-            "browser blocks them, the list and the "
-            "Notifications group in Settings say so, and their ? says how to allow them. "
+            "on them; the desktop app notifies with its window closed. If off, "
+            "the list and Settings, General have Allow or the steps. "
             "Remind me is on a note's, document's, board's and file's ⋯ "
             "menu too (and in a document, the / menu's Remind me about this), and the reminder's row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "

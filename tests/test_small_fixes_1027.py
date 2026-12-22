@@ -63,7 +63,8 @@ def test_a_lasting_toast_steps_aside_for_the_buttons_of_the_section_in_use():
     js = (ROOT / "frontend/js/status.js").read_text(encoding="utf-8")
     body = js[js.index("function toastYield(target = document.activeElement) {"):]
     body = body[: body.index("\n}\n")]
-    assert 'const area = target.closest("form, section, [role=dialog]");' in body
+    #: 2026-12-22: the dialog first, so a section inside one (the Guide's topics) no longer hides the rest of it.
+    assert 'const area = ["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean);' in body
     # INBOX 1548: not the resize grip; bt-compcomp-1109 item 24: nor Settings' own buttons (the toast faded behind them)
     assert 'area?.querySelectorAll("button:not(.panel-grip, #settings-modal *)")' in body
     assert '(area?.role == "dialog" || !el.toastTimer) && work.some(' in body

@@ -1,9 +1,10 @@
 """Where speech is in a clip, by Silero VAD, all on this computer (Brief 87, L691).
 
-**Optional, never vendored.** The engine is `onnxruntime` (a pip extra, `vad`) and
-the model is one pinned 2.3 MB file (`vad-model`, MIT, snakers4/silero-vad), both
-fetched on an Install click in Settings, Packages, as the natural voice is. This
-reads the model directly: no torch, no `silero-vad` wheel.
+**Comes with the app, or a click away.** The engine is `onnxruntime` (`vad`) and the
+model is one pinned 2.2 MB file (`vad-model`, MIT, snakers4/silero-vad). The
+installers carry both (`core/bundled.py`); a source checkout fetches them on an
+Install click in Settings, Packages. Neither is in the repository. This reads the
+model directly: no torch, no `silero-vad` wheel.
 
 **With the extra absent nothing changes**: `available()` is False and a caller keeps
 what it did before (`voice.options_from` already hands faster-whisper its own
@@ -11,7 +12,7 @@ bundled copy of this model for `vad_filter`; this module is for the callers that
 want the segments themselves, such as trimming a recording or captions deciding a
 chunk is silence).
 
-**The model.** v5 reads 512 samples at 16 kHz (32 ms) per call, with the last 64
+**The model.** It reads 512 samples at 16 kHz (32 ms) per call, with the last 64
 samples of the previous window in front of it and a `(2, 1, 128)` recurrent state
 carried between calls. It answers one probability. A window is speech above
 `THRESHOLD` and stays speech until the probability falls under `THRESHOLD - 0.15`
@@ -30,7 +31,7 @@ import logging
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from tessellate.core import extras
+from tessellate.core import bundled, extras
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,8 @@ def set_runner(runner: Callable[[Sequence[float]], list[float]] | None) -> None:
 
 
 def engine_installed() -> bool:
+    if bundled.switched_off(ENGINE_EXTRA):
+        return False
     try:
         return importlib.util.find_spec("onnxruntime") is not None
     except (ImportError, ValueError):
@@ -75,7 +78,10 @@ def engine_installed() -> bool:
 
 
 def model_path() -> Path | None:
-    folder = extras.download_ready(MODEL_EXTRA)
+    """The person's own download first, then the copy that came with the app."""
+    if bundled.switched_off(MODEL_EXTRA):
+        return None
+    folder = extras.download_ready(MODEL_EXTRA) or bundled.folder(bundled.SPEECH_MODEL)
     return folder / MODEL_FILE if folder else None
 
 

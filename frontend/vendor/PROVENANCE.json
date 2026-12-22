@@ -791,8 +791,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "31d89bf285b8052d71606b8ba68ecb4bfa1a4b3a4b7520931223edccda74c840",
-  "size": 56856,
+  "sha256": "fc5a44f8626df75feb53efb61414bd126fe8bf70fd824b2c9741f94c8b4d1d1a",
+  "size": 57148,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",

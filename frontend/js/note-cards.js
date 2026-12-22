@@ -319,6 +319,11 @@ const noteClampFit = new ResizeObserver((seen) => {
   for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
 
+//: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+function noteClampRefit(content) {
+  noteClampFit.unobserve(content);
+  noteClampFit.observe(content);
+}
 
 
 
@@ -395,6 +400,7 @@ noteMetaFit.measure = (line, right, before) => {
   const { meta, more, folds } = line;
   const fitAt = meta.clientWidth;
   const scroll = meta.scrollWidth;
+  const end = right([...meta.querySelectorAll(":scope > .chip")].at(-1) || more) - meta.getBoundingClientRect().left;
   const edited = meta.querySelector(":scope > .entry-date > .entry-edited");
   const first = meta.querySelector(":scope > .hashtag");
   const gap = (el) => el.getBoundingClientRect().left - before(el);
@@ -416,7 +422,7 @@ noteMetaFit.measure = (line, right, before) => {
   words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse());
   return {
     fitAt,
-    natural: scroll > fitAt ? scroll : null,
+    natural: scroll > fitAt ? scroll : end > fitAt - 12 ? end : null,
     edited,
     editedWidth: edited?.getBoundingClientRect().width ?? 0,
     spans: folds.map((el) => right(el) - before(el)),
@@ -427,7 +433,9 @@ noteMetaFit.measure = (line, right, before) => {
 };
 //: What folds at `width`: the line's `fold`, `icons` and `edited`.
 noteMetaFit.decide = (line, kept, width) => {
-  let over = (kept.natural ?? width) - width;
+  //: 12px spare: the end padding is not in the overflow, and folding moves the gaps left by a few px. Without
+  //: it a gallery line, which may wrap, dropped a lone "+" onto a second row.
+  let over = kept.natural + 12 - width;
   line.fold = [];
   line.icons = [];
   //: The time's " · edited" goes first, on any width (the phone's rule, UX-13):
@@ -442,8 +450,12 @@ noteMetaFit.decide = (line, kept, width) => {
   //: With every tag gone the "+N" stands alone, a group's gap from the
   //: score rather than a tag's from the tag before it.
   if (kept.first && line.fold.includes(kept.first)) over += kept.gap;
+  //: On a phone the line wraps, so the category keeps its name (a bare dot named nothing). Under a finger "+ Tag"
+  //: keeps its word too: it is no wider than the 44px its icon alone takes.
+  const keep = [matchMedia("(max-width: 599.98px)").matches && ".category", matchMedia("(max-width: 819.98px), (pointer: coarse)").matches && ".tag-add"].filter(Boolean).join();
   for (const [text, w] of kept.words) {
     if (over <= 0) break;
+    if (keep && text.parentElement.matches(keep)) continue;
     over -= w;
     line.icons.push(text.parentElement);
   }

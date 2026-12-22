@@ -203,7 +203,8 @@ def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = T
         return None  # the tool's, not a find of saved views (L-chat-990)
     try:
         #: The tables, pictures and checklists inside notes first ("show me my tables"), then the kinds' own.
-        found = composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+        found = (composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+                 or composer_kinds.composer_kind_asks.events(session, typed, now))
     except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the model
         log.exception("chat: the kinds reader failed")
         return None
@@ -232,6 +233,9 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return kinds
     if (decided := record_events(session, typed, now=now, bare=bare, ask=ask)) is not None:
         return decided
+    #: A kind and a subject the records reader has no table for: "any targets to do with running" (L-chat-2880).
+    if (found := composer_kinds.composer_kind_asks.events(session, typed, now)) is not None:
+        return found
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).

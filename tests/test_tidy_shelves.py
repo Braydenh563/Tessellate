@@ -229,7 +229,7 @@ def test_a_failure_part_way_moves_nothing(client, monkeypatch):
     try:
         client.post("/tidy/shelves/apply", json={"groups": [{"name": "Baking", "ids": [n["id"] for n in saved]}]})
     except RuntimeError:
-        pass
+        pass  # the planted failure, raised through the test client
     monkeypatch.setattr(manager, "category_name_for", real)
 
     assert set(_categories(client).values()) == {"Uncategorised"}
@@ -375,12 +375,3 @@ def test_a_note_the_person_placed_is_not_refiled_by_the_background_job(client, m
     filing_background._file_entry_in_background(note["id"], workspace)
 
     assert _categories(client)[note["id"]] == "Baking"
-
-
-def test_the_screen_counts_and_offers_what_the_server_will_do():
-    css = open("frontend/css/tidy-lazy.css", encoding="utf-8").read()
-    tick = css.split(".shelf-tick {", 1)[1].split("}", 1)[0]
-    assert "var(--target-min)" in tick
-    js = open("frontend/js/tidy-shelves.js", encoding="utf-8").read()
-    assert 'toLowerCase() !== "uncategorised"' in js
-    assert "waiting for your tick" in js

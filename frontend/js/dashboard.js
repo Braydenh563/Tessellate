@@ -150,8 +150,8 @@ const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals", "cards"];
   const POPUP_WIDGETS = {
     clock: { title: "ph:timer Clock", description: "Timers, a stopwatch and an alarm, drawn here. They keep running when you leave the page.", module: "utilities", mount: (body) => openClockPanel.inline("timer", body) },
     //: One tab each, with no strip (INBOX 1617): a Stopwatch and an Alarm of their own beside the Clock, over the same running clocks and the same reminders.
-    stopwatch: { title: "ph:timer Stopwatch", description: "A stopwatch with Start, Pause, Lap and Reset, and the laps listed. It keeps running when you leave the page.", module: "utilities", mount: (body) => openClockPanel.inline("stopwatch", body, { only: true }) },
-    alarm: { title: "ph:bell-ringing Alarm", description: "A time of day and a label. It is an ordinary reminder, so it rings with the reminder sound and notification and is kept.", module: "utilities", mount: (body) => openClockPanel.inline("alarm", body, { only: true }) },
+    stopwatch: { title: "ph:timer Stopwatch", description: "A stopwatch with Start, Pause, Lap and Reset, and a table of laps. It keeps running when you leave the page.", module: "utilities", mount: (body) => openClockPanel.inline("stopwatch", body, { only: true }) },
+    alarm: { title: "ph:bell-ringing Alarm", description: "Alarms with a time, a label, repeat days and an on/off switch. Each is an ordinary reminder, so it rings like one.", module: "utilities", mount: (body) => openClockPanel.inline("alarm", body, { only: true }) },
     convert: { title: "ph:ruler Convert", description: "Units, currency and time zones: an amount and two units, or a time and two places, worked out here with no model.", module: "replyKit", mount: (body) => openCalculator.inline(body, "convert", { only: true }) },
     calculator: { title: "ph:calculator Calculator", description: "Sums, percentages and the scientific keys, worked out here with no model; units are the Convert widget.", module: "replyKit", mount: (body) => openCalculator.inline(body, "work", { only: true }) },
   };
@@ -1639,15 +1639,16 @@ async function renderDashMore() {
   if (serial === dashMoreSerial && host.isConnected) build(entries);
 }
 
-//: The rows of "Tools and features" are `featureCatalog()` in app-features.js (lazy).
+//: "Tools and features": its rows are `featureCatalog()` in app-features.js, its drawing features-sheet.js (both lazy).
 
 let featureAiTools = null; // fetched once per session
 
 async function openFeatures() {
   overlayReturnFocus = document.activeElement;
+  await lazyScript("/css/features-lazy.css");
   $("features-overlay").classList.remove("hidden");
   $("features-search").value = "";
-  await lazyScript("/js/app-features.js");
+  await Promise.all(["/js/app-features.js", "/js/features-sheet.js"].map(lazyScript));
   renderFeatures("");
   $("features-search").focus();
   if (featureAiTools === null) {
@@ -1662,114 +1663,6 @@ function closeFeatures() {
   $("features-overlay").classList.add("hidden");
   overlayReturnFocus?.focus?.();
   overlayReturnFocus = null;
-}
-
-//: **The first rows, then the rest as the list is scrolled to its end** (audit
-//: 1031 Z11): drawing every row (212, 647 nodes) cost 76 ms of layout at 4x CPU
-//: on each open and each keystroke; forty rows cost a fifth of that. The count
-//: in the heading and the search still read the whole catalogue.
-const FEATURES_FIRST_ROWS = 40;
-
-function featureRow(item) {
-  const row = document.createElement("button");
-  row.type = "button";
-  row.className = "feature-row";
-  const name = document.createElement("span");
-  name.className = "feature-name";
-  setLabel(name, item.name);
-  const desc = document.createElement("span");
-  desc.className = "feature-desc muted";
-  setLabel(desc, item.desc);
-  row.append(name, desc);
-  row.addEventListener("click", () => {
-    closeFeatures();
-    item.run();
-  });
-  return row;
-}
-
-function featuresPaint(list, steps) {
-  list.moreObserver?.disconnect();
-  let at = 0;
-  const sentinel = document.createElement("div");
-  sentinel.setAttribute("aria-hidden", "true");
-  list.appendChild(sentinel);
-  const observer = new IntersectionObserver((seen) => seen.some((e) => e.isIntersecting) && draw(FEATURES_FIRST_ROWS), { root: list, rootMargin: "400px 0px" });
-  list.moreObserver = observer;
-  const draw = (count) => {
-    const part = document.createDocumentFragment();
-    for (let rows = 0; at < steps.length && rows < count; at++) {
-      const { heading, item } = steps[at];
-      if (item) rows += 1;
-      if (item) part.appendChild(featureRow(item));
-      else {
-        const h3 = document.createElement("h3");
-        h3.className = "features-group";
-        h3.textContent = heading;
-        part.appendChild(h3);
-      }
-    }
-    list.insertBefore(part, sentinel);
-    if (at >= steps.length) {
-      observer.disconnect();
-      sentinel.remove();
-    } else {
-      //: Observed again, so a list still short of the sentinel asks for more.
-      observer.unobserve(sentinel);
-      observer.observe(sentinel);
-    }
-  };
-  draw(FEATURES_FIRST_ROWS);
-}
-
-function renderFeatures(query) {
-  const list = $("features-list");
-  list.replaceChildren();
-  const q = (query || "").trim().toLowerCase();
-  const groups = featureCatalog();
-  groups.push(featureCommandRows(groups));
-  // The AI's own tools, straight from the backend registry.
-  if (featureAiTools && featureAiTools.length) {
-    groups.push({
-      group: "What Atlas can do for you",
-      items: featureAiTools.map((tool) => ({
-        name: tool.name.replace(/_/g, " "),
-        desc: tool.description + (tool.destructive ? " (asks you to confirm first)" : ""),
-        //: The tool's own row in Settings, ringed, not the top of the pane.
-        reveal: "ai-tool",
-        arg: tool.name,
-      })).map(catalogueRun),
-    });
-  }
-
-  let shown = 0;
-  const steps = [];
-  for (const group of groups) {
-    const matches = group.items.filter(
-      (item) =>
-        !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q) ||
-        (item.also || "").toLowerCase().includes(q) ||
-        group.group.toLowerCase().includes(q)
-    );
-    if (!matches.length) continue;
-    shown += matches.length;
-
-    steps.push({ heading: group.group });
-    for (const item of matches) steps.push({ item });
-  }
-  featuresPaint(list, steps);
-
-  $("features-count").textContent = q
-    ? `${shown} match${shown === 1 ? "" : "es"}`
-    : `${shown} things Tessellate can do`;
-  if (!shown) {
-    const none = document.createElement("p");
-    none.className = "muted empty-line";
-    none.textContent = "Nothing matches that: try another word.";
-    list.appendChild(none);
-  }
 }
 
 //: **The first steps** (first-run.js, lazy; WORLD_CLASS_PLAN 25c): your

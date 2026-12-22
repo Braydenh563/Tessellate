@@ -12,12 +12,12 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from tessellate.ai import adapt, adapt_home
-from tessellate.core import deps, usage
+from tessellate.core import clock, deps, usage
 
 
 
 def _now() -> datetime:
-    return datetime.now()
+    return clock.wall()
 
 
 router = APIRouter(prefix="/usage", tags=["usage"])

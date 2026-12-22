@@ -12,6 +12,7 @@ from tessellate.api import chat_loaders, remarks_warm, routes_duplicates, routes
 from tessellate.core import deps
 from tessellate.entry import tidy
 from tessellate.repo import tags as tags_repo
+from tests._clock import SUITE_NOW
 
 NOW = datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
 
@@ -30,12 +31,12 @@ def spaces(client):
 
 
 READERS = {
-    "week_review": (lambda s: notebook_stats.week_review(s, datetime.now(timezone.utc))["this"]["notes"], int),
+    "week_review": (lambda s: notebook_stats.week_review(s, SUITE_NOW)["this"]["notes"], int),
     "personal notes": (personal.notes_of, len),
     "chat pool": (chat_loaders._notes, len),
     "duplicate groups": (lambda s: routes_duplicates._groups(s, 0.8), lambda g: len(g) + 1),
-    "duplicates count": (lambda s: tidy._count_duplicates(s), lambda n: n + 1),
-    "tidy summary": (lambda s: routes_tidy._summary(s), lambda found: 1 + next(r["count"] for r in found["reviews"] if r["key"] == "duplicates")),
+    "duplicates count": (tidy._count_duplicates, lambda n: n + 1),
+    "tidy summary": (routes_tidy._summary, lambda found: 1 + next(r["count"] for r in found["reviews"] if r["key"] == "duplicates")),
 }
 
 

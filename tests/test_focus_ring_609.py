@@ -22,8 +22,6 @@ UNCONDITIONAL = {
     ".wb-shape-label-editor",
     "#wb-outline-tree .wb-outline-row.is-editing > .wb-outline-text",
     ".sp-text-editor",
-    #: The folder's rename field inside it keeps the global ring (chat-folders-lazy.css).
-    "#conversation-list .conv-folder-toggle:has(.conv-folder-input)",
 }
 
 

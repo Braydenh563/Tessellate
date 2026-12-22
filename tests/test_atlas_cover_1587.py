@@ -122,7 +122,9 @@ def test_a_look_waits_for_a_frame_that_left_the_page_clean() -> None:
     # The hop past the frame is the after-layout hook, a timer only without it (L-ui-modernisation-367).
     assert "afterFrames(() => {" in clean and "(nmb.afterLayout || setTimeout)(function nameMarkBuddyAfterCleanTask() {" in clean, "a named handler past a frame (INBOX 1741: an anonymous handler reads as inline in the lag log)"
     assert "nmb.pageAt > frame" in clean and "window.uiSettlingUntil" in clean
-    assert "if ((dirty || moving) && tries > 1) nmb.afterClean(fn, tries - 1, snap, calm);" in clean and "else (dirty ? snap : fn)();" in clean
+    #: The look itself is a task after that paint (test_lag_owner_log_1222): a write that beat it to the page is the same wait.
+    assert "if ((dirty || moving) && tries > 1) return void nmb.afterClean(fn, tries - 1, snap, calm);" in clean
+    assert "if (written && tries > 1) nmb.afterClean(fn, tries - 1, snap, calm);" in clean and "else (written ? snap : fn)();" in clean
     assert "requestAnimationFrame(" not in clean, "the file's one frame helper (the wake-source ratchet)"
     observer = AV[AV.index("const views = new MutationObserver(") :][:400]
     assert "nmb.pageAt = performance.now();" in observer

@@ -238,17 +238,16 @@
                sits here rather than in Settings because this *is* the
                somewhere else: the control belongs beside the place the
                notices go. -->
-          <!-- One row: the activity picker, then the two list actions as
-               icon buttons. It was three stacked rows (label + picker, Mark
-               all read, Clear all) under a sentence of prose, reported as
-               needing "redesigning and restructuring". The sentence now
-               lives in the mute button's tooltip, which is where "why is
-               nothing arriving while the app is closed" gets asked. -->
+          <!-- One row: the activity picker, then the two list actions in
+               words at the right edge (a double tick and a bin said neither).
+               On a phone the pair takes a second line. "Why is nothing
+               arriving while the app is closed" is in the mute button's
+               description. -->
           <div class="notif-tools">
             <label class="notif-tools-label" for="notif-activity-mode">AI activity</label>
             <select id="notif-activity-mode" class="ghost small notif-activity-mode"
               title="Where Atlas's own activity is announced">
-              <option value="toasts">Pop-ups + panel</option>
+              <option value="toasts">Pop-ups</option>
               <option value="centre">Panel only</option>
             </select>
             <!-- Asked for directly: "also allow marking notifications as unread
@@ -257,10 +256,12 @@
                  unread needs one gesture that puts the whole list back to
                  read. It also clears the per-row overrides, "all read" means
                  the same thing whichever way a row became unread. -->
-            <button id="notif-mark-all-read" class="ghost small icon-only" type="button"
-              title="Mark all as read" aria-label="Mark all as read"><i class="ph ph-checks" aria-hidden="true"></i></button>
-            <button id="notif-clear" class="ghost small icon-only notif-clear" type="button"
-              title="Clear all notifications" aria-label="Clear all notifications"><i class="ph ph-trash" aria-hidden="true"></i></button>
+            <span class="notif-tools-acts">
+              <button id="notif-mark-all-read" class="ghost small quiet" type="button"
+                title="Mark all as read">Read all</button>
+              <button id="notif-clear" class="ghost small quiet" type="button"
+                title="Clear all notifications">Clear all</button>
+            </span>
           </div>
         </div>
       </span>
@@ -847,7 +848,7 @@
           <li><code>-word</code> leaves out anything that says it; <code>-tag:work</code>, <code>-kind:</code>, <code>-is:</code> or <code>-title:</code> leave out what matches</li>
         </ul>
         <p>
-          Spaces, saved searches and filters, templates, flashcard and quiz sets and meetings are found by name too, and each is a kind in the row under the box. A saved snippet opens on the snippet.
+          Spaces, saved searches and filters, templates, flashcard and quiz sets, meetings and contacts are found by name too, and each is a kind in the row under the box. A saved snippet opens on the snippet.
           Up and Down walk the results, Enter opens one, Escape closes.
           The star saves the search as a row in the Notes sidebar.
           The suggestions under the box close on Escape, on a click outside
@@ -1229,10 +1230,10 @@
       </div>
       <p id="doc-history-story" class="doc-history-story hidden" role="status" aria-live="polite"></p>
       <ul id="doc-history-list" class="doc-ai-history-list"></ul>
-      <p id="doc-history-empty" class="muted empty-line hidden">Nothing yet: this document
-        has not been changed since it was made.</p>
-      <div class="row right space-dialog-actions">
-        <button type="button" class="ghost small" data-close-dialog="doc-history-dialog">Close</button>
+      <div id="doc-history-empty" class="empty-state hidden">
+        <i class="ph ph-clock-counter-clockwise empty-icon" aria-hidden="true"></i>
+        <p class="empty-title"></p>
+        <p class="muted"></p>
       </div>
       </script>
     </sheet-host>
@@ -1335,8 +1336,8 @@
       </span>
     </div>
     <p class="muted">
-      Set a target for this document. The word count in the toolbar shows
-      your progress toward it as you write.
+      Set a target for this document. The status bar shows your
+      progress toward it as you write.
     </p>
     <label for="doc-word-goal-input">Goal (0 to clear)</label>
     <input type="number" id="doc-word-goal-input" min="0" max="1000000" step="1" inputmode="numeric" autocomplete="off">
@@ -1483,14 +1484,14 @@
   <div class="tab-page hidden" id="tab-notes" role="tabpanel" aria-labelledby="tab-btn-notes" tabindex="-1">
   <script type="text/x-surface" data-surface="notes" data-nests="notesQuestions notesGoals notesTasks notesPromises" data-warm
     data-src="/surfaces/notes.html?v=0.8.0"
-    data-ids="sidebar manage-categories-btn sidebar-find category-list manage-categories-foot most-used-box most-used saved-finds-box saved-finds graph-pane graph-pane-toggle graph-pane-count graph-pane-focus graph-pane-body graph-pane-box graph-pane-canvas graph-pane-empty graph-pane-options graph-pane-depth graph-pane-in graph-pane-out graph-pane-neighbours notes-subtabs capture capture-help capture-help-hint note-outbox-notice note-outbox-retry entry-title entry-content entry-read note-toolbar entry-view-seg entry-preview-toggle capture-clear entry-count entry-attachment-chips entry-tags entry-tag-suggestions capture-defaults xn-voice entry-template entry-attach-file entry-attach-file-input entry-attach-existing sketch-btn mic-note improve-btn entry-category entry-document-adder entry-document-chips capture-filing-options capture-space-hint entry-private save-draft-btn save-btn save-status writing-room writing-room-heading draft-help draft-model-pill draft-feature-model draft-cancel draft-undo draft-more-menu draft-title draft-extract draft-continue-note draft-model draft-discard draft-compose draft-help-body draft-offline draft-quickstarts draft-sources-count draft-thoughts-count draft-thoughts draft-kind draft-tone draft-length draft-guide draft-add-source draft-sources draft-rule-line draft-status draft-working draft-target draft-by draft-count draft-thinking draft-text draft-diagram draft-versions draft-instruction draft-refine draft-tags draft-copy draft-insert draft-save-split draft-save draft-save-menu-slot ask ask-feature-model ask-history-toggle ask-history-badge new-chat-btn ask-source-help ask-scope ask-scope-text ask-scope-clear ask-as-of-row ask-as-of ask-as-of-slider ask-as-of-clear question ask-clear ask-use-ai ask-mode-select ask-time-travel ask-search-tune ask-btn stop-btn ask-offline suggested-questions recent-questions ask-history-panel ask-history-search ask-history-pinned-only ask-history-clear ask-history-close ask-history-list ask-history-empty ask-history-more ask-status ask-idle chat-results answered-by retry-btn copy-btn speak-btn ask-answer-more ask-trail thinking-box ask-chart ask-pre ai-answer ai-answer-grounding ask-notes ask-answer-foot ask-answer-related ask-answer-sources ask-insights ask-why ask-followups ask-records-fold ask-records-count search-mode ask-records-shown ask-browse-trail ask-browse-back ask-threads raw-results questions questions-heading questions-help-toggle questions-state questions-ask questions-refresh questions-help-body questions-lead questions-list questions-more goals goals-heading goals-help-toggle goals-show goals-term goals-new-goal goals-new-list goals-help-body goals-list tasks tasks-heading tasks-help-toggle tasks-show tasks-new-task tasks-new-project tasks-help-body tasks-list browse entries-heading entries-heading-label search-help note-search notes-filter-menu semantic-search-toggle save-search note-sort notes-view-rows notes-view-cards notes-view-gallery select-btn notes-tidy notes-tidy-count notes-more-menu notes-refresh notes-manage-tags notes-open-archived notes-open-bin notes-expand-all notes-rail-toggle notes-page-size notes-new-note batch-bar batch-count batch-select-all batch-category-host batch-tag batch-delete batch-more-host batch-cancel saved-searches search-help-hint capture-bar capture-bar-row capture-bar-input capture-bar-list capture-bar-picture entry-list notes-pagination notes-page-prev notes-page-status notes-page-next empty-message no-match-message notes-rail notes-rail-title notes-rail-count notes-rail-close notes-rail-help notes-rail-subject notes-rail-body"></script>
+    data-ids="sidebar manage-categories-btn sidebar-find category-list manage-categories-foot most-used-box most-used saved-finds-box saved-finds graph-pane graph-pane-toggle graph-pane-count graph-pane-focus graph-pane-body graph-pane-box graph-pane-canvas graph-pane-empty graph-pane-options graph-pane-depth graph-pane-in graph-pane-out graph-pane-neighbours notes-subtabs capture capture-help capture-help-hint note-outbox-notice note-outbox-retry entry-title entry-content entry-read note-toolbar entry-view-seg entry-preview-toggle entry-template entry-attach-file entry-attach-file-input entry-attach-existing sketch-btn mic-note improve-btn capture-clear entry-count entry-attachment-chips xn-voice entry-tags entry-tag-suggestions capture-filing-label entry-category entry-document-adder capture-filing-options entry-document-chips capture-space-hint entry-private save-draft-btn save-btn capture-defaults save-status writing-room writing-room-heading draft-help draft-model-pill draft-feature-model draft-undo draft-more-menu draft-title draft-extract draft-continue-note draft-model draft-discard draft-help-body draft-offline draft-quickstarts draft-sources-count draft-thoughts-count draft-thoughts draft-kind draft-tone draft-length draft-guide draft-add-source draft-sources draft-status draft-rule-line draft-cancel draft-compose draft-working draft-target draft-by draft-count draft-thinking draft-text draft-diagram draft-versions draft-instruction draft-refine draft-tags draft-copy draft-insert draft-save-split draft-save draft-save-menu-slot ask ask-feature-model ask-history-toggle ask-history-badge new-chat-btn ask-source-help ask-scope ask-scope-text ask-scope-clear ask-as-of-row ask-as-of ask-as-of-slider ask-as-of-clear question ask-clear ask-use-ai ask-mode-select ask-time-travel ask-search-tune ask-btn stop-btn ask-offline suggested-questions recent-questions ask-history-panel ask-history-search ask-history-pinned-only ask-history-clear ask-history-close ask-history-list ask-history-empty ask-history-more ask-status ask-idle chat-results answered-by retry-btn copy-btn speak-btn ask-answer-more ask-trail thinking-box ask-chart ask-pre ai-answer ai-answer-grounding ask-notes ask-answer-foot ask-answer-related ask-answer-sources ask-insights ask-why ask-followups ask-records-fold ask-records-count search-mode ask-records-shown ask-browse-trail ask-browse-back ask-threads raw-results questions questions-heading questions-help-toggle questions-state questions-ask questions-refresh questions-help-body questions-lead questions-list questions-more goals goals-heading goals-help-toggle goals-show goals-term goals-new-goal goals-new-list goals-help-body goals-list tasks tasks-heading tasks-help-toggle tasks-show tasks-new-project tasks-new-task tasks-help-body tasks-list promises promises-heading promises-help-toggle promises-state promises-person promises-help-body promises-sides browse entries-heading entries-heading-label search-help note-search notes-filter-menu semantic-search-toggle save-search note-sort notes-view-rows notes-view-cards notes-view-gallery select-btn notes-tidy notes-tidy-count notes-more-menu notes-refresh notes-manage-tags notes-open-archived notes-open-bin notes-expand-all notes-rail-toggle notes-page-size notes-new-note batch-bar batch-count batch-select-all batch-category-host batch-tag batch-delete batch-more-host batch-cancel saved-searches search-help-hint capture-bar capture-bar-row capture-bar-input capture-bar-list capture-bar-picture entry-list notes-pagination notes-page-prev notes-page-status notes-page-next empty-message no-match-message notes-rail notes-rail-title notes-rail-count notes-rail-close notes-rail-help notes-rail-subject notes-rail-body"></script>
   </div>
 
   <!-- ======================= CHAT TAB ====================================== -->
   <div class="tab-page hidden" id="tab-chat" role="tabpanel" aria-labelledby="tab-btn-chat" tabindex="-1">
   <script type="text/x-surface" data-surface="chat" data-warm
     data-src="/surfaces/chat.html?v=0.8.0"
-    data-ids="chat-sidebar chat-sidebar-view chat-new chat-sidebar-search conv-empty conversation-list conv-browse-all chat-main chat-title chat-active-model chat-private-mark chat-turns chat-context chat-context-pop chat-context-pop-total chat-context-pop-fill chat-context-pop-rows chat-context-pop-why chat-context-compact chat-context-window chat-usage chat-compressed chat-uncompress chat-fork chat-compress chat-help-toggle chat-help chat-help-text chat-actions-menu chat-compress-panel chat-compress-stats chat-compress-text chat-compress-apply chat-compress-cancel chat-messages chat-jump-latest chat-jump-latest-dots chat-jump-latest-label chat-suggest chat-offline chat-attachments chat-image-attachments chat-doc-attachments chat-guide-attachments chat-file-attachments chat-board-attachments chat-selection-attachment chat-web-attachment chat-nudge attach-note note-picker-panel note-picker-close note-picker-help note-picker-sources note-picker-search note-picker-list note-picker-count note-picker-clear note-picker-done attach-image chat-image-input chat-input chat-clear chat-emoji mic-chat chat-send chat-stop chat-agent-hint chat-skills tools-toggle web-search-toggle chat-plan chat-voice-slot chat-feature-model chat-mode-seg chat-voice-state response-mode-select persona-select chat-dock-more-btn chat-dock-more-panel chat-private-toggle persona-peek persona-prompt persona-peek-panel persona-prompt-text chat-tune-search skill-manual-toggle chat-status chat-elapsed web-panel web-panel-title web-engine-dot web-panel-menu web-panel-close web-query web-stop web-status web-search-history web-results web-reader web-reader-back web-reader-find web-reader-copy web-reader-open web-reader-title web-reader-source web-reader-ask web-reader-cite web-reader-save web-reader-bookmark web-reader-analyse web-reader-analysis web-reader-text"></script>
+    data-ids="chat-sidebar chat-sidebar-view chat-new chat-sidebar-search conv-empty conversation-list conv-browse-all chat-main chat-title chat-active-model chat-private-mark chat-turns chat-context chat-context-pop chat-context-pop-total chat-context-pop-fill chat-context-pop-rows chat-usage chat-context-pop-why chat-context-compact chat-context-window chat-compressed chat-uncompress chat-new-head chat-help-toggle chat-help chat-help-text chat-actions-menu chat-compress-panel chat-compress-stats chat-compress-text chat-compress-apply chat-compress-cancel chat-messages chat-jump-latest chat-jump-latest-dots chat-jump-latest-label chat-suggest chat-offline chat-attachments chat-image-attachments chat-doc-attachments chat-guide-attachments chat-file-attachments chat-board-attachments chat-selection-attachment chat-web-attachment chat-nudge chat-input chat-clear chat-emoji mic-chat chat-agent-hint attach-note note-picker-panel note-picker-close note-picker-help attach-image note-picker-sources note-picker-search note-picker-list note-picker-count note-picker-clear note-picker-done chat-image-input chat-skills tools-toggle web-search-toggle chat-plan chat-mode-seg chat-voice-slot chat-voice-state response-mode-select persona-select chat-dock-more-btn chat-dock-more-panel chat-feature-model chat-private-toggle persona-peek persona-prompt persona-peek-panel persona-prompt-text chat-tune-search skill-manual-toggle chat-send chat-stop chat-status chat-elapsed web-panel web-panel-title web-engine-dot web-panel-menu web-panel-close web-query web-stop web-status web-search-history web-results web-reader web-reader-back web-reader-find web-reader-copy web-reader-open web-reader-title web-reader-source web-reader-ask web-reader-cite web-reader-save web-reader-bookmark web-reader-analyse web-reader-analysis web-reader-text"></script>
   </div>
 
   <!-- ======================= GRAPH TAB ===================================== -->
@@ -1518,7 +1519,7 @@
   <div class="tab-page hidden" id="tab-documents" role="tabpanel" aria-label="Documents" tabindex="-1">
   <script type="text/x-surface" data-surface="documents" data-warm
     data-src="/surfaces/documents.html?v=0.8.0"
-    data-ids="doc-focus-bar doc-focus-title doc-focus-facts doc-focus-words doc-focus-saved doc-focus-sidebar doc-focus-tools doc-focus-prose doc-focus-prose-count doc-focus-fullscreen doc-focus-exit doc-sidebar doc-sidebar-tabs doc-sidebar-list doc-new doc-new-type-slot doc-new-template doc-list-help doc-list doc-empty doc-load-failed doc-browse-all doc-sidebar-outline doc-outline-help doc-outline-wrap doc-outline-count doc-outline-empty doc-outline-filter doc-outline doc-comments-wrap doc-backlinks-wrap doc-backlinks doc-notes-wrap doc-notes doc-bookmarks-wrap doc-bookmarks doc-attach-bookmark doc-storage-toggle doc-back doc-title doc-saved doc-vim-mode doc-view-seg doc-diagram-seg doc-view-menu doc-format-show doc-ai-model-pill doc-ai doc-code-format doc-csv-grid doc-code-assist-open doc-code-snippets-open doc-dock-help doc-focus-toggle doc-dock-menu doc-format-toggle doc-format-toggle-label doc-connections doc-history doc-replace-everywhere doc-copy-link doc-ai-model doc-extract doc-map-headings doc-export-md doc-export-picture doc-copy-picture doc-export-html doc-export-slides doc-export-zip doc-export-docx doc-export-pdf doc-width-menu doc-width-menu-label doc-page-view-menu doc-page-view-label doc-paste-special doc-text-size doc-text-size-label doc-line-spacing doc-line-spacing-label doc-toolbar-mode doc-toolbar-mode-label doc-code-wrap-row doc-code-wrap doc-whitespace-row doc-whitespace doc-minimap-row doc-minimap doc-vim-row doc-vim doc-dim-others doc-typewriter doc-margin-reader doc-serif doc-autocorrect-row doc-autocorrect doc-autocorrect-here-row doc-autocorrect-here doc-complete-row doc-complete doc-suggest-row doc-suggest-mode doc-suggest-next doc-suggest-accept-all doc-suggest-reject-all doc-read-aloud doc-delete doc-code-run doc-toolbar doc-toolbar-colour doc-toolbar-align doc-toolbar-insert doc-find-toggle doc-width-toggle doc-phone-bar doc-phone-turn doc-phone-insert doc-tabs-row doc-tabs doc-crumbs doc-panes doc-source-wrap doc-gutter doc-content doc-editor doc-margin doc-code-side-resize doc-code-side doc-code-side-tabs doc-code-side-close doc-code-side-help doc-code-assist doc-assist-scope doc-assist-form doc-assist-question doc-assist-send doc-assist-hint doc-assist-model-line doc-assist-answer doc-code-snippets doc-snippet-search doc-snippet-save doc-snippet-list doc-snippet-empty doc-preview doc-status doc-statusbar doc-counts doc-word-goal doc-goal-label doc-prose doc-prose-count doc-suggest-status doc-read-stop doc-py-chip doc-caret doc-indent-slot doc-type-slot doc-prose-panel doc-complete-list doc-suggest-menu doc-ai-panel doc-ai-title doc-ai-history doc-ai-close doc-ai-mode doc-ai-mode-help doc-ai-verb doc-ai-verb-help doc-ai-scope doc-ai-guide-row doc-ai-guide doc-ai-instruction doc-ai-run doc-ai-cancel-run doc-ai-ask-block doc-ai-ask-head doc-ai-ask-menu doc-ai-thread doc-ai-offline doc-ai-status doc-ai-result-block doc-ai-diff-block doc-ai-diff-head doc-ai-diff doc-ai-result doc-ai-cancel doc-ai-accept"></script>
+    data-ids="doc-focus-bar doc-focus-title doc-focus-facts doc-focus-words doc-focus-saved doc-focus-sidebar doc-focus-tools doc-focus-prose doc-focus-prose-count doc-focus-fullscreen doc-focus-exit doc-sidebar doc-sidebar-tabs doc-sidebar-list doc-new doc-new-type-slot doc-new-template doc-list-help doc-list doc-empty doc-load-failed doc-browse-all doc-sidebar-outline doc-outline-count doc-outline-help doc-outline-wrap doc-outline-empty doc-outline-filter doc-outline doc-comments-wrap doc-backlinks-wrap doc-backlinks doc-notes-wrap doc-notes doc-bookmarks-wrap doc-bookmarks doc-attach-bookmark doc-storage-toggle doc-back doc-title doc-saved doc-vim-mode doc-format-show doc-ai-model-pill doc-ai doc-code-format doc-csv-grid doc-code-assist-open doc-code-snippets-open doc-view-seg doc-diagram-seg doc-view-menu doc-dock-help doc-focus-toggle doc-dock-menu doc-format-toggle doc-format-toggle-label doc-connections doc-history doc-replace-everywhere doc-copy-link doc-ai-model doc-extract doc-map-headings doc-export-md doc-export-picture doc-copy-picture doc-export-html doc-export-slides doc-export-zip doc-export-docx doc-export-pdf doc-width-menu doc-width-menu-label doc-page-view-menu doc-page-view-label doc-paste-special doc-text-size doc-text-size-label doc-line-spacing doc-line-spacing-label doc-toolbar-mode doc-toolbar-mode-label doc-code-wrap-row doc-code-wrap doc-whitespace-row doc-whitespace doc-minimap-row doc-minimap doc-vim-row doc-vim doc-dim-others doc-typewriter doc-margin-reader doc-serif doc-autocorrect-row doc-autocorrect doc-autocorrect-here-row doc-autocorrect-here doc-complete-row doc-complete doc-suggest-row doc-suggest-mode doc-suggest-next doc-suggest-accept-all doc-suggest-reject-all doc-read-aloud doc-delete doc-code-run doc-tabs-row doc-tabs doc-crumbs doc-toolbar doc-toolbar-colour doc-toolbar-align doc-toolbar-insert doc-find-toggle doc-width-toggle doc-phone-bar doc-phone-turn doc-phone-insert doc-panes doc-source-wrap doc-gutter doc-content doc-editor doc-margin doc-code-side-resize doc-code-side doc-code-side-tabs doc-code-side-close doc-code-side-help doc-code-assist doc-assist-scope doc-assist-form doc-assist-question doc-assist-send doc-assist-hint doc-assist-model-line doc-assist-answer doc-code-snippets doc-snippet-search doc-snippet-save doc-snippet-list doc-snippet-empty doc-preview doc-status doc-statusbar doc-counts doc-word-goal doc-goal-label doc-prose doc-prose-count doc-suggest-status doc-read-stop doc-py-chip doc-caret doc-indent-slot doc-type-slot doc-prose-panel doc-complete-list doc-suggest-menu doc-ai-panel doc-ai-title doc-ai-history doc-ai-close doc-ai-mode doc-ai-mode-help doc-ai-verb doc-ai-verb-help doc-ai-scope doc-ai-guide-row doc-ai-guide doc-ai-instruction doc-ai-run doc-ai-cancel-run doc-ai-ask-block doc-ai-ask-head doc-ai-ask-menu doc-ai-thread doc-ai-offline doc-ai-status doc-ai-result-block doc-ai-diff-block doc-ai-diff-head doc-ai-diff doc-ai-result doc-ai-cancel doc-ai-accept"></script>
   </div>
 
   <!-- ======================= REMINDERS TAB ================================= -->
@@ -2270,9 +2271,18 @@
     <div class="card" id="palette-card">
       <!-- A close x for a hand that does not know Escape (INBOX 1603); no minimise. -->
       <div class="palette-head">
-        <input id="palette-input" type="text" placeholder="Run a command or go to a place"
+        <div class="search-field">
+        <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+        <input id="palette-input" type="text" class="search-field-input" placeholder="Type a command"
           autocomplete="off" aria-label="Command or place" aria-controls="palette-list"
           role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-autocomplete="list">
+        </div>
+        <!-- The '?' sits with the field it explains: under the list a phone, which hides the key hints, gave it a row of its own. -->
+        <button type="button" class="icon-only ghost small graph-help-toggle"
+          data-help-for="palette-help" aria-controls="palette-help"
+          aria-expanded="false" title="About these commands" aria-label="About these commands">
+          <i class="ph ph-question" aria-hidden="true"></i>
+        </button>
         <button type="button" id="palette-close" class="icon-only ghost small dialog-head-btn"
           title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
@@ -2281,17 +2291,7 @@
         <ul id="palette-list" class="rich-picker-list" role="listbox" aria-label="Commands and results"></ul>
         <div id="palette-preview" class="rich-picker-preview hidden" aria-hidden="true"></div>
       </div>
-      <!-- The foot: the key hints and the palette's '?' (OPEN ledger 289: the
-           timer, stopwatch and Count words are rows here with no surface of
-           their own, so their help sits on the palette they live in). -->
-      <div class="palette-foot">
-        <p class="muted palette-hint">↑↓ to choose · Enter to run · Esc to close · ? for shortcuts</p>
-        <button type="button" class="icon-only ghost small graph-help-toggle"
-          data-help-for="palette-help" aria-controls="palette-help"
-          aria-expanded="false" title="About these commands" aria-label="About these commands">
-          <i class="ph ph-question" aria-hidden="true"></i>
-        </button>
-      </div>
+      <p class="muted palette-hint">↑↓ to choose · Enter to run · Esc to close · ? for shortcuts</p>
     </div>
     <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands">
       <p>Type to find a command, a setting or a note. A few rows are small tools that run right here.</p>
@@ -2768,8 +2768,8 @@
         <input id="features-search" type="search" class="search-field-input" autocomplete="off"
           placeholder="Search everything Tessellate can do" aria-label="Search features">
       </div>
-      <p class="muted" id="features-count" aria-live="polite"></p>
-      <div id="features-list" class="features-list"></div>
+      <p class="visually-hidden" id="features-count" aria-live="polite"></p>
+      <div id="features-body" class="modal-body features-body"></div>
     </div>
   </div>
 

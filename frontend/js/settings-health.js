@@ -159,15 +159,16 @@
     //: Each kind counted as the rest of the app counts it: notes are the
     //: dashboard's notes (no boards, no drafts), and boards and drafts are
     //: named rather than folded in (it read "96 notes" beside a dashboard's 44).
-    //: A kind with none is left out, and "1 draft" is singular.
-    const parts = [nounCount(c.notes ?? c.entries ?? 0, "note", "notes")];
-    if (c.drafts) parts.push(nounCount(c.drafts, "draft", "drafts"));
-    if (c.boards) parts.push(nounCount(c.boards, "board or map", "boards and maps"));
-    parts.push(nounCount(c.documents ?? 0, "document", "documents"));
-    if (c.media) parts.push(nounCount(c.media, "file", "files"));
-    if (c.attachments) parts.push(nounCount(c.attachments, "attachment", "attachments"));
-    parts.push(nounCount(c.reminders ?? 0, "reminder", "reminders"));
-    counts.textContent = parts.join(" · ");
+    //: A kind with none is left out, and "1 draft" is singular. One tile each
+    //: (the owner: "could this be shown better in cards??").
+    const tiles = [[c.notes ?? c.entries ?? 0, "note", "notes"]];
+    if (c.drafts) tiles.push([c.drafts, "draft", "drafts"]);
+    if (c.boards) tiles.push([c.boards, "board or map", "boards and maps"]);
+    tiles.push([c.documents ?? 0, "document", "documents"]);
+    if (c.media) tiles.push([c.media, "file", "files"]);
+    if (c.attachments) tiles.push([c.attachments, "attachment", "attachments"]);
+    tiles.push([c.reminders ?? 0, "reminder", "reminders"]);
+    ensureModule("statistics").then(() => counts.replaceChildren(statsCard.tiles(tiles)));
     //: Rule 14 (WORLD_CLASS_PLAN 28.1): each field present and dated.
     const trust = health.trust || {};
     const when = (iso) => (iso ? `${relativeTime(iso)} (${whenText(iso)})` : "");
@@ -286,16 +287,22 @@
       const stats = await apiJson("/search/stats", { silent: true }).catch(() => null);
       if (!stats) search.textContent = ", ";
       else {
-        const kinds = Object.entries(stats.index || {})
-          .filter(([, n]) => n > 0)
-          .map(([kind, n]) => `${n} ${kind}${n === 1 ? "" : "s"}`);
-        const vectors = stats.vectors
-          ? `${stats.vectors} vectors${stats.vectors_warm ? "" : " (not loaded yet)"}`
-          : "no vectors yet, keyword search only";
-        search.textContent = `${kinds.length ? kinds.join(" \u00b7 ") : "nothing indexed yet"} \u00b7 ${vectors}`;
+        await ensureModule("statistics");
+        search.replaceChildren(statsCard.tiles(healthSearchTiles(stats)));
       }
     }
     renderLatencyAndBudgets(latency, health);
+  }
+
+  // What the search can see, a tile a kind, and the meaning-based half's state.
+  function healthSearchTiles(stats) {
+    const tiles = Object.entries(stats.index || {})
+      .filter(([, n]) => n > 0)
+      .map(([kind, n]) => [n, kind, `${kind}s`]);
+    if (!tiles.length) tiles.push([0, "item indexed", "items indexed"]);
+    const state = !stats.vectors ? " yet\nkeyword search only" : stats.vectors_warm ? "" : "\nnot loaded yet";
+    tiles.push([stats.vectors || 0, `vector${state}`, `vectors${state}`]);
+    return tiles;
   }
 
   // The jobs' typical and slow times, and the speed budgets' Time it button
@@ -303,10 +310,15 @@
   function renderLatencyAndBudgets(latency, health) {
     if (latency) {
       const secs = (ms) => `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 1)}s`;
-      const rows = Object.entries(health.latency_ms_by_kind || {})
+      //: One tile a kind: the typical time large, the slow end and how many were timed under it.
+      const tiles = Object.entries(health.latency_ms_by_kind || {})
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([kind, stat]) => `${kind}: ${secs(stat.p50_ms)} typical, ${secs(stat.p95_ms)} slow (${stat.count})`);
-      latency.textContent = rows.length ? rows.join(" · ") : "No timed jobs yet";
+        .map(([kind, stat]) => [secs(stat.p50_ms), `${kind}, typical\n${secs(stat.p95_ms)} slow, ${nounCount(stat.count, "run")}`]);
+      if (tiles.length) ensureModule("statistics").then(() => latency.replaceChildren(statsCard.tiles(tiles)));
+      else {
+        const none = Object.assign(document.createElement("p"), { className: "muted empty-line", textContent: "No timed jobs yet" });
+        latency.replaceChildren(none);
+      }
     }
   }
 

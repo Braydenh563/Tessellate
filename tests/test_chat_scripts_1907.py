@@ -93,6 +93,7 @@ AMENDS = [
     ("actually 6pm", "2026-12-25T18:00:00", "6pm"),
     ("no, make it sunday at 9am", "2026-12-20T09:00:00", "sunday"),
     ("change it to 7pm instead", "2026-12-25T19:00:00", "7pm"),
+    ("make it the 23rd", "2026-12-23T17:00:00", "23rd"),
 ]
 
 

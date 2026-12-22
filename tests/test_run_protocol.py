@@ -174,7 +174,7 @@ def test_svg_is_a_document_type_that_edits_as_xml():
     assert filetypes.normalise("svg") == "svg"
     assert "svg" in syntaxcheck.languages()
     assert syntaxcheck.check("svg", "<svg><circle></svg>")
-    assert 'case "svg": return stream(CM.xml);' in _js("documents.js")
+    assert re.search(r'^\s*svg: "xml",$', _js("documents-cm-load.js"), re.M)  # the editor's table of languages
 
 
 def test_python_tests_are_unittest_discovery_and_plain_test_functions():

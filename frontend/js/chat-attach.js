@@ -83,7 +83,6 @@ function renderImageAttachments() {
   if (!box) return;
   box.replaceChildren();
   box.classList.toggle("hidden", attachedImages.length === 0);
-  $("attach-image")?.classList.toggle("has-attachments", attachedImages.length > 0);
   for (const image of attachedImages) {
     // A staged image has no server url yet, its bytes are local, so the
     // object URL is what draws it. `mediaSrc` is still right for one already
@@ -487,7 +486,6 @@ function renderAttachments() {
   box.replaceChildren();
   const notes = attachedNotes();
   box.classList.toggle("hidden", notes.length === 0);
-  $("attach-note").classList.toggle("has-attachments", notes.length > 0);
   for (const entry of notes) {
     box.appendChild(
       notebookCard({ kind: "note", id: entry.id, name: entry.content }, {
@@ -505,8 +503,8 @@ function renderAttachments() {
 
 //: **Which store the picker is showing.** Asked for directly: "I want to be
 //: able to attach not just existing notes to a chat for context, but also
-//: already uploaded files, documents, and images." The paperclip beside this
-//: button uploads something new; this picker is for what the notebook holds.
+//: already uploaded files, documents, and images." Its first row uploads
+//: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
 
 //: Fetched once per opening (`openNotePicker` empties it) and per source, not
@@ -651,7 +649,8 @@ function notePickerShape(source) {
   }
   return {
     nouns: "notes",
-    label: (entry) => noteLabel(entry, 70),
+    //: Its name alone: the first 70 characters ran the title into the body ("Portugal trip, overview Ten days in May").
+    label: (entry) => noteNamePlain(entry.content, 70) || "(empty note)",
     icon: () => "ph:note",
     //: The category is a dot in its own colour and quiet text (the Library
     //: card's shape, INBOX 467), never a filled badge; `paintCategoryDot` is
@@ -881,8 +880,8 @@ function chatDockMoreOpen() {
 // the keyboard under it and the transcript over it; the sheet recipe is the
 // phone's dialog. The panel itself moves into the sheet and back on close,
 // never a copy, so its selects, its persona peek and every handler on them
-// are the ones the desktop uses. `dockChatTools` has already moved the model
-// picker and the tool toggles into it at that width.
+// are the ones the desktop uses. `dockChatTools` has already moved the persona
+// pill and the tool toggles into it at that width.
 let chatDockMoreSheetClose = null;
 
 function openChatDockMore() {
@@ -1022,10 +1021,11 @@ function releaseChatComposer({ announce = true } = {}) {
   }
 }
 
-//: A private chat with messages asks before it is left (chat-private.js).
+//: A private chat with messages asks before it is left; New chat on an empty one only crossfades (chat-private.js).
 function chatLeaveHeld(retry) {
-  if (!chatConv.private || !(chatConv.turns.length || chatStreaming?.conv === chatConv)) return false;
-  chatPrivateLeave(retry);
+  const full = chatConv.turns.length || chatStreaming?.conv === chatConv;
+  if (!chatConv.private || !(full || retry === newChatConversation)) return false;
+  chatPrivateLeave(retry, full);
   return true;
 }
 

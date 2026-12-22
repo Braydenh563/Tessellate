@@ -42,6 +42,10 @@ RUNTIME_IDS = {
     #: `mount` on the first open (INBOX 1727; the boot element cap).
     "space-create-private",
     "space-edit-private",
+    #: The Features sheet's two columns, built by features-sheet.js
+    #: `featuresColumns` on the first open (the boot element cap).
+    "features-nav",
+    "features-list",
     #: The lock card's Windows Hello button, built by hello-unlock.js `button`
     #: on the first lock screen that offers it (INBOX 1727; the boot element cap).
     "lock-hello",

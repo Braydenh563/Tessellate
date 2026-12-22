@@ -61,8 +61,8 @@
     lessLevel: () => wbIsMap() && wbMapBuild.ring(wbMapIndex(), wbMapHidden(wbMapIndex()), -1).ids.length > 0,
     clone: () => Boolean(wbCloneSource()),
     selection: () => wbCommandSelectionCount() > 0,
-    //: One note card selected: its note is the source it opens (`wbMapOpenReference.card`).
-    source: () => wbSelectedItem?.kind === "node" && wbMultiSelection.size <= 1,
+    //: One item that stands for something: a note card, a picture, a PDF, a linked shape, a topic from the library (whiteboard-pdf.js).
+    source: () => Boolean(wbFmtState.pdf?.opener()),
     //: A selected part that was placed from the library, and one placed linked (library-more.js `copies`).
     libraryCopy: () => wbCommandSelectionCount() > 0 && !!(wbFmtState.libraryMore ?? wbLibCopiesWarm()) && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).length > 0,
     libraryLinked: () => wbCommandSelectionCount() > 0 && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).some((c) => c.ref.linked),
@@ -313,11 +313,11 @@
     { id: "insert-polygon", group: "Insert", icon: "ph:polygon", label: "Polygon: click each corner, double-click or press Enter to close", menu: "Polygon", keys: "", surface: "board", run: () => wbFmtState.shapesJs?.polygonStart() },
     { id: "insert-diagram", group: "Insert", icon: "ph:flow-arrow", label: "Diagram builder", menu: "Diagram builder…", keys: "", surface: "both", run: () => wbEditDiagram() },
     //: draw.io's Edit data (Ctrl+M): the Format panel's Data tab.
-    //: L-whiteboard-127: a note on a board opens its note, with a way back (`wbMapOpenReference.card`).
-    { id: "open-source", group: "Edit", icon: "ph:arrow-square-out", label: "Open the note", keys: "", surface: "board", needs: "source", run: () => wbMapOpenReference.card(wbSelectedItem.id) },
+    { id: "open-source", group: "Edit", icon: "ph:arrow-square-out", label: "Open what this stands for: a note, file or link", keys: "", surface: "both", needs: "source", run: () => wbFmtState.pdf.opener().run() },
     { id: "edit-data", group: "Edit", icon: "ph:database", label: "Edit data", keys: "Ctrl+M", surface: "board", needs: "selection", run: () => wbFormatOpen("data") },
     { id: "insert-image", group: "Insert", icon: "ph:image", label: "Image from a file", keys: "I", surface: "board", run: wbClickId("wb-add-image") },
     { id: "insert-note", group: "Insert", icon: "ph:note-pencil", label: "A note from the library", keys: "", surface: "both", run: wbClickId("wb-add-note") },
+    { id: "insert-file", group: "Insert", icon: "ph:file-text", label: "A document or file from the library", menu: "A document or file…", keys: "", surface: "board", run: () => wbFmtState.pdf.fromLibrary() },
     //: MINDMAP_PLAN decision 44: a sticker, or (dropped on a topic) its icon.
     { id: "shape-picker", group: "Insert", icon: "ph:magnifying-glass", label: "Shape picker: search the library and place a shape at the pointer", menu: "Shape picker…", keys: "", surface: "board", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.open({ mode: "place" })) },
     { id: "insert-sticker", group: "Insert", icon: "ph:smiley-sticker", label: "Emoji and icon stickers", menu: "Emoji and icons…", keys: "", surface: "both", run: () => wbOpenStickerPicker() },
@@ -442,7 +442,7 @@
         frame: "Select a frame first.",
         comment: "Select one item first.",
         locked: "Nothing on this board is locked.",
-        source: "Select one note first.",
+        source: "Select one note, picture, file or linked item first.",
         topic: "Select a topic first.",
         notetopic: "Select a topic that is one of your notes first.",
         drawing: "Select one drawn shape or pen stroke first.",

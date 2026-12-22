@@ -55,13 +55,13 @@
       return;
     }
     if (isMapTab && !wbIsMap()) return wbOpenSidebar("library", { focus });
+    for (const button of side.querySelectorAll("[data-side-tab]")) { // before the panel shows: `tabIndex` on the focused tab styles the page (64ms at 4x)
+      const on = button.dataset.sideTab === want;
+      button.tabIndex = on ? 0 : -1;
+      button.setAttribute("aria-selected", on ? "true" : "false");
+    }
     panel.classList.remove("hidden");
     side.classList.add("is-open");
-    for (const button of side.querySelectorAll("[data-side-tab]")) {
-      const on = button.dataset.sideTab === want;
-      button.setAttribute("aria-selected", on ? "true" : "false");
-      button.tabIndex = on ? 0 : -1;
-    }
     for (const section of panel.querySelectorAll("[data-side-panel]")) {
       section.hidden = section.dataset.sidePanel !== want;
     }
@@ -71,9 +71,9 @@
     document.getElementById("wb-add-note")?.classList.add("is-on");
     wbSaveSideState({ open: true, tab: want });
     if (want === "library") {
-      wbLoadLibrary().then(() => {
-        if (focus) document.getElementById("wb-lib-search")?.focus({ preventScroll: true });
-      });
+      //: Focused once painted (in the press it laid the board out, 85ms at 4x), unless shut or left in between.
+      const from = document.activeElement, still = () => !panel.classList.contains("hidden") && [from, document.body].includes(document.activeElement);
+      wbLoadLibrary().then(() => focus && afterFrames(() => setTimeout(() => still() && document.getElementById("wb-lib-search")?.focus({ preventScroll: true })), 1));
     } else if (want === "notes") {
       renderWbLibrary();
     } else if (want === "layers") {
