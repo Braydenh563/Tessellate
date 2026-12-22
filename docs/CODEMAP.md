@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10336, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16156, test files 4964, tests 32619, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10339, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16157, test files 4964, tests 32620, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10336)
+## Frontend functions (10339)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6381,26 +6381,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleDictation` | frontend/js/gesture-kit.js:423 |
 | `wireChatModelPanelDismiss` | frontend/js/gesture-kit.js:71 |
 
-### frontend/js/goals-view.js (19)
+### frontend/js/goals-view.js (22)
 
 | Name | File:line |
 |---|---|
-| `addLine` | frontend/js/goals-view.js:185 |
-| `addStepRow` | frontend/js/goals-view.js:288 |
+| `addLine` | frontend/js/goals-view.js:199 |
+| `addStepRow` | frontend/js/goals-view.js:311 |
 | `change` | frontend/js/goals-view.js:31 |
-| `emptyState` | frontend/js/goals-view.js:228 |
-| `goalCard` | frontend/js/goals-view.js:200 |
+| `emptyState` | frontend/js/goals-view.js:246 |
+| `goalCard` | frontend/js/goals-view.js:218 |
 | `goalMenu` | frontend/js/goals-view.js:79 |
 | `historyBlock` | frontend/js/goals-view.js:67 |
-| `initGoalsView` | frontend/js/goals-view.js:347 |
-| `itemRow` | frontend/js/goals-view.js:167 |
-| `loadGoals` | frontend/js/goals-view.js:248 |
-| `makeOne` | frontend/js/goals-view.js:279 |
-| `newGoalDialog` | frontend/js/goals-view.js:319 |
-| `removeGoal` | frontend/js/goals-view.js:146 |
+| `initGoalsView` | frontend/js/goals-view.js:379 |
+| `itemRow` | frontend/js/goals-view.js:181 |
+| `loadGoals` | frontend/js/goals-view.js:274 |
+| `makeOne` | frontend/js/goals-view.js:301 |
+| `newGoalDialog` | frontend/js/goals-view.js:342 |
+| `refocus` | frontend/js/goals-view.js:266 |
+| `removeGoal` | frontend/js/goals-view.js:148 |
+| `removeItem` | frontend/js/goals-view.js:171 |
 | `send` | frontend/js/goals-view.js:21 |
 | `setDone` | frontend/js/goals-view.js:107 |
 | `settingMenu` | frontend/js/goals-view.js:43 |
+| `showKind` | frontend/js/goals-view.js:140 |
 | `targetWords` | frontend/js/goals-view.js:25 |
 | `toggleHistory` | frontend/js/goals-view.js:57 |
 | `useAgain` | frontend/js/goals-view.js:122 |
@@ -17406,7 +17409,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_entries` | src/tessellate/api/routes_entries.py:405 |
 |  | GET | `list_facts` | src/tessellate/api/routes_learned.py:219 |
 |  | GET | `list_folders` | src/tessellate/api/routes_chat_folders.py:50 |
-|  | GET | `list_goals` | src/tessellate/api/routes_goals.py:54 |
+|  | GET | `list_goals` | src/tessellate/api/routes_goals.py:59 |
 |  | GET | `list_questions` | src/tessellate/api/routes_questions.py:26 |
 |  | GET | `list_reminders` | src/tessellate/api/routes_reminders.py:511 |
 |  | GET | `list_runs` | src/tessellate/api/routes_activity_runs.py:51 |
@@ -17433,7 +17436,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_conversation` | src/tessellate/api/routes_conversations.py:677 |
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:564 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:152 |
-|  | POST | `create_goal` | src/tessellate/api/routes_goals.py:75 |
+|  | POST | `create_goal` | src/tessellate/api/routes_goals.py:80 |
 |  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:549 |
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
 |  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:66 |
@@ -18230,12 +18233,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{fact_id}/accept` | POST | `accept_fact` | src/tessellate/api/routes_learned.py:446 |
 | `/{fact_id}/reset` | POST | `reset_fact` | src/tessellate/api/routes_learned.py:435 |
 | `/{fact_id}/restore` | POST | `restore_fact` | src/tessellate/api/routes_learned.py:489 |
-| `/{goal_id}` | DELETE | `delete_goal` | src/tessellate/api/routes_goals.py:89 |
-| `/{goal_id}` | PATCH | `update_goal` | src/tessellate/api/routes_goals.py:82 |
-| `/{goal_id}/history` | GET | `goal_history` | src/tessellate/api/routes_goals.py:68 |
-| `/{goal_id}/items` | POST | `add_item` | src/tessellate/api/routes_goals.py:97 |
-| `/{goal_id}/items/{item_id}` | DELETE | `delete_item` | src/tessellate/api/routes_goals.py:112 |
-| `/{goal_id}/items/{item_id}` | PATCH | `update_item` | src/tessellate/api/routes_goals.py:105 |
+| `/{goal_id}` | DELETE | `delete_goal` | src/tessellate/api/routes_goals.py:94 |
+| `/{goal_id}` | PATCH | `update_goal` | src/tessellate/api/routes_goals.py:87 |
+| `/{goal_id}/history` | GET | `goal_history` | src/tessellate/api/routes_goals.py:73 |
+| `/{goal_id}/items` | POST | `add_item` | src/tessellate/api/routes_goals.py:102 |
+| `/{goal_id}/items/{item_id}` | DELETE | `delete_item` | src/tessellate/api/routes_goals.py:117 |
+| `/{goal_id}/items/{item_id}` | PATCH | `update_item` | src/tessellate/api/routes_goals.py:110 |
 | `/{key}` | DELETE | `delete_type` | src/tessellate/api/routes_relations.py:77 |
 | `/{key}` | GET | `tidy_rows` | src/tessellate/api/routes_tidy.py:117 |
 | `/{key}` | PATCH | `patch_type` | src/tessellate/api/routes_relations.py:70 |
@@ -18268,7 +18271,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16156)
+## Backend modules (16157)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31889,23 +31892,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `folder_status` | src/tessellate/api/routes_folder_sync.py:30 |
 | `sync_folder` | src/tessellate/api/routes_folder_sync.py:39 |
 
-### src/tessellate/api/routes_goals.py (13)
+### src/tessellate/api/routes_goals.py (14)
 
 | Name | File:line |
 |---|---|
-| `GoalCreate` | src/tessellate/api/routes_goals.py:25 |
-| `GoalUpdate` | src/tessellate/api/routes_goals.py:36 |
+| `GoalCreate` | src/tessellate/api/routes_goals.py:30 |
+| `GoalUpdate` | src/tessellate/api/routes_goals.py:41 |
+| `ItemCreate` | src/tessellate/api/routes_goals.py:25 |
 | `ItemIn` | src/tessellate/api/routes_goals.py:20 |
-| `ItemUpdate` | src/tessellate/api/routes_goals.py:45 |
-| `_out` | src/tessellate/api/routes_goals.py:50 |
-| `add_item` | src/tessellate/api/routes_goals.py:98 |
-| `create_goal` | src/tessellate/api/routes_goals.py:76 |
-| `delete_goal` | src/tessellate/api/routes_goals.py:90 |
-| `delete_item` | src/tessellate/api/routes_goals.py:113 |
-| `goal_history` | src/tessellate/api/routes_goals.py:69 |
-| `list_goals` | src/tessellate/api/routes_goals.py:55 |
-| `update_goal` | src/tessellate/api/routes_goals.py:83 |
-| `update_item` | src/tessellate/api/routes_goals.py:106 |
+| `ItemUpdate` | src/tessellate/api/routes_goals.py:50 |
+| `_out` | src/tessellate/api/routes_goals.py:55 |
+| `add_item` | src/tessellate/api/routes_goals.py:103 |
+| `create_goal` | src/tessellate/api/routes_goals.py:81 |
+| `delete_goal` | src/tessellate/api/routes_goals.py:95 |
+| `delete_item` | src/tessellate/api/routes_goals.py:118 |
+| `goal_history` | src/tessellate/api/routes_goals.py:74 |
+| `list_goals` | src/tessellate/api/routes_goals.py:60 |
+| `update_goal` | src/tessellate/api/routes_goals.py:88 |
+| `update_item` | src/tessellate/api/routes_goals.py:111 |
 
 ### src/tessellate/api/routes_graph.py (64)
 
@@ -38936,9 +38940,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `add_item` | src/tessellate/repo/goals.py:210 |
 | `create` | src/tessellate/repo/goals.py:162 |
 | `delete` | src/tessellate/repo/goals.py:198 |
-| `delete_item` | src/tessellate/repo/goals.py:230 |
+| `delete_item` | src/tessellate/repo/goals.py:233 |
 | `find` | src/tessellate/repo/goals.py:68 |
-| `find_by_words` | src/tessellate/repo/goals.py:239 |
+| `find_by_words` | src/tessellate/repo/goals.py:242 |
 | `get` | src/tessellate/repo/goals.py:72 |
 | `get_item` | src/tessellate/repo/goals.py:83 |
 | `items_of` | src/tessellate/repo/goals.py:79 |
@@ -38947,7 +38951,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `shape` | src/tessellate/repo/goals.py:97 |
 | `targeted` | src/tessellate/repo/goals.py:114 |
 | `update` | src/tessellate/repo/goals.py:177 |
-| `update_item` | src/tessellate/repo/goals.py:219 |
+| `update_item` | src/tessellate/repo/goals.py:222 |
 
 ### src/tessellate/repo/graph_layers.py (34)
 
@@ -40098,7 +40102,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32619)
+## Tests (32620)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42274,7 +42278,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_goal_repeat_l303.py | 11 |
 | tests/test_goal_step_phrasings_l732.py | 5 |
 | tests/test_goal_term_menu.py | 6 |
-| tests/test_goal_undo_l307.py | 5 |
+| tests/test_goal_undo_l307.py | 6 |
 | tests/test_goals_api_98.py | 10 |
 | tests/test_goals_focus_98.py | 1 |
 | tests/test_goals_lists_l254.py | 2 |

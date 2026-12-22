@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Goals: a goal or list just made is always shown (it was hidden behind Finished); the New goal dialog keeps its name and steps when the save fails; a step taken out has an Undo; a deleted finished goal comes back finished.
 - Tasks: ticking, renaming and moving a task carry its reminder and sub-tasks, and Undo puts all of it back (the first tick's Undo threw); a half-typed task survives a redraw or a failed save; Clear in Due works; "today" typed after nine is an hour from now; the focus stays in the list; "n" works again on the other tabs.
 - Notifications: a new Undo is no longer drawn faint and unpressable when the "+1 more" line sits over a button of the page.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.

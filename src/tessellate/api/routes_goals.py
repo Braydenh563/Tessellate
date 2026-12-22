@@ -22,6 +22,11 @@ class ItemIn(BaseModel):
     done: bool = False
 
 
+class ItemCreate(ItemIn):
+    #: Undo's door: the id of the step just deleted, so it comes back in its place.
+    id: int | None = Field(default=None, ge=1)
+
+
 class GoalCreate(BaseModel):
     title: str = Field(max_length=200)
     kind: Literal["goal", "list"] = "goal"
@@ -95,9 +100,9 @@ def delete_goal(goal_id: int, session: Session = Depends(get_session)) -> dict:
 
 
 @router.post("/{goal_id}/items", status_code=201)
-def add_item(goal_id: int, body: ItemIn, session: Session = Depends(get_session)) -> dict:
+def add_item(goal_id: int, body: ItemCreate, session: Session = Depends(get_session)) -> dict:
     goal = goals.get(session, goal_id)
-    goals.add_item(session, goal, body.text, body.done)
+    goals.add_item(session, goal, body.text, body.done, body.id)
     session.commit()
     return _out(session, goal)
 
