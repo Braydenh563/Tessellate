@@ -791,9 +791,8 @@
   });
 
   // Moved from status.js (boot gzip): Settings, Packages is its only caller.
-  // Embedding models are in Settings, Search and index (embed-choices.js). This
-  // screen keeps a pointer to them, so "what has this app put on my disk" still
-  // leads there.
+  // Embedding models are in Settings, Search and index (embed-choices.js). This screen keeps
+  // a pointer to them, so "what has this app put on my disk" still leads there.
   $("packages-embed-link")?.addEventListener("click", () => openSettingsModal("searchindex"));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

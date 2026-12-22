@@ -34,6 +34,8 @@ ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_window
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
     "src/tessellate/ai/kept_numbers.py": "not a reader: `_FILLER`, `_ADVICE` and `_COUNTER` are stop lists of words that never name a kept number; times, units and dates are read by recognise_units, recognise and recognise_windows",
+    "src/tessellate/ai/ask_shape.py": "not a reader: `_RATE` is a mask that finds the sentence of a note that says how often ('every 12 hours'), which is quoted as written; it turns no word into a date, window or quantity",
+    "src/tessellate/ai/composer_day_said.py": "not a reader (split from composer_digest_sentences.py): weekday names and time words for writing a date and saying the person's own words back; no word becomes a date, relative days are read by recognise",
     "src/tessellate/ai/note_recency.py": "not a reader: `_TIME_AFTER` is a mask so 'last week' is not taken as 'the last N notes'; it turns no word into a value, recognise reads the window",
     "src/tessellate/ai/act_registry.py": "not a reader: `_WHEN` is a lookahead mask telling 'due' as a time from 'due diligence'; it turns no word into a value, recognise reads the window",
     "src/tessellate/ai/when.py": "reader: words to a date or window (resolve, parse_reminder_text, _AGO)",

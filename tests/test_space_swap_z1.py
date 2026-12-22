@@ -241,7 +241,7 @@ const log = [];
 const events = [];
 const store = {};
 const dialog = { close: () => log.push("dialog.close") };
-const grid = (id) => ({ id, classList: { add: (name) => log.push(["hide:" + id, name]) }, replaceChildren: () => log.push("clear:" + id), closest: (sel) => (sel === "#tab-" + ctx.document.body.dataset.tab ? (id === ctx.__activePane ? {} : null) : null) });
+const grid = (id) => ({ id, classList: { add: (name) => log.push(["hide:" + id, name]), remove: (name) => log.push(["show:" + id, name]) }, replaceChildren: () => log.push("clear:" + id), closest: (sel) => (sel === "#tab-" + ctx.document.body.dataset.tab ? (id === ctx.__activePane ? {} : null) : null) });
 const ctx = {
   store, dialog,
   console, Math, Number, Object, Set, Map, JSON, Date, Array, String, Promise, Boolean, Error, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },

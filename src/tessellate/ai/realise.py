@@ -22,10 +22,8 @@ decision 33): grammar rules with a table of pairs each, no model.
   build by `tests/test_realise.py` in both voices and the help register.
 
 Each rule is a table of input and output pairs in `tests/test_realise.py`;
-a rule that would change what a sentence means has a pair that shows it
-does not. The composer marks every sentence it shifted, and the grounding
-row keeps the note's own words (`original`), so a shifted sentence is still
-checked against the note it came from.
+a rule that could change what a sentence means has a pair that shows it does not. The grounding
+row keeps the note's own words (`original`), so a shifted sentence is checked against its note.
 """
 
 from __future__ import annotations

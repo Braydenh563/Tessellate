@@ -24,6 +24,7 @@ from statistics import median
 from tessellate.ai import kept_numbers_words, realise, recognise, recognise_figure_days, recognise_units, recognise_windows
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: A series needs this many notes, on at least two days, with at least two values.
 MIN_NOTES = 3
@@ -76,7 +77,7 @@ _EXACT = frozenset("to at by until till from before after of number no".split())
 
 _WORD = lazy_compile(r"(?<![^\W_])[^\W\d_]\w*(?:['’][^\W\d_]+)?")
 _POSSESSIVE = lazy_compile(r"['’]s?$")
-_SENTENCES = lazy_compile(r"(?<=[.!?])\s+")
+_SENTENCES = lazy_compile(SENTENCE_END + r"\s+")
 _PARTS = lazy_compile(r",(?!\d{3}\b)\s*|;\s*|\s+[-–]\s+|\s*\(")
 _BULLET = lazy_compile(r"^\s*(?:#{1,6}\s+|[-*+•]\s+(?!\[)|[-*+]\s+\[[xX]\]\s+|\d{1,3}[.)]\s+)")
 _SKIPPED = lazy_compile(r"^\s*(?:[-*+]\s+\[ \]|\||>)")

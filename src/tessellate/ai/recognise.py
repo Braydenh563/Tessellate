@@ -12,20 +12,16 @@ another), and nothing read a unit at all. Now there is one:
   read from the sentence ("what did I do on Friday" is the Friday before). An
   ambiguous phrase ("2/11", "5 pounds", a month with no tense) gives both
   readings at the same offsets, the likelier with `rank` 0.
-- The date reading `ai/when.py` used to hold lives here unchanged in shape:
-  `resolve`, `parse_reminder_text`, `days_since`, `span`, `find` and `window`
-  keep their signatures, and `when` re-exports them.
-- The "in 20 minutes" offsets `ai/reminder_parser.py` read (`relative_delta`)
-  and the unit and currency names `ai/utilities.py` converts with live here;
-  both modules import them back.
+- `resolve`, `parse_reminder_text`, `days_since`, `span`, `find` and `window` are re-exported by `ai/when.py`.
+- The "in 20 minutes" offsets (`relative_delta`) and the unit and currency names live here;
+  `ai/reminder_parser.py` and `ai/utilities.py` import them back.
 
 The month and weekday tables and the span-of-days reading (`span`, `find`, `window`) live in
 `ai/recognise_windows.py` (K24), holidays in `ai/recognise_holidays.py`; both are imported back here.
 
-No network and no app imports (decision 56; `tests/test_recognise.py` checks
-the imports): currency rates stay in `utilities` with their date. The rule
-`tests/test_one_reader.py` holds: no other file compiles a date-word or unit
-pattern, except `entry/timewords.py`, which reads a saved note's own words.
+No network and no app imports (decision 56; `tests/test_recognise.py` checks them): currency rates stay in
+`utilities` with their date. The rule `tests/test_one_reader.py` holds: no other file compiles a date-word or
+unit pattern, except `entry/timewords.py`, which reads a saved note's own words.
 """
 
 from __future__ import annotations
@@ -36,7 +32,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_days import counted_days, dotted_clocks, in_part, parts_alone, said_half
 from tessellate.ai.recognise_holidays import with_holiday_year
@@ -1862,6 +1858,11 @@ def measures(text: str) -> list[Measure]:
         if dimension != "temperature" and raw[m.start() - 1:m.start()] not in ("$", "£", "€", "¥"):
             found.append(Measure(dimension, _figure(m.group(1)) * size, name, m.start(), m.end()))
     return sorted(found, key=lambda x: x[3])
+
+
+def bare_money(text: str) -> list[Measure]:
+    """Money written with no sign ("84.20", audit 1221 C-07): its currency is left unsaid."""
+    return [Measure("money", value, "", start, end) for value, start, end in bare_prices(text)]
 
 
 # --- readers lent to the act modules (decision 46: one reader of date words and units) ---

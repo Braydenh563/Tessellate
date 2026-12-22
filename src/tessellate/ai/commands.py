@@ -1050,7 +1050,7 @@ def _confirm(label: str) -> str:
 
 
 #: Names the act it starts ("set a reminder"): an Ask turn runs it in place now (L-chat-392), so this line is all that says which act it is (INBOX 1668).
-_ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
+_ASK_WHAT_AND_WHEN = act_registry.ASK_WHAT_AND_WHEN
 
 
 def ask_when_for(parsed: dict) -> str:

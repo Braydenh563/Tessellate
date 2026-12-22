@@ -384,3 +384,70 @@ def answer(
         on = bool(prefs.get(c.switch, False))
         lines.append(f"It is {'on' if on else 'off'} now, in {c.where}.")
     return " ".join(lines)
+
+
+# --- an ask with nothing to act on: "surprise me", "open", "make a note" ------------------------
+
+ASK_FILLER = r"(?:please |pls |can you |could you |would you |go ahead and )*"
+_VAGUE = re.compile(
+    rf"^{ASK_FILLER}(?:"
+    r"(?:do|show|give|tell|make|find|try|play|pick|get) (?:me )?(?:smth|something|somethin|sumthing|anything|stuff|a thing|one thing)(?: (?:cool|fun|nice|interesting|useful|good|awesome|neat|special|different|random|amazing|impressive))?(?: for me| now| please)?"
+    r"|(?:surprise|impress|amaze|entertain) me"
+    r"|(?:i'?m|im|i am) (?:so )?(?:bored|stuck|lost|unsure)"
+    r"|(?:what|anything) (?:else )?(?:cool|fun|interesting)(?: can you do)?"
+    r"|show off|do your thing|wow me"
+    r")[?.! ]*$",
+    re.I,
+)
+BARE_VERBS = {
+    "open": "open", "find": "find", "search": "find", "show": "find", "delete": "delete", "remove": "delete", "pin": "pin",
+    "unpin": "unpin", "summarise": "summarise", "summarize": "summarise", "tag": "tag", "rename": "rename", "link": "link",
+    "remind": "reminder", "move": "move", "create": "new", "make": "new", "add": "new", "write": "new", "start": "new", "new": "new",
+}
+_BARE = re.compile(
+    rf"^{ASK_FILLER}(?P<verb>{'|'.join(BARE_VERBS)})(?: me)?(?: (?:a|an|any|some|one|the|my))?(?: (?P<noun>note|notes|reminder|reminders|thing|file|one))?[?.! ]*$",
+    re.I,
+)
+#: "add a task", "new goal": the thing is named and what it is is not, so it is asked for.
+_BARE_PART = re.compile(
+    rf"^{ASK_FILLER}(?:add|create|make|new|set|start)(?: me)?(?: (?:a|an|another|the|my))?(?: new)? (?P<part>task|to[- ]?do|goal)(?: (?:to|on) (?:my |the )?(?:to[- ]?do )?list)?[?.! ]*$",
+    re.I,
+)
+#: The offered chips (`composer_suggest`) that name an act but no note: each asks which note, as the bare verb does (L-chat-337).
+_CHIP_KIND = {"link two notes": "link", "unlink two notes": "unlink", "take a tag off": "untag", "add a line to a note": "append"}
+
+
+def open_ended(question: str) -> str:
+    """"vague" for a request with no direction, the act's name ("open",
+    "find", "delete", "pin", ...) for a bare action with no object, else ""."""
+    q = " ".join((question or "").split())
+    #: "can you do anything fun" asks what Atlas can do; it is answered, not
+    #: met with "Cool how?" (INBOX 1561).
+    if _VAGUE.match(q):
+        return "" if asks(q) else "vague"
+    if (chip := _CHIP_KIND.get(q.lower().rstrip("?.! "))):
+        return chip
+    if (part := _BARE_PART.match(q)):
+        return "goal" if part.group("part").lower() == "goal" else "task"
+    m = _BARE.match(q)
+    return _bare_kind(m) if m else ""
+
+
+def _bare_kind(m: re.Match) -> str:
+    """The act a bare verb (with or without its noun) starts, or "" when the
+    words are a request already (`open_ended`)."""
+    verb, noun = m.group("verb").lower(), (m.group("noun") or "").lower()
+    kind = BARE_VERBS[verb]
+    #: "show my reminders" names its object: the Reminders, read or
+    #: opened, never "What should I look for?" (audit 1028 E28).
+    if kind in ("find", "open") and noun.startswith("reminder"):
+        return ""
+    #: "make me a reminder" starts a reminder, not a note (INBOX 1668).
+    if kind == "new" and noun.startswith("reminder"):
+        return "reminder"
+    #: "new notes" is the newest notes, not the start of making one
+    #: (INBOX 1532); only the singular "new note" is unfinished.
+    if verb == "new" and noun == "notes":
+        return ""
+    #: "make me a" and "add" alone are unfinished, not requests.
+    return kind if (noun or verb in ("open", "find", "search")) else ""

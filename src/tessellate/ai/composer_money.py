@@ -23,7 +23,7 @@ from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, 
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
 
 __all__ = ["left_out_line"]
-from tessellate.ai import composer, composer_frame, composer_lists, recognise, recognise_units
+from tessellate.ai import composer, composer_frame, composer_lists, recognise
 from tessellate.core.lazyre import lazy_compile
 
 #: "How much money have I recorded I've spent" and "what have I spent so far"
@@ -161,15 +161,10 @@ def _moved(clause: str, said: list) -> bool:
 
 def _read(text: str, dimension: str = "money") -> list:
     """The measures of one dimension in `text`, left to right: money is read
-    by the same reader as a distance or a stretch of time."""
+    by the same reader as a distance or a stretch of time. A price with no sign is read
+    only when the clause holds no signed amount; a bare whole number may be a count."""
     found = [m for m in recognise.measures(text) if m[0] == dimension]
-    return found or (_bare_amounts(text) if dimension == "money" else [])
-
-
-def _bare_amounts(text: str) -> list:
-    """Money written with no sign (audit 1221 C-07): a figure with two decimals ("84.20") is a price.
-    Read only when the clause holds no signed amount; a bare whole number is left alone (it may be a count)."""
-    return [recognise.Measure("money", value, "", start, end) for value, start, end in recognise_units.bare_prices(text)]
+    return found or (recognise.bare_money(text) if dimension == "money" else [])
 
 
 def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> list[Item]:  # noqa: ANN001

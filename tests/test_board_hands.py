@@ -129,7 +129,7 @@ def test_stickies_text_boxes_and_drawn_shapes_hold_the_typing():
 
 def test_a_presented_board_draws_no_text_box_outline():
     css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    start = css.index(".wb-object-text:is(:hover, .wb-selected, .wb-text-editing")
+    start = css.index(".wb-object-text:is(:hover")
     assert ":not(.wb-presenting *)" in css[start : css.index("{", start)]
 
 

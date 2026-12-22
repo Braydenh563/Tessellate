@@ -687,13 +687,11 @@ def _follow_slot(raw: str, turn: dict, now: datetime) -> str | None:
     """"Friday at 3" after "remind me to call the dentist", which was asked
     for its time (decision 50): the reminder with the time said, when the
     reply is a time and nothing else."""
-    from tessellate.ai import commands
+    from tessellate.ai import capability, commands
 
     before = str(turn["text"])
     #: A bare ask ("add a task") after a question is a new ask, never the words or the time of it.
-    from tessellate.ai import composer_suggest
-
-    if composer_suggest.open_ended(raw):
+    if capability.open_ended(raw):
         return None
     #: A bare "new note" asked "What should the note say?": the reply is its text (L-chat-733). One already
     #: filled by `composer_suggest.fill_slot` is left, or the note opened "Note: ".

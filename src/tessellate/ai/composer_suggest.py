@@ -26,34 +26,10 @@ import re
 from dataclasses import dataclass
 
 from tessellate.ai import act_registry, composer_replies, meaning
+from tessellate.ai.capability import ASK_FILLER as _FILLER, BARE_VERBS, open_ended
 
 log = logging.getLogger(__name__)
 
-_FILLER = r"(?:please |pls |can you |could you |would you |go ahead and )*"
-_VAGUE = re.compile(
-    rf"^{_FILLER}(?:"
-    r"(?:do|show|give|tell|make|find|try|play|pick|get) (?:me )?(?:smth|something|somethin|sumthing|anything|stuff|a thing|one thing)(?: (?:cool|fun|nice|interesting|useful|good|awesome|neat|special|different|random|amazing|impressive))?(?: for me| now| please)?"
-    r"|(?:surprise|impress|amaze|entertain) me"
-    r"|(?:i'?m|im|i am) (?:so )?(?:bored|stuck|lost|unsure)"
-    r"|(?:what|anything) (?:else )?(?:cool|fun|interesting)(?: can you do)?"
-    r"|show off|do your thing|wow me"
-    r")[?.! ]*$",
-    re.I,
-)
-_VERB_KIND = {
-    "open": "open", "find": "find", "search": "find", "show": "find", "delete": "delete", "remove": "delete", "pin": "pin",
-    "unpin": "unpin", "summarise": "summarise", "summarize": "summarise", "tag": "tag", "rename": "rename", "link": "link",
-    "remind": "reminder", "move": "move", "create": "new", "make": "new", "add": "new", "write": "new", "start": "new", "new": "new",
-}
-_BARE = re.compile(
-    rf"^{_FILLER}(?P<verb>{'|'.join(_VERB_KIND)})(?: me)?(?: (?:a|an|any|some|one|the|my))?(?: (?P<noun>note|notes|reminder|reminders|thing|file|one))?[?.! ]*$",
-    re.I,
-)
-#: "add a task", "new goal": the thing is named and what it is is not, so it is asked for.
-_BARE_PART = re.compile(
-    rf"^{_FILLER}(?:add|create|make|new|set|start)(?: me)?(?: (?:a|an|another|the|my))?(?: new)? (?P<part>task|to[- ]?do|goal)(?: (?:to|on) (?:my |the )?(?:to[- ]?do )?list)?[?.! ]*$",
-    re.I,
-)
 _IMPERATIVE = re.compile(
     rf"^{_FILLER}(?:get|make|give|put|set|play|read|write|send|turn|run|clean|sort|organi[sz]e|tidy|fix|do|show|help me|let me|take|bring|throw|stick|get rid of|use|try|go|build|draw|plan|schedule|book|email|call|print|share|export|import|copy|merge|split|archive|clear|reset)\b",
     re.I,
@@ -97,8 +73,6 @@ _ASK_FOR = {
     "rename": "Rename a note", "append": "Add a line to a note", "delete": "Delete a note", "find": "Find a note", "open": "Open a note",
     "navigate": "Open settings", "summarise": "Summarise my newest notes",
 }
-#: The offered chips above that name an act but no note: each asks which note, as the bare verb does (L-chat-337).
-_CHIP_KIND = {"link two notes": "link", "unlink two notes": "unlink", "take a tag off": "untag", "add a line to a note": "append"}
 #: Things worth trying, for a request with no direction. Runs with no model.
 _TRY = (
     "What did I write this week?", "Show my open tasks", "What's on today?", "Which notes are not linked to anything?",
@@ -179,44 +153,6 @@ def _meaning(question: str, texts: list[str], embed) -> list[float]:  # noqa: AN
         return [0.0] * len(texts)
 
 
-def open_ended(question: str) -> str:
-    """"vague" for a request with no direction, the act's name ("open",
-    "find", "delete", "pin", ...) for a bare action with no object, else ""."""
-    q = " ".join((question or "").split())
-    #: "can you do anything fun" asks what Atlas can do; it is answered, not
-    #: met with "Cool how?" (INBOX 1561).
-    from tessellate.ai import capability
-
-    if _VAGUE.match(q):
-        return "" if capability.asks(q) else "vague"
-    if (chip := _CHIP_KIND.get(q.lower().rstrip("?.! "))):
-        return chip
-    if (part := _BARE_PART.match(q)):
-        return "goal" if part.group("part").lower() == "goal" else "task"
-    m = _BARE.match(q)
-    return _bare_kind(m) if m else ""
-
-
-def _bare_kind(m: re.Match) -> str:
-    """The act a bare verb (with or without its noun) starts, or "" when the
-    words are a request already (`open_ended`)."""
-    verb, noun = m.group("verb").lower(), (m.group("noun") or "").lower()
-    kind = _VERB_KIND[verb]
-    #: "show my reminders" names its object: the Reminders, read or
-    #: opened, never "What should I look for?" (audit 1028 E28).
-    if kind in ("find", "open") and noun.startswith("reminder"):
-        return ""
-    #: "make me a reminder" starts a reminder, not a note (INBOX 1668).
-    if kind == "new" and noun.startswith("reminder"):
-        return "reminder"
-    #: "new notes" is the newest notes, not the start of making one
-    #: (INBOX 1532); only the singular "new note" is unfinished.
-    if verb == "new" and noun == "notes":
-        return ""
-    #: "make me a" and "add" alone are unfinished, not requests.
-    return kind if (noun or verb in ("open", "find", "search")) else ""
-
-
 # --- the answer to "Which note?" (INBOX 1570) -----------------------------------------------
 #
 # "Pin a note" -> "Which note do you want pinned?" -> "erm, the interesting bean one": the
@@ -270,9 +206,7 @@ def pending_kind(history: list[dict]) -> str:
     answer = " ".join(str(last.get("answer") or "").split())
     #: "What should the note say?" (L-chat-733): the next turn is the note's words.
     #: "remind me" and "set a reminder" are asked by the reminder planner's own line, not this module's.
-    from tessellate.ai import commands
-
-    if answer == " ".join(commands._ASK_WHAT_AND_WHEN.split()):
+    if answer == " ".join(act_registry.ASK_WHAT_AND_WHEN.split()):
         return "reminder"
     if kind in _PART_KINDS and answer == " ".join(_DETAIL[kind].split()):
         return kind
@@ -296,7 +230,7 @@ def _detail_slot(kind: str, question: str) -> str | None:
     else is the words. A task or a reminder often starts with a verb ("write the report"), so only the app's
     own commands are turned away for those."""
     said = " ".join(question.split())
-    own = rf"^(?:{'|'.join(_VERB_KIND)}|show|open|find|delete|pin)\b" if kind == "new" else _OWN_COMMAND
+    own = rf"^(?:{'|'.join(BARE_VERBS)}|show|open|find|delete|pin)\b" if kind == "new" else _OWN_COMMAND
     if not said or _ASKING.match(said) or _NOT_THE_PART.match(said) or re.match(own, said, re.I):
         return None
     if kind == "reminder":
@@ -334,7 +268,7 @@ def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) 
     if not name or len(name.split()) > 8:
         return None
     #: A reply that is itself a command ("delete the boiler note") is routed as one.
-    if re.match(rf"^(?:{'|'.join(_VERB_KIND)})\b", name, re.I) and len(name.split()) > 2:
+    if re.match(rf"^(?:{'|'.join(BARE_VERBS)})\b", name, re.I) and len(name.split()) > 2:
         return None
     return _named_slot(kind, name, notes)
 
