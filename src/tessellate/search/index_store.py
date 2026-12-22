@@ -90,10 +90,17 @@ _TRIGGERS = (
 )
 
 
+def _secure(connection, table: str) -> bool:  # noqa: ANN001
+    row = _run(connection, f"SELECT v FROM {table}_config WHERE k = 'secure-delete'").fetchone()  # noqa: S608  # a fixed name
+    return bool(row and row[0])
+
+
 def secure_delete(connection, table: str) -> None:  # noqa: ANN001
     """Have FTS5 take a deleted row's words out as it goes, not leave them behind a marker for a
-    later merge (SEC-03). SQLite 3.42 and later; an older one keeps the merge alone."""
-    if sqlite3.sqlite_version_info >= (3, 42):
+    later merge (SEC-03). SQLite 3.42 and later; an older one keeps the merge alone.
+    Written only while off: each write moves the index's own counter, so a restored
+    notebook would differ from its backup on every start."""
+    if sqlite3.sqlite_version_info >= (3, 42) and not _secure(connection, table):
         _run(connection, f"INSERT INTO {table} ({table}, rank) VALUES ('secure-delete', 1)")  # noqa: S608  # a fixed name
 
 
