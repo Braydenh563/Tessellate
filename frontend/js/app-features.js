@@ -280,12 +280,9 @@ function catalogueRun(row) {
   return { ...row, run };
 }
 
-//: **Every palette row is in the catalogue** (audit 1031 Z3): "Count words",
-//: "Translate this", "Private chat", "Open the bin" and about fifty more were
-//: in the palette and not in "Tools and features", which is the answer to
-//: "where is". The rows the hand-written groups above have no line for (by
-//: name, or by the place they reveal) join one derived group, so a command
-//: added to `paletteCommands` is listed with no second edit.
+//: **Every palette row is in the catalogue** (audit 1031 Z3): about fifty ("Count words", "Open the bin") were
+//: in the palette and not in "Tools and features". Rows the groups above have no line for (by name, or by the
+//: place they reveal) join one derived group, so a command added to `paletteCommands` needs no second edit.
 function featureCommandRows(groups) {
   const names = new Set();
   const places = new Map();
@@ -355,10 +352,8 @@ function renderToolShortcutList(list) {
 //: The palette's filter rows (a property of `paletteCommands`, not a shared name): the fastest route to "the notes I mean" without remembering the operator syntax (`paletteCommands`).
 paletteCommands.filterRows = function () {
   return [
-    ["ph:star Show favourites", "is:favourite"],
-    ["ph:tag Show untagged notes", "is:untagged"],
-    ["ph:lock Show private notes", "is:private"],
-    ["ph:link Show linked notes", "is:linked"],
+    ["ph:star Show favourites", "is:favourite"], ["ph:tag Show untagged notes", "is:untagged"],
+    ["ph:lock Show private notes", "is:private"], ["ph:link Show linked notes", "is:linked"],
     ["ph:check-square Show filings to check", "is:review"],
   ].map(([label, query]) => ({
     label,
@@ -367,13 +362,9 @@ paletteCommands.filterRows = function () {
   }));
 };
 
-//: **The palette's registry, and the Quick access row that reads it** (boot diet
-//: 3, 2026-11-01): `paletteCommands` and the dashboard's Quick access draw were
-//: 5 KB and 3 KB gzipped of boot script that only a dashboard draw, the palette
-//: and the lists of what the app can do read. `renderQuickLinks` is a
-//: `LAZY_ENTRY_POINTS` stand-in (bundle `featureRows`, nobody reads its return),
-//: so the dashboard draws the tiles once this file is in, as it did before when
-//: it waited for `featureCatalog`.
+//: **The palette's registry, and the Quick access row that reads it** (boot diet 3, 2026-11-01): kept off boot.
+//: `renderQuickLinks` is a `LAZY_ENTRY_POINTS` stand-in (bundle `featureRows`, nobody reads its return), so
+//: the dashboard draws the tiles once this file is in.
 //: The bell's count in words, for the palette's Open notifications row (L693).
 function notificationsUnreadSaid() {
   const readAt = notificationsReadAt();
@@ -382,8 +373,7 @@ function notificationsUnreadSaid() {
   return n ? `${n} unread.` : "All caught up.";
 }
 
-//: Paper, a list brought in, a note brought back, and what an update changed. In this file, beside
-//: `paletteCommands`: the feature list and Quick access load it without the palette's own pieces.
+//: Paper, lists brought in, notes brought back, what changed. Here: Quick access loads this file without palette-objects.
 paletteCommands.keepRows = () => [
   { label: "ph:newspaper What's new", reveal: "whats-new", keywords: "whats what is new what changed changes changelog release notes latest features after update version history", about: "What changed in each version, newest first." },
   { label: "ph:printer Print the calendar", reveal: "timeline-print", keywords: "print month week day paper pdf hard copy planner wall", about: "The month, week or day on screen, on paper or as a PDF." },
