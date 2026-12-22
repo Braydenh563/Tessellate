@@ -45,7 +45,7 @@ def test_a_text_box_shows_its_edge_only_when_it_is_being_used():
     rest = re.search(r"\n\.wb-object-text \{([^}]*)\}", CSS)
     assert rest and "dashed transparent" in rest.group(1)
     assert re.search(
-        r"\.wb-object-text:is\(:hover, \.wb-selected, \.wb-text-editing, :has\(> \.wb-text-content:empty\)\)",
+        r"\.wb-object-text:is\(:hover, :focus-visible, \.wb-selected, \.wb-text-editing, :has\(> \.wb-text-content:empty\)\)",
         CSS,
     )
 

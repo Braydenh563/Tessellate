@@ -12,14 +12,15 @@ from tessellate.api import chat_loaders, remarks_warm, routes_duplicates, routes
 from tessellate.core import deps
 from tessellate.entry import tidy
 from tessellate.repo import tags as tags_repo
-from tests._clock import SUITE_NOW
+from tests._clock import SUITE_NOW, pin_clock
 
 NOW = datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
 
 
 @pytest.fixture()
-def spaces(client):
+def spaces(client, monkeypatch):
     """Two sessions over one notebook: twin notes in the default space, one other note in "Two"."""
+    pin_clock(monkeypatch, SUITE_NOW)
     two = client.post("/spaces", json={"name": "Two"}).json()["id"]
     twin = "The boiler service is booked for Friday morning at nine."
     for _ in range(2):

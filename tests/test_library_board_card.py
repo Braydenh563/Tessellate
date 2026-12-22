@@ -55,4 +55,4 @@ def test_a_phone_row_has_no_picture_so_the_title_has_the_line():
     lib = (CSS / "library-lazy.css").read_text(encoding="utf-8")
     block = lib[lib.index("/* A phone, and a window zoomed to twice its size: the title over one line of facts"):]
     block = block[block.index("@media (max-width: 819.98px)"):]
-    assert re.search(r"\.library-list :is\(\.library-card-thumb, \.board-minimap\) \{\s*display: none;", block)
+    assert re.search(r"\.library-list \.library-card-thumb,\s*\.library-list \.board-minimap \{\s*display: none;", block)
