@@ -15,7 +15,7 @@ APP = (JS_DIR / "app.js").read_text(encoding="utf-8")
 
 
 def test_the_bundle_loads_meaning_first():
-    assert 'searchSuggest: ["/js/meaning.js", "/js/search-suggest.js"]' in APP
+    assert 'searchSuggest: ["/js/picture-name.js", "/js/meaning.js", "/js/search-suggest.js"]' in APP
 
 
 def test_the_suggest_code_asks_meaning_alts_and_ranks_it_after_the_prefix_hits():
