@@ -650,9 +650,9 @@ async function closeGraphPopup(returnFocus = false) {
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
   $("graph-popup").classList.add("hidden");
   $("graph-popup").classList.remove("graph-popup-away");
-  //: A popup opened from the keyboard hands the keyboard back to its note (L-graph-40):
-  //: cleared first, the map's focus handler fell back to the first note in the payload.
-  const resume = graphKeyboardId ?? shown; //: opened with the pointer: the note it was showing
+  //: The keyboard goes back to the popup's note (L-graph-40): cleared first, the map's focus handler took the first note in the payload.
+  graphKeyboardId ??= shown; //: opened with the pointer: the note it was showing
+  const resume = graphKeyboardId;
   clearGraphKeyboardFocus();
   if (held && resume !== null) graphKeyboardId = resume;
   if (held) $("graph-box")?.focus({ preventScroll: true });

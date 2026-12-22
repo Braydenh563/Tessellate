@@ -786,12 +786,9 @@
         undo[undo.length - 1] = { action: "batch", entries: [...moves.filter((m) => m.id !== live.id), ...(step.entries || [step])] };
       } else wbPushUndo({ action: "batch", entries: moves });
     }
-    for (const [key, { item }] of [...origin]) {
-      if (!item._creating) continue;
-      origin.delete(key);
-      wbSaveObject(item);
-    }
-    if (origin.size) await wbSaveBulkMove(origin);
+    //: A topic still on its way to the server is saved once it has its id.
+    await Promise.all([...origin.values()].map(({ item }) => item._creating));
+    await wbSaveBulkMove(origin);
   };
 
   //: The moves a tidy would make, as a bulk-move origin, touching nothing

@@ -12637,7 +12637,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:842 |
+| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:839 |
 | `wbMapAddChild` | frontend/js/whiteboard-map-record.js:352 |
 | `wbMapAddReference` | frontend/js/whiteboard-map-record.js:588 |
 | `wbMapAddRootAt` | frontend/js/whiteboard-map-record.js:554 |
@@ -12646,7 +12646,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapClearEveryTopicNow` | frontend/js/whiteboard-map-record.js:68 |
 | `wbMapClearToOneTopic` | frontend/js/whiteboard-map-record.js:694 |
 | `wbMapClearToOneTopicNow` | frontend/js/whiteboard-map-record.js:698 |
-| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:898 |
+| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:895 |
 | `wbMapDuplicateTopic` | frontend/js/whiteboard-map-record.js:617 |
 | `wbMapExpandAll` | frontend/js/whiteboard-map-record.js:191 |
 | `wbMapFoldToLevel` | frontend/js/whiteboard-map-record.js:212 |
@@ -12654,25 +12654,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapInsertBetween` | frontend/js/whiteboard-map-record.js:301 |
 | `wbMapMoveAmongSiblings` | frontend/js/whiteboard-map-record.js:100 |
 | `wbMapOutdent` | frontend/js/whiteboard-map-record.js:646 |
-| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:971 |
-| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:975 |
-| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1109 |
-| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1113 |
-| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1143 |
-| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1149 |
+| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:968 |
+| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:972 |
+| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1106 |
+| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1110 |
+| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1140 |
+| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1146 |
 | `wbMapSetNumbered` | frontend/js/whiteboard-map-record.js:163 |
 | `wbMapSetNumberedNow` | frontend/js/whiteboard-map-record.js:167 |
 | `wbMapSetTheme` | frontend/js/whiteboard-map-record.js:19 |
 | `wbMapSetThemeNow` | frontend/js/whiteboard-map-record.js:23 |
-| `wbMapSever` | frontend/js/whiteboard-map-record.js:1025 |
-| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1029 |
+| `wbMapSever` | frontend/js/whiteboard-map-record.js:1022 |
+| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1026 |
 | `wbMapSortChildren` | frontend/js/whiteboard-map-record.js:140 |
-| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:851 |
+| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:848 |
 | `wbMapTidy` | frontend/js/whiteboard-map-record.js:738 |
-| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:870 |
-| `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:800 |
+| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:867 |
+| `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:797 |
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:721 |
-| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1063 |
+| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1060 |
 
 ### frontend/js/whiteboard-map-stamps.js (38)
 
