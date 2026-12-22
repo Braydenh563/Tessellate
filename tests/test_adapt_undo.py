@@ -9,6 +9,7 @@ import pytest
 
 from tessellate.ai import adapt, adapt_answers, adapt_capture, adapt_home, adapt_pacing, adapt_store
 from tessellate.core import deps
+from tests._clock import SUITE_LOCAL
 
 NOW = datetime(2026, 12, 21, 9, 0)
 
@@ -92,7 +93,7 @@ def test_pacing_answers_and_home_undo_only_their_own_change(client):
     assert adapt_answers.default_style(data) == "shorter"
     assert len(adapt_store.read(data, "answers", {})["times"]) == 1
 
-    now = datetime.now()
+    now = SUITE_LOCAL
     for _ in range(4):
         adapt_home.record_use(data, "widget", "streak", now)
     token = client.delete("/adapt/home/widget:streak").json()["undo"]

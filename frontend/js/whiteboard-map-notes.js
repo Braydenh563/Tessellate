@@ -232,13 +232,18 @@
         noteMark.setAttribute("aria-label", "Open the note behind this topic");
       }
     }
+    wbMapPaintLinkMark(node, data);
+  }
+
+  function wbMapPaintLinkMark(node, data) {
     const href = typeof data.link === "string" ? data.link : "";
     const link = wbMapCache.part(node, "link", Boolean(href));
     if (link) {
       link.hidden = !href;
       if (href) {
-        link.title = `Open ${href}`;
-        link.setAttribute("aria-label", `Open the page this topic links to`);
+        const app = href.startsWith("#/");
+        link.title = `Open ${app ? appAddressLabel(href) : href}`;
+        link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");
       }
     }
   }
@@ -255,6 +260,7 @@
 
   function wbMapOpenLink(d) {
     const href = d.data?.link;
+    if (href && routeEntry(href)) return wbItemLink.open(href);
     if (!href || !WB_MAP_LINK_SCHEMES.test(String(href).trim())) {
       toast("That topic's link is not a web address.", "info");
       return;
