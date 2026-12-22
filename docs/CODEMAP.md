@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10618, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16921, test files 5133, tests 33798, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10618, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16921, test files 5133, tests 33800, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10618)
 
@@ -474,41 +474,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `assistantAvatar` | frontend/js/chat-agent.js:372 |
-| `cardTextPreview` | frontend/js/chat-agent.js:592 |
-| `chatHeadIsAtlas` | frontend/js/chat-agent.js:346 |
-| `chatHeadKey` | frontend/js/chat-agent.js:351 |
-| `chatPositions` | frontend/js/chat-agent.js:99 |
-| `clearDraftTarget` | frontend/js/chat-agent.js:844 |
-| `dropChatBubble` | frontend/js/chat-agent.js:299 |
-| `followBottom` | frontend/js/chat-agent.js:39 |
+| `assistantAvatar` | frontend/js/chat-agent.js:376 |
+| `cardTextPreview` | frontend/js/chat-agent.js:596 |
+| `chatHeadIsAtlas` | frontend/js/chat-agent.js:350 |
+| `chatHeadKey` | frontend/js/chat-agent.js:355 |
+| `chatPositions` | frontend/js/chat-agent.js:102 |
+| `clearDraftTarget` | frontend/js/chat-agent.js:848 |
+| `dropChatBubble` | frontend/js/chat-agent.js:303 |
+| `followBottom` | frontend/js/chat-agent.js:38 |
 | `followReleased` | frontend/js/chat-agent.js:27 |
-| `isImageCardUrl` | frontend/js/chat-agent.js:584 |
-| `keepAtBottom` | frontend/js/chat-agent.js:123 |
-| `nestedTakesWheelUp` | frontend/js/chat-agent.js:33 |
-| `noteChatPosition` | frontend/js/chat-agent.js:104 |
-| `notebookCard` | frontend/js/chat-agent.js:232 |
-| `paintAssistantAvatar` | frontend/js/chat-agent.js:392 |
-| `paintAssistantHeads` | frontend/js/chat-agent.js:408 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:922 |
-| `paintUserMarks` | frontend/js/chat-agent.js:270 |
-| `paneWordCount` | frontend/js/chat-agent.js:860 |
-| `pushDraftUndo` | frontend/js/chat-agent.js:885 |
-| `putDraftBack` | frontend/js/chat-agent.js:911 |
-| `renderDraftSources` | frontend/js/chat-agent.js:762 |
-| `renderDraftTarget` | frontend/js/chat-agent.js:830 |
-| `renderDraftVersions` | frontend/js/chat-agent.js:794 |
-| `repaintAssistantAvatars` | frontend/js/chat-agent.js:399 |
-| `restoreDraftLocally` | frontend/js/chat-agent.js:731 |
-| `saveDraftLocally` | frontend/js/chat-agent.js:709 |
-| `setDraftStatus` | frontend/js/chat-agent.js:852 |
-| `showWaiting` | frontend/js/chat-agent.js:604 |
-| `sourceHost` | frontend/js/chat-agent.js:678 |
-| `syncChatJumpLatest` | frontend/js/chat-agent.js:147 |
-| `thinkingFold` | frontend/js/chat-agent.js:305 |
-| `thinkingPaint` | frontend/js/chat-agent.js:319 |
-| `updateDraftCount` | frontend/js/chat-agent.js:866 |
-| `userMarkSeed` | frontend/js/chat-agent.js:259 |
+| `isImageCardUrl` | frontend/js/chat-agent.js:588 |
+| `keepAtBottom` | frontend/js/chat-agent.js:127 |
+| `nestedTakesWheelUp` | frontend/js/chat-agent.js:32 |
+| `noteChatPosition` | frontend/js/chat-agent.js:107 |
+| `notebookCard` | frontend/js/chat-agent.js:236 |
+| `paintAssistantAvatar` | frontend/js/chat-agent.js:396 |
+| `paintAssistantHeads` | frontend/js/chat-agent.js:412 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:926 |
+| `paintUserMarks` | frontend/js/chat-agent.js:274 |
+| `paneWordCount` | frontend/js/chat-agent.js:864 |
+| `pushDraftUndo` | frontend/js/chat-agent.js:889 |
+| `putDraftBack` | frontend/js/chat-agent.js:915 |
+| `renderDraftSources` | frontend/js/chat-agent.js:766 |
+| `renderDraftTarget` | frontend/js/chat-agent.js:834 |
+| `renderDraftVersions` | frontend/js/chat-agent.js:798 |
+| `repaintAssistantAvatars` | frontend/js/chat-agent.js:403 |
+| `restoreDraftLocally` | frontend/js/chat-agent.js:735 |
+| `saveDraftLocally` | frontend/js/chat-agent.js:713 |
+| `setDraftStatus` | frontend/js/chat-agent.js:856 |
+| `showWaiting` | frontend/js/chat-agent.js:608 |
+| `sourceHost` | frontend/js/chat-agent.js:682 |
+| `syncChatJumpLatest` | frontend/js/chat-agent.js:151 |
+| `thinkingFold` | frontend/js/chat-agent.js:309 |
+| `thinkingPaint` | frontend/js/chat-agent.js:323 |
+| `updateDraftCount` | frontend/js/chat-agent.js:870 |
+| `userMarkSeed` | frontend/js/chat-agent.js:263 |
 
 ### frontend/js/chat-attach.js (46)
 
@@ -41528,7 +41528,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33798)
+## Tests (33800)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42255,7 +42255,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_row_time_1111.py | 2 |
 | tests/test_chat_save_window_busy.py | 2 |
 | tests/test_chat_scripts_1907.py | 4 |
-| tests/test_chat_scroll_534.py | 4 |
+| tests/test_chat_scroll_534.py | 6 |
 | tests/test_chat_scroll_859.py | 1 |
 | tests/test_chat_send_turn_split_l169.py | 1 |
 | tests/test_chat_signoff_707.py | 3 |
