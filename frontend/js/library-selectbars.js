@@ -548,11 +548,12 @@ async function bulkDeleteLibraryBoards() {
   ) {
     return;
   }
-  let deleted = 0;
+  //: The ones that went, not the first few ticked: a refused one stays out of Undo.
+  const binned = [];
   for (const board of boards) {
     try {
       await apiJson(`/entries/${board.id}`, { method: "DELETE" });
-      deleted++;
+      binned.push(board.id);
     } catch (err) {
       toast(err.message, true);
     }
@@ -560,13 +561,13 @@ async function bulkDeleteLibraryBoards() {
   libraryBoardsSelection.clear();
   //: A board is a note, so this was always the bin; now it says so and has
   //: Undo (INBOX 537).
-  const binned = boards.slice(0, deleted).map((board) => board.id);
+  const deleted = binned.length;
   const move = (bin) => async () => {
     for (const id of binned) await apiJson(bin ? `/entries/${id}` : `/entries/${id}/restore`, { method: bin ? "DELETE" : "POST" });
     if (typeof renderLibraryBoardsGallery === "function") renderLibraryBoardsGallery();
   };
   if (deleted) {
-    const action = pushUndo(`Deleted ${deleted} boards`, move(false), move(true));
+    const action = pushUndo(`Deleted ${nounCount(deleted, "board")}`, move(false), move(true));
     toastAction(`Moved ${nounCount(deleted, "board")} to the bin.`, "Undo", async () => {
       settleUndoFromToast(action);
       await move(false)();

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: Undo of a bulk delete brings back the boards that went; when one was refused it named the wrong ones.
 - Bookmarks: Redo of a delete takes only the bookmarks Undo brought back; with two copies of one address saved it took the kept copy too. A bookmark the server refused to delete no longer comes back twice on Undo.
 - Library: Archive, Restore, Unarchive and a file's Delete say done only when the server did it, and a picture or file it refused to delete stays on the grid with its tick.
 - Library: a selection in All, Images, Files and Bookmarks is of what the list shows, as in Notes: a ticked row that a search, a kind, a folder or the switch to Files hides leaves it, so Delete never takes what is out of sight.
