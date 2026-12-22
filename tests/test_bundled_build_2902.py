@@ -55,6 +55,29 @@ def test_the_lock_names_become_whole_packages():
     assert {"fastembed", "onnxruntime", "tokenizers", "huggingface-hub", "numpy", "tqdm"} <= set(names)
 
 
+def test_the_windows_build_carries_the_picture_reader_and_the_linux_one_does_not():
+    names = set(_module().distributions(ROOT, "windows")) - set(_module().distributions(ROOT, "linux"))
+    assert names == {"rapidocr", "opencv-python-headless", "shapely", "pyclipper", "omegaconf", "colorlog", "six"}
+    for workflow in WORKFLOWS:
+        text = workflow.read_text(encoding="utf-8")
+        job = text[: text.index("pyinstaller packaging/windows/")]
+        assert "pip install --require-hashes --no-deps -r requirements/extras/rapidocr.txt" in job
+
+
+def test_what_reading_never_uses_is_left_out_of_the_build():
+    """The package's own 31 MB of models, the engines that are not here, and OpenCV's film decoder."""
+    engine = _module()
+    modules, data = engine.modules_and_data([
+        "rapidocr/main.py", "rapidocr/config.yaml", "rapidocr/models/PP-OCRv6_det_small.onnx",
+        "rapidocr/inference_engine/onnxruntime/main.py", "rapidocr/inference_engine/pytorch/networks/arch_config.yaml",
+        "rapidocr/inference_engine/paddle/main.py",
+    ])
+    assert modules == ["rapidocr.main", "rapidocr.inference_engine.onnxruntime.main"] and data == ["rapidocr/config.yaml"]
+    kept = engine.without_films([("cv2/cv2.pyd", "a", "EXTENSION"), ("cv2/opencv_videoio_ffmpeg5100_64.dll", "b", "BINARY")])
+    assert kept == [("cv2/cv2.pyd", "a", "EXTENSION")]
+    assert all("without_films(a.binaries)" in spec.read_text(encoding="utf-8") for spec in SPECS)
+
+
 def test_a_build_without_the_models_stops_and_says_what_to_run(tmp_path):
     (tmp_path / "bundled-models").mkdir()
     with pytest.raises(SystemExit, match="packaging/fetch_bundled.py"):

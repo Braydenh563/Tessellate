@@ -1,11 +1,15 @@
 """Fetch the models the installers carry, at build time (LEDGER 2900).
 
-    python packaging/fetch_bundled.py [--out bundled-models]
+    python packaging/fetch_bundled.py [--out bundled-models] [--all]
 
 Reads `src/tessellate/data/bundled_pins.json`, downloads each file from the pinned
 commit, and keeps it only when its size and sha256 are the pinned ones. The folder
 is git-ignored and both PyInstaller specs and the Dockerfile copy it. A file that
 already matches is not fetched again.
+
+A model whose pin says `"only": "windows"` (the two that read text in pictures) is
+fetched for that build alone. `TESSELLATE_BUNDLE_FOR=windows` makes any computer's
+build carry what the Windows one does, which is how it is measured and tried here.
 
 Standard library only, and no import of the app: the release workflow and the
 Docker build run it before anything is installed.
@@ -16,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import sys
 import time
@@ -34,6 +39,16 @@ HOSTS = {
 _CHUNK = 256 * 1024
 #: Waits before another try: a release build must not fail on one dropped connection.
 _WAITS = (3, 10, 30)
+
+
+def carried(model: dict, system: str) -> bool:
+    """Whether the build for `system` ("windows", "linux") carries this pinned model."""
+    return model.get("only") in (None, system)
+
+
+def system() -> str:
+    """What this build is for: this computer, unless `TESSELLATE_BUNDLE_FOR` names another."""
+    return os.environ.get("TESSELLATE_BUNDLE_FOR") or ("windows" if sys.platform == "win32" else "linux")
 
 
 def _open(url: str):  # noqa: ANN202
@@ -75,10 +90,12 @@ def _fetch(url: str, target: Path, item: dict, open_url) -> None:  # noqa: ANN00
         part.unlink(missing_ok=True)
 
 
-def fetch_all(out: Path, *, pins_path: Path = PINS, open_url=_open) -> None:  # noqa: ANN001
-    """Every pinned file into `out/<folder>/`, and the licence texts beside them."""
+def fetch_all(out: Path, *, pins_path: Path = PINS, open_url=_open, build_for: str | None = None) -> None:  # noqa: ANN001
+    """Every pinned file (`build_for`: only that build's) into `out/<folder>/`, and the licence texts beside them."""
     pins = json.loads(pins_path.read_text(encoding="utf-8"))
     for model in pins["models"]:
+        if build_for and not carried(model, build_for):
+            continue
         folder = out / model["folder"]
         folder.mkdir(parents=True, exist_ok=True)
         for item in model["files"]:
@@ -95,7 +112,9 @@ def fetch_all(out: Path, *, pins_path: Path = PINS, open_url=_open) -> None:  # 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=ROOT / "bundled-models")
-    fetch_all(parser.parse_args().out)
+    parser.add_argument("--all", action="store_true", help="every pinned model, whichever build carries it")
+    args = parser.parse_args()
+    fetch_all(args.out, build_for=None if args.all else system())
     return 0
 
 
