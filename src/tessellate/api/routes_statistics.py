@@ -10,11 +10,12 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import stats_ask, stats_book, stats_page, stats_period
+from tessellate.api import paging
 from tessellate.core import deps, usage
 from tessellate.core.config import user_now, week_first_day
 from tessellate.core.deps import get_session
@@ -52,6 +53,7 @@ def _numbers(said: str, below: int) -> tuple[int, ...]:
 
 @router.get("/statistics/items")
 def statistics_items(
+    response: Response,
     thing: str = Query(max_length=40),
     first: date | None = Query(None, alias="from"),
     last: date | None = Query(None, alias="to"),
@@ -62,6 +64,7 @@ def statistics_items(
     weekdays: str = Query("", max_length=40),
     hours: str = Query("", max_length=100),
     offset: int = Query(0, ge=0),
+    cursor: str | None = paging.cursor_param(),
     session: Session = Depends(get_session),
 ) -> dict:
     """What a figure counted: every `opens` the page or an answer sends is this route's query."""
@@ -71,7 +74,10 @@ def statistics_items(
     now, first_day = user_now(config), week_first_day(config)
     days = stats_period.opened(first, last, now.date(), first_day)
     narrow = stats_book.Narrow(category, tag, name, word, _numbers(weekdays, 7), _numbers(hours, 24))
-    return stats_page.listed(session, now, thing, days, narrow, first_day, offset)
+    offset = paging.start(cursor, offset)
+    found = stats_page.listed(session, now, thing, days, narrow, first_day, offset)
+    paging.finish(response, offset, stats_page.LISTED, found["total"])
+    return found
 
 
 class AskBody(BaseModel):
