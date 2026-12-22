@@ -47,6 +47,21 @@ fullEntry.send = async () => {
   }));
 };
 
+//: "Save filter" in the search bar's menu (`saved_searches`, settings-wiring.js draws them).
+async function saveCurrentSearch() {
+  const query = $("note-search").value.trim();
+  if (!query) return;
+  const name = await promptDialog("Name this filter", query.slice(0, 40), { confirmLabel: "Save filter" });
+  if (!name) return;
+  // Re-saving an existing name updates it rather than adding a duplicate you
+  // then have to hunt down and remove.
+  const next = savedSearches().filter((s) => s.name !== name);
+  next.push({ name, query });
+  await persistSavedSearches(next);
+  toast(`Saved "${name}".`);
+}
+
+
 function toggleRowExpanded(id) {
   const open = toggleRowExpanded.flip(id);
   const li = noteRowFor(id);

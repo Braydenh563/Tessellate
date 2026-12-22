@@ -20,17 +20,17 @@ def _text(name: str) -> str:
 
 
 def _closed(address: str, entry: dict | None) -> list:
-    router = _text("router.js")
-    close = router[router.index("  routerGo.itemClosed = () => {") :]
+    keys = _text("lightbox-keys.js")
+    close = keys[keys.index("  const viewerLeftAddress = () => {") :]
     close = close[: close.index("\n  };\n") + 5]
     script = f"""
-      const said = [], routerGo = {{}}, entry = {json.dumps(entry)};
+      const said = [], entry = {json.dumps(entry)};
       const tabHistory = {{ stack: entry ? [entry] : [], index: entry ? 0 : -1 }};
       const location = {{ hash: {json.dumps(address)}, pathname: "/", search: "" }};
       const history = {{ state: {{ depth: 2 }}, replaceState: (state, _, to) => said.push(state, to) }};
       const routeHash = (e) => "#/" + e.tab, routerPaintTitle = () => {{}};
       {close}
-      routerGo.itemClosed(); console.log(JSON.stringify(said));"""
+      viewerLeftAddress(); console.log(JSON.stringify(said));"""
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
@@ -48,5 +48,5 @@ def test_any_other_address_is_left_alone():
 
 
 def test_only_a_viewer_that_really_closes_says_so():
-    assert "if (swapped !== true) routerGo.itemClosed();" in _text("lightbox-keys.js")
+    assert "if (swapped !== true) viewerLeftAddress();" in _text("lightbox-keys.js")
     assert "LightboxParts.open.close?.(true);" in _text("lightbox-view.js")

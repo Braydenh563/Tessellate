@@ -267,14 +267,5 @@
     }
     return routerOpen(entry, true);
   }
-  //: **The viewer closed: the address is the view's under it again** (L-general-3723). An item opened by its own
-  //: address (typed, pressed, a reload) left it in the bar, so the next reload opened the picture again.
-  routerGo.itemClosed = () => {
-    const here = tabHistory.stack[tabHistory.index];
-    if (!here || !/^#\/library\/(image|file|recording)\/\d+$/.test(location.hash)) return;
-    history.replaceState({ navId: here.navId, depth: history.state?.depth || 0 }, "", `${location.pathname}${location.search}${routeHash(here)}`);
-    routerPaintTitle(here);
-  };
-
   Object.assign(window, { appAddressHash, appAddressLabel, appLinkMenuItem, copyObjectAddress, routeEntry, routeHash, routeHashFor, routerGo, routerOnVisit, routerPaintTitle, routerRestore });
 })();

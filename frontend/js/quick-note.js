@@ -90,6 +90,9 @@
   const stripStagedUrls = (text) => String(text || "").replace(/!\[([^[\]\n]*)\]\(staged:[^()\n]*\)/g, "[$1]");
 
   const spaceIsPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
+  //: A held note of a private space goes in from there alone; while the spaces are not known yet, any space may be one.
+  const waitsForItsSpace = (id) => id !== undefined && id !== activeSpaceId() && (!spacesCache.length || spaceIsPrivate(id));
+  const heldFor = (id) => (id === undefined ? {} : { "X-Workspace-ID": id });
   const noteIsPrivate = (body) => (body.private ?? Boolean(prefsCache?.new_notes_private)) || spaceIsPrivate(body.held_space ?? activeSpaceId());
 
   //: Hold a note for later. Answers whether it is held; with `held` ({images, files}) a promise of that.
@@ -153,6 +156,11 @@
     if (noteOutbox().length) noteOutboxTimer = setTimeout(flushNoteOutbox, NOTE_OUTBOX_RETRY_MS);
   }
 
+  async function remindHeld(saved, reminder, headers) {
+    const said = reminder && (await quickNoteReminder(saved.id, { ...reminder, due: new Date(reminder.due) }, headers));
+    if (said) toast(said.trim());
+  }
+
   //: Send every held note, oldest first. Stops at the first sign the server is
   //: still gone (or the notebook is locked) and tries again later; one at a
   //: time, so a resend can never race itself.
@@ -165,8 +173,8 @@
       for (const item of noteOutbox()) {
         const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, held_space: space, sealed: _sealed, shut, ...payload } = item;
         //: Sealed, and its lock is shut; or a private space's, which only goes in from there.
-        if (shut || (space !== undefined && space !== activeSpaceId() && (!spacesCache.length || spaceIsPrivate(space)))) continue;
-        const headers = space === undefined ? {} : { "X-Workspace-ID": space };
+        if (shut || waitsForItsSpace(space)) continue;
+        const headers = heldFor(space);
         let files = [];
         let bytes = null;
         try {
@@ -192,10 +200,7 @@
           if (files.length) await uploadStagedFiles(saved.id, files, headers); // `/files`, each offered again if it fails
           sent += 1;
           pushEntryCreateUndo(saved, "Saved a note kept on this device");
-          if (heldReminder) {
-            const said = await quickNoteReminder(saved.id, { ...heldReminder, due: new Date(heldReminder.due) }, headers);
-            if (said) toast(said.trim());
-          }
+          await remindHeld(saved, heldReminder, headers);
           if (saved.filing_state === "pending") watchFiling(saved, { quiet: true });
         } catch (error) {
           if (noteServerGone(error) || error.isLockout || !error.status || error.status >= 500 || error.status === 429) break;

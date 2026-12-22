@@ -338,7 +338,8 @@ def test_check_and_repair_removes_an_attached_file_no_note_names(client, app_sta
     stray, fresh = _aged(uploads / "a.pdf", 5), _aged(uploads / "b.pdf", 0.1)
     picture = _aged(book["data"] / "media" / "c.png", 5)
     #: A binned note's file is still its own.
-    assert client.delete(f"/entries/{book['note']}", headers=headers).status_code in (200, 204)
+    binned = client.delete(f"/entries/{book['note']}", headers=headers)
+    assert binned.status_code in (200, 204)
     session = deps.get_db().session()
     try:
         selfcheck.run(deps.get_config(), session)

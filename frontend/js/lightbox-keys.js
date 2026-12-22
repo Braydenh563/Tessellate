@@ -2,6 +2,15 @@
 (() => {
   const LightboxParts = window.openLightbox.parts;
 
+  //: **The viewer closed: the address is the view's under it again** (L-general-3723). An item opened by its own
+  //: address (typed, pressed, a reload) left it in the bar, so the next reload opened the picture again.
+  const viewerLeftAddress = () => {
+    const here = tabHistory.stack[tabHistory.index];
+    if (!here || !/^#\/library\/(image|file|recording)\/\d+$/.test(location.hash)) return;
+    history.replaceState({ navId: here.navId, depth: history.state?.depth || 0 }, "", `${location.pathname}${location.search}${routeHash(here)}`);
+    routerPaintTitle(here);
+  };
+
   function lightboxKeys(lb) {
 
     //: **Quiet chrome** (the brief's "auto-hide controls on idle with pointer
@@ -37,7 +46,7 @@
       lb.dropPlayer();
       lb.overlay.remove();
       setFullscreenSurface("lightbox", false);
-      if (swapped !== true) routerGo.itemClosed();
+      if (swapped !== true) viewerLeftAddress();
       document.removeEventListener("keydown", onKey, true);
       if (lb.opener?.isConnected && lb.opener !== document.body) lb.opener.focus({ preventScroll: true });
     };

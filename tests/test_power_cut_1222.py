@@ -45,7 +45,8 @@ def test_a_saved_note_is_flushed_without_waiting_for_the_system(client, synced, 
     try:
         assert any(row["name"] == "wal-flush" and row["stoppable"] for row in jobs.threads())
         mark.clear()
-        assert client.post("/entries", json={"content": "written just before the lights went out"}).status_code == 201
+        reply = client.post("/entries", json={"content": "written just before the lights went out"})
+        assert reply.status_code == 201
         assert mark.wait(5)
         assert _log().stat().st_ino in seen
     finally:

@@ -133,6 +133,39 @@
     back();
   });
 
+  const noteBoxes = () => globalThis.noteBoxPrivate || { draft: [] }; // the desk's window has the card alone
+  //: The Capture box's own part of it; Quick note (quick-note.js) and the capture card (capture-card.js) hear the same.
+  //: The sealed draft of the last page opened: into its box if that is empty, the lock on with it.
+  document.addEventListener("words-back", (event) => {
+    const { detail } = event;
+    const [id] = noteBoxes().draft.find((one) => one[1] === detail.key) || [];
+    if (!id || $(id).value === detail.text) return;
+    if ($(id).value.trim()) return event.preventDefault(); // other words are in it: the draft waits
+    if (detail.scope === "vault") {
+      prefs.set("captureDraftPrivate", true);
+      createNoteSafely.lock?.sync($("entry-private"), true);
+    }
+    $(id).value = detail.text;
+    $(id).dispatchEvent(new Event("input", { bubbles: true }));
+    if (id === "entry-content") $("save-status").textContent = "Restored your unsaved draft.";
+  });
+  //: Its private space was left: the words stay there, not in the box of the next space.
+  document.addEventListener("words-away", ({ detail }) => {
+    const [id] = noteBoxes().draft.find((one) => one[1] === detail.key) || [];
+    if (!id || $(id).value !== detail.text) return;
+    $(id).value = "";
+    if (id === "entry-content") clearTimeout($(id).draftTimer);
+    if (id === "entry-content") $("entry-count").textContent = captureCountText("");
+    renderEntryAttachmentChips();
+    autoGrow($("entry-content"));
+  });
+  //: A private draft an older version left readable goes into the seal once there is a key. Words brought along from
+  //: an ordinary space stay its own until they are typed on here.
+  const sealOld = () => {
+    if (!locked() && !isPrivate(activeSpaceId()) && noteBoxPrivate($("entry-private"), "captureDraftPrivate")) noteBoxPrivate.keep();
+  };
+  if (globalThis.noteBoxPrivate) onSurface("notes", () => (sealOld(), document.addEventListener("words-open", sealOld)));
+
   //: `read`: a private draft's words, or undefined. `settled`: everything typed so far is sealed (space-swap.js).
   Object.assign(keepWords, { read: (key) => live.get(key)?.text, back, settled: () => turn });
   window.keepWords = keepWords;

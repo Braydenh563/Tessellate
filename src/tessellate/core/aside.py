@@ -38,12 +38,11 @@ def set_aside(path: Path, label: str) -> Path:
     return target
 
 
-def kept_beside(data_dir: Path) -> list[Path]:
+def kept_beside(notebook: Path) -> list[Path]:
     """The notebooks kept beside this one under any label, and an older version's not looked at yet (`older_notebook`)."""
-    from tessellate.core.config import OLD_DB_NAME
-
-    found = [path for path in Path(data_dir).glob("*.db.*-*") if not path.name.endswith(("-wal", "-shm")) and ".db.partial" not in path.name]
-    return [path for path in [*sorted(found), Path(data_dir) / OLD_DB_NAME] if path.is_file()]
+    aside = [path for path in notebook.parent.glob("*.db.*-*") if not path.name.endswith(("-wal", "-shm")) and ".db.partial" not in path.name]
+    others = [path for path in notebook.parent.glob("*.db") if path.name != notebook.name]
+    return [path for path in sorted([*aside, *others]) if path.is_file()]
 
 
 def set_aside_database(db_path: Path, label: str = "damaged") -> Path:

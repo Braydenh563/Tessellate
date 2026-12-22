@@ -43,6 +43,24 @@
     }
   });
 
+  //: Settings, About: the install row (settings-wiring.js holds the browser's offer).
+  window.renderInstallRow = function () {
+    const row = document.getElementById("about-install-row");
+    if (!row) return;
+    const installed =
+      window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+    const iphone =
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const canPrompt = Boolean(installPrompt.event);
+    row.classList.toggle("hidden", installed || !(canPrompt || iphone));
+    $("about-install").classList.toggle("hidden", !canPrompt);
+    $("about-install-note").textContent = canPrompt
+      ? "Opens in its own window, with its own icon."
+      : "On iPhone: tap Share, then Add to Home Screen.";
+  };
+  onSurface("settings-about", renderInstallRow);
+
   wire("about-install").addEventListener("click", async () => {
     const offered = installPrompt.event;
     if (!offered) return;

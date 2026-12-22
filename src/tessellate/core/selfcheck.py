@@ -212,7 +212,7 @@ def stray_files(session, data_dir: Path) -> dict[str, int]:  # noqa: ANN001  # a
 
     data_dir = Path(data_dir)
     #: None: one could not be read, so what it names is not known and nothing goes.
-    aside = _named_by_notebooks_aside(data_dir)
+    aside = _named_by_notebooks_aside(data_dir / Path(session.get_bind().url.database or "").name)
     if aside is None:
         return {}
     return {
@@ -221,13 +221,13 @@ def stray_files(session, data_dir: Path) -> dict[str, int]:  # noqa: ANN001  # a
     }
 
 
-def _named_by_notebooks_aside(data_dir: Path) -> set[str] | None:
+def _named_by_notebooks_aside(notebook: Path) -> set[str] | None:
     """The files named by the notebooks kept beside this one (`core/aside.py`: a damaged one, an older version's):
     their notes can still be brought back, and these folders hold the only copy of what was attached to them."""
     from tessellate.core import aside, backup_files
 
     named: set[str] = set()
-    for kept in aside.kept_beside(data_dir):
+    for kept in aside.kept_beside(notebook):
         try:
             named |= backup_files.named_by(kept, whole=True)
         except sqlite3.Error:

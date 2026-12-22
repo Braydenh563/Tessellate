@@ -67,7 +67,8 @@ def test_a_sealed_name_is_matched_sorted_and_kept_single(signed_in):
     space, cid, gid, note = _filed(client)
     assert _names(client, space)[:1] and set(_names(client, space)) >= {"Allotment", f"{WORD} plans"}
     again = client.post("/entries", json={"content": "two", "category": f"{WORD} plans"}, headers=_in(space)).json()
-    assert client.post("/groups", json={"name": f"{WORD} group"}, headers=_in(space)).status_code == 409
+    reply = client.post("/groups", json={"name": f"{WORD} group"}, headers=_in(space))
+    assert reply.status_code == 409
     assert again["id"] != note
     with vault.acting_for(client.headers["X-Auth-Token"]), deps.get_db().session() as session:
         ours = Category.workspace_id == space
@@ -82,9 +83,11 @@ def test_a_sealed_name_is_matched_sorted_and_kept_single(signed_in):
 def test_made_ordinary_and_private_again(signed_in, keep):
     client = signed_in
     space, *_ = _filed(client)
-    assert client.put(f"/spaces/{space}/private", json={"private": False, "keep_private": keep}).status_code == 200
+    reply = client.put(f"/spaces/{space}/private", json={"private": False, "keep_private": keep})
+    assert reply.status_code == 200
     assert {f"{WORD} plans", f"{WORD} group"} <= set(_stored())
-    assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+    reply = client.put(f"/spaces/{space}/private", json={"private": True})
+    assert reply.status_code == 200
     assert WORD not in _db_text()
 
 

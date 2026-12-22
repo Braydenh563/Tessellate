@@ -46,7 +46,8 @@ def test_a_locked_private_spaces_file_is_not_a_stray(signed_in, old_file):  # no
 
 def test_a_file_in_a_space_hidden_from_all_spaces_is_not_a_stray(signed_in, old_file):  # noqa: F811
     space = signed_in.post("/spaces", json={"name": "Quiet"}).json()["id"]
-    assert signed_in.put(f"/spaces/{space}", json={"hidden_from_all": True}).status_code == 200
+    reply = signed_in.put(f"/spaces/{space}", json={"hidden_from_all": True})
+    assert reply.status_code == 200
     kept, stray = _attachment_path(_attach(signed_in, space)[1]), _stray()
     _checked(signed_in, **{"X-Workspace-ID": "all"})
     assert kept.exists() and not stray.exists()
@@ -125,7 +126,8 @@ def _plain_space(client) -> tuple[str, int]:
     plain = client.post("/spaces", json={"name": "Plain"}).json()["id"]
     note = client.post("/entries", json={"content": "a note body", "category": "Oncology"}, headers=_h(plain))
     assert note.status_code == 201, note.text
-    assert client.post("/groups", json={"name": "Biopsy"}, headers=_h(plain)).status_code in (200, 201)
+    reply = client.post("/groups", json={"name": "Biopsy"}, headers=_h(plain))
+    assert reply.status_code in (200, 201)
     return plain, note.json()["id"]
 
 
@@ -150,8 +152,10 @@ def test_a_locked_private_space_takes_and_gives_back_nothing(signed_in):  # noqa
     _unlock(signed_in)
     plain, _note = _plain_space(signed_in)
     spacelock.close_all()
-    assert signed_in.delete(f"/spaces/{plain}?move_to={private}").status_code == 423
+    reply = signed_in.delete(f"/spaces/{plain}?move_to={private}")
+    assert reply.status_code == 423
     _unlock(signed_in)
     gone = signed_in.delete(f"/spaces/{plain}?move_to={private}")
     spacelock.close_all()
-    assert signed_in.post("/spaces/restore", json=gone.json()["restore"]).status_code == 423
+    reply = signed_in.post("/spaces/restore", json=gone.json()["restore"])
+    assert reply.status_code == 423

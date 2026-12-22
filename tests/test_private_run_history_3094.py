@@ -65,7 +65,8 @@ def test_a_question_s_own_words_are_sealed_in_any_space(client, session):
 
 
 def test_an_agent_run_keeps_its_steps_sealed_and_reads_them_back(client, session):
-    assert client.put("/activity/runs/abc", json=AGENT).status_code == 200
+    reply = client.put("/activity/runs/abc", json=AGENT)
+    assert reply.status_code == 200
     assert _here(session, "activity_runs") == []
     run = client.get("/activity/runs").json()["runs"][0]
     assert (run["name"], run["detail"], run["steps"]) == ("Ashcombe", "Found Bracknell", STEPS)
@@ -109,7 +110,8 @@ def test_a_private_space_s_overview_and_code_run_are_not_named(client, session, 
     monkeypatch.setattr(routes_studio.jobs, "thread", lambda *a, **k: None)
     inside = {"X-Workspace-ID": space}
     for path, body in (("/studio/overview", {"topic": "Larkspur"}), ("/documents/run-jobs", {"label": "Running Larkspur.js"})):
-        assert client.post(path, json=body, headers=inside).status_code < 300
+        reply = client.post(path, json=body, headers=inside)
+        assert reply.status_code < 300
     titles = [run["title"] for run in jobruns.live()]
     assert "Making an overview" in titles and "Running a private document" in titles
     assert "Larkspur" not in str(titles)

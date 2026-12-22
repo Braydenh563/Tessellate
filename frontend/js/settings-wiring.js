@@ -59,21 +59,8 @@ async function persistSavedSearches(next) {
   renderSavedSearches();
 }
 
-async function saveCurrentSearch() {
-  const query = $("note-search").value.trim();
-  if (!query) return;
-  const name = await promptDialog("Name this filter", query.slice(0, 40), { confirmLabel: "Save filter" });
-  if (!name) return;
-  // Re-saving an existing name updates it rather than adding a duplicate you
-  // then have to hunt down and remove.
-  const next = savedSearches().filter((s) => s.name !== name);
-  next.push({ name, query });
-  await persistSavedSearches(next);
-  toast(`Saved "${name}".`);
-}
-
 onSurface("notes", () => {
-  $("save-search").addEventListener("click", saveCurrentSearch);
+  $("save-search").addEventListener("click", () => saveCurrentSearch());
 });
 
 $("history-close").addEventListener("click", () =>
@@ -1588,35 +1575,9 @@ onSurface("notes", () => { for (const [id, key] of [["entry-title", "captureDraf
   }
   //: Private pressed or let go: the draft moves into the seal, or out of it.
   $("entry-private")?.addEventListener("lock-toggled", () => noteBoxPrivate.keep());
-  //: The sealed draft of the last page (kept-words.js opens it): into its box if that is empty, the lock on with it.
-  document.addEventListener("words-back", (event) => {
-    const { detail } = event;
-    const [id] = noteBoxPrivate.draft.find((one) => one[1] === detail.key) || [];
-    if (!id || $(id).value === detail.text) return;
-    if ($(id).value.trim()) return event.preventDefault(); // other words are in it: the draft waits
-    if (detail.scope === "vault") {
-      prefs.set("captureDraftPrivate", true);
-      createNoteSafely.lock?.sync($("entry-private"), true);
-    }
-    $(id).value = detail.text;
-    $(id).dispatchEvent(new Event("input", { bubbles: true }));
-    if (id === "entry-content") $("save-status").textContent = "Restored your unsaved draft.";
-  });
-  //: Its private space was left: the words stay there (kept-words.js), not in the box of the next space.
-  document.addEventListener("words-away", ({ detail }) => {
-    const [id] = noteBoxPrivate.draft.find((one) => one[1] === detail.key) || [];
-    if (!id || $(id).value !== detail.text) return;
-    $(id).value = "";
-    if (id === "entry-content") clearTimeout($(id).draftTimer);
-    if (id === "entry-content") $("entry-count").textContent = captureCountText("");
-    renderEntryAttachmentChips();
-    autoGrow($("entry-content"));
-  });
-  //: A private draft an older version left readable goes into the seal once there is a key. Words brought along from
-  //: an ordinary space stay its own until they are typed on here.
-  document.addEventListener("words-open", () => {
-    const inside = spacesCache.find((space) => space.id === activeSpaceId())?.is_private;
-    if (!inside && noteBoxPrivate($("entry-private"), "captureDraftPrivate")) noteBoxPrivate.keep();
+  //: A lock leaves none of it readable: the words go in `purgeLockedContent`, these with them.
+  document.addEventListener("lockscreen", () => {
+    if (!$("lock-overlay").classList.contains("hidden")) for (const [, key] of noteBoxPrivate.draft) prefs.remove(key);
   });
   });
 
@@ -1663,34 +1624,18 @@ if ("serviceWorker" in navigator) {
 // Install as an app (WORLD_CLASS_PLAN 25d): Settings, About. Chromium offers
 // the install through `beforeinstallprompt`, which is held until the button is
 // pressed; it fires nothing once installed, and `appinstalled` hides the row.
-// iPhone has no such event, so the row says how instead of offering a button.
+// iPhone has no such event, so the row says how instead of offering a button
+// (`renderInstallRow`, settings-controls-about.js, painted when its pane is built).
 const installPrompt = { event: null };
-function renderInstallRow() {
-  const row = document.getElementById("about-install-row");
-  if (!row) return;
-  const installed =
-    window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
-  const iphone =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const canPrompt = Boolean(installPrompt.event);
-  row.classList.toggle("hidden", installed || !(canPrompt || iphone));
-  $("about-install").classList.toggle("hidden", !canPrompt);
-  $("about-install-note").textContent = canPrompt
-    ? "Opens in its own window, with its own icon."
-    : "On iPhone: tap Share, then Add to Home Screen.";
-}
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt.event = event;
-  renderInstallRow();
+  globalThis.renderInstallRow?.();
 });
 window.addEventListener("appinstalled", () => {
   installPrompt.event = null;
-  renderInstallRow();
+  globalThis.renderInstallRow?.();
 });
-//: The Install row paints when the body is built (the button is wired in settings-controls.js).
-onSurface("settings", renderInstallRow);
 
 // The generative brand emblem's initial draw (Wave O) moved to settings.js's
 // own tail (§88.3 item 4): renderBrandLogo() itself stays here (used far
