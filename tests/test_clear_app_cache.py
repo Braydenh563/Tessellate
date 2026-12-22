@@ -54,13 +54,11 @@ def test_the_click_says_so_then_reloads():
     assert re.search(r"setTimeout\(\(\) => location\.reload\(\), \d+\)", handler)
 
 
-def test_the_emblem_does_not_load_p5_before_the_scripts_have_run():
-    #: p5's loader moved to dash-art.js with its one use (INBOX 1530 d).
-    art = (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
-    start = art.index("function ensureP5()")
-    body = art[start : art.index("\n  }\n", start)]
-    assert 'document.readyState === "complete"' in body
-    assert '"load"' in body
+def test_no_boot_script_loads_p5():
+    #: The emblem's fetch had to wait for the page's own scripts; now no part of the page fetches p5
+    #: (tests/test_p5_only_with_art_1530.py), so there is nothing to put off.
+    assert "p5.min.js" not in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert "ensureP5" not in (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
 
 
 # Settings, Data, "Clear and forget" (Brief 86 b): four rows, each saying what

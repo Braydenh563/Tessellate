@@ -124,10 +124,10 @@ process.stdout.write(JSON.stringify({ next, leaving }));
 
 def test_regenerate_retargets_the_live_sketch_rather_than_rebuilding_it():
     body = SOURCE[SOURCE.index("async function renderArtWidget(body)") :]
-    body = body[: body.index("\nasync function startArt")]
+    body = body[: body.index("\nfunction startArt")]
     regen = body[body.index('"ph:dice-five Regenerate"') :]
     regen = regen[: regen.index("})\n  );")]
-    assert "artInstance.regenerate()" in regen
+    assert "artInstance.regenerate()" in regen and "remove()" not in regen
     save = body[body.index('"ph:floppy-disk Save PNG"') :]
     save = save[: save.index("})\n  );")]
     assert "saveSettled()" in save, "Save PNG must save the settled layout, never a frame mid-glide"
@@ -139,7 +139,7 @@ def test_interface_animations_off_and_reduced_motion_cross_fade():
     sketch = sketch[: sketch.index("\n    };") ]
     assert "dataset.uiMotion" in sketch
     assert "reducedMotionWanted()" in sketch
-    assert "fade = { snap" in sketch, "the still path is a cross-fade of the old picture"
+    assert "crossFade();" in sketch and "fade = { snap:" in SOURCE, "the still path is a cross-fade of the old picture"
     assert "(now - fade.start) / ART_FADE_MS" in SOURCE
 
 
@@ -158,13 +158,14 @@ def test_the_constellation_has_a_light_well_and_fades_between_themes():
     js = SOURCE
     # HSL lightness 250 clamps to white, the card's own colour: no well.
     assert "250 - (y / height) * 10" not in js
-    # One gradient from lightness 95 down to 91 (it was 55 strips of 95 - (y / height) * 4).
-    assert "${dark ? 14 : 95}%" in js and "${dark ? 24 : 91}%" in js
-    body = js[js.index("function refreshArtForTheme("):].split("\nfunction buildArtParticles", 1)[0]
+    # One gradient from lightness 97 down to 92, painted once into the ground (dash-art-sky.js).
+    sky = (JS / "dash-art-sky.js").read_text(encoding="utf-8")
+    assert "${dark ? 9 : 97}%" in sky and "${dark ? 18 : 92}%" in sky
+    body = js[js.index("function refreshArtForTheme("):].split("\nfunction ", 2)[0]
     assert 'className = "art-veil"' in body
     # No veil, so an instant change, with reduced motion or animations off.
     assert "reducedMotionWanted()" in body and 'uiMotion === "off"' in body
-    css = _front_css("02-chat-graph.css")
+    css = _front_css("dash-art-lazy.css")
     veil = css[css.index(".art-holder > .art-veil {"):].split("}", 1)[0]
     #: The motion scale made the fade the slow token itself (it was one and a half times it): still a token, so off means instant.
     assert "transition: opacity var(--ui-slow)" in veil or "transition: opacity calc(var(--ui-slow)" in veil
@@ -179,15 +180,17 @@ def test_the_constellation_keeps_its_shape_and_its_height_across_a_theme_change(
     (INBOX 838). Measured over a theme switch: the holder fell 220px to 0 for a
     frame (the veil is absolute, so the canvas alone gave it height), and every
     star's drift restarted from phase 0 (up to 6px)."""
-    css = (CSS / "02-chat-graph.css").read_text(encoding="utf-8")
+    css = (CSS / "dash-art-lazy.css").read_text(encoding="utf-8")
     holder = css[css.index(".art-holder {") :].split("}", 1)[0]
-    assert "min-height: 13.75rem;" in holder
+    assert "min-block-size: 280px;" in holder and "const ART_HEIGHT = 280;" in SOURCE
     js = SOURCE
     # The drift is read off a page-lifetime clock, never a sketch's own (moved
     # on only by an idle rest, so the stars go on from where they stopped).
     assert "const artClock = { epoch: performance.now() };" in js
     assert "p.millis() * 0.0003" not in js
-    assert js.count("artDriftMs() * 0.0003") == 3  # draw, saveSettled, the repaint after a resize (1620)
+    # One place reads it, `drift`, which every draw goes through (the frame, Save PNG, the repaint after a
+    # resize or under a pointer), so none of them can move the stars by reading it differently.
+    assert js.count("artDriftMs()") == 1 and "scene(drift())" in js and "scene(drift(), true)" in js
 
 
 @needs_node

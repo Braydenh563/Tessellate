@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: the Notebook constellation is a night sky of your notes. Every star is a note, sized by its length, with each category named under its own figure. Point at a star for its note, press it to open it, press a category to look closer; the arrow keys and Enter do the same.
+- Dashboard: the constellation drifts whenever motion is on, not only with an animated background, and no longer downloads a megabyte of drawing library first. If it can't be drawn it says so, with Retry.
+- Dashboard: a widget whose code couldn't be fetched says so and offers Retry; it was an empty card.
 - Dashboard: the Notebook constellation is still there when you come back to the tab; it was left on its loading shimmer for good.
 - Timeline: a row's category and tags start in a column near its title, where they stood 877px from it at the far edge.
 - Timeline: Tab lands on the first row in view; it went to the newest one and threw the list back to its top.

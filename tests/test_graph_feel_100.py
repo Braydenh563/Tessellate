@@ -357,11 +357,11 @@ CSS_LAZY = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="ut
 
 def test_the_constellation_keeps_its_room_and_fades_in_once():
     # Measured on a reload (scratchpad/g100 load.js ART=1): the holder sat at
-    # 0px for 2.8s, then took 220px and full opacity in one frame. Now 220px
-    # from the first frame and a fade with no pop.
-    assert ".art-holder {\n  min-block-size: 220px;\n}" in CSS_GRAPH
-    assert "const height = 220;" in (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
-    assert ".art-holder:empty {" in CSS_GRAPH
+    # 0px for 2.8s, then took its height and full opacity in one frame. Now the
+    # height is there from the first frame, with its sky in it, and it fades in with no pop.
+    CSS_GRAPH = (ROOT / "frontend" / "css" / "dash-art-lazy.css").read_text(encoding="utf-8")
+    assert "min-block-size: 280px;" in CSS_GRAPH[CSS_GRAPH.index(".art-holder {") :].split("}", 1)[0]
+    assert "const ART_HEIGHT = 280;" in (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
     start = CSS_GRAPH.index("@starting-style {\n  .art-holder > canvas:not(.art-veil) {\n    opacity: 0;")
     #: A theme change's sky, mounted after the veil that fades over it, starts opaque.
     assert ".art-holder > .art-veil ~ canvas {\n    opacity: 1;" in CSS_GRAPH[start : start + 200]

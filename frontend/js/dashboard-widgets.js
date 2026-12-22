@@ -670,7 +670,7 @@ function renderDashWidgetsList(filterText = "") {
 
 // --- Wave J: the notebook constellation ----------------------------------------------
 //: **Its code is dash-art.js, fetched with the widget** (INBOX 1530 d, audit 1031
-//: row 21): the sketch, its draw and p5's loader were boot bytes for one card.
+//: row 21): the sketch and its draw were boot bytes for one card.
 //: `renderArtWidget` is a stand-in (lazy-entries.js); this does nothing
 //: until it has drawn, because nothing is on screen to recolour.
 function refreshArtForTheme() {
