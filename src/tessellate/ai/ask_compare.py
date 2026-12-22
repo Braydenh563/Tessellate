@@ -94,11 +94,7 @@ def _amounts(sentence: str, now: datetime) -> list[Figure]:
 
 def _quoted(sentence: str) -> str:
     said = realise.shift_person(sentence).rstrip(".")
-    return f"“{said[:1].upper() + said[1:]}”"
-
-
-def _capital(text: str) -> str:
-    return text[:1].upper() + text[1:]
+    return f"“{ask_focus.opening(said)}”"
 
 
 def _whole(amounts: list[Figure], sentence: str, about: list[str], words: ask_claim.Words) -> list[Figure]:
@@ -192,8 +188,8 @@ def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bo
     if not polar:
         (name, held), (other, against) = ((a, one), (b, two)) if first else ((b, two), (a, one))
         said = _BASE.get(way.lower(), way.lower())
-        return f"{_capital(name)} {'are' if _plural(name) else 'is'} {said}: {held[0].shown} against {against[0].shown} for {other}. {cites[:1].upper() + cites[1:]}."
-    return f"{'Yes' if first else 'No'}. {_capital(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
+        return f"{ask_focus.opening(name)} {'are' if _plural(name) else 'is'} {said}: {held[0].shown} against {against[0].shown} for {other}. {cites[:1].upper() + cites[1:]}."
+    return f"{'Yes' if first else 'No'}. {ask_focus.opening(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
 
 
 def _days(sentence: str, now: datetime) -> list[tuple[int, date]]:

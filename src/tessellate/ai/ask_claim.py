@@ -262,7 +262,6 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     if best is None:
         return None
     _, verdict, sentence, note_id, content = best
-    quote = realise.shift_person(sentence).rstrip(".")
-    quote = quote[:1].upper() + quote[1:]
+    quote = ask_focus.opening(realise.shift_person(sentence).rstrip("."))
     text = f"{'Yes' if verdict else 'No'}. “{quote}”, {ask_focus._cited(note_id, content)}."
     return text, note_id, " ".join(claim.about or claim.slot)

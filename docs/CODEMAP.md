@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10602, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16939, test files 5064, tests 33587, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10602, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16939, test files 5064, tests 33590, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10602)
 
@@ -19467,35 +19467,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said` | src/tessellate/ai/ask_claim.py:243 |
 | `same` | src/tessellate/ai/ask_claim.py:133 |
 
-### src/tessellate/ai/ask_compare.py (25)
+### src/tessellate/ai/ask_compare.py (24)
 
 | Name | File:line |
 |---|---|
 | `Figure` | src/tessellate/ai/ask_compare.py:44 |
 | `_amounts` | src/tessellate/ai/ask_compare.py:89 |
 | `_bare` | src/tessellate/ai/ask_compare.py:71 |
-| `_beside` | src/tessellate/ai/ask_compare.py:132 |
-| `_capital` | src/tessellate/ai/ask_compare.py:100 |
-| `_dated` | src/tessellate/ai/ask_compare.py:205 |
-| `_days` | src/tessellate/ai/ask_compare.py:199 |
+| `_beside` | src/tessellate/ai/ask_compare.py:128 |
+| `_dated` | src/tessellate/ai/ask_compare.py:201 |
+| `_days` | src/tessellate/ai/ask_compare.py:195 |
 | `_figures` | src/tessellate/ai/ask_compare.py:60 |
-| `_held` | src/tessellate/ai/ask_compare.py:143 |
+| `_held` | src/tessellate/ai/ask_compare.py:139 |
 | `_holds` | src/tessellate/ai/ask_compare.py:85 |
 | `_like` | src/tessellate/ai/ask_compare.py:66 |
-| `_pair` | src/tessellate/ai/ask_compare.py:149 |
-| `_plural` | src/tessellate/ai/ask_compare.py:179 |
+| `_pair` | src/tessellate/ai/ask_compare.py:145 |
+| `_plural` | src/tessellate/ai/ask_compare.py:175 |
 | `_priced` | src/tessellate/ai/ask_compare.py:76 |
 | `_quoted` | src/tessellate/ai/ask_compare.py:95 |
-| `_readings` | src/tessellate/ai/ask_compare.py:225 |
+| `_readings` | src/tessellate/ai/ask_compare.py:221 |
 | `_rows` | src/tessellate/ai/ask_compare.py:81 |
-| `_side_verdict` | src/tessellate/ai/ask_compare.py:184 |
-| `_sides` | src/tessellate/ai/ask_compare.py:158 |
-| `_than` | src/tessellate/ai/ask_compare.py:110 |
-| `_trend` | src/tessellate/ai/ask_compare.py:238 |
+| `_side_verdict` | src/tessellate/ai/ask_compare.py:180 |
+| `_sides` | src/tessellate/ai/ask_compare.py:154 |
+| `_than` | src/tessellate/ai/ask_compare.py:106 |
+| `_trend` | src/tessellate/ai/ask_compare.py:234 |
 | `_unit` | src/tessellate/ai/ask_compare.py:55 |
-| `_whole` | src/tessellate/ai/ask_compare.py:104 |
-| `_written` | src/tessellate/ai/ask_compare.py:219 |
-| `said` | src/tessellate/ai/ask_compare.py:257 |
+| `_whole` | src/tessellate/ai/ask_compare.py:100 |
+| `_written` | src/tessellate/ai/ask_compare.py:215 |
+| `said` | src/tessellate/ai/ask_compare.py:253 |
 
 ### src/tessellate/ai/ask_events.py (2)
 
@@ -19520,33 +19519,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read` | src/tessellate/ai/ask_field.py:56 |
 | `said` | src/tessellate/ai/ask_field.py:142 |
 
-### src/tessellate/ai/ask_focus.py (25)
+### src/tessellate/ai/ask_focus.py (26)
 
 | Name | File:line |
 |---|---|
 | `Ask` | src/tessellate/ai/ask_focus.py:60 |
-| `_a_year` | src/tessellate/ai/ask_focus.py:134 |
-| `_about` | src/tessellate/ai/ask_focus.py:143 |
-| `_cited` | src/tessellate/ai/ask_focus.py:114 |
-| `_cost` | src/tessellate/ai/ask_focus.py:218 |
-| `_figure` | src/tessellate/ai/ask_focus.py:138 |
-| `_figures` | src/tessellate/ai/ask_focus.py:247 |
-| `_first_sentence` | src/tessellate/ai/ask_focus.py:211 |
+| `_a_year` | src/tessellate/ai/ask_focus.py:139 |
+| `_about` | src/tessellate/ai/ask_focus.py:148 |
+| `_cited` | src/tessellate/ai/ask_focus.py:119 |
+| `_cost` | src/tessellate/ai/ask_focus.py:223 |
+| `_figure` | src/tessellate/ai/ask_focus.py:143 |
+| `_figures` | src/tessellate/ai/ask_focus.py:252 |
+| `_first_sentence` | src/tessellate/ai/ask_focus.py:216 |
 | `_framed` | src/tessellate/ai/ask_focus.py:88 |
-| `_long` | src/tessellate/ai/ask_focus.py:226 |
-| `_named` | src/tessellate/ai/ask_focus.py:130 |
-| `_ordered` | src/tessellate/ai/ask_focus.py:148 |
-| `_per` | src/tessellate/ai/ask_focus.py:192 |
-| `_period` | src/tessellate/ai/ask_focus.py:123 |
-| `_place` | src/tessellate/ai/ask_focus.py:157 |
-| `_rate` | src/tessellate/ai/ask_focus.py:181 |
+| `_long` | src/tessellate/ai/ask_focus.py:231 |
+| `_named` | src/tessellate/ai/ask_focus.py:135 |
+| `_ordered` | src/tessellate/ai/ask_focus.py:153 |
+| `_per` | src/tessellate/ai/ask_focus.py:197 |
+| `_period` | src/tessellate/ai/ask_focus.py:128 |
+| `_place` | src/tessellate/ai/ask_focus.py:162 |
+| `_rate` | src/tessellate/ai/ask_focus.py:186 |
 | `_sentences` | src/tessellate/ai/ask_focus.py:110 |
-| `_spans` | src/tessellate/ai/ask_focus.py:119 |
-| `_thing` | src/tessellate/ai/ask_focus.py:257 |
-| `_verb` | src/tessellate/ai/ask_focus.py:233 |
-| `_where` | src/tessellate/ai/ask_focus.py:170 |
-| `_which` | src/tessellate/ai/ask_focus.py:262 |
+| `_spans` | src/tessellate/ai/ask_focus.py:124 |
+| `_thing` | src/tessellate/ai/ask_focus.py:262 |
+| `_verb` | src/tessellate/ai/ask_focus.py:238 |
+| `_where` | src/tessellate/ai/ask_focus.py:175 |
+| `_which` | src/tessellate/ai/ask_focus.py:267 |
 | `answer` | src/tessellate/ai/ask_focus.py:104 |
+| `opening` | src/tessellate/ai/ask_focus.py:114 |
 | `read` | src/tessellate/ai/ask_focus.py:69 |
 | `said` | src/tessellate/ai/ask_focus.py:92 |
 
@@ -22197,16 +22197,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `context_facts` | src/tessellate/ai/composer_jokes.py:70 |
-| `context_note` | src/tessellate/ai/composer_jokes.py:65 |
+| `context_facts` | src/tessellate/ai/composer_jokes.py:73 |
+| `context_note` | src/tessellate/ai/composer_jokes.py:68 |
 | `context_stems` | src/tessellate/ai/composer_jokes.py:18 |
-| `kept` | src/tessellate/ai/composer_jokes.py:83 |
-| `names_only` | src/tessellate/ai/composer_jokes.py:94 |
-| `only_context` | src/tessellate/ai/composer_jokes.py:34 |
-| `pick` | src/tessellate/ai/composer_jokes.py:40 |
-| `quoted_listed` | src/tessellate/ai/composer_jokes.py:56 |
-| `wants_all` | src/tessellate/ai/composer_jokes.py:29 |
-| `whole_sentences` | src/tessellate/ai/composer_jokes.py:51 |
+| `kept` | src/tessellate/ai/composer_jokes.py:86 |
+| `names_only` | src/tessellate/ai/composer_jokes.py:97 |
+| `only_context` | src/tessellate/ai/composer_jokes.py:37 |
+| `pick` | src/tessellate/ai/composer_jokes.py:43 |
+| `quoted_listed` | src/tessellate/ai/composer_jokes.py:59 |
+| `wants_all` | src/tessellate/ai/composer_jokes.py:32 |
+| `whole_sentences` | src/tessellate/ai/composer_jokes.py:54 |
 
 ### src/tessellate/ai/composer_judge.py (19)
 
@@ -41530,7 +41530,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33587)
+## Tests (33590)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42498,7 +42498,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_app_verbs_1029.py | 10 |
 | tests/test_composer_as_written_1213.py | 12 |
 | tests/test_composer_asked_finds.py | 11 |
-| tests/test_composer_asks_1222.py | 8 |
+| tests/test_composer_asks_1222.py | 10 |
 | tests/test_composer_attached_1461.py | 6 |
 | tests/test_composer_audit1221.py | 6 |
 | tests/test_composer_audit1221_compare.py | 3 |
@@ -42875,7 +42875,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_w10_1110.py | 17 |
 | tests/test_composer_w7_1110.py | 18 |
 | tests/test_composer_w7b_1111.py | 9 |
-| tests/test_composer_w8_1110.py | 28 |
+| tests/test_composer_w8_1110.py | 29 |
 | tests/test_composer_w8b_1111.py | 20 |
 | tests/test_composer_w9b_1111.py | 4 |
 | tests/test_composer_walk_trace.py | 14 |

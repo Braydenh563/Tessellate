@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from tessellate.ai import ask_claim, composer_digest_lines, composer_digest_members, composer_suggest
+from tessellate.ai import ask_claim, ask_focus, composer_digest_lines, composer_digest_members, composer_jokes, composer_small, composer_suggest
 from tessellate.entry import manager
 from tests._clock import pin_clock
 
@@ -173,3 +173,17 @@ def test_no_closing_line_doubts_an_answer_read_from_several_notes(monkeypatch):
 def test_a_vague_ask_is_not_echoed_back():
     said = {composer_suggest.reply("do smth cool", [], seed=str(n))["text"] for n in range(40)}
     assert len(said) > 1 and not any("Cool how" in s for s in said), said
+
+
+@pytest.mark.parametrize(("text", "said"), [("iCloud is 4.50", "iCloud is 4.50"), ("eBay fees", "eBay fees"), ("spotify", "Spotify"), ("a tent", "A tent"), ("", "")])
+def test_a_name_that_starts_small_on_purpose_keeps_it_at_the_head_of_an_answer(text, said):
+    assert ask_focus.opening(text) == said
+
+
+@pytest.mark.parametrize(("body", "label"), [
+    ("Why did the scarecrow win an award? He was outstanding in his field.", "Joke"),
+    ("What is the difference between a stock and a flow? A stock is what has built up.", ""),
+])
+def test_a_study_question_is_not_labelled_a_joke(body, label):
+    [view] = composer_small._views([{"id": 1, "source_id": 1, "title": "Kept", "content": f"# Kept\n\n{body}", "tags": []}])
+    assert composer_jokes.context_facts(view)[0].label == label

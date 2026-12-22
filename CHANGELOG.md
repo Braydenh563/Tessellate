@@ -17,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: names and titles in a list keep their capitals, one flashcard is "one flashcard", and a note is labelled a joke only when it is one.
 - Composer: the gap between two prices over a thousand is right ($52,800, not $53).
 - Composer: a vague ask is no longer answered "Cool how?".
+- Composer: a name that starts with a small letter keeps it at the head of an answer ("iCloud", not "ICloud").
 - Reminders: a table of your reminders has the day each one is due.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
