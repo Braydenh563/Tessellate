@@ -168,7 +168,7 @@ PANEL_CHORD = 'document.addEventListener("keydown", (event) => {\n  if (typeof d
 @needs_node
 def test_a_key_pressed_before_the_editors_own_file_has_come_is_passed_over():
     """`docCmView` is declared by a later part of the bundle: a key between the two threw "docCmView is not defined"."""
-    js = frontend_text("documents-ide.js")
+    js = frontend_text("documents-code-run.js")
     start = js.index(PANEL_CHORD)
     out = _run(
         """
@@ -184,7 +184,7 @@ def test_a_key_pressed_before_the_editors_own_file_has_come_is_passed_over():
 
 @needs_node
 def test_a_key_that_is_no_panel_chord_reads_no_box():
-    js = frontend_text("documents-ide.js")
+    js = frontend_text("documents-code-run.js")
     start = js.index(PANEL_CHORD)
     out = _run(
         """
