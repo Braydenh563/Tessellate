@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A sub-page's trail in the document head shows the whole focus ring on each parent.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

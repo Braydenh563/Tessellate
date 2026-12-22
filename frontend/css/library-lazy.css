@@ -16895,7 +16895,10 @@ input[type="color"].wb-mixed {
   flex: 0 1 auto;
   min-width: 0;
   gap: var(--space-1);
-  margin-inline-end: var(--space-2);
+  /* The strip clips (it scrolls sideways), so a crumb's focus ring gets its room inside, and the row keeps its height. */
+  padding: var(--ring-room);
+  margin: calc(-1 * var(--ring-room));
+  margin-inline-end: calc(var(--space-2) - var(--ring-room));
 }
 .doc-crumbs > .doc-crumb {
   min-width: 0;
