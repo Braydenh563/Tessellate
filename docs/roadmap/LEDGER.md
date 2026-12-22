@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 246 | 1 | 7 | 16 | 247 |
-| all | 0 | 427 | 8 | 10 | 64 | 435 |
+| general | 0 | 244 | 1 | 8 | 17 | 245 |
+| all | 0 | 425 | 8 | 11 | 65 | 433 |
 
 ## Dispatch
 
@@ -227,9 +227,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
 - [ ] **L-general-3307** `general` open, L: Reliability soak: a working week, failures on purpose, backups proven (w-soak-1222). From owner 2026-12-22.
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
-- [ ] **L-general-3309** `general` open, L: Code health: one source per fact, repeated rules, dead code (w-codehealth-1222). From owner 2026-12-22.
 - [ ] **L-general-3388** `general` open, M: Companion calm by default, with the livelier behaviour a choice. From owner 2026-12-22, brief w-filingmark-1222 in .claude/briefs-1222.json.
-- [ ] **L-general-3390** `general` open, M: RapidOCR ships with the Windows installer; measure the exact added size first. From owner 2026-12-22, brief w-ocr-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
 - [ ] **L-general-3392** `general` open, L: Second full set of audits by two models: every control pressed and its result checked, then fixed, repeated until a round finds nothing real. From owner 2026-12-22, brief audit2-full in .claude/briefs-1222.json.
 - [ ] **L-general-3700** `general` open, M: The red tests at the shared base are fixed before any more work is handed out. From w-process-1222, the process review. Evidence: aa33d0ed: 77 red cases in 60 tests (scripts/ci_red.py claude/hub-1219-ledger --list). Of 56 traced, 30 arrived red in one worker's branch, 20 were already on the base, 6 failed only once merged
@@ -383,6 +381,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-3201** `general` open, S: Take the filing score (Aa 59%) off the cards. From audit b1 notes, w-filing-1222. Evidence: entry-card.js filing-sure, set by INBOX 440; the audit asks for no mark when filing is sure and one Check this chip with the reason and the runner-up when it is not. Recommendation: take it
 - [ ] **L-general-3820** `general` owner-call, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first.
 - [ ] **L-general-3825** `general` owner-call, S: Approving an outside program's sign-in asks for no password. From the security review w-security-1222, 2026-12-22. Evidence: `api/routes_mcp_oauth.py`: any signed-in session, a phone included, can approve a client. Ask for the password, or keep approval to this computer.
+- [ ] **L-general-4651** `general` owner-call, S: Carry RapidOCR in the Linux package and the Docker image too. From L-general-3390, w-rapidocr-1222. Evidence: Only the Windows build has it now. On Linux the OpenCV wheel brings its codecs and OpenBLAS (opencv_python_headless.libs, 95 MB unpacked, beside 80 MB of cv2), so it costs far more than the 27 MB of Windows; Install fetches it there. Recommended: leave as is until somebody asks. To build it: drop "only": "windows" from the two models in data/bundled_pins.json and add the rapidocr lock to the Linux job.
 
 ## Needs hardware
 
@@ -570,6 +569,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2760** `general` open, S: Real Windows: confirm the fallback card window is see-through (background_color key #010101), has no taskbar button, and the log says why the overlay fell back. From owner 2026-12-21 desk companion in an opaque white box with a taskbar thumbnail. Evidence: tests/test_companion_card_fallback.py; needs real Windows Can be done on GitHub runner (windows-desktop): Check the card is see-through by screenshot and has no taskbar style, and read the log.
 - [ ] **L-general-2901** `general` open, S: Run a Windows installer built with the bundled models: Package check green, the installer's real size read, search by meaning found with no network. From L-general-2900. Evidence: only the Linux build and the Docker image were run; installer.iss was not compiled here Can be done on GitHub runner (packaging): The job already builds with bundled models and searches by meaning offline; read a run and print the installer size.
 - [ ] **L-general-3530** `general` open, S: Owner check, Windows 200%: maximise the app, Documents focus mode, Fill the whole screen, then Leave full screen: still maximised (no visible second jump), title bar restore gives the earlier smaller window. Repeat from a smaller window: same size and place back. Then maximised, minimise or close to tray, reopen: maximised. Send the 'app window:' log lines if any differ. From owner Windows log 2026-12-22 (window worker, hub 13). Evidence: fake form only: tests/test_window_fit.py; core/window_fit.py fullscreen_toggle Can be done on GitHub runner (windows-desktop): Script fullscreen, leave, restore, tray and reopen and read geometry; the visible jump at 200% is left to the owner.
+- [ ] **L-general-4650** `general` blocked-hardware, S: Read a picture on real Windows with nothing else installed. From L-general-3390, w-rapidocr-1222. Evidence: Not run on Windows here. Steps: 1. on a Windows 10 or 11 machine with no Python and no Tesseract, run the installer from Actions, Package check (or the release) and note its size against the one before (about 27 MB more expected). 2. Turn the network off. 3. Open Tessellate, Settings, Packages: Read text in pictures (RapidOCR) says Comes with the app. 4. Library, Upload a photo of a printed page, open it, See text: the words are there and the reader is RapidOCR. 5. Upload the same photo turned on its side: the same words. 6. Network on, install Read Greek in pictures, press Cancel once, then Install again; read a Greek page. 7. Check for a newer version, then Turn off and Turn on: it reads again. 8. In Task Manager, note memory while a page is read.
 
 ## Plan session briefs
 

@@ -5,6 +5,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 - Currency rates: Update rates gets the European Central Bank's daily rates when you press it, in Settings, Search and index, from Ctrl+K or asked in Chat ("update the exchange rates"). Rates you typed are kept, each answer names whose rate it used and its date, and Undo or Back to built-in rates takes it back. Nothing is fetched otherwise, or under the Offline lock.
 - Downloads: an address that starts on https is no longer followed to a plain http one.
+- Reading text in pictures: RapidOCR is the default and comes with the Windows app, so there is nothing to install by hand; Tesseract stays as a choice in Settings, Packages for people who have it. It adds about 27.3 MB to the Windows installer (measured with xz as a stand-in for the installer's own compression): OpenCV 20.0, Shapely and pyclipper 1.3, other code 0.4, the two PP-OCRv6 tiny models 5.6; the runtime already shipped, so 0.
+- Reading text in pictures: on 16 made pictures the characters read wrong fall from 17.2% (Tesseract) to under 0.1%: a receipt 33.8 to 0, a page turned on its side 84.7 to 0, upside down 84.8 to 0, a steep photograph 31.7 to 0, accents 13.8 to 0, handwriting fonts 6.2 to 0; print is 0 in both and one screenshot went from 0 to 0.5. The whole table is in `docs/ARCHITECTURE.md`, and `scripts/ocr_bench.py` makes it again.
+- Reading text in pictures: Cyrillic, Greek, Arabic, Japanese, Korean, Devanagari, Thai, Tamil and Telugu are one download each in Settings, Packages (8 to 21 MB), with progress, cancel and a checksum, and say so when the Offline lock is on. A page is tried with them by itself when the usual reading looks wrong.
+- Fixed: RapidOCR could never be installed in the Windows app: the package it asked for (`rapidocr-onnxruntime` 1.4.4) needs Python below 3.13.
+- Fixed: the language chosen for Tesseract did not reach the process that reads, so pages were read in its default language.
+- Building: the Windows build checks its own file list for all that search by meaning and reading a picture open, and the smoke test reads a picture in the built app with the Offline lock on.
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]

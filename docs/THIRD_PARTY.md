@@ -87,6 +87,22 @@ models on an Install press or a yes.
 | Protocol Buffers | the `protobuf` package | 7.36.2 | BSD-3-Clause | https://github.com/protocolbuffers/protobuf | ONNX Runtime |
 | tqdm | the `tqdm` package | 4.70.1 | MPL-2.0 and MIT | https://github.com/tqdm/tqdm | fastembed's progress |
 
+The Windows app also carries the reader of text in pictures (`core/ocr_rapid.py`),
+from `requirements/extras/rapidocr.txt`. OpenCV's video decoder (FFmpeg) and the
+models inside the `rapidocr` package are left out of the build: nothing here uses
+them. The Linux app and a copy run from source fetch the same on an Install press.
+
+| Library | Files | Version | Licence | Source | Used by |
+| --- | --- | --- | --- | --- | --- |
+| PP-OCRv6 tiny, finds text | `bundled-models/ocr-lines/` (`extras/rapidocr/` when downloaded) | v6, commit 2ba1506 of PaddlePaddle/PP-OCRv6_tiny_det_onnx | Apache-2.0 (`Apache-2.0.txt`) | https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx | Finds the lines of text in a picture |
+| PP-OCRv6 tiny, reads text | `bundled-models/ocr-text/` (`extras/rapidocr/` when downloaded) | v6, commit 2612ab3 of PaddlePaddle/PP-OCRv6_tiny_rec_onnx | Apache-2.0 (`Apache-2.0.txt`) | https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx | Reads each line |
+| RapidOCR | the `rapidocr` package | 3.10.0 | Apache-2.0 | https://github.com/RapidAI/RapidOCR | Runs both models through ONNX Runtime |
+| OpenCV | the `opencv-python-headless` package | 5.1.0.95 | Apache-2.0, with the third-party texts in `cv2/LICENSE-3RD-PARTY.txt` | https://github.com/opencv/opencv-python | RapidOCR |
+| Shapely, with GEOS | the `shapely` package | 2.2.0 | BSD-3-Clause; GEOS is LGPL-2.1, a separate library in `shapely.libs` | https://github.com/shapely/shapely | RapidOCR |
+| pyclipper | the `pyclipper` package | 1.4.0 | MIT | https://github.com/fonttools/pyclipper | RapidOCR |
+| OmegaConf | the `omegaconf` package | 2.4.0 | BSD-3-Clause | https://github.com/omry/omegaconf | RapidOCR's settings |
+| colorlog, six | the `colorlog` and `six` packages | 6.12.0, 1.17.0 | MIT | https://github.com/borntyping/python-colorlog, https://github.com/benjaminp/six | RapidOCR |
+
 ## Optional downloads (Settings, Packages)
 
 Never in the repository: each is fetched on an Install press from the pinned

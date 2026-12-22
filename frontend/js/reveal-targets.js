@@ -753,8 +753,8 @@
     if (/Voice notes/.test(message)) return "voice";
     if (/Search by meaning/.test(message)) return "semantic";
     if (/Import documents/.test(message)) return "documents";
-    if (/RapidOCR/.test(message)) return "rapidocr";
-    if (/Search inside images|Tesseract/.test(message)) return "ocr";
+    if (/RapidOCR|Read text in pictures(?! another)/.test(message)) return "rapidocr";
+    if (/another way|Tesseract/.test(message)) return "ocr";
     if (/Python|Pyodide/.test(message)) return "pyodide";
     if (/Translate/.test(message)) return "translate";
     if (/Live captions/.test(message)) return "captions";

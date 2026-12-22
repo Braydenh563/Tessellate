@@ -413,7 +413,7 @@
       const source = which === "alt" ? item?.altSource : item?.textSource;
       const id = here.mediaId(item);
       if (!item || !source || !id) return;
-      const whose = source === "vision" ? "the vision model's" : "Tesseract's";
+      const whose = source === "vision" ? "the vision model's" : "this computer's";
       if (!(await confirmDialog(`Delete ${whose} reading of this image? You can read it again any time.`))) return;
       self.disabled = true;
       try {
@@ -425,7 +425,7 @@
         const was = Object.fromEntries(fields.map((key) => [key, item[key]]));
         const now =
           source === item.textSource
-            ? { text: item.altText || "", byline: item.altText ? "Text read with Tesseract OCR" : "", altText: "", altByline: "", textSource: item.altSource || "", altSource: "" }
+            ? { text: item.altText || "", byline: item.altText ? "Text read on this computer" : "", altText: "", altByline: "", textSource: item.altSource || "", altSource: "" }
             : { altText: "", altByline: "", altSource: "" };
         const repaint = (values) => {
           Object.assign(item, values);

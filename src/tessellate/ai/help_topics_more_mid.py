@@ -3,12 +3,14 @@
 Moved out of `help_topics_more.py` whole (audit 1028 K24, 3,941 lines there; a
 pure move, text and order unchanged). `help_topics_more.MORE_TOPICS` extends
 itself with `MID_TOPICS` at the point this block used to sit, so the Guide's
-order is the one it always had. Data only: no imports, no behaviour.
+order is the one it always had. Data only: its two imports
+are data as well.
 """
 
 from __future__ import annotations
 
 from tessellate.ai.help_topics_more_mid_late import MID_LATE_TOPICS
+from tessellate.core import ocr_packs
 
 #: **Every feature since 0.3.0, large and small** (INBOX 448 (1), the owner:
 #: "the help settings as well as the help info available to the agents needs
@@ -877,29 +879,24 @@ MID_TOPICS.extend(
             "keywords": (
                 "ocr language", "reading language", "tesseract language", "install tesseract",
                 "tesseract not working", "tesseract missing", "read again", "which engine",
-                "language of the scan", "rapidocr", "ocr without tesseract",
+                "language of the scan", "rapidocr", "ocr without tesseract", "do i need tesseract",
+                "read russian text in a picture", "read japanese text in a picture", "reading languages",
                 "choose rapidocr", "rapidocr instead of tesseract",
             ),
             "body": (
-                "In the OCR workspace, the reader button's dot says whether "
-                "Tesseract can read (green) or not (amber); its menu shows the "
-                "version and the language it reads in. Pick the language there, "
-                "and every read follows it, the background pass included. When "
-                "Tesseract cannot read, the menu names the cause and offers "
-                "Install, with its progress, and the tool row's ... menu opens "
-                "Settings to manage it; a read it "
-                "cannot do falls to the vision model, and each reading names the "
-                "engine that read it. Read again reads afresh. Settings, "
-                "Packages shows the same status and language. RapidOCR, a second "
-                "reader with nothing else to install (its own row in Settings, "
-                "Packages), can be chosen in the reader button's menu, and then "
-                "reads even when Tesseract is ready; with nothing chosen it reads "
-                "when Tesseract isn't ready. Its models read English and Chinese, "
-                "so the language does not apply. Not installed, the menu says so "
-                "and its Install opens that Packages row. With no engine and no "
-                "model the menu offers RapidOCR first (about 60 MB, nothing else "
-                "to install), then Tesseract, each with its own Install, and Read "
-                "says why it cannot read yet. The workspace remembers "
+                "Text in pictures is read by RapidOCR, on this computer. The Windows "
+                "app comes with it; elsewhere Settings, Packages installs it with "
+                "one press, and there is no other program to find. It reads "
+                f"{ocr_packs.READ_WITH_NOTHING_ADDED}. More reading languages in Settings, Packages adds "
+                f"{ocr_packs.PACK_NAMES}, one download each ({ocr_packs.PACK_SIZES}): "
+                "it shows its progress and can be stopped, needs the internet once, and "
+                "after that reads offline. There is no language to choose: a page is tried with each one you added. "
+                "RapidOCR reads print and neat handwriting; for joined-up handwriting choose an AI vision model. "
+                "In the OCR workspace, the reader button's dot says whether the reader can read "
+                "(green) or not (amber); its menu names the cause and the way to mend it, "
+                "and a read it cannot do falls to another reader, which each reading names. "
+                "Tesseract, if you have that program, is a choice in the same menu; its row in Settings, Packages "
+                "sets whether it reads new pictures, and in which language. The workspace remembers "
                 "the reader you chose."
             ),
             "badge": {"label": "Packages", "section": "extras"},

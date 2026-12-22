@@ -300,8 +300,12 @@ Tessellate/
 │   │   │                    #   Background tasks
 │   │   ├── media_process.py # where OCR, captioning and vision OCR are
 │   │   │                    #   triggered for an upload
-│   │   ├── ocr.py           # local Tesseract OCR; `engine_status` reports
-│   │   │                    #   program, Python part, version and language
+│   │   ├── ocr.py           # reading text in pictures on this computer: which
+│   │   │                    #   engine reads, and `engine_status` for the UI
+│   │   ├── ocr_rapid.py     # RapidOCR, the default engine: its models, the
+│   │   │                    #   turned page, the added languages
+│   │   ├── extras_bundles.py # the bundles Settings, Packages offers (data)
+│   │   ├── ocr_packs.py     # the reading languages fetched on a press (data)
 │   │   ├── pdfpages.py      # a PDF page -> a PNG (optional `pdfpages` extra)
 │   │   ├── parse_guard.py   # uploads parsed in a child process with a time
 │   │   │                    #   and memory limit (SECURITY.md T19)
@@ -508,7 +512,7 @@ Tessellate/
 │   ├── lightbox-view.js · edit-conflict.js · attachment-actions.js
 │   │                        #   lazy: the image viewer, the two-windows edit
 │   │                        #   check, an attachment card's click
-│   ├── ocr-engine.js        # the OCR workspace's Tesseract status line; lazy
+│   ├── ocr-engine.js        # the OCR workspace's reader status line; lazy
 │   ├── settings-data.js · settings-find.js · settings-models.js # lazy parts
 │   │                        #   of Settings (data, search, model cards)
 │   ├── settings-controls.js # every listener inside the Settings window; the first
@@ -1717,7 +1721,7 @@ other 22, which is 0.13% of one core. Nothing here spins. The background
 pieces are all blocked rather than polling: `core/jobs.py`'s workers sit on
 a queue, `ai/autonomous.py`'s scheduler waits on a `threading.Event` with
 its whole interval as the timeout (it used to wake 21,600 times a night to
-check a flag), and the heavy pieces (the embedding model, Tesseract,
+check a flag), and the heavy pieces (the embedding model, RapidOCR,
 SearXNG) are not loaded until something asks for them.
 
 **The cost is the open tab, and it is small but it was not nothing.** Every
@@ -1877,3 +1881,38 @@ ANALYSIS, AUDIT, MODERNISATION_AUDIT, REDESIGN, PLAN, AGENT_SKILLS_REFORM and FA
 - OpenAPI/docs/redoc are disabled (docs_url, redoc_url, openapi_url None in create_app) so the route surface is not served; do not re-raise. (was MODERNISATION_AUDIT.md:611; topic: ARCHITECTURE.md security section)
 - Assets are content-hash stamped (`app.asset_hash`): a `?v=` URL is served `public, max-age=31536000, immutable`, an unstamped one `no-cache` with an ETag. (was MODERNISATION_AUDIT.md:536; topic: ARCHITECTURE.md static assets)
 - **No whole-notebook compression** (L-general-763, measured 2026-12-20 on a scratch notebook of 1,800 notes, 500 of them edited one to four times, 40 small pictures; folder 44.9 MB). SQLite is 28.6 MB of it, media 7.2 MB, the static gzip cache 3.3 MB, one backup 0.8 MB. By table (after a `VACUUM`, 27.2 MB): `audit_log` 45.6% (its payloads alone 8.5 MB: whole note bodies in `created.after`, `edited.before/after`, `revised.before`), `search_index_*` 24.1%, `entries` with indexes 16.1%, `entries_fts_*` 7.0%, `entry_revisions` 4.5%, the rest 2.7%. Running `events.compact` with every event 200 days old moved `audit_log` only from 12.4 to 11.3 MB, since each entity keeps its newest five events whole. Packed vectors are not in this split (no embedder in the scratch run). Text is far over the 30% line, but there is no cheap lever: SQLite has no page compression in the standard build; gzip of the whole file is 3.0x (26.1 to 8.6 MB) and is only possible for a backup copy, not the live file; zlib on `audit_log.payload` saves 4.3 of 8.5 MB (about 10% of the folder) and would turn the column into a blob that `json_extract`, `payload["private"]` and the compaction query (`core/events.py`, `repo/whiteboard.py`, `repo/audit.py`, `entry/manager_purge.py`) cannot read; `entry_revisions` is 4.5%, too small to matter. Decision: no compression. The lever that does pay is not storing a note body in the log twice over (L-general-1571). Reproduce: seed through `POST /entries` and `PUT /entries/{id}`, `VACUUM INTO` a copy, then `select name, sum(pgsize) from dbstat group by name`. **Built 2026-12-21 (w-general13, L-general-1571 and 1563):** not a reference (a hash or revision id would need a hash column on `entry_revisions`, a chain to find an `after` that only the next edit or the live note holds, and 14 readers changed) and not a blob column; `core/packed_payload.py` packs each long string inside the payload (`{"~tz1": base64 of zlib}`, an `after` primed with its `before` so a small edit costs the edit), keeps `payload["private"]` and every top-level key queryable, reads old plain rows unchanged, and Alembic `e6b3a9d1c4f8` converts the rows already there (downgrade unpacks). Measured on 300 created and once-edited notes of real prose: payload bytes 2,412,870 to 1,136,521 (47%).
+
+### Reading text in pictures: why RapidOCR, and which models (2026-12-22, L-general-3390)
+
+Characters read wrong, of the pictures `scripts/ocr_bench.py` draws. Tesseract is 5.3.4, RapidOCR 3.10.0 with
+PP-OCRv6 tiny:
+
+| Picture | Tesseract | RapidOCR |
+| --- | ---: | ---: |
+| print | 0.0% | 0.0% |
+| print, small | 0.0% | 0.0% |
+| print, accents | 13.8% | 0.0% |
+| photographed page | 0.0% | 0.0% |
+| photographed, steep | 31.7% | 0.0% |
+| receipt | 33.8% | 0.0% |
+| screenshot | 0.0% | 0.5% |
+| screenshot, dark | 0.0% | 0.0% |
+| page turned 90 | 84.7% | 0.0% |
+| page upside down | 84.8% | 0.0% |
+| page turned 270 | 0.0% | 0.0% |
+| page askew 6 | 0.9% | 0.2% |
+| handwriting, Caveat | 1.3% | 0.0% |
+| handwriting, Kalam | 0.0% | 0.0% |
+| handwriting, Patrick Hand | 3.3% | 0.0% |
+| handwriting, Reenie Beanie | 20.3% | 0.0% |
+| mean | 17.2% | 0.0% |
+
+- **Real joined-up handwriting is beyond both** (20 lines, not kept here: 79.7% and 68.2% wrong), so the app says
+  "print and neat handwriting" and points to an AI vision model for the rest.
+- **The tiny models ship.** The small pair is 25,557,724 bytes against 5,631,084 and read no better (0.09%).
+- **What it adds to the Windows installer**, compressed with xz as a stand-in for Inno Setup's lzma2: OpenCV
+  19,970,436 bytes, Shapely and pyclipper 1,322,616, pure Python 350,876, the models 5,631,084, the runtime 0 (search by
+  meaning already ships it): about 27.3 MB. OpenCV's film decoder (12,812,008) and the package's own models are left out.
+- **Languages** (wrong before the pack, then with it): Cyrillic 73.3 to 0.0, Greek 61.7 to 0.0, Arabic 92.7 to 3.2,
+  Korean 89.4 to 0.0, Japanese 45.6 to 0.0, Devanagari 100 to 0.9, Thai 89.6 to 0.9, Tamil 92.9 to 0.0, Telugu 98.6 to 1.4.
+- **Only the Windows installer carries it.** The Linux package and the Docker image fetch it on an Install press.

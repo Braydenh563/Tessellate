@@ -281,10 +281,13 @@ def test_rapidocr_is_a_choice_in_the_reader_popover():
     reveal = (JS / "reveal-targets.js").read_text(encoding="utf-8")
     assert '"extra-row": { settings: "extras", sel: "#extra-row-{arg}"' in reveal
     loader = _body(LIBRARY, "ocrLoadReadersNow")
-    assert "RapidOCR, not installed" in loader
+    assert "RapidOCR, not installed" in loader and "Reads ${ocrRapidReads()}" in loader
+    # Tesseract is for people who have it (L-general-3390): the option goes away without it.
+    assert "tess.disabled = tess.hidden = !ready" in loader
+    assert menu.index('value="rapidocr"') < menu.index('value="tesseract"')
     assert "prefs.get(OCR_READER_KEY" in loader
     assert "prefs.set(OCR_READER_KEY" in LIBRARY
-    assert 'reader === "rapidocr" ? "&engine=rapidocr"' in _body(LIBRARY, "ocrRegionsUrl")
+    assert "&engine=${reader}" in _body(LIBRARY, "ocrRegionsUrl"), "a chosen engine is always named"
 
 
 def test_turning_a_page_and_zooming_keep_the_reader_s_place():
