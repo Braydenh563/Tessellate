@@ -25,6 +25,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- On a computer with SQLite 3.46.0 or older, deleting or editing notes no longer damages the search index, which made every backup fail its check. An index already damaged is filled again at the next start.
 - A model that Ollama runs on its own servers is refused while Keep the AI on this machine is on, and is never picked for you. With it off, Settings, Models says your notes go over the internet.
 - A web search that writes a note's number or name with other breaks, or run together, now waits for your OK like any other.
 - After a restore the notebook is always opened again, even when the disk is full, and every session is ended in memory before anything is written.
