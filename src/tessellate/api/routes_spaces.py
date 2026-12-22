@@ -152,12 +152,22 @@ def update_space(space_id: str, space_in: SpaceUpdate, session: Session = Depend
 def _move_space_contents(session: Session, source: str, target: str) -> dict:
     """Every row of `source` becomes `target`'s (see `repo.spaces.move_contents`)."""
     manifest = space_repo.move_contents(session, source, target)
+    _log_moved(session, manifest["moved"], target)
     # These statements move notes round the ORM, so `updated_at` stays put
     # and the filing corpus's diff would not see them (`lexical_filing`).
     from tessellate.ai import lexical_filing
 
     lexical_filing.forget_corpus()
     return manifest
+
+
+def _log_moved(session: Session, moved: dict[str, list[int]], target: str) -> None:
+    """The move said once in the log, for the other computer too (`moving.log_placed`)."""
+    from tessellate.entry import moving
+
+    entries, documents = moved.get("entries") or [], moved.get("documents") or []
+    count = len(entries) + len(documents)
+    moving.log_placed(session, f"{count} item(s) to the space {target}", entry=entries, document=documents)
 
 
 class SpaceRestore(BaseModel):
@@ -215,6 +225,7 @@ def restore_space(
 def _move_back(session: Session, body: SpaceRestore, sid: str) -> None:
     """Every row the delete moved out, moved back, and each merged category made again."""
     space_repo.move_back(session, body.merged, body.moved, body.move_to, sid)
+    _log_moved(session, body.moved, sid)
     from tessellate.ai import lexical_filing
     from tessellate.search import index as search_index
 

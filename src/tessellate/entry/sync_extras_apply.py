@@ -35,14 +35,15 @@ from tessellate.core.database import (
     DocumentLink,
     DocumentRevision,
     Entry,
-    Space,
     impersonate_workspace,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import export_folder, manager, private_board, private_files, sync_extras, sync_keys, sync_links
+from tessellate.entry import (
+    export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_keys, sync_links, sync_spaces,
+)
 from tessellate.entry.bin import purge_document
 from tessellate.repo import documents as document_repo
-from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, withdraw, withdraw_verdict
+from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, _hold_time, withdraw, withdraw_verdict
 
 #: How many files one pull fetches at most; the rest come at the next.
 MAX_FILES = 200
@@ -103,10 +104,6 @@ def _plain(value: str, key: bytes) -> str | None:
         return None
 
 
-def _space(session: Session, space: object) -> str:
-    return space if isinstance(space, str) and session.get(Space, space) is not None else "default"
-
-
 class Apply:
     """One pull's items into this notebook."""
 
@@ -157,6 +154,16 @@ class Apply:
         """Changed on both and this copy is the later: it stays."""
         return row is not None and item["sid"] not in self.force and not _theirs_win(row.updated_at, item, self.me, self.peer)
 
+    def _shut(self, row: Any, item: dict) -> bool:
+        """It is in a private space here, or would land in one, and this notebook is locked."""
+        return import_spaces.closed(self.session, item) if row is None else row.sealed_by_space and vault.key() is None
+
+    def _only_elsewhere(self, kind: str, row: Any, item: dict) -> bool:
+        """The two copies differ in nothing but the space they are in, which `sync_spaces` settles: no conflict."""
+        states = {"document": sync_extras.document_state, "board": sync_extras.board_state}
+        mine = states[kind](self.session, row, self.names)
+        return sync_extras.item_hash({**mine, "space": item.get("space")}) == sync_extras.item_hash(item)
+
     def _words(self, item: dict) -> dict | None:
         words = {k: item.get(k) or "" for k in ("title", "content", "threads")}
         if not item.get("is_private"):
@@ -190,7 +197,11 @@ class Apply:
             return "waiting"
         local = self.names.local("document", item["sid"])
         doc = self.session.get(Document, local) if local is not None else None
+        if self._shut(doc, item):
+            return "waiting"
         if self._mine_stays(doc, item):
+            if self._only_elsewhere("document", doc, item):
+                return "same"
             self._keep_theirs(doc, words)
             return "conflicts"
         created = doc is None
@@ -199,7 +210,7 @@ class Apply:
             #: Aware UTC, as `stamp()` writes it: the arrived mark is this time's iso and must read back the same.
             made = _when(item.get("created_at")) or _when(item.get("updated_at"))
             made = made.replace(tzinfo=timezone.utc) if made else None
-            doc = Document(workspace_id=_space(self.session, item.get("space")), **({"created_at": made} if made else {}))
+            doc = Document(workspace_id=import_spaces.land(self.session, item), **({"created_at": made} if made else {}))
             self.session.add(doc)
         else:
             self._keep_mine(doc, words)
@@ -210,7 +221,7 @@ class Apply:
         return "applied"
 
     def _write_document(self, doc: Document, item: dict, words: dict) -> None:
-        doc.is_private = bool(item.get("is_private"))
+        doc.is_private = bool(item.get("is_private")) or bool(doc.sealed_by_space)  # a private space here keeps it sealed
         title = words["title"] if doc.is_private else words["title"][:200]
         doc.title, doc.content, doc.threads = title or "Untitled", words["content"], words["threads"]
         doc.file_type = str(item.get("file_type") or "md")[:20]
@@ -277,17 +288,25 @@ class Apply:
         if opened is None:
             return "waiting"
         board = _find(self.session, self.me, item["sid"])
+        if self._shut(board, item):
+            return "waiting"
         if self._mine_stays(board, item):
-            return "conflicts"
+            return "same" if self._only_elsewhere("board", board, item) else "conflicts"
         created = board is None
         if created:
             board = Entry(content="", client_key=KEY_PREFIX + item["sid"], is_board=True,
-                          workspace_id=_space(self.session, item.get("space")))
+                          workspace_id=import_spaces.land(self.session, item))
             #: The day it was made on the other computer, not the day it arrived (a missing stamp keeps now).
             board.created_at = _when(item.get("created_at")) or board.created_at
             self.session.add(board)
             self.session.flush()
+        resealed = board.sealed_by_space and not item.get("is_private")
         self._write_board(board, item, *opened)
+        if resealed:  # readable there, in a private space here
+            private_space.seal_entry(self.session, board)
+        if private_space.is_private_space(self.session, board.workspace_id):
+            self.session.commit()  # what is new there is sealed as it commits, which moves the board's time
+            _hold_time(self.session, board, _when(item["updated_at"]))
         manager.log_action(self.session, "created" if created else "edited", "entry", board.id, "from the other computer")
         return "applied"
 
@@ -437,7 +456,7 @@ def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list
             outcome = getattr(apply, kind)(item)
             report[outcome] += 1
             session.commit()
-            if outcome == "applied":
+            if outcome == "applied" or (outcome == "same" and not item.get("withheld")):
                 agreed[_key(kind, item["sid"])] = hashes[_key(kind, item["sid"])]
         apply.flush()
 
@@ -472,6 +491,7 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
                 apply.remove_file(sid)
                 session.commit()
             links = sync_links.pull(session, me, answer.get("links"), both)
+            report["applied"] += sync_spaces.pull(session, apply.names, answer.get("spaces"))
     finally:
         apply.flush()
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))

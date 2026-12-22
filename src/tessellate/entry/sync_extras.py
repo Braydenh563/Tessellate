@@ -42,7 +42,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder, private_board, sync_links
+from tessellate.entry import export_folder, import_spaces, private_board, sync_links, sync_spaces
 from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
 
@@ -123,7 +123,7 @@ def document_state(session: Session, doc: Document, names: Names) -> dict[str, A
         "title": doc.title, "content": doc.content, "threads": doc.threads or ""}
     linked = session.scalars(select(DocumentLink.entry_id).where(DocumentLink.document_id == doc.id))
     state = {"kind": "document", "sid": names.of("document", doc.id), **words, "file_type": doc.file_type,
-             "space": doc.workspace_id or "default", "is_private": bool(doc.is_private),
+             **import_spaces.sent(session, doc.workspace_id), "is_private": bool(doc.is_private),
              "archived_at": iso(doc.archived_at), "deleted_at": iso(doc.deleted_at),
              "notes": sorted({s for s in map(names.note, linked) if s}), "updated_at": iso(doc.updated_at) or "",
              #: The day it was made goes with it, so the other computer never says it was made the day it arrived
@@ -165,7 +165,7 @@ def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
         if isinstance(ref, int):
             refs[str(ref)] = names.note(ref)
     return {"kind": "board", "sid": note_sid(board, names.device), "content": board.content,
-            "board_settings": private_board.raw_settings(board), "space": board.workspace_id or "default",
+            "board_settings": private_board.raw_settings(board), **import_spaces.sent(session, board.workspace_id),
             "is_private": bool(board.is_private), "is_deleted": bool(board.is_deleted),
             "deleted_at": iso(board.deleted_at), "archived_at": iso(board.archived_at),
             "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "updated_at": _stamp(board, canvas),
@@ -202,6 +202,10 @@ def _line(row: dict, places: dict) -> dict:
     return record
 
 
+#: What rides in an item's state and is no part of its sameness: its times, what this notebook calls things.
+_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named")
+
+
 def _portable_board(state: dict) -> dict:
     """What a board's hash covers: its canvas by place and by note sid, no ids and no times
     (`created_at` rides in the state for a new board but is not part of its sameness)."""
@@ -220,7 +224,7 @@ def _portable_board(state: dict) -> dict:
     for rows in canvas.values():
         for row in rows:
             row.pop("updated_at", None)
-    return {k: v for k, v in state.items() if k not in ("canvas", "refs", "updated_at", "created_at")} | {"canvas": canvas}
+    return {k: v for k, v in state.items() if k not in ("canvas", *_NOT_HASHED)} | {"canvas": canvas}
 
 
 def item_hash(state: dict) -> str:
@@ -231,7 +235,7 @@ def item_hash(state: dict) -> str:
                        state.get("archived_at"), counts])
     if state["kind"] == "board":
         return digest(_portable_board(state))
-    return digest({k: v for k, v in state.items() if k not in ("updated_at", "created_at", "size")})
+    return digest({k: v for k, v in state.items() if k not in _NOT_HASHED})
 
 
 #: SHA-1 of an upload by (stored name, size, mtime_ns): a manifest is built for every sync, and the
@@ -301,10 +305,12 @@ def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, str]]
 
 
 def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
-    """The lines, and the links between notes beside them (`sync_links`; an older version reads past those)."""
+    """The lines, and beside them the links between notes and the space each item is in (`sync_links`, `sync_spaces`;
+    an older version reads past those)."""
     listed = lines(session, data_dir, device)
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
-            "links": sync_links.export(session, device, folder)}
+            "links": sync_links.export(session, device, folder),
+            "spaces": sync_spaces.export(session, names_for(session, data_dir, device), folder)}
 
 
 def _find_row(session: Session, names: Names, kind: str, sid: str) -> Any:

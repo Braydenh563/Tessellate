@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Sync: a private note's file stays home under its own name; the name went to the paired computer in plain text, and its file was counted as waiting for an unlock that never let it in.
+- Sync: notes, documents and boards arrive in their own space, made on the other computer with its name and icon, and a move to another space travels; both used to land or stay in the default space. A private space is never sent, and one on the receiving side seals what lands in it.
 - Sync: link reasons the background check rewrote, and putting them back, now reach your other computer.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
