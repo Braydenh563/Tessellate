@@ -271,8 +271,7 @@ function docRunSetStatus(text, running, outcome = "") {
   if (!docRun) return;
   docRun.status.textContent = text;
   docRun.running = running;
-  //: Stop goes dead under the finger that pressed it: the focus moves to Run again beside it, or the panel's chords and
-  //: the next key went to the page.
+  //: Stop goes dead under the press: the focus moves to Run again beside it, or the next key went to the page.
   if (!running && document.activeElement === docRun.stopButton) docRun.stopButton.previousElementSibling?.focus();
   docRun.stopButton.disabled = !running;
   if (!running) docRunJobEnd(docRun, outcome);
@@ -589,8 +588,7 @@ function docRunPythonMissing() {
   const text = "Running Python files needs the Python runner.";
   docRunRow("info", text, null);
   docRunSetStatus("", false);
-  //: Said where the person is looking: Debug's pane stayed at "Running to the next breakpoint" with Stop lit, and the
-  //: Tests pane stayed empty, with this line behind both in Output.
+  //: Said on the pane in view: Debug stayed at "Running to the next breakpoint" and Tests empty, this line behind both.
   if (docRun.debug) {
     DOC_DEBUG.said = text;
     docDebugEnded("done", true);

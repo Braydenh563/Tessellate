@@ -459,7 +459,6 @@
     paint();
     shell.open((line) => {
       if (line === null || line === undefined) return;
-      if (docView === "rendered") setDocView("live", { persist: false });
       jumpToDocLine(line);
     });
   }

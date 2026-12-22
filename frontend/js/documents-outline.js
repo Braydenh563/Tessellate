@@ -160,6 +160,49 @@
     }), 1);
   }
 
+  //: **Read view answers from the page it shows.** The outline, the trail, a heading picked by name and a search hit all
+  //: moved the editor, which Read hides: a click did nothing and the mark never left the section the editor was in.
+  //: The blocks carry their source line (`data-src-line`, as the split view's sync reads it). `at` keeps the line that
+  //: was asked for while the page has not moved since: a last section cannot reach the top, and the mark named another.
+  renderDocCrumbs.read = {
+    at: null,
+    blocks: () => [...$("doc-preview").children].filter((block) => block.dataset.srcLine !== undefined && block.getClientRects().length),
+    lineOf: (block) => Number(block.dataset.srcLine) - docPreviewLineShift,
+    line() {
+      const preview = $("doc-preview");
+      if (this.at && this.at.id === currentDoc?.id && Math.abs(preview.scrollTop - this.at.top) < 2) return this.at.line;
+      this.at = null;
+      const edge = preview.getBoundingClientRect().top + 24;
+      const above = this.blocks().filter((block) => block.getBoundingClientRect().top <= edge).pop();
+      return above ? Math.max(0, this.lineOf(above)) : 0;
+    },
+    go(line) {
+      const preview = $("doc-preview");
+      const block = line > 0 ? this.blocks().filter((each) => this.lineOf(each) <= line).pop() : null;
+      const shift = block ? block.getBoundingClientRect().top - preview.getBoundingClientRect().top - 12 : -preview.scrollTop;
+      preview.scrollTop += shift;
+      this.at = { id: currentDoc?.id, top: preview.scrollTop, line };
+      markDocOutline(line);
+    },
+    //: Read hands its place back to the editor, as the editor hands its own to Read: the line at the top of the page if
+    //: it was scrolled since it opened on this document, null if not (the editor is where it was left). The mark waits
+    //: for the pane's layout: asked at once, a view just shown answered with a line far down the file.
+    moved() {
+      const from = this.from;
+      this.from = null;
+      return from && from.id === currentDoc?.id && Math.abs($("doc-preview").scrollTop - from.top) > 2 ? this.line() : null;
+    },
+    follow(line) {
+      if (docView === "rendered") this.from = { id: currentDoc?.id, top: $("doc-preview").scrollTop };
+      else if (line !== null && docCmView && window.CM6) {
+        const { doc } = docCmView.state;
+        const at = doc.line(Math.min(line + 1, doc.lines)).from;
+        docCmView.dispatch({ effects: window.CM6.view.EditorView.scrollIntoView(at, { y: "start", yMargin: 12 }) });
+      }
+      afterFrames(() => scheduleDocOutlineSpy(), 2);
+    },
+  };
+
   //: The caret's line, 0-based, for the callers that want the trail but do not
   //: already hold a set of caret stats.
   function docCaretLine() {

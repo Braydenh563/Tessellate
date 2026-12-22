@@ -527,6 +527,7 @@
   // DOC-SURFACE-END
 
   function setDocView(mode, { persist = true } = {}) {
+    const left = docView === "rendered" ? renderDocCrumbs.read.moved() : null; //: where Read was scrolled to
     const type = docFileType();
     if (type.ext === "mmd" && (mode === "canvas" || mode === "blocks")) [docViewState.layout, mode] = [mode, "rendered"];
     // A code file has no rendered form, so it can only be one of the two views
@@ -550,8 +551,7 @@
     // Where the editor was scrolled to, as a fraction, taken *before* anything is
     // hidden. syncDocScroll can't do this for the "rendered" hand-off: a hidden
     // textarea reports scrollHeight === clientHeight === 0, so its own zero-range
-    // guard makes it a no-op and you land back at the top of a long document you
-    // were halfway down.
+    // guard makes it a no-op and you land back at the top of a long document.
     const editor = docSurface();
     //: Off the Documents tab the editor is hidden and reads 0: skipped, it forced a layout at load (27ms).
     //: Only Read uses it (below; the other views follow with `syncDocScroll`): read for
@@ -631,6 +631,7 @@
     //: height is copied from a textarea that reports zeros while its wrapper is
     //: `display: none`.
     syncDocGutterMetrics();
+    renderDocCrumbs.read.follow(left);
   }
 
   async function loadDocuments(selectId = null) {
