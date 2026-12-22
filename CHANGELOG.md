@@ -25,6 +25,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Importing a zip or opening a Word file that lies about its size stops at the limit instead of filling the computer's memory; a zip of more than 50,000 files is refused, and one damaged file in an import is named and skipped instead of failing the rest.
 - A full backup is restored whole or not at all: every file in it is unpacked and checked before the notebook is replaced, so a damaged file or a full disk changes nothing, and everyone is signed out the moment the notebook is swapped.
 - Restoring a full backup no longer brings tool servers, tool tokens, network sharing or any setting the app does not know: only the settings on a list come back, and a full backup no longer carries tool keys.
 - Changing something another tab deleted a moment ago says so, where it said something went wrong inside the app.

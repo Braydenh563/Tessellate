@@ -59,7 +59,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-from tessellate.core import filetypes, parse_guard, pdfpages, textdecode
+from tessellate.core import filetypes, parse_guard, pdfpages, textdecode, zipread
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -345,10 +345,7 @@ def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
     """One XML part of the archive, parsed, or None when it is absent, too
     big or not XML: every part but the document itself is optional."""
     try:
-        info = archive.getinfo(name)
-        if info.file_size > _DOCX_PART_CAP:
-            return None
-        return parse(archive.read(name))
+        return parse(zipread.member_bytes(archive, archive.getinfo(name), _DOCX_PART_CAP))
     except Exception:  # noqa: BLE001 - an optional part never sinks the import
         logging.getLogger(__name__).debug("_docx_part: an optional part never sinks the import", exc_info=True)
         return None
@@ -379,10 +376,8 @@ def docx_has_revisions(path: Path) -> bool:
     """Whether the Word file carries tracked changes (`w:ins`, `w:del`)."""
     try:
         with zipfile.ZipFile(path) as archive:
-            if archive.getinfo("word/document.xml").file_size > _DOCX_PART_CAP:
-                return False
-            raw = archive.read("word/document.xml")
-    except (KeyError, OSError, zipfile.BadZipFile):
+            raw = zipread.member_bytes(archive, archive.getinfo("word/document.xml"), _DOCX_PART_CAP)
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile):  # ValueError: over the cap, or damaged
         return False
     return b"<w:ins " in raw or b"<w:del " in raw
 
@@ -398,13 +393,10 @@ def _docx_parts(path: Path):  # noqa: ANN202
         return None
     try:
         with zipfile.ZipFile(path) as archive:
-            info = archive.getinfo("word/document.xml")
-            if info.file_size > _DOCX_PART_CAP:
-                return None
-            raw = archive.read("word/document.xml")
+            raw = zipread.member_bytes(archive, archive.getinfo("word/document.xml"), _DOCX_PART_CAP)
             rels = _docx_part(archive, "word/_rels/document.xml.rels", DefusedET.fromstring)
             numbering = _docx_part(archive, "word/numbering.xml", DefusedET.fromstring)
-    except (KeyError, OSError, zipfile.BadZipFile):
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
         return None
     try:
         return DefusedET.fromstring(raw), rels, numbering
