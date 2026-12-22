@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import all_js_text
 from tests._css_paths import css_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,3 +37,10 @@ def test_the_grid_button_leaves_a_phones_document_dock_for_the_menu():
     hidden = re.findall(r"#tab-documents \.doc-actions > :is\(([^)]*)\),\s*\n\s*#tab-documents \.doc-view-menu", css)
     assert any("#doc-csv-grid" in selectors for selectors in hidden)
     assert 'data-click-proxy="doc-csv-grid"' in (ROOT / "frontend/surfaces/documents.html").read_text()
+
+
+def test_a_contact_with_no_fields_offers_the_button_that_adds_one():
+    """Read from the script: the sheet is built in the browser only."""
+    js = all_js_text()
+    assert "Edit adds one" not in js
+    assert "contact-field-add" in js
