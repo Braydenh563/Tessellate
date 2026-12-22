@@ -44,7 +44,6 @@ BARE_STICKY = {
     ".note-edit-foot",
     ".ocr-card .ocr-regions-foot",
     "#capture .capture-commit-row",
-    ".agent-monitor > .monitor-header",
     ".timeline-table thead th",
     ".doc-prose-panel > .doc-prose-head",
     # The diagram dock's "more" menu, stuck to the bar's end while the bar scrolls (L-documents-128).

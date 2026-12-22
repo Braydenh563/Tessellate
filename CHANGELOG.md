@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Activity: a run names the note, document, board, file or chat it worked on instead of a number ("note 110"); a private one is not named while locked.
+- Activity is redesigned: one height on every tab, with the head and the tabs still and only the list scrolling; rows of two lines, by day, newest first, with repeated upkeep on one line; History filters to what you asked for, the app's own work or failed runs; a failed run says what went wrong, with Try again; a row opens the note, document, board, file or chat it worked on.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.

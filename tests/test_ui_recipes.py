@@ -6355,7 +6355,6 @@ HEAD_GROUND_ALLOWED = {
     ".modal-card > .dialog-head",
     ".modal-overlay.peeking .modal-card > .dialog-head",
     ".appearance-panel.peeking > .dialog-head",
-    ".agent-monitor > .monitor-header",
 }
 
 
