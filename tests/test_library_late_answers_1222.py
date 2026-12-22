@@ -24,6 +24,7 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 HELD = """
 const box = { value: "" }, waiting = {};
 const held = (key, answer) => new Promise((done) => { waiting[key] = () => done(answer); });
+const nounCount = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const settle = async () => { for (let i = 0; i < 20; i++) await null; };
 """
 

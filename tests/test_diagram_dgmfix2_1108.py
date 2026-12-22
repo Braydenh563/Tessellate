@@ -110,9 +110,8 @@ def test_opening_a_document_closes_the_block_hover_toolbar():
     start = DOCS_JS.index("const seq = ++docOpenSeq;", DOCS_JS.index("async function openDocument("))
     #: Before anything is awaited, so the bar never hangs over the next page. Anchored on the first await rather than a
     #: count of characters: 428bdb9973 (L-documents-2121) only lengthened a comment above it.
-    opening = DOCS_JS[start : DOCS_JS.index("if (docDirty) await saveDocument(", start)]
-    assert "docBlockBarClose();" in opening
-    assert not re.search(r"^\s*(?!//).*\bawait\b", opening, re.M)
+    first_await = re.compile(r"^\s*(?!//|\s).*\bawait\b", re.M).search(DOCS_JS, start)
+    assert "docBlockBarClose();" in DOCS_JS[start : first_await.start()]
 
 
 def test_a_decisions_second_branch_is_labelled_no_when_the_first_is_yes():

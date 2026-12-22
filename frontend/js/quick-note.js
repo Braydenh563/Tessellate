@@ -371,10 +371,9 @@
     if (left) box.dispatchEvent(new Event("input", { bubbles: true })); // its own chips
   }
 
-  //: What follows a note that reached the server, for every "saved to your
-  //: notebook" path (the quick note, the Notes tab's capture card, a sketch, a
-  //: web page, a picture's text): the toast with its way to the note (Open), the
-  //: list refreshed, filing watched, the undo entry, and focus back where the
+  //: What follows a note that reached the server, for every "saved to your notebook" path (the quick note,
+  //: the capture card, a sketch, a web page, a picture's text): the toast with its way to the note (Open),
+  //: the list refreshed, filing watched, the undo entry, and focus back where the
   //: person was. `opts`: `message` (the sentence, when the filing line does not
   //: fit), `undoLabel`, `opener` (the element to hand focus back to).
   function announceSavedNote(saved, reminded = "", opts = {}) {

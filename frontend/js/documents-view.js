@@ -336,9 +336,8 @@ ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js")).then
   }
 });
 
-//: **A caret in view stays in view when the editor gets shorter** (a phone's keyboard opening, a window made smaller, a
-//: panel docked under it): the engine keeps the top of the page, so the line being typed slid under the edge. One the
-//: person has scrolled away from is left where it is.
+//: **A caret in view stays in view when the editor gets shorter** (a phone's keyboard, a smaller window, a docked panel):
+//: the engine keeps the top of the page, so the line being typed slid under the edge. One scrolled away from is left.
 docCmExtensions.keepCaret = (CM) => CM.view.ViewPlugin.define((view) => {
   const box = view.scrollDOM;
   let height = 0;

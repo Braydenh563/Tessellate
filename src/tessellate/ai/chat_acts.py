@@ -84,8 +84,13 @@ def _step(**arguments) -> list[dict]:  # noqa: ANN003
     return [{"name": "edit_chats", "arguments": arguments}]
 
 
-def _verb(parsed: dict) -> str:
-    return "rename" if parsed["intent"] == "chat_rename" else "pin" if parsed.get("pinned") else "unpin"
+def _where(parsed: dict) -> str:
+    """ "This chat" said in Ask, which keeps none, is the one open in the Chat tab: said before anything is asked (L-chat-2427)."""
+    named = parsed["chat"] != THIS
+    if not parsed.get("in_ask") or (named and not parsed.get("open_chat")):
+        return ""
+    verb = "rename" if parsed["intent"] == "chat_rename" else "pin" if parsed.get("pinned") else "unpin"
+    return f"Ask keeps no chat to {verb}, {'so this is the one' if named else 'and none is'} open in the Chat tab. "
 
 
 def plan(session: Session, parsed: dict, c: dict) -> dict:
@@ -104,8 +109,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     wanted = str(parsed["chat"] or "").strip()
     #: "this chat" the page did not name (the model's turn, or no chat open) is no title to search for.
     if not wanted or wanted == THIS:
-        none = f"Ask keeps no chat to {_verb(parsed)}, and none is open in the Chat tab. " if parsed.get("in_ask") else ""
-        return {"line": f"{none}Say which chat: its id, or words from its title."}
+        return {"line": f"{_where(parsed)}Say which chat: its id, or words from its title."}
     rows = match_chats(session, wanted)
     if len(rows) != 1:
         return {"line": f"{_no_single_chat(wanted, rows)}."}
@@ -120,6 +124,4 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     else:
         label = f"Move the chat “{title}” into the folder “{parsed['folder'][:40]}”" if parsed["folder"] else f"Take the chat “{title}” out of its folder"
         steps = _step(action="move", chat=str(chat.id), folder=parsed["folder"])
-    #: "This chat" said in Ask is the one open in another tab, so the line says so before it asks (L-chat-2427).
-    where = f"Ask keeps no chat to {_verb(parsed)}, so this is the one open in the Chat tab. " if parsed.get("in_ask") and parsed.get("open_chat") else ""
-    return {"line": where + c["confirm"](label), "card": c["card"](label, steps)}
+    return {"line": _where(parsed) + c["confirm"](label), "card": c["card"](label, steps)}

@@ -740,9 +740,7 @@ async function refreshLibrarySemantic() {
     librarySemanticIds = new Set((found.hits || []).map((hit) => hit.id));
     librarySemanticQuery = query;
   } catch {
-    // No embedding backend, or the search failed. Falling back to keyword-only
-    // is the same graceful degradation the rest of the app uses when the AI is
-    // unavailable: never a failed search, just a less clever one.
+    // No embedding backend, or the search failed: keyword-only, as the rest of the app falls back without the AI.
     if (stale()) return;
     librarySemanticIds = null;
     librarySemanticQuery = "";

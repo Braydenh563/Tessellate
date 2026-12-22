@@ -29,7 +29,7 @@ def _function(source: str, head: str) -> str:
 
 
 STUBS = """
-const box = (value = "") => ({ value, dataset: {}, classList: { add() {}, remove() {}, contains() { return false; }, toggle() {} },
+const box = (value = "") => ({ value, children: [], dataset: {}, classList: { add() {}, remove() {}, contains() { return false; }, toggle() {} },
   append() {}, replaceChildren() {}, addEventListener() {}, dispatchEvent() {}, setSelectionRange() {} });
 const fields = {};
 const $ = (id) => (fields[id] ??= box());
@@ -56,7 +56,8 @@ const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 def _node(script: str):
     save, wiring = _read("capture-save.js"), _read("settings-wiring.js")
     parts = [STUBS, _function(_read("capture-ask-more.js"), "function resetCaptureForm(")]
-    parts += [_function(wiring, f"function {name}(") for name in ("stagedImageUrl", "rewriteStagedUrls", "clearStagedImages")]
+    parts += [_function(wiring, f"function {name}(") for name in ("stagedImageUrl", "rewriteStagedUrls")]
+    parts.append(_function(save, "function clearStagedImages("))
     parts.append(save[save.index("async function heldOffline(") :])
     out = subprocess.run(["node", "-e", "\n".join(parts) + script], capture_output=True, text=True, timeout=30, check=False)
     assert out.returncode == 0, out.stderr
