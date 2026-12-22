@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from tessellate.core import backup, backup_records, filecheck
+from tessellate.core.backup_read import open_file
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
 #: notebook restored from before is rewritten too.
@@ -105,7 +106,7 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
 
 def _open(path: Path) -> sqlite3.Connection:
     #: `rw`: one that has gone (another program's clean-up) is an error, never made again empty and put in the notebook's place.
-    connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=rw", uri=True, isolation_level=None, timeout=5)
+    connection = open_file(path, "rw", isolation_level=None, timeout=5)
     connection.execute("PRAGMA secure_delete=ON")
     return connection
 

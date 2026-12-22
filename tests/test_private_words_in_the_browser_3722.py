@@ -138,6 +138,74 @@ say([outside, one.ctx.keepWords.read("captureDraft"), atRest().includes("capture
         [None, False], "osprey nest", True]
 
 
+def test_words_typed_after_the_last_seal_come_back_too(tmp_path):
+    """An older part was stored, so the newer words were taken as stored with it and thrown away (review, 2026-12-22)."""
+    for harm in ("one.noRoom = true;", "one.ctx.heldFilesKeep.seal = async () => null;"):
+        assert _page(tmp_path, """
+const one = page(), seen = [], go = (id, from) => { one.space = id; one.fire("spacechange", { detail: { id, from } }); };
+one.ctx.document.addEventListener("words-back", (e) => seen.push(e.detail.text));
+await rest(); go("shed", "home"); await rest();
+one.ctx.keepWords("captureDraft", "osprey", true); await one.ctx.keepWords.settled(); const seal = one.ctx.heldFilesKeep.seal;
+""" + harm + """
+one.ctx.keepWords("captureDraft", "osprey nest", true); await one.ctx.keepWords.settled();
+go("home", "shed"); await rest(); one.noRoom = false; one.ctx.heldFilesKeep.seal = seal;
+go("shed", "home"); await rest();
+say([seen, atRest().includes("osprey"), Object.keys(JSON.parse(stored.get("sealedWords")))])""", *WORDS) == [["osprey nest"], False, ["captureDraft|space"]]
+
+
+def test_words_typed_while_a_private_space_is_being_left_are_sealed_in_it(tmp_path):
+    """The page's last flush is at the flip itself, so its seal ends in the next space: still under the first one's lock."""
+    assert _page(tmp_path, """
+const one = page(), go = (id, from) => { one.space = id; one.fire("spacechange", { detail: { id, from } }); };
+await rest(); go("shed", "home"); await rest();
+one.ctx.keepWords("captureDraft", "osprey", true); await one.ctx.keepWords.settled();
+one.ctx.keepWords("captureDraft", "osprey nest", true); go("home", "shed"); await rest();
+const two = page(); await rest(); const outside = two.ctx.keepWords.read("captureDraft") ?? null;
+two.space = "shed"; two.fire("spacechange"); await rest();
+say([outside, two.ctx.keepWords.read("captureDraft"), Object.keys(JSON.parse(stored.get("sealedWords"))), atRest().includes("osprey")])""", *WORDS) == [
+        None, "osprey nest", ["captureDraft|space"], False]
+    swap = (JS_DIR / "space-swap.js").read_text(encoding="utf-8")
+    flip = swap[swap.index("async function spaceFlip"):]
+    assert flip.index('"spaceleave"') < flip.index("api.space = id"), "a key pressed during the wait is still in the box's timer"
+
+
+def test_a_private_space_passed_through_does_not_hand_its_words_to_the_next(tmp_path):
+    """The keys answered for the private space after it was left again, and its waiting words were offered there."""
+    assert _page(tmp_path, """
+const one = page(), seen = [], go = (id, from) => { one.space = id; one.fire("spacechange", { detail: { id, from } }); };
+one.ctx.document.addEventListener("words-back", (e) => seen.push(one.space));
+await rest(); go("shed", "home"); await rest(); const seal = one.ctx.heldFilesKeep.seal; one.ctx.heldFilesKeep.seal = async () => null;
+one.ctx.keepWords("captureDraft", "osprey nest", true); await one.ctx.keepWords.settled(); go("home", "shed"); await rest(); one.ctx.heldFilesKeep.seal = seal;
+one.ctx.heldFilesKeep.scope = async () => { const use = one.space === "shed" ? "space" : "vault"; await rest(); return use; };
+go("shed", "home"); await null; go("home", "shed"); await rest(); await rest(); const passed = [...seen];
+go("shed", "home"); await rest(); await rest();
+say([passed, seen, one.ctx.keepWords.read("captureDraft")])""", *WORDS) == [[], ["shed"], "osprey nest"]
+
+
+def test_a_window_never_removes_what_another_one_typed_on(tmp_path):
+    assert _page(tmp_path, """
+const one = page(); await rest();
+one.ctx.keepWords("captureDraft", "osprey", true); await rest();
+const two = page(); await rest();
+two.ctx.keepWords("captureDraft", "osprey nest", true); await rest();
+one.ctx.keepWords("captureDraft", "", false); await rest(); // saved in the first window
+const three = page(); await rest(); const after = three.ctx.keepWords.read("captureDraft") ?? null;
+for (const n of [1, 2, 3]) { two.ctx.keepWords("captureDraft", "b" + n, true); await rest(); three.ctx.keepWords("captureDraft", "c" + n, true); await rest(); }
+const open = []; for (const sealed of Object.values(JSON.parse(stored.get("sealedWords")))) open.push(await one.ctx.heldFilesKeep.unseal(sealed));
+say([after, open.sort()])""", *WORDS) == ["osprey nest", ["b3", "c3"]]
+
+
+def test_a_picture_of_a_draft_that_is_not_open_is_kept(tmp_path):
+    """The day-old sweep looked in the open drafts alone, so a picture in a sealed one was removed."""
+    assert _page(tmp_path, """
+const one = page(); one.space = "shed"; await rest();
+one.keep("capture", [{ file: file(), key: "img-1" }]); one.ctx.keepWords("captureDraft", "see img-1", true); await rest();
+for (const row of disk.values()) row.when -= 2 * 86400000;
+const two = page(); await two.ctx.heldFilesKeep.restore(); await rest(); const kept = disk.size;
+stored.delete("sealedWords"); const three = page(); await three.ctx.heldFilesKeep.restore(); await rest();
+say([kept, disk.size])""", *WORDS) == [1, 0]
+
+
 def test_a_draft_is_sealed_with_the_lock_of_the_space_it_was_typed_in(tmp_path):
     assert _page(tmp_path, """
 const one = page(); await rest();

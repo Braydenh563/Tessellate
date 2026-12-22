@@ -14,6 +14,7 @@ import sqlite3
 from pathlib import Path
 
 from tessellate.core import aside, backup, selfcheck
+from tessellate.core.backup_read import open_file
 from tessellate.core.config import DB_NAME, OLD_DB_NAME
 
 ORIGIN = "older"
@@ -24,7 +25,7 @@ _found: dict[str, str] = {}
 
 def _rows(path: Path, table: str) -> int:
     """How many it holds. Not `backup.notebook_counts`: an older schema lacks columns that asks for."""
-    connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    connection = open_file(path)
     try:
         return connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0]  # noqa: S608  # two names of ours
     except sqlite3.DatabaseError:

@@ -337,7 +337,8 @@
   async function sweep() {
     const rows = (await inTurn(() => run("readonly", (store) => store.getAll()))) || [];
     if (!rows.length) return prefs.remove(WAITING);
-    const box = document.getElementById("entry-content")?.value || window.keepWords?.read?.("captureDraft") || prefs.get("captureDraft", "");
+    if (window.keepWords?.waiting?.("captureDraft")) return;
+    const box = [document.getElementById("entry-content")?.value, window.keepWords?.read?.("captureDraft"), prefs.get("captureDraft", "")].join(" ");
     for (const row of rows) {
       if (row.slot !== "capture" || !row.key.startsWith("img-") || Date.now() - row.when < DAY_MS || box.includes(row.key)) continue;
       had("capture").delete(row.key);

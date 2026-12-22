@@ -8,11 +8,14 @@ and group names in the open until the next unlock."""
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
+from contextlib import closing
+from pathlib import Path
 
 import pytest
 
-from tessellate.core import backup_tidy, deps, selfcheck, spacelock
+from tessellate.core import backup, backup_files, backup_tidy, deps, selfcheck, spacelock
 from tests.test_private_space_files import _attach, _attachment_path, _h, _space, _unlock, signed_in  # noqa: F401  # a fixture
 
 
@@ -159,3 +162,23 @@ def test_a_locked_private_space_takes_and_gives_back_nothing(signed_in):  # noqa
     spacelock.close_all()
     reply = signed_in.post("/spaces/restore", json=gone.json()["restore"])
     assert reply.status_code == 423
+
+
+@pytest.mark.parametrize("folder", ["a#b", "q?x", "50%25", "plain"])
+def test_a_notebook_is_read_in_a_folder_of_any_name(tmp_path, folder):
+    """`#` and `?` end the path in an SQLite address: an empty notebook was read, or made, beside it, and its files were strays."""
+    path = tmp_path / folder / "memorymap.db"
+    path.parent.mkdir()
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("CREATE TABLE attachments (stored_name TEXT)")
+        db.execute("INSERT INTO attachments VALUES ('old.pdf')")
+        db.commit()
+    assert backup_files.named_by(path, whole=True) == {"uploads/old.pdf"}
+    assert backup.check_at_boot(path)["ok"]
+    backup.verify_copy(path)
+    assert [one.name for one in tmp_path.iterdir()] == [folder]
+
+
+def test_every_notebook_is_opened_through_the_one_door():
+    raw = [path.name for path in (Path(backup.__file__).parents[1]).rglob("*.py") if re.search(r"mode=r[ow]\b", path.read_text(encoding="utf-8"))]
+    assert raw == [], "backup_read.open_file"

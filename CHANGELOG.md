@@ -23,6 +23,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Private spaces: what was typed for a note stays in its private space when you leave, and is back when you return; a note waiting for the server goes into its own space with its files and its reminder.
 - Drafts and unsent private notes on this device still open after the vault is given a new key, and typing before an old draft is back no longer replaces it.
 - A space deleted into a private one is encrypted at once, names included, and Undo makes it ordinary again.
+- Private drafts: words typed after the last save on this device, or while leaving a private space, are kept in that space; a second window no longer removes what another typed on; a picture in a draft that is not open is kept.
+- Backups and Check and repair read a notebook in a folder whose name holds `#`, `?` or `%`.
 - Clearing old copies of text from an older notebook no longer makes saves wait: the work is done on a copy, and only putting it back holds the file (0.33 s for 188 MB, was 3.0 s).
 - Privacy: a private note's old words are cleared at the next start when the app was stopped, or the disk was full, before that was done; a full disk no longer fails the switch.
 - Guide: says that older reminders on private notes are sealed at the first unlock after an update.

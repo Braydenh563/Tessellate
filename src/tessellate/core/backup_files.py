@@ -31,7 +31,7 @@ from contextlib import closing
 from pathlib import Path
 
 from tessellate.core import clock, paths
-from tessellate.core.backup_read import _DAMAGED_READ, readable
+from tessellate.core.backup_read import _DAMAGED_READ, open_file, readable
 from tessellate.core.backup_records import make_private
 
 logger = logging.getLogger(__name__)
@@ -302,7 +302,7 @@ def named_by(plain_db: Path, whole: bool = False) -> set[str]:
     """The files a notebook's rows name, as paths in the data folder. A table an older notebook lacks names none.
     `whole`: raises for a table that is there and cannot be read, instead of naming fewer."""
     found: set[str] = set()
-    with closing(sqlite3.connect(f"file:{plain_db}?mode=ro", uri=True)) as connection:
+    with closing(open_file(plain_db)) as connection:
         for folder, table, column in _NAMED:
             try:
                 rows = connection.execute(f"SELECT {column} FROM {table}").fetchall()  # noqa: S608  # fixed names

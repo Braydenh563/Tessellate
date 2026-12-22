@@ -252,6 +252,7 @@
   }
 
   async function spaceFlip(id, from, heard, seen) {
+    document.dispatchEvent(new CustomEvent("spaceleave")); //: a key pressed since `spaceLeave` is still that space's
     //: This window's own space first, then the pref other windows and new ones read.
     api.space = id;
     if (!heard) prefs.set("spaceId", id);

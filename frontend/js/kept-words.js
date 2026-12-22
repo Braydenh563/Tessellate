@@ -16,7 +16,7 @@
 (() => {
   const KEY = "sealedWords";
   const live = new Map(); // a draft's key to its `{ text, scope }`, here in memory while the notebook is open
-  const own = new Map(); // a draft's key to the slots this window wrote or opened: only those are ever removed
+  const own = new Map(); // a draft's key to the seal this window wrote or opened: only that is ever removed, not what another window typed on
   const away = new Map(); // the same as `live`, of a private space that was left before its words could be sealed
   const told = new Set();
   let turn = Promise.resolve();
@@ -41,32 +41,38 @@
     if (!shut || !text.trim()) {
       live.delete(key);
       told.delete(key);
-      const slots = own.get(key);
+      const mine = own.get(key);
       own.delete(key);
-      if (slots) store((all) => slots.forEach((slot) => delete all[slot]));
+      if (mine) store((all) => drop(all, key, mine));
       return turn;
     }
-    if (live.get(key)?.text === text && own.has(key)) return turn;
+    if (live.get(key)?.sealed && live.get(key).text === text) return turn;
     const words = { text, scope: scopeHere() };
     live.set(key, words);
     const go = () => write(key, words);
     return (turn = turn.then(go, go));
   }
 
+  const slotsOf = (all, key) => Object.keys(all).filter((slot) => slot.startsWith(`${key}|`));
+  function drop(all, key, mine) {
+    for (const slot of slotsOf(all, key)) if (JSON.stringify(all[slot]) === mine) delete all[slot];
+  }
+
   async function write(key, words) {
-    if (live.get(key) !== words) return true; // typed on since: a later turn writes that
+    const wanted = () => live.get(key) === words || away.get(key) === words;
+    if (!wanted()) return true; // typed on since: a later turn writes that
     const sealed = await heldFilesKeep.seal(words.text, words.scope).catch(() => null);
-    if (live.get(key) !== words) return true; // saved, or locked, while it was sealed
+    if (!wanted()) return true; // saved, or locked, while it was sealed
     const slot = sealed && `${key}|${sealed.scope}`;
     const kept = sealed && store((all) => {
-      const mine = own.get(key) || new Set();
-      if (all[slot] && !mine.has(slot)) all[beside(all, slot)] = all[slot];
-      for (const old of mine) delete all[old];
+      drop(all, key, words.mine || own.get(key));
+      if (all[slot]) all[beside(all, slot)] = all[slot];
       all[slot] = sealed;
     });
     if (kept) {
       words.scope = sealed.scope;
-      own.set(key, new Set([slot]));
+      words.sealed = true;
+      if (!away.delete(key)) own.set(key, JSON.stringify(sealed));
       told.delete(key);
       return true;
     }
@@ -89,10 +95,11 @@
   async function back() {
     if (locked()) return;
     const use = await heldFilesKeep.scope();
-    if (use === "space") {
+    if (use === "space" && scopeHere() !== "vault") { // left again while the answer was on its way
       for (const [key, words] of away) {
         if (live.has(key) || prefs.has(key) || !offered(key, words.text, "space")) continue;
         away.delete(key);
+        if (words.mine) own.set(key, words.mine);
         keepWords(key, words.text, true);
       }
     }
@@ -107,8 +114,8 @@
       const text = await heldFilesKeep.unseal(sealed);
       if (!text || locked() || live.has(key) || (scope === "space" && scopeHere() === "vault")) continue;
       if (!offered(key, text, scope)) continue;
-      live.set(key, { text, scope });
-      own.set(key, new Set([slot]));
+      live.set(key, { text, scope, sealed: true });
+      own.set(key, JSON.stringify(sealed));
     }
     document.dispatchEvent(new CustomEvent("words-open"));
   }
@@ -117,7 +124,7 @@
   function left() {
     for (const [key, words] of [...live]) {
       if (words.scope !== "space") continue;
-      if (!own.has(key)) away.set(key, words);
+      if (!words.sealed) away.set(key, Object.assign(words, { mine: own.get(key) }));
       live.delete(key);
       own.delete(key);
       document.dispatchEvent(new CustomEvent("words-away", { detail: { key, text: words.text } }));
@@ -166,8 +173,14 @@
   };
   if (globalThis.noteBoxPrivate) onSurface("notes", () => (sealOld(), document.addEventListener("words-open", sealOld)));
 
+  //: A draft of this box that is not open here: it may name a picture nothing else does.
+  function waiting(key) {
+    const all = stored();
+    return away.has(key) || slotsOf(all, key).some((slot) => JSON.stringify(all[slot]) !== own.get(key));
+  }
+
   //: `read`: a private draft's words, or undefined. `settled`: everything typed so far is sealed (space-swap.js).
-  Object.assign(keepWords, { read: (key) => live.get(key)?.text, back, settled: () => turn });
+  Object.assign(keepWords, { read: (key) => live.get(key)?.text, back, settled: () => turn, waiting });
   window.keepWords = keepWords;
   back();
 })();
