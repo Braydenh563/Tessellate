@@ -1157,6 +1157,7 @@ function updateReminderBadge(reminders) {
   // the bar and the tab badge cannot disagree and no second timer exists to
   // drift from the first.
   reminderCounts = { open: open.length, due };
+  syncNotifBlocked(); // a first reminder brings its Allow line now
   renderStatusBar();
   syncPhoneMoreRuns();
 

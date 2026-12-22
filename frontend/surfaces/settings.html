@@ -3472,17 +3472,16 @@
               </label>
               <p class="muted">Quiets background activity; a due reminder still gets through.</p>
               <div class="row help-head notif-blocked hidden">
-                <span class="muted">Notifications are blocked.</span>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+                <span class="muted notif-say">Notifications are blocked.</span>
+                <button type="button" class="small notif-allow hidden">Allow</button>
+                <button type="button" class="icon-only ghost small graph-help-toggle notif-how"
                   data-help-for="settings-notif-help" aria-controls="settings-notif-help" aria-expanded="false"
                   title="How to allow notifications" aria-label="How to allow notifications"><i class="ph ph-question" aria-hidden="true"></i></button>
+                <button type="button" class="ghost small notif-system hidden">Open notification settings</button>
               </div>
               <div class="help-body hidden" id="settings-notif-help" role="dialog" aria-label="How to allow notifications">
-                <p>A due reminder still chimes and shows here; only the system notification is off. To allow it:</p>
-                <p>Chrome and Edge: the icon left of the address, then Notifications, Allow.</p>
-                <p>Firefox: the icon left of the address, then clear Notifications blocked, and reload.</p>
-                <p>Safari: its own Settings (Websites, then Notifications), then Allow for this site.</p>
-                <p>The desktop app: your system's notification settings for Tessellate.</p>
+                <p>A due reminder still chimes and shows here; only the system notification is off.</p>
+                <div class="notif-steps"></div>
               </div>
               <div class="help-body hidden" id="notifications-help" role="dialog" aria-label="About muting notifications">
                 <p>

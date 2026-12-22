@@ -9,6 +9,12 @@
 // In the desktop app the launcher posts the system notification itself
 // (`/health`'s `os_notify`, core/reminder_notifier.py), so the page posts
 // none and keeps the toast, the chime and the centre.
+//
+// Also the lines about that permission (`.notif-blocked`: the Reminders tab and
+// Settings, General). A site can raise the browser's prompt only while the
+// permission is "default"; once "denied" it can neither prompt nor open browser
+// settings (chrome:// links are refused), so the line gives this browser's own
+// steps, a settings address to paste, and on this computer the system's page.
 
 (() => {
   const reminderNotify = { launcher: null, listening: false };
@@ -139,6 +145,136 @@
     });
   }
 
+  // --- the lines about the permission ----------------------------------------
+
+  const notice = { last: null, watching: false };
+
+  //: This browser's own steps, naming what to press.
+  const STEPS = {
+    chrome: ["Chrome", ["Click the icon left of the address.", "Turn on the Notifications switch."]],
+    brave: ["Brave", ["Click the icon left of the address.", "Turn on the Notifications switch."]],
+    edge: ["Edge", ["Click the lock icon left of the address.", "Set Notifications to Allow."]],
+    firefox: ["Firefox", ["Click the permissions icon left of the address.", "Next to Send notifications, press the x beside Blocked.", "Reload the page, then press Allow."]],
+    safari: ["Safari", ["Open Safari, Settings, then Websites.", "Choose Notifications in the list.", "Set this site to Allow."]],
+    app: ["The desktop app", ["Open your system's notification settings.", "Turn on notifications for Tessellate."]],
+    other: ["This browser", ["Open its settings for this site.", "Set Notifications to Allow."]],
+  };
+  //: The Chromium browsers whose own page for one site can be pasted in.
+  const SETTINGS_SCHEMES = { chrome: "chrome", edge: "edge", brave: "brave" };
+
+  function browserKind() {
+    const agent = navigator.userAgent;
+    if (/Android|iPhone|iPad|Mobile|OPR\//.test(agent)) return "other";
+    if (navigator.brave) return "brave";
+    if (/Edg\//.test(agent)) return "edge";
+    if (/Firefox\//.test(agent)) return "firefox";
+    if (/Chrome\//.test(agent)) return "chrome";
+    return /Safari\//.test(agent) ? "safari" : "other";
+  }
+
+  function make(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function stepList(kind) {
+    const list = make("ol");
+    for (const step of STEPS[kind][1]) list.appendChild(make("li", step));
+    return list;
+  }
+
+  function actionButton(label, run) {
+    const button = make("button", label, "ghost small");
+    button.type = "button";
+    button.addEventListener("click", () => run(button));
+    return button;
+  }
+
+  function openSystemSettings() {
+    apiJson("/system/open-notification-settings", { method: "POST" }).catch((error) => toast(error.message, true));
+  }
+
+  //: This browser's steps into both popups, the others folded under them.
+  function fillSteps(health) {
+    const kind = health.desktop ? "app" : browserKind();
+    for (const slot of document.querySelectorAll(".notif-steps")) {
+      if (slot.dataset.kind === kind) continue;
+      slot.dataset.kind = kind;
+      slot.replaceChildren(stepList(kind));
+      const scheme = SETTINGS_SCHEMES[kind];
+      if (scheme) {
+        const address = `${scheme}://settings/content/siteDetails?site=${encodeURIComponent(location.origin)}`;
+        slot.append(
+          make("p", "No switch there? Copy this site's settings address, paste it in the address bar and set Notifications to Allow."),
+          actionButton("Copy settings address", (button) => copyToClipboard(address, button)),
+        );
+      }
+      if (health.notification_settings) {
+        slot.append(
+          make("p", "Your system can also silence a browser or app."),
+          actionButton("Open notification settings", openSystemSettings),
+        );
+      }
+      const others = make("details");
+      others.appendChild(make("summary", "Other browsers"));
+      for (const other of ["chrome", "edge", "firefox", "safari"]) {
+        if (other !== kind) others.append(make("p", STEPS[other][0]), stepList(other));
+      }
+      slot.appendChild(others);
+    }
+  }
+
+  //: Heard once: the permission changed in the browser's own settings, or the
+  //: person is back from them. And the lines' own buttons.
+  function watchPermission() {
+    if (notice.watching) return;
+    notice.watching = true;
+    navigator.permissions?.query({ name: "notifications" }).then((status) => (status.onchange = () => syncNotice())).catch(() => {});
+    window.addEventListener("focus", () => syncNotice());
+    document.addEventListener("visibilitychange", () => document.hidden || syncNotice());
+    document.addEventListener("click", (event) => {
+      //: The prompt has to be asked from the press itself.
+      if (event.target.closest(".notif-allow")) Notification.requestPermission().then(syncNotice, syncNotice);
+      else if (event.target.closest(".notif-system")) openSystemSettings();
+      else if (event.target.closest("#notif-x")) {
+        prefs.set("notifOff", 1);
+        syncNotice();
+      }
+    });
+  }
+
+  async function syncNotice() {
+    if (!authToken()) return;
+    watchPermission();
+    const health = (await healthFacts()) || {};
+    const state = window.Notification?.permission;
+    //: Where the launcher posts them, the page's permission is never used.
+    const posted = Boolean(health.os_notify);
+    if (!posted && notice.last && notice.last !== "granted" && state === "granted") toast("Notifications are on.");
+    notice.last = state || null;
+    if (state === "denied") fillSteps(health);
+    for (const line of document.querySelectorAll(".notif-blocked")) {
+      //: The Reminders line is the one with the x (owner, 2026-12-21).
+      const mine = Boolean(line.querySelector("#notif-x"));
+      //: Don't nag: the Reminders line asks only once there is a reminder to
+      //: announce (the count the tab badge is drawn from, so no fetch).
+      const off = state === "denied" || state === "default";
+      const show = posted
+        ? !mine && Boolean(health.notification_settings)
+        : off && !(mine && (prefs.get("notifOff") || (state === "default" && !reminderCounts.open)));
+      line.classList.toggle("hidden", !show);
+      line.querySelector(".notif-say").textContent = posted
+        ? "This computer posts reminder notifications itself."
+        : state === "denied" ? "Notifications are blocked." : "Notifications are off.";
+      line.querySelector(".notif-allow").classList.toggle("hidden", posted || state !== "default");
+      line.querySelector(".notif-how").classList.toggle("hidden", posted || state !== "denied");
+      line.querySelector(".notif-system")?.classList.toggle("hidden", !posted);
+    }
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  announceReminders.notice = syncNotice;
   Object.assign(window, { announceReminders });
 })();
