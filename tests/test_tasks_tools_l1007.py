@@ -88,3 +88,21 @@ def test_the_tools_are_cue_offered_and_the_write_asks_first(app_state):
     assert "edit_tasks" in tool_sets.WRITE_TOOLS and "edit_tasks" in tool_sets.CHANGE_TOOLS
     assert tools.TOOLS["edit_tasks"].skill_only and tools.TOOLS["list_tasks"].skill_only
     assert "list_tasks" not in {t["function"]["name"] for t in tools.ollama_tools()}
+
+
+def test_rename_priority_and_delete_edit_the_note_and_carry_an_undo(app_state, session):
+    trip = note(session, TRIP)
+    renamed = run(session, "edit_tasks", action="rename", note_id=trip.id, task="book flights", text="book trains")
+    assert "error" not in renamed and renamed["undo"] and "- [ ] book trains" in text_of(session, trip), renamed
+    high = run(session, "edit_tasks", action="priority", note_id=trip.id, task="book trains", priority="high")
+    assert "error" not in high and "- [ ] book trains !high" in text_of(session, trip), high
+    run(session, "edit_tasks", action="priority", note_id=trip.id, task="book trains", priority="normal")
+    assert "!high" not in text_of(session, trip)
+    gone = run(session, "edit_tasks", action="delete", note_id=trip.id, task="pack")
+    assert gone["undo"] and "pack" not in text_of(session, trip) and "passport" not in text_of(session, trip)
+
+
+def test_rename_and_priority_say_what_they_need(app_state, session):
+    trip = note(session, TRIP)
+    assert "words" in run(session, "edit_tasks", action="rename", note_id=trip.id, task="pack")["error"]
+    assert "high, low or normal" in run(session, "edit_tasks", action="priority", note_id=trip.id, task="pack")["error"]

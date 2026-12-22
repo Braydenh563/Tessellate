@@ -71,6 +71,7 @@
 
   //: "!high" and "!low" are the priority marks written on the line, so they show before Enter as a chip.
   const MARK = /(?:^|\s)!(high|low)\b/i;
+  const PRIORITIES = [["normal", "Normal"], ["high", "High"], ["low", "Low"]];
 
   async function remind(project, task) {
     const said = await promptDialog("When is it due?", "", { confirmLabel: "Set", type: "datetime-local", required: true });
@@ -175,7 +176,7 @@
           else await setDue(project, cur, when);
         });
         const level = document.createElement("select");
-        for (const [value, label] of [["normal", "Normal"], ["high", "High"], ["low", "Low"]]) level.append(new Option(label, value));
+        for (const [value, label] of PRIORITIES) level.append(new Option(label, value));
         level.value = cur.priority || "normal";
         level.addEventListener("change", () => change(() => send(project, "/priority", { ...named(cur), priority: level.value }, "Set a priority"), "set that priority"));
         const where = document.createElement("select");
@@ -348,7 +349,8 @@
       if (!Number.isNaN(when.getTime())) due = when;
       if (slots.title) text = slots.title.trim() || text;
     }
-    const level = MARK.exec(text)?.[1]?.toLowerCase() || "normal";
+    //: A mark typed in the words wins over the picker beside them.
+    const level = MARK.exec(text)?.[1]?.toLowerCase() || field.form?.querySelector(".list-add-priority")?.value || "normal";
     text = text.replace(MARK, " ").replace(/\s+/g, " ").trim();
     return { text, due, level };
   }
@@ -371,7 +373,7 @@
     }, "add that");
   }
 
-  //: The add line is the shared one (list-kit.js); the field's priority mark gets a preview and its words the app's quick-add chips (dates and times, read as the reminder box reads them).
+  //: The add line is the shared one (list-kit.js); a priority picker sits beside the field (a "!high" typed sets it), and its words get the app's quick-add chips (dates and times, read as the reminder box reads them).
   function addLine(project) {
     return listAddLine({
       label: "Add a task",
@@ -379,14 +381,16 @@
       key: String(project.entry_id),
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
-        const preview = part("span", "task-chip task-priority hidden");
-        preview.setAttribute("aria-live", "polite");
+        const picker = document.createElement("select");
+        picker.className = "list-add-priority";
+        picker.setAttribute("aria-label", "Priority");
+        for (const [value, label] of PRIORITIES) picker.append(new Option(label, value));
         field.addEventListener("input", () => {
-          const level = MARK.exec(field.value)?.[1]?.toLowerCase();
-          preview.className = `task-chip task-priority is-${level || "high"}${level ? "" : " hidden"}`;
-          preview.textContent = level === "low" ? "Low priority" : "High priority";
+          const typed = MARK.exec(field.value)?.[1]?.toLowerCase();
+          if (typed) picker.value = typed;
+          if (!field.value) picker.value = "normal";
         });
-        form.append(preview);
+        form.append(picker);
         quickAddAttach(field, "reminder", { after: form });
       },
     });
