@@ -52,7 +52,7 @@ def test_the_attached_stay_inside_the_notes_share(tokens, sizes, attached):
     assert 900 <= limit <= context.MOST_ATTACHED_CHARS
     if limit > 900:
         assert sum(min(limit, size) for size in sizes[:attached]) <= budget.notes_chars
-        kept, dropped = context.fit_notes(notes[:attached], budget.notes_chars, lambda n: librarian.note_for_prompt(n, limit))
+        kept, dropped = context.fit_notes(notes[:attached], budget.notes_chars, lambda n: librarian.sent_note(n, limit))
         assert dropped == 0
 
 
@@ -81,7 +81,7 @@ def test_the_trail_names_what_was_cut_first_and_counts_the_rest():
 
 def test_a_note_that_did_not_fit_is_not_said_to_be_sent():
     notes = _notes(5_000, 5_000, 5_000, attached=0)
-    kept, dropped = context.fit_notes(notes, 1_200, librarian.note_for_prompt)
+    kept, dropped = context.fit_notes(notes, 1_200, lambda n: librarian.sent_note(n, librarian.MAX_NOTE_CHARS))
     assert dropped == 2 and [bool(n.get("sent")) for n in notes] == [True, False, False]
 
 

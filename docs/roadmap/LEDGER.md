@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 61 | 1 | 6 | 60 | 62 |
-| all | 0 | 97 | 7 | 8 | 232 | 104 |
+| general | 0 | 59 | 1 | 6 | 60 | 60 |
+| all | 0 | 95 | 7 | 8 | 232 | 102 |
 
 ## Dispatch
 
@@ -542,8 +542,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
 - [ ] **L-general-3173** `general` open, S: A private note's file name is sent to the paired computer in plain text while its sealed bytes stay home. From w-private-1222. Evidence: src/tessellate/entry/sync_extras.py:260 file_state sends att.filename while the vault is open; file_bytes keeps the sealed bytes home
 - [ ] **L-general-3090** `general` open, S: An answer from an attached map or board quotes the line meant for a model. From w-chatsafe-1222. Evidence: ai_client and client, 2026-12-22: a map attached, "how much is the apartment?" answers "(4 nodes, laid out as a map)."; chat_attach._attached_boards writes that head for a model and only _board_rows takes it off
-- [ ] **L-general-3091** `general` open, S: The Guide answers "how do I tie a tie?" from the capture topic, where its test wants the outside line. From w-chatsafe-1222. Evidence: tests/test_guide_offline_l38.py, 3 tests, fail alone on hub-1219-ledger: the Guide answers how to save a note
-- [ ] **L-general-3092** `general` open, S: The navigate event of a slash make has no link or title its test expects. From w-chatsafe-1222. Evidence: tests/test_slash_make_1112.py::test_the_navigate_event_carries_the_link_and_the_title fails alone on hub-1219-ledger
 - [ ] **L-general-3093** `general` open, S: A skill step or an approved run can still send note words to a web search with no card. From w-chatsafe-1222. Evidence: agent_guards: a skill step or approved run has no typed question, so the words guard has nothing to compare and asks nothing (kept from L-chat-527)
 - [ ] **L-general-3050** `general` open, S: With only a reminder on a subject (no note), "tell me about the boiler" and "what do I know about the boiler" say nothing was found; name the reminder and its day. From worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_reminder_rank.py:1
 - [ ] **L-general-3051** `general` open, S: The week digest's opening line does not name the note each clause came from (tests/test_composer_audit_1212_summarise.py pins the exact sentence). From audit 1222 a2, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_happened.py:120

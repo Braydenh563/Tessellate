@@ -11,7 +11,7 @@ from datetime import date, timezone
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import attached_ask, composer, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
+from tessellate.ai import attached_ask, composer, composer_ask, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
 from tessellate.ai import composer_intent, composer_links
 from tessellate.ai import (
     intent,
@@ -361,7 +361,7 @@ def _texts(rows: list) -> list[str]:
 
 def _retrieve_ranked(session: Session, question: str, found: "_Found", attached: list, attached_notes_only: bool, as_of: "date | None", locale: str | None, composed: bool = False, held: list | None = None, widen: int = 0) -> None:
     #: What is attached by hand (`held`: a document, a file or a map) is read first, and alone where it is what the question is about (audit 1222 A1).
-    alone = attached_notes_only or bool(attached or held) and attached_ask.only(question, _texts([*attached, *(held or [])]))
+    alone = attached_notes_only or bool(attached or held) and attached_ask.only(question, composer_ask.subject_terms(question), _texts([*attached, *(held or [])]))
     _cs()._retrieve_for(session, question, found, attached, alone, as_of, locale, composed, bool(held), widen)
     _rewind_as_of(session, question, found, as_of, locale)
     #: One ranker for every shape (audit 1029 C19): the note the subject

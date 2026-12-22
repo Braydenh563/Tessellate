@@ -106,9 +106,8 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
     most = context.attached_limit(notes, budget.notes_chars if budget else 0, librarian.MAX_NOTE_CHARS)
 
     def render(note: dict) -> str:
-        if note.get("attached"):
-            return librarian.note_for_prompt(note, most)
-        return librarian.note_for_prompt(note, followup_context.NAMED_NOTE_CHARS) if note.get("id") in named else librarian.note_for_prompt(note)
+        short = followup_context.NAMED_NOTE_CHARS if note.get("id") in named else librarian.MAX_NOTE_CHARS
+        return librarian.sent_note(note, most if note.get("attached") else short)
 
     dropped_notes = 0
     if budget is not None:
