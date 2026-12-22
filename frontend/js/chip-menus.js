@@ -72,6 +72,7 @@
         { label: "ph:folder-open Move to another category…", title: "Move this note to a different category", run: () => chooseNoteCategory([entry.id], name) },
         { label: "ph:copy-simple Also file under…", title: "Also show it in more categories", description: "Show this note in more categories too; the sorting leaves them alone", run: () => openNoteGroupsSheet(entry, "also") },
         { label: "ph:folders Add to a group…", title: "Gather this note with others by hand", run: () => openNoteGroupsSheet(entry, "groups") },
+        ...(name === "Uncategorised" || !categoryMeta.has(name) ? [] : [{ label: "ph:palette Colour and icon…", title: `Choose how ${name} looks`, group: "all", run: () => openCategoryLook([categoryMeta.get(name)]) }]),
         { label: "ph:sliders-horizontal Manage categories…", title: "Rename, merge, split, delete categories", description: "Rename, merge, split or delete categories", group: "all", run: () => openManageCategories(name) },
       ],
       `Category ${name}`

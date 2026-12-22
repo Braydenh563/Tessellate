@@ -493,6 +493,7 @@ function finderRender() {
       const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
       const label = document.createElement("span");
       label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
+      if (lastKind.startsWith("c:")) paintCategoryDot(label, word);
       const count = document.createElement("span");
       count.className = "finder-group-count";
       count.textContent = String(many);

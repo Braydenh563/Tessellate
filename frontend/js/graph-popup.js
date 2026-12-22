@@ -100,7 +100,7 @@ function renderGraphPopupHeader(entry, node) {
   const category = $("graph-popup-category");
   const name = entry.category || node.category || "";
   category.classList.toggle("hidden", !name);
-  if (name) setLabel(category, `ph:folders ${name}`);
+  if (name) paintCategoryDot(Object.assign(category, { textContent: name }), name);
 }
 
 //: INBOX 1471: the same note's second click closes its panel (a click on

@@ -82,7 +82,7 @@ MANUAL = {
     "set_setting": ("companion-menu.js", 'await setPreference("desktop_companion", !onDesktop);', "Settings, and the companion's menu"),
     "add_board_shape": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library's shapes and frames"),
     "place_library_item": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library, click or drag a tile"),
-    "create_category": ("categories-panel.js", "async function createCategoryFromPanel()", "Manage categories, New category"),
+    "create_category": ("category-look.js", "openCategoryLook", "Manage categories, New category"),
     "rename_category": ("categories-panel.js", "async function renameCategory(meta, currentName)", "a category's menu, Rename"),
     "merge_categories": ("categories-panel.js", "async function mergeCategoryFromPanel(meta)", "a category's menu, Merge into"),
     "delete_category": ("categories-panel.js", "async function deleteCategoryFromPanel(meta)", "a category's menu, Delete"),

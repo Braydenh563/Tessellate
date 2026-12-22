@@ -197,7 +197,7 @@
       if (!note || seen.has(note.id)) return;
       seen.add(note.id);
       const name = note.is_private ? "Private note" : note.preview || note.title || `Note ${note.id}`;
-      const sub = [how, note.category].filter(Boolean).join(" · ");
+      const sub = factThenCategory(how, note.category);
       rows.push(connectionRowEl(note.is_private ? "ph:lock" : "ph:note", name, `Open this note\n${note.reason || ""}`.trim(), sub, () => flashEntry(note.id)));
     };
     for (const note of joined.outgoing || []) add(note, "Linked");

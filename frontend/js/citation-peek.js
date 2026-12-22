@@ -134,6 +134,7 @@
     meta.className = "library-file-meta citation-peek-meta";
     const facts = [entry?.category, ...citationPeekWhen(entry)].filter(Boolean);
     meta.textContent = facts.join(" · ");
+    if (entry?.category && !source.what) paintCategoryDot(meta, entry.category);
     foot.append(meta, smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
     panel.append(preview, foot);
     ensureModule("askCompose").then(() => {

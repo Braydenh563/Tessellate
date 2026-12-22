@@ -68,7 +68,7 @@ def test_a_group_heading_says_what_the_group_is() -> None:
     build = _body("function contentsBuildSection(outline, { key, label, total, fill })")
     assert "contentsGroupMark(key)" in build
     mark = _body("function contentsGroupMark(key)")
-    assert "paintCategoryDot(dot, key)" in mark
+    assert "categoryMark(key" in mark
 
 
 def test_one_column_not_a_grid_of_rows() -> None:

@@ -274,8 +274,9 @@
       p.className = cls;
       p.textContent = text;
       parts.push(p);
+      return p;
     };
-    if (facts.sub) line(facts.sub, "graph-hovercard-sub");
+    if (facts.sub) paintCategoryDot(line(facts.sub, "graph-hovercard-sub"), facts.sub);
     if (facts.note) line(facts.note, "graph-hovercard-sub");
     const grid = (rows, cls) => {
       if (!rows.length) return;

@@ -173,7 +173,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
   const draw = () => {
     const kept = entry.filing_choices;
     if (!kept || !categoryChip.parentElement) return;
-    const items = kept.categories.map((c) => ({ name: c.name, label: `ph:folder File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
+    const items = kept.categories.map((c) => ({ name: c.name, lead: () => categoryMark(c.name), label: `File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
     if (kept.new) items.push({ name: kept.new.name, label: `ph:folder-plus New: ${kept.new.name}`, title: `Make the category ${kept.new.name} and file it there. ${kept.new.why}` });
     categoryChip.after(...items.map((item) => {
       const group = chip("", "tag suggested-tag filing-offer filing-choice");
@@ -181,6 +181,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
       take.type = "button";
       take.className = "suggested-tag-take";
       setLabel(take, item.label);
+      if (item.lead) take.prepend(item.lead());
       take.title = item.title;
       const run = () => moveNotesToCategory([entry.id], item.name);
       rowOn(take, "click", (event) => {
@@ -188,7 +189,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
         run();
       });
       group.replaceChildren(take);
-      group.menuItem = { label: item.label, title: item.title, group: "Suggested", run };
+      group.menuItem = { label: item.label, lead: item.lead, title: item.title, group: "Suggested", run };
       return group;
     }));
   };

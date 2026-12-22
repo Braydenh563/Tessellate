@@ -224,7 +224,7 @@ function pickEntryDialog(message, leaveOut) {
         .map((entry) => ({
           icon: "ph:note",
           label: entry.is_private ? "Private note" : entry.title || clipText(notePreviewText(entry.content), 200),
-          about: pickerNoteAbout(entry),
+          about: pickerNoteAbout(entry), category: entry.category,
           value: entry,
         }));
       box.fill(items, term, pickerEmpty("notes", term, "ph:note", LIBRARY_PICK_SOURCES[0].hint));

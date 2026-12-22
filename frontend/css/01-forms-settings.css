@@ -6214,15 +6214,6 @@ select {
   outline-offset: 2px;
 }
 
-.entry-meta.note-meta > .chip.category::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
-}
-
 .entry-meta.note-meta > .chip.hashtag::before {
   content: "#";
   opacity: 0.6;

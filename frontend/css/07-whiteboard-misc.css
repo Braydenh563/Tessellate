@@ -9804,15 +9804,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   margin-inline: calc(-1 * var(--space-3) - 1px);
 }
 
-.timeline-row-meta > .chip.category::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
-}
-
 .timeline-row-meta > .chip.hashtag::before {
   content: "#";
   opacity: 0.6;

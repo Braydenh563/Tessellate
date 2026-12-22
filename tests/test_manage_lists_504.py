@@ -59,13 +59,12 @@ def test_the_count_opens_the_notes_and_stays_out_of_the_tab_order() -> None:
 
 def test_bulk_delete_asks_once_and_bulk_colour_has_one_undo() -> None:
     footer = _body(CATS, "function drawManageCategoryFooter(footer, state, redraw)")
-    assert "deleteCategoriesFromPanel(metas)" in footer and "colourCategoriesFromPanel(" in footer
+    assert "deleteCategoriesFromPanel(metas)" in footer and "openCategoryLook(metas)" in footer
     delete = _body(CATS, "async function deleteCategoriesFromPanel(metas)")
     assert delete.count("chooseCategorySheet(") == 1 and "offerCategoryUndo(" in delete
-    colour = _body(CATS, "function colourCategoriesFromPanel(metas)")
-    #: Brief 51 folded the bulk colour into `offerUndo` (status.js), which is
-    #: `pushUndo` plus the toast's Undo.
-    assert "offerUndo(" in colour and "before.get(name)" in colour
+    #: The bulk colour is the colour and icon sheet with several categories (brief w-caticons-1222): one `offerUndo`.
+    look = (JS / "category-look.js").read_text(encoding="utf-8")
+    assert look.count("offerUndo(") == 1
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")

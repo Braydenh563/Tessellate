@@ -115,7 +115,7 @@ function richPickerGroup(text, { tag = "li", className = "" } = {}) {
 //: says whether it is the chosen one. `role: null` with `tag: "button"` is
 //: the same row as a plain button, for a dialog whose choices are walked by
 //: Tab rather than by arrows (the Library's Create picker).
-function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li", id, className = "", role = "option" }) {
+function richPickerRow({ icon, tint, face, label, about, category, keys, query, tag = "li", id, className = "", role = "option" }) {
   const row = document.createElement(tag);
   row.className = `rich-picker-row${className ? ` ${className}` : ""}`;
   if (tag === "button") row.type = "button";
@@ -136,6 +136,8 @@ function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li"
     const line = document.createElement("span");
     line.className = "rich-picker-about";
     line.textContent = about;
+    //: A line that starts with a category's name wears its mark.
+    if (category) paintCategoryDot(line, category);
     //: A space between the two, so the row's text reads "Heading 1 The title"
     //: and not "Heading 1The title": axe compares the visible text with the
     //: name and found the run-together word (audit 1102 DX22). Both spans are

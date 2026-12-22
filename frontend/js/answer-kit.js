@@ -1183,7 +1183,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: Category and date under a card's title, as the Matching records card has them (L-chat-1651): [] or one span.
   function chatSourceMeta(entry) {
     const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean).join(" · ");
-    return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
+    if (!facts) return [];
+    const line = Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts });
+    if (entry.category) paintCategoryDot(line, entry.category);
+    return [line];
   }
 
   //: A source note's own files, three named and the rest counted; null with none.

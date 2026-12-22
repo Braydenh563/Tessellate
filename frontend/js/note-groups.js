@@ -204,6 +204,7 @@
         };
         const add = (name) => {
           const row = sheetRow("ph ph-square", name, () => save(name, !chosen.has(name)));
+          row.lastChild.before(categoryMark(name));
           rows.set(name, row);
           paint(name);
           list.insertBefore(row, list.lastChild);

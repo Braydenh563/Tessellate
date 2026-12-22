@@ -179,6 +179,7 @@ function fillCategoryOptions(select, selected) {
     const option = document.createElement("option");
     option.value = name;
     option.textContent = name;
+    option.dataset.category = name;
     if (name === selected) option.selected = true;
     select.appendChild(option);
   }

@@ -188,7 +188,7 @@
           //: was chosen: an automatic type has no colour of its own to show.
           if (t.colour) {
             const dot = document.createElement("span");
-            dot.className = "manage-cat-dot";
+            dot.className = "category-mark";
             dot.setAttribute("aria-hidden", "true");
             dot.style.setProperty("--category-dot", noteTypeColourHex(t.colour));
             row.appendChild(dot);

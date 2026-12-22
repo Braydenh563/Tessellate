@@ -3933,12 +3933,6 @@ details[open] > .fold-summary::after {
   background: var(--chip-bg);
   border-color: var(--border);
 }
-.chat-source-row-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
-}
 .chat-source-row-kind {
   color: var(--muted);
   font-size: var(--text-sm);

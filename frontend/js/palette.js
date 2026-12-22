@@ -642,7 +642,7 @@ function cmdSourceRow(source, icons, number) {
   const mark = document.createElement("span");
   mark.setAttribute("aria-hidden", "true");
   if (entry?.category) {
-    mark.className = "chat-source-row-dot";
+    mark.className = "category-mark";
     paintCategoryDot(mark, entry.category);
   } else {
     mark.className = "chat-source-row-kind";
