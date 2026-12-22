@@ -125,6 +125,7 @@ def test_skeletons_are_sized_in_the_frames_read_phase_not_in_the_press():
         const resizeNextFrame = (job) => jobs.push(job); const prefs = { json: () => ({ list: [2, 40, 100] }) };
         const document = { createElement: () => ({ style: {}, setAttribute() {}, isConnected: true,
           getBoundingClientRect() { reads += 1; return { top: 0, bottom: 80 }; } }) };
+        const pageArrives = { over: () => null }; const activeSpaceId = () => "all"; const setTimeout = () => {};
         const kids = []; const list = { id: "list", children: kids, setAttribute() {}, appendChild: (el) => kids.push(el) };
         """
         + _body("notes-list-view.js", "function showSkeletons(")

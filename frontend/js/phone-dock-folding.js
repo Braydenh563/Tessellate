@@ -320,6 +320,7 @@
       const back = kept.get(to);
       if (!back || !was || !dock.offsetParent || dockTight(dock)) return;
       back.level = was.level;
+      back.at = null; //: settled with another fold on: Notes filled again by a space switch kept two rows, "already fitted"
       dockFits.records.set(dock, back);
     },
   };

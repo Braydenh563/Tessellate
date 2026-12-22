@@ -3901,16 +3901,6 @@ button.is-on {
   border-radius: 0;
   box-shadow: inset 0 -1px 0 var(--border);
 }
-/* L414: a Notes sub-tab fades in (`.section-switch` only; the page has its own fade). A hidden
-   panel is `display: none`, so `@starting-style` runs as it is shown: no `:not(.hidden)` needed. */
-#tab-notes.section-switch #notes-subtabs ~ .card {
-  transition: opacity var(--ui-base) var(--ease-out);
-}
-@starting-style {
-  #tab-notes.section-switch #notes-subtabs ~ .card {
-    opacity: 0.4;
-  }
-}
 .notes-subtabs,
 .library-subtabs {
   position: sticky;

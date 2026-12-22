@@ -20,25 +20,8 @@
   display: block;
   border-radius: var(--radius-lg);
 }
-/* **The sky arrives over a fade** (Brief 100, the owner: "it kinda just appears after the page
-   loads"). A theme change's sky mounts under the old one's veil, which does that fade, so it
-   starts opaque. A sibling, not `:has()` before an unkeyed canvas (tests/test_has_invalidation.py). */
-.art-holder > canvas:not(.art-veil) {
-  transition: opacity var(--ui-slow) var(--ease-out);
-}
-@starting-style {
-  .art-holder > canvas:not(.art-veil) {
-    opacity: 0;
-  }
-  .art-holder > .art-veil ~ canvas {
-    opacity: 1;
-  }
-}
-/* Less motion asked for, by the system or the app: the sky is cut in, as
-   the sketch itself holds still (`startArt`). */
-:root[data-motion="reduced"] .art-holder > canvas:not(.art-veil) {
-  transition: none;
-}
+/* The sky has no fade of its own (2026-12-22): it comes with the page, or late with its card (`.ui-settle`), and a
+   card drawn again in place blanked for one. A theme change's fade is the old sky's, over it (`.art-veil`). */
 /* The old sky over the new one for a theme change, fading out (`refreshArtForTheme`).
    `--ui-slow` (one of the three motion durations), which is 0 with interface animations
    off, so that case is instant (L-general-584). */

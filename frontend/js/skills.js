@@ -8,13 +8,22 @@
 
 async function loadSkills() {
   const body = await apiJson("/skills").catch(() => null);
+  loadSkills.failed = !body;
   if (!body) return skillsCache;
   skillsCache = body.skills || [];
   if (body.limits) skillsState.limits = body.limits;
   skillsState.folder = body.folder || null;
   return skillsCache;
 }
-
+//: A read that failed is said, in the list it was for, never shown as "none yet".
+loadSkills.saidFailed = (list, tag, again) => {
+  if (!loadSkills.failed || skillsCache.length) return false;
+  const failed = document.createElement(tag);
+  failed.className = "empty-state";
+  list.replaceChildren(failed);
+  surfaceFailed(failed, "your skills", again);
+  return true;
+};
 
 
 //: Stand-in for the lazy skill-editor.js: `step` is edit (a skill, in its own row), add (the Add form's button) or blank (that form, emptied).

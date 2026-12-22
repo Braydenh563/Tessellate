@@ -218,9 +218,37 @@
     return undefined;
   }
 
+  //: **The page stays as it was until the new space's is drawn** (`pageArrives`' rule, for a page that is its own next one):
+  //: the browser keeps its last picture until the arrival shows something: the page whole, or past the hold its outline.
+  function spaceHeld(flip) {
+    if (!document.startViewTransition || document.hidden) return flip();
+    return new Promise((done) => {
+      const fade = document.startViewTransition(() => {
+        //: `seen` and not the reads' end: drawn but not shown yet, the old picture faded over nothing for 0.1 s.
+        return new Promise((seen) => done(flip(seen)));
+      });
+      for (const step of [fade.ready, fade.finished]) step?.catch(() => {}); //: skipped by a newer one, or the window put away
+    });
+  }
+
   async function spaceSwapNow(id, heard) {
     const from = activeSpaceId();
     await spaceLeave();
+    return spaceHeld((seen) => spaceFlip(id, from, heard, seen));
+  }
+
+  async function spaceDrawn(id) {
+    //: After the notes, as `startApp` does: every tab wants them, none should guess.
+    await spaceReload();
+    if (id !== activeSpaceId()) return;
+    try {
+      await refreshActiveTab();
+    } catch (error) {
+      toast(voiceLine("failed", "load this tab", error.message), true, { retry: refreshActiveTab });
+    }
+  }
+
+  async function spaceFlip(id, from, heard, seen) {
     //: This window's own space first, then the pref other windows and new ones read.
     api.space = id;
     if (!heard) prefs.set("spaceId", id);
@@ -239,18 +267,17 @@
       const node = $(pane);
       if (node && !node.closest(`#tab-${active}`)) node.replaceChildren();
     }
+    //: A page drawn in the old space arrives again as a first visit does (`pageArrives`), whole, not filling itself in view.
+    pageArrives.anew();
+    const arrival = seen && pageArrives($(`tab-${active}`), null, { shown: seen });
     renderSpaceMenu();
     updateCaptureSpaceLabel();
     document.dispatchEvent(new CustomEvent("spacechange", { detail: { id, from, epoch: api.epoch } }));
-    const entries = spaceReload();
-    //: After the notes, as `startApp` does: every tab wants them, none should guess.
-    await entries;
-    if (id !== activeSpaceId()) return;
-    try {
-      await refreshActiveTab();
-    } catch (error) {
-      toast(voiceLine("failed", "load this tab", error.message), true, { retry: refreshActiveTab });
-    }
+    const drawn = spaceDrawn(id);
+    arrival?.wait(drawn, true); //: read note by note for a large space: its outline stays until the page is whole
+    arrival?.ready(drawn.then(() => active === "dashboard" && window.dashShown)); //: as `curtainShell` does
+    if (seen && arrival?.shown !== seen) drawn.finally(seen); //: the page was arriving already
+    return drawn;
   }
 
   //: An Undo from another space: say so and go back there first, because the

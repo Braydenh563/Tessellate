@@ -40,7 +40,7 @@ def test_the_empty_state_rule_is_a_class_not_a_has():
     assert js.count("timelineBodyEmpty(") >= 4
 
 
-def test_ui_settle_staggers_by_script_not_by_nth_child():
+def test_ui_settle_shows_its_rows_together_and_never_by_nth_child():
     # `.ui-settle > :nth-child(n)` flagged the list as positional for good: every row replaced in it later
     # restyled all the rows after it (Timeline, 15 ticks at 4x CPU: recalc 821 ms, 324 ms without the rules).
     css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
@@ -49,5 +49,6 @@ def test_ui_settle_staggers_by_script_not_by_nth_child():
     for path in sorted((ROOT / "frontend/css").glob("*.css")):
         assert ".ui-settle > :nth-child" not in path.read_text(encoding="utf-8"), path.name
     assert ".ui-settle > * {" in css
+    # And no stagger from the script either: a list arrives as one piece (the owner, 2026-12-22).
     js = (ROOT / "frontend/js/notes-list-load.js").read_text(encoding="utf-8")
-    assert "\"transition-delay\"" in js
+    assert "transition-delay" not in js and "transitionDelay" not in js

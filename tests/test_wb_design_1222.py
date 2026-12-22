@@ -286,7 +286,7 @@ def test_a_board_being_opened_says_its_name_and_that_it_is_opening():
     wb = _js("whiteboard.js")
     start = wb.index("async function openWhiteboardBoard(boardId, opts = null) {")
     body = wb[start : wb.index("\n}\n", start)]
-    assert body.index("await fetchWhiteboardState.opening(") < body.index("await fetchWhiteboardState({")
+    assert body.index("const opening = fetchWhiteboardState.opening(") < body.index("await fetchWhiteboardState({")
     assert opening.index("await run();") < opening.index("} finally {") < opening.index("line.remove();"), "a failed open must end its line too"
     assert "openWhiteboardBoard(board.id, { board })" in _js("boards-gallery.js")
 
@@ -299,7 +299,7 @@ def test_a_scheduled_draw_waits_for_the_opening_and_runs_if_it_never_draws():
     assert frame.index("phases.coming) return;") < frame.index("requestAnimationFrame(")
     #: A frame queued before the open began is called off by it.
     wb = _js("whiteboard.js")
-    opening = wb[wb.index("await fetchWhiteboardState.opening(") :]
+    opening = wb[wb.index("const opening = fetchWhiteboardState.opening(") :]
     assert opening.index("cancelAnimationFrame(wbRenderFrame)") < opening.index("await fetchWhiteboardState({")
     end = _js("whiteboard-boards.js")
     end = end[end.index("if (phases.coming === line) {") :][:120]

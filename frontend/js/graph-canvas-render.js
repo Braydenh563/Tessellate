@@ -294,7 +294,7 @@ function gcKeepStraight(s, nodes) {
     const stats = s.shown ? document.getElementById("graph-stats") : null;
     const slow = stats && setTimeout(() => stats.setAttribute("aria-busy", "true"), 400);
     gcSpawnWorker(s);
-    const data = await (endpoint === "/graph?slim=1" ? fetchDashGraph(true).then(structuredClone) : apiJson(endpoint)).then(graphFill).catch(() => null);
+    const data = await (endpoint === "/graph?slim=1" ? tabFirstRead.take("graph", () => fetchDashGraph(true)).then(structuredClone) : apiJson(endpoint)).then(graphFill).catch(() => null);
     clearTimeout(slow);
     gcStatsIdle(stats);
     s.refitPending = false;

@@ -67,5 +67,6 @@ def test_a_dock_that_is_not_shown_is_not_measured():
     #: the `offsetParent` read and of `fitDock`: a dock reporting 0 with no width is not moved.
     #: `size` is the box's width, or its height said negative when it has none (2026-12-22).
     read = init.split("write: (width) => width && fitDockNarrower(owner, width)", 1)[0]
-    assert "if (size || owner.clientWidth) moved = true;" in read
+    #: `size` is the zone's width, or its height where a phone's strut has none (2026-12-22).
+    assert "if (size || owner.clientWidth) moved = true;" in read and "const size = contentRect.width || -contentRect.height;" in read
     assert read.index("owner.clientWidth) moved") < read.index("moved && !!owner.offsetParent")

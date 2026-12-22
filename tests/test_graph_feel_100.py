@@ -363,11 +363,12 @@ def test_the_constellation_keeps_its_room_and_fades_in_once():
     CSS_GRAPH = (ROOT / "frontend" / "css" / "dash-art-lazy.css").read_text(encoding="utf-8")
     assert "min-block-size: 280px;" in CSS_GRAPH[CSS_GRAPH.index(".art-holder {") :].split("}", 1)[0]
     assert "const ART_HEIGHT = 280;" in (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
-    start = CSS_GRAPH.index("@starting-style {\n  .art-holder > canvas:not(.art-veil) {\n    opacity: 0;")
-    #: A theme change's sky, mounted after the veil that fades over it, starts opaque.
-    assert ".art-holder > .art-veil ~ canvas {\n    opacity: 1;" in CSS_GRAPH[start : start + 200]
-    tail = CSS_GRAPH[start : start + 900]
-    assert ':root[data-motion="reduced"] .art-holder > canvas:not(.art-veil) {\n  transition: none;' in tail
+    #: One fade, and it is the card's (`.ui-settle` for a late one, the page's otherwise): the sky's own ran again each
+    #: time the card was drawn in place, a blank panel on a page already up (2026-12-22).
+    assert "@starting-style" not in CSS_GRAPH
+    assert ".art-holder > .art-veil.is-leaving {\n  opacity: 0;" in CSS_GRAPH
+    refresh = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    assert 'next.classList.remove("dash-body-next", "ui-settle");' in refresh[refresh.index("function refreshDashWidgets(") :]
 
 
 def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
@@ -378,7 +379,8 @@ def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
     assert "if (!data.nodes.length) gcArriving(s, false);" in render
     reveal = _fn("gcReveal")
     assert "gcArriving(s, false);" in reveal
-    assert 'gcStill() ? "none" : "opacity var(--ui-slow) var(--ease-out)"' in reveal
+    # A cut too while the page is still arriving: the map comes with it, and the page has the one fade (`pageArrives`).
+    assert 'gcStill() || pageArrives.over(s.canvas) ? "none" : "opacity var(--ui-slow) var(--ease-out)"' in reveal
     arriving = _fn("gcArriving")
     assert 'box.classList.remove("graph-arriving"), 6000' in arriving
     assert "#graph-box.graph-arriving::after {\n  opacity: 1;" in CSS_LAZY

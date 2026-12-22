@@ -244,6 +244,12 @@ out.countFit = step([true, true, false], known);
 // The search cleared: "All notes" is back, it fits as it stands, and its record says level 1: nothing to do.
 out.back = step([false], () => fits.dockFits.swap(d, "count", "all"));
 out.backPlan = step([], known);
+// Taken back while nothing is folded (Notes filled again by a space switch): "settled at 500" was with the fold on.
+fits.dockFits.records.get(d).level = 0;
+fits.dockFits.records.get(d).at = 500;
+fits.dockFits.swap(d, "all", "empty"); tight = [false]; fits.fitDock(d);
+out.refolds = step([false], () => { fits.dockFits.swap(d, "empty", "all"); known(); });
+fits.fitDock(d);
 // Back to a count whose record is kept, but the row is tight as it stands: dropped, the full fit.
 out.tightBack = step([true], () => fits.dockFits.swap(d, "all", "count"));
 out.tightPlan = step([true, true, false], known);
@@ -272,6 +278,7 @@ def test_a_dock_takes_back_what_it_learnt_for_content_it_shows_again() -> None:
     assert got["countFit"] == ["tight:true", *unfold, "tight:true", "arrange:true", "tight:false"]
     assert got["back"] == ["tight:false"] and got["backPlan"] == []
     assert got["tightBack"] == ["tight:true"] and got["tightPlan"][:3] == ["tight:true", *unfold]
+    assert got["refolds"] == ["tight:false", "arrange:true"]
     assert got["same"] == [] and got["samePlan"] is False
     assert got["kept"] == 8
     fold = frontend_text("phone-dock-folding.js")

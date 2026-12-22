@@ -43,6 +43,17 @@ const PREFS_FILLS = [
   ["prefs-status", "textContent", () => ""],
 ];
 
+//: Asked beside the preferences by the General pane (settings-sections.js), whose row it shows: after them, it came a
+//: round trip late and pushed the rows under it down.
+renderPrefs.regions = () =>
+  (renderPrefs.regions.asked ||= apiJson(`/timeline/holidays/regions?locale=${encodeURIComponent(navigator.language || "")}`).catch((error) => {
+    renderPrefs.regions.asked = null; // asked again on the next open
+    throw error;
+  }));
+//: The window arrives with its switches as they are saved, not on the page's own defaults for a moment.
+renderPrefs.arrives = (name, read) => {
+  if (read) pageArrives.over(document.getElementById(`settings-${name}`))?.wait(Promise.all([read, name === "general" && renderPrefs.regions().catch(() => {})]));
+};
 async function renderPrefs() {
   //: The optional-package notices for what this pane's switches use (extra-notice.js).
   SURFACES.fill("xn-documents", (el) => extraNoticeMount(el, "documents", { fresh: true }));
@@ -85,7 +96,7 @@ async function renderPrefs() {
   //: saved one chosen; the row stays hidden for a country with none, and a pick saved under another country shows as
   //: Most states (the server reads it as unset there too).
   SURFACES.fill("pref-holiday-region", async (el) => {
-    const body = await apiJson(`/timeline/holidays/regions?locale=${encodeURIComponent(navigator.language || "")}`).catch(() => ({ regions: [] }));
+    const body = await renderPrefs.regions().catch(() => ({ regions: [] }));
     const regions = body.regions || [];
     //: The list is rebuilt when it differs: Settings fills on every open, and 59 new options restyled 200 elements.
     if (el.options.length !== regions.length + 1 || regions.some((r, i) => el.options[i + 1].value !== r.value)) {

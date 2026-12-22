@@ -788,9 +788,9 @@
   }
 
   //: No global at all: `showNotesSection` loads this module (`ensureModule`) and then fires `tasks:show`, each time the sub-tab is shown.
-  document.addEventListener("tasks:show", () => {
+  document.addEventListener("tasks:show", (event) => {
     tasksView.kept.clear();
     initTasksView();
-    loadTasks();
+    event.drawn = loadTasks();
   });
 })();

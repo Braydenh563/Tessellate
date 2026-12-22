@@ -119,6 +119,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
 - Notes: a file no note takes is said when it is chosen, with "Keep in Library".
 - Reminders can ring after a restart without opening Tessellate: Settings, About, Maintenance has Start with this computer (off until you turn it on), offered once after your first reminder. It runs in the background, and uninstalling takes it away.
+- Every page arrives as one piece: signing in, a tab, a sub-tab and Settings are laid out whole behind what you were looking at and shown in one short fade, instead of a panel at a time from the top. A slow page shows its outline first, and a page you have already opened is there at once.
+- Settings: the section you are leaving stays exactly where it was until the next one is ready (it went down up to 161px on a phone), and About's emblem no longer pushes the words beside it over.
+- Opening the app on a slow computer or server: the Dashboard's reads leave together instead of one after another, and until they are in it shows its own last arrangement under the real greeting, then everything at once.
+- Settings: each section opens whole. Skills, Packages, Templates, Tasks and six more showed first and then moved under the pointer as their lists came in (Skills by 1,738px).
+- Loading: the outline of a slow page is that page's own last shape, on every page and at your window's width.
+- Notes, Skills and Contacts say when they could not be loaded, with Try again; Notes and Skills said there were none.
+- Every "Retry" is now "Try again". The unlock button says "Opening…" from the press, and Tab waits for a page that is still opening instead of landing on something you cannot see.
+- Coming back to a space keeps the greeting it had this hour; the Dashboard said "Evening." first. A document on a phone no longer rewrites its suggestions count two seconds later.
+- Switching space changes the page in one fade instead of clearing it and filling it again, and the Timeline on screen no longer keeps the other space's rows.
+- Coming back to a page or to the list of boards fades it in as the first visit does; it cut in.
+- Notes' toolbar no longer stays on two rows after a switch from an empty space.
+- Dashboard: the notebook constellation no longer blanks and fades in again when its card is refreshed. Settings opens with its switches as you saved them, and no row pushes the others down a moment later.
+- Phone: the round action button stays where it is when you change page (it jumped 116px and back), and the page you leave no longer washes out for a moment.
+- Loading: a page that is slow to open says its name together with its outline, and the chat's outline has the chat's shape. An empty Bookmarks list no longer jumps down and back when you return to it.
+- Library: a board's picture comes with its card instead of just after it, and Contents is no longer rebuilt when you return to it and nothing has changed.
+- Loading: a list that was empty last time shows no placeholders, and placeholders always go when a load ends, fails or is left (Contacts, Skills and a board's note panel could keep them).
+- Dashboard: signing in fades to a finished page, with every widget in its final place from the first frame.
+- Graph, Library and Documents ask for their data with the press, beside their code, so the first visit is sooner.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

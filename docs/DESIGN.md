@@ -245,6 +245,10 @@ Motion says "this is the same thing, somewhere else now". Otherwise nothing move
 - Never: a loop for decoration, a bounce on a surface, anything on first paint, a content shift after it.
 - Settings, Interface animations switches it off. A loop that says something is happening keeps saying it without
   moving (the spinner fades instead).
+- **A page arrives as one piece**, whichever page it is and however it was opened (`pageArrives`, the recipe "A page
+  arrives"): drawn within 300 ms it replaces the page before it whole; later than that its outline stands in and the
+  page replaces that once; past 1.5 s only the late panel is still waiting, in its own place. Nothing comes in one panel
+  at a time, and nothing that arrives moves anything else.
 - **A toast** stacks (`toastMerge` counts repeats, "+N more" opens the bell), lives 6 seconds, an error 9, and never
   covers the field being typed in.
 
@@ -256,7 +260,7 @@ Every list, panel and dialog has all six before it is finished.
 | --- | --- |
 | Empty, first time | `.empty-state`: a glyph, a title saying what will be here, one sentence, one button |
 | Empty after a filter | the same, naming the filter, and Clear |
-| Loading, shape known | `showSkeletons`, shown after `--motion-slow` so a fast answer never flashes |
+| Loading, shape known | `showSkeletons(list, n, tag, work)`, shown after `--motion-slow` so a fast answer never flashes, as many and as tall as last time, none where the list was empty last time. `work`, the load, ends them on every path; without it, clear in a `finally` (`tests/test_skeletons_end_1222.py`) |
 | Loading, shape unknown | `loadingLine(label)`; for a button, `setBusy(button, true, "Saving…")` |
 | Failed | what happened and what to do, where it happened, with Try again; typed words are kept |
 | Done | the result itself. A toast only if the result is out of sight; Undo wherever it can be undone |

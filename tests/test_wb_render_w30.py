@@ -44,7 +44,8 @@ def test_connectors_read_their_ends_in_one_batch_and_a_board_keeps_none():
 
 
 def test_opening_a_board_drops_what_the_last_one_left_in_the_render_state():
-    opener = WB[WB.index("async function openWhiteboardBoard(") :][:1900]
+    opener = WB[WB.index("async function openWhiteboardBoard(") :]
+    opener = opener[: opener.index("\n}\n")]
     for part in ("cancelAnimationFrame(wbRenderFrame)", "wbRenderQueued = false", "wbItemElCache.clear()", "wbClearMapNodeSizeCache()", "wbNavState.stale = true", "wbBoardBgCache"):
         assert part in opener, part
 

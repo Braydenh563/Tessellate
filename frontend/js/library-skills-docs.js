@@ -108,15 +108,16 @@ onDomReady(() => onSurface("library", () => {
 async function renderSkillsDashboard() {
   const container = document.getElementById("skills-dashboard-list");
   if (!container) return;
-  showSkeletons(container, 3);
-
-  const [skills, prefs, runs] = await Promise.all([
+  const read = Promise.all([
     loadSkills(),
     apiJson("/preferences").catch(() => ({})),
     apiJson("/audit?limit=100&entity_type=skill", { silent: true }).catch(() => []),
   ]);
+  showSkeletons(container, 3, "div", read);
+  const [skills, prefs, runs] = await read;
   const lastRuns = skillLastRunIndex(runs);
   clearSkeletons(container);
+  if (loadSkills.saidFailed(container, "div", renderSkillsDashboard)) return;
   container.replaceChildren();
 
   // --- background workers, in this app's own controls ------------------------

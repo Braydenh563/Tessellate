@@ -70,13 +70,14 @@ def _run(scenario: str) -> dict:
         "globalThis.loadDocumentsNow = async function (selectId) {",
         1,
     )
-    own = "currentDoc docDirty docs apiJson apiPagedList docOpenSeq docLoadSeen stub delays fetched".split()
+    own = "tabFirstRead currentDoc docDirty docs apiJson apiPagedList docOpenSeq docLoadSeen stub delays fetched".split()
     script = (
         """
 let currentDoc = null, docDirty = false, docs = [];
 const stub = new Proxy(function () {}, { get: (t, k) => (k === "then" ? undefined : k === Symbol.toPrimitive ? () => "" : stub), apply: () => stub, set: () => true });
 const delays = { 2: 5, 3: 50, 9: 5 };
 const fetched = [];
+const tabFirstRead = { take: () => null }; // the list asked for with the press, not in these
 function apiJson(path) {
   const id = Number(path.split("/").pop());
   return new Promise((resolve) => setTimeout(() => { fetched.push(id); resolve({ id, title: "d" + id, content: "" }); }, delays[id]));

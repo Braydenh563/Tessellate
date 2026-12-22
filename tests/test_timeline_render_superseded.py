@@ -22,6 +22,7 @@ HARNESS = r"""
 const timelineRenders = { n: 0, pagingFor: 0, total: null };
 let timelineDensity = {}, timelineNextCursor = null, timelineRows = [], timelineById = new Map(), timelineOpenKey = null, timelineFilter = null;
 const pending = [];
+const pageArrives = { over: () => null }; // the tab is on screen already
 const apiJson = (url) => new Promise((resolve) => pending.push({ url, resolve }));
 const loadMapBoardIndex = async () => {};
 let range = "30";

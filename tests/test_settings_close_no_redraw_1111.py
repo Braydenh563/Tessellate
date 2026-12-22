@@ -31,6 +31,8 @@ def _run(entry: dict, from_entry: dict | None, active: str, modal_open: bool = F
     script = f"""
 const calls = [];
 const window = {{}};
+const $ = () => null;
+const pageArrives = {{ over: () => null }};
 const prefs = {{ get: () => {json.dumps(active)} }};
 let tabSwitchDeclined = false;
 let modalOpen = {json.dumps(modal_open)};
@@ -38,9 +40,11 @@ const settingsModalOpen = () => modalOpen;
 const closeSettingsModal = () => {{ modalOpen = false; calls.push("close"); }};
 const openSettingsModal = async () => calls.push("openSettings");
 const paintTabHistory = () => {{}};
-const restoreTimelineView = () => false; // the timeline branch, its own function now (navigation.js)
 const switchTab = async (name) => calls.push("switchTab:" + name);
 {fn.group(0)}
+// what the entry names inside the tab is these two's (navigation.js); this asks about the walk to the tab
+openHistoryEntry.unseen = () => {{}};
+openHistoryEntry.section = async () => {{}};
 openHistoryEntry({json.dumps(entry)}, {json.dumps({"from": from_entry}) if from_entry else "undefined"})
   .then(() => process.stdout.write(JSON.stringify(calls)));
 """

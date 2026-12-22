@@ -228,7 +228,7 @@
     box.setAttribute("role", "status");
     const line = document.createElement("p");
     line.textContent = message;
-    const retry = smallButton("ph:arrow-clockwise Retry", "Draw the constellation again", () => {
+    const retry = smallButton("ph:arrow-clockwise Try again", "Draw the constellation again", () => {
       box.remove();
       renderArtWidget(body);
     });
@@ -373,7 +373,7 @@
     if (!caption) return;
     if (!group) {
       if (artUnnamed) {
-        const retry = smallButton("ph:arrow-clockwise Retry", "Ask for the notes again", async () => {
+        const retry = smallButton("ph:arrow-clockwise Try again", "Ask for the notes again", async () => {
           await renderArtWidget(body);
           body.querySelector(".art-holder")?.focus({ preventScroll: true });
         });

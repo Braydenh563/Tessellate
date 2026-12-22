@@ -171,7 +171,8 @@
    button; measured 2026-11-10). A title with its '?' is not hidden at all
    (`echoSettingsPaneTitle`), so the '?' never lands here. */
 @media (max-width: 819.98px) {
-  #settings-modal .settings-section:has(> .dock > .dock-identity > h3.jump-echo:only-child):has(> .dock > .dock-actions) {
+  /* Not while it is held in place for the next pane (`.page-staying`, fixed): it went 161px down the screen. */
+  #settings-modal .settings-section:not(.page-staying):has(> .dock > .dock-identity > h3.jump-echo:only-child):has(> .dock > .dock-actions) {
     position: relative;
   }
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) {

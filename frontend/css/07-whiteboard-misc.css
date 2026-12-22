@@ -10074,11 +10074,11 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    direct children are named (`.tab-part`, set by `tabPlaceholder`): `> :not()`
    or `> *` here makes each change of the page's class restyle its whole
    subtree (582 elements, 21ms at 4x CPU on Library: L-general-780). */
-.tab-page.tab-loading {
+:where(.tab-loading, .tab-revealing) {
   position: relative;
 }
 
-.tab-page.tab-revealing > .tab-part {
+.tab-revealing > .tab-part {
   transition: opacity var(--ui-base) var(--ease-out);
 }
 /* --- Find anything -----------------------------------------------------------
@@ -14102,23 +14102,17 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* --- motion: a list settles in where its skeleton was (2026-10-05) --------
-   The first rows of a list that replace its skeletons (`clearSkeletons`,
-   notes-list.js, which every skeleton's owner calls) fade up a step,
-   `--ui-step` apart for the first eight and together after that, instead
-   of popping in. The class lives for that one swap only, so a filter
-   keystroke's redraw does not replay it. */
+/* --- motion: a late panel fades in alone (2026-12-22) ---------------------
+   The rows that replace a panel's skeletons (`clearSkeletons`) fade in
+   together, in the place the skeletons held: no step from row to row and no
+   rise. The class lives for that one swap only, so a filter keystroke's
+   redraw does not replay it. */
 .ui-settle > * {
-  transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);
+  transition: opacity var(--ui-base) var(--ease-out);
   @starting-style {
     opacity: 0;
-    translate: 0 var(--space-2);
   }
 }
-
-/* The stagger (`--ui-step` apart for the first eight, then together) is set by clearSkeletons as an inline
-   transition-delay and removed with the class: an `:nth-child` rule here marked the list positional for good, and
-   every row filled into it afterwards restyled the rows below (L-general-160). */
 
 /* --- band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) ---
    The phase ends "Touch targets 44px", and most of that band was already built
@@ -14266,21 +14260,14 @@ input[type="file"]:active::file-selector-button {
 /* Over `--ui-base`, and it settles up from `--space-1` (INBOX 1462: "slightly
    smoother ... not confronting"): `translate` is the compositor's, and the page
    is at rest, `none`, after it, so nothing inside it is ever left with a
-   containing block (no `position: fixed` lives in a page: measured on all
-   seven tabs). A sub-tab's panel does
+   containing block. On a phone it does not rise: its action floats
+   (`.dock-fab`, fixed), and the button jumped 116px and back with it. A sub-tab's panel does
    not fade with it: `@starting-style` cannot tell a section switch from its
    page arriving, so the section faded inside the page's own fade (0.4 of
    0.4, two layers), measured as the frames the switch missed; the sub-tab's
    sliding line is its motion. */
 .tab-page:not(.hidden) {
   transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);
-}
-
-/* A sub-tab's panel fades in on a switch (L414): `showNotesSection` sets the
-   class only on a Notes page already shown, so an arrival never fades twice.
-   Opacity only, from 0.4 like the page, over `--ui-base` (0s when motion is off). */
-.section-arriving {
-  animation: section-in var(--ui-base) var(--ease-out);
 }
 
 @keyframes section-in {
@@ -14290,18 +14277,88 @@ input[type="file"]:active::file-selector-button {
 }
 
 @starting-style {
-  /* Not while its outline is up: the outline and its words were drawn at the page's 0.4 (L-ui-modernisation-1371). */
-  .tab-page:not(.hidden, .tab-loading) {
+  /* Not while its outline is up (drawn at the page's 0.4, L-ui-modernisation-1371), nor the page held while it is left (it faded in again). */
+  .tab-page:not(.hidden, .tab-loading, .page-staying) {
     opacity: 0.4;
     translate: 0 var(--space-1);
   }
 }
 
-.tab-page.tab-loading > .tab-part {
+.tab-loading > .tab-part {
   opacity: 0;
 }
 
-.tab-page > .tab-placeholder {
+/* The dashboard's real head stands over its outline (page-outline.js, `live`); what is still coming inside it comes with the page. */
+.tab-loading > .tab-live :is(.dash-submessage, .dash-glance, .dash-hero-new, .dash-hero-menu, .dock-actions) {
+  opacity: 0;
+}
+
+/* --- motion: a page arrives as one piece (`pageArrives`, navigation-tabs.js) ---
+   The page being left stays painted where it was, out of the flow and still
+   taking presses (`.hidden` comes when it leaves), while the one arriving is
+   laid out at its full size under it, unseen; then one fade from 0.4 shows it
+   whole. Clipped, not `opacity: 0`: the page's own opacity transition would run
+   from it, and a clipped page takes no press. On the page alone, so nothing
+   inside it is restyled. */
+.page-staying {
+  position: fixed;
+  top: var(--stay-top);
+  left: var(--stay-left);
+  width: var(--stay-width);
+  height: var(--stay-height);
+  margin: 0;
+  clip-path: inset(var(--stay-cut));
+  z-index: 1;
+}
+
+.page-arriving {
+  clip-path: inset(100%);
+}
+
+/* Not laid out in view either: a hero that grows its lines here was counted as moving when the page came (0.013). */
+.page-arriving > .dash-head {
+  visibility: hidden;
+}
+
+.page-in {
+  animation: page-in var(--ui-base) var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0.4;
+    translate: 0 var(--space-1);
+  }
+}
+
+/* A space switch: the old page's last picture over the new one, faded (space-swap.js, `spaceHeld`); it takes no press. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--ui-base);
+  animation-timing-function: var(--ease-out);
+}
+
+/* A section of a page (a sub-tab, the board list) by its opacity alone: the strip over it stays where it is. */
+.page-in:not(.tab-page) {
+  animation-name: section-in;
+}
+
+@media (max-width: 599.98px) {
+  @starting-style {
+    .tab-page:not(.hidden) {
+      translate: none;
+    }
+  }
+  .page-in {
+    animation-name: section-in;
+  }
+}
+
+.tab-placeholder:first-child {
   position: absolute;
   inset: var(--page-top) var(--page-gutter) var(--page-bottom) var(--page-gutter);
   height: auto;
@@ -14316,7 +14373,7 @@ input[type="file"]:active::file-selector-button {
   transition: opacity var(--ui-base) var(--ease-out);
 }
 
-.tab-page > .tab-placeholder.tab-placeholder-leaving {
+.tab-placeholder.tab-placeholder-leaving {
   opacity: 0;
 }
 

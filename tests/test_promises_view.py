@@ -23,7 +23,8 @@ def test_the_view_is_lazy_and_shown_by_its_event():
     assert 'LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"]' in js
     # one line for the three lazy sub-tabs: the module and the event are named from the sub-tab
     assert 'if (["goals", "tasks", "promises"].includes(name)) {' in js
-    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)))" in js
+    assert "const show = new Event(`${name}:show`);" in js
+    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(show) && show.drawn)" in js
     assert '"notes-promises": { tab: "notes", open: () => showNotesSection("promises")' in js
 
 
@@ -44,7 +45,7 @@ def test_the_sub_tab_a_link_opens_scrolls_into_the_strip():
     js = frontend_text("navigation-tabs.js")
     lazy = js[js.index("function showLazyNotesSection") : js.index("function showNotesSection")]
     assert "tab.parentNode.scrollLeft = tab.offsetLeft - 40" in lazy
-    assert "showLazyNotesSection(name);" in js
+    assert "drawing = showLazyNotesSection(name) || drawing;" in js
 
 
 def test_the_brief_puts_what_is_open_before_the_notes():

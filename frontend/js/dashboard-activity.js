@@ -656,9 +656,12 @@ function renderPaceWidget(body) {
 const startAppBeforeRecover = window.startApp;
 window.startApp = async function () {
   if (startAppBeforeRecover) await startAppBeforeRecover.apply(this, arguments);
-  streamAgentLogs();
   wireHorizontalWheelScrolling();
-  apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
+  //: Not beside the first page: they held it back, and the write emptied what it had asked for (`pageAhead`).
+  pageArrives.after(() => {
+    streamAgentLogs();
+    apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
+  });
   window.dispatchEvent(new Event("app-started"));
 };
 

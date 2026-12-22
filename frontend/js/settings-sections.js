@@ -38,21 +38,28 @@
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
   function fillSettingsSection(name) {
+    const pane = $(`settings-${name}`);
+    //: What a pane draws from a read comes with the pane (`pageArrives`): after it, Skills' Add your own went down 1,738px.
+    const comes = (work) => {
+      const drawn = Promise.resolve(work).catch(() => {});
+      pageArrives.over(pane)?.wait(drawn);
+    };
     //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
     //: stood open until the next visit. Idempotent, so coming back costs nothing.
-    collapseLongSettingHints($(`settings-${name}`));
+    collapseLongSettingHints(pane);
     // The log stream is the only section that holds a connection open, so it is
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();
     if (name === "logs") renderLogs();
     const read = ["preferences", "general", "searchindex", "personas", "account"].includes(name) && renderPrefs().catch(() => {});
-    if (name === "websearch") renderWebSearch().catch(() => {});
+    renderPrefs.arrives(name, read);
+    if (name === "websearch") comes(renderWebSearch());
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
-    if (name === "personas") renderPersonas(read).catch(() => {});
-    if (name === "skills") renderSkillSettings();
-    if (name === "templates") renderTemplateSettings();
+    if (name === "personas") comes(renderPersonas(read));
+    if (name === "skills") comes(renderSkillSettings());
+    if (name === "templates") comes(renderTemplateSettings());
     if (name === "tools") {
-      renderToolSettings();
+      comes(renderToolSettings());
       //: `#pref-mcp-writes` sits in Tools and was filled only by
       //: `renderAutonomousSettings`, so Tools opened first showed it unchecked
       //: over a preference that was on (L523, the Models case below over again). Through `setPreference.read`,
@@ -68,10 +75,10 @@
     if (name === "memory") {
       //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for this page opened first.
       if (prefsCache) $("pref-learned-audit").checked = prefsCache.learned_audit_enabled ?? true;
-      ensureModule("settingsControls").then(() => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()])).catch(() => {});
+      comes(ensureModule("settingsControls").then(() => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()])));
     }
     if (name === "tasks") {
-      renderAutonomousReview().catch(() => {});
+      comes(renderAutonomousReview());
       setPreference.read()
         .then((prefs) => {
           prefsCache = prefs;
@@ -94,10 +101,10 @@
           $("pref-pick-model-by-task").checked = Boolean(prefs.pick_model_by_task);
         })
         .catch(() => {});
-      renderModelBench();
+      comes(renderModelBench());
     }
     if (name === "general") {
-      renderUsage();
+      comes(renderUsage());
       //: Search suggestions are kept on this device (search-suggest.js).
       $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
     }
@@ -106,8 +113,8 @@
       renderShortcutList();
       renderCaptureCommand();
     }
-    if (name === "account") renderAccount().catch(() => {});
-    if (name === "privacy") renderPrivacyReceipt().catch(() => {});
+    if (name === "account") comes(renderAccount());
+    if (name === "privacy") comes(renderPrivacyReceipt());
     //: After the pane has painted: the first show of Data loaded and ran three lazy files and read layout, 195 ms
     //: of the arrow key at 4x CPU (scratchpad/ui-sweeps/handlerlag.js); the pane's rows fill a frame later.
     if (name === "data") {
@@ -123,18 +130,18 @@
         });
       });
     }
-    if (name === "tasks") renderTasks(); // fill it in now, then poll
-    if (name === "extras") renderExtras();
+    if (name === "tasks") comes(renderTasks()); // fill it in now, then poll
+    if (name === "extras") comes(renderExtras());
     if (name === "searchindex") {
-      renderEmbedChoices();
-      showSettingsSection.loadCurrencyRates();
+      comes(renderEmbedChoices());
+      comes(showSettingsSection.loadCurrencyRates());
     }
     //: The Atlas row's starter chips, with the chat's bundle (help-chat.js).
     if (name === "help") renderAtlasStarters();
     //: Settings, About, Maintenance: settings-controls.js, the window's lazy file.
     if (name === "about") {
-      renderHealthBlock().catch(() => {});
-      ensureModule("settingsControls").then(() => renderMaintenance());
+      comes(renderHealthBlock());
+      comes(ensureModule("settingsControls").then(() => renderMaintenance()));
     }
   }
 

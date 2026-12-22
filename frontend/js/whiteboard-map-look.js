@@ -92,7 +92,8 @@
   //: for the two facts only the server has.
   //: `forId`: an embed's board (whiteboard-instances.js), whose state is
   //: returned and never made live; the active board's is set on `window`.
-  async function wbRefreshMapState(forId) {
+  //: `asked`: the tree, already asked for beside the board (`openWhiteboardBoard`).
+  async function wbRefreshMapState(forId, asked) {
     const own = forId === undefined;
     const boardId = own ? window.currentBoardId ?? null : forId;
     let state = null;
@@ -104,7 +105,7 @@
       return null;
     }
     try {
-      const tree = await apiJson(`/whiteboard/boards/${boardId}/tree`, { silent: true });
+      const tree = await (asked || apiJson(`/whiteboard/boards/${boardId}/tree`, { silent: true }));
       const labels = new Map();
       const facets = new Map();
       // Iterative and seen-guarded: `parent_id` has no database constraint

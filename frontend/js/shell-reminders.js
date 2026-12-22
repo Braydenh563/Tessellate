@@ -1656,31 +1656,34 @@ async function refreshMediaSession() {
 //: Now whatever covers the window when the app starts (the splash, or the
 //: lock screen once the password is in) stays up while the first tab draws,
 //: then fades once, over a finished page: the lock card says "Opening…" on
-//: its button meanwhile. It waits for `ready` (startApp's preferences and
-//: first tab) and never longer than `SHELL_CURTAIN_MAX_MS`, so a slow
-//: server shows a page filling in rather than a curtain that never lifts.
-//: Two frames after `ready`, so the tab's own render has been laid out and
-//: painted under it. The companion waits for the lift (`nameMarkBuddyCurtained`).
-const SHELL_CURTAIN_MAX_MS = 1500;
+//: its button meanwhile. It is the shared arrival (`pageArrives`,
+//: navigation-tabs.js) with the curtain in place of the page being left, and
+//: it holds for PAGE_LATE_MS at most: a slow server shows the page's outline
+//: whole, never a page filling in from the top (the owner, 2026-12-22).
+//: The companion waits for the lift (`nameMarkBuddyCurtained`).
 function curtainShell(ready) {
   const root = document.documentElement;
   root.classList.add("shell-curtain");
-  let lifted = false;
+  lazyScript("/js/page-outline.js");
   const lift = () => {
-    if (lifted) return;
-    lifted = true;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      root.classList.remove("shell-curtain");
-      hideBootSplash();
-      liftLockScreen();
-      //: The faces and the companion come once the page is up and still (lazy-entries.js).
-      loadCharactersIdle();
-    }));
+    root.classList.remove("shell-curtain");
+    hideBootSplash();
+    liftLockScreen();
   };
-  //: And the dashboard, when it is the first tab (`dashShown`): its widgets,
-  //: its hero line and its first steps (L-world-class-879).
-  Promise.resolve(ready).then(() => window.dashShown || window.dashSettled).then(lift, lift);
-  setTimeout(lift, SHELL_CURTAIN_MAX_MS);
+  const page = $(`tab-${document.body.dataset.tab}`);
+  delete page.dataset.arrived; //: an unlock after a lock draws it again
+  const arrival = pageArrives(page, null, { hold: PAGE_LATE_MS, shown: lift });
+  arrival.sole = true; //: its outline stays until the whole of it is there: a slow server showed an empty hero, then a panel at a time
+  lazyScript("/js/page-ahead.js").then(() => {
+    window.pageAhead?.(document.body.dataset.tab);
+    //: The faces and the companion come once the page is up and still (lazy-entries.js).
+    pageArrives.after(() => {
+      loadCharactersIdle();
+      notesListIdle().then(renderNotesRail.warm);
+    });
+  });
+  //: And the dashboard, when it is the first tab (`dashShown`): its widgets, its hero line and its first steps (L-world-class-879).
+  arrival.ready(Promise.resolve(ready).then(() => arrival.to.id === "tab-dashboard" && window.dashShown));
 }
 
 //: The lock screen after a password: it fades rather than vanishing, and

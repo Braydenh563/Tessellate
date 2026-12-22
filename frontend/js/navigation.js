@@ -1233,10 +1233,16 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   //: (`openWhiteboardBoard`, `openDocument`, `graphFocusModeId`), and two of
   //: those are lazily loaded now (A1). `graphFocusModeId` in particular is a
   //: `let` in graph.js, which no stand-in can supply.
+  openHistoryEntry.unseen(entry.section);
   await switchTab(entry.tab);
   if (tabSwitchDeclined) return;
-  // The sub-tab is restored after the tab, because both restore paths below
-  // act on elements the tab switch has just revealed.
+  //: What the entry names inside the tab: a page still on its way comes with it, not before it.
+  const section = openHistoryEntry.section(entry);
+  pageArrives.over($(`tab-${entry.tab}`))?.wait(section);
+  await section;
+}
+openHistoryEntry.section = async (entry) => {
+  // After the tab: both restore paths below act on elements the tab switch has just revealed.
   if (entry.tab === "notes" && entry.section?.startsWith("note:")) {
     //: A note: the list, scrolled to it and lit (`flashEntry`, which every
     //: way to a note already goes through).
@@ -1296,16 +1302,17 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     await openDocument(Number(entry.section.slice("doc:".length)));
   } else if (restoreTimelineView(entry)) {
     // the timeline's view was a stop in the history
-  } else if (entry.tab === "graph") {
-    // switchTab's own "graph" branch above already rendered once with
-    // whatever graphFocusModeId happened to hold; set it to match this
-    // history entry and render again so Focus Mode itself is part of what
-    // back/forward restores, not just the tab underneath it.
-    graphFocusModeId = entry.section?.startsWith("focus:") ? Number(entry.section.slice("focus:".length)) : null;
-    await renderGraph();
-    if (entry.section?.startsWith("topic:")) await showTopicInGraph(Number(entry.section.slice(6)), true);
-  }
-}
+  } else if (entry.tab === "graph") await openHistoryEntry.graph(entry.section || "");
+};
+//: A sub-tab not seen yet brings its page with it, as one arrival: the page came first, on the sub-tab it was left on.
+//: Another board than the one last open is not seen yet either.
+openHistoryEntry.unseen = (section) => {
+  const [at, id] = (section || "").split(":"), board = at === "board";
+  const part = document.getElementById(board ? "library-view-whiteboard" : at), page = part?.closest(".tab-page.hidden");
+  if (!page || (board ? +id === window.currentBoardId : part.dataset.arrived)) return;
+  delete page.dataset.arrived;
+  if (board) tabFirstRead(section);
+};
 
 //: **A surface whose data did not arrive says so, instead of saying it is
 //: empty.** Measured across seven tabs with every `/api` call failing

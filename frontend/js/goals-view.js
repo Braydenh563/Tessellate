@@ -469,8 +469,8 @@
   }
 
   //: No global at all: `showNotesSection` loads this module (`ensureModule`) and then fires `goals:show`, each time the sub-tab is shown.
-  document.addEventListener("goals:show", () => {
+  document.addEventListener("goals:show", (event) => {
     initGoalsView();
-    loadGoals();
+    event.drawn = loadGoals();
   });
 })();

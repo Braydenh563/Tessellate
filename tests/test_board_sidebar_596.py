@@ -109,5 +109,5 @@ def test_the_library_and_notes_tabs_wait_on_skeletons():
     render = _body("whiteboard-library.js", "wbRenderLibrary")
     assert render.index("clearSkeletons(list)") < render.index("list.replaceChildren()")
     notes = _body("whiteboard.js", "renderWbLibrary")
-    assert "if (!entriesEverLoaded)" in notes and 'showSkeletons(list, 5, "li")' in notes
+    assert "if (!entriesEverLoaded)" in notes and 'showSkeletons(list, 5, "li", loadEntries()' in notes
     assert "entriesEverLoaded && renderWbLibrary()" in notes

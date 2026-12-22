@@ -47,16 +47,10 @@ onDomReady(() => onSurface("library", () => {
         //: that target) and the address could not tell the two apart.
         const kind = btn.dataset.mediaKind;
         if (typeof recordTabVisit === "function") recordTabVisit("library", kind ? `${targetId}:${kind}` : targetId);
-        sections.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) {
-            if (id === targetId) {
-              el.classList.remove("hidden");
-            } else {
-              el.classList.add("hidden");
-            }
-          }
-        });
+        //: A sub-tab arrives as a page does, the first time (`pageArrives`): its loader is waited for, below.
+        const target = document.getElementById(targetId), arrival = pageArrives.part(target, sections);
+        let drawing = null;
+        for (const id of sections) document.getElementById(id)?.classList.toggle("hidden", id !== targetId);
 
         //: **A sub-tab shown a moment ago is not fetched again** (the owner: "it can be a bit glitchy and
         //: flashy switching somewhat fast through the library subtabs"): every press re-fetched and rebuilt
@@ -79,7 +73,7 @@ onDomReady(() => onSurface("library", () => {
             filterLibraryImagesGallery();
             renderLibraryImagesGallery({ ifUnchanged: "skip" });
           } else {
-            renderLibraryImagesGallery();
+            drawing = renderLibraryImagesGallery();
           }
           startLibraryImagesPoll();
         } else if (fresh) {
@@ -107,26 +101,25 @@ onDomReady(() => onSurface("library", () => {
             ensureModule("mapPreview");
             //: The cards are drawn by the small gallery file, not by the board code, so they
             //: do not wait for 2.3 MB to be fetched and run (INBOX 1772); `show` says the rest.
-            ensureModule("boardsGallery").then((ok) => ok ? renderLibraryBoardsGallery.show() : lazyLoadFailed());
+            drawing = ensureModule("boardsGallery").then((ok) => ok ? renderLibraryBoardsGallery.show() : lazyLoadFailed());
           } else if (targetId === "library-view-docs") {
-            renderLibraryDocuments();
+            drawing = renderLibraryDocuments();
           } else if (targetId === "library-view-skills") {
             // Here rather than in a `switchTab` wrapper: these are two
             // network-backed renders and they belong to *this* sub-tab, not
             // to every visit to the Library.
-            renderSkillsDashboard();
-            renderSkillLogs();
+            drawing = Promise.all([renderSkillsDashboard(), renderSkillLogs()]);
           } else if (targetId === "library-view-links") {
-            renderBookmarks();
+            drawing = renderBookmarks();
           } else if (targetId === "library-view-contents") {
-            renderContents();
+            drawing = renderContents();
           } else if (targetId === "library-view-recordings") {
             //: The list's shape is on screen with the bar (L-chat-723): the request and the lazy module come after it,
             //: and `renderRecordings` swaps the skeleton for the rows or the empty card.
-            showSkeletons($("recordings-list"), 3, "li");
-            ensureModule("meetings").then(() => renderRecordings());
+            showSkeletons($("recordings-list"), 3, "li", (drawing = ensureModule("meetings").then(() => renderRecordings())));
           }
         }
+        arrival?.ready(drawing, target);
       });
     });
   }
@@ -756,6 +749,6 @@ async function bulkDeleteLibraryLinks() {
 //: Contacts (L-general-747): the list's shape shows with the press, then `renderContacts` (a stand-in until its bundle is here).
 //: On the page being built, never as the bundle arrives: a `$` here built all of it in the warm-up task (94 ms at 4x).
 onDomReady(() => onSurface("library", () => {
-  $("library-subtab-contacts")?.addEventListener("click", () => (showSkeletons($("contacts-list"), 3, "li"), renderContacts()));
+  $("library-subtab-contacts")?.addEventListener("click", () => showSkeletons($("contacts-list"), 3, "li", renderContacts()));
   $("contacts-search")?.addEventListener("input", debounced(() => renderContacts()));
 }));

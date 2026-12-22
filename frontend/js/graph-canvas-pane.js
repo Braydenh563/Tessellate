@@ -403,6 +403,9 @@
     const box = document.getElementById(s.boxId);
     if (!box) return;
     box.classList.toggle("graph-arriving", on);
+    //: A page still arriving waits for its map (`pageArrives`), and shows both as one.
+    if (!on) s.arrived = s.arrived?.();
+    else if (!s.arrived) pageArrives.over(box)?.wait(new Promise((go) => { s.arrived = go; }), true);
     clearTimeout(s.arrivingTimer);
     if (on) s.arrivingTimer = setTimeout(() => box.classList.remove("graph-arriving"), 6000);
   }
@@ -431,7 +434,7 @@
       //: Cut, not faded, for a reader who asked for less motion (Brief 100:
       //: "reduced motion keeps everything instant"); the token alone follows
       //: Interface animations, which play under the system hint.
-      s.canvas.style.transition = gcStill() ? "none" : "opacity var(--ui-slow) var(--ease-out)";
+      s.canvas.style.transition = gcStill() || pageArrives.over(s.canvas) ? "none" : "opacity var(--ui-slow) var(--ease-out)";
       s.canvas.style.opacity = "";
       gcRequestDraw(s);
     }

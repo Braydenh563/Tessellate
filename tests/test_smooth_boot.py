@@ -8,7 +8,7 @@ views like tabs, pages, popups, features like the graph etc need to be more
 smooth in transitions and cheap to hide the ugly loading glitches".
 
 What each cause was, measured by `scratchpad/ui-sweeps/smooth1005-boot.js`
-and `smooth1005-tabs.js`, and the rule that keeps it fixed:
+and `smooth1005-tabs.js` (its tab checks are `pagearrive.js` now), and the rule that keeps it fixed:
 
 - The head: the hello nod's keyframes replaced the head's resting transform
   and dropped its 0.76 scale (0.74 at rest, 0.96 for 0.9s), and every
@@ -91,7 +91,9 @@ def test_one_curtain_lifts_over_a_drawn_first_tab():
     start = _fn(JS, "startApp")
     assert "return Promise.all([looksReady, tabReady]);" in start
     curtain = _fn(JS, "curtainShell")
-    assert "SHELL_CURTAIN_MAX_MS" in curtain and "hideBootSplash();" in curtain and "liftLockScreen();" in curtain
+    # The curtain is the shared arrival with its own cover (the owner, 2026-12-22): one longest wait, one late constant.
+    assert "pageArrives(page, null, { hold: PAGE_LATE_MS, shown: lift })" in curtain
+    assert "hideBootSplash();" in curtain and "liftLockScreen();" in curtain
     # Every way the app starts lifts it: the stored token, sign-in off, a password.
     # A password or Windows Hello unlock lifts it in `lockOpened` (INBOX 1727).
     assert "lockOpened(" in _fn(JS, "submitLockForm")
@@ -121,7 +123,7 @@ def test_a_page_never_arrives_from_nothing():
     # INBOX 1462: opacity plus a one-step rise, both compositor-only, on one token.
     assert "transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);" in block
     start = re.search(
-        r"@starting-style\s*\{\s*(?:/\*.*?\*/\s*)?\.tab-page:not\(\.hidden(?:,\s*\.tab-loading)?\)\s*\{\s*opacity:\s*([\d.]+);\s*translate:\s*0 var\(--space-([12])\);", block
+        r"@starting-style\s*\{\s*(?:/\*.*?\*/\s*)?\.tab-page:not\(\.hidden(?:,\s*\.tab-loading)?(?:,\s*\.page-staying)?\)\s*\{\s*opacity:\s*([\d.]+);\s*translate:\s*0 var\(--space-([12])\);", block
     )
     assert start and float(start.group(1)) >= 0.3, "a page fading in from 0 shows the bare window for its first frames"
     assert start.group(2) == "1", "the rise is one step (4px): a page that travels further is confronting"
@@ -166,14 +168,17 @@ def test_every_popup_has_one_way_in():
 def test_a_heavy_tab_shows_its_shape_while_its_code_loads():
     nav = frontend_text("navigation.js")
     switch = nav[nav.index("async function switchTab(") : nav.index("\n}\n", nav.index("async function switchTab("))]
-    assert "tabPlaceholder(lazyPage, true);" in switch
-    # Given back on the draw, on a timer, and on a failed load.
-    assert switch.count("tabPlaceholder(lazyPage, false)") == 2
-    assert "drawing = renderGraph();" in switch and "drawing = loadLibrary();" in switch
+    # The outline is the shared arrival's, for every tab and not the lazy three (2026-12-22):
+    # up when the page is not drawn by PAGE_HOLD_MS, given back once when it is, or when it fails.
+    arrives = nav[nav.index("function pageArrives(") : nav.index("\n}\n", nav.index("function pageArrives("))]
+    assert "const arrival = pageArrives($(`tab-${name}`)" in switch and "arrival?.ready(" in switch
+    assert "tabPlaceholder" not in switch, "a tab with an outline of its own"
+    assert arrives.count("tabPlaceholder?.(to, true)") == 1 and arrives.count("tabPlaceholder?.(to, false)") == 1
+    assert "drawing = switchTab.graph();" in switch and "return renderGraph();" in frontend_text("graph.js") and "drawing = loadLibrary();" in switch
     css = "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
     #: L-general-780: the page's direct children are named; `:not()` there restyled the whole pane on each change.
-    assert ".tab-page.tab-loading > .tab-part {" in css
-    assert ".tab-page > .tab-placeholder.tab-placeholder-leaving {" in css
+    assert ".tab-loading > .tab-part {" in css
+    assert ".tab-placeholder.tab-placeholder-leaving {" in css
 
 
 def test_late_parts_do_not_push_the_page():
@@ -223,7 +228,7 @@ def test_every_animation_on_atlas_head_keeps_its_scale():
 def test_design_names_the_recipe_and_its_lints():
     design = design_text()
     row = next(line for line in design.splitlines() if line.startswith("| Motion (a selection that moves"))
-    for needle in ("from 0.4", "tabPlaceholder", "curtainShell", "tests/test_smooth_boot.py", "smooth1005-boot.js", "smooth1005-tabs.js"):
+    for needle in ("from 0.4", "tabPlaceholder", "curtainShell", "tests/test_smooth_boot.py", "pageArrives", "smooth1005-boot.js", "pagearrive.js"):
         assert needle in row, needle
     assert "nameMarkBuddySupported" in design and "smooth1005-perch.js" in design
 
@@ -240,5 +245,6 @@ def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
     assert "#dash-grid.dash-filling {" in "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
     #: The curtain waits for the widgets through `dashShown`, which also holds
     #: the hero line and first steps above the grid (L-world-class-879).
-    assert "window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);" in render
-    assert ".then(() => window.dashShown || window.dashSettled).then(lift, lift);" in _fn(JS, "curtainShell")
+    #: One end for the three since 2026-12-22 (`late`): the hero's lines had none but the curtain's.
+    assert "window.dashShown = Promise.race([Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]), late]);" in render
+    assert 'arrival.ready(Promise.resolve(ready).then(() => arrival.to.id === "tab-dashboard" && window.dashShown));' in _fn(JS, "curtainShell")

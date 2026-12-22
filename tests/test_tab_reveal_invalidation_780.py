@@ -20,7 +20,7 @@ STATE = re.compile(r"\.tab-(?:loading|revealing)(?![\w-])[^,{]*[ >]\s*(?:\*|:not
 def test_the_detector_knows_the_shape() -> None:
     assert STATE.search(".tab-page.tab-loading > :not(.tab-placeholder) {")
     assert STATE.search(".tab-page.tab-revealing * {")
-    assert not STATE.search(".tab-page.tab-loading > .tab-part {")
+    assert not STATE.search(".tab-loading > .tab-part {")
     assert not STATE.search(".tab-page:not(.hidden, .tab-loading) {")
 
 
@@ -31,11 +31,11 @@ def test_a_page_state_names_the_children_it_reaches() -> None:
 
 
 def test_every_child_is_named_before_the_page_hides_them() -> None:
-    js = (ROOT / "frontend/js/navigation-tabs.js").read_text(encoding="utf-8")
+    js = (ROOT / "frontend/js/page-outline.js").read_text(encoding="utf-8")
     body = js[js.index("function tabPlaceholder(") :]
-    body = body[: body.index("\n}\n")]
+    body = body[: body.index("\n  }\n")]
     name = body.index('for (const part of page.children) part.classList.add("tab-part");')
     assert name < body.index("page.prepend(ph);") < body.index('page.classList.add("tab-loading");')
     css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".tab-page.tab-loading > .tab-part {" in css
-    assert ".tab-page.tab-revealing > .tab-part {" in css
+    assert ".tab-loading > .tab-part {" in css
+    assert ".tab-revealing > .tab-part {" in css

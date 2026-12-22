@@ -2,7 +2,7 @@
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
 function skeletonRemember(container) {
-  const rows = [...container.children].filter((el) => !el.classList.contains("skeleton"));
+  const rows = [...container.children].filter((el) => !el.matches(".skeleton, .empty-state"));
   //: The mean, not the first row: a group's heading would make every one short.
   //: Rows run down the page, so the walk stops at the first one below the
   //: fold; measuring every row of a long list read the whole list's layout
@@ -12,10 +12,15 @@ function skeletonRemember(container) {
     if (el.getBoundingClientRect().top >= innerHeight) break;
     shown.push(el);
   }
-  if (!shown.length) return;
+  const seen = prefs.json("skeleton-seen", {});
+  if (!shown.length) {
+    //: Nothing here, and it says so: the next visit in this space gets no placeholders for rows that are not coming.
+    if (!container.parentElement?.querySelector(".empty-state:not(.hidden, .is-failed)")) return;
+    (seen[container.id] ||= [])[3] = activeSpaceId();
+    return prefs.setJSON("skeleton-seen", seen);
+  }
   const height = Math.round(shown.reduce((sum, el) => sum + el.offsetHeight, 0) / shown.length);
   if (!height) return;
-  const seen = prefs.json("skeleton-seen", {});
   const n = Math.min(shown.length, 30);
   const span = shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
   seen[container.id] = [n, height, Math.round(span)];
@@ -24,6 +29,7 @@ function skeletonRemember(container) {
 
 function clearSkeletons(container) {
   if (!container) return;
+  const asked = container.ariaBusy;
   container.removeAttribute("aria-busy");
   const held = container.querySelectorAll(":scope > .skeleton");
   for (const el of held) el.remove();
@@ -32,26 +38,17 @@ function clearSkeletons(container) {
   //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
   //: In an idle moment, not 80 ms on (L-general-652): with Settings opening, the timer's reads forced 227 ms of layout at 4x
   //: on 239 notes; an idle callback waits until the page has been laid out by the frame that was already coming.
-  if (held.length && container.id) {
+  if (asked && container.id) {
     if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
     else setTimeout(skeletonRemember, 80, container);
   }
-  //: **What replaces them settles in** (the motion pass, 2026-10-05): the
-  //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
-  //: instead of popping in where the skeletons were. Only on this first
-  //: swap: the class is gone before any later redraw.
+  const arrival = pageArrives.over(container);
+  if (arrival) return void arrival.look(); //: still unseen: it comes with its page
+  //: **A late panel fades in alone, as one piece** (docs/DESIGN.md, "A page arrives as one piece"): no row after row.
+  //: Only on this first swap: the class is gone before any later redraw.
   if (held.length) {
     container.classList.add("ui-settle");
-    //: The stagger is an inline delay on the first rows, not `:nth-child` rules: those flagged the list positional
-    //: for good, and every later row fill restyled the rows below it (L-general-160). A microtask, because the
-    //: caller draws its rows right after this in the same task; a write, so no layout is read.
-    queueMicrotask(() => {
-      [...container.children].slice(0, 16).forEach((el, i) => el.style.setProperty("transition-delay", `calc(var(--ui-step) * ${Math.min(i, 7)})`));
-    });
-    setTimeout(() => {
-      container.classList.remove("ui-settle");
-      for (const el of [...container.children].slice(0, 16)) el.style.removeProperty("transition-delay");
-    }, 600);
+    setTimeout(() => container.classList.remove("ui-settle"), 600);
   }
 }
 
@@ -166,12 +163,12 @@ async function loadEntries() {
   entriesEarly.resolve();
   entriesEarly.promise = new Promise((resolve) => { entriesEarly.resolve = resolve; });
   const mine = { promise: entriesEarly.promise, resolve: entriesEarly.resolve };
-  //: Wrapped, because every path below this either paints the notebook or
-  //: throws, and a throw used to leave the skeletons and then the empty state
-  //: on screen: "Your notebook is empty" is a claim about the person's own
-  //: notes that a failed GET is no basis for. See `surfaceFailed`.
+  //: Wrapped: a throw left the skeletons, then "Your notebook is empty", a claim a failed GET is no basis for
+  //: (`surfaceFailed`); kept for a Notes that is not built yet, which opened as an empty notebook.
   const held = heldNoteControl();
   const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries).finally(() => mine.resolve());
+  loadEntries.failed = result === null;
+  if (loadEntries.failed) SURFACES.fill("empty-message", (el) => loadEntries.failed && surfaceFailed(el, "your notes", loadEntries));
   restoreNoteControl(held);
   return result;
 }
@@ -707,7 +704,11 @@ function scheduleNotesRail(browse) {
   const handle = rail && window.notesRail?.handle;
   if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
-  notesRailTimer = setTimeout(renderNotesRail, 120);
+  //: 120 ms only for a walk down the list. Coming beside a list just drawn, or leaving an empty one, it moves in the list's
+  //: own write: after it, it narrowed or widened the page in view (a space switch: shift 0.101).
+  const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
+  if (still) queueMicrotask(renderNotesRail); //: this runs at the top of the render: once it has drawn, before the frame
+  else notesRailTimer = setTimeout(renderNotesRail, 120);
 }
 
 function notesRailWanted() {
@@ -759,11 +760,21 @@ async function renderNotesRail() {
   const body = $("notes-rail-body");
   const key = `${entry.id}:${_entriesLoadGeneration}`;
   if (body.dataset.key === key) return (notesRailSeq++, body.removeAttribute("aria-busy")); // a draw for a note passed by is dropped, not drawn over this one
+  if (body.dataset.asked === key && body.hasAttribute("aria-busy")) return renderNotesRail.asked; // the same draw is on its way
   body.setAttribute("aria-busy", "true");
+  body.dataset.asked = key;
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
-  await ensureModule("connections");
-  return drawNotesRail(entry, key);
+  return (renderNotesRail.asked = ensureModule("connections").then(() => drawNotesRail(entry, key)));
 }
+//: **The column comes with the page** (`pageArrives`): picked by the spy it was there 600 ms after the list, and the list
+//: it stands beside was drawn wide, then narrow. The first visit opens it on the first note, pinned as an opened one is.
+renderNotesRail.arrive = () => {
+  if (notesRailId == null) notesRailId = noteEngine.shown?.find((entry) => !entry.is_draft)?.id ?? null;
+  clearTimeout(notesRailTimer);
+  return renderNotesRail();
+};
+//: Its code is in before the first visit (`curtainShell`).
+renderNotesRail.warm = () => notesRailWide.matches && !notesRailHiddenByChoice() && Promise.all([ensureModule("notesRail"), ensureModule("connections")]);
 
 //: Back to the note the column is about, in the list: where Escape and hiding
 //: the column put the keyboard, so focus is never left on something that has

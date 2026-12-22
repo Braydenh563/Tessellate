@@ -17,9 +17,9 @@ from tests._app_js import JS_DIR
 
 
 def _run(body: str) -> list:
-    tabs = (JS_DIR / "navigation-tabs.js").read_text(encoding="utf-8")
+    late = (JS_DIR / "capture-ask-late.js").read_text(encoding="utf-8")
     more = (JS_DIR / "capture-ask-more.js").read_text(encoding="utf-8")
-    reload = re.search(r"^async function askReloadAnswer\(.*?^\}", tabs, re.S | re.M).group(0)
+    reload = re.search(r"^async function askReloadAnswer\(.*?^\}", late, re.S | re.M).group(0)
     new_chat = re.search(r"^function newChat\(.*?^\}", more, re.S | re.M).group(0)
     script = f"""const kept = {{ "ask-open-question": JSON.stringify({{ q: "gym", at: 0 }}) }}, opened = [], focused = [];
 Object.defineProperty(globalThis, "sessionStorage", {{ value: {{ getItem: (k) => kept[k] ?? null, setItem: (k, v) => {{ kept[k] = v; }}, removeItem: (k) => delete kept[k] }} }});

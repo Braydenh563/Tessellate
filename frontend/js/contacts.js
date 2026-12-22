@@ -15,11 +15,8 @@
 
   // ---- the Library tab ----------------------------------------------------------------------------------
 
-  function contactsEmpty(kind) {
-    const copy = {
-      none: ["ph-address-book", "No contacts yet", "Keep a person's details and a log of what happened."],
-      failed: ["ph-warning", "Contacts did not load", "Try again in a moment."],
-    }[kind];
+  function contactsEmpty() {
+    const copy = ["ph-address-book", "No contacts yet", "Keep a person's details and a log of what happened."];
     const li = document.createElement("li");
     li.className = "empty-state contacts-empty";
     const icon = document.createElement("span");
@@ -32,17 +29,15 @@
     const line = document.createElement("p");
     line.textContent = copy[2];
     li.append(icon, title, line);
-    if (kind === "none") {
-      const actions = document.createElement("div");
-      actions.className = "row empty-actions";
-      const make = document.createElement("button");
-      make.type = "button";
-      make.className = "small";
-      make.append(contactIcon("ph-plus"), " New contact");
-      make.dataset.emptyAction = "new-contact";
-      actions.appendChild(make);
-      li.appendChild(actions);
-    }
+    const actions = document.createElement("div");
+    actions.className = "row empty-actions";
+    const make = document.createElement("button");
+    make.type = "button";
+    make.className = "small";
+    make.append(contactIcon("ph-plus"), " New contact");
+    make.dataset.emptyAction = "new-contact";
+    actions.appendChild(make);
+    li.appendChild(actions);
     return li;
   }
 
@@ -113,14 +108,16 @@
     //: A slower answer to an earlier search never replaces the later one's.
     if (turn !== renderContacts.turn) return;
     if (!body) {
-      list.replaceChildren(contactsEmpty("failed"));
-      return;
+      const failed = document.createElement("li");
+      failed.className = "empty-state";
+      list.replaceChildren(failed);
+      return surfaceFailed(failed, "your contacts", renderContacts);
     }
     const rows = body.contacts || [];
     nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || rows.length);
     //: With none, the empty state's New contact is the one button (as on Documents and Images).
     if (!q) $("contacts-new")?.classList.toggle("hidden", !(body.total || rows.length));
-    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [q && body.total ? contactsNoMatch(q) : contactsEmpty("none")]));
+    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [q && body.total ? contactsNoMatch(q) : contactsEmpty()]));
     renderContacts.drawn?.(rows, body.total || rows.length, q);
   }
 

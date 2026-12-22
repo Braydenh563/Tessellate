@@ -615,10 +615,11 @@ async function renderTimeline() {
   const quiet = timelineRenders.quiet; //: the reader stays where they are (timeline-scrubber.js's `notes` subscriber)
   timelineRenders.quiet = false;
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
-  //: Which of these entries are maps, awaited alongside the timeline rather
-  //: than before it, because neither needs the other's answer.
   const feed = $("timeline-feed");
   if (!quiet && !feed.closest(".hidden")) showSkeletons(feed, 5);
+  const arrival = pageArrives.over(feed);
+  if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
+  //: Which entries are maps is asked with the timeline, not before it: neither needs the other's answer.
   const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
   //: A newer render started while this one waited (a range chosen after the
   //: tab's own render, L483): its answer is the one painted, this one is not.
@@ -666,7 +667,7 @@ async function renderTimeline() {
     setTimeout(() => {
       //: The strip, the recall row and the row gap's 0.3s ease all move Today.
       drawTimelineScrubber();
-      renderTimelineDayStrip({ fresh: true });
+      if (!arrival) renderTimelineDayStrip({ fresh: true });
       if (!quiet) setTimeout(timelineScrollToToday, 700);
       //: **The two reads nobody is waiting for come after the first screen**
       //: (perf 1031 row 53: seven requests on open, the second page of rows and
@@ -2018,5 +2019,5 @@ function openTimelineTab() {
   const key = timelineRenders.key();
   if (shown && shown.key === key && Date.now() - shown.at < 60_000 && timelineRows.length) return;
   timelineRenders.shown = { key, at: Date.now() };
-  renderTimeline();
+  return renderTimeline();
 }

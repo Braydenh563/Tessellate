@@ -109,7 +109,7 @@ def test_lazily_loaded_lists_show_placeholders_while_they_load():
         ("showSkeletons(grid, 4);\n  //: The list the sub-tab press already asked for", '"/whiteboard/boards"'),  # before the prefetched or fetched list (INBOX 1772)
         ('showSkeletons($("reminder-groups"), 3);', '"/reminders"'),
         ('if (ifUnchanged !== "skip") showSkeletons(grid, 6);', '"/media"'),
-        ("showSkeletons(container, 3);", '"/audit?limit=100&entity_type=skill"'),
+        ('showSkeletons(container, 3, "div", read);', "] = await read;"),
         ("showSkeletons(outline, 4);", "clearSkeletons(outline);"),
     ):
         assert container in code, container

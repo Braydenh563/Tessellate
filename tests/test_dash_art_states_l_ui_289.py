@@ -38,7 +38,7 @@ def test_a_new_notebook_gets_the_empty_state_with_one_action():
 def test_the_error_state_offers_retry_and_drops_the_controls():
     art = frontend_text("dash-art.js")
     failed = art[art.index("function artFailed(") :][:900]
-    assert "Retry" in failed and "renderArtWidget(body)" in failed
+    assert "Try again" in failed and "renderArtWidget(body)" in failed
     assert ".art-foot" in failed and ".art-legend" in failed, "the line, the buttons and the key go with the sky"
 
 
