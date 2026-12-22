@@ -734,9 +734,8 @@ MORE_TOPICS: list[dict] = [
             "first note. Remove the sample notes moves them all to the bin, where "
             "Restore brings one back, and takes away the categories they made. The steps leave once all three are done and "
             "the sample notes are gone. Mark all as done ticks every step and puts the card away; Hide first steps "
-            "hides the card and the dock's First steps button. Settings, Help (Show first steps), Customise, the hide notice's Show again or the palette (Ctrl+K, Show first steps) brings them back. "
-            "Until then the dashboard's First steps menu (beside Customise) lists the same three, ticked as "
-            "they are done, with Take the tour and Replay the welcome, and the same checklist "
+            "hides the card. Settings, Help (Show first steps), Customise, the hide notice's Show again or the palette (Ctrl+K, Show first steps) brings them back. "
+            "The card's menu also has Take the tour, and the same checklist "
             "is the first row of the notifications bell until all three are done."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},

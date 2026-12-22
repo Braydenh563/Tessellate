@@ -1532,8 +1532,8 @@ header#top-bar select,
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  /* Rhythm only: the gutter belongs to .tab-page. See .dash-stats above. */
-  margin: var(--space-6) 0 var(--space-6);
+  /* Rhythm only: the gutter belongs to .tab-page. */
+  margin: 0 0 var(--space-6);
 }
 
 .launch-group {

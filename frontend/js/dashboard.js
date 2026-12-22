@@ -524,7 +524,7 @@ async function renderDashSubmessage() {
   const bits = [];
   if (space) bits.push(["space", space]);
   const n = stats && noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
-  if (n === 0 && !space) bits.push(["first", "Write your first note."]);
+  if (n === 0 && !space) bits.push(["first", "Write your first note"]);
   else if (composed) bits.push(["notes", composed]);
   else if (stats && !space) bits.push(["notes", `You have ${nounCount(n, "note")}`]);
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
@@ -554,7 +554,7 @@ async function renderDashSubmessage() {
       const bit = document.createElement("span");
       bit.className = "dash-sub-bit";
       bit.dataset.bit = kind;
-      bit.textContent = (i ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
+      bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
       if (whole) bit.title = whole;
       //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
@@ -881,7 +881,9 @@ function sizeDashWidgets(plan = sizeDashWidgets.read()) {
       let col = pinOf(i);
       if (col < 0) for (let c = (col = 0) + 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
       columnOf.set(card.dataset.widget, col);
-      load.fill(loadAt(col) + 1, col, col + spans[i]);
+      //: A wide card weighs two: counted as one, the constellation (455px) shared its columns out as if it were as
+      //: short as the Digest beside it, and the fourth card went under it, below the fold, with two columns empty.
+      load.fill(loadAt(col) + spans[i], col, col + spans[i]);
     });
   }
   placed.set(shape, columnOf);
@@ -1578,10 +1580,10 @@ function dashCustomiseItems() {
     run: () => $("dash-edit").click(),
   });
   //: The way back from Get started's Hide or Mark all as done (INBOX 1301 D3).
-  if (prefs.get("getStartedHidden", null) === "1" || prefs.get("getStartedDone", null) === "1") {
+  if (["getStartedHidden", "getStartedDone", "firstStepsHidden"].some((key) => prefs.get(key, null) === "1")) {
     items.push({
       label: "ph:list-checks Show first steps",
-      title: "Show the first steps card", description: "The first steps card and button, as they were",
+      title: "Show the first steps card", description: "The first steps card, as it was",
       group: "page",
       run: () => lazyScript("/js/first-run.js").then(() => getStartedShow()),
     });
@@ -1777,13 +1779,9 @@ function renderFeatures(query) {
 function renderFirstStepsLazy() {
   const host = $("dash-first-steps");
   if (!host || !entriesEverLoaded) return;
-  //: Hide Get started (INBOX 1301 D3) puts the menu away too: nothing to load.
-  if (prefs.get("getStartedHidden", null) === "1") return void host.replaceChildren();
-  const skip = dashEditMode || (allEntries.length && prefs.get("firstStepsHidden", null) === "1");
-  //: The Get started menu beside Customise is drawn whether or not the card is.
-  dashLine.steps = lazyScript("/js/first-run.js")
-    .then((ok) => ok && renderFirstSteps(host, skip))
-    .then(() => dashLine.menu);
+  //: Hidden (INBOX 1301 D3), finished, or a layout being edited: nothing to load.
+  if (prefs.get("getStartedHidden", null) === "1" || dashEditMode || (allEntries.length && prefs.get("firstStepsHidden", null) === "1")) return void host.replaceChildren();
+  dashLine.steps = lazyScript("/js/first-run.js").then((ok) => ok && renderFirstSteps(host));
 }
 
 //: A widget that throws, or never draws, says so and offers Retry (INBOX

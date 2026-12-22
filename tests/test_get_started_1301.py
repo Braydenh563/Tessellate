@@ -49,7 +49,7 @@ def test_the_card_is_one_head_row_over_the_steps():
 
 def test_every_tile_has_one_height_so_a_tick_moves_nothing():
     steps = CSS05[CSS05.index(".start-steps {") :].split("}")[0]
-    assert "grid-auto-rows: minmax(3.75rem, auto);" in steps
+    assert "grid-auto-rows: minmax(4.5rem, auto);" in steps
     form = LAZY[LAZY.index(".start-step-form input {") :].split("}")[0]
     assert "margin: 0;" in form, "the field's own bottom margin was the extra 10px"
     assert ".dash-getting-started" not in CSS05, "the centred 2rem panel is gone"
@@ -62,12 +62,10 @@ def test_the_fold_is_remembered_and_turns_the_caret():
     assert ".first-steps.is-folded .first-steps-fold .ph {\n  transform: rotate(-90deg);" in LAZY
 
 
-def test_hide_and_mark_all_done_are_in_both_menus():
+def test_hide_and_mark_all_done_are_in_the_cards_menu():
     card_menu = _body(FIRST, "function firstStepsMenuItems(")
-    dock_menu = _body(FIRST, "function getStartedItems(")
-    for menu in (card_menu, dock_menu):
-        assert "Mark all as done" in menu and "getStartedMarkDone" in menu
-        assert "Hide first steps" in menu and "getStartedHide" in menu
+    assert "Mark all as done" in card_menu and "getStartedMarkDone" in card_menu
+    assert "Hide first steps" in card_menu and "getStartedHide" in card_menu
 
 
 def test_the_choices_persist_and_are_honoured_everywhere():
@@ -79,7 +77,6 @@ def test_the_choices_persist_and_are_honoured_everywhere():
     #: wrapper) into `firstStepsRead`; the "marked done" check lives in the read.
     state = _body(FIRST, "async function firstStepsRead(")
     assert 'prefs.get("getStartedDone", "") === "1"' in state
-    assert 'prefs.get("getStartedHidden", "") === "1"' in _body(FIRST, "async function renderGetStarted(")
     assert 'prefs.get("getStartedHidden", "") === "1"' in _body(FIRST, "async function firstStepsBellRow(")
     lazy = _body(DASH, "function renderFirstStepsLazy(")
     assert lazy.index('"getStartedHidden"') < lazy.index('lazyScript("/js/first-run.js")'), "hidden: nothing to load"

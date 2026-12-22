@@ -17,6 +17,8 @@ refreshAiGreeting.paintFact = function () {
   if (!el) return;
   el.textContent = prefs.json("greetingCache", null)?.fact || "";
   el.hidden = !el.textContent;
+  //: The counts under it then leave out "one due today" (01-forms-settings.css).
+  el.dataset.about = /\b(?:over)?due\b/i.test(el.textContent) ? "due" : "";
 };
 
 //: The empty notebook's line is the action: it opens a new note with the capture field focused (L-chat-957).

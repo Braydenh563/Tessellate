@@ -336,6 +336,23 @@
     holder.className = "art-holder";
     body.appendChild(holder);
 
+    // A colour key so each cluster is identifiable, matching the hue the
+    // canvas paints each category with.
+    //: From the counts in hand, in the same pass (L-ui-modernisation-408): a second ask came back as a second
+    //: request when the counts took over 2 s, and the card grew 394 to 413px under columns already placed.
+    const legend = document.createElement("div");
+    legend.className = "art-legend";
+    for (const cat of (stats.categories || []).slice(0, 8)) {
+      const item = document.createElement("span");
+      item.className = "art-legend-item";
+      const dot = document.createElement("span");
+      dot.className = "art-legend-dot";
+      dot.style.background = categoryDotColour(cat.name);
+      item.append(dot, document.createTextNode(`${cat.name} · ${cat.count}`));
+      legend.appendChild(item);
+    }
+    body.appendChild(legend);
+
     // Say what the picture actually means, until now it was pretty but
     // unlabelled (user asked what the nodes represent).
     const caption = document.createElement("p");
@@ -362,23 +379,6 @@
       })
     );
     body.appendChild(controls);
-
-    // A colour key so each cluster is identifiable, matching the hue the
-    // canvas paints each category with.
-    //: From the counts in hand, in the same pass (L-ui-modernisation-408): a second ask came back as a second
-    //: request when the counts took over 2 s, and the card grew 394 to 413px under columns already placed.
-    const legend = document.createElement("div");
-    legend.className = "art-legend";
-    for (const cat of (stats.categories || []).slice(0, 8)) {
-      const item = document.createElement("span");
-      item.className = "art-legend-item";
-      const dot = document.createElement("span");
-      dot.className = "art-legend-dot";
-      dot.style.background = categoryDotColour(cat.name);
-      item.append(dot, document.createTextNode(`${cat.name} · ${cat.count}`));
-      legend.appendChild(item);
-    }
-    body.appendChild(legend);
 
     return startArt(holder);
   }
