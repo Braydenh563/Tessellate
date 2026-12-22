@@ -40,6 +40,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Ask your statistics: a person is counted in every note that mentions them, by that name or not, as the page counts them; the next questions offered read as English.
 - Statistics ask box: "seeds or lisbon", "seeds than lisbon" and "tell me about June" are read; "about seeds" is the tag where no note says the word.
 - Statistics: "how many notes have a tag" counts them, and open tasks include a document's boxes and a goal's steps, as Chat's list does.
+- Statistics ask box and Chat: "how many notes have photos" (or files, reminders, open tasks) counts those notes; days between two dates and "which do you mean" are no longer taken for counts.
 - Chat: a draft or a blank note is in none of its counts, as everywhere else.
 - Statistics: your own dates end today, so "1 june" typed there is the last one, and dates given the wrong way round are put right.
 - Statistics: on the Dashboard's own menu and in the phone's More; Back returns to the place on the page you left.

@@ -87,6 +87,7 @@ class Book:
         self._lists: dict[str, list[Item]] = {}
         self._words: dict[str, tuple[frozenset[int], str, bool]] = {}
         self.facts: dict[int, NoteFacts] = {}
+        self.drawn_in: set[int] = set()  # the notes with a picture in their text
         self._notes(session)
         for load in (_links, _names, _revisions, _reminders, _goals, _documents, _tasks, _boards, _files, _chats):
             load(self, session)
@@ -102,6 +103,8 @@ class Book:
             at = self.local(made)
             self.facts[ident] = NoteFacts(categories.get(category, UNCATEGORISED), tuple(dict.fromkeys(_tags_of(raw))))
             notes.append(Item("note", ident, at, ident, composer_frame.note_words(content)))
+            if _PICTURE.search(content or ""):
+                self.drawn_in.add(ident)
             for mark, text in _boxes(content):
                 (open_boxes if mark == " " else ticked).append(Item("note", ident, at, ident, title=text))
         self._lists.update(notes=notes, tasks_open=open_boxes, tasks_done=ticked)
@@ -148,6 +151,9 @@ class Book:
             capital = min(forms) if forms and not any(form.islower() for form in forms) else name if not forms else ""
             found = self._words[word.lower()] = (frozenset(held.keys() | called), capital, bool(called - held.keys()))
         return found
+
+
+_PICTURE = re.compile(r"!\[[^\]\n]*\]\([^)\s]")
 
 
 def _boxes(content: str | None) -> list[tuple[str, str]]:
@@ -343,6 +349,15 @@ def _promises(book: Book, session: Session, state: str) -> list[Item]:
     return out
 
 
+#: The notes that hold something, by the list it is in: "how many notes have photos" is of the notes, not of the photos.
+HOLDING = {"notes_pictures": "a picture", "notes_files": "a file", "notes_reminders": "a reminder", "notes_tasks": "an open task"}
+
+
+def _holding(book: Book, key: str) -> list[Item]:
+    held = {item.note for item in book.all({"notes_tasks": "tasks_open"}.get(key, key.removeprefix("notes_")))} | (book.drawn_in if key == "notes_pictures" else set())
+    return [item for item in book.all("notes") if item.id in held]
+
+
 # --- what is counted ------------------------------------------------------------
 
 
@@ -373,6 +388,10 @@ _THINGS = (
     Thing("notes", "note", "notes", "You wrote {n}{in}", "You have {n}{in}", "wrote a note", noted=True),
     Thing("words", "word", "words", "You wrote {n}{in}", "Your notes{in} hold {n}", "wrote a note", "words", **_NOTES),
     Thing("days", "day", "days", "You wrote on {n}{in}", "You have written on {n}{in}", "wrote a note", **_NOTES),
+    *(
+        Thing(key, f"note with {one}", f"notes with {one}", "You wrote {n}{in}", "You have {n}{in}", f"wrote a note with {one}", noted=True, load=lambda b, s, key=key: _holding(b, key))  # noqa: ARG005
+        for key, one in HOLDING.items()
+    ),
     Thing("edited", "note", "notes", "You edited {n}{in}", "You have edited {n}{in}", "edited a note", noted=True),
     Thing("words_added", "word", "words", "You added {n} to older notes{in}", "You have added {n} to older notes{in}", "added words to an older note", "words", noted=True),
     Thing("links", "link", "links", "You made {n} between your notes{in}", "You have {n} between your notes{in}", "linked two notes", noted=True),

@@ -320,6 +320,7 @@ def _length_by(ask: Ask, desk: Desk) -> Counted:
 
 #: A share of a thing that is itself part of another.
 _WHOLE = {
+    **dict.fromkeys(stats_book.HOLDING, "notes"),
     "unlinked": "notes", "linked": "notes", "untagged": "notes", "tagged": "notes", "edited": "notes", "reminders_late": "reminders_done", "reminders_on_time": "reminders_done",
     "reminders_done": "reminders", "reminders_overdue": "reminders_open", "reminders_open": "reminders", "goals_done": "goals", "goals_open": "goals",
     "promises_kept": "promises", "promises_open": "promises",
@@ -354,7 +355,7 @@ def _kept_said(kept: str, narrow: Narrow) -> str:
 def _part_said(key: str, whole_key: str) -> str:
     if whole_key == "reminders_done":
         return f" were {_state_said(key).removeprefix('done ')}"
-    own = {"unlinked": "have no link", "untagged": "have no tag", "tagged": "have a tag", "linked": "have a link", "edited": "were edited"}
+    own = {**{held: f"have {one}" for held, one in stats_book.HOLDING.items()}, "unlinked": "have no link", "untagged": "have no tag", "tagged": "have a tag", "linked": "have a link", "edited": "were edited"}
     return f" {own.get(key) or f'are {_state_said(key)}'}"
 
 
@@ -543,15 +544,20 @@ def _next(ask: Ask, desk: Desk, said: Counted) -> list[Ask]:
     back = stats_period.unit_before(ask.period) if ask.period else None
     if ask.op not in ("count", "why", "summary"):
         fits.append(plain)
-    if ask.op == "count" and back:
+    if ask.op == "count" and back and "between" not in desk.when(back):
         fits.append(replace(plain, op="compare", periods=(ask.period, back)))
-    split = {"category": THINGS[key].noted and not ask.narrows[0].category, "month": not ask.period or ask.period.grain in ("year", "")}
+    split = {"category": THINGS[key].noted and not ask.narrows[0].category, "month": _months(ask.period)}
     fits += [replace(plain, op="group", by=by) for by, fit in split.items() if fit and by not in (ask.by, ask.per)]
     if ask.by != "weekday":
         fits.append(replace(plain, op="end", by="weekday"))
     if key == "notes":
         fits += [replace(plain, things=("words",)), replace(plain, op="longest")]
     return [one for one in fits if one != ask and _worth(one, desk)][:3]
+
+
+def _months(period: Period | None) -> bool:
+    """Whether there are months in it to count by."""
+    return not period or not period.first or not period.last or (period.last - period.first).days > 62
 
 
 def _worth(ask: Ask, desk: Desk) -> bool:
@@ -563,7 +569,7 @@ def _as_kept(narrow: Narrow, book: Book, session: Session) -> Narrow:
     """The word as the notes write it; a tag where notes wear it and none says it ("notes about seeds")."""
     if not narrow.word:
         return narrow
-    worn = "" if narrow.tag or book.saying(narrow.word, session) else next((tag for one in book.facts.values() for tag in one.tags if tag.lower() == narrow.word.lower()), "")
+    worn = "" if narrow.tag or book.saying(narrow.word, session) else next((tag for one in book.facts.values() for tag in one.tags if tag.lower().removesuffix("s") == narrow.word.lower().removesuffix("s")), "")
     return replace(narrow, word="", tag=worn) if worn else replace(narrow, word=book.written(narrow.word, session))
 
 
@@ -615,6 +621,8 @@ def _for_the_notes(ask: Ask, asked: str, said: Counted | None) -> bool:
         #: "Compare my notes on Lisbon and Porto" is of the notes; which is there more of, or June against July, is a count.
         counted = found and (found["more"] or found["fewer"] or len(ask.periods) > 1)
         return not (counted and (stats_words.THING.search(low) or stats_words.WRITING.search(low)))
+    if ask.since:  # "how many days since the meeting with Priya": the day a note tells of, not the day of the note
+        return not (stats_words.THING.search(low) or stats_words.WRITING.search(low) or re.search(r"\b(?:since|did) i\b", low))
     return ask.by in ("person", "place") and not (said and said.value)
 
 

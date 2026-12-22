@@ -30,6 +30,8 @@ LONG = (
     (lazy_compile(r"^about how (many|much)\b"), r"how \1"),
     (lazy_compile(r"%"), " percent "),
     (lazy_compile(r"\bwhat did i (write|make|add|edit|change|draw) (?:last|most recently)\b(?! \w)"), r"when did i last \1"),
+    #: "How many reminders do I have this week" is of the days they fall on.
+    (lazy_compile(r"\bhow many reminders (?:(?:do i (?:still )?have|have i got|are there) (?:for |on |in )?(?=today|tomorrow|(?:this|next|the next)\b|\w+day\b)|(?=today|tomorrow|(?:this|next) (?:week|month)))"), "how many reminders are due "),
     #: "Notes that have a tag" is of no tag's name, so it is one phrase before a name is looked for after "tag".
     (lazy_compile(r"\btagged notes?\b|\bnotes? (?:do i have )?(?:(?:that|which) )?(?:have|has|with|are|is) (?:a |any |some )?(?:tags?|tagged)(?=[?.!]*$| (?:in|on|this|last|today|yesterday|since|from|during|before|after|over|by|per|at all|do i|did i|have i)\b)"), "notes wearing tags"),
     #: "Finished late this month" is not the end of this month.
@@ -42,7 +44,12 @@ DAY_PARTS = {part: tuple(range(first // 60, last // 60 + 1)) for part, (first, l
 #: The things, each by the ways it is named; the first that matches at a place wins, so the longer ones lead.
 _NO = r"(?:(?:that |which )?(?:have|has|with|without|are|is|do not have|does not have)? ?(?:no|not|without|any)(?: any| a)? )"
 _ARE = r"notes? (?:(?:that|which) )?(?:are|is) "
+_HOLD = r"notes? (?:(?:that|which) )?(?:with|have|has|contain(?:s|ing)?|hold(?:s|ing)?|name|mention) (?:(?:a|an|any|some) )?"
 THINGS = (
+    ("notes_pictures", rf"{_HOLD}(?:pictures?|photos?|images?)"),
+    ("notes_files", rf"{_HOLD}(?:files?|attachments?)"),
+    ("notes_reminders", rf"{_HOLD}reminders?"),
+    ("notes_tasks", rf"{_HOLD}(?:open )?(?:tasks?|to-?dos?|check ?boxes)"),
     ("unlinked", rf"notes? {_NO}(?:links?|linked)(?: to anything(?: else)?)?|(?:unlinked|orphan(?:ed)?|unconnected|isolated|loose) notes?|{_ARE}(?:unlinked|orphan(?:ed|s)?|unconnected|isolated)|orphans?|unlinked"),
     ("untagged", rf"notes? {_NO}(?:tags?|tagged)|{_ARE}untagged|untagged(?: notes?)?"),
     ("tagged", r"notes? wearing tags"),
@@ -71,6 +78,9 @@ THINGS = (
     ("chats", r"chats?|conversations?"),
 )
 THING = lazy_compile(r"\b(?:" + "|".join(f"(?P<{key}>{said})" for key, said in THINGS) + r")\b")
+
+#: "Notes with no pictures", which no list holds.
+NOTES_WITHOUT = lazy_compile(rf"\bnotes? {_NO.replace('|any)', ')')}(?:pictures?|photos?|images?|files?|attachments?|reminders?|tasks?|to-?dos?|check ?boxes)\b")
 
 #: What was done with a thing. A verb a thing has no entry for is a question about something else.
 MAKE = r"write|writes|wrote|written|writing|make|makes|made|making|create[ds]?|creating|add|adds|added|adding|take|took|taken|taking|start(?:ed)?|begin|began|begun|save[ds]?|jot(?:ted)?|log(?:ged)?|have|has|had|got|own|keep|hold|holds|contain|set"
@@ -139,7 +149,7 @@ END_OF = lazy_compile(rf"\s*(?:\d+ )?(?:{UNIT})\b")
 
 LONGEST = lazy_compile(r"\b(longest|shortest|biggest|most linked|best linked|most connected) (?=notes?\b|entry\b)")
 LAST = lazy_compile(
-    r"\b(?:(?P<since>how long (?:is it (?:since )?|has it been (?:since )?|ago (?:did )?|since )|(?:how many )?days since )(?:i |my )?(?:have |did )?(?:last )?"
+    r"\b(?:(?P<since>how long (?:is it (?:since )?|has it been (?:since )?|ago (?:did )?|since )|(?:how many )?days (?:(?:has it been |is it )?since |ago (?:did )?))(?:i |my )?(?:have |did )?(?:last )?"
     r"|when did i last |when (?:was|is) the (?:last|latest|most recent) time (?:that )?i |(?:the )?last time (?:that )?i )(?!(?:is|are|was|were)\b)"
 )
 #: "when did I start": the first note, asked with no verb of writing in it.
@@ -147,7 +157,7 @@ START = lazy_compile(r"^when did i (?:first )?(?:start|begin)(?: (?:writing|usin
 FIRST = lazy_compile(r"\b(?:when did i first |when was the first time (?:that )?i |(?:the )?first time (?:that )?i )")
 NEXT = lazy_compile(r"\b(?:when|what) (?:is|are) (?:my |the )?next reminders?(?: due)?\b")
 STREAK = lazy_compile(r"\b(?:writing )?streaks?\b|\bdays? (?:in a row|running|straight|on end)\b|\bconsecutive days?\b")
-AVERAGE = lazy_compile(r"\b(?:on average|average|avg|mean|typical(?:ly)?|how often|how frequently)\b")
+AVERAGE = lazy_compile(r"\b(?:on average|average|avg|mean(?= (?:number|words?|length|notes?)\b)|typical(?:ly)?|how often|how frequently)\b")
 PER_NOTE = lazy_compile(r"\bwords? a note\b|\b(?:words? )?(?:per|each|every|in (?:each|a|an average|every)) note\b|\bnote length\b|\blength of (?:my |a |the )?notes?\b|\bhow long (?:are|is|were) (?:my |a |the )?notes?\b|\bnotes? length\b")
 SHARE = lazy_compile(r"\b(?:what |which )?(?:share|per ?cent(?:age)?|proportion|fraction|ratio)(?: of)?\b|\bhow much of\b")
 SUMMARY = lazy_compile(
@@ -177,7 +187,10 @@ HOW_MANY = lazy_compile(r"\b(?:how many|number of|count(?: of)?|total(?: number(
 AMOUNT = lazy_compile(r"\bhow (?:much|far|long|old|fast|heavy|tall|high|deep|late)\b|\bamount\b|\btotal\b|\bsum\b|\baltogether\b")
 WRITING = lazy_compile(r"\b(?:writ(?:e|es|ing|ten)|wrote|jot(?:ted)?|typed?|not(?:e|ed|ing) down)\b")
 #: "How many days until Christmas": the calendar's, not the notebook's.
-UNTIL = lazy_compile(r"\bhow (?:many (?:days?|weeks?|months?|years?|hours?|sleeps)|long|much time)(?: (?:is it|are there|are left|left|to go|do i have))? ?(?:until|till|til|to|before)\b")
+UNTIL = lazy_compile(r"\bhow (?:many (?:more )?(?:days?|weeks?|months?|years?|hours?|sleeps)|long|much time)(?: (?:is it|are there|are left|left|to go|do i have))? ?(?:until|till|til|to|before)\b"
+    r"|\bhow many (?:days?|weeks?|months?|years?) (?:ago|between|from|apart)\b(?!.*\b(?:writ|wrote|note))")
+#: "What is the best note about Lisbon": a judgement of what the notes say.
+OPINION = lazy_compile(r"\b(?:best|worst|greatest|nicest) (?:notes?|entry|entries|ideas?)\b")
 #: "How often do I go to the gym": a habit the notes tell of, dated by what they say, not by how many there are.
 HABIT = lazy_compile(r"^how (?:often|frequently) (?:do|did|have|am) i\b(?!.*\b(?:writ|wrote|jot|not(?:e|ing)\b|add|made?\b|mak|creat|tag|link|fil|finish|complet|tick|mention|us(?:e|ing)\b|open|captur|record))")
 #: Asked of the world and not of the notebook, where nothing counted is named after it.

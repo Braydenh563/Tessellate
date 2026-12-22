@@ -260,6 +260,12 @@ ASKED = [
     _q("how many tagged notes did I write in June", _c(*JUNE, keep=lambda n: n.tags)),
     _q("how many notes are unlinked", len(nb.NOTES) - len({i for a, b, _ in nb.LINKS for i in (a, b)})),
     _q("how many days since 1 October", refuse=True),
+    _q("how many notes have photos", len({note for _, note, _ in nb.PICTURES})),
+    _q("how many notes with no pictures", refuse=True),
+    _q("which do you mean", refuse=True),
+    _q("what is the best note about Lisbon", refuse=True),
+    _q("how many days between 1 November and 25 December", refuse=True),
+    _q("how many reminders do I have this week", sum(not r.done and "2026-10-12" <= r.due.date().isoformat() <= "2026-10-18" for r in nb.REMINDERS)),
     _q("top words", refuse=True),
     _q("which words do I use most", refuse=True),
 ]

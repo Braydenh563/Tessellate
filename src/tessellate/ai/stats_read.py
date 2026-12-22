@@ -134,7 +134,7 @@ class _Reader:
         return True
 
     def ask(self) -> Ask | Miss | None:
-        if w.UNTIL.search(self.text) or w.HABIT.match(self.text) or w.DOINGS.search(self.text) and "how m" not in self.text and not self._a_stretch_told():
+        if w.UNTIL.search(self.text) or w.OPINION.search(self.text) or w.HABIT.match(self.text) or w.DOINGS.search(self.text) and "how m" not in self.text and not self._a_stretch_told():
             return None
         self._opening()
         if self._whole():
@@ -509,6 +509,8 @@ class _Reader:
     # --- what is counted, and what was done with it ---
 
     def _things(self) -> None:
+        if without := w.NOTES_WITHOUT.search(self.text):
+            raise _Refused("words", without[0])
         older = self.take(w.OLD_NOTES) if re.search(r"\bwords?\b", self.text) else None
         found = list(dict.fromkeys(match.lastgroup for match in w.THING.finditer(self.text)))
         if len(found) > 1 and "notes" in found and w.HOLDING.search(self.text):
