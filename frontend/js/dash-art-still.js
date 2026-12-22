@@ -60,10 +60,8 @@
         size(w, h);
         holder.appendChild(canvas);
       },
-      resizeCanvas(w, h) {
-        size(w, h);
-        p.draw?.();
-      },
+      //: Empties the picture; whoever asked arranges the sky for the new size and paints it.
+      resizeCanvas: (w, h) => size(w, h),
       saveCanvas(name, ext, from = canvas) {
         from.toBlob((blob) => {
           const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${name}.${ext}` });
