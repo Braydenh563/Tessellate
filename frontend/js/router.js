@@ -165,6 +165,7 @@
   //: it: the boot's own first visit (the Dashboard) replaces the address, and
   //: the view that was asked for is opened after the unlock.
   const routerBootHash = location.hash;
+  tabHistory.fresh = !routerBootHash; //: opened with no address: Home adapts (dash-home.js) may pick the tab
   //: True while this file is opening an entry: the visits that opening makes
   //: are the same view, so they replace rather than push.
   let routerReplacing = false;

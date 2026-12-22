@@ -92,6 +92,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Contacts: a detail or field row just added keeps one row of room inside the dialog's scroll area (0.4px before, 37px after at 1280x600).
 - Chat: a due answer links each reminder to its note, cites it and offers Open the note (0 links, 0 cites before, 1 and 1 after).
 - Agent popup: the agent glyph is drawn once, in the title (3 before: chip, title, input row).
+- Home adapts: widgets you open often move up and the tab you press most opens first; a moved widget stays put; Settings, Adapt to me lists, removes and resets it, and the switch stops it (L-general-2323).
 - Adapt to me: four learned stores (suggestion pacing, capture defaults, home order, answer defaults and reminder times) with list, edit, remove and reset, a global off switch, and no private-note input (`ai/adapt_*.py`); not yet wired to routes or UI (L-general-2321..2323, L-chat-2238).
 - Documents: the phone findings chip keeps a 44px touch width; Edit and Read are named; the slash menu no longer lists two rows called Quote or Columns; a focused suggestion shows its whole reason (L-documents-2124).
 - Documents: the image-bundle export is offered for markdown only and the slide deck is not offered for plain text or CSV, instead of a row that always failed (L-documents-2128).

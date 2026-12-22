@@ -789,6 +789,8 @@ class DashboardLayout(BaseModel):
     # because an empty `wide` reads as "never chosen" and brings the default
     # wide widgets back: the heatmap's Narrow, the only default, undid itself.
     narrow: list[str] = Field(default_factory=list, max_length=DASHBOARD_LAYOUT_MAX)
+    # Widgets the person moved: use never reorders these (L-general-2323).
+    locked: list[str] = Field(default_factory=list, max_length=DASHBOARD_LAYOUT_MAX)
     # Older layouts stored the same thing as {"stats": "wide"}. Kept so a
     # layout saved before the switch still loads; the frontend folds it into
     # `wide` and writes the list form back on the next save.

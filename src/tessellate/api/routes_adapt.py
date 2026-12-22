@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import importlib
+from datetime import datetime
+from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt, adapt_answers_use, adapt_feeds
-from tessellate.core.deps import get_session
+from tessellate.ai import adapt, adapt_answers_use, adapt_feeds, adapt_home
+from tessellate.core.deps import get_config, get_session
 
 # The route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle.
 adapt_sources = importlib.import_module("tessellate.ai.adapt_sources")
@@ -33,6 +35,14 @@ class StepBody(BaseModel):
 
 class SwitchBody(BaseModel):
     on: bool
+
+
+def _now() -> datetime:
+    return datetime.now()
+
+
+def _data_dir() -> Path:
+    return Path(get_config().data_dir)
 
 
 def _run(session: Session, call):  # noqa: ANN001, ANN202
@@ -82,6 +92,23 @@ def capture_guess(session: Session = Depends(get_session)) -> list[dict]:
 def capture_removed(body: RemovedBody) -> dict:
     """A guessed chip taken off: it is guessed less. `undo` puts it back."""
     return {"undo": adapt.keep_undo(adapt_sources.capture_removed(body.id))}
+
+
+# Home adapts (L-general-2323): what use suggests; a GET, so asking writes nothing.
+@router.get("/home/view")
+def home_view(
+    widgets: str = Query(default="", max_length=4000),
+    tabs: str = Query(default="", max_length=600),
+    locked: str = Query(default="", max_length=4000),
+) -> dict:
+    names = [n for n in widgets.split(",") if n]
+    if adapt.ignoring():
+        return {"order": names, "tab": None}
+    data_dir, now = _data_dir(), _now()
+    return {
+        "order": adapt_home.widget_order(data_dir, names, now, locked.split(",")),
+        "tab": adapt_home.default_tab(data_dir, now, tabs.split(","), None),
+    }
 
 
 @router.patch("/{source}/{item}")

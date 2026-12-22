@@ -6,10 +6,19 @@ here; Settings reads them back. Behind the sign-in like every other route.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
+from tessellate.ai import adapt, adapt_home
 from tessellate.core import deps, usage
+
+
+
+def _now() -> datetime:
+    return datetime.now()
+
 
 router = APIRouter(prefix="/usage", tags=["usage"])
 #: Quick capture from anywhere (H9): the command this install's own
@@ -29,7 +38,10 @@ class KnownIn(BaseModel):
 
 @router.post("")
 def count(body: UsageIn) -> dict:
-    return {"counted": usage.record(deps.get_config().data_dir, body.features)}
+    data_dir = deps.get_config().data_dir
+    if adapt.on():
+        adapt_home.record_features(data_dir, body.features, _now())
+    return {"counted": usage.record(data_dir, body.features)}
 
 
 @router.post("/summary")

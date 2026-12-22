@@ -9,13 +9,16 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from tessellate.ai import adapt
 from tessellate.ai import adapt_store as store
 
 NAME = "home"
+#: Decayed opens before use moves anything: once or twice is not a habit.
+HABIT = 3
 
 
 def _data(data_dir: Path) -> dict:
-    return store.read(data_dir, NAME, {"uses": [], "locked": {}})
+    return store.read(data_dir, NAME, {"uses": []})
 
 
 def record_use(data_dir: Path, kind: str, name: str, now: datetime) -> bool:
@@ -37,97 +40,134 @@ def _scores(data: dict, kind: str, now: datetime) -> dict[str, float]:
     return out
 
 
-def widget_order(data_dir: Path, current: list[str], now: datetime) -> list[str]:
-    """`current` reordered by use; locked widgets keep their index, ties keep `current` order."""
+def widget_order(data_dir: Path, current: list[str], now: datetime, locked: list[str] | None = None) -> list[str]:
+    """`current` reordered by use; a `locked` widget keeps its place, ties keep `current` order."""
     if not store.is_on(data_dir):
         return list(current)
-    data = _data(data_dir)
-    scores = _scores(data, "widget", now)
-    locked = {n: i for n, i in data["locked"].items() if n in current}
-    free = sorted(
-        (n for n in current if n not in locked),
-        key=lambda n: (-scores.get(n, 0.0), current.index(n)),
-    )
-    out: list[str | None] = [None] * len(current)
-    for name, idx in sorted(locked.items(), key=lambda p: p[1]):
-        out[min(idx, len(out) - 1)] = out[min(idx, len(out) - 1)] or name
-    placed = {n for n in out if n}
-    it = iter(n for n in free + [n for n in locked if n not in placed])
-    return [n or next(it) for n in out]
+    scores = {n: s for n, s in _scores(_data(data_dir), "widget", now).items() if s >= HABIT - 0.01}
+    held = {n: i for i, n in enumerate(current) if n in set(locked or [])}
+    free = sorted((n for n in current if n not in held), key=lambda n: (-scores.get(n, 0.0), current.index(n)))
+    return _hold(free, held, len(current))
 
 
-def default_tab(data_dir: Path, now: datetime, tabs: list[str], fallback: str) -> str:
+def _hold(free: list[str], locked: dict[str, int], size: int) -> list[str]:
+    """`free` with each locked name put back at its index (two on one index: the next place)."""
+    out = list(free)
+    for name, index in sorted(locked.items(), key=lambda p: (p[1], p[0])):
+        out.insert(min(index, size - 1), name)
+    return out
+
+
+def default_tab(data_dir: Path, now: datetime, tabs: list[str], fallback: str | None) -> str | None:
     """The most-used tab once one has clearly led (3 decayed uses and twice the runner-up)."""
     if not store.is_on(data_dir):
         return fallback
     scores = {k: v for k, v in _scores(_data(data_dir), "tab", now).items() if k in tabs}
     ranked = sorted(scores.values(), reverse=True)
-    if not ranked or ranked[0] < 3 or (len(ranked) > 1 and ranked[0] < 2 * ranked[1]):
+    if not ranked or ranked[0] < HABIT - 0.01 or (len(ranked) > 1 and ranked[0] < 2 * ranked[1]):
         return fallback
     return max(scores, key=scores.get)
 
 
-def lock(data_dir: Path, name: str, index: int) -> None:
-    """The person pinned or moved `name` to `index`: use no longer moves it."""
-    data = _data(data_dir)
-    data["locked"][name] = int(index)
-    store.write(data_dir, NAME, data)
+def list_items(data_dir: Path, now: datetime, locked: list[str] | None = None) -> list[dict]:
+    """What use has taught: the habits, the starting tab and the places held."""
+    data, held = _data(data_dir), list(locked or [])
 
+    def words(name: str) -> str:
+        return name.replace("-", " ").replace("_", " ")
 
-def unlock(data_dir: Path, name: str) -> None:
-    data = _data(data_dir)
-    data["locked"].pop(name, None)
-    store.write(data_dir, NAME, data)
-
-
-def list_items(
-    data_dir: Path, now: datetime, widgets: list[str], tabs: list[str], fallback: str
-) -> list[dict]:
     rows = [
-        {
-            "id": f"widget:{n}",
-            "label": f"Widget {n}",
-            "value": i,
-            "why": "Placed by how often you open it.",
-        }
-        for i, n in enumerate(widget_order(data_dir, widgets, now))
+        {"id": f"widget:{n}", "text": f"Home shows the {words(n)} widget earlier", "why": "You use it often."}
+        for n, s in sorted(_scores(data, "widget", now).items(), key=lambda p: (-p[1], p[0]))
+        if s >= HABIT - 0.01 and n not in held
     ]
-    tab = default_tab(data_dir, now, tabs, fallback)
-    rows.append(
-        {"id": "tab", "label": "Default tab", "value": tab, "why": "The tab you open most."}
+    tab = default_tab(data_dir, now, sorted(_scores(data, "tab", now)), None)
+    if tab and tab != "dashboard":
+        rows.append({"id": "tab", "text": f"Opens on {words(tab).capitalize()}", "why": "The tab you open most."})
+    rows.extend(
+        {"id": f"lock:{n}", "text": f"The {words(n)} widget stays where it is", "why": "You moved it."} for n in sorted(held)
     )
-    for n, i in _data(data_dir)["locked"].items():
-        rows.append(
-            {
-                "id": f"lock:{n}",
-                "label": f"{n} stays put",
-                "value": i,
-                "why": "You moved or pinned it.",
-            }
-        )
     return rows
 
 
-def edit(data_dir: Path, item_id: str, value: str | int) -> None:
-    """Edit a row: a widget's place (locks it) or the default tab (pins it with a lasting count)."""
-    kind, _, name = item_id.partition(":")
-    if kind in ("widget", "lock"):
-        lock(data_dir, name, int(value))
-
-
 def remove(data_dir: Path, item_id: str) -> None:
+    """Forget the uses behind a row (`tab`, or `widget:<name>`)."""
     kind, _, name = item_id.partition(":")
     data = _data(data_dir)
-    if kind == "lock":
-        data["locked"].pop(name, None)
-    elif kind == "tab":
+    if kind == "tab":
         data["uses"] = [u for u in data["uses"] if u["kind"] != "tab"]
     else:
-        data["uses"] = [
-            u for u in data["uses"] if not (u["kind"] == "widget" and u["name"] == name)
-        ]
+        data["uses"] = [u for u in data["uses"] if not (u["kind"] == "widget" and u["name"] == name)]
     store.write(data_dir, NAME, data)
+
+
+def edit(data_dir: Path, item_id: str, value: str) -> None:
+    """Nothing here is typed over: a place is changed by moving the card on the page."""
 
 
 def reset(data_dir: Path) -> None:
     store.wipe(data_dir, NAME)
+
+
+def record_features(data_dir: Path, features: list[str], now: datetime) -> None:
+    """The usage ledger's `home:widget:<name>` and `home:tab:<name>` presses (routes_usage)."""
+    for feature in features:
+        parts = feature.split(":")
+        if len(parts) == 3 and parts[0] == "home":
+            record_use(data_dir, parts[1], parts[2], now)
+
+
+def _config():  # noqa: ANN202
+    from tessellate.core import deps
+
+    return deps.get_config()
+
+
+def _dir() -> Path:
+    return Path(_config().data_dir)
+
+
+def _layout() -> dict:
+    return dict(_config().get_preference("dashboard_layout", {}) or {})
+
+
+def _locked() -> list[str]:
+    return list(_layout().get("locked") or [])
+
+
+def _set_locked(names: list[str]) -> None:
+    _config().set_preference("dashboard_layout", {**_layout(), "locked": names})
+
+
+def _list_source(session: object) -> list[dict]:
+    return list_items(_dir(), datetime.now(), _locked())
+
+
+def _remove_source(session: object, item_id: str) -> object:
+    data_dir, before, held = _dir(), _data(_dir()), _locked()
+    kind, _, name = item_id.partition(":")
+    if kind == "lock":
+        _set_locked([n for n in held if n != name])
+        return lambda s: _set_locked(held)
+    remove(data_dir, item_id)
+    return lambda s: store.write(data_dir, NAME, before)
+
+
+def _reset_source(session: object) -> tuple[int, object]:
+    data_dir, before, held = _dir(), _data(_dir()), _locked()
+    count = len(_list_source(session))
+    reset(data_dir)
+    if held:
+        _set_locked([])
+
+    def undo(s: object) -> None:
+        store.write(data_dir, NAME, before)
+        if held:
+            _set_locked(held)
+
+    return count, undo
+
+
+adapt.register(
+    NAME, "Home", why="From what you open.", list=_list_source, remove=_remove_source, reset=_reset_source, order=60
+)
