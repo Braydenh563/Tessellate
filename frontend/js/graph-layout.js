@@ -656,6 +656,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: and a 997px tablet one at the 0.35 floor).
   const floor = radial || whole ? 0 : 0.35;
   const scale = Math.max(floor, Math.min(1, fit));
+  graphZoomFloor(svg, zoomBehavior, scale);
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put

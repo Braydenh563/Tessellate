@@ -601,6 +601,13 @@ function graphFitClear(fit, box, width, height, insets, over, nodes, rad, floor 
 const GRAPH_PART_MIN = 150;
 
 // Zoom/pan so every node fits with a margin (Wave N).
+//: Zoom out stops at half the fitted map (audit a3: at 5%, forty notes were a 40 px knot under their names).
+//: The tab's map only, and its whole: a group's own fit would hold the floor above the rest.
+function graphZoomFloor(svg, zoomBehavior, fitK, shown = Infinity) {
+  if (typeof gcTab === "undefined" || gcTab.svg !== svg || shown < gcTab.nodes.length) return;
+  zoomBehavior.scaleExtent([Math.max(0.05, Math.min(fitK / 2, 1)), zoomBehavior.scaleExtent()[1]]);
+}
+
 function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false) {
   if (!nodes.length) return;
   //: The minimap's box is drawn from where the notes stood at its last paint
@@ -651,6 +658,8 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   const insets = tab ? gcFitInsets(gcTab) : null;
   const over = { left: name, right: name, top: name, bottom: name };
   let fit = graphFitFrame(box, width, height, insets, over);
+  //: Before a touch screen's part fit below, so the whole map stays reachable.
+  graphZoomFloor(svg, zoomBehavior, fit.k, nodes.length);
   const crowd = tab && nodes.length === gcTab.nodes.length && nodes.length > GRAPH_PART_MIN && window.matchMedia?.("(pointer: coarse)")?.matches;
   const part = crowd && fit.k < partK * 0.5 ? graphDensestBox(nodes, width, height, insets, partK) : null;
   function graphDensestBox(nodes, width, height, insets, partK) {

@@ -542,6 +542,7 @@ FIT_SCRIPT = "\n".join(
         """
 let got = null;
 const graphGlide = (_svg, _zoom, _method, args) => { got = args[0]; return { on() {} }; };
+const graphZoomFloor = () => {};
 const gcStill = () => false;
 // graph-canvas-frame.js's corner shift, inactive here (`own` is false): 0, as its first line returns.
 const GraphCanvasKit = { gcWholeShift: (active) => (active ? NaN : 0) };

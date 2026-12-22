@@ -141,7 +141,6 @@
  "graph-canvas-frame.js::gcCollectNodes#0": 74,
  "graph-canvas-frame.js::gcDraw#0": 63,
  "graph-canvas-frame.js::gcDrawEdges#0": 83,
- "graph-canvas-legend.js::graphRenderStats#0": 26,
  "graph-canvas-overlays.js::drawRoute#0": 32,
  "graph-canvas-overlays.js::gcDrawLabels#0": 33,
  "graph-canvas-overlays.js::gcLabelText#0": 28,
