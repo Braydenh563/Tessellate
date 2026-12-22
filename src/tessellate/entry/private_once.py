@@ -34,6 +34,7 @@ def run(session) -> None:  # noqa: ANN001
         log = database.AuditLog
         if session.scalar(select(log.id).where(log.action == MARK[0], log.entity_type == MARK[1]).limit(1)):
             return
+        importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
         noted = select(database.Reminder.entry_id).where(database.Reminder.entry_id.is_not(None))
         private = select(database.Entry).where(database.Entry.is_private.is_(True), database.Entry.id.in_(noted))
         reindex = importlib.import_module("tessellate.entry.manager_private")._reindex_reminders

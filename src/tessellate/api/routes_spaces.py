@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from tessellate.api.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
-from tessellate.core import deps, file_bin, paths, spacelock, vault
+from tessellate.core import backup_tidy, deps, file_bin, paths, spacelock, vault
 from tessellate.core.database import Entry, Space
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_session
@@ -215,6 +215,7 @@ def restore_space(
     if body.move_to:
         _move_back(session, body, sid)
     if body.space.is_private:
+        backup_tidy.owe_scrub(session.connection())
         _seal_restored(session, sid, body)
     session.commit()
     if body.space.is_private:

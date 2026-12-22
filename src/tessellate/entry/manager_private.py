@@ -457,6 +457,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         return False
 
     if private:
+        private_files.owe_scrub(session)
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
             # Before the text is sealed: the redaction looks for its sentences.

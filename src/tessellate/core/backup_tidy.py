@@ -5,64 +5,143 @@ from __future__ import annotations
 
 import importlib
 import logging
+import os
 import shutil
+import sqlite3
 import time
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import backup, backup_records
+from tessellate.core import backup, backup_records, filecheck
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
 #: notebook restored from before is rewritten too.
 REWRITTEN = 0x54455332
+#: The same, with words sealed that nothing has scrubbed yet (`owe_scrub`).
+SCRUB_OWED = REWRITTEN + 1
 RETRY_AFTER = 7 * 24 * 3600
+#: How often the rewrite starts over when somebody writes while it works, and the seconds between.
+TRIES = 4
+PAUSE = 5.0
+
+
+class _WrittenMeanwhile(Exception):
+    """Somebody saved something after the copy was taken."""
+
+
+def _mark(connection) -> int:  # noqa: ANN001  # SQLAlchemy Connection
+    return connection.exec_driver_sql("PRAGMA application_id").scalar()
+
+
+def owe_scrub(connection) -> None:  # noqa: ANN001  # SQLAlchemy Connection
+    """Words are being sealed in this transaction: marked in the file with them, so a kill or a full
+    disk before the scrub has the next start do it. A notebook still to be rewritten needs no mark."""
+    if _mark(connection) == REWRITTEN:
+        connection.exec_driver_sql(f"PRAGMA application_id = {SCRUB_OWED}")
+
+
+def scrub_paid(connection) -> None:  # noqa: ANN001  # SQLAlchemy Connection
+    """In the transaction that merged the search tables, so nothing sealed since is forgotten."""
+    if _mark(connection) == SCRUB_OWED:
+        connection.exec_driver_sql(f"PRAGMA application_id = {REWRITTEN}")
+
+
+def scrub_owed(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
+    with engine.connect() as connection:
+        return _mark(connection) == SCRUB_OWED
+
+
+def rewrite_due(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
+    """Whether this notebook is from before every connection zeroed what it freed."""
+    with engine.connect() as connection:
+        return _mark(connection) not in (REWRITTEN, SCRUB_OWED)
 
 
 def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     """Rewrite a notebook from before every connection zeroed what it freed, once (SEC-03): its
     free pages can still hold the text of notes made private since. True when it did the work.
 
-    `VACUUM` holds the write lock while it runs (0.5 s or less at 5,000 notes), so it is a startup
-    maintenance step, not a request. Its working copy goes to disk (`temp_store=FILE`; in memory a
-    401 MB notebook took 400 MB of RAM). With less free space than twice the database it is left for
-    a later start, and after a failure it waits a week, so a full disk is not met at every launch.
+    The slow part (a `VACUUM`, both search tables filled again, the check) is done on a copy beside
+    the notebook, so nobody waits for it. Only putting the copy's pages back takes the write lock,
+    in one transaction: 0.1 s for a 64 MB notebook, 0.33 s for 188 MB, where a `VACUUM` in place held
+    it 0.8 s and 3.0 s on the same disk. Anything saved after the copy was taken makes the
+    copy stale: it is thrown away and taken again. A kill at any point leaves the notebook as it was
+    or rewritten, and the next start begins again. With less free space than twice the database it
+    is left for a later start, and after a failure it waits a week, so a full disk is not met at
+    every launch.
     """
     database = Path(engine.url.database)
     failed = database.with_name("rewrite-failed")
-    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
-        if connection.exec_driver_sql("PRAGMA application_id").scalar() == REWRITTEN:
-            return False
-        if failed.exists() and time.time() - failed.stat().st_mtime < RETRY_AFTER:
-            return False
-        needed = 2 * database.stat().st_size
-        if shutil.disk_usage(database.parent).free < needed:
-            logging.getLogger(__name__).warning(
-                "old copies of text are still in the database file: clearing them needs %d MB free", needed // 2**20 + 1
-            )
-            return False
-        connection.exec_driver_sql("PRAGMA temp_store=FILE")
-        try:
-            #: Both indexes emptied and refilled: what a delete left in them before `secure-delete`.
-            connection.exec_driver_sql("BEGIN IMMEDIATE")
+    if not rewrite_due(engine) or (failed.exists() and time.time() - failed.stat().st_mtime < RETRY_AFTER):
+        return False
+    log = logging.getLogger(__name__)
+    needed = 2 * database.stat().st_size
+    if shutil.disk_usage(database.parent).free < needed:
+        log.warning("old copies of text are still in the database file: clearing them needs %d MB free", needed // 2**20 + 1)
+        return False
+    fresh = database.with_name(f"{database.name}.partial")
+    try:
+        for attempt in range(TRIES):
+            time.sleep(PAUSE if attempt else 0)
             try:
-                importlib.import_module("tessellate.search.index_store").repopulate(connection)
-                connection.exec_driver_sql("COMMIT")
-            except Exception:
-                connection.exec_driver_sql("ROLLBACK")
-                raise
-            backup.optimize_fts(connection)
-            connection.exec_driver_sql("VACUUM")
-        except Exception as exc:
-            #: A full or failing disk is not met again for a week; "database is locked" passes by itself.
-            if isinstance(exc, OSError) or any(words in str(exc) for words in ("disk is full", "disk I/O error")):
-                failed.touch()
-            raise
-        finally:
-            connection.exec_driver_sql("PRAGMA temp_store=MEMORY")  # the pooled connection's own setting
-        connection.exec_driver_sql(f"PRAGMA application_id = {REWRITTEN}")
-        connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
+                _swap_in_a_clean_copy(database, fresh)
+                break
+            except _WrittenMeanwhile:
+                log.info("the notebook was written to while old copies of text were cleared: starting over")
+        else:
+            log.warning("old copies of text are still in the database file: it was in use, so the next start tries again")
+            return False
+    except Exception as exc:
+        #: A full or failing disk is not met again for a week; "database is locked" passes by itself.
+        if isinstance(exc, OSError) or any(words in str(exc) for words in ("disk is full", "disk I/O error")):
+            failed.touch()
+        raise
+    finally:
+        fresh.unlink(missing_ok=True)
     failed.unlink(missing_ok=True)
     return True
+
+
+def _open(path: Path) -> sqlite3.Connection:
+    connection = sqlite3.connect(path, isolation_level=None, timeout=5)
+    connection.execute("PRAGMA secure_delete=ON")
+    return connection
+
+
+def _swap_in_a_clean_copy(database: Path, fresh: Path) -> None:
+    fresh.unlink(missing_ok=True)
+    os.close(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+    with closing(_open(database)) as live, closing(_open(database)) as watch:
+        #: Moves when any other connection commits; read before the copy, so no save falls between.
+        version = "PRAGMA data_version"
+        taken = watch.execute(version).fetchone()
+        live.execute("VACUUM INTO ?", (str(fresh),))
+        with closing(_open(fresh)) as copy:
+            copy.execute("PRAGMA journal_mode=OFF")  # a copy that fails is thrown away
+            copy.execute("PRAGMA synchronous=OFF")
+            copy.execute("PRAGMA temp_store=FILE")
+            copy.execute("BEGIN")
+            #: Both indexes emptied and refilled: what a delete left in them before `secure-delete`.
+            importlib.import_module("tessellate.search.index_store").repopulate(copy)
+            copy.execute(f"PRAGMA application_id = {REWRITTEN}")
+            copy.execute("COMMIT")
+            backup.optimize_fts(copy)
+            damage, _index = filecheck.check(copy)
+            if damage:
+                raise sqlite3.DatabaseError(f"the rewritten copy did not pass its check: {damage[0]}")
+
+            def unchanged(_status: int, left: int, _pages: int) -> None:
+                #: Nothing left: it is committed, and the change `watch` sees is this one.
+                if left and watch.execute(version).fetchone() != taken:
+                    raise _WrittenMeanwhile
+
+            #: The first step takes the write lock and the last one commits, so there are always two:
+            #: `unchanged` then looks while nobody else can write, and raising rolls it all back.
+            pages = copy.execute("PRAGMA page_count").fetchone()[0]
+            copy.backup(live, pages=max(1, min(1024, pages // 2)), progress=unchanged)
+        live.execute("PRAGMA wal_checkpoint(PASSIVE)")  # lets writers in; what is left for the next is short
+        live.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
 
 def only_elsewhere(data_dir: Path) -> list[dict]:

@@ -153,6 +153,7 @@ def seal_document(session: Session, document: Document) -> bool:
     _key()
     if document.is_private:
         return False
+    importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
     document.is_private = True
     document.sealed_by_space = True
     seal_row(document, every_column=True)
