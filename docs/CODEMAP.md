@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10668, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17188, test files 5206, tests 34246, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17188, test files 5206, tests 34246, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10668)
+## Frontend functions (10666)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7191,47 +7191,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncGraphPopupSave` | frontend/js/graph-popup.js:201 |
 | `watchGraphPopupSize` | frontend/js/graph-popup.js:698 |
 
-### frontend/js/graph-render.js (23)
+### frontend/js/graph-render.js (22)
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:611 |
-| `focusGraphNode` | frontend/js/graph-render.js:284 |
-| `gcFitFloor` | frontend/js/graph-render.js:532 |
-| `graphCalmScheme` | frontend/js/graph-render.js:153 |
-| `graphEndpoint` | frontend/js/graph-render.js:201 |
+| `fitGraphToView` | frontend/js/graph-render.js:608 |
+| `focusGraphNode` | frontend/js/graph-render.js:281 |
+| `gcFitFloor` | frontend/js/graph-render.js:529 |
+| `graphCalmScheme` | frontend/js/graph-render.js:155 |
+| `graphEndpoint` | frontend/js/graph-render.js:198 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFarApartScheme` | frontend/js/graph-render.js:158 |
-| `graphFill` | frontend/js/graph-render.js:227 |
-| `graphFitClear` | frontend/js/graph-render.js:578 |
-| `graphFitFrame` | frontend/js/graph-render.js:552 |
+| `graphFill` | frontend/js/graph-render.js:224 |
+| `graphFitClear` | frontend/js/graph-render.js:575 |
+| `graphFitFrame` | frontend/js/graph-render.js:549 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:335 |
-| `graphLocalQuery` | frontend/js/graph-render.js:192 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:263 |
-| `graphNodeById` | frontend/js/graph-render.js:256 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:316 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:332 |
+| `graphLocalQuery` | frontend/js/graph-render.js:189 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:260 |
+| `graphNodeById` | frontend/js/graph-render.js:253 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:313 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
-| `graphZoomFloor` | frontend/js/graph-render.js:606 |
+| `graphZoomFloor` | frontend/js/graph-render.js:603 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:370 |
-| `renderGraph` | frontend/js/graph-render.js:163 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:367 |
+| `renderGraph` | frontend/js/graph-render.js:160 |
 
-### frontend/js/graph-search.js (9)
+### frontend/js/graph-search.js (8)
 
 | Name | File:line |
 |---|---|
-| `applyGraphHighlight` | frontend/js/graph-search.js:159 |
-| `graphNodeHolds` | frontend/js/graph-search.js:61 |
-| `graphNodeMatches` | frontend/js/graph-search.js:65 |
+| `applyGraphHighlight` | frontend/js/graph-search.js:156 |
+| `graphNodeMatches` | frontend/js/graph-search.js:60 |
 | `graphPreviewLower` | frontend/js/graph-search.js:52 |
 | `graphReadPhrase` | frontend/js/graph-search.js:17 |
-| `graphSearchCountText` | frontend/js/graph-search.js:89 |
-| `graphSearchFor` | frontend/js/graph-search.js:76 |
-| `graphSearchRefresh` | frontend/js/graph-search.js:118 |
-| `graphSearchTyped` | frontend/js/graph-search.js:186 |
+| `graphSearchCountText` | frontend/js/graph-search.js:86 |
+| `graphSearchFor` | frontend/js/graph-search.js:73 |
+| `graphSearchRefresh` | frontend/js/graph-search.js:115 |
+| `graphSearchTyped` | frontend/js/graph-search.js:183 |
 
 ### frontend/js/graph-subway.js (21)
 
