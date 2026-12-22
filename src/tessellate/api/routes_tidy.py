@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import copy
 import threading
+from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -29,11 +30,6 @@ from tessellate.core.deps import get_session
 from tessellate.entry import shelves, tidy
 
 router = APIRouter(prefix="/tidy", tags=["tidy"])
-_SUMMARY_MEMO: dict = {}
-text_memo.register(_SUMMARY_MEMO.clear)
-#: Held while a summary is built, so a badge request that lands during the
-#: after-unlock warm waits for it instead of building a second one beside it.
-_SUMMARY_LOCK = threading.Lock()
 
 
 def _review(key: str) -> tidy.Review:
@@ -81,15 +77,34 @@ def tidy_summary(session: Session = Depends(get_session)) -> dict:
     return found
 
 
+class _Memo:
+    """One reading of the notebook, kept until a write lands or the day changes. The lock is held while it is built:
+    a request that arrives meanwhile waits for that answer instead of building a second beside it."""
+
+    def __init__(self) -> None:
+        self._held: dict = {}
+        self._lock = threading.Lock()
+        self.clear = self._held.clear
+        text_memo.register(self.clear)
+
+    def read(self, session: Session, build: Callable[[], dict]) -> dict:
+        config = deps.get_config()
+        key = (scope(session), writes_total(), user_now(config).date(), id(config))
+        with self._lock:
+            found = self._held.get("found")
+            if self._held.get("key") != key or found is None:
+                found = build()
+                self._held.update(key=key, found=found)
+            return found
+
+
+_SUMMARY = _Memo()
+#: "File these into categories": 1 s at 3,000 notes, asked for again each time Tidy opens (audit 1222).
+_SHELVES = _Memo()
+
+
 def _summary(session: Session) -> dict:
-    config = deps.get_config()
-    key = (scope(session), writes_total(), user_now(config).date(), id(config))
-    with _SUMMARY_LOCK:
-        found = _SUMMARY_MEMO.get("found")
-        if _SUMMARY_MEMO.get("key") != key or found is None:
-            found = tidy.summary(session, config)
-            _SUMMARY_MEMO.update(key=key, found=found)
-        return found
+    return _SUMMARY.read(session, lambda: tidy.summary(session, deps.get_config()))
 
 
 def warm_summary() -> None:
@@ -138,7 +153,7 @@ def tidy_link_reasons_run(request: Request) -> dict:
 @router.get("/shelves")
 def tidy_shelves(session: Session = Depends(get_session)) -> dict:
     """Categories proposed for the unfiled notes (`entry/shelves`). Reads only."""
-    return shelves.suggest(session)
+    return _SHELVES.read(session, lambda: shelves.suggest(session))
 
 
 @router.post("/shelves/apply")

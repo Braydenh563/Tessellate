@@ -406,3 +406,42 @@ def test_a_verb_or_a_bare_word_makes_no_category_name(client):
 
     words = {w.casefold() for g in body["groups"] for w in g["name"].split()}
     assert not words & {"owe", "number"}
+
+
+def test_the_card_is_read_once_until_a_note_changes(client, monkeypatch):
+    """Audit 1222 (b2, c2): every open worked the pile out from nothing, 7 s at 3,000 notes."""
+    from tessellate.entry import shelves
+
+    for text in PILE:
+        _save(client, text)
+    built = []
+    real = shelves.suggest
+    monkeypatch.setattr(shelves, "suggest", lambda session: built.append(1) or real(session))
+    first = client.get("/tidy/shelves").json()
+    assert client.get("/tidy/shelves").json() == first
+    assert built == [1]
+    _save(client, "Bread attempt four: the best yet.")
+    after = client.get("/tidy/shelves").json()
+    assert built == [1, 1]
+    assert after["unfiled"] == first["unfiled"] + 1
+
+
+def test_a_note_is_cleaned_once_however_many_phrases_it_holds(client, monkeypatch):
+    """The wait was `lexical_filing.clean` run on a note again for each phrase it shares (49,225 calls at 3,000 notes),
+    phrases that place nothing included; and one write must not have the whole pile read again."""
+    from tessellate.ai import lexical_filing
+    from tessellate.core import text_memo
+    from tessellate.entry import shelves
+
+    for n in range(6):
+        _save(client, f"Copper kettle harbour lantern orchard violin meadow, sample {n}.")
+    text_memo.forget()
+    cleaned = []
+    real = lexical_filing.clean
+    counted = text_memo.lru(100)(lambda text: cleaned.append(text) or real(text))
+    monkeypatch.setattr(shelves, "_clean", counted)
+    client.get("/tidy/shelves")
+    assert len(cleaned) == 6
+    _save(client, "Copper kettle harbour lantern orchard violin meadow, sample 7.")
+    client.get("/tidy/shelves")
+    assert len(cleaned) == 7

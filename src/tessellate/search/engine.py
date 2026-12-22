@@ -64,6 +64,7 @@ from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
+from tessellate.search import query_habits
 from tessellate.search import related_pass, rerank, search_manager, title_rank
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
@@ -1048,7 +1049,8 @@ def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | N
     if not words:
         # Reachable when a filter alone selected the row (`kind:document`
         # with no words). Saying so beats an empty line that reads like a bug.
-        words = ["matched your filters"]
+        #: A word of an unsegmented script is found as a substring, which bm25 does not score (`_substring_rows`).
+        words = [_explain_words(0.0, row, terms)[1] if _mentions(row, terms) else "matched your filters"]
     return words
 
 
@@ -1284,11 +1286,31 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
     if strict:
         #: Every word as a prefix and nothing looser: no "any of them", no typo fix, no meaning.
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
-    rows = _keyword_pass(session, terms, asked, wanted_kinds, space, depth)
+    rows, terms = _by_words(session, terms, asked, wanted_kinds, space, depth)
     rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid, sys.modules[__name__])
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms
+
+
+def _by_words(session: Session, terms: list, asked, kinds: list, space, depth: int) -> tuple[list[dict], list]:  # noqa: ANN001
+    """The rows the words find, and the words that found them. Before any one word is enough: every word with its
+    numbers ("week 2"), every word without them, then every word with its slips put right, as chat's search does
+    ("gardn tools" listed whatever says "tools" under "Showing results for garden tools")."""
+    named = query_habits.without_lone_digits(terms)
+    words = named or terms
+    for tried in (terms, words) if words != terms else (terms,):
+        rows = _keyword_pass(session, tried, asked, kinds, space, depth, ("all", "prefix"))
+        if rows:
+            return rows, tried
+    fixed = search_manager._corrected_terms(session, words) if len(words) > 1 else words  # noqa: SLF001
+    if fixed != words:
+        rows = _keyword_pass(session, fixed, asked, kinds, space, depth, ("all", "prefix"))
+        if rows:
+            return rows, fixed
+    if terms and not named:
+        return [], terms  # "1:5:5" is not every note with a 5 in it
+    return _keyword_pass(session, words, asked, kinds, space, depth, ("any",)), words
 
 
 def _having(session: Session, rows: list, wanted_has: list) -> list:

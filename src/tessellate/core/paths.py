@@ -7,6 +7,7 @@ separator that stops `uploads2` passing for `uploads`; `slug` was three.
 
 from __future__ import annotations
 
+import errno
 import os
 import re
 import sys
@@ -24,7 +25,7 @@ def bundle_root() -> Path:
 
 
 class OutsideFolder(ValueError):
-    """The name reaches outside the folder it was joined to."""
+    """The name reaches outside the folder it was joined to, or is one no file can have."""
 
 
 def contained(base_dir: Path | str, name: str) -> Path:
@@ -41,6 +42,11 @@ def contained(base_dir: Path | str, name: str) -> Path:
     candidate = os.path.realpath(os.path.join(base, name))
     if not candidate.startswith(base):
         raise OutsideFolder(name)
+    try:
+        os.lstat(candidate)
+    except OSError as exc:
+        if exc.errno == errno.ENAMETOOLONG:  # no file can have it, and `is_file()` on it raises (audit 1222, b2)
+            raise OutsideFolder(name) from exc
     return Path(candidate)
 
 
