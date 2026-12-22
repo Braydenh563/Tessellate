@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor: Debug with no Python package says so instead of running for good, the Debug tab is drawn whenever it is shown, and Stop and the step buttons keep the keyboard's place.
 - Code editor: the run panel no longer covers the Activity window, menus and dialogs that open over it.
 - Code editor: a file opened again keeps its own breakpoints; they were gone from the gutter and the next key saved the empty list.
 - Document history: the panel follows the document on screen (it kept the last one's versions, and Restore answered with an error), and a restore saves the words typed last first.
