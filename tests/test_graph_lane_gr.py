@@ -167,5 +167,5 @@ def test_a_halo_is_card_coloured_on_every_name() -> None:
     src = (ROOT / "frontend" / "js" / "graph-canvas-overlays.js").read_text(encoding="utf-8")
     loop = src[src.index("for (const draw of leaving.concat(draws))") :]
     loop = loop[: loop.index("ctx.globalAlpha = 1;")]
-    halo = loop[loop.index("if (!plates && !draw.spot.over) {") :]
+    halo = loop[loop.index("if (!plates && !gcKeepsPlate(s, draw)) {") :]
     assert halo.index("ctx.strokeStyle = GC.s.gcTokens.card") < halo.index("say(draw.spot.text, x, y, true)")

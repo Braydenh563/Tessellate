@@ -39,4 +39,4 @@ def test_place_labels_seats_a_plated_landmark_over_dots_but_not_over_names():
     assert "again && box.plated" in place, "only after every name has been offered a clean place"
     assert "at.cand + at.plated >= candCap / 2" in place, "and only up to half the names asked for (at most twelve)"
     overlays = (ROOT / "frontend/js/graph-canvas-overlays.js").read_text(encoding="utf-8")
-    assert "!plates && !draw.spot.over" in overlays, "the plate is drawn even with label backgrounds off"
+    assert "!plates && !gcKeepsPlate(s, draw)" in overlays, "the plate is drawn even with label backgrounds off"

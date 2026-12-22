@@ -350,6 +350,28 @@ function shuffleStep() {
 //: one, and a map already that shape asks for nothing, so a second settle does not stretch it again. A pinned note
 //: stays, and the rest are drawn out from the pins; a map mostly held (notes added to a settled one) is left alone.
 const FRAME_STRETCH_MAX = 2.2;
+//: **The drawn-out map keeps its shape while it moves.** The forces rest at the undrawn one, so each drag let the cloud
+//: slide back toward a circle (1,365 units wide to 1,063 after four). A live tick runs where the forces are at rest:
+//: the drawn axis is folded back for the tick and drawn out again after it (`frameTick`), so what moves is the drag.
+let frameShape = null;
+function frameTick(tick) {
+  const { key, middle, factor } = frameShape || {};
+  if (!key) return tick();
+  const other = key === "x" ? { v: "vx", f: "fx", d: "dx" } : { v: "vy", f: "fy", d: "dy" };
+  const draw = (by) => {
+    const at = (value) => middle + (value - middle) * by;
+    for (const node of nodes) {
+      node[key] = at(node[key]);
+      node[other.v] *= by;
+      if (node[other.f] != null) node[other.f] = at(node[other.f]);
+    }
+    for (const f of nudge.held) f[key] = at(f[key]);
+    for (const f of carry.followers) f[other.d] *= by;
+  };
+  draw(1 / factor);
+  tick();
+  draw(factor);
+}
 function frameStretch() {
   if (!world || !(world.frame > 0) || nodes.length < 4) return 1;
   const held = nodes.filter((n) => n.fx != null);
@@ -368,7 +390,8 @@ function frameStretch() {
   const middle = held.length ? held.reduce((sum, n) => sum + n[key], 0) / held.length : (low + high) / 2;
   const half = (wide ? world.right - world.left : world.bottom - world.top) / 2 - 40;
   const factor = Math.min(wide ? ratio : 1 / ratio, FRAME_STRETCH_MAX, half / Math.max(high - middle, middle - low, 1));
-  if (!(factor > 1.02)) return 1;
+  frameShape = factor > 1.02 ? { key, middle, factor } : null;
+  if (!frameShape) return 1;
   for (const node of nodes) if (node.fx == null) node[key] = middle + (node[key] - middle) * factor;
   return factor;
 }

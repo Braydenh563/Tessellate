@@ -28,23 +28,12 @@
     //: neighbourhood (degree 2 or more), so a map of islands does not name
     //: twelve arbitrary dots. They join the queue below as ordinary labels:
     //: the collision pass decides whether each has room.
-    //: **The Map of meaning names the notes at the heart of each group** (owner, 2026-11-22: "almost
-    //: no labels"): its notes have few links, so the degree rule below left four names on 33 notes.
-    //: The two nearest each group's middle, so a group reads as a name plate and four notes it holds.
-    if (labelsOn && s.tree?.map && labelled.length < drawn.length) {
-      const already = new Set(labelled.map((node) => node.id));
-      const byId = new Map(drawn.map((node) => [node.id, node]));
-      for (const group of s.tree.clusters || []) {
-        const held = group.ids.map((id) => byId.get(id)).filter((node) => node && !node._dim);
-        if (!held.length) continue;
-        const cx = held.reduce((a, node) => a + node.x, 0) / held.length;
-        const cy = held.reduce((a, node) => a + node.y, 0) / held.length;
-        held.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-        for (const node of held.slice(0, 4)) if (!already.has(node.id)) labelled.push(node);
-      }
-      return;
-    }
-    if (labelsOn && labelled.length < drawn.length && k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
+    if (!labelsOn || labelled.length >= drawn.length) return;
+    if (s.tree?.map) return GC.gcAddMapLabels(s, labelled, drawn);
+    //: **A tree's rows and columns are spaced for names** (graph-tree-wrap.js), so every note asks for its place beside
+    //: its dot (the owner, 2026-12-22: most dots had none; the third below queued 21 of 63) and takes it where free.
+    if (s.layoutKind === "tree") return GC.gcAddEveryLabel(labelled, drawn);
+    if (k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
       const already = new Set(labelled.map((node) => node.id));
       const degree = (node) => GC.gcNameWeight(node, s);
       // A big map keeps its dozen hubs of degree 2+; a mid-sized one names
@@ -358,7 +347,7 @@
     book.labelsWanted = labelled.length;
     book.labelsPriority = 0;
     const padX = 4 / k;
-    const padY = 2 / k;
+    const padY = GC.gcNamePad(s) / k;
     //: Past the name zoom (`gcDotScale` below 1) a name may cross a line (`GC_LABEL_ZOOM_SHARE`).
     const zoomed = !beside && Boolean(s.dotZoomed);
     //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
@@ -384,7 +373,7 @@
       if (seat === false) continue;
       if (seat) text = node._labelText;
       const width = node._labelWidth;
-      const x = seat ? seat.x : beside ? node.x + gcDotR(node, s) + 7 : node.x;
+      const x = seat ? seat.x : beside ? node.x + gcDotR(node, s) + padX + 3 / Math.min(1, k) : node.x; // the plate clears the dot at any zoom
       const y = beside ? node.y : node.y + gcDotR(node, s) + 13;
       const left = seat ? seat.left : (beside ? x : x - width / 2) - padX;
       const rank = labelRank(node);

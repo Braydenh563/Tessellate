@@ -245,6 +245,39 @@
     ctx.globalAlpha = 1;
   }
 
+  //: **The Map of meaning names the notes at the heart of each group** (owner, 2026-11-22: "almost
+  //: no labels"): its notes have few links, so the degree rule below left four names on 33 notes.
+  //: The two nearest each group's middle, so a group reads as a name plate and four notes it holds.
+  function gcAddMapLabels(s, labelled, drawn) {
+    const already = new Set(labelled.map((node) => node.id));
+    const byId = new Map(drawn.map((node) => [node.id, node]));
+    for (const group of s.tree.clusters || []) {
+      const held = group.ids.map((id) => byId.get(id)).filter((node) => node && !node._dim);
+      if (!held.length) continue;
+      const cx = held.reduce((a, node) => a + node.x, 0) / held.length;
+      const cy = held.reduce((a, node) => a + node.y, 0) / held.length;
+      held.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+      for (const node of held.slice(0, 4)) if (!already.has(node.id)) labelled.push(node);
+    }
+  }
+
+  function gcAddEveryLabel(labelled, drawn) {
+    const already = new Set(labelled);
+    for (const node of drawn) if (!node._dim && !already.has(node)) labelled.push(node);
+  }
+
+  //: In a tree the line to a note's replies runs level behind its name, so there the plate hides it.
+  function gcPlateAlpha(s, node) {
+    return s.layoutKind === "tree" && !node.isLeaf ? 1 : 0.6;
+  }
+
+  //: The names that sit on something keep a plate with Label backgrounds off: over dots on a crowded phone (`over`),
+  //: and over the line to its replies in a tree.
+  const gcKeepsPlate = (s, draw) => draw.spot.over || gcPlateAlpha(s, draw.node) === 1;
+
+  //: A name's plate stands this much over its text, in screen px: a tree at its smallest whole fit has 14 px a row.
+  const gcNamePad = (s) => (s.layoutKind === "tree" ? 1 : 2);
+
   //: Paints the labels, each at its own lit-ness (see GC_FADE_MS): the ones
   //: placed this frame fade toward full, the ones placed last frame and not now
   //: fade out where they were (held as an offset from their dot, so a settling
@@ -333,8 +366,7 @@
     //: ground the plate is the ground, so it is invisible except where it is
     //: doing that job. The ones leaving go down first, under the ones arriving.
     //: Label backgrounds off (the default since 2026-12-22), the name is drawn on a 3px card-coloured halo
-    //: instead: it stands clear of every line at rest, so there is nothing for a plate to hide. A name that stands
-    //: over dots (a crowded phone's few, `over`) keeps its plate.
+    //: instead: it stands clear of every line at rest, so there is nothing for a plate to hide (`gcKeepsPlate` has the rest).
     const radius = 4 / k;
     const plates = gcLabelPlates(s);
     if (!plates) ctx.lineJoin = "round";
@@ -343,7 +375,7 @@
       const y = draw.y ?? draw.node.y + draw.spot.dy;
       const box = draw.spot.box;
       const a = gcSmooth(draw.a) * (s.paintMode === "over" ? gcSmooth(draw.node._lit ?? 1) : 1);
-      if (!plates && !draw.spot.over) {
+      if (!plates && !gcKeepsPlate(s, draw)) {
         //: Set per name, beside the text it outlines (a colour left behind by another draw greyed them, 2026-12-13).
         ctx.strokeStyle = GC.s.gcTokens.card;
         ctx.globalAlpha = a;
@@ -353,7 +385,7 @@
         //: **0.6, not 0.88** (the owner, 2026-12-21: "labels with heavy pill backgrounds"): at 0.88 a plate was a
         //: near-black box on the dark map's lit ground, (31, 32, 32) on (49, 51, 59). At 0.6 a line under a name is
         //: still cut to a faint trace and the plate reads as a quiet gap in the lines, not a block.
-        ctx.globalAlpha = 0.6 * a;
+        ctx.globalAlpha = gcPlateAlpha(s, draw.node) * a;
         ctx.fillStyle = GC.s.gcTokens.card;
         ctx.beginPath();
         ctx.roundRect(x - draw.spot.dx + box.l, y - draw.spot.dy + box.t, box.w, box.h, radius);
@@ -482,6 +514,12 @@
     return Math.max(limit, Math.min(GC_LABEL_FULL, Math.floor(room / per) - 1));
   }
 
+  //: A tree's names: shorter on a phone, and for a note with replies, so the line to them shows past it.
+  function gcTreeCut(node, s) {
+    if (s.layoutKind === "tree" && s.dims?.w < GC_LABEL_NARROW_W) return GC_LABEL_NARROW_CUT;
+    return s.layoutKind === "tree" && node.isLeaf === false && !node.isGroup ? 20 : 30;
+  }
+
   function gcLabelText(node, s = gcTab, room = 0) {
     //: A hub (four links or more) has the room of its own halo and is the name
     //: the map is read by, so it keeps ten characters more than the crowd.
@@ -501,7 +539,7 @@
     const crowd = () => s.nodes.length > GC_LABEL_ALL_MAX && s.transform.k < GC_LABEL_ZOOM * 2;
     const text = node.preview || "";
     const cut0 = s.tree
-      ? s.tree.arc ? 12 : s.tree.radial ? 16 : 30
+      ? s.tree.arc ? 12 : s.tree.radial ? 16 : gcTreeCut(node, s)
       : narrow || overview
         ? GC_LABEL_NARROW_CUT + (hub ? 6 : 0)
         : hub && !(s.transform && s.nodes && crowd()) ? 36 : 26;
@@ -639,5 +677,5 @@
     return best;
   }
 
-  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelWidth, gcLinkSpark });
 })();

@@ -91,6 +91,14 @@ def _settle(aspect: float, frame: float, **extra: object) -> dict:
     return json.loads(run.stdout)["positions"]
 
 
+def test_a_dragged_map_keeps_its_drawn_out_shape() -> None:
+    """The forces rest nearer a circle: before `frameTick` four drags took the 42 notes from 1,365 units wide to 1,063."""
+    drags = [{"id": i, "dx": 70, "dy": 70} for i in (3, 9, 14, 20)]
+    rest, moved = (_shape(_settle(0.51, 0.41, **extra)) for extra in ({}, {"drags": drags}))
+    assert moved != rest, "the drags did nothing"
+    assert moved <= rest * 1.12, (rest, moved)
+
+
 def _shape(at: dict) -> float:
     xs, ys = [p[0] for p in at.values()], [p[1] for p in at.values()]
     return (max(ys) - min(ys)) / (max(xs) - min(xs))

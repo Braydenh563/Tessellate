@@ -646,7 +646,7 @@ function tickOnce() {
     const cool = ramp.n ? 0 : smoothstep(1 - simulation.alpha() / DAMP_BAND);
     simulation.velocityDecay(VELOCITY_DECAY + (VELOCITY_DECAY_REST - VELOCITY_DECAY) * cool);
   }
-  simulation.tick();
+  frameTick(() => simulation.tick());
 }
 
 //: The alphaTarget a drag raises the simulation to, and the plan's number.
@@ -1498,6 +1498,8 @@ self.onmessage = (event) => {
         node.fy = node.y;
         node.frozenByDrag = true;
       });
+      //: A map laid out afresh has no drawn-out shape yet; notes added to a held one keep it (`frameTick`).
+      if (nodes.filter((n) => n.fx != null).length * 4 <= nodes.length) frameShape = null;
       indexById = new Map(nodes.map((n, i) => [n.id, i]));
       world = message.world || null;
       orbit.reach = null;
