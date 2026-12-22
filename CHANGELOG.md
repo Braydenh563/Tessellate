@@ -16,7 +16,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Skills: one that cannot run without a model says it needs a model, not that it "writes in its own words".
 - Chat on a phone: an answer's foot says "Sources 3" instead of cutting its words to "Source…" and "E…".
 - Chat help: says Ask, and that Agent needs a model (or the Needle extra, for the app's own tools only).
-- Models: a model that only makes search numbers is no longer offered, or accepted, as the chat, background, image, text-reading or feature model; the pickers say "Same as Settings" for the model they follow.
+- Models: a model that only makes search numbers is no longer offered, or accepted, as the chat, background, image, text-reading or feature model; the pickers say "As in Settings" for the model they follow.
 - Chat: a long answer is read from its start; the thread follows it only until your question reaches the top, with Jump to latest for the rest.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.

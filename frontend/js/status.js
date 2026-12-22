@@ -1777,7 +1777,7 @@ let settingsHistoryBusy = false;
       const was = settingsPrefsLast;
       settingsPrefsLast = JSON.stringify(data);
       if (was && options.method === "PUT" && !settingsHistoryBusy && !options.noHistory) {
-        ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body));
+        ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body, options.noToast));
       }
     }
     return data;

@@ -359,4 +359,24 @@
       };
     },
   });
+
+  //: **A long answer is read from its start** (audit b1, 2026-12-22: it finished four screens down on a
+  //: phone). The chat follows the end only until the question reaches the top, then holds. The question is
+  //: kept past the stream (the foot lands after it); a redrawn thread has another one, so it opens at its end.
+  keepAtBottom.holdTop = function (pane) {
+    if (pane.id !== "chat-messages") return Infinity;
+    let asked = pane.lastElementChild;
+    while (asked && !asked.classList.contains("user")) asked = asked.previousElementSibling;
+    if (chatStreaming) pane.heldQuestion = asked;
+    if (!asked || asked !== pane.heldQuestion || asked === pane.liftedQuestion) return Infinity;
+    const at = (node) => node.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+    //: A question taller than the view shows its end, with the answer under it.
+    const reply = asked.nextElementSibling;
+    return Math.max(at(asked) - 8, reply ? at(reply) - pane.clientHeight * 0.4 : 0);
+  };
+
+  //: The reader asked for the end (the pill, or scrolled there): follow it for the rest of this answer.
+  keepAtBottom.lift = function (pane, at) {
+    if (!(at <= keepAtBottom.holdTop(pane) + SCROLL_STICK_SLACK)) pane.liftedQuestion = pane.heldQuestion; // no `at`: the pill
+  };
 })();

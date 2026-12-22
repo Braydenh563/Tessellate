@@ -1045,7 +1045,7 @@
   //: A `/preferences` PUT, diffed against the answer before it (status.js hands both over) on the keys it sent
   //: (`body` and its `unset`), never a flag the server set beside them (L-world-class-941). The look settings
   //: reach the notebook as the `ui_state` copy (ai-tools.js `saveUiState`), each look key a change of its own.
-  function settingsPrefsSeen(before, data, body) {
+  function settingsPrefsSeen(before, data, body, noToast) {
     const changes = [];
     const asked = settingsSent(body);
     const sent = asked && new Set([...Object.keys(asked), ...[asked.unset || []].flat()]);
@@ -1054,7 +1054,7 @@
       if (JSON.stringify(data[key]) === JSON.stringify(before[key])) continue;
       changes.push({ key, old: before[key], new: data[key] });
     }
-    if (changes.length) noteSettingChange({ kind: "prefs", changes });
+    if (changes.length) noteSettingChange({ kind: "prefs", changes }, { noToast });
     const [was, now] = sent && !sent.has("ui_state") ? [{}, {}] : [before.ui_state || {}, data.ui_state || {}];
     const looks = [...new Set([...Object.keys(was), ...Object.keys(now)])]
       .filter((key) => (LOOK_KEYS.includes(key) || key === "themePreset") && was[key] !== now[key])
@@ -1067,7 +1067,7 @@
 
   //: `change`: {kind, changes: [{key, old, new}], ...}; `words` overrides the
   //: line; `quiet` keeps it off the toast (the caller raised its own Undo).
-  function noteSettingChange(change, { quiet = false } = {}) {
+  function noteSettingChange(change, { quiet = false, noToast = false } = {}) {
     change.at = Date.now();
     //: A look the Appearance buttons changed raised its own toast and Undo (settings.js).
     if (change.kind === "look" && settingsLook.quiet > change.at) {
@@ -1107,7 +1107,7 @@
       action.settingChange = change;
       settingFresh.last.action = action;
     }
-    if (quiet) return;
+    if (quiet || noToast) return;
     //: One notice, with the Undo and long enough to use: the toast the control
     //: raised for its own change (a "Saved", found by its age: `toastAt`, stamped when it was drawn;
     //: `getAnimations()` here forced a layout of the whole page, 87 to 189 ms per change, L-general-649) makes way for this one, which waits for it.

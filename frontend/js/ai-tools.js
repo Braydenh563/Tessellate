@@ -283,7 +283,7 @@ function featureModelMenuItem(key) {
 //: neither keeps a copy of its own.
 //:
 //: **It names the model that will run** (INBOX 277: "a role can say one model
-//: and silently run another"). The first option is "Same as Settings: <name>", the
+//: and silently run another"). The first option is "As in Settings: <name>", the
 //: name the server resolves through the role, smart routing included, rather
 //: than a bare "Default"; and an override that is not in the installed list
 //: (the model server is down, or the model was removed) is still offered, so
@@ -330,11 +330,11 @@ function syncFeatureModelSelects() {
     //: read as an unnamed setting in the chat strip (the owner, lane CB).
     const inherited = modelStatus?.ollama_running === false
       ? "Model: off"
-      : `Same as Settings: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
+      : `As in Settings: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
     fillModelSelect(
       select,
       names,
-      syncFeatureModelSelects.choices(inherited, names),
+      { value: "", label: inherited },
       row.overridden ? row.model : ""
     );
     //: The inherited name moves when the chat model is changed in Settings,
@@ -363,12 +363,6 @@ function syncFeatureModelSelects() {
 //: fetched when either surface is built (the pills live in those lazy surfaces).
 for (const surface of ["notes", "documents"]) onSurface(surface, () => ensureModule("featureModelSheet"));
 
-//: With no server and nothing to list, the one choice left is the way on.
-syncFeatureModelSelects.choices = (inherited, names) => [
-  { value: "", label: inherited },
-  modelStatus?.ollama_running === false && !names.length && { value: "__connect__", label: "Connect a model" },
-];
-
 function wireFeatureModelSelects() {
   for (const [id, key] of FEATURE_MODEL_SELECTS) {
     const select = document.getElementById(id);
@@ -377,10 +371,7 @@ function wireFeatureModelSelects() {
     select.addEventListener("change", () => {
       const row = featureModelRow(key);
       const wanted = row && row.overridden ? row.model : "";
-      if (select.value === "__connect__") {
-        select.value = wanted;
-        openSettingsModal("models");
-      } else if (select.value !== wanted) applyFeatureModel(key, select.value);
+      if (select.value !== wanted) applyFeatureModel(key, select.value);
     });
   }
 }

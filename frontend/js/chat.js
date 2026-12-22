@@ -485,7 +485,7 @@ function mountChatActionsMenu() {
           label: "ph:arrows-in Compress the earlier messages",
           group: "chat",
           title: "Summarise the earlier messages",
-          data: { needsModel: "Compressing a chat needs a model", modelOffer: "The chat keeps sending its real messages without one." },
+          data: { needsModel: "Compressing needs a model", modelOffer: "" },
           run: () => compressChatContext(),
         },
         { ...featureModelMenuItem("chat"), group: "chat" },

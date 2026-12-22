@@ -1,4 +1,6 @@
-"""A long answer is read from its start (audit b1, 2026-12-22).
+"""Source text: most of this is browser script and CSS that pytest cannot run; node runs what it can.
+
+A long answer is read from its start (audit b1, 2026-12-22).
 
 Source text run in node against stubs, not in a browser (measured there: at 1440 the 1,181px answer's
 top was at -560px when it finished, at 390 at -1,320px): the pane follows the end only until the asked
@@ -22,7 +24,10 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def _follow_code() -> str:
     source = with_pieces("chat-agent.js")
     start = source.index("const SCROLL_STICK_SLACK")
-    return source[start : source.index('//: **The "still writing" pill', start)]
+    follow = source[start : source.index('//: **The "still writing" pill', start)]
+    #: The hold itself arrives with the turn's own files (chat-turn-stream.js).
+    stream = with_pieces("chat-turn-stream.js")
+    return follow + stream[stream.index("//: **A long answer is read from its start**") :]
 
 
 STUBS = """
@@ -162,7 +167,7 @@ def test_compress_is_gated_like_the_other_model_controls():
     chat = (ROOT / "frontend/js/chat.js").read_text()
     row = chat[chat.index("Compress the earlier messages") :]
     row = row[: row.index("run:")]
-    assert 'needsModel: "Compressing a chat needs a model"' in row
+    assert 'needsModel: "Compressing needs a model"' in row
     assert "modelOffer:" in row
     rows = (ROOT / "frontend/js/sheets-selects.js").read_text()
     assert "Object.assign(button.dataset, item.data)" in rows
@@ -176,7 +181,9 @@ def test_switching_ask_or_agent_raises_no_settings_toast():
         body = (ROOT / "frontend/js" / name).read_text()
         body = body[body.index(mark) :]
         body = body[: body.index(".catch(")]
-        assert "noHistory: true" in body, name
+        assert "noToast: true" in body, name
+    saved = (ROOT / "frontend/js/settings-data.js").read_text()
+    assert "if (quiet || noToast) return;" in saved  # still in Recent changes and Ctrl+Z
 
 
 def test_the_activity_panel_is_wide_enough_for_its_three_tabs():

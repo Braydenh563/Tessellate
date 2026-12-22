@@ -475,41 +475,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `assistantAvatar` | frontend/js/chat-agent.js:396 |
-| `cardTextPreview` | frontend/js/chat-agent.js:616 |
-| `chatHeadIsAtlas` | frontend/js/chat-agent.js:370 |
-| `chatHeadKey` | frontend/js/chat-agent.js:375 |
+| `assistantAvatar` | frontend/js/chat-agent.js:378 |
+| `cardTextPreview` | frontend/js/chat-agent.js:598 |
+| `chatHeadIsAtlas` | frontend/js/chat-agent.js:352 |
+| `chatHeadKey` | frontend/js/chat-agent.js:357 |
 | `chatPositions` | frontend/js/chat-agent.js:101 |
-| `clearDraftTarget` | frontend/js/chat-agent.js:868 |
-| `dropChatBubble` | frontend/js/chat-agent.js:323 |
+| `clearDraftTarget` | frontend/js/chat-agent.js:850 |
+| `dropChatBubble` | frontend/js/chat-agent.js:305 |
 | `followBottom` | frontend/js/chat-agent.js:39 |
 | `followReleased` | frontend/js/chat-agent.js:27 |
-| `isImageCardUrl` | frontend/js/chat-agent.js:608 |
-| `keepAtBottom` | frontend/js/chat-agent.js:125 |
+| `isImageCardUrl` | frontend/js/chat-agent.js:590 |
+| `keepAtBottom` | frontend/js/chat-agent.js:128 |
 | `nestedTakesWheelUp` | frontend/js/chat-agent.js:33 |
 | `noteChatPosition` | frontend/js/chat-agent.js:106 |
-| `notebookCard` | frontend/js/chat-agent.js:256 |
-| `paintAssistantAvatar` | frontend/js/chat-agent.js:416 |
-| `paintAssistantHeads` | frontend/js/chat-agent.js:432 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:946 |
-| `paintUserMarks` | frontend/js/chat-agent.js:294 |
-| `paneWordCount` | frontend/js/chat-agent.js:884 |
-| `pushDraftUndo` | frontend/js/chat-agent.js:909 |
-| `putDraftBack` | frontend/js/chat-agent.js:935 |
-| `renderDraftSources` | frontend/js/chat-agent.js:786 |
-| `renderDraftTarget` | frontend/js/chat-agent.js:854 |
-| `renderDraftVersions` | frontend/js/chat-agent.js:818 |
-| `repaintAssistantAvatars` | frontend/js/chat-agent.js:423 |
-| `restoreDraftLocally` | frontend/js/chat-agent.js:755 |
-| `saveDraftLocally` | frontend/js/chat-agent.js:733 |
-| `setDraftStatus` | frontend/js/chat-agent.js:876 |
-| `showWaiting` | frontend/js/chat-agent.js:628 |
-| `sourceHost` | frontend/js/chat-agent.js:702 |
-| `syncChatJumpLatest` | frontend/js/chat-agent.js:170 |
-| `thinkingFold` | frontend/js/chat-agent.js:329 |
-| `thinkingPaint` | frontend/js/chat-agent.js:343 |
-| `updateDraftCount` | frontend/js/chat-agent.js:890 |
-| `userMarkSeed` | frontend/js/chat-agent.js:283 |
+| `notebookCard` | frontend/js/chat-agent.js:238 |
+| `paintAssistantAvatar` | frontend/js/chat-agent.js:398 |
+| `paintAssistantHeads` | frontend/js/chat-agent.js:414 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:928 |
+| `paintUserMarks` | frontend/js/chat-agent.js:276 |
+| `paneWordCount` | frontend/js/chat-agent.js:866 |
+| `pushDraftUndo` | frontend/js/chat-agent.js:891 |
+| `putDraftBack` | frontend/js/chat-agent.js:917 |
+| `renderDraftSources` | frontend/js/chat-agent.js:768 |
+| `renderDraftTarget` | frontend/js/chat-agent.js:836 |
+| `renderDraftVersions` | frontend/js/chat-agent.js:800 |
+| `repaintAssistantAvatars` | frontend/js/chat-agent.js:405 |
+| `restoreDraftLocally` | frontend/js/chat-agent.js:737 |
+| `saveDraftLocally` | frontend/js/chat-agent.js:715 |
+| `setDraftStatus` | frontend/js/chat-agent.js:858 |
+| `showWaiting` | frontend/js/chat-agent.js:610 |
+| `sourceHost` | frontend/js/chat-agent.js:684 |
+| `syncChatJumpLatest` | frontend/js/chat-agent.js:152 |
+| `thinkingFold` | frontend/js/chat-agent.js:311 |
+| `thinkingPaint` | frontend/js/chat-agent.js:325 |
+| `updateDraftCount` | frontend/js/chat-agent.js:872 |
+| `userMarkSeed` | frontend/js/chat-agent.js:265 |
 
 ### frontend/js/chat-attach.js (47)
 
@@ -1002,27 +1002,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `answeringNames` | frontend/js/ai-tools.js:217 |
 | `applyFeatureModel` | frontend/js/ai-tools.js:239 |
-| `applyPalette` | frontend/js/ai-tools.js:782 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:714 |
+| `applyPalette` | frontend/js/ai-tools.js:773 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:705 |
 | `featureModelChoiceLabel` | frontend/js/ai-tools.js:231 |
 | `featureModelMenuItem` | frontend/js/ai-tools.js:263 |
 | `featureModelRow` | frontend/js/ai-tools.js:225 |
 | `fillModelSelect` | frontend/js/ai-tools.js:40 |
-| `flushUiState` | frontend/js/ai-tools.js:581 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:751 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:517 |
+| `flushUiState` | frontend/js/ai-tools.js:572 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:742 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:508 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:146 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:735 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:726 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:68 |
-| `saveUiState` | frontend/js/ai-tools.js:577 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:662 |
+| `saveUiState` | frontend/js/ai-tools.js:568 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:653 |
 | `syncFeatureModelSelects` | frontend/js/ai-tools.js:297 |
 | `taskElapsed` | frontend/js/ai-tools.js:22 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:564 |
-| `uiStatePayload` | frontend/js/ai-tools.js:551 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:703 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:630 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:372 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:555 |
+| `uiStatePayload` | frontend/js/ai-tools.js:542 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:694 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:621 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:366 |
 
 ### frontend/js/phone-dock-folding.js (11)
 
@@ -1644,10 +1644,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `answerFootChipLabel` | frontend/js/answer-foot.js:78 |
-| `answerFootGather` | frontend/js/answer-foot.js:85 |
-| `answerFootToggle` | frontend/js/answer-foot.js:185 |
-| `answerFootWatch` | frontend/js/answer-foot.js:199 |
+| `answerFootChipLabel` | frontend/js/answer-foot.js:77 |
+| `answerFootGather` | frontend/js/answer-foot.js:84 |
+| `answerFootToggle` | frontend/js/answer-foot.js:179 |
+| `answerFootWatch` | frontend/js/answer-foot.js:193 |
 | `footGroup` | frontend/js/answer-foot.js:61 |
 | `footGroupLabel` | frontend/js/answer-foot.js:62 |
 | `footShortLabel` | frontend/js/answer-foot.js:69 |
@@ -8528,7 +8528,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `modelMenuLabel` | frontend/js/model-menu.js:97 |
 | `modelMenuList` | frontend/js/model-menu.js:28 |
 | `modelMenuPin` | frontend/js/model-menu.js:74 |
-| `modelMenuRemember` | frontend/js/model-menu.js:315 |
+| `modelMenuRemember` | frontend/js/model-menu.js:328 |
 | `modelMenuRender` | frontend/js/model-menu.js:172 |
 | `modelMenuSave` | frontend/js/model-menu.js:33 |
 | `modelMenuSearch` | frontend/js/model-menu.js:247 |
