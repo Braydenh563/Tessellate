@@ -85,7 +85,7 @@
     const n = companionThrowDown(p, companionThrowUp(p, companionThrowSide(p, base(p, dt, room, kk), world, rand), world, rand), world, rand);
     //: Gone up off the top: the bar is a bar again once it falls back past it.
     if (n.sky && n.vy > 0 && n.y > world.top) n.sky = false;
-    companionThrowArrive(p, n, dt);
+    companionThrowArrive(p, n, dt, world);
     if (n.rest && !n.fate) n.fate = { kind: n.on === "floor" ? "floor" : n.on ? "ledge" : "air" };
     if (n.rest && n.arrived) n.fate.arrive = n.arrived;
     return n;
@@ -128,10 +128,10 @@
   }
 
   //: **How it comes down**, the release's roll (`s.arrive`): caught where it
-  //: lands, a slide (off the end of a ledge, or a long skid along the floor),
+  //: lands, a slide (off the end of a ledge, or a long skid),
   //: or a tumble: it trips over itself and goes down on its side the way it is going (`companionThrowLand.meet`), never a
   //: turn head over heels on the floor (L-general-3301: 360 degrees about its feet went through it). Writes `n` in place.
-  function companionThrowArrive(s, n, dt) {
+  function companionThrowArrive(s, n, dt, world) {
     //: Caught by a fate this step (hands on an edge, the bar, a corner): that holds.
     if (n.rest && n.fate) {
       n.skid = 0;
@@ -141,8 +141,10 @@
     if (n.arrive && !n.arrived && n.on && !s.on) {
       n.arrived = n.arrive;
       const l = n.on;
-      const dir = l === "floor" ? Math.sign(n.vx) || 1 : n.x - l.left < l.right - n.x ? -1 : 1;
-      if (n.arrive === "slide") n.skid = { dir, left: l === "floor" ? 260 : Infinity };
+      //: The ledge's nearer end, if inside the window (past its side the wall held it there till the cap); else as on the floor.
+      const end = l === "floor" ? 0 : n.x - l.left < l.right - n.x ? -(l.left > world.left) : +(l.right < world.right);
+      const dir = end || Math.sign(n.vx) || 1;
+      if (n.arrive === "slide") n.skid = { dir, left: end ? Infinity : 260 };
       if (n.arrive === "tumble") Object.assign(n, { trip: true, vx: dir * Math.max(Math.abs(n.vx), 0.22) });
     }
     if (n.skid && n.on) {
@@ -261,8 +263,7 @@
     return m;
   }
 
-  //: Hanging by its hands from ledge `l`'s edge, at the end nearest, to pull
-  //: itself up on to it after a rolled while.
+  //: Hanging by its hands from ledge `l`'s edge, at the end nearest, to pull itself up on to it after a rolled while.
   function companionThrowHold(n, l, world, kind, rand) {
     const x = Math.min(Math.max(n.x, l.left), l.right);
     const ms = Math.round(COMPANION_THROW_CLIMB_MS * (0.8 + rand() * 0.8));
@@ -309,8 +310,7 @@
     low: [["hang", 0.6], ["bounce", 0.4]],
     side: [["far", 0.3], ["wrap", 0.3], ["corner", 0.22], ["splat", 0.15]],
   };
-  //: How it comes down, the same way: soft mostly caught, hard more often a
-  //: slide or a tumble.
+  //: How it comes down, the same way: soft mostly caught, hard more often a slide or a tumble.
   const COMPANION_THROW_ARRIVE = {
     soft: [["catch", 0.55], ["slide", 0.3], ["tumble", 0.15]],
     hard: [["catch", 0.2], ["slide", 0.4], ["tumble", 0.4]],

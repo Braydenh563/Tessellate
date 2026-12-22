@@ -25,6 +25,8 @@ OUTLINE = {
 WORLDS = {
     "floor": "[]",
     "ledges": "[{ left: 200, right: 520, y: 420 }, { left: 700, right: 1150, y: 560 }]",
+    # A panel against the window's side: its edge runs 24 px past it, as the page's own do (`nameMarkBuddyWorld`).
+    "sides": "[{ left: W.left - 24, right: 330, y: 300 }, { left: 700, right: W.right + 24, y: 420 }, { left: W.left - 24, right: W.right + 24, y: 560 }]",
 }
 FALLS = r"""((of, ledges) => { const out = [];
   for (let seed = 1; seed <= 200; seed += 1) {
@@ -120,6 +122,21 @@ def test_it_is_up_again_within_two_and_a_half_seconds_of_the_touch(falls) -> Non
                 tilted = [s[0] for s in steps if abs(_wrap(s[1])) > 1]
                 assert abs(_wrap(steps[-1][1])) < 1
                 assert not tilted or tilted[-1] - steps[0][0] <= 2500, (kind, name, r["seed"], tilted[-1] - steps[0][0])
+
+
+@needs_node
+def test_a_slide_never_waits_for_an_end_it_cannot_reach(falls) -> None:
+    """A slide went on to the ledge's nearer end with no limit. Past the window's side that end is never reached: the wall
+    held it there, in the air's pose, until the flight's 14.4 s cap (throwsettle1402.js, "up-left fast" at 1280x720)."""
+    for (kind, name), rows in falls.items():
+        for r in rows:
+            for steps in _landings(r):
+                run_ = still = 0
+                for a, b in zip(steps, steps[1:]):
+                    still = still + 1 if a[6] == b[6] and a[1] == b[1] else 0
+                    run_ = max(run_, still)
+                assert run_ * 16 <= 1500, (kind, name, r["seed"], run_ * 16)
+                assert steps[-1][0] - steps[0][0] <= 3000, (kind, name, r["seed"], steps[-1][0] - steps[0][0])
 
 
 def test_the_drawn_turn_is_the_written_one() -> None:

@@ -554,10 +554,12 @@ async function watchMoves(page) {
   await page.evaluate(() => {
     window.__moves = [];
     let spot = nmb.spot;
+    let at = [nmb.x, nmb.y].map(Math.round);
     Object.defineProperty(nmb, 'spot', { configurable: true, enumerable: true, get: () => spot, set: (to) => {
       if (to && to !== spot) {
-        const move = { t: Math.round(performance.now()), kind: to.kind || '', x: Math.round(to.x), y: Math.round(to.y), pose: to.pose, how: 'place', from: new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join('<') };
+        const move = { t: Math.round(performance.now()), kind: to.kind || '', x: Math.round(to.x), y: Math.round(to.y), was: at, pose: to.pose, how: 'place', from: new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join('<') };
         window.__moves.push(move);
+        at = [move.x, move.y];
         queueMicrotask(() => { move.how = document.getElementById('nm-buddy')?.classList.contains('nmb-poofing') ? 'poof' : nmb.anim?.playState === 'running' ? 'go' : 'place'; });
       }
       spot = to;
