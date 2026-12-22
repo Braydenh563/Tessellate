@@ -106,7 +106,8 @@ function chatPositions() {
 
 function noteChatPosition(element, atEnd) {
   const id = chatConv?.id;
-  if (!id || (typeof chatStreaming !== "undefined" && chatStreaming)) return;
+  //: A pane kept at its end while an answer writes forgets the old place: leaving mid-answer reopened there.
+  if (!id || (chatStreaming && !atEnd)) return;
   clearTimeout(chatPositionTimer);
   chatPositionTimer = setTimeout(() => {
     const map = chatPositions();
