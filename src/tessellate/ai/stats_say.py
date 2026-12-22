@@ -220,7 +220,8 @@ def _compare(ask: Ask, desk: Desk) -> Counted:
         both = f"{first} and {rest[0]}"
         if whole:
             both = f"{first} so far, against {rest[0]} ({_n(key, desk.count(key, whole, sides[1][1]))} in all of {_whole_said(whole, desk)})"
-        text = f"{_verdict(ask, sides, counts, labels)}{both}. That is {_gap(key, counts[0] - counts[1])}."
+        named = _named_side(ask, sides, counts, labels)
+        text = f"{named}{both}." if named else f"{_verdict(ask, counts)}{both}. That is {_gap(key, counts[0] - counts[1])}."
     facts = _side_facts(key, sides, counts, labels)
     rows = [{"label": f["label"], "value": f["count"], "opens": f["opens"]} for f in facts]
     chart = {"kind": "bar", "by": "", "title": f"{thing.many.capitalize()} compared", "unit": [thing.one, thing.many], "rows": rows}
@@ -252,16 +253,25 @@ def _side_label(sides: list, i: int, desk: Desk, whole: Period | None) -> str:
     return kept_to(narrow, THINGS["notes"]).strip() or "in all"
 
 
-def _verdict(ask: Ask, sides: list, counts: list[int], labels: list[str]) -> str:
-    """The yes, the no or the name a question of which is more is owed, before the numbers."""
-    if ask.yes_no and ask.periods and ask.more:
-        right = counts[0] > counts[1] if ask.more == "more" else counts[0] < counts[1]
-        return "Yes. " if right else "The same. " if counts[0] == counts[1] else "No. "
-    if (ask.yes_no or ask.more) and len({p for p, _ in sides}) == 1 and counts[0] != counts[1]:
-        ahead = (counts[0] > counts[1]) == (ask.more != "fewer")
-        name = labels[0 if ahead else 1].removeprefix("in ").removeprefix("on ")
-        return f"{name[0].upper() + name[1:]}. "
-    return ""
+def _verdict(ask: Ask, counts: list[int]) -> str:
+    """The yes or the no a question of more or fewer is owed, before the numbers."""
+    if not (ask.yes_no and ask.periods and ask.more) or ask.either:
+        return ""
+    right = counts[0] > counts[1] if ask.more == "more" else counts[0] < counts[1]
+    return "Yes. " if right else "The same. " if counts[0] == counts[1] else "No. "
+
+
+def _named_side(ask: Ask, sides: list, counts: list[int], labels: list[str]) -> str:
+    """"In July 2026, 21 more. ": the one of the two that "June or July" asks for, and by how much."""
+    of_days = len({period for period, _ in sides}) > 1
+    if counts[0] == counts[1] or not (ask.either or (ask.yes_no or ask.more) and not of_days):
+        return ""
+    fewer = ask.more == "fewer"
+    name = labels[0 if (counts[0] > counts[1]) != fewer else 1]
+    if sides[0][1].category or sides[1][1].category:
+        name = name.removeprefix("in ")
+    gap = abs(counts[0] - counts[1])
+    return f"{name[0].upper() + name[1:]}, {_gap(ask.things[0], -gap if fewer else gap)}. "
 
 
 def _average(ask: Ask, desk: Desk) -> Counted:
@@ -410,6 +420,20 @@ def _last(ask: Ask, desk: Desk) -> Counted:
     return Counted(ask.op, text, [{"label": on, "count": ago, "opens": at}], value=ago if ask.since else None, opens=at)
 
 
+def _next_due(ask: Ask, desk: Desk) -> Counted:
+    """The first reminder still to come."""
+    coming = [item for item in desk.items("reminders_waiting", None) if item.at and item.at >= desk.now]
+    late = desk.count("reminders_overdue", None)
+    behind = f" {late:,} {'is' if late == 1 else 'are'} overdue." if late else ""
+    if not coming:
+        return _one("next", f"No reminder is still to come.{behind}", "reminders_open", None, Narrow(), late)
+    item = min(coming, key=lambda one: one.at)
+    day = item.at.date()
+    on = {0: "today", 1: "tomorrow"}.get((day - desk.today).days) or f"on {stats_period.day_words(day)}"
+    at = opens("reminders_waiting", stats_period.ahead(day, day), Narrow())
+    return Counted("next", f"Your next reminder is {on}: \u201c{item.title}\u201d.{behind}", [{"label": stats_period.day_words(day), "count": 1, "opens": at}], opens=at)
+
+
 def _name_of(item: Item, desk: Desk) -> str:
     if item.kind == "note":
         return titles([item], desk.session)[0]
@@ -504,7 +528,7 @@ def _size(ask: Ask, desk: Desk) -> Counted:
 
 _SAY: dict[str, Callable[[Ask, Desk], Counted]] = {
     "count": _count, "group": _group, "end": _end, "compare": _compare, "average": _average, "share": _share, "streak": _streak,
-    "last": _last, "first": _last, "longest": _longest, "why": _why, "summary": _summary, "size": _size,
+    "last": _last, "first": _last, "longest": _longest, "why": _why, "summary": _summary, "size": _size, "next": _next_due,
 }
 
 
@@ -564,11 +588,17 @@ def _chat_says(ask: Ask) -> bool:
     return narrow == Narrow() and (ask.op == "streak" or ask.op in ("group", "end") and ask.things == ("notes",) and ask.by in ("category", "tag") and not ask.least)
 
 
+def _called(ask: Ask, session: Session, now: datetime) -> bool:
+    """A person some note mentions by another name: Chat's own sentence counts the notes that say this one."""
+    word = ask.narrows[0].word
+    return ask.op == "count" and bool(word) and stats_book.book(session, clock.on_users_zone(now)).called(word, session)
+
+
 def for_chat(asked: str, session: Session, now: datetime, first_day: int = 0) -> Counted | None:
     """The counted answer Chat gives, None where the question is not for a number: "what are my tags" is answered with
     the tags, "summarise my week" with the week's notes."""
     ask, said = reply(asked, session, now, first_day)
-    if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask):
+    if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask) and not _called(ask, session, now):
         return None
     if ask.op == "compare" and not ask.plain and not stats_words.COMPARE.search(asked.lower()):
         return None  # "what do I know about garden and work" asks for the notes, not for one against the other
@@ -595,6 +625,9 @@ def _named(said: str, book: Book) -> Narrow:
     return Narrow(category=said) if any(said == one.category for one in facts) else Narrow(word=said)
 
 
+_CAN = "I count notes, words, tags, categories, links, reminders, goals, documents and files, by any day, category or tag."
+
+
 def misread(miss: Miss, book: Book, session: Session, now: datetime, first_day: int = 0) -> Counted:
     """No number: what was not read, and the nearest thing that can be counted."""
     said = " ".join(miss.words)
@@ -611,10 +644,15 @@ def misread(miss: Miss, book: Book, session: Session, now: datetime, first_day: 
         text = f"{said.capitalize()} have no category, tag or words of their own here, so I count them by day only."
     elif miss.why == "alone":
         text = "There is no question before that one to go on from."
+    elif miss.why == "ranked":
+        text = "I count how many words there are, not which ones. Tags, categories and people I can put in order."
+        tried = Ask(op="end", by="tag")
     elif said:
-        text = f"I do not count \u201c{miss.words[0]}\u201d. The nearest I have is the notes that mention it."
-        tried = Ask(narrows=(Narrow(word=miss.words[0]),))
+        #: Of the words not read, the one the notes say; "next" and "delete" are nothing to look for.
+        word = next((one for one in miss.words if book.saying(one, session)), "")
+        text = f"I did not read \u201c{word or miss.words[0]}\u201d there. {_CAN}"
+        tried = Ask(narrows=(Narrow(word=word),)) if word else tried
     else:
-        text = "I count notes, words, tags, categories, links, reminders, goals, documents and files, by any day, category or tag."
+        text = _CAN
     try_next = [question(one, now.date(), first_day) for one in (tried, Ask(op="end", by="month")) if one != Ask()]
     return Counted("none", text, next=try_next)

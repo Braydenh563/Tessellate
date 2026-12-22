@@ -24,6 +24,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Ask your statistics: reads far more questions (periods, comparisons, misspellings, "and last month?"), charts several numbers, offers next questions it can answer, and says what it can count when it cannot answer.
 - Ask your statistics: a short thread with Clear, the up arrow for your last question, and Continue in Chat.
 - Chat and Statistics give the same number for the same question, with or without a model.
+- Ask your statistics: "June or July" and "mornings or evenings" name the one with more, "why did I write so little this week" says what the week was made of, and "when is my next reminder" says which and when.
+- Ask your statistics: a person is counted in every note that mentions them, by that name or not, as the page counts them; the next questions offered read as English.
+- Chat: a draft or a blank note is in none of its counts, as everywhere else.
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.

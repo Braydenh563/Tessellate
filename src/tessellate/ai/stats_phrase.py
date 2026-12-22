@@ -176,6 +176,15 @@ _ASKED = {
     "recordings": ("how many recordings", "did I make", "do I have"), "minutes": ("how many minutes of recordings", "did I make", "do I have"),
     "storage": ("how much space", "did I use", "do I use"), "chats": ("how many chats", "did I start", "do I have"),
 }
+#: A thing as the noun a grouping or a comparison is of ("Finished reminders by month"), where `bare` alone is not it.
+_NOUN = {
+    "edited": "edited notes", "linked": "notes with a link", "words_added": "words added to older notes", "people": "people mentioned", "places": "places mentioned",
+    "reminders_done": "finished reminders", "reminders_on_time": "reminders finished on time", "reminders_late": "reminders finished late",
+    "reminders": "reminders made", "reminders_due": "reminders due", "reminders_waiting": "reminders due", "goals_done": "finished goals", "steps_done": "finished goal steps",
+    "promises_kept": "promises kept", "days": "days written on",
+}
+#: "What share of my reminders are overdue".
+_SHARED = {"reminders_open": "reminders are open", "reminders_overdue": "reminders are overdue", "tasks_open": "tasks are open", "goals_open": "goals are open", "promises_open": "promises are open"}
 UNIT_SAID = {"weekday": "day of the week", "hour": "time of day"}
 
 
@@ -202,21 +211,22 @@ def question(ask: Ask, today: date, first_day: int = 0) -> str:
     tail = f"{kept[0]}{verb}{when[0]}"
     bare = noun.removeprefix("how many ").removeprefix("how much ")
     unit = UNIT_SAID.get(ask.by, ask.by)
-    done = "" if ask.things[0] in ("notes", "words", "storage") else verb
+    of = " and ".join(_NOUN.get(key) or _ASKED[key][0].removeprefix("how many ").removeprefix("how much ") for key in ask.things)
     said: dict[str, Callable[[], str]] = {
         "count": lambda: f"{noun}{tail}",
         "why": lambda: f"{noun}{tail}",
-        "group": lambda: f"{bare}{kept[0]}{done} by {unit}{when[0]}",
-        "end": lambda: f"which {unit} has the {'fewest' if ask.least else 'most'} {bare}{kept[0]}{done}{when[0]}",
-        "compare": lambda: f"compare {bare}{done}" + " with ".join(f"{k}{w}".removeprefix(" in " if i and w else " ") if i else f"{k}{w}" for i, (k, w) in enumerate(_sides(kept, when))),
-        "average": lambda: f"average {'words' if ask.per == 'note' else bare}{kept[0]}{done} per {ask.per}{f' by {unit}' if ask.by else ''}{when[0]}",
-        "share": lambda: f"what share of my {bare}{kept[0]}{verb if done else ''}{when[0]}",
-        "size": lambda: f"how much space do my {bare} take up{when[0]}",
+        "group": lambda: f"{of}{kept[0]} by {unit}{when[0]}",
+        "end": lambda: f"which {unit} has the {'fewest' if ask.least else 'most'} {of}{kept[0]}{when[0]}",
+        "compare": lambda: f"compare {of}" + " with ".join(f"{k}{w}".removeprefix(" in " if i and w else " ") if i else f"{k}{w}" for i, (k, w) in enumerate(_sides(kept, when))),
+        "average": lambda: f"average {'words' if ask.per == 'note' else of}{kept[0]} per {ask.per}{f' by {unit}' if ask.by else ''}{when[0]}",
+        "share": lambda: f"what share of my {_SHARED.get(ask.things[0]) or bare}{kept[0]}{'' if ask.things[0] in _SHARED or ask.things[0] in ('notes', 'words', 'storage') else verb}{when[0]}",
+        "size": lambda: f"how much space {verb.strip() if ask.things[0] == 'storage' else f'do my {bare} take up'}{when[0]}",
         "streak": lambda: f"what is my {'current' if ask.per == 'current' else 'longest'} streak{when[0]}",
         "last": lambda: f"{'how long since' if ask.since else 'when did'} I last {_did(ask)}{kept[0]}{when[0]}",
         "first": lambda: f"when did I first {_did(ask)}{kept[0]}{when[0]}",
         "longest": lambda: f"what is my {'most linked' if ask.things[0] == 'linked' else 'shortest' if ask.least else 'longest'} note{kept[0]}{when[0]}",
-        "summary": lambda: f"summary{when[0]}",
+        "summary": lambda: f"summary{when[0] or ' of my notebook'}",
+        "next": lambda: "when is my next reminder",
         "usage": lambda: "which features do I use most",
         "unused": lambda: "which features have I never used",
     }

@@ -148,3 +148,17 @@ def test_a_range_the_wrong_way_round_is_read_the_right_way():
     a, b = date(2026, 6, 9), date(2026, 3, 2)
     period = stats_period.named("range", TODAY, 0, a, b)
     assert (period.first, period.last) == (b, a)
+
+
+def test_a_person_is_mentioned_where_the_page_counts_them(shelf, session):
+    """A note can mention a person by another name; the page counted it and the ask box said none did (blind test)."""
+    from tessellate.core.database import EntityMention, Entry
+
+    lena = session.query(EntityMention).filter(EntityMention.entry_id.in_(shelf.saying("Lena", session))).first()
+    other = session.query(Entry).filter(Entry.content.contains("Page 1\n")).one()
+    assert other.id not in shelf.saying("Lena", session)
+    before = len(shelf.saying("Lena", session))
+    session.add(EntityMention(entity_id=lena.entity_id, entry_id=other.id))
+    session.commit()
+    now = stats_book.book(session, nb.NOW)
+    assert len(now.saying("lena", session)) == before + 1 and now.called("Lena", session) and now.written("lena", session) == "Lena"

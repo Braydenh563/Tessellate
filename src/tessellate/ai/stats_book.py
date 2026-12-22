@@ -85,7 +85,7 @@ class Book:
         self.names: dict[str, str] = {}  # a person's or place's name: "person" or "place"
         self.archived = 0
         self._lists: dict[str, list[Item]] = {}
-        self._words: dict[str, tuple[frozenset[int], str]] = {}
+        self._words: dict[str, tuple[frozenset[int], str, bool]] = {}
         self.facts: dict[int, NoteFacts] = {}
         self._notes(session)
         for load in (_links, _names, _revisions, _reminders, _goals, _documents, _boards, _files, _chats):
@@ -124,21 +124,29 @@ class Book:
         return self._lists[key]
 
     def saying(self, word: str, session: Session) -> frozenset[int]:
-        """The live notes whose text says `word`: the match Chat's own "how many notes mention" uses."""
+        """The live notes that say `word`, or mention the person or place of that name."""
         return self._said(word, session)[0]
 
     def written(self, word: str, session: Session) -> str:
         """`word` with the capital every note writes it with ("Lisbon"), else as it was asked."""
         return self._said(word, session)[1] or word
 
-    def _said(self, word: str, session: Session) -> tuple[frozenset[int], str]:
+    def called(self, word: str, session: Session) -> bool:
+        """Whether a note mentions this person or place and does not say the name."""
+        return self._said(word, session)[2]
+
+    def _said(self, word: str, session: Session) -> tuple[frozenset[int], str, bool]:
         found = self._words.get(word.lower())
         if found is None:
             said = re.compile(rf"(?<!\w){re.escape(word)}(?:s|es)?(?!\w)", re.I)
             rows = session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(select(Entry.id).where(Entry.is_private.is_(False)))))
             held = {ident: match[0][: len(word)] for ident, content in rows if ident in self.facts and (match := said.search(content or ""))}
             forms = set(held.values())
-            found = self._words[word.lower()] = (frozenset(held), min(forms) if forms and not any(form.islower() for form in forms) else "")
+            #: A person or a place is mentioned where the page counts them, called by another name there or not.
+            name = next((name for name in self.names if name.lower() == word.lower()), "")
+            called = {ident for ident, facts in self.facts.items() if name in facts.names} if name else set()
+            capital = min(forms) if forms and not any(form.islower() for form in forms) else name if not forms else ""
+            found = self._words[word.lower()] = (frozenset(held.keys() | called), capital, bool(called - held.keys()))
         return found
 
 

@@ -81,6 +81,11 @@ def _q(asked: str, n: int | None = None, *has: str, first: str = "", after: tupl
 
 _wd = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
 
+
+def _night(note) -> bool:  # noqa: ANN001
+    return note.at.hour >= 18
+
+
 ASKED = [
     # Any period.
     _q("How many notes do I have?", _c()),
@@ -228,4 +233,23 @@ ASKED = [
     _q("what did I say about budget last week", 0),
     _q("who gets the most mentions", None, first=_top(lambda n: n.names)),
     _q("what is due today", 0),
+    # What a new user typed that was answered wrong, refused or failed (the blind test, 2026-12-22).
+    _q("do I write more at night or in the morning", None, _c(keep=lambda n: n.at.hour < 12), _c(keep=_night), first="morning"),
+    _q("am I a morning or a night person", None, _c(keep=lambda n: n.at.hour < 12), _c(keep=_night), first="morning"),
+    _q("do I write more on weekends or weekdays", None, _c(keep=lambda n: n.at.weekday() > 4), _c(keep=lambda n: n.at.weekday() < 5), first="weekdays"),
+    _q("do I write more in June or July", None, _c(*JUNE), _c(*JULY), abs(_c(*JUNE) - _c(*JULY)), first="June" if _c(*JUNE) > _c(*JULY) else "July"),
+    _q("do I write more about work or garden", None, _c(category="Work"), _c(category="Garden"), _c(category="Work") - _c(category="Garden"), first="Work"),
+    _q("do I write less in the category Garden or in Work", None, _c(category="Work"), _c(category="Garden"), first="Garden"),
+    _q("why did I write so little this week", _c(*WEEK), _c("2026-10-05", "2026-10-07"), after=("how many notes on 13 June",)),
+    _q("why did I write so much in June", _c(*JUNE), "May"),
+    _q("what about work", _c(category="Work"), after=("how many notes do I have",)),
+    _q("and work?", _c(*JUNE, category="Work"), after=("how many notes did I write in June",)),
+    _q("what did i write about most this year", None, first=_top(lambda n: n.tags, N(*YEAR))),
+    _q("tell me about my notebook", _c(), nb.words(N())),
+    _q("summarise my notebook", _c(), nb.words(N())),
+    _q("when is my next reminder", None, "16 October"),
+    _q("how many seeds tags did I use in September", _c(*SEPT, tag="seeds")),
+    _q("how many times have I written tomato in September", _c(*SEPT, says="tomato")),
+    _q("top words", refuse=True),
+    _q("which words do I use most", refuse=True),
 ]

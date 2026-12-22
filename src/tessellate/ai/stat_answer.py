@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
+from sqlalchemy import func
+
 from tessellate.core.database import Entry
 
 
@@ -74,6 +76,8 @@ def _visible(query, archived: bool = False):
     #: `is_board` too: a mind map is an `Entry` whose text is its title, and
     #: "how many notes do I have" counted it (the Notes list does not).
     query = query.where(Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False))
+    #: A draft and a blank note are in no other count either (`manager.count_notes`).
+    query = query.where(Entry.is_draft.is_(False), func.trim(Entry.content, " \t\r\n") != "")
     return query if archived else query.where(Entry.archived_at.is_(None))
 
 

@@ -70,6 +70,7 @@ def ask_untagged(client, session, monkeypatch):
 #: pass adds 11 of which 1 is archived: 29 not archived.
 #: Class A, an archived note is in no count unless the question asks for
 #: archived. (question, must)
+#: "You have 2 notes tagged work" is the Statistics page's sentence for the same count, which Chat says too.
 A_TOTALS = [
     ("how many notes do I have", r"\b29 notes\b"),
     ("how many notes are there", r"\b29 notes\b"),
@@ -85,9 +86,9 @@ A_TOTALS = [
     ("how many personal notes", r"\b12 notes in Personal"),
     ("number of notes in Personal", r"\b12 notes in Personal"),
     ("how many notes are in Personal", r"\b12 notes in Personal"),
-    ("how many work notes", r"\b2 notes are tagged work"),
-    ("number of work notes", r"\b2 notes are tagged work"),
-    ("count my work notes", r"\b2 notes are tagged work"),
+    ("how many work notes", r"\b2 notes (?:are )?tagged work"),
+    ("number of work notes", r"\b2 notes (?:are )?tagged work"),
+    ("count my work notes", r"\b2 notes (?:are )?tagged work"),
     ("how many notes are tagged work", r"\b2 notes tagged work"),
     ("how many archived notes", r"\b2 archived notes"),
     ("how many archived notes do I have", r"\b2 archived notes"),

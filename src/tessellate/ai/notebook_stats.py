@@ -1067,7 +1067,7 @@ _COVERAGE = re.compile(
     rf"|^(?:give me |show me |can i get |i want )?(?:an? )?(?:overview|summary|rundown|run down|breakdown|tour) of (?:my |the )?(?:notes|notebook|everything){_SOFAR}$"
     #: The notebook itself is the subject, not a word to search for (audit
     #: 1030 Z17: "summarise my notebook" said no note mentions "notebook").
-    rf"|^(?:summari[sz]e|describe|sum up) (?:my |the )?(?:whole |entire )?(?:notes|notebook|everything){_SOFAR}$"
+    rf"|^(?:summari[sz]e|describe|sum up|tell me about) (?:my |the )?(?:whole |entire )?(?:notes|notebook|everything){_SOFAR}$"
     rf"|^what(?:'s| is) (?:my |the )?(?:notes|notebook) about{_SOFAR}$"
     rf"|^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas){_SOFAR}$"
 )

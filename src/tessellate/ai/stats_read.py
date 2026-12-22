@@ -27,7 +27,7 @@ _CUT = " | "
 @dataclass(frozen=True)
 class Ask:
     """`op`: count, group, end (the most or least of a grouping), compare, average, share, streak, last, first, longest,
-    why, summary, size, usage, unused. No period is the whole notebook."""
+    why, summary, size, next, usage, unused. No period is the whole notebook."""
 
     things: tuple[str, ...] = ("notes",)
     op: str = "count"
@@ -40,6 +40,7 @@ class Ask:
     #: How it was put, not what it asks: a yes or no, "more" or "fewer", a list, a count said in so many words.
     yes_no: bool = field(default=False, compare=False)
     more: str = field(default="", compare=False)
+    either: bool = field(default=False, compare=False)  # "June or July", which is owed one of the two
     listing: bool = field(default=False, compare=False)
     plain: bool = field(default=False, compare=False)
 
@@ -51,7 +52,7 @@ class Ask:
 @dataclass(frozen=True)
 class Miss:
     """Why there is no number: `words` it could not read, or `why`: "ahead" (days to come), "tag" or "category" (none of
-    that name), "amount" (of money, distance or time), "undone" (a thing nobody does that to), "alone" (a follow-on with nothing before it)."""
+    that name), "amount" (of money, distance or time), "ranked" (which words, not how many), "alone" (a follow-on with nothing before it)."""
 
     why: str
     words: tuple[str, ...] = ()
@@ -123,7 +124,7 @@ class _Reader:
         return True
 
     def ask(self) -> Ask | Miss | None:
-        if w.UNTIL.search(self.text) or w.DOINGS.search(self.text) and "how m" not in self.text and not self._a_stretch_told():
+        if w.UNTIL.search(self.text) or w.HABIT.match(self.text) or w.DOINGS.search(self.text) and "how m" not in self.text and not self._a_stretch_told():
             return None
         self._opening()
         if self._whole():
@@ -153,11 +154,23 @@ class _Reader:
         self.said["plain"] = bool(w.HOW_MANY.search(self.text))
         self.amount = bool(w.AMOUNT.search(self.text))
         self.writing = bool(w.WRITING.search(self.text))
+        self.times = bool(w.TIMES.search(self.text))
+        if w.WHICH_WORDS.search(self.text):
+            raise _Refused("ranked")
 
     def _whole(self) -> bool:
         """The questions that are a phrase of their own: "why?", what is used, a summary."""
         if self.before and w.WHY.search(self.text):
             self.said["op"], self.follow, self.text = "why", True, ""
+            return True
+        if w.WHY_OF.match(self.text):
+            left = w.WHY_OF.sub(" ", self.text)
+            self.said.update(op="why", plain=len(w.WHY_OF.findall(self.text)) > 1)  # "so little" is of a count
+            self.text = left
+            return False
+        if self.take(w.NEXT):
+            self.said.update(op="next", things=("reminders_open",))
+            self._leftover()
             return True
         if self.take(w.UNUSED):
             self.said["op"] = "unused"
@@ -170,16 +183,20 @@ class _Reader:
             self.take(w.USAGE)
             self._leftover(frozenset("use used using open opened favourite favorite most often least common".split()))
             return True
-        if self.take(w.SUMMARY):
-            self.said["op"] = "summary"
-            self._days()
-            unit = self.take(w.MY_UNIT)
-            if not self.periods:
-                self.periods = [stats_period.named({"day": "week"}.get(unit[1], unit[1]) if unit else "month", self.today, self.first_day)]
-            self.take(re.compile(r"\b(?:notes?|notebook|writing|statistics|stats|going|go)\b"))
-            self._leftover()
-            return True
-        return False
+        summed = self.take(w.SUMMARY)
+        if summed:
+            self._summary("tell" in summed[0] or bool(w.WHOLE.search(self.text)))
+        return bool(summed)
+
+    def _summary(self, whole: bool) -> None:
+        """Of the days said, or of this month; `whole` of the notebook, which has no month."""
+        self.said["op"] = "summary"
+        self._days()
+        unit = self.take(w.MY_UNIT)
+        if not self.periods and (unit or not whole):
+            self.periods = [stats_period.named({"day": "week"}.get(unit[1], unit[1]) if unit else "month", self.today, self.first_day)]
+        self.take(re.compile(r"\b(?:notes?|notebook|writing|statistics|stats|going|go)\b"))
+        self._leftover()
 
     def _measures(self) -> None:
         for op, pattern in (("streak", w.STREAK), ("last", w.LAST), ("first", w.FIRST), ("longest", w.LONGEST), ("share", w.SHARE), ("size", w.SIZE)):
@@ -190,6 +207,8 @@ class _Reader:
                 self.said["least"] = op == "longest" and found[1] == "shortest"
                 self.linked = op == "longest" and "linked" in found[1] or op == "longest" and "connected" in found[1]
                 break
+        if self.said.get("op") == "size":
+            self.take(re.compile(r"\b(?:do|did|have) i use[d]?\b"))
         if self.said.get("op") == "streak":
             self.take(re.compile(r"\b(?:longest|best|biggest|record)\b"))
             self.said["per"] = "current" if self.take(re.compile(r"\bcurrent\b|\bon a(?= \|)")) else ""
@@ -214,10 +233,10 @@ class _Reader:
         end = w.END.search(self.text)
         if not end or self.said.get("op") in ("last", "first", "longest", "average", "streak", "share"):
             return
-        named = w.END_OF.match(self.text, end.end())
+        named = None if self.said.get("by") else w.END_OF.match(self.text, end.end())
         self.cut(end.start(), named.end() if named else end.end())
         self.said.update(op="end", least=bool(end["least"]))
-        if named and not self.said.get("by"):
+        if named:
             self.said["by"] = _unit(named)
         if not self.said.get("by"):
             self.said["by"] = "tag" if re.search(r"\babout\b", self.text) else "weekday" if w.WHEN_MOST.match(self.text) else ""
@@ -228,6 +247,7 @@ class _Reader:
     # --- when ---
 
     def _days(self) -> None:
+        self.text = w.MENTIONED.sub(r"\1\2", self.text)
         if self.before and (step := self.take(w.STEP)):
             self.follow = True
             self.periods.append(self._step_back(self.before.period, step[1] or step[2]))
@@ -241,6 +261,8 @@ class _Reader:
             self.periods.append(stats_period.of_days(stats_period.date.fromordinal(self.today.toordinal() - 30), self.today, self.today, self.first_day))
         if self.take(w.ALL_TIME) and not self.periods and not self.narrow:
             self.said["all"] = True
+        #: "This week, what did I write this week": the same days said twice are one stretch.
+        self.periods = list({(one.first, one.last): one for one in self.periods}.values())
         if last_too and self.periods:
             self.periods.append(stats_period.unit_before(self.periods[0]))
 
@@ -330,7 +352,17 @@ class _Reader:
 
     # --- what it is kept to ---
 
+    def _worn(self) -> None:
+        """"How many todo tags did I use": the notes with that one tag, whatever else its name means."""
+        for tag in _tags(self.book) if self.said["plain"] else ():
+            found = re.search(rf"(?<!\w){re.escape(tag.lower())} tags?\b", self.text)
+            if found:
+                self._narrowed("tag", tag)
+                self.text = re.sub(r"\bused?\b", " ", f"{self.text[: found.start()]}notes{self.text[found.end() :]}")
+                return
+
     def _subject(self) -> None:
+        self._worn()
         while found := w.TAGGED.search(self.text):
             name, end = self._name_at(found.end(), "tag")
             if not name:
@@ -441,7 +473,9 @@ class _Reader:
                 continue
             word = rf"{re.escape(said)}(?:s|es)?" if len(said) > 3 else re.escape(said)
             placed = rf"(?:(?<=\bin )|(?<=\bunder )|(?<=\bfrom )|(?<=\bthe )|(?<=\bmy )){word}(?!\w)|(?<!\w){word}(?= (?:notes?|ones?|category|folder|words)\b)" + beside.replace("{0}", word)
-            own = said in w.FRAME or said in w.ENDS or w.THING.fullmatch(said) or w.END.fullmatch(said) or said in _VERBS
+            #: "What about work?" names it with nothing else said.
+            alone = self.follow and self.text.strip(" |") == said and not w.THING.fullmatch(said)
+            own = not alone and bool(said in w.FRAME or said in w.ENDS or w.THING.fullmatch(said) or w.END.fullmatch(said) or said in _VERBS)
             for found in reversed(list(re.finditer(placed if own else rf"(?<!\w){word}(?!\w)", self.text))):
                 if name not in self.narrow.get(kind, []):
                     self.narrow.setdefault(kind, []).insert(0, name)
@@ -452,7 +486,7 @@ class _Reader:
     def _one_name(self, asked: str) -> None:
         """"The Japan trip" with a tag for each word is one thing, the trips that mention Japan, not Japan against trip."""
         for kind, names in self.narrow.items():
-            if len(names) == 2 and re.search(rf"(?<!\w){re.escape(names[0].lower())}(?:s|es)? {re.escape(names[1].lower())}(?!\w)", asked):
+            if kind in ("category", "tag") and len(names) == 2 and re.search(rf"(?<!\w){re.escape(names[0].lower())}(?:s|es)? {re.escape(names[1].lower())}(?!\w)", asked):
                 self.narrow = {**self.narrow, kind: names[1:], "word": [names[0].lower()]}
                 return
 
@@ -525,6 +559,7 @@ class _Reader:
             pass
         if found:
             self.said["more"] = "more" if found["more"] else "fewer" if found["fewer"] else ""
+            self.said["either"] = self.said["yes_no"] and bool(re.search(r"\bor\b(?! (?:less|fewer|not)\b)", self.typed.lower())) and " than " not in self.typed.lower()
         many = max([len(self.periods), *(len(values) for values in self.narrow.values())], default=0)
         if self.said.get("op", "count") not in ("count", "compare"):
             return
@@ -560,7 +595,9 @@ class _Reader:
         self.take(w.ANY)
         fine = w.FRAME | w.ENDS | more
         left = [word for word in re.findall(r"[^\s|]+", self.text) if word not in fine and re.search(r"\w", word)]
-        if left:
+        if left and self.times:
+            self._narrowed("word", self._as_typed(" ".join(left)))
+        elif left:
             raise _Refused("words", *(self._as_typed(word) for word in left))
 
     def _made(self) -> Ask | None:
@@ -569,8 +606,6 @@ class _Reader:
         spoke = {name for name in ("things", "op", "by", "per") if said.get(name)}
         if not before and not spoke and not self.periods and not self.narrow:
             return self._nothing(bool(said["plain"] or everything))
-        if len(set(self.periods)) == 1:
-            del self.periods[1:]
         ask = Ask(**{name: value for name, value in said.items() if name in _FIELDS}, periods=tuple(self.periods), narrows=self._narrows(before))
         if before:
             ask = self._after(before, ask, spoke, everything)
@@ -624,6 +659,8 @@ class _Reader:
         """The question made whole, or refused where nothing is counted that way."""
         ask = replace(ask, things=("linked",) if self.linked else tuple(self._still(key, ask) for key in ask.things))
         self._can_keep(ask)
+        if ask.op == "size" and ask.things[0] not in ("pictures", "files", "recordings"):
+            return replace(ask, things=("storage",))
         if ask.op == "end" and not ask.by:
             if not ask.periods and ask.things == ("notes",):
                 raise _Refused("words")
