@@ -213,22 +213,25 @@ function pushTextUndo(label, box, before, after) {
   return pushUndo(label, put(before), put(after));
 }
 
-//: **`[[old]]` rewritten as the new name in other notes** (a renamed note's
-//: offer): the answer names each note changed and the version it held before.
+//: **`[[old]]` rewritten as the new name elsewhere** (a rename's offer): the
+//: answer names each note and document changed and the version it held before.
 //: Undo puts those versions back; Redo rewrites again, and keeps the new list.
-function pushWikiRenameUndo(entryId, old, done) {
+function pushWikiRenameUndo(base, old, done, who) {
   const notes = done?.notes || [];
-  if (!notes.length) return null;
+  const documents = done?.documents || [];
+  if (!notes.length && !documents.length) return null;
   const settle = () => refreshEntries(notes.map((note) => note.id)).catch(() => {});
   return pushUndo(
-    `Renamed [[${old}]] in ${nounCount(notes.length, "note")}`,
+    `Renamed [[${old}]] in ${who}`,
     async () => {
       for (const note of notes) await api(`/entries/${note.id}/history/${note.revision_id}/restore`, { method: "POST" });
+      for (const doc of documents) await api(`/documents/${doc.id}/revisions/${doc.revision_id}/restore`, { method: "POST" });
       await settle();
     },
     async () => {
-      const again = await apiJson(`/entries/${entryId}/wiki-rename`, { method: "POST", body: JSON.stringify({ old }) });
+      const again = await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old }) });
       notes.splice(0, notes.length, ...(again.notes || []));
+      documents.splice(0, documents.length, ...(again.documents || []));
       await settle();
     }
   );

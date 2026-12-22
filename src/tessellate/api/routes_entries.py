@@ -8,7 +8,6 @@ calls run (plan §4).
 from __future__ import annotations
 
 import logging
-import re
 from datetime import date
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
@@ -758,24 +757,6 @@ def update_entry(
     cannot clobber a background AI edit it never saw."""
     with one_save_at_a_time("entry", entry_id):
         return _save_entry(session, entry_id, body, response, if_match)
-
-
-class WikiRenameIn(BaseModel):
-    old: str = Field(min_length=1, max_length=120)
-
-
-@router.post("/{entry_id}/wiki-rename")
-def wiki_rename(entry_id: int, body: WikiRenameIn, session: Session = Depends(get_session)) -> dict:
-    """Rewrite `[[old]]` as this note's current name in every note that still
-    writes the old one (GRAPH_PLAN 518; offered by the edit that renamed it)."""
-    entry = NOTES.writable(session, entry_id)
-    first = (manager_text.readable_content(entry) or "").strip().split("\n", 1)[0]
-    new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    if not new_name or len(new_name) > 120 or "]" in new_name or "[" in new_name:
-        raise HTTPException(status_code=422, detail="This note's first line can't be a [[name]].")
-    notes: list[dict] = []
-    rewritten = manager_wiki.rewrite_wiki_name(session, entry, body.old, new_name, notes)
-    return {"rewritten": rewritten, "notes": notes}
 
 
 @router.delete("/{entry_id}", response_model=EntryOut)

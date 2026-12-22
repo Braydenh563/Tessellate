@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
-from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space, revision_sitting
+from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space, revision_sitting, wiki_names
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -116,11 +116,14 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     # Spelt as the holders wrote it, the opening line as the note does.
     first = (entry.content or "").strip().split("\n", 1)[0]
     new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    holders = manager_wiki.wiki_holders(session, entry, old_name)
-    if not holders or not new_name:
+    holders = wiki_names.holders(session, old_name, kind="note", item_id=entry.id)
+    found = [*holders[0], *holders[1]]
+    if not found or not new_name:
         return None
-    spelt = re.search(r"\[\[\s*(" + re.escape(old_name) + r")", holders[0].content, re.IGNORECASE)
-    return {"old": spelt.group(1) if spelt else old_name, "new": new_name, "notes": len(holders)}
+    spelt = re.search(r"\[\[\s*(" + re.escape(old_name) + r")", found[0].content, re.IGNORECASE)
+    old = spelt.group(1) if spelt else old_name
+    documents = {"documents": len(holders[1])} if holders[1] else {}
+    return {"old": old, "new": new_name, "notes": len(holders[0]), **documents}
 
 
 #: What a words filing is worth once an edit took its words away: under the review

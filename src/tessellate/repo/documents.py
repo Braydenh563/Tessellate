@@ -337,6 +337,40 @@ def created_days(session: Session, in_range: Callable) -> list[datetime]:
 # --- history ---------------------------------------------------------------------
 
 
+def titled(session: Session, name: str, *, deleted: bool = False) -> list[Document]:
+    """Non-private documents called `name` (casefolded), live or in the bin."""
+    from tessellate.entry.bin import including_binned
+
+    where = Document.deleted_at.is_not(None) if deleted else Document.deleted_at.is_(None)
+    query = (
+        select(Document)
+        .where(where, Document.is_private.is_(False), Document.title.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE))
+        .order_by(Document.id)
+    )
+    with including_binned(session):
+        rows = list(session.scalars(query))
+    return [row for row in rows if (row.title or "").strip().lower() == name]
+
+
+def writing(session: Session, like: str) -> list[Document]:
+    """Every editable document (not binned, shelved or private) whose text matches."""
+    return list(session.scalars(
+        select(Document).where(
+            Document.deleted_at.is_(None), Document.archived_at.is_(None), Document.is_private.is_(False),
+            Document.content.ilike(like, escape=LIKE_ESCAPE),
+        ).order_by(Document.id)
+    ))
+
+
+def has_private(session: Session) -> bool:
+    return session.scalar(select(Document.id).where(Document.is_private.is_(True)).limit(1)) is not None
+
+
+#: Enough to answer "what did it say before?" several edits back without the
+#: table growing without bound. Matches the spirit of `MAX_REVISIONS` for notes.
+MAX_DOCUMENT_REVISIONS = 40
+
+
 def record_revision(
     session: Session, document: Document, source: str, *, quiet_seconds: int, keep: int
 ) -> None:

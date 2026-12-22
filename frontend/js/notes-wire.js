@@ -191,17 +191,24 @@ window.wireNotesRail = function wireNotesRail() {
     syncNotesRailToggle();
 };
 
-//: GRAPH_PLAN 518: a save that renamed a note while other notes still write
-//: its old [[name]] offers to rewrite them as the new one.
-function offerWikiRename(entryId, saved) {
-  const offer = saved && saved.wiki_rename;
-  if (!offer) return;
-  const who = offer.notes === 1 ? "1 note still links" : `${offer.notes} notes still link`;
-  toastAction(`${who} to [[${offer.old}]].`, `Rename to [[${offer.new}]]`, async () => {
+//: GRAPH_PLAN 518: a rename that leaves notes or documents writing the old
+//: [[name]] offers to rewrite them as the new one. `saved.wiki_rename` comes
+//: with a note's save; a board or document rename passes `saved.renamed_from`
+//: and the server is asked. One offer and one Undo for both kinds.
+async function offerWikiRename(entryId, saved, base = `/entries/${entryId}`) {
+  const offer = saved?.renamed_from
+    ? await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: saved.renamed_from, preview: true }) }).catch((error) => toast(error.message, true))
+    : saved?.wiki_rename;
+  const notes = offer?.notes || 0;
+  const documents = offer?.documents || 0;
+  if (!notes && !documents) return;
+  const count = (n, d) => [n && nounCount(n, "note"), d && nounCount(d, "document")].filter(Boolean).join(" and ");
+  toastAction(`${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"} to [[${offer.old}]].`, `Rename to [[${offer.new}]]`, async () => {
     try {
-      const done = await apiJson(`/entries/${entryId}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: offer.old }) });
-      pushWikiRenameUndo(entryId, offer.old, done);
-      toast(`Updated ${nounCount(done.rewritten, "note")}.`);
+      const done = await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: offer.old }) });
+      const who = count(done.notes.length, done.documents.length);
+      pushWikiRenameUndo(base, offer.old, done, who);
+      toast(`Updated ${who}.`);
       await loadEntries().catch(() => {});
     } catch (error) {
       toast(error.message || voiceLine("failed", "update those links"), true);

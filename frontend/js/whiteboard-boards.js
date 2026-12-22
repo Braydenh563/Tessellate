@@ -352,6 +352,7 @@
           });
           await refreshBoardList(board);
           wbBoardPutStep(`Renamed the board to “${board.title}”`, boardId, { title: current }, { title: board.title });
+          offerWikiRename(boardId, { renamed_from: current });
           resolve(board.title);
         } catch (err) {
           toast(err.message || voiceLine("failed", "rename that board"), true);
@@ -420,6 +421,7 @@
           const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });
           await refreshBoardList(board);
           wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: name }, { title: board.title });
+          offerWikiRename(boardId, { renamed_from: name });
         } catch (err) { /* the map keeps its number; the topic kept its words */ }
       }), { once: true });
     });

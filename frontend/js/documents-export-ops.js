@@ -311,6 +311,7 @@
     const saved = await docPutFields(doc.id, { title: next });
     offerUndo(`Renamed “${clipText(before, 40)}”`, `Renamed to “${clipText(next, 40)}”.`, () => put(before), () => put(next));
     await settle(saved, next);
+    offerWikiRename(null, { renamed_from: before }, `/documents/${doc.id}`);
   }
 
   async function archiveDocumentWithUndo(doc) {

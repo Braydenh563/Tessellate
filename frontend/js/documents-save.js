@@ -299,4 +299,16 @@
   $("doc-title").addEventListener("input", () => { markDocDirty(); scheduleDocPreview(); });
 
   $("doc-title").addEventListener("blur", () => { if (docFillBlankTitle()) markDocDirty(); });
+
+  //: A title changed by hand: once it is saved, offer to rewrite the [[links]] that name the old one (audit 1222 b2).
+  //: From focus to `change`, so an autosave mid-word never offers a half-typed name.
+  let titleAtFocus = "";
+  $("doc-title").addEventListener("focus", () => { titleAtFocus = currentDoc?.title || ""; });
+  $("doc-title").addEventListener("change", async () => {
+    const [id, old] = [currentDoc?.id, titleAtFocus.trim()];
+    titleAtFocus = $("doc-title").value;
+    if (!id || !old) return;
+    await saveDocument({ silent: true });
+    offerWikiRename(null, { renamed_from: old }, `/documents/${id}`);
+  });
 })();

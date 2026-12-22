@@ -846,9 +846,7 @@ def _save_document(document_id: int, body: DocumentPatch, session: Session) -> d
 #: coming back after lunch is a new one.
 REVISION_QUIET_SECONDS = 300
 
-#: Enough to answer "what did it say before?" several edits back without the
-#: table growing without bound. Matches the spirit of `MAX_REVISIONS` for notes.
-MAX_DOCUMENT_REVISIONS = 40
+MAX_DOCUMENT_REVISIONS = document_repo.MAX_DOCUMENT_REVISIONS
 
 
 def _record_document_revision(session: Session, document: Document, source: str = "edit") -> None:

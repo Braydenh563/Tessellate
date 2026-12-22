@@ -517,3 +517,9 @@ class TurnFrame(BaseModel):
         self.refs = [{"kind": r["kind"], "id": r["id"]} for r in self.refs if r.get("kind") in ("reminder", "goal", "document") and type(r.get("id")) is int]
         self.dates = [d for d in self.dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
         return self
+
+
+class WikiRenameIn(BaseModel):
+    old: str = Field(min_length=1, max_length=120)
+    #: Count the links that would change, and change nothing.
+    preview: bool = False

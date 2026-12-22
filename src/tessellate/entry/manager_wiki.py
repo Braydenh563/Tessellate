@@ -10,7 +10,7 @@ from datetime import timedelta
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from tessellate.core.database import Entry, EntryLink, LIKE_ESCAPE, like_escape, utcnow
-from tessellate.entry.manager import create_entry, log_action, record_revision, update_entry
+from tessellate.entry.manager import create_entry
 from tessellate.entry.manager_links import create_link, delete_link
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
 
@@ -29,8 +29,8 @@ def wiki_link_targets(content: str) -> list[str]:
     return list(seen.values())
 
 
-def find_by_wiki_name(session: Session, name: str) -> Entry | None:
-    """The note a [[name]] refers to, or None.
+def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:
+    """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
 
     Matched against the start of the note, because a note has no title, its
     opening words are what a person would call it. An exact opening beats a
@@ -62,7 +62,7 @@ def find_by_wiki_name(session: Session, name: str) -> Entry | None:
     vault = session.scalars(
         select(Entry)
         .where(
-            Entry.is_deleted == False,  # noqa: E712
+            Entry.is_deleted == deleted,
             Entry.is_private == False,  # noqa: E712
             or_(*vault_clauses),
         )
@@ -81,7 +81,7 @@ def find_by_wiki_name(session: Session, name: str) -> Entry | None:
     candidates = session.scalars(
         select(Entry)
         .where(
-            Entry.is_deleted == False,  # noqa: E712
+            Entry.is_deleted == deleted,
             Entry.is_private == False,  # noqa: E712
             or_(
                 Entry.content.ilike(f"{escaped}%", escape=LIKE_ESCAPE),
@@ -174,48 +174,6 @@ def sync_wiki_links(session: Session, entry: Entry) -> list[str]:
 def _wiki_name_pattern(name: str) -> re.Pattern:
     """`[[name]]`, `[[name|alias]]` and `[[name#part]]`, any case."""
     return re.compile(r"\[\[\s*" + re.escape(name.strip()) + r"\s*(?=[\]|#])", re.IGNORECASE)
-
-
-def wiki_holders(session: Session, entry: Entry, name: str) -> list[Entry]:
-    """The other notes whose text has `[[name]]` in one of its forms."""
-    if not name or len(name) > 120:
-        return []
-    pattern = _wiki_name_pattern(name)
-    rows = session.scalars(
-        select(Entry).where(
-            Entry.is_deleted == False,  # noqa: E712
-            Entry.is_private == False,  # noqa: E712
-            Entry.id != entry.id,
-            Entry.content.ilike(f"%[[{like_escape(name.strip())}%", escape=LIKE_ESCAPE),
-        )
-    ).all()
-    return [row for row in rows if pattern.search(row.content or "")]
-
-
-def rewrite_wiki_name(
-    session: Session, entry: Entry, old: str, new: str, saved: list[dict] | None = None
-) -> int:
-    """Rewrite `[[old]]` as `[[new]]` in every note that names it (GRAPH_PLAN
-    518: a renamed note offers this). Each note keeps its alias and part, gets
-    a revision first so it can be undone from its history, and is synced so
-    its links point where the names now do. Returns how many notes changed.
-
-    `saved`, when given, gets `{"id", "revision_id"}` for each note changed:
-    the version each held before, which is how Undo puts the old name back
-    (`POST /entries/{id}/history/{revision_id}/restore`, INBOX 898)."""
-    pattern = _wiki_name_pattern(old)
-    changed = 0
-    for holder in wiki_holders(session, entry, old):
-        revision = record_revision(session, holder)
-        if saved is not None:
-            saved.append({"id": holder.id, "revision_id": revision.id})
-        update_entry(session, holder, content=pattern.sub(lambda _m: f"[[{new.strip()}", holder.content))
-        sync_wiki_links(session, holder)
-        changed += 1
-    if changed:
-        log_action(session, "edited", "entry", entry.id, f"renamed [[{old}]] in {changed} notes")
-    session.commit()
-    return changed
 
 
 # ROADMAP.md's onboarding item: "seeded example notes so the graph, timeline
