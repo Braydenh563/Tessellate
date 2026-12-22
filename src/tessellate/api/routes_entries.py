@@ -19,6 +19,7 @@ from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.query_guard import refuse_unknown_params
 from tessellate.api import chat_pinned, paging
 from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.private_refusals import refuse_private_split, refuse_private_write
 from tessellate.api.edit_conflicts import (
     content_hash,
     entity_tag,
@@ -70,12 +71,6 @@ logger = logging.getLogger("tessellate.api.entries")
 
 
 
-
-
-
-
-
-
 #: A note longer than this, opened, is the in-app companion's reading glasses (`avatars.js` `nameMarkBuddyNoteOpened`).
 LONG_NOTE_CHARS = 1200
 
@@ -95,35 +90,11 @@ def _kept_private(session: Session, entry) -> bool:  # noqa: ANN001
 
 
 
-
-
-
-
-
-
-
-
 def _existing_entry(session: Session, entry_id: int):  # noqa: ANN202
     # `manager.get_entry` is a plain primary-key read under the hood
     # (memorymap/entry/manager.py); going through `deps.get_or_404` directly
     # is equivalent and consolidates the 404.
     return deps.get_or_404(session, Entry, entry_id, "That note could not be found.")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -304,8 +275,6 @@ def filing_status(entry_id: int, session: Session = Depends(get_session)) -> dic
     return entry_service.filing_status(session, entry)
 
 
-
-
 class SuggestTagsBody(BaseModel):
     content: str
     tags: list[str] = Field(default_factory=list)
@@ -403,10 +372,6 @@ ENTRIES_PAGE_SIZE_MAX = 5000
 
 #: The most characters `?preview=` may ask for: past it a caller wants the text.
 ENTRIES_PREVIEW_MAX = 2000
-
-
-
-
 
 
 
@@ -527,8 +492,6 @@ def most_accessed(session: Session = Depends(get_session)) -> list[EntryOut]:
 @router.get("/count")
 def count_entries(session: Session = Depends(get_session)) -> dict:
     return {"count": manager.count_notes(session)}
-
-
 
 
 
@@ -714,14 +677,6 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     )
 
 
-def _refuse_private_write(session: Session, entry: Entry, body: EntryUpdate) -> None:
-    """Words from a private note are never written into a readable one (the writing desk carrying a note on)."""
-    if not body.from_desk or body.content is None or entry.is_private or private_space.is_private_space(session, entry.workspace_id):
-        return
-    if private_words.made_from_private(session, (body.from_note_id, *body.from_ids), body.content):
-        raise HTTPException(status_code=409, detail="These words are private, and this note is not.")
-
-
 def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Response, if_match: str | None) -> EntryOut:
     """The check and the write of one save, run holding the note's save lock (L-general-119)."""
     entry = NOTES.writable(session, entry_id)
@@ -751,7 +706,7 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
         noun="note",
     )
     chat_pinned.refuse_if_unpinnable(session, entry, body)
-    _refuse_private_write(session, entry, body)
+    refuse_private_write(session, entry, body)
     try:
         rename = editing.update(session, entry, body)
     except private_space.NeedsKey as exc:
@@ -1055,15 +1010,10 @@ class ExtractPreviewBody(BaseModel):
     from_desk: bool = False  #: the writing desk's text: its words are looked at too
 
 
-def _refuse_private_split(session: Session, ids: list[int] | None, desk_words: str | None = None) -> None:
-    if private_words.made_from_private(session, ids or [], desk_words):
-        raise HTTPException(status_code=422, detail="A private note's words stay in the note: make it public to split it.")
-
-
 @router.post("/extract/preview")
 def extract_preview(body: ExtractPreviewBody, session: Session = Depends(get_session)) -> dict:
     """Propose notes from `body.text`, with their links and why: nothing saved yet (`extractor.build_extraction`)."""
-    _refuse_private_split(session, body.source_entry_ids, body.text if body.from_desk else None)  # before anything reads it
+    refuse_private_split(session, body.source_entry_ids, body.text if body.from_desk else None)  # before anything reads it
     try:
         return extractor.build_extraction(
             session,
@@ -1118,7 +1068,7 @@ def extract_commit(body: ExtractCommitBody, session: Session = Depends(get_sessi
         if refs.count(ref) > 1:
             raise HTTPException(status_code=400, detail=f"Each note needs its own reference, and '{ref}' is used by more than one.")
     desk_words = "\n".join(note.content for note in body.notes) if body.from_desk else None
-    _refuse_private_split(session, body.source_entry_ids, desk_words)
+    refuse_private_split(session, body.source_entry_ids, desk_words)
     created, links_created = entry_service.commit_extraction(
         session,
         [(note.ref, note.content, note.category, note.tags) for note in body.notes],

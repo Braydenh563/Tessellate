@@ -6824,7 +6824,6 @@ PANEL_FIXED_JS = {
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
-    "documents-code-debug.js": "help bodies and anchored menus",
     "edit-conflict.js": "a blocking choice",
     "editor-inline-ai.js": "an anchored overlay",
     "editor-selection-bar.js": "the formatting bar",
