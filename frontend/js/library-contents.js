@@ -69,19 +69,6 @@ function bookmarkRow(bookmark) {
   link.rel = "noopener noreferrer";
   link.textContent = bookmark.title || address.host;
   link.title = bookmark.url;
-  //: **Opening a link reads it.** A plain click and a middle click both go to
-  //: the new tab on their own; this only notes it, in the cache and on the
-  //: row at once and on the server behind them, so "Unread" is a reading list
-  //: that empties as it is read rather than one you tick by hand.
-  const noteRead = () => {
-    if (bookmark.is_read) return;
-    bookmark.is_read = true;
-    row.classList.add("is-read");
-    row.querySelector(".bookmark-unread-word")?.remove();
-    apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ is_read: true }), silent: true })
-      .then(renderBookmarkGroupChips)
-      .catch(() => {});
-  };
   if (!bookmark.is_read) {
     //: Unread is also a weight and a dot (CSS); this is its words, for a
     //: reader that has neither.
@@ -90,8 +77,8 @@ function bookmarkRow(bookmark) {
     word.textContent = "Unread: ";
     link.prepend(word);
   }
-  link.addEventListener("click", noteRead);
-  link.addEventListener("auxclick", (event) => { if (event.button === 1) noteRead(); });
+  link.addEventListener("click", () => LinkShelf.opened(bookmark));
+  link.addEventListener("auxclick", (event) => { if (event.button === 1) LinkShelf.opened(bookmark); });
   main.append(
     link,
     metaLine(
@@ -119,228 +106,10 @@ function bookmarkRow(bookmark) {
   const actions = document.createElement("div");
   actions.className = "row bookmark-actions";
 
-  const togglePin = async () => {
-    const setPin = async (pinned) => {
-      await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ pinned }) });
-      await renderBookmarks();
-    };
-    const next = !bookmark.pinned;
-    await setPin(next);
-    pushUndo(next ? "Pinned a bookmark" : "Unpinned a bookmark", () => setPin(!next), () => setPin(next));
-  };
-
-  // **An inline form, not a chain of prompts.** This was two sequential
-  // `promptDialog` calls (title, then URL) and was reported as "I still
-  // can't edit the link URLs" five separate times. The flow was driven
-  // end-to-end in a clean browser each time it was checked and worked
-  // every time - including persistence through a reload - so the fault was
-  // never in the handler. But a fix nobody can reach is not a fix, and a
-  // second modal that only appears *after* you commit the first one is a
-  // genuinely poor way to expose a second field: if anything at all
-  // interrupts between them (a stale script, an Escape, a mis-click on
-  // Cancel) the URL silently never gets asked for, and it looks exactly
-  // like "editing the URL is broken".
-  //
-  // Editing the row in place removes the whole class of problem: all three
-  // fields are visible at once, nothing is sequenced, nothing depends on
-  // focus returning correctly between modals, and what you are editing
-  // stays on screen next to the form.
-  //
-  //: A named function rather than a listener on a button of its own: the four
-  //: verbs this row carried are a kebab now (see below), and a menu row runs a
-  //: function.
-  const startEditing = () => {
-    if (row.querySelector(".bookmark-edit-form")) return; // already editing
-    const form = document.createElement("form");
-    form.className = "bookmark-edit-form";
-
-    const field = (labelText, value, placeholder) => {
-      const wrap = document.createElement("label");
-      wrap.className = "bookmark-edit-field";
-      const span = document.createElement("span");
-      span.className = "muted text-xs";
-      span.textContent = labelText;
-      const input = document.createElement("input");
-      input.type = "text";
-      input.value = value || "";
-      input.placeholder = placeholder;
-      wrap.append(span, input);
-      form.appendChild(wrap);
-      return input;
-    };
-
-    const titleInput = field("Title", bookmark.title, "Title");
-    const urlInput = field("URL", bookmark.url, "https://example.com");
-    // Blank is meaningful here and always was: it means "no group".
-    const groupInput = field("Folder", bookmark.group_name, "e.g. Work/Reading");
-    const tagsInput = field("Tags", (bookmark.tags || []).join(", "), "Separate with commas");
-    //: The note had no way in once a link was saved: the Add form never asked
-    //: for one and this form never showed it, though the row and the search
-    //: both read it.
-    const noteInput = field("Note", bookmark.note, "Why you saved it");
-
-    const buttons = document.createElement("div");
-    buttons.className = "row bookmark-edit-actions";
-    const save = document.createElement("button");
-    save.type = "submit";
-    save.className = "small";
-    save.textContent = "Save";
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    // Owner: "the links edit save and cancel buttons arent consistent."
-    // `icon-only` forces a square button (aspect-ratio: 1, see
-    // 00-tokens-shell.css), which is right for a button whose only content
-    // is a glyph and wrong here: this button's content is the word
-    // "Cancel". Measured before this fix: Save 62.6x28 against Cancel
-    // 56.2x56.2, a pill beside a near-square, not the "same radius, height
-    // and padding, only the fill differs" pair DESIGN.md's button ramp
-    // describes (filled `button` for the one action a surface is for, tonal
-    // `.ghost` beside it for everything else). Plain `.ghost.small` matches
-    // `.small` on both, the same pairing `.small`/`.ghost.small` already
-    // uses everywhere else an edit row offers Save next to Cancel.
-    cancel.className = "ghost small";
-    cancel.textContent = "Cancel";
-    buttons.append(save, cancel);
-    form.appendChild(buttons);
-
-    const close = () => {
-      form.remove();
-      main.classList.remove("hidden");
-      actions.classList.remove("hidden");
-    };
-    cancel.addEventListener("click", close);
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const url = urlInput.value.trim();
-      if (!url) {
-        toast("A bookmark needs a URL.", "info");
-        urlInput.focus();
-        return;
-      }
-      save.disabled = true;
-      try {
-        const edited = {
-          title: titleInput.value.trim(),
-          url,
-          group_name: groupInput.value.trim(),
-          tags: tagsInput.value.split(","),
-          note: noteInput.value.trim(),
-        };
-        const wasFields = { title: bookmark.title || "", url: bookmark.url, group_name: bookmark.group_name || "", tags: bookmark.tags || [], note: bookmark.note || "" };
-        await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ ...edited, fetch: true }) });
-        pushBookmarksPutUndo("Edited a bookmark", [{ id: bookmark.id, before: wasFields, after: edited }]);
-        renderBookmarks();
-        if (url !== bookmark.url) LinkShelf.afterSave();
-      } catch (error) {
-        save.disabled = false;
-        toast(error.message || voiceLine("failed", "save that bookmark"), true);
-      }
-    });
-
-    main.classList.add("hidden");
-    actions.classList.add("hidden");
-    row.appendChild(form);
-    urlInput.focus();
-    urlInput.select();
-  };
-
-  const moveToGroup = async () => {
-    const value = await promptDialog(
-      "Folder (e.g. Work/Reading: blank takes it out of its folder)", bookmark.group_name
-    );
-    // Unlike the title prompt above, an intentionally blank group is a real,
-    // useful answer ("ungroup this link"), so only an actual Cancel/Escape
-    // is ignored here, not an emptied field. promptDialog resolves "" for
-    // both, so there's genuinely no way to tell them apart from its return
-    // value alone; this trades "can't ungroup via Escape" for "can ungroup
-    // by clearing the field", the more useful of the two to get right.
-    if (value === "" && bookmark.group_name === "") return;
-    await apiJson(`/bookmarks/${bookmark.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ group_name: value }),
-    });
-    pushBookmarksPutUndo("Moved a bookmark to another group", [{ id: bookmark.id, before: { group_name: bookmark.group_name || "" }, after: { group_name: value } }]);
-    renderBookmarks();
-  };
-
-  const removeBookmark = () => deleteBookmarksWithUndo([bookmark]);
-
-  const toggleRead = async () => {
-    await apiJson(`/bookmarks/${bookmark.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ is_read: !bookmark.is_read }),
-    });
-    pushBookmarksPutUndo(bookmark.is_read ? "Marked a bookmark unread" : "Marked a bookmark read", [{ id: bookmark.id, before: { is_read: Boolean(bookmark.is_read) }, after: { is_read: !bookmark.is_read } }]);
-    renderBookmarks();
-  };
-
-  //: **A look at the link without leaving the list.** An offline notebook
-  //: cannot render the page, so the preview is everything the notebook knows
-  //: about it: the whole address (the row shows only the host), the note,
-  //: the group and when it was saved, with the two things you would do next.
-  const toggleDetails = () => {
-    const open = row.querySelector(".bookmark-detail");
-    if (open) {
-      open.remove();
-      row.classList.remove("is-open");
-      return;
-    }
-    row.appendChild(LinkShelf.detailsCard(bookmark, { kind, done: renderBookmarks }));
-    row.classList.add("is-open");
-  };
-
-  //: The row's own click opens the details, on the empty part of the row
-  //: only: the title, the tick and the controls keep their own meaning.
-  row.addEventListener("dblclick", (event) => {
-    if (event.target.closest("a, button, input, .menu-wrap, form, .bookmark-detail")) return;
-    toggleDetails();
-  });
-
   //: **One control on a row, the ⋯** (the owner, 2026-09-13: "redesign the links cards/rows ... to make them look nicer
   //: and more modern??"). Four icon buttons a row was 32 in a list of eight; the pin was the last left out, and on a phone
   //: it took the title's width. The mark still shows which are pinned; the verb is in the menu, as in every other list.
-  const menu = kebabMenu(
-    [
-      //: Eight rows is past the menu ceiling (DESIGN.md), so they are grouped:
-      //: look at it, change it, remove it.
-      {
-        ...makeMenuItem("ph:arrow-square-out Open", "Open this link in a new tab", () => {
-          noteRead();
-          window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer");
-        }),
-        group: "look",
-      },
-      { ...makeMenuItem("ph:eye Details", "Show the whole address, the note and when it was saved", toggleDetails), group: "look" },
-      {
-        ...makeMenuItem(
-          bookmark.is_read ? "ph:bookmark-simple Read later" : "ph:check-circle Mark as read",
-          bookmark.is_read ? "Put this back on the reading list (Unread)" : "Take this off the reading list",
-          toggleRead
-        ),
-        group: "look",
-      },
-      {
-        ...makeMenuItem(bookmark.pinned ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin", bookmark.pinned ? "Stop keeping this at the top" : "Keep this at the top of the list", togglePin),
-        group: "look",
-      },
-      { ...makeMenuItem("ph:pencil-simple Edit this bookmark", "Change the title, address, folder, tags or note", startEditing), group: "change" },
-      { ...makeMenuItem("ph:palette Icon and colour", "Choose an icon and a highlight colour for this bookmark", () => LinkShelf.chooseBookmarkLook(bookmark, kind)), group: "change" },
-      { ...makeMenuItem("ph:folder-simple Move to folder", "Move this bookmark to a folder", moveToGroup), group: "change" },
-      {
-        ...makeMenuItem("ph:copy Copy address", "Copy the address to the clipboard", async () => {
-          //: `copyToClipboard` flashes the button it is given, and a menu row is
-          //: gone by the time it would: it says so in a toast instead, the same
-          //: way every other copy in a menu does.
-          if (await copyToClipboard(bookmark.url)) toast("Address copied.");
-        }),
-        group: "change",
-      },
-      { ...makeMenuItem("ph:trash Delete", "Delete this bookmark", removeBookmark), danger: true, group: "danger" },
-    ],
-    `Actions for ${bookmark.title || bookmark.url}`,
-  );
-
-  actions.append(menu);
+  actions.append(kebabMenu(LinkShelf.menuItems(bookmark), `Actions for ${bookmark.title || bookmark.url}`));
   row.append(main, actions);
   return row;
 }

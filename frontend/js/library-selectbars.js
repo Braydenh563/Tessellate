@@ -235,20 +235,7 @@ onDomReady(() => onSurface("library", () => {
       if ($("bookmark-note-input")) $("bookmark-note-input").value = "";
       urlInput.focus();
       if (!created.duplicate_of && created.id != null) {
-        let liveId = created.id;
-        const body = { url, title: created.title || "", group_name: created.group_name || "", tags: created.tags || [], note: created.note || "" };
-        pushUndo(
-          `Added the bookmark “${clipText(created.title || url, 40)}”`,
-          async () => {
-            await apiJson(`/bookmarks/${liveId}`, { method: "DELETE" });
-            await renderBookmarks();
-          },
-          async () => {
-            const again = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) });
-            liveId = again.id ?? liveId;
-            await renderBookmarks();
-          }
-        );
+        LinkShelf.pushAddedUndo(created, { url, title: created.title || "", group_name: created.group_name || "", tags: created.tags || [], note: created.note || "" });
       }
       if (created.duplicate_of) {
         toast(voiceLine("done", `Saved: you already had this bookmark (${created.title || created.url})`));
@@ -652,9 +639,12 @@ async function renderBookmarks() {
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
   //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length);
+  //: With nothing saved the empty state has the whole width; otherwise the page beside the list keeps its room.
+  list.closest(".beside")?.classList.toggle("is-bare", !bookmarksCache.length);
   LinkShelf.applyView();
   renderBookmarkGroupChips();
   filterBookmarks();
+  setTimeout(() => ensureModule("bookmarkPage"), 0);
 }
 
 function clearLibraryLinksSelection() {

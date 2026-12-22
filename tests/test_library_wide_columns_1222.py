@@ -20,11 +20,12 @@ def _wide(selector: str) -> str:
     return ""
 
 
-def test_bookmark_rows_run_across_in_columns():
-    """Across, not down: a long list is read by scrolling one way. The Cards view keeps its own grid."""
-    body = _wide(".bookmark-list:not(.is-cards),\n  .bookmark-list:not(.is-cards) .bookmark-site-body")
-    assert "display: grid" in body and "repeat(auto-fill, minmax(28rem, 1fr))" in body
-    assert "grid-column: 1 / -1" in _wide(".bookmark-list:not(.is-cards) .bookmark-site")
+def test_bookmark_rows_stand_beside_the_chosen_ones_page():
+    """The rows ran across in columns so a name and its menu were not 1,600px apart; since the owner found the page still
+    bare (2026-12-22) the list is a column two fifths wide, which keeps that, and the chosen one's page has the rest."""
+    body = re.search(r"\n  \.beside:not\(\.is-bare\) \{(.*?)\n  \}", CSS, re.S).group(1)
+    assert "grid-template-columns: minmax(0, 2fr) minmax(0, 3fr)" in body
+    assert "repeat(auto-fill, minmax(28rem" not in CSS
 
 
 def test_contents_sections_stand_side_by_side():

@@ -454,7 +454,6 @@
 .contacts-row-detail,
 .contacts-row-meta {
   font-size: var(--text-sm);
-  text-align: end;
 }
 .contacts-row-detail {
   grid-column: 3;
@@ -473,6 +472,24 @@
   .contacts-avatar {
     grid-row: 1 / span 3;
     align-self: start;
+  }
+}
+
+/* Beside a contact's page a row is the person and when you were last in touch: how to reach them is on the page. */
+@media (min-width: 900px) {
+  .beside:not(.is-bare) .contacts-row-open {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    & > .contacts-row-detail {
+      display: none;
+    }
+    & > .contacts-row-meta {
+      grid-column: 2;
+    }
+    & > .contacts-avatar {
+      grid-row: 1 / span 2;
+      align-self: start;
+    }
   }
 }
 
@@ -551,6 +568,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+.contact-note > .linklike {
+  text-align: start;
+
+  & > i {
+    margin-inline-end: var(--space-1);
+  }
 }
 .contact-form-about {
   width: 100%;

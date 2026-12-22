@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library, Bookmarks: the chosen bookmark's page is beside the list, or opens from its row in a narrow window and on a phone: what the page says, its folder, tags and note, when it was saved and last opened, and the notes and chats that name it. Edit is on it too.
+- Library, Contacts: the chosen person's page is beside the list in a wide window, with their next birthday, promises, the people they are named with, Write to them and Add a note about them.
+- Library, Bookmarks and Contacts: under a short list are addresses in your notes that are not bookmarks yet and people named often who are not contacts yet, with Add and Not now.
+- Library, Files: with no files the bar runs the whole width and the message is in the middle, not in the left half.
+- Contacts: a person's page opens quickly however many contacts there are (840 to about 240 ms at 2,000).
 - Library, Contents: sections fill columns from the top, a third one where there is room, with no gaps beside a long one; a long section shows its first few and opens the rest in place.
 - Library, Contents: a rail beside the index jumps to a section and marks the ones in sight.
 - Library, Contents: a row says what it holds (a picture, 2 of 5 done, a link's site) instead of the same note tile on each, names wrap before they are cut, and the lines under and beside each section are gone.

@@ -441,6 +441,8 @@ function filterBookmarks() {
   }
   noMatch?.classList.toggle("hidden", !(bookmarksCache.length > 0 && visible.length === 0));
   nounCount.dock("library-links", visible.length, "bookmark", undefined, bookmarksCache.length);
+  filterBookmarks.listed = ordered;
+  LinkShelf.page?.listed(ordered);
 }
 
 function bookmarkSiteSection(host, total) {

@@ -14,7 +14,7 @@ CSS = (ROOT / "frontend" / "css" / "file-preview-lazy.css").read_text(encoding="
 
 
 def test_the_pane_loads_after_the_list_and_only_for_files():
-    assert 'LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/file-preview.js"];' in app_js_text()
+    assert 'LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/file-preview.js"];' in app_js_text()
     view = frontend_text("library-docs-images.js")
     assert 'if (files) setTimeout(() => ensureModule("filePreview"), 0);' in view
     assert "filterLibraryImagesGallery.drawn?.(images);" in frontend_text("library.js")
@@ -30,6 +30,7 @@ def test_the_pane_follows_the_row_and_a_click_still_opens_the_reader():
 
 
 def test_the_pane_is_for_a_wide_window_with_a_pointer():
+    #: The pane's own sheet has no width of its own since Bookmarks and Contacts share it (side-pane.js, 2026-12-22): each
+    #: list's column rule is in library-lazy.css, and the pane shows by the window its page names.
     wide = "@media (min-width: 1100px) and (hover: hover)"
-    assert wide in CSS
     assert '"(min-width: 1100px) and (hover: hover)"' in frontend_text("file-preview.js")

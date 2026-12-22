@@ -6,38 +6,9 @@
 (() => {
   const grid = $("library-images-grid");
   if (!grid) return;
-  const wide = matchMedia("(min-width: 1100px) and (hover: hover)");
   const REST_MS = 250;
-  const pane = document.createElement("aside");
-  pane.className = "file-pane hidden";
-  pane.id = "library-file-pane";
-  pane.setAttribute("aria-label", "Preview of the file");
-  grid.after(pane);
-  let shown = "";
+  const { act, part, line } = sidePane;
   let files = [];
-
-  const refOf = (image) => `${image._isAttachment ? "file" : "upload"}:${image.id}`;
-  const rowOf = (ref) => grid.querySelector(`:scope > [data-obj="${ref}"]`);
-
-  function act(label, title, run) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "ghost small";
-    setLabel(button, label);
-    button.title = title;
-    button.addEventListener("click", run);
-    return button;
-  }
-
-  function part(name, ...children) {
-    const section = document.createElement("section");
-    const head = document.createElement("h4");
-    head.textContent = name;
-    section.append(head, ...children);
-    return section;
-  }
-
-  const line = (text, className = "muted") => Object.assign(document.createElement("p"), { className, textContent: text });
 
   function headOf(image, open) {
     const head = document.createElement("div");
@@ -91,34 +62,33 @@
     return box;
   }
 
-  function show(image) {
-    const ref = refOf(image);
-    for (const row of grid.querySelectorAll(":scope > .is-shown")) row.classList.remove("is-shown");
-    rowOf(ref)?.classList.add("is-shown");
-    const sig = JSON.stringify([ref, image.original_name, image.caption, mediaReading(image), image.used_by]);
-    if (sig === shown) return;
-    shown = sig;
-    const open = () => openOcrWorkspace(image, files);
-    const body = document.createElement("div");
-    body.className = "file-pane-body";
-    body.append(...[pageOf(image, open), wordsOf(image, open)].filter(Boolean));
-    pane.replaceChildren(headOf(image, open), body);
-    pane.dataset.shows = ref;
-    pane.scrollTop = 0;
-  }
+  const refOf = (image) => `${image._isAttachment ? "file" : "upload"}:${image.id}`;
+  const pane = sidePane({
+    after: grid,
+    rows: grid,
+    id: "library-file-pane",
+    label: "Preview of the file",
+    wide: "(min-width: 1100px) and (hover: hover)",
+    refOf,
+    rowOf: (ref) => grid.querySelector(`:scope > [data-obj="${ref}"]`),
+    sig: (image) => [image.original_name, image.caption, mediaReading(image), image.used_by],
+    draw: (image) => {
+      const open = () => openOcrWorkspace(image, files);
+      const body = document.createElement("div");
+      body.className = "file-pane-body";
+      body.append(...[pageOf(image, open), wordsOf(image, open)].filter(Boolean));
+      return [headOf(image, open), body];
+    },
+  });
 
-  //: The list was drawn: the pane keeps its file while that is still listed, else takes the first.
   function drawn(images) {
     files = images;
-    const on = wide.matches && libraryMediaKind === "files" && images.length > 0;
-    pane.classList.toggle("hidden", !on);
-    if (on) queueMicrotask(() => show(images.find((image) => refOf(image) === pane.dataset.shows) || images[0]));
+    pane.drawn(images, libraryMediaKind === "files");
   }
 
   function point(target) {
-    const row = target.closest?.(".library-image-tile");
-    const image = row && files.find((one) => refOf(one) === row.dataset.obj);
-    if (image && !pane.classList.contains("hidden")) show(image);
+    const image = pane.isOpen() && pane.find(target.closest?.(".library-image-tile")?.dataset.obj);
+    if (image) pane.show(image);
   }
 
   let resting = 0;
@@ -131,7 +101,6 @@
     clearTimeout(resting);
     point(event.target);
   });
-  wide.addEventListener("change", () => drawn(files));
 
   filterLibraryImagesGallery.drawn = drawn;
   if (filterLibraryImagesGallery.listed) drawn(filterLibraryImagesGallery.listed);

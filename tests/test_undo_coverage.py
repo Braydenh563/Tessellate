@@ -588,7 +588,7 @@ EXEMPT: dict[str, str] = {
     #: pictures uploaded first sit inside the step and the files attached after it are the exempt send.
     "capture-upload.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
     "settings-rows.js:syncNow": "job: pulls the paired computer's changes (WORLD_CLASS_PLAN B6); an Undo would be pulled back by the next sync, each note keeps its own history",
-    "library-contents.js:noteRead": "telemetry: opening a saved link marks it read, as visiting a page does; reading is not an edit",
+    "library-links.js:opened": "telemetry: opening a saved link marks it read and says when, as visiting a page does; reading is not an edit",
     "chat-undo.js:chatPut": "inverse: the chat undo helpers' own write",
     "batch-space.js:batchSpaceRequest": "inverse: the move request itself; batchMoveToSpace pushes the step with the answer's old places",
     "settings-controls-data.js:restoreFullBackup": "job: a confirmed restore that snapshots the current notebook first; the snapshot is the way back",

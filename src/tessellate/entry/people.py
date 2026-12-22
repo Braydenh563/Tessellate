@@ -155,6 +155,12 @@ def _hidden(session: Session, contact: Contact) -> bool:
     return bool(contact.is_private) or private_space.is_private_space(session, contact.workspace_id)
 
 
+def _shown(session: Session, everyone: list) -> list:
+    """The ones of `everyone` that are not private; the private spaces are asked for once."""
+    sealed = private_space.private_space_ids(session)
+    return [(c, e) for c, e in everyone if not c.is_private and c.workspace_id not in sealed]
+
+
 def _detail(contact: Contact) -> str:
     """One thing that tells two people of a name apart: the first detail, else the first line about them."""
     first = contacts_repo.row(contact)["first_detail"] or {}
@@ -180,7 +186,7 @@ def _without_contact(session: Session, everyone: list) -> list:
 def offers(session: Session, kept_back: Collection[str]) -> list[dict]:
     """Who could be a contact: people `OFTEN` notes or more name, `{key, entity_id, name, notes}`, `MOST_OFFERED` of them."""
     everyone = contacts_repo.everyone(session)
-    called = {_fold(c.name) for c, _ in everyone if not _hidden(session, c)}
+    called = {_fold(c.name) for c, _ in _shown(session, everyone)}
     rows = [
         {"key": f"person:{e.id}", "entity_id": e.id, "name": e.name, "notes": n}
         for e, n in _without_contact(session, everyone) if n >= OFTEN and _fold(e.name) not in called
@@ -193,7 +199,7 @@ def known(session: Session) -> Directory:
     everyone = contacts_repo.everyone(session)
     people = [
         Person(c.id, c.entity_id, c.name, _unique([c.name, *([e.name, *(e.aliases or [])] if e else [])]), _detail(c))
-        for c, e in everyone if not _hidden(session, c)
+        for c, e in _shown(session, everyone)
     ]
     people.sort(key=lambda p: (p.name.casefold(), p.contact))
     people += [
@@ -206,7 +212,9 @@ def known(session: Session) -> Directory:
 def listing(session: Session, limit: int) -> dict:
     """What the `@` menu and the chips read: contacts first, then the people the notes name most. `sealed` names the private contacts while they are open to the asker, so a
     chip opens one and the menu says why it is not offered; locked, `unchecked` says only that some were not looked at."""
-    hidden = [c for c, _ in contacts_repo.everyone(session) if _hidden(session, c)]
+    everyone = contacts_repo.everyone(session)
+    shown = {c.id for c, _ in _shown(session, everyone)}
+    hidden = [c for c, _ in everyone if c.id not in shown]
     is_open = vault.key() is not None
     return {
         "people": [

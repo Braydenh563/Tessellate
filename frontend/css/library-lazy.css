@@ -603,6 +603,7 @@ body.scroll-top-visible .library-view-section {
 :is(.library-view-section, #wb-boards-landing) > section.card:has(> .empty-state:not(.hidden), .recordings-empty, .contacts-empty) {
   display: flex;
   flex-direction: column;
+  align-items: stretch; /* Files starts its columns at the top: its bar stopped at 970 of 1424px here */
 
   & > .empty-state,
   & .recordings-empty,
@@ -611,7 +612,9 @@ body.scroll-top-visible .library-view-section {
   }
 
   /* These two draw theirs as the list's one row. */
-  & > :is(.recordings-list, .contacts-list) {
+  & > .recordings-list,
+  & > .beside-list:has(> .contacts-list),
+  & > .beside-list > .contacts-list {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -1110,83 +1113,16 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
   row-gap: var(--row-gap);
 }
 
-.bookmark-detail-url {
-  overflow-wrap: anywhere;
-  color: var(--ink);
-}
-
-.bookmark-detail-url:where(:not(:is(.doc-list-title, .bookmark-title), :root)) {
-  font-size: var(--text-sm);
-}
-
-.bookmark-detail-note {
-  margin: 0;
-  color: var(--ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.bookmark-detail-note:where(:not(:is(.doc-list-title, .bookmark-title), :root)) {
-  font-size: var(--text-sm);
-}
-
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
-/* from 01-forms-settings.css (L-ui-modernisation-51) */
-/* The bookmark row's in-place edit form (library.js). Replaces a chain of
-   two modal prompts - see that handler's comment for why sequencing the
-   fields was the problem rather than the code behind them. Laid out as a
-   column so all three fields and their labels are readable at once at any
-   width, which a row of three inputs is not. */
-.bookmark-edit-form {
-  /* The row is a grid, so the form it opens inside would otherwise be placed
-     in the next cell of that grid, one column wide and beside the tick. It
-     takes the whole row instead. */
-  grid-column: 1 / -1;
-  flex-direction: column;
-  column-gap: var(--space-3);
-  width: 100%;
-  padding-right: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--inner);
-}
-
-.bookmark-edit-form:where(:not(.field)) {
-  display: flex;
-}
-
-.bookmark-edit-form:where(:not(:is(.persona-row, .skill-row))) {
-  row-gap: var(--space-3);
-}
-
-.bookmark-edit-form:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
-  padding-top: var(--space-3);
-  padding-bottom: var(--space-3);
-}
-
-@media (max-width: 819.98px) {
-.bookmark-edit-form:where(:not(.sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail))) {
-  padding-left: var(--space-3);
-}
-}
-
-@media (min-width: 820px) {
-.bookmark-edit-form {
-  padding-left: var(--space-3);
-}
+/* A bookmark's form, on its page (library-bookmark-page.js): every field and its label in sight at once at any width. */
+.bookmark-edit-form,
+.bookmark-edit-field {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .bookmark-edit-field {
-  flex-direction: column;
-  column-gap: var(--space-1);
-}
-
-.bookmark-edit-field:where(:not(.field)) {
-  display: flex;
-}
-
-.bookmark-edit-field:where(:not(:is(.persona-row, .skill-row))) {
-  row-gap: var(--space-1);
+  gap: var(--space-1);
 }
 
 /* from 04-chat-dock-appearance.css (L-ui-modernisation-51) */
@@ -2202,15 +2138,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   white-space: nowrap;
 }
 
-/* The details panel a row opens in place: it spans the row's grid under the
-   title, and stays out of the way of the controls above it. */
-.bookmark-detail {
-  grid-column: 2 / -1;
-  flex-direction: column;
-  column-gap: var(--space-2);
-  padding-right: 0;
-}
-
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 /* The mark: the same idea as the Timeline's kind marker, at the size a
@@ -2229,31 +2156,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 
 .bookmark-mark:where(:not(:is(.doc-list-title, .bookmark-title), :root)) {
   font-size: var(--text-md);
-}
-
-.bookmark-detail:where(:not(.menu-wrap)) {
-  display: flex;
-}
-
-.bookmark-detail:where(:not(:is(.persona-row, .skill-row))) {
-  row-gap: var(--space-2);
-}
-
-.bookmark-detail:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
-  padding-top: var(--space-2);
-  padding-bottom: var(--space-1);
-}
-
-@media (max-width: 819.98px) {
-.bookmark-detail:where(:not(.sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail))) {
-  padding-left: 0;
-}
-}
-
-@media (min-width: 820px) {
-.bookmark-detail {
-  padding-left: 0;
-}
 }
 
 /* One line, never two: the last fact gives way first. */
@@ -4591,7 +4493,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   gap: 0;
 }
 
-.bookmark-edit-field input {
+.bookmark-edit-field > :is(input, textarea) {
   margin: 0;
   width: 100%;
 }
@@ -17017,46 +16919,16 @@ input[type="color"].wb-mixed {
   flex: none;
 }
 
-/* The details card. */
-.bookmark-detail-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.bookmark-detail-names {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.bookmark-detail-excerpt,
+/* What the page said, under the facts of a card. */
 .bookmark-excerpt {
+  display: none;
   margin: 0;
   font-size: var(--text-sm);
   color: var(--muted);
-  display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-.bookmark-excerpt {
-  display: none;
-}
-.bookmark-detail-actions {
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.bookmark-detail-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  align-items: flex-start;
-}
-.bookmark-detail-text.hidden {
-  display: none;
-}
-.bookmark-page-text {
-  align-self: stretch;
 }
 
 /* Folders: chips that drag and take drops, and the bar over the list. */
@@ -17131,9 +17003,6 @@ input[type="color"].wb-mixed {
 .bookmark-list.is-cards .bookmark-excerpt {
   display: -webkit-box;
   margin-top: var(--space-1);
-}
-.bookmark-list.is-cards .bookmark-detail {
-  grid-column: 1 / -1;
 }
 .doc-comment-reply-action {
   margin-left: var(--space-1);
@@ -19038,19 +18907,77 @@ input[type="color"].wb-mixed {
   }
 }
 
-/* Bookmarks and Contents in a wide window (DESIGN.md, "A wide list of short rows"): a row's name and its ⋯ were 1,600px
-   apart. Bookmarks run across in columns; Contents puts whole sections side by side, each still read down. */
-@media (min-width: 1100px) {
-  .bookmark-list:not(.is-cards),
-  .bookmark-list:not(.is-cards) .bookmark-site-body {
+/* Bookmarks and Contacts: the list, and beside it the page of the chosen one (side-pane.js; DESIGN.md, "A list of things
+   with a page each"). The room is there from the first paint; with nothing saved the empty state has it all. */
+.beside-list {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .beside:not(.is-bare) {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
-    column-gap: var(--space-5);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: start;
+    column-gap: var(--space-5);
   }
-  .bookmark-list:not(.is-cards) .bookmark-site {
+  .beside > :not(.beside-list):not(.file-pane) {
     grid-column: 1 / -1;
   }
+  .beside .bookmark-row {
+    cursor: pointer;
+  }
+}
+/* The name opens the site and is as wide as its words; the rest of the row chooses it. */
+.bookmark-main > .bookmark-title {
+  justify-self: start;
+  align-self: flex-start;
+  max-inline-size: 100%;
+}
+
+/* What a short list could hold next, from the notes (library-offers.js). */
+.library-offers {
+  margin-top: var(--space-5);
+}
+.library-offers > h3 {
+  margin: 0 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.library-offers > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-offer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--divider);
+}
+.library-offer:last-child {
+  border-bottom: 0;
+}
+.library-offer-words {
+  display: grid;
+  flex: 1 1 auto;
+  justify-items: start;
+  min-width: 0;
+}
+.library-offer-words > * {
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.library-offer-name {
+  font-weight: 600;
+}
+.library-offer-where {
+  font-size: var(--text-sm);
+}
+
+/* Contents in a wide window puts whole sections side by side, each still read down. */
+@media (min-width: 1100px) {
   /* A group's sticky head stops under the bar, not behind it: with groups side by side it says which one you are in. */
   .library-view-section .contents-heading {
     top: 2.75rem;
@@ -19149,4 +19076,11 @@ input[type="color"].wb-mixed {
 }
 .contents-rail-jump[aria-current] {
   background: var(--accent-soft);
+}
+
+/* The cards' recipe above for a row of a long list beside its page: two thousand bookmarks laid out at once held the
+   page for 1.5 s. A row's own height is kept once drawn; the one holding focus or an open menu is never contained. */
+.beside-list > ul > li:not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3.5rem;
 }

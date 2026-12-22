@@ -222,7 +222,10 @@ def _log_counts(session: Session, ids: list[int]) -> dict[int, tuple[int, dateti
 
 def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
     """Every contact in the space with the entity it records (the one it was merged into)."""
-    return [(c, said.survivor(session, session.get(Entity, c.entity_id)) if c.entity_id else None) for c in session.scalars(select(Contact))]
+    contacts = list(session.scalars(select(Contact)))
+    #: Held while the chains are walked, so each is read from the session and not by a query of its own.
+    entities = {e.id: e for e in session.scalars(select(Entity).where(Entity.id.in_(select(Contact.entity_id))))}
+    return [(c, said.survivor(session, entities.get(c.entity_id))) for c in contacts]
 
 
 def listing(session: Session, query: str = "", sort: str = "az") -> list[dict]:
