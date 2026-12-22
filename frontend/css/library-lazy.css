@@ -11676,24 +11676,42 @@ i.wb-library-item-thumb {
   min-height: var(--target-min);
 }
 
-/* The panel on a phone: the tabs (they scroll) and the tab's actions on one row; what happened has its own line under
-   it, whole, and only when there is something to say. The question mark goes: each empty tab says what fills it. */
+/* The panel on a phone: the five tabs and Close on one row, all in sight at 360; what happened and what the tab can do
+   share the line under it, there only when it has something. The question mark goes: each empty tab says what fills it. */
 @media (max-width: 599.98px) {
   .cm-run-panel > .cm-run-head.dock {
     flex-wrap: wrap;
-  }
-  .cm-run-panel > .cm-run-head > .cm-run-identity {
-    flex: 1 1 0;
-  }
-  .cm-run-panel > .cm-run-head > .cm-run-actions {
-    gap: 0;
+    column-gap: 0;
     padding-inline: 0;
   }
-  .cm-run-panel > .cm-run-head > .cm-run-status:not(:empty) {
-    flex: 1 0 100%;
+  .cm-run-panel > .cm-run-head > .cm-run-identity {
+    flex: 1 0 calc(100% - var(--target-min));
+  }
+  .cm-run-panel .cm-panel-tabs {
+    flex: 1 1 auto;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .cm-run-panel .cm-panel-tabs > button {
+    padding-inline: var(--space-1);
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-actions {
+    display: contents;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-actions > button {
+    order: 2;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-actions > .cm-run-close {
+    order: 0;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-status {
+    flex: 1 1 0;
     order: 1;
-    padding: 0 var(--space-2) var(--space-1);
+    padding-inline: var(--space-2);
     white-space: normal;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-status:not(:empty) {
+    padding-block-end: var(--space-1);
   }
   .cm-run-panel > .cm-run-head .cm-run-help {
     display: none;
@@ -12733,6 +12751,10 @@ sheet-host.doc-history-dialog {
   display: none;
 }
 #tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
+  display: flex;
+}
+/* The bar of a code file has no Find (prose has one in its strip), so More has it at every width. */
+#tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-find-toggle"] {
   display: flex;
 }
 #tab-documents.doc-is-code .menu-sep.doc-phone-only {
@@ -16418,22 +16440,12 @@ input[type="color"].wb-mixed {
   border-radius: var(--radius-md);
   color: var(--muted);
   font-size: var(--text-sm);
-  opacity: 0.6;
-  transition: opacity var(--ui-base) var(--ease-out), background-color var(--ui-base) var(--ease-out);
-}
-.doc-tab:is([aria-selected="true"], :hover, :focus-visible) .doc-tab-x {
-  opacity: 1;
+  transition: background-color var(--ui-base) var(--ease-out);
 }
 .doc-tab-x:hover,
 .doc-tab-x:is(:focus-visible, :has(:focus-visible)) {
   background: var(--hover-veil);
   color: var(--ink);
-}
-/* No pointer to rest on it, so it is not faint: 0.6 is 2.55:1 on the light card. */
-@media (hover: none) {
-  .doc-tab .doc-tab-x {
-    opacity: 1;
-  }
 }
 /* At 600 to 819.98 Skill logs is a rail on the left (07-whiteboard-misc.css)
    and its opener rode over the "All" sub-tab at 768 (x 7 to 51 against

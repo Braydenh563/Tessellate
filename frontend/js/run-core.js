@@ -125,7 +125,7 @@
     const interp = await runVendorFetch("/vendor/js-interpreter/js-interpreter.min.js");
     //: A file of tests debugs through the worker's own harness (L314), so a
     //: breakpoint in a test body stops there and each test is listed.
-    return { ...runBase(request, "jsdebug"), source: lowered.code, lib: { interp }, dom: lowered.dom, tests: runLooksLikeTests("js", source) };
+    return { ...runBase(request, "jsdebug"), source: lowered.code, lib: { interp }, dom: lowered.dom, module: RUN_MODULE_WORDS.test(String(request.source || "")), tests: runLooksLikeTests("js", source) };
   }
 
   //: JSX in a .js document (the jsx alias, OPEN 1072): a .jsx title, or

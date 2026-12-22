@@ -964,15 +964,16 @@
     if (!keep) docAssistAnswerArea();
     //: On a phone the sheet covers the editor, where each tool shows its
     //: result (a menu at the caret, the run panel): it goes first.
-    if (docKit.sheetClose) docKit.sheetClose();
     if (tool === "find_usages" && args.name) docAssistCaretTo(String(args.name));
+    if ((tool === "find_usages" || tool === "rename_symbol") && !docWordAt(docCmView.state, docCmView.state.selection.main.head)) return docAssistSay("Put the caret on a name first.");
+    if (docKit.sheetClose) docKit.sheetClose();
     const run = {
       quick_fix: () => docOpenCodeFixes() || docAssistSay("No quick fix here: put the caret on an underline."),
       format_code: () => docFormatCode("auto"),
       run_tests: () => docRunCode({ mode: "test" }),
       run_file: () => docRunCode(),
-      find_usages: () => docShowReferences() || docAssistSay("Put the caret on a name first."),
-      rename_symbol: async () => (await docRenameSymbol()) || docAssistSay("Put the caret on a name first."),
+      find_usages: () => docShowReferences(),
+      rename_symbol: () => docRenameSymbol(),
       symbols: () => docOpenSymbols(),
     }[tool];
     //: After the press that asked has finished: the quick fixes and the uses

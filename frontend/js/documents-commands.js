@@ -334,7 +334,7 @@
       code: true, run: () => docDebugAct("in") },
     { id: "debug-out", icon: "ph:arrow-elbow-left-up", label: "Step out of the function (while debugging)", keys: "Shift+F11",
       code: true, run: () => docDebugAct("out") },
-    { id: "debug-stop", icon: "ph:stop", label: "Stop debugging", keys: "Shift+F5",
+    { id: "debug-stop", icon: "ph:stop", label: "Stop the run, or debugging", keys: "Shift+F5",
       code: true, run: () => docDebugAct("stop") },
     { id: "code-wrap", icon: "ph:text-align-left", label: "Wrap long lines in a code file", keys: "Alt+Z",
       code: true, run: () => docToggleCodeDraw("codeWrap") },

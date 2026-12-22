@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 1 | 2 | 4 |
 | documents | 0 | 19 | 0 | 0 | 2 | 19 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 44 | 0 | 0 | 10 | 44 |
+| ui-modernisation | 0 | 45 | 0 | 0 | 10 | 45 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 234 | 1 | 7 | 17 | 235 |
-| all | 0 | 411 | 8 | 10 | 66 | 419 |
+| all | 0 | 412 | 8 | 10 | 66 | 420 |
 
 ## Dispatch
 
@@ -345,6 +345,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4800** `general` open, S: A save that fails while offline shows the same notice twice (seen in Capture): one notice, with Try again. From INBOX 2026-12-22.
 - [ ] **L-general-4811** `general` open, S: Connections says "Nothing is joined to this note yet" for a note that shows a document in place and links to its heading: count and list the documents and files its [[links]] and ![[embeds]] name. Evidence: note "![[Trip plan]] see [[Trip plan#Flights]]" with that document there; GET /entries/{id}/connections total 0 (entry/service.py connections). From hub 13 driving the merged app, 2026-12-22.
 - [ ] **L-ui-modernisation-3240** `ui-modernisation` open, M: [low] Code run: a page run (HTML, p5) can build a frame inside a shadow root, whose realm still has RTCPeerConnection. From w-dsgn-code-1222, security review. Evidence: run_sandbox_assets/sandbox_page.html prelude(): the MutationObserver that removes frames does not see into a shadow root; not tried in a browser. Runs that hold notebook data are workers, which build no frames
+- [ ] **L-ui-modernisation-3241** `ui-modernisation` open, S: [low] Two wordings for one way on with no model: "Set up a model" on buttons, "Connect a model in Settings" in tooltips. From w-dsgn-code-1222, design audit. Evidence: frontend/js/status-bar.js AI_OFFLINE_HINT, status-ai-pill.js, diagram-suggest.js against status-panels.js and index.html's setup buttons; app-wide, so not the code editor's to change alone
 
 ## Owner calls
 

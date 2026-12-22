@@ -5,10 +5,6 @@
 //: request is not made.
 const DOC_CHECK_MAX_CHARS = 200000;
 
-//: How long typing has to pause before a check runs. Long enough that a
-//: half-typed line is not underlined while it is being typed.
-const DOC_CHECK_DELAY_MS = 750;
-
 //: Languages whose grammar in the bundle is a Lezer grammar with honest
 //: error recovery, so an error node means the text does not parse.
 const DOC_CHECK_TREE = new Set(["js", "ts", "css"]);
@@ -795,6 +791,7 @@ const docNameScans = new WeakMap();
 //: documents already hold their own finding cards back the same way
 //: (`docOpenSuggestFor`).
 const DOC_LINT_CONFIG = {
-  delay: DOC_CHECK_DELAY_MS,
+  //: How long typing has to pause before a check runs: a half-typed line is not underlined while it is being typed.
+  delay: 750,
   tooltipFilter: (diagnostics) => (docPointerMenuOpen() ? [] : diagnostics),
 };

@@ -175,7 +175,7 @@
       docRunShowStdin(docRun?.stdinWrap.classList.contains("hidden"));
     };
     return [
-      !page && docRunMenuRow("run-selection", "Run selected lines", "run"),
+      !page && docRunMenuRow("run-selection", docCmView?.state.selection.main.empty ? "Run this statement" : "Run selected lines", "run"),
       cells && docRunMenuRow("run-cell", "Run this cell", "run"),
       DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
       DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
@@ -211,6 +211,7 @@
       chip = Object.assign(document.createElement("button"), { id: "doc-problems-chip", type: "button", className: "doc-statusbar-item doc-statusbar-button" });
       chip.title = `Problems (${DOC_PANEL_TABS.find((tab) => tab.id === "problems").keys})`;
       chip.hidden = true;
+      chip.setAttribute("aria-expanded", "false");
       chip.addEventListener("click", () => docPanelToggle("problems"));
       $("doc-py-chip")?.before(chip);
     }

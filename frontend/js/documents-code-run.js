@@ -20,7 +20,7 @@ function docRunShowTab(id, focus = false) {
   docRunHeadSync();
   docRun.dom.dispatchEvent(new CustomEvent("mm-panel-tab", { detail: id }));
   docRun.view.requestMeasure();
-  if (focus) (id === "console" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
+  if (focus) (id === "console" && focus !== "tab" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
   return true;
 }
 
@@ -57,13 +57,13 @@ document.addEventListener("keydown", (event) => {
   if (docPanelChord(event)) { event.preventDefault(); event.stopImmediatePropagation(); }
 }, true);
 
-//: Clear clears the tab you are looking at; Problems is the checks', not
-//: yours to clear.
+//: Clear clears the tab you are looking at; Problems is the checks', not yours to clear.
 function docRunClearTab() {
   if (!docRun) return;
   if (docRun.tab === "console") docRun.consoleLog.replaceChildren();
   else if (docRun.tab === "tests") docRun.testsLog.replaceChildren();
   else if (docRun.tab === "output") docRunClear();
+  docRunHeadSync();
 }
 
 //: Problems (D8): every diagnostic the editor holds, whichever check made it (the structure checks, Python's compiler on
@@ -280,7 +280,7 @@ function docRunSetStatus(text, running, outcome = "") {
   docRun.running = running;
   //: Stop goes under the press: the focus moves to Run, or the next key went to the page.
   if (!running && document.activeElement === docRun.stopButton) $("doc-code-run")?.focus();
-  docRun.stopButton.classList.toggle("hidden", !running);
+  docRunHeadSync();
   if (!running) docRunJobEnd(docRun, outcome);
 }
 
@@ -594,8 +594,8 @@ function docRunStop(why, outcome = "stopped") {
 function docRunClose() {
   const CM = window.CM6;
   if (docCmView && CM && docRunToggle) docCmView.dispatch({ effects: docRunToggle.of(false) });
-  //: Closed on purpose: nothing to bring back when this document returns.
-  DOC_PANEL.kept.delete(currentDoc?.id ?? null);
+  $("doc-problems-chip")?.setAttribute("aria-expanded", "false");
+  DOC_PANEL.kept.delete(currentDoc?.id ?? null); //: Closed on purpose: nothing to bring back when this document returns.
   docCmView?.focus();
 }
 

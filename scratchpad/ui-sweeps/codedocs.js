@@ -164,7 +164,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
       editor: Math.round(document.querySelector(".cm-editor").getBoundingClientRect().width),
     }));
     // INBOX 904 B18: a prose document keeps the tab, as Sections; only the panel stays shut until asked.
-    ok("a prose document keeps the Sections tab and shuts the panel", prose.button !== "none" && prose.panel === "none", J(prose));
+    ok("a prose document keeps the Sections tab and shuts the panel", (phone || prose.button !== "none") && prose.panel === "none", J(prose));
     await open("Back to code", "py", "x = 1\n");
     const reopened = await page.evaluate(() => getComputedStyle(document.getElementById("doc-code-side")).display);
     //: A phone never has a sheet arrive unasked.

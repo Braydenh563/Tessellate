@@ -325,7 +325,6 @@ async function docRunCode(options = {}) {
   }
   docRun.options = { mode: options.mode, range: options.range };
   docRunHeadSync();
-  const note = docDebugBreaks.notice(prepared, type); if (note) docRunRow("info", note, null);
   if (prepared.page === "python") {
     docRunSetStatus("Checking for Python", true);
     const ready = await docRunPythonReady();
@@ -335,6 +334,7 @@ async function docRunCode(options = {}) {
       return false;
     }
   }
+  const note = docDebugBreaks.notice(prepared, type); if (note) docRunRow("info", note, null);
   //: What was picked for this run (Run's Notebook data): read once nothing else can stop the run, and then let go.
   try {
     const given = await window.docRunData?.take(prepared.message.kind);
@@ -372,8 +372,15 @@ async function docRunCode(options = {}) {
 function docRunSelection() {
   if (!docCmView || !DOC_RUN_KINDS[docFileType().ext]) return false;
   const { doc, selection } = docCmView.state;
-  const from = doc.lineAt(selection.main.from);
-  const to = doc.lineAt(selection.main.to);
+  let { from, to } = selection.main;
+  //: Nothing selected: the whole statement the caret is in. Its line alone (`function add(a, b) {`) is not code that runs.
+  if (from === to) {
+    let node = window.CM6.language.syntaxTree(docCmView.state).resolveInner(from + /^\s*/.exec(doc.sliceString(from, doc.lineAt(from).to))[0].length, 1);
+    while (node.parent?.parent) node = node.parent;
+    if (node.parent) ({ from, to } = node);
+  }
+  from = doc.lineAt(from);
+  to = doc.lineAt(to);
   return docRunCode({ range: { from: from.from, to: to.to }, dedent: true });
 }
 
@@ -536,7 +543,7 @@ function docOpenSymbols() {
     }))
     : [{ label: "ph:info No symbols in this file", disabled: true, run: () => {} }];
   const at = view.coordsAtPos(view.state.selection.main.head) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, "Symbols in this file", at.left, at.bottom);
+  openMenuAtPoint(items, "Symbols in this file", at.left, at.bottom, docCmView.contentDOM);
   return true;
 }
 
@@ -1705,7 +1712,7 @@ function docOpenCodeFixes() {
     });
   }
   const at = view.coordsAtPos(pos) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, "Quick fixes", at.left, at.bottom);
+  openMenuAtPoint(items, "Quick fixes", at.left, at.bottom, docCmView.contentDOM);
   return true;
 }
 

@@ -182,5 +182,5 @@ def test_a_step_pressed_on_its_button_keeps_the_focus():
 def test_stop_hands_the_focus_to_run():
     """Stop is hidden once nothing runs, so the focus goes to the dock's Run ("Run again" was the same command twice)."""
     status = _function(CODE, "docRunSetStatus")
-    assert status.index("document.activeElement === docRun.stopButton") < status.index("stopButton.classList.toggle")
+    assert status.index("document.activeElement === docRun.stopButton") < status.index("docRunHeadSync()")
     assert '$("doc-code-run")' in status

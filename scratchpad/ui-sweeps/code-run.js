@@ -405,7 +405,8 @@ const times = {};
     ok(`layout ${WIDTH}: the head fits its width`, lay.headOverflow <= 0, J(lay));
     ok(`layout ${WIDTH}: the hairline is on the head's top edge`, Math.abs(lay.lineToHead) <= 0.5 && lay.panelTopToHead <= 7.5, J(lay));
     if (phone) ok("layout 390: the grip takes a tap 30 px above its line", lay.tapAbove && lay.gripH >= 44, J(lay));
-    //: The '?' opens the panel's help, inside the window.
+    //: The '?' opens the panel's help, inside the window; a phone's one-row head has none (the Guide has the words).
+    if (!phone) {
     await page.click(".cm-run-help");
     await page.waitForTimeout(300);
     const help = await page.evaluate(() => {
@@ -416,6 +417,7 @@ const times = {};
     //: One sentence and four rows, as every help card (docs/DESIGN.md, Words).
     ok(`layout ${WIDTH}: the '?' opens four rows of help inside the window`, help.shown && help.lines === 4 && help.left >= 0 && help.right <= help.w && help.top >= 0 && help.bottom <= help.h, J(help));
     await page.click(".cm-run-help");
+    }
   }
 
   ok("no page errors", errors.length === 0, errors.join(" | "));

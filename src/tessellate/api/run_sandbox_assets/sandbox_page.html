@@ -107,6 +107,10 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     return "Object.defineProperty(self,'notebook',{enumerable:true,value:(function F(v){" +
       "if(v&&typeof v==='object'){Object.keys(v).forEach(function(k){F(v[k])});Object.freeze(v)}return v})(JSON.parse(" + text + "))});";
   }
+  //: A script that says `export` or `require` after the TypeScript pass
+  //: (sucrase's `imports` transform) finds the names it expects; a run has
+  //: no modules to import, and says so by name.
+  var MODULES = "var exports={},module={exports:exports};function require(n){throw new Error('Cannot import '+n+': a run has no modules.')}";
   function runJs(id, code, d) {
     // The timers the script leaves behind are counted, so the app can tell
     // "the top level ended" from "nothing is left to run" (INBOX 736).
@@ -117,10 +121,6 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
       "self.setInterval=function(){var h=sI.apply(null,arguments);live.add(h);n++;return h};" +
       "self.clearInterval=function(h){cI(h);end(h)};" +
       "self.__mmDone=function(){done=true;self.__mmFlush();postMessage({t:'done',pending:n})}})();";
-    //: A script that says `export` or `require` after the TypeScript pass
-    //: (sucrase's `imports` transform) finds the names it expects; a run has
-    //: no modules to import, and says so by name.
-    var modules = "var exports={},module={exports:exports};function require(n){throw new Error('Cannot import '+n+': a run has no modules.')}";
     //: The harness is evaluated from a string on the same first line, so it
     //: adds no line to the document's numbering, and its own frames (`eval
     //: at`) are not taken for the document's by the line finder.
@@ -155,7 +155,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     var asked = String(d && d.stdin || "").replace(/\n$/, "");
     var lines = asked ? asked.split("\n") : [];
     var promptShim = "(function(){var q=" + JSON.stringify(lines) + ";self.prompt=function(){return q.length?q.shift():null};self.alert=function mmAlert(m){console.log(m===undefined?'':m)};self.confirm=function mmConfirm(m){var y=/^\\s*(y|yes|ok|true)\\s*$/i.test(String(self.prompt()));console.log((m===undefined?'':m)+' '+(y?'yes':'no'));return y}})();";
-    var src = prelude("function(m){postMessage(m)}") + promptShim + timers + modules + repl + notebookLine(d) + tests + opening + pad(d) + code + after;
+    var src = prelude("function(m){postMessage(m)}") + promptShim + timers + MODULES + repl + notebookLine(d) + tests + opening + pad(d) + code + after;
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
     workerKind = "js";
     worker.onmessage = function (e) { if (id === current) up(id, e.data); };
@@ -283,7 +283,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
       e.preventDefault();
       if (id === current) up(id, { t: "log", level: "error", text: "The debugger stopped: " + e.message, line: null, uncaught: true });
     };
-    worker.postMessage({ source: pad(d) + code, breaks: Array.isArray(d.breaks) ? d.breaks : [], watches: Array.isArray(d.watches) ? d.watches : [], dom: Boolean(d.dom), tests: Boolean(d.tests), data: d.data && typeof d.data === "object" ? d.data : null });
+    worker.postMessage({ source: pad(d) + code, breaks: Array.isArray(d.breaks) ? d.breaks : [], watches: Array.isArray(d.watches) ? d.watches : [], dom: Boolean(d.dom), tests: Boolean(d.tests), modules: d.module ? MODULES : "", data: d.data && typeof d.data === "object" ? d.data : null });
   }
   var RUNNERS = { js: runJs, html: runHtml, sql: runSql, css: runCss, svg: runSvg, p5: runP5, jsdebug: runJsDebug };
   window.onmessage = function (e) {

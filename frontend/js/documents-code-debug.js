@@ -367,7 +367,7 @@ function docDebugRender() {
   docDebugRender.back(parts);
   const line = Number(stop?.line) || 0;
   parts.where.textContent = stop
-    ? `Paused at line ${line}, ${DOC_DEBUG_REASONS[stop.reason] || "stopped"}.`
+    ? `Paused at line ${line}, ${{ breakpoint: "on a breakpoint", step: "after a step", exception: "on an exception" }[stop.reason] || "stopped"}.`
     : on ? "Running to the next breakpoint." : DOC_DEBUG.said || "Runs to the first breakpoint, then goes a line at a time.";
   const thrownText = stop?.reason === "exception" ? String(stop.text || "") : "";
   parts.thrown.textContent = thrownText;
@@ -430,13 +430,6 @@ function docDebugRender() {
   }
   if (!breaks.length) docDebugEmpty(parts.breaks, "Click beside a line number, or press F9, to add one.");
 }
-
-const DOC_RUN_EMPTY = {
-  Output: "What the file prints shows here.",
-  Problems: "No problems found in this file.",
-  Tests: "Run tests to list each one here.",
-  Console: "Type a line below to run it in what the last run left.",
-};
 
 //: The panel's tabs (D8), one row each: its words, the chord that shows it
 //: (VS Code's) or "none". A tab is added here and nowhere else: the head,
@@ -587,7 +580,7 @@ docRunPanel.parts = {
     const live = button("Live", "ph-lightning", () => docRunSetLive(!docRunLiveOn()), "Preview live: refresh as you type", true);
     live.classList.add("cm-run-live");
     live.setAttribute("aria-pressed", String(docRunLiveOn()));
-    const stopButton = button("Stop", "ph-stop", () => docRunStop("Stopped."), "Stop the run", true);
+    const stopButton = button("Stop", "ph-stop", () => docRunStop("Stopped."), "Stop the run (Shift+F5)", true);
     stopButton.classList.add("cm-run-stop");
     //: A CSV document as a SQL table (L317). The SQL run already loads a CSV document whose name the query uses; this is the
     //: way to it from the CSV itself: a new SQL document asking for its first rows, run at once.
@@ -644,7 +637,12 @@ docRunPanel.parts = {
     list.setAttribute("aria-label", name);
     //: What an empty log says (CSS draws it from this, `:empty::before`), so
     //: a pane with nothing in it is a sentence, not a blank slab.
-    list.dataset.empty = DOC_RUN_EMPTY[name] || "";
+    list.dataset.empty = {
+      Output: "What the file prints shows here.",
+      Problems: "No problems found in this file.",
+      Tests: "Run tests to list each one here.",
+      Console: "Type a line below to run it in what the last run left.",
+    }[name] || "";
     return list;
   },
 
@@ -751,7 +749,7 @@ docRunPanel.parts = {
       const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: ids.length - 1 }[event.key];
       if (next === undefined) return;
       event.preventDefault();
-      docRunShowTab(ids[(next + ids.length) % ids.length], true);
+      docRunShowTab(ids[(next + ids.length) % ids.length], "tab");
     });
     return tabs;
   },
@@ -792,5 +790,8 @@ function docRunHeadSync() {
   docRun.testsButton.classList.toggle("hidden", tab !== "tests" || !DOC_RUN_TESTS.has(ext));
   docRun.live.classList.toggle("hidden", tab !== "output" || !docRun.preview);
   docRun.queryButton.classList.toggle("hidden", tab !== "output" || ext !== "csv");
-  docRun.clearButton.classList.toggle("hidden", !log);
+  docRun.clearButton.classList.toggle("hidden", !log?.childElementCount);
+  //: The Debug tab's own row has Stop while it steps.
+  docRun.stopButton.classList.toggle("hidden", !docRun.running || Boolean(docRun.debug && tab === "debug"));
+  $("doc-problems-chip")?.setAttribute("aria-expanded", String(tab === "problems"));
 }

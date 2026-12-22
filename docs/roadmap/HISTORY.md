@@ -143,11 +143,11 @@ From DOCUMENTS_PLAN.md section 21 (w-dsgn-code-1222).
 - Header, old: Format, Assistant, Snippets, help, focus, More, Run; Tests and Debug two levels down in More, and lines or a cell by shortcut only.
 - Header, new: Format, Assistant, help, focus, More, then **Run with its own menu**: selected lines, this cell, tests, debug, input lines, notebook data, time limit, panel. Snippets is a tab of the side panel and a row in More.
 - Panel head, old: five tabs and seven icons without words, the same on every tab, Stop there with nothing to stop, Run again beside Run; two rows on a phone.
-- Panel head, new: five tabs, what happened, the one action that tab has (Tests: Run tests; a preview: Live; a table: Query as SQL), Stop while something runs, More (input, clear), help, Close. One row on a phone.
+- Panel head, new: five tabs, what happened, the one action that tab has (Tests: Run tests; a preview: Live; a table: Query as SQL), Stop while something runs, help, Close. On a phone the five tabs and Close share one row, and the status and the tab's action the line under it.
 - Status bar, new: the number of problems, counted with the panel closed; it opens Problems. Before, nothing on screen opened the panel.
 - Rows, new: ink words with the tone on an icon, the whole row goes to its line. Old: red and yellow bands, and only the small "Line 3" was a button.
 - Debug, new: Start debugging in words, Breakpoints and Watch; Variables and Call stack once a run is on. Old: four boxes, two saying the same sentence.
-- Measured: the panel head on a phone 108px in two rows, now 45px in one; its controls 12 on every tab, now 7 on Problems.
+- Measured: the panel head on a phone 108px with up to three tabs covered, now 67px (89px when the tab has an action) with none; its controls 12 on every tab, now 7 on Problems.
 
 ## Moved from the plans, 2026-12-21 (L-ui-modernisation-2029, L-general-562)
 

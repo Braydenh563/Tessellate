@@ -357,7 +357,7 @@ function docShowReferences() {
   if (!CM || !view || typeof openMenuAtPoint !== "function") return false;
   const pos = view.state.selection.main.head;
   const word = docWordAt(view.state, pos);
-  if (!word) return false;
+  if (!word) return toast("Put the caret on a name first.", "info"), true;
   const refs = docReferencesOf(CM, view.state, word.name);
   //: One row per line: two uses on a line were two identical rows (L-documents-2129); the row goes to the first.
   const seen = new Set();
@@ -377,7 +377,7 @@ function docShowReferences() {
     };
   });
   const at = view.coordsAtPos(pos) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, `${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name}`, at.left, at.bottom);
+  openMenuAtPoint(items, `${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name}`, at.left, at.bottom, view.contentDOM);
   return true;
 }
 
@@ -592,9 +592,6 @@ const DOC_DEBUG_CANNOT = {
   isolation: "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.",
 };
 
-//: How a stop's reason reads in the Debug tab's head.
-const DOC_DEBUG_REASONS = { breakpoint: "on a breakpoint", step: "after a step", exception: "on an exception" };
-
 //: A stop from the sandbox (D2, D3): the stopped line, its variables, the
 //: stack and the watches. The line is lit and brought into view; the caret
 //: stays where it was, as VS Code leaves it.
@@ -645,6 +642,7 @@ function docDebugAct(cmd) {
       docRunCode({ mode: "debug" });
       return true;
     }
+    if (cmd === "stop" && docRun?.running) return docRunStop("Stopped."), true;
     return false;
   }
   const paused = DOC_DEBUG.stop;
@@ -671,7 +669,7 @@ function docDebugKey(event) {
   const keys = { F5: event.shiftKey ? "stop" : "continue", F10: "over", F11: event.shiftKey ? "out" : "in" };
   const cmd = keys[event.key];
   if (!cmd || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (!docRun?.debug && cmd !== "continue") return;
+  if (!docRun?.debug && cmd !== "continue" && !(cmd === "stop" && docRun?.running)) return;
   event.preventDefault();
   docDebugAct(cmd);
 }
@@ -738,7 +736,7 @@ async function docRenameSymbol() {
   const view = docCmView;
   if (!CM || !view || typeof promptDialog !== "function") return false;
   const word = docWordAt(view.state, view.state.selection.main.head);
-  if (!word) return false;
+  if (!word) return toast("Put the caret on a name first.", "info"), true;
   //: A member after a dot (`obj.alpha`) is another name unless the caret is on one (L-documents-217).
   const text = docStr(view.state.doc);
   const member = (ref) => text[ref.from - 1] === ".";

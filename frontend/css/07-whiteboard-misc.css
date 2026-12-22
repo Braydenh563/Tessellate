@@ -10644,6 +10644,8 @@ body .chip.item-label,
     flex: 0 0 var(--target-min);
     justify-content: center;
     padding-inline: 0;
+    /* Its box is wider than its arrow already: at 360 the name needs the room. */
+    margin-inline-end: 0;
   }
 }
 

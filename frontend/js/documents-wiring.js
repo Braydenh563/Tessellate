@@ -883,6 +883,8 @@
   //: whole file (`docFormatCode`). The press takes the focus from the editor,
   //: so it is handed back: formatting is a step in the middle of typing.
   $("doc-code-run")?.addEventListener("click", () => docRunCode());
+  //: The focus stays on Run after the press: Shift+F5 stops from there, and F5 is not a reload.
+  $("doc-code-run")?.addEventListener("keydown", (event) => docDebugKey(event));
 
   $("doc-csv-grid")?.addEventListener("click", () => ensureModule("docCsvGrid").then(() => docViewState.csvGrid?.toggle()));
 

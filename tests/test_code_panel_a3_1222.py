@@ -28,9 +28,11 @@ def test_an_error_row_has_no_tint_under_its_line_link():
 
 def test_a_phone_status_has_a_line_of_its_own_rather_than_being_cut():
     """"Stopped by an error." showed as "Stopped..." (73px of 129 at 390, 43px at 360: L-general-3254)
-    beside six 44px buttons."""
-    rule = re.search(r"  \.cm-run-panel > \.cm-run-head > \.cm-run-status:not\(:empty\) \{([^}]*)\}", CSS)
-    assert rule and "flex: 1 0 100%" in rule.group(1)
+    beside six 44px buttons. The tabs and Close now fill the first row, so its line is the one under them."""
+    phone = CSS[CSS.index("/* The panel on a phone") :][:1800]
+    assert "flex: 1 0 calc(100% - var(--target-min))" in phone
+    rule = re.search(r"  \.cm-run-panel > \.cm-run-head > \.cm-run-status \{([^}]*)\}", phone)
+    assert rule and "flex: 1 1 0" in rule.group(1) and "line-clamp" not in rule.group(1)
 
 
 def _js(name: str) -> str:

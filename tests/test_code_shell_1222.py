@@ -68,8 +68,43 @@ def test_the_panel_has_no_second_run_button():
 
 
 def test_stop_is_there_only_while_something_runs():
-    status = _fn(_js("documents-code-run.js"), "docRunSetStatus")
-    assert 'stopButton.classList.toggle("hidden", !running)' in status
+    """One Stop: the head's goes while the Debug tab's own row has one."""
+    assert "docRunHeadSync()" in _fn(_js("documents-code-run.js"), "docRunSetStatus")
+    head = _fn(_js("documents-code-debug.js"), "docRunHeadSync")
+    assert 'stopButton.classList.toggle("hidden", !docRun.running || Boolean(docRun.debug && tab === "debug"))' in head
+
+
+def test_clear_is_there_only_with_something_to_clear():
+    assert 'clearButton.classList.toggle("hidden", !log?.childElementCount)' in _fn(_js("documents-code-debug.js"), "docRunHeadSync")
+    assert "docRunHeadSync()" in _fn(_js("documents-code-run.js"), "docRunClearTab")
+
+
+def test_arrow_keys_keep_the_focus_on_the_tabs():
+    """The arrows reached Console and dropped the focus in its input, so the next arrow did nothing."""
+    assert 'docRunShowTab(ids[(next + ids.length) % ids.length], "tab")' in _js("documents-code-debug.js")
+    assert 'id === "console" && focus !== "tab"' in _fn(_js("documents-code-run.js"), "docRunShowTab")
+
+
+def test_shift_f5_stops_any_run_and_works_from_the_run_button():
+    assert "docRunStop(" in _fn(_js("documents-code-tools.js"), "docDebugKey") + _fn(_js("documents-code-tools.js"), "docDebugAct")
+    assert re.search(r'\$\("doc-code-run"\)\?\.addEventListener\("keydown", \(event\) => docDebugKey\(event\)\)', _js("documents-wiring.js"))
+
+
+def test_with_nothing_selected_the_whole_statement_runs():
+    """The caret's line alone was `function add(a, b) {`: an error for code that is right."""
+    assert "syntaxTree(docCmView.state)" in _fn(_js("documents-code.js"), "docRunSelection")
+    assert "Run this statement" in _js("documents-file-kind.js")
+
+
+def test_no_name_at_the_caret_is_said_before_the_phone_sheet_closes():
+    kit = _js("documents-codekit.js")
+    said = kit.index('return docAssistSay("Put the caret on a name first.")')
+    assert kit.index("docKit.sheetClose()", said) - said < 120
+
+
+def test_the_phone_key_row_comes_after_the_page_it_types_into():
+    html = (ROOT / "frontend" / "surfaces" / "documents.html").read_text(encoding="utf-8")
+    assert html.index('id="doc-panes"') < html.index('id="doc-phone-bar"')
 
 
 def test_the_problem_count_is_kept_with_the_panel_closed():
@@ -93,11 +128,13 @@ def test_debug_says_paused_once_and_starts_in_words():
     assert "Start debugging" in render and "setLabel(" in render
 
 
-def test_the_status_has_a_line_of_its_own_on_a_phone():
-    """L-general-3254: at 360 "Stopped by an error." was cut to 73px beside seven icons."""
+def test_the_status_has_a_line_under_the_tabs_on_a_phone():
+    """L-general-3254: at 360 "Stopped by an error." was cut to 73px beside seven icons. The tabs and Close fill the first
+    row whole, so the status starts the next one, which only the tab's own actions share."""
     phone = CSS[CSS.index("/* The panel on a phone") :][:1600]
-    rule = re.search(r"\.cm-run-status:not\(:empty\) \{([^}]*)\}", phone)
-    assert rule and "flex: 1 0 100%" in rule.group(1) and "line-clamp" not in rule.group(1)
+    assert "flex: 1 0 calc(100% - var(--target-min))" in phone
+    rule = re.search(r"> \.cm-run-status \{([^}]*)\}", phone)
+    assert rule and "flex: 1 1 0" in rule.group(1) and "line-clamp" not in rule.group(1)
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")

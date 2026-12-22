@@ -1147,7 +1147,7 @@ MID_TOPICS.extend(
                 "- A document keeps its breakpoints on this device after a reload.\n"
                 "## Start and step\n- Press F5, Debug under the arrow beside Run, or Start debugging in the panel's Debug tab. The stopped line is lit.\n"
                 "- F10 steps over a line, F11 while debugging goes into a call, Shift+F11 out of the function.\n"
-                "- F5 continues and Shift+F5 stops. While it runs, the same five are buttons at the top of the tab.\n"
+                "- F5 continues and Shift+F5 stops, a plain run too. While it runs, the same five are buttons at the top of the tab.\n"
                 "## What the tab shows\n- Variables shows the frame's names, then Globals. Lists, dicts and objects open three levels down, as does a Watch.\n"
                 "- Watch evaluates what you type at each stop. The Call stack rows go to their line, and Breakpoints lists them.\n"
                 "- An error nothing catches stops on the line that raised it, with its traceback and the frame's variables.\n"
@@ -1156,7 +1156,7 @@ MID_TOPICS.extend(
                 "- Python's input() asks in the panel mid-run.\n"
                 "- Python debugging needs a window with SharedArrayBuffer, which the app's own has.\n"
                 "- JavaScript is stepped by an ES5 interpreter, so newer syntax is rewritten for it.\n"
-                "- That covers let, const, arrows, classes, destructuring, spread, getters, async, await and generators.\n"
+                "- That covers let, const, arrows, classes, destructuring, spread, getters, async, await, generators, Map and Set.\n"
                 "- A script that uses the page debugs against a stand-in document, so nothing is drawn."
             ),
             "badge": {"label": "Library", "tab": "library"},
