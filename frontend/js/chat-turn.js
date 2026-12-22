@@ -1469,7 +1469,7 @@
   // Delete one Q&A exchange: its assistant bubble AND the user bubble just
   // above it, from the screen, memory, and the saved conversation.
   async function deleteChatTurn(assistantBubble) {
-    if (chatController) return; // don't edit a chat mid-stream
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish."); // don't edit a chat mid-stream
     //: A failed exchange is on screen and in no saved turn: it is not counted, and only the screen drops it.
     const unsaved = Boolean(assistantBubble.dataset.unsaved);
     const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];

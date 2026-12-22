@@ -28,6 +28,7 @@ function mk(role, text) {
   return n;
 }
 let chatController = null;
+const chatQueue = { busy: () => false };
 const chatConv = { id: 7, turns: [] };
 KINDS.forEach((bad, i) => {
   const asked = mk("user", "q" + i), answer = mk("assistant", "a" + i);

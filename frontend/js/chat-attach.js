@@ -983,7 +983,7 @@ function releaseChatComposer({ announce = true } = {}) {
   //: Called by every way out of a chat: the page it read is that chat's.
   chatWeb.lastUrl = null;
   releaseChatComposer.opening = null; // a new chat too is newer than one still being fetched
-  chatQueue.leave();
+  chatQueue.leave?.();
   //: A file staged on the unsent message is that message's, not the next chat's (the hub, 2026-11-22:
   //: switching chats with one staged must discard it and leave no document). It was carried to the
   //: new chat and became a document on that chat's first send. It never reached the server, so
@@ -1019,6 +1019,10 @@ function releaseChatComposer({ announce = true } = {}) {
       `Still answering in “${chatStreaming.title}”: the reply will appear there.`
     );
   }
+  //: What is on screen now is not being answered (`chatQueue.live` keeps the turn): its messages can be edited, deleted
+  //: and asked again, the pill does not say "Still writing", and only coming back takes hold of that turn again.
+  chatStreaming = null;
+  chatController = null;
 }
 
 //: A private chat with messages asks before it is left (chat-private.js).

@@ -61,6 +61,7 @@
     });
     if (!ok) return;
     chatController?.abort();
+    chatQueue.items = []; // its waiting messages go with it, not into the next chat
     chatConv = { id: null, turns: [] };
     retry();
   }

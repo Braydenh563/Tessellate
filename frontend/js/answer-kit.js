@@ -652,7 +652,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: `said` is what the bubble reads (AI22): the person's own act ("Make it shorter"),
   //: not the long instruction and not a repeat of the first question.
   function rewriteAnswerWith(instruction, said) {
-    if (chatController) return toast("Wait for the current answer to finish.");
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
     sendChatMessage(instruction, { displayText: said });
   }
 

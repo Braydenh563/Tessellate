@@ -17,7 +17,7 @@
 // drops every exchange after it (they were answers to the old wording), and
 // asks again from that point.
 function editAndResend(bubble, text) {
-  if (chatController) return; // not mid-stream
+  if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
   if (bubble.querySelector(".msg-edit")) return; // already editing
   const body = bubble.querySelector(".msg-body");
   const actions = bubble.querySelector(".msg-actions");
@@ -84,6 +84,8 @@ function editAndResend(bubble, text) {
     const edited = box.value.trim();
     if (!edited) return;
     if (edited === original) return close();
+    //: A message sent while this was open is being answered: the cut would take it out from under its own save.
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
     //: Over the limit is refused before the cut (W1 A4).
     if (edited.length > 2e4) return chatTooLong(edited, false);
 
@@ -188,7 +190,7 @@ function showCopyFallback(text) {
 //: Regenerate from a given answer (chat.js `regenerateFromBubble` loads this file).
 //: `opts.persona` answers it once in another persona (audit 1028 E60), the picker unchanged.
 async function regenerateFrom(bubble, opts = {}) {
-  if (chatController) return toast("Wait for the current answer to finish.");
+  if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
   const asked = questionForBubble(bubble);
   if (!asked) return toast("There is no question above this answer to re-ask.");
   if (!(await confirmRerun(bubble))) return;
@@ -265,7 +267,7 @@ function chatTooLong(text, fromBox) {
 
 // Try again on the last answer: lazy, reached only from its button. `from` is the bubble the button is in.
 async function regenerateLast(from = null) {
-  if (chatController) return toast("Wait for the current answer to finish.");
+  if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
   const lastAssistant = [...$("chat-messages").querySelectorAll(".msg.assistant")].at(-1);
   //: Further up the thread it asks its own question again, at the end: the last question is another one.
   if (from && from !== lastAssistant) {

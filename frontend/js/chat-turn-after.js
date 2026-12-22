@@ -117,20 +117,20 @@
       if (typeof setAtlasMood === "function") {
         setAtlasMood(endState === "done" ? "happy" : endState === "failed" ? "surprised" : "calm", 5000);
       }
+      if (!chatController || chatController === controller) matchReasonBadge.reveal();
       // Only if it is still ours. Switching away and sending a second message
       // installs a new controller, and this line firing late would null it, 
       // leaving Stop wired to nothing while a stream was genuinely running.
       if (chatController === controller) {
         chatController = null;
-        matchReasonBadge.reveal();
         $("chat-messages").removeAttribute("aria-busy"); // end, error and Stop all land here
         Kit.stopChatTimer();
-        syncEmblemBusy();
         // The turn is over: it is saved (or about to be) and a reload of this
         // thread will render it like any other. Re-attaching these nodes after
         // that point would show it twice.
         if (chatStreaming?.conv === convRef) chatStreaming = null;
       }
+      syncEmblemBusy();
       // The composer belongs to whatever conversation is on screen. A turn that
       // finishes after the reader has moved on must not re-enable, refocus or
       // re-label the box they are now typing into, releaseChatComposer already
@@ -575,6 +575,31 @@
         // save at the end of the turn reports its own failure.
       } finally {
         t.checkpointInFlight = false;
+      }
+    },
+  });
+
+  //: The queue's own part of leaving, entering and locking (`chatQueue`, chat.js), here for the boot scripts' gzip
+  //: ratchet: nothing waits before a turn has run, and that brings this file.
+  Object.assign(chatQueue, {
+    parked: new Map(), // conversation -> its waiting messages while another chat is on screen
+    //: Waiting messages stay with their chat: left mid-answer, they were sent into the next one opened.
+    leave() {
+      if (chatQueue.items.length) chatQueue.parked.set(chatConv, chatQueue.items);
+      Object.assign(chatQueue, { items: [], held: false }).show();
+    },
+    //: A lock: every chat still answered is stopped, and nothing waits.
+    drop() {
+      for (const turn of chatQueue.live.values()) turn.controller.abort();
+      chatQueue.parked.clear();
+      chatQueue.items = [];
+    },
+    //: Back in it they wait on; held if its answer has ended since, so nothing goes out unasked.
+    enter() {
+      for (const [conv, items] of chatQueue.parked) {
+        if (conv !== chatConv && (conv.id === null || conv.id !== chatConv.id)) continue;
+        chatQueue.parked.delete(conv);
+        Object.assign(chatQueue, { items, held: !chatQueue.live.has(chatConv) }).show();
       }
     },
   });

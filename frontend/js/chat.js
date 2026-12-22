@@ -13,20 +13,6 @@ const chatQueue = {
   live: new Map(), // conversation -> its streaming turn (chat-turn.js `chatStreaming`), so each can be come back to
   busy: () => !$("chat-stop").classList.contains("hidden") || chatQueue.finishing.has(chatConv),
   send: (text) => sendChatMessage(text, { keepBox: true }),
-  parked: new Map(), // conversation -> its waiting messages while another chat is on screen
-  //: Waiting messages stay with their chat: left mid-answer, they were sent into the next one opened.
-  leave() {
-    if (chatQueue.items.length) chatQueue.parked.set(chatConv, chatQueue.items);
-    Object.assign(chatQueue, { items: [], held: false }).show();
-  },
-  //: Back in it they wait on; held if its answer has ended since, so nothing goes out unasked.
-  enter() {
-    for (const [conv, items] of chatQueue.parked) {
-      if (conv !== chatConv && (conv.id === null || conv.id !== chatConv.id)) continue;
-      chatQueue.parked.delete(conv);
-      Object.assign(chatQueue, { items, held: !chatQueue.live.has(chatConv) }).show();
-    }
-  },
   before: () => $("chat-input").parentElement,
 };
 let lastChatQuestion = ""; // powers Regenerate / Edit & resend

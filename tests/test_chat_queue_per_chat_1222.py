@@ -18,6 +18,7 @@ from tests._app_js import JS_DIR
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_waiting_message_goes_only_where_it_was_written():
     spec = re.search(r"^const chatQueue = \{.*?^\};", (JS_DIR / "chat.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
+    more = re.search(r"^  Object\.assign\(chatQueue, \{.*?^  \}\);", (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     queue = re.search(r"^function composerQueue\(.*?^\}", (JS_DIR / "palette-boot.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     release = re.search(r"^function releaseChatComposer\(.*?^\}", (JS_DIR / "chat-attach.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     script = f"""globalThis.window = globalThis;
@@ -26,6 +27,7 @@ const $ = () => ({{ textContent: "", classList: {{ contains: () => !stop, remove
 const ensureModule = async () => false;
 const sendChatMessage = (text) => sent.push([chatConv.id, text]);
 {spec}
+{more}
 {queue}
 {release}
 composerQueue("chat", chatQueue);

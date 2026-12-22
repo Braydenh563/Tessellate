@@ -39,7 +39,7 @@ const sent = [], host = {{ children: [], querySelectorAll: () => host.children.f
 const mk = (role, more) => {{ const n = {{ role, dataset: {{ sent: "q" }}, ...more, classList: {{ contains: (c) => c === "msg" || c === role }}, remove() {{}},
   get previousElementSibling() {{ return host.children[host.children.indexOf(n) - 1] || null; }} }}; return n; }};
 host.children.push(mk("user", {{ attachments: {json.dumps(CARDS)} }}), mk("assistant", {{ dataset: {{}} }}));
-const $ = () => host, toast = () => {{}}, dropChatBubble = () => {{}}, lastChatQuestion = "q", chatConv = {{ id: null, turns: [] }}, chatController = null;
+const $ = () => host, toast = () => {{}}, dropChatBubble = () => {{}}, lastChatQuestion = "q", chatConv = {{ id: null, turns: [] }}, chatController = null, chatQueue = {{ busy: () => false }};
 const regenerateLastAnswer = {{}}, assistantMessageActions = {{ versionsOf: () => [] }}, sendChatMessage = (q, o) => sent.push(o);
 {_fn("questionForBubble")}
 {carried}

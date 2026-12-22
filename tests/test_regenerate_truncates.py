@@ -54,7 +54,7 @@ for (let t = 1; t <= {turns}; t++) {{ host.children.push(mk("user", "q" + t), mk
 host.children.forEach((n, i) => Object.defineProperty(n, "previousElementSibling", {{ get: () => host.children[host.children.indexOf(n) - 1] || null }}));
 host.querySelectorAll = (sel) => host.children.filter((n) => n.role === "assistant");
 const $ = () => host;
-let chatController = null;
+const chatQueue = {{ busy: () => false }};
 const chatConv = {{ id: 7, turns: Array.from({{ length: {turns} }}, (_, i) => ({{ question: "q" + (i + 1), answer: "a" + (i + 1) }})) }};
 const toast = () => {{}};
 const apiJson = async (url, opts) => {{ calls.push([url, JSON.parse(opts.body)]); }};

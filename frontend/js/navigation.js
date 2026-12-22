@@ -1830,7 +1830,7 @@ function hasUnsavedWork() {
 //: so only a departure from the page itself loses it. `typeof`: the chat
 //: file loads lazily.
 function chatMidStream() {
-  return typeof chatStreaming !== "undefined" && !!chatStreaming;
+  return typeof chatStreaming !== "undefined" && (!!chatStreaming || chatQueue.live.size > 0); // in any chat
 }
 
 //: A recording in hand, live or paused, is lost by a reload or a close (its

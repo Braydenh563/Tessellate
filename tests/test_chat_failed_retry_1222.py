@@ -42,7 +42,8 @@ function mk(role, text) {{
   host.children.push(mk("user", "q" + i), answer);
 }});
 const $ = () => host, toast = () => {{}}, dropChatBubble = (n) => n.remove();
-let chatController = null, lastChatQuestion = "q{len(unsaved) - 1}";
+const chatQueue = {{ busy: () => false }};
+let lastChatQuestion = "q{len(unsaved) - 1}";
 
 const regenerateLastAnswer = {{}}, assistantMessageActions = {{ versionsOf: () => [] }};
 const sendChatMessage = (q, o = {{}}) => sent.push([q, Boolean(o.replaceLast), Boolean(o.skipUserBubble)]);

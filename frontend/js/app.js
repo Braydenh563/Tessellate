@@ -702,6 +702,7 @@ function purgeLockedContent() {
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
   try {
     chatController?.abort();
+    chatQueue.drop?.();
     chatConv = { id: null, turns: [] };
   } catch {
     /* chat.js not loaded yet (a lock at boot): nothing in memory to drop */
