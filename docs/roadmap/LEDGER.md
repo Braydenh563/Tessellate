@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
-| timeline | 0 | 0 | 0 | 0 | 6 | 0 |
+| timeline | 0 | 0 | 0 | 1 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 4 | 1 | 5 | 60 | 5 |
-| all | 0 | 13 | 7 | 7 | 232 | 20 |
+| all | 0 | 13 | 7 | 8 | 232 | 20 |
 
 ## Dispatch
 
@@ -112,6 +112,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 - [ ] **L-ui-modernisation-2868** `ui-modernisation` owner-call, L: What it remembers, What it learned and Adapt to me are three pages about one idea (what Atlas knows of you): merge into one page with three groups, recommended yes. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:1540
+- [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the constellation's legend with one name on a second row at 1440; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
 
 ## Needs hardware
 
