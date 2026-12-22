@@ -107,6 +107,10 @@
       label: "ph:columns Move the app aside", group: "app", current: panelPushOn(),
       title: "Beside a side dock, not under it", run: panelPushToggle,
     });
+    rows.push({
+      label: "ph:gear Remember places and sizes", group: "app", title: "Settings, Appearance stops remembering",
+      run: () => openSettingsModal("appearance", "panel-restore-row"),
+    });
     return rows;
   }
   //: One glyph for both sides, turned over for the left: the filled half is the side the panel takes.
