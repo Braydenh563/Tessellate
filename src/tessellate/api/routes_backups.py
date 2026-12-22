@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, backup_records, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
+from tessellate.core import backup, backup_bundle, backup_files, backup_records, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.api.this_computer import is_another_device, this_computer_only
@@ -66,6 +66,7 @@ def storage_location() -> dict:
     """
     config = deps.get_config()
     db_path = Path(config.db_path)
+    kept = backup_files.space(Path(config.data_dir) / "backups")
     return {
         "data_dir": str(Path(config.data_dir).resolve()),
         "database": str(db_path.resolve()),
@@ -77,7 +78,11 @@ def storage_location() -> dict:
         #: themselves, so "where did my disk go" has an answer in the app.
         "uploads_bytes": diskspace.dir_bytes(Path(config.data_dir) / "uploads"),
         "media_bytes": diskspace.dir_bytes(Path(config.data_dir) / "media"),
-        "backups_bytes": diskspace.dir_bytes(Path(config.data_dir) / "backups"),
+        #: Without the kept files that are the notebook's own under a second name (`backup_files`):
+        #: those are in the two numbers above.
+        "backups_bytes": diskspace.dir_bytes(Path(config.data_dir) / "backups") - kept["files_bytes"] + kept["only_in_backups_bytes"],
+        #: Of that, the pictures and files only the backups still have.
+        "backup_files_bytes": kept["only_in_backups_bytes"],
         #: The optional features' own files (Settings, Packages), so the bar in
         #: Settings, About can show what a feature costs before it is kept.
         "extras_bytes": extras.installed_bytes(),
@@ -129,7 +134,11 @@ def backup_summary(name: str) -> dict:
     path = backup.backup_path(name, config.data_dir)
     if path is None or not path.is_file():
         raise HTTPException(status_code=404, detail="That backup was not found.")
-    return {"backup": backup.notebook_counts(path), "live": backup.notebook_counts(Path(config.db_path))}
+    return {
+        "backup": backup.notebook_counts(path),
+        "live": backup.notebook_counts(Path(config.db_path)),
+        "files": backup_files.brings(path, Path(config.data_dir)),
+    }
 
 
 @router.get("/backups")
@@ -291,6 +300,11 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
         # (restore_backup checks a temp copy first), and the sentence is the
         # one that function wrote for the person.
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except OSError as exc:
+        # Before the swap, always: putting the files in place after it counts what fails and goes on.
+        raise HTTPException(
+            status_code=507, detail=f"That backup was not restored: {exc.strerror or 'the disk refused the write'}."
+        ) from exc
     session = deps.get_db().session()
     try:
         manager.log_action(session, "restored", "data", detail=body.name)

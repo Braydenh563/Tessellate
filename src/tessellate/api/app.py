@@ -932,6 +932,15 @@ def _start_autonomous_loop() -> None:
 _JOB_SHUTDOWN_SECONDS = 3.0
 
 
+def _finish_restore() -> None:
+    """A restore the last process was killed in the middle of has files to put back yet (L-general-4645)."""
+    from tessellate.core import backup_files, sync_state
+
+    config = deps.get_config()
+    if backup_files.finish_interrupted(Path(config.data_dir), Path(config.db_path)) is not None:
+        sync_state.restored(config.data_dir)
+
+
 def _start_services() -> Path:
     """`create_app`'s first step: the logs, the egress ledger, the app's
     state, interrupted jobs, the launcher's choices and the local services,
@@ -951,6 +960,7 @@ def _start_services() -> Path:
     # without `--desktop`), since nothing else ever calls get_phase().
     startup_status.set_phase("Setting up your notebook…")
     init_app_state()
+    _finish_restore()
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()

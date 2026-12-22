@@ -30,6 +30,7 @@ from contextlib import closing
 from pathlib import Path
 
 from tessellate.core import clock, paths
+from tessellate.core.backup_read import _DAMAGED_READ, readable
 
 logger = logging.getLogger(__name__)
 
@@ -343,6 +344,18 @@ def sources(backup: Path, plain_db: Path, data_dir: Path) -> tuple[dict[str, tup
     return {rel: at for rel, at in found.items() if rel not in borrowed}, lost
 
 
+def brings(backup: Path, data_dir: Path) -> dict[str, int | None]:
+    """What a restore of this backup does for files: `held` in its list (None for a backup from before
+    there were lists), and how many it names that are nowhere any more (`lost`)."""
+    own = _list_or_none(backup)
+    try:
+        with readable(backup) as plain:
+            _found, lost = sources(backup, plain, data_dir)
+    except _DAMAGED_READ:
+        return {"held": None, "lost": 0}  # the counts beside this say the file cannot be read
+    return {"held": None if own is None else len(own), "lost": len(lost)}
+
+
 def _inside(data_dir: Path, rel: str) -> Path | None:
     """Where `rel` is in the notebook's folders, or None for a path that is not in one."""
     parts = Path(rel.replace("\\", "/")).parts
@@ -418,7 +431,7 @@ def refuse_unkept(staged: list[tuple[Path, Path]], safety: Path, data_dir: Path)
     held = _list_or_none(safety) or {}
     for _held, target in staged:
         if target.is_file() and _rel(target, data_dir) not in held:
-            raise OSError(errno.ENOSPC, "there was no room to keep the files it would replace, so nothing was changed")
+            raise OSError(errno.ENOSPC, "the files it would replace could not be kept first, so nothing was changed")
 
 
 def promise(staged: list[tuple[Path, Path]], into: Path, data_dir: Path, new_db: Path) -> None:
