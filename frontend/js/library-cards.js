@@ -97,11 +97,6 @@ const LIBRARY_EMPTY_SAYS = {
 };
 
 //: What the grid's delegated listeners need of a card: its item, and the rows and name of its ⋯ menu.
-//: A card that is a note says which (`noteIdOf`).
-function markNoteCard(card, item) {
-  if (["note", "shelved", "archived", "draft"].includes(item.kind)) card.dataset.noteId = item.id;
-}
-
 function libraryCard(item) {
   // An `<article>` rather than a `<button>`: the card carries its own ⋯ menu,
   // and a button inside a button is invalid markup that browsers resolve by
@@ -115,7 +110,11 @@ function libraryCard(item) {
   // Lets a caller (flashLibraryItem) find one specific card to scroll to and
   // highlight, the same way #entry-list li[data-id] already works for notes.
   card.dataset.id = item.id;
-  markNoteCard(card, item);
+  //: A card that is a note says which (`noteIdOf`).
+  const markNote = () => {
+    if (["note", "shelved", "archived", "draft"].includes(item.kind)) card.dataset.noteId = item.id;
+  };
+  markNote();
   const meta = LIBRARY_KINDS.find((k) => k.key === item.kind);
 
   // A thumbnail where there is one to show. A grid of picture files that shows

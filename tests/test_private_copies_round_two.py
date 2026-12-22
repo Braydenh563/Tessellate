@@ -5,6 +5,10 @@ keeps the words, and the writing desk keeps no private words in the browser."""
 from __future__ import annotations
 
 import io
+import json
+import shutil
+import subprocess
+from pathlib import Path
 
 import pytest
 from sqlalchemy import text as sql
@@ -188,23 +192,35 @@ def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
     assert shape in all_js_text()
 
 
+def test_the_desk_is_given_the_private_notes_words_and_no_others(client, session):
+    _note(client)
+    note = _note(client, "Kept to myself: " + NOTE, private=True)
+    assert client.get("/drafts/private-words").json() == [{"id": note["id"], "content": "Kept to myself: " + NOTE}]
+    assert client.delete(f"/entries/{note['id']}").status_code in (200, 204)
+    assert [n["id"] for n in client.get("/drafts/private-words").json()] == [note["id"]]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 @pytest.mark.parametrize(
-    "text",
-    [NOTE, f"Draft in progress.\n{NOTE}\nAnd more.", "an edited translation with none of the words"],
+    ("text", "ids", "found"),
+    [
+        (NOTE, [], 2),
+        (f"Draft in progress.\n{NOTE}\nAnd more.", [], 2),
+        (f"Carried on: {NOTE} and then some", [], 2),
+        ("Pin 4471\nsomething else", [], 3),
+        ("I typed Pin 4471 in passing", [], None),
+        ("an edited translation with none of the words", [], None),
+        ("an edited translation with none of the words", [3], 3),
+        ("Readable words only", [1], None),
+    ],
 )
-def test_a_draft_from_an_earlier_build_is_traced_to_its_private_note(client, session, text):
-    note = _note(client, private=True)
-    said = client.post("/drafts/private-source", json={"text": text, "note_ids": []}).json()
-    assert said == {"note_id": note["id"] if NOTE in text else None}
-    by_id = client.post("/drafts/private-source", json={"text": text, "note_ids": [note["id"]]}).json()
-    assert by_id == {"note_id": note["id"]}
-
-
-def test_a_draft_holding_only_readable_words_has_no_private_source(client, session):
-    note = _note(client)
-    _note(client, "Another thing entirely, kept to myself", private=True)
-    said = client.post("/drafts/private-source", json={"text": NOTE, "note_ids": [note["id"]]}).json()
-    assert said == {"note_id": None}
+def test_a_draft_from_an_earlier_build_is_traced_to_its_private_note(text, ids, found):
+    source = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+    function = source[source.index("  function privateSourceOf") : source.index("  //: A draft stored by an earlier")]
+    notes = [{"id": 2, "content": NOTE}, {"id": 3, "content": "Bank\nPin 4471"}]
+    script = f"{function}\nconsole.log(JSON.stringify(privateSourceOf({json.dumps(notes)}, {json.dumps(text)}, {json.dumps(ids)})));"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == found
 
 
 def test_the_desk_asks_for_a_stored_drafts_source_before_it_can_be_saved():

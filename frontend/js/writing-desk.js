@@ -266,15 +266,27 @@
     return `# ${title}\n\n${rest.replace(/^\n+/, "")}`;
   }
 
-  //: A draft stored by an earlier build says nothing of where its words came from. The server is asked, when
-  //: the desk opens and again before a save, so a private note's words are neither kept here nor filed readable.
+  //: The private note among `ids`, else one whose words are in `text`: a long line wherever it stands, a
+  //: short one only as a whole line. The answer only ever makes the draft private, so a doubt names the note.
+  function privateSourceOf(notes, text, ids) {
+    const lines = new Set(text.split("\n").map((line) => line.trim()));
+    const own = (raw) => {
+      const line = raw.trim();
+      return (line.length >= 20 && text.includes(line)) || (line.length >= 8 && lines.has(line));
+    };
+    return (notes.find((n) => ids.includes(n.id)) || notes.find((n) => n.content.split("\n").some(own)))?.id ?? null;
+  }
+
+  //: A draft stored by an earlier build says nothing of where its words came from. It is checked against the
+  //: private notes when the desk opens and again before a save, so their words are neither kept here nor filed readable.
   async function findDraftSource() {
     const text = [$("draft-thoughts").value, $("draft-text").value].join("\n");
-    const note_ids = [draftNoteId, ...draftSources.map((s) => Number(s.id))].filter(Boolean);
-    if (draftFromNote || (!text.trim() && !note_ids.length)) return;
-    const found = await apiJson("/drafts/private-source", { method: "POST", body: JSON.stringify({ text, note_ids }), silent: true }).catch(() => null);
-    if (!found?.note_id || draftFromNote) return;
-    draftFromNote = found.note_id;
+    const ids = [draftNoteId, ...draftSources.map((s) => Number(s.id))].filter(Boolean);
+    if (draftFromNote || (!text.trim() && !ids.length)) return;
+    const notes = await apiJson("/drafts/private-words", { silent: true }).catch(() => []);
+    const found = privateSourceOf(notes, text, ids);
+    if (!found || draftFromNote) return;
+    draftFromNote = found;
     saveDraftLocally();
     toast("This draft came from a private note, so it is no longer kept in this browser. Save it to keep it.");
   }

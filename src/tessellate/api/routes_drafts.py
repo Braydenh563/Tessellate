@@ -100,15 +100,10 @@ def _with_diagram(body: ComposeBody, result: dict) -> dict:
     return {**result, "diagram": source, "diagram_error": why}
 
 
-class PrivateSourceBody(BaseModel):
-    text: str = Field(default="", max_length=30000)
-    note_ids: list[int] = Field(default_factory=list, max_length=MAX_SOURCES + 1)
-
-
-@router.post("/private-source")
-def private_source(body: PrivateSourceBody, session: Session = Depends(deps.get_session)) -> dict:
-    """The private note a desk draft's words came from, if one: for a draft the browser stored without saying."""
-    return {"note_id": private_words.source_of(session, body.text, body.note_ids)}
+@router.get("/private-words")
+def private_note_words(session: Session = Depends(deps.get_session)) -> list[dict]:
+    """For a desk draft the browser stored without saying which note it came from."""
+    return private_words.private_words(session)
 
 
 @router.post("/compose")

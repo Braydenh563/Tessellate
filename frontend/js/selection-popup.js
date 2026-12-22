@@ -8,18 +8,13 @@ function noteIdOf(el) {
   return at ? Number(at.dataset.noteId || at.dataset.obj?.slice(5) || at.dataset.id) || null : null;
 }
 
-//: The note a selection was made in (`noteIdOf`), so what is made from it can say where it came from. null
-//: elsewhere (a document, a chat answer), where it stands alone.
-function selectionNoteId() {
-  const node = selectionPopupField?.el || window.getSelection()?.anchorNode;
-  return noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));
-}
-
 function selectionMenuItems() {
   const text = selectionPopupText;
   const source = selectionPopupSource;
-  //: Read now, while the selection stands: a press on the menu clears it.
-  const noteId = selectionNoteId();
+  //: Read now, while the selection stands (a press on the menu clears it): the note it was made in, so what
+  //: is made from it can say where it came from. null elsewhere (a document, a chat answer).
+  const node = selectionPopupField?.el || window.getSelection()?.anchorNode;
+  const noteId = noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));
   const items = [];
 
   // **Where highlighting is discovered** ("I still dont know how to highlight

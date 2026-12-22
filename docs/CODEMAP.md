@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10667, frontend ids 3133, CSS sections 550, backend routes 909, backend modules 17195, test files 5200, tests 34247, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 909, backend modules 17194, test files 5200, tests 34247, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10667)
+## Frontend functions (10666)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7662,25 +7662,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryMetaProperty` | frontend/js/library-bulk.js:167 |
 | `libraryMetaTags` | frontend/js/library-bulk.js:44 |
 
-### frontend/js/library-cards.js (15)
+### frontend/js/library-cards.js (14)
 
 | Name | File:line |
 |---|---|
 | `activityDetailText` | frontend/js/library-cards.js:81 |
 | `activitySettingValue` | frontend/js/library-cards.js:65 |
-| `closeBinnedReader` | frontend/js/library-cards.js:521 |
-| `ensureLibraryGridStop` | frontend/js/library-cards.js:339 |
-| `flashLibraryItem` | frontend/js/library-cards.js:573 |
-| `libraryCard` | frontend/js/library-cards.js:105 |
+| `closeBinnedReader` | frontend/js/library-cards.js:520 |
+| `ensureLibraryGridStop` | frontend/js/library-cards.js:338 |
+| `flashLibraryItem` | frontend/js/library-cards.js:572 |
+| `libraryCard` | frontend/js/library-cards.js:100 |
 | `libraryTitleAndPreview` | frontend/js/library-cards.js:17 |
-| `markNoteCard` | frontend/js/library-cards.js:101 |
-| `openBinnedNote` | frontend/js/library-cards.js:492 |
-| `openLibraryItem` | frontend/js/library-cards.js:394 |
-| `refreshLibraryPhrase` | frontend/js/library-cards.js:654 |
-| `refreshLibraryServerSearch` | frontend/js/library-cards.js:625 |
-| `runLibrarySearch` | frontend/js/library-cards.js:669 |
-| `setLibraryCardStop` | frontend/js/library-cards.js:335 |
-| `syncLibraryFilterButton` | frontend/js/library-cards.js:711 |
+| `openBinnedNote` | frontend/js/library-cards.js:491 |
+| `openLibraryItem` | frontend/js/library-cards.js:393 |
+| `refreshLibraryPhrase` | frontend/js/library-cards.js:653 |
+| `refreshLibraryServerSearch` | frontend/js/library-cards.js:624 |
+| `runLibrarySearch` | frontend/js/library-cards.js:668 |
+| `setLibraryCardStop` | frontend/js/library-cards.js:334 |
+| `syncLibraryFilterButton` | frontend/js/library-cards.js:710 |
 
 ### frontend/js/library-contents-more.js (10)
 
@@ -9765,21 +9764,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncFinderStar` | frontend/js/search.js:656 |
 | `wireFinder` | frontend/js/search.js:666 |
 
-### frontend/js/selection-popup.js (11)
+### frontend/js/selection-popup.js (10)
 
 | Name | File:line |
 |---|---|
-| `appendSelectionToNote` | frontend/js/selection-popup.js:338 |
-| `clampSelectionMenu` | frontend/js/selection-popup.js:230 |
-| `clippingMarkdown` | frontend/js/selection-popup.js:269 |
-| `mayTakeWordsFrom` | frontend/js/selection-popup.js:332 |
+| `appendSelectionToNote` | frontend/js/selection-popup.js:333 |
+| `clampSelectionMenu` | frontend/js/selection-popup.js:225 |
+| `clippingMarkdown` | frontend/js/selection-popup.js:264 |
+| `mayTakeWordsFrom` | frontend/js/selection-popup.js:327 |
 | `noteIdOf` | frontend/js/selection-popup.js:5 |
-| `remindFromSelection` | frontend/js/selection-popup.js:197 |
-| `saveSelectionAsNote` | frontend/js/selection-popup.js:279 |
-| `selectionMenuItems` | frontend/js/selection-popup.js:18 |
-| `selectionNoteId` | frontend/js/selection-popup.js:13 |
-| `showSelectionPopupAt` | frontend/js/selection-popup.js:120 |
-| `wrapFieldSelection` | frontend/js/selection-popup.js:219 |
+| `remindFromSelection` | frontend/js/selection-popup.js:192 |
+| `saveSelectionAsNote` | frontend/js/selection-popup.js:274 |
+| `selectionMenuItems` | frontend/js/selection-popup.js:11 |
+| `showSelectionPopupAt` | frontend/js/selection-popup.js:115 |
+| `wrapFieldSelection` | frontend/js/selection-popup.js:214 |
 
 ### frontend/js/semantic-notice.js (4)
 
@@ -13996,27 +13994,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `wikiPeek` | frontend/js/wiki-peek.js:11 |
 
-### frontend/js/writing-desk.js (17)
+### frontend/js/writing-desk.js (18)
 
 | Name | File:line |
 |---|---|
-| `addDraftSource` | frontend/js/writing-desk.js:514 |
+| `addDraftSource` | frontend/js/writing-desk.js:526 |
 | `composeDraft` | frontend/js/writing-desk.js:20 |
-| `draftSaveMenuInit` | frontend/js/writing-desk.js:385 |
+| `draftSaveMenuInit` | frontend/js/writing-desk.js:397 |
 | `draftWithHeading` | frontend/js/writing-desk.js:264 |
 | `drawDraftDiagram` | frontend/js/writing-desk.js:152 |
-| `findDraftSource` | frontend/js/writing-desk.js:271 |
-| `gateDraftSelect` | frontend/js/writing-desk.js:484 |
+| `findDraftSource` | frontend/js/writing-desk.js:282 |
+| `gateDraftSelect` | frontend/js/writing-desk.js:496 |
 | `landDraft` | frontend/js/writing-desk.js:108 |
 | `markDraftComposed` | frontend/js/writing-desk.js:167 |
-| `markDraftQuickstart` | frontend/js/writing-desk.js:467 |
-| `renderDraftQuickstarts` | frontend/js/writing-desk.js:436 |
-| `saveDraftAsNote` | frontend/js/writing-desk.js:283 |
-| `setDraftBusy` | frontend/js/writing-desk.js:368 |
-| `setDraftWorking` | frontend/js/writing-desk.js:363 |
+| `markDraftQuickstart` | frontend/js/writing-desk.js:479 |
+| `privateSourceOf` | frontend/js/writing-desk.js:271 |
+| `renderDraftQuickstarts` | frontend/js/writing-desk.js:448 |
+| `saveDraftAsNote` | frontend/js/writing-desk.js:295 |
+| `setDraftBusy` | frontend/js/writing-desk.js:380 |
+| `setDraftWorking` | frontend/js/writing-desk.js:375 |
 | `streamDraft` | frontend/js/writing-desk.js:180 |
 | `suggestDraftTitle` | frontend/js/writing-desk.js:211 |
-| `syncDraftGate` | frontend/js/writing-desk.js:496 |
+| `syncDraftGate` | frontend/js/writing-desk.js:508 |
 
 ### frontend/sw.js (7)
 
@@ -17986,8 +17985,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/command/run` | POST | `run_command` | src/tessellate/api/routes_chat.py:40 |
 | `/commands` | GET | `list_commands` | src/tessellate/api/routes_chat_meta.py:143 |
 | `/commands/args` | GET | `command_arguments` | src/tessellate/api/routes_chat_meta.py:152 |
-| `/compose` | POST | `compose_draft` | src/tessellate/api/routes_drafts.py:114 |
-| `/compose/stream` | POST | `compose_draft_stream` | src/tessellate/api/routes_drafts.py:158 |
+| `/compose` | POST | `compose_draft` | src/tessellate/api/routes_drafts.py:109 |
+| `/compose/stream` | POST | `compose_draft_stream` | src/tessellate/api/routes_drafts.py:153 |
 | `/compress` | POST | `compress_history` | src/tessellate/api/routes_chat_meta.py:187 |
 | `/compute` | POST | `compute` | src/tessellate/api/routes_resurface.py:95 |
 | `/config/check` | POST | `check_board_config` | src/tessellate/api/routes_board_convert.py:41 |
@@ -18019,7 +18018,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/desktop/fullscreen` | GET | `desktop_fullscreen_state` | src/tessellate/api/routes_tasks.py:879 |
 | `/desktop/fullscreen` | POST | `desktop_fullscreen_toggle` | src/tessellate/api/routes_tasks.py:894 |
 | `/diagnostics` | GET | `diagnostics` | src/tessellate/api/routes_diag.py:76 |
-| `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:255 |
+| `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:250 |
 | `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:875 |
 | `/digest` | POST | `weekly_digest` | src/tessellate/api/routes_insights.py:958 |
 | `/digest/stream` | POST | `weekly_digest_stream` | src/tessellate/api/routes_insights.py:879 |
@@ -18334,12 +18333,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/preferences/export` | GET | `export_preferences` | src/tessellate/api/routes_settings.py:1240 |
 | `/preferences/import` | POST | `import_preferences` | src/tessellate/api/routes_settings.py:1288 |
 | `/preview` | POST | `preview_merge` | src/tessellate/api/routes_duplicates.py:132 |
-| `/private-source` | POST | `private_source` | src/tessellate/api/routes_drafts.py:108 |
 | `/private-spaces/lock` | POST | `lock` | src/tessellate/api/routes_private_spaces.py:125 |
 | `/private-spaces/status` | GET | `status` | src/tessellate/api/routes_private_spaces.py:34 |
 | `/private-spaces/touch` | POST | `touch` | src/tessellate/api/routes_private_spaces.py:118 |
 | `/private-spaces/unlock` | POST | `unlock` | src/tessellate/api/routes_private_spaces.py:54 |
 | `/private-spaces/unlock-hello` | POST | `unlock_hello` | src/tessellate/api/routes_private_spaces.py:82 |
+| `/private-words` | GET | `private_note_words` | src/tessellate/api/routes_drafts.py:103 |
 | `/prompts` | GET | `prompts` | src/tessellate/api/routes_blind.py:48 |
 | `/property-table` | GET | `property_table` | src/tessellate/api/routes_property_table.py:23 |
 | `/provider` | POST | `set_provider` | src/tessellate/api/routes_models.py:1264 |
@@ -18524,7 +18523,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tidy-proposals` | GET | `tidy_proposals` | src/tessellate/api/routes_vision.py:235 |
 | `/tidy-proposals/dismiss` | POST | `dismiss_tidy` | src/tessellate/api/routes_vision.py:259 |
 | `/tidy-proposals/undismiss` | POST | `undismiss_tidy` | src/tessellate/api/routes_vision.py:271 |
-| `/title` | POST | `draft_title` | src/tessellate/api/routes_drafts.py:275 |
+| `/title` | POST | `draft_title` | src/tessellate/api/routes_drafts.py:270 |
 | `/today-line` | GET | `today_line` | src/tessellate/api/routes_insights.py:506 |
 | `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:181 |
 | `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:214 |
@@ -18748,7 +18747,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17195)
+## Backend modules (17194)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32827,28 +32826,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_section` | src/tessellate/api/routes_documents_from_notes.py:37 |
 | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:49 |
 
-### src/tessellate/api/routes_drafts.py (18)
+### src/tessellate/api/routes_drafts.py (17)
 
 | Name | File:line |
 |---|---|
 | `ComposeBody` | src/tessellate/api/routes_drafts.py:37 |
-| `DiagramAskBody` | src/tessellate/api/routes_drafts.py:247 |
-| `DiagramEdgeIn` | src/tessellate/api/routes_drafts.py:207 |
-| `DiagramGroupIn` | src/tessellate/api/routes_drafts.py:214 |
-| `DiagramModelIn` | src/tessellate/api/routes_drafts.py:220 |
-| `DiagramNodeIn` | src/tessellate/api/routes_drafts.py:200 |
-| `KindBlockIn` | src/tessellate/api/routes_drafts.py:228 |
-| `KindModelIn` | src/tessellate/api/routes_drafts.py:243 |
-| `PrivateSourceBody` | src/tessellate/api/routes_drafts.py:103 |
+| `DiagramAskBody` | src/tessellate/api/routes_drafts.py:242 |
+| `DiagramEdgeIn` | src/tessellate/api/routes_drafts.py:202 |
+| `DiagramGroupIn` | src/tessellate/api/routes_drafts.py:209 |
+| `DiagramModelIn` | src/tessellate/api/routes_drafts.py:215 |
+| `DiagramNodeIn` | src/tessellate/api/routes_drafts.py:195 |
+| `KindBlockIn` | src/tessellate/api/routes_drafts.py:223 |
+| `KindModelIn` | src/tessellate/api/routes_drafts.py:238 |
 | `TitleBody` | src/tessellate/api/routes_drafts.py:80 |
 | `_guide_text` | src/tessellate/api/routes_drafts.py:84 |
 | `_sources` | src/tessellate/api/routes_drafts.py:58 |
 | `_with_diagram` | src/tessellate/api/routes_drafts.py:89 |
-| `compose_draft` | src/tessellate/api/routes_drafts.py:115 |
-| `compose_draft_stream` | src/tessellate/api/routes_drafts.py:159 |
-| `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:256 |
-| `draft_title` | src/tessellate/api/routes_drafts.py:276 |
-| `private_source` | src/tessellate/api/routes_drafts.py:109 |
+| `compose_draft` | src/tessellate/api/routes_drafts.py:110 |
+| `compose_draft_stream` | src/tessellate/api/routes_drafts.py:154 |
+| `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:251 |
+| `draft_title` | src/tessellate/api/routes_drafts.py:271 |
+| `private_note_words` | src/tessellate/api/routes_drafts.py:104 |
 
 ### src/tessellate/api/routes_duplicates.py (8)
 
@@ -39725,7 +39723,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `source_of` | src/tessellate/entry/private_words.py:18 |
+| `private_words` | src/tessellate/entry/private_words.py:14 |
 
 ### src/tessellate/entry/properties.py (12)
 

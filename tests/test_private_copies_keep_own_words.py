@@ -264,7 +264,7 @@ def test_each_caller_says_which_note_the_words_came_from(sends):
         "li.dataset.noteId = row.id",
         "panel.dataset.noteId = source.noteId",
         "openedFrom: lb.opener",
-        "return noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));",
+        "noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));",
     ],
 )
 def test_every_surface_showing_a_note_says_which(marks):
