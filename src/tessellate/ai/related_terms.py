@@ -247,14 +247,11 @@ def _related(word: str, topics: bool, whole: bool = False) -> tuple[str, ...]:
     return tuple(kept[:MAX_RELATED])
 
 
-def names(word: str, own: set[str], wanted) -> bool:  # noqa: ANN001
-    """`word` is one of the two words nearest to what a category's name (`own`, its forms) names ("jogging" for Running, L-general-431);
-    never a topic's term, and not when the note's other words are a pack topic's ("holiday fund", "standing order" are Money's)."""
-    from tessellate.ai import taxonomy
-
-    if any(taxonomy.topic_hits(" ".join(w for w in wanted if w != word)).values()):
-        return False
-    return any(form in own for near in close(word)[:2] for form in forms(near))
+@lru_cache(maxsize=4096)
+def nearest_forms(word: str) -> frozenset[str]:
+    """The forms of the two words nearest to `word`: a category's name among them is
+    what `word` names ("jogging" for Running, L-general-431), never a topic's term."""
+    return frozenset(form for near in close(word)[:2] for form in forms(near))
 
 
 def expand(terms: list[str], *, whole: bool = False) -> list[list[str]]:

@@ -695,13 +695,13 @@ async function batchEach(labelFor, ids, forward, backward) {
     }
   }
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const missed = ids.length - done.length;
   if (!done.length) return toast(`No note changed: ${nounCount(missed, "note")} refused.`, "info");
   const label = labelFor(done);
   const each = async (step) => {
     for (const id of done) await step(id).catch((err) => console.warn("batch: a note refused", id, err));
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const undo = () => each(backward);
   const redo = () => each(forward);
@@ -731,14 +731,14 @@ async function batchDelete() {
   // redundant friction, not extra safety (Tier 3 §30e).
   for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const restoreAll = async () => {
     for (const id of ids) await api(`/entries/${id}/restore`, { method: "POST" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const binAll = async () => {
     for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const action = pushUndo(`Moved ${nounCount(ids.length, "note")} to the bin`, restoreAll, binAll);
   toastAction(`Moved ${ids.length} to the bin.`, "Undo", async () => {

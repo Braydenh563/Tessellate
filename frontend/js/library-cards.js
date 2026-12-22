@@ -534,7 +534,7 @@ onSurface("library", () => {
     }
     closeBinnedReader();
     loadLibrary();
-    loadEntries();
+    refreshEntries([id]);
   });
 });
 onSurface("library", () => {

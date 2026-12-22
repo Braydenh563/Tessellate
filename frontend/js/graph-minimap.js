@@ -78,6 +78,7 @@ async function saveGraphNewNote() {
       method: "POST",
       body: JSON.stringify({ content, tags, defer_filing: true, inline_tags: true, ...createNoteSafely.lock?.ask($("graph-new-private")) }),
     });
+    const changed = [created.id, graphNewLinkFrom];
     if (created.filing_state === "pending") watchFiling(created);
     pushEntryCreateUndo(created, "Added a note to the map");
     if (graphNewLinkFrom !== null) {
@@ -89,7 +90,7 @@ async function saveGraphNewNote() {
     const linked = graphNewLinkFrom !== null;
     closeGraphNewNote(true);
     toast(linked ? "Added and linked." : "Added to the map.");
-    await loadEntries().catch(() => {});
+    await refreshEntries(changed).catch(() => {});
     await renderGraph();
     // Land the eye on the note that was just created.
     graphHighlightIds = new Set([created.id]);

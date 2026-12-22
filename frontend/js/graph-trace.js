@@ -663,7 +663,7 @@ async function linkByDrop(from, to) {
     return null;
   });
   if (!updated) return;
-  await loadEntries().catch(() => {});
+  await refreshEntries([from.id, to.id]).catch(() => {});
   renderGraph();
   // The new link's own id, so Undo removes *this* link rather than whatever
   // link happens to join them, they may have been linked twice by different

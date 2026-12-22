@@ -741,7 +741,7 @@
       // reload it either. The stale list only caught up whenever something
       // else happened to call loadEntries() next. refreshAfterToolChanges()
       // already calls this with no such guard, for the same reason.
-      loadEntries();
+      refreshEntries([made.id]);
     } catch (error) {
       toast(error.message || voiceLine("failed", "save that note"), true);
     }

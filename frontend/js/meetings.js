@@ -536,7 +536,7 @@
     setLabel(status, "ph:spin Saving…");
     try {
       const saved = target !== null ? await meetingAppendUndoable(target, content) : await meetingCreateUndoable(content, title);
-      await loadEntries();
+      await refreshEntries([saved.id]);
       meetingShowSaved(content, "Open the meeting", () => openMeetingSheet(saved.id), target !== null ? "Added under the meeting's Notes." : "Saved as a meeting. Summarise finds its decisions and action items.");
     } catch (error) {
       status.textContent = error.message;

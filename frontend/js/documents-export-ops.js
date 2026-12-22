@@ -378,7 +378,7 @@
     //: mention this document by [[title]], and that connection only becomes
     //: visible once it is no longer filed under it.
     renderDocBacklinks();
-    loadEntries();
+    refreshEntries([noteId]);
   }
 
   async function unlinkDocNoteWithUndo(note) {

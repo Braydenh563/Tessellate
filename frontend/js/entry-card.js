@@ -208,6 +208,7 @@
         async () => {
           const text = textarea.value.trim();
           if (!text) return;
+          const touched = [entry.id];
           try {
             if (isContext) {
               const updated = await apiJson(`/entries/${entry.id}/context`, {
@@ -220,14 +221,14 @@
                   : `Context added: refiled under “${updated.category}”.`
               );
             } else {
-              await apiJson("/entries", {
+              touched.push((await apiJson("/entries", {
                 method: "POST",
                 body: JSON.stringify({ content: text, parent_id: entry.id, defer_filing: true }),
-              });
+              })).id);
               toast("Thread continued.");
             }
             inlineAction = null;
-            await loadEntries();
+            await refreshEntries(touched);
           } catch (error) {
             toast(error.message, true);
           }
@@ -693,7 +694,7 @@
           } catch (error) {
             toast(error.message, true);
           }
-          await loadEntries();
+          await refreshEntries([entry.id]);
         };
         meta.appendChild(
           kebabMenu(
@@ -1409,7 +1410,7 @@
           { pinned: was },
           { pinned: !was }
         );
-        await loadEntries();
+        await refreshEntries([entry.id]);
         announce(was ? "Unfavourited." : "Favourited, moved up.");
         noteRowFor(entry.id)?.classList.add("flash");
       }
@@ -1436,7 +1437,7 @@
         size: attachment.size,
         added: attachment.created_at,
         attachment,
-        onChange: editable ? () => loadEntries() : null,
+        onChange: editable ? () => refreshEntries([entry.id]) : null,
         thumb: attachment.is_image ? () => attachmentObjectUrl(attachment) : null,
         gallery: attachment.is_image
           ? () => ({

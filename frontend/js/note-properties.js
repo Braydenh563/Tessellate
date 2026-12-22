@@ -156,7 +156,7 @@
           }
           close();
           toast("Properties saved.");
-          loadEntries().catch(() => {});
+          refreshEntries([entry.id]).catch(() => {});
         });
         actions.append(cancel, save);
         body.append(names, typeRow, list, add);
@@ -205,7 +205,7 @@
               if (!made) return;
               pushEntryCreateUndo(made, `Made a ${t.name} note`);
               close();
-              await loadEntries().catch(() => {});
+              await refreshEntries([made.id]).catch(() => {});
               await switchTab("notes");
               flashEntry(made.id);
             } },

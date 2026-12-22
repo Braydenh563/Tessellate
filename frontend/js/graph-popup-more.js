@@ -406,8 +406,8 @@ async function graphSuggestLinks(entry) {
   const strip = document.createElement("div");
   strip.className = "entry-links graph-popup-suggest";
   strip.setAttribute("aria-label", "Suggested links");
-  const again = () => loadEntries().catch(() => {}).then(() => renderGraph());
-  for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, again));
+  const again = (id) => refreshEntries([entry.id, id]).catch(() => {}).then(() => renderGraph());
+  for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, () => again(other.id)));
   body.append(strip);
   strip.scrollIntoView({ block: "nearest" });
 }
@@ -763,7 +763,7 @@ async function saveGraphPopup() {
       graphPopupClean = { content, tags: tagsText, hash: saved.content_hash };
       syncGraphPopupSave();
     }
-    await loadEntries().catch(() => {});
+    await refreshEntries([id]).catch(() => {});
     renderGraph(); // content/tags may change what the map shows
     setTimeout(() => {
       if (graphPopupId === id) closeGraphPopup();
