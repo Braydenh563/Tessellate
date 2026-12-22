@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 53 | 0 | 0 | 10 | 53 |
+| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 190 | 1 | 7 | 17 | 191 |
-| all | 0 | 374 | 8 | 10 | 66 | 382 |
+| general | 0 | 189 | 1 | 7 | 17 | 190 |
+| all | 0 | 375 | 8 | 10 | 66 | 383 |
 
 ## Dispatch
 
@@ -151,6 +151,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3104** `ui-modernisation` open, M: Opening a source from an answer shows that note itself, and Back returns to the answer. From w-dsgn-chat blind test 2026-12-22. Evidence: a source's Open note lands in the 75-note list with a faint outline; Back returns to the chat's end, not the answer
 - [ ] **L-ui-modernisation-3105** `ui-modernisation` open, S: Skills on a phone is in sight in the composer, not behind the gear. From w-dsgn-chat blind test 2026-12-22. Evidence: 390px: 4 presses, Skills sits behind the composer's gear, which has no word
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
+- [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
+- [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
 
 ## timeline
 
@@ -265,7 +267,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
 - [ ] **L-general-4506** `general` open, S: The order of the main tabs: suggest one, let a person drag them, with a reset. From owner 2026-12-22. Evidence: needs the owner's answer before a tab moves
 - [ ] **L-general-4513** `general` open, S: A sign in the app for what is done elsewhere: seen states, the quick note sweep's two old expectations (w-seen-1222). From hub 13, 2026-12-22.
-- [ ] **L-general-4514** `general` open, M: Since you were away: what changed (w-sinceyou-1222). From hub 13, 2026-12-22.
 - [ ] **L-general-4517** `general` open, L: Wording: every label, message and help text read again for plain words (w-words-1222). From owner 2026-12-22.
 - [ ] **L-general-4518** `general` open, L: Design pass, Notes: layout, controls, menus and empty states to the design rules (w-dsgn-notes-1222). From owner 2026-12-22.
 - [ ] **L-general-4519** `general` open, L: Design pass, Documents editor: layout, controls, menus and empty states to the design rules (w-dsgn-editor-1222). From owner 2026-12-22.
