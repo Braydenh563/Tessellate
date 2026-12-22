@@ -51,15 +51,15 @@ function record() {
       if (own !== log.run) return;
       if (!log.lift && document.querySelector('.lock-leaving, #boot-splash.boot-splash-leaving')) log.lift = performance.timeOrigin + performance.now();
       if (log.lift && !log.clear && ![...document.querySelectorAll('.lock-leaving, #boot-splash')].some((el) => el.checkVisibility() && getComputedStyle(el).opacity >= 0.5)) log.clear = performance.timeOrigin + performance.now();
-      for (const el of [...document.querySelectorAll(sel)].slice(0, 12)) {
+      if (!log.first) for (const el of [...document.querySelectorAll(sel)].slice(0, 12)) {
         if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         let op = 1;
         for (let n = el; n && n !== document.body; n = n.parentElement) op *= +getComputedStyle(n).opacity;
         const lock = document.getElementById('lock-overlay');
         const covered = lock && !lock.classList.contains('hidden') ? 1 - getComputedStyle(lock).opacity : 1;
-        if (op * covered >= 0.5) return void (log.first = performance.timeOrigin + performance.now());
+        if (op * covered >= 0.5) { log.first = performance.timeOrigin + performance.now(); break; }
       }
-      requestAnimationFrame(look);
+      if (!log.first || document.getElementById('boot-splash')) requestAnimationFrame(look); //: the splash can still be there: an empty notebook was drawn under it
     };
     requestAnimationFrame(look);
   };

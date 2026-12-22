@@ -224,11 +224,8 @@
     if (!document.startViewTransition || document.hidden) return flip();
     return new Promise((done) => {
       const fade = document.startViewTransition(() => {
-        let seen;
-        const shows = new Promise((go) => (seen = go));
-        const work = flip(seen);
-        done(work);
-        return Promise.race([work, shows]);
+        //: `seen` and not the reads' end: drawn but not shown yet, the old picture faded over nothing for 0.1 s.
+        return new Promise((seen) => done(flip(seen)));
       });
       for (const step of [fade.ready, fade.finished]) step?.catch(() => {}); //: skipped by a newer one, or the window put away
     });
@@ -277,7 +274,9 @@
     updateCaptureSpaceLabel();
     document.dispatchEvent(new CustomEvent("spacechange", { detail: { id, from, epoch: api.epoch } }));
     const drawn = spaceDrawn(id);
-    arrival?.ready(drawn);
+    arrival?.wait(drawn, true); //: read note by note for a large space: its outline stays until the page is whole
+    arrival?.ready(drawn.then(() => active === "dashboard" && window.dashShown)); //: as `curtainShell` does
+    if (seen && arrival?.shown !== seen) drawn.finally(seen); //: the page was arriving already
     return drawn;
   }
 

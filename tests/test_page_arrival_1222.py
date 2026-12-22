@@ -261,4 +261,5 @@ def test_a_space_switch_draws_the_page_on_screen_and_makes_the_others_arrive_aga
     swap = frontend_text("js/space-swap.js").split("async function spaceFlip(id, from, heard, seen) {", 1)[1].split("\n}\n", 1)[0]
     assert "return spaceHeld((seen) => spaceFlip(id, from, heard, seen));" in frontend_text("js/space-swap.js"), "the old page until the new"
     assert "pageArrives.anew();" in swap
+    assert "return new Promise((seen) => done(flip(seen)));" in frontend_text("js/space-swap.js"), "held until the page is shown, not only read"
     assert "pageArrives($(`tab-${active}`), null, { shown: seen })" in swap, "the page on screen arrives as any other"
