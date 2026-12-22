@@ -19987,6 +19987,13 @@ input[type="color"].wb-mixed {
     margin-inline-end: 0;
   }
 }
+/* 16vh of a phone is one row under the head: measured 115px at 360x720. */
+@media (max-width: 599.98px) {
+  .doc-prose-panel:not(.doc-prose-right),
+  .doc-prose-panel:not(.doc-prose-right):has(.doc-prose-row[aria-current]) {
+    max-height: min(30vh, 15rem);
+  }
+}
 
 /* A dragged branch, carried as one (`wbMapDragLayer.open`, L-mindmap-17): at
    the layer's own origin, so its topics' transforms mean what they meant. */
