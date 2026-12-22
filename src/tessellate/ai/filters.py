@@ -17,13 +17,13 @@ when any word of a group the query names is in it.
 
 from __future__ import annotations
 
-import calendar
 import re
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 from tessellate.ai import meaning, recognise
 from tessellate.ai import recognise_questions
 
@@ -48,7 +48,7 @@ _MENTION = re.compile(r"\b(?:mentioning|mentions|naming|that mention) (.+?)(?= (
 #: A person or a place said as a filter (L-chat-199): "with Sam in them", "where Hannah is mentioned", "from Perth".
 #: Capitalised on purpose (case-sensitive), so "in the garden" and "from last week" are not names; a month or day is a date.
 _NAMED = re.compile(r"\b(?:with|where) ([A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:in (?:them|it)|(?:is|are) mentioned)\b|\b(?:from|in|at) ([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b")
-_NOT_NAMES = frozenset((*calendar.month_name[1:], *calendar.day_name, "The", "My", "Last", "This", "Today", "Yesterday"))
+_NOT_NAMES = frozenset((*MONTHS, *WEEKDAYS, "The", "My", "Last", "This", "Today", "Yesterday"))
 _FILLER = re.compile(r"\b(?:show|me|all|the|notes?|ones|everything|anything|that|which|are|is|were|was|only|just|my|and|with|find|list)\b", re.I)
 
 

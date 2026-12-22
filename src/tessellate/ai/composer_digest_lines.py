@@ -17,7 +17,6 @@ from tessellate.ai import (
     composer_threads,
     realise,
     recognise_questions,
-    verdicts,
     when as when_words,
 )
 from tessellate.ai.composer_lists import clean
@@ -26,7 +25,7 @@ from tessellate.ai.composer_jokes import context_facts as _context_facts, contex
 from tessellate.ai.composer_digest_sentences import (
     _starts_a_title, asked_part,
     Fact, LINES, PHRASES, VOICES, _ACTION, _ASKS_WORDS, _BASE,
-    _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _DAY_NAMES, _FRAME_WORDS, _GAPS,
+    _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _FRAME_WORDS, _GAPS,
     _KNOWN, _NAMES, _Out, _REGISTER, _RELATIVE, _SEED, _STILL_TO,
     _STRONG_CUES, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY, _TURN, _VOICE, _bare_gap, _clause_list, _day, _did, _fragment, _gap, _lead_day,
     _note_called, _pin, _second_person, _span, _spans, _title_only,
@@ -63,6 +62,7 @@ from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported:
     _named_category,
     _topic,
 )
+from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER, MONTH_ALT, WEEKDAYS
 __all__ = ["_count", "asks_for_a_topic", "_CJK_ENDS", "_CJK_STOP", "_LATEST_ASK", "_NAMES_A_THING", "_WHEN_NOW", "_WHEN_LAST", "_AM_DOING", "_LAST_ONE"]  # read by the digest halves that import them
 
 _PINNED = lazy_compile(r" \(you pinned this as true, [^)]+\)")
@@ -196,7 +196,7 @@ def _said_piece(piece: str, cue: str, written: date | None, pinned, last: bool, 
     if cue == "What you want":
         said = re.sub(r"^you (?:want|need) (?:it|one|them) ", "", said)
     if said and pinned and last:
-        said = PHRASES["pinned"].format(said=said.rstrip("."), day=verdicts.day_words(pinned))
+        said = PHRASES["pinned"].format(said=said.rstrip("."), day=realise.day_and_month(pinned))
     return said
 
 
@@ -379,7 +379,7 @@ def _recent(written: date | None, today: date | None) -> str:
     if not written or not today or not _TIMED.get():
         return ""
     ago = (today - written).days
-    weekday = _DAY_NAMES[written.weekday()]
+    weekday = WEEKDAYS[written.weekday()]
     if ago < 0 or ago > 31:
         return ""
     if ago <= 1:
@@ -409,9 +409,9 @@ _WH_SUBJECT = lazy_compile(r"(?:what|how|why|which|who|where)\b", re.I)
 #: A date a sentence says itself ("ran 6 km on 25 October"): the day the note
 #: was written must not lead it.
 _OWN_DATE = lazy_compile(
-    rf"\b\d{{1,2}}(?:st|nd|rd|th)? (?i:{'|'.join(composer_ask._MONTHS)})\b"  # noqa: SLF001
+    rf"\b\d{{1,2}}(?:st|nd|rd|th)? (?i:{MONTH_ALT})\b"
     #: Month first needs the capital: "we may 5 of us go" is not a date.
-    rf"|\b(?:{'|'.join(m.capitalize() for m in composer_ask._MONTHS)}) \d{{1,2}}\b"  # noqa: SLF001
+    rf"|\b(?:{MONTH_ALT}) \d{{1,2}}\b"
 )
 
 
@@ -948,9 +948,8 @@ def _a_sentence(body: str) -> bool:
     return body.endswith("?") or bool(_SUBJECT_START.match(body) and (_FINITE.search(body) or re.match(r"\w+(?:'|’)\w+", body)))
 
 
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 #: Not "back in July", a month gone by (INBOX 1483).
-_FOR_MONTH = lazy_compile(r"\b(?<![Bb]ack )(?:for|in|by|until) (" + "|".join(m.capitalize() for m in _MONTHS) + r")\b")
+_FOR_MONTH = lazy_compile(r"\b(?<![Bb]ack )(?:for|in|by|until) (" + MONTH_ALT + r")\b")
 
 
 #: What a price is per: two prices on different periods ("$1,200 a month",
@@ -990,7 +989,7 @@ def _relate(body: str, today: date | None) -> str:
     #: in September", "Met at the conference in June") is behind, not ahead
     #: (audit 1030 Z5).
     if month and today and not _told_in_past(body):
-        ahead = (_MONTHS.index(month.group(1).lower()) + 1 - today.month) % 12
+        ahead = (MONTHS_LOWER.index(month.group(1).lower()) + 1 - today.month) % 12
         if ahead >= 2:
             return _vary("months_away").format(away=f"{realise.count_word(ahead)} months")
     return ""
@@ -1099,7 +1098,7 @@ def _when_now(when: str, written: date, today: date) -> tuple[str, bool]:
     if unit == "month":
         ahead = (start.year, start.month) >= (today.year, today.month)
         same = (start.year, start.month) == (today.year, today.month)
-        return ("this month" if same else f"in {composer_ask._MONTHS[start.month - 1]}"), ahead
+        return ("this month" if same else f"in {MONTHS[start.month - 1]}"), ahead
     weeks = (start - (today - timedelta(days=today.weekday()))).days // 7
     return ({0: "this week", 1: "next week"}.get(weeks) or f"the week of {_day(start, today)}"), weeks >= 0
 
@@ -1235,9 +1234,9 @@ def _undated_past(found: re.Match, today: date) -> str:
     """The weekday alone for a date gone by; a date still ahead ("Deadline:
     Monday 16 November 2026") is a fact and keeps its day, month and year
     (bt-compcomp-1109 item 4: it was cut to "Monday 2026")."""
-    month = [m for m in composer_ask._MONTHS if m.lower().startswith(found.group(3).lower()[:3])]
+    month = [m for m in MONTHS if m.lower().startswith(found.group(3).lower()[:3])]
     try:
-        day = date(int(found.group(4) or today.year), composer_ask._MONTHS.index(month[0]) + 1, int(found.group(2)))
+        day = date(int(found.group(4) or today.year), MONTHS.index(month[0]) + 1, int(found.group(2)))
     except (ValueError, IndexError):
         return found.group(1)
     return found.group(0) if day >= today else found.group(1)
@@ -1700,7 +1699,7 @@ def _titled_for_yes_no(f: Fact, stems: set[str], yes_no: bool) -> bool:
 
 
 #: Words a heading can carry beside its subject and still be the note that defines it: "Reading list", "Budget November".
-_HEADING_EXTRA = frozenset({"list", "checklist", "note", "notes", *(m for m in ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"))})
+_HEADING_EXTRA = frozenset({"list", "checklist", "note", "notes", *MONTHS_LOWER})
 
 
 def _title_is_subject(f: Fact, stems: set[str]) -> bool:

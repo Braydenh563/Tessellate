@@ -16,11 +16,11 @@ from typing import Callable
 
 from tessellate.ai.recognise_windows import _ORDINAL_N, _PARTS, _WEEKDAY_CODES, _amount
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import WEEKDAYS, WEEKDAY_ALT_LOWER
 
-_FULL = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
 _SHORT = "mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
-_NAMES = f"{_FULL}|{_SHORT}"
-DAY_NAMES = {"MO": "Monday", "TU": "Tuesday", "WE": "Wednesday", "TH": "Thursday", "FR": "Friday", "SA": "Saturday", "SU": "Sunday"}
+_NAMES = f"{WEEKDAY_ALT_LOWER}|{_SHORT}"
+DAY_NAMES = {name[:2].upper(): name for name in WEEKDAYS}
 _NTH_WORDS = {"-1": "last", "1": "first", "2": "second", "3": "third", "4": "fourth"}
 _WEEKDAY_SET, _WEEKEND_SET = ("MO", "TU", "WE", "TH", "FR"), ("SA", "SU")
 _ORDINAL_DAYS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10}
@@ -28,8 +28,8 @@ _ORDINAL_DAYS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "
 #: A short name after a gap is a day only where a day can stand: "mon wed fri 6am",
 #: never the "sun" of "every friday sun cream".
 _DAY_ENDS = rf"(?=\s*(?:$|[,.;!?&/\d]|(?:and|at|by|from|until|till|starting|{_NAMES})\b))"
-_ITEM = rf"(?:(?:{_FULL})s?|weekdays?|weekends?|(?:{_SHORT})\b)"
-_NEXT_ITEM = rf"(?:(?:{_FULL})s?|weekdays?|weekends?|(?:{_SHORT})\b{_DAY_ENDS})"
+_ITEM = rf"(?:(?:{WEEKDAY_ALT_LOWER})s?|weekdays?|weekends?|(?:{_SHORT})\b)"
+_NEXT_ITEM = rf"(?:(?:{WEEKDAY_ALT_LOWER})s?|weekdays?|weekends?|(?:{_SHORT})\b{_DAY_ENDS})"
 _JOINT = r"(?:\s?,\s?(?:and\s)?|\s(?:and|plus)\s|\s?&\s?|/)(?:every\s|each\s|on\s)?"
 _ITEMS = rf"{_ITEM}(?:{_JOINT}(?:{_ITEM})\b|\s{_NEXT_ITEM})"
 _DAY_RANGE = rf"(?:{_NAMES})\s?(?:to|through|thru|till|until|-|–)\s?(?:{_NAMES})\b"
@@ -42,7 +42,7 @@ _NTHS = {"third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 _SOURCES = {
     "every": (
         rf"\b(?:every|each)\s+((?:other|(?:second|2nd)(?=\s+{_SPELL}))\s+)?(?:({_COUNT}|(?:third|3rd|fourth|4th)(?=\s+{_SPELL}))\s+)?"
-        rf"(day|week|month|year|fortnight|weekday|weekend|morning|afternoon|evening|night|{_FULL}|(?:{_SHORT}){_DAY_ENDS})s?\b"
+        rf"(day|week|month|year|fortnight|weekday|weekend|morning|afternoon|evening|night|{WEEKDAY_ALT_LOWER}|(?:{_SHORT}){_DAY_ENDS})s?\b"
         r"(?:\s+on\s+the\s+(\d{1,2})(?:st|nd|rd|th))?"
     ),
     "adverb": r"\b(daily|weekly|monthly|yearly|annually|fortnightly|nightly)\b",
@@ -50,10 +50,10 @@ _SOURCES = {
     #: "the last friday of the month", "every first monday": a weekday's place in its month (TIMELINE_PLAN 11 row 8).
     "nth_weekday": (
         r"\b(?:on\s)?(?:(every|each)\s+)?(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th)\s+("
-        + _FULL + r")(\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
+        + WEEKDAY_ALT_LOWER + r")(\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
     ),
-    "second": rf"\b(?:every|each)\s(?:second|2nd)\s({_FULL})\b(?!\s(?:of|in)\s)",
-    "plural_day": rf"\b(?:on\s)?((?:{_FULL})s|weekdays|weekends)\b",
+    "second": rf"\b(?:every|each)\s(?:second|2nd)\s({WEEKDAY_ALT_LOWER})\b(?!\s(?:of|in)\s)",
+    "plural_day": rf"\b(?:on\s)?((?:{WEEKDAY_ALT_LOWER})s|weekdays|weekends)\b",
     "days": (
         rf"\b(?P<lead>(?:(?:every|each)\s(?:(?P<other>other)\s|(?P<n>{_COUNT})\sweeks\son\s|week\son\s)?"
         rf"|weekly\son\s|(?:once|twice|(?:{_COUNT})\stimes)\s(?:a|per|every|each)\sweek\son\s)?)(?:on\s)?"

@@ -9,13 +9,13 @@ import re
 from collections import Counter
 from datetime import date
 
+from tessellate.core.calendar_words import day_said
 from tessellate.ai import recognise
 from tessellate.ai.insights import (
     DRIFT_DAYS,
     MIN_NOTES,
     TIME_OF_DAY_MIN,
     Insight,
-    _day,
     _fill,
     _holds,
     _PLAIN,
@@ -51,7 +51,7 @@ def span(subject: str, notes: list[dict], today: date) -> Insight | None:
     held = _holding(subject, notes)
     if len(held) < 2 or held[0][0] == held[-1][0]:
         return None
-    slots = {"subject": subject, "first": _day(held[0][0], today), "last": _day(held[-1][0], today), "count": len(held)}
+    slots = {"subject": subject, "first": day_said(held[0][0], today), "last": day_said(held[-1][0], today), "count": len(held)}
     return Insight("span", _fill("span", slots), [n["id"] for _d, n in held], slots)
 
 
@@ -83,7 +83,7 @@ def silence(subject: str, notes: list[dict], today: date) -> Insight | None:
     held = _holding(subject, notes)
     if len(held) < MIN_NOTES - 1 or (today - held[-1][0]).days < DRIFT_DAYS:
         return None
-    slots = {"subject": subject, "last": _day(held[-1][0], today)}
+    slots = {"subject": subject, "last": day_said(held[-1][0], today)}
     return Insight("silence", _fill("silence", slots), [n["id"] for _d, n in held], slots)
 
 

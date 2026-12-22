@@ -38,6 +38,7 @@ from tessellate.ai import realise, recognise_questions
 from tessellate.core import clock
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.search import query as query_understanding
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT, MONTH_ALT_LOWER, day_said
 
 #: Words that say when a value holds, not what it is about.
 _VALIDITY = frozenset(
@@ -81,7 +82,7 @@ def _sentences(text: str) -> list[str]:
 
 
 _RELATION = re.compile(r"^(?:my|our|his|her|their|your)\s+\w+$", re.I)
-_DAYS = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b", re.I)
+_DAYS = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:" + MONTH_ALT_LOWER + r")\b", re.I)
 
 
 def _kind(value: str) -> str:
@@ -104,8 +105,7 @@ def _subjects(text: str) -> list[tuple[frozenset, str, str]]:
     return [(state[0], state[1], form) for state, form in rows if state]
 
 
-_SPELLED = re.compile(r"\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b")
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+_SPELLED = re.compile(r"\b(\d{1,2}) (" + MONTH_ALT + r") (\d{4})\b")
 
 
 def _day(note: dict) -> date | None:
@@ -117,7 +117,7 @@ def _day(note: dict) -> date | None:
         pass
     spelled = _SPELLED.search(str(note.get("written") or ""))
     if spelled:
-        return date(int(spelled.group(3)), _MONTHS.index(spelled.group(2)) + 1, int(spelled.group(1)))
+        return date(int(spelled.group(3)), MONTHS.index(spelled.group(2)) + 1, int(spelled.group(1)))
     return None
 
 
@@ -214,8 +214,8 @@ def about(subject: str, *texts: str) -> bool:
 def changes_line(found: Replaced, today: date) -> str:
     """One change said with both days and both values, newest first."""
     newer = _day(found.newer)
-    new_day = _said_day(newer, today) if newer else "a later day"
-    old_day = _said_day(found.written, today) if found.written else "an earlier day"
+    new_day = day_said(newer, today) if newer else "a later day"
+    old_day = day_said(found.written, today) if found.written else "an earlier day"
     said = f"your note of {new_day} says {_you(found.now)}, and an older one, from {old_day}, said {_you(found.value)}."
     subject = _subject_of(found)
     return f"{subject}: {said}" if subject else said[0].upper() + said[1:]
@@ -295,7 +295,7 @@ def older_dates(question: str, text: str, notes: list[dict], today: date) -> lis
     if not older:
         return []
     day, note, written = max(older, key=lambda h: h[2])
-    return [Replaced(note, newest[1], f"{day.day} {_MONTHS[day.month - 1]}", written)]
+    return [Replaced(note, newest[1], f"{day.day} {MONTHS[day.month - 1]}", written)]
 
 
 #: "has the launch date changed", "did the meeting move": the subject is what comes between the verb and the change.
@@ -305,10 +305,6 @@ _CHANGED_ASK = re.compile(
     re.I,
 )
 _DATE_WORDS = frozenset({"date", "time", "day"})
-
-
-def _said_day(day: date, today: date) -> str:
-    return f"{day.day} {_MONTHS[day.month - 1]}" + ("" if day.year == today.year else f" {day.year}")
 
 
 def changed(question: str, notes: list[dict], today: date) -> str:
@@ -323,9 +319,9 @@ def changed(question: str, notes: list[dict], today: date) -> str:
     newest = max(held, key=lambda h: h[2])
     older = [h for h in held if h[2] < newest[2] and h[0] != newest[0]]
     if not older:
-        return f"No, your notes give the same day: {_said_day(newest[0], today)}." if len({h[0] for h in held}) == 1 else ""
+        return f"No, your notes give the same day: {day_said(newest[0], today)}." if len({h[0] for h in held}) == 1 else ""
     before = max(older, key=lambda h: h[2])
-    return f"Yes, from {_said_day(before[0], today)} to {_said_day(newest[0], today)}. Your note of {_said_day(newest[2], today)} has the new day; your note of {_said_day(before[2], today)} had the old one."
+    return f"Yes, from {day_said(before[0], today)} to {day_said(newest[0], today)}. Your note of {day_said(newest[2], today)} has the new day; your note of {day_said(before[2], today)} had the old one."
 
 
 _NATURAL = (
@@ -364,7 +360,7 @@ def older_line(replaced: list[Replaced], *, voice: str = "natural", today: date 
     today = today or clock.today()
     when = ""
     if first.written:
-        when = f"{first.written.day} {first.written:%B}" + ("" if first.written.year == today.year else f" {first.written.year}")
+        when = day_said(first.written, today)
     lines = _PROFESSIONAL if voice == "professional" else _NATURAL
     line = lines[seed % len(lines)]
     return line.format(when=when or "an earlier day", value=_you(first.value.rstrip(".")))
@@ -374,7 +370,7 @@ def older_line(replaced: list[Replaced], *, voice: str = "natural", today: date 
 
 _WINDOW = re.compile(
     r"\b(?:until|till|through|thru|by the end of|up to)\s+(?:(\d{1,2})(?:st|nd|rd|th)?\s+)?"
-    r"(January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+(\d{4}))?\b",
+    r"(" + MONTH_ALT + r")(?:\s+(\d{4}))?\b",
     re.I,
 )
 
@@ -393,7 +389,7 @@ def window_end(sentence: str, written: date) -> date | None:
     m = _WINDOW.search(sentence or "")
     if not m:
         return None
-    month = [name.lower() for name in _MONTHS].index(m.group(2).lower()) + 1
+    month = [name.lower() for name in MONTHS].index(m.group(2).lower()) + 1
     year = int(m.group(3)) if m.group(3) else written.year + (1 if month < written.month else 0)
     day = int(m.group(1)) if m.group(1) else calendar.monthrange(year, month)[1]
     try:

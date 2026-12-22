@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import calendar
 import re
 from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
-    composer_ask,
     composer_stale,
     composer_story,
     composer_subject,
@@ -21,6 +19,7 @@ from tessellate.ai.composer_digest_sentences import (
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER, _verb_led
 from tessellate.core.sentence_end import SENTENCE_END, sentences
+from tessellate.core.calendar_words import MONTH_ALT, WEEKDAYS_LOWER
 
 
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.
@@ -37,7 +36,7 @@ rinse drain soak toast roast fry grill steam blend squat press lift stretch
 
 #: A weekday the app pinned to its date ("Saturday 3 October"): inside a
 #: quotation it is the note's own words, so the date goes outside it.
-_PINNED_DAY = lazy_compile(rf"\b((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day) (\d{{1,2}} (?:{'|'.join(composer_ask._MONTHS)})(?: \d{{4}})?)\b")  # noqa: SLF001
+_PINNED_DAY = lazy_compile(rf"\b((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day) (\d{{1,2}} (?:{MONTH_ALT})(?: \d{{4}})?)\b")
 
 
 def _unpinned(said: str) -> tuple[str, str]:
@@ -323,7 +322,7 @@ def _clause_of_frame(body: str, frame: str, i: int, first: bool) -> str:
 #: names and a joke's or quote's own sentences are set aside first.
 #: Spelled for writing capitals, never read into a date (that is
 #: `ai/recognise.py`'s), so they come from the calendar module.
-_WEEKDAY_WORDS = frozenset(name.lower() for name in calendar.day_name)
+_WEEKDAY_WORDS = frozenset(WEEKDAYS_LOWER)
 
 
 _WEEKDAYS = "|".join(sorted(_WEEKDAY_WORDS))

@@ -31,9 +31,9 @@ from datetime import date, datetime
 from pathlib import Path
 
 from tessellate.ai import composer, composer_answer
-from tessellate.ai import composer_ask
 from tessellate.ai import composer_body
 from tessellate.ai import composer_smalltalk
+from tessellate.core.calendar_words import MONTHS
 
 FIXTURE = Path(__file__).parent / "fixtures" / "composer" / "showcase_725.json"
 
@@ -75,7 +75,7 @@ def measured_values(notes: list[dict], on: date) -> set[str]:
     values |= {_count_word(n).capitalize() for n in range(most + 1)}
     for note in notes:
         day = date.fromisoformat(str(note["created_at"])[:10])
-        month = composer_ask._MONTHS[day.month - 1]
+        month = MONTHS[day.month - 1]
         #: A span by month (INBOX 787's overview: "from July to September").
         values |= {f"{day.day} {month}", f"{day.day} {month} {day.year}", month, f"{month} {day.year}"}
         if day == on:

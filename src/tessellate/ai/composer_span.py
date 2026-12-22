@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import recognise
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: "how much can I squat", "how heavy is my squat", "what is my bench".
@@ -28,7 +29,7 @@ _WHERE = lazy_compile(r"^where (does|did|is|was) ([a-z][\w'-]+(?: [a-z][\w'-]+)?
 #: "is Jonas moving", "is Jonas moving to Berlin".
 _IS_DOING = lazy_compile(r"^(is|was) ([a-z][\w'-]+(?: [a-z][\w'-]+)?) (\w+ing)\b ?(.*)$")
 #: "compare rent now and rent in January", "rent now vs rent in January".
-_NOW_THEN = lazy_compile(r"^(?:compare )?(?:my |the )?(\w+) now (?:and|vs|versus|with|to) (?:my |the )?\1 (?:in|from) (january|february|march|april|may|june|july|august|september|october|november|december)$")
+_NOW_THEN = lazy_compile(r"^(?:compare )?(?:my |the )?(\w+) now (?:and|vs|versus|with|to) (?:my |the )?\1 (?:in|from) (" + MONTH_ALT_LOWER + r")$")
 _MONEY = re.compile(r"([$£€])(\d[\d,]*(?:\.\d+)?)")
 #: Where a clause ends: a comma, a stop, "and" before another clause, a dash.
 _CLAUSE_END = re.compile(r"\s*(?:[,;.!?]|\s+and\s+|\s+-\s+|$)")
@@ -185,7 +186,7 @@ def _then_and_now(word: str, month: str, views: list) -> tuple:
     return then, (rest[0][2] if rest else None)
 
 
-_MONTHS = re.compile(r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b", re.I)
+_MONTHS = re.compile(r"\b(?:" + MONTH_ALT_LOWER + r")\b", re.I)
 
 
 def _proper(name: str, text: str) -> str:

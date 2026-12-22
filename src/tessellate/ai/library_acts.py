@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER, month_said
 
 INTENTS = frozenset({"archive", "unarchive", "tag_many", "make_board"})
 
@@ -30,8 +31,7 @@ _TAG_MANY = re.compile(
     rf"{_LEAD}(?:tag|label)\s+{_EVERYTHING}\s+(?:(?:i |that i )?(?:wrote|made|saved|created|written)\s+)?(?:from|in|during|within|of|since)\s+(?P<scope>.+?)\s+(?:with|as)\s+(?P<tags>.+)$", re.I)
 _NO_NAME = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "all", "every"})
 _OLD = re.compile(r"^(?:(?:the|my|every|all(?: of)?) )*(?:old|older|oldest|stale|finished|done|past|former)\s+", re.I)
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
-_MONTH = re.compile(rf"^(?:the )?(?:month of )?(?:(?P<m>{'|'.join(_MONTHS)}|{'|'.join(m[:3] for m in _MONTHS if m != 'may')})\.?)(?:\s+(?P<y>\d{{4}}))?$", re.I)
+_MONTH = re.compile(rf"^(?:the )?(?:month of )?(?:(?P<m>{MONTH_ALT_LOWER}|{'|'.join(m[:3] for m in MONTHS_LOWER if m != 'may')})\.?)(?:\s+(?P<y>\d{{4}}))?$", re.I)
 _MAX_NOTES = 100
 
 
@@ -149,10 +149,10 @@ def _month_back(today: date, month: int) -> date:
 
 
 def _month_span(found: re.Match, today: date) -> tuple[date, date, str]:
-    month = next(i for i, m in enumerate(_MONTHS, 1) if m.startswith(found.group("m").lower()[:3]))
+    month = next(i for i, m in enumerate(MONTHS_LOWER, 1) if m.startswith(found.group("m").lower()[:3]))
     start = date(int(found.group("y")), month, 1) if found.group("y") else _month_back(today, month)
     end = date(start.year + (month == 12), month % 12 + 1, 1)
-    return start, end, f"{_MONTHS[month - 1].title()}" + (f" {start.year}" if start.year != today.year or found.group("y") else "")
+    return start, end, f"{start:%B %Y}" if found.group("y") else month_said(start, today)
 
 
 def span(scope: str, today: date) -> tuple[date, date, str] | None:

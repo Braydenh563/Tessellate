@@ -29,6 +29,7 @@ from tessellate.ai import realise
 from tessellate.core import clock, text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import day_said
 
 _REL = (
     r"sister|brother|mum|mom|mother|dad|father|partner|wife|husband|boyfriend|girlfriend|son|daughter|"
@@ -222,10 +223,7 @@ def _day(fact: Fact, today: date) -> str:
     written = _written(fact.note)
     if written is None:
         return ""
-    #: Said here, not borrowed from composer_digest: help_chat reads this
-    #: module, so that import closed a cycle back through the composer.
-    month = realise._MONTHS[written.month - 1]
-    return f"{written.day} {month}" if written.year == today.year else f"{written.day} {month} {written.year}"
+    return day_said(written, today)
 
 
 def _written(note: dict) -> date | None:

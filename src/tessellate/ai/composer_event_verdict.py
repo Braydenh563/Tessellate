@@ -4,16 +4,16 @@ the answer's first line, or no window in the question, the answer is left as it 
 
 from __future__ import annotations
 
-import calendar
 import re
 from datetime import date, timedelta
 
 from tessellate.ai import composer_ahead, recognise
 from tessellate.ai import recognise_questions, recognise_windows
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 
 
-_NAMED = frozenset(calendar.day_name) | {m.title() for m in composer_ahead._MONTHS}  # noqa: SLF001
+_NAMED = frozenset((*WEEKDAYS, *MONTHS))
 
 
 def _month_end(day: date) -> date:

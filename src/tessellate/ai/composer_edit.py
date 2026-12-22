@@ -8,10 +8,9 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import composer_tidy
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 _ITEM = re.compile(r"^(\s*)(?:(\d+)([.)])|([-*+])(\s\[[ xX]\])?)\s+(.*)$")
-_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 SUMMARY_SENTENCES = 2
 
 
@@ -43,7 +42,7 @@ def _next_word(items: list[str]) -> str:
     if not items:
         return ""
     last = items[-1].strip().rstrip(".")
-    for table in (_DAYS, _MONTHS):
+    for table in (WEEKDAYS, MONTHS):
         names = [n.lower() for n in table]
         if last.lower() in names:
             return table[(names.index(last.lower()) + 1) % len(table)]

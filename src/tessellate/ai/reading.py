@@ -30,6 +30,7 @@ from tessellate.ai import act_registry
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders
 from tessellate.core import text_memo
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -295,7 +296,7 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
         #: A day with no time is asked, never filled with 9:00 (decision 50).
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",
-                       question=f"What time on {rec._WEEKDAY_NAMES[day.weekday()]} {day.day} {rec._MONTH_NAMES[day.month - 1]}?")
+                       question=f"What time on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}?")
     if confirm:
         return Reading(surface, slots, spans, SCORES["ambiguous"], "reminder", question=confirm)
     return _weigh(Reading(surface, slots, spans, SCORES["act"], "reminder"), used, context)
@@ -605,7 +606,7 @@ def _day_phrase(new, old) -> str:  # noqa: ANN001
     if new.kind != "date" or not isinstance(new.value, date):
         return new.text
     day = new.value
-    said = f"on {rec._WEEKDAY_NAMES[day.weekday()]} {day.day} {rec._MONTH_NAMES[day.month - 1]}"
+    said = f"on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}"
     if old.kind in _CLOCKED and isinstance(old.value, datetime):
         said += f" at {old.value:%H:%M}"
     return said

@@ -20,6 +20,7 @@ from tessellate.ai.composer_ask import _holds, _stem, _words, subject_terms, use
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_read import NoteView, read_note
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS_LOWER
 
 # --- U16: a what-if has no fact to answer from ----------------------------------------
 
@@ -123,7 +124,7 @@ _WHERE = lazy_compile(
 _FILLER = lazy_compile(r"^(?:(?:about|on|that|the|my|it|of) )+", re.I)
 _HEADING = lazy_compile(r"^#{2,6}[ \t]+(.+?)[ \t#]*$", re.M)
 _EDITED = lazy_compile(r"edited\s+\w+\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})")
-_MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
+_MONTHS = {name: n for n, name in enumerate(MONTHS_LOWER, 1)}
 
 
 def _edited_day(note: dict) -> date | None:

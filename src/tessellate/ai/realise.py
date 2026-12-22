@@ -28,7 +28,6 @@ row keeps the note's own words (`original`), so a shifted sentence is checked ag
 
 from __future__ import annotations
 
-import calendar
 import re
 
 from tessellate.core.lazyre import lazy_compile
@@ -37,10 +36,9 @@ from datetime import date, datetime
 from tessellate.ai import day_sense
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS, day_said
 
 _NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 # --- the app's own voice (decision 55) ----------------------------------------------
 
@@ -262,7 +260,7 @@ def pin_deictic(text: str, written: date | None, today: date) -> str:
         if not day_sense.tells_the_day(text, *m.span()):
             return m.group(0)
         day = deictic_day(m.group("w"), written)
-        return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
+        return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day_said(day, today)}"
 
     return NOTE_DEICTIC.sub(said, text)
 
@@ -298,19 +296,15 @@ def relative_day(day: date, today: date) -> str:
         return "yesterday"
     if delta == -1:
         return "tomorrow"
-    if 2 <= delta <= 6:
-        return f"on {_WEEKDAYS[day.weekday()]}"
-    if -6 <= delta <= -2:
-        return f"on {_WEEKDAYS[day.weekday()]}"
+    if 2 <= abs(delta) <= 6:
+        return f"on {WEEKDAYS[day.weekday()]}"
     if 7 <= delta <= 13:
         return "last week"
     if -13 <= delta <= -7:
         return "next week"
     if 14 <= delta <= 34:
         return f"{count_word(weeks_gone(delta))} weeks ago"
-    if day.year == today.year:
-        return localised_days(f"on {day.day} {_MONTHS[day.month - 1]}")
-    return localised_days(f"on {day.day} {_MONTHS[day.month - 1]} {day.year}")
+    return localised_days(f"on {day_said(day, today)}")
 
 
 _IRREGULAR_PLURALS = {"day": "days", "week": "weeks", "person": "people", "child": "children", "entry": "entries", "copy": "copies"}
@@ -460,8 +454,8 @@ _STOP_AFTER_STOP = lazy_compile(r"([?!…][”’\"]?(?:\]\([^)\s]*\))?)\.(?!\.)
 _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
 
 
-_DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
-_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to|and) (?P<b>\d{1,2}) (?P<month>" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (?P<year>\d{4}))?\b")  # one range: its first day moves with the month, never "16 to December 22"
+_DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + MONTH_ALT + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
+_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to|and) (?P<b>\d{1,2}) (?P<month>" + MONTH_ALT + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (?P<year>\d{4}))?\b")  # one range: its first day moves with the month, never "16 to December 22"
 
 
 def month_first_days(text: str) -> str:
@@ -478,6 +472,11 @@ def localised_days(text: str) -> str:
     from tessellate.ai import recognise
 
     return month_first_days(text) if recognise._reads_month_first(None) else text
+
+
+def day_and_month(day: date) -> str:
+    """"8 December", in the person's own date order."""
+    return localised_days(f"{day.day} {MONTHS[day.month - 1]}")
 
 
 def parts_text(parts: list[tuple], month_first: bool) -> str:

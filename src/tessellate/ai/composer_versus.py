@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai import when
+from tessellate.core.calendar_words import day_said, month_said
 
 #: What each comparison word ranks by (`by`), which end wins (`low`: the least
 #: is first), and the template key that says it. "age" ranks by the day a note
@@ -203,13 +204,12 @@ def _sentence(content: str, at: int) -> str:
     return content[start: min(stops) if stops else len(content)]
 
 
-_MONTHS = "January February March April May June July August September October November December".split()
 
 
 def _said_day(day: date, grain: str, today: date) -> str:
     if grain == "month":
-        return f"{_MONTHS[day.month - 1]} {day.year}" if day.year != today.year else _MONTHS[day.month - 1]
-    return f"{day.day} {_MONTHS[day.month - 1]}" + ("" if day.year == today.year else f" {day.year}")
+        return month_said(day, today)
+    return day_said(day, today)
 
 
 def written_of(view, today: date):  # noqa: ANN001, ANN202

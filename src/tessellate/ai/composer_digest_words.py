@@ -8,6 +8,7 @@ import re
 import sys
 from functools import lru_cache
 from pathlib import Path
+from tessellate.core.calendar_words import MONTH_ALT
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -23,7 +24,7 @@ def _dictionary() -> frozenset[str]:
         return frozenset()
 
 
-_CALENDAR_WORD = lazy_compile(r"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|January|February|March|April|May|June|July|August|September|October|November|December)\b")
+_CALENDAR_WORD = lazy_compile(r"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|" + MONTH_ALT + r")\b")
 
 
 #: Words that open a clause, never a title: "At Mia's barbecue" is lowered

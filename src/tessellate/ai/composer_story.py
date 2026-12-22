@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tidy
+from tessellate.core.calendar_words import MONTHS
 
 #: Two notes are a pair, said in the question's own shape; from three a stretch
 #: is written as one. Up to MAX_NOTES the paragraphs are cut at the biggest
@@ -42,7 +43,6 @@ SENTENCE_NOTES = 3
 WOVEN_LIMIT = 40
 _MIN_RUN = 3
 _NUMBERS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen"}
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 #: Words that say a stretch was hard, or that something was finished.
 _HARD = re.compile(r"\b(?:sent home|missed|didn'?t|did not|couldn'?t|struggl\w*|stress\w*|exhaust\w*|tired|behind|overwhelm\w*|late)\b", re.I)
@@ -146,7 +146,7 @@ def plan(days: list[date], texts: list[str]) -> Plan | None:
 
 
 def _month(d: date) -> str:
-    return _MONTHS[d.month - 1]
+    return MONTHS[d.month - 1]
 
 
 def _part(d: date) -> str:

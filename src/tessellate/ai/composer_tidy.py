@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core import sentence_end
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 
 #: Fillers: dropped wherever they stand as words of their own.
 _FILLERS = re.compile(
@@ -80,7 +81,7 @@ _NAME_RE = re.compile(r"\b(" + "|".join(_NAMES) + r")\b", re.I)
 
 #: Days and the months that are no other word, and a month's short name after a day number ("14 jan").
 _CALENDAR = re.compile(
-    r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|september|october|november|december)\b",
+    r"\b(" + WEEKDAY_ALT_LOWER + r"|january|february|april|june|july|august|september|october|november|december)\b",
     re.I,
 )
 _DAY_MONTH = re.compile(r"(?<=\d )(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b")

@@ -39,6 +39,7 @@ from typing import NamedTuple
 from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
+from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS
 
 # --- units -----------------------------------------------------------------------
 
@@ -138,8 +139,6 @@ _EXPLAIN_SIMPLY = lazy_compile(
     re.I,
 )
 
-_WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 
 def _clean(question: str) -> str:
@@ -155,7 +154,7 @@ def _clean(question: str) -> str:
 
 
 def _day_words(day: date) -> str:
-    return f"{_WEEKDAY_NAMES[day.weekday()]} {day.day} {_MONTH_NAMES[day.month - 1]} {day.year}"
+    return f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
 def _plural(n: int, word: str) -> str:
@@ -214,7 +213,7 @@ def _currency(text: str, rates: dict[str, float], rates_date: date) -> list[tupl
             return None
         value = _number(raw)
         result = value / rates[src] * rates[target]
-        when = f"{rates_date.day} {_MONTH_NAMES[rates_date.month - 1]} {rates_date.year}"
+        when = f"{rates_date.day} {MONTHS[rates_date.month - 1]} {rates_date.year}"
         return [
             ("computed", f"{_said(value)} {src} is about {_said(result)} {target} at the rates from {when}."),
             ("computed", f"\nRead as {_said(value)} {src} in {target}."),
@@ -272,7 +271,7 @@ def _weekday_of(match: re.Match, today: date) -> list[tuple] | None:
         return None
     verb = "was" if found[0] < today else "is"
     which = "" if re.search(r"\d{4}", match.group(1)) else ", the next one from today"
-    return [("computed", f"{found[0].day} {_MONTH_NAMES[found[0].month - 1]} {found[0].year} {verb} a {_WEEKDAY_NAMES[found[0].weekday()]}."),
+    return [("computed", f"{found[0].day} {MONTHS[found[0].month - 1]} {found[0].year} {verb} a {WEEKDAYS[found[0].weekday()]}."),
             ("computed", f"\nRead as {match.group(1)}{which}.")]
 
 
@@ -535,7 +534,7 @@ def _calculation_kind(question: str, text: str) -> str | None:
     found = _function_kind(question, text)
     if found:
         return found
-    if _MONTH_DAYS.match(text) and _MONTH_DAYS.match(text).group("month").lower()[:3] in {m[:3].lower() for m in _MONTH_NAMES}:
+    if _MONTH_DAYS.match(text) and _MONTH_DAYS.match(text).group("month").lower()[:3] in MONTHS_SHORT_LOWER:
         return "month_days"
     if _BORN.match(text):
         return "age"
@@ -821,7 +820,7 @@ def _clock(text: str, now: datetime) -> list[tuple]:
     if _CLOCK.match(text):
         return [("computed", f"It is {_hm(now, twelve)} on {_day_words(now.date())}."), _CLOCK_READ]
     if _YEAR.match(text):
-        return [("computed", f"It is {_MONTH_NAMES[now.month - 1]} {now.year}."), _CLOCK_READ]
+        return [("computed", f"It is {MONTHS[now.month - 1]} {now.year}."), _CLOCK_READ]
     word = recognise.neighbour_day(text)
     if word:
         day = now.date() + timedelta(days=1 if word == "tomorrow" else -1)
@@ -1014,10 +1013,10 @@ def _list_answer(what: str, values: list[float]) -> list[tuple]:
 def _month_days(found: re.Match, now: datetime) -> list[tuple] | None:
     import calendar
 
-    month = next(i for i, m in enumerate(_MONTH_NAMES, 1) if m[:3].lower() == found.group("month").lower()[:3])
+    month = next(i for i, m in enumerate(MONTHS, 1) if m[:3].lower() == found.group("month").lower()[:3])
     year = int(found.group("year") or now.year)
     days = calendar.monthrange(year, month)[1]
-    return [("computed", f"{_MONTH_NAMES[month - 1]} {year} has {days} days."), ("computed", f"\nRead as the days in {_MONTH_NAMES[month - 1]} {year}{', a leap year' if calendar.isleap(year) and month == 2 else ''}.")]
+    return [("computed", f"{MONTHS[month - 1]} {year} has {days} days."), ("computed", f"\nRead as the days in {MONTHS[month - 1]} {year}{', a leap year' if calendar.isleap(year) and month == 2 else ''}.")]
 
 
 def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] | None:

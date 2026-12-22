@@ -27,13 +27,14 @@ from functools import cache
 from tessellate import data
 from tessellate.ai import persona_vary_parts as parts
 from tessellate.core import text_memo
+from tessellate.core.calendar_words import MONTH_ALT
 
 _NUM = r"(?:no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)"
 _NOUN = r"(?:notes?|files?|documents?)"
 _LIST = re.compile(rf"^I found (?P<count>{_NUM} {_NOUN})(?P<about> about “[^”\n]+”)?\.(?P<more> The first \w+ of \d+\.)?$")
 _MEASURED = re.compile(r"^Your notes say (?P<v>[^,:\n]+), in (?P<t>[^:\n]+): (?=\S)")
 _GENERAL = "That's general knowledge rather than something in your notes."
-_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_MONTHS = MONTH_ALT
 #: A span says when ("from 17 July to 4 August", "all this week"): it holds a digit or a word of time.
 _SPAN = rf"(?P<span>[^,.\n]*(?:\d|{_MONTHS}|week|month|year|today|yesterday)[^,.\n]*)"
 _NOTES_COUNTED = re.compile(rf"\b{_NUM} {_NOUN}\b", re.I)

@@ -28,6 +28,7 @@ from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
     recorded_later,
 )
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS_LOWER
 
 _DID = re.compile(r"^(?:did|have|has)\s+(?:i|we)\s+(?:already\s+|yet\s+|ever\s+)?(.+)$", re.I)
 #: "Do I need to renew my passport": a yes when a note says to (R9-7).
@@ -764,7 +765,6 @@ class Slot(NamedTuple):
     plain: bool = False
 
 
-_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 _AUX = frozenset({"do", "did", "does", "should", "shall", "must", "can", "could", "will", "would", "have", "has"})
 _SELF = frozenset({"i", "we"})
 _DONE = frozenset({"did", "have", "has"})
@@ -840,8 +840,8 @@ def _ask_quantity(t: list[str]) -> Ask | None:
     """"how many km did I run on Sunday": a count of a unit I did."""
     if len(t) < 6 or t[0] != "how" or t[1] not in ("many", "much") or t[2] not in _UNIT_OF or t[3] not in _AUX or t[4] not in _SELF:
         return None
-    day = next((w for w in t[5:] if w in _WEEKDAYS), None)
-    rest = _flat(t[5:], (*_WEEKDAYS, "on", "in", "during", "last", "this", "today", "yesterday", "week", "weekend"))
+    day = next((w for w in t[5:] if w in WEEKDAYS_LOWER), None)
+    rest = _flat(t[5:], (*WEEKDAYS_LOWER, "on", "in", "during", "last", "this", "today", "yesterday", "week", "weekend"))
     return Ask(rest, _UNIT_OF[t[2]], day) if rest else None
 
 
@@ -975,10 +975,10 @@ def _weekday_fits(ask: Ask, view, sentence) -> int:  # noqa: ANN001
     (so "On Saturday I ran 5 km" is not Sunday's answer), else 0."""
     if not ask.day:
         return 0
-    named = {w for w in re.split(r"\W+", sentence.text.lower()) if w in _WEEKDAYS}
+    named = {w for w in re.split(r"\W+", sentence.text.lower()) if w in WEEKDAYS_LOWER}
     if named:
         return 1 if ask.day in named else -1
-    return 1 if view.written and _WEEKDAYS[view.written.weekday()] == ask.day else 0
+    return 1 if view.written and WEEKDAYS_LOWER[view.written.weekday()] == ask.day else 0
 
 
 #: Where a sentence splits into clauses: "pan fry 3 minutes, steam 6 minutes", "fry it; or steam it".
@@ -1170,7 +1170,7 @@ def _age_of(out, name: str, named: list, today: date) -> bool:  # noqa: ANN001
 
 
 _BORN = lazy_compile(r"\b(?i:born)(?: in| on)? (?:(?P<d>\d{1,2}) )?(?:(?P<m>[A-Z][a-z]{2,8}) )?(?P<y>(?:19|20)\d\d)\b")
-_MONTH_NUMBER = {m: n for n, m in enumerate("January February March April May June July August September October November December".split(), 1)}
+_MONTH_NUMBER = {name: n for n, name in enumerate(MONTHS, 1)}
 
 
 def _born_line(out, views: list, name: str, today: date) -> bool:  # noqa: ANN001

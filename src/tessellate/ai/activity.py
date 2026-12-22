@@ -28,6 +28,7 @@ from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
+from tessellate.core.calendar_words import MONTHS_LOWER, day_said
 
 #: The person is asking about their own doings.
 _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
@@ -75,7 +76,6 @@ _KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "
 #: What "what did I finish" reads with no kind named: reminders, goals and their steps ticked off.
 _DONE_KINDS = frozenset({"reminder", "goal", "step"})
 _LIMIT = 30
-_MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 
 
 @dataclass
@@ -408,7 +408,7 @@ def _span(start: date, end: date, today: date) -> str:
 
 
 def _say_day(day: date, today: date) -> str:
-    return realise.localised_days(f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B %Y}")
+    return realise.localised_days(day_said(day, today))
 
 
 _DOING_WORDS = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}
@@ -536,7 +536,7 @@ def _filtered(rows: list[_Event], asked: Asked) -> list[_Event]:
 def _head(asked: Asked, today: date) -> str:
     when = _window_said(asked)
     #: "In October (1 to 31 October)" says the month twice: a window that names its month needs no span.
-    named = any(m in (asked.phrase or "").lower() for m in _MONTH_NAMES)
+    named = any(m in (asked.phrase or "").lower() for m in MONTHS_LOWER)
     return f"{when[:1].upper()}{when[1:]}" + (f" ({_span(asked.start, asked.end, today)})" if asked.start != asked.end and not named else "")
 
 
@@ -609,7 +609,7 @@ def _named_on(session: Session, day: date) -> list[str]:
     from tessellate.ai import composer_ahead, composer_read
     from tessellate.core.database import LIKE_ESCAPE, Entry
 
-    month = _MONTH_NAMES[day.month - 1]
+    month = MONTHS_LOWER[day.month - 1]
     like = [f"%{day.day} {month}%", f"%{day.day:02d} {month}%", f"%{month} {day.day}%", f"%{day.isoformat()}%"]
     entries = session.scalars(
         select(Entry).where(

@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import activity
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
 _STALE = re.compile(
     r"\b(?:neglect\w*|haven'?t (?:i )?(?:touched|looked at|opened|edited|visited|revisited)|have(?:n'?t| not) (?:been )?(?:touched|looked at)|"
@@ -31,9 +32,8 @@ _STUDY = re.compile(
 )
 _EXAM = re.compile(r"\b(?:exams?|tests?|quiz(?:zes)?|midterms?|finals?)\b", re.I)
 _SUM = re.compile(r"^(?:please |can you |could you )?(?P<op>add up|sum(?! up\b)|sum up(?= (?:all )?(?:the )?(?:figures|numbers|amounts|costs)\b)|total(?: up)?|tally(?: up)?|what(?:'s| is) the (?:total|sum|average|mean) (?:of|in|for)) (?:all )?(?:the )?(?:figures |numbers |amounts |costs )?(?:in |on |of )?(?P<name>.+)$", re.I)
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 #: "since August", "since 1 August", "in three months": the asker's own line, in place of two months.
-_SINCE = re.compile(rf"\bsince (?:(?P<day>\d{{1,2}})(?:st|nd|rd|th)? )?(?P<month>{'|'.join(_MONTHS)})\b", re.I)
+_SINCE = re.compile(rf"\bsince (?:(?P<day>\d{{1,2}})(?:st|nd|rd|th)? )?(?P<month>{MONTH_ALT_LOWER})\b", re.I)
 _FOR = re.compile(r"\b(?:in|for) (?:the last |over )?(?P<n>\d+|two|three|four|five|six|nine|twelve) (?P<unit>months?|weeks?)\b", re.I)
 _WORDS_N = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
 #: "which three notes have I neglected the longest": only that many.
@@ -71,7 +71,7 @@ def _line(text: str, now: datetime) -> tuple[datetime, str]:
     """Where "untouched" starts and how it is said: the question's own month or span, else two months."""
     now = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
     if m := _SINCE.search(text):
-        month = _MONTHS.index(m.group("month").lower()) + 1
+        month = MONTHS_LOWER.index(m.group("month").lower()) + 1
         year = now.year if month <= now.month else now.year - 1
         if m.group("day"):
             day = date(year, month, int(m.group("day")))
@@ -170,7 +170,7 @@ def _summed_note(session: Session, name: str) -> dict | None:
 def _figures(content: str) -> list[tuple[str, float]]:
     body = re.sub(r"^#.*$", "", content or "", count=1, flags=re.M)
     #: A date's day ("18 November") is not an amount.
-    body = re.sub(r"\b\d{1,2}(?:st|nd|rd|th)? (?:january|february|march|april|may|june|july|august|september|october|november|december)\b", " ", body, flags=re.I)
+    body = re.sub(r"\b\d{1,2}(?:st|nd|rd|th)? (?:" + MONTH_ALT_LOWER + r")\b", " ", body, flags=re.I)
     return [(f"{whole}{'.' + frac if frac else ''}", float(whole.replace(",", "") + ("." + frac if frac else ""))) for whole, frac in _FIGURE.findall(body)]
 
 

@@ -19,6 +19,7 @@ import re
 from collections.abc import Callable
 
 from tessellate.ai import phrasing, question_noise
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Words that make a message a question or an order, never a remark.
@@ -27,7 +28,7 @@ _ASKING = frozenset(
     "show find search list tell give remind add make create open delete remove write note save set call send read help explain count "
     "summarise summarize compare plan draft translate convert calculate remember log record store jot put keep pin tag move rename archive mark schedule book buy text email message ring phone check cancel turn".split()
 )
-_TIMED = lazy_compile(r"\b(?:tomorrow|next|monday|tuesday|wednesday|thursday|friday|saturday|sunday|at \d|\d{1,2}(?::\d\d)? ?(?:am|pm)|on the \d)\b")
+_TIMED = lazy_compile(r"\b(?:tomorrow|next|" + WEEKDAY_ALT_LOWER + r"|at \d|\d{1,2}(?::\d\d)? ?(?:am|pm)|on the \d)\b")
 _END = r"[\s?.!,]*$"
 
 

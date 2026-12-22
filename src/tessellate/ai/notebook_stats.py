@@ -51,6 +51,7 @@ from tessellate.core.read_scope import scope
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of
@@ -717,14 +718,13 @@ def _orphans(session: Session) -> StatAnswer:
 
 #: Written out rather than computed from the locale: this string is spoken back
 #: to the user, and `%A` would follow the *server's* locale rather than theirs.
-_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
 def _busiest(session: Session) -> StatAnswer:
     rows = session.scalars(_visible(select(Entry.created_at))).all()
     if not rows:
         return StatAnswer("busiest", "There are no notes to look at yet.")
-    days = Counter(_WEEKDAYS[value.weekday()] for value in rows if value)
+    days = Counter(WEEKDAYS[value.weekday()] for value in rows if value)
     hours = Counter(value.hour for value in rows if value)
     day, day_n = days.most_common(1)[0]
     hour, _ = hours.most_common(1)[0]
@@ -1150,7 +1150,7 @@ def _general_stats(session: Session) -> StatAnswer:
     months = Counter((value.year, value.month) for value in made)
     if len(months) > 1:
         (year, month), n = months.most_common(1)[0]
-        labelled.append(f"Your busiest month was {_MONTHS[month - 1]}{'' if year == made[-1].year else f' {year}'}, with {_plural(n, 'note')}.")
+        labelled.append(f"Your busiest month was {MONTHS[month - 1]}{'' if year == made[-1].year else f' {year}'}, with {_plural(n, 'note')}.")
     labelled.append(f"You also have {_plural(doc_total, 'document')} and {_plural(distinct_tags, 'distinct tag')}.")
     offer = {"kind": "open", "label": "Open Statistics for the full picture?", "surface": "statistics"}
     return StatAnswer(
@@ -1168,7 +1168,6 @@ def _general_stats(session: Session) -> StatAnswer:
     )
 
 
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 
 def _span_words(made: list[datetime]) -> str:
@@ -1177,9 +1176,9 @@ def _span_words(made: list[datetime]) -> str:
         return ""
     first, last = made[0], made[-1]
     if first.date() == last.date():
-        return f", all from {first.day} {_MONTHS[first.month - 1]}"
+        return f", all from {first.day} {MONTHS[first.month - 1]}"
     year = first.year != last.year
-    said = [f"{d.day} {_MONTHS[d.month - 1]}{f' {d.year}' if year else ''}" for d in (first, last)]
+    said = [f"{d.day} {MONTHS[d.month - 1]}{f' {d.year}' if year else ''}" for d in (first, last)]
     return f", {said[0]} to {said[1]}"
 
 

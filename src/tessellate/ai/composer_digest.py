@@ -44,7 +44,7 @@ from tessellate.ai import composer_digest_chips, composer_digest_cues, composer_
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
-    _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
+    _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
     _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
     _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
     _fragment, _from_source, _isolated, _lead_day, _note_called, _said_day, _says_day,
@@ -84,11 +84,8 @@ from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: c
     _plain_result,
     _result,
 )
-from tessellate.ai.composer_digest_insight import (  # noqa: F401  (re-exported: callers and tests read them here)
-    INSIGHT_LEVELS,
-    _confirmed_first,
-    _volunteer,
-)
+from tessellate.ai.composer_digest_insight import INSIGHT_LEVELS, _confirmed_first, _volunteer
+from tessellate.core.calendar_words import WEEKDAYS
 
 
 def insight_level(value: str) -> str:
@@ -190,7 +187,7 @@ def _from_name(lead: Fact, body: str, today: date, question: str = "") -> str:
     if body.lower().lstrip("“”\" ").startswith((spoken, f"{lead.label.lower()} ")):
         return ""
     day = f", {_said_day(lead.view.written, today)}" if _TIMED.get() and lead.view.written and not _says_day(body, lead.view.written, today) and composer_ahead.date_in(body, today) is None else ""
-    if lead.label.strip().capitalize() in _DAY_NAMES:
+    if lead.label.strip().capitalize() in WEEKDAYS:
         #: "Sunday: call Mum" is the note's own Sunday, not the day it was written (round 1 D8: "today: call Mum").
         day = f", on {lead.label.strip()}"
     #: A titled note's line label is said with its line, "Newton's second law" not lost, unless asked ("my Q2 goals"; L-chat-625).

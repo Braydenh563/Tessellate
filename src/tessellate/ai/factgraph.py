@@ -22,12 +22,12 @@ condition), and the contrast insight reads preferences, which are typed here.
 
 from __future__ import annotations
 
-import calendar
 import hashlib
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
+from tessellate.core.calendar_words import MONTHS_LOWER
 from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.ai import when as when_words
@@ -213,10 +213,9 @@ def _edited_in_words(note: dict) -> date | None:
     """The edit day the chat route states in the note's `written` words ("..., edited Monday 2 November 2026,
     10:00"), the only form a retrieved note carries it in (L106 E17)."""
     found = _EDITED_WORDS.search(str(note.get("written") or ""))
-    months = [m.lower() for m in calendar.month_name]
-    if not found or found.group(2).lower() not in months:
+    if not found or found.group(2).lower() not in MONTHS_LOWER:
         return None
-    return date(int(found.group(3)), months.index(found.group(2).lower()), int(found.group(1)))
+    return date(int(found.group(3)), MONTHS_LOWER.index(found.group(2).lower()) + 1, int(found.group(1)))
 
 
 def _line_units(content: str, line: str, start: int, body_end: int) -> list[tuple[int, int, str, bool | None]]:

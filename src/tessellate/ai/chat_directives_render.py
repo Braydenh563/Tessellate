@@ -21,6 +21,7 @@ from functools import lru_cache
 
 from tessellate.ai import persona_answer, persona_voices, variants
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTH_ALT
 
 #: Spans no directive touches: code, a markdown link (its title is a note's
 #: name), a bare address, a quotation and a quoted line.
@@ -108,7 +109,7 @@ def _to12(text: str) -> str:
 
 # Dates -------------------------------------------------------------------
 
-_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_MONTHS = MONTH_ALT
 _MONTH_DAY = lazy_compile(rf"\b({_MONTHS}) (\d{{1,2}})(?:st|nd|rd|th)?\b(?!:)")
 _DAY_MONTH = lazy_compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)? ({_MONTHS})\b")
 

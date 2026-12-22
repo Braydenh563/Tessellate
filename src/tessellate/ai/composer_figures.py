@@ -20,9 +20,9 @@ from sqlalchemy.orm import Session
 from tessellate.ai import composer_frame, realise, recognise
 from tessellate.core.database import Entry
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import MONTHS_LOWER
 
 FRAME_TURNS = 4
-_MONTHS = "january february march april may june july august september october november december".split()
 
 _HIGH = r"higher|highest|bigger|biggest|larger|largest|greater|greatest|more|most|costlier|dearer|longer|longest|faster|fastest|quicker|quickest"
 _LOW = r"lower|lowest|smaller|smallest|less|least|fewer|fewest|cheaper|cheapest|shorter|shortest|slower|slowest"
@@ -333,9 +333,9 @@ def _birthday_of(entry: Entry, today: date) -> tuple[str, date] | None:
     """The next time the note's birthday comes round, or None when it names no real day."""
     m = _BIRTH.search(entry.content or "")
     month = (m.group("m") or m.group("m2") or "").lower() if m else ""
-    if month not in _MONTHS:
+    if month not in MONTHS_LOWER:
         return None
-    month_no, day = _MONTHS.index(month) + 1, int(m.group("d") or m.group("d2"))
+    month_no, day = MONTHS_LOWER.index(month) + 1, int(m.group("d") or m.group("d2"))
     try:
         nxt = date(today.year, month_no, day)
         return _name_of(entry), nxt if nxt >= today else date(today.year + 1, month_no, day)
@@ -392,7 +392,7 @@ def _cold(session: Session, question: str, history: list[dict], today: date) -> 
         return _spent(session, spent.group("what"))
     total = _TOTAL.search(question)
     #: Only a month names a budget here ("total for november"); "total of the budget" is the money reader's.
-    named = total.group("what") if total and total.group("what") in _MONTHS else None
+    named = total.group("what") if total and total.group("what") in MONTHS_LOWER else None
     return _total_for(session, named) if named else None
 
 

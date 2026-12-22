@@ -46,6 +46,7 @@ from datetime import date, timedelta
 from statistics import median
 
 from tessellate.ai import composer_tables, recognise
+from tessellate.core.calendar_words import MONTHS, day_said
 
 #: The thresholds each rule fires on (decision 32): below them, silence.
 MIN_NOTES = 3
@@ -57,7 +58,6 @@ LOAD_FACTOR = 2.0
 LOAD_MIN = 4
 TIME_OF_DAY_MIN = 3
 
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 #: Words that say a subject is something done for its own sake: a session, a
 #: round, practice, a game. With one of them, a recurring subject "may be a
 #: hobby forming"; without, it "keeps coming up".
@@ -78,12 +78,6 @@ class Insight:
     note_ids: list[int] = field(default_factory=list)
     #: The slot values, typed (count, date, quoted), for the lint and the eval.
     slots: dict = field(default_factory=dict)
-
-
-def _day(day: date, today: date) -> str:
-    if day.year == today.year:
-        return f"{day.day} {_MONTHS[day.month - 1]}"
-    return f"{day.day} {_MONTHS[day.month - 1]} {day.year}"
 
 
 def _count_word(n: int) -> str:
@@ -189,7 +183,7 @@ def recurrence(subject: str, notes: list[dict], today: date) -> Insight | None:
     slots = {
         "subject": subject,
         "count": len(dated),
-        "since": _day(dated[0][0], today),
+        "since": day_said(dated[0][0], today),
         "after": f", {_count_word(after)} of them after work" if after >= TIME_OF_DAY_MIN else "",
         "hedge": composer_tables.INSIGHT_HEDGES["hobby" if leisure else "recurs"],
     }
@@ -263,7 +257,7 @@ def drift(notes: list[dict], today: date) -> list[Insight]:
                 continue
             if _followed_up(notes, note, written, words):
                 continue
-            slots = {"plan": fact.text, "since": _day(written, today)}
+            slots = {"plan": fact.text, "since": day_said(written, today)}
             out.append(Insight("drift", _fill("drift", slots), [note["id"]], slots))
     return out
 
@@ -287,7 +281,7 @@ def contrast(notes: list[dict], today: date) -> list[Insight]:
             if later_day <= first_day or later.attrs.get("polarity") == first.attrs.get("polarity"):
                 continue
             if target & set(re.findall(r"[a-z]{4,}", later.attrs["object"].lower())):
-                slots = {"first": _day(first_day, today), "before": first.text, "last": _day(later_day, today), "after_said": later.text}
+                slots = {"first": day_said(first_day, today), "before": first.text, "last": day_said(later_day, today), "after_said": later.text}
                 out.append(Insight("contrast", _fill("contrast", slots), [first_note["id"], later_note["id"]], slots))
                 break
     return out
@@ -303,7 +297,7 @@ def load(notes: list[dict], today: date) -> Insight | None:
     if most < LOAD_MIN or most < LOAD_FACTOR * usual:
         return None
     monday = date.fromisocalendar(year, week, 1)
-    slots = {"week": _day(monday, today), "count": most, "usual": int(usual) if float(usual).is_integer() else round(usual, 1)}
+    slots = {"week": day_said(monday, today), "count": most, "usual": int(usual) if float(usual).is_integer() else round(usual, 1)}
     ids = [n["id"] for n in notes if (d := _written(n)) and _week(d) == (year, week)]
     return Insight("load", _fill("load", slots), ids, slots)
 
@@ -437,7 +431,7 @@ def confirmed_line(said: str, on: date) -> str:
     """The person's own word, with its source, as a person says it (INBOX
     1483, the owner: "(confirmed by you, 11 October)" read as a record):
     "Golf is a hobby of yours, as you told me on 10 October."."""
-    return f"{said.rstrip('.')}, as you told me on {on.day} {_MONTHS[on.month - 1]}."
+    return f"{said.rstrip('.')}, as you told me on {on.day} {MONTHS[on.month - 1]}."
 
 
 #: A line confirmed before INBOX 1483, stored as it was said then.

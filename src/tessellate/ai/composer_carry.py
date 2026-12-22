@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^(?:(?:and|so|but|ok|okay|also)[, ]+)*"
@@ -20,7 +21,7 @@ _OPEN_BOX = r"- \[ \]"
 _MONEY = r"[$€£]\s?\d|\b\d[\d,.]* (?:dollars|euros|pounds)\b"
 _ANY_DATE = (
     r"\b\d{1,2}(?:st|nd|rd|th)?(?: to \d{1,2}(?:st|nd|rd|th)?)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"
-    r"|\b(?:january|february|march|april|may|june|july|august|september|october|november|december) \d"
+    r"|\b(?:" + MONTH_ALT_LOWER + r") \d"
 )
 #: "who owns it" to the noun a note labels the person with: each is tried in turn.
 _ROLES = (
@@ -116,7 +117,7 @@ def carry(question: str, thing: str, notes: list[tuple[int, str]]) -> tuple[str,
 
 #: An act that keeps words for later: "him" in them means nobody by the time it fires.
 _KEPT_ACT = lazy_compile(r"^(?:please )?(?:remind me|(?:set|add|make|create) (?:me )?(?:a|an) (?:reminder|task|to-?do))\b", re.I)
-_CALENDAR = "monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december"
+_CALENDAR = WEEKDAY_ALT_LOWER + "|" + MONTH_ALT_LOWER
 #: "her" before a noun is hers ("her mum"); before a day, a joining word or an article it is she ("email her tomorrow").
 _THEM = lazy_compile(
     rf"\b(?P<his>his|her(?=\s+(?!(?:today|tomorrow|tonight|next|this|on|at|in|by|about|for|before|after|the|a|an|my|our|to|that|when|if|back|again|and|or|with|from|every|each|later|soon|{_CALENDAR})\b)[a-z]))\b|\b(?:him|her)\b", re.I)

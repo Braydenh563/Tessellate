@@ -34,6 +34,7 @@ import re
 from dataclasses import dataclass
 
 from tessellate.ai import grounding as _grounding, realise, source_check as _source_check
+from tessellate.core.calendar_words import MONTH_ALT
 
 #: Words that are numbers when said in a sentence.
 _NUMBER_WORDS = {
@@ -87,7 +88,7 @@ def grounding_marks(answer: str, rows: list[dict]) -> dict:
 #: A measured day ("5 September", "5 September 2025"): one value, the date,
 #: so a count of five beside it is not the same fact said twice (INBOX 787),
 #: and the same day said twice still is.
-_DAY = re.compile(r"^\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{4})?$")
+_DAY = re.compile(r"^\d{1,2} (?:" + MONTH_ALT + r")(?: \d{4})?$")
 
 
 def _values(text: str) -> list[str]:

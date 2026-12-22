@@ -22,6 +22,7 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
 from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
@@ -589,8 +590,7 @@ def _since_said(value) -> str:
 
 def _day_said(day) -> str:
     """"3 October", with the year when it is not this one ("1 August 2025")."""
-    this_year = user_now(deps.get_config()).year
-    return f"{day.day} {day:%B}" + (f" {day.year}" if day.year != this_year else "")
+    return day_said(day, user_now(deps.get_config()))
 
 
 def written_on(entry: Entry) -> str:

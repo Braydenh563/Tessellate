@@ -16,11 +16,12 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
-from tessellate.ai.composer_ask import _MONTHS, _words
+from tessellate.ai.composer_ask import _words
 from tessellate.core import text_memo
 from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS_LOWER
 
 
 #: A quote longer than this is cut at a word with an ellipsis, which says it
@@ -33,9 +34,9 @@ UNTITLED_WORDS = 6
 
 # --- the notes, as sentences ---------------------------------------------------
 
-_WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+_WEEKDAYS = frozenset(WEEKDAYS_LOWER)
 
-_MONTH_INDEX = {name.lower(): i + 1 for i, name in enumerate(_MONTHS)}
+_MONTH_INDEX = {name.lower(): i + 1 for i, name in enumerate(MONTHS)}
 
 
 @dataclass
@@ -192,7 +193,7 @@ def _discourse() -> re.Pattern[str]:
     )
 
 
-_WRITTEN = lazy_compile(r"(\d{1,2}) (" + "|".join(_MONTHS) + r") (\d{4})")
+_WRITTEN = lazy_compile(r"(\d{1,2}) (" + MONTH_ALT + r") (\d{4})")
 
 
 _MARKS = lazy_compile(r"[*_`]")

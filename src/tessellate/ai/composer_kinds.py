@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.calendar_words import day_said
 from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base
 
 log = logging.getLogger(__name__)
@@ -518,8 +519,7 @@ def _beside(row: dict, today: date, dated: bool) -> str:
     """" (9 November, on the note Harbor launch plan)": the day it was made, when asked, and the note it is on."""
     said = []
     if dated and row.get("made"):
-        day = row["made"]
-        said.append(f"{day.day} {day:%B}" + (f" {day.year}" if day.year != today.year else ""))
+        said.append(day_said(row["made"], today))
     if row.get("on"):
         said.append(f"on the note {row['on']}")
     return f" ({', '.join(said)})" if said else ""

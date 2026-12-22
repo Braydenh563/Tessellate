@@ -15,11 +15,12 @@ import re
 from datetime import date
 
 from tessellate.ai import composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
-from tessellate.ai.composer_ask import _MONTHS, _stem
+from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import day_said
 
 #: The digest's weekday pin, put here by `composer_digest_sentences` when it loads: the digest reads the composer, so an
 #: import from here would close a cycle (tests/test_no_import_cycles.py, test_import_module_cycles.py).
@@ -399,9 +400,7 @@ class _Answer:
             return "today"
         if delta == 1:
             return "yesterday"
-        if when.year == self.today.year:
-            return f"{when.day} {_MONTHS[when.month - 1]}"
-        return f"{when.day} {_MONTHS[when.month - 1]} {when.year}"
+        return day_said(when, self.today)
 
     def count(self, n: int) -> str:
         return _count_word(n)

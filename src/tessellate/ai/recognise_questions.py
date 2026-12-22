@@ -27,6 +27,7 @@ from tessellate.ai.recognise_windows import (
 )
 from tessellate.core.text_memo import lru
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import WEEKDAYS_LOWER, WEEKDAY_ALT_LOWER
 
 # --- a window in the past (AGENT_SKILLS_REFORM, the audit of computed arguments) ---
 #
@@ -300,7 +301,7 @@ def says_past(text: str) -> bool:
 #: Day and month names that are always names. "march" and "may" are left out:
 #: they are as often a verb as a date.
 _CAPITAL_NAMES = lazy_compile(
-    r"(?<![\w'])(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|"
+    r"(?<![\w'])(?:" + WEEKDAY_ALT_LOWER + r"|january|february|april|june|july|august|"
     r"september|october|november|december)(?![\w'])"
 )
 
@@ -528,8 +529,8 @@ def day_offset(text: str, today: date) -> dict | None:
 
 # --- round 9 readers (c11): the event window at the end of a question, and a distance --------------------------------
 
-_WINDOW_DAYS = frozenset({"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"})
-_WEEKDAY_WINDOW = r"(?:(?:on|this) )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+_WINDOW_DAYS = frozenset(WEEKDAYS_LOWER)
+_WEEKDAY_WINDOW = r"(?:(?:on|this) )?(?:" + WEEKDAY_ALT_LOWER + r")"
 _EVENT_WINDOW_WORDS = rf"this week|next week|this weekend|next weekend|this month|next month|today|tomorrow|tonight|{_WEEKDAY_WINDOW}"
 #: Both read text whose whitespace is already one space each (the callers join `split()`), so every gap is a single
 #: literal space: no quantified whitespace for a long run to backtrack through (CodeQL polynomial regex).

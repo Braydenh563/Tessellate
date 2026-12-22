@@ -93,6 +93,7 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT_LOWER, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, day_said
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [
@@ -272,8 +273,8 @@ def asks_computed(question: str) -> bool:
 _ASKS_TIME = lazy_compile(
     r"\b(?:when|what time|dates?|dated|days?|weeks?|weekend|months?|years?|yesterday|today|tonight|tomorrow|"
     r"recent(?:ly)?|latest|newest|oldest|earliest|last|first|since|ago|before|after|until|timeline|history|"
-    r"how long|how often|going|progress\w*|improv\w*|chang\w*|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|"
-    r"april|may|june|july|august|september|october|november|december|\d{1,2}(?:st|nd|rd|th)?)\b", re.I)
+    r"how long|how often|going|progress\w*|improv\w*|chang\w*|" + WEEKDAY_ALT_LOWER + "|" + MONTH_ALT_LOWER +
+    r"|\d{1,2}(?:st|nd|rd|th)?)\b", re.I)
 
 
 def asks_time(question: str) -> bool:
@@ -829,9 +830,6 @@ def part_of_day(text: str) -> str | None:
 
 # --- the recogniser: every span a text reads as ----------------------------------------
 
-_WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
-                "October", "November", "December")
 _ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
                   "eighth": 8, "ninth": 9, "tenth": 10}
 #: Locales that write the month first ("2/11" is 11 February in them).
@@ -883,7 +881,7 @@ def _lower(text: str) -> str:
 
 
 def _day_words(day: date) -> str:
-    return f"{_WEEKDAY_NAMES[day.weekday()]} {day.day} {_MONTH_NAMES[day.month - 1]} {day.year}"
+    return f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
 def _clock_words(at: time) -> str:
@@ -1016,8 +1014,7 @@ _SOURCES: dict[str, object] = {
 
 _NAME_STOP = frozenset(
     {"The", "A", "An", "My", "Our", "Your", "I", "Me", "Him", "Her", "Them", "Us", "It", "This", "That", "Today",
-     "Tomorrow", "Tonight", "Noon", "Midnight", "Midday", "Christmas", "Easter", "Monday", "Tuesday", "Wednesday",
-     "Thursday", "Friday", "Saturday", "Sunday", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", *_MONTH_NAMES,
+     "Tomorrow", "Tonight", "Noon", "Midnight", "Midday", "Christmas", "Easter", *WEEKDAYS, "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", *MONTHS,
      "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"}
 )
 
@@ -1127,9 +1124,7 @@ def spell_numeric_days(text: str, today: date, locale: str | None, tense: str | 
         #: Only after a word that puts a day there ("on 3/4", "by 12/11"): "what is 1/2 of 10" is a fraction.
         if not _DAY_PREP.search(low[:start]):
             continue
-        day = readings[0][0]
-        said = f"{day.day} {day:%B}" + (f" {day.year}" if day.year != today.year else "")
-        out += [text[last:start], said]
+        out += [text[last:start], day_said(readings[0][0], today)]
         last = end
     return "".join([*out, text[last:]]) if out else text
 
@@ -1792,7 +1787,7 @@ def _recognise(
 #: A day named in a dated note is that week's, not this one's (the owner,
 #: 2026-10-26: "it was due that friday, not this friday").
 _DAY_SHIFT = (
-    (lazy_compile(r"\b(?:on |this )?(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b"), r"that \1"),
+    (lazy_compile(r"\b(?:on |this )?(" + WEEKDAY_ALT + r")\b"), r"that \1"),
     (lazy_compile(r"\btonight\b"), "that night"), (lazy_compile(r"\btoday\b"), "that day"),
     (lazy_compile(r"\btomorrow\b"), "the next day"), (lazy_compile(r"\bnext week\b"), "the week after"),
     (lazy_compile(r"\bis due\b"), "was due"),
@@ -1884,7 +1879,7 @@ def amount_minutes(amount: str, unit: str) -> int:
     return round(n * per)
 
 
-_NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.I)
+_NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|" + WEEKDAY_ALT_LOWER + r")\b", re.I)
 
 
 def names_a_time(text: str) -> bool:
