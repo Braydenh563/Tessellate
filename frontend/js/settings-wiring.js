@@ -614,6 +614,12 @@ document.addEventListener("keydown", (e) => {
       }
     }
   }
+  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
+    //: Asked first: it opens over every layer below. A '?' open on its foot
+    //: takes this press for itself (`menus.js` marks it spent).
+    if (!e.helpPopoverSpent) closePalette();
+    return;
+  }
   if (e.key === "Escape" && !$("notif-panel").classList.contains("hidden")) {
     closeNotifications();
     $("notif-btn").setAttribute("aria-expanded", "false");
@@ -633,12 +639,6 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape" && document.getElementById("graph-popup")?.classList.contains("hidden") === false) {
     closeGraphPopup(true);
-    return;
-  }
-  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
-    //: A '?' open on the palette (its foot) takes this Escape for itself; the
-    //: next one closes the palette (`menus.js` marks the press as spent).
-    if (!e.helpPopoverSpent) closePalette();
     return;
   }
   if (e.key === "Escape" && !$("sketch-overlay").classList.contains("hidden")) {
