@@ -147,11 +147,7 @@ libraryDocsScroll.item = function (doc) {
     ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
-    // The escape-to-<body> fix this list needed (it is clipped by
-    // `#library-view-media`/`#tab-library` the same way
-    // `.library-image-menu-list` was) now lives inside `kebabMenu()` itself,
-    // so there is no call here: wiring it twice installs two
-    // MutationObservers on one menu, which do the same reparent twice.
+    // `kebabMenu()` moves its own list out of the clipping panel; wiring that here too would reparent it twice.
 
     open.append(top, page, body, menu);
     libraryDocsScroll.tree?.decorate(item, open, doc, renderLibraryDocuments);

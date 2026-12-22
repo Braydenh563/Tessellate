@@ -286,7 +286,7 @@ DOCUMENTS_PIECES = ("documents.js", "documents-threads.js", "documents-prose-che
 def filed_words_js() -> str:
     """filed.js's words for what a row is filed under, and its find by them: what the Library's lists call for each row."""
     text = (JS_DIR / "filed.js").read_text(encoding="utf-8")
-    return text[text.index("  const tagWords = ") : text.index("  /** The menu rows of one thing")]
+    return text[text.index("  const tagWords = ") : text.index("  /** The menu rows of one thing")] + "  const filedFilter = { has: filedHas };\n"
 
 
 def documents_text() -> str:
