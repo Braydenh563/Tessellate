@@ -700,6 +700,35 @@ function libraryDocsNewMount() {
 //: Scroll paging of the unfiltered list (L-world-class-68): `cursor` is the next page's.
 window.libraryDocsScroll = { page: 50, cursor: null, total: 0, gen: 0, all: false };
 
+//: What the Documents list shows for `needle`: `{ docs, scrolled, cursor, total }`, `scrolled` when it is one page with the rest on scroll.
+libraryDocsScroll.read = async (needle) => {
+  // `q` searches title *and* content server-side (routes_documents.py): 
+  // client-side filtering alone could only ever match a title, since a
+  // document's body is never sent to the browser in the list view.
+  //
+  //: Read to the end rather than one page (`apiPagedList`, documents.js).
+  //: `GET /documents` returns a page now (INBOX 117), and this list sorts
+  //: and pages *client-side* below: on one page of the server's rows,
+  //: sorting oldest-first would show the oldest of the newest two hundred
+  //: and call it the oldest, and the pager would offer pages that do not
+  //: exist. With `q` given the server counts the matches, not the table,
+  //: so the loop ends on the size of the search.
+  //: With nothing narrowing it (no search, no property, newest first, no page
+  //: size), one page and the rest on scroll; any narrowing reads it all.
+  const all = (q) => apiPagedList(q ? `/documents?q=${encodeURIComponent(q)}` : "/documents", DOCUMENTS_PAGE_SIZE);
+  const whole = async (q) => {
+    const docs = await all(q);
+    return { docs, scrolled: false, cursor: null, total: docs.length };
+  };
+  const onePage = !needle && !libraryDocsProperty && libraryDocSort() === "newest" && libraryDocsPageSize === "all" && !libraryDocsScroll.all;
+  if (!onePage) return whole(needle);
+  const first = await api(`/documents?limit=${libraryDocsScroll.page}`);
+  const docs = await first.json();
+  //: A tree needs the whole list (a closed parent hides its children), so a page with a sub-page reads the rest.
+  if (docs.some((d) => d.parent_id != null)) return whole("");
+  return { docs, scrolled: true, cursor: first.headers.get("X-Next-Cursor"), total: Number(first.headers.get("X-Total-Count")) || docs.length };
+};
+
 //: A reorder needs every document placed, so the first one on a partial list
 //: reads the rest and redraws the whole list, then asks for the move again.
 libraryDocsScroll.fill = function () {

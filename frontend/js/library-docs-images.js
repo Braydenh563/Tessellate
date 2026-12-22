@@ -194,8 +194,7 @@ async function renderLibraryDocuments() {
     .trim()
     .toLowerCase();
 
-  let docs = [];
-  let scrolled = false;
+  const gen = ++libraryDocsScroll.gen;
   list.nextElementSibling?.classList.contains("library-docs-more") && list.nextElementSibling.remove();
   showSkeletons(list, 4, "li");
   renderLibraryView();
@@ -204,42 +203,16 @@ async function renderLibraryDocuments() {
   await loadDocTypeTable();
   await lazyScript("/js/documents-subpages.js");
   libraryDocsNewMount();
-  try {
-    // `q` searches title *and* content server-side (routes_documents.py): 
-    // client-side filtering alone could only ever match a title, since a
-    // document's body is never sent to the browser in the list view.
-    //
-    //: Read to the end rather than one page (`apiPagedList`, documents.js).
-    //: `GET /documents` returns a page now (INBOX 117), and this list sorts
-    //: and pages *client-side* below: on one page of the server's rows,
-    //: sorting oldest-first would show the oldest of the newest two hundred
-    //: and call it the oldest, and the pager would offer pages that do not
-    //: exist. With `q` given the server counts the matches, not the table,
-    //: so the loop ends on the size of the search.
-    //: With nothing narrowing it (no search, no property, newest first, no page
-    //: size), one page and the rest on scroll; any narrowing reads it all.
-    libraryDocsScroll.gen++;
-    scrolled = !needle && !libraryDocsProperty && libraryDocSort() === "newest" && libraryDocsPageSize === "all" && !libraryDocsScroll.all;
-    if (scrolled) {
-      const first = await api(`/documents?limit=${libraryDocsScroll.page}`);
-      docs = await first.json();
-      Object.assign(libraryDocsScroll, { cursor: first.headers.get("X-Next-Cursor"), total: Number(first.headers.get("X-Total-Count")) || docs.length });
-      //: A tree needs the whole list (a closed parent hides its children), so a page with a sub-page reads the rest.
-      if (docs.some((d) => d.parent_id != null)) {
-        scrolled = false;
-        libraryDocsScroll.cursor = null;
-        docs = await apiPagedList("/documents", DOCUMENTS_PAGE_SIZE);
-      }
-    } else {
-      libraryDocsScroll.cursor = null;
-      docs = await apiPagedList(needle ? `/documents?q=${encodeURIComponent(needle)}` : "/documents", DOCUMENTS_PAGE_SIZE);
-    }
-  } catch {
+  const read = await libraryDocsScroll.read(needle).catch(() => null);
+  if (gen !== libraryDocsScroll.gen) return; // a newer render has the list
+  clearSkeletons(list);
+  if (!read) {
     list.replaceChildren();
     return surfaceFailed(empty, "your documents", renderLibraryDocuments);
-  } finally {
-    clearSkeletons(list);
   }
+  const { scrolled } = read;
+  let { docs } = read;
+  Object.assign(libraryDocsScroll, { cursor: read.cursor, total: read.total });
   surfaceRecovered(empty);
   //: Every document, before any filter or page: the first reorder stores this (obj-reorder.js).
   if (!needle) {
