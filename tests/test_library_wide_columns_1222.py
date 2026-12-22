@@ -39,4 +39,5 @@ def test_contents_sections_stand_side_by_side():
 
 def test_a_group_head_sticks_under_the_bar():
     """At `top: 0` it stuck behind the bar (101 to 138px, the bar 98 to 144)."""
-    assert "top: 2.75rem" in _wide(".library-view-section .contents-heading")
+    top = _wide(".library-view-section .contents-heading")
+    assert "top: calc(var(--control-h) +" in top, "measured from the bar, not typed (it stood 6px under it)"
