@@ -163,8 +163,9 @@
     paint(rec, canLock, await screensaverDo("ticked", rec));
     //: What is not in the picture (the wait, the lock) leaves the preview as it is.
     const looks = JSON.stringify([group.open, rec.scene, rec.hour, rec.who, rec.colours, rec.moves, rec.time, rec.logo]);
-    if (looks !== last || !drawn) await preview(rec);
-    last = looks;
+    if (looks === last && drawn) return;
+    last = looks; //: before the wait: a change back while the pictures are still being drawn is a change too
+    await preview(rec);
   }
 
   function set(key, el) {

@@ -1,9 +1,12 @@
 """The Guide's gaps from the engine probe, the status bar's networks entry and their
 menu titles. Moved out of `help_topics_more.py` whole (a pure move, text and order
 unchanged); `help_topics_more` extends `MORE_TOPICS` and `TOPIC_META` from here at
-the point this block used to sit. Data only: no behaviour."""
+the point this block used to sit. Data only: no behaviour
+(the screensaver's scenes are read from the page's list of them)."""
 
 from __future__ import annotations
+
+from tessellate.ai import screensaver_asks
 
 GAPS_TOPICS: list[dict] = []
 GAPS_META: dict[str, dict] = {}
@@ -590,23 +593,38 @@ GAPS_TOPICS.append(
 GAPS_META["private-by-default"] = {"title": "New notes start private", "path": "Settings, Account & security"}
 GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "The OCR workspace, the text beside the picture"}
 
+
+
+def _scenes_said() -> str:
+    """The scenes by group, from the page's one list of them."""
+    named = {"full": "Full scenes", "light": "Light scenes, for a bright room", "saver": "Battery savers"}
+    return " ".join(
+        f"{said}: {', '.join(scene['name'] for scene in screensaver_asks.SCENES.values() if scene['group'] == group)}."
+        for group, said in named.items()
+    )
+
+
 GAPS_TOPICS.append(
     {
         "id": "screensaver",
         "keywords": (
             "screensaver", "screen saver", "lock screen picture", "lock screen scene", "companion home on the lock screen",
-            "start the screensaver", "turn off the screensaver", "idle scene", "screensaver settings", "screensaver minutes",
+            "start the screensaver", "turn off the screensaver", "idle scene", "battery saver screensaver", "shuffle the screensavers", "logo on the screensaver", "screensaver settings", "screensaver minutes",
         ),
         "body": (
             "A quiet scene over the whole window after the lock screen has stood for a while (three minutes unless you "
             "change it). Any key, press, touch or move of the mouse ends it; the first one does nothing else, and you "
             "are back where you were. Start it now with {keys:screensaver}, Start screensaver in the command palette or Find "
             "anything, a right-click on Lock in the top bar, the App menu on a phone, the lock screen's own button, or "
-            "by asking in Chat (start the screensaver, turn the screensaver off, make the screensaver wait ten "
-            "minutes, reset the screensaver). Settings, Account & security, Screensaver has the scene (Companion home, Companion at rest, "
-            "Notebook constellation, Clock) with a live preview, how long it waits (1 to 60 minutes), whether it may "
-            "also start while the app is open and idle, whether it locks the app as it starts, when it dims, the time, "
-            "and for each scene the room's hour, who is in it, its colours and how much moves; Reset to default can be "
+            "by asking in Chat (start the screensaver, start the lake screensaver, turn the screensaver off, make the "
+            "screensaver wait ten minutes, reset the screensaver). Settings, Account & security, Screensaver has a "
+            f"live preview over a card for each scene. {_scenes_said()} Battery savers are mostly black and draw once a "
+            "second or less; on battery one of them is used unless you turn that off, where the browser says it is on "
+            "battery. The companion you chose lives in the full scenes and has a day of its own there. You can shuffle "
+            "through the scenes you tick, show or hide the time and the app's logo, and choose how long it waits "
+            "(1 to 60 minutes), whether it may "
+            "also start while the app is open and idle, whether it locks the app as it starts, when it dims, "
+            "and for each scene its hour, who is in it, its colours and how much moves; Reset to default can be "
             "undone. In the open app it never starts by itself over words you have not saved, a recording, sound, a "
             "running timer, a presentation or an open dialog. It shows no note, name or reminder. With reduced motion "
             "every scene is still, and once it dims nothing moves."
@@ -619,7 +637,7 @@ GAPS_META["screensaver"] = {
     "path": "Settings, Account & security, Screensaver",
     "steps": (
         "Open Settings, Account & security, Screensaver.",
-        "Pick a scene and how long it waits; the preview shows it.",
+        "Press a scene's card; the preview shows it. Then choose how long it waits.",
         "Press Start now, or {keys:screensaver} from anywhere, the lock screen too.",
     ),
 }

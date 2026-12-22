@@ -149,8 +149,8 @@
   let opening = false;
   const refusal = () => (recording() ? "Not while something is being recorded." : presenting() ? "Not while you are presenting." : "");
   //: Locks first, when that is chosen: the lock starts the page afresh, and the lock screen then starts the scene at once.
-  async function lockFirst() {
-    sessionStorage.setItem(NOW, "1");
+  async function lockFirst(scene) {
+    sessionStorage.setItem(NOW, scene || "1");
     await lockNow();
     return true;
   }
@@ -160,7 +160,7 @@
     const no = byHand && !locked() ? refusal() : "";
     if (no) return void toast(`The screensaver didn't start. ${no}`);
     const rec = record();
-    if (rec.lock && canLock() && !lockMode()) return lockFirst();
+    if (rec.lock && canLock() && !lockMode()) return lockFirst(scene);
     opening = true;
     const from = last;
     try {
@@ -328,7 +328,7 @@
     arm: (since) => {
       const now = locked() && sessionStorage.getItem(NOW);
       if (now) sessionStorage.removeItem(NOW);
-      return now ? start(true) : arm(since);
+      return now ? start(true, now) : arm(since);
     },
     canLock,
     battery,

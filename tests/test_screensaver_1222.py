@@ -22,7 +22,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = ("presses", "record", "waits", "quiet", "seen", "settings", "doors", "chat", "rest")
+#: The one list of scenes, which every way in reads (JSON between its brackets).
+_LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
+SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
+PARTS = ("presses", "record", "waits", "quiet", "read1", "read2", "read3", "seen", "settings", "doors", "chat", "rest")
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -87,7 +90,8 @@ def test_it_lies_over_an_open_dialog_and_leaves_it_open(live):
 
 def test_one_record_keeps_only_what_was_chosen(live):
     record = live["record"]
-    assert record["usual"] == {"on": True, "scene": "home", "wait": 3, "where": "lock", "lock": False, "time": True, "dim": 10, "hour": "auto", "who": "current", "colours": "look", "moves": "usual"}
+    assert record["usual"] == {"on": True, "scene": "home", "wait": 3, "where": "lock", "lock": False, "time": True, "logo": True, "dim": 10, "hour": "auto", "who": "current", "colours": "look", "moves": "usual",
+                               "saver": True, "saverScene": "clock", "shuffle": False, "mix": ""}
     assert json.loads(record["kept"]) == {"scene": "clock", "wait": 12}
     assert record["refused"] == record["kept"], "a value that does not fit changes nothing"
     assert record["backToUsual"] is None
@@ -95,12 +99,16 @@ def test_one_record_keeps_only_what_was_chosen(live):
 
 
 def test_each_scene_draws_and_none_shows_a_word_of_the_notebook(live):
+    """Every scene of the one list, with the time and the app's mark in it (INBOX 1927), and neither when both are off."""
     scenes = live["record"]["scenes"]
-    assert [scenes[name]["kind"] for name in ("home", "still", "sky", "clock")] == ["home", "still", "sky", "clock"]
-    assert scenes["home"]["figures"] == scenes["still"]["figures"] == 1 and scenes["sky"]["canvas"] == [1440, 900]
+    assert list(scenes) == list(SCENES)
     for name, scene in scenes.items():
-        assert scene["time"] == 1 and "ebrafish" not in scene["text"] and "Marguerite" not in scene["text"], name
+        assert (scene["kind"], scene["time"], scene["logo"]) == (name, 1, 1), name
+        assert scene["canvas"] is (SCENES[name]["group"] != "saver" or name in ("line", "still", "dim")), name
+        assert "ebrafish" not in scene["text"] and "Marguerite" not in scene["text"], name
         assert scene["buddiesAfter"] == 0, "a figure lent to the scene goes with it"
+    assert scenes["home"]["figures"] == scenes["lake"]["figures"] == 1
+    assert live["record"]["bare"] == [0, 1], "the clock saver keeps its time; the mark goes"
     kept = json.loads(live["record"]["skyKept"])
     assert set(kept) == {"at", "hues", "stars"} and kept["stars"], "numbers only"
     assert not any(isinstance(v, str) for star in kept["stars"] for v in star)
@@ -126,18 +134,23 @@ def test_the_lock_screen_waits_its_three_minutes(live):
 
 
 def test_reduced_motion_draws_every_scene_still_and_a_phone_fits(live):
-    assert live["quiet"]["reduced"] == {"home": ["still", 0, True], "sky": ["sky", 0, True], "clock": ["clock", 0, True]}
+    """[its scene, animations running, frames drawn in half a second, everything on the screen]"""
+    assert live["quiet"]["reduced"] == {name: [name, 0, 0, True] for name in SCENES}
 
 
 def test_the_settings_group_shows_the_scene_and_goes_back_with_undo(live):
     got = live["settings"]
     assert got["open"] is True, "the link opens the group it lands in"
-    assert got["moving"] == 0, "the preview holds still"
+    #: The owner asked for a live preview (L-general-4650), so it moves; what holds still is one nobody can see.
+    assert got["moves"] == [True, False], "the preview runs in view and rests out of it"
+    assert got["offered"][0] == got["offered"][1] == list(SCENES), "the grid is the one list"
+    assert got["arrow"] == ["lake", "lake"], "an arrow key goes to the next scene and chooses it"
     assert json.loads(got["kept"]) == {"scene": "clock", "wait": 60, "on": False}
-    assert got["seen"] == {"scene": "clock", "kind": "clock", "rows": 0, "waitOff": True}
-    assert got["reset"] == [None, {"scene": "home", "kind": "home", "rows": 4, "waitOff": False}]
+    rows = {name: len(SCENES[name]["own"]) for name in ("home", "clock", "sky")}
+    assert got["seen"] == {"scene": "clock", "kind": "clock", "rows": rows["clock"], "waitOff": True}
+    assert got["reset"] == [None, {"scene": "home", "kind": "home", "rows": rows["home"], "waitOff": False}]
     assert json.loads(got["undone"]) == json.loads(got["kept"])
-    assert got["elsewhere"] == {"scene": "sky", "kind": "sky", "rows": 2, "waitOff": False}
+    assert got["elsewhere"] == {"scene": "sky", "kind": "sky", "rows": rows["sky"], "waitOff": False}
     assert got["started"] is True
 
 
@@ -148,7 +161,8 @@ def test_every_door_starts_it(live: dict) -> None:
     assert all(got[way] for way in ("key", "palette", "finder", "menuStarts", "menuSettings", "lock", "phone")), got
     first = ["Start screensaver", "Screensaver settings"]
     assert {typed: rows for typed, rows in got["asked"].items() if rows != [first, first]} == {}
-    assert got["menu"] == ["Lock now", *first]
+    assert got["menu"] == ["Lock now", first[0], "Start a scene", first[1]]
+    assert got["menuScene"] is True and got["menuKept"] is None, "a scene started by name is not chosen"
     assert (got["lockKey"], got["twice"]) == ([True, ""], False)
     assert (got["menuFocus"], got["lockFocus"]) == ("lock-btn", "lock-screensaver")
     assert got["setup"] is False and got["lockFits"][0] is True
@@ -157,24 +171,41 @@ def test_every_door_starts_it(live: dict) -> None:
 def test_chat_starts_it_and_changes_its_record(live: dict) -> None:
     """A start at once; a change after Confirm, in the one record; Undo puts back what it was."""
     got = live["chat"]
-    assert got["starts"] and got["ended"], got
+    assert got["starts"] and got["ended"] and got["named"], got
     assert got["asks"] == [True, 3, "home"] and got["wait"] == [True, 10, "home"]
     assert got["off"] == [False, 10, "home"] and got["undone"] == [True, 10, "home"]
 
 
-def test_the_companion_home_is_at_rest_between_two_things(live):
-    """It may run all night: the large view's own beat (an act every few seconds) kept a core half busy."""
+def test_a_scene_left_on_all_night_stops_when_unseen_and_comes_back(live):
+    """The scenes move all the time now (L-general-4650), so what keeps them from a night's work is that nothing is drawn
+    while the window is hidden or once they are dimmed (`waits`), and that they outlive the graphics card's reset."""
     rest = live["rest"]
-    assert rest["acts"] and rest["rests"] and not rest["acting"]
-    assert rest["writes"] < 300, rest
-    assert rest["shedAfter"] is False
+    assert rest["runs"] > 0 and rest["back"] > 0 and rest["hidden"] == rest["lost"] == 0, rest
+    assert rest["drawn"] > 20 and rest["found"] > 20, "the picture is painted again after a lost context"
+    assert rest["canvases"] == 0
+
+
+def test_without_webgl_every_scene_still_draws(live):
+    """How many colours a small reading of the picture has; the watercolour begins as a blank sheet."""
+    flat = live["rest"]["flat"]
+    assert set(flat) == {name for name, scene in SCENES.items() if scene["group"] != "saver"}
+    assert {name: seen for name, seen in flat.items() if seen < 5 and name != "wash"} == {}
 
 
 def test_dimmed_the_time_is_low_and_still_read(live: dict) -> None:
     """The cover lay under the time: as bright as before in the dark (19 to 1), and in a light look dark ink on dark (1.7)."""
-    dimmed = live["seen"]["dimmed"]
-    assert len(dimmed) == 12
+    dimmed = {k: v for n in "123" for k, v in live["read" + n]["dimmed"].items()}
+    assert {name.split()[0] for name in dimmed} == set(SCENES)
     assert {k: v for k, v in dimmed.items() if v[0][0] < 3 or v[1][0] < 4.5 or max(v[0][1], v[1][1]) > 0.35} == {}
+
+
+def _read(live: dict) -> dict:
+    return {k: v for n in "123" for k, v in live["read" + n]["read"].items()}
+
+
+def test_the_time_is_read_over_every_scene(live: dict) -> None:
+    """Dark or light words by the picture under them, and a shade behind where neither would do (4.5 to 1)."""
+    assert {k: v for k, v in _read(live).items() if v[0][0] < 4.5 or v[1][0] < 4.5} == {}
 
 
 def test_a_reader_is_told_what_covers_the_page(live: dict) -> None:

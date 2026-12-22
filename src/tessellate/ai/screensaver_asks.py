@@ -7,34 +7,43 @@ for Confirm. The AI's own `set_setting` reads its value with the same words (`as
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import datetime
 
 from tessellate.ai import recognise as rec
+from tessellate.core import paths
 from tessellate.core.lazyre import lazy_compile
 
+def _listed() -> list[dict]:
+    """The scenes, from the page's own list of them (frontend/js/screensaver-list.js, JSON between its brackets)."""
+    try:
+        text = (paths.bundle_root() / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
+        return json.loads(text[text.index("= [") + 2:text.rindex("]") + 1])
+    except (OSError, ValueError):
+        return []  # no page beside this server: the sentences that name a scene go unread, the rest still work
+
+
+SCENES = {scene["id"]: scene for scene in _listed()}
 #: The record's choices a sentence can name, as the page holds them (`CHOICES` in screensaver-control.js).
 CHOICES = {
-    "scene": ("home", "still", "sky", "clock"), "where": ("lock", "open"), "hour": ("auto", "dawn", "day", "dusk", "night"),
-    "who": ("current", "atlas", "me"), "colours": ("look", "night"), "moves": ("calm", "usual", "lively"),
+    "scene": tuple(SCENES), "saverScene": tuple(name for name, scene in SCENES.items() if scene["group"] == "saver"),
+    "where": ("lock", "open"), "hour": ("auto", "passing", "dawn", "day", "dusk", "night"),
+    "who": ("current", "atlas", "me", "none"), "colours": ("look", "theme", "night"), "moves": ("calm", "usual", "lively"),
 }
-_SWITCHES = ("on", "time", "lock")
+_SWITCHES = ("on", "time", "logo", "lock", "saver", "shuffle")
 WAIT = range(1, 61)
 _MINUTES = {"wait": WAIT, "dim": range(0, 61)}
-WAIT_LINE = "The screensaver can wait 1 to 60 minutes."
+WAIT_LINE = f"The screensaver can wait {WAIT[0]} to {WAIT[-1]} minutes."
 
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|now|so|and|then|can you|could you|would you|i want you to|i want to|i'?d like to|let'?s|just)\s+)*"
 _TAIL = r"(?:\s+(?:please|now|thanks|thank you|for me|right now))*$"
 _IT = r"(?:the |my |a |this )?(?:screen ?-?saver|lock[- ]?screen (?:picture|scene))"
 #: A length of time as `_words` leaves it: "ten minutes" is "~10".
 _WAIT = r"~(?P<n>\d+)"
-_SCENES = {
-    "home": r"(?:the |my )?(?:companion(?:'s)? (?:at )?home|(?:companion(?:'s)? )?(?:room|home))",
-    "still": r"(?:the |my )?(?:companion (?:at rest|resting|asleep|sleeping)|(?:companion )?at rest)",
-    "sky": r"(?:the |my )?(?:notebook )?(?:constellations?|night sky|stars|star map)",
-    "clock": r"(?:a |the |just a |just the )?(?:plain |simple )?clock(?: face)?",
-}
-_SCENE = "|".join(f"(?P<{name}>{words})" for name, words in _SCENES.items())
+_CALLED = {name: rf"(?:just )?(?:the |my |a |an )?{scene['words']}" for name, scene in SCENES.items()} or {"none": r"(?!)"}
+_SCENE = "|".join(f"(?P<{name}>{words})" for name, words in _CALLED.items())
+_ANY = "|".join(_CALLED.values())
 
 
 def _c(body: str):  # noqa: ANN202
@@ -50,6 +59,11 @@ _STARTS = _c(
     rf"(?:start|run|begin|launch|play|show(?: me)?|open)\s+{_IT}|put (?:on )?{_IT}(?: on| up)?")
 _NOW = _c(rf"{_IT} (?:right )?(?:now|please)|(?:(?:turn|switch) on {_IT}|(?:turn|switch) {_IT} on) (?:right )?now")
 _START = {"intent": "navigate", "surface": "screensaver", "line": "Starting the screensaver. Any key, press or touch ends it."}
+#: One of them by name, for once: "start the lake screensaver", "show me the screensaver with the lake".
+_STARTS_ONE = (
+    _c(rf"(?:start|run|begin|launch|play|show(?: me)?|open|put on)\s+(?:{_SCENE}) (?:scene )?(?:screen ?-?saver|as (?:a|the) screen ?-?saver)"),
+    _c(rf"(?:start|run|begin|launch|play|show(?: me)?|open|put on)\s+{_IT} (?:with|on|as|showing) (?:{_SCENE})(?: scene)?"),
+)
 #: What a sentence changes, in the order they are tried: (the patch, its phrasings). Named in full, with the screensaver in it.
 _CHANGES: tuple[tuple[dict, tuple], ...] = (
     ({"on": False}, (
@@ -62,6 +76,12 @@ _CHANGES: tuple[tuple[dict, tuple], ...] = (
         _c(rf"(?:put|set|change|turn)\s+{_IT}(?:'s)?(?: settings)? (?:back )?to (?:its |the )?(?:defaults?|usual|normal)(?: settings)?"))),
     ({"time": False}, (_c(rf"(?:hide|remove|turn off|don'?t show)\s+the (?:time|clock) (?:on|from|in|during) {_IT}"),)),
     ({"time": True}, (_c(rf"(?:show|put|turn on|add)\s+the time (?:on|to|in|during) {_IT}"),)),
+    ({"logo": False}, (_c(rf"(?:hide|remove|turn off|don'?t show|take)\s+the (?:app |tessellate )?logo (?:off |on|from|in|during)\s*{_IT}"),)),
+    ({"logo": True}, (_c(rf"(?:show|put|turn on|add)\s+the (?:app |tessellate )?logo (?:on|to|in|during) {_IT}"),)),
+    ({"shuffle": False}, (_c(rf"(?:stop|don'?t) (?:shuffl(?:e|ing)|chang(?:e|ing)) {_IT}(?:s|'s scenes?| scenes?)?"), _c(rf"(?:turn|switch) off {_IT} shuffle"))),
+    ({"shuffle": True}, (_c(rf"(?:shuffle|mix up|rotate) {_IT}(?:s|'s scenes?| scenes?)?"), _c(rf"(?:use|show|have) a (?:different|new|random) {_IT} (?:each|every) time"), _c(rf"(?:turn|switch) on {_IT} shuffle"))),
+    ({"saver": False}, (_c(rf"(?:don'?t|do not|never|stop) (?:use|using) (?:a|the) battery ?savers? (?:as|for) {_IT}(?: on battery)?"),)),
+    ({"saver": True}, (_c(rf"use (?:a|the) battery ?saver (?:as|for) {_IT}(?: (?:when )?on battery)?"),)),
     ({"where": "open"}, (_c(rf"(?:start|show|run|use|let)\s+{_IT}\s+(?:start |run |show )?(?:also )?(?:while|when) (?:the app|tessellate|it) is (?:also )?(?:open|idle|open and idle)(?: too| as well)?"),)),
     ({"where": "lock"}, (_c(rf"(?:only )?(?:start|show|run|use)\s+{_IT}\s+(?:only )?(?:on|over) the lock ?screen(?: only)?"),)),
     ({"lock": False}, (_c(rf"(?:don'?t|do not|never|stop) lock(?:ing)?(?: the app| tessellate)? (?:when|as) {_IT} (?:starts|comes on|runs)"),)),
@@ -76,6 +96,7 @@ _WAITS = (
 _SCENE_ASKS = (
     _c(rf"(?:set|change|switch|make|turn|have)\s+{_IT}(?:'s)?(?: scene| picture)?\s+(?:(?:in)?to |show |be |as )?(?:be |show )?(?:{_SCENE})(?: scene)?"),
     _c(rf"(?:use|show|put|set|have|i want)\s+(?:{_SCENE})(?: scene)? (?:as|on|for|in) {_IT}"),
+    _c(rf"(?:use|set|have|i want|choose|pick|switch to|change to)\s+(?:{_SCENE}) (?:scene )?screen ?-?saver"),
 )
 
 
@@ -114,8 +135,19 @@ def _patch(said: str) -> dict | None:
     if found := next((m for p in _WAITS if (m := p.match(said))), None):
         return {"wait": int(found.group("n"))}
     if found := next((m for p in _SCENE_ASKS if (m := p.match(said))), None):
-        return {"scene": next(name for name in _SCENES if found.group(name))}
+        return {"scene": _named(found)}
     return None
+
+
+def _named(found: re.Match) -> str:
+    return next(name for name in _CALLED if found.group(name))
+
+
+def _start(scene: str) -> dict:
+    """A start of the scene that is chosen, or of one named for this time only."""
+    if not scene:
+        return dict(_START)
+    return {**_START, "scene": scene, "line": f"Starting the screensaver: {SCENES[scene]['name']}. Any key, press or touch ends it."}
 
 
 def at_once(text: str) -> dict | None:
@@ -130,6 +162,8 @@ def read(text: str) -> dict | None:
         return None
     if _STARTS.match(said):
         return dict(_START)
+    if found := next((m for p in _STARTS_ONE if (m := p.match(said))), None):
+        return _start(_named(found))
     if (patch := _patch(said)) is not None:
         return {"intent": "set_setting", "setting": "screensaver", "value": patch}
     if _OPENS.match(said):
@@ -141,8 +175,8 @@ def read(text: str) -> dict | None:
 _NEXT = (
     (_c(rf"(?:(?:make|have|let) it )?(?:wait|start after|come on after|after)(?: for)? {_WAIT}(?: instead)?"), "make the screensaver wait ~{n}"),
     (_c(r"(?:turn|switch) it (?:back )?(?P<n>on|off)(?: again)?"), "turn the screensaver {n}"),
-    (_c(rf"(?:make|change|set|switch) it (?:to |be )?(?P<n>{'|'.join(_SCENES.values())})(?: instead)?"), "set the screensaver to {n}"),
-    (_c(r"(?P<n>hide|show) the time(?: on it)?"), "{n} the time on the screensaver"),
+    (_c(rf"(?:make|change|set|switch) it (?:to |be )?(?P<n>{_ANY})(?: instead)?"), "set the screensaver to {n}"),
+    (_c(r"(?P<n>(?:hide|show) the (?:time|logo))(?: on it)?"), "{n} on the screensaver"),
     (_c(r"(?P<n>start) it(?: again)?"), "start the screensaver"),
 )
 
@@ -174,14 +208,13 @@ def fits(patch: object) -> bool:
     def one(key: str, value: object) -> bool:
         if key in _MINUTES:
             return type(value) is int and value in _MINUTES[key]
+        if key == "mix":  # the ones the shuffle is ticked for, a space between
+            return isinstance(value, str) and all(name in SCENES for name in value.split())
         return isinstance(value, bool) if key in _SWITCHES else value in CHOICES.get(key, ())
 
     if patch == {"reset": True}:
         return patch["reset"] is True
     return isinstance(patch, dict) and bool(patch) and all(one(k, v) for k, v in patch.items())
-
-
-_SCENE_NAMES = {"home": "the companion at home", "still": "the companion at rest", "sky": "the notebook constellation", "clock": "a plain clock"}
 
 
 def label(patch: dict, past: bool = False) -> str:
@@ -195,18 +228,30 @@ def label(patch: dict, past: bool = False) -> str:
         said = f"{value} minute{'' if value == 1 else 's'}"
         return f"The screensaver now starts after {said}" if past else f"Start the screensaver after {said}"
     if key == "scene":
-        return f"The screensaver now shows {_SCENE_NAMES[value]}" if past else f"Show {_SCENE_NAMES[value]} as the screensaver"
+        return f"The screensaver now shows {SCENES[value]['name']}" if past else f"Show {SCENES[value]['name']} as the screensaver"
     asks = {
         ("reset", True): ("Put the screensaver back to its defaults", "The screensaver is back to its defaults"),
         ("on", True): ("Turn on the screensaver", "The screensaver is on"), ("on", False): ("Turn off the screensaver", "The screensaver is off"),
         ("time", True): ("Show the time on the screensaver", "The screensaver shows the time"),
         ("time", False): ("Hide the time on the screensaver", "The screensaver hides the time"),
+        ("logo", True): ("Show the logo on the screensaver", "The screensaver shows the logo"),
+        ("logo", False): ("Hide the logo on the screensaver", "The screensaver hides the logo"),
+        ("shuffle", True): ("Show a different screensaver each time", "The screensaver is a different one each time"),
+        ("shuffle", False): ("Keep to one screensaver", "The screensaver keeps to one scene"),
+        ("saver", True): ("Use a battery saver as the screensaver when on battery", "On battery, the screensaver is a battery saver"),
+        ("saver", False): ("Keep the chosen screensaver when on battery", "On battery, the screensaver stays the one you chose"),
         ("where", "open"): ("Start the screensaver while the app is open and idle too", "The screensaver starts while the app is open and idle too"),
         ("where", "lock"): ("Start the screensaver on the lock screen only", "The screensaver starts on the lock screen only"),
         ("lock", True): ("Lock the app when the screensaver starts", "The app locks when the screensaver starts"),
         ("lock", False): ("Leave the app unlocked when the screensaver starts", "The app stays unlocked when the screensaver starts"),
     }
     return asks[key, value][past]
+
+
+def takes() -> str:
+    """What the AI's own tool may ask for, as its refusal says it."""
+    names = ", ".join(scene["name"].lower() for scene in SCENES.values())
+    return f"Screensaver is start, on, off, a scene ({names}) or a wait of {WAIT[0]} to {WAIT[-1]} minutes."
 
 
 def plan(parsed: dict, c: dict, say) -> dict:  # noqa: ANN001

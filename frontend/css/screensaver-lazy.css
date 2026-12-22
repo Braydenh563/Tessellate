@@ -97,6 +97,7 @@
 /* The battery savers' own (screensaver-savers.js): black, one thing on it, moved each minute. */
 .screensaver-saver {
   position: absolute;
+  z-index: 1;
   left: 0;
   top: 0;
   display: grid;
@@ -132,11 +133,13 @@
 .screensaver-hint:empty,
 .screensaver.is-quiet .screensaver-hint { opacity: 0; }
 
-/* Dimmed after a while: the whole scene and its time under a dark cover, nothing on it moving. */
-.screensaver::after {
+/* Dimmed after a while: the scene under a dark cover, nothing on it moving. The time is over the cover, low and still
+   read: 4.5 to 1 at no more than a third of the screen's light. */
+.screensaver::after,
+.screensaver-card::after {
   content: "";
   position: absolute;
-  z-index: 2;
+  z-index: 0;
   inset: 0;
   background: black;
   opacity: 0;
@@ -144,7 +147,19 @@
   pointer-events: none;
 }
 
-.screensaver.is-dim::after { opacity: 0.55; }
+.screensaver.is-dim::after,
+.screensaver.is-dim .screensaver-card::after { opacity: 0.55; }
+
+/* A postcard has its own cover, under its own time. */
+.screensaver.is-dim .screensaver-card { z-index: 1; }
+
+.screensaver.is-dim .screensaver-time { color: rgb(156 156 152); }
+
+.screensaver.is-dim .screensaver-time::before { background: rgb(6 8 14); box-shadow: 0 0 36px 30px rgb(6 8 14); opacity: 0.8; }
+
+.screensaver.is-dim .screensaver-saver { opacity: 0.8; }
+
+.screensaver.is-dim .screensaver-time .screensaver-mark { opacity: 0.45; }
 
 /* Where a scene is drawn for its picture in the grid: the picture's own size, off the page. */
 .screensaver.screensaver-aside { inset: 0 auto auto -640px; width: 320px; height: 180px; }
@@ -172,6 +187,9 @@
   z-index: 0;
   cursor: auto;
 }
+
+/* A date of four pixels is noise. */
+.screensaver-preview .screensaver-date { display: none; }
 
 .screensaver-says { margin: 0; }
 

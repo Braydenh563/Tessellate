@@ -2916,7 +2916,7 @@
               <div class="setting-row setting-row-stack" id="bg-style-row">
                 <div class="setting-label">
                   <span>Style</span>
-                  <small class="muted">Lightest first. Each card says what one frame costs: Light, Medium or Heavy. Picking one turns the background on.</small>
+                  <small class="muted">Lightest first. Each card says what one frame costs: Light, Medium or Heavy. The places from the screensaver come last, as they use the most power. Picking one turns the background on.</small>
                   <!-- Filled by renderBgStyleHint (settings.js) for the two
                        styles seeded from the display name. -->
                   <small class="muted hint-inline hidden" id="bg-style-hint"></small>
@@ -5460,6 +5460,11 @@
                   command palette, with <span id="screensaver-keys">its shortcut</span>, on the lock screen, or
                   by asking for it in Chat. These settings are kept on this
                   device.
+                </p>
+                <p>
+                  Full scenes and light scenes move all the time and use the
+                  most power. On battery a battery saver takes their place,
+                  where the browser can tell; the switch is below.
                 </p>
               </div>
               <div class="screensaver-panel">

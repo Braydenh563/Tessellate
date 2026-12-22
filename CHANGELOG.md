@@ -20,6 +20,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Screensaver: fourteen scenes in three groups in place of four flat ones. Full scenes: the companion's home, a lake, a night hill, the notebook constellation, deep water and folding tiles, each a place with its own light, weather, creatures and rare events, where the companion spends its day. Light scenes: paper hills, watercolour and pale tiles. Battery savers: a clock, one line, the logo, a still picture and a dark room.
+- Screensaver settings: the scenes are a grid of pictures under one live preview, chosen by a press or the arrow keys; shuffle through the ones ticked, and a battery saver takes over on battery.
+- Screensaver: the app's logo is with the time in every scene, with a switch, and is a battery saver of its own.
+- Animated background: seven of the screensaver's places are backgrounds too (Lake, Night hill, Deep water, Folding tiles, Paper hills, Watercolour, Pale tiles), shown only as strongly as leaves the words readable.
+- Screensaver: any scene can be started for once, from the palette, a right-click on Lock, or by asking ("start the lake screensaver"); "shuffle the screensavers" and "hide the logo on the screensaver" are understood.
+- Screensaver: dimmed, the time is at least 6 to 1 against every scene, at a third of the screen's light.
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.

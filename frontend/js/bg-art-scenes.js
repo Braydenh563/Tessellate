@@ -119,7 +119,8 @@
     await screensaverScene.picture(target, id, { hour: hourFor(o.dark, 12), sky: "fair" });
   };
 
-  for (const { id } of screensaverScenes.filter((one) => one.behind)) {
+  for (const { id, behind } of screensaverScenes.filter((one) => one.behind)) {
+    BG_ART_COST[id] = behind;
     BG_ART_BUILDERS[id] = {
       dom: true,
       mount: (layer, ctx, quiet) => mount(id, layer, ctx, quiet),

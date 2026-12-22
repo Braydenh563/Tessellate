@@ -57,6 +57,42 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
     },
   };
 
+  //: Without a graphics card's shader: each wash an edge of its own, soft where it ran, a darker rim where it dried.
+  function flat(ctx, k, values) {
+    ctx.fillStyle = "#faf7ee";
+    ctx.fillRect(0, 0, k.size[0], 1000);
+    ctx.globalCompositeOperation = "multiply";
+    for (const i of NAMES) {
+      const [[x, y, w, h], c, [wet, dry]] = [values[`b${i}`], values[`c${i}`], values[`w${i}`]];
+      const strong = clamp(c[3] * values.fresh);
+      if (strong < 0.01) continue;
+      const paint = (a) => P.css(c.slice(0, 3).map((v) => 255 * v), clamp(a));
+      const edge = (r) => {
+        ctx.beginPath();
+        for (let n = 0; n <= 72; n += 1) {
+          const a = (n / 72) * P.TAU;
+          const out = r * (1 + (0.03 + 0.07 * wet) * (Math.sin(a * 3 + x) + 0.6 * Math.sin(a * 7 + y) + 0.4 * Math.sin(a * 13 + x * 2)));
+          ctx.lineTo(Math.cos(a) * out, Math.sin(a) * out);
+        }
+      };
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(w, h);
+      const pool = ctx.createRadialGradient(-0.2, -0.15, 0, 0, 0, 1.15);
+      pool.addColorStop(0, paint(strong * 0.62));
+      pool.addColorStop(clamp(0.94 - wet * 0.7), paint(strong * 0.8));
+      pool.addColorStop(1, paint(strong * (wet > 0.5 ? 0 : 0.86 - wet)));
+      ctx.fillStyle = pool;
+      edge(1);
+      ctx.fill();
+      ctx.lineWidth = 5 / Math.max(w, h);
+      ctx.strokeStyle = paint(strong * 0.4 * dry * (1 - wet));
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
   screensaverPlaces.wash = (kit) => {
     const { roll } = kit;
     const S = { last: "", all: [], at: -999, still: 0 };
@@ -88,13 +124,7 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
           values[`c${i}`] = one ? [...one.colour, one.strong * ease(0, 0.12, go) * (1.24 - 0.24 * go)] : [1, 1, 1, 0];
           values[`w${i}`] = one ? [one.wet, ease(0.3, 1, go)] : [0, 0];
         }
-        k.back.draw("wash", WASH_FS, values, undefined, {}, (ctx) => {
-          ctx.fillStyle = "#faf7ee";
-          ctx.fillRect(0, 0, k.size[0], 1000);
-          ctx.globalCompositeOperation = "multiply";
-          for (const i of NAMES) { const [x, y, w, h] = values[`b${i}`]; const c = values[`c${i}`]; ctx.fillStyle = P.css(c.slice(0, 3).map((v) => 255 * v), clamp(c[3] * values.fresh)); ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, P.TAU); ctx.fill(); }
-          ctx.globalCompositeOperation = "source-over";
-        });
+        k.back.draw("wash", WASH_FS, values, undefined, {}, (ctx) => flat(ctx, k, values));
       },
     };
   };

@@ -213,7 +213,7 @@ function featureCatalog() {
       { name: "Accent colour", desc: "Presets or any custom colour you like.", reveal: "set-accent" },
       { name: "Typography & density", desc: "Font, text size, and how roomy the layout feels.", reveal: "set-typography" },
       { name: "Corner rounding & glass", desc: "Tune the shape and blur of every surface.", reveal: "set-radius" },
-      { name: "Animated background", desc: "Aurora, constellations, blobs or particles behind the app.", reveal: "set-background" },
+      { name: "Animated background", desc: "Aurora, waves, rain or a place from the screensaver behind the app.", reveal: "set-background" },
       { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion", chord: "toggleCompanion" },
       { name: "Your look", desc: "Shuffle the face drawn from your name, or choose its parts yourself.", reveal: "settings:preferences" },
       { name: "Accessibility", desc: "High-contrast mode and the Motion choice.", reveal: "set-contrast" },
