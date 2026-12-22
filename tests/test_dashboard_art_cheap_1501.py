@@ -122,11 +122,14 @@ def test_the_sketch_draws_only_while_attended_and_wakes_on_the_card():
     assert "performance.now() > attendUntil" in rule
     assert "artShouldRest(" in draw[:400] and "attendUntil)" in draw[:400] and "rest();" in draw[:400]
     assert "!glide && !fade && !camera.moving" in draw[:400], "a glide, a fade or a closer look in hand keeps the loop"
+    # The listeners moved to `artAttention` (function size ratchet, 2026-12-22), which answers with what takes them off.
+    heard = SOURCE[SOURCE.index("function artAttention(") :][:500]
+    assert "const unattend = artAttention(holder, attend);" in sketch
     for event in ("pointerenter", "pointermove", "focusin", "touchstart"):
-        assert f'"{event}"' in sketch
+        assert f'"{event}"' in heard
     regen = sketch[sketch.index("p.regenerate = () => {") :]
     assert "attend();" in regen[:120], "Regenerate wakes a resting sketch"
     # The listeners go with the sketch: a theme change mounts a new one on the same holder.
-    assert "holder.removeEventListener(type, attend)" in sketch
+    assert "holder.removeEventListener(type, attend)" in heard and "unattend();" in sketch[sketch.index("p.remove = ") :]
     assert 6000 <= int(re.search(r"^const ART_ATTEND_MS = (\d+);", SOURCE, re.M).group(1)) <= 12000
     assert int(re.search(r"^const ART_SETTLE_MS = (\d+);", SOURCE, re.M).group(1)) <= 2500, "a visit to the tab mounts a sketch; its glimpse stays short"
