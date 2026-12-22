@@ -117,7 +117,8 @@ function confirmDialog(message, options = {}) {
 //: `segment`, when given, adds **one** segmented control under the field: `{label, options: [{value, label, title}], value}`. The dialog then resolves `{text, choice}` instead of a bare string.  One extra control in the dialog that already exists, rather than a second dialog after this one. CLAUDE.md records why in as many words: bookmark URL editing was reported broken five times while working end-to-end every time, and the fault was never the handler, "a second modal that only appears *after* you commit the first is a bad way to expose a second field". Naming a new board and saying what kind of board it is are one decision.
 //: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
 //: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null } = {}) {
+//: `leave`: the answer of Cancel, Escape and the backdrop. null where an emptied field means something (Cancel unfiled a bookmark).
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null, leave = "" } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -161,7 +162,7 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     // The shape changes only when a segment was asked for, so every existing
     // caller keeps the bare string it has always awaited.
     const { close, open } = dialogLife(overlay, (answer) => resolve(segment ? { text: answer, choice: chosen } : answer), {
-      leave: "",
+      leave,
       keys: (event) => {
         //: **A key pressed in the date field's panel, or on a button, is not the dialog's** (the Goals Target day
         //: check, 2026-12-06): this capture listener took the Enter of the typed phrase ("next friday") and saved the
@@ -183,7 +184,7 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     const row = document.createElement("div");
     row.className = "row confirm-actions";
     row.append(
-      smallButton(cancelLabel, cancelLabel, () => close("")),
+      smallButton(cancelLabel, cancelLabel, () => close(leave)),
       smallButton(confirmLabel, confirmLabel, accept, false)
     );
     card.append(head, input);

@@ -210,7 +210,7 @@
       renderBookmarks();
       if (address !== before.url) LinkShelf.afterSave();
     });
-    setTimeout(() => (url.focus(), url.select()), 0);
+    setTimeout(() => title.focus(), 0);
     return form;
   }
 

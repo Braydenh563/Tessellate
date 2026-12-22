@@ -146,6 +146,7 @@ async function renderContents() {
       forceOpen: matched.length > 0,
     });
   }
+  nounCount.dock("library-contents", shown.length + shownDocs.length, docs.length ? "item" : "note", undefined, active.length + docs.length);
   if (!shown.length && !shownDocs.length) {
     if (noMatch) {
       nounCount.noMatch(noMatch, `Nothing in the index matches “${needle}”`, "contents-filter");
@@ -204,7 +205,6 @@ async function renderContents() {
   for (const group of plan) contentsBuildSection(outline, { ...group, few });
   renderContents.pack(outline);
 
-  nounCount.dock("library-contents", shown.length + shownDocs.length, docs.length ? "item" : "note", undefined, active.length + docs.length);
   //: One door into the tab order: the first item. Roving from there.
   outline.querySelector('[role="treeitem"]')?.setAttribute("tabindex", "0");
 }

@@ -100,3 +100,9 @@ def test_the_title_counts_what_is_listed_and_a_mark_says_what_it_is():
     assert 'nounCount.dock("library-contents"' in more and "contents-summary" not in more
     rows = frontend_text("library-contents.js")
     assert 'says: "Has a checklist"' in rows and 'says: "Has a link"' in rows
+
+
+def test_the_title_counts_a_search_that_finds_nothing_too():
+    """"Nothing in the index matches" stood under "32 items": the title was written after the early return."""
+    more = frontend_text("library-contents-more.js")
+    assert more.index('nounCount.dock("library-contents"') < more.index("Nothing in the index matches")

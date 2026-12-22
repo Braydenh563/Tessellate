@@ -12,6 +12,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Library, Bookmarks, Contacts and Files: Tab no longer changes the page beside the list as it passes; the right arrow goes into the page and the left one back to its row.
 - Library, Contacts: every row is a name over one line, at one height. Bookmarks: a page with no kept text leads with its details, and a row's facts are no longer cut.
 - Library, Contents: the title says how many items are listed, and on a phone titles and facts are whole.
+- Library, Bookmarks: leaving Move to folder without saving keeps the bookmark in its folder; it used to take it out.
+- Library, Bookmarks: Escape on a new folder's name unmakes the folder, and an empty folder says it is empty.
+- Library, Bookmarks: on a phone a tap on the line under a name opens the bookmark's page, not the website.
+- Library, Contacts: a phone number is found with or without its spaces.
+- Library, Contents: the title counts a search that finds nothing.
+- Library, Images: on a phone a picture says where it is used and what it shows.
+- Documents: cancelling the question about a pasted picture no longer adds the picture.
 - Library: when a page is empty its one button is the filled one.
 - Library, Images and Files: a board that uses a picture is named by its title, and a place that uses it twice is counted once.
 - Library, Bookmarks: the chosen bookmark's page is beside the list, or opens from its row in a narrow window and on a phone: what the page says, its folder, tags and note, when it was saved and last opened, and the notes and chats that name it. Edit is on it too.

@@ -320,3 +320,17 @@ def test_purging_a_note_drops_its_links(client, session):
     session.expire_all()
     assert session.query(ContactNote).count() == 0
     assert session.query(Contact).count() == 1
+
+
+def test_a_number_is_found_however_it_is_spaced(client):
+    """0499888777 found nobody when the contact held "0499 888 777"; words and short numbers match as they are typed."""
+    _make(client, name="Spaced", details=[{"kind": "phone", "value": "(0499) 888-777"}, {"kind": "phone", "value": "12"}])
+    _make(client, name="Solid", details=[{"kind": "phone", "value": "+61411222333"}])
+
+    def found(q):
+        return [c["name"] for c in client.get("/contacts", params={"q": q}).json()["contacts"]]
+
+    assert found("0499888777") == found("0499 888") == ["Spaced"]
+    assert found("+61 411 222 333") == ["Solid"]
+    assert found("77712") == [], "two numbers are not read as one"
+    assert found("spaced 0499888777") == []

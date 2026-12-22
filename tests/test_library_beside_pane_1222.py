@@ -92,3 +92,17 @@ def test_neighbouring_pictures_share_their_lines():
     """Text ended at 370 on five cards and 393 on the sixth: the name, the facts and the description are rows of the gallery."""
     rule = CSS.split(".library-image-tile:has(> .library-image-frame) {", 1)[1].split("}", 1)[0]
     assert "grid-template-rows: subgrid;" in rule and "grid-row: span 4;" in rule
+
+
+def test_leaving_move_to_folder_leaves_the_folder():
+    """Cancel, Escape and the backdrop each saved an empty folder name: the bookmark left its folder with no word said."""
+    dialog = frontend_text("dialogs.js").split("function promptDialog(", 1)[1]
+    assert 'leave = ""' in dialog and "() => close(leave)" in dialog
+    move = frontend_text("library-links.js").split("async function moveToFolder(", 1)[1].split("\n  }\n", 1)[0]
+    assert "{ leave: was }" in move and move.index("value === was") < move.index("apiJson(")
+
+
+def test_escape_unmakes_a_folder_just_made():
+    links = frontend_text("library-links.js")
+    assert "if (!keep && undo) return undo();" in links
+    assert "filter((folder) => folder !== name)" in links.split("async function newFolder(", 1)[1]

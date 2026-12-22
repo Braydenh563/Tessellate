@@ -18549,12 +18549,8 @@ button.library-image-text:is(:hover, :focus-visible) {
   font-size: var(--text-sm);
 }
 
-/* Two columns on a phone: the name and its line, and the description in the viewer. */
+/* Half a phone holds half a name and half its facts: each takes the lines it needs, and what it shows takes two. */
 @media (max-width: 599.98px) {
-  .library-image-frame ~ .library-image-fields > .library-image-describe:not(:has(textarea)) {
-    display: none;
-  }
-  /* Half a phone holds half a name: it takes two lines, and the line under it only the date. */
   .library-image-frame ~ figcaption:not(:has(input)) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -18562,8 +18558,10 @@ button.library-image-text:is(:hover, :focus-visible) {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .library-image-meta > :not(:first-child) {
-    display: none;
+  .library-image-frame ~ .library-image-meta {
+    flex-wrap: wrap;
+    align-self: start;
+    row-gap: 0;
   }
 }
 
@@ -18752,12 +18750,16 @@ button.library-image-text:is(:hover, :focus-visible) {
   }
 }
 
-/* A finger's height round a bookmark's name, over the facts under it, which are not controls. */
+/* A finger's height round a bookmark's name, under the facts: a tap on those is the row's, which opens its page. */
 @media (pointer: coarse) {
   .bookmark-main > .bookmark-title {
     position: relative;
     margin-block: calc((1.4em - var(--target-min)) / 2);
     padding-block: calc((var(--target-min) - 1.4em) / 2);
+  }
+  .bookmark-main > .bookmark-meta {
+    position: relative;
+    z-index: 2;
   }
 
   .contents-heading {
@@ -18821,15 +18823,17 @@ button.library-image-text:is(:hover, :focus-visible) {
   }
 }
 
-/* A bookmark's facts read as one run and take a second line before any is lost. */
+/* A bookmark's facts take a second line whole before any is cut; only one longer than a line (a long note) is. */
 .bookmark-main > .bookmark-meta {
   display: block;
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .bookmark-main > .bookmark-meta > * {
-  display: inline;
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: nowrap;
+  vertical-align: bottom;
   margin-inline-end: var(--space-2);
 }
 
@@ -19019,11 +19023,18 @@ button.library-image-text:is(:hover, :focus-visible) {
 }
 .library-offer-words {
   display: grid;
-  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 0;
   justify-items: start;
   min-width: 0;
 }
+/* The words give way, never the two answers. */
+.library-offer > button {
+  flex: none;
+  white-space: nowrap;
+}
 .library-offer-words > * {
+  display: block;
   max-inline-size: 100%;
   overflow: hidden;
   white-space: nowrap;

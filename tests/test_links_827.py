@@ -98,6 +98,6 @@ def test_the_guide_topic_says_what_was_built():
     from tests._help_text import help_more_text
 
     text = help_more_text()
-    for phrase in ("Icon and colour", "Show page text", "Cards", "Duplicates", "double-click or F2 renames", "nest it, one level", "Read later"):
+    for phrase in ("Icon and colour", "A link's page is beside the list", "Cards", "Duplicates", "double-click or F2 renames", "nest it, one level", "Read later"):
         assert phrase in text, phrase
     assert "Add bookmark" in HTML and "Duplicates appears" in HTML

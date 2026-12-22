@@ -193,10 +193,9 @@
 
   async function moveToFolder(bookmark) {
     const was = bookmark.group_name || "";
-    const value = await promptDialog("Folder (e.g. Work/Reading: blank takes it out of its folder)", was);
-    //: An emptied field is a real answer ("out of its folder"); promptDialog says "" for Cancel too, and the two cannot
-    //: be told apart, so the more useful of them is kept.
-    if (value === "" && was === "") return;
+    const value = await promptDialog("Folder (e.g. Work/Reading: blank takes it out of its folder)", was, { leave: was });
+    //: An emptied field is a real answer ("out of its folder"), so Cancel answers the folder it has, not "".
+    if (value === was) return;
     await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ group_name: value }) });
     pushBookmarksPutUndo("Moved a bookmark to another folder", [{ id: bookmark.id, before: { group_name: was }, after: { group_name: value } }]);
     renderBookmarks();
@@ -479,8 +478,8 @@
     });
   }
 
-  //: The chip becomes a field: Enter keeps the name, Escape and a click away leave it as it was.
-  function renameInPlace(chip, folder) {
+  //: The chip becomes a field: Enter and a click away keep the name, Escape leaves it as it was (`undo`: a folder just made goes).
+  function renameInPlace(chip, folder, undo = null) {
     if (chip.querySelector("input")) return;
     const input = document.createElement("input");
     input.type = "text";
@@ -497,6 +496,7 @@
         const parent = parentOf(folder);
         if (await moveFolder(folder, parent ? `${parent}/${name}` : name)) return;
       }
+      if (!keep && undo) return undo();
       renderBookmarkGroupChips();
     };
     input.addEventListener("keydown", (event) => {
@@ -512,16 +512,25 @@
 
   //: New folder: made at once as an empty folder and opened for its name, so naming it is typing, not a dialog.
   async function newFolder(parent = "") {
+    const from = bookmarkScope.group;
     const taken = new Set(folders(allBookmarkGroups()));
     let name = parent ? `${parent}/New folder` : "New folder";
     for (let n = 2; taken.has(name); n++) name = `${parent ? `${parent}/` : ""}New folder ${n}`;
+    const look = async (folder) => {
+      bookmarkScope.group = folder;
+      const groupInput = $("bookmark-group-input");
+      if (groupInput) groupInput.value = folder || "";
+      await renderBookmarks();
+    };
     setEmptyBookmarkGroups([...emptyBookmarkGroups(), name]);
-    bookmarkScope.group = name;
-    const groupInput = $("bookmark-group-input");
-    if (groupInput) groupInput.value = name;
-    await renderBookmarks();
+    await look(name);
     const chip = [...document.querySelectorAll("#bookmark-group-chips [data-folder]")].find((el) => el.dataset.folder === name);
-    if (chip) renameInPlace(chip, name);
+    if (chip) {
+      renameInPlace(chip, name, () => {
+        setEmptyBookmarkGroups(emptyBookmarkGroups().filter((folder) => folder !== name));
+        return look(from);
+      });
+    }
   }
 
   function chooseFolderLook(folder) {
