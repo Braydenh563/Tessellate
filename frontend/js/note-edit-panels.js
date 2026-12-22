@@ -418,7 +418,7 @@
       smallButton(
         "Save changes",
         "Save your corrections",
-        renderEditForm.once(async () => {
+        renderEditForm.once(async (known) => {
           commitTag();
           const category = await resolveCategoryChoice(categorySelect);
           if (category === undefined) return; // user cancelled the prompt
@@ -476,12 +476,8 @@
           const mine = appState.get("note") === entry.id;
           const more = mine && JSON.stringify(fields()) !== sent;
           if (more) Object.assign(entry, answer);
-          else if (mine) {
-            setEditingNote(null);
-            noteFormDirty = false;
-            noteFormDraft = null;
-            forgetNoteEditLocally();
-          }
+          else if (mine) renderEditForm.saved(entry.id, answer);
+          known();
           toast("Note saved.");
           pushEntryPutUndo(entry.id, "Edited a note", before, after);
           offerWikiRename(entry.id, answer);
@@ -621,13 +617,26 @@ ${textarea.value}`));
     renderNoteBookmarksWhileEditing(li, entry);
   }
   //: One run at a time: a second Ctrl+Enter while the save is away sent the note again.
+  //: `saving`: settled once it is known what became of the words (`noteFormMayClose` waits for it, not for the redraw).
   renderEditForm.once = (run) => {
     let busy = false;
     return async () => {
       if (busy) return;
       busy = true;
-      await Promise.resolve(run()).finally(() => (busy = false));
+      let known;
+      renderEditForm.saving = new Promise((done) => (known = done));
+      await Promise.resolve(run(known)).finally(() => {
+        busy = false;
+        known();
+      });
     };
+  };
+  //: **A saved form goes as its answer comes.** It stayed until the list had been read again (197 ms at 5,000 notes)
+  //: and took words nobody kept.
+  renderEditForm.saved = (id, answer) => {
+    const row = allEntries.find((e) => e.id === id);
+    if (row && typeof answer?.content === "string") Object.assign(row, { content_truncated: false }, answer);
+    return closeNoteForm();
   };
   //: The category select of the edit form, filled and set from the draft; split from `renderEditForm`.
   //: **The form opens on the note as it is now.** The list hears of a write by another part of the app, another window or
@@ -689,12 +698,8 @@ ${textarea.value}`));
   async function holdNoteEdit(id, body) {
     await ensureModule("quickNote");
     if (!noteEditOutboxAdd(id, body)) return false;
-    setEditingNote(null);
-    noteFormDirty = false;
-    noteFormDraft = null;
-    forgetNoteEditLocally();
     toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
-    await renderEntries();
+    await closeNoteForm();
     focusNoteRow(id);
     return true;
   }
@@ -710,7 +715,13 @@ ${textarea.value}`));
     noteFormDirty = false;
     noteFormDraft = null;
     forgetNoteEditLocally();
-    if (!swapNoteRows(back)) await renderEntries();
+    if (!swapNoteRows(back)) {
+      //: Until the whole list is redrawn the old form is still on screen: it takes no more words, as nothing keeps them.
+      const row = noteRowFor(back);
+      if (row) row.inert = true;
+      await renderEntries();
+      if (row) row.inert = false;
+    }
     if (back != null && wasInside) focusNoteRow(back);
   }
 

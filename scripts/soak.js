@@ -130,7 +130,10 @@ class Week {
     this.acts += 1;
     trace(name);
     try { await work(); } catch (error) {
-      this.note(`could not ${name}: ${String(error.message || error).split("\n")[0].slice(0, 260)}`);
+      // The last line of Playwright's own log says what was in the way ("<div …> intercepts pointer events").
+      const said = String(error.message || error).split("\n").map((l) => l.trim()).filter(Boolean);
+      const why = said.findLast((l) => /intercepts|not (stable|visible|enabled|attached)|detached/.test(l)) || "";
+      this.note(`could not ${name}: ${said[0].slice(0, 260)} ${why.slice(0, 300)}`.trim());
       if (process.env.KEEP) await this.page.screenshot({ path: path.join(folder, `${this.acts}.png`) }).catch(() => {});
       await this.page.keyboard.press("Escape").catch(() => {});
     }

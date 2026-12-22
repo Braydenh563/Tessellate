@@ -319,6 +319,23 @@ noteWindow.reused = (entry, depth, build) => {
   return li;
 };
 
+//: **Words being typed keep their form through a redraw**: a new one took the caret a moment late, and a key pressed in
+//: between was lost (one letter in 36 redraws at 20 ms a key). Only on the text it was opened on: a note changed
+//: since is drawn afresh.
+noteWindow.typing = (held, box, id) => {
+  if (!noteFormDirty || noteFormDraft?.id !== id || noteFormDraft.base !== allEntries.find((e) => e.id === id)?.content_hash) return null;
+  const { selectionStart, selectionEnd } = box;
+  const tops = [held, held.closest(".cm-scroller")].filter(Boolean).map((el) => [el, el.scrollTop]);
+  return {
+    li: held.closest("li"),
+    back() {
+      held.focus({ preventScroll: true });
+      if (held === box) box.setSelectionRange(selectionStart, selectionEnd);
+      for (const [el, top] of tops) el.scrollTop = top;
+    },
+  };
+};
+
 //: `appendOnly` (a page arriving into a long list) draws nothing unless the rows can be added.
 function noteListScope() {
   if (draftsOnly) return "Drafts";
@@ -377,19 +394,21 @@ function renderEntries(appendOnly = false) {
   //: field and the buttons are put back by `restoreNoteControl`, and a late re-focus of the tag field
   //: reopened its list (notes.spec.js:132).
   const held = document.activeElement;
+  let typing = null;
   const editing = appState.get("note"); // the note slice replaced the `editingId` global (store.js)
   if (!grown && editing !== null && held?.closest?.(`#entry-list > li[data-id="${editing}"]`)
       && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
-    focusBodyAfterRender = editing;
-    //: And where it was: the new box's caret is at its end, so a redraw moved the typing there.
     const box = held.closest("li").querySelector(".note-edit-box");
     const { selectionStart, selectionEnd } = box;
+    typing = noteWindow.typing(held, box, editing);
+    if (!typing) focusBodyAfterRender = editing;
+    //: And where it was: the new box's caret is at its end, so a redraw moved the typing there.
     renderEditForm.caret = (id, to) => id === editing && to.setSelectionRange(selectionStart, selectionEnd);
   }
   //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its callers: a page of a
   //: full read painted while the person was typing a tag, after the read had looked for the focus (L-general-746).
   //: `Number`: with no form open both were null, and nothing was ever put back (Ctrl+A in Select left the page focused).
-  const carried = !grown && focusBodyAfterRender !== Number(editing) ? heldNoteControl() : null;
+  const carried = !grown && !typing && focusBodyAfterRender !== Number(editing) ? heldNoteControl() : null;
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
@@ -449,7 +468,7 @@ function renderEntries(appendOnly = false) {
     list,
     ordered,
     ([entry, depth]) => {
-      const li = noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list }));
+      const li = typing && entry.id === editing ? typing.li : noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list }));
       if (depth > 0) {
         li.classList.add("thread-child");
         li.style.marginLeft = `${Math.min(depth, 4) * 1.4}rem`;
@@ -472,7 +491,9 @@ function renderEntries(appendOnly = false) {
       settled: () => ensureCardCounts(list, _entriesLoadGeneration),
     }
   );
-  restoreNoteControl(carried);
+  if (typing?.li.isConnected) typing.back();
+  else restoreNoteControl(carried);
+  typing = null; // a row built later, on scroll or once the form is closed, is a new one
 }
 
 // --- note-list keyboard navigation (ROADMAP Tier 3 §30a / BACKLOG §16) ------------

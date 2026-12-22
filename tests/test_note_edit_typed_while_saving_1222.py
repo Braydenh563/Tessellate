@@ -25,17 +25,22 @@ const box = (value) => ({ value, dataset: {} });
 const titleInput = box(""), textarea = box("Body"), tagsInput = box("a"), categorySelect = box("Home");
 const entry = { id: 1, content: "Body", tags: ["a"], category: "Home", content_hash: "h1" }, parts = { block: "" };
 let editing = 1, noteFormDirty = true, noteFormDraft = { mine: 1 }, kept = 1, answer = [], conflict = null;
+let refreshing = null, asked = 0;
+const confirmDialog = async () => { asked += 1; return true; };
 const puts = [], undo = [], drawn = [], focused = [];
 const appState = { get: () => editing }, setEditingNote = (id) => { editing = id; };
 const commitTag = () => {}, resolveCategoryChoice = async () => categorySelect.value, stripFrontmatter = (t) => t, withTitle = (t) => t;
 const fillCategoryOptions = (select, name) => { select.value = name; }, drawCategoryChip = () => {};
-const toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => {}, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
+const toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => refreshing, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
 const pushEntryPutUndo = (...args) => undo.push(args), forgetNoteEditLocally = () => { kept = 0; }, drawTagChips = () => drawn.push(tagsInput.value);
 const isEditConflict = (error) => Boolean(error.detail), editConflictPrompt = async () => "theirs", holdNoteEdit = async () => false;
 const noteFormParts = (content) => ({ block: "", title: "", body: content });
 const api = (path, { body }) => { puts.push(JSON.parse(body)); return new Promise((ok, no) => answer.push({ ok, no })); };
 const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 function renderEditForm() {}
+const allEntries = [{ id: 1, content: "Body" }], gone = [], list = { swaps: true, redraw: null };
+const swapNoteRows = (id) => list.swaps && Boolean(gone.push(id)), row = { inert: false }, noteRowFor = () => row;
+const renderEntries = () => new Promise((done) => { list.redraw = done; }), document = { activeElement: null };
 """
 
 
@@ -47,7 +52,12 @@ def _node(script: str):
     helpers = source[fields : source.index("\n", fields)] if fields else ""
     take = source.index("    const takeText = (current) => {")
     helpers += "\n" + source[take : source.index("\n    };\n", take) + 8]
-    for name in ("once", "pickCategory"):
+    close = source.index("  async function closeNoteForm() {")
+    helpers += "\n" + source[close : source.index("\n  }\n", close) + 5]
+    listed = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    may = listed.index("async function noteFormMayClose() {")
+    helpers += "\n" + listed[may : listed.index("\n}\n", may) + 3].replace("window.renderEditForm", "renderEditForm")
+    for name in ("once", "saved", "pickCategory"):
         head = source.find(f"  renderEditForm.{name} = ")
         if head >= 0:
             helpers += "\n" + source[head : source.index("\n  };\n", head) + 6]
@@ -97,3 +107,35 @@ def test_take_theirs_leaves_nothing_of_mine_behind():
 """
     )
     assert got == ["Theirs", None, 0, "a, b", ["a, b"], 1, "Work"]
+
+
+def test_a_saved_form_goes_as_its_answer_comes():
+    """It stayed until the list was read again, 197 ms at 5,000 notes, and took words nobody kept.
+
+    Runs the page's own code in node with stubs: no browser runs in this suite."""
+    got = _node(
+        f"""
+  let read; refreshing = new Promise((done) => {{ read = done; }});
+  textarea.value = textarea.sent = "Body one"; const saving = save(); await settle(); answer[0].ok({SAVED}); await settle();
+  const atOnce = [gone.length, editing, allEntries[0].content]; read(); await saving;
+  list.swaps = false; editing = 1; textarea.value = textarea.sent = "Body two"; const again = save(); await settle(); answer[1].ok({SAVED}); await settle();
+  const held = row.inert; list.redraw(); await again; await settle();
+  console.log(JSON.stringify([atOnce, held, row.inert]));
+"""
+    )
+    assert got == [[1, None, "Body one"], True, False]
+
+
+def test_a_save_on_its_way_answers_before_the_question():
+    """Another note opened right after Ctrl+S asked "Discard your changes?" about words being saved, 12 times in 12."""
+    got = _node(
+        f"""
+  textarea.value = textarea.sent = "Body one"; const saving = save(); await settle();
+  let may = null; noteFormMayClose().then((yes) => {{ may = yes; }}); await settle(); const early = [may, asked];
+  answer[0].ok({SAVED}); await saving; await settle(); const saved = [may, asked];
+  editing = 1; noteFormDirty = true; textarea.value = "Body two"; const failing = save().catch(() => {{}}); await settle();
+  noteFormMayClose(); answer[1].no(new Error("no")); await failing; await settle();
+  console.log(JSON.stringify([early, saved, asked]));
+"""
+    )
+    assert got == [[None, 0], [True, 0], 1]

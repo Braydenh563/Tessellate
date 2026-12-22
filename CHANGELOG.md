@@ -3,6 +3,13 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
+- Notes: a saved note's form closes as the answer comes: it stayed a moment longer on a large notebook and took words nobody kept.
+- Notes: another note opened right after Ctrl+S no longer asks "Discard your changes?" about words being saved.
+- Notes: a letter typed while the list redraws under an open note is no longer lost.
 - Notes: words kept from before the app closed no longer replace a newer version of the note (written on your phone, say) unasked: saving them asks which to keep.
 - Notes: a note edited just after it was changed in Tasks, by the assistant or on another device opens on its newest text; for up to 15 seconds it opened on the old text, and saving asked about another window.
 - Undo: Ctrl+Z pressed while the list is still redrawing takes back what was just done (a note put in the bin, a tag or category change); it took back the step before.
@@ -27,10 +34,6 @@ project follows a "waves and phases" development history (see the milestones
 - Backups: the daily backup also runs while the app stays open, and before the bin is cleared.
 - Backups: a notice says when the last good backup is over three days old because the daily one keeps failing.
 - Backups: after a clock that ran ahead is put right, a new backup is kept and the daily one still runs (the new one was deleted as it was made).
-below). Versioning is `0.x` while the app stabilises.
-
-## [Unreleased]
-
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.

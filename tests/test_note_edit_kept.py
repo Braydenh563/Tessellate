@@ -33,7 +33,9 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
     keep = keep[: keep.index("\n  };")]
     assert "keepNoteEditLocally(noteFormDraft)" in keep
     save = source[source.index('toast("Note saved.");') - 300 : source.index('toast("Note saved.");')]
-    assert "forgetNoteEditLocally()" in save
+    #: Save closes through the one way out (`renderEditForm.saved`, `closeNoteForm`), which forgets it.
+    assert "renderEditForm.saved(entry.id, answer)" in save
+    assert "return closeNoteForm();" in _function(source, "renderEditForm.saved = (id, answer) => {")
     assert "forgetNoteEditLocally()" in _function(source, "function closeNoteForm() {")
     # Opening another note's form drops the other note's kept edit.
     opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")

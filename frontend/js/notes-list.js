@@ -60,7 +60,8 @@ let noteFormDraft = null;
 //: is fine to leave (nothing changed, or the person agreed).
 async function noteFormMayClose() {
   if (appState.get("note") === null || !noteFormDirty) return true;
-  return confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard" });
+  await window.renderEditForm?.saving; // a save on its way answers first
+  return !noteFormDirty || confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard" });
 }
 
 //: **One focus contract after an act** (audit 1031 N11): when an act leaves
