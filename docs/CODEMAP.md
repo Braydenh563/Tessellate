@@ -25691,20 +25691,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_gap` | src/tessellate/ai/kept_numbers_words.py:209 |
-| `_is_change` | src/tessellate/ai/kept_numbers_words.py:130 |
-| `_near` | src/tessellate/ai/kept_numbers_words.py:146 |
-| `_of_two` | src/tessellate/ai/kept_numbers_words.py:114 |
-| `_one_kind` | src/tessellate/ai/kept_numbers_words.py:156 |
-| `_plain` | src/tessellate/ai/kept_numbers_words.py:152 |
-| `_settled` | src/tessellate/ai/kept_numbers_words.py:107 |
-| `_two_things` | src/tessellate/ai/kept_numbers_words.py:134 |
-| `day_named` | src/tessellate/ai/kept_numbers_words.py:221 |
-| `days_back` | src/tessellate/ai/kept_numbers_words.py:193 |
-| `figures_only` | src/tessellate/ai/kept_numbers_words.py:81 |
-| `no_name` | src/tessellate/ai/kept_numbers_words.py:164 |
-| `no_value` | src/tessellate/ai/kept_numbers_words.py:174 |
-| `one_value` | src/tessellate/ai/kept_numbers_words.py:91 |
+| `_gap` | src/tessellate/ai/kept_numbers_words.py:210 |
+| `_is_change` | src/tessellate/ai/kept_numbers_words.py:131 |
+| `_near` | src/tessellate/ai/kept_numbers_words.py:147 |
+| `_of_two` | src/tessellate/ai/kept_numbers_words.py:115 |
+| `_one_kind` | src/tessellate/ai/kept_numbers_words.py:157 |
+| `_plain` | src/tessellate/ai/kept_numbers_words.py:153 |
+| `_settled` | src/tessellate/ai/kept_numbers_words.py:108 |
+| `_two_things` | src/tessellate/ai/kept_numbers_words.py:135 |
+| `day_named` | src/tessellate/ai/kept_numbers_words.py:222 |
+| `days_back` | src/tessellate/ai/kept_numbers_words.py:194 |
+| `figures_only` | src/tessellate/ai/kept_numbers_words.py:82 |
+| `no_name` | src/tessellate/ai/kept_numbers_words.py:165 |
+| `no_value` | src/tessellate/ai/kept_numbers_words.py:175 |
+| `one_value` | src/tessellate/ai/kept_numbers_words.py:92 |
 
 ### src/tessellate/ai/kind_find.py (10)
 
@@ -27345,125 +27345,122 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `with_article` | src/tessellate/ai/realise.py:347 |
 | `wording` | src/tessellate/ai/realise.py:525 |
 
-### src/tessellate/ai/recognise.py (117)
+### src/tessellate/ai/recognise.py (114)
 
 | Name | File:line |
 |---|---|
-| `Measure` | src/tessellate/ai/recognise.py:1946 |
+| `Measure` | src/tessellate/ai/recognise.py:1909 |
 | `Span` | src/tessellate/ai/recognise.py:831 |
-| `_adverb_rule` | src/tessellate/ai/recognise.py:1424 |
-| `_alert_cands` | src/tessellate/ai/recognise.py:1480 |
-| `_anchored_cands` | src/tessellate/ai/recognise.py:1653 |
+| `_adverb_rule` | src/tessellate/ai/recognise.py:1401 |
+| `_alert_cands` | src/tessellate/ai/recognise.py:1457 |
+| `_anchored_cands` | src/tessellate/ai/recognise.py:1630 |
 | `_bare_hour` | src/tessellate/ai/recognise.py:1051 |
-| `_base_cand` | src/tessellate/ai/recognise.py:1264 |
+| `_base_cand` | src/tessellate/ai/recognise.py:1241 |
 | `_clock` | src/tessellate/ai/recognise.py:462 |
-| `_clock_after` | src/tessellate/ai/recognise.py:1377 |
-| `_clock_cands` | src/tessellate/ai/recognise.py:1341 |
+| `_clock_after` | src/tessellate/ai/recognise.py:1354 |
+| `_clock_cands` | src/tessellate/ai/recognise.py:1318 |
 | `_clock_hm` | src/tessellate/ai/recognise.py:711 |
-| `_clock_leading` | src/tessellate/ai/recognise.py:1250 |
+| `_clock_leading` | src/tessellate/ai/recognise.py:1227 |
 | `_clock_match` | src/tessellate/ai/recognise.py:1033 |
-| `_clock_trailing` | src/tessellate/ai/recognise.py:1240 |
-| `_clock_value` | src/tessellate/ai/recognise.py:1325 |
+| `_clock_trailing` | src/tessellate/ai/recognise.py:1217 |
+| `_clock_value` | src/tessellate/ai/recognise.py:1302 |
 | `_clock_words` | src/tessellate/ai/recognise.py:877 |
-| `_contact_cands` | src/tessellate/ai/recognise.py:1608 |
-| `_count_cands` | src/tessellate/ai/recognise.py:1536 |
-| `_date_cands` | src/tessellate/ai/recognise.py:1283 |
-| `_date_range_cands` | src/tessellate/ai/recognise.py:1701 |
-| `_dated_class_cands` | src/tessellate/ai/recognise.py:1798 |
+| `_contact_cands` | src/tessellate/ai/recognise.py:1585 |
+| `_count_cands` | src/tessellate/ai/recognise.py:1513 |
+| `_date_cands` | src/tessellate/ai/recognise.py:1260 |
+| `_date_range_cands` | src/tessellate/ai/recognise.py:1678 |
+| `_dated_class_cands` | src/tessellate/ai/recognise.py:1775 |
 | `_day` | src/tessellate/ai/recognise.py:423 |
 | `_day_words` | src/tessellate/ai/recognise.py:873 |
 | `_digit_clock` | src/tessellate/ai/recognise.py:487 |
-| `_duration_cand` | src/tessellate/ai/recognise.py:1528 |
-| `_duration_cands` | src/tessellate/ai/recognise.py:1502 |
+| `_duration_cand` | src/tessellate/ai/recognise.py:1505 |
+| `_duration_cands` | src/tessellate/ai/recognise.py:1479 |
 | `_duration_words` | src/tessellate/ai/recognise.py:885 |
 | `_early_clock` | src/tessellate/ai/recognise.py:694 |
 | `_end_of_day` | src/tessellate/ai/recognise.py:480 |
-| `_ends_of` | src/tessellate/ai/recognise.py:1672 |
-| `_every_rule` | src/tessellate/ai/recognise.py:1409 |
-| `_figure` | src/tessellate/ai/recognise.py:1523 |
+| `_ends_of` | src/tessellate/ai/recognise.py:1649 |
+| `_every_rule` | src/tessellate/ai/recognise.py:1386 |
+| `_figure` | src/tessellate/ai/recognise.py:1500 |
 | `_first_day` | src/tessellate/ai/recognise.py:624 |
-| `_first_end` | src/tessellate/ai/recognise.py:1693 |
+| `_first_end` | src/tessellate/ai/recognise.py:1670 |
 | `_first_reading` | src/tessellate/ai/recognise.py:684 |
 | `_hour24` | src/tessellate/ai/recognise.py:565 |
 | `_hour_from` | src/tessellate/ai/recognise.py:1027 |
 | `_in_hours_minutes` | src/tessellate/ai/recognise.py:227 |
-| `_is_class_phrase` | src/tessellate/ai/recognise.py:1785 |
+| `_is_class_phrase` | src/tessellate/ai/recognise.py:1762 |
 | `_iso` | src/tessellate/ai/recognise.py:413 |
 | `_jsonable` | src/tessellate/ai/recognise.py:849 |
 | `_lower` | src/tessellate/ai/recognise.py:868 |
-| `_measure_cands` | src/tessellate/ai/recognise.py:1571 |
+| `_measure_cands` | src/tessellate/ai/recognise.py:1548 |
 | `_midnight` | src/tessellate/ai/recognise.py:758 |
 | `_money_names` | src/tessellate/ai/recognise.py:927 |
-| `_month_range_cands` | src/tessellate/ai/recognise.py:1725 |
-| `_name_cands` | src/tessellate/ai/recognise.py:1625 |
-| `_named_unit_rule` | src/tessellate/ai/recognise.py:1396 |
+| `_month_range_cands` | src/tessellate/ai/recognise.py:1702 |
+| `_name_cands` | src/tessellate/ai/recognise.py:1602 |
+| `_named_unit_rule` | src/tessellate/ai/recognise.py:1373 |
 | `_nearest_year` | src/tessellate/ai/recognise.py:366 |
-| `_nth_weekday_cands` | src/tessellate/ai/recognise.py:1467 |
+| `_nth_weekday_cands` | src/tessellate/ai/recognise.py:1444 |
 | `_num_words` | src/tessellate/ai/recognise.py:881 |
-| `_number_cands` | src/tessellate/ai/recognise.py:1646 |
+| `_number_cands` | src/tessellate/ai/recognise.py:1623 |
 | `_numeric_dates` | src/tessellate/ai/recognise.py:1088 |
 | `_numeric_readings` | src/tessellate/ai/recognise.py:1070 |
 | `_offset_from` | src/tessellate/ai/recognise.py:582 |
-| `_one_phrase` | src/tessellate/ai/recognise.py:1176 |
+| `_one_phrase` | src/tessellate/ai/recognise.py:1153 |
 | `_part_alone` | src/tessellate/ai/recognise.py:769 |
-| `_pattern_cands` | src/tessellate/ai/recognise.py:1218 |
-| `_phone_cands` | src/tessellate/ai/recognise.py:1594 |
-| `_phrase_cands` | src/tessellate/ai/recognise.py:1205 |
-| `_plural_day_rule` | src/tessellate/ai/recognise.py:1432 |
-| `_quantity_cands` | src/tessellate/ai/recognise.py:1552 |
-| `_range_start` | src/tessellate/ai/recognise.py:1682 |
-| `_read_as` | src/tessellate/ai/recognise.py:1738 |
+| `_pattern_cands` | src/tessellate/ai/recognise.py:1195 |
+| `_phone_cands` | src/tessellate/ai/recognise.py:1571 |
+| `_phrase_cands` | src/tessellate/ai/recognise.py:1182 |
+| `_plural_day_rule` | src/tessellate/ai/recognise.py:1409 |
+| `_quantity_cands` | src/tessellate/ai/recognise.py:1529 |
+| `_range_start` | src/tessellate/ai/recognise.py:1659 |
+| `_read_as` | src/tessellate/ai/recognise.py:1715 |
 | `_reads_month_first` | src/tessellate/ai/recognise.py:1062 |
-| `_recognise` | src/tessellate/ai/recognise.py:1859 |
-| `_recurrence_cands` | src/tessellate/ai/recognise.py:1441 |
-| `_relative_cands` | src/tessellate/ai/recognise.py:1366 |
+| `_recognise` | src/tessellate/ai/recognise.py:1836 |
+| `_recurrence_cands` | src/tessellate/ai/recognise.py:1418 |
+| `_relative_cands` | src/tessellate/ai/recognise.py:1343 |
 | `_resolve_day` | src/tessellate/ai/recognise.py:659 |
 | `_resolve_shortcut` | src/tessellate/ai/recognise.py:637 |
 | `_rx` | src/tessellate/ai/recognise.py:915 |
-| `_settle_overlaps` | src/tessellate/ai/recognise.py:1842 |
+| `_settle_overlaps` | src/tessellate/ai/recognise.py:1819 |
 | `_settled` | src/tessellate/ai/recognise.py:718 |
-| `_spoken_cands` | src/tessellate/ai/recognise.py:1292 |
+| `_spoken_cands` | src/tessellate/ai/recognise.py:1269 |
 | `_spoken_clock` | src/tessellate/ai/recognise.py:513 |
 | `_still_tonight` | src/tessellate/ai/recognise.py:775 |
-| `_sum` | src/tessellate/ai/recognise.py:1936 |
-| `_time_cands` | src/tessellate/ai/recognise.py:1362 |
-| `_time_range_cands` | src/tessellate/ai/recognise.py:1351 |
+| `_time_cands` | src/tessellate/ai/recognise.py:1339 |
+| `_time_range_cands` | src/tessellate/ai/recognise.py:1328 |
 | `_unit_names` | src/tessellate/ai/recognise.py:923 |
 | `_weeks_on_cands` | src/tessellate/ai/recognise.py:614 |
 | `_weeks_on_day` | src/tessellate/ai/recognise.py:598 |
 | `_with_clock` | src/tessellate/ai/recognise.py:748 |
-| `_with_part_said` | src/tessellate/ai/recognise.py:1303 |
-| `_without_edge` | src/tessellate/ai/recognise.py:1167 |
-| `_word_cands` | src/tessellate/ai/recognise.py:1312 |
+| `_with_part_said` | src/tessellate/ai/recognise.py:1280 |
+| `_without_edge` | src/tessellate/ai/recognise.py:1144 |
+| `_word_cands` | src/tessellate/ai/recognise.py:1289 |
 | `_word_clock` | src/tessellate/ai/recognise.py:537 |
 | `_word_clock_ok` | src/tessellate/ai/recognise.py:555 |
-| `alert_words` | src/tessellate/ai/recognise.py:1493 |
-| `amount_before` | src/tessellate/ai/recognise.py:1987 |
-| `amount_minutes` | src/tessellate/ai/recognise.py:1992 |
-| `as_of_then` | src/tessellate/ai/recognise.py:1906 |
+| `alert_words` | src/tessellate/ai/recognise.py:1470 |
+| `amount_before` | src/tessellate/ai/recognise.py:1950 |
+| `amount_minutes` | src/tessellate/ai/recognise.py:1955 |
+| `as_of_then` | src/tessellate/ai/recognise.py:1883 |
 | `asks_computed` | src/tessellate/ai/recognise.py:271 |
 | `asks_time` | src/tessellate/ai/recognise.py:283 |
-| `class_window` | src/tessellate/ai/recognise.py:1817 |
+| `class_window` | src/tessellate/ai/recognise.py:1794 |
 | `date_mentions` | src/tessellate/ai/recognise.py:340 |
-| `date_order` | src/tessellate/ai/recognise.py:1111 |
-| `day_of_month` | src/tessellate/ai/recognise.py:1774 |
-| `days_in_figures` | src/tessellate/ai/recognise.py:1116 |
+| `day_of_month` | src/tessellate/ai/recognise.py:1751 |
 | `days_named` | src/tessellate/ai/recognise.py:380 |
 | `iso_figures` | src/tessellate/ai/recognise.py:407 |
 | `leap_year_asked` | src/tessellate/ai/recognise.py:314 |
-| `measures` | src/tessellate/ai/recognise.py:1962 |
-| `names_a_time` | src/tessellate/ai/recognise.py:2003 |
+| `measures` | src/tessellate/ai/recognise.py:1925 |
+| `names_a_time` | src/tessellate/ai/recognise.py:1966 |
 | `neighbour_day` | src/tessellate/ai/recognise.py:303 |
 | `now_scope` | src/tessellate/ai/recognise.py:802 |
 | `part_of_day` | src/tessellate/ai/recognise.py:809 |
-| `recognise` | src/tessellate/ai/recognise.py:1831 |
+| `recognise` | src/tessellate/ai/recognise.py:1808 |
 | `recurring_schedule` | src/tessellate/ai/recognise.py:787 |
 | `relative_delta` | src/tessellate/ai/recognise.py:188 |
 | `relative_months` | src/tessellate/ai/recognise.py:241 |
 | `resolve` | src/tessellate/ai/recognise.py:729 |
-| `says_shape` | src/tessellate/ai/recognise.py:1928 |
-| `spell_asked_days` | src/tessellate/ai/recognise.py:1136 |
-| `spell_numeric_days` | src/tessellate/ai/recognise.py:1144 |
+| `says_shape` | src/tessellate/ai/recognise.py:1901 |
+| `spell_asked_days` | src/tessellate/ai/recognise.py:1113 |
+| `spell_numeric_days` | src/tessellate/ai/recognise.py:1121 |
 | `strip_lead` | src/tessellate/ai/recognise.py:260 |
 | `tense_of` | src/tessellate/ai/recognise.py:900 |
 
@@ -27477,6 +27474,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_weekend` | src/tessellate/ai/recognise_around.py:39 |
 | `only_window_leftover` | src/tessellate/ai/recognise_around.py:77 |
 | `unit_around` | src/tessellate/ai/recognise_around.py:49 |
+
+### src/tessellate/ai/recognise_figure_days.py (2)
+
+| Name | File:line |
+|---|---|
+| `date_order` | src/tessellate/ai/recognise_figure_days.py:16 |
+| `days_in_figures` | src/tessellate/ai/recognise_figure_days.py:21 |
 
 ### src/tessellate/ai/recognise_holidays.py (15)
 
@@ -27571,7 +27575,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stored_repeat` | src/tessellate/ai/recognise_reminders.py:45 |
 | `window_start` | src/tessellate/ai/recognise_reminders.py:220 |
 
-### src/tessellate/ai/recognise_units.py (10)
+### src/tessellate/ai/recognise_units.py (11)
 
 | Name | File:line |
 |---|---|
@@ -27583,6 +27587,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `says_bill` | src/tessellate/ai/recognise_units.py:288 |
 | `stay_length` | src/tessellate/ai/recognise_units.py:308 |
 | `stopwatch_times` | src/tessellate/ai/recognise_units.py:269 |
+| `sum_of` | src/tessellate/ai/recognise_units.py:340 |
 | `timed_distance` | src/tessellate/ai/recognise_units.py:314 |
 | `without_clock_style` | src/tessellate/ai/recognise_units.py:258 |
 
@@ -34916,76 +34921,69 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unwrap_dek` | src/tessellate/core/crypto.py:88 |
 | `wrap_dek` | src/tessellate/core/crypto.py:81 |
 
-### src/tessellate/core/database.py (66)
+### src/tessellate/core/database.py (59)
 
 | Name | File:line |
 |---|---|
-| `AskTurn` | src/tessellate/core/database.py:1311 |
-| `Attachment` | src/tessellate/core/database.py:1226 |
-| `BoardLibrary` | src/tessellate/core/database.py:1775 |
-| `BoardLibraryItem` | src/tessellate/core/database.py:1793 |
-| `BoardLibraryMark` | src/tessellate/core/database.py:1817 |
-| `Bookmark` | src/tessellate/core/database.py:1361 |
-| `Category` | src/tessellate/core/database.py:519 |
-| `ChunkVector` | src/tessellate/core/database.py:1151 |
-| `Conversation` | src/tessellate/core/database.py:1268 |
-| `DerivedFact` | src/tessellate/core/database.py:1573 |
-| `DerivedTension` | src/tessellate/core/database.py:1639 |
-| `DocumentBookmark` | src/tessellate/core/database.py:1481 |
-| `EmbeddingRecord` | src/tessellate/core/database.py:1136 |
-| `Entity` | src/tessellate/core/database.py:837 |
-| `EntityMention` | src/tessellate/core/database.py:881 |
-| `Entry` | src/tessellate/core/database.py:596 |
-| `EntryBookmark` | src/tessellate/core/database.py:1461 |
-| `EntryCategory` | src/tessellate/core/database.py:558 |
-| `EntryDate` | src/tessellate/core/database.py:1750 |
-| `EntryLink` | src/tessellate/core/database.py:958 |
-| `EntryOpen` | src/tessellate/core/database.py:1729 |
-| `EntryProperty` | src/tessellate/core/database.py:1030 |
-| `EntryRevision` | src/tessellate/core/database.py:1711 |
-| `Goal` | src/tessellate/core/database.py:1415 |
-| `GoalItem` | src/tessellate/core/database.py:1434 |
-| `GoalNote` | src/tessellate/core/database.py:1449 |
-| `LinkProps` | src/tessellate/core/database.py:892 |
-| `NightRun` | src/tessellate/core/database.py:1682 |
-| `NoteGroup` | src/tessellate/core/database.py:574 |
-| `NoteGroupMember` | src/tessellate/core/database.py:586 |
-| `NoteScore` | src/tessellate/core/database.py:1543 |
-| `NoteType` | src/tessellate/core/database.py:1052 |
-| `RelationType` | src/tessellate/core/database.py:1012 |
-| `Reminder` | src/tessellate/core/database.py:1497 |
+| `AskTurn` | src/tessellate/core/database.py:1251 |
+| `Attachment` | src/tessellate/core/database.py:1166 |
+| `BoardLibrary` | src/tessellate/core/database.py:1715 |
+| `BoardLibraryItem` | src/tessellate/core/database.py:1733 |
+| `BoardLibraryMark` | src/tessellate/core/database.py:1757 |
+| `Bookmark` | src/tessellate/core/database.py:1301 |
+| `Category` | src/tessellate/core/database.py:459 |
+| `ChunkVector` | src/tessellate/core/database.py:1091 |
+| `Conversation` | src/tessellate/core/database.py:1208 |
+| `DerivedFact` | src/tessellate/core/database.py:1513 |
+| `DerivedTension` | src/tessellate/core/database.py:1579 |
+| `DocumentBookmark` | src/tessellate/core/database.py:1421 |
+| `EmbeddingRecord` | src/tessellate/core/database.py:1076 |
+| `Entity` | src/tessellate/core/database.py:777 |
+| `EntityMention` | src/tessellate/core/database.py:821 |
+| `Entry` | src/tessellate/core/database.py:536 |
+| `EntryBookmark` | src/tessellate/core/database.py:1401 |
+| `EntryCategory` | src/tessellate/core/database.py:498 |
+| `EntryDate` | src/tessellate/core/database.py:1690 |
+| `EntryLink` | src/tessellate/core/database.py:898 |
+| `EntryOpen` | src/tessellate/core/database.py:1669 |
+| `EntryProperty` | src/tessellate/core/database.py:970 |
+| `EntryRevision` | src/tessellate/core/database.py:1651 |
+| `Goal` | src/tessellate/core/database.py:1355 |
+| `GoalItem` | src/tessellate/core/database.py:1374 |
+| `GoalNote` | src/tessellate/core/database.py:1389 |
+| `LinkProps` | src/tessellate/core/database.py:832 |
+| `NightRun` | src/tessellate/core/database.py:1622 |
+| `NoteGroup` | src/tessellate/core/database.py:514 |
+| `NoteGroupMember` | src/tessellate/core/database.py:526 |
+| `NoteScore` | src/tessellate/core/database.py:1483 |
+| `NoteType` | src/tessellate/core/database.py:992 |
+| `RelationType` | src/tessellate/core/database.py:952 |
+| `Reminder` | src/tessellate/core/database.py:1437 |
 | `Space` | src/tessellate/core/database.py:121 |
-| `StagedEmbedding` | src/tessellate/core/database.py:1199 |
-| `User` | src/tessellate/core/database.py:468 |
-| `Vault` | src/tessellate/core/database.py:495 |
-| `WebPage` | src/tessellate/core/database.py:479 |
+| `StagedEmbedding` | src/tessellate/core/database.py:1139 |
+| `User` | src/tessellate/core/database.py:408 |
+| `Vault` | src/tessellate/core/database.py:435 |
+| `WebPage` | src/tessellate/core/database.py:419 |
 | `_add_workspace_filter` | src/tessellate/core/database.py:162 |
-| `_bump_writes` | src/tessellate/core/database.py:303 |
-| `_count_bulk_writes` | src/tessellate/core/database.py:321 |
-| `_count_committed_writes` | src/tessellate/core/database.py:332 |
-| `_count_writes` | src/tessellate/core/database.py:310 |
-| `_forget_private_space_joins` | src/tessellate/core/database.py:464 |
+| `_forget_private_space_joins` | src/tessellate/core/database.py:404 |
 | `_forget_private_spaces` | src/tessellate/core/database.py:255 |
-| `_forget_uncommitted_writes` | src/tessellate/core/database.py:337 |
 | `_hide_binned` | src/tessellate/core/database.py:227 |
-| `_joined_space` | src/tessellate/core/database.py:415 |
-| `_note_private_space_joins` | src/tessellate/core/database.py:423 |
-| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:943 |
+| `_joined_space` | src/tessellate/core/database.py:355 |
+| `_note_private_space_joins` | src/tessellate/core/database.py:363 |
+| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:883 |
 | `_private_space_ids` | src/tessellate/core/database.py:246 |
-| `_seal_private_space_joins` | src/tessellate/core/database.py:455 |
-| `_seal_private_writes` | src/tessellate/core/database.py:388 |
-| `_sealed_owner_private` | src/tessellate/core/database.py:341 |
-| `_set_workspace` | src/tessellate/core/database.py:400 |
-| `_stamp_done_at` | src/tessellate/core/database.py:1536 |
+| `_seal_private_space_joins` | src/tessellate/core/database.py:395 |
+| `_seal_private_writes` | src/tessellate/core/database.py:328 |
+| `_sealed_owner_private` | src/tessellate/core/database.py:281 |
+| `_set_workspace` | src/tessellate/core/database.py:340 |
+| `_stamp_done_at` | src/tessellate/core/database.py:1476 |
 | `_stamp_edited_at` | src/tessellate/core/database.py:262 |
 | `impersonate_workspace` | src/tessellate/core/database.py:72 |
 | `like_escape` | src/tessellate/core/database.py:93 |
-| `link_strength` | src/tessellate/core/database.py:1113 |
-| `seal_row` | src/tessellate/core/database.py:360 |
-| `unseal_row` | src/tessellate/core/database.py:377 |
+| `link_strength` | src/tessellate/core/database.py:1053 |
+| `seal_row` | src/tessellate/core/database.py:300 |
+| `unseal_row` | src/tessellate/core/database.py:317 |
 | `workspace_scoped_models` | src/tessellate/core/database.py:145 |
-| `writes` | src/tessellate/core/database.py:293 |
-| `writes_total` | src/tessellate/core/database.py:298 |
 
 ### src/tessellate/core/database_base.py (23)
 
@@ -38032,6 +38030,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `is_benign_teardown` | src/tessellate/core/window_teardown.py:22 |
 | `run_window` | src/tessellate/core/window_teardown.py:28 |
 | `was` | src/tessellate/core/window_teardown.py:7 |
+
+### src/tessellate/core/write_counts.py (7)
+
+| Name | File:line |
+|---|---|
+| `_bump_writes` | src/tessellate/core/write_counts.py:32 |
+| `_count_bulk_writes` | src/tessellate/core/write_counts.py:50 |
+| `_count_committed_writes` | src/tessellate/core/write_counts.py:64 |
+| `_count_writes` | src/tessellate/core/write_counts.py:39 |
+| `_forget_uncommitted_writes` | src/tessellate/core/write_counts.py:69 |
+| `writes` | src/tessellate/core/write_counts.py:22 |
+| `writes_total` | src/tessellate/core/write_counts.py:27 |
 
 ### src/tessellate/data/__init__.py (4)
 

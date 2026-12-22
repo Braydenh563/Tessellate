@@ -64,16 +64,17 @@ _MINUS = lazy_compile(r"[−‑]|(?<!\S)–(?=\d)")
 #: What stands in for a figure that is no one value (a range, a limit): `no_name` refuses whatever follows it.
 UNREAD = "¤"
 _NUM = r"[£$€]?\d+(?:[.,:/]\d+)*"
-_UNIT = r"(?:\s?(°?\s?[^\W\d_]{1,10})(?![^\W_]))?"
+_UNIT = r"(?:\s?(?P<%s>°?\s?[^\W\d_]{1,10})(?![^\W_]))?"
 #: Two figures with an arrow, "now", a dash, "to", "or" or a slash between them. The first may be in two parts ("12st 4lb").
 _TWO = lazy_compile(
-    rf"(?<![\w.,:/£$€+-])(?:(?P<whole>\d+(?:\.\d+)?\s?(?P<big>[^\W\d_]{{1,10}})\s?)(?=\d))?(?P<first>{_NUM}){_UNIT.replace('(°', '(?P<unit>°')}"
-    rf"\s*(?P<mark>-+>|=+>|[→⟶➔➜➡]\ufe0f?|>|[-–—/]|\bto\b|\bor\b|,?\s*(?:(?:and|but)\s+)?\bnow\b(?:\s+(?:at|down\s+to|up\s+to))?)\s*(?P<second>{_NUM}){_UNIT.replace('(°', '(?P<other>°')}", 2)
-_BETWEEN = lazy_compile(r"[-–—>/→⟶➔➜➡]|\b(?:to|or|now)\b", 2)
+    rf"(?<![\w.,:/£$€+-])(?:(?P<whole>\d+(?:\.\d+)?\s?(?P<big>[^\W\d_]{{1,10}})\s?)(?=\d))?(?P<first>{_NUM}){_UNIT % 'unit'}"
+    r"\s*(?P<mark>-+>|=+>|[→⟶➔➜➡]\ufe0f?|>|[-–\u2014/]|\bto\b|\bor\b|,?\s*(?:(?:and|but)\s+)?\bnow\b(?:\s+(?:at|down\s+to|up\s+to))?)"
+    rf"\s*(?P<second>{_NUM}){_UNIT % 'other'}", 2)
+_BETWEEN = lazy_compile(r"[-–\u2014>/→⟶➔➜➡]|\b(?:to|or|now)\b", 2)
 _LEADING = lazy_compile(r"\d+(?:\.\d+)?")
 _BOUND = lazy_compile(rf"(?:(?<![-=])[<>≤≥]=?)\s*{_NUM}")
 #: "Freezer - 18°C": the dash is a minus to one person and a colon to the next.
-_COLD = lazy_compile(r"(?<=\s)[-–—]\s+(\d+(?:\.\d+)?)(?=\s?°|\s?[CF]\b)")
+_COLD = lazy_compile(r"(?<=\s)[-–\u2014]\s+(\d+(?:\.\d+)?)(?=\s?°|\s?[CF]\b)")
 #: The same weight in the other unit: "82kg/180lb".
 _TWICE = lazy_compile(r"(?<=[^\W\d_])\s?/\s?\d+(?:\.\d+)?\s?[^\W\d_]{1,10}\b")
 
@@ -128,7 +129,7 @@ def _of_two(m: Match[str], dated: bool) -> str:
 
 
 def _is_change(m: Match[str]) -> bool:
-    return m["mark"][-1] not in "-–—/" and m["mark"].lower() not in ("to", "or")
+    return m["mark"][-1] not in "-–\u2014/" and m["mark"].lower() not in ("to", "or")
 
 
 def _two_things(m: Match[str], unit: str, other: str) -> bool:

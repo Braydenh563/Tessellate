@@ -36,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, bare_prices, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS  # noqa: F401 - bare_prices is read through this module
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, sum_of, bare_prices, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS  # noqa: F401 - bare_prices is read through this module
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_windows import (
@@ -1103,29 +1103,6 @@ def _numeric_dates(low: str, today: date, locale: str | None, tense: str | None)
     return out
 
 
-#: Where a bare "25/11" beside a figure is a day and not a score: opening the line, in brackets, after "on", or straight
-#: after another figure ("82kg 25/11").
-_DAY_PLACE = lazy_compile(r"^\W*$|\(\s*$|\b(?:on|from|for)\s+$|\d\S*(?: [^\W\d_]{1,10},)?\s+$", re.I)
-
-
-def date_order() -> str:
-    """The order the person set for a date in figures: "day", "month" or "auto"."""
-    return _DATE_ORDER["setting"]
-
-
-def days_in_figures(text: str, on: date) -> list[tuple[int, int, str]]:
-    """(start, end, ISO day) of each day a note written on `on` says in figures ("on 25/11"), as `recognise_windows.find`
-    gives a phrase; the day is "" when it could be either of two and the person has set no order."""
-    if "/" not in text and "." not in text and "-" not in text:
-        return []
-    out = []
-    for start, end, readings in _numeric_dates(text.lower(), on, None, "past"):
-        if text[start:end].count("/") == 1 and not (_DAY_PLACE.search(text[:start]) and text[end:end + 1] not in ("0", "%")):
-            continue
-        out.append((start, end, "" if len(readings) > 1 and date_order() == "auto" else readings[0][0].isoformat()))
-    return out
-
-
 _DAY_PREP = lazy_compile(r"\b(?:on|for|by|before|after|since|until|till|from|at|around|about|during|between|and|to)\s+$", re.I)
 
 
@@ -1913,11 +1890,7 @@ def as_of_then(text: str) -> str:
 
 #: Money and scores, for an answer that sums amounts or finds a word a note
 #: says by its shape ("money" by "$40", "rate" by "8/10"; 2026-10-30 sweep).
-_AMOUNT = lazy_compile(
-    #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".
-    r"([$£€¥])\s?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?(?!\d|[.,]\d)|\d+,\d{1,2}(?!\d|[.,]\d)|\d[\d,]*(?:\.\d+)?)"
-    r"((?:k|m|mn|bn|b|tn)\b(?!\s?&)|\s?(?:thousand|grand|mil|million|billion|trillion)\b)?", re.I)
-_TIMES = {"k": 1e3, "thousand": 1e3, "grand": 1e3, "m": 1e6, "mn": 1e6, "mil": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "tn": 1e12, "trillion": 1e12}
+
 _MONEY = lazy_compile(r"[$£€¥]\s?\d|\b\d[\d,.]*\s?(?:dollars|pounds|euros|quid|bucks|usd|gbp|eur)\b", re.I)
 _SCORE = lazy_compile(r"\b\d+(?:\.\d+)?\s?(?:/\s?(?:5|10|20|100)\b|out of \d+|stars?\b)", re.I)
 
@@ -1931,16 +1904,6 @@ def says_shape(shape: str, text: str) -> bool:
         return recurring_schedule(text)  # "Gym on Monday, Wednesday and Friday at 7am" is a schedule (bt-compcomp-1109 item 11)
     pattern = {"money": _MONEY, "score": _SCORE, "temperature": _DEGREES}.get(shape)
     return bool(pattern and pattern.search(text or ""))
-
-
-def _sum(symbol: str, figure: str, times: str | None) -> float:
-    """The amount a sum of money says, its thousands marked by commas or, as in much of Europe, by dots: "€1.200" is
-    twelve hundred, "£1.459" the price of a litre."""
-    if re.fullmatch(r"\d+,\d{1,2}", figure) or "," in figure and figure.rfind(",") > figure.find(".") > -1:
-        figure = figure.replace(".", "").replace(",", ".")
-    elif figure.count(".") > 1 or symbol == "€" and re.fullmatch(r"\d{1,3}\.\d{3}", figure):
-        figure = figure.replace(".", "")
-    return float(figure.replace(",", "")) * _TIMES.get((times or "").strip().lower(), 1)
 
 
 class Measure(tuple):
@@ -1966,7 +1929,7 @@ def measures(text: str) -> list[Measure]:
     Money is a dimension too ("money"), its base unit the currency, so "$86"
     is (money, 86.0, "$", offset), "$1.5k" is 1500 and "£3m" three million."""
     raw = text or ""
-    found = [Measure("money", _sum(*m.groups()), m.group(1), m.start(), m.end()) for m in _AMOUNT.finditer(raw)]
+    found = [Measure("money", sum_of(*m.groups()), m.group(1), m.start(), m.end()) for m in SUM_OF_MONEY.finditer(raw)]
     for m in _rx("quantity").finditer(raw.lower()):
         name, glued, written = m.group(3), not m.group(2), raw[m.start(3):m.end(3)]
         if name in NOT_IN_TEXT or name in CURRENCY_NAMES or (name in GLUED_ONLY and not glued and written not in SPACED_CAPITALS):

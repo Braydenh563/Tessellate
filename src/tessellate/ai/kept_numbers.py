@@ -21,7 +21,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from statistics import median
 
-from tessellate.ai import kept_numbers_words, realise, recognise, recognise_units, recognise_windows
+from tessellate.ai import kept_numbers_words, realise, recognise, recognise_figure_days, recognise_units, recognise_windows
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
@@ -525,7 +525,7 @@ def _in_sentence(sentence: str, shown: str, on: date | None) -> list[_Found]:
 def _days(sentence: str, on: date | None) -> list[tuple[int, int, str]]:
     """Every time a sentence names, in words and in figures, left to right."""
     said = recognise_windows.find(sentence)
-    figures = recognise.days_in_figures(sentence, on) if on is not None else []
+    figures = recognise_figure_days.days_in_figures(sentence, on) if on is not None else []
     return sorted([*said, *(f for f in figures if not any(f[0] < end and start < f[1] for start, end, _ in said))]) if figures else said
 
 
@@ -565,7 +565,7 @@ def forget(ids: Iterable[int]) -> None:
 def read(notes: list[dict]) -> list[Series]:
     """Every series in `notes` (`{"id", "content", "created_at"}`), the one written most first."""
     groups: dict[tuple, dict[str, list[tuple[_Found, dict]]]] = {}
-    order = recognise.date_order()
+    order = recognise_figure_days.date_order()
     for note in sorted(notes, key=lambda n: (n["created_at"], n["id"])):
         content, day = str(note.get("content") or ""), note["created_at"].date()
         mark = hash((content, day, order))

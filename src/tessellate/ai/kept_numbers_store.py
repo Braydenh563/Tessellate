@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import kept_numbers, kept_numbers_ask, recognise
+from tessellate.ai import kept_numbers, kept_numbers_ask, recognise_figure_days
 from tessellate.ai.kept_numbers import Series
 from tessellate.core import deps, jobs, read_scope, text_memo
 from tessellate.core.config import on_users_clock
@@ -50,7 +50,7 @@ def _series_of(session: Session, rows: list) -> list[Series]:
     locked, and answers from notes that are gone."""
     zone = str(deps.get_config().get_preference("timezone", "") or "")
     place = read_scope.scope(session)
-    mark = hash((recognise.date_order(), zone, tuple((r.id, r.created_at, r.content) for r in rows)))
+    mark = hash((recognise_figure_days.date_order(), zone, tuple((r.id, r.created_at, r.content) for r in rows)))
     known = _KEPT.get(place)
     if known is not None and known[0] == mark:
         return known[1]
