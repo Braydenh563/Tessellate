@@ -40697,11 +40697,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Understood` | src/tessellate/search/query.py:60 |
-| `_constrained` | src/tessellate/search/query.py:654 |
+| `_constrained` | src/tessellate/search/query.py:645 |
 | `_date_operator_span` | src/tessellate/search/query.py:417 |
 | `_day_of` | src/tessellate/search/query.py:569 |
 | `_empty_filters` | src/tessellate/search/query.py:55 |
-| `_has_content` | src/tessellate/search/query.py:659 |
+| `_has_content` | src/tessellate/search/query.py:650 |
 | `_is_the_topic` | src/tessellate/search/query.py:573 |
 | `_parse_date_operator` | src/tessellate/search/query.py:433 |
 | `_parse_operators` | src/tessellate/search/query.py:456 |
@@ -40715,12 +40715,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_take_tag_count` | src/tessellate/search/query.py:390 |
 | `_tidy` | src/tessellate/search/query.py:180 |
 | `configure_before` | src/tessellate/search/query.py:322 |
-| `is_chip_subject` | src/tessellate/search/query.py:730 |
-| `is_topic_word` | src/tessellate/search/query.py:761 |
+| `is_chip_subject` | src/tessellate/search/query.py:721 |
+| `is_topic_word` | src/tessellate/search/query.py:752 |
 | `operator_notices` | src/tessellate/search/query.py:511 |
-| `search_terms` | src/tessellate/search/query.py:782 |
+| `search_terms` | src/tessellate/search/query.py:773 |
 | `understand` | src/tessellate/search/query.py:578 |
-| `without_contractions` | src/tessellate/search/query.py:714 |
+| `without_contractions` | src/tessellate/search/query.py:705 |
 
 ### src/tessellate/search/query_habits.py (2)
 

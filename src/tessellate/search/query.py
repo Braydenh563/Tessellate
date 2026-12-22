@@ -571,7 +571,7 @@ def _day_of(now: datetime | date | None) -> date:
 
 
 def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
-    """Whether a time phrase is what the notes talk about ("about Christmas", or anything in quotes), not when."""
+    """Whether a time phrase is searched for, not read as a day of writing: "about Christmas", or words in quotes."""
     return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
 
 
@@ -602,26 +602,17 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     kept = remainder
     remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates or not dates, since, until)
     if phrase and _is_the_topic(text, phrase, phrases):
-        #: "what do I know about Christmas": the holiday is what the notes talk about, so it is searched for,
-        #: not read as a day of writing. Words in quotes are too: they are asked for as they stand.
         remainder, since, until, phrase, soft = kept, None, None, "", False
 
     subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
-    #: **A window that has not happened yet filters nothing**: no note was
-    #: written next month, so "my running plan for next month" found no notes
-    #: while a half marathon plan sat in the notebook (1324). The subject
-    #: searches; the date stays in the question for the composer to read.
+    #: **A window that has not happened yet filters nothing** (1324): no note was written next month, so "my running
+    #: plan for next month" searches for its subject; the date stays in the question for the composer to read.
     if since is not None and since > today and not operator_dates and _has_content(subject):
         since = until = None
         phrase = ""
-    # Nothing left but filler once the date came out: the question was *only*
-    # about time. Say so, so the caller lists the range instead of ranking
-    # noise: "what did I save last week" has no subject to be similar to.
-    #
-    # An operator query is never "time only", even when it names nothing but a
-    # range: `kind:document before:2026-01-01` has a constraint to apply, and
-    # answering it with "every note in the window" would drop the one thing
-    # the person actually typed.
+    # Only filler left once the date came out: the question was *only* about time ("what did I save last week"),
+    # so the caller lists the range instead of ranking noise. An operator query is never that, even one that names
+    # nothing but a range: "every note in the window" would drop the constraint the person typed.
     time_only = since is not None and not _has_content(subject) and not _constrained(filters, without, phrases, excluded, categories + without_categories + groups, tag_count)
     return Understood(
         subject=subject if _has_content(subject) else "",
