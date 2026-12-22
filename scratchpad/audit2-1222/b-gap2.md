@@ -15,3 +15,43 @@ Graph: 45 click a node opens note; 46 search a node; 47 right-click node; 48 exp
 Chat/Ask: 49 ask what I know; 50 edit and resend; 51 copy answer; 52 new chat, rename, delete, search chats; 53 save answer as note.
 Notifications/clock: 54 see past notifications; 55 timer/alarm/stopwatch.
 Settings etc.: 56 search settings; 57 dark mode; 58 text size; 59 list of shortcuts; 60 rebind a key; 61 backup now and restore; 62 recover last week's version; 63 import from Obsidian/Notion/Evernote/OneNote; 64 use on two computers; 65 check for updates; 66 offline help; 67 phone width usable.
+
+## First run and home
+Drove: setup, onboarding card, dashboard, quick capture, Customise, Widgets. Read: first-run.js, dashboard-cards.js. Not reached: tour, sample notebook, Windows splash.
+
+- [medium] [missing] Reminders on the home Reminders widget cannot be ticked or snoozed there; a press only jumps to the Reminders tab | repro: add a reminder for today, open Dashboard, look at the Reminders widget | measured: 0 checkboxes, rows are one button each | cause: frontend/js/dashboard-cards.js:555 | fix: give each row the reminder list's own done check (same Undo toast) | size: S
+- [medium] [missing] First run has no way to bring a notebook from another computer: the setup card takes a password only, and restore is in Settings after a password and an empty notebook exist | repro: fresh data dir, read the setup and welcome cards | measured: setup card controls are password, repeat, button; welcome card has name, recovery key, Skip, Get started | cause: frontend/index.html:307 | fix: one quiet "Bring a notebook or backup in" link on the welcome card that opens Settings, Import & export | size: S
+
+## Tasks (Notes, Tasks)
+Drove: add, Enter for next, paste a list, task sheet, row menu, right-click, drag, filter. Read: tasks-view.js, list-kit.js, navigation.js. Not reached: projects, sub-task limits, print.
+
+- [high] [bug] Pasting a list of lines into "Add a task" (or a list's "Add a line") makes one item with the lines run together | repro: copy "alpha\nbravo\ncharlie", Ctrl+V in the add box, Enter | measured: one task "alpha bravo charlie"; a goals list gave one line "eggs flour sugar" | cause: frontend/js/list-kit.js:88 (a text input joins the lines) | fix: on paste of several lines, add one item per line, with one Undo | size: S
+- [medium] [ux] A task row has no right-click menu, while reminder, note and library rows do | repro: right-click a task | measured: no menu opens; the same actions are behind the row's ... | cause: frontend/js/navigation.js:117 (task rows not in ROW_MENU_HOSTS) | fix: add `.task-row` to the hosts | size: S
+- [medium] [missing] Tasks cannot be dragged into order; only "Move up" and "Move down", one step a press | repro: drag the third task above the first | measured: order unchanged after a 12 step pointer drag | cause: frontend/js/tasks-view.js (no drag handlers) | fix: drag on the row, reusing the same move call as Move up/down | size: M
+- [medium] [missing] No way to select several tasks, goals lines or reminders to finish, move or delete together (notes have Select) | repro: Ctrl+click and Shift+click rows in Tasks and Reminders | measured: nothing is selected, no bulk bar | cause: frontend/js/tasks-view.js, shell-reminders.js | fix: reuse the notes list's selection bar with Done, Move, Delete | size: M
+- [low] [missing] The Tasks list cannot be searched or sorted by date or priority; its only control is Open, Someday, Done | repro: open Notes, Tasks | measured: one select, no search field | cause: frontend/js/tasks-view.js | fix: a filter box and "Sort by" in the head, as Contacts has | size: S
+
+## Reminders
+Drove: sentence entry, repeats, right-click, tick, Ctrl+Z, list menu, calendar link. Read: quickadd.js. Not reached: firing while hidden (notifications blocked headless), alerts, .ics round trip.
+
+- [high] [ux] A reminder with a day and no time is not accepted ("What time on Fri, Jan 1?"), and typing the next sentence throws the first away | repro: type "pay rent every month on the 1st", Enter; then type "water plants every tuesday and friday", Enter | measured: neither is saved; toast "Left out “pay rent every month on the 1st”: it had no time." | cause: frontend/js/quickadd.js:377, :428 | fix: save a day-only reminder at a default time (an all-day or 9:00, shown and editable), as a second Enter | size: M
+- [low] [unexpected] Double-clicking a reminder's words does nothing | repro: double-click "Call mum" | measured: no editor, focus stays on the page | cause: frontend/js/shell-reminders.js | fix: double-click opens Edit | size: S
+
+## Goals and lists (Notes, Goals)
+Drove: new list, add lines, double-click, right-click. Read: goals-view.js, routes_goals.py. Not reached: goal steps with a target day, repeats, Use again.
+
+- [high] [missing] A list line or goal step cannot be renamed: the row has only a checkbox and a remove cross, though the server accepts new text | repro: New list, add "bread", try to change it | measured: no edit control; `ItemUpdate.text` exists (routes_goals.py:66), the only PATCH from the page sends `done` | cause: frontend/js/goals-view.js:179 (itemRow) | fix: press or double-click the words to edit in place, Enter saves, with Undo | size: S
+- [medium] [unexpected] Double-clicking a line's words to fix it ticks it off instead | repro: double-click "bread" in a list | measured: checked false before, true after | cause: frontend/js/goals-view.js:187 (the words are the checkbox's label) | fix: with renaming added, give the words to editing and leave ticking to the box | size: S
+
+## Calendar (Timeline tab)
+Drove: month, day, double-click add, drag a reminder to a past day (refused with a clear toast). Not reached: week view, events with an end, drag to create.
+
+- [medium] [misplaced] Somebody looking for a calendar finds no tab of that name: it is the third icon inside "Timeline", or the Calendar button in Reminders | repro: read the top tabs on first run | measured: tabs are Dashboard, Notes, Chat, Graph, Library, Timeline, Reminders | cause: frontend/index.html (tab label) | fix: name the tab "Calendar" or "Timeline and calendar", and add a "Calendar" palette row if absent | size: S
+
+## Contacts (Library, Contacts)
+Drove: new contact, add a field, the card's menu, calendar. Read: contacts.js. Not reached: private contact, interactions log, events naming them.
+
+- [medium] [ux] "Contact details" says "No phone, email, address or link yet" with no button to add one; it is under the card's ..., Edit | repro: New contact, read the card | measured: the section has no control | cause: frontend/js/contacts.js:419 | fix: an "Add a phone or email" button like "Add a field" | size: S
+- [low] [ux] "Add a field" disappears once one field exists, so the second field is found only through ..., Edit | repro: add a Birthday field, look for a second | measured: the button is made only when `page.fields.length` is 0 | cause: frontend/js/contacts.js:421 | fix: keep the button always | size: S
+- [medium] [missing] A contact's birthday never shows in the calendar or home | repro: contact field Birthday "28 December", open December month view | measured: 28 December is empty (reminders on 22 and 23 show) | cause: frontend/js/contacts.js (fields are free text, nothing reads them) | fix: a "Birthday" field with a date picker that the calendar draws each year | size: M
+- [medium] [missing] Contacts cannot be imported or exported as vCard; a person with a phone address book types each one | repro: Library, Contacts, look for Import | measured: head has search and sort only; no `vcf` or `vcard` in frontend or routes | cause: frontend/js/contacts.js | fix: "Import a .vcf" and "Export" in the list's ... menu, as the reminders list has for .ics | size: M
