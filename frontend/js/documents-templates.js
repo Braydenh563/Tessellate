@@ -103,7 +103,7 @@
     //: lines. `group` puts them under the gallery's Code heading. Template
     //: literals, so a `${` inside the code is escaped as `\${`.
     {
-      id: "py-script", group: "code", title: "Python script", hint: "A main function and a test: Run runs the test.",
+      id: "py-script", group: "code", title: "Python script", hint: "A main function and a test: Run runs main, Run tests the test.",
       docTitle: "Script {{isodate}}", fileType: "py",
       content: `"""{{title}}: what this script does, in one line."""
 
@@ -116,8 +116,7 @@ def main() -> None:
     print(greet("world"))
 
 
-# Run (Ctrl+Shift+Enter) runs a file's tests when it has any, so it runs
-# this one; move the test to its own file to run main() instead.
+# Run (Ctrl+Shift+Enter) runs main(); Run tests in the panel runs this.
 def test_greet():
     assert greet("Ada") == "Hello, Ada"
 

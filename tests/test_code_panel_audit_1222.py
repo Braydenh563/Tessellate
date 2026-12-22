@@ -91,3 +91,28 @@ console.log(JSON.stringify([logs.length + lost, logs.length < 20000, logs[0].i, 
 def test_a_flood_is_thinned_at_the_source_and_every_line_is_counted():
     out = subprocess.run(["node", "-e", run_sandbox.LOG_LIMIT + FLOOD], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [200000, True, 0, 199999, "done", True]
+
+
+MIXED = """
+const vm = require("vm"), fs = require("fs");
+const ctx = vm.createContext({ console });
+ctx.window = ctx.self = ctx;
+for (const f of ["run-tests.js", "run-core.js"]) vm.runInContext(fs.readFileSync(process.argv[1] + "/" + f, "utf8"), ctx);
+const py = (source, mode) => ctx.runPrepare({ ext: "py", source }, mode).then((p) => [p.tests, p.notice.includes("Run tests")]);
+const only = "import unittest\\n\\nLIMIT = 3\\n\\ndef test_x():\\n    assert LIMIT\\n\\nif __name__ == '__main__':\\n    unittest.main()\\n";
+const mixed = "def test_x():\\n    assert 1\\n\\nif __name__ == '__main__':\\n    print('total')\\n";
+(async () => {
+  const js = "const n = 1;\\ntest('a', () => expect(n).toBe(1));\\nconsole.log('total');\\n";
+  const lowered = (await ctx.runPrepare({ ext: "js", source: js })).message.source;
+  const said = [];
+  vm.runInContext(lowered, vm.createContext({ self: {}, console: { log: (x) => said.push(x) }, test: () => {} }));
+  console.log(JSON.stringify([await py(only), await py(mixed), await py(mixed, "debug"), await py(mixed, "test"),
+    ctx.runOnlyTests("js", "test('a', () => expect(1).toBe(1));\\n"), ctx.runOnlyTests("js", js), lowered.endsWith(js), said]));
+})();
+"""
+
+
+def test_run_runs_the_program_when_the_file_also_holds_a_test():
+    """Run switched to test mode on any test in the file, so the program never ran."""
+    done = subprocess.run(["node", "-e", MIXED, str(ROOT / "frontend" / "js")], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == [[True, False], [False, True], [False, False], [True, False], True, False, True, ["total"]]

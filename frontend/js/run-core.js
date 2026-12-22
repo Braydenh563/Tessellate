@@ -228,10 +228,13 @@
       //: test stops there (OPEN row 563).
       debug: (request) => ({
         ...RUN_LANGS.py.run(request), debug: true,
-        tests: runLooksLikeTests("py", String(request.source || "")),
+        tests: runOnlyTests("py", String(request.source || "")),
       }),
     },
   };
+
+  //: One line, so the document's line numbers hold; `??=` leaves a script's own function of that name alone.
+  const RUN_TEST_STUBS = `["describe","it","test","beforeEach","afterEach"].forEach((k)=>{self[k]??=Object.assign(()=>{},{skip(){},only(){},todo(){}})});`;
 
   //: The language a document runs as, or null. `ext` is the document's type.
   function runLanguage(ext) {
@@ -246,10 +249,17 @@
     if (!lang) throw new Error("This kind of file does not run here.");
     //: Run on a file of tests runs its tests (D7): `describe` and `it` mean
     //: nothing without the harness, and a TestCase does nothing on its own.
-    if (mode === "run" && lang.test && runLooksLikeTests(request.ext, String(request.source || ""))) mode = "test";
+    //: A program that also holds a test runs as the program (audit b3).
+    let aside = "";
+    if (mode === "run" && lang.test && runLooksLikeTests(request.ext, String(request.source || ""))) {
+      if (runOnlyTests(request.ext, String(request.source || ""))) mode = "test";
+      else aside = "Run tests runs the tests in this file.";
+    }
     const act = mode === "test" ? lang.test : mode === "debug" ? lang.debug : lang.run;
     if (typeof act !== "function") throw new Error(mode === "debug" ? `Debug steps JavaScript, TypeScript and Python; ${lang.label} runs with Run.` : `${lang.label} has no tests to run here.`);
     const { page, shows, preview, notice, ...message } = await act(request);
+    //: A script's own `test(...)` calls must not end the program when no harness is there to take them.
+    if (aside && request.ext !== "py") message.source = RUN_TEST_STUBS + message.source;
     return {
       page: page || lang.page,
       shows: Boolean(shows ?? lang.shows),
@@ -258,7 +268,7 @@
       //: Debug on a Python file of tests lists them too (row 563).
       tests: mode === "test" || Boolean(message.tests),
       debug: mode === "debug",
-      notice: notice || lang.notice || "",
+      notice: [notice || lang.notice, aside].filter(Boolean).join(" "),
       message,
     };
   }

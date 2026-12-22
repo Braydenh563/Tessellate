@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10471, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33163, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10472, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33164, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10471)
+## Frontend functions (10472)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6036,20 +6036,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `chooseDocTemplate` | frontend/js/documents-templates.js:417 |
-| `createDocument` | frontend/js/documents-templates.js:393 |
-| `docDropIfUntouched` | frontend/js/documents-templates.js:360 |
-| `docIsUntouched` | frontend/js/documents-templates.js:352 |
-| `docNextName` | frontend/js/documents-templates.js:356 |
-| `docTemplateFill` | frontend/js/documents-templates.js:309 |
-| `docTemplateListKeys` | frontend/js/documents-templates.js:448 |
-| `docUntitledName` | frontend/js/documents-templates.js:342 |
-| `ensureDocumentExists` | frontend/js/documents-templates.js:541 |
-| `openDocTemplateDialog` | frontend/js/documents-templates.js:468 |
-| `showDocTemplatePreview` | frontend/js/documents-templates.js:521 |
-| `slugify` | frontend/js/documents-templates.js:204 |
-| `startBlankDocument` | frontend/js/documents-templates.js:377 |
-| `useDocTemplate` | frontend/js/documents-templates.js:430 |
+| `chooseDocTemplate` | frontend/js/documents-templates.js:416 |
+| `createDocument` | frontend/js/documents-templates.js:392 |
+| `docDropIfUntouched` | frontend/js/documents-templates.js:359 |
+| `docIsUntouched` | frontend/js/documents-templates.js:351 |
+| `docNextName` | frontend/js/documents-templates.js:355 |
+| `docTemplateFill` | frontend/js/documents-templates.js:308 |
+| `docTemplateListKeys` | frontend/js/documents-templates.js:447 |
+| `docUntitledName` | frontend/js/documents-templates.js:341 |
+| `ensureDocumentExists` | frontend/js/documents-templates.js:540 |
+| `openDocTemplateDialog` | frontend/js/documents-templates.js:467 |
+| `showDocTemplatePreview` | frontend/js/documents-templates.js:520 |
+| `slugify` | frontend/js/documents-templates.js:203 |
+| `startBlankDocument` | frontend/js/documents-templates.js:376 |
+| `useDocTemplate` | frontend/js/documents-templates.js:429 |
 
 ### frontend/js/documents-threads.js (10)
 
@@ -9417,10 +9417,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `runIsJsx` | frontend/js/run-core.js:136 |
 | `runIsP5` | frontend/js/run-core.js:113 |
 | `runJsRequest` | frontend/js/run-core.js:142 |
-| `runLanguage` | frontend/js/run-core.js:237 |
-| `runPrepare` | frontend/js/run-core.js:244 |
+| `runLanguage` | frontend/js/run-core.js:240 |
+| `runPrepare` | frontend/js/run-core.js:247 |
 | `runStripTypes` | frontend/js/run-core.js:94 |
-| `runTrimOutput` | frontend/js/run-core.js:268 |
+| `runTrimOutput` | frontend/js/run-core.js:278 |
 | `runVendorFetch` | frontend/js/run-core.js:36 |
 | `runVendorLoadLine` | frontend/js/run-core.js:53 |
 | `runVendorScript` | frontend/js/run-core.js:60 |
@@ -9458,13 +9458,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `runDebugTemplate` | frontend/js/run-debug.js:827 |
 | `runDebugYield` | frontend/js/run-debug.js:657 |
 
-### frontend/js/run-tests.js (3)
+### frontend/js/run-tests.js (4)
 
 | Name | File:line |
 |---|---|
 | `runLooksLikeTests` | frontend/js/run-tests.js:15 |
-| `runTestHarness` | frontend/js/run-tests.js:25 |
-| `runTestHarnessSource` | frontend/js/run-tests.js:157 |
+| `runOnlyTests` | frontend/js/run-tests.js:26 |
+| `runTestHarness` | frontend/js/run-tests.js:41 |
+| `runTestHarnessSource` | frontend/js/run-tests.js:173 |
 
 ### frontend/js/screen-context.js (1)
 
@@ -40821,7 +40822,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33163)
+## Tests (33164)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41605,7 +41606,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_lows_2129.py | 5 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_audit_1222.py | 5 |
+| tests/test_code_panel_audit_1222.py | 6 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
 | tests/test_code_split_l232.py | 3 |
