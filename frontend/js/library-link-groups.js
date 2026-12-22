@@ -418,6 +418,8 @@ function filterBookmarks() {
       (b.tags || []).some((tag) => tag.toLowerCase().includes(query))
     );
   });
+  toggleLibrarySelection.keep(libraryLinksSelection, visible, (b) => b.id);
+  syncSelectbarCount("library-links", libraryLinksSelection.size);
   list.replaceChildren();
   //: On a copy, for the reason the media gallery's own sort records: `visible`
   //: can be the cache itself when nothing is filtered, and sorting in place

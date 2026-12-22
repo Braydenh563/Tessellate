@@ -63,6 +63,7 @@ function renderLibrary(options) {
         : items.filter(wordMatch);
   }
   items = librarySorted(items);
+  toggleLibrarySelection.keep(librarySelection, items, libraryKeyOf);
   libraryDockCount(items.length, query);
   //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
   if (prefs.get("activeTab", null) === "library") announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true });
@@ -681,6 +682,21 @@ function toggleLibrarySelection(item, on) {
   else librarySelection.delete(key);
   renderLibraryContextBars();
 }
+
+//: **A selection is of what the list shows** (the Notes list's rule, INBOX 432):
+//: a row that a search, a filter or a sub-tab hides leaves it, so Delete never
+//: acts on what is out of sight, and a kept row is the fresh one. Every Library
+//: list asks here; the answer is whether any row left.
+toggleLibrarySelection.keep = (selection, rows, keyOf) => {
+  if (!selection.size) return false;
+  const held = selection.size;
+  const shown = new Map(rows.map((row) => [keyOf(row), row]));
+  for (const key of [...selection.keys()]) {
+    if (!shown.has(key)) selection.delete(key);
+    else if (selection instanceof Map) selection.set(key, shown.get(key));
+  }
+  return selection.size < held;
+};
 
 // **A title and a preview that say the same words twice.** A note with no
 // heading is titled by its own first 60 characters, and its preview is the

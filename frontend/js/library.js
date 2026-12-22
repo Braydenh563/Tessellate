@@ -278,6 +278,7 @@ function filterLibraryImagesGallery() {
   //: lightbox's own "N of M" and its prev/next, which index into the array
   //: this function hands them.
   const images = [...matched].sort(LIBRARY_MEDIA_SORTS[libraryMediaSort()]);
+  if (toggleLibrarySelection.keep(libraryMediaSelection, images, mediaRowKey)) syncLibraryMediaSelectbar();
   grid.replaceChildren();
   if (!ofKind.length) {
     empty?.classList.remove("hidden");

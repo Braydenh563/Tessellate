@@ -673,14 +673,6 @@ async function renderBookmarks() {
     clearSkeletons(list);
   }
   surfaceRecovered(empty);
-  // A reload can drop a link that was ticked (deleted from its own ⋯, or by
-  // the bulk action just below), same prune renderLibraryDocuments does for
-  // libraryDocsSelection, and for the same reason: otherwise the bar's count
-  // goes on including a row that no longer exists.
-  const liveLinkIds = new Set(bookmarksCache.map((b) => b.id));
-  for (const id of [...libraryLinksSelection.keys()]) {
-    if (!liveLinkIds.has(id)) libraryLinksSelection.delete(id);
-  }
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
   nounCount.dock("library-links", bookmarksCache.length, "bookmark");
   //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
@@ -688,7 +680,6 @@ async function renderBookmarks() {
   LinkShelf.applyView();
   renderBookmarkGroupChips();
   filterBookmarks();
-  syncSelectbarCount("library-links", libraryLinksSelection.size);
 }
 
 function clearLibraryLinksSelection() {
