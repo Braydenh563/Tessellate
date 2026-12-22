@@ -274,18 +274,38 @@ const graphPoints = () => {
   const nodes = s.nodes.filter((n) => Number.isFinite(n.x) && onScreen(screen(n.x, n.y)) && (n.degree || 0) > 0)
     .sort((a, b) => (b.degree || 0) - (a.degree || 0)).slice(0, 12)
     .map((n) => { const [x, y] = screen(n.x, n.y); return { id: n.id, x, y, preview: n.preview }; });
-  //: A link's middle, and two spots either side of it (a bowed link passes near them).
+  //: A drawn link's middle, and a spot either side of it: on the curve when links bow (graph-canvas.js `gcBowPoint` is
+  //: its control point), or a click lands beside the line it was meant for. A spot a note claims is the note's (a finger's
+  //: target round a dot is 20px, GC_SLOP_PX), so it is no spot for a link.
   const links = [];
+  const curved = sw.curvedLinks(s);
   for (const e of s.edges) {
     if (e.kind !== 'link' || !e.source || !e.target || !Number.isFinite(e.source.x)) continue;
     const a = e.source; const b = e.target;
+    const c = curved ? sw.bowPoint(a, b) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     for (const f of [0.5, 0.35, 0.65]) {
-      const sp = screen(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
-      if (onScreen(sp)) links.push({ x: sp[0], y: sp[1], a: a.id, b: b.id });
+      const on = (k) => (1 - f) ** 2 * a[k] + 2 * f * (1 - f) * c[k] + f * f * b[k];
+      const sp = screen(on('x'), on('y'));
+      if (onScreen(sp) && !sw.nodeAtWorld(on('x'), on('y'), s)) links.push({ x: sp[0], y: sp[1], a: a.id, b: b.id });
     }
   }
   return { nodes, links: links.slice(0, 60), total: s.nodes.length, edges: s.edges.length };
 };
+
+//: The points once the map stands still: a cold layout on a slow machine is still drifting at three seconds, and a spot
+//: read then is empty by the time it is clicked. Still is every point within half a pixel between two reads.
+async function stillPoints(env) {
+  let pts = await env.js(graphPoints);
+  for (let i = 0; i < 40; i++) {
+    await env.wait(400);
+    const again = await env.js(graphPoints);
+    const was = new Map(pts.nodes.map((n) => [n.id, n]));
+    const still = again.nodes.length > 0 && again.nodes.every((n) => was.has(n.id) && Math.hypot(n.x - was.get(n.id).x, n.y - was.get(n.id).y) < 0.5);
+    pts = again;
+    if (still) return pts;
+  }
+  throw new Error('the graph was still moving after 16s');
+}
 
 flows.graph = async (env) => {
   await env.js(() => switchTab('graph'));
@@ -294,15 +314,7 @@ flows.graph = async (env) => {
   if (!ready) throw new Error('the graph never drew nodes');
   await env.wait(3000); // let the layout settle
   await env.overflow('graph');
-  //: A cold layout is still drifting at three seconds: click only where the node stood still between two reads.
-  let pts = await env.js(graphPoints);
-  for (let i = 0; i < 20 && pts.node; i++) {
-    await env.wait(400);
-    const again = await env.js(graphPoints);
-    const still = again.node && again.node.id === pts.node.id && Math.hypot(again.node.x - pts.node.x, again.node.y - pts.node.y) < 0.5;
-    pts = again;
-    if (still) break;
-  }
+  let pts = await stillPoints(env);
   if (!pts.nodes.length) throw new Error(`no node on screen among ${pts.total}`);
   env.at('click a node');
   let popup = null;
@@ -316,17 +328,20 @@ flows.graph = async (env) => {
   await env.overflow('node popup');
   await env.page.keyboard.press('Escape');
   await env.wait(500);
-  pts = await env.js(graphPoints);
+  pts = await stillPoints(env);
   if (!pts.links.length) throw new Error(`no link middle on screen among ${pts.edges} edges`);
   env.at('click a link');
   let peek = false;
+  let tried = 0;
   for (const l of pts.links) {
+    tried++;
     await env.page.mouse.click(l.x, l.y);
     await env.wait(500);
     if (await env.page.$('#graph-link-peek')) { peek = true; break; }
     await env.page.keyboard.press('Escape');
   }
   if (!peek) throw new Error(`clicking ${pts.links.length} link spots opened no peek`);
+  if (tried > 3) throw new Error(`a link's own line took ${tried} clicks to open its peek`);
   await env.overflow('link peek');
   await env.page.keyboard.press('Escape');
   await env.wait(300);

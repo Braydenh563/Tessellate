@@ -162,10 +162,30 @@ def test_the_timeline_table_counts_its_columns_only_for_an_open_row():
     assert "cells.length ? timelineTableColumnCount() : 0" in body
 
 
+PANEL_CHORD = 'document.addEventListener("keydown", (event) => {\n  if (typeof docCmView === "undefined" || !docCmView || !["Ctrl+J"'
+
+
+@needs_node
+def test_a_key_pressed_before_the_editors_own_file_has_come_is_passed_over():
+    """`docCmView` is declared by a later part of the bundle: a key between the two threw "docCmView is not defined"."""
+    js = frontend_text("documents-ide.js")
+    start = js.index(PANEL_CHORD)
+    out = _run(
+        """
+        let press; const DOC_PANEL_TABS = [];
+        const document = { addEventListener: (type, fn) => { press = fn; } }, matchesShortcut = () => true;
+        """
+        + js[start : js.index("}, true);", start) + 9]
+        + """
+        console.log(JSON.stringify({ said: String(press({ key: "j" })) }));"""
+    )
+    assert out == {"said": "undefined"}
+
+
 @needs_node
 def test_a_key_that_is_no_panel_chord_reads_no_box():
     js = frontend_text("documents-ide.js")
-    start = js.index('document.addEventListener("keydown", (event) => {\n  if (!docCmView || !["Ctrl+J"')
+    start = js.index(PANEL_CHORD)
     out = _run(
         """
         let reads = 0, ran = 0, press; const DOC_PANEL_TABS = [{ keys: "none" }, { keys: "Ctrl+Shift+M" }];
