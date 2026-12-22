@@ -92,8 +92,14 @@ async function offerToCreateWikiTarget(name) {
     return offerToCreateWikiTarget(name);
   }
 
+  const doc = await offerToCreateWikiTarget.make(choice, wanted);
+  if (doc) return choice === "note" ? flashEntry(doc.id) : openDocumentFromNote(doc.id);
+}
+
+//: Makes the note or document a link names; the caller says whether to go there (the `[[` list stays where it is).
+offerToCreateWikiTarget.make = async function makeWikiTarget(kind, wanted) {
   try {
-    if (choice === "note") {
+    if (kind === "note") {
       // The note's content opens with the link text, because that is what
       // resolution matches on: a note created here that did not start with
       // the name would leave the very link that made it still unresolved.
@@ -104,8 +110,7 @@ async function offerToCreateWikiTarget(name) {
       await refreshEntries([entry.id]);
       pushEntryCreateUndo(entry, `Created the note “${wanted}”`);
       toast(voiceLine("done", `Created “${wanted}”`));
-      if (entry?.id) flashEntry(entry.id);
-      return;
+      return entry;
     }
 
     const doc = await apiJson("/documents", {
@@ -118,12 +123,13 @@ async function offerToCreateWikiTarget(name) {
       editorDocumentCache = [...(editorDocumentCache || []), doc];
       offerCreateUndo(doc);
       toast(voiceLine("done", `Created “${wanted}”`));
-      openDocumentFromNote(doc.id);
     }
+    return doc;
   } catch (error) {
     toast(error.message || voiceLine("failed", "create that"), true);
+    return null;
   }
-}
+};
 
 // ---------------------------------------------------------------------------
 // Syntax highlighting for the file viewer (REDESIGN.md §R7.1 item 3)

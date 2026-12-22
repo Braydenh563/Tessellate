@@ -12,7 +12,7 @@ import json
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Recording, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Entry, Recording, like_escape
 
 
 def find(session: Session, recording_id: int) -> Recording | None:
@@ -54,6 +54,15 @@ def page(session: Session, needle: str, offset: int, limit: int, sort: str = "ne
         return named[offset : offset + limit], int(total)
     rows = list(session.scalars(select(Recording).where(*where).order_by(*ORDERS[sort]).offset(offset).limit(limit)))
     return rows, int(total)
+
+
+def notes_of(session: Session, rows: list[Recording]) -> dict[int, Entry]:
+    """The notes these recordings are in, by the note's id: the binned ones too, for one that is private."""
+    wanted = {row.entry_id for row in rows if row.entry_id}
+    if not wanted:
+        return {}
+    found = session.scalars(select(Entry).where(Entry.id.in_(wanted)))
+    return {entry.id: entry for entry in found}
 
 
 def add(session: Session, row: Recording) -> Recording:

@@ -328,7 +328,7 @@ MID_TOPICS.extend(
                 "The tag manager lists every tag with how many notes use it. Open "
                 "it from the Notes ... menu (Manage tags), the Tags row in the "
                 "notes sidebar, Settings or the command palette. Rename a tag, "
-                "merge it into another, or remove it from all notes, one or "
+                "merge it into another, or remove it from all notes (documents, files and saved links follow), one or "
                 "several at a time; each change shows in the notes' history and "
                 "has one Undo. Sort it by name, by notes or by the tag used most "
                 "recently; Used once lists the tags only one note carries; tags "

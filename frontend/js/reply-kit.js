@@ -88,7 +88,7 @@
         setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
         button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
         button.addEventListener("click", () => {
-          const go = { document: () => (switchTab("documents"), openDocument(item.id)), chat: () => (switchTab("chat"), openConversation?.(item.id)), reminder: () => switchTab("reminders"), note: () => flashEntry(item.id) };
+          const go = { document: () => (switchTab("documents"), openDocument(item.id)), chat: () => (switchTab("chat"), openConversation?.(item.id)), reminder: () => flashReminder(item.id), note: () => flashEntry(item.id) };
           go[item.kind]?.();
         });
         chips.appendChild(button);

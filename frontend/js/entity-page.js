@@ -168,17 +168,18 @@
     return row;
   }
 
-  function entityNoteButton(id, title, sub = "", passage = "") {
+  function entityNoteButton(id, title, sub = "", passage = "", reminder = null) {
     const row = document.createElement("div");
     row.className = "inbox-row";
     const open = document.createElement("button");
     open.type = "button";
     open.className = "linklike inbox-row-title";
     open.textContent = noteNamePlain(title) || "Untitled note";
-    open.title = passage ? "Open its note at this sentence" : "Open this note";
+    open.title = reminder ? "Open this reminder" : passage ? "Open its note at this sentence" : "Open this note";
     open.addEventListener("click", () => {
       entityPageClose?.();
-      if (passage) openNoteAtPassage(id, passage);
+      if (reminder) flashReminder(reminder);
+      else if (passage) openNoteAtPassage(id, passage);
       else flashEntry(id);
     });
     row.append(open);
@@ -194,7 +195,7 @@
   //: An open task says its words and the note it is in; a reminder its day.
   function entityOpenRow(item) {
     const due = item.kind === "reminder" ? `Reminder, ${entityWhen(item.due_at)}` : `To do, in ${noteNamePlain(item.title) || "Untitled note"}`;
-    const row = entityNoteButton(item.entry_id, item.text, due);
+    const row = entityNoteButton(item.entry_id, item.text, due, "", item.kind === "reminder" ? item.id : null);
     row.querySelector("button").prepend(entityIcon(item.kind === "reminder" ? "reminder" : "task"));
     return row;
   }

@@ -63,6 +63,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Personas: Draft with Atlas, in Settings, Personas, Add your own, makes a name and a prompt from a few words ("a blunt editor who hates adverbs") for you to edit; nothing is saved until Add persona, Stop ends a draft part way and stops the model, Undo puts the form back, and with no model the draft comes from your words alone and says so. Draft with Atlas for a template shares the Stop and Undo.
 - Settings: Edit opens an item in its own row, with Save and Cancel (Escape too, asking once about unsaved words, and focus goes back to the row): writing guides, skills, templates, personas, what it remembers, what it learned and Adapt to me share one editor (`row-edit.js`). The Add forms only make new items and refuse a name the list has; the undo line names what was edited.
 - Currency: only the rates you change carry the date you give; every other answer, the calculator and the form say "the built-in rates from 1 June 2025", and the form says those are typed in by hand and nothing is fetched. A table already saved keeps its changed rates and their date.
+- Notes and documents: typing [[ also finds meetings, goals, reminders, recordings and saved links, and makes the note or document when nothing has that name.
+- The / menu: Meeting, New meeting, Goal, Reminder, Recording, Picture from the Library, File attachment, Saved search and Notes table put in the real thing you pick; there was no row for them, or it pasted an example.
+- Recordings: a recording says which note it is in, and opens it.
+- A reminder or goal pressed on the Dashboard, the Timeline, a contact, a person's page, a meeting, a due notice or under an answer opens that one; it opened the whole list.
+- Reminders: editing one shows what it is about, with the way there.
+- Command palette: contacts, meetings, spaces, saved searches, templates and study sets are found by name.
+- Find anything: when nothing matches, Create note starts one with the words you typed. A meeting's row shows its words, not "---".
+- Categories: deleting or merging one that holds a document or file works (it failed), takes them along, and Undo files them back.
+- Tags: renaming, merging or removing a tag changes documents, files and saved links too, and Undo puts them back.
+- Boards: a note that names a board with [[board:...]] is linked to it, in Connections and on the Graph.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

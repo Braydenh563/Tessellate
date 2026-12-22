@@ -50,6 +50,7 @@ from tessellate.core.read_scope import scope
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import link_facts, link_wording, manager, move_lessons
 from tessellate.entry import manager_categories, manager_links
+from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
 
 logger = logging.getLogger("tessellate.tidy")
@@ -842,16 +843,16 @@ def _apply_merge_tags(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa:
     counts, _holders = _tag_counts(session)
     groups = {f"tags:{lookalike_key(g[0])}": g for g in lookalike_groups(counts)}
     before: dict[int, list[str]] = {}
+    library: dict[str, dict[int, list[str]]] = {}
     merged = 0
-    for row in chosen:
-        group = groups.get(row["id"])
-        if not group:
-            continue
+    for group in filter(None, (groups.get(row["id"]) for row in chosen)):
+        for kind, rows in library_meta.retag_everywhere(session, group[1:], group[0]).items():
+            library[kind] = {**rows, **library.get(kind, {})}
         for entry_id, tags in tags_repo.rename(session, group[1:], group[0]).items():
             before.setdefault(entry_id, tags)
         session.commit()
         merged += 1
-    return merged, {"tags": {str(k): v for k, v in before.items()}}
+    return merged, {"tags": {str(k): v for k, v in before.items()}, "library_tags": library}
 
 
 def _apply_move(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN001
@@ -1096,9 +1097,8 @@ def _undo_unlinked(session, undo: dict) -> int:  # noqa: ANN001
 
 
 def _undo_tags(session, undo: dict) -> int:  # noqa: ANN001
-    if not undo.get("tags"):
-        return 0
-    restored = len(tags_repo.restore(session, {int(k): v for k, v in undo["tags"].items()}))
+    library_meta.restore_tags(session, {kind: {int(k): v for k, v in rows.items()} for kind, rows in (undo.get("library_tags") or {}).items()})
+    restored = len(tags_repo.restore(session, {int(k): v for k, v in (undo.get("tags") or {}).items()}))
     session.commit()
     return restored
 

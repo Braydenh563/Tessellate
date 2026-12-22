@@ -33,6 +33,16 @@
     return field;
   }
 
+  //: What it is about, and the way there: the row behind the form names it, the form hid it.
+  function addAbout(wrap, reminder) {
+    const target = reminderTarget(reminder);
+    const about = target && (reminder.target_title || reminder.entry_preview);
+    if (!about) return;
+    const go = smallButton(`${target.icon} ${about}`, target.label.replace(/^ph:\S+ /, ""), target.open);
+    go.className = "linklike reminder-about";
+    wrap.append(editField("About", go, "is-whole"));
+  }
+
   //: The form gone, focus is on what opened it (the ⋯ where a finger has only that), never the row's tick: Space there completes it.
   function backToEdit(id) {
     const openers = document.querySelectorAll(`#reminder-groups li[data-id="${id}"] :is([title="Edit this reminder"], .kebab-opener)`);
@@ -156,6 +166,7 @@
         backToEdit(reminder.id);
       })
     );
+    addAbout(wrap, reminder);
     wrap.append(
       editField("Reminder", textInput, "is-whole"),
       editField("When", dueInput, "is-pair"),

@@ -622,7 +622,7 @@ async function checkDueReminders() {
       title: reminder.text,
       detail: `${reminder.early ? "Coming up" : "Came due"}${reminder.target_title ? `, about ${toastName(reminder.target_title)}` : ""}`,
       key: reminderNoticeKey(reminder),
-      action: { tab: "reminders" },
+      action: { open: "reminder", id: reminder.id },
       //: Done from the bell (an early alert is not due yet, so it has none).
       reminderId: reminder.early ? null : reminder.id,
       reminderDue: reminder.due_at,

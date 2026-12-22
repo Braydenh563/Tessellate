@@ -53,7 +53,7 @@ MANUAL = {
     "add_event": ("reminder-edit.js", "fields(startValue) {", "Reminders, More options, Make it an event"),
     "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked }, ", "Reminders, the tick box"),
     "rename_tag": ("tag-manager.js", '"/tags/rename",', "Manage tags, Rename"),
-    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove from all notes"),
+    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove everywhere"),
     "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),
@@ -911,7 +911,7 @@ def test_answer_length_personas_off_supersedes_and_tools_are_in_the_guide_and_se
 
 #: way id -> (file, a line proving it exists): every way the Guide lists to link two notes (hub, 2026-12-01).
 LINK_WAYS = {
-    "editor": ("editor.js", 'label: "Link to a note", about: "Pick a note, document or board to link", keys: "[["'),
+    "editor": ("editor.js", 'label: "Link to a note", about: "Or a document, board, goal, reminder, file", keys: "[["'),
     "graph": ("graph-popup-more.js", 'title: "Link: start linking this note to another"'),
     "note-menu": ("entry-menu.js", '{ label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) }'),
     "library": ("library-render.js", 'makeMenuItem("ph:link Link to…", "Connect this note to another one"'),
