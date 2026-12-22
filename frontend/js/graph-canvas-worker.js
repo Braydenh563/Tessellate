@@ -560,7 +560,7 @@
   //: wide and short, so multiplying the frame gave a few hundred pixels of
   //: vertical room and the layout settled against the walls into a lattice,
   //: reported as "the graph nodes are like locked into a box".
-  function gcWorldFor(count, width, height) {
+  function gcWorldFor(count, width, height, chrome = 0) {
     const perNode = 2 * (GC_MAX_RADIUS + 28);
     // 1.25, not 1.6. The world is the wall a reheated layout cannot push past,
     // and it was sized for a simulation whose span grew like sqrt(count) with
@@ -591,6 +591,9 @@
       //: The map's shape, for the worker's centring pull (`tuning`): a portrait
       //: map gets a portrait layout (INBOX 430).
       aspect: width > 0 && height > 0 ? height / width : 1,
+      //: The shape the settled map is drawn out to (`frameStretch`): the canvas less the dock above and the key below.
+      //: A constant, not the boxes read: what is open must not change the layout or restart it.
+      frame: width > 0 && height > 0 ? Math.max(height * 0.6, height - chrome) / width : 0,
     };
   }
 

@@ -1184,6 +1184,7 @@ function pendingStep() {
   const done = settleUntangled(Date.now() + PENDING_SLICE_MS, deadline, cap);
   if (done === true) {
     pendingEnd();
+    frameStretch();
     if (pending.open) introInto(pending.sx, pending.sy, pending.record, pending.bloom);
     else settleGlideFrom(pending.sx, pending.sy);
     return;
@@ -1220,6 +1221,7 @@ function pendingStep() {
     untangle.cleaned = true;
     untangle.holding = false;
     landTargets();
+    frameStretch();
     settleGlideFrom(pending.sx, pending.sy);
   }
 }

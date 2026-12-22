@@ -341,3 +341,34 @@ function shuffleStep() {
     }
   }
 }
+
+//: **The settled map takes the free canvas's own shape** (owner, 2026-12-22: "my graph looks really busy again").
+//: The pulls lean that way (`landscapePull`), but the links and the round of unlinked notes hold the cloud near a
+//: circle: 42 notes used 34% of a 1280 map's free width and 89% of its height, so the names shared a third of the
+//: room. Once, at the end of a settle, the short axis is drawn out about the middle until the cloud has the frame's
+//: ratio (`world.frame`, height over width). Only ever outward, along one axis: no gap shrinks, no line crosses a new
+//: one, and a map already that shape asks for nothing, so a second settle does not stretch it again. A pinned note
+//: stays, and the rest are drawn out from the pins; a map mostly held (notes added to a settled one) is left alone.
+const FRAME_STRETCH_MAX = 2.2;
+function frameStretch() {
+  if (!world || !(world.frame > 0) || nodes.length < 4) return 1;
+  const held = nodes.filter((n) => n.fx != null);
+  if (held.length * 4 > nodes.length) return 1;
+  const span = (key) => {
+    const at = nodes.map((n) => n[key]);
+    return [Math.min(...at), Math.max(...at)];
+  };
+  const [x0, x1] = span("x");
+  const [y0, y1] = span("y");
+  const ratio = (y1 - y0) / (x1 - x0) / world.frame;
+  if (!Number.isFinite(ratio) || !ratio) return 1;
+  const wide = ratio > 1;
+  const [low, high] = wide ? [x0, x1] : [y0, y1];
+  const key = wide ? "x" : "y";
+  const middle = held.length ? held.reduce((sum, n) => sum + n[key], 0) / held.length : (low + high) / 2;
+  const half = (wide ? world.right - world.left : world.bottom - world.top) / 2 - 40;
+  const factor = Math.min(wide ? ratio : 1 / ratio, FRAME_STRETCH_MAX, half / Math.max(high - middle, middle - low, 1));
+  if (!(factor > 1.02)) return 1;
+  for (const node of nodes) if (node.fx == null) node[key] = middle + (node[key] - middle) * factor;
+  return factor;
+}

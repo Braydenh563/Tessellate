@@ -535,7 +535,7 @@ function gcKeepStraight(s, nodes) {
       //: The stale simulation could still have spent the flag during the
       //: awaits above (it is only cut off by the epoch bump, just now).
       if (reframe) gcSetAutoFitDone(s, false);
-      gcStartWorker(nodes, edges, gcWorldFor(nodes.length, width, height), s, {
+      gcStartWorker(nodes, edges, gcWorldFor(nodes.length, width, height, 120), s, {
         alpha: heldForAdd ? GC_ADD_ALPHA : viewPositions && !unplacedByView ? 0 : 1,
         freezeIds: heldForAdd || seededUnpinnedIds,
         restore: restoring,
