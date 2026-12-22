@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Slash menu: "/tab" offers Table first, and "/checkbox" and "/tick" find the To-do list.
 - Writing check: a table cell's padding is no longer "more than one space".
 - Writing check: catches "to late", "less people" and "between you and I".
 - Translate this: a missing translator is said once, not twice.
