@@ -48,6 +48,20 @@ def test_the_answer_says_it_is_waiting_while_the_card_is_pending(monkeypatch, ap
     assert not any("Heads up" in str(e.get("delta", "")) for e in events)
 
 
+@pytest.mark.parametrize("said", ["Done. I have changed it.", "All set, the note now says x.", "I moved it to the bin for you.", "Your note has been amalgamated.", "Deleted the pancakes note."])
+def test_no_wording_of_done_stands_alone_above_a_waiting_card(monkeypatch, app_state, said):
+    """The check knew a list of verbs; "changed", "moved" and "all set" were not on it."""
+    events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], said)
+    final = [e for e in events if e.get("type") == "answer_final"][-1]["text"]
+    assert final.startswith("Waiting for you to allow: Move “Pancakes” to the recycle bin.")
+    assert "amalgamated" in said or final.endswith("recycle bin.")
+
+
+def test_what_was_answered_beside_the_waiting_card_is_kept(monkeypatch, app_state):
+    events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], "Pancakes need:\n1. 200 ml of milk.\n2. Two eggs. I have moved the note to the bin.")
+    assert [e for e in events if e.get("type") == "answer_final"][-1]["text"].endswith("recycle bin.\n\nPancakes need:\n1. 200 ml of milk.\n2. Two eggs.")
+
+
 def test_a_parked_tool_is_not_listed_as_written(monkeypatch, app_state):
     events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], "It is waiting for you.")
     assert not [e for e in events if e.get("type") == "answer_final"]

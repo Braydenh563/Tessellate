@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: while a change waits for you to allow it, the reply says so and drops any claim that it is done.
 - Settings: What it remembers marks a rule that is not in use because there is no room, a long rule no longer keeps the ones after it out, and the same rule is not saved twice.
 - Chat: "Keep answers short" no longer cuts a model's reply or a list in half; a shortened answer says how much was left out and offers Show the whole answer.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.

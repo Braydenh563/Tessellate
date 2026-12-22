@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords
+from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
@@ -35,7 +35,6 @@ from tessellate.ai.agent_policy import (
     _page_key,
     size_tier,
     unsupported_claims,
-    waiting_claims,
     tools_guide,
 )
 from tessellate.ai.model_manager import ModelManager
@@ -783,6 +782,8 @@ class _TurnState:
     parked: dict[str, int] = field(default_factory=dict)
     #: Each parked card's sentence, for "Waiting for you to allow: ..." (L-chat-511).
     waiting_labels: list[str] = field(default_factory=list)
+    #: What the model said before each call or nudge: an answer that is replaced keeps it (`turn_claims`).
+    prose: list[str] = field(default_factory=list)
     #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
     waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a
@@ -1093,11 +1094,6 @@ def _whole_card(session: Session, asked: str, now) -> dict:  # noqa: ANN001
 CLAIMED_ACT_LINE = "That is not done yet. Confirm the card below and it will be."
 
 
-def waiting_line(state: _TurnState) -> str:
-    """What a turn says while its cards wait (L-chat-511), naming each change."""
-    return f"Waiting for you to allow: {'; '.join(state.waiting_labels) or 'the change on the card below'}."
-
-
 def unrun_act_events(session: Session, state: _TurnState, called_any: bool, answer: str, now) -> list[dict]:  # noqa: ANN001
     """**An act sentence the model did not run is the act's own card** (L114, qwen2.5-1.5b: "Make a
     board called Launch" answered "I've created a new board" with no call; "Make a mind map of Trips"
@@ -1215,9 +1211,9 @@ def _wrap_up_round(
     if card.drawn:
         yield from card.end_round(TURN_ROW_WRAP_UP)
     yield from _check_sources(wrapped, state.messages, show_plan)
-    if waiting_claims(wrapped, set(state.parked)):
-        yield {"type": "answer_final", "text": waiting_line(state)}
-        return waiting_line(state)
+    if waiting := turn_claims.waiting_answer(state, wrapped):
+        yield {"type": "answer_final", "text": waiting}
+        return waiting
     unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
     if unsupported:
         yield {

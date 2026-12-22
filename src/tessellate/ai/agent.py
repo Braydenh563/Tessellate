@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, consent_store, librarian, tools
+from tessellate.ai import act_registry, consent_store, librarian, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -39,7 +39,6 @@ from tessellate.ai.agent_policy import (
     REPEATED_CALL_NOTE,
     REPLY_CAP_NOTE,
     THINKING_CARRIED_CHARS,
-    waiting_claims,
     TOOL_EXHAUSTED_NOTE,
     TOOL_RESULT_BUDGET_CHARS,
     TURN_ROW_ANSWER,
@@ -71,7 +70,6 @@ from tessellate.ai.agent_guards import (
 )
 from tessellate.ai.agent_turn import (
     unrun_act_events,
-    waiting_line,
     from_outside as _from_outside,
     _first_round_tools,
     _fit_result,
@@ -622,6 +620,7 @@ def _round_stats(spend, reply: dict, plan: "_TurnPlan", loop: _Loop) -> list[dic
 
 def _nudge(state: _TurnState, card: _TurnCard, answer: str | None, text: str) -> Iterator[dict]:
     if answer is not None:
+        state.prose.append(answer)
         state.messages.append({"role": "assistant", "content": answer})
     state.messages.append({"role": "user", "content": text})
     if answer is not None:
@@ -757,9 +756,9 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     # Safety net: a claim to have saved/created something when no write tool
     # ran is a hallucination; say so rather than let the user believe a note
     # exists that doesn't.
-    if waiting_claims(f"{loop.said_before}{answer}", set(state.parked)):
+    if waiting := turn_claims.waiting_answer(state, answer):
         #: A parked call is not done (L-chat-511): the claim is replaced, not retried.
-        yield {"type": "answer_final", "text": waiting_line(state)}
+        yield {"type": "answer_final", "text": waiting}
         yield from card.end_round(TURN_ROW_ANSWER)
         return True
     unsupported = unsupported_claims(f"{loop.said_before}{answer}", state.ran_writes | state.implied)
@@ -1056,6 +1055,7 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
     plan, state, loop = turn.plan, turn.state, turn.loop
     calls = turn.reply.get("tool_calls") or []
     loop.called_any = True
+    state.prose.append(turn.reply.get("content") or "")
     state.messages.append(_replay_message(turn.reply))
     _widen_focus(plan, state, calls)
     state.tainted = state.outside
