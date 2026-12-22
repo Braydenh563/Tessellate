@@ -138,10 +138,10 @@ def test_a_category_says_how_many_notes_it_holds() -> None:
     assert ".graph-legend-row:not(.legend-open) .legend-count:not(.is-said) {" in CSS
     start = legend.index("  function gcLegendFill(")
     out = _run(
-        "const document = { createElement: () => ({ dataset: {} }) };"
+        "const document = { createElement: () => ({}) };"
         + legend[start : legend.index("\n  }\n", start) + 5].replace("dot.style.background = dotColour;", "")
         + """
-        const say = (...rest) => { const got = []; gcLegendFill({ append: (...a) => got.push(...a) }, "", ...rest); return got.filter((x) => x.textContent).map((x) => [x.className, x.textContent]); };
+        const say = (...rest) => { const got = []; gcLegendFill({ dataset: {}, append: (...a) => got.push(...a) }, "", ...rest); return got.filter((x) => x.textContent).map((x) => [x.className, x.textContent]); };
         console.log(JSON.stringify([say("Roses (17)"), say("Year (2)", 3, false), say("Link")]));
         """
     )
