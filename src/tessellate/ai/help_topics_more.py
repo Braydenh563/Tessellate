@@ -1396,14 +1396,16 @@ MORE_TOPICS.append({
     "title": "How Chat reads a slip",
     "badge": {"label": "Chat", "tab": "chat"},
     "keywords": (
-        "did you mean", "misread my word", "wrong word typo", "form for from", "skull for skill", "chat read my typo",
+        "did you mean", "misread my word", "wrong word typo", "form for from", "skull for skill", "chat read my typo", "as typed", "use my spelling",
     ),
     "body": (
         "Chat reads a slip by the sentence around it, so a typo does not spoil your question.\n"
         "## How it decides\n- It also uses your notebook's words (note titles, tags, people and lists) and the last answer's subject.\n"
         "- So \"notes form last week\" is from, and \"fill in the form\" stays form.\n"
         "- When two readings stay close it answers the likelier and offers the other as a Did you mean chip; press it to ask again with that word.\n"
-        "- A word that is one of your own titles or tags is left as it is.\n"
+        "- When a word it looked up was read as another, the answer says so; As typed asks again with your own spelling.\n"
+        "- Names, code and your notebook's own words are left as they are.\n"
+        "- The Guide, reminders, dates, search and the @ and [[ menus read a slip the same way.\n"
         "- A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word.\n"
         "## Grammar underlines\n- A grammar slip gets a double underline as you pause; click it for the fix or Ignore this one.\n"
         "- This works in the chat box, the Ask box, Quick note and the capture card.\n"

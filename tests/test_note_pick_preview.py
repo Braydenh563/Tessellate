@@ -76,6 +76,7 @@ const noteNamePlain = (content, limit = 0) => {{ const name = String(content).sp
 {_constant("wikiLinks", "shell-reminders.js")}
 {_function("stripFrontmatter", "shell-reminders.js")}
 const editorMenuState = {{}};
+const editorServed = () => null;
 {match.group(0)}
 process.stdout.write(JSON.stringify(editorLinkMatches("gary")[0].label));
 """

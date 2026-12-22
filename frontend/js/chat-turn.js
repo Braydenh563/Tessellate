@@ -696,7 +696,8 @@
     //: `given`: a composed answer's own next questions, already in hand.
     let picks = given || [];
     //: Asks the turn brought (a call's, a persona's hello) stand: no model call to replace them (the owner 2026-12-13).
-    const brought = bubble.dataset.followups && bubble.dataset.followups !== "[]";
+    //: "As typed: ..." is the way back from a slip, not a next question (L-chat-3247).
+    const brought = JSON.parse(bubble.dataset.followups || "[]").some((pick) => !pick.startsWith("As typed: "));
     if (!given && !brought) {
       try {
         picks = await apiJson("/chat/followups", {

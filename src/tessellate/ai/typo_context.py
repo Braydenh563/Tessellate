@@ -49,9 +49,13 @@ class Context:
     #: Every two words the notes write side by side ("oat", "dairy"): a slip next to a word it has
     #: stood beside in the notebook is read as that word (L222).
     pairs: frozenset[tuple[str, str]] = frozenset()
+    #: The line's words that are the notebook's own: no repair under this context changes one (L-chat-3247).
+    kept: frozenset[str] = frozenset()
 
 
 CTX: ContextVar[Context | None] = ContextVar("typo_context", default=None)
+#: The words of a line asked "As typed: ...": no reader takes one for another, in the question or in the search (L-chat-3247).
+GIVEN: ContextVar[frozenset[str]] = ContextVar("given_words", default=frozenset())
 
 
 def note_words(notes: Iterable[dict] | None) -> frozenset:
@@ -236,16 +240,23 @@ def lean(typed: str, readings: list[str], before: str, after_raw: str, sentence:
     ctx = CTX.get()
     words = sentence if isinstance(sentence, Counter) else seen(sentence)
     left, right, low = _plain(before), _plain(after_raw), typed.lower()
-    pool = [low, *[r for r in readings if r != low]] if real else list(readings)
-    lead = _COMMON_LEAD if low in _STAYS else _TYPED_LEAD
+    pool = list(dict.fromkeys([low, *readings])) if real else list(readings)
+    ahead = {low: _COMMON_LEAD if low in _STAYS else _TYPED_LEAD} if real else {}
     hits = {w: _hits(w, left, right, after_raw, words) for w in pool}
     scored = {
-        w: _score(hits[w].difference(*(hits[o] for o in pool if o != w)), w, ctx) + _pair_fit(w, left, right, ctx) + (lead if real and w == low else 0.0)
+        w: _score(hits[w].difference(*(hits[o] for o in pool if o != w)), w, ctx) + _pair_fit(w, left, right, ctx) + ahead.get(w, 0.0)
         for w in pool
     }
     ranked = sorted(pool, key=lambda w: (-scored[w], pool.index(w)))
-    best, other = ranked[0], (ranked[1] if len(ranked) > 1 else None)
+    best, other = [*ranked, None][:2]
+    if real and best != low and _stays(low, hits[best] or _pair_fit(best, left, right, ctx)):
+        return low, None
     return best, (other if _worth_offering(scored, best, other, low) else None)
+
+
+def _stays(low: str, cue) -> bool:  # noqa: ANN001
+    """"not what I meant" in a notebook with a title that says "notes": the notebook's use of a word is no cue here."""
+    return low in _STAYS and not cue
 
 
 def _worth_offering(scored: dict[str, float], best: str, other: str | None, low: str) -> bool:

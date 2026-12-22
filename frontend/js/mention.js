@@ -148,6 +148,14 @@
     const ready = contacts.length || people.length || (make && !question && /\s/.test(name) && capitalised(name) && !dir.spans(`@${name}`).length);
     return { contacts, people, make, hidden: hidden || null, start: ready ? 0 : -1 };
   }
+
+  /** `mentionFound`, and for a name nobody has, who it is a slip of ("Preya" for Priya, `reading`): shown, never Enter's to take. */
+  function mentionRead(fragment, dir, sealed, question, reading) {
+    const found = mentionFound(fragment, dir, sealed, question);
+    const read = !found.contacts.length && !found.people.length && !found.hidden && fragment.trim().length > 3 && reading(fragment.trim());
+    const meant = read && mentionFound(read, dir, [], question);
+    return meant && (meant.contacts.length || meant.people.length) ? { ...meant, make: found.make, start: -1 } : found;
+  }
   // MENTION-MENU-END
 
   const NOBODY = mentionDirectory([]);
@@ -293,10 +301,10 @@
       : { icon: "ph:address-book", label: "No contacts yet", about: "Type a name to make the first one" };
   }
 
-  /** The "@" menu's rows, with `note` (a row that is not a choice) and `start` (the row Enter takes, -1 for none). */
-  function mentionRows(fragment, surface) {
+  /** The "@" menu's rows (`reading` is asked for a name nobody has), with `note` (a row that is not a choice) and `start` (the row Enter takes, -1 for none). */
+  function mentionRows(fragment, surface, reading = () => "") {
     const question = surface?.id === "question" || ["chat", "agent"].includes(editorSurfaceKind(surface));
-    const found = mentionFound(fragment, book.dir, sealedNow(), question);
+    const found = known() ? mentionRead(fragment, book.dir, sealedNow(), question, reading) : mentionFound(fragment, book.dir, sealedNow(), question);
     const rows = [...found.contacts, ...found.people].map(personRow);
     if (found.make && known()) rows.push(makeRow(found.make));
     const note = mentionNote(fragment, found);

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tessellate.ai import composer, composer_ask, spelling
+from tessellate.ai import composer, composer_ask, question_noise, spelling
 from tessellate.ai import composer_unfound
 
 
@@ -19,9 +19,13 @@ def test_z65_a_typo_is_spell_checked_once_per_question(monkeypatch):
     assert len(calls) == 1
     assert hasattr(spelling._candidates, "cache_info")  # noqa: SLF001
     spelling._candidates.cache_clear()  # noqa: SLF001
+    question_noise._repaired.cache_clear()  # noqa: SLF001
     real("recepie for banan bread")
+    asked = spelling._candidates.cache_info()  # noqa: SLF001
     real("recepie for banan bread")
-    assert spelling._candidates.cache_info().hits > 0  # noqa: SLF001
+    #: The line's reading is kept, so the second time not one word is looked for again.
+    assert question_noise._repaired.cache_info().hits > 0  # noqa: SLF001
+    assert spelling._candidates.cache_info().misses == asked.misses  # noqa: SLF001
 
 
 import datetime as dt  # noqa: E402

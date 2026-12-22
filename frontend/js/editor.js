@@ -954,7 +954,11 @@ editorTokenAt.phrase = (textarea, fragment) => {
 // reason app.js's own [[ suggest excludes them: they cannot be link targets,
 // so offering one is a dead end that also reveals it exists.
 function editorLinkMatches(needle) {
-  const query = (needle || "").trim().toLowerCase();
+  const typed = (needle || "").trim().toLowerCase();
+  //: A row holds a note's first 300 characters; the server's literal match reads the whole text (INBOX 1525 review), and
+  //: reads "ykoto" as Kyoto when nothing holds it (L-chat-3247).
+  const served = typed ? editorServed(typed) : null;
+  const query = served?.read?.toLowerCase() || typed;
   //: **The note you are naming comes before the notes that mention it.** The
   //: list was every note holding the words anywhere, newest first, cut to six,
   //: so in a notebook where newer notes link to "Alpha project" the picker
@@ -973,8 +977,6 @@ function editorLinkMatches(needle) {
     const line = opening(e);
     return line.trim() === query ? 0 : line.startsWith(query) ? 1 : line.includes(query) ? 2 : 3;
   };
-  //: A row holds a note's first 300 characters; the server's literal match reads the whole text (INBOX 1525 review).
-  const served = query && typeof noteEngine !== "undefined" ? noteEngine.literal(noteEngine.pick, query, () => editorMenuState.open && editorRefreshMenu()) : null;
   const notes = (typeof allEntries !== "undefined" ? allEntries : [])
     .filter((e) => !e.is_private && e.id !== self && (!query || (e.content || "").toLowerCase().includes(query) || served?.has(e.id)))
     .map((e, order) => ({ e, order, rank: query ? rank(e) : 0 }))
@@ -1080,7 +1082,7 @@ function editorLinkMatches(needle) {
 
   const found = [...notes, ...documents, ...boards, ...files];
   //: Goals, reminders, recordings and bookmarks, then "Create" for a name nothing has (pick-things.js, fetched by the first "[[").
-  return typeof pickLibraryItemDialog === "undefined" ? found : [...found, ...(pickLibraryItemDialog.linkRows?.(needle, found) || [])];
+  return typeof pickLibraryItemDialog === "undefined" ? found : [...found, ...(pickLibraryItemDialog.linkRows?.(needle, found, query) || [])];
 }
 
 //: The Library's own gallery payload, fetched once per menu session the same
@@ -1467,17 +1469,23 @@ function editorRefreshMenu() {
   else items = editorLinkMatches(token.fragment).slice(0, 30);
 
   //: A new query starts at the best match (`start`: -1 where Enter stays the writer's); the same query (a redraw,
-  //: or the people read again) keeps the row the reader was on.
-  const held = changed ? -1 : items.findIndex((row) => row.id && row.id === editorMenuState.items[editorMenuState.index]?.id);
-  const kept = held >= 0 || changed || !editorMenuState.items.length ? held : Math.min(editorMenuState.index, items.length - 1);
+  //: or the people read again) keeps the row the reader was on, but "Create" gives way to a row that has just been found.
+  const top = !editorMenuState.index && editorMenuState.items[0]?.group === "New";
+  const held = changed || top ? -1 : items.findIndex((row) => row.id && row.id === editorMenuState.items[editorMenuState.index]?.id);
+  const kept = held >= 0 || changed || top || !editorMenuState.items.length ? held : Math.min(editorMenuState.index, items.length - 1);
   editorMenuState.items = items;
   editorMenuState.index = kept >= 0 ? kept : items.start ?? 0;
   editorRenderMenu();
 }
 
+//: What the server says of the words typed at a "[[" or an "@"; the menu is painted again when it lands.
+function editorServed(words) {
+  return typeof noteEngine === "undefined" ? null : noteEngine.literal(noteEngine.pick, words, () => editorMenuState.open && editorRefreshMenu());
+}
+
 //: The "@" menu's rows (mention.js, fetched with the first "@"): until they are in, the menu is open and says so.
 function editorPeopleRows(fragment, surface) {
-  if (window.mentionRows) return mentionRows(fragment, surface);
+  if (window.mentionRows) return mentionRows(fragment, surface, (name) => editorServed(name)?.read);
   return Object.assign([], { note: editorPeopleRows.failed ? { icon: "ph:warning-circle", label: "Your contacts could not be read" } : { icon: "ph:hourglass", label: "Reading your contacts" } });
 }
 //: Read again at every opening, so a contact made a second ago is there; the rows repaint when the answer lands.
