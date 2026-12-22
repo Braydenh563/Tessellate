@@ -1404,11 +1404,9 @@ MORE_TOPICS.append({
         "- So \"notes form last week\" is from, and \"fill in the form\" stays form.\n"
         "- When two readings stay close it answers the likelier and offers the other as a Did you mean chip; press it to ask again with that word.\n"
         "- When a word it looked up was read as another, the answer says so; As typed asks again with your own spelling.\n"
-        "- Names, code and your notebook's own words are left as they are.\n"
-        "- The Guide, reminders, dates, search and the @ and [[ menus read a slip the same way.\n"
+        "- Names, code and your notebook's own words are left as they are.\n- The Guide, reminders, dates, search and the @ and [[ menus read a slip the same way.\n"
         "- A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word.\n"
-        "## Grammar underlines\n- A grammar slip gets a double underline as you pause; click it for the fix or Ignore this one.\n"
-        "- This works in the chat box, the Ask box, Quick note and the capture card.\n"
+        "## Grammar underlines\n- A grammar slip gets a double underline as you pause; click it for the fix or Ignore this one.\n- This works in the chat box, the Ask box, Quick note and the capture card.\n"
         "- It also works in the writing desk's thoughts box and the meeting transcript.\n"
         "- The Grammar check switch in a document's writing panel turns the underlines off."
     ),

@@ -53,6 +53,7 @@ from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
 from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
+from tessellate.ai.ask_chips import with_asks  # the chips under an answer
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai.help_words import normalise_keys as _normalise_keys  # a leaf: chords in one spelling
@@ -1062,21 +1063,6 @@ def _aware(reply: dict, question: str, tab: str | None, actions: list[str] | Non
     )
     #: Beside the answer, not in it (audit 1028 E52), as Chat's `tip` event.
     return with_asks({**reply, "tip": line}) if line else reply
-
-
-def with_asks(reply: dict) -> dict:
-    """`reply` with every question its text suggests as a chip that asks the
-    Guide (INBOX 1497: "if it suggests a next question, I want a button
-    to one click ask"). The sentence may stay; the chip is the action. A reply
-    that already carries its own asks (what to ask in Chat) is left alone."""
-    from tessellate.ai import ask_chips, line_reading
-
-    #: A repaired question's one press to ask it with the words as typed (L-chat-3247), first.
-    typed = reply.pop("as_typed", "")
-    lifted = [] if reply.get("asks") else ask_chips.lift(f"{reply.get('content') or ''}\n\n{reply.get('tip') or ''}")
-    if typed:
-        lifted = [line_reading.AS_TYPED + typed, *lifted]
-    return {**reply, "asks": lifted, "asks_to": "guide"} if lifted else reply
 
 
 def composed_only(question: str) -> dict | None:
