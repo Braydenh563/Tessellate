@@ -346,11 +346,14 @@ class Apply:
 
     def file(self, item: dict, data: bytes | None) -> str:
         note = self._note_id(item.get("note"))
-        if note is None or data is None:
+        name = str(item.get("filename") or "file")
+        if crypto.is_encrypted(name):  # a private note's: its name comes sealed with the sender's key
+            name = _plain(name, self.both[0]) if self.both is not None else None
+        if note is None or data is None or name is None:
             return "waiting"
         if hashlib.sha1(data, usedforsecurity=False).hexdigest() != item.get("sha1"):
             raise SegmentError(DAMAGED)
-        name = str(item.get("filename") or "file")[:255]
+        name = name[:255]
         stored = f"{uuid.uuid4().hex}{Path(name).suffix[:12].lower()}"
         uploads = self.data_dir / "uploads"
         uploads.mkdir(parents=True, exist_ok=True)

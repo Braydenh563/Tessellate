@@ -4,8 +4,8 @@ space gives nothing away. Times are the suite's fixed one."""
 
 from __future__ import annotations
 
-from tessellate.core import deps, sync_state
-from tessellate.core.database import Bookmark, Entry, Reminder
+from tessellate.core import crypto, deps, sync_state, vault
+from tessellate.core.database import Attachment, Bookmark, Entry, Reminder
 from tessellate.entry import sync_left
 from tests._clock import SUITE_NOW
 
@@ -37,6 +37,17 @@ def test_nothing_left_is_no_words_and_the_bin_is_not_counted(session):
     session.commit()
     said = sync_left.said(session, "folder")
     assert "private item" not in said and "reminder" not in said
+
+
+def test_a_private_notes_file_is_counted_never_named(session):
+    vault.set_key(crypto.new_dek())
+    note = Entry(content="gAAAAAsealed", is_private=True)
+    session.add(note)
+    session.flush()
+    session.add(Attachment(entry_id=note.id, filename="biopsy.png", stored_name="x.bin"))
+    session.commit()
+    vault.close()
+    assert sync_left.said(session, "network") == "Stayed on this computer: 1 file on a private note."
 
 
 def test_both_ways_in_say_it_and_a_computer_that_never_synced_does_not(client, tmp_path, monkeypatch):

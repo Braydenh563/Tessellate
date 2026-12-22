@@ -819,7 +819,7 @@ MORE_TOPICS: list[dict] = [
             "every computer; it is never saved) and press Sync now. Each computer writes only its own file there, "
             "encrypted, and reads the others'; press it on each computer to bring them level. Notes with "
             "their dates, links and replies, documents, boards and attached files travel; reminders, saved links, recordings, "
-            "chats, contacts and goals do not yet, and the last-synced line counts them. Private notes never go into the folder, and a note, document or board made "
+            "chats, contacts and goals do not yet, and the last-synced line counts them. A file on a private note stays where it is. Private notes never go into the folder, and a note, document or board made "
             "private after it was shared is withdrawn from the other computer, with its History there (one changed "
             "there is kept and says so). A change made on both computers keeps "
             "the later one and the other words stay in History; a note moved to the bin on one "

@@ -13,7 +13,9 @@ hold (read past the column type, which answers a pass with the locked
 placeholder) and is opened with both keys on the other side, as a private
 note is (decision 12). Its hash is its time and its row counts, since the
 two computers' ciphertexts of the same words differ. An item a private space
-seals is listed with an empty hash: it exists, and it stays home.
+seals is listed with an empty hash: it exists, and it stays home. So is a
+private note's file whose bytes are sealed; its name says what it is about, so
+where the bytes may still go (sealed at the next unlock) the name goes as stored.
 """
 
 from __future__ import annotations
@@ -52,7 +54,8 @@ KINDS = ("document", "board", "file")
 CANVAS = (("nodes", WhiteboardNode), ("sketches", WhiteboardSketch), ("objects", WhiteboardObject))
 #: The columns a private board seals (as `database._SEALED_COLUMNS` has them).
 SEALED = {Document: ("title", "content", "threads"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",),
-          WhiteboardNode: ("comments",)}  # a card's thread (L-whiteboard-204)
+          WhiteboardNode: ("comments",),  # a card's thread (L-whiteboard-204)
+          Attachment: ("filename",)}
 _ROW_LEFT_OUT = {"workspace_id", "board_id", "created_at"}
 
 
@@ -260,9 +263,17 @@ def _file_sha1(path: Path, stored_name: str) -> str:
 
 def file_state(att: Attachment, names: Names, uploads: Path) -> dict[str, Any]:
     sha1 = _file_sha1(uploads / att.stored_name, att.stored_name)
+    name = raw(names.session, Attachment, att.id)["filename"] if note_private(names.session, att.entry_id) else att.filename
     return {"kind": "file", "sid": names.of("file", att.id), "note": names.note(att.entry_id),
-            "filename": att.filename, "mime": att.mime, "size": att.size, "sha1": sha1,
+            "filename": name, "mime": att.mime, "size": att.size, "sha1": sha1,
             "created_at": iso(att.created_at)}
+
+
+def _file_stays(att: Attachment, note: Entry | None, uploads: Path) -> bool:
+    """A file with no note, on a private space's note, or sealed with its private note (L-world-class-52)."""
+    if note is None or note.sealed_by_space:
+        return True
+    return bool(note.is_private) and sealed_files.is_sealed(uploads / att.stored_name)
 
 
 def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict | None, str, str]]:
@@ -274,8 +285,7 @@ def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict 
     # One query for every file and its note; the notes land in the session, so `names.note` finds them there.
     for att, note in session.execute(select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id, isouter=True)
                                      .order_by(Attachment.id)).all():
-        kept = note is None or note.sealed_by_space
-        yield (None if kept else file_state(att, names, uploads)), "file", names.of("file", att.id)
+        yield (None if _file_stays(att, note, uploads) else file_state(att, names, uploads)), "file", names.of("file", att.id)
 
 
 def names_for(session: Session, data_dir: Path, device: str) -> Names:
@@ -322,8 +332,7 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
 
 def _state(session: Session, names: Names, kind: str, row: Any, uploads: Path) -> dict | None:
     if kind == "file":
-        note = session.get(Entry, row.entry_id)
-        return file_state(row, names, uploads) if note is not None and not note.sealed_by_space else None
+        return None if _file_stays(row, session.get(Entry, row.entry_id), uploads) else file_state(row, names, uploads)
     if row.sealed_by_space:
         return None
     return document_state(session, row, names) if kind == "document" else board_state(session, row, names)
