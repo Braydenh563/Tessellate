@@ -300,8 +300,11 @@ Tessellate/
 │   │   │                    #   Background tasks
 │   │   ├── media_process.py # where OCR, captioning and vision OCR are
 │   │   │                    #   triggered for an upload
-│   │   ├── ocr.py           # local Tesseract OCR; `engine_status` reports
-│   │   │                    #   program, Python part, version and language
+│   │   ├── ocr.py           # reading text in pictures on this computer: which
+│   │   │                    #   engine reads, and `engine_status` for the UI
+│   │   ├── ocr_rapid.py     # RapidOCR, the default engine: its models, the
+│   │   │                    #   turned page, the added languages
+│   │   ├── ocr_packs.py     # the reading languages fetched on a press (data)
 │   │   ├── pdfpages.py      # a PDF page -> a PNG (optional `pdfpages` extra)
 │   │   ├── parse_guard.py   # uploads parsed in a child process with a time
 │   │   │                    #   and memory limit (SECURITY.md T19)
@@ -506,7 +509,7 @@ Tessellate/
 │   ├── lightbox-view.js · edit-conflict.js · attachment-actions.js
 │   │                        #   lazy: the image viewer, the two-windows edit
 │   │                        #   check, an attachment card's click
-│   ├── ocr-engine.js        # the OCR workspace's Tesseract status line; lazy
+│   ├── ocr-engine.js        # the OCR workspace's reader status line; lazy
 │   ├── settings-data.js · settings-find.js · settings-models.js # lazy parts
 │   │                        #   of Settings (data, search, model cards)
 │   ├── settings-controls.js # every listener inside the Settings window; the first
@@ -1714,7 +1717,7 @@ other 22, which is 0.13% of one core. Nothing here spins. The background
 pieces are all blocked rather than polling: `core/jobs.py`'s workers sit on
 a queue, `ai/autonomous.py`'s scheduler waits on a `threading.Event` with
 its whole interval as the timeout (it used to wake 21,600 times a night to
-check a flag), and the heavy pieces (the embedding model, Tesseract,
+check a flag), and the heavy pieces (the embedding model, RapidOCR,
 SearXNG) are not loaded until something asks for them.
 
 **The cost is the open tab, and it is small but it was not nothing.** Every

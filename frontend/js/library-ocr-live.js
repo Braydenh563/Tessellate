@@ -50,7 +50,7 @@ function ocrRenderOtherReadings(body, stored) {
     const row = (stored || []).find((r) => r.kind === kind && !r.page && (r.text || "").trim());
     const have = ocrWorkspaceReadings.find((r) => r.source === source);
     if (row && have) have.text = row.text;
-    else if (row) ocrWorkspaceReadings.push({ source, in_regions: source === shown, text: row.text, label: kind === "ocr" ? "Read with Tesseract OCR" : `Read by ${row.model || "a vision model"}` });
+    else if (row) ocrWorkspaceReadings.push({ source, in_regions: source === shown, text: row.text, label: kind === "ocr" ? "Read on this computer" : `Read by ${row.model || "a vision model"}` });
   }
   const image = ocrWorkspaceCurrent;
   if (!stored && image?.id) {

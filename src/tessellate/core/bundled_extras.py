@@ -28,12 +28,20 @@ MISSING_FILES = (
     "or install Tessellate again. Search uses keywords until then."
 )
 
+MISSING_READER = (
+    "The picture reader's files that came with the app are missing or damaged. Install Tessellate again to put them "
+    "back. Your notes stay as they are."
+)
+
 #: What each engine row carries, for its size: packages beside the app's own.
 _ENGINE_FOLDERS = {
     "semantic": ("fastembed", "onnxruntime", "tokenizers", "huggingface_hub", "hf_xet"),
     "vad": ("onnxruntime",),
+    "rapidocr": ("rapidocr", "cv2", "shapely", "shapely.libs", "pyclipper", "omegaconf", "yaml"),
 }
-_LICENCES = {"semantic": "MIT and Apache-2.0", "vad": "MIT"}
+#: The package whose version each engine row goes by.
+_VERSION_OF = {"semantic": "fastembed", "vad": "onnxruntime", "rapidocr": "rapidocr"}
+_LICENCES = {"semantic": "MIT and Apache-2.0", "vad": "MIT", "rapidocr": "Apache-2.0"}
 
 
 def current(extra):  # noqa: ANN001, ANN201
@@ -78,10 +86,10 @@ def facts(extra, target: Path | None) -> dict:  # noqa: ANN001
         "bundled": here,
         "off": here and bundled.switched_off(extra.id),
         "own_copy": here and own_copy(extra, target),
-        "damaged": bundled.damaged(extra.id) and not embedmodels.downloaded_whole(_search_repo()),
+        "damaged": bundled.damaged(extra.id) and not (extra.id == "semantic" and embedmodels.downloaded_whole(_search_repo())),
     }
     if row["damaged"]:
-        row["caveat"] = MISSING_FILES
+        row["caveat"] = MISSING_FILES if extra.id == "semantic" else MISSING_READER
     if here and extra.id in _LICENCES:
         row["licence"] = _LICENCES[extra.id]
     return row
@@ -142,9 +150,9 @@ def footprint(extra) -> tuple[str, int | None]:  # noqa: ANN001
         return pinned.version, pinned.size
     home, runtime = _engine_home(), bundled.runtime()
     total = sum(_folder_bytes(home / name) for name in _ENGINE_FOLDERS[extra.id]) if home else 0
-    if extra.id == "semantic":
-        return runtime["fastembed"], total + (0 if bundled.damaged(extra.id) else bundled.pins()[bundled.SEARCH_MODEL].size)
-    return runtime["onnxruntime"], total or None
+    if not bundled.damaged(extra.id):
+        total += sum(bundled.pins()[name].size for name in bundled.ENGINE_MODELS.get(extra.id, ()))
+    return runtime[_VERSION_OF[extra.id]], total or None
 
 
 def set_off(extra_id: str, off: bool, saved: object, save: Callable[[list[str]], None]) -> bool:

@@ -270,8 +270,9 @@ None is needed for the core app.
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |
 | Browser-like web reads (curl_cffi) | Open sites that refuse the plain web reader, when you switch it on in Settings |
-| Search inside images (Tesseract OCR) | Text in images becomes searchable; also needs the Tesseract program |
-| Read images without Tesseract (RapidOCR) | A second local reader, nothing else to install; used when Tesseract isn't ready |
+| Read text in pictures (RapidOCR) | Text in pictures becomes searchable, with no other program; comes with the Windows app |
+| More reading languages (RapidOCR) | Cyrillic, Greek, Arabic, Japanese, Korean, Devanagari, Thai, Tamil and Telugu, one download each |
+| Read text in pictures another way (Tesseract) | For people who already use Tesseract; also needs the Tesseract program |
 | A second grammar checker (LanguageTool) | Grammar and style findings from a local Java program, merged with the built-in checker's; about 252 MB, needs Java already installed |
 | French, German and Spanish spelling (Hunspell) | Spelling checks for a document whose language is set to one of them; a pinned download of 237 to 343 KB each that works offline |
 | Run Python files (Pyodide) | Runs a `.py` document in a sandbox; a pinned download that works offline |
@@ -356,7 +357,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 34,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 35,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

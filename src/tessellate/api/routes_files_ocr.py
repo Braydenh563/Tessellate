@@ -120,7 +120,7 @@ def _stored_readings(
         out.append(
             OcrStoredReadingOut(
                 source="tesseract",
-                label="Read with Tesseract OCR",
+                label="Read on this computer",
                 text=tesseract,
                 #: The sections are split from the vision reading when there
                 #: is one (`stored` prefers it), and are Tesseract's own boxes
@@ -560,10 +560,9 @@ def _regions_read(
     #: the rare one): a program you already have does not need installing,
     #: it needs choosing. `ocr.local_available()` is the same check the
     #: "nothing read yet" message above already makes before naming it, and
-    #: the engine is named as it is (Tesseract, or RapidOCR where Tesseract is
-    #: not ready).
+    #: the engine is named as it is (`ocr.engine_name`).
     positions_offer = (
-        "Install Tesseract or RapidOCR to also see where each one sits on the page."
+        "Install RapidOCR to also see where each one sits on the page."
         if not ocr.local_available()
         #: The local reader was the reader and still placed nothing: telling
         #: the person to switch to what they already chose sent them in a circle.
@@ -796,11 +795,10 @@ def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPage
 #: default choice" for every existing caller and stored preference, it maps
 #: to `resolve_ocr_model`, which is what a read has always actually done.
 #: **RapidOCR by name** (INBOX 717, the owner: "does the ocr worspace give
-#: rapidocr as an alternative??"). It was only ever the silent stand-in when
-#: Tesseract was not ready. `"tesseract"` stays the local reader's id with the
-#: automatic pick behind it (Tesseract when ready, else RapidOCR), because
-#: stored readings and every older caller say it; `"rapidocr"` reads with
-#: RapidOCR even when Tesseract is ready, and is refused when it is missing.
+#: rapidocr as an alternative??"). `"tesseract"` is also the local reader's id
+#: in stored readings and every older caller, so it reads with Tesseract when it
+#: is ready and with the automatic pick when it is not; `"rapidocr"` is refused
+#: when it is missing.
 READERS = ("vision", "ocr", "tesseract", "rapidocr")
 LOCAL_READERS = ("tesseract", "rapidocr")
 
@@ -826,9 +824,9 @@ def _checked_reader(reader: str) -> str:
 
 
 def _engine_choice(reader: str) -> str:
-    """The `core.ocr` engine choice a local reader name stands for: `""` (the
-    automatic pick) for "tesseract", the engine itself for "rapidocr"."""
-    return "rapidocr" if reader == "rapidocr" else ""
+    """The `core.ocr` engine choice a reader name stands for: a local engine
+    itself, `""` (the automatic pick) for any other."""
+    return reader if reader in ocr.LOCAL_ENGINES else ""
 
 
 def _checked_engine(engine: str) -> str:
@@ -844,7 +842,7 @@ def _checked_engine(engine: str) -> str:
         )
     if name == "rapidocr" and not ocr.rapidocr_available():
         raise HTTPException(status_code=400, detail=ocr.unavailable_reason("rapidocr"))
-    return "rapidocr" if name == "rapidocr" else ""
+    return name
 
 
 def _local_text(path: Path, choice: str = "") -> str:

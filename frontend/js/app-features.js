@@ -79,7 +79,7 @@ function featureCatalog() {
       { name: "OCR workspace", desc: "Open a PDF or picture beside the text read from it, page by page.", reveal: "page-reader" },
       //: The reader's own row in Settings, Packages (the target `extra-row`,
       //: which the OCR workspace's Manage and Install also go to).
-      { name: "Reading engines", desc: "Tesseract and RapidOCR, which read the text in pictures, and whether each is installed.", reveal: "extra-row", arg: "ocr" },
+      { name: "Reading engines", desc: "RapidOCR and Tesseract, which read the text in pictures, and whether each is here.", reveal: "extra-row", arg: "rapidocr" },
       { name: "Threads", desc: "Continue a thought to build a train of related notes.", reveal: "notes-thread" },
       { name: "Note links", desc: "Type [[ to point one note at another; the link works both ways.", reveal: "notes-capture" },
       { name: "Checklists", desc: "Tick items off inside a note; the dashboard tracks what is left.", reveal: "notes-checklist" },

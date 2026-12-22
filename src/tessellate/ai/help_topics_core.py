@@ -361,10 +361,10 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("image", "photo", "caption", "ocr", "vision", "scan", "pdf", "file upload"),
         "body": (
             "Every image is read automatically, up to three ways: an AI caption of what it shows, a vision-model "
-            "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
+            "transcription of any text in it, and RapidOCR on this computer, which comes with the Windows app: all editable and searchable. "
             "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
-            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it; a wide "
+            "(or by RapidOCR); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it; a wide "
             "window shows the file you point at beside the list, with its first page, its words and where it is used. A "
             "picture placed on a board or map is the exception: it stays on the board, "
             "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save "
@@ -1064,6 +1064,7 @@ HELP_TOPICS: list[dict] = [
             "extract text",
             "transcribe",
             "tesseract",
+            "rapidocr",
             "vision model",
             "page read",
             "pdf text",
@@ -1073,20 +1074,19 @@ HELP_TOPICS: list[dict] = [
             "file in the Library, from See text on the page in a picture's right-click menu or viewer, "
             "from Commands or Quick access (search ocr), or by pasting a picture into it. A pinch or Ctrl "
             "and the wheel zooms the page about the pointer; a double-click goes from fit to 100% and back. Where "
-            "Tesseract or RapidOCR read it, drag across the words on the page "
+            "RapidOCR or Tesseract read it, drag across the words on the page "
             "to select them; Ctrl+C copies them in reading order. Find in what "
             "was read marks every match, and Enter or its arrows step through them. "
             "Deleting, cleaning up and reading again all undo with Ctrl+Z, "
             "and a deleted reading goes to the bin. The reader button in the tool row (its dot is "
             "green when it can read) picks the AI document "
             "reader (a model built to transcribe a page), the general vision "
-            "model where you have a different one installed, Tesseract, or "
-            "RapidOCR (English and Chinese, nothing else to install; chosen, it "
-            "reads even when Tesseract is ready). The two local ones "
-            "need no model, are about ten times faster and are the only readers "
-            "that tell you where on the page each block sits; Tesseract first "
-            "enlarges small text and evens out a dark page, and reads a "
-            "region you draw as one block; the workspace "
+            "model where you have a different one installed, RapidOCR, or "
+            "Tesseract where you already have that program. The last two "
+            "need no AI model, are about ten times faster and are the only readers "
+            "that tell you where on the page each block sits. RapidOCR reads print and neat "
+            "handwriting, and turns a sideways page the right way up itself; for joined-up handwriting "
+            "use an AI vision model. The workspace "
             "remembers your choice. Read this page "
             "reads what is on screen; its menu reads every page or a range like "
             "1-5. Ask sends the page to the chat as a chip on your next "

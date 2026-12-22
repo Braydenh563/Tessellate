@@ -11,7 +11,7 @@ from tessellate.core.extras_translate_data import (
     _TRANSLATE_LANGUAGES,
     _TRANSLATE_PAIRS,
 )
-from tessellate.core import bundled, extra_downloads
+from tessellate.core import bundled, extra_downloads, ocr_packs
 from tessellate.core.extra_downloads import Download
 
 
@@ -192,3 +192,31 @@ def _translate_language_extras() -> tuple[Extra, ...]:
             )
         )
     return tuple(out)
+
+
+def _reading_language_extras() -> tuple[Extra, ...]:
+    """One download for each script RapidOCR reads with another model (`core/ocr_packs.py`), by the
+    owner's rule for language data (D30: optional, per language)."""
+    return tuple(
+        Extra(
+            id=pack.id,
+            label=f"Read {pack.name} in pictures (RapidOCR)",
+            short_label=f"{pack.name} in pictures",
+            enables=f"RapidOCR reads {pack.languages} as well. A page is tried with it by itself when the "
+            "usual reading looks wrong, so there is nothing to choose.",
+            packages=(pack.version,),
+            module="",
+            size=f"~{round(sum(size for _sha, size in pack.files) / 1_000_000)} MB",
+            caveat=" ".join(filter(None, ("Needs Read text in pictures (RapidOCR) as well.", pack.caveat))),
+            kind="download",
+            version=pack.version,
+            licence=ocr_packs.LICENCE,
+            downloads=tuple(
+                Download(url=pack.url(path), sha256=sha, size=size, unpack="file", members=(("", name),))
+                for (sha, size), path, name in zip(
+                    pack.files, ("inference.onnx", "inference.yml"), (ocr_packs.MODEL_FILE, ocr_packs.CHARACTERS_FILE)
+                )
+            ),
+        )
+        for pack in ocr_packs.PACKS
+    )

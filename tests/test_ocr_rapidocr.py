@@ -1,12 +1,12 @@
-"""RapidOCR, the second local reader (WORLD_CLASS_PLAN row 31 item 97).
+"""RapidOCR, the reader pictures get by default (L-general-3390; WORLD_CLASS_PLAN row 31 item 97).
 
-An optional extra (`core/extras.py`'s "rapidocr" row), never a dependency:
-nothing imports it at module level, and none of this suite has it installed.
-So every test here puts a fake `rapidocr_onnxruntime` (or 2.x `rapidocr`)
-module in `sys.modules` and checks the contract around it:
+It comes with the Windows app and is an optional extra elsewhere (`core/extras.py`'s
+"rapidocr" row), never a dependency: nothing imports it at module level, and none of
+this suite has it installed. So every test here puts a fake `rapidocr` (or the older
+`rapidocr_onnxruntime`) module in `sys.modules` and checks the contract around it:
 
-- Tesseract stays the reader whenever both its halves are ready;
-- RapidOCR reads when Tesseract is not ready and it is installed;
+- RapidOCR reads whenever it is here (the owner, 2026-12-22: reading works with nothing
+  installed by hand), and Tesseract when the person prefers it or RapidOCR is not here;
 - its lines come back as `extract_text`'s text and `extract_regions`' blocks,
   with the local reader's stable id (`source: "tesseract"`) and its own name;
 - the status, the capabilities and `/models/status` say a local reader is
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import extras, ocr
+from tessellate.core import extras, ocr, ocr_rapid
 
 #: Two lines of a paragraph, a gap, and a tall heading-sized line, in pixels on
 #: a 200x100 page. Four corners each, clockwise from top-left, as RapidOCR
@@ -54,6 +54,9 @@ class _Output2:
 class _Reader2:
     """The 2.x call: an object with `boxes`, `txts` and `scores`."""
 
+    def __init__(self, params=None):
+        pass
+
     def __call__(self, path):
         return _Output2()
 
@@ -84,21 +87,22 @@ def page(tmp_path: Path) -> Path:
 def _install(monkeypatch, module_name: str, reader_cls) -> None:
     module = types.ModuleType(module_name)
     module.RapidOCR = reader_cls
+    monkeypatch.setattr(ocr_rapid, "_paths", lambda module, pack: (Path("lines.onnx"), Path("text.onnx"), None))
     monkeypatch.setitem(sys.modules, module_name, module)
     real_find = ocr.importlib.util.find_spec
     monkeypatch.setattr(
         ocr.importlib.util,
         "find_spec",
-        lambda name, *a: object() if name == module_name else (None if name in ocr.RAPIDOCR_MODULES else real_find(name, *a)),
+        lambda name, *a: object() if name == module_name else (None if name in ocr_rapid.MODULES else real_find(name, *a)),
     )
-    ocr._rapidocr_reader.cache_clear()
+    ocr_rapid.reader.cache_clear()
 
 
 @pytest.fixture
 def no_tesseract(monkeypatch):
     monkeypatch.setattr(ocr, "tesseract_available", lambda: False)
     yield
-    ocr._rapidocr_reader.cache_clear()
+    ocr_rapid.reader.cache_clear()
 
 
 def test_nothing_installed_means_no_engine(monkeypatch, no_tesseract):
@@ -109,13 +113,66 @@ def test_nothing_installed_means_no_engine(monkeypatch, no_tesseract):
     assert "RapidOCR" in ocr.unavailable_reason()
 
 
-def test_tesseract_stays_the_reader_when_it_is_ready(monkeypatch):
-    _install(monkeypatch, "rapidocr_onnxruntime", _Reader1)
+@pytest.fixture
+def both(monkeypatch):
+    """Both engines here, and the settings as a dict the test can fill."""
+    _install(monkeypatch, "rapidocr", _Reader2)
     monkeypatch.setattr(ocr, "tesseract_available", lambda: True)
     monkeypatch.setattr(ocr, "packages_available", lambda: True)
+    saved: dict[str, str] = {}
+    monkeypatch.setattr(ocr, "_preference", lambda name: saved.get(name, ""))
+    yield saved
+    ocr_rapid.reader.cache_clear()
+
+
+def test_rapidocr_reads_by_default_even_when_tesseract_is_ready(both):
     assert ocr.rapidocr_available()
+    assert ocr.engine() == "rapidocr"
+    assert ocr.engine_status()["engine_name"] == "RapidOCR"
+
+
+def test_tesseract_stays_a_choice(both):
+    assert ocr.engine("tesseract") == "tesseract"
+    both["ocr_engine"] = "tesseract"
+    assert ocr.engine() == "tesseract" and ocr.engine("rapidocr") == "rapidocr"
+
+
+def test_a_preferred_tesseract_that_is_gone_falls_back_to_rapidocr(both, monkeypatch):
+    both["ocr_engine"] = "tesseract"
+    monkeypatch.setattr(ocr, "tesseract_available", lambda: False)
+    assert ocr.engine() == "rapidocr" == ocr.engine("tesseract")
+
+
+def test_a_saved_language_rapidocr_cannot_read_keeps_tesseract(both, monkeypatch):
+    """Somebody reading Russian with Tesseract today must not lose it to a new default."""
+    monkeypatch.setattr(ocr_rapid, "packs_here", list)
+    both["ocr_language"] = "deu"
+    assert ocr.engine() == "rapidocr"
+    both["ocr_language"] = "eng+rus"
     assert ocr.engine() == "tesseract"
-    assert ocr.engine_status()["engine_name"] == "Tesseract"
+    monkeypatch.setattr(ocr_rapid, "packs_here", lambda: [ocr_rapid.ocr_packs.BY_KEY["cyrillic"]])
+    assert ocr.engine() == "rapidocr"
+
+
+def test_a_picture_is_read_once_and_as_the_file_it_is(monkeypatch, no_tesseract, tmp_path):
+    """Small and light on dark: the older models wanted both prepared (L703), these read them as they are."""
+    pytest.importorskip("PIL")
+    from PIL import Image, ImageDraw
+
+    seen = []
+
+    class Seeing(_Reader2):
+        def __call__(self, picture):
+            seen.append(picture)
+            return _Output2()
+
+    path = tmp_path / "small-dark.png"
+    image = Image.new("L", (300, 60), 20)
+    ImageDraw.Draw(image).text((8, 8), "small print line", fill=240)
+    image.save(path)
+    _install(monkeypatch, "rapidocr", Seeing)
+    assert ocr.extract_text(path)
+    assert seen == [str(path)]
 
 
 def test_rapidocr_reads_when_tesseract_is_not_ready(monkeypatch, no_tesseract, page):
@@ -186,11 +243,9 @@ def test_a_page_with_no_text_and_a_failing_reader(monkeypatch, no_tesseract, pag
 def test_it_is_an_optional_extra_and_never_a_dependency():
     by_id = {extra.id: extra for extra in extras.EXTRAS}
     row = by_id["rapidocr"]
-    assert row.packages == ("rapidocr_onnxruntime",) and row.module == "rapidocr_onnxruntime"
-    assert "Tesseract stays the reader" in row.enables
-    # In the Vision bundle beside Tesseract (the half that most often fails
-    # to install is Tesseract's program), never in requirements.
-    assert [b.id for b in extras.BUNDLES if "rapidocr" in b.extras] == ["vision"]
+    assert row.packages == ("rapidocr", "onnxruntime") and row.module == "rapidocr"
+    # In the Vision bundle, and first there: it needs no program beside it.
+    assert {b.extras[0] for b in extras.BUNDLES if "rapidocr" in b.extras} == {"rapidocr"}
     root = Path(__file__).resolve().parents[1]
     # Never a requirement line. The "Optional extras" comment block in
     # requirements.txt does name it, as it names every extra
@@ -213,8 +268,13 @@ def test_the_routes_say_a_local_reader_is_there(monkeypatch, no_tesseract, clien
     assert readers["tesseract"] is True and readers["engine"]["engine_name"] == "RapidOCR"
 
 
-def test_a_plain_page_is_read_as_it_came(monkeypatch, no_tesseract, page):
-    _Reader1.calls.clear()
-    _install(monkeypatch, "rapidocr_onnxruntime", _Reader1)
-    ocr._rapidocr_lines(page)
-    assert _Reader1.calls == [str(page)]
+def test_the_engine_is_chosen_in_settings_and_remembered(monkeypatch, client):
+    _install(monkeypatch, "rapidocr", _Reader2)
+    monkeypatch.setattr(ocr, "tesseract_available", lambda: True)
+    monkeypatch.setattr(ocr, "packages_available", lambda: True)
+    assert client.post("/ocr/engine", json={"engine": "tesseract"}).json()["engine"] == "tesseract"
+    status = client.get("/ocr-readers").json()["engine"]
+    assert status["prefer"] == "tesseract" and status["tesseract"] is True and status["rapidocr"] is True
+    assert client.post("/ocr/engine", json={"engine": "nonsense"}).status_code == 422
+    assert client.post("/ocr/engine", json={"engine": ""}).json()["engine"] == "rapidocr"
+    ocr_rapid.reader.cache_clear()

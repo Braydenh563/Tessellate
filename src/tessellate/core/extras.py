@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, parse_guard
+from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
 from tessellate.core.extras_pip import PIP_OFFLINE_MESSAGE, _pip_reason  # noqa: F401 (read as extras.*)
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
@@ -354,7 +354,19 @@ BUNDLES: tuple[Bundle, ...] = (
         id="vision",
         label="Vision",
         about="Read the text in pictures and in scanned pages.",
-        extras=("ocr", "rapidocr", "pdfpages"),
+        extras=("rapidocr", "pdfpages"),
+    ),
+    Bundle(
+        id="reading-languages",
+        label="More reading languages",
+        about=f"Read {', '.join(pack.name for pack in ocr_packs.PACKS)} in pictures.",
+        extras=("rapidocr", *(pack.id for pack in ocr_packs.PACKS)),
+    ),
+    Bundle(
+        id="tesseract",
+        label="Tesseract",
+        about="A second reader of pictures, for people who already use it.",
+        extras=("ocr",),
     ),
     Bundle(
         id="ai",
@@ -1055,7 +1067,8 @@ EXTRA_BOUNDS = (
     "pystray>=0.19.5,<0.20",
     "markitdown>=0.1.9,<0.2",
     "pytesseract>=0.3.13,<0.4",
-    "rapidocr_onnxruntime>=1.4,<2",
+    "rapidocr>=3.10,<4",
+    "opencv-python-headless>=5.1,<6",
     "llama-cpp-python>=0.3.37,<0.4",
     "sherpa-onnx>=2.0,<3",
     "sentence-transformers>=6.3,<7",

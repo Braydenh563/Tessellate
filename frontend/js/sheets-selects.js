@@ -1046,7 +1046,7 @@ window.shortModelName = shortModelName;
 //: fold settled this exact question already (`renderLibraryImagesGallery`,
 //: library.js): "Tesseract's reading goes inside the same disclosure, under
 //: the vision one: it is the same question ('what does this say'), answered by
-//: the other reader", labelled "Also read with Tesseract OCR" and left out
+//: the other reader", labelled "Also read on this computer" and left out
 //: entirely when it is empty, which on a machine with no Tesseract is always.
 //: This applies that decision to the one surface that missed it, in the
 //: elements already there (`.lightbox-text`, `.lightbox-byline`), so there is
@@ -1073,7 +1073,7 @@ function lightboxReadingsFor(row) {
       //: Tesseract one is the reading, and it is returned as `text` below
       //: rather than as a footnote to an empty panel.
       altText: tesseract,
-      altByline: tesseract ? "Also read with Tesseract OCR" : "",
+      altByline: tesseract ? "Also read on this computer" : "",
       //: Which stored field each one is, so the lightbox can delete the
       //: reading it shows (INBOX 421 e) rather than guess at the reader.
       textSource: "vision",
@@ -1082,7 +1082,7 @@ function lightboxReadingsFor(row) {
   }
   return {
     text: tesseract,
-    byline: tesseract ? "Text read with Tesseract OCR" : "",
+    byline: tesseract ? "Text read on this computer" : "",
     altText: "",
     altByline: "",
     textSource: tesseract ? "tesseract" : "",

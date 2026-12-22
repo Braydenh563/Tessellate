@@ -1,5 +1,5 @@
-"""What comes with the app: the search model, the speech-detection model and the
-engine that runs them (LEDGER 2900).
+"""What comes with the app: the search model, the speech-detection model, on Windows
+the picture reader (L-general-3390), and the engine that runs them (LEDGER 2900).
 
 The owner's decision: "Ship with the installer: the meaning-search model, BGE
 Small ... Search by meaning would then work offline from the first launch". The
@@ -42,8 +42,12 @@ FOLDER_ENV = "TESSELLATE_BUNDLED_MODELS"
 
 SEARCH_MODEL = "bge-small"
 SPEECH_MODEL = "silero-vad"
+#: RapidOCR's two halves: finds the lines of text in a picture, and reads one.
+OCR_LINES_MODEL, OCR_TEXT_MODEL = "ocr-lines", "ocr-text"
 #: Packages rows whose engine comes with the app, and the module that proves it.
-_ENGINES = {"semantic": "fastembed", "vad": "onnxruntime"}
+_ENGINES = {"semantic": "fastembed", "vad": "onnxruntime", "rapidocr": "rapidocr"}
+#: The models an engine row cannot work without, beside it.
+ENGINE_MODELS = {"semantic": (SEARCH_MODEL,), "rapidocr": (OCR_LINES_MODEL, OCR_TEXT_MODEL)}
 #: Packages rows whose model file comes with the app.
 _MODELS = {"vad-model": SPEECH_MODEL}
 EXTRA_IDS = (*_ENGINES, *_MODELS)
@@ -259,16 +263,20 @@ def _engine_bundled(module: str) -> bool:
 
 def extra_bundled(extra_id: str) -> bool:
     """Whether this Packages row came with the app, on or off."""
+    #: The Docker image has a bundled folder and no picture reader (only the Windows
+    #: app carries one), so a RapidOCR found there is the person's own.
+    if extra_id == "rapidocr" and not getattr(sys, "frozen", False) and folder(OCR_LINES_MODEL) is None:
+        return False
     if extra_id in _ENGINES:
         return _engine_bundled(_ENGINES[extra_id])
     return extra_id in _MODELS and folder(_MODELS[extra_id]) is not None
 
 
 def damaged(extra_id: str) -> bool:
-    """Whether the engine came with the app and the search model beside it is gone or
-    cut short (an antivirus, a copy that stopped half way). `folder` already says None
+    """Whether the engine came with the app and a model beside it is gone or cut
+    short (an antivirus, a copy that stopped half way). `folder` already says None
     then; this is the difference between that and an app that never had one."""
-    return extra_id == "semantic" and extra_bundled(extra_id) and folder(SEARCH_MODEL) is None
+    return extra_bundled(extra_id) and any(folder(name) is None for name in ENGINE_MODELS.get(extra_id, ()))
 
 
 #: Which rows the person turned off (the `bundled_off` setting), handed in by
