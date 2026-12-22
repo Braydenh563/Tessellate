@@ -192,7 +192,7 @@
   /* The jump row follows the collapsed dock on a pane with worded actions (Models: "Expand all", 99px at
      390, wider in a wide font), and its first line sat under them: the "Suggested downloads" tab was
      covered by them (touch sweep, CI). Three targets of room is the word, its icon and the ring. */
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + .pane-tabs {
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + .pane-tabs-bar {
     padding-inline-end: calc(var(--target-min) * 3);
   }
 }
@@ -825,54 +825,14 @@
 /* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
    quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
    to `--pane-dock-h` and dock plus row to `--pane-stick-h` on the pane, so the
-   row never overlaps the dock whatever its height (it wraps at 390), and a jump
+   row never overlaps the dock whatever its height, and a jump
    target stops below both (`scroll-margin-top`), not under them. The same
    opaque ground as the dock, for the same reason. */
-#settings-modal .settings-section > .pane-tabs {
-  /* Every group has a tab in its own words (L-general-569), up to 13, so the
-     row wraps (.pane-tabs): one line that scrolled sideways with no bar hid
-     Appearance's tabs 6 to 8 (scrollWidth 1210 in 742 at 1440, UI pass
-     2026-12-21), and nothing in Settings scrolls sideways (INBOX 622). */
-  flex-wrap: wrap;
+#settings-modal .settings-section > .pane-tabs-bar {
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
-}
-#settings-modal .settings-section > .pane-tabs > button {
-  flex: none;
-}
-/* Past two lines (Data, Account) it scrolls away with the pane, as every row does below 600. */
-#settings-modal .settings-section > .pane-tabs[data-tall] {
-  position: static;
-}
-/* On a phone a row of eight words wrapped to three lines (140px, a fifth of
-   the 679px window, measured at 390 on Data) and it is sticky, so it shows the
-   glyphs only: the word stays the button's text (read aloud, and its `title`,
-   set by ensurePaneTabs) with the size taken from the text, not the glyph. */
-@media (max-width: 599.98px) {
-  /* Every tab's word beside its glyph, in rows that wrap (L-ui-modernisation-602:
-     eight bare icons, no label and no tooltip on touch). Wrapped, not a sideways
-     scroll: nothing in Settings scrolls sideways (INBOX 622). */
-  #settings-modal .settings-section > .pane-tabs {
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    /* Wrapped it is 3 to 8 rows (up to 380px of a 679px window at 390), so it scrolls away with the pane
-       instead of sticking over the controls under it; only the dock stays, and a jump stops below that. */
-    position: static;
-  }
-  #settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
-    scroll-margin-top: calc(var(--pane-dock-h, 0px) + var(--space-2));
-  }
-  #settings-modal .settings-section > .pane-tabs > button {
-    flex: none;
-    min-width: var(--target-min);
-    padding-inline: var(--space-3);
-    white-space: nowrap;
-  }
-  #settings-modal .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    margin-inline-end: var(--space-1);
-  }
 }
 #settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));

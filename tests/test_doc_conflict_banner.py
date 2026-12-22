@@ -52,6 +52,7 @@ const el = { value: "T", textContent: "", classList: { add() {}, remove() {}, co
 function $(id) { return id === "doc-saved" ? saved : el; }
 function docText() { return text; }
 function docNextName() { return "Untitled document 1"; }
+function docEolApply(t) { return t; } // LF in, LF out (L-documents-2125)
 function docFillBlankTitle() { return false; }
 let docSaveFailedSaid = false;
 function docSetStatusText(node, t) { node.textContent = t; }

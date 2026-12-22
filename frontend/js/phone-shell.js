@@ -73,6 +73,8 @@ const emblemState = {
   lazyObserver: null,
   pearlIds: 0,
   busy: false,
+  //: One object per named slot, so `emblemArrived` outlives a rebuilt holder.
+  places: {},
 };
 const emblemArrived = new WeakSet();
 
@@ -175,13 +177,15 @@ function renderEmblem(holder, size = 34, { animate = false } = {}) {
   if (!holder) return;
   releaseDetachedEmblems();
   releaseEmblem(holder);
-  //: **It settles in once per holder, when first shown**: a colour change
-  //: redraws every emblem and must not replay it.
-  const arrive = animate && !emblemArrived.has(holder);
+  //: **It settles in once per place, when first shown**: a colour change
+  //: redraws every emblem and must not replay it, and a new chat builds its
+  //: welcome again, so the place is the holder's id where it has one.
+  const place = holder.id ? (emblemState.places[holder.id] ??= {}) : holder;
+  const arrive = animate && !emblemArrived.has(place);
   const art = emblemArt(size, { arrive, still: !animate });
   holder.appendChild(art);
   if (arrive) {
-    emblemArrived.add(holder);
+    emblemArrived.add(place);
     //: Off once landed: a CSS animation restarts on every reshow.
     art.addEventListener("animationend", (event) => {
       if (event.animationName === "emblem-arrive") art.classList.remove("is-arriving");
@@ -508,15 +512,13 @@ $("skip-link").addEventListener("click", (e) => {
 });
 //: Past the sidebar, the dock and the composer to the first row of the page's
 //: list (UX1: 51 Tabs from the composer to the first note).
-onSurface("notes", () => {
-  $("skip-to-list").addEventListener("click", (e) => {
-    e.preventDefault();
-    const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
-    const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
-    const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
-    //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
-    (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
-  });
+$("skip-to-list").addEventListener("click", (e) => {
+  e.preventDefault();
+  const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
+  const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
+  const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
+  //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
+  (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
 });
 initSelectionPopup();
 onSurface("notes", initEntryListKeyboardNav);

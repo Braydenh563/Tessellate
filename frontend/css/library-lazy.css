@@ -3254,8 +3254,11 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   flex: 0 0 var(--space-3);
 }
 
+/* Relative, never static: the handle's hit area is an absolute `::after`, which a static handle hands to
+   the nearest positioned box. That was the whole editor, so every press in the text landed on the grip
+   (the owner, 2026-12-22: "I cant edit the document while the suggestions panel is open"). */
 .doc-prose-resize.sidebar-resize:where(:not(.dgm-split-handle.sidebar-resize)) {
-  position: static;
+  position: relative;
 }
 
 .doc-prose-resize.sidebar-resize:where(:not(.dgm-split-handle.sidebar-resize, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
@@ -4256,43 +4259,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 .wb-present-count.wb-present-pick-slot.is-wide:where(:not(.dock [class*="help"][class*="icon-only"])) {
   width: auto;
-}
-
-/* **A dragged card must track the cursor, not ease after it.** The transition
-   above is for the hover lift; while a card is actually being dragged its
-   transform is being set every pointer move, so a 0.2s ease means the card
-   trails the pointer by exactly that much. `.dragging` was already used to
-   suppress the hover lift and never to suppress this. */
-.wb-card.dragging {
-  transition-behavior: normal;
-}
-
-@media (hover: hover) {
-.wb-card.dragging:where(:not(:is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
-  transition-property: none;
-  transition-duration: 0s;
-  transition-timing-function: initial;
-}
-}
-
-@media (hover: none) {
-.wb-card.dragging:where(:not(:is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
-  transition-property: none;
-  transition-duration: 0s;
-  transition-timing-function: initial;
-}
-}
-
-@media (hover: hover) {
-.wb-card.dragging:where(:not(:is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
-  transition-delay: 0s;
-}
-}
-
-@media (hover: none) {
-.wb-card.dragging:where(:not(:is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
-  transition-delay: 0s;
-}
 }
 
 /* A button, not a div: a region is clickable, and the thing that reads out
@@ -5794,6 +5760,48 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 .doc-finding-why:where(:not(:is(.doc-list-title, .bookmark-title))) {
   font-size: var(--text-xs);
+}
+
+/* A narrow panel (the right dock, focus mode, a phone) stacks the row the
+   same way, the words over the reason, rather than ellipsising both. Here and
+   not in the boot sheet: `.doc-finding-line` below is this strong and loads
+   later, so it kept the row side by side and broke words mid-letter
+   ("undocke / d", the owner, 2026-12-22). */
+@container doc-prose (max-width: 34rem) {
+  .doc-finding-line.doc-finding-line-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+  .doc-finding-line-row > .doc-finding-dot {
+    grid-row: 1;
+  }
+  .doc-finding-line-row > .doc-finding-why {
+    grid-column: 2;
+  }
+  /* The stacked line takes the button's width (a flex item with min-width 0 shrank
+     to its content's floor, so the word showed as "c...", L-documents-268). The
+     flagged text wraps in full; the reason keeps two lines and the rest is the
+     title on hover and focus. */
+  .doc-finding-line.doc-finding-line-row {
+    flex: 1 1 0;
+    align-items: start;
+  }
+  .doc-finding-line-row > .doc-finding-words {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+  .doc-finding-line-row > .doc-finding-why {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+  .doc-prose-rowhead {
+    align-items: start;
+  }
 }
 
 .doc-complete-list li .doc-complete-detail {
@@ -12785,8 +12793,18 @@ body.printing-doc #doc-preview p,
   cursor: default;
 }
 
+/* No caret, no text selection and, for a row that was clicked, no ring: a click
+   picks the topic, and all three said "typing" (the owner, 2026-12-22: "it
+   looks like im editing them each time I press on them"). The keys keep the
+   ring: `by-pointer` goes at the first key. */
 #wb-outline-tree .wb-outline-text:read-only {
   cursor: default;
+  caret-color: transparent;
+  user-select: none;
+}
+
+#wb-outline-tree.by-pointer .wb-outline-text:read-only:focus {
+  outline: none;
 }
 
 #wb-outline-tree .wb-outline-row.is-editing > .wb-outline-text {

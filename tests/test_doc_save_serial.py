@@ -49,6 +49,7 @@ const el = { value: "T", textContent: "", classList: { add() {}, remove() {}, co
 function $() { return el; }
 function docText() { return text; }
 function docNextName() { return "Untitled document 1"; }
+function docEolApply(t) { return t; } // LF in, LF out (L-documents-2125)
 function docSetStatusText(node, t) { node.textContent = t; }
 function docStampSaved() {}
 function toast() {}
