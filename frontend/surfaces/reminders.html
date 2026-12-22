@@ -202,26 +202,23 @@
             title="Add a reminder"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New reminder</button>
         </div>
       </div>
-      <!-- A blocked notification permission, said once (TIMELINE_PLAN 11 row
-  6): a refused permission is close to permanent, and every due
-  reminder after it fell back to a toast without a word as to why.
-  Shown by `syncNotifBlocked` (status.js) only while it is `denied`;
-  the same line sits in Settings, General. A state that stops the
-  feature working is a `.notice` with its action (L-ui-modernisation-604). -->
+      <!-- Notifications off or blocked, said once (TIMELINE_PLAN 11 row 6): a
+refused permission is close to permanent, and every due reminder after it fell
+back to a toast without a word as to why. Shown and worded by the
+lazy notification script; the same line sits in Settings, General. A state that stops
+the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
       <div class="notice notice-warn notif-blocked hidden" role="status">
         <i class="ph ph-bell-slash" aria-hidden="true"></i>
-        <span>Notifications are blocked.</span>
-        <button type="button" class="ghost small"
+        <span class="notif-say">Notifications are blocked.</span>
+        <button type="button" class="small notif-allow hidden">Allow</button>
+        <button type="button" class="ghost small notif-how"
           data-help-for="reminders-notif-help" aria-controls="reminders-notif-help" aria-expanded="false"
           title="How to allow notifications">How to allow</button>
         <button type="button" id="notif-x" class="ghost small icon-only" data-dismiss="notice" title="Hide this line on this device" aria-label="Hide this line on this device"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
       <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications">
-        <p>A due reminder still chimes and shows here; only the system notification is off. To allow it:</p>
-        <p>Chrome and Edge: the icon left of the address, then Notifications, Allow.</p>
-        <p>Firefox: the icon left of the address, then clear Notifications blocked, and reload.</p>
-        <p>Safari: its own Settings (Websites, then Notifications), then Allow for this site.</p>
-        <p>The desktop app: your system's notification settings for Tessellate.</p>
+        <p>A due reminder still chimes and shows here; only the system notification is off.</p>
+        <div class="notif-steps"></div>
         <p>A site cannot get past the block; the x hides this line on this device (Settings, General keeps it).</p>
       </div>
       <div class="library-filters" id="reminder-filter" role="group" aria-label="Filter reminders">

@@ -1421,6 +1421,9 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # The launcher posts the system notification for a due reminder
             # (core/reminder_notifier.py), so the page does not post a second.
             "os_notify": here and reminder_notifier.active(),
+            #: Whether this page can be offered the system's notification
+            #: settings (routes_maintenance.py opens them on this computer).
+            "notification_settings": here and sys.platform in ("win32", "darwin"),
             #: Whether controls that act on this computer apply to this page.
             "this_computer": here,
             #: Which running copy this is (a hash of its private token, never

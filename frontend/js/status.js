@@ -342,17 +342,18 @@ function closeNotifications() {
 // Asked when a reminder is SET, not on first load. A permission prompt with no
 // context is refused by default, and a refusal is close to permanent, the
 // browser will not ask again, and most people never find the site settings.
-//: A refused permission says so once, in the reminders list and in Settings,
-//: rather than every due reminder quietly falling back to a toast.
+//: The reminders list and Settings say when the system notification is off or
+//: blocked, rather than every due reminder quietly falling back to a toast. The
+//: words, buttons and steps are reminder-notify.js's (lazy: the boot gzip
+//: ratchet), fetched only while a line has something to say or is showing.
 function syncNotifBlocked() {
-  const blocked = "Notification" in window && Notification.permission === "denied";
-  //: The Reminders line has an x (owner, 2026-12-21: "can I close this notification"); Settings keeps its line.
-  for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked || prefs.get("notifOff") && line.querySelector("#notif-x"));
+  const line = document.querySelector(".notif-blocked");
+  if (line && (window.Notification?.permission !== "granted" || !line.classList.contains("hidden")))
+    lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders.notice());
 }
 
 //: Both lines are built lazily, so each surface syncs when it is built; the Reminders
 //: one stayed hidden until the next poll before (L914).
-document.addEventListener("click", e => e.target.closest("#notif-x") && syncNotifBlocked(prefs.set("notifOff", 1)));
 onSurface("settings-general", syncNotifBlocked);
 onSurface("reminders", syncNotifBlocked);
 
