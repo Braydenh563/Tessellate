@@ -29,7 +29,7 @@
     const put = (base) => apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content, base_hash: base }) });
     const current = await apiJson(`/entries/${entryId}`);
     if (wrote !== undefined && current.content !== wrote) {
-      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => put().then(() => loadEntries()));
+      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => put().then(() => refreshEntries([entryId])));
       return null;
     }
     const saved = await put(current.content_hash);

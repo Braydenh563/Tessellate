@@ -67,7 +67,7 @@ def test_the_phone_lane_is_reserved_from_the_first_paint_286():
 def test_a_clean_document_reloads_when_another_window_saved_164():
     """A clean document reloads when another window saved 164: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = (ROOT / "frontend" / "js" / "documents-save.js").read_text(encoding="utf-8")
-    body = js.split("async function docRefreshIfMoved()", 1)[1].split("\n  }\n", 1)[0]
+    body = js.split("async function docRefreshIfMoved(", 1)[1].split("\n  }\n", 1)[0]
     assert "docDirty" in body and "fresh.content_hash === currentDoc.content_hash" in body
     assert 'document.addEventListener("visibilitychange", docRefreshIfMoved)' in js
     assert "docTakeTheirs(fresh)" in body
