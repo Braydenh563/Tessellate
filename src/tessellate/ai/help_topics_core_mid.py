@@ -182,7 +182,7 @@ MID_TOPICS: list[dict] = [
             "the command palette) is one sheet of four kinds: Links lists pairs "
             "worth connecting with every reason (similar wording, people or "
             "things both name, a note both link with, a shared rare tag) "
-            "and how sure it is (Link all above 70% over the list links every pair at "
+            "and how sure it is (Link N above 70% over the list links every pair at "
             "least that sure, after asking, and the More menu has Suggest reasons "
             "and Explain your existing links); Tensions, notes that may disagree; Names, one "
             "person or thing named two ways, with Merge; and Link types, a link whose own "

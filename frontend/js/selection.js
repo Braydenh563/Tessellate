@@ -208,7 +208,7 @@ function pickerNoteAbout(entry) {
 //: A one-off "choose a note" dialog (the selection's "Add to a note…", a
 //: board's "Add to which note?"). Drafts are left out: adding to a half-typed
 //: capture is not what "an existing note" means.
-function pickEntryDialog(message) {
+function pickEntryDialog(message, leaveOut) {
   return new Promise((resolve) => {
     const shell = pickerDialog({ title: message, placeholder: "Search your notes…", searchLabel: "Search your notes" });
     const box = pickerListbox(shell, "Your notes");
@@ -218,7 +218,7 @@ function pickEntryDialog(message) {
       //: A row holds a note's first 300 characters; the server's literal match reads the whole text (INBOX 1525 review).
       const served = needle ? noteEngine.literal(noteEngine.pick, needle, paint) : null;
       const items = allEntries
-        .filter((e) => !e.is_draft && !e.is_deleted)
+        .filter((e) => !e.is_draft && !e.is_deleted && !leaveOut?.has(e.id))
         .filter((e) => !needle || (e.content || "").toLowerCase().includes(needle) || served?.has(e.id))
         .slice(0, 40)
         .map((entry) => ({

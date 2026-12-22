@@ -489,6 +489,7 @@
   //: it carries the 13rem minimum width that keeps "Remove from selection" on
   //: one line, and `scratchpad/ui-sweeps/graph4.js` reads the menu by it.
   function gcShowNodeMenu(node, clientX, clientY, s = gcTab) {
+    GC.gcHoverCardDismiss(s);
     const isNote = gcIsNote(node);
     const selected = s.selected.has(node.id);
     const items = [];
@@ -550,7 +551,7 @@
   async function gcLinkSelectionToOne(s) {
     const nodes = gcSelectedNodes(s).filter((node) => Number.isInteger(node.id));
     if (!nodes.length) return toast("Select the notes to link first.");
-    const target = await pickEntryDialog(`Link ${nounCount(nodes.length, "selected note")} to which note?`);
+    const target = await pickEntryDialog(`Link ${nounCount(nodes.length, "selected note")} to which note?`, new Set(nodes.map((node) => node.id)));
     if (!target) return;
     const fresh = nodes.filter((node) => node.id !== target.id && !s.adj.get(node.id)?.has(target.id));
     if (!fresh.length) return toast("Those notes are already linked to it.");
