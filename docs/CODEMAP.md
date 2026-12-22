@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17140, test files 5198, tests 34212, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10663, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17140, test files 5199, tests 34215, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10662)
+## Frontend functions (10663)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -98,13 +98,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `publishNotes` | frontend/js/store.js:81 |
 | `setEditingNote` | frontend/js/store.js:90 |
 
-### frontend/js/dialogs.js (3)
+### frontend/js/dialogs.js (4)
 
 | Name | File:line |
 |---|---|
 | `confirmDialog` | frontend/js/dialogs.js:30 |
-| `promptDialog` | frontend/js/dialogs.js:136 |
-| `wireBackdropClose` | frontend/js/dialogs.js:234 |
+| `dialogLife` | frontend/js/dialogs.js:205 |
+| `promptDialog` | frontend/js/dialogs.js:120 |
+| `wireBackdropClose` | frontend/js/dialogs.js:231 |
 
 ### frontend/js/lazy-entries.js (15)
 
@@ -226,24 +227,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `bookmarkKind` | frontend/js/selection.js:332 |
+| `bookmarkKind` | frontend/js/selection.js:315 |
 | `dialogHead` | frontend/js/selection.js:19 |
-| `fieldSelection` | frontend/js/selection.js:351 |
-| `hideSelectionPopup` | frontend/js/selection.js:385 |
-| `initSelectionPopup` | frontend/js/selection.js:458 |
-| `noteFieldPickButton` | frontend/js/selection.js:245 |
-| `pickEntryDialog` | frontend/js/selection.js:211 |
+| `fieldSelection` | frontend/js/selection.js:334 |
+| `hideSelectionPopup` | frontend/js/selection.js:368 |
+| `initSelectionPopup` | frontend/js/selection.js:441 |
+| `noteFieldPickButton` | frontend/js/selection.js:228 |
+| `pickEntryDialog` | frontend/js/selection.js:194 |
 | `pickerDialog` | frontend/js/selection.js:45 |
-| `pickerEmpty` | frontend/js/selection.js:129 |
-| `pickerListState` | frontend/js/selection.js:109 |
-| `pickerListbox` | frontend/js/selection.js:140 |
-| `pickerNoteAbout` | frontend/js/selection.js:204 |
-| `selectionIsActionable` | frontend/js/selection.js:394 |
-| `selectionPointInRange` | frontend/js/selection.js:523 |
-| `selectionPopup` | frontend/js/selection.js:376 |
-| `selectionRestoreOnContextMenu` | frontend/js/selection.js:532 |
+| `pickerEmpty` | frontend/js/selection.js:112 |
+| `pickerListState` | frontend/js/selection.js:92 |
+| `pickerListbox` | frontend/js/selection.js:123 |
+| `pickerNoteAbout` | frontend/js/selection.js:187 |
+| `selectionIsActionable` | frontend/js/selection.js:377 |
+| `selectionPointInRange` | frontend/js/selection.js:506 |
+| `selectionPopup` | frontend/js/selection.js:359 |
+| `selectionRestoreOnContextMenu` | frontend/js/selection.js:515 |
 | `selectionSource` | frontend/js/selection.js:10 |
-| `syncSelectionPopup` | frontend/js/selection.js:408 |
+| `syncSelectionPopup` | frontend/js/selection.js:391 |
 
 ### frontend/js/row-window.js (15)
 
@@ -1264,8 +1265,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `askAboutSelection` | frontend/js/editor-selection-bar.js:513 |
 | `editorChoiceDialog` | frontend/js/editor-selection-bar.js:537 |
 | `editorCloseOrphans` | frontend/js/editor-selection-bar.js:429 |
-| `editorFinishFence` | frontend/js/editor-selection-bar.js:598 |
-| `editorPeopleMatches` | frontend/js/editor-selection-bar.js:638 |
+| `editorFinishFence` | frontend/js/editor-selection-bar.js:581 |
+| `editorPeopleMatches` | frontend/js/editor-selection-bar.js:621 |
 | `editorSurfaceGone` | frontend/js/editor-selection-bar.js:425 |
 | `isEditorSurface` | frontend/js/editor-selection-bar.js:387 |
 | `selectionBarElement` | frontend/js/editor-selection-bar.js:160 |
@@ -7171,9 +7172,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphLinkKind` | frontend/js/graph-popup.js:254 |
 | `graphNodeLabel` | frontend/js/graph-popup.js:354 |
 | `graphPanToNode` | frontend/js/graph-popup.js:15 |
-| `graphPanelRoom` | frontend/js/graph-popup.js:572 |
-| `graphPopupCap` | frontend/js/graph-popup.js:723 |
-| `graphPopupMediaRefs` | frontend/js/graph-popup.js:491 |
+| `graphPanelRoom` | frontend/js/graph-popup.js:559 |
+| `graphPopupCap` | frontend/js/graph-popup.js:710 |
+| `graphPopupMediaRefs` | frontend/js/graph-popup.js:478 |
 | `graphPopupShows` | frontend/js/graph-popup.js:108 |
 | `graphRemoveLink` | frontend/js/graph-popup.js:212 |
 | `graphSearchClear` | frontend/js/graph-popup.js:44 |
@@ -7184,9 +7185,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openGraphLinkPeek` | frontend/js/graph-popup.js:262 |
 | `openGraphPopup` | frontend/js/graph-popup.js:112 |
 | `renderGraphPopupHeader` | frontend/js/graph-popup.js:71 |
-| `renderGraphPopupMedia` | frontend/js/graph-popup.js:512 |
+| `renderGraphPopupMedia` | frontend/js/graph-popup.js:499 |
 | `syncGraphPopupSave` | frontend/js/graph-popup.js:201 |
-| `watchGraphPopupSize` | frontend/js/graph-popup.js:698 |
+| `watchGraphPopupSize` | frontend/js/graph-popup.js:685 |
 
 ### frontend/js/graph-render.js (23)
 
@@ -7311,14 +7312,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearTrace` | frontend/js/graph-trace.js:81 |
 | `drawTrace` | frontend/js/graph-trace.js:486 |
 | `fitTraceToView` | frontend/js/graph-trace.js:170 |
-| `graphColourMode` | frontend/js/graph-trace.js:742 |
-| `graphGroupColour` | frontend/js/graph-trace.js:767 |
-| `graphGroups` | frontend/js/graph-trace.js:752 |
+| `graphColourMode` | frontend/js/graph-trace.js:730 |
+| `graphGroupColour` | frontend/js/graph-trace.js:755 |
+| `graphGroups` | frontend/js/graph-trace.js:740 |
 | `graphNodeUnder` | frontend/js/graph-trace.js:494 |
-| `graphSetGroups` | frontend/js/graph-trace.js:761 |
-| `graphSizeMode` | frontend/js/graph-trace.js:704 |
-| `graphSizeRadius` | frontend/js/graph-trace.js:709 |
-| `linkByDrop` | frontend/js/graph-trace.js:643 |
+| `graphSetGroups` | frontend/js/graph-trace.js:749 |
+| `graphSizeMode` | frontend/js/graph-trace.js:692 |
+| `graphSizeRadius` | frontend/js/graph-trace.js:697 |
+| `linkByDrop` | frontend/js/graph-trace.js:631 |
 | `renderTraceReadout` | frontend/js/graph-trace.js:308 |
 | `renderTraceState` | frontend/js/graph-trace.js:7 |
 | `runTrace` | frontend/js/graph-trace.js:107 |
@@ -7689,10 +7690,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `contentsSetAll` | frontend/js/library-contents-more.js:247 |
 | `contentsTreeKeys` | frontend/js/library-contents-more.js:262 |
 | `contentsWireTopicHeading` | frontend/js/library-contents-more.js:9 |
-| `libraryWarmDocEngine` | frontend/js/library-contents-more.js:450 |
-| `noteAnyImage` | frontend/js/library-contents-more.js:435 |
-| `noteFirstImage` | frontend/js/library-contents-more.js:425 |
-| `remindAbout` | frontend/js/library-contents-more.js:388 |
+| `libraryWarmDocEngine` | frontend/js/library-contents-more.js:440 |
+| `noteAnyImage` | frontend/js/library-contents-more.js:425 |
+| `noteFirstImage` | frontend/js/library-contents-more.js:415 |
+| `remindAbout` | frontend/js/library-contents-more.js:378 |
 | `renderContents` | frontend/js/library-contents-more.js:91 |
 | `showDetailDialog` | frontend/js/library-contents-more.js:339 |
 
@@ -7724,15 +7725,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `deleteSavedSkill` | frontend/js/library-create-skills.js:746 |
-| `duplicateSkill` | frontend/js/library-create-skills.js:719 |
+| `deleteSavedSkill` | frontend/js/library-create-skills.js:736 |
+| `duplicateSkill` | frontend/js/library-create-skills.js:709 |
 | `openLibraryCreatePicker` | frontend/js/library-create-skills.js:326 |
-| `skillCard` | frontend/js/library-create-skills.js:482 |
-| `skillColumnCount` | frontend/js/library-create-skills.js:756 |
-| `skillLastRunIndex` | frontend/js/library-create-skills.js:471 |
-| `skillSort` | frontend/js/library-create-skills.js:706 |
-| `updateLibraryCreateButton` | frontend/js/library-create-skills.js:420 |
-| `watchSkillColumns` | frontend/js/library-create-skills.js:767 |
+| `skillCard` | frontend/js/library-create-skills.js:472 |
+| `skillColumnCount` | frontend/js/library-create-skills.js:746 |
+| `skillLastRunIndex` | frontend/js/library-create-skills.js:461 |
+| `skillSort` | frontend/js/library-create-skills.js:696 |
+| `updateLibraryCreateButton` | frontend/js/library-create-skills.js:410 |
+| `watchSkillColumns` | frontend/js/library-create-skills.js:757 |
 
 ### frontend/js/library-doc-types.js (22)
 
@@ -7787,59 +7788,59 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `allBookmarkGroups` | frontend/js/library-link-groups.js:102 |
-| `bookmarkSiteSection` | frontend/js/library-link-groups.js:463 |
-| `bookmarkSort` | frontend/js/library-link-groups.js:386 |
+| `bookmarkSiteSection` | frontend/js/library-link-groups.js:446 |
+| `bookmarkSort` | frontend/js/library-link-groups.js:369 |
 | `bulkMoveLibraryLinks` | frontend/js/library-link-groups.js:46 |
 | `bulkUpdateLibraryLinks` | frontend/js/library-link-groups.js:20 |
 | `deleteBookmarkGroup` | frontend/js/library-link-groups.js:141 |
 | `emptyBookmarkGroups` | frontend/js/library-link-groups.js:79 |
-| `filterBookmarks` | frontend/js/library-link-groups.js:401 |
+| `filterBookmarks` | frontend/js/library-link-groups.js:384 |
 | `manageBookmarkGroups` | frontend/js/library-link-groups.js:148 |
 | `pushBookmarksPutUndo` | frontend/js/library-link-groups.js:10 |
 | `renameBookmarkGroup` | frontend/js/library-link-groups.js:114 |
-| `renderBookmarkGroupChips` | frontend/js/library-link-groups.js:252 |
+| `renderBookmarkGroupChips` | frontend/js/library-link-groups.js:235 |
 | `setEmptyBookmarkGroups` | frontend/js/library-link-groups.js:90 |
 
 ### frontend/js/library-links.js (37)
 
 | Name | File:line |
 |---|---|
-| `afterSave` | frontend/js/library-links.js:268 |
-| `applyView` | frontend/js/library-links.js:605 |
-| `buildReadingFind` | frontend/js/library-links.js:657 |
-| `chooseBookmarkLook` | frontend/js/library-links.js:136 |
-| `chooseFolderLook` | frontend/js/library-links.js:505 |
+| `afterSave` | frontend/js/library-links.js:254 |
+| `applyView` | frontend/js/library-links.js:591 |
+| `buildReadingFind` | frontend/js/library-links.js:643 |
+| `chooseBookmarkLook` | frontend/js/library-links.js:122 |
+| `chooseFolderLook` | frontend/js/library-links.js:491 |
 | `chooseLook` | frontend/js/library-links.js:68 |
-| `countIn` | frontend/js/library-links.js:304 |
-| `deleteFolder` | frontend/js/library-links.js:519 |
-| `detailsCard` | frontend/js/library-links.js:160 |
-| `dragKind` | frontend/js/library-links.js:373 |
-| `draggedLinks` | frontend/js/library-links.js:368 |
-| `dropTarget` | frontend/js/library-links.js:378 |
-| `duplicateSets` | frontend/js/library-links.js:629 |
+| `countIn` | frontend/js/library-links.js:290 |
+| `deleteFolder` | frontend/js/library-links.js:505 |
+| `detailsCard` | frontend/js/library-links.js:146 |
+| `dragKind` | frontend/js/library-links.js:359 |
+| `draggedLinks` | frontend/js/library-links.js:354 |
+| `dropTarget` | frontend/js/library-links.js:364 |
+| `duplicateSets` | frontend/js/library-links.js:615 |
 | `fillMark` | frontend/js/library-links.js:34 |
-| `folderChip` | frontend/js/library-links.js:570 |
-| `folderLook` | frontend/js/library-links.js:289 |
-| `folderLooks` | frontend/js/library-links.js:281 |
-| `folders` | frontend/js/library-links.js:299 |
-| `inFolder` | frontend/js/library-links.js:277 |
-| `keepOneOfEach` | frontend/js/library-links.js:640 |
-| `leaf` | frontend/js/library-links.js:278 |
-| `moveFolder` | frontend/js/library-links.js:308 |
-| `newFolder` | frontend/js/library-links.js:492 |
-| `parentOf` | frontend/js/library-links.js:279 |
-| `putGroup` | frontend/js/library-links.js:350 |
-| `readText` | frontend/js/library-links.js:225 |
-| `refresh` | frontend/js/library-links.js:255 |
-| `renameInPlace` | frontend/js/library-links.js:461 |
-| `sameKey` | frontend/js/library-links.js:617 |
-| `scopeBar` | frontend/js/library-links.js:534 |
-| `setFolderLook` | frontend/js/library-links.js:290 |
-| `siteOf` | frontend/js/library-links.js:156 |
+| `folderChip` | frontend/js/library-links.js:556 |
+| `folderLook` | frontend/js/library-links.js:275 |
+| `folderLooks` | frontend/js/library-links.js:267 |
+| `folders` | frontend/js/library-links.js:285 |
+| `inFolder` | frontend/js/library-links.js:263 |
+| `keepOneOfEach` | frontend/js/library-links.js:626 |
+| `leaf` | frontend/js/library-links.js:264 |
+| `moveFolder` | frontend/js/library-links.js:294 |
+| `newFolder` | frontend/js/library-links.js:478 |
+| `parentOf` | frontend/js/library-links.js:265 |
+| `putGroup` | frontend/js/library-links.js:336 |
+| `readText` | frontend/js/library-links.js:211 |
+| `refresh` | frontend/js/library-links.js:241 |
+| `renameInPlace` | frontend/js/library-links.js:447 |
+| `sameKey` | frontend/js/library-links.js:603 |
+| `scopeBar` | frontend/js/library-links.js:520 |
+| `setFolderLook` | frontend/js/library-links.js:276 |
+| `siteOf` | frontend/js/library-links.js:142 |
 | `swatches` | frontend/js/library-links.js:53 |
-| `view` | frontend/js/library-links.js:603 |
-| `wireChip` | frontend/js/library-links.js:428 |
-| `wireRow` | frontend/js/library-links.js:399 |
+| `view` | frontend/js/library-links.js:589 |
+| `wireChip` | frontend/js/library-links.js:414 |
+| `wireRow` | frontend/js/library-links.js:385 |
 | `withLook` | frontend/js/library-links.js:24 |
 
 ### frontend/js/library-ocr-edit.js (10)
@@ -9288,7 +9289,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `quickAccessPickTint` | frontend/js/quick-access.js:103 |
 | `quickAccessReslotted` | frontend/js/quick-access.js:202 |
 | `quickAccessTile` | frontend/js/quick-access.js:59 |
-| `saveQuickTint` | frontend/js/quick-access.js:494 |
+| `saveQuickTint` | frontend/js/quick-access.js:481 |
 
 ### frontend/js/quick-note.js (36)
 
@@ -9949,20 +9950,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `decorateThemeCards` | frontend/js/settings-controls-maintenance.js:309 |
+| `decorateThemeCards` | frontend/js/settings-controls-maintenance.js:296 |
 | `maintenanceDoctorRow` | frontend/js/settings-controls-maintenance.js:43 |
 | `maintenanceSay` | frontend/js/settings-controls-maintenance.js:19 |
 | `makeMaintenanceShortcut` | frontend/js/settings-controls-maintenance.js:144 |
 | `openMaintenanceFolder` | frontend/js/settings-controls-maintenance.js:135 |
-| `openTaskLog` | frontend/js/settings-controls-maintenance.js:362 |
+| `openTaskLog` | frontend/js/settings-controls-maintenance.js:349 |
 | `openUninstallSteps` | frontend/js/settings-controls-maintenance.js:155 |
-| `previewTheme` | frontend/js/settings-controls-maintenance.js:235 |
-| `releaseThemeHold` | frontend/js/settings-controls-maintenance.js:242 |
+| `previewTheme` | frontend/js/settings-controls-maintenance.js:222 |
+| `releaseThemeHold` | frontend/js/settings-controls-maintenance.js:229 |
 | `renderMaintenance` | frontend/js/settings-controls-maintenance.js:23 |
 | `runMaintenanceDoctor` | frontend/js/settings-controls-maintenance.js:97 |
 | `setMaintenanceReinstall` | frontend/js/settings-controls-maintenance.js:122 |
-| `themeEyeButton` | frontend/js/settings-controls-maintenance.js:282 |
-| `themePreviewNotice` | frontend/js/settings-controls-maintenance.js:255 |
+| `themeEyeButton` | frontend/js/settings-controls-maintenance.js:269 |
+| `themePreviewNotice` | frontend/js/settings-controls-maintenance.js:242 |
 
 ### frontend/js/settings-controls-panes.js (22)
 
@@ -12764,32 +12765,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbDismissMapTemplates` | frontend/js/whiteboard-map-dialogs.js:446 |
+| `wbDismissMapTemplates` | frontend/js/whiteboard-map-dialogs.js:434 |
 | `wbInfoDialog` | frontend/js/whiteboard-map-dialogs.js:313 |
-| `wbMapBySiblingOrder` | frontend/js/whiteboard-map-dialogs.js:524 |
-| `wbMapColors` | frontend/js/whiteboard-map-dialogs.js:575 |
-| `wbMapFills` | frontend/js/whiteboard-map-dialogs.js:640 |
-| `wbMapHidden` | frontend/js/whiteboard-map-dialogs.js:664 |
-| `wbMapIndex` | frontend/js/whiteboard-map-dialogs.js:465 |
-| `wbMapKeyBetween` | frontend/js/whiteboard-map-dialogs.js:537 |
-| `wbMapLabel` | frontend/js/whiteboard-map-dialogs.js:679 |
-| `wbMapMarkBranchLayouts` | frontend/js/whiteboard-map-dialogs.js:494 |
-| `wbMapOrderKey` | frontend/js/whiteboard-map-dialogs.js:514 |
+| `wbMapBySiblingOrder` | frontend/js/whiteboard-map-dialogs.js:512 |
+| `wbMapColors` | frontend/js/whiteboard-map-dialogs.js:563 |
+| `wbMapFills` | frontend/js/whiteboard-map-dialogs.js:628 |
+| `wbMapHidden` | frontend/js/whiteboard-map-dialogs.js:652 |
+| `wbMapIndex` | frontend/js/whiteboard-map-dialogs.js:453 |
+| `wbMapKeyBetween` | frontend/js/whiteboard-map-dialogs.js:525 |
+| `wbMapLabel` | frontend/js/whiteboard-map-dialogs.js:667 |
+| `wbMapMarkBranchLayouts` | frontend/js/whiteboard-map-dialogs.js:482 |
+| `wbMapOrderKey` | frontend/js/whiteboard-map-dialogs.js:502 |
 | `wbMapSetLevelField` | frontend/js/whiteboard-map-dialogs.js:207 |
-| `wbMapSiblingsOf` | frontend/js/whiteboard-map-dialogs.js:529 |
+| `wbMapSiblingsOf` | frontend/js/whiteboard-map-dialogs.js:517 |
 | `wbMapStatsList` | frontend/js/whiteboard-map-dialogs.js:280 |
-| `wbMapSubtree` | frontend/js/whiteboard-map-dialogs.js:546 |
-| `wbMapTemplatesDismissedKey` | frontend/js/whiteboard-map-dialogs.js:382 |
+| `wbMapSubtree` | frontend/js/whiteboard-map-dialogs.js:534 |
+| `wbMapTemplatesDismissedKey` | frontend/js/whiteboard-map-dialogs.js:370 |
 | `wbMapThemeCheck` | frontend/js/whiteboard-map-dialogs.js:247 |
 | `wbMapThemeDialog` | frontend/js/whiteboard-map-dialogs.js:15 |
 | `wbMapThemeLevelRows` | frontend/js/whiteboard-map-dialogs.js:161 |
 | `wbMapThemeMapRows` | frontend/js/whiteboard-map-dialogs.js:131 |
 | `wbMapThemeSelect` | frontend/js/whiteboard-map-dialogs.js:217 |
 | `wbShowMapStats` | frontend/js/whiteboard-map-dialogs.js:265 |
-| `wbSyncMapEmpty` | frontend/js/whiteboard-map-dialogs.js:375 |
-| `wbSyncMapFirstHint` | frontend/js/whiteboard-map-dialogs.js:424 |
-| `wbSyncMapTemplates` | frontend/js/whiteboard-map-dialogs.js:388 |
-| `wbSyncMapViews` | frontend/js/whiteboard-map-dialogs.js:357 |
+| `wbSyncMapEmpty` | frontend/js/whiteboard-map-dialogs.js:363 |
+| `wbSyncMapFirstHint` | frontend/js/whiteboard-map-dialogs.js:412 |
+| `wbSyncMapTemplates` | frontend/js/whiteboard-map-dialogs.js:376 |
+| `wbSyncMapViews` | frontend/js/whiteboard-map-dialogs.js:345 |
 
 ### frontend/js/whiteboard-map-drag.js (7)
 
@@ -41936,7 +41937,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34212)
+## Tests (34215)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43633,6 +43634,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_diagram_view_1614.py | 11 |
 | tests/test_diagram_w17_1110.py | 6 |
 | tests/test_dialog_bottom_sheet_phone.py | 1 |
+| tests/test_dialog_life.py | 3 |
 | tests/test_dialog_mount_l453.py | 1 |
 | tests/test_dialogue_b8.py | 1 |
 | tests/test_diarize_1111.py | 22 |

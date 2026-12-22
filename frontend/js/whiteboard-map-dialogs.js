@@ -318,24 +318,12 @@ function wbInfoDialog(title, body) {
   overlay.setAttribute("aria-label", title);
   const card = document.createElement("div");
   card.className = "card modal-card space-dialog wb-info-card";
-  const returnFocus = document.activeElement;
-  const close = () => {
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
-  const onKey = (event) => {
-    if (event.key !== "Escape") return;
-    event.stopPropagation();
-    close();
-  };
+  const { close, open } = dialogLife(overlay);
   //: The head's X is the one way out (INBOX 548): a filled Close under a
   //: table of facts was a second, louder one.
   card.append(dialogHead(title, close), body);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, close);
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   //: The close, handed back: a dialog whose body holds an action that leads
   //: somewhere else (the map theme's "bring every topic back") has to be able
   //: to get out of the way first, because the confirmation it opens installs
