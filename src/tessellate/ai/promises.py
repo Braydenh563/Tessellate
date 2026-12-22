@@ -165,6 +165,10 @@ class _People:
 # -- the replay ----------------------------------------------------------------
 
 
+#: What settles a thing owed that names no verb: "I'll pay Tom back" is about "I owe Tom 20".
+_PAYS = frozenset({"pay", "back", "hand", "done"})
+
+
 def alike(a: frozenset[str], b: frozenset[str]) -> bool:
     """Whether two sets of words are about one thing: two thirds of the shorter one, and all of a short one. "The
     launch dates" is not "the launch email"."""
@@ -172,13 +176,29 @@ def alike(a: frozenset[str], b: frozenset[str]) -> bool:
     return small > 0 and len(a & b) * 3 >= small * 2
 
 
+def _amounts(words: frozenset[str]) -> set[str]:
+    return {word for word in words if word.isdigit()}
+
+
 def _matches(promise: Promise, line: Line) -> bool:
-    if any(alike(s.line.words, line.words) for s in promise.said):
+    if line.words:
+        return any(alike(s.line.words, line.words) and _one_amount(s.line, line) for s in promise.said)
+    #: "Still waiting on Tom" is about whatever he already owes; "I'll call Tom" only about a call.
+    return line.kind != "makes" or not line.deed or _same_deed(promise, line)
+
+
+def _one_amount(a: Line, b: Line) -> bool:
+    """"Owe Sam 20 for the tickets" and "owe Sam 45 for the tickets" are two debts."""
+    one, other = _amounts(a.words), _amounts(b.words)
+    return not one or not other or bool(one & other)
+
+
+def _same_deed(promise: Promise, line: Line) -> bool:
+    """Whether a promise that names only its verb is this one: the same kind of deed, or paying what is owed."""
+    kind = promises_deeds.kind(line.deed)
+    if any(promises_deeds.kind(deed) == kind if deed else kind in _PAYS for deed in promise.deeds):
         return True
-    if not line.words:
-        #: "Still waiting on Tom" is about whatever he already owes.
-        return True
-    return False
+    return any(s.line.words and s.line.words <= read.words_of(line.deed) for s in promise.said)
 
 
 def _about(promise: Promise, line: Line) -> bool:

@@ -1245,9 +1245,10 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
       emailSupportReport(message);
     });
     note.appendChild(toastActions(act, help));
-  }
-  const timer = setTimeout(() => dismissToast(note), isError ? 9000 : TOAST_LIFE_MS);
-  toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : TOAST_LIFE_MS, text: String(message) });
+  } else if (action) note.appendChild(toastActions(toastActionButton(note, ...action)));
+  const life = toast.life(isError, action);
+  const timer = setTimeout(() => dismissToast(note), life);
+  toastMark(note, key, { act: action?.[1] || null, life, text: String(message) });
   note.info = isError === "";
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
@@ -1263,6 +1264,7 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+toast.life = (isError, action) => (isError ? 9000 : action ? 8000 : TOAST_LIFE_MS);
 //: A fault leads with its glyph, so it is not told apart by a coloured edge alone.
 toast.words = (el, message, isError) => (isError ? setLabel(el, `ph:warning-circle ${message}`) : (el.textContent = message));
 

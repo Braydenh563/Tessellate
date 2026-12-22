@@ -38,6 +38,25 @@ def test_the_same_promise_in_a_later_note_is_one_promise_raised_again(session, w
     assert _read(session) == [("mine", "Lena", "Send two case studies", 2)]
 
 
+@pytest.mark.parametrize(
+    ("first", "later", "open_now"),
+    [
+        #: Two amounts are two debts, and a deed of its own is not a word about a debt.
+        ("I owe Sam 20 for the concert tickets.", "I owe Sam 45 for the concert tickets.", 2),
+        ("I owe Jordan 55 for the train.", "I told Jordan I will call him back tomorrow.", 2),
+        #: Still one: the same amount, no amount the second time, paying what is owed, a call and a call.
+        ("I owe Sam 20 for the concert tickets.", "I still owe Sam 20 for the concert tickets.", 1),
+        ("I owe Sam 20 for the concert tickets.", "I owe Sam for the concert tickets.", 1),
+        ("I owe Sam 20 for the concert tickets.", "I told Sam I will pay him back tomorrow.", 1),
+        ("I owe Mum a call.", "I told Mum I will call her tomorrow.", 1),
+    ],
+)
+def test_what_a_second_sentence_to_one_person_is_about(session, write, first, later, open_now):
+    write(5, first)
+    write(1, later)
+    assert len(_read(session)) == open_now
+
+
 def test_a_later_sentence_settles_it_and_is_kept_as_the_evidence(session, write):
     write(20, "I promised Priya a written scope by the end of the week.")
     sent = write(17, "Sent Priya the scope. She liked the phased plan.")

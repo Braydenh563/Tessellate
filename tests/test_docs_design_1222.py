@@ -169,7 +169,7 @@ def test_split_parts_its_panes_once_and_keeps_suggestions_at_the_edge():
     rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*#doc-panes\.split>\.doc-preview) \{([^}]*)\}", css)
     assert [("doc-source-wrap" in head) for head, body in rules if "border" in body] == [False, False]
     assert re.search(r"max-width: 60rem\) \{.*?#doc-panes\.split>\.doc-preview \{\s*border-inline-start: 0;\s*border-block-start: 1px", css, re.S)
-    assert re.search(r":is\(\.doc-prose-resize, #doc-prose-panel\) \{\s*order: 4", LAZY)
+    assert re.search(r"> \.doc-prose-resize,[^{}]*> #doc-prose-panel \{\s*order: 4", LAZY)
 
 
 def test_a_remarks_pin_opens_the_panel_it_points_at():

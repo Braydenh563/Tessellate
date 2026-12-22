@@ -199,7 +199,8 @@ def test_the_board_sidebar_opens_without_a_layout_in_the_press():
     """The press on a rail tab forced 145 to 187ms at 4x CPU: `tabIndex` on the focused tab after the panel was shown,
     then the search's focus before the frame."""
     js = unwrapped(frontend_text("whiteboard-library.js"))
-    body = js[js.index("function wbOpenSidebar(") : js.index("function wbCloseSidebar(")]
+    body = js[js.index("function wbOpenSidebar(") :]
+    body = body[: body.index("\n}\n")]
     assert body.index("button.tabIndex =") < body.index('panel.classList.remove("hidden")')
     focus = body[body.index("wbLoadLibrary().then(") : body.index('want === "notes"')]
     assert focus.index("afterFrames(") < focus.index(".focus(")

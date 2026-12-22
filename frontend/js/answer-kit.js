@@ -390,6 +390,12 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     };
     return msg.saving ? void msg.saving.push(send) : send();
   };
+  //: The turn is saved: what waited goes out, and a card pressed from here on is saved at once.
+  chatHistoryToSend.saved = (msg) => {
+    const waiting = msg.saving || [];
+    msg.saving = null;
+    for (const send of waiting) send();
+  };
 
   // The persona name to label assistant bubbles with (falls back to "Assistant").
   function assistantLabel() {
