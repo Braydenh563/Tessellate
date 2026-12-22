@@ -165,6 +165,58 @@ answerFilingOffer.late = (entry, meta, rowOn, options) => {
   fitNoteMetas([meta]);
 };
 
+//: **A card that waits for a category offers it in one press** (owner, 2026-12-22): up to two categories the
+//: note's words point to, and a new one where they point to none, right after "Needs a category". Nothing is
+//: made until a chip is pressed; a move's own Undo takes a new category away again.
+function filingChoiceChips(entry, categoryChip, rowOn, options) {
+  if (!options.actions || !categoryChip?.classList.contains("held-mark")) return;
+  const draw = () => {
+    const kept = entry.filing_choices;
+    if (!kept || !categoryChip.parentElement) return;
+    const items = kept.categories.map((c) => ({ name: c.name, label: `ph:folder File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
+    if (kept.new) items.push({ name: kept.new.name, label: `ph:folder-plus New: ${kept.new.name}`, title: `Make the category ${kept.new.name} and file it there. ${kept.new.why}` });
+    categoryChip.after(...items.map((item) => {
+      const group = chip("", "tag suggested-tag filing-offer filing-choice");
+      const take = document.createElement("button");
+      take.type = "button";
+      take.className = "suggested-tag-take";
+      setLabel(take, item.label);
+      take.title = item.title;
+      const run = () => moveNotesToCategory([entry.id], item.name);
+      rowOn(take, "click", (event) => {
+        event.stopPropagation();
+        run();
+      });
+      group.replaceChildren(take);
+      group.menuItem = { label: item.label, title: item.title, group: "Suggested", run };
+      return group;
+    }));
+  };
+  if (entry.filing_choices !== undefined) return draw();
+  filingChoiceChips.waiting.set(entry, draw);
+  filingChoiceChips.due ||= setTimeout(filingChoiceChips.read, 0);
+}
+Object.assign(filingChoiceChips, {
+  waiting: new Map(),
+  due: 0,
+  //: The cards of one draw are one read. A read that fails is asked again by the next draw.
+  async read() {
+    filingChoiceChips.due = 0;
+    const rows = [...filingChoiceChips.waiting];
+    filingChoiceChips.waiting = new Map();
+    for (let from = 0; from < rows.length; from += 100) {
+      const batch = rows.slice(from, from + 100);
+      const got = await apiJson(`/entries/filing-offer/choices?ids=${batch.map(([entry]) => entry.id).join(",")}`, { silent: true }).catch(() => null);
+      if (!got) continue;
+      for (const [entry, draw] of batch) {
+        entry.filing_choices = got[entry.id] || null;
+        draw();
+      }
+      fitNoteMetas(batch.map(([entry]) => document.querySelector(`#entry-list li[data-id="${entry.id}"] .entry-meta`)).filter(Boolean));
+    }
+  },
+});
+
 //: **A row of the list's background pages says how many links it has, not which** (`trimmed`: `/entries?light=1`; links
 //: and offers were half of what a start downloaded, for cards nobody scrolled to). The card that draws one asks here:
 //: the cards of one draw are one read, with the list's next rows on both sides so a scroll finds theirs in. The

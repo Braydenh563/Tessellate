@@ -411,9 +411,9 @@ def _rows_lookalike_tags(session, _level: str) -> list[dict]:  # noqa: ANN001
 
 
 def _uncategorised_row(session, entry) -> dict:  # noqa: ANN001
-    """One uncategorised note's row; one nothing files reads the note's own status (`service.by_hand_offer`)."""
+    """One uncategorised note's row; one nothing files reads the note's own status (`filing_choices.by_hand_offer`)."""
     from tessellate.ai import lexical_filing
-    from tessellate.entry import manager_text, service
+    from tessellate.entry import filing_choices, manager_text
 
     decision = lexical_filing.decide(session, manager_text.readable_content(entry) or "", exclude_entry_id=entry.id)
     best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
@@ -425,7 +425,7 @@ def _uncategorised_row(session, entry) -> dict:  # noqa: ANN001
             row["detail"] = f"Waits for you: it reads as {decision.sensitive}. {best.why}"
             row["sensitive"] = True
         return row
-    detail, change = service.by_hand_offer(session, entry)
+    detail, change = filing_choices.by_hand_offer(session, entry)
     return _row(f"note:{entry.id}", _title(entry), detail, change, [entry.id], selectable=False)
 
 

@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import plain_words, recognise_units
+from tessellate.ai import filing_errands, plain_words, recognise_units
 from tessellate.core.database import Category, Entry
 
 #: A category is chosen by its opening word only when its notes open with it this often.
@@ -78,6 +78,7 @@ HOMES = {
     "quote": ("quotes", "quotations", "sayings"),
     "event": ("calendar", "events", "appointments", "schedule", "diary"),
     "study meeting": ("courses & study", "study", "courses", "education", "uni", "university", "school", "learning"),
+    **filing_errands.HOMES,
 }
 
 
@@ -113,7 +114,7 @@ def kind_of(content: str) -> str | None:
         return "event"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
         return "link"
-    return None
+    return filing_errands.kind_of(text)
 
 
 def _is_study_meeting(text: str) -> bool:

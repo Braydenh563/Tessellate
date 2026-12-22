@@ -168,7 +168,7 @@
     const head = part("p", "promise-head");
     //: Each person has a press of their own: "Gene and Jayden" shows either one's side.
     item.people.forEach((person, i) => {
-      if (i) head.append(part("span", "muted", i === item.people.length - 1 ? "and" : ","));
+      if (i) head.append(part("span", "muted", i === item.people.length - 1 ? " and " : ", "));
       head.append(who(person));
     });
     head.append(part("span", "promise-what", item.what));

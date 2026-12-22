@@ -947,6 +947,7 @@
     //: Beside the category, as the high score is: how sure leads the line.
     if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
     heldCategoryMark(entry, categoryChip);
+    filingChoiceChips(entry, categoryChip, rowOn, options);
 
     // The documents this note feeds: notes and documents are separate on purpose; this says they are about the same one.
     for (const doc of entry.documents || []) {

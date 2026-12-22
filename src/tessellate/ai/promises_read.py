@@ -42,7 +42,9 @@ _ROLES = (
     "students|class|committee|office|hairdresser|optician|pharmacy|library|hospital|clinic|printers|mum|mom|dad|coach|vendor|supplier|courier"
 )
 #: Capitalised words that are never somebody's second name: "buy Jayden Christmas crackers".
-_NOT_SECOND = "I|Christmas|Xmas|Easter|Halloween|New|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday"
+#: The weekdays are the recogniser's own list (`tests/test_one_reader.py`).
+_DAYS = "|".join(recognise._WEEKDAY_NAMES)  # noqa: SLF001
+_NOT_SECOND = f"I|Christmas|Xmas|Easter|Halloween|New|{_DAYS}"
 _NAME = rf"[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?(?: (?!(?:{_NOT_SECOND})\b)[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?)?"
 #: Somebody who is somebody else's: "Jayden's teacher". Only people, so "Jayden's school bag" stays a thing.
 _KIN = (
@@ -229,7 +231,7 @@ _TIMEY = re.compile(r"\b(?:by|before|on|at|until|till|for|in|this|next)\s*$", re
 
 
 #: A day that can also be the kind of thing: "a christmas present", "a Friday shirt".
-_DAY_KIND = re.compile(r"(?:christmas(?: day| eve)?|xmas|easter|halloween|new year(?:['’]s)?(?: day| eve)?|(?:mon|tues|wednes|thurs|fri|satur|sun)day)", re.IGNORECASE)
+_DAY_KIND = re.compile(rf"(?:christmas(?: day| eve)?|xmas|easter|halloween|new year(?:['’]s)?(?: day| eve)?|{_DAYS})", re.IGNORECASE)
 #: What can follow such a day and leave it a day: "Friday morning", "Christmas for the kids".
 _STILL_A_DAY = frozenset(
     "for to with at on in by from before after and or the a an about of but so because if when then too though please "

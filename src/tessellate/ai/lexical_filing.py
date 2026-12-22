@@ -46,7 +46,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_evidence, filing_first, filing_noise, name_reading, note_shape, plain_words, token_memo
+from tessellate.ai import filing_errands, filing_evidence, filing_first, filing_noise, name_reading, note_shape, plain_words, token_memo
 from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
 from tessellate.ai import sensitive_rules
@@ -656,7 +656,8 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     decision = _decide_by_vote(session, content, exclude_entry_id)
     first = filing_first.read_first(session, content, exclude_entry_id)
     held_for = None if first is None or _auto_file_sensitive() else holds_sensitive(content, first.name)
-    return decision if first is None else filing_first.file_first(decision, first, held_for)
+    decision = decision if first is None else filing_first.file_first(decision, first, held_for)
+    return filing_errands.propose(decision, content, session.scalars(select(Category.name)))
 
 
 def _decide_by_vote(session: Session, content: str, exclude_entry_id: int | None = None) -> Decision:

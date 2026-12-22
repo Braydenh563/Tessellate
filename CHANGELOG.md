@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: a card that needs a category offers up to two "File in" buttons and a new one (Gifts, Shopping), each one press.
+- Filing with no model: a present or a thing to buy files into Gifts or Shopping where you keep one, and offers that category where you do not.
 - Promises: one to several people ("Gene and Jayden", "mum & dad", "Jayden's teacher") is one row naming all of them, counted for each; "bought Gene's present" leaves Jayden's.
 - Promises: "christmas present", "Easter eggs" and "Friday shirt" keep the word, and the day read from it says "Likely by".
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
