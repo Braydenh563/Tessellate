@@ -33,14 +33,15 @@
     lb.close = () => {
       clearTimeout(idleTimer);
       lb.filmSeen?.disconnect();
+      lb.dropPlayer();
       lb.overlay.remove();
       setFullscreenSurface("lightbox", false);
       document.removeEventListener("keydown", onKey, true);
       if (lb.opener?.isConnected && lb.opener !== document.body) lb.opener.focus({ preventScroll: true });
     };
     //: Typing keeps its keys: the find box and the file editor are inside this
-    //: dialog, and an arrow there moves the caret, not the file.
-    const typing = (el) => el instanceof Element && el.matches("input, textarea, select, [contenteditable=''], [contenteditable='true']");
+    //: dialog, and an arrow there moves the caret, not the file; in a player it seeks.
+    const typing = (el) => el instanceof Element && el.matches("input, textarea, select, video, audio, [contenteditable=''], [contenteditable='true']");
     //: Ctrl+C is the picture's only while nothing is selected or typed in (a selected reading copies as text).
     const copyKey = (e, above) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== "c" && e.key !== "C") || above || typing(e.target) || String(window.getSelection?.() || "").trim()) return false;
@@ -79,11 +80,9 @@
     };
     // Only empty space closes on click, the picture, the metadata and the
     // nav/close buttons all need to stay clickable without dismissing the
-    // dialog they sit inside. The three layout boxes named here have no content
-    // of their own: the column is full-window-width and only as tall as the
-    // picture, so without them the entire band left and right of the image was
-    // dead to a dismissing click. See `wireBackdropClose`.
-    wireBackdropClose(lb.overlay, lb.close, ".lightbox-column, .lightbox-stage-wrap, .lightbox-stage");
+    // dialog they sit inside. The two boxes named here are the empty stage
+    // around the file. See `wireBackdropClose`.
+    wireBackdropClose(lb.overlay, lb.close, ".lightbox-stage-wrap, .lightbox-stage");
     lb.closeBtn.addEventListener("click", lb.close);
     lb.prevBtn.addEventListener("click", (e) => {
       e.stopPropagation();

@@ -151,8 +151,8 @@ def test_open_reading_opens_the_lightbox_at_the_reading():
     assert "{ focusReading: true }" in LIBRARY
     lightbox = APP.split("function openLightbox(")[1].split("\n// ")[0]
     assert "opts.focusReading" in lightbox
-    assert 'info.scrollIntoView({ block: "end" })' in lightbox
-    assert "infoText.focus();" in lightbox
+    assert 'reading.closest(".lightbox-part")?.scrollIntoView({ block: "start" })' in lightbox
+    assert "lb.infoText;" in lightbox and "reading.focus();" in lightbox
     #: Page 1 of a scan is often a cover, opening "the reading" on a page with
     #: none is the same disappointment as not opening it at all.
     assert "Math.min(...lb.docPagesRead)" in lightbox  # state moved onto `lb` by the lightbox-view carve

@@ -6552,11 +6552,12 @@ def test_the_library_peek_is_the_help_popover_shell_and_closes_on_drag() -> None
     assert re.search(r"\.help-popover\.wb-lib-peek \{[^}]*pointer-events: none", css), "the peek takes no pointer"
 
 
-def test_the_file_viewer_is_two_docks_and_a_filmstrip() -> None:
-    """DESIGN.md, "A full-screen viewer of a file" (INBOX 1300 C30): the name
-    and the file's actions in a top `.dock`, the view in a foot `.dock`, a
-    filmstrip for more than one file, the '?' on the `data-help-for` recipe,
-    the overflow a `kebabMenu`; the bars rest only for an idle mouse, and the
+def test_the_file_viewer_is_one_frame_with_its_details_beside_the_file() -> None:
+    """DESIGN.md, "A full-screen viewer of a file" (INBOX 1300 C30): one
+    opaque frame of a bar, the stage, the details beside it and a foot; the
+    name and four controls in a top `.dock`, the view in a foot `.dock` with
+    the filmstrip, the '?' on the `data-help-for` recipe, the details a
+    `dl.note-props`, the overflow a `kebabMenu`; the bars rest only for an idle mouse, and the
     chrome's CSS is the lazy sheet's, never the boot CSS."""
     view = frontend_text("lightbox-view.js")
     for needle in (
@@ -6565,14 +6566,20 @@ def test_the_file_viewer_is_two_docks_and_a_filmstrip() -> None:
         'film.className = "lightbox-filmstrip"',
         'helpBtn.setAttribute("data-help-for", "lightbox-help")',
         "const menu = kebabMenu(",
+        "lb.overlay.append(topbar, lb.stageWrap, lb.info, lb.bottom);",
+        "lb.bottom.append(lb.film, lb.dock);",
+        "note-props lightbox-facts",
         'document.addEventListener("keydown", onKey, true)',
     ):
         assert needle in view, needle
+    #: The bar's own buttons stay few; the rest are named rows of the ⋯.
+    assert view.count("lb.topActions)") == 3, "the run itself, Download and Details; Close and the ⋯ are placed"
     rest = view[view.index("const canRest = () =>") :][:400]
     for guard in ("!keysSeen", "!lb.reducedMotion()", ":focus-visible"):
         assert guard in rest, f"the bars must not rest: {guard}"
     assert 'e.pointerType === "mouse"' in view[view.index("const wake = (e) =>") :][:400]
     lazy = (ROOT / "frontend" / "css" / "lightbox-lazy.css").read_text(encoding="utf-8")
+    assert '"stage info" minmax(0, 1fr)' in lazy
     for rule in (".lightbox .lightbox-topbar {", ".lightbox-bottom {", ".lightbox .lightbox-filmstrip {", ".lightbox.lightbox-idle .lightbox-topbar,"):
         assert rule in lazy, rule
     assert re.search(r'\[data-motion="reduced"\]\) \.lightbox \.lightbox-glide \{\s*transition: none', lazy)
@@ -9733,11 +9740,8 @@ def test_every_search_input_sits_in_a_search_field_well() -> None:
 
 # JS-built dialog fields not yet on the recipe (LEDGER row L-ui-modernisation-1368, filed with
 # L-ui-modernisation-486): each is a hand-made box in a lazy dialog. The set only shrinks.
-JS_SEARCH_FIELD_EXCEPTIONS = {
-    # The lightbox is a media viewer on its own dark ground (DESIGN.md: "a picture is not a card"), and its find
-    # input is shown and hidden by class from eight places, so it keeps its own light-on-dark box.
-    "lightbox-doc.js:87",
-}
+#: Empty since the viewer's find took the well (2026-12-22): it had its own light-on-dark box while its ground was always dark.
+JS_SEARCH_FIELD_EXCEPTIONS: set[str] = set()
 
 
 def test_every_js_built_search_input_takes_the_recipe_class() -> None:
