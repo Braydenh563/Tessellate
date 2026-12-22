@@ -43,7 +43,7 @@ def test_a_barred_tool_is_refused_with_the_reason_and_counted(session):
     assert events == [
         {
             "type": "tool",
-            "label": "ph:warning run skill isn't available here",
+            "label": "ph:warning Could not run a skill: a skill is already running",
             "ok": False,
             "error": "run_skill cannot be used inside a run",
         }
@@ -61,7 +61,7 @@ def test_a_tool_outside_the_skills_allowlist_is_refused_and_a_repeat_is_told_to_
     events, over = _dispatch(session, plan, state, call)
     assert over is False
     assert events == [
-        {"type": "tool", "label": "ph:warning tag_note isn't part of this skill", "ok": False,
+        {"type": "tool", "label": "ph:warning Could not tag a note: not part of this skill", "ok": False,
          "error": "tag_note is not part of this skill's tools"}
     ]
     first = _told(state)
@@ -82,7 +82,7 @@ def test_arguments_that_were_not_json_say_so_with_an_example(session):
         {
             "type": "tool",
             "tool": "count_notes",
-            "label": "ph:warning count notes, arguments unreadable",
+            "label": "ph:warning Could not count your notes: the model asked in a way that could not be read",
             "ok": False,
             "error": "count_notes: the arguments were not valid JSON, so nothing ran",
             "arguments": {"unreadable": "{oops"},
@@ -97,7 +97,7 @@ def test_a_destructive_tool_already_waiting_at_the_limit_queues_no_more(session)
     state = _TurnState(messages=[], offered=[], parked={"delete_document": limit})
     events, over = _dispatch(session, _plan(), state, {"name": "delete_document", "arguments": {"id": 1}})
     assert over is False
-    assert [e["label"] for e in events] == ["ph:prohibit delete document, too many waiting for approval"]
+    assert [e["label"] for e in events] == ["ph:prohibit Could not delete a document: too many changes already wait for you"]
     told = _told(state)
     assert told["error"] == (
         f"delete_document is already waiting for the user's approval {limit} times in this turn. "
@@ -120,7 +120,7 @@ def test_a_destructive_tool_under_the_limit_is_parked_with_a_card(session):
 def test_a_tool_that_failed_three_times_is_spent_whatever_the_arguments(session):
     state = _TurnState(messages=[], offered=[], tool_failures={"count_notes": 3})
     events, _ = _dispatch(session, _plan(), state, {"name": "count_notes", "arguments": {"tag": "new"}})
-    assert [e["label"] for e in events] == ["ph:prohibit count notes, stopped after repeated failures"]
+    assert [e["label"] for e in events] == ["ph:prohibit Could not count your notes: it failed too often in this turn"]
     assert _told(state)["error"] == "count_notes has failed 3 times in this turn and is no longer available for it"
     assert _told(state)["what_to_do"] == agent.TOOL_EXHAUSTED_NOTE
 
@@ -131,7 +131,7 @@ def test_a_call_that_already_failed_is_intercepted_and_counted(session):
     state.failed_calls.add(sig)
     events, _ = _dispatch(session, _plan(), state, {"name": "count_notes", "arguments": {"tag": "new"}})
     assert events == [
-        {"type": "tool", "label": "ph:warning count notes, repeated failure", "ok": False,
+        {"type": "tool", "label": "ph:warning Could not count your notes: it failed the same way before", "ok": False,
          "error": "Repeated failure intercepted"}
     ]
     assert _told(state)["what_to_do"] == agent.REPEATED_CALL_NOTE
@@ -142,7 +142,7 @@ def test_a_read_whose_result_is_already_held_is_answered_with_a_pointer(session)
     state = _TurnState(messages=[], offered=[])
     state.fresh_reads.add(("count_notes", "{}"))
     events, _ = _dispatch(session, _plan(), state, {"name": "count_notes", "arguments": {}})
-    assert events == [{"type": "tool", "label": "↩︎ count notes, already read", "ok": True}]
+    assert events == [{"type": "tool", "label": "↩︎ Already did this: count your notes", "ok": True}]
     assert _told(state)["already_done"] is True
     assert state.tool_failures == {}
 

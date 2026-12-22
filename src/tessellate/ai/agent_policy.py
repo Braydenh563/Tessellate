@@ -154,76 +154,6 @@ TURN_ROW_ANSWER = "Wrote the answer"
 TURN_ROW_RECHECK = "Rechecked the reply"
 TURN_ROW_WRAP_UP = "Answered from what was found"
 _ROW_ICON = re.compile(r"^(?:ph:[\w-]+|\u21a9\ufe0e)\s+")
-_ROW_CHARS = 120
-_TITLE_CHARS = 60
-
-
-class _TurnCard:
-    """**A plan card for every multi-step turn** (AGENT_SKILLS_REFORM H1).
-
-    The tracker used to draw only for `make_plan` and skills, and a small model
-    is never offered `make_plan`, so a turn that searched, read and answered
-    showed tool rows and no sense of where it was. The card is drawn from the
-    harness's own ledger when the second round starts (no model call): one row
-    per round, the calls it made, ticked as it ends. It emits the same `plan`
-    and `step` events a skill run does, marked `kind: "turn"`, so the client
-    reuses `startPlan` and saves and replays it like any other card.
-    """
-
-    def __init__(self, question: str, enabled: bool):
-        self.enabled = enabled
-        title = " ".join(question.split())
-        self.title = (
-            title if len(title) <= _TITLE_CHARS else title[: _TITLE_CHARS - 1].rstrip() + "…"
-        )
-        self.rows: list[str] = []
-        self.drawn = False
-        self.open: int | None = None
-
-    def start_round(self, called_any: bool) -> list[dict]:
-        if not self.enabled or not called_any:
-            return []
-        events = []
-        if not self.drawn:
-            self.drawn = True
-            events.append(
-                {
-                    "type": "plan",
-                    "kind": "turn",
-                    "skill": self.title,
-                    "steps": list(self.rows),
-                    "states": {str(i): {"state": "done"} for i in range(len(self.rows))},
-                }
-            )
-        self.open = len(self.rows)
-        events.append(self._step("running", TURN_ROW_RUNNING))
-        return events
-
-    def end_round(self, text: str, state: str = "done", reason: str | None = None) -> list[dict]:
-        """Close this round's row. Before the card is drawn, only remembered."""
-        if not self.enabled:
-            return []
-        text = text if len(text) <= _ROW_CHARS else text[: _ROW_CHARS - 1].rstrip() + "…"
-        if not self.drawn:
-            self.rows.append(text)
-            return []
-        index = len(self.rows) if self.open is None else self.open
-        self.rows[index : index + 1] = [text]
-        self.open = None
-        event = self._step(state, text, index)
-        if reason:
-            event["reason"] = reason
-        return [event]
-
-    def _step(self, state: str, text: str, index: int | None = None) -> dict:
-        index = self.open if index is None else index
-        return {"type": "step", "kind": "turn", "index": index, "state": state, "text": text}
-
-    @staticmethod
-    def row_for(labels: list[str]) -> str:
-        names = [_ROW_ICON.sub("", label).strip() for label in labels if label]
-        row = ", ".join(dict.fromkeys(n for n in names if n)) or "Used a tool"
-        return row[:1].upper() + row[1:]
 
 
 def _check_sources(answer: str, messages: list[dict], wanted: bool):
@@ -236,25 +166,6 @@ def _check_sources(answer: str, messages: list[dict], wanted: bool):
     claims = source_check.unbacked_claims(answer, source_check.sources_from_messages(messages))
     if claims:
         yield {"type": "answer", "delta": source_check.heads_up(claims)}
-
-
-def _labelled(gen, labels: list[str], round_number: int | None = None, name: str = ""):
-    """Re-yield a `_dispatch_call` generator, noting each tool row's label.
-
-    Each tool row also carries its round and the name the model called, a
-    refused one included, so an eval report can say what each round of a
-    stalled step did rather than leave it to be inferred."""
-    try:
-        event = next(gen)
-        while True:
-            if event.get("type") == "tool" and round_number is not None:
-                event.setdefault("round", round_number)
-                event.setdefault("call", name)
-            if event.get("type") == "tool" and event.get("label"):
-                labels.append(str(event["label"]))
-            event = gen.send((yield event))
-    except StopIteration as stop:
-        return stop.value
 
 
 #: Sent once after a reply that claims an act no tool performed (see

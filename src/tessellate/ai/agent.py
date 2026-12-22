@@ -20,10 +20,11 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, consent_store, librarian, tools, turn_claims
+from tessellate.ai import act_registry, consent_store, librarian, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
+from tessellate.ai.agent_card import RoundLog, _TurnCard, logged
 from tessellate.ai.agent_policy import (
     _ROW_ICON,
     _CLAIMED_ACTIONS,
@@ -51,10 +52,8 @@ from tessellate.ai.agent_policy import (
     _change_reminder_id,
     _check_sources,
     _hosts_named,
-    _labelled,
     _recovery_hint,
     _result_urls,
-    _TurnCard,
     announces_unacted_tool,
     claims_a_write,
     reads_outside,
@@ -337,7 +336,7 @@ def _handoff_refused(
     )
     yield {
         "type": "tool",
-        "label": f"ph:warning couldn't {name.replace('_', ' ')}",
+        "label": tool_says.failed(name, str(exc)),
         "ok": False,
         "error": str(exc),
     }
@@ -820,13 +819,13 @@ def _dispatch_round(
 ):  # noqa: ANN001
     """Every call of one round; True when a tool ended the turn (the handover
     tools). See `_dispatch_call`."""
-    labels: list[str] = []
+    log = RoundLog()
     ended = False
     for call in calls:
-        if (yield from _labelled(_dispatch_call(session, plan, state, call, history), labels, state.round, str(call.get("name") or ""))):
+        if (yield from logged(_dispatch_call(session, plan, state, call, history), log, state.round, str(call.get("name") or ""))):
             ended = True
             break
-    yield from card.end_round(_TurnCard.row_for(labels))
+    yield from card.end_calls(log)
     return ended
 
 

@@ -18,12 +18,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
+from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
     WRAP_UP_NUDGE,
     _check_sources,
-    _TurnCard,
     _OUTBOUND_TOOLS,
     _WRITE_TOOLS,
     AGENT_GROUNDING,
@@ -803,7 +803,7 @@ class _TurnState:
     #: Calls this round that a retry cannot turn into progress: a repeat, or a
     #: tool the turn may not use. Reset with `progressed`.
     dead_ends: int = 0
-    #: This turn's round, from 1, for the tool rows (`_labelled`).
+    #: This turn's round, from 1, for the tool rows (`agent_card.logged`).
     round: int = 0
     #: SEC-02: the sites the person named, and the exact addresses this
     #: turn's searches returned (`_cleared_page`).
