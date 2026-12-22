@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: shutting the web panel hands the focus back to Web, or on a phone to the options button; the X, and Escape on a phone, dropped it.
 - Phones: Skills in Chat's options opens in the sheet (it opened above the top of the screen), Run shuts the sheet, and the gear is lit while Web or Plan is on.
 - Deleting a chat folder that holds one chat says "It stays in your list".
 - Phones: Escape in a list's search clears the words first, then shuts the list; it shut at once and the list came back empty, with every chat seeming gone.

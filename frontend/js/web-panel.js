@@ -70,9 +70,12 @@ function closeWebReader() {
 function toggleWebPanel(force) {
   const panel = $("web-panel");
   const show = force ?? panel.classList.contains("hidden");
+  const held = !show && panel.contains(document.activeElement);
   panel.classList.toggle("hidden", !show);
   //: A class the narrow layout's CSS reads, not a `:has()` on the column (AI9).
   panel.closest(".tab-main")?.classList.toggle("web-open", show);
+  //: Escape and the X hand the focus back to Web, or on a phone (Web is in the shut sheet) to the gear that holds it.
+  if (held) [$("web-search-toggle"), $("chat-dock-more-btn")].find((el) => el.checkVisibility())?.focus();
   if (show) {
     // Say up front when searching cannot work, rather than after a search has
     // failed. Web access is off by default, this is a local-first app and

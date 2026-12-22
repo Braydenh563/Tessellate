@@ -172,3 +172,20 @@ def test_plan_or_web_left_on_shows_on_the_phones_gear():
     css = (JS_DIR.parent / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
     assert '#chat-dock-more-btn:has(+ .chat-dock-more-panel :is(#chat-plan, #web-search-toggle)[aria-pressed="true"]),' in css
     assert 'if (!chatDockMoreSheetClose) $("chat-input").focus();' in _read("wiring.js")
+
+
+def test_shutting_the_web_panel_hands_the_focus_back():
+    """Runs the page's own code in node with stubs: on a phone the Web button is inside a shut sheet, and the focus fell to the page."""
+    close = re.search(r"^function toggleWebPanel\(force\).*?^\}", _read("web-panel.js"), re.S | re.M).group(0)
+    got = _node(f"""const run = (phone, inside) => {{
+  const said = [];
+  const list = {{ contains: () => false, toggle() {{}}, remove() {{}} }};
+  const el = (id, seen) => ({{ id, classList: list, dataset: {{}}, checkVisibility: () => seen, focus: () => said.push(id), contains: () => inside, closest: () => null, setAttribute() {{}} }});
+  const all = {{ "web-panel": el("web-panel", true), "web-search-toggle": el("web", !phone), "chat-dock-more-btn": el("gear", true) }};
+  const $ = (id) => (all[id] ||= el(id, true));
+  const document = {{ activeElement: {{}} }};
+  try {{ (new Function("$", "document", {json.dumps(close)} + "; toggleWebPanel(false);"))($, document); }} catch (error) {{ said.push("late " + error.name); }}
+  return said.find((word) => !word.startsWith("late")) ?? null;
+}};
+console.log(JSON.stringify([run(false, true), run(true, true), run(true, false)]));""")
+    assert got == ["web", "gear", None]
