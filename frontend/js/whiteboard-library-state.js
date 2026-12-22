@@ -212,3 +212,9 @@
   Object.assign(kit, { wbLibState, wbShowJoin: showJoin, WB_ICON_PAGE });
   Object.assign(window, { wbSaveSideState, wbLibSets, wbLibState, wbSideState, wbCloseSidebar, wbSyncSidebarKind, wbSideRefreshSoon, wbLibInk, wbLibRefBody, wbKeepOwnLayer, wbNamedLayerOf, wbNamedLayerItems, wbLibCopiesWarm, wbLibDragged: () => grip.dragged, wbLibGripPress });
 })();
+
+//: The bundle's doors, here and not in lazy-entries.js: only an open board calls them, so they stay out of the boot
+//: scripts' size. All are async, and no caller reads a value at once.
+installStandIns({
+  boardSide: ["wbOpenSidebar", "wbLoadLibrary", "wbLoadIcons", "wbOpenStickerPicker", "wbPlaceSticker", "wbLibPlace", "wbLibCreate", "wbSaveSelectionToLibrary", "wbSaveShapeToLibrary", "wbSaveStyleToLibrary", "wbSavePaletteToLibrary", "wbSavePresetToLibrary", "wbSaveBranchToLibrary", "wbSaveBoardAsTemplate", "wbLibImportFile", "wbPageGo", "wbSaveNamedLayers", "wbMoveSelectionToLayer"],
+});

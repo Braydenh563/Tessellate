@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10348, frontend ids 3108, CSS sections 559, backend routes 884, backend modules 16267, test files 4987, tests 32711, plan headings 683, app scripts 44, boot scripts 59, script files 671.
+Counts: frontend functions 10335, frontend ids 3108, CSS sections 559, backend routes 884, backend modules 16267, test files 4987, tests 32711, plan headings 683, app scripts 44, boot scripts 59, script files 671.
 
-## Frontend functions (10348)
+## Frontend functions (10335)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:430 |
-| `charactersLost` | frontend/js/lazy-entries.js:439 |
-| `emblemHead` | frontend/js/lazy-entries.js:447 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:476 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:628 |
-| `lazyFiles` | frontend/js/lazy-entries.js:647 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:509 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:470 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:497 |
-| `onDomReady` | frontend/js/lazy-entries.js:521 |
-| `plainHead` | frontend/js/lazy-entries.js:453 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:461 |
-| `screensaverArm` | frontend/js/lazy-entries.js:609 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:536 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:563 |
+| `afterCharacters` | frontend/js/lazy-entries.js:426 |
+| `charactersLost` | frontend/js/lazy-entries.js:435 |
+| `emblemHead` | frontend/js/lazy-entries.js:443 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:472 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:624 |
+| `lazyFiles` | frontend/js/lazy-entries.js:643 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:505 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:466 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:493 |
+| `onDomReady` | frontend/js/lazy-entries.js:517 |
+| `plainHead` | frontend/js/lazy-entries.js:449 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:457 |
+| `screensaverArm` | frontend/js/lazy-entries.js:605 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:532 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:559 |
 
 ### frontend/js/att-chip.js (9)
 
@@ -12253,24 +12253,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `splitPorts` | frontend/js/whiteboard-library-more.js:410 |
 | `startEntries` | frontend/js/whiteboard-library-more.js:92 |
 | `wordForms` | frontend/js/whiteboard-library-more.js:50 |
-
-### frontend/js/whiteboard-library-state.js (13)
-
-| Name | File:line |
-|---|---|
-| `showJoin` | frontend/js/whiteboard-library-state.js:148 |
-| `wbCloseSidebar` | frontend/js/whiteboard-library-state.js:33 |
-| `wbKeepOwnLayer` | frontend/js/whiteboard-library-state.js:77 |
-| `wbLibCopiesWarm` | frontend/js/whiteboard-library-state.js:135 |
-| `wbLibGripPress` | frontend/js/whiteboard-library-state.js:107 |
-| `wbLibInk` | frontend/js/whiteboard-library-state.js:65 |
-| `wbLibRefBody` | frontend/js/whiteboard-library-state.js:69 |
-| `wbNamedLayerItems` | frontend/js/whiteboard-library-state.js:95 |
-| `wbNamedLayerOf` | frontend/js/whiteboard-library-state.js:90 |
-| `wbSaveSideState` | frontend/js/whiteboard-library-state.js:26 |
-| `wbSideRefreshSoon` | frontend/js/whiteboard-library-state.js:142 |
-| `wbSideState` | frontend/js/whiteboard-library-state.js:22 |
-| `wbSyncSidebarKind` | frontend/js/whiteboard-library-state.js:50 |
 
 ### frontend/js/whiteboard-library.js (61)
 

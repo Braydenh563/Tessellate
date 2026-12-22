@@ -37,8 +37,8 @@ def test_readers_without_the_bundle_are_in_the_state_file():
 
 
 def test_every_other_reader_has_a_stand_in():
-    entries = frontend_text("lazy-entries.js")
-    table = entries[entries.index("boardSide: [\"wb") :]
+    entries = frontend_text("whiteboard-library-state.js")
+    table = entries[entries.index('boardSide: ["wb') :]
     table = table[: table.index("]")]
     for name in DOORS:
         assert f'"{name}"' in table, name

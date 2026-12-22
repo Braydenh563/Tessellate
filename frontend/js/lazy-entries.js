@@ -305,10 +305,6 @@ window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
 };
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
 //: The OCR reader's entry points called from files that stay in the Library list (L-ui-modernisation-2053): a tile or the lightbox opens the reader, the reading badge's bin and clean rows run, the caption edit asks the model. Each is a gesture or awaited, and nobody reads a value other than the promise.
-//: Async, and no caller reads a value at once.
-installStandIns({
-  boardSide: ["wbOpenSidebar", "wbLoadLibrary", "wbLoadIcons", "wbOpenStickerPicker", "wbPlaceSticker", "wbLibPlace", "wbLibCreate", "wbSaveSelectionToLibrary", "wbSaveShapeToLibrary", "wbSaveStyleToLibrary", "wbSavePaletteToLibrary", "wbSavePresetToLibrary", "wbSaveBranchToLibrary", "wbSaveBoardAsTemplate", "wbLibImportFile", "wbPageGo", "wbSaveNamedLayers", "wbMoveSelectionToLayer"],
-});
 installStandIns({
   libraryOcr: ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField", "ocrCleanLoops", "analyseMediaRow"],
 });
