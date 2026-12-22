@@ -68,6 +68,7 @@ SOURCES: tuple[Source, ...] = (
     Source("core/syntaxcheck.py", raises=("ValueError",), functions=("check",)),
     Source("ai/insights.py", raises=("ValueError",), functions=("confirm", "dismiss")),
     Source("core/webclip.py", raises=("ClipRefused",)),
+    Source("ai/forms.py", raises=("Refused",)),
     Source(
         "core/security.py",
         raises=("UnsafeUrl",),
@@ -390,6 +391,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_voice.py", "message"): "the sentences ai/voice.py remove_model returns, checked in SOURCES",
     ("routes_voice.py", "str(exc)"): "RuntimeError from ai/voice.py transcribe",
     ("routes_webclip.py", "WEB_OFF"): "a constant in routes_webclip.py, checked below",
+    ("chat_form.py", "str(exc)"): "forms.Refused from ai/forms.py, checked in SOURCES",
     ("routes_bookmarks.py", "WEB_OFF"): "a constant in routes_bookmarks.py, checked below",
     ("routes_bookmarks.py", "MOVED"): "a constant in routes_bookmarks.py, checked below",
     ("routes_bookmarks.py", "str(exc)"): "ClipRefused from core/webclip.py, checked in SOURCES",

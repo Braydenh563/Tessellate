@@ -88,28 +88,33 @@ def values(spec: dict, raw) -> dict:  # noqa: ANN001
 
 
 def _value(field: dict, value):  # noqa: ANN001, ANN202
-    kind, label = field["type"], field["label"]
-    bad = Refused(f"“{label}” cannot take that value.")
+    kind = field["type"]
+    bad = Refused(f"“{field['label']}” cannot take that value.")
     if kind == "checkbox":
         if value not in (None, True, False):
             raise bad
         return bool(value)
     if kind == "multi_choice":
-        allowed = [o["value"] for o in field["options"]]
-        if not isinstance(value, list | None) or any(v not in allowed for v in value or []):
-            raise bad
-        return [v for v in allowed if v in (value or [])]
-    if isinstance(value, int | float) and kind == "number" and not isinstance(value, bool):
+        return _many(field, value, bad)
+    if kind == "number" and type(value) in (int, float):
         value = str(value)
     if not isinstance(value, str | None):
         raise bad
     text = (value or "").strip()
-    if not text:
-        return ""
-    if kind == "long_text":
-        return text[:4000]
-    if kind == "text":
-        return _words(text, 500)
+    return _text(field, text, bad) if text else ""
+
+
+def _many(field: dict, value, bad: Refused) -> list[str]:  # noqa: ANN001
+    allowed = [o["value"] for o in field["options"]]
+    if not isinstance(value, list | None) or any(v not in allowed for v in value or []):
+        raise bad
+    return [v for v in allowed if v in (value or [])]
+
+
+def _text(field: dict, text: str, bad: Refused) -> str:
+    kind = field["type"]
+    if kind in ("text", "long_text"):
+        return _words(text, 500) if kind == "text" else text[:4000]
     if kind == "choice" and text not in [o["value"] for o in field["options"]]:
         raise bad
     if kind == "time" and not _TIME.match(text):
@@ -143,6 +148,19 @@ def plan_week(tasks: list[tuple[str, int | None]], days: list[date], span: str) 
     fields.append({"name": "week_note", "type": "checkbox", "label": "Also write a week note", "default": True})
     spec = check({"kind": "plan_week", "title": "Pick a day for each task", "submit": "Set reminders", "fields": fields})
     return {"form": spec, "meta": {"rows": rows, "span": span}}
+
+
+def plan_form(tasks: list, days: list[date], load: dict, today: date, span: str) -> dict | None:
+    """A day picker per undated open task, the free weekdays listed first."""
+    rows = [(task, note.get("id")) for task, note, elsewhere in tasks if not elsewhere]
+    ahead = sorted((d for d in days if d >= today), key=lambda d: (load[d] > 0, d.weekday() >= 5, d))
+    return plan_week(rows, ahead, span) if rows and ahead else None
+
+
+def due_form(events: list) -> dict | None:
+    """Done or snooze for the reminders a due answer lists (`composer_plan.Event`)."""
+    rows = [(e.text, e.rid, e.when) for e in events if e.rid]
+    return due(rows) if rows else None
 
 
 _DUE = [{"value": "", "label": "Leave it"}, {"value": "done", "label": "Done"}, {"value": "tomorrow", "label": "Snooze a day"}, {"value": "week", "label": "Snooze a week"}]

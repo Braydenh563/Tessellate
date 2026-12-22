@@ -366,6 +366,8 @@ def _acts_field(turn: TurnBody) -> dict:
 
 def _hydrate_act(message: dict, slot: int, act: dict) -> None:
     act["state"] = _act_state(act)
+    if act["state"] in ("done", "cancelled", "undone"):
+        act.pop("form", None)  # answered: drawn as any act card
     act["act_slot"] = slot
     act["notice"] = {"expired": EXPIRED, "undone": "Undone.", "cancelled": "Cancelled: nothing was changed."}.get(act["state"], act.get("notice", ""))
     if act.get("type") == "offer" and isinstance(message.get("support"), dict):

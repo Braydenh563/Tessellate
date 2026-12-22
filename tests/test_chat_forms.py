@@ -121,7 +121,8 @@ def test_submit_runs_the_act_once(client):
     assert done.status_code == 200, done.text
     assert done.json()["ok"] and done.json()["undo"] and done.json()["reply"] == ""
     assert [r["text"] for r in client.get("/reminders").json()] == ["Call Sam"]
-    assert client.post("/chat/form/submit", json=sent).status_code == 409
+    again = client.post("/chat/form/submit", json=sent)
+    assert again.status_code == 409
 
 
 def test_submit_of_an_ask_form_hands_the_words_back(client):
@@ -131,7 +132,8 @@ def test_submit_of_an_ask_form_hands_the_words_back(client):
 
 
 def test_submit_needs_a_parked_form(client):
-    assert client.post("/chat/form/submit", json={"consent_id": "nothing", "values": {}}).status_code == 409
+    answer = client.post("/chat/form/submit", json={"consent_id": "nothing", "values": {}})
+    assert answer.status_code == 409
 
 
 def _asked(client, question):
@@ -158,3 +160,16 @@ def test_a_due_answer_offers_done_or_snooze(client):
     (card,) = _asked(client, "What is overdue?")
     assert card["form"]["kind"] == "due"
     assert [f["label"] for f in card["form"]["fields"]] == ["Pay rent"]
+
+
+def test_a_saved_turn_keeps_the_form_and_drops_one_that_fails_the_check():
+    from tessellate.api.routes_conversations import _saved_acts
+
+    kept, bad = _saved_acts(
+        [
+            {"type": "act", "label": "T", "consent_id": "a", "form": _spec()},
+            {"type": "act", "label": "T", "consent_id": "b", "form": {"kind": "run", "fields": []}},
+        ]
+    )
+    assert kept["form"]["fields"][0]["name"] == "a" and kept["consent_id"] == "a"
+    assert "form" not in bad and "consent_id" not in bad

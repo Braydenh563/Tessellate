@@ -76,7 +76,7 @@
     return values;
   }
 
-  function renderFormCard(holder, event) {
+  function renderFormCard(holder, event, post) {
     const spec = event.form;
     const card = document.createElement("div");
     card.className = "tool-confirm chat-form";
@@ -88,23 +88,23 @@
     problem.setAttribute("role", "alert");
     const row = document.createElement("div");
     row.className = "row";
-    const send = smallButton(spec.submit, "Use these answers", () => {}, false);
-    send.type = "submit";
+    const submitButton = smallButton(spec.submit, "Use these answers", () => {}, false);
+    submitButton.type = "submit";
     const skip = smallButton("Cancel", "Don't do this", () => {
       chatHistoryToSend.settle(card, event, "cancelled");
       card.replaceWith(toolChip("ph:x Cancelled: nothing was changed."));
       document.getElementById("chat-input")?.focus();
     });
-    row.append(send, skip);
+    row.append(submitButton, skip);
     form.append(problem, row);
     form.addEventListener("submit", (submit) => {
       submit.preventDefault();
-      send.disabled = true;
+      submitButton.disabled = true;
       problem.textContent = "";
-      apiJson("/chat/form/submit", { method: "POST", silent: true, body: JSON.stringify({ consent_id: event.consent_id, values: read(form, spec.fields) }) })
+      post(read(form, spec.fields))
         .then((result) => settle(card, event, result))
         .catch((error) => {
-          send.disabled = false;
+          submitButton.disabled = false;
           problem.textContent = error.message;
           if (error.status === 409) for (const box of form.elements) box.disabled = true;
         });
@@ -146,5 +146,5 @@
     slot.querySelector("button")?.focus();
   }
 
-  window.renderFormCard = renderFormCard;
+  renderActCard.form = renderFormCard; // on the card function, not one more shared name
 })();

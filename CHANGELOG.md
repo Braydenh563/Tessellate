@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- LEDGER: L-chat-2239 partly (composer forms built; model-emitted forms and artifacts left).
 - Chat forms: "Plan my week" offers a day and time per open task, a due answer offers done or snooze, drawn as a card (`ask-form.js`), saved with the chat and undoable.
 - Chat forms (L-chat-2239): `ai/forms.py`, a declarative field spec and the steps its values run, never HTML.
 - Chat forms: `POST /chat/form/submit` checks a card's values against the parked spec and runs its act once.
