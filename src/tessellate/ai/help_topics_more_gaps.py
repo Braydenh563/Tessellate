@@ -580,7 +580,7 @@ GAPS_TOPICS.append(
             "lock all my notes", "list my private notes",
         ),
         "body": (
-            "To have every new note sealed from its first save, turn on New notes start private in Settings, Account & "
+            "Turn on New notes start private to have every new note sealed from its first save, in Settings, Account & "
             "security (off by default). Such a note is not filed and not indexed. Make all notes private, beside it, "
             "locks every ordinary note after a confirm. The Private row in the Notes sidebar lists them."
         ),
