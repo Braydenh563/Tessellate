@@ -870,6 +870,17 @@ const wikiLinks = {
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
 };
 
+//: A `[[Note#Heading]]`'s heading, brought into view once open. Set here: notes-list.js loads before `wikiLinks`.
+wikiLinks.showHeading = ({ kind, entry, heading }) => {
+  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
+  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
+  const lines = window.docText().split("\n");
+  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
+  if (at < 0) return;
+  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
+  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
+};
+
 function wikiLinkTarget(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
