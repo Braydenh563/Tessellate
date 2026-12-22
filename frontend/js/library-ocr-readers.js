@@ -1,11 +1,11 @@
 // library-ocr-readers.js: OCR readers: which engine reads and how it is named, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
-async function ocrLoadReadersNow() {
+async function ocrLoadReadersNow(path) {
   const select = $("ocr-reader");
   if (!select) return;
   try {
-    ocrReaders = await apiJson("/ocr-readers");
+    ocrReaders = await apiJson(path);
   } catch {
     //: An unreachable status endpoint must not disable reading: leave both
     //: options enabled and let the read itself report what went wrong.

@@ -519,6 +519,9 @@
   function closeLogs() {
     logScreenOpen = false;
     stopLogStream();
+    //: A draw still due is dropped: up to 500 rows laid out behind the closed window (24ms forced at 4x). Opening Logs draws them.
+    clearTimeout(renderActiveLogView.frame);
+    renderActiveLogView.frame = 0;
     // Said here rather than left to the stream's own exit path: a deliberate
     // abort returns early from there, so the pill would still read "● live"
     // with nothing behind it, a status that lies is worse than none.

@@ -180,6 +180,13 @@ function editorOpenMenuByShortcut() {
 //: fourth does not is worse than none: it teaches that the feature is
 //: per-box. Appended to whatever the box already says, once.
 function editorHintPlaceholder(box) {
+  const text = editorHintPlaceholder.text(box);
+  if (text && text !== box.getAttribute("placeholder")) box.setAttribute("placeholder", text);
+}
+
+//: What the box should say, or nothing when it is to be left alone: reads only, so the size job
+//: can ask in the resize phase's reads and write with its writes.
+editorHintPlaceholder.text = function editorHintText(box) {
   if (!box || !(box.id in EDITOR_SURFACES)) return;
   //: **Not on the phone's short placeholder.** Below 600 the chat box's
   //: placeholder is cut to "Ask anything…" (`dockChatAttachments`, app.js)
@@ -213,7 +220,7 @@ function editorHintPlaceholder(box) {
     //: **In the observer's own pass, not the next frame's callback, and no measure on the first call** (L-general-1108: the
     //: Settings pane's build measured every box, a style and layout of the new pane, 122ms at 4x; the observer reports a box
     //: it is newly given before the first paint, with layout clean, and cuts the hint back then if it does not fit).
-    observeSize(box, { read: () => editorHintPlaceholder(box) });
+    observeSize(box, { read: () => editorHintPlaceholder.text(box), write: (text) => text && text !== box.getAttribute("placeholder") && box.setAttribute("placeholder", text) });
     wired = true;
   }
   if (!tall) box.dataset.hintBase = current;
@@ -223,10 +230,7 @@ function editorHintPlaceholder(box) {
     : (current ? `${lead} ${EDITOR_MENU_HINT}.` : `${EDITOR_MENU_HINT}.`);
   //: Whether `joined` fits the box's text area on one line, measured in the box's own font so it follows
   //: the user's text size and the theme's face.
-  if (wired) {
-    box.setAttribute("placeholder", joined);
-    return;
-  }
+  if (wired) return joined;
   const fits = (text) => {
     const cs = getComputedStyle(box);
     const ctx = (editorHintPlaceholder.ctx ||= document.createElement("canvas").getContext("2d"));
@@ -239,11 +243,16 @@ function editorHintPlaceholder(box) {
   //: A box that names a shorter prompt (`data-placeholder-short`, the popup agent: 231px of words in a 203px field at 360, the
   //: owner 2026-12-21 "the ghost text gets cut off") falls back to it when even the plain prompt does not fit.
   const plain = box.dataset.placeholderShort && !fits(current) ? box.dataset.placeholderShort : current;
-  box.setAttribute("placeholder", tall || fits(joined) ? joined : plain);
-}
+  return tall || fits(joined) ? joined : plain;
+};
 
+//: Only the boxes not wired yet: a wired one is decided by its size job, and asking it again here measured it in the middle of
+//: building a surface (92ms of forced layout on the first Settings open at 4x CPU, one box after another).
 function editorHintAllPlaceholders() {
-  for (const id of Object.keys(EDITOR_SURFACES)) editorHintPlaceholder(document.getElementById(id));
+  for (const id of Object.keys(EDITOR_SURFACES)) {
+    const box = document.getElementById(id);
+    if (box && !box.dataset.hintBase) editorHintPlaceholder(box);
+  }
 }
 
 //: Twice: once at boot for the surfaces the markup ships, and once whenever a

@@ -28,6 +28,10 @@
 // message; and `lagSnapshot` is the "why is it heavy" page of the report
 // (diag-report.js builds the text).
 //
+// - a frame that came late while the page was free (`screen`): the window was
+//   covered or throttled, or the graphics card was busy. Counted, one line a
+//   ten minutes, so it does not read as the app's lag.
+//
 // Written twice: a WARN line in Settings, Logs at once, and a batch every 10
 // seconds to POST /logs/lag, which keeps them in `<data dir>/logs/lag.log`
 // (core/lagwatch.py) across restarts. Nothing is sent anywhere but this app's
@@ -38,7 +42,7 @@
 (() => {
   LAZY_MODULES.diagnostics = ["/js/lag-watch.js", "/js/diag-report.js"];
 
-  const LAG = { queue: [], timer: 0, lastInput: "", lastInputAt: 0, lastAt: {}, bare: {}, byCause: new Map(), recent: [], errors: new Map() };
+  const LAG = { queue: [], timer: 0, lastInput: "", lastInputAt: 0, lastAt: {}, bare: {}, byCause: new Map(), recent: [], errors: new Map(), screen: { n: 0, ms: 0, at: 0 } };
   //: The frame sampler: a loop that spends more than `LAG_RAF_BUDGET_MS` of
   //: every second for `LAG_RAF_SECONDS` seconds running is reported once.
   const LAG_RAF_BUDGET_MS = 120;
@@ -215,8 +219,29 @@
     return api("/logs/lag", { method: "POST", body: JSON.stringify({ events }), readOnly: true }).catch(() => {});
   }
 
+  //: **A late frame is not always a busy page** (the owner's log, 2026-12-22: 600 to 1229 ms on every surface, nobody
+  //: touching the app). The entry counts from the task that asked for a frame until it was drawn. Held back 800 ms by
+  //: the browser with the page asleep it reads 814 ms, blocked 0, no script: a covered or throttled window, a screen
+  //: capture or a busy graphics card. How long the page only waited, or 0 when it was busy.
+  function lagScreenWait(e) {
+    const before = e.renderStart - e.startTime;
+    const free = !e.scripts?.length && e.blockingDuration < LAG_BLOCK_MS && before > e.duration / 2;
+    return free ? Math.round(before) : 0;
+  }
+
+  //: One line at most every ten minutes, with how many there were: the screen's own pace, not the app's lag.
+  function lagScreenLate(ms) {
+    const seen = LAG.screen;
+    seen.n += 1;
+    seen.ms = Math.max(seen.ms, ms);
+    if (Date.now() - seen.at < 600000) return;
+    lagNote("screen", seen.ms, `the screen was late and the page was free (a covered or throttled window, a screen capture or a busy graphics card)${lagBuddy()}`, { times: seen.n });
+    LAG.screen = { n: 0, ms: 0, at: Date.now() };
+  }
+
   function lagFrame(e) {
     if (e.duration < LAG_FRAME_MS && !(e.blockingDuration >= LAG_BLOCK_MS)) return;
+    if (lagScreenWait(e)) return lagScreenLate(Math.round(e.duration));
     const layout = e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0;
     const cause = lagScriptCause(e.scripts, e) || (layout >= 50 ? "style and layout" : "") || lagFrameWhy(e);
     lagNote("frame", e.duration, cause && cause + lagBuddy(), { blocking_ms: Math.round(e.blockingDuration || 0), layout_ms: Math.round(layout) });
@@ -253,14 +278,17 @@
   //: (13 of 46 rows in one walk, audit 2026-12-06 perf #11), so they are not logged twice.
   const LAG_HOVER_RUN_MS = 16;
   const LAG_HOVER = new Set(["pointerout", "pointerleave", "pointerover", "pointerenter", "mouseout", "mouseover"]);
-  //: Extension scripts in the long frames that overlap the span after an input's handlers.
+  //: What the long frames that overlap the span after an input's handlers say of it: extension scripts, or a late screen.
   function lagInputExtension(from, to) {
     let ms = 0;
+    let wait = 0;
     for (const f of performance.getEntriesByType?.("long-animation-frame") || []) {
       if (f.startTime > to || f.startTime + f.duration < from) continue;
       for (const s of f.scripts || []) if (lagIsExtension(s.sourceURL)) ms += s.duration;
+      wait += lagScreenWait(f);
     }
-    return ms >= 1 ? `a browser extension ran ${Math.round(ms)}ms of it` : "";
+    if (ms >= 1) return `a browser extension ran ${Math.round(ms)}ms of it`;
+    return wait ? `the page was free for ${wait}ms of it, waiting for the screen` : "";
   }
 
   function lagInput(e) {

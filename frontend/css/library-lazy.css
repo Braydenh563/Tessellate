@@ -16466,8 +16466,7 @@ sheet-host.doc-history-dialog {
   min-width: 0;
   margin: 0;
 }
-html.wb-eyedropping,
-html.wb-eyedropping * {
+html .wb-eyedropping {
   cursor: crosshair;
 }
 input[type="color"].wb-colour-target {
