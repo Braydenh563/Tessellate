@@ -376,6 +376,27 @@ class _Apply:
         return "applied"
 
 
+def _work(session: Session, data_dir: Path, apply: _Apply, work: list, report: dict[str, int]) -> None:
+    for start in range(0, len(work), BATCH):
+        for do, given in work[start:start + BATCH]:
+            report[do(*given)] += 1
+        # Before the commit: a committed row with no mark would go back as this computer's own, a second copy.
+        sync_state.save_arrived_many(data_dir, apply.marks)
+        apply.marks = []
+        session.commit()
+
+
+def _twins(here: _Here, listed: set[str]) -> dict[str, int]:
+    """Rows made here that the other computer has never had, by what they say."""
+    return {_hash(held.record): i for i, held in here.held.items() if i not in here.sid and here.named(i) not in listed}
+
+
+def _attached(data_dir: Path, peer: str, apply: _Apply, on: dict) -> object:
+    """The base the next sync compares what rows are attached to with; another kind's list leaves it alone."""
+    before = sync_state.peer(data_dir, peer).get("attached")
+    return apply.attach(on, before if isinstance(before, dict) else {}) if on else before
+
+
 def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object, kind: Kind) -> dict[str, int]:  # noqa: PLR0913
     """The other computer's rows into this notebook; counts. In the caller's `acting_as` and every space."""
     body, report = _checked(answer), {"applied": 0, "same": 0, "conflicts": 0}
@@ -388,21 +409,12 @@ def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object
         apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}),
                        sync_state.behind(data_dir, peer))
         listed = {x["sid"] for x in [*lines, *body.home]}
-        #: Rows made here that the other computer has never had, by what they say.
-        twins = {_hash(held.record): i for i, held in apply.here.held.items()
-                 if i not in apply.here.sid and apply.here.named(i) not in listed}
+        twins = _twins(apply.here, listed)
         work = [(apply.line, (line, twins)) for line in lines] + [(apply.take_away, (line,)) for line in body.gone]
         work += [(apply.shut_away, (line,)) for line in body.home]
-        for start in range(0, len(work), BATCH):
-            for do, given in work[start:start + BATCH]:
-                report[do(*given)] += 1
-            # Before the commit: a committed row with no mark would go back as this computer's own, a second copy.
-            sync_state.save_arrived_many(data_dir, apply.marks)
-            apply.marks = []
-            session.commit()
+        _work(session, data_dir, apply, work, report)
         apply.here = _Here(session, names, kind, _landed(data_dir, kind))
-        before = sync_state.peer(data_dir, peer).get("attached")
-        on = apply.attach(body.on, before if isinstance(before, dict) else {}) if body.on else before
+        on = _attached(data_dir, peer, apply, body.on)
         session.commit()
         base = {sid: was for sid, was in apply.base.items() if sid in listed or apply.here.local(sid) is not None}
     sync_state.save_peer(data_dir, peer, rows={**kept, kind.name: base}, attached=on)

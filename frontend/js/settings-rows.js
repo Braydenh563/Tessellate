@@ -607,7 +607,7 @@
     if (!s.synced_at) return s.paired ? "Not synced yet." : "Not synced yet: pair over the home network, or sync through a folder.";
     const when = relativeTime(new Date(s.synced_at * 1000).toISOString());
     const way = s.via === "folder" ? "through a folder" : "over the home network";
-    const both = s.conflicts ? ` ${nounCount(s.conflicts, "change")} made on both computers; the other words are in History.` : "";
+    const both = s.conflicts ? ` ${nounCount(s.conflicts, "change")} made on both computers; the other words are in History, a board's in a copy beside it.` : "";
     const links = s.links ? ` and ${nounCount(s.links, "link")}` : "";
     //: `left` is the server's sentence: what waits for an unlock, and what a sync does not carry.
     return `Last synced ${when} ${way}, ${nounCount(s.applied, "change")}${links} brought in.${both}${s.left ? ` ${s.left}` : ""}`;

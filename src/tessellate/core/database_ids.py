@@ -143,7 +143,9 @@ def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
 def keep_ahead(replaced: Path, restored: Path) -> None:
     """A backup about to take the place of `replaced` gives out no id that notebook gave out after it was made: the
     paired computers know those rows by them, and read this notebook's log from the last line they saw (L-general-3385).
-    A replaced file that cannot be read has no ids to tell, and the backup goes in as it is."""
+    A replaced file that is gone or cannot be read has no ids to tell, and the backup goes in as it is."""
+    if not replaced.exists():
+        return
     try:
         with closing(sqlite3.connect(replaced)) as was:
             ids = dict(was.execute("SELECT name, seq FROM sqlite_sequence"))

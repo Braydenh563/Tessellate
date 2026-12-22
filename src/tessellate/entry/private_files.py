@@ -54,7 +54,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, jobs, paths, question_seal, sealed_files, vault
 from tessellate.core.database import (
-    Attachment, Entry, MediaUpload, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
+    Attachment, Contact, Entry, MediaUpload, Space, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
 from tessellate.core.database_base import note_private
 from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content
@@ -568,6 +568,20 @@ def _release_unreferenced(session: Session) -> int:
     return len(before)
 
 
+def mark_sealed_contacts(session: Session) -> int:
+    """Contacts an older version left sealed on disk and marked ordinary, once their private space was gone: private
+    from here on, or their next edit is written in the clear (L-general-3460). How many."""
+    private = select(Space.id).where(Space.is_private.is_(True))
+    found = session.execute(text("SELECT id FROM contacts WHERE is_private = 0 AND (name LIKE :sealed OR description LIKE :sealed"
+                                 " OR details LIKE :sealed OR fields LIKE :sealed OR birthday LIKE :sealed)"),
+                            {"sealed": crypto.PREFIX + "%"}).scalars().all()
+    rows = session.scalars(select(Contact).where(Contact.id.in_(found), Contact.workspace_id.not_in(private))).all()
+    for row in rows:
+        row.is_private = True
+    session.commit()
+    return len(rows)
+
+
 def seal_legacy() -> int:
     """Seal every private note's file an older version left plain. Needs the
     key (`vault.key()`); returns how many files it changed. Each note's
@@ -584,7 +598,7 @@ def seal_legacy() -> int:
         session.rollback()  # end the read, so the checks below see later commits
         sealed = 0
         with impersonate_workspace(session, ""):
-            sealed += _flag_board_media(session) + _release_unreferenced(session)
+            sealed += _flag_board_media(session) + _release_unreferenced(session) + mark_sealed_contacts(session)
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
                 if row is None or not note_private(session, row.entry_id):

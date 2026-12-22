@@ -114,22 +114,38 @@ def pull(session: Session, names: Any, answer: object, base: dict[str, list[str]
         was = base.get(key)
         if was is not None and was[0] == theirs:
             continue  # moved only here since
-        only_there = (was is not None and was[1:] == [ours]) or ours in line.get("had", [])
-        lost = held[1] == HOME and at is None and mine is None and not line["sid"].startswith(f"{names.device}:")
-        if lost or (at != mine and (only_there or (at or _NEVER) > (mine or _NEVER))):
+        if _is_lost(names, line, held[1], at, mine) or _moves(_only_there(line, was, ours), at, mine):
             moves[line["space"], line.get("at")][line["kind"]].append(held[0])
             taken[line["kind"], line["sid"]] = (theirs, iso(at))
         else:
             base[key] = [theirs, ours, "ours"] if at != mine else [theirs, ours]
     moved = sum(_move(session, {"space": space, "space_named": body["names"].get(space)}, at, ids)
                 for (space, at), ids in moves.items())
-    now = _Here(session, names) if taken else here
+    if taken:
+        _agree(_Here(session, names), taken, base)
+    return moved
+
+
+def _agree(now: _Here, taken: dict[tuple[str, str], tuple[str, str | None]], base: dict[str, list[str]]) -> None:
+    """What was moved here is where both have it from now on."""
     for item, (theirs, at) in taken.items():
         found = now.rows.get(item)
         moved_here = found is not None and (found[1] != HOME or theirs.startswith(f"{HOME}@"))
         if moved_here and iso(now.at.get((item[0], found[0]))) == at:  # else its space is private here: tried again
             base[f"{item[0]}|{item[1]}"] = [theirs, _version(found[1], when(at))]
-    return moved
+
+
+def _only_there(line: dict, was: list[str] | None, ours: str) -> bool:
+    return (was is not None and was[1:] == [ours]) or ours in line.get("had", [])
+
+
+def _moves(only_there: bool, at: Any, mine: Any) -> bool:
+    return at != mine and (only_there or (at or _NEVER) > (mine or _NEVER))
+
+
+def _is_lost(names: Any, line: dict, space: str, at: Any, mine: Any) -> bool:
+    """An older version put it in the default space, and neither side ever moved it."""
+    return space == HOME and at is None and mine is None and not line["sid"].startswith(f"{names.device}:")
 
 
 def _move(session: Session, item: dict, at: str | None, ids: dict[str, list[int]]) -> int:

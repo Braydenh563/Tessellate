@@ -115,6 +115,8 @@ class Apply:
         self.names = sync_extras.names_for(session, data_dir, me)
         #: Items changed only on the other computer since the last sync: theirs, whatever the times.
         self.force: set[str] = set()
+        #: Boards of this notebook's kept beside the other computer's version, to be said.
+        self.boards_kept = 0
         #: Removal marks held until `flush`: one write of sync-state per page. A removal mark lost to a
         #: crash is safe (the file is already gone and is removed again). A mark for a created row is NOT
         #: batched: it is written before the commit, because a committed row with no mark is published
@@ -155,7 +157,11 @@ class Apply:
 
     def _mine_stays(self, row: Any, item: dict) -> bool:
         """Changed on both and this copy is the later: it stays."""
-        return row is not None and item["sid"] not in self.force and not _theirs_win(row.updated_at, item, self.me, self.peer)
+        if row is None or item["sid"] in self.force:
+            return False
+        #: A board's time is its latest row's too, as the other computer's is told (`sync_extras.board_state`).
+        at = _when(sync_extras.board_time(self.session, row)) if item["kind"] == "board" else row.updated_at
+        return not _theirs_win(at, item, self.me, self.peer)
 
     def _shut(self, row: Any, item: dict) -> bool:
         """It is in a private space here, or would land in one, and this notebook is locked."""
@@ -231,38 +237,50 @@ class Apply:
         self.marks.append(("document", sid, None, ""))
         return "applied"
 
-    def document(self, item: dict) -> str:
-        if item.get("withheld") is True and not self.folder:
+    def _settled(self, row: Any, item: dict) -> tuple[bool, str] | None:
+        """What `_privacy` says, or None while this notebook is locked and the item needs its key."""
+        if self._shut(row, item):
+            return None
+        private, at = self._privacy(row, item)
+        return None if self._needs_key(row, item, private) else (private, at)
+
+    def _shut_document(self, item: dict) -> str:
+        if not self.folder:
             return self._close_document(item)
+        # Only the author withdraws its own from a folder.
+        return self._withdraw_document(item) if item["sid"].partition(":")[0] == self.peer else "same"
+
+    def _new_document(self, item: dict) -> Document:
+        #: Made when it was made there; an older peer sends no created_at, so its first saved time stands in.
+        #: Aware UTC, as `stamp()` writes it: the arrived mark is this time's iso and must read back the same.
+        made = _when(item.get("created_at")) or _when(item.get("updated_at"))
+        made = made.replace(tzinfo=timezone.utc) if made else None
+        doc = Document(workspace_id=import_spaces.land(self.session, item), **({"created_at": made} if made else {}))
+        self.session.add(doc)
+        return doc
+
+    def document(self, item: dict) -> str:
         if item.get("withheld") is True:
-            if item["sid"].partition(":")[0] != self.peer:  # only the author withdraws its own
-                return "same"
-            return self._withdraw_document(item)
+            return self._shut_document(item)
         words = self._words(item)
         if words is None:
             return "waiting"
         local = self.names.local("document", item["sid"])
         doc = self.session.get(Document, local) if local is not None else None
-        if self._shut(doc, item):
+        settled = self._settled(doc, item)
+        if settled is None:
             return "waiting"
-        private, at = self._privacy(doc, item)
-        if self._needs_key(doc, item, private):
-            return "waiting"
+        private, at = settled
         if not private:
             words = {k: _plain(v, vault.key() or b"") for k, v in words.items()}
         if self._mine_stays(doc, item):
             switched = self._settle(doc, private, at)
-            if self._only_elsewhere("document", doc, item):
-                return "applied" if switched else "same"
-            return "conflicts" if self._keep_theirs(doc, words) else "applied" if switched else "same"
+            if not self._only_elsewhere("document", doc, item) and self._keep_theirs(doc, words):
+                return "conflicts"
+            return "applied" if switched else "same"
         created = doc is None
         if created:
-            #: Made when it was made there; an older peer sends no created_at, so its first saved time stands in.
-            #: Aware UTC, as `stamp()` writes it: the arrived mark is this time's iso and must read back the same.
-            made = _when(item.get("created_at")) or _when(item.get("updated_at"))
-            made = made.replace(tzinfo=timezone.utc) if made else None
-            doc = Document(workspace_id=import_spaces.land(self.session, item), **({"created_at": made} if made else {}))
-            self.session.add(doc)
+            doc = self._new_document(item)
         else:
             self._settle(doc, private, at)
             self._keep_mine(doc, words)
@@ -348,40 +366,43 @@ class Apply:
             canvas = self._opened_threads(canvas)
         return None if canvas is None or content is None else (canvas, content, settings)
 
-    def board(self, item: dict) -> str:
-        if item.get("withheld") is True and not self.folder:
+    def _shut_board(self, item: dict) -> str:
+        if not self.folder:
             return sync_segments.close_copy(self.session, self.me, self.peer, item, self.data_dir / "uploads")
+        if item["sid"].partition(":")[0] != self.peer:
+            return "same"
+        return withdraw(self.session, self.me, item, self.data_dir / "uploads")
+
+    def _new_board(self, item: dict) -> Entry:
+        board = Entry(content="", client_key=KEY_PREFIX + item["sid"], is_board=True,
+                      workspace_id=import_spaces.land(self.session, item))
+        #: The day it was made on the other computer, not the day it arrived (a missing stamp keeps now).
+        board.created_at = _when(item.get("created_at")) or board.created_at
+        self.session.add(board)
+        self.session.flush()
+        return board
+
+    def board(self, item: dict) -> str:
         if item.get("withheld") is True:
-            if item["sid"].partition(":")[0] != self.peer:
-                return "same"
-            return withdraw(self.session, self.me, item, self.data_dir / "uploads")
+            return self._shut_board(item)
         opened = self._board_words(item)
         if opened is None:
             return "waiting"
         board = _find(self.session, self.me, item["sid"])
-        if self._shut(board, item):
+        settled = self._settled(board, item)
+        if settled is None:
             return "waiting"
-        private, at = self._privacy(board, item)
-        if self._needs_key(board, item, private):
-            return "waiting"
+        private, at = settled
         if self._mine_stays(board, item):
             switched = self._settle(board, private, at)
-            if self._only_elsewhere("board", board, item):
-                return "applied" if switched else "same"
-            return "conflicts"
+            return "conflicts" if not self._only_elsewhere("board", board, item) else "applied" if switched else "same"
         created = board is None
+        if not created and item["sid"] not in self.force and not self._keep_my_board(board, item, opened, private, at):
+            return "waiting"
         if created:
-            board = Entry(content="", client_key=KEY_PREFIX + item["sid"], is_board=True,
-                          workspace_id=import_spaces.land(self.session, item))
-            #: The day it was made on the other computer, not the day it arrived (a missing stamp keeps now).
-            board.created_at = _when(item.get("created_at")) or board.created_at
-            self.session.add(board)
-            self.session.flush()
+            board = self._new_board(item)
         self._write_board(board, item, *opened)  # as it is there, then private or readable as it is to be here
-        if board.sealed_by_space:
-            private_space.seal_entry(self.session, board)
-        else:
-            self._settle(board, private, at)
+        self._seal_board(board, private, at)
         if created:
             self._log_switch("entry", board, at)
         if private_space.is_private_space(self.session, board.workspace_id):
@@ -389,6 +410,47 @@ class Apply:
             _hold_time(self.session, board, _when(item["updated_at"]))
         manager.log_action(self.session, "created" if created else "edited", "entry", board.id, "from the other computer")
         return "applied"
+
+    def _seal_board(self, board: Entry, private: bool, at: str) -> None:
+        if board.sealed_by_space:
+            private_space.seal_entry(self.session, board)
+        else:
+            self._settle(board, private, at)
+
+    def _keep_my_board(self, board: Entry, item: dict, theirs: tuple, private: bool, at: str) -> bool:  # noqa: PLR0913
+        """This notebook's board, changed since the last sync too, kept as a board of its own before the other one
+        replaces it: a board has no History. False when it does not open, and then nothing is replaced."""
+        own, key, both = sync_extras.board_state(self.session, board, self.names), vault.key(), self.both
+        try:
+            self.both = (key, key) if key else None
+            mine = self._board_words(own)
+        finally:
+            self.both = both
+        if mine is None:
+            return False
+        if self._face(mine, own) == self._face(theirs, item):
+            return True
+        first, *rest = (_plain(mine[1], key or b"") or "").split("\n")
+        words = "\n".join([f"{first} (before the other computer's version)", *rest])
+        copy = Entry(content="", is_board=True, workspace_id=board.workspace_id, created_at=board.created_at)
+        self.session.add(copy)
+        self.session.flush()
+        state = {**own, "is_private": own["is_private"] or private}
+        self._write_board(copy, state, mine[0], crypto.encrypt(key, words) if state["is_private"] and key else words, mine[2])
+        if board.sealed_by_space:
+            private_space.seal_entry(self.session, copy)
+        elif state["is_private"]:
+            self._log_switch("entry", copy, at)
+        manager.log_action(self.session, "created", "entry", copy.id, "changed on both computers")
+        self.boards_kept += 1
+        return True
+
+    @staticmethod
+    def _face(words: tuple, item: dict) -> dict:
+        """What the board shows, by note sid and in the clear, to tell two versions apart."""
+        key = vault.key() or b""
+        shown = sync_extras._portable_board({"canvas": words[0], "refs": item.get("refs") or {}})  # noqa: SLF001
+        return {**shown, "words": [_plain(words[1], key), _plain(words[2] or "", key) or None]}
 
     def _write_board(self, board: Entry, item: dict, canvas: dict, content: str, settings: str | None) -> None:
         board.content = content
@@ -509,10 +571,8 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
         mine, was = here.get(key), base.get(key)
         if line["hash"] and mine and mine["hash"] == line["hash"]:
             agreed[key] = _agreed(line, mine.get("at"))
-        elif not line["hash"] or (line["kind"] == "file" and mine is not None):
+        elif _nothing_to_take(line, mine):
             continue
-        elif line["hash"] == sync_extras.WITHHELD and not (mine and mine["hash"]):
-            continue  # nothing here to give up
         elif _only_here(line, mine, was):
             agreed[key] = was  # kept, or the next sync would bring theirs back
         elif mine is not None or _may_return(session, me, line, again):
@@ -520,6 +580,13 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
             if _only_there(line, mine, was):
                 force.add(line["sid"])
     return out, force, agreed
+
+
+def _nothing_to_take(line: dict, mine: dict | None) -> bool:
+    """The other computer has nothing to send, this one has the file, or there is nothing here to give up."""
+    if not line["hash"] or (line["kind"] == "file" and mine is not None):
+        return True
+    return line["hash"] == sync_extras.WITHHELD and not (mine and mine["hash"])
 
 
 def _may_return(session: Session, me: str, line: dict, again: bool) -> bool:
@@ -624,4 +691,4 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
     sync_segments.scrub_sealed(session)
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))
     sync_state.save_peer(data_dir, peer, seen_files=own, synced=agreed)
-    return {**report, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}
+    return {**report, "conflicts": report["conflicts"] + apply.boards_kept, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}

@@ -166,6 +166,10 @@ def _stamp(board: Entry, canvas: dict) -> str:
     return max(times)
 
 
+def board_time(session: Session, board: Entry) -> str:
+    return _stamp(board, _canvas(session, board))
+
+
 def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
     canvas = _canvas(session, board)
     refs = {str(n["entry_id"]): names.note(n["entry_id"]) for n in canvas["nodes"]}

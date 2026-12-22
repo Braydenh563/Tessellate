@@ -785,8 +785,7 @@ def restore_file(
         # the swap, not after it, so a crash between the two never pairs the
         # restored file with the old WAL (L-general-455). The temp file's
         # own sidecars are cleaned up the same way.
-        if db_path.exists():
-            database_ids.keep_ahead(db_path, tmp_path)
+        database_ids.keep_ahead(db_path, tmp_path)
         for stale in (db_path, tmp_path):
             Path(f"{stale}-wal").unlink(missing_ok=True)
             Path(f"{stale}-shm").unlink(missing_ok=True)

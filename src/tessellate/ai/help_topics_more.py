@@ -776,7 +776,7 @@ MORE_TOPICS: list[dict] = [
             "- Refresh fetches a saved link's icon and text. Recordings, chats, contacts, goals and the Library's pictures do not travel yet.\n"
             "- A file or reminder on a private note stays where it is.\n"
             "- Private notes never go in. One made private later is withdrawn there, History too (kept, noted, if changed there).\n"
-            "- Changed on both, the later wins and the other words stay in History.\n"
+            "- Changed on both, the later wins; the other words stay in History, a board's in a copy beside it.\n"
             "- Bin moves and file removals carry over.\n"
             "## Problems and pairing\n- A file that cannot be opened (a different passphrase) is counted and left alone.\n"
             "- A copied notebook folder shares the sync id and is refused. Press Make a new sync id, then sync again.\n"

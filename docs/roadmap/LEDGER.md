@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 217 | 1 | 7 | 17 | 218 |
-| all | 0 | 401 | 8 | 10 | 66 | 409 |
+| general | 0 | 215 | 1 | 7 | 17 | 216 |
+| all | 0 | 399 | 8 | 10 | 66 | 407 |
 
 ## Dispatch
 
@@ -257,7 +257,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3711** `general` open, S: Verify first: the capture draft file keeps a note's words after the note is made private. From hub 13, 2026-12-22, found while merging.
 - [ ] **L-general-3712** `general` open, S: Verify first: Create on a [[link]] whose target is a locked private note makes a second note, or says the locked one exists. From hub 13, 2026-12-22, found while merging.
 - [ ] **L-general-3713** `general` open, S: Verify first: GET /adapt can name a locked note's tag, depending on what ran before it. From hub 13, 2026-12-22, order-dependent test.
-- [ ] **L-general-3714** `general` open, S: Private links from a computer paired without a key wait with nothing said about it on either side. From hub 13, 2026-12-22, sync review.
 
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
@@ -676,7 +675,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3052** `general` open, S: A day named in a note edited after it was made ("Decided with Priya on 9 December", made 21 November) is read as last year's: read it from the day the note was last edited. From audit 1222 a1, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_slots.py:709
 - [ ] **L-general-3060** `general` open, S: "Remind me a month before" after a dated answer does not read the date the answer named. From w-composer-follow-1222 (audit c1, Follow-ons). Evidence: "when is mum's birthday" then "remind me a month before": "When's good for a reminder about a month?"; the frame holds dates [2027-01-03]; seed tests/_seed_follow_1222.py
 - [ ] **L-general-3061** `general` open, S: A list item asked about by its name is answered with the other items of its list. From w-composer-follow-1222 (audit b1, second one). Evidence: "what is on my reading list" then "the second one" is read as "The Second Sleep" (right) and answered "Piranesi ... Also: Middlemarch"; "tell me about The Second Sleep" alone does the same
-- [ ] **L-general-3460** `general` open, S: A contact whose private space was turned ordinary (Keep it private) or deleted into another space before 2026-12-22 is still sealed on disk but marked ordinary: its next edit is stored unsealed. New ones are marked private; the ones already so need one repair pass while the private spaces are open. From w-nicknames-1222. Evidence: src/tessellate/entry/private_space.py:376; reproduced before the fix: 1 edit and 1 other name written in the clear
 - [ ] **L-general-4801** `general` open, M: Open beside in the note and document menus, in the pane Connections uses (two things side by side in one window). From w-docways-1222. Evidence: scratchpad/audit2-1222/a-gap1.md:97; frontend/js/notes-list.js follow() opens a window only
 - [ ] **L-general-4802** `general` open, S: Activity heat map on touch: cells are 12px at 390 and the first shade is close to the empty one (Dashboard and Statistics draw the same grid); a tap lands on the day, but it is small to aim at. From w-stats-1222.
 - [ ] **L-general-4803** `general` open, S: Chat's lists of notes (`tools._common._visible`) hold archived notes while its counts (`stat_answer._visible`) leave them out, so "list my work notes" can show more than "how many work notes" says. From w-stats-1222.
