@@ -1211,7 +1211,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: The heading counts by kind, "4 notes · 2 files", rather than saying
     //: "6 sources". A reader deciding whether to open this wants to know what
     //: is in it, and the breakdown is the same length as the total was.
-    const counts = CHAT_SOURCE_GROUPS.map((g) => {
+    //: A contact's row is said here, in lazy code: the table itself loads at boot, where there is no room.
+    const groups = [...CHAT_SOURCE_GROUPS, { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }];
+    const counts = groups.map((g) => {
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
     }).filter(Boolean);
@@ -1231,7 +1233,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       grid.setAttribute("role", "region");
       grid.setAttribute("aria-label", "Sources");
     }
-    const icons = Object.fromEntries(CHAT_SOURCE_GROUPS.map((g) => [g.key, g.icon]));
+    const icons = Object.fromEntries(groups.map((g) => [g.key, g.icon]));
     sources.forEach((source, index) => {
       if (row) return grid.appendChild(row(source, icons, numbering.indexOf(source) + 1));
       //: Three shapes, one card. A web source is an anchor, a local one that

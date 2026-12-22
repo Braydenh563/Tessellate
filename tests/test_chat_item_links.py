@@ -150,3 +150,11 @@ def test_a_reminders_source_card_in_chat_is_asks_record_card():
     #: The same builder and the same dressing as the Matching records card: no second one.
     assert "clickableResult(record)" in card and "replyRecordCards(list, [record]" in card
     assert "reminderDueText" not in card and "snoozeReminderTo" not in card
+
+
+def test_a_contact_among_the_sources_is_counted_as_one():
+    """Chat's "Sources:" line counts by kind; a kind with no row there was counted as nothing."""
+    kit = (ROOT / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
+    panel = kit[kit.index("  function chatSourcesPanel(") :]
+    assert '{ key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }' in panel
+    assert "const counts = groups.map(" in panel

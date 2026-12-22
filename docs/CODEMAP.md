@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10469, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5027, tests 33157, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10469, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5027, tests 33158, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10469)
 
@@ -1678,15 +1678,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `addAssistantBubble` | frontend/js/answer-kit.js:874 |
-| `agentRunStep` | frontend/js/answer-kit.js:1587 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1565 |
-| `agentRunTool` | frontend/js/answer-kit.js:1619 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1539 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1557 |
-| `askKey` | frontend/js/answer-kit.js:1441 |
-| `askableQuotes` | frontend/js/answer-kit.js:1442 |
+| `agentRunStep` | frontend/js/answer-kit.js:1589 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1567 |
+| `agentRunTool` | frontend/js/answer-kit.js:1621 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1541 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1559 |
+| `askKey` | frontend/js/answer-kit.js:1443 |
+| `askableQuotes` | frontend/js/answer-kit.js:1444 |
 | `assistantLabel` | frontend/js/answer-kit.js:401 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1429 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1431 |
 | `chatHistoryToSend` | frontend/js/answer-kit.js:349 |
 | `chatKeptPagesRow` | frontend/js/answer-kit.js:1107 |
 | `chatMessageActions` | frontend/js/answer-kit.js:406 |
@@ -1696,34 +1696,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatSourcesFrom` | frontend/js/answer-kit.js:936 |
 | `chatSourcesPanel` | frontend/js/answer-kit.js:1190 |
 | `chatToolSources` | frontend/js/answer-kit.js:1047 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1371 |
-| `followupChain` | frontend/js/answer-kit.js:1474 |
-| `followupParent` | frontend/js/answer-kit.js:1468 |
-| `followupStrip` | frontend/js/answer-kit.js:1417 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1491 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1373 |
+| `followupChain` | frontend/js/answer-kit.js:1476 |
+| `followupParent` | frontend/js/answer-kit.js:1470 |
+| `followupStrip` | frontend/js/answer-kit.js:1419 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1493 |
 | `livingInterval` | frontend/js/answer-kit.js:679 |
 | `messageMetaLine` | frontend/js/answer-kit.js:501 |
 | `metaItem` | frontend/js/answer-kit.js:466 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1521 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1523 |
 | `paintNamedHead` | frontend/js/answer-kit.js:854 |
 | `paintPersonaAvatar` | frontend/js/answer-kit.js:842 |
 | `progressFadeIn` | frontend/js/answer-kit.js:703 |
 | `progressLine` | frontend/js/answer-kit.js:711 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1502 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1395 |
-| `renderFollowups` | frontend/js/answer-kit.js:1380 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1504 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1397 |
+| `renderFollowups` | frontend/js/answer-kit.js:1382 |
 | `restoreChatPosition` | frontend/js/answer-kit.js:798 |
 | `rewriteAnswerWith` | frontend/js/answer-kit.js:660 |
 | `savedPersona` | frontend/js/answer-kit.js:838 |
 | `sourceLines` | frontend/js/answer-kit.js:923 |
 | `sourcesByFirstMention` | frontend/js/answer-kit.js:1080 |
 | `sourcesFoundBy` | frontend/js/answer-kit.js:1155 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1516 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1518 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
 | `toolPhaseVerb` | frontend/js/answer-kit.js:693 |
 | `userMarkEl` | frontend/js/answer-kit.js:825 |
-| `verificationRow` | frontend/js/answer-kit.js:1577 |
+| `verificationRow` | frontend/js/answer-kit.js:1579 |
 | `webPageContextBlock` | frontend/js/answer-kit.js:668 |
 
 ### frontend/js/answer-tools.js (14)
@@ -40819,7 +40819,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33157)
+## Tests (33158)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41451,7 +41451,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_history_done_act_1206.py | 3 |
 | tests/test_chat_image_private_680.py | 2 |
 | tests/test_chat_intent.py | 13 |
-| tests/test_chat_item_links.py | 8 |
+| tests/test_chat_item_links.py | 9 |
 | tests/test_chat_leaves_edit_time_w30_1110.py | 3 |
 | tests/test_chat_limits_labels_l116.py | 2 |
 | tests/test_chat_live_citations.py | 2 |
