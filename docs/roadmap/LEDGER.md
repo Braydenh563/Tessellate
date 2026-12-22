@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 26 | 2 |
+| ui-modernisation | 0 | 3 | 0 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 4 | 2 | 5 | 59 | 6 |
-| all | 0 | 7 | 8 | 6 | 231 | 15 |
+| all | 0 | 8 | 8 | 6 | 231 | 16 |
 
 ## Dispatch
 
@@ -80,6 +80,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: A toast covers a chat's title on a short window and Send on a phone. From chat design pass 2026-12-22. Evidence: 844x390: the model notice is 480x150 of a 325px page, over the title and the welcome; at 390 wide it covers Send. The toast is a shared recipe
 
 ## timeline
 
