@@ -1184,13 +1184,10 @@ const LAZY_MODULES = {
   askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
-  //: Notes, Goals (goals-view.js).
-  //: The Reminders tab's own look: its form, its rows, a row's edit form.
   reminders: ["/css/reminders-lazy.css"],
+  //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
   tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"],
-  //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
-  promisesView: ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],

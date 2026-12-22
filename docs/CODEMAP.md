@@ -45,19 +45,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1077 |
 | `chipWords` | frontend/js/app.js:1072 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1430 |
+| `ensureModule` | frontend/js/app.js:1427 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1619 |
-| `lazyAssetStamp` | frontend/js/app.js:1387 |
-| `lazyScript` | frontend/js/app.js:1405 |
+| `installStandIns` | frontend/js/app.js:1616 |
+| `lazyAssetStamp` | frontend/js/app.js:1384 |
+| `lazyScript` | frontend/js/app.js:1402 |
 | `loadingLine` | frontend/js/app.js:1109 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1462 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1459 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:961 |
@@ -74,7 +74,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1368 |
+| `whenScriptsLoaded` | frontend/js/app.js:1365 |
 
 ### frontend/js/prefs.js (9)
 
@@ -115,15 +115,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:435 |
 | `emblemHead` | frontend/js/lazy-entries.js:443 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:472 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:624 |
-| `lazyFiles` | frontend/js/lazy-entries.js:643 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:630 |
+| `lazyFiles` | frontend/js/lazy-entries.js:649 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:505 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:466 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:493 |
 | `onDomReady` | frontend/js/lazy-entries.js:517 |
 | `plainHead` | frontend/js/lazy-entries.js:449 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:457 |
-| `screensaverArm` | frontend/js/lazy-entries.js:605 |
+| `screensaverArm` | frontend/js/lazy-entries.js:611 |
 | `warmOnFirst` | frontend/js/lazy-entries.js:532 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:559 |
 
@@ -510,7 +510,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `updateDraftCount` | frontend/js/chat-agent.js:866 |
 | `userMarkSeed` | frontend/js/chat-agent.js:259 |
 
-### frontend/js/chat-attach.js (48)
+### frontend/js/chat-attach.js (47)
 
 | Name | File:line |
 |---|---|
@@ -519,49 +519,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachDocumentToChat` | frontend/js/chat-attach.js:299 |
 | `attachImageFiles` | frontend/js/chat-attach.js:114 |
 | `attachLibraryFile` | frontend/js/chat-attach.js:209 |
-| `attachSelectionContext` | frontend/js/chat-attach.js:356 |
-| `attachedNotes` | frontend/js/chat-attach.js:409 |
-| `chatDeleteUndo` | frontend/js/chat-attach.js:1118 |
-| `chatDockMoreOpen` | frontend/js/chat-attach.js:873 |
-| `chatLeaveHeld` | frontend/js/chat-attach.js:1024 |
-| `chatTidyTyped` | frontend/js/chat-attach.js:925 |
-| `chatWriteRecord` | frontend/js/chat-attach.js:1147 |
-| `clearSelectionAttachment` | frontend/js/chat-attach.js:380 |
-| `closeChatDockMore` | frontend/js/chat-attach.js:913 |
+| `attachedNotes` | frontend/js/chat-attach.js:381 |
+| `chatDeleteUndo` | frontend/js/chat-attach.js:1090 |
+| `chatDockMoreOpen` | frontend/js/chat-attach.js:845 |
+| `chatLeaveHeld` | frontend/js/chat-attach.js:996 |
+| `chatTidyTyped` | frontend/js/chat-attach.js:897 |
+| `chatWriteRecord` | frontend/js/chat-attach.js:1119 |
+| `clearSelectionAttachment` | frontend/js/chat-attach.js:352 |
+| `closeChatDockMore` | frontend/js/chat-attach.js:885 |
 | `closeExtractPreview` | frontend/js/chat-attach.js:56 |
-| `closeNotePicker` | frontend/js/chat-attach.js:857 |
-| `deleteCurrentChat` | frontend/js/chat-attach.js:1092 |
-| `exportChatMarkdown` | frontend/js/chat-attach.js:1152 |
-| `flattenNoteMarkdown` | frontend/js/chat-attach.js:438 |
-| `followupMatches` | frontend/js/chat-attach.js:967 |
-| `newChatConversation` | frontend/js/chat-attach.js:1035 |
-| `noteLabel` | frontend/js/chat-attach.js:415 |
-| `noteNamePlain` | frontend/js/chat-attach.js:477 |
-| `notePickerColumns` | frontend/js/chat-attach.js:717 |
-| `notePickerEmpty` | frontend/js/chat-attach.js:681 |
-| `notePickerFacts` | frontend/js/chat-attach.js:527 |
-| `notePickerKeydown` | frontend/js/chat-attach.js:731 |
-| `notePickerOpen` | frontend/js/chat-attach.js:867 |
-| `notePickerPage` | frontend/js/chat-attach.js:698 |
-| `notePickerRoving` | frontend/js/chat-attach.js:707 |
-| `notePickerShape` | frontend/js/chat-attach.js:537 |
-| `notePickerUsedIn` | frontend/js/chat-attach.js:519 |
-| `openChatDockMore` | frontend/js/chat-attach.js:886 |
+| `closeNotePicker` | frontend/js/chat-attach.js:829 |
+| `deleteCurrentChat` | frontend/js/chat-attach.js:1064 |
+| `exportChatMarkdown` | frontend/js/chat-attach.js:1124 |
+| `flattenNoteMarkdown` | frontend/js/chat-attach.js:410 |
+| `followupMatches` | frontend/js/chat-attach.js:939 |
+| `newChatConversation` | frontend/js/chat-attach.js:1007 |
+| `noteLabel` | frontend/js/chat-attach.js:387 |
+| `noteNamePlain` | frontend/js/chat-attach.js:449 |
+| `notePickerColumns` | frontend/js/chat-attach.js:689 |
+| `notePickerEmpty` | frontend/js/chat-attach.js:653 |
+| `notePickerFacts` | frontend/js/chat-attach.js:499 |
+| `notePickerKeydown` | frontend/js/chat-attach.js:703 |
+| `notePickerOpen` | frontend/js/chat-attach.js:839 |
+| `notePickerPage` | frontend/js/chat-attach.js:670 |
+| `notePickerRoving` | frontend/js/chat-attach.js:679 |
+| `notePickerShape` | frontend/js/chat-attach.js:509 |
+| `notePickerUsedIn` | frontend/js/chat-attach.js:491 |
+| `openChatDockMore` | frontend/js/chat-attach.js:858 |
 | `openExtractPreview` | frontend/js/chat-attach.js:22 |
-| `openNotePicker` | frontend/js/chat-attach.js:819 |
-| `plainText` | frontend/js/chat-attach.js:457 |
-| `promptTitle` | frontend/js/chat-attach.js:1136 |
-| `releaseChatComposer` | frontend/js/chat-attach.js:985 |
-| `renderAttachments` | frontend/js/chat-attach.js:483 |
+| `openNotePicker` | frontend/js/chat-attach.js:791 |
+| `plainText` | frontend/js/chat-attach.js:429 |
+| `promptTitle` | frontend/js/chat-attach.js:1108 |
+| `releaseChatComposer` | frontend/js/chat-attach.js:957 |
+| `renderAttachments` | frontend/js/chat-attach.js:455 |
 | `renderBoardAttachments` | frontend/js/chat-attach.js:266 |
 | `renderDocumentAttachments` | frontend/js/chat-attach.js:312 |
 | `renderFileAttachments` | frontend/js/chat-attach.js:218 |
 | `renderImageAttachments` | frontend/js/chat-attach.js:81 |
-| `renderSelectionAttachment` | frontend/js/chat-attach.js:385 |
-| `sendChatMessage` | frontend/js/chat-attach.js:933 |
-| `setActiveChoice` | frontend/js/chat-attach.js:463 |
-| `setNotePickerSource` | frontend/js/chat-attach.js:792 |
-| `syncChatPrivate` | frontend/js/chat-attach.js:1030 |
+| `renderSelectionAttachment` | frontend/js/chat-attach.js:357 |
+| `sendChatMessage` | frontend/js/chat-attach.js:905 |
+| `setActiveChoice` | frontend/js/chat-attach.js:435 |
+| `setNotePickerSource` | frontend/js/chat-attach.js:764 |
+| `syncChatPrivate` | frontend/js/chat-attach.js:1002 |
 
 ### frontend/js/sidebar-resize.js (20)
 
@@ -1090,7 +1089,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `askAtlasAbout` | frontend/js/wiring.js:133 |
 | `chatRecallStep` | frontend/js/wiring.js:670 |
-| `clearDueNudges` | frontend/js/wiring.js:1367 |
+| `clearDueNudges` | frontend/js/wiring.js:1366 |
 | `closeGlobalFind` | frontend/js/wiring.js:550 |
 | `copyWebLink` | frontend/js/wiring.js:1332 |
 | `dashboardGreetingPersona` | frontend/js/wiring.js:795 |
@@ -1103,7 +1102,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initGraphOptionFolds` | frontend/js/wiring.js:897 |
 | `initHelpToggles` | frontend/js/wiring.js:144 |
 | `noteSourceOn` | frontend/js/wiring.js:747 |
-| `nudgeDueShown` | frontend/js/wiring.js:1371 |
+| `nudgeDueShown` | frontend/js/wiring.js:1370 |
 | `openGlobalFind` | frontend/js/wiring.js:482 |
 | `openReminderCompose` | frontend/js/wiring.js:1349 |
 | `openWebPageExternally` | frontend/js/wiring.js:1327 |
@@ -3020,10 +3019,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `rememberDraftVersion` | frontend/js/chat-agent-late.js:95 |
 | `thinkingFoldIn` | frontend/js/chat-agent-late.js:118 |
 
-### frontend/js/chat-attach-late.js (2)
+### frontend/js/chat-attach-late.js (3)
 
 | Name | File:line |
 |---|---|
+| `attachSelectionContext` | frontend/js/chat-attach-late.js:80 |
 | `followupTrail` | frontend/js/chat-attach-late.js:52 |
 | `setNoteLabel` | frontend/js/chat-attach-late.js:8 |
 

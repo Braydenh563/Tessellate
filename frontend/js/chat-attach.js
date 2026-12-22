@@ -349,34 +349,6 @@ const chatGuides = { attached: [] };
 //: model four regions of four documents to reconcile.
 let attachedSelection = null;
 
-//: What `askAboutSelection` (editor.js) calls. Attaching switches to the chat
-//: and puts the caret in the box, because the whole gesture is "select, ask", 
-//: leaving the user on the note with a chip they cannot see would be the same
-//: number of clicks as before with an extra step of confusion.
-function attachSelectionContext(context) {
-  attachedSelection = context;
-  renderSelectionAttachment();
-  switchTab("chat");
-  //: **Asking about a passage turns Agent on when it can run** (the owner,
-  //: 2026-10-10: "it put it in the chat but I was on "ask" mode, shouldnt it
-  //: have been auto put on "agent"??"). A passage is usually something to act
-  //: on (rewrite it, file it, link it), which only Agent can do. With no model
-  //: and no Needle, Ask answers about the attached passage from the notes, so
-  //: the mode is left alone rather than set to one that cannot run.
-  const switched = agentModeAvailable() && !$("tools-toggle").checked;
-  if (switched) setChatMode("agent");
-  const input = $("chat-input");
-  if (input) {
-    input.focus();
-    autoGrow(input);
-  }
-  announce(`${context.kind === "reading" ? "Text read from" : "Selection from"} ${context.title} attached to your next message.`);
-  //: One toast, not two: a caller that says its own sentence (the OCR
-  //: workspace) gets `switched` back and adds the mode to it.
-  if (switched && !context.quiet) toast("Agent mode is on, so Atlas can act on what you attached.");
-  return switched;
-}
-
 function clearSelectionAttachment() {
   attachedSelection = null;
   renderSelectionAttachment();
