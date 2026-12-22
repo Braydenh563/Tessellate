@@ -97,7 +97,7 @@
     try {
       const body = { text: reminderWords(item), due_at: due.toISOString(), entry_id: item.said[0].entry_id, priority: "normal", recurring: "none" };
       const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(body) });
-      pushBinPairUndo("Set a reminder", `/reminders/${made.id}`, `/reminders/${made.id}/restore`, false, () => {});
+      pushBinPairUndo("Set a reminder", `/reminders/${made.id}`, `/reminders/${made.id}/restore`, true, () => {});
       toast(`The reminder is set for ${reminderDueText(due)}.`);
     } catch (error) {
       toast(error.message || voiceLine("failed", "set that reminder"), true);

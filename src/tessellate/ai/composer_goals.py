@@ -55,7 +55,8 @@ def _when(target: str, today: date) -> str:
 
 def _progress(goal: dict) -> str:
     p = goal.get("progress") or {}
-    return f"{p.get('done', 0)} of {p['total']} steps done" if p.get("total") else "no steps yet"
+    what = "items" if goal.get("kind") == "list" else "steps"
+    return f"{p.get('done', 0)} of {p['total']} {what} done" if p.get("total") else f"no {what} yet"
 
 
 def _link(goal: dict) -> str:

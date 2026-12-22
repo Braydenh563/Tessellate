@@ -704,6 +704,35 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
     return {**first, "also": rest[0]} if rest else first
 
 
+class LinesBody(MagicAddBody):
+    save: bool = False
+
+
+@router.post("/lines")
+def add_lines(body: LinesBody, session: Session = Depends(get_session)) -> dict:
+    """A reminder on each line of a many-line box (L-general-4709). Without `save` nothing is made: `lines` says what
+    each one reads as, or why it cannot, so they are listed before saving. With `save`, all of them or none."""
+    now = _their_clock(body.tz_offset_minutes)
+    lines = []
+    for said in filter(None, (line.strip() for line in body.text.split("\n"))):
+        try:
+            one = _said_reminder(body.model_copy(update={"text": said}), now)
+            due_at = one["due_at"] if one["due_at"].tzinfo else one["due_at"].replace(tzinfo=now.tzinfo)
+            _reject_if_in_the_past(due_at)
+        except HTTPException as exc:
+            lines.append({"said": said, "error": exc.detail})
+            continue
+        lines.append({"said": said, "text": one["text"], "due_at": due_at.astimezone(timezone.utc), "priority": one["priority"],
+                      "recurring": one.get("recurring", "none"), "alert_minutes": one.get("alert_minutes")})
+    if not body.save:
+        return {"lines": lines}
+    if bad := next((line for line in lines if "error" in line), None):
+        raise HTTPException(status_code=422, detail=f"“{bad['said']}”: {bad['error'].rstrip('.')}.")
+    made = [reminder_repo.create(session, entry_id=body.entry_id, **{k: v for k, v in line.items() if k != "said"}) for line in lines]
+    session.commit()
+    return {"lines": lines, "reminders": [_to_out(session, reminder) for reminder in made]}
+
+
 def _tick_its_task(session: Session, reminder) -> None:
     """A reminder that names a task on its note ticks or unticks it (L-general-992)."""
     from tessellate.api.routes_note_tasks import task_of_reminder

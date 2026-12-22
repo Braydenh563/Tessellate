@@ -17,6 +17,7 @@ from tessellate.ai import (
 from tessellate.api import chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
+from tessellate.entry import task_lines
 from tessellate.core.config import user_now
 from tessellate.api.chat_request import _StreamRequest, _resolve_mode
 from tessellate.api.chat_web import _can_start_searxng, _offer_events, _search_service, _web_allowed, _web_chip, _web_pref_on
@@ -148,6 +149,13 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
         return _answered(req, prepared)
 
 
+def _unmarked(result: dict) -> None:
+    """A task's "!high" is its chip, not its words (L-general-4703): the one point every composed answer passes."""
+    result["text"] = task_lines.without_marks(str(result.get("text") or ""))
+    for said in result.get("grounding") or []:
+        said.update({k: task_lines.without_marks(v) for k, v in said.items() if isinstance(v, str)})
+
+
 def _answered(req: _StreamRequest, prepared: dict) -> tuple:
     """The composer's result with the follow-on it answered, the notes it read
     and the older ones those replaced."""
@@ -162,6 +170,7 @@ def _answered(req: _StreamRequest, prepared: dict) -> tuple:
     from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
 
     composer_extra.composer_realise_check.mend(result, current)
+    _unmarked(result)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
         #: Nothing left unsaid: say so, with how much there is (B8).

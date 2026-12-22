@@ -157,7 +157,7 @@ def _plan_finish(goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     title = goal.title[:50]
     if parsed["done"] == bool(goal.done_at):
         return {"line": f"The goal “{title}” is {'finished' if goal.done_at else 'open'} already."}
-    return _card(c, f"{'Finish' if parsed['done'] else 'Reopen'} the goal “{title}”", {"action": "finish" if parsed["done"] else "reopen", "goal": str(goal.id)})
+    return _card(c, f"{'Finish' if parsed['done'] else 'Reopen'} the {goal.kind} “{title}”", {"action": "finish" if parsed["done"] else "reopen", "goal": str(goal.id)})
 
 
 def _plan_tick(session, goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
@@ -167,7 +167,7 @@ def _plan_tick(session, goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     title = goal.title[:50]
     if parsed["done"] == bool(item.done_at):
         return {"line": f"“{item.text[:50]}” is {'ticked' if item.done_at else 'not ticked'} already on “{title}”."}
-    return _card(c, f"{'Tick off' if parsed['done'] else 'Untick'} “{item.text[:50]}” on the goal “{title}”", {"action": "tick" if parsed["done"] else "untick", "goal": str(goal.id), "item": item.text})
+    return _card(c, f"{'Tick off' if parsed['done'] else 'Untick'} “{item.text[:50]}” on the {goal.kind} “{title}”", {"action": "tick" if parsed["done"] else "untick", "goal": str(goal.id), "item": item.text})
 
 
 def _link_target(session, parsed: dict):  # noqa: ANN001
@@ -195,7 +195,7 @@ def _plan_link(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if refusal:
         return refusal
     held = any(n["id"] == note["id"] and n["item_id"] == (item.id if item else None) for n in goal_notes.notes_of(session, goal.id))
-    where = f"“{item.text[:50]}” on the goal “{goal.title[:50]}”" if item else f"the goal “{goal.title[:50]}”"
+    where = f"“{item.text[:50]}” on the {goal.kind} “{goal.title[:50]}”" if item else f"the {goal.kind} “{goal.title[:50]}”"
     if held == parsed["on"]:
         return {"line": f"The note “{note['title'][:50]}” is {'already linked to' if held else 'not linked to'} {where}."}
     label = f"{'Link' if parsed['on'] else 'Unlink'} the note “{note['title'][:50]}” {'to' if parsed['on'] else 'from'} {where}"
@@ -228,7 +228,7 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if intent == "goal_set":
         return _plan_set(goal, parsed, c)
     if intent == "goal_step":
-        return _card(c, f"Add “{parsed['step'][:50]}” to the goal “{title}”", {"action": "add", "goal": str(goal.id), "item": parsed["step"]})
+        return _card(c, f"Add “{parsed['step'][:50]}” to the {goal.kind} “{title}”", {"action": "add", "goal": str(goal.id), "item": parsed["step"]})
     if intent == "goal_finish":
         return _plan_finish(goal, parsed, c)
     if intent == "goal_delete":
@@ -263,7 +263,7 @@ def step_anywhere(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN00
     if len(hits) != 1:
         return None
     goal, item = hits[0]
-    return _card(c, f"{'Untick' if reopen else 'Tick off'} “{item.text[:50]}” on the goal “{goal.title[:50]}”", {"action": "untick" if reopen else "tick", "goal": str(goal.id), "item": item.text})
+    return _card(c, f"{'Untick' if reopen else 'Tick off'} “{item.text[:50]}” on the {goal.kind} “{goal.title[:50]}”", {"action": "untick" if reopen else "tick", "goal": str(goal.id), "item": item.text})
 
 
 _KIND_TAIL = lazy_compile(r"^(?:my\s+|the\s+|our\s+)?(?P<name>.+?)\s+(?P<kind>list|checklist|goal)$", re.I)

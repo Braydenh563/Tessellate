@@ -209,8 +209,9 @@
     const write = ({ text: next, box }) => {
       const before = text;
       text = next;
-      const label = box.checked ? "Ticked a task" : "Unticked a task";
       const spot = views.get(host).spots.get(box);
+      const said = (before.split("\n")[spot.line] || "").replace(/^.*?\[[ xX]\]\s*/, "").replace(/(^|\s)(!(high|low)|#someday)\b/gi, "").trim();
+      const label = `${box.checked ? "Ticked" : "Unticked"} “${said.slice(0, 80)}”`;
       pressed = `${entry.id} ${spot.line} ${spot.nth}`;
       last = last.then(async () => {
         try {

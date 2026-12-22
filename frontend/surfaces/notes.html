@@ -90,7 +90,7 @@
         <!-- Sub-tabs. The Notes tab was four full-height cards stacked on one
   page, so reaching your notes meant scrolling past three forms you
   weren't using. One at a time, remembered. -->
-        <div class="notes-subtabs tabs-line edge-fade" id="notes-subtabs" role="tablist"
+        <div class="notes-subtabs tabs-line edge-fade scroll-row" id="notes-subtabs" role="tablist"
           aria-label="Notes sections">
           <button role="tab" data-section="browse" aria-selected="true"
             aria-controls="browse">Your notes</button>
@@ -103,7 +103,7 @@
           <button role="tab" data-section="questions" aria-selected="false"
             aria-controls="questions" tabindex="-1">Questions</button>
           <button role="tab" data-section="goals" aria-selected="false"
-            aria-controls="goals" tabindex="-1">Goals</button>
+            aria-controls="goals" tabindex="-1">Goals and lists</button>
           <button role="tab" data-section="tasks" aria-selected="false"
             aria-controls="tasks" tabindex="-1">Tasks</button>
           <button role="tab" data-section="promises" aria-selected="false"
@@ -959,6 +959,9 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               </select>
               <select id="tasks-show" aria-label="Which tasks to show" title="Which tasks to show">
                 <option value="open" data-label="Open">Open</option>
+                <option value="today" data-label="Due today">Due today</option>
+                <option value="week" data-label="Next 7 days">Next 7 days</option>
+                <option value="overdue" data-label="Overdue">Overdue</option>
                 <option value="someday" data-label="Someday">Someday</option>
                 <option value="done" data-label="Done">Done</option>
               </select>

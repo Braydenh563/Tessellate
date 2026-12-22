@@ -369,7 +369,8 @@
   //: The one question a surface asks when what it needs is missing.
   function qaMissing(state) {
     const slots = qaSlotsOf(state);
-    if (!slots || state.surface !== "reminder") return "";
+    //: Many lines are read one by one when added, so no question is put to the whole box.
+    if (!slots || state.surface !== "reminder" || state.text.includes("\n")) return "";
     if (slots.ask) return !slots.both || !state.pair ? slots.ask : state.answered ? "" : slots.both;
     //: Unsure (two readings of the same words): asked once, then Enter takes the chips as shown.
     if (slots.due) return state.reading.band === "unsure" && state.reading.question && !state.answered && state.reading.slots?.due_at !== null ? state.reading.question : "";
@@ -448,10 +449,12 @@
     }
     status.classList.remove("error");
     quickAddAttach(input, "reminder", { after: input });
+    if (/\n\s*\S/.test(text) && (await quickLines.add(input, status, reminderFormClear))) return;
     const slots = await qaAssume(await quickAddSlots(input));
     if (slots && quickAddAsk(input, true)) {
       //: The question is said once, in the chips' own status line (W28).
       status.textContent = "";
+      if (!slots.date && !slots.time && !slots.first && !slots.both) quickLines.offer(input, status, slots.title || text);
       return;
     }
     setLabel(status, "ph:spin Adding…");

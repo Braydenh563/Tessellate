@@ -952,7 +952,7 @@ MORE_TOPICS.extend(MID_TOPICS)
 #: when there is something to do in order. An entry with no meta is laid out from its id and body alone.
 TOPIC_META: dict[str, dict] = {
     "open-questions": {"title": "Open questions", "path": "Notes tab, Questions"},
-    "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals"},
+    "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals and lists"},
     "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
     "promises": {"title": "Promises", "path": "Notes tab, Promises"},
     "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},

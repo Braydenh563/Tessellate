@@ -6,13 +6,19 @@ from __future__ import annotations
 
 from typing import Literal
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import promises_read
 from tessellate.api import bounds
+from tessellate.core import clock, config, deps
+from tessellate.core.database import GoalItem, Reminder
 from tessellate.core.deps import get_session
-from tessellate.repo import goal_repeat, goals
+from tessellate.repo import NotFound, goal_repeat, goals
+from tessellate.repo import reminders as reminder_repo
 
 router = APIRouter(prefix="/goals", tags=["goals"])
 
@@ -82,7 +88,48 @@ def list_goals(
     """`{goals, counts}`: each with its items and `progress` (`total`, `done`, `percent`), newest `limit` first."""
     body = goals.page(session, kind, state, limit, term)
     session.commit()  # a repeating list that rolled over is saved
+    for goal in body["goals"]:
+        _days_in_words(session, goal)
     return body
+
+
+def _day(words: str, made: str) -> str | None:
+    """"by 30 april" in a name or a step, read on the day the goal was made, as the task box reads it."""
+    zone = config.user_now(deps.get_config()).tzinfo
+    day = promises_read.timed(words, clock.aware_utc(datetime.fromisoformat(made)).astimezone(zone))[1]
+    return day.isoformat() if day else None
+
+
+def _days_in_words(session: Session, goal: dict) -> None:
+    """The days the words name and nothing holds yet (L-general-4705): `title_day` for a goal with no target day,
+    `day` for an open step with no reminder. The card offers each as a chip."""
+    if goal["kind"] != "goal" or goal["done_at"]:
+        return
+    if not goal["target_date"] and (day := _day(goal["title"], goal["created_at"])):
+        goal["title_day"] = day
+    for item in goal["items"]:
+        if item["done"] or not (day := _day(item["text"], goal["created_at"])):
+            continue
+        row = session.get(GoalItem, item["id"])
+        held = session.get(Reminder, row.reminder_id) if row.reminder_id else None
+        if held is None or held.deleted_at is not None:
+            item["day"] = day
+
+
+class RemindIn(BaseModel):
+    due_at: datetime
+
+
+@router.post("/{goal_id}/items/{item_id}/remind", status_code=201)
+def remind_step(goal_id: int, item_id: int, body: RemindIn, session: Session = Depends(get_session)) -> dict:
+    """A reminder for a step, linked to it, so that ticking either ticks the other (L-chat-292)."""
+    item = next((i for i in goals.items_of(session, goals.get(session, goal_id).id) if i.id == item_id), None)
+    if item is None:
+        raise NotFound("That step could not be found.")
+    made = reminder_repo.create(session, text=item.text, due_at=clock.aware_utc(body.due_at).astimezone(timezone.utc))
+    item.reminder_id = made.id
+    session.commit()
+    return {"id": made.id}
 
 
 @router.get("/{goal_id}/history")

@@ -13,7 +13,7 @@ PAGE_META: dict[str, dict] = {
     "popup-agent": {"title": "The popup agent", "path": "Ctrl+Shift+A, or Agent in the status bar"},
     "attach-picker": {"title": "Choosing what a message reads", "path": "Chat, Attach under the box"},
     "ask-quoted": {"title": "Answers quoted from your notes", "path": "Ask, From your notes"},
-    "goal-cards": {"title": "Goal cards and task details", "path": "Notes, Goals and Tasks"},
+    "goal-cards": {"title": "Goal cards and task details", "path": "Notes, Goals and lists, and Tasks"},
     "note-formatting": {"title": "Formatting in a note", "path": "Notes, Capture"},
     "export-details": {"title": "What exports and imports carry", "path": "Settings, Import & export"},
     "search-strictness": {"title": "Search strictness numbers", "path": "Settings, Search and index, Search relevance"},
