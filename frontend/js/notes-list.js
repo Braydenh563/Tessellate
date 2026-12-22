@@ -119,16 +119,17 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
   }
   const prevEditing = appState.get("note");
   setEditingNote(id);
-  //: **On a phone the note page is put away first.** Tapping a note opens it
-  //: as a full-page sheet (`openNotePage`, phone-shell.js) and its Edit button
-  //: lands here, but the form is drawn into the list, which is behind that
-  //: sheet: Edit did nothing anyone could see (found by the deepflows sweep at
-  //: 390 wide). The page closes, and the form is there to type in.
+  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
   notePageClose?.();
   //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
   if (focusTags) focusTagsAfterRender = id;
   else focusBodyAfterRender = id;
   if (!swapNoteRows(prevEditing, id)) await renderEntries();
+  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
+  if (!noteRowFor(id)?.offsetParent) {
+    await refreshEntries([id]);
+    await flashEntry(id);
+  }
   requestAnimationFrame(() => scrollEditingEntryIntoView(id));
   return true;
 }
