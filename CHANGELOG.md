@@ -4,6 +4,14 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
+- Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
+- Settings, Appearance: palettes are a compact swatch and name, so they no longer read as a second set of themes; colour wells are 44px tall on a phone; the animated backgrounds drop a figure that was cut off.
+- Settings, Keyboard shortcuts: every list's keys share one column, so the descriptions start on one edge.
+- Settings: help for the desktop companion, other devices and MCP is a third of its length, in short headed paragraphs.
+- Settings: a finished task's Logs button shows without hovering, Health's buttons end their rows, the microphone's name is read whole on a phone, and a short window (200% zoom) gives the page its whole height.
+- Atlas guide: an answer opens at its first line, not its last, and how to change your password is answered directly.
+- First steps: Take the tour is a button on the card, so the notice no longer covers it on a phone; the tour's first step there points at the phone's own tabs.
 - Guide: how to back up or export the notebook is answered in one short line, not a 70-word one.
 - Settings on a phone: Expand all and Pop out no longer float over the page as it scrolls, and Account's title and button share a line.
 - Settings on a phone: a hint beside a long button runs the row's full width, and a '?' no longer opens up the lines of a name that wraps.

@@ -2217,10 +2217,8 @@ kbd {
   aspect-ratio: 16 / 9;
   background: var(--page);
 }
-/* One line on every card, so the cards line up (wrapzoom 2026-11-11: one
-   card's chip and cost split onto two lines, 42.6px against 20px). The chip
-   keeps its word; the cost gives way with an ellipsis, and the card's title
-   says it whole. */
+/* One line on every card, so the cards line up (wrapzoom 2026-11-11). The
+   cost in milliseconds is on the card's title. */
 .bg-style-facts {
   display: flex;
   align-items: center;
@@ -2231,12 +2229,6 @@ kbd {
 }
 .bg-style-facts > .chip {
   flex: none;
-}
-.bg-style-facts > .theme-note {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .accent-offer-dot {
   width: 0.9rem;

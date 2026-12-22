@@ -210,7 +210,6 @@
     items.push(
       { label: "ph:backpack Bring notes in", title: "Import from a file or another app", group: "notes", run: () => openSettingsModal("data") },
       { label: "ph:plugs-connected Connect a model", title: "Pick or download a chat model", group: "help", run: () => openSettingsModal("models") },
-      { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "help", run: () => openTour("basics") },
       { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "help", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) },
       { label: "ph:checks Mark all as done", title: "Tick every step and put this card away", group: "away", run: getStartedMarkDone },
       { label: "ph:eye-slash Hide first steps", title: "Hide the card and First steps button", description: "Hide this card and the First steps button; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
@@ -251,8 +250,10 @@
     fold.classList.add("ghost", "first-steps-fold");
     fold.setAttribute("aria-expanded", String(open));
     fold.setAttribute("aria-controls", "first-steps-body");
+    const tour = smallButton("ph:compass Take the tour", "Two minutes through what is here", () => openTour("basics"));
+    tour.classList.add("ghost", "first-steps-tour");
     const menu = kebabMenu(firstStepsMenuItems(host, state), "More about the first steps");
-    head.append(title, count, bar, fold, menu);
+    head.append(title, count, bar, tour, fold, menu);
     const steps = document.createElement("div");
     steps.className = "start-steps";
     steps.id = "first-steps-body";

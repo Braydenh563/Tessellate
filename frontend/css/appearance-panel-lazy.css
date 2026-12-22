@@ -101,8 +101,8 @@
   display: inline;
   height: auto;
   min-height: 0;
-  padding: 0 0.1em;
-  margin: 0;
+  padding: var(--space-1) 0.1em;
+  margin: calc(var(--space-1) * -1) 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -400,13 +400,11 @@
   padding-inline-start: var(--space-6);
 }
 #appearance-panel .extras-more > summary {
+  margin-block: 0;
   padding-inline: 0;
   border: 0;
   background: none;
   color: var(--muted);
-}
-#appearance-panel #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
-  font-size: var(--text-h3);
 }
 #appearance-panel .settings-group > .help-head {
   margin: var(--space-6) 0 var(--space-3);
@@ -494,4 +492,12 @@
 }
 #appearance-panel .settings-section input[type="range"] {
   accent-color: var(--accent);
+}
+@media (max-width: 599.98px) {
+  #appearance-panel .mic-controls .setting-row:has(> .select-shell) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #appearance-panel .mic-controls .setting-row > .select-shell {
+    justify-self: stretch;
+  }
 }

@@ -57,6 +57,14 @@
           side: "bottom",
           title: "Your tabs",
           text: "Every part of Tessellate is one of these. Notes is where you write, the others read what you wrote.",
+          media: "(min-width: 600px)",
+        },
+        {
+          target: "#phone-tab-dock",
+          side: "top",
+          title: "Your tabs",
+          text: "Notes is where you write, and the others read what you wrote. The rest of Tessellate is under More.",
+          media: "(max-width: 599.98px)",
         },
         {
           target: "#space-switcher-btn",

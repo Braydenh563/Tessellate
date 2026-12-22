@@ -173,6 +173,15 @@ EXTRA_TOPICS: list[dict] = [
         ),
     },
     {
+        "id": "change-password",
+        "keywords": ("change my password", "how do i change my password", "new password"),
+        "badge": {"label": "Account & security", "section": "account"},
+        "body": (
+            "Settings, Account & security, Password and recovery: type your current password, the new one twice, and "
+            "press Change password. It needs at least 8 characters, an easy one gets a warning, and private notes move across to it."
+        ),
+    },
+    {
         "id": "skill-backup",
         "keywords": ("backup before a skill", "skill snapshot", "undo a skill", "skill run backup"),
         "badge": {"label": "Import & export", "section": "data"},
@@ -183,6 +192,7 @@ EXTRA_TOPICS: list[dict] = [
     },
 ]
 EXTRA_META: dict = {
+    "change-password": {"title": "Changing your password", "path": "Settings, Account & security, Password and recovery"},
     "search-wording-rerank": {"title": "Sharper search switches", "path": "Settings, Web search and Settings, Search"},
     "skill-backup": {"title": "Backup before a skill", "path": "Settings, Import & export, Backups"},
     "import-files": {"title": "Files in an import", "path": "Settings, Import & export, Import from another app"},

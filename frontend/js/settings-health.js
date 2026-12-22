@@ -39,7 +39,7 @@
       make("p", { textContent: "Check now times the server's part of each against this notebook, and this page's own first paint. Nothing leaves this computer." }),
     );
     name.append(" ", help);
-    control.append(run, line);
+    control.append(line, run);
     row.append(label, control, list, body);
     after.after(row);
     initHelpToggles(row);
@@ -212,8 +212,8 @@
       );
       const control = make("span", { className: "setting-control row" });
       control.append(
-        make("button", { type: "button", id: "health-selfcheck-run", className: "ghost small", textContent: "Check and repair" }),
         make("span", { id: "health-selfcheck", className: "muted", textContent: "Not checked yet" }),
+        make("button", { type: "button", id: "health-selfcheck-run", className: "ghost small", textContent: "Check and repair" }),
       );
       row.append(label, body, control, make("ul", { id: "health-missing", className: "muted health-missing hidden" }));
       after.after(row);

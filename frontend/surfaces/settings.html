@@ -1874,51 +1874,11 @@
               </div></summary>
               <p class="muted">Paste this into an MCP client's settings to let it read this notebook. The snippet carries a token the tool server checks.</p>
               <div class="help-body hidden" id="mcp-config-help" role="dialog" aria-label="What is MCP">
-                <p>
-                  MCP is a standard way for an app such as Claude Desktop to use
-                  another program's tools. This snippet starts Tessellate's tool
-                  server on this computer, using the same notebook and the same
-                  Tools it can use switches as Atlas. VS Code takes it in its
-                  .vscode/mcp.json, under "servers", with no extension.
-                </p>
-                <p>
-                  It also offers your notes to read and your skills as ready
-                  prompts. Risky changes such as deleting are never offered to
-                  another app, and private notes are never shown. The packaged
-                  app starts the same server with its --mcp option. Without a
-                  window, "python -m tessellate.mcp_server --print-config"
-                  prints this same snippet.
-                </p>
-                <p>
-                  An agent that has a shell but no MCP client can run the same
-                  tools with "tessellate tool NAME --json". Copy skill
-                  copies a SKILL.md that tells it when to use them and lists
-                  the tools on offer now.
-                </p>
-                <p>
-                  Make a link gives one app an address and its own token, for
-                  a client that connects over HTTP. The link works only on this
-                  computer unless LAN mode is on, asks for your password when you set
-                  one, reads only unless you ticked
-                  the box, and stops at once when you press Revoke. Each row
-                  says when that app last used it.
-                </p>
-                <p>
-                  Categories and Tags limit a link to notes filed in those
-                  categories or carrying those tags: the app cannot search,
-                  list, read, follow a connection to or change any other note,
-                  and a note it adds must be filed inside. Leave both empty for
-                  the whole notebook.
-                </p>
-                <p>
-                  An app such as claude.ai can sign in with OAuth instead of a
-                  pasted token: give it the address /mcp on this app and it
-                  opens a page that waits. The sign-in appears below under
-                  Waiting to sign in with a short code; check the code matches
-                  and press Approve on this computer. The notes and changes
-                  ticked above apply to it, and it is listed and revoked like
-                  any other link. Nothing is sent anywhere else.
-                </p>
+                <p>MCP is a standard way for an app such as Claude Desktop to use another program's tools. The snippet starts Tessellate's tool server on this computer, with the same tools you allow Atlas; private notes are never shown and deleting is never offered.</p>
+                <p>VS Code takes it in .vscode/mcp.json, under "servers". The packaged app starts the server with --mcp; with no window, "python -m tessellate.mcp_server --print-config" prints the snippet.</p>
+                <p><strong>Copy skill</strong> is for an agent with a shell and no MCP client: it runs the same tools with "tessellate tool NAME --json".</p>
+                <p><strong>Make a link</strong> gives one app an address and its own token. It works only on this computer unless LAN mode is on, reads only unless you tick the box, and stops when you press Revoke. Categories and Tags limit it to those notes.</p>
+                <p><strong>Signing in with OAuth</strong>, as claude.ai does, needs no token: the app opens the address and waits, then shows under Waiting to sign in with a short code. Check the code and press Approve on this computer.</p>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="pref-mcp-writes">
@@ -2808,23 +2768,11 @@
                 </span>
               </label>
               <div class="help-body hidden" id="desktop-companion-help" role="dialog" aria-label="About the desktop companion">
-                <p>
-                  While the desktop app runs, your companion (Appearance picks who; Atlas if none) is on your
-                  desktop while the window is minimised or in the tray, and goes away when
-                  the window is open. On Windows and Linux Atlas floats like a wind spirit across the screen (other
-                  companions walk the bottom edge); it sits and sleeps when you are away, can be picked up and
-                  thrown (it bounces off the screen edges), hangs from the top now and then, and peeks up from
-                  behind the taskbar or a screen edge (the taskbar on any side), or tucks behind a smaller window. Drag a window from under it and it is thrown off with a flail, then looks worried or miffed; a slipping hold may scrabble and pull up. Let go gently near the top or a title bar and it hangs, then pulls itself up, swings down or lets go with a start; it also hangs from a maximised title bar or a window's bottom edge (Roam over windows turns that off). It stays where it is for minutes, alive in place (it breathes, blinks, also sitting, and sways its tail, and the window never bobs), and spends minutes at a time on one quiet thing for the hour (tea, a book, a journal, dinner, knitting, fishing, the stars, a nap under a blanket, a plant), moving between them by sparkles, a small cloud, a bubble or a portal. A thrown one tumbles smoothly and rights itself as it settles. Left alone, it goes out a while and comes back. Only a hard throw up catches the top; any other throw bounces off it, and the hardest leaves through the top and falls back in, later the harder you threw. A longer trip is walking, running (gliding or swooping when it floats), with a jump between window tops, out at one edge and in at the other, through a portal, now and then a puff of smoke, and it steps out of the way of the text you are typing in, or off the bottom of the window you are typing in when the app shows no caret. A spot you drop it in the middle of the screen is moved to an edge after a couple of minutes. Now and then it climbs onto the top of a window and walks along it (never
-                  moving the window; Roam over windows in its right-click menu turns that off), and it brings
-                  you a card when a reminder falls due. It follows Companion movement
-                  in Appearance, and stands still when that is Fades only or Windows animation effects
-                  are off; right-click it to see why and choose Let it walk. Click it for Quick note, Quick search, New reminder, Open today or Open
-                  Tessellate, and Wave, Come here, Go somewhere else, Take a nap, Sit on a window or Hide for 10 minutes (Come here: it follows your pointer for a while);
-                  right-click for Companion (Atlas masculine or feminine, your own or a saved one, summoned once), Stay here or Roam, Activity, Settings or Turn off; a setting keeps the menu open with its new tick. The panel closes when you click
-                  elsewhere, and follows it if you move it.
-                  While Tessellate is locked it shows the companion and Open only.
-                  On Linux (X11) it is the same figure in a see-through window; on Wayland, which cannot place a window above others, it stays in the app. It also lounges, meditates with its eyes shut, sits on a window top with its legs over the edge, lets one hand go in a long hang, answers a pat and glances at new windows, never while you type.
-                </p>
+                <p>While the desktop app runs, your companion is on your desktop when the window is minimised or in the tray, and goes when it opens. Appearance picks who; Atlas if none.</p>
+                <p><strong>What it does.</strong> Atlas floats like a wind spirit; others walk the bottom edge. It stays in one place for minutes, alive in place, and sleeps when you are away. Its trips are walking, running, out at one edge and in at the other, or through a portal. It hangs from the top, peeks up from behind the taskbar, and brings you a card when a reminder falls due.</p>
+                <p><strong>Moving it.</strong> It can be picked up and thrown. Let go gently near a title bar and it hangs, then pulls up, swings down or lets go with a start. Now and then it climbs onto the top of a window, and never moves it; Roam over windows turns that off.</p>
+                <p><strong>Its menus.</strong> Click it for a quick note, search or reminder; right-click for Companion (Atlas masculine or feminine, your own or a saved one, summoned once), Stay here or Roam, Activity and Turn off.</p>
+                <p>It stands still when Companion movement is Fades only or Windows animation effects are off. Locked, it only offers Open. On Linux it needs X11; on Wayland it stays in the app.</p>
               </div>
               <!-- Each thing it does on its own, one switch a row (the owner,
                    2026-09-27: "Every companion feature must be togglable in
@@ -3092,54 +3040,60 @@
                as not having the feature at all. -->
           <section class="settings-section hidden" id="settings-extras" data-this-computer>
           <template data-surface="settings-extras">
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
-                data-help-for="packages-help" aria-controls="packages-help" aria-expanded="false"
-                title="About packages" aria-label="About packages">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
-            <details class="settings-group settings-fold" data-fold-key="extras-packages" open>
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Packages</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
-              <p class="muted">Things Tessellate can do with one more package installed.</p>
-              <div class="help-body hidden" id="packages-help" role="dialog" aria-label="About packages">
-                <p>
-                  Things Tessellate can do with one more package installed.
-                  Nothing here is needed to write, search, tag or organise
-                  your notes, each one turns on a feature that is otherwise
-                  switched off, and everything is downloaded from PyPI to
-                  this machine.
-                </p>
-                <p>
-                  A bundle is the packages one kind of work needs together:
-                  its Install fetches the ones still missing, and its ...
-                  menu reinstalls or removes them all. Tick packages to act on
-                  several at once from the bar above the list. They run one
-                  after another, each says how it went, and one that fails
-                  does not stop the rest. A download of a known size shows a
-                  bar with a percentage; a pip install shows a moving bar.
-                  Closing the notice does not stop it, and Activity keeps
-                  showing it. An installed package's ... menu has
-                  Reinstall, for a feature that is switched on but not
-                  working, and Remove. A notice that says a feature needs a
-                  package has an Open packages button that brings you to
-                  that package's row. How an install went, and pip's log,
-                  are shown under the package they are about; a package
-                  with no build for your computer says so and has no tick.
-                </p>
-                <p>
-                  The built-in model runner is not built yet. Running a model
-                  in this process would mean shipping a compiled package for
-                  each kind of computer and graphics card. llama.cpp itself
-                  already works: start llama-server, then add it in Settings,
-                  Models as an OpenAI-compatible backend. No package is needed.
-                </p>
-              </div>
-              <h4 class="setting-subhead">Bundles</h4>
+            <div class="dock settings-pane-title" data-dock-name="settings-extras">
+              <div class="dock-identity"><h3>Packages</h3>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="packages-help" aria-controls="packages-help" aria-expanded="false"
+                  title="About packages" aria-label="About packages">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button></div>
+            </div>
+            <p class="muted">Things Tessellate can do with one more package installed.</p>
+            <div class="help-body hidden" id="packages-help" role="dialog" aria-label="About packages">
+              <p>
+                Things Tessellate can do with one more package installed.
+                Nothing here is needed to write, search, tag or organise
+                your notes, each one turns on a feature that is otherwise
+                switched off, and everything is downloaded from PyPI to
+                this machine.
+              </p>
+              <p>
+                A bundle is the packages one kind of work needs together:
+                its Install fetches the ones still missing, and its ...
+                menu reinstalls or removes them all. Tick packages to act on
+                several at once from the bar above the list. They run one
+                after another, each says how it went, and one that fails
+                does not stop the rest. A download of a known size shows a
+                bar with a percentage; a pip install shows a moving bar.
+                Closing the notice does not stop it, and Activity keeps
+                showing it. An installed package's ... menu has
+                Reinstall, for a feature that is switched on but not
+                working, and Remove. A notice that says a feature needs a
+                package has an Open packages button that brings you to
+                that package's row. How an install went, and pip's log,
+                are shown under the package they are about; a package
+                with no build for your computer says so and has no tick.
+              </p>
+              <p>
+                The built-in model runner is not built yet. Running a model
+                in this process would mean shipping a compiled package for
+                each kind of computer and graphics card. llama.cpp itself
+                already works: start llama-server, then add it in Settings,
+                Models as an OpenAI-compatible backend. No package is needed.
+              </p>
+            </div>
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="extras-tabs" aria-label="Packages sections">
+              <button type="button" data-target='[data-fold-key="extras-bundles"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Bundles</button>
+              <button type="button" data-target='[data-fold-key="extras-packages"]'><i class="ph ph-package pop-tab-glyph ph-lead" aria-hidden="true"></i>Each package</button>
+              <button type="button" data-target='[data-fold-key="extras-dictation"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Dictation</button>
+            </nav>
+            <details class="settings-group settings-fold" data-fold-key="extras-bundles" open>
+              <summary><h3 class="inline-h3">Bundles</h3></summary>
               <ul id="extras-bundles" class="extras-list extras-bundles"></ul>
-              <h4 class="setting-subhead">Each package</h4>
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="extras-packages" open>
+              <summary><h3 class="inline-h3">Each package</h3></summary>
               <div id="extras-selectbar" class="row library-contextbar selectbar hidden" role="group" aria-label="Selected packages">
                 <span id="extras-selected-count" class="library-selected-count" role="status">0 selected</span>
                 <span class="library-contextbar-end">
@@ -3155,7 +3109,9 @@
                 <summary class="muted">What pip is doing</summary>
                 <pre id="extras-log" class="task-log-lines"></pre>
               </details>
-
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="extras-dictation" open>
+              <summary><h3 class="inline-h3">Dictation</h3></summary>
               <!-- Shown once faster-whisper is installed. A bigger model is more
                    accurate and slower; on a laptop CPU that difference is worth
                    choosing rather than having decided for you. -->
@@ -3216,7 +3172,6 @@
               <input type="text" id="voice-vocabulary" maxlength="200"
                 placeholder="Names, places and terms you say often, separated by commas">
             </details>
-            </div>
 
             <!-- Embedding models live in Search and index (INBOX 700): they
                  were a second list here that did the same and less. -->
@@ -3277,15 +3232,15 @@
                 </p>
               </div>
               <ul class="shortcut-list">
-                <li><kbd>Esc</kbd><span>Close any dialog, menu, or overlay</span></li>
-                <li><kbd>Ctrl</kbd> <kbd>R</kbd> / <kbd>F5</kbd><span>Reload the app</span></li>
-                <li><kbd>←</kbd> <kbd>→</kbd><span>Move between tabs (when a tab is focused)</span></li>
-                <li><kbd>←</kbd> <kbd>→</kbd><span>Move between a formatting toolbar's buttons (Tab reaches the toolbar once)</span></li>
-                <li><kbd>Enter</kbd><span>Send a chat message, or run the selected command</span></li>
-                <li><kbd>Shift</kbd> + <kbd>Enter</kbd><span>New line in the chat box without sending</span></li>
-                <li><kbd>Ctrl</kbd> + <kbd>Enter</kbd><span>Save the note you're writing</span></li>
-                <li><kbd>Tab</kbd><span>Move focus; cycles inside an open dialog</span></li>
-                <li><kbd>↑</kbd> <kbd>↓</kbd><span>Move through the command palette, the note picker and
+                <li><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close any dialog, menu, or overlay</span></li>
+                <li><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>R</kbd> / <kbd>F5</kbd></span><span>Reload the app</span></li>
+                <li><span class="shortcut-keys"><kbd>←</kbd> <kbd>→</kbd></span><span>Move between tabs (when a tab is focused)</span></li>
+                <li><span class="shortcut-keys"><kbd>←</kbd> <kbd>→</kbd></span><span>Move between a formatting toolbar's buttons (Tab reaches the toolbar once)</span></li>
+                <li><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Send a chat message, or run the selected command</span></li>
+                <li><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Enter</kbd></span><span>New line in the chat box without sending</span></li>
+                <li><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><span>Save the note you're writing</span></li>
+                <li><span class="shortcut-keys"><kbd>Tab</kbd></span><span>Move focus; cycles inside an open dialog</span></li>
+                <li><span class="shortcut-keys"><kbd>↑</kbd> <kbd>↓</kbd></span><span>Move through the command palette, the note picker and
                   wiki-link suggestions</span></li>
               </ul>
             </details>
@@ -3303,13 +3258,13 @@
                 Gmail do it. Only when you aren't typing in a box.
               </p>
               <ul class="shortcut-list">
-                <li><kbd>t</kbd> <kbd>d</kbd><span>Dashboard</span></li>
-                <li><kbd>t</kbd> <kbd>n</kbd><span>Notes</span></li>
-                <li><kbd>t</kbd> <kbd>c</kbd><span>Chat</span></li>
-                <li><kbd>t</kbd> <kbd>g</kbd><span>Graph</span></li>
-                <li><kbd>t</kbd> <kbd>l</kbd><span>Library</span></li>
-                <li><kbd>t</kbd> <kbd>i</kbd><span>Timeline</span></li>
-                <li><kbd>t</kbd> <kbd>r</kbd><span>Reminders</span></li>
+                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>d</kbd></span><span>Dashboard</span></li>
+                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>n</kbd></span><span>Notes</span></li>
+                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>c</kbd></span><span>Chat</span></li>
+                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>g</kbd></span><span>Graph</span></li>
+                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>l</kbd></span><span>Library</span></li>
+                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>i</kbd></span><span>Timeline</span></li>
+                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>r</kbd></span><span>Reminders</span></li>
               </ul>
             </details>
             <!-- Quick capture from anywhere (WORLD_CLASS_PLAN H9, row 27): the
@@ -3345,9 +3300,9 @@
                   type another combination, such as Ctrl+Alt+J.
                 </p>
               </div>
-              <div class="row gap" id="capture-hotkey-row">
+              <div class="setting-row" id="capture-hotkey-row">
                 <label class="check"><input type="checkbox" id="pref-capture-hotkey-on"> Capture hotkey</label>
-                <input type="text" id="pref-capture-hotkey" class="small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+                <input type="text" id="pref-capture-hotkey" class="setting-control small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
               </div>
               <p class="muted small" id="capture-hotkey-status" role="status"></p>
               <div class="row gap">
@@ -5210,7 +5165,7 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
-                  <span>The Guide's conversation</span>
+                  <span>The Atlas guide's conversation</span>
                   <small class="muted" id="clear-guide-what">What you asked the Guide in this window.</small>
                 </div>
                 <div class="row setting-control"><button id="clear-guide" class="ghost small" type="button"><i class="ph ph-lifebuoy ph-lead" aria-hidden="true"></i> Clear the conversation</button></div>
@@ -5696,67 +5651,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <div class="help-body hidden" id="lan-help" role="dialog" aria-label="About other devices">
-                <p>
-                  Off, only this computer can open the app: nothing on your
-                  network can even reach it. On, a phone or another computer
-                  on the same network can open it at the address shown here,
-                  and always has to give your password, whatever this
-                  computer is set to. Private notes still ask for it too.
-                  Nothing installs on the phone: it is a browser window onto
-                  this computer, where search, the models and the notes run.
-                </p>
-                <p>
-                  Traffic on your network is encrypted (https, on its own
-                  port, 8443 beside the usual 8000). The certificate is made
-                  on this computer rather than bought from a company browsers
-                  already trust, so the first time a device opens the address
-                  it warns that the connection is not private.
-                </p>
-                <p>
-                  Before you continue past that warning, open the
-                  certificate's details on the other device and compare its
-                  SHA-256 fingerprint with the one shown here. If they match,
-                  continue, and that device will not ask again. If they do
-                  not, stop: something else is answering at that address.
-                  Regenerate certificate makes a new one, for example after
-                  this computer's address changes; every device then warns
-                  once more.
-                </p>
-                <p>
-                  The change takes effect at once: turning it off signs every
-                  other device out. Turning it on asks for your current
-                  password, and resetting the password turns it off. Unused
-                  for 14 days, it turns itself off and says so here.
-                </p>
-                <p>
-                  The wifi icon in the status bar (Alt+L) shows the same at a
-                  glance: open, closed on this network, or off. Its panel has
-                  the switch, the address, and the networks: trusted ones with
-                  Stop trusting and Forget, and the ones it stayed closed on
-                  with Trust and Forget. Each new network the app sees is
-                  listed there untrusted until you choose.
-                </p>
-                <p>
-                  On a network you have not allowed, such as a cafe or an
-                  airport, nothing can reach the notebook: turning this on
-                  remembers the network you are on (by its router, read on
-                  this computer), and anywhere else Settings and the bell
-                  offer Allow on this network. A network Windows calls public
-                  always asks. Allow on any network stops asking.
-                </p>
-                <p>
-                  The first time a phone or computer signs in, it waits until
-                  you choose Allow on this computer; allowed devices are
-                  listed here with Remove, which also signs them out. Devices
-                  outside your own network (a forwarded port) are never let
-                  in. Loosening any of these asks for your password.
-                </p>
-                <p>
-                  On Windows, if a phone connects once and then stops, the
-                  firewall is blocking the port. The line shown below the
-                  address opens it on private networks only; run it in a
-                  Command Prompt opened as administrator.
-                </p>
+                <p>Off, nothing on your network can reach the app. On, a phone or another computer on the same network opens it at the address shown here, always with your password. Nothing installs on the phone: search, the models and the notes stay on this computer.</p>
+                <p><strong>The first visit warns.</strong> Traffic is encrypted (https, port 8443) with a certificate made on this computer, so a browser does not know it yet. Compare its SHA-256 fingerprint with the one shown here. If they match, continue; if not, stop: something else is answering. Regenerate certificate makes a new one, and every device warns once more.</p>
+                <p><strong>Networks.</strong> Turning it on trusts the network you are on. On any other, such as a cafe, nothing can reach the notebook until you choose Allow on this network. The wifi icon in the status bar (Alt+L) lists them, with Trust and Forget.</p>
+                <p><strong>Devices.</strong> A new one waits until you choose Allow on this computer; Remove signs it out. One outside your own network is never let in.</p>
+                <p><strong>Turning it off</strong> signs every other device out at once. Unused for 14 days, it turns itself off. Turning it on, or loosening any of this, asks for your password; resetting the password turns it off.</p>
+                <p>On Windows, if a phone connects once and then stops, the firewall is blocking the port. Run the line below the address in a Command Prompt opened as administrator.</p>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="account-allow-lan">
@@ -5955,7 +5855,7 @@
                   <small class="muted">Separate several with a comma.</small>
                 </div>
                 <input id="account-domains" class="setting-control" type="text" autocomplete="off" spellcheck="false"
-                  placeholder="notes.example.com, memory.example.com">
+                  placeholder="notes.example.com">
               </div>
               <p class="muted text-sm flush hidden" id="account-domains-env"></p>
               <div class="row settings-row-spaced">
@@ -6041,12 +5941,9 @@
               <label class="setting-check" id="privacy-offline-lock-wrap" data-this-computer>
                 <input type="checkbox" id="privacy-offline-lock">
                 <span>
-                  Offline lock
-                  <small class="muted">
-                    Refuses every connection past this computer and your own
-                    network, whatever else is switched on.
-                    <button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="privacy-offline-lock-help" aria-controls="privacy-offline-lock-help" aria-expanded="false" aria-label="What the offline lock does"><i class="ph ph-question" aria-hidden="true"></i></button>
-                  </small>
+                  <span class="setting-hint-row"><span>Offline lock</span>
+                    <button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="privacy-offline-lock-help" aria-controls="privacy-offline-lock-help" aria-expanded="false" aria-label="What the offline lock does"><i class="ph ph-question" aria-hidden="true"></i></button></span>
+                  <small class="muted">Refuses every connection past this computer and your own network.</small>
                 </span>
               </label>
               <div class="help-body hidden" id="privacy-offline-lock-help" role="dialog" aria-label="What the offline lock does">
@@ -6477,8 +6374,8 @@
                   <small class="muted">The database, and the index beside your notes.</small>
                 </div>
                 <span class="setting-control row">
-                  <button id="health-integrity-check" class="ghost small" type="button">Check now</button>
                   <span class="muted" id="health-integrity">Not checked yet</span>
+                  <button id="health-integrity-check" class="ghost small" type="button">Check now</button>
                 </span>
               </div>
               <h4 class="setting-subhead">Space used</h4>

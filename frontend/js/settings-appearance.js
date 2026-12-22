@@ -249,6 +249,7 @@
       card.className = "theme-card";
       card.setAttribute("aria-pressed", String(palette.id === current));
       card.title = palette.note;
+      card.setAttribute("aria-description", palette.note);
 
       const preview = document.createElement("span");
       preview.className = "theme-preview";
@@ -261,11 +262,7 @@
       const name = document.createElement("span");
       name.className = "theme-name";
       name.textContent = palette.name;
-      const note = document.createElement("span");
-      note.className = "theme-note";
-      note.textContent = palette.note;
-
-      card.append(preview, name, note);
+      card.append(preview, name);
       card.addEventListener("click", () => {
         // A palette brings its own accent, and an accent chosen earlier sits at
         // higher specificity: leaving it would make every palette come out the
@@ -403,11 +400,7 @@
         //: label onto a second line on some cards and not others.
         const facts = document.createElement("span");
         facts.className = "bg-style-facts"; // not a `.row`: a Settings row wraps, and this line never does
-        const ms = document.createElement("span");
-        ms.className = "theme-note";
-        ms.textContent = `${BG_ART_COST[name].toFixed(1)}ms a frame`;
-        ms.title = ms.textContent; // one line that never wraps: cut at 390, the whole figure on hover
-        facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`), ms);
+        facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`));
         const line = document.createElement("span");
         line.className = "theme-note";
         line.textContent = note;

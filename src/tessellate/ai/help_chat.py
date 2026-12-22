@@ -605,7 +605,7 @@ def help_listing() -> dict:
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
                     "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
                     "body": topic["body"],
-                    "find": help_words.find_words(topic["keywords"]),
+                    "find": help_words.find_words(topic["keywords"], topic_title(topic)),
                     "link": topic["badge"],
                     "image": image_for(topic_id),
                 }

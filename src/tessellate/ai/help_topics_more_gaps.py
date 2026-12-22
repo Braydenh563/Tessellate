@@ -37,7 +37,7 @@ GAPS_TOPICS.extend([
     {
         "id": "phone",
         "keywords": ("phone", "on my phone", "mobile", "iphone", "android", "tablet", "ipad", "use it on my phone",
-                     "open it on my phone", "install on my phone", "phone storage", "runs on my phone",
+                     "install on my phone", "phone storage", "runs on my phone",
                      "public wifi", "public network", "allow a device", "new device"),
         "body": (
             (

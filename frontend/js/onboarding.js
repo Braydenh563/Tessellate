@@ -288,9 +288,11 @@
     overlayReturnFocus = null;
   }
 
-  //: The tour is offered, never started (L-chat-956): one toast; Settings, help and guide stays the way back to it.
+  //: The tour is offered, never started (L-chat-956): the first steps card has its button, and one toast says it where that
+  //: card is not on screen (it covered the card on a phone). Settings, help and guide stays the way back to it.
   function offerTour() {
     const tourOn = typeof TOUR_ENABLED === "undefined" || TOUR_ENABLED;
+    if (document.querySelector("#dash-first-steps .first-steps")?.getClientRects().length) return;
     if (tourOn) toastAction("There is a guided tour of Tessellate if you want it.", "Take the tour", () => openTour("basics"));
   }
 

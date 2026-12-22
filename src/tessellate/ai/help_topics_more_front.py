@@ -714,9 +714,9 @@ FRONT_TOPICS: list[dict] = [
         "id": "maintenance",
         "keywords": (
             "maintenance", "check this computer", "doctor", "doctor.sh", "doctor.bat", "start --doctor",
-            "reinstall", "reinstall on next start", "rebuild", "venv", "reinstall.sh", "tools.sh",
-            "launcher logs", "open the launcher logs", "desktop shortcut", "make a desktop shortcut",
-            "uninstall", "uninstall steps", "remove the app", "how do i uninstall",
+            "reinstall", "rebuild", "venv", "reinstall.sh", "tools.sh",
+            "launcher logs", "desktop shortcut", "make a desktop shortcut",
+            "uninstall", "remove the app", "how do i uninstall",
         ),
         "body": (
             "Settings, About, Maintenance runs the launcher's own actions from "

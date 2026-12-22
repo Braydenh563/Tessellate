@@ -94,7 +94,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates",
-            "tidy up duplicates", "full backup", "restore a full backup", "mmenc", "seal a backup",
+            "tidy up duplicates", "full backup", "mmenc", "seal a backup",
             "export csv", "export json", "exports folder", "zip",
         ),
         "body": (
@@ -334,10 +334,10 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "lock",
         "keywords": (
-            "auto-lock", "auto lock", "lock timeout", "lock setting", "change my password", "reset password",
+            "auto-lock", "lock timeout", "lock setting", "change my password", "reset password",
             "other devices", "on my phone", "another computer", "sessions",
             "lock everywhere", "re-encrypt", "new key", "rotate key",
-            "recovery key", "make a recovery key", "accounts", "signing in", "single-user",
+            "recovery key", "accounts", "signing in", "single-user",
         ),
         "body": (
             "Settings, Account & security. Signing in and locking: ask for a password when "
@@ -349,9 +349,7 @@ MORE_TOPICS: list[dict] = [
             "Allowed devices have Remove. Loosening needs your password. The first "
             "visit warns that the certificate is not trusted: compare its "
             "SHA-256 fingerprint with the one under the switch before you "
-            "continue. Trust this certificate on your phone installs it once (its ? has the steps); Regenerate certificate makes a new one. Also allow plain http is off: on, anyone on the Wi-Fi can read your password and sign-in cookies. Change your password (private "
-            "notes move across; a new one needs at least 8 characters, and an "
-            "easy one gets a warning). Re-encrypt private notes (Settings, Account & security) makes "
+            "continue. Trust this certificate on your phone installs it once (its ? has the steps); Regenerate certificate makes a new one. Also allow plain http is off: on, anyone on the Wi-Fi can read your password and sign-in cookies. Re-encrypt private notes (Settings, Account & security) makes "
             "a new encryption key and moves every private note onto it, so an old "
             "backup stops opening them; every other session is signed out. Sessions: Auto-lock when idle, from 5 minutes "
             "to 12 hours, and Lock everywhere now; the lock in the top bar "
@@ -1324,7 +1322,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "search-index", "search-wording-rerank", "search-engine-moved", "packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "private-note", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
         "profile", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",

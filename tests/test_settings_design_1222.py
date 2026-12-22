@@ -148,3 +148,50 @@ def test_a_head_of_no_height_does_not_float_its_buttons_over_the_page():
     """On a phone the title goes and the dock shrinks to nothing; sticky, its "Expand all" stood over the rows."""
     rule = LAZY_CSS.split("h3.jump-echo:only-child):has(> .dock-actions) {", 1)[1].split("}", 1)[0]
     assert "position: static" in rule and "height: 0" in rule
+
+
+def test_packages_has_a_page_title_and_three_groups():
+    """Its one fold wore the page's name, so the page had no head, no jump row and no Collapse all."""
+    pane = _pane("extras")
+    assert pane.index('data-dock-name="settings-extras"') < pane.index('id="extras-tabs"') < pane.index('id="extras-bundles"')
+    assert re.findall(r'data-fold-key="extras-(\w+)"', pane.split("</nav>", 1)[1]) == ["bundles", "packages", "dictation"]
+
+
+def test_the_three_longest_help_texts_stay_short():
+    """They ran 330 to 616 words in a popover 280px tall; the Guide's topics hold the detail."""
+    html = "".join(_pane(name) for name in ("tools", "appearance", "account"))
+    for ident in ("mcp-config-help", "desktop-companion-help", "lan-help"):
+        body = html.split(f'id="{ident}"', 1)[1].split(">", 1)[1].split("</div>", 1)[0]
+        assert len(re.sub(r"<[^>]+>", " ", body).split()) <= 250, ident
+
+
+def test_a_guide_answer_opens_on_its_first_line():
+    """The list was held at its end, so a long answer opened on its last paragraph."""
+    follow = _js("help-chat.js").split("function helpChatFollow(", 1)[1].split("\n}\n", 1)[0]
+    assert "Math.min(top - 8, list.scrollHeight - list.clientHeight)" in follow
+    assert "helpChatReaderMoved(list)" in follow
+    stream = _js("help-chat-stream.js")
+    assert "keepAtBottom" not in stream and "scrollTop = list.scrollHeight" not in stream
+
+
+def test_the_tour_toast_does_not_cover_the_first_steps():
+    offer = _js("onboarding.js").split("function offerTour()", 1)[1].split("\n  }\n", 1)[0]
+    assert offer.index(".first-steps") < offer.index("toastAction(")
+    assert '"first-steps-tour"' in _js("first-run.js")
+
+
+def test_a_phone_tour_starts_at_the_phones_own_tabs():
+    tabs = _js("tour-sections.js").split('target: "#phone-tab-dock"', 1)[1].split("},", 1)[0]
+    assert "under More" in tabs and "(max-width: 599.98px)" in tabs
+
+
+def test_a_finished_tasks_logs_button_shows_at_rest():
+    rule = LAZY_CSS.split("#settings-modal #task-history .entry-actions {", 1)[1].split("}", 1)[0]
+    assert "opacity: 1" in rule
+
+
+def test_a_switchs_question_mark_stands_beside_its_name():
+    """Loose in a column flex it took a line of its own on a phone (Offline lock)."""
+    for label in re.findall(r'<label class="setting-check"[^>]*>.*?</label>', HTML, re.S):
+        if "data-help-for" in label and "<small" in label:
+            assert "setting-hint-row" in label, label[:200]

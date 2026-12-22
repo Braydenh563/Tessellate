@@ -9,7 +9,7 @@
     if (!box || box.querySelector(":scope > .settings-pane-title, :scope > .dock")) return;
     const label = document.querySelector(`#settings-nav [data-section="${name}"]`)?.textContent.trim();
     if (!label) return;
-    //: A pane whose first group is already named the same (Packages) would
+    //: A pane whose first group is already named the same (Logs) would
     //: say it twice, one heading straight over the other.
     const firstHeading = box.querySelector("h3")?.textContent.trim().toLowerCase();
     if (firstHeading === label.toLowerCase()) return;

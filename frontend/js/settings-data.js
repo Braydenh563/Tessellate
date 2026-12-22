@@ -793,7 +793,7 @@
     paintClearRow(
       "clear-guide-what",
       "clear-guide",
-      turns ? `${settingsClearCount(turns, "question", "questions")} in the Guide's conversation, kept in this window only.` : "The Guide's conversation is empty.",
+      turns ? `${settingsClearCount(turns, "question", "questions")} in the Atlas guide's conversation, kept in this window only.` : "The Atlas guide's conversation is empty.",
       turns
     );
     const dismissed = await apiJson("/suggestions/dismissed", { silent: true }).catch(() => null);
@@ -940,8 +940,8 @@
     await ensureModule("helpChat");
     helpChatNewChat();
     settingsClearDone(
-      { kind: "guide", changes: [], words: "Cleared the Guide's conversation", data: { turns } },
-      `Cleared the Guide's conversation (${settingsClearCount(Math.ceil(turns.length / 2), "question", "questions")}).`
+      { kind: "guide", changes: [], words: "Cleared the Atlas guide's conversation", data: { turns } },
+      `Cleared the Atlas guide's conversation (${settingsClearCount(Math.ceil(turns.length / 2), "question", "questions")}).`
     );
   });
 

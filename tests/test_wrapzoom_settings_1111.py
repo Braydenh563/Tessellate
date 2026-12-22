@@ -78,9 +78,13 @@ def test_a_background_style_cards_facts_keep_one_line():
     20px) because the facts were a Settings `.row`, which wraps by id."""
     block = _block("02-chat-graph.css", ".bg-style-facts")
     assert "flex-wrap: nowrap;" in block
-    assert "text-overflow: ellipsis;" in _block("02-chat-graph.css", ".bg-style-facts > .theme-note")
+    # Intent moved (design pass 2026-12-22): the milliseconds were cut to "…" on every card at 390, so the row holds the
+    # chip alone and the card's title says the cost.
     js = (CSS_DIR.parent / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'facts.className = "bg-style-facts";' in js
+    facts = js.split('facts.className = "bg-style-facts";', 1)[1].split("card.append(", 1)[0]
+    assert "a frame" not in facts
+    assert "ms a frame.`" in js.split("card.title =", 2)[2].split("\n", 1)[0]
 
 
 def test_a_stacked_settings_select_lists_at_its_options_width():

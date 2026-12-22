@@ -124,6 +124,7 @@
 .setting-row input[type="color"] {
   flex: none;
   min-width: var(--target-min);
+  min-height: var(--target-min);
 }
 
 /* A backup row's origin label sits on three tints, like Skills' rows (the
@@ -792,6 +793,11 @@
 #settings-modal .shortcut-list li {
   margin-bottom: 0;
 }
+/* Fixed keys take the rebindable ones' column, so every description starts on one edge. */
+#settings-modal .shortcut-list li > .shortcut-keys {
+  width: 11rem;
+  padding-inline: var(--space-1);
+}
 /* On a phone the name leads and the keys sit at the end of the same line, as every other Settings row; keys first
    put each name on a line of its own under a row of empty space. */
 @media (max-width: 599.98px) {
@@ -800,6 +806,7 @@
     min-width: 0;
     margin-inline-start: auto;
     justify-content: flex-end;
+    width: auto;
   }
   #settings-modal .shortcut-list li > span:not(.shortcut-keys) {
     flex: 1 1 8rem;
@@ -960,10 +967,11 @@
 #settings-modal .extras-row input[type="checkbox"].extras-pick::before {
   content: "";
   position: absolute;
-  inset: calc((var(--space-7) - var(--target-min)) / 2);
+  inset: calc((var(--space-7) - var(--target-min)) / 2 - 1px);
 }
 /* "Details" is a line of its row: 29 filled bars down a phone outshouted the names above them. */
 #settings-modal .extras-more > summary {
+  margin-block: 0;
   padding-inline: 0;
   border: 0;
   background: none;
@@ -1037,11 +1045,6 @@
 #settings-modal .settings-section > .dock + p.muted {
   margin: calc(var(--space-3) * -1) 0 var(--space-4);
   padding-inline-start: var(--space-6);
-}
-
-/* Packages has no dock: its one fold's title is the pane's head, at the same size (L-ui-modernisation-488: 14.72 against 16). */
-#settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
-  font-size: var(--text-h3);
 }
 
 /* The prose measure for the two Settings notes that are not `p.muted` (00-tokens-shell.css, L-ui-modernisation-606). */
@@ -1269,4 +1272,55 @@
 #settings-modal #help-topics > .help-group-fold {
   margin: 0;
   border-top: 1px solid var(--divider);
+}
+/* A task's Logs button is the row's one action, so it shows at rest. */
+#settings-modal #task-history .entry-actions {
+  opacity: 1;
+}
+/* A palette is a swatch and its name on one line: the eighteen stood as tall as the themes above them and read as a second
+   set of themes. The description is on the card's title. */
+#settings-modal #palette-grid {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+}
+#settings-modal #palette-grid > .theme-card {
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+}
+#settings-modal #palette-grid .theme-preview {
+  flex: none;
+  width: 2.5rem;
+  height: auto;
+  aspect-ratio: 10 / 7;
+}
+#settings-modal #palette-grid .theme-preview::before {
+  top: calc(50% - 0.3125rem);
+  width: 0.625rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+#settings-modal #palette-grid .theme-preview::after {
+  width: 40%;
+}
+/* A short window (a page zoomed to 200%) gives the settings its whole height. */
+@media (max-height: 499.98px) {
+  #settings-modal > .modal-card {
+    max-height: 100dvh;
+    padding-block: var(--space-1);
+  }
+}
+@media (max-width: 599.98px) {
+  /* The microphone stacks as every other choice does, so its value is read whole. */
+  #settings-modal .mic-controls .setting-row:has(> .select-shell) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #settings-modal .mic-controls .setting-row > .select-shell {
+    justify-self: stretch;
+  }
+  /* A button wrapped onto its own line hangs like the first of a row. */
+  #settings-modal #settings-appearance :is(#custom-theme-save, #theme-clear-overrides, #harmony-apply) {
+    margin-inline-start: calc(-1 * var(--space-3));
+  }
 }

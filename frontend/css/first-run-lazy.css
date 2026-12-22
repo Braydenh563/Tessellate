@@ -60,7 +60,7 @@
     display: grid;
     grid-template:
       "title title fold menu" auto
-      "count bar bar bar" auto / auto 1fr auto auto;
+      "count bar tour tour" auto / auto 1fr auto auto;
   }
   .first-steps-head h2 {
     grid-area: title;
@@ -71,6 +71,9 @@
   .first-steps-progress {
     grid-area: bar;
     max-width: none;
+  }
+  .first-steps-tour {
+    grid-area: tour;
   }
   .first-steps-fold {
     grid-area: fold;
