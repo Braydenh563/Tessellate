@@ -101,7 +101,7 @@ MID_TOPICS.extend(
             "body": (
                 "A note saved while the Tessellate server is not answering is kept on this device, and sent when it is back.\n"
                 "## Notes waiting\n- This covers Capture, Save as draft, Quick note and the dashboard's Quick capture.\n"
-                "- It waits at the top of the list as Waiting to save. A notice above Capture counts them, with Try now.\n"
+                "- It waits at the top of the list as Waiting to save. A notice above Capture counts them, with Try again.\n"
                 "- A note sent twice is still saved once.\n"
                 "## Unfinished edits\n- An edit left unsaved in a note's form is kept on this device too. After a reload, Open them carries on.\n"
                 "- A private note's edit is kept sealed with the notebook instead.\n"

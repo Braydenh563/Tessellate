@@ -310,7 +310,8 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
   captureStagedFiles = [];
   renderCaptureFiles();
   focusCaptureBox();
-  status.textContent = "Saved on this device. It goes into your notebook as soon as the server answers.";
+  //: Said once, by the notice above the box, which has the way to try again (L-general-4800).
+  status.textContent = "";
   return true;
 }
 

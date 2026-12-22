@@ -64,3 +64,14 @@ def test_every_save_of_typed_words_is_on_the_page_before_the_server_can_go():
     app = _src("app.js")
     warmed = re.search(r'setTimeout\(\(\) => \[([^\]]*)\]\.forEach\(ensureModule\)', app)
     assert warmed and {"quickNote", "captureSave", "writingDesk", "reminders"} <= set(re.findall(r'"(\w+)"', warmed[1]))
+
+
+def test_a_held_save_is_said_once_by_the_notice_that_can_retry():
+    """L-general-4800: the line under the box repeated the notice above it, so
+    one failed save read as two."""
+    text = _src("capture-save.js")
+    block = text[text.index("async function heldOffline"):]
+    block = block[: block.index("\n//: What the form holds")]
+    assert "Saved on this device" not in block
+    notes = (JS.parent / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    assert 'id="note-outbox-retry">Try again</button>' in notes

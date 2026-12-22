@@ -4901,7 +4901,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   min-height: 8rem;
   resize: vertical;
 }
-/* The outbox line above Capture: its words, then Try now at the end. */
+/* The outbox line above Capture: its words, then Try again at the end. */
 #note-outbox-notice {
   display: flex;
   align-items: center;
