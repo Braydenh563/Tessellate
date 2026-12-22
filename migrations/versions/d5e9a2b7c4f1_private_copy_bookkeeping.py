@@ -3,7 +3,7 @@
 Additive only. NULL for every older row, which reads as "not known to be the app's": nothing of it is changed.
 
 Revision ID: d5e9a2b7c4f1
-Revises: d3b7e1f9a5c4
+Revises: c9e3a7d1b5f2
 Create Date: 2026-12-22
 
 """
@@ -21,7 +21,7 @@ import sqlalchemy as sa
 # changing any behaviour.
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "d5e9a2b7c4f1"
-down_revision: Union[str, Sequence[str], None] = "d3b7e1f9a5c4"
+down_revision: Union[str, Sequence[str], None] = "c9e3a7d1b5f2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
