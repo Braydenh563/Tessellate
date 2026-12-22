@@ -305,6 +305,67 @@
     card.replaceChildren(...parts);
   }
 
+  //: **Inside what can be seen** (INBOX 1630, "the graph popup gets covered by
+  //: the top bar"): the map's box can start under the app's top bar, and the
+  //: graph's dock lies over its top, so the card's floor is the lower of their
+  //: feet (`graphPanelRoom`, the node popup's floor too), not the box's top.
+  //: Read once per 120 ms, as the pointer's box is (`gcWorldPoint`): after the fill it was a
+  //: forced layout every hover frame (L-graph-37, 13 ms of the 2,000-note profile at 4x).
+  function gcCardRoom(s, now, gap) {
+    if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {
+      const { box, floor: under } = graphPanelRoom();
+      const top = s.canvas.getBoundingClientRect().top;
+      s._cardSeen = under + box.top - top;
+      //: And its foot is the legend's top: at 1440 the card's last line stood behind it.
+      const key = document.querySelector(".graph-legend-row:not(.legend-open)")?.getBoundingClientRect();
+      s._cardFoot = key?.height && key.top - top > s.dims.h / 2 ? key.top - top : s.dims.h;
+      s._cardSeenAt = now;
+    }
+    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot };
+  }
+
+  //: No card while the map is being moved, nor beside a note's own right-click menu: its rows are what is being read.
+  function gcCardWaits(s) {
+    return Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
+  }
+
+  //: The boxes a hover lights, on the canvas: each neighbour's dot with the name under it.
+  function gcLitBoxes(s, node, t) {
+    const out = [];
+    for (const id of s.adj?.get(node.id)?.keys() || []) {
+      const other = s.byId.get(id);
+      if (!other || other === node) continue;
+      const x = other.x * t.k + t.x, y = other.y * t.k + t.y, r = gcDotR(other, s) * t.k;
+      out.push({ left: x - Math.max(r, 48), right: x + Math.max(r, 48), top: y - r, bottom: y + r + 22 });
+    }
+    return out;
+  }
+
+  //: **The card stands where it covers the fewest of the notes it lights** (L-graph-2754: at 1280 it hid three of a
+  //: note's neighbours, whose names the same hover had just drawn). Right of the dot first, as ever, then the other
+  //: sides and the corners; one that would leave the canvas is pushed back inside and judged there. `side` keeps the
+  //: place it has while the same note is shown, so a zoom does not make it hop.
+  function gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims }, side, boxes, card = {}) {
+    const right = sx + r + gap, left = sx - r - gap - w, under = sy + r + gap, over = sy - r - gap - h;
+    const spots = {
+      right: [right, sy - h / 2], left: [left, sy - h / 2], under: [sx - w / 2, under], over: [sx - w / 2, over],
+      rightUnder: [right, sy - r], leftUnder: [left, sy - r], rightOver: [right, sy + r - h], leftOver: [left, sy + r - h],
+    };
+    const inside = ([x, y]) => ({ left: Math.max(gap, Math.min(x, dims.w - w - gap)), top: Math.max(floor, Math.min(y, foot - h - gap)) });
+    const hides = (at, box) => at.left < box.right && at.left + w > box.left && at.top < box.bottom && at.top + h > box.top;
+    const own = { left: sx - r, right: sx + r, top: sy - r, bottom: sy + r };
+    if (side && !hides(inside(spots[side]), own)) return inside(spots[side]);
+    const lit = boxes();
+    let best = null;
+    for (const side of Object.keys(spots)) {
+      const at = inside(spots[side]);
+      const cost = (hides(at, own) ? 1000 : 0) + lit.filter((box) => hides(at, box)).length;
+      if (!best || cost < best.cost) best = { side, at, cost };
+    }
+    card._side = best.side;
+    return best.at;
+  }
+
   //: Once a frame (`gcDraw`): which note the card is about, the pointer's or
   //: else the keyboard's, and where it stands, beside the dot and inside the
   //: map. Hidden while a drag or a pan moves the map, while the note's popup
@@ -332,7 +393,7 @@
     if (s._cardOff != null && id != null && s._cardOff !== id) s._cardOff = null;
     const node = id != null && s.byId ? s.byId.get(id) : null;
     const popup = document.getElementById("graph-popup");
-    const show = node && !node.isGroup && !s.dragNode && !s.panning && !s.intro && (!popup || popup.classList.contains("hidden")) && gcHoverCardOn(s) && s._cardOff == null;
+    const show = node && !node.isGroup && !gcCardWaits(s) && (!popup || popup.classList.contains("hidden")) && gcHoverCardOn(s) && s._cardOff == null;
     const card = show ? gcHoverCardEl(s) : s._hoverCard;
     if (!card) return;
     if (!show) {
@@ -381,30 +442,9 @@
     const w = card._w || 0;
     const h = card._h || 0;
     const gap = 12;
-    //: **Inside what can be seen** (INBOX 1630, "the graph popup gets covered by
-    //: the top bar"): the map's box can start under the app's top bar, and the
-    //: graph's dock lies over its top, so the card's floor is the lower of their
-    //: feet (`graphPanelRoom`, the node popup's floor too), not the box's top.
-    //: When centring beside the dot would cross that floor the card goes below
-    //: the dot instead.
-    //: Read once per 120 ms, as the pointer's box is (`gcWorldPoint`): after the fill it was a
-    //: forced layout every hover frame (L-graph-37, 13 ms of the 2,000-note profile at 4x).
-    if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {
-      const { box, floor: under } = graphPanelRoom();
-      s._cardSeen = under + box.top - s.canvas.getBoundingClientRect().top;
-      s._cardSeenAt = now;
-    }
-    const seen = s._cardSeen;
-    const floor = Math.max(gap, seen + gap);
-    let left = sx + r + gap;
-    if (left + w > s.dims.w - gap) left = sx - r - gap - w;
-    let top = sy - h / 2;
-    if (top < floor) {
-      top = sy + r + gap;
-      left = sx - w / 2;
-    }
-    left = Math.max(gap, Math.min(left, s.dims.w - w - gap));
-    top = Math.max(floor, Math.min(top, s.dims.h - h - gap));
+    const { floor, foot } = gcCardRoom(s, now, gap);
+    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims: s.dims }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
+    card._placedW = w;
     card._ax = left;
     card._ay = top;
     const at = `${Math.round(left)},${Math.round(top)}`;

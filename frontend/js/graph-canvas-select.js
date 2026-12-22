@@ -511,7 +511,9 @@
         run: () => gcTogglePin(node, s),
       });
     }
-    items.push({
+    const placing = [];
+    placing.push({
+      group: "map",
       label: selected ? "ph:selection-slash Remove from selection" : "ph:selection-plus Add to selection",
       title: "Selection acts on all its notes", description: "The selection bar acts on every note in it at once",
       run: () => {
@@ -521,7 +523,8 @@
         gcRequestDraw(s);
       },
     });
-    items.push({
+    placing.push({
+      group: "map",
       label: "ph:eye-slash Hide on this map",
       title: "Hide this note on the map", description: "Take this note off the map for this visit",
       run: () => {
@@ -531,8 +534,12 @@
         renderGraph();
       },
     });
-    openMenuAtPoint(items, "Note actions", clientX, clientY, document.getElementById("graph-box"));
-    document.querySelector(".action-menu:not(.hidden)")?.classList.add("graph-node-menu");
+    //: The map's own rows stand with Focus and Pin; Remind, Favourites and the bin stay last.
+    const keep = items.findIndex((item) => item.group === "keep");
+    items.splice(keep < 0 ? items.length : keep, 0, ...placing);
+    //: Kept so no hover card opens beside its own note's menu (`gcHoverCardFrame`).
+    s.noteMenu = openMenuAtPoint(items, "Note actions", clientX, clientY, document.getElementById("graph-box"));
+    s.noteMenu?.classList.add("graph-node-menu");
   }
 
   //: **Link the selection to one note** (L-graph-29): choose the note, say how

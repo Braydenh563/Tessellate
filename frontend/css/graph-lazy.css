@@ -484,7 +484,7 @@
 }
 /* The kinds follow the base in this one file: from the boot sheet they came before it, so every key line drew grey. */
 .legend-line-reasoned {
-  border-top-color: var(--accent);
+  border-top-width: 4px;
 }
 .legend-line-similar {
   border-top-style: dashed;

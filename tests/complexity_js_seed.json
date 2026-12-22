@@ -130,7 +130,7 @@
  "entry-card.js::meetingGlance#0": 32,
  "entry-menu.js::fillEntryMenu#0": 27,
  "extra-notice.js::extraNoticeCheck#0": 30,
- "graph-canvas-card.js::gcHoverCardFrame#0": 49,
+ "graph-canvas-card.js::gcHoverCardFrame#0": 45,
  "graph-canvas-frame-more.js::gcAddLandmarkLabels#0": 28,
  "graph-canvas-frame-more.js::gcFrameEnd#0": 45,
  "graph-canvas-frame-more.js::gcLabelItems#0": 29,

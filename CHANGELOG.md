@@ -11,6 +11,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: zoomed far out, the Force map becomes one bubble per category with its name and count; press one to go to its notes. Bubbles when zoomed out, under Options, turns it off.
 - Graph: Layout is in the bar, one press away; Suggest links and Go to mind maps are in the ⋯ menu, and on a phone the bar is one row.
 - Graph: the minimap stays away while the whole map is in view, and an empty notebook shows only New note, help and the menu.
+- Graph: a note's right-click menu goes read, link, place, keep, with the bin last; "Link" there is now "Link on the map", beside "Link to…".
+- Graph: the card on hover stands where it hides the fewest of the notes it lights, clear of the legend, and stays away while a menu is open.
+- Graph: a link with a reason is a heavier line in its own colour; the blue it had looked like a category.
+- Graph: a saved view keeps its shape when you drag a note, and a note's card on a small window shows more of the note.
+- Ctrl+K finds Map layouts and Lines on the map.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

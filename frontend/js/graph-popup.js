@@ -703,9 +703,11 @@ function watchGraphPopupSize(popup, place, read) {
 //: head has moved stays where put and keeps the whole room.
 //: `whole`: the height that shows it all. A short note's card is not cut a line from its end when four fifths
 //: of the room holds it (owner, 2026-12-22: the last row was sliced by the dock, 15px short at 1000x513).
+//: And a longer note has 420px of any room that holds it: the 60% of a small map showed 127 of a note's 305px
+//: (L-graph-2801, 1000x513).
 function graphPopupCap(room, dragged, whole = 0) {
   const full = Math.max(120, room - 16);
-  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6), whole <= room * 0.8 ? whole : 0));
+  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6), Math.min(whole, 420), whole <= room * 0.8 ? whole : 0));
 }
 
 //: The selection dock's ⋯ (`kebabMenu`): rows that act on the selected notes

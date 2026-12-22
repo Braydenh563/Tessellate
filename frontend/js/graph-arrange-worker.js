@@ -358,6 +358,20 @@ let frameShape = null;
 function frameForget() {
   if (nodes.filter((n) => n.fx != null).length * 4 <= nodes.length) frameShape = null;
 }
+//: **A map restored at rest gets its shape back** (L-graph-2750): only a settle drew one out, so in a fresh worker the
+//: first drag let a saved view contract toward a circle (42 notes, 1,061 units wide to 599). The forces rest near a
+//: circle, so what the cloud is longer by, one axis to the other, is what it was drawn out by. Only for a cloud that
+//: has the frame's own ratio: one the person arranged another way is theirs.
+function frameRecall() {
+  if (frameShape || !world || !(world.frame > 0) || nodes.length < 4) return;
+  const span = (key) => [Math.min(...nodes.map((n) => n[key])), Math.max(...nodes.map((n) => n[key]))];
+  const [x, y] = [span("x"), span("y")];
+  const ratio = (y[1] - y[0]) / (x[1] - x[0]);
+  if (!(ratio > 0) || !Number.isFinite(ratio) || Math.abs(Math.log(ratio / world.frame)) > 0.3) return;
+  const wide = ratio < 1;
+  const factor = Math.min(wide ? 1 / ratio : ratio, FRAME_STRETCH_MAX);
+  if (factor > 1.02) frameShape = { key: wide ? "x" : "y", middle: (wide ? x[0] + x[1] : y[0] + y[1]) / 2, factor };
+}
 function frameTick(tick) {
   const { key, middle, factor } = frameShape || {};
   if (!key) return tick();
