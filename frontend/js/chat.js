@@ -12,7 +12,7 @@ const chatQueue = {
   finishing: new Set(),
   live: new Map(), // conversation -> its streaming turn (chat-turn.js `chatStreaming`), so each can be come back to
   busy: () => !$("chat-stop").classList.contains("hidden") || chatQueue.finishing.has(chatConv),
-  send: (text) => sendChatMessage(text, { keepBox: true }),
+  send: (text) => sendChatMessage(text, { keepBox: true, waited: true }),
   before: () => $("chat-input").parentElement,
 };
 let lastChatQuestion = ""; // powers Regenerate / Edit & resend

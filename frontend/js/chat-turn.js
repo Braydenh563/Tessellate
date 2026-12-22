@@ -163,6 +163,8 @@
       // sentence back to them would read as the app putting words in their mouth,
       // and hiding the request entirely would leave the plan looking as though it
       // came from nowhere; the button they pressed is the explanation.
+      //: What the person asks is shown, however far up they were reading; a message that waited its turn moves nothing.
+      if (!opts.skipUserBubble && !opts.waited) $("chat-messages").dataset.stuck = "1";
       const userBubble = opts.skipUserBubble
         ? null
         : addBubble("user", opts.displayText || question, sentAttachmentCards);
