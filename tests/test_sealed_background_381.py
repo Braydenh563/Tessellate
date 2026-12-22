@@ -821,11 +821,12 @@ def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed
     entry = SimpleNamespace(id=1, workspace_id=space, is_private=False)  # an ordinary note: the space seals it
     with vault.request_scope(token), deps.get_db().session() as db:
         import_files.write_files(db, entry, note, uploads)
-        db.rollback()
         stored = [p for p in uploads.iterdir() if p.is_file() and sealed_files.is_sealed(p)]
         assert len(stored) == 1
         assert CANARY not in stored[0].read_bytes()
         assert sealed_files.read(stored[0]) == CANARY
+        db.rollback()  # and a file whose row was never kept goes with it
+        assert not stored[0].exists()
     spacelock.close_all()
     again = SimpleNamespace(record=note.record, files=note.files)
     with deps.get_db().session() as db, pytest.raises(sealed_files.SealedLocked):

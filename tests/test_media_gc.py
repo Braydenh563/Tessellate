@@ -447,7 +447,7 @@ def test_an_open_vault_sees_a_private_boards_picture_as_used(ai_client, session)
 
 
 # What a use is called and how many pictures it holds: a picture's own card is named after the one place that holds it
-# (`pictureName`, att-chip.js), so a board has to say its title and a note that holds three pictures has to say so.
+# (`pictureName`, picture-name.js), so a board has to say its title and a note that holds three pictures has to say so.
 
 
 def _uses(ai_client, uploaded):

@@ -513,8 +513,10 @@ function renderGraphPopupMedia(entry) {
   for (const attachment of images) {
     const img = document.createElement("img");
     img.className = "graph-popup-thumb";
-    img.alt = pictureName({ ...attachment, original_name: attachment.filename });
-    img.title = `${img.alt}: click to view full size`;
+    sayPictureName({ ...attachment, original_name: attachment.filename }, (called) => {
+      img.alt = called;
+      img.title = `${called}: click to view full size`;
+    });
     // The bytes need the auth header, so they arrive as an object URL rather
     // than a plain src. Cached per attachment by attachmentObjectUrl.
     attachmentObjectUrl(attachment)

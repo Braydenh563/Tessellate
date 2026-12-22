@@ -176,7 +176,8 @@ def test_other_accounts_cannot_read_the_copies(client, tmp_path, monkeypatch):
     finally:
         os.umask(was)
     modes = {p.name: oct(p.stat().st_mode & 0o777) for p in folder.iterdir()}
-    assert modes == {made.name: "0o600", f"{made.name}.json": "0o600", old.name: "0o600", "photo.jpg": "0o644"}
+    ours = [made.name, f"{made.name}.json", f"{made.name}.files.json", old.name]
+    assert modes == {**dict.fromkeys(ours, "0o600"), "photo.jpg": "0o644"}
     assert during == [0o600]
 
 

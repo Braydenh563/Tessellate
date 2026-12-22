@@ -14,7 +14,7 @@ Object.assign(LAZY_MODULES, {
   //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
   graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/graph-tessellate.js", "/js/graph-matrix.js", "/js/graph-timeline.js", "/js/graph-subway.js", "/js/graph-tree-wrap.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-search.js", "/js/graph-popup.js", "/js/shell-reminders-late.js", "/js/graph-popup-more.js", "/js/graph-popup-mentions.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-key.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-row-names.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js"],
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
-  libraryOcr: [...LAZY_MODULES.libraryList, "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
+  libraryOcr: [...LAZY_MODULES.libraryList, "/js/picture-name.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
   contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/contacts.js"],
   //: Typing on Chat or Ask goes to the message box (type-focus.js), fetched when either page is first built.
@@ -176,13 +176,13 @@ Object.assign(LAZY_MODULES, {
   //: Dragging the Activity panel by its header (L-chat-13).
   activityDrag: ["/js/activity-drag.js"],
   //: The Connections sheet (connections.js) and the rows the Notes column shares; its own stylesheet rides with it.
-  connections: ["/css/connections-lazy.css", "/js/connections.js"],
+  connections: ["/css/connections-lazy.css", "/js/picture-name.js", "/js/connections.js"],
   //: Settings, Tasks (chat-tasks.js), About's health block (settings-health.js), Personas (personas-pane.js).
   settingsPanes: ["/js/task-steps.js", "/js/chat-tasks.js", "/js/settings-health.js", "/js/personas-pane.js"],
   //: Improve (improve-panel.js) and a note's re-check and attach actions (lightbox-actions.js).
-  noteActions: ["/css/improve-lazy.css", "/js/improve-panel.js", "/js/lightbox-actions.js"],
+  noteActions: ["/css/improve-lazy.css", "/js/picture-name.js", "/js/improve-panel.js", "/js/lightbox-actions.js"],
   //: The Library item picker (library-pick.js).
-  libraryPick: ["/js/library-pick.js", "/js/pick-things.js"],
+  libraryPick: ["/js/picture-name.js", "/js/library-pick.js", "/js/pick-things.js"],
   statusPanels: ["/js/settings-late.js", "/js/status-panels.js"],
   featureModelSheet: ["/js/phone-shell-late.js", "/js/ai-tools-late.js", "/js/feature-model-sheet.js"],
   //: The composer's model picker: search, Recent, a row per source, pins (model-menu.js's header; INBOX 1477).
@@ -203,7 +203,7 @@ Object.assign(LAZY_MODULES, {
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
-  dashBoards: ["/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
+  dashBoards: ["/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
   dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
@@ -215,7 +215,7 @@ Object.assign(LAZY_MODULES, {
   //: the first edit of a rendered `$...$` and the guided equation editor both fetch it.
   mathField: ["/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js"],
   //: The guided equation editor (math-editor.js's header; DOCUMENTS_PLAN 16), on the same field.
-  mathEditor: ["/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", "/css/math-editor-lazy.css", "/js/math-editor.js"],
+  mathEditor: ["/js/picture-name.js", "/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", "/css/math-editor-lazy.css", "/js/math-editor.js"],
   //: The model badge's spec panel, editing an answer, a note's Explain row, the extract preview's Save, dictation, the phone ⋯ sheet, Clear all (gesture-kit.js's header).
   gestureKit: ["/js/media-late.js", "/js/gesture-kit.js"],
   //: One chat turn (chat-turn.js): `sendChatMessage` awaits it; the chat box's focus warms it.
@@ -290,11 +290,11 @@ Object.assign(LAZY_MODULES, {
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
   palette: ["/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
-  editor: ["/js/editor.js"],
+  editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
   captureSave: ["/js/capture-save.js"],
   //: The capture box's document chips and tag suggestions, the Ask box's stop, retry and copy, a note's highlight and the Ask history badge (capture-ask-more.js; L-general-153): the first gesture brings it.
-  captureAskMore: ["/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
+  captureAskMore: ["/js/picture-name.js", "/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
   //: The picture controls of a note (image-layout.js), without the Library: a card or the Timeline wants them first.
   notePicture: ["/css/image-edit-lazy.css", "/js/image-layout.js"],
   //: The quick sketch (media.js `openSketch`), in load order: each file adds to `window.SketchParts` before the pad reads it.
@@ -652,7 +652,7 @@ installStandIns({
 LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
 //: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
-LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/file-preview.js"];
+LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];
 //: The chosen bookmark's page, beside its list or as a sheet: once the list is up (library-selectbars.js).
 LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/library-bookmark-page.js"];
 LAZY_MODULES.reminders = ["/css/reminders-lazy.css", "/js/reminder-edit.js"];

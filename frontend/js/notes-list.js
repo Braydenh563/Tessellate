@@ -751,7 +751,7 @@ function attachmentCard(spec) {
   text.className = "att-card-text";
   const nameEl = document.createElement("span");
   nameEl.className = "att-card-name";
-  nameEl.textContent = pictureName({ original_name: label, created_at: spec.created_at });
+  sayPictureName({ original_name: label, created_at: spec.created_at }, (called) => (nameEl.textContent = called));
   nameEl.title = label;
   const meta = document.createElement("span");
   meta.className = "library-file-meta att-card-meta";

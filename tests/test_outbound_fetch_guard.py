@@ -42,7 +42,7 @@ OUTBOUND = {
     # library's two ways out, httpx's, and Hugging Face's are named now, with
     # the call matched by its dotted name however it was imported.
     "urllib.request.urlopen", "urlopen", "urllib.request.urlretrieve", "urlretrieve",
-    "urllib.request.build_opener", "build_opener",
+    "urllib.request.build_opener", "build_opener", "urllib.request.OpenerDirector", "OpenerDirector",
     "http.client.HTTPConnection", "http.client.HTTPSConnection",
     "httpx.get", "httpx.post", "httpx.put", "httpx.request", "httpx.stream",
     "httpx.Client", "httpx.AsyncClient",
@@ -101,8 +101,7 @@ REACHES_THE_NETWORK = {
     "core/extra_downloads.py": "configured",
     # Configured: this computer only. The app asks its own running copy, and the LanguageTool server it started, over
     # 127.0.0.1 with no proxy (seen since the opener they build counts as a fetch).
-    "core/instance_lock.py": "configured",
-    "core/languagetool.py": "configured",
+    "core/netbind.py": "configured",
     # Configured: an embedding model from the list the app offers, by its
     # Hugging Face repo id, through `huggingface_hub`.
     "core/embedmodels.py": "configured",

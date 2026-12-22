@@ -133,7 +133,7 @@ def test_a_finished_save_and_a_reset_revoke_every_object_url():
 
 
 def test_the_desk_window_loads_the_staging_and_not_the_apps_pickers():
-    assert '"/js/att-chip.js", "/js/capture-card.js"' in ENV
+    assert '"/js/att-chip.js", "/js/picture-name.js", "/js/capture-card.js"' in ENV
     assert 'file === "/js/capture-card-more.js" ? Promise.resolve(false)' in ENV
     assert "/js/capture-stage.js" in _body(CARD, "openCaptureCard") or "capture-stage.js" in CARD
     # the stage's three needs, answered by this window

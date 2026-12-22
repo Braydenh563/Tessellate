@@ -310,7 +310,14 @@ def seal_space_members(session: Session, space_id: str) -> int:
     for document in documents:
         count += int(seal_document(session, document))
     _seal_owned(session, _owned_rows(session, space_id))
+    _claim_folders(session, space_id)
     return count
+
+
+def _claim_folders(session: Session, space_id: str) -> None:
+    """The chat folders only this private space uses leave the plain list for its sealed one."""
+    if vault.key() is not None:
+        chat_folders.claim(deps.get_config(), space_id, conversations_repo.folders_only_in(session, space_id))
 
 
 def _seal_owned(session: Session, owned: list) -> None:
@@ -320,8 +327,6 @@ def _seal_owned(session: Session, owned: list) -> None:
         if isinstance(row, database.Contact):
             names.seal(session, row)
         seal_row(row, every_column=True)
-    if vault.key() is not None:
-        chat_folders.claim(deps.get_config(), space_id, conversations_repo.folders_only_in(session, space_id))
     private_log.hide_rows(session, owned)
     _seal_files(owned, True)
 
@@ -343,6 +348,8 @@ def seal_rows(session: Session, rows: list) -> None:
     """These rows joined a private space, one by one rather than with it (`moving_things`)."""
     if rows:
         _seal_owned(session, _with_contact_log(session, rows))
+    for space_id in {row.workspace_id for row in rows if isinstance(row, database.Conversation)}:
+        _claim_folders(session, space_id)
 
 
 def unseal_rows(session: Session, rows: list) -> None:

@@ -285,7 +285,7 @@ function filterLibraryImagesGallery() {
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
-    ? ofKind.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedFilter.has(i, query))
+    ? ofKind.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedLine.filter.has(i, query))
     : ofKind;
   //: Sorted last, on a copy. A copy because `ofKind` can *be*
   //: `libraryImagesCache` when nothing is filtered, and sorting in place would
@@ -1033,7 +1033,7 @@ filterLibraryImagesGallery.steps = {
     rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
     //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
     if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${pictureName(image)}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
-    rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image), ...filedMenu(image._isAttachment ? "attachment" : "media", image.id, renderLibraryImagesGallery));
+    rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image), ...filedLine.menu(image._isAttachment ? "attachment" : "media", image.id, renderLibraryImagesGallery));
     //: Into a note, not only on to the clipboard (L-general-4614). An upload's own reference: a note's file is its note's.
     if (!image._isAttachment) {
       const markdown = `${image._isImage ? "!" : ""}[${image.original_name}](${image.url})`;
@@ -1252,7 +1252,7 @@ filterLibraryImagesGallery.steps = {
     if (links.length) facts.lastChild.title = `Used ${links.map((use) => use.label).join(", ")}. Open the menu to go there`;
     else if (image.usage_incomplete) facts.lastChild.title = "A locked note could not be checked";
     fields.replaceChildren(t.captionField);
-    const filed = filedWords(image);
+    const filed = filedLine.words(image);
     if (filed) fields.prepend(Object.assign(document.createElement("p"), { className: "muted library-image-filed", textContent: filed }));
     //: Mounted only while somebody corrects a reading; `openRowReadings` carries it across the gallery's poll. Correcting one
     //: is the menu's "Type the text in this picture", which mounts the editable panel through `revealReading`.
@@ -1326,7 +1326,7 @@ filterLibraryImagesGallery.ofKind = () => {
     //: the sort still runs over what is left.
     .filter((i) => libraryMediaKind === "files" || libraryImageOriginsOn.has(pictureName.origin(i)))
     .filter(filterLibraryImagesGallery.marked);
-  return ofKind.filter(filedFilter($("library-media-filed"), libraryImagesCache.filter((i) => Boolean(i._isImage) === (libraryMediaKind !== "files"))));
+  return ofKind.filter(filedLine.filter($("library-media-filed"), libraryImagesCache.filter((i) => Boolean(i._isImage) === (libraryMediaKind !== "files"))));
 };
 
 //: **Rating (0 to 5) and a flag** on a picture or file (L-general-727), kept on its row and shown on its card.

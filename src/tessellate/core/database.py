@@ -46,10 +46,9 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.orm.attributes import flag_modified
 
+from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
-from tessellate.core.filed import SEALED as FILED, Filed
-
 from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total  # noqa: F401  (re-exported)
 from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers and tests read them here)
     Base,
@@ -405,8 +404,7 @@ def _note_private_space_joins(session, flush_context, instances):
         for obj in list(session.new) + list(session.dirty)
         if isinstance(obj, (Entry, Document)) and (not obj.is_private or getattr(obj, "is_board", False))
     ]
-    joined = [(obj, new) for obj, new in joined if _joined_space(obj, new)]
-    if not joined:
+    if not (joined := [(obj, new) for obj, new in joined if _joined_space(obj, new)]):
         return
     with session.no_autoflush:
         private = set(session.scalars(select(Space.id).where(Space.is_private.is_(True))))

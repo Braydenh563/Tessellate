@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.core import deps
+from tessellate.core import chat_folders, deps
 from tessellate.core.database import Attachment, Bookmark, Category, Contact, Conversation, Document, MediaUpload, Recording, Reminder, Space
 from tests._clock import SUITE_NOW
 from tests.test_private_space_files import SECRET, _h, _on_disk, _png, _space, _unlock, signed_in  # noqa: F401
@@ -113,6 +113,24 @@ def test_a_private_space_seals_what_comes_in_and_opens_what_goes_out(signed_in) 
     s = deps.get_db().session()
     assert s.get(Document, doc).is_private is False and s.get(Document, doc).content == SECRET.decode()
     s.close()
+
+
+def test_a_chat_moved_into_a_private_space_takes_its_folder_name_off_the_plain_list(signed_in) -> None:  # noqa: F811
+    client = signed_in
+    space = _space(client)
+    _unlock(client)
+    s = deps.get_db().session()
+    chat = Conversation(title="Talk")
+    s.add(chat)
+    s.commit()
+    client.post("/chat-folders", json={"name": "Surprise party", "chat_ids": [chat.id]})
+    client.post("/chat-folders", json={"name": "Work"})
+    assert "Surprise party" in chat_folders.kept(deps.get_config())
+    assert client.post(f"/spaces/{space}/move", json={"kind": "chat", "ids": [chat.id]}).json()["moved"] == 1
+    s.close()
+    assert chat_folders.kept(deps.get_config()) == ["Work"]
+    inside = client.get("/chat-folders", headers=_h(space)).json()["folders"]
+    assert "Surprise party" in [folder["name"] for folder in inside]
 
 
 def test_deleting_a_space_into_another_keeps_a_merged_category_on_documents_and_files(client, work) -> None:

@@ -268,7 +268,7 @@
     if (!doc?.id) return toast("Save this document first.", "info");
     await lazyScript("/js/filed.js");
     const at = $("doc-dock-menu").getBoundingClientRect();
-    openMenuAtPoint(filedMenu("document", doc.id, () => currentDoc?.id === doc.id && filedOver(doc))[0].items, "Tags, category and space", at.right, at.bottom, $("doc-dock-menu").querySelector("summary"));
+    openMenuAtPoint(filedLine.menu("document", doc.id, () => currentDoc?.id === doc.id && filedOver(doc))[0].items, "Tags, category and space", at.right, at.bottom, $("doc-dock-menu").querySelector("summary"));
   });
 
   SURFACES.on("documents", document, "doc-shown", (event) => {

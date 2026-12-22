@@ -1,6 +1,6 @@
 """Source text: the name is worked out by the page's own script, run here in node, as no browser runs in this suite.
 
-What a picture is called, worked out in one place (`pictureName`, att-chip.js).
+What a picture is called, worked out in one place (`pictureName`, picture-name.js).
 
 The owner, 2026-12-22: the boldest line on a picture's card was the machine's
 file name cut in the middle of its stamp, so it said nothing and two of them
@@ -33,7 +33,7 @@ globalThis.parseServerTime = (iso) => (iso ? new RealDate(/Z|[+-]\\d\\d:\\d\\d$/
 
 
 def _ask(expression: str):
-    script = STAGE + (JS / "att-chip.js").read_text(encoding="utf-8") + f"\nconsole.log(JSON.stringify({expression}));"
+    script = STAGE + "".join((JS / name).read_text(encoding="utf-8") for name in ("att-chip.js", "picture-name.js")) + f"\nconsole.log(JSON.stringify({expression}));"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
     return json.loads(done.stdout.replace("\u202f", " "))
 

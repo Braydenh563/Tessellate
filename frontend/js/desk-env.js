@@ -41,7 +41,7 @@ window.lazyScript = ((deskFileLoads) => (file) => {
 //: window does not have. The capture card (Quick note) is the app's own, fetched
 //: on first use as the app fetches it (`LAZY_MODULES`, lazy-entries.js).
 window.ensureModule = (name) => {
-  const files = { captureCard: ["/css/capture-card-lazy.css", "/js/att-chip.js", "/js/capture-card.js"] }[name];
+  const files = { captureCard: ["/css/capture-card-lazy.css", "/js/att-chip.js", "/js/picture-name.js", "/js/capture-card.js"] }[name];
   return files ? Promise.all(files.map((file) => window.lazyScript(file))).then((done) => done.every(Boolean)) : Promise.resolve(["atlasMotion", "atlasLife", "atlasFaces"].includes(name));
 };
 

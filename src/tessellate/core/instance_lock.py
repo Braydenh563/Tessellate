@@ -44,6 +44,8 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from tessellate.core.netbind import loopback_opener
+
 LOCK_NAME = "instance.lock"
 
 #: How long a lock whose port does not answer yet still counts as a server
@@ -186,20 +188,13 @@ def served_data_dir_id(port: int, host: str = "127.0.0.1", timeout: float = 2.0)
     or None when it does not say (an older build without the route, or a
     reply that is not the expected shape)."""
     try:
-        with _opener().open(f"http://{host}:{port}/instance", timeout=timeout) as response:
+        with loopback_opener().open(f"http://{host}:{port}/instance", timeout=timeout) as response:
             body = json.loads(response.read(4096).decode("utf-8", "replace"))
     except (OSError, ValueError):
         return None
     if isinstance(body, dict) and isinstance(body.get("data_dir_id"), str):
         return body["data_dir_id"]
     return None
-
-
-def _opener():
-    import urllib.request
-
-    # No proxy: a system proxy setting must never be asked about loopback.
-    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 #: What `/health` and `/instance` call the app: the current name first, then
@@ -222,7 +217,7 @@ def served_instance(port: int, host: str = "127.0.0.1", timeout: float = 1.5) ->
     "" when a copy does but names no instance (a build from before the id),
     otherwise the instance id it reports."""
     try:
-        with _opener().open(f"http://{host}:{port}/health", timeout=timeout) as response:
+        with loopback_opener().open(f"http://{host}:{port}/health", timeout=timeout) as response:
             body = json.loads(response.read(4096).decode("utf-8", "replace"))
     except (OSError, ValueError):
         return None
@@ -318,7 +313,7 @@ def request_focus(lock: LockInfo, host: str = "127.0.0.1", timeout: float = 3.0)
         headers={"X-Instance-Token": lock.token},
     )
     try:
-        with _opener().open(request, timeout=timeout) as response:
+        with loopback_opener().open(request, timeout=timeout) as response:
             body = json.loads(response.read(4096).decode("utf-8", "replace"))
     except (OSError, ValueError):
         return False
@@ -337,7 +332,7 @@ def request_shutdown(port: int, token: str, host: str = "127.0.0.1", timeout: fl
         headers={"X-Instance-Token": token},
     )
     try:
-        with _opener().open(request, timeout=timeout) as response:
+        with loopback_opener().open(request, timeout=timeout) as response:
             body = json.loads(response.read(4096).decode("utf-8", "replace"))
     except (OSError, ValueError):
         return False

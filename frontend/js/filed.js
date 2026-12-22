@@ -107,5 +107,8 @@
   }
 
   filedFilter.has = filedHas;
-  Object.assign(window, { filedWords, filedMenu, filedFilter, filedLine });
+  filedLine.words = filedWords;
+  filedLine.menu = filedMenu;
+  filedLine.filter = filedFilter;
+  window.filedLine = filedLine;
 })();

@@ -132,7 +132,7 @@ console.log(JSON.stringify([filedWords({{ tags: ["holiday", "beach"], category: 
 def test_every_kind_has_a_way_to_another_space() -> None:
     for name, kind in (("shell-reminders.js", "reminder"), ("contacts.js", "contact"), ("chat-list.js", "chat")):
         assert f'moveThingsToSpace("{kind}", [' in _read(name), name
-    assert 'filedMenu("bookmark", ' in _read("library-contents.js")
+    assert 'filedLine.menu("bookmark", ' in _read("library-contents.js")
     assert "moveNotesToSpace([entry.id])" in _read("entry-menu.js")
 
 

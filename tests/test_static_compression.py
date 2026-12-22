@@ -184,6 +184,8 @@ PIECE_CAP = 32_000
 #: 2026-12-22, Undo waits for a redraw (`historyTurn`, status.js): 250,515, 65 over. `NOTIFICATION_ICONS` moved from status.js to the lazy notifications.js and `SHORTCUT_LIST_IDS` from settings-wiring.js to shortcut-sheet.js, which alone read them. The cap did not move.
 #: 2026-12-22, one name for a picture (`pictureName`, att-chip.js): 251,178, 728 over. `swapNoteRows` and `renderNoteInline` moved from notes-list.js
 #: to the lazy notes-list-late.js, and the sketch test to library.js, the one file that asks it. The cap did not move.
+#: 2026-12-22, one tag set for every kind and the Library pages: 251,967, 1,517 over. `pictureName` went to its own file
+#: (picture-name.js), which its bundles load: 249,768.
 TOTAL_CAP = 250_450
 
 

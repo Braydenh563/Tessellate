@@ -618,3 +618,16 @@ def _any_address() -> bool:
 
 lantrust.online_probe = _any_address
 lantrust.addresses_probe = lambda: lan_addresses(include_v6=True)
+
+
+def loopback_opener():  # noqa: ANN201  (urllib's OpenerDirector, imported only when something is asked)
+    """Opens an address on this computer: `http` alone, with no proxy (a system proxy must never be asked about
+    loopback, nor see the text). Made of its parts because `build_opener` always adds an https handler, which reads every
+    certificate the system trusts for a request that uses none, and on a thread that crashed the process when another
+    thread set an environment variable at the same moment (a test run, 2026-12-22)."""
+    import urllib.request
+
+    opener = urllib.request.OpenerDirector()
+    for name in ("HTTPHandler", "HTTPDefaultErrorHandler", "HTTPErrorProcessor", "UnknownHandler"):
+        opener.add_handler(getattr(urllib.request, name)())
+    return opener

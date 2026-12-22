@@ -553,12 +553,11 @@ def _port_holder(port: int) -> str:
     except OSError:
         pass
     import json
-    import urllib.request
 
-    # No proxy: a system proxy setting must never be asked about loopback.
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    from tessellate.core.netbind import loopback_opener
+
     try:
-        with opener.open(f"http://{HOST}:{port}/health", timeout=2) as response:
+        with loopback_opener().open(f"http://{HOST}:{port}/health", timeout=2) as response:
             body = json.loads(response.read(4096).decode("utf-8", "replace"))
     except (OSError, ValueError):
         try:

@@ -194,7 +194,7 @@
     else if (rec.source_id) facts.push("trimmed");
     if (rec.recovered) facts.push("recovered");
     if (rec.note?.private) facts.push("in a private note");
-    if (filedWords(rec)) facts.push(filedWords(rec));
+    if (filedLine.words(rec)) facts.push(filedLine.words(rec));
     into.textContent = facts.join(" · ");
     if (!rec.note?.id || rec.note.private) return;
     const open = document.createElement("button");
