@@ -1355,18 +1355,20 @@ function wbCanvasOpenClass(view) {
   if (!document.body.classList.toggle("wb-canvas-open", Boolean(view) && !view.classList.contains("hidden"))) SURFACES.idleArm();
 }
 
-function wbShowCanvasView() {
+function wbShowCanvasView(opening = false) {
   surfaceBuild("board");
-  $("wb-boards-landing")?.classList.add("hidden");
+  const landing = $("wb-boards-landing");
   const view = $("wb-canvas-view");
-  //: Whiteboards and mind maps both draw here. Fade in once the board has
-  //: had its first frames, as the graph does, so the shapes are not seen
-  //: arriving mid-layout (owner, 2026-10-12).
-  view?.classList.add("wb-entering");
+  //: Whiteboards and mind maps both draw here, and arrive as any page does (`pageArrives`): shown once the board has had
+  //: its first frames, so the shapes are not seen arriving mid-layout (owner, 2026-10-12). `opening`: the caller waits for the board it opens,
+  //: and the canvas's own first read (the scratch board, then the picker's list) is not waited for.
+  const arrival = view && (pageArrives.over(view) || pageArrives(view, landing?.classList.contains("hidden") ? null : landing));
+  landing?.classList.add("hidden");
   view?.classList.remove("hidden");
   wbCanvasOpenClass(view);
-  setTimeout(initWhiteboard, 50);
-  setTimeout(() => view?.classList.remove("wb-entering"), 250);
+  const begun = new Promise((done) => setTimeout(() => done(initWhiteboard()), 50));
+  arrival?.ready(opening ? null : begun, view);
+  return arrival;
 }
 
 function wbShowBoardsLanding() {
@@ -1452,14 +1454,21 @@ async function openWhiteboardBoard(boardId, opts = null) {
   //: `stay`: the caller has put `#library-view-whiteboard` where the board is wanted (a document's board panel, documents-board.js).
   if (!opts?.stay) {
     openWhiteboardBoard.at = performance.now(); // read by boards-gallery.js `show`: its landing must not hide this board
+    //: Another board than the last one open has not been seen: it arrives, with its page when that is not on screen.
+    if ((boardId ?? null) !== (window.currentBoardId ?? null)) {
+      delete $("wb-canvas-view")?.dataset.arrived;
+      if ($("tab-library").classList.contains("hidden")) delete $("tab-library").dataset.arrived;
+    }
     switchTab("library");
     //: Not pressed when it is already the chosen sub-tab: that press draws the boards list on a promise, which landed after
     //: `wbShowCanvasView` below and hid the board just opened (a second open from a board, seen in wbtrash660.js).
     const sub = document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]');
     if (!sub?.classList.contains("active")) sub?.click();
   }
-  wbShowCanvasView();
-  await fetchWhiteboardState.opening(boardId ?? null, opts?.board, async () => {
+  const arrival = wbShowCanvasView(true);
+  const listed = {};
+  let drawn = false;
+  const opening = fetchWhiteboardState.opening(boardId ?? null, opts?.board, async () => {
     const nudgeSaved = wbCancelBoardTimers();
     wbLinkParseCache.clear(); // the next board's sketches are other ids
     //: **What the last board's renders left behind is dropped here** (audit 1028 B39).
@@ -1476,8 +1485,12 @@ async function openWhiteboardBoard(boardId, opts = null) {
     //: Asked now, before the settle, and answered during it (`fetchWhiteboardState`).
     //: Not for the board already open: its unsaved nudge is written first.
     const id = boardId ?? null;
-    const state = id === (window.currentBoardId ?? null) ? null : apiJson(id ? `/whiteboard/?board_id=${id}` : "/whiteboard/");
-    state?.catch(() => {});
+    //: The board and its tree together, and the board with the press when an address named it (`tabFirstRead`): one after
+    //: another they were three round trips before anything was drawn.
+    const asked = id !== (window.currentBoardId ?? null);
+    const state = asked ? tabFirstRead.take(`board:${id}`, () => apiJson(id ? `/whiteboard/?board_id=${id}` : "/whiteboard/")) : null;
+    const tree = asked && id ? apiJson(`/whiteboard/boards/${id}/tree`, { silent: true }) : null;
+    for (const read of [state, tree]) read?.catch(() => {});
     await new Promise((resolve) => setTimeout(resolve, 60));
     await nudgeSaved;
     window.currentBoardId = boardId ?? null;
@@ -1487,8 +1500,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
     // never empties, so without this a stray one followed you from board to
     // board and read as "a permanent selection box on my mindmap".
     wbClearSelectionOverlays();
-    const listed = {};
-    await fetchWhiteboardState({ state, stateFor: id, list: listed });
+    await fetchWhiteboardState({ state, tree, stateFor: id, list: listed });
     //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
     if (id && window.currentBoardId == null) return;
     await wbMigrateBackground();
@@ -1507,6 +1519,13 @@ async function openWhiteboardBoard(boardId, opts = null) {
     await renderWhiteboard.parts.phases.open();
     if (wbIsMap()) await wbMapTidyFresh({ onlyStacked: true });
     wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
+    drawn = true;
+  });
+  arrival?.wait(opening);
+  await opening;
+  //: After the board is on screen: the picker's list is a round trip nothing on the canvas reads, and the board stood
+  //: hidden under its opening line until it was back.
+  if (drawn) {
     await listed.wait;
     //: **A board is a place, so opening one is a navigation.** Asked as part of
     //: "is everythign wired to the nav history and universal undo/redo": it was
@@ -1521,7 +1540,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
       const boardTitle = boardId ? mapBoardById(boardId)?.title : "";
       recordTabVisit("library", boardId ? `board:${boardId}` : "library-view-whiteboard", boardTitle || "");
     }
-  });
+  }
 }
 
 //: Where "concept maps are unlearnable" is actually answered.

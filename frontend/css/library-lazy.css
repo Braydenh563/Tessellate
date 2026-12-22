@@ -2518,11 +2518,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    across a disclosure body reads as a second panel. */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 
-/* from 02-chat-graph.css (L-ui-modernisation-51) */
-#wb-canvas-view.wb-entering:where(:not(#nm-buddy .nmb-emote > *, :is(.space-menu, .notif-panel, #status-clock-detail, .nav-history-menu, .chat-model-panel, .global-find-bar, .note-picker-panel, .chat-skills-panel, .chat-dock-more-panel, .graph-popup).hidden)) {
-  opacity: 0;
-}
-
 /* from 05-sidebars-themes.css (L-ui-modernisation-51) */
 /* The sidebars' grip as a flex item between the text and the column rather
    than absolutely placed inside a box that scrolls, where it would scroll away

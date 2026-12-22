@@ -12,6 +12,110 @@ function loadingLine(label, tag = "p") {
   return el;
 }
 
+//: **A page arrives as one piece** (docs/DESIGN.md; the owner, 2026-12-22: "it like shows panel at a time starting with
+//: the top. it needs to be smoother and more professional and handled for every page load"). The one rule, for a tab, a
+//: section inside one, the dashboard behind the lock screen and a dialog; no page has its own:
+//:   - a page already drawn is shown at once and refreshes in place (null is returned: there is nothing to hold);
+//:   - a first visit is laid out in its own box, unseen, while the page being left stays on screen, for up to
+//:     PAGE_HOLD_MS; drawn by then, it is shown whole in one fade, and nobody saw it load;
+//:   - not drawn by then, its outline takes its place (`tabPlaceholder`) and the whole page replaces that, once;
+//:   - past PAGE_LATE_MS what is drawn is shown, and a panel still waiting keeps its place with its own skeleton and
+//:     fades in alone (`clearSkeletons`).
+//: Drawn means the promises given to `wait` are done and no list inside is still holding skeletons: `showSkeletons` and
+//: `clearSkeletons` report to it, so a loader that uses them needs nothing more.
+const PAGE_HOLD_MS = 300;
+const PAGE_LATE_MS = 1500;
+pageArrives.live = new Set();
+//: Work for later (a warm of the next page's code) starts when no page is on its way: beside one, it is what makes it late.
+pageArrives.waiting = [];
+pageArrives.after = (run) => (pageArrives.live.size ? pageArrives.waiting.push(run) : (window.requestIdleCallback || setTimeout)(run));
+pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains(el)) return a; };
+function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {
+  const around = pageArrives.over(to);
+  if (around) return around.keep(), around; //: a section of a page that is itself arriving comes with it
+  if (from === to || (!from && !shown && !to.closest(".hidden"))) return null; //: on screen already
+  const began = performance.now(), again = !!to.dataset.arrived;
+  const inside = []; //: what a section of this page is still waiting for: the page waits for it instead
+  for (const other of pageArrives.live) {
+    if (to.contains(other.to)) inside.push(...other.works);
+    if (!to.contains(other.to) && other.to !== from && !(from && other.from === from) && !other.shown) continue;
+    //: Another page was asked for meanwhile: it takes over what still covers the window (the curtain, or the page before).
+    if (other.shown && !again) [hold, shown, other.shown] = [Math.max(0, other.until - began), other.shown, null];
+    if (other.held && other.from) [from, other.from] = [other.from, null];
+    other.end(other.to === from && !again);
+  }
+  if (again) return null;
+  const parts = new Set([to]);
+  const a = { to, from, held: true, shown, until: began + hold, owed: 1, lists: new Set(), works: [] };
+  pageArrives.live.add(a);
+  if (a.from && !a.from.classList.contains("page-staying")) {
+    //: A section is held where it stands, and cut to what its page was showing of it.
+    const box = a.from.getBoundingClientRect(), page = a.from.closest(".tab-page")?.getBoundingClientRect() || box;
+    for (const side of ["top", "left", "width", "height"]) a.from.style.setProperty(`--stay-${side}`, `${box[side]}px`);
+    a.from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
+    a.from.classList.add("page-staying");
+  }
+  //: The caller hides it after this, in the same task; it goes when the new page comes (`leave`).
+  a.keep = () => queueMicrotask(() => a.held && a.from?.classList.remove("hidden"));
+  a.keep();
+  to.classList.add("page-arriving");
+  const leave = () => {
+    if (!a.held) return;
+    a.held = false;
+    a.from?.classList.replace("page-staying", "hidden");
+    to.classList.remove("page-arriving");
+    a.shown?.();
+    a.shown = null;
+  };
+  a.end = (outlined = false) => {
+    for (const timer of timers) clearTimeout(timer);
+    pageArrives.live.delete(a);
+    leave();
+    if (!pageArrives.live.size) pageArrives.waiting.splice(0).forEach(pageArrives.after);
+    if (!outlined) window.tabPlaceholder?.(to, false);
+  };
+  //: The outline is up from here, so the page is no longer a surprise: it is one more change, never a run of them.
+  const outline = async () => {
+    await lazyScript("/js/page-outline.js");
+    if (!a.held || !pageArrives.live.has(a)) return;
+    window.tabPlaceholder?.(to, true);
+    leave();
+  };
+  const whole = () => {
+    if (!pageArrives.live.has(a)) return;
+    const held = a.held;
+    a.end();
+    for (const part of parts) part.dataset.arrived = "1";
+    if (!held || !a.from) return;
+    to.classList.add("page-in");
+    setTimeout(() => to.classList.remove("page-in"), 400);
+  };
+  const timers = [setTimeout(outline, hold), setTimeout(whole, Math.max(hold, 0) + PAGE_LATE_MS - PAGE_HOLD_MS)];
+  const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton"));
+  //: Looked at a frame on and again after it: a loader that goes from one list to the next is still loading.
+  a.look = () => {
+    if (a.owed || !pageArrives.live.has(a)) return;
+    if (drawn()) afterFrames(() => setTimeout(() => (drawn() ? whole() : a.look())), 1);
+    else timers.push(setTimeout(a.look, 50)); //: a list that filled itself without `clearSkeletons`
+  };
+  a.wait = (work) => {
+    a.owed += 1;
+    a.works.push(work);
+    Promise.resolve(work).catch(() => {}).finally(() => { a.owed -= 1; a.look(); });
+  };
+  //: The loader has started everything it is going to: until this, nothing owed only means nothing asked for yet.
+  a.ready = (work, el = to) => {
+    parts.add(el);
+    a.wait(work);
+    if (el === to && !a.asked) a.owed -= a.asked = 1;
+  };
+  inside.forEach(a.wait);
+  return a;
+}
+
+//: A sub-tab's section, beside the sections that share its place; none while its page is not the one on screen.
+pageArrives.part = (to, ids) => (!to || to.closest(".tab-page.hidden") ? null : pageArrives(to, ids.map((id) => document.getElementById(id)).find((el) => el && !el.classList.contains("hidden"))));
+
 //: **The arriving page takes focus after the frame** (L-general-1107, 1111: `focus()` settles style and layout, and inside
 //: `switchTab` that was the whole arriving page, 49 + 22ms at 4x on a Notes jump from Tasks): checked then, since a field
 //: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
@@ -21,6 +125,19 @@ function focusArrivingPage(name) {
     document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
   }), 1);
 }
+
+//: **A tab's data is asked for with the press** on its first visit, beside the code that draws it and not after it:
+//: the loader takes the answer once (`take`). The Library's is `apiJson`'s own short cache.
+function tabFirstRead(name) {
+  const read = name === "graph" ? fetchDashGraph(true) : name === "documents" ? apiPagedList("/documents", DOCUMENTS_PAGE_SIZE) : name === "library" ? apiJson("/library", { cacheMs: 60_000 }) : name.startsWith("board:") && apiJson(`/whiteboard/?board_id=${name.slice(6)}`);
+  if (read) read.catch(() => {});
+  tabFirstRead[name] = read;
+}
+tabFirstRead.take = (name, ask) => {
+  const read = tabFirstRead[name];
+  tabFirstRead[name] = null;
+  return read || ask?.();
+};
 
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
@@ -48,6 +165,7 @@ async function switchTab(name) {
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
   window.uiSettlingUntil = performance.now() + 400;
+  const arrival = pageArrives($(`tab-${name}`), from && from !== name ? $(`tab-${from}`) : null);
   revealTab(name);
   //: A tab with its own accent (Settings, Appearance) recolours as it opens, and the one it leaves goes back (L-ui-modernisation-508).
   if (prefs.has("accent-tabs")) applyEffectiveAccent();
@@ -107,14 +225,11 @@ async function switchTab(name) {
   //: keyboard, rather than one guard per listener; it is set only on the
   //: first visit, so a later switch to a tab that holds focus does not blur it.
   const lazyPage = lazy && !lazyTabsReady.has(lazy) ? $(`tab-${name}`) : null;
-  if (lazyPage) {
-    lazyPage.inert = true;
-    tabPlaceholder(lazyPage, true);
-  }
+  if (lazyPage) (lazyPage.inert = true, tabFirstRead(name));
   try {
     if (lazy) await ensureModule(lazy);
   } catch (error) {
-    if (lazyPage) tabPlaceholder(lazyPage, false);
+    arrival?.end();
     throw error;
   } finally {
     if (lazyPage) lazyPage.inert = false;
@@ -126,8 +241,8 @@ async function switchTab(name) {
     //: starter chips cost 60 to 120 ms of layout at 390 and were drawn
     //: before the frame that showed the box you came to type in.
     //: The focus too (INBOX 1534: in the press it forced 100 to 140ms of style at 4x).
-    requestAnimationFrame(() => setTimeout(() => {
-      if (prefs.get("activeTab", null) !== "chat") return;
+    drawing = new Promise((drawn) => requestAnimationFrame(() => setTimeout(() => {
+      if (prefs.get("activeTab", null) !== "chat") return drawn();
       //: **The composer takes the caret, but not the focus ring, on arrival.**
       //: Reported as "chat panel shadow". Measured on a freshly loaded Chat tab
       //: (`scratchpad/ui-sweeps/chatshadow.js`): `.chat-dock` computed
@@ -152,37 +267,14 @@ async function switchTab(name) {
       // since the last time this tab was visible.
       refitComposer();
       renderChatEmptyState(); // welcome placeholder when the thread is empty
-      loadChatSuggestions();
-    }));
+      drawn(loadChatSuggestions());
+    })));
   }
   //: A return to the tab refreshes what is drawn in place (INBOX 602).
-  if (name === "dashboard") whenScriptsLoaded().then(() => renderDashboard({ refresh: true }));
-  if (name === "graph") {
-    // A fresh visit to the tab frames the whole map; the filter/slider
-    // changes that call renderGraph() again while already on this tab
-    // leave whatever the user last panned or zoomed to alone (graph.js).
-    graphAutoFitDone = false;
-    const layout = graphLayout();
-    const layoutSelect = $("graph-layout");
-    if (layoutSelect) layoutSelect.value = layout;
-    
-    // Same for what the colours mean (and, INBOX 430, what the sizes mean): a
-    // saved setting the control does not show is a control that lies about the
-    // map beside it.
-    for (const id of ["graph-colour", "graph-size"]) {
-      const saved = prefs.get(id, null);
-      const select = $(id);
-      if (saved && select && [...select.options].some((o) => o.value === saved)) select.value = saved;
-    }
-    // Match the saved layout on arrival, not only on change, otherwise a
-    // notebook left on Tree comes back with two live-looking dead sliders.
-    setGraphPhysicsEnabled(graphLayout());
-    setGraphOptionsOpen(prefs.get("graph-options-open", null) === "1");
-    setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
-    renderGraph.visit = true; // a return to the tab keeps a settled map (L-general-505)
-    drawing = renderGraph();
-  }
-  if (name === "timeline") openTimelineTab();
+  if (name === "dashboard") drawing = whenScriptsLoaded().then(() => renderDashboard({ refresh: true })).then(() => window.dashShown);
+  if (name === "graph") drawing = switchTab.graph();
+  if (name === "timeline") drawing = openTimelineTab();
+  if (name === "notes") drawing = renderNotesRail.arrive();
   if (name === "documents") {
     drawing = loadDocuments();
     renderDocStorage();
@@ -190,11 +282,9 @@ async function switchTab(name) {
   if (name === "library") drawing = loadLibrary();
   if (name === "reminders") {
     refreshReminderDefaults();
-    loadReminders();
+    drawing = loadReminders();
   }
-  //: The first visit's placeholder gives way once the tab has drawn, or
-  //: after 800ms whatever it is doing (`tabPlaceholder`).
-  if (lazyPage) Promise.race([drawing, new Promise((r) => setTimeout(r, 800))]).finally(() => tabPlaceholder(lazyPage, false));
+  arrival?.ready(drawing);
 }
 //: The address names what the tab shows, not only the tab (L-whiteboard-112): a board left open on the Library
 //: came back as '#/library', so a reload dropped to the All list.
@@ -203,66 +293,7 @@ switchTab.sectionOnScreen = (name) => {
   return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
 };
 
-//: **A heavy tab's first visit shows its shape, not its raw insides**
-//: (INBOX 580, the owner: "features like the graph etc need to be more
-//: smooth in transitions and cheap to hide the ugly loading glitches").
-//: Graph, Library and Documents fetch their own code the first time
-//: (`TAB_MODULES`), and until it and their first draw are in, the page was
-//: its bare markup: measured (`scratchpad/ui-sweeps/smooth1005-tabs.js`,
-//: 1440) four frames with nothing of the page under any of nine points,
-//: 488 to 550ms before it was whole. Now the page's own controls wait
-//: hidden under one skeleton the size of the page, which fades as they
-//: fade in (`.tab-loading`, `.tab-revealing`, 07-whiteboard-misc.css).
-//:
-//: **The page's shape, and its name when it is slow** (INBOX 598, the owner:
-//: "the loading screen on features like the graph tab and library is a blank
-//: screen with a horizontal line in the middle ... might have people thinking
-//: it is broken"). The one skeleton was a page-sized box whose title bar and
-//: sheen were the only marks on it, held 2.4 to 3.3s on a cold bundle at 4x
-//: CPU (`scratchpad/ui-sweeps/loading598.js`). Now each lazy surface draws its
-//: own outline from `TAB_SKELETONS` (a dock, then the graph's canvas and its
-//: dots, the library's chips and tiles, the documents list and the open
-//: page), all `.skeleton` pieces, and past `TAB_SKELETON_NAME_MS` a ring and
-//: the surface's name ("Opening the graph…") say it is on its way.
-//: Inline styles through the CSSOM (the CSP allows those) because the boot
-//: stylesheets are at their cap; every length is a token.
-const TAB_SKELETON_NAME_MS = 400;
-const TAB_SKELETONS = {
-  graph: { name: "the graph", rows: "auto 1fr", build: (add) => {
-    const canvas = add({ position: "relative" }, false);
-    //: A scatter of nodes where the map will be: fixed spots, so the shape
-    //: does not jump between visits, sized like the graph's own dots.
-    for (const [x, y, r] of [[22, 30, 1.1], [41, 52, 1.6], [58, 34, 0.9], [67, 61, 1.3], [35, 72, 0.8], [76, 24, 1], [50, 44, 0.7], [84, 58, 0.9]]) {
-      canvas.appendChild(tabSkeletonBar({ position: "absolute", left: `${x}%`, top: `${y}%`, width: `${r}rem`, height: `${r}rem`, borderRadius: "50%" }));
-    }
-  } },
-  library: { name: "the library", rows: "auto auto 1fr", build: (add) => {
-    //: The filter chips, then the tiles.
-    const chips = add({ display: "flex", gap: "var(--space-2)", background: "none", border: "0", animation: "none", overflow: "hidden" }, false);
-    for (let i = 0; i < 6; i++) chips.appendChild(tabSkeletonBar({ flex: "0 0 auto", width: "5.5rem", height: "1.9rem", borderRadius: "var(--radius-pill)" }));
-    const tiles = add({ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gridAutoRows: "9rem", gap: "var(--space-4)", alignContent: "start", background: "none", border: "0", animation: "none" }, false);
-    for (let i = 0; i < 12; i++) tiles.appendChild(tabSkeletonPiece({}));
-  } },
-  documents: { name: "documents", rows: "auto 1fr", build: (add) => {
-    //: The documents list beside the open page; a phone has the list alone.
-    const phone = matchMedia("(max-width: 599.98px)").matches;
-    const area = add({ display: "grid", gridTemplateColumns: phone ? "1fr" : "min(18rem, 32%) 1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
-    const list = document.createElement("div");
-    for (let i = 0; i < 7; i++) list.appendChild(tabSkeletonPiece({ height: "3.2rem", marginBottom: "var(--space-2)" }));
-    area.appendChild(list);
-    if (!phone) area.appendChild(tabSkeletonPiece({}));
-  } },
-  reminders: { name: "reminders", rows: "auto 1fr", build: (add) => {
-    //: The add form's rail and the rows beside it; below 1100 the rows alone.
-    const rail = matchMedia("(min-width: 1100px)").matches;
-    const area = add({ display: "grid", gridTemplateColumns: rail ? "22rem 1fr" : "1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
-    if (rail) area.appendChild(tabSkeletonPiece({ height: "14rem" }));
-    const list = document.createElement("div");
-    for (let i = 0; i < 6; i++) list.appendChild(tabSkeletonPiece({ height: "3.4rem", marginBottom: "var(--space-2)" }));
-    area.appendChild(list);
-  } },
-};
-
+//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
 function tabSkeletonPiece(style, bars = true) {
   const el = document.createElement("div");
   el.className = "skeleton";
@@ -272,78 +303,6 @@ function tabSkeletonPiece(style, bars = true) {
   //: and wrong on a canvas, a dock or a wrapper: there they are the "line".
   if (!bars) el.style.setProperty("--sk-bar", "transparent");
   return el;
-}
-
-//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
-//: a piece whose own bars are off.
-function tabSkeletonBar(style) {
-  const ink = "color-mix(in srgb, var(--ink) 10%, transparent)";
-  const el = document.createElement("div");
-  el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { background: ink, borderRadius: "var(--radius-sm)" }, style);
-  return el;
-}
-
-//: The dock every one of these pages opens with: its name, then its actions.
-//: A phone's dock is narrow, and its middle is where the named state goes,
-//: so it keeps one action and no name bar.
-function tabSkeletonDock() {
-  const phone = matchMedia("(max-width: 599.98px)").matches;
-  const dock = tabSkeletonPiece({ display: "flex", alignItems: "center", gap: "var(--space-3)", height: "calc(var(--target-min) + var(--space-4))", paddingInline: "var(--space-4)" }, false);
-  if (!phone) dock.appendChild(tabSkeletonBar({ width: "min(9rem, 30%)", height: "0.8rem" }));
-  dock.appendChild(tabSkeletonBar({ flex: "1", background: "none" }));
-  for (let i = 0; i < (phone ? 1 : 3); i++) dock.appendChild(tabSkeletonBar({ width: "2rem", height: "2rem", borderRadius: "var(--radius-md)" }));
-  return dock;
-}
-
-function tabPlaceholder(page, on) {
-  let ph = page.querySelector(":scope > .tab-placeholder");
-  if (on) {
-    if (ph) return;
-    const spec = TAB_SKELETONS[page.id.replace(/^tab-/, "")];
-    ph = document.createElement("div");
-    ph.className = "tab-placeholder";
-    //: **This was the "horizontal line in the middle".** The page is a flex
-    //: column that centres its children, and an absolutely placed child of a
-    //: flex box takes `align-self` from it: with both insets set it was not
-    //: stretched between them but shrunk to its content (49px, the old box's
-    //: two bars) and centred, 439px down a 799px page and wider than it
-    //: (measured, 1440). Stretched both ways, and `width` back to auto from
-    //: the page children's full width, it is the page's own box.
-    ph.style.alignSelf = "stretch";
-    ph.style.justifySelf = "stretch";
-    ph.style.width = "auto";
-    if (!spec) {
-      ph.classList.add("skeleton");
-      ph.setAttribute("aria-hidden", "true");
-    } else {
-      Object.assign(ph.style, { display: "grid", gridTemplateRows: spec.rows, gap: "var(--space-4)" });
-      ph.appendChild(tabSkeletonDock());
-      spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
-      //: The loading family's line (`loadingLine`, DESIGN.md "Loading, one family"), on a pill so the words
-      //: read over the outline, and its fade held to TAB_SKELETON_NAME_MS: the outline first, then the name.
-      const status = loadingLine(`Opening ${spec.name}…`);
-      status.classList.add("tab-ph-status");
-      //: Centred in the last row, the list's own area (L-ui-modernisation-1368): it sat in the dock row, a
-      //: bar under the top bar (`inset-inline` on a grid child shrank it to 545px at the left, 1440).
-      Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", minBlockSize: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", animationDelay: `${TAB_SKELETON_NAME_MS}ms` });
-      ph.appendChild(status);
-    }
-    //: Named, so the page's class changes restyle these and not the whole pane (07-whiteboard-misc.css, `.tab-part`).
-    for (const part of page.children) part.classList.add("tab-part");
-    page.prepend(ph);
-    page.classList.add("tab-loading");
-    page.setAttribute("aria-busy", "true");
-    return;
-  }
-  if (!ph) return;
-  page.removeAttribute("aria-busy");
-  page.classList.replace("tab-loading", "tab-revealing");
-  ph.classList.add("tab-placeholder-leaving");
-  setTimeout(() => {
-    ph.remove();
-    page.classList.remove("tab-revealing");
-  }, 260);
 }
 
 // --- Timeline: moved to timeline.js --------------------------------------------
@@ -459,30 +418,6 @@ function activeNotesSection() {
   return NOTES_SECTIONS.includes(saved) ? saved : "browse";
 }
 
-//: After a reload the Ask box is empty: the answer this tab last asked comes back from
-//: Ask history, sources and all (L-chat-554). Nothing is asked again. Called with the
-//: question when an answer lands (ask-compose.js), and without one when Ask is shown.
-async function askReloadAnswer(asked) {
-  try {
-    if (asked) return sessionStorage.setItem("ask-open-question", JSON.stringify({ q: asked, at: Date.now() }));
-  } catch {
-    return;
-  }
-  let kept = null;
-  try { kept = JSON.parse(sessionStorage.getItem("ask-open-question") || "null"); } catch {}
-  const question = kept?.q;
-  //: Nor over a question typed or failed since (the box says it).
-  const busy = () => $("ai-answer")?.textContent.trim() || $("question")?.value?.trim();
-  if (!question || busy()) return;
-  const body = await apiJson(`/ask-history?${new URLSearchParams({ q: question, limit: "5" })}`, { silent: true }).catch(() => null);
-  //: Only a turn written for this ask: an answer that was never saved (a quiz reply, a private turn) must not
-  //: bring back an older turn that asked the same words, which read "asked 13h ago" under a fresh answer
-  //: (L-chat-694). A minute of slack for the clocks of the page and the server.
-  const since = (kept.at || 0) - 60000;
-  const turn = body?.turns?.find((row) => row.question === question && (parseServerTime(row.created_at)?.getTime() || 0) >= since);
-  if (turn && !busy() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
-}
-
 //: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the
 //: press's style inside the click (2 to 7ms of every press at 4x). Two frames on, at the companion's clean point: by then a pointer press has handed the focus to the page
 //: (`focusTabPage`, queued first), and a write on a button without focus settles nothing. Read when it runs,
@@ -497,15 +432,29 @@ revealTab.tabStop = (button) => {
 
 //: The sub-tabs whose code loads when they are first shown: each hears its own event, every time.
 function showLazyNotesSection(name) {
+  let drawn = null;
+  //: Questions (row 7) re-reads its list each time it is shown.
+  if (name === "questions") {
+    initQuestionsView();
+    drawn = loadQuestions();
+  }
   //: Each re-reads every time: the agent may have ticked a goal in Chat, a box ticked in a note shows in
   //: Tasks (L-general-992), and a note written since may have settled a promise.
   if (["goals", "tasks", "promises"].includes(name)) {
-    ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)));
+    const show = new Event(`${name}:show`); //: its listener answers with the read it began, as `drawn`
+    drawn = ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(show) && show.drawn);
   }
   //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight.
   const tab = document.querySelector(`#notes-subtabs [data-section="${name}"]`);
   if (tab) afterFrames(() => { tab.parentNode.scrollLeft = tab.offsetLeft - 40; });
+  return drawn;
 }
+
+showLazyNotesSection.arrives = (section, drawing) => {
+  const arrival = drawing && pageArrives.part(section, NOTES_SECTIONS);
+  arrival?.ready(drawing, section);
+  return arrival;
+};
 
 function showNotesSection(name, { focus = false } = {}) {
   const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
@@ -538,12 +487,7 @@ function showNotesSection(name, { focus = false } = {}) {
     //: The split button's sheet is the Library's: without it Save and its caret stood apart until a box was clicked.
     ensureModule("library");
   } else if (name === "ask") askReloadAnswer();
-  //: Questions (row 7) re-reads its list each time it is shown.
-  if (name === "questions") {
-    initQuestionsView();
-    loadQuestions();
-  }
-  showLazyNotesSection(name);
+  const drawing = showLazyNotesSection(name);
   //: A sub-tab move is a history step, **only when Notes is the tab on screen** (INBOX 311): boot sets a
   //: hidden tab's default section twice (`initNotesSubtabs`, the first `loadEntries`), and recording those
   //: left `["notes:browse", "dashboard", "notes:browse"]` while the Dashboard was drawn, so Back went nowhere real.
@@ -562,6 +506,8 @@ function showNotesSection(name, { focus = false } = {}) {
   const arriving = $(wanted);
   const wasHidden = !!arriving && arriving.classList.contains("hidden");
   const pageShown = !$("tab-notes")?.classList.contains("hidden") && !$("tab-notes")?.classList.contains("tab-loading");
+  //: A section that reads its list arrives as a page does (`pageArrives`), the first time.
+  const fades = wasHidden && pageShown && !showLazyNotesSection.arrives(arriving, drawing);
   //: **The fade restarts without a read** (L-general-440, keydown on #notes-subtabs: the
   //: restart by a width read forced the panel's style and layout, 39 + 20 ms at 4x, then styled
   //: it again for the class). A panel loses the class as it is hidden, and an animation starts
@@ -574,7 +520,7 @@ function showNotesSection(name, { focus = false } = {}) {
     if (id !== wanted) card.classList.remove("section-arriving");
   }
   toastLift();
-  if (wasHidden && pageShown) {
+  if (fades) {
     //: Hidden until now, so no fade of its runs: the class starts one with no layout read to restart it
     //: (L-general-435: a width read and an animations query laid the list out twice, 57 to 106 ms forced per press).
     const settle = () => arriving.classList.remove("section-arriving");

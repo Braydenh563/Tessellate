@@ -14,5 +14,5 @@ WB = frontend_text("whiteboard.js")
 def test_every_board_fetch_sets_the_rail_for_its_kind():
     start = WB.index("async function fetchWhiteboardState")
     body = WB[start:WB.index("\n}\n", start)]
-    assert body.index("await wbRefreshMapState();") < body.index("wbSyncSidebarKind();")
+    assert body.index("await wbRefreshMapState(undefined, tree);") < body.index("wbSyncSidebarKind();")
     assert WB.count("wbSyncSidebarKind();") == 1

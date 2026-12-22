@@ -619,6 +619,8 @@ async function renderTimeline() {
   //: than before it, because neither needs the other's answer.
   const feed = $("timeline-feed");
   if (!quiet && !feed.closest(".hidden")) showSkeletons(feed, 5);
+  //: The recall row moves the rows under it, so on the page's arrival it comes with them (1.5 s later it was a second one).
+  pageArrives.over(feed)?.wait(renderTimelineRecall());
   const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
   //: A newer render started while this one waited (a range chosen after the
   //: tab's own render, L483): its answer is the one painted, this one is not.
@@ -2016,5 +2018,5 @@ function openTimelineTab() {
   const key = timelineRenders.key();
   if (shown && shown.key === key && Date.now() - shown.at < 60_000 && timelineRows.length) return;
   timelineRenders.shown = { key, at: Date.now() };
-  renderTimeline();
+  return renderTimeline();
 }

@@ -662,7 +662,7 @@
     // Before the list: the file-type table decides how the editor behaves and openDocument below reads it. Awaited,
     // so the picker is never briefly empty on the first visit to this tab.
     //: The list is asked for first and awaited after the table: two round trips that were in a row are side by side (L-documents-47, cold open).
-    const listing = apiPagedList("/documents", DOCUMENTS_PAGE_SIZE).catch(() => null);
+    const listing = (tabFirstRead.take("documents") || apiPagedList("/documents", DOCUMENTS_PAGE_SIZE)).catch(() => null);
     await loadDocFileTypes();
     //: Paged, and read to the end: `GET /documents` hands back a page now
     //: (INBOX 117), and this list is not only the sidebar's eight rows. A

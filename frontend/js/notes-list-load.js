@@ -36,22 +36,13 @@ function clearSkeletons(container) {
     if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
     else setTimeout(skeletonRemember, 80, container);
   }
-  //: **What replaces them settles in** (the motion pass, 2026-10-05): the
-  //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
-  //: instead of popping in where the skeletons were. Only on this first
-  //: swap: the class is gone before any later redraw.
+  const arrival = pageArrives.over(container);
+  if (arrival) return void arrival.look(); //: still unseen: it comes with its page
+  //: **A late panel fades in alone, as one piece** (docs/DESIGN.md, "A page arrives as one piece"): no row after row.
+  //: Only on this first swap: the class is gone before any later redraw.
   if (held.length) {
     container.classList.add("ui-settle");
-    //: The stagger is an inline delay on the first rows, not `:nth-child` rules: those flagged the list positional
-    //: for good, and every later row fill restyled the rows below it (L-general-160). A microtask, because the
-    //: caller draws its rows right after this in the same task; a write, so no layout is read.
-    queueMicrotask(() => {
-      [...container.children].slice(0, 16).forEach((el, i) => el.style.setProperty("transition-delay", `calc(var(--ui-step) * ${Math.min(i, 7)})`));
-    });
-    setTimeout(() => {
-      container.classList.remove("ui-settle");
-      for (const el of [...container.children].slice(0, 16)) el.style.removeProperty("transition-delay");
-    }, 600);
+    setTimeout(() => container.classList.remove("ui-settle"), 600);
   }
 }
 
@@ -755,11 +746,21 @@ async function renderNotesRail() {
   const body = $("notes-rail-body");
   const key = `${entry.id}:${_entriesLoadGeneration}`;
   if (body.dataset.key === key) return (notesRailSeq++, body.removeAttribute("aria-busy")); // a draw for a note passed by is dropped, not drawn over this one
+  if (body.dataset.asked === key && body.hasAttribute("aria-busy")) return renderNotesRail.asked; // the same draw is on its way
   body.setAttribute("aria-busy", "true");
+  body.dataset.asked = key;
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
-  await ensureModule("connections");
-  return drawNotesRail(entry, key);
+  return (renderNotesRail.asked = ensureModule("connections").then(() => drawNotesRail(entry, key)));
 }
+//: **The column comes with the page** (`pageArrives`): picked by the spy it was there 600 ms after the list, and the list
+//: it stands beside was drawn wide, then narrow. The first visit opens it on the first note, pinned as an opened one is.
+renderNotesRail.arrive = () => {
+  if (notesRailId == null) notesRailId = noteEngine.shown?.find((entry) => !entry.is_draft)?.id ?? null;
+  clearTimeout(notesRailTimer);
+  return renderNotesRail();
+};
+//: Its code is in before the first visit (`curtainShell`).
+renderNotesRail.warm = () => notesRailWide.matches && !notesRailHiddenByChoice() && Promise.all([ensureModule("notesRail"), ensureModule("connections")]);
 
 //: Back to the note the column is about, in the list: where Escape and hiding
 //: the column put the keyboard, so focus is never left on something that has

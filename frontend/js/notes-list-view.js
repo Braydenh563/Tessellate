@@ -699,6 +699,7 @@ function showEntrySkeletons() {
 //: id), so the swap does not jump. `count` is only the first-visit guess.
 function showSkeletons(container, count = 3, tag = "div") {
   if (!container || container.children.length > 0) return;
+  pageArrives.over(container)?.lists.add(container);
   const seen = container.id && prefs.json("skeleton-seen", {})[container.id];
   container.setAttribute("aria-busy", "true");
   for (let i = 0; i < (seen?.[0] || count); i++) {

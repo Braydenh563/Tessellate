@@ -1,0 +1,186 @@
+"""Source text: every caller has to use the one rule, and a page with its own version still works; the rule itself is run.
+
+A page arrives as one piece (the owner, 2026-12-22: the dashboard "shows panel at a time starting with the top"). The rule is `pageArrives` (navigation-tabs.js). These run it in node on a clock the test turns by hand: what is on
+screen at each step is read from the classes, the way the stylesheet reads them. The pixels are
+`scratchpad/ui-sweeps/pagearrive.js`'s, which drives every page and fails when one arrives in pieces.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+
+from tests._app_js import JS_DIR, frontend_text
+
+TABS = (JS_DIR / "navigation-tabs.js").read_text(encoding="utf-8")
+
+#: A page is an element with classes, a parent and lists; time moves only through `tick`.
+STAGE = """
+let now = 0, jobs = [], log = [];
+const performance = { now: () => now };
+const setTimeout = (run, ms = 0) => { const job = { at: now + ms, run }; jobs.push(job); return job; };
+const clearTimeout = (job) => { jobs = jobs.filter((j) => j !== job); };
+const window = {};
+const afterFrames = (run, frames) => setTimeout(run, 16 * frames);
+const lazyScript = async () => {};
+const settle = () => new Promise((done) => setImmediate(done));
+async function tick(ms) {
+  await settle();
+  const end = now + ms;
+  for (;;) {
+    const next = jobs.filter((j) => j.at <= end).sort((a, b) => a.at - b.at)[0];
+    if (!next) break;
+    jobs = jobs.filter((j) => j !== next);
+    now = next.at;
+    next.run();
+    await settle();
+  }
+  now = end;
+}
+class El {
+  constructor(id, parent = null, hidden = true) {
+    Object.assign(this, { id, parent, dataset: {}, isConnected: true, skeletons: 0, set: new Set(hidden ? ["hidden"] : []) });
+    this.style = { setProperty: (k, v) => { this.style[k] = v; } };
+    const set = this.set;
+    this.classList = { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c),
+      replace: (a, b) => set.delete(a) && set.add(b) };
+  }
+  contains(el) { for (; el; el = el.parent) if (el === this) return true; return false; }
+  closest(sel) {
+    if (sel === ".hidden") { for (let el = this; el; el = el.parent) if (el.set.has("hidden")) return el; return null; }
+    return this;
+  }
+  querySelector() { return this.skeletons ? {} : null; }
+  getBoundingClientRect() { return { top: 0, left: 0, width: 100, height: 100, bottom: 100 }; }
+}
+//: Which page a person sees: one laid out unseen (`page-arriving`) is not it, one held (`page-staying`) is.
+const seen = (...pages) => pages.filter((p) => !p.set.has("hidden") && !p.set.has("page-arriving")).map((p) => p.id + (p.outline ? " outline" : "")).join("+");
+window.tabPlaceholder = (page, on) => { page.outline = on; };
+//: A tab press: the page being left is hidden and the new one shown in the same task, as `revealTab` does.
+function press(to, from, work, opts) {
+  const a = pageArrives(to, from, opts);
+  from?.set.add("hidden");
+  to.set.delete("hidden");
+  a?.ready(work);
+  return a;
+}
+const later = (ms, value) => new Promise((done) => setTimeout(() => done(value), ms));
+"""
+
+
+def _run(body: str):
+    consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
+    rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
+    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over) = .*;$", TABS, re.M))
+    script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+PAGES = 'const home = new El("home", null, false), notes = new El("notes"), chat = new El("chat");'
+
+
+def test_a_quick_page_replaces_the_one_before_it_whole_and_in_one_step():
+    out = _run(PAGES + """
+        press(notes, home, later(120)); await settle();
+        const at = [seen(home, notes)];
+        await tick(100); at.push(seen(home, notes));
+        await tick(80); at.push(seen(home, notes));
+        console.log(JSON.stringify({ at, fades: notes.set.has("page-in"), outlined: "outline" in notes && notes.outline }));""")
+    assert out == {"at": ["home", "home", "notes"], "fades": True, "outlined": False}
+
+
+def test_a_page_that_is_not_drawn_in_time_shows_its_outline_once_and_then_itself():
+    out = _run(PAGES + """
+        press(notes, home, later(900)); const at = [];
+        for (const ms of [250, 100, 500, 100]) { await tick(ms); at.push(seen(home, notes)); }
+        console.log(JSON.stringify(at));""")
+    assert out == ["home", "notes outline", "notes outline", "notes"]
+
+
+def test_a_very_late_panel_does_not_hold_the_rest_past_the_late_limit():
+    out = _run(PAGES + """
+        press(notes, home, later(60_000));
+        await tick(PAGE_LATE_MS - 20); const before = seen(home, notes);
+        await tick(40); console.log(JSON.stringify([before, seen(home, notes), pageArrives.live.size]));""")
+    assert out == ["notes outline", "notes", 0]
+
+
+def test_a_page_waits_for_the_list_still_showing_its_skeletons():
+    out = _run(PAGES + """
+        const list = new El("list", notes, false); list.skeletons = 3;
+        const a = press(notes, home, later(20)); a.lists.add(list);
+        await tick(150); const waiting = seen(home, notes);
+        list.skeletons = 0; await tick(100); // no word from the loader: it is looked at again
+        console.log(JSON.stringify([waiting, seen(home, notes)]));""")
+    assert out == ["home", "notes"]
+
+
+def test_a_page_already_drawn_is_shown_at_once():
+    out = _run(PAGES + """
+        press(notes, home, later(50)); await tick(400);
+        press(home, notes, later(50)); await tick(400);
+        const back = press(notes, home, later(5_000));
+        console.log(JSON.stringify([back, seen(home, notes)]));""")
+    assert out == [None, "notes"]
+
+
+def test_a_second_press_takes_over_and_the_first_page_is_never_seen_half_drawn():
+    out = _run(PAGES + """
+        press(notes, home, later(200)); await tick(50);
+        press(chat, notes, later(100)); await settle(); const at = [seen(home, notes, chat)];
+        await tick(60); at.push(seen(home, notes, chat));
+        await tick(100); at.push(seen(home, notes, chat));
+        await tick(2_000); at.push(seen(home, notes, chat));
+        console.log(JSON.stringify(at));""")
+    assert out == ["home", "home", "chat", "chat"]
+
+
+def test_the_curtain_is_the_same_rule_and_lifts_once():
+    out = _run(PAGES + """
+        let lifts = 0; home.set.delete("hidden");
+        press(home, null, later(700), { hold: PAGE_LATE_MS, shown: () => { lifts += 1; } });
+        await tick(600); const covered = [lifts, home.set.has("page-arriving")];
+        await tick(200); await tick(4_000);
+        console.log(JSON.stringify([covered, lifts, seen(home), !!home.outline]));""")
+    assert out == [[0, True], 1, "home", False]
+
+
+def test_work_for_later_waits_until_no_page_is_arriving():
+    out = _run(PAGES + """
+        let warmed = 0; window.requestIdleCallback = (run) => run();
+        press(notes, home, later(100)); pageArrives.after(() => { warmed += 1; });
+        await tick(60); const during = warmed; await tick(200);
+        console.log(JSON.stringify([during, warmed]));""")
+    assert out == [0, 1]
+
+
+def test_every_way_onto_a_page_goes_through_the_rule():
+    assert "const arrival = pageArrives($(`tab-${name}`)" in frontend_text("js/navigation-tabs.js")
+    assert "pageArrives(page, null, { hold: PAGE_LATE_MS, shown: lift })" in frontend_text("js/shell-reminders.js")
+    assert "pageArrives($(\"settings-modal\")" in frontend_text("js/settings.js")
+    for name in ("library-selectbars.js", "navigation-tabs.js"):
+        assert "pageArrives.part(" in frontend_text(f"js/{name}"), name
+
+
+def test_no_page_has_an_arrival_of_its_own():
+    """The two constants and the outline are the rule's: a page that reads them is a page with its own version."""
+    allowed = {"navigation-tabs.js", "page-outline.js", "shell-reminders.js", "dashboard-widgets.js"}
+    for path in sorted(JS_DIR.glob("*.js")):
+        if path.name in allowed:
+            continue
+        code = "\n".join(line for line in path.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("//"))
+        for word in ("PAGE_HOLD_MS", "PAGE_LATE_MS", "page-arriving", "page-staying", "tabPlaceholder("):
+            assert word not in code, f"{path.name}: {word}"
+
+
+def test_the_recipe_is_written_once_and_names_the_rule():
+    from tests._design import design_text
+
+    rows = [line for line in design_text().splitlines() if line.startswith("| A page arrives")]
+    assert len(rows) == 1
+    for needle in ("pageArrives(to, from)", "PAGE_HOLD_MS` (300)", "PAGE_LATE_MS` (1500)", "tests/test_page_arrival_1222.py", "pagearrive.js"):
+        assert needle in rows[0], needle
+    assert "const PAGE_HOLD_MS = 300;" in TABS and "const PAGE_LATE_MS = 1500;" in TABS

@@ -10078,11 +10078,11 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    direct children are named (`.tab-part`, set by `tabPlaceholder`): `> :not()`
    or `> *` here makes each change of the page's class restyle its whole
    subtree (582 elements, 21ms at 4x CPU on Library: L-general-780). */
-.tab-page.tab-loading {
+:where(.tab-loading, .tab-revealing) {
   position: relative;
 }
 
-.tab-page.tab-revealing > .tab-part {
+.tab-revealing > .tab-part {
   transition: opacity var(--ui-base) var(--ease-out);
 }
 /* --- Find anything -----------------------------------------------------------
@@ -14080,23 +14080,17 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* --- motion: a list settles in where its skeleton was (2026-10-05) --------
-   The first rows of a list that replace its skeletons (`clearSkeletons`,
-   notes-list.js, which every skeleton's owner calls) fade up a step,
-   `--ui-step` apart for the first eight and together after that, instead
-   of popping in. The class lives for that one swap only, so a filter
-   keystroke's redraw does not replay it. */
+/* --- motion: a late panel fades in alone (2026-12-22) ---------------------
+   The rows that replace a panel's skeletons (`clearSkeletons`) fade in
+   together, in the place the skeletons held: no step from row to row and no
+   rise. The class lives for that one swap only, so a filter keystroke's
+   redraw does not replay it. */
 .ui-settle > * {
-  transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);
+  transition: opacity var(--ui-base) var(--ease-out);
   @starting-style {
     opacity: 0;
-    translate: 0 var(--space-2);
   }
 }
-
-/* The stagger (`--ui-step` apart for the first eight, then together) is set by clearSkeletons as an inline
-   transition-delay and removed with the class: an `:nth-child` rule here marked the list positional for good, and
-   every row filled into it afterwards restyled the rows below (L-general-160). */
 
 /* --- band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) ---
    The phase ends "Touch targets 44px", and most of that band was already built
@@ -14275,11 +14269,43 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-.tab-page.tab-loading > .tab-part {
+.tab-loading > .tab-part {
   opacity: 0;
 }
 
-.tab-page > .tab-placeholder {
+/* --- motion: a page arrives as one piece (`pageArrives`, navigation-tabs.js) ---
+   The page being left stays painted where it was, out of the flow and still
+   taking presses (`.hidden` comes when it leaves), while the one arriving is
+   laid out at its full size under it, unseen; then one fade from 0.4 shows it
+   whole. Clipped, not `opacity: 0`: the page's own opacity transition would run
+   from it, and a clipped page takes no press. On the page alone, so nothing
+   inside it is restyled. */
+.page-staying {
+  position: fixed;
+  top: var(--stay-top);
+  left: var(--stay-left);
+  width: var(--stay-width);
+  height: var(--stay-height);
+  clip-path: inset(var(--stay-cut));
+  z-index: 1;
+}
+
+.page-arriving {
+  clip-path: inset(100%);
+}
+
+.page-in {
+  animation: page-in var(--ui-base) var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0.4;
+    translate: 0 var(--space-1);
+  }
+}
+
+.tab-placeholder:first-child {
   position: absolute;
   inset: var(--page-top) var(--page-gutter) var(--page-bottom) var(--page-gutter);
   height: auto;
@@ -14294,7 +14320,7 @@ input[type="file"]:active::file-selector-button {
   transition: opacity var(--ui-base) var(--ease-out);
 }
 
-.tab-page > .tab-placeholder.tab-placeholder-leaving {
+.tab-placeholder.tab-placeholder-leaving {
   opacity: 0;
 }
 

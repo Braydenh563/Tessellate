@@ -299,8 +299,8 @@
   }
 
   //: No global at all: `showNotesSection` loads this module and then fires `promises:show`, each time it is shown.
-  document.addEventListener("promises:show", () => {
+  document.addEventListener("promises:show", (event) => {
     init();
-    load();
+    event.drawn = load();
   });
 })();

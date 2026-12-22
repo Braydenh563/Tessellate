@@ -274,6 +274,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   if (typeof SETTINGS_CONTROLS_READY === "undefined") {
     await ensureModule("settingsControls");
   }
+  const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
   $("settings-modal").classList.remove("hidden");
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
   document.body.classList.add("settings-open");
@@ -297,17 +298,8 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   window.settingRowsScan?.warmSoon?.(1500);
   if (typeof renderCredits === "function") onSurface("settings-help", renderCredits);
   showSettingsSection(section);
-  if (!suggestedCatalog) {
-    suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
-  }
-  //: The Models pane opens on the page's own "Checking the models…" and
-  //: `renderSettings` only ran once the refresh below answered, so a status
-  //: already known (the poll has run since boot) is painted at once, and one
-  //: not yet known gets the pane's placeholders, which `renderSettings` takes
-  //: off when it has an answer.
-  if (modelStatus) renderSettings();
-  else showSkeletons($("models-skeleton"), 2);
-  refreshModelStatus();
+  arrival?.ready();
+  await openSettingsModal.models();
   if (scrollToId) {
     requestAnimationFrame(() => {
       const found = $(scrollToId);
@@ -337,6 +329,19 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     });
   }
 }
+openSettingsModal.models = async () => {
+  if (!suggestedCatalog) {
+    suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
+  }
+  //: The Models pane opens on the page's own "Checking the models…" and
+  //: `renderSettings` only ran once the refresh below answered, so a status
+  //: already known (the poll has run since boot) is painted at once, and one
+  //: not yet known gets the pane's placeholders, which `renderSettings` takes
+  //: off when it has an answer.
+  if (modelStatus) renderSettings();
+  else showSkeletons($("models-skeleton"), 2);
+  refreshModelStatus();
+};
 
 //: **"Learned: manage"** (WORLD_CLASS_PLAN I9): the small link every invention's
 //: own surface carries (the morning card, a margin card, the question list,

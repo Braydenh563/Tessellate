@@ -236,6 +236,10 @@ Motion says "this is the same thing, somewhere else now". Otherwise nothing move
 - Never: a loop for decoration, a bounce on a surface, anything on first paint, a content shift after it.
 - Settings, Interface animations switches it off. A loop that says something is happening keeps saying it without
   moving (the spinner fades instead).
+- **A page arrives as one piece**, whichever page it is and however it was opened (`pageArrives`, the recipe "A page
+  arrives"): drawn within 300 ms it replaces the page before it whole; later than that its outline stands in and the
+  page replaces that once; past 1.5 s only the late panel is still waiting, in its own place. Nothing comes in one panel
+  at a time, and nothing that arrives moves anything else.
 - **A toast** stacks (`toastMerge` counts repeats, "+N more" opens the bell), lives 6 seconds, an error 9, and never
   covers the field being typed in.
 

@@ -125,6 +125,7 @@ def test_skeletons_are_sized_in_the_frames_read_phase_not_in_the_press():
         const resizeNextFrame = (job) => jobs.push(job); const prefs = { json: () => ({ list: [2, 40, 100] }) };
         const document = { createElement: () => ({ style: {}, setAttribute() {}, isConnected: true,
           getBoundingClientRect() { reads += 1; return { top: 0, bottom: 80 }; } }) };
+        const pageArrives = { over: () => null };
         const kids = []; const list = { id: "list", children: kids, setAttribute() {}, appendChild: (el) => kids.push(el) };
         """
         + _body("notes-list-view.js", "function showSkeletons(")
@@ -164,7 +165,7 @@ def test_the_timeline_table_counts_its_columns_only_for_an_open_row():
 
 @needs_node
 def test_a_key_that_is_no_panel_chord_reads_no_box():
-    js = frontend_text("documents-ide.js")
+    js = frontend_text("documents-code-run.js")
     start = js.index('document.addEventListener("keydown", (event) => {\n  if (!docCmView || !["Ctrl+J"')
     out = _run(
         """

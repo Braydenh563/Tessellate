@@ -1,0 +1,208 @@
+// How a page arrives: one piece, in its place, never blank (docs/DESIGN.md "A page arrives", the owner 2026-12-22:
+// "it like shows panel at a time starting with the top"). Every page is opened cold, then left and come back to,
+// while the compositor's own frames are kept (CDP screencast). From the frames, not the DOM:
+//   pieces  bursts of change over 1% of the page, 110 ms of stillness apart; a burst over 350 ms counts again
+//   blank   ms with under 8% of the final page's detail on screen (from the lock screen or the splash: once that leaves)
+//   first   ms to the page's own content (KEY below, drawn at half opacity or more)
+//   shift   layout shift, input or not;  long: the longest task;  done: the last burst's end
+//   BASE=http://127.0.0.1:8812 node scratchpad/ui-sweeps/pagearrive.js
+// WIDTH=390, THEME=dark, CPU=4, API=400 (ms added to every read), PAGES=dashboard,notes, SHEET=<dir> (a contact
+// sheet of 50 ms frames per arrival), VISITS=cold,warm,back, JSON=<file>, WHY=1 (what each burst was). GATE=1 exits 1 over the limits.
+const { playwright: { chromium }, quietFirstRun, fillLock } = require('./lib.js');
+const fs = require('fs');
+const BASE = process.env.BASE || 'http://127.0.0.1:8781';
+const WIDTH = +(process.env.WIDTH || 1440), PHONE = WIDTH < 600, HEIGHT = PHONE ? 844 : 900;
+const CPU = +(process.env.CPU || 1), API = +(process.env.API || 0), WINDOW = +(process.env.WINDOW || (CPU > 1 || API ? 3000 : 1800));
+//: Two where the wait is longer than the hold: the outline, then the page. A slowed server or processor, and the two pages
+//: whose first ever visit loads their own engine and lays out a map (their code is not warmed ahead: hub decision, L-general-154).
+const LIMIT = { pieces: (r) => (API || CPU > 1 || (r.visit === 'cold' && /^(graph|board)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
+const KEY = {
+  dashboard: '#dash-grid .dash-widget .dash-body > :not(.skeleton)', notes: '#entry-list > li:not(.skeleton), #empty-message:not(.hidden)', ask: '#ask',
+  chat: '#chat-input', timeline: '#timeline-feed .timeline-rows > *, #tab-timeline .empty-state:not(.hidden)',
+  reminders: '#reminder-groups > :not(.skeleton), #tab-reminders .empty-state:not(.hidden)', graph: '#graph-box canvas, #tab-graph .empty-state:not(.hidden)',
+  library: '#library-view-documents .library-card, #library-view-documents .empty-state:not(.hidden)', settings: '.modal-nav button',
+  board: '#wb-canvas-view svg', document: '.cm-content',
+};
+const PAGES = [
+  ['notes', '#/notes'], ['ask', '#/notes/ask'], ['chat', '#/chat'], ['timeline', '#/timeline'], ['reminders', '#/reminders'], ['graph', '#/graph'],
+  ['library', '#/library'], ['lib-docs', '#/library/documents'], ['lib-boards', '#/library/boards'], ['lib-images', '#/library/images'],
+  ['lib-files', '#/library/files'], ['lib-recordings', '#/library/recordings'], ['lib-skills', '#/library/skills'], ['lib-links', '#/library/links'],
+  ['lib-contacts', '#/library/contacts'], ['lib-contents', '#/library/contents'], ['documents', '#/docs'], ['document', 'doc'], ['board', 'board'], ['settings', 'settings'], ['dashboard', '#/dashboard'],
+];
+const want = (process.env.PAGES || '').split(',').filter(Boolean);
+const wanted = (name) => !want.length || want.includes(name);
+
+function record() {
+  const log = (window.__arrive = { shifts: [], long: [], first: null });
+  // The placeholders' sweep of light is not an arrival: the last `@keyframes` of a name wins, so these empty ones still it.
+  const still = new CSSStyleSheet(); still.replaceSync('@keyframes shimmer {} @keyframes skeleton-breathe {}'); document.adoptedStyleSheets = [still];
+  const name = (n) => (!n ? '?' : n.id ? '#' + n.id : typeof n.className === 'string' && n.className ? '.' + n.className.split(' ')[0] : n.nodeName);
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) log.shifts.push({ t: performance.timeOrigin + e.startTime, v: e.value, on: (e.sources || []).slice(0, 3).map((s) => `${name(s.node)} ${Math.round(s.previousRect.y)}>${Math.round(s.currentRect.y)}`) }); }).observe({ type: 'layout-shift', buffered: true });
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) log.long.push({ t: performance.timeOrigin + e.startTime, d: e.duration }); }).observe({ type: 'longtask', buffered: true });
+  log.watch = (sel) => {
+    log.first = log.lift = null;
+    const own = (log.run = {});
+    const look = () => {
+      if (own !== log.run) return;
+      if (!log.lift && document.querySelector('.lock-leaving, #boot-splash.boot-splash-leaving')) log.lift = performance.timeOrigin + performance.now();
+      for (const el of [...document.querySelectorAll(sel)].slice(0, 12)) {
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        let op = 1;
+        for (let n = el; n && n !== document.body; n = n.parentElement) op *= +getComputedStyle(n).opacity;
+        const lock = document.getElementById('lock-overlay');
+        const covered = lock && !lock.classList.contains('hidden') ? 1 - getComputedStyle(lock).opacity : 1;
+        if (op * covered >= 0.5) return void (log.first = performance.timeOrigin + performance.now());
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  };
+}
+
+// In a page of its own: the frames as small grey pictures, and what changed between them.
+async function analyse({ frames, t0, from, end, box, masks, vw, sheet }) {
+  const COLS = 96, ROWS = Math.round((COLS * box.h) / box.w), SUB = 3;
+  const cv = new OffscreenCanvas(COLS * SUB, ROWS * SUB), cx = cv.getContext('2d', { willReadFrequently: true });
+  const load = async (f) => createImageBitmap(await (await fetch(`data:image/jpeg;base64,${f.data}`)).blob());
+  const pics = [];
+  for (const f of frames) pics.push({ t: f.t - t0, bmp: await load(f) });
+  const masked = (c, r) => masks.some((m) => { const x = box.x + ((c + 0.5) / COLS) * box.w, y = box.y + ((r + 0.5) / ROWS) * box.h; return x > m.x - 12 && x < m.x + m.w + 12 && y > m.y - 12 && y < m.y + m.h + 12; });
+  const mask = Array.from({ length: COLS * ROWS }, (_, i) => masked(i % COLS, Math.floor(i / COLS)));
+  const grey = (bmp) => {
+    const k = bmp.width / vw;
+    cx.drawImage(bmp, box.x * k, box.y * k, box.w * k, box.h * k, 0, 0, cv.width, cv.height);
+    const d = cx.getImageData(0, 0, cv.width, cv.height).data, g = new Float32Array(cv.width * cv.height);
+    for (let i = 0; i < g.length; i++) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+    return g;
+  };
+  const tiles = (g, fn) => { const out = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { if (mask[r * COLS + c]) continue; const px = []; for (let y = 0; y < SUB; y++) for (let x = 0; x < SUB; x++) px.push((r * SUB + y) * cv.width + c * SUB + x); if (fn(px)) out.push(r * COLS + c); } return out; };
+  const detail = (g) => tiles(g, (px) => { let lo = 255, hi = 0; for (const i of px) { lo = Math.min(lo, g[i]); hi = Math.max(hi, g[i]); } return hi - lo > 5; }).length;
+  const total = mask.filter((m) => !m).length;
+  let prev = null; const steps = [], details = [];
+  for (const p of pics) {
+    const g = grey(p.bmp);
+    if (prev) { const ch = tiles(g, (px) => { let d = 0; for (const i of px) d += Math.abs(g[i] - prev[i]); return d / px.length > 2.5; }); steps.push({ t: p.t, ch }); }
+    details.push({ t: p.t, n: detail(g) });
+    prev = g;
+  }
+  // What never stops moving (a clock's colon, the companion, the drawn emblem) is not an arrival.
+  const late = new Map(); for (const s of steps) if (s.t > end - 500) for (const i of s.ch) late.set(i, (late.get(i) || 0) + 1);
+  const noisy = new Set([...late].filter(([, n]) => n > 2).map(([i]) => i));
+  const bursts = [];
+  for (const s of steps) {
+    if (s.t < from) continue; // before the lock lifts, only its own button moves
+    const ch = s.ch.filter((i) => !noisy.has(i));
+    if (ch.length < total * 0.003) continue;
+    const last = bursts.at(-1);
+    if (last && s.t - last.to < 110) { last.to = s.t; ch.forEach((i) => last.set.add(i)); } else bursts.push({ from: s.t, to: s.t, set: new Set(ch) });
+  }
+  const real = bursts.filter((b) => b.set.size >= total * 0.01).map((b) => {
+    const xs = [...b.set].map((i) => i % COLS), ys = [...b.set].map((i) => Math.floor(i / COLS));
+    const at = (v, k) => v.sort((p, q) => p - q)[Math.floor(v.length * k)];
+    return { from: Math.round(b.from), to: Math.round(b.to), area: +((100 * b.set.size) / total).toFixed(1), box: [at(xs, 0.05) / COLS, at(ys, 0.05) / ROWS, at(xs, 0.95) / COLS, at(ys, 0.95) / ROWS].map((v) => +v.toFixed(2)) };
+  });
+  const final = details.at(-1)?.n || 0;
+  let blank = 0;
+  if (from) from = details.find((d) => d.t >= from)?.t ?? from; // the last frame before it is the splash's own
+  details.forEach((d, i) => { const at = Math.max(0, from, d.t), to = Math.min(end, details[i + 1]?.t ?? end); if (to > at && d.n < final * 0.08) blank += to - at; });
+  let png = null;
+  if (sheet) {
+    const w = vw < 600 ? 130 : 240, h = Math.round((w * pics[0].bmp.height) / pics[0].bmp.width), per = vw < 600 ? 12 : 6, count = Math.min(36, Math.ceil(end / 50));
+    const s = new OffscreenCanvas(per * (w + 6), Math.ceil(count / per) * (h + 18)), x = s.getContext('2d');
+    x.fillStyle = '#888'; x.fillRect(0, 0, s.width, s.height); x.fillStyle = '#000'; x.font = '11px sans-serif';
+    for (let i = 0; i < count; i++) { const f = pics.filter((p) => p.t <= i * 50).at(-1) || pics[0]; const px = (i % per) * (w + 6), py = Math.floor(i / per) * (h + 18); x.fillText(`${i * 50} ms`, px + 2, py + 11); x.drawImage(f.bmp, px, py + 14, w, h); }
+    const buf = new Uint8Array(await (await s.convertToBlob()).arrayBuffer()); png = ''; for (let i = 0; i < buf.length; i += 8192) png += String.fromCharCode(...buf.subarray(i, i + 8192)); png = btoa(png);
+  }
+  return { bursts: real, blank: Math.round(blank), png };
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, serviceWorkers: 'block', ...(PHONE ? { hasTouch: true, isMobile: true } : {}), ...(process.env.REDUCED ? { reducedMotion: 'reduce' } : {}) });
+  await quietFirstRun(ctx);
+  await ctx.addInitScript((theme) => { try { for (const [k, v] of Object.entries({ theme, onboardingDone: '1', tourDone: '1', 'nm-buddy-hint': 'done' })) localStorage.setItem(k, v); } catch (e) {} }, process.env.THEME || 'light');
+  await ctx.addInitScript(record);
+  const page = await ctx.newPage();
+  const lab = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  if (API) await page.route((url) => !/\.(js|css|woff2?|svg|png|ico|webmanifest|html|mjs|json)$/.test(url.pathname) && url.pathname !== '/', async (route) => { await new Promise((r) => setTimeout(r, API)); route.continue().catch(() => {}); });
+  const cdp = await ctx.newCDPSession(page);
+  if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  let frames = null;
+  cdp.on('Page.screencastFrame', (f) => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); if (frames) frames.push({ t: f.metadata.timestamp * 1000, data: f.data }); });
+  const rows = [];
+
+  async function arrival(name, visit, key, act, ms = WINDOW) {
+    frames = [];
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: PHONE ? 390 : 720, maxHeight: 900, everyNthFrame: 1 });
+    await page.waitForTimeout(150);
+    const t0 = await act(key);
+    await page.waitForTimeout(ms);
+    await cdp.send('Page.stopScreencast');
+    const mine = frames; frames = null;
+    const seen = await page.evaluate((t) => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+      const modal = document.querySelector('#settings-modal:not(.hidden) .modal-card, #settings-modal:not(.hidden) .card');
+      const tab = document.getElementById(`tab-${document.body.dataset.tab}`);
+      const b = box(modal || tab); b.y = Math.max(0, b.y); b.h = Math.min(innerHeight - b.y, b.h); b.x = Math.max(0, b.x); b.w = Math.min(innerWidth - b.x, b.w);
+      const log = window.__arrive;
+      return { box: b, masks: [...document.querySelectorAll('#nm-buddy, #dash-hero-emblem, .toast, #dash-clock')].filter((e) => e.offsetWidth).map(box), first: log.first, lift: log.lift, shifts: log.shifts.filter((s) => s.t >= t), long: Math.round(Math.max(0, ...log.long.filter((l) => l.t >= t - 20).map((l) => l.d))) };
+    }, t0);
+    const got = await lab.evaluate(analyse, { frames: mine, t0, from: seen.lift && /unlock|reload/.test(visit) ? seen.lift - t0 - 20 : 0, end: ms, box: seen.box, masks: seen.masks, vw: WIDTH, sheet: !!process.env.SHEET });
+    if (got.png) { fs.mkdirSync(process.env.SHEET, { recursive: true }); fs.writeFileSync(`${process.env.SHEET}/${name}-${visit}.png`, Buffer.from(got.png, 'base64')); }
+    const pieces = got.bursts.reduce((n, b) => n + Math.max(1, Math.ceil((b.to - b.from) / 350)), 0);
+    const row = { name, visit, pieces, shift: +seen.shifts.reduce((n, s) => n + s.v, 0).toFixed(3), blank: got.blank, first: seen.first ? Math.round(seen.first - t0) : null, done: got.bursts.at(-1)?.to ?? 0, long: seen.long, bursts: got.bursts, shifts: seen.shifts.filter((s) => s.v > 0.002).map((s) => `${Math.round(s.t - t0)}ms ${s.v.toFixed(3)} ${s.on.join(', ')}`) };
+    rows.push(row);
+    console.log(`${(name + ' ' + visit).padEnd(24)} pieces ${pieces}  shift ${row.shift.toFixed(3)}  blank ${String(row.blank).padStart(4)}  first ${String(row.first).padStart(5)}  done ${String(row.done).padStart(5)}  long ${String(row.long).padStart(4)}`);
+    if (process.env.WHY) { for (const b of got.bursts) console.log(`    ${b.from}-${b.to} ms  ${b.area}%  ${b.box}`); for (const s of row.shifts) console.log(`    shift ${s}`); }
+  }
+  const go = (hash) => (key) => page.evaluate(({ hash, key }) => {
+    const t = performance.timeOrigin + performance.now();
+    window.__arrive.watch(key);
+    if (hash === 'settings') document.getElementById('settings-btn').click(); else location.hash = hash;
+    return t;
+  }, { hash, key });
+
+  // The lock screen to the dashboard, the first thing anyone sees.
+  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => { const f = document.getElementById('lock-password'); return f && f.offsetParent && !document.getElementById('boot-splash'); }, null, { timeout: 30000 });
+  await page.waitForTimeout(700);
+  await page.fill('#lock-password', process.env.PW || 'testpassword123');
+  if (wanted('dashboard')) {
+    await arrival('dashboard', 'unlock', KEY.dashboard, (key) => page.evaluate((key) => { const t = performance.timeOrigin + performance.now(); window.__arrive.watch(key); document.getElementById('lock-submit').click(); return t; }, key), WINDOW + 1200);
+    // A reload with the session live: the splash, then the dashboard.
+    await arrival('dashboard', 'reload', KEY.dashboard, async (key) => { const t = Date.now(); await page.reload({ waitUntil: 'commit' }); await page.waitForFunction(() => window.__arrive); await page.evaluate((k) => window.__arrive.watch(k), key); return t; }, WINDOW + 1800);
+  } else await fillLock(page);
+  await page.waitForFunction(() => document.getElementById('lock-overlay').classList.contains('hidden'), null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  const ids = await page.evaluate(async () => {
+    const [docs, boards] = await Promise.all([apiJson('/documents').catch(() => []), apiJson('/whiteboard/boards').catch(() => [])]);
+    const first = (v) => (Array.isArray(v) ? v : v.documents || v.items || v.boards || []).find((x) => x.id)?.id;
+    return { doc: first(docs), board: first(boards) };
+  });
+  const paths = { doc: ids.doc && `#/docs/${ids.doc}`, board: ids.board && `#/library/board/${ids.board}` };
+  for (const visit of (process.env.VISITS || 'cold,back').split(',')) {
+    if (visit === 'warm') { // the code is cached, the page has never been drawn
+      await page.goto('about:blank');
+      await page.goto(`${BASE}/#/dashboard`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.getElementById('lock-overlay')?.classList.contains('hidden') && !document.documentElement.classList.contains('shell-curtain') && !document.getElementById('boot-splash'), null, { timeout: 30000 });
+      await page.waitForTimeout(1500);
+    }
+    for (const [name, hash] of PAGES) {
+      if (!wanted(name)) continue;
+      const to = hash in paths ? paths[hash] : hash;
+      if (!to || (name === 'dashboard' && visit !== 'back')) continue;
+      //: Left from a quiet page: Reminders has the least of its own to move.
+      await page.evaluate((away) => { location.hash = away; }, name === 'reminders' ? '#/timeline' : '#/reminders');
+      await page.waitForTimeout(CPU > 1 ? 900 : 600);
+      await arrival(name, visit, KEY[name] || (name.startsWith('lib-') ? '.library-view-section:not(.hidden) :is(li, .library-card, .card, .empty-state, tr, [data-id])' : '#tab-' + name), go(to));
+      if (name === 'settings') { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    }
+  }
+  await browser.close();
+  if (process.env.JSON) fs.writeFileSync(process.env.JSON, JSON.stringify({ width: WIDTH, cpu: CPU, api: API, theme: process.env.THEME || 'light', rows }, null, 1));
+  const bad = rows.filter((r) => r.pieces > LIMIT.pieces(r) || r.shift >= LIMIT.shift || r.blank > LIMIT.blank);
+  console.log(`${rows.length} arrivals, ${bad.length} over the limits (pieces 1, or 2 with the outline; shift ${LIMIT.shift}, blank ${LIMIT.blank} ms), ${errors.length} page errors${errors.length ? ': ' + errors[0] : ''}`);
+  if (process.env.GATE && (bad.length || errors.length)) { for (const r of bad) console.log('FAIL', r.name, r.visit, JSON.stringify(r.bursts), r.shifts.join(' | ')); process.exitCode = 1; }
+})().catch((e) => { console.error(e); process.exitCode = 1; });

@@ -1418,3 +1418,39 @@ onSurface("graph", () => {
     saveGraphPopup();
   });
 });
+
+//: What a press on the tab and a step back to it do with this bundle, kept with it (navigation-tabs.js, navigation.js).
+switchTab.graph = () => {
+  // A fresh visit to the tab frames the whole map; the filter/slider
+  // changes that call renderGraph() again while already on this tab
+  // leave whatever the user last panned or zoomed to alone (graph.js).
+  graphAutoFitDone = false;
+  const layout = graphLayout();
+  const layoutSelect = $("graph-layout");
+  if (layoutSelect) layoutSelect.value = layout;
+  // Same for what the colours mean (and, INBOX 430, what the sizes mean): a
+  // saved setting the control does not show is a control that lies about the
+  // map beside it.
+  for (const id of ["graph-colour", "graph-size"]) {
+    const saved = prefs.get(id, null);
+    const select = $(id);
+    if (saved && select && [...select.options].some((o) => o.value === saved)) select.value = saved;
+  }
+  // Match the saved layout on arrival, not only on change, otherwise a
+  // notebook left on Tree comes back with two live-looking dead sliders.
+  setGraphPhysicsEnabled(graphLayout());
+  setGraphOptionsOpen(prefs.get("graph-options-open", null) === "1");
+  setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
+  renderGraph.visit = true; // a return to the tab keeps a settled map (L-general-505)
+  return renderGraph();
+};
+// switchTab rendered with whatever focus was held: another one in the entry renders again, so back/forward restores
+// Focus Mode and not just the tab.
+openHistoryEntry.graph = async (section) => {
+  const focus = section.startsWith("focus:") ? Number(section.slice("focus:".length)) : null;
+  if (graphFocusModeId !== focus) {
+    graphFocusModeId = focus;
+    await renderGraph();
+  }
+  if (section.startsWith("topic:")) await showTopicInGraph(Number(section.slice(6)), true);
+};

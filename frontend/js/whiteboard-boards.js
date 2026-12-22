@@ -134,11 +134,11 @@
   //: spare (the open's 60ms settle). `list`: a caller that draws first takes
   //: the picker's own round trip as `list.wait` (mapperf phase probe, 500
   //: topics: 30 to 100ms nothing on the canvas reads).
-  async function fetchWhiteboardState({ state = null, stateFor = null, list = null } = {}) {
+  async function fetchWhiteboardState({ state = null, tree = null, stateFor = null, list = null } = {}) {
     const requestedBoardId = window.currentBoardId ?? null;
     //: A prefetched answer is used only for the board it was asked for: a
     //: second open during the first one's settle asks again (PR 224 review).
-    if (state && stateFor !== requestedBoardId) state = null;
+    if (state && stateFor !== requestedBoardId) state = tree = null;
     try {
       const url = requestedBoardId ? `/whiteboard/?board_id=${requestedBoardId}` : "/whiteboard/";
       const res = await (state || apiJson(url));
@@ -151,7 +151,7 @@
       // labels, so a render that beat this call would draw the map as a plain
       // whiteboard once and then correct itself, a visible flash of the wrong
       // thing on every single board open.
-      await wbRefreshMapState();
+      await wbRefreshMapState(undefined, tree);
       wbSyncMapChrome();
       //: Here, the one fetch every way onto a board goes through, not only in
       //: `openWhiteboardBoard`: a map reached from the board picker or made by

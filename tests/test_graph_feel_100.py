@@ -378,7 +378,8 @@ def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
     assert "if (!data.nodes.length) gcArriving(s, false);" in render
     reveal = _fn("gcReveal")
     assert "gcArriving(s, false);" in reveal
-    assert 'gcStill() ? "none" : "opacity var(--ui-slow) var(--ease-out)"' in reveal
+    # A cut too while the page is still arriving: the map comes with it, and the page has the one fade (`pageArrives`).
+    assert 'gcStill() || pageArrives.over(s.canvas) ? "none" : "opacity var(--ui-slow) var(--ease-out)"' in reveal
     arriving = _fn("gcArriving")
     assert 'box.classList.remove("graph-arriving"), 6000' in arriving
     assert "#graph-box.graph-arriving::after {\n  opacity: 1;" in CSS_LAZY

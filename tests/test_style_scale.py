@@ -505,8 +505,9 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     # with `setProperty` on an element, so the sheet never declares it. `--sw-*` (L-general-173, paying for
     # `--layer-stuck`): every `.theme-preview` that draws them gets all three from its palette
     # (settings-appearance.js; all 13 palettes carry card, accent and border in both themes), so the
-    # `:root` defaults never rendered.
-    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--sw-card", "--sw-border", "--sw-accent"}
+    # `:root` defaults never rendered. `--stay-*`: `pageArrives` (navigation-tabs.js) sets the four on the page being
+    # left, in the line before the class that reads them.
+    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--stay-top", "--stay-left", "--stay-width", "--stay-height", "--sw-card", "--sw-border", "--sw-accent"}
     #: The late sheets and the scripts read tokens too: `var(--danger)` and `var(--text-color)` hid there.
     from tests._css_paths import CSS_DIR
 

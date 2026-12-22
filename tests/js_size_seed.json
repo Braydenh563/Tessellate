@@ -64,7 +64,6 @@
  "math-editor.js::mathEditorMount": 206,
  "math-field.js::mathFieldPane": 152,
  "menus.js::wireEscapedActionMenu": 266,
- "navigation-tabs.js::switchTab": 175,
  "navigation.js::renderMarkdown": 404,
  "note-edit-panels.js::renderEditForm": 396,
  "note-history.js::openEntryHistory": 251,

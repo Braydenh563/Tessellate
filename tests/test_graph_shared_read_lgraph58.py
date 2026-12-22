@@ -58,4 +58,5 @@ console.log(JSON.stringify({ asked, fresh: a !== b, joined: b === c }));""")
 
 def test_the_map_reads_through_the_shared_request_and_copies_it() -> None:
     text = (JS / "graph-canvas-render.js").read_text(encoding="utf-8")
-    assert 'await (endpoint === "/graph?slim=1" ? fetchDashGraph(true).then(structuredClone) : apiJson(endpoint)).then(graphFill)' in text
+    # On the first visit the same shared read was asked for with the press (`tabFirstRead`, navigation-tabs.js).
+    assert 'await (endpoint === "/graph?slim=1" ? (tabFirstRead.take("graph") || fetchDashGraph(true)).then(structuredClone) : apiJson(endpoint)).then(graphFill)' in text

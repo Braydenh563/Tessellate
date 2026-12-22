@@ -27,7 +27,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   //: The "nothing here" line waits with the placeholders (INBOX 580): left
   //: up, it was pushed 396px down the page by them and thrown back when they
   //: went, a layout shift of 0.27 on every switch to Files or Images
-  //: (`scratchpad/ui-sweeps/smooth1005-tabs.js`). The filter below puts it
+  //: (`scratchpad/ui-sweeps/pagearrive.js`). The filter below puts it
   //: back when the gallery really is empty.
   if (grid.querySelector(":scope > .skeleton")) empty?.classList.add("hidden");
   const images = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(renderLibraryImagesGallery.kept(false));

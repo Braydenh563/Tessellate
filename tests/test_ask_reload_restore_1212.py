@@ -11,12 +11,12 @@ from tests._app_js import frontend_text
 
 def test_the_question_is_kept_for_the_tab():
     assert "askReloadAnswer(question)" in frontend_text("js/ask-compose.js")
-    assert 'sessionStorage.setItem("ask-open-question", JSON.stringify({ q: asked, at: Date.now() }))' in frontend_text("js/navigation-tabs.js")
+    assert 'sessionStorage.setItem("ask-open-question", JSON.stringify({ q: asked, at: Date.now() }))' in frontend_text("js/capture-ask-late.js")
 
 
 def test_showing_ask_restores_from_history_without_asking_again():
-    js = frontend_text("js/navigation-tabs.js")
-    assert 'if (name === "ask") askReloadAnswer();' in js
+    assert 'if (name === "ask") askReloadAnswer();' in frontend_text("js/navigation-tabs.js")
+    js = frontend_text("js/capture-ask-late.js")
     body = js[js.index("async function askReloadAnswer") :][:1700]
     assert "/ask-history?" in body and "viewAskHistoryTurn(turn.id)" in body
     assert "askQuestion" not in body
@@ -28,7 +28,7 @@ def _reopened(turns: list[dict], asked_at: int, now: int) -> list:
     import shutil
     import subprocess
 
-    js = frontend_text("js/navigation-tabs.js")
+    js = frontend_text("js/capture-ask-late.js")
     start = js.index("async function askReloadAnswer")
     fn = js[start : js.index("\n}\n", start) + 3]
     script = f"""

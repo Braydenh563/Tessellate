@@ -511,7 +511,7 @@ libraryWarmDocEngine.quiet = {
   },
 };
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
-  if ($("tab-library")?.classList.contains("hidden") === false) (window.requestIdleCallback || setTimeout)(libraryWarmDocEngine);
+  if ($("tab-library")?.classList.contains("hidden") === false) pageArrives.after(libraryWarmDocEngine); // 9 bundles beside the Library's own read made its first visit 500 ms later
   else for (const type of ["pointerover", "focusin"]) warmOnFirst(type, "#tab-btn-library, #tab-library", libraryWarmDocEngine);
 }
 
