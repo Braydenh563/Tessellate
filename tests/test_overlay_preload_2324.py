@@ -3,20 +3,20 @@
 from __future__ import annotations
 
 from tessellate.core import desk_companion
-from tessellate.core.overlay import sprites
+from tessellate.core.overlay import preload
 
 
 def test_a_preloaded_set_is_handed_to_the_first_start_once():
-    sprites.preload("masculine")
-    first = sprites.take("masculine")
+    preload.preload("masculine")
+    first = preload.take("masculine")
     assert set(first.available()) <= set(first._source), "every frame is decoded before the figure is asked for"
-    assert not sprites.take("masculine")._source, "one start takes it; a later one reads the files as they are"
+    assert not preload.take("masculine")._source, "one start takes it; a later one reads the files as they are"
 
 
 def test_a_set_whose_frames_changed_since_the_preload_is_dropped(tmp_path, monkeypatch):
-    sprites.preload("masculine")
-    monkeypatch.setattr(sprites, "_stamp", lambda _directory: 1)
-    assert not sprites.take("masculine")._source
+    preload.preload("masculine")
+    monkeypatch.setattr(preload, "_stamp", lambda _directory: 1)
+    assert not preload.take("masculine")._source
 
 
 def test_attach_preloads_only_when_the_companion_is_on(monkeypatch):

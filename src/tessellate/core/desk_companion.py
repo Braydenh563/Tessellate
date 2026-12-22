@@ -1601,20 +1601,12 @@ class DeskCompanion:
 
     def preload(self) -> None:
         """Read the saved look's frames off the main thread at app start (L-general-2324)."""
-        if self._overlay_factory is None or not enabled():
-            return
-        saved = _pref(LOOK_PREF, None)
-        look = saved if _drawable_look(saved) else "masculine"
+        if self._overlay_factory is not None and enabled():
+            from tessellate.core.overlay import preload
 
-        def work() -> None:
-            from tessellate.core.overlay import sprites
-
-            try:
-                sprites.preload(look)
-            except Exception:  # noqa: BLE001 - the start reads them itself and reports what is wrong
-                logger.debug("desk companion: the frames could not be preloaded", exc_info=True)
-
-        self._dispatch("overlay-preload", work)
+            saved = _pref(LOOK_PREF, None)
+            look = saved if _drawable_look(saved) else "masculine"
+            self._dispatch("overlay-preload", lambda: preload.preload(look))
 
     def sync(self) -> None:
         """Show it when it is due (on, and the main window minimised or in the tray), else hide it."""

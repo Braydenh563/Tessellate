@@ -34340,13 +34340,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `DeskApi` | src/tessellate/core/desk_companion.py:606 |
 | `DeskCompanion` | src/tessellate/core/desk_companion.py:679 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1892 |
-| `_clock_text` | src/tessellate/core/desk_companion.py:1954 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1884 |
+| `_clock_text` | src/tessellate/core/desk_companion.py:1946 |
 | `_config` | src/tessellate/core/desk_companion.py:174 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1774 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1766 |
 | `_drawable_look` | src/tessellate/core/desk_companion.py:253 |
 | `_figure_unsettled` | src/tessellate/core/desk_companion.py:224 |
-| `_follow` | src/tessellate/core/desk_companion.py:1834 |
+| `_follow` | src/tessellate/core/desk_companion.py:1826 |
 | `_linux_areas` | src/tessellate/core/desk_companion.py:297 |
 | `_lively_pref` | src/tessellate/core/desk_companion.py:600 |
 | `_locked_look` | src/tessellate/core/desk_companion.py:258 |
@@ -34357,26 +34357,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_motion_of` | src/tessellate/core/desk_companion.py:205 |
 | `_pref` | src/tessellate/core/desk_companion.py:187 |
 | `_read_back` | src/tessellate/core/desk_companion.py:558 |
-| `_refresh_tray` | src/tessellate/core/desk_companion.py:1944 |
+| `_refresh_tray` | src/tessellate/core/desk_companion.py:1936 |
 | `_screen_area` | src/tessellate/core/desk_companion.py:389 |
 | `_set_pref` | src/tessellate/core/desk_companion.py:199 |
-| `attach` | src/tessellate/core/desk_companion.py:1794 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1871 |
+| `attach` | src/tessellate/core/desk_companion.py:1786 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1863 |
 | `clean_size` | src/tessellate/core/desk_companion.py:588 |
 | `companion_options` | src/tessellate/core/desk_companion.py:148 |
 | `enabled` | src/tessellate/core/desk_companion.py:195 |
 | `figure_key` | src/tessellate/core/desk_companion.py:215 |
 | `monitor_areas` | src/tessellate/core/desk_companion.py:341 |
 | `mouse_down` | src/tessellate/core/desk_companion.py:421 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1757 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1749 |
 | `place_on_screen` | src/tessellate/core/desk_companion.py:501 |
 | `place_physical` | src/tessellate/core/desk_companion.py:527 |
 | `press_outside` | src/tessellate/core/desk_companion.py:425 |
 | `raise_on_desktop` | src/tessellate/core/desk_companion.py:441 |
-| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1939 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1908 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1916 |
-| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1959 |
+| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1931 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1900 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1908 |
+| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1951 |
 | `work_area` | src/tessellate/core/desk_companion.py:319 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
@@ -36035,6 +36035,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `top_edges` | src/tessellate/core/overlay/perches.py:32 |
 | `tuck_spots` | src/tessellate/core/overlay/perches.py:82 |
 
+### src/tessellate/core/overlay/preload.py (3)
+
+| Name | File:line |
+|---|---|
+| `_stamp` | src/tessellate/core/overlay/preload.py:16 |
+| `preload` | src/tessellate/core/overlay/preload.py:21 |
+| `take` | src/tessellate/core/overlay/preload.py:33 |
+
 ### src/tessellate/core/overlay/presence.py (10)
 
 | Name | File:line |
@@ -36131,38 +36139,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `solid_box` | src/tessellate/core/overlay/sizing.py:65 |
 | `with_handle` | src/tessellate/core/overlay/sizing.py:132 |
 
-### src/tessellate/core/overlay/sprites.py (28)
+### src/tessellate/core/overlay/sprites.py (25)
 
 | Name | File:line |
 |---|---|
 | `Frame` | src/tessellate/core/overlay/sprites.py:118 |
-| `SpriteSet` | src/tessellate/core/overlay/sprites.py:278 |
-| `_draw_fx` | src/tessellate/core/overlay/sprites.py:995 |
+| `SpriteSet` | src/tessellate/core/overlay/sprites.py:253 |
+| `_draw_fx` | src/tessellate/core/overlay/sprites.py:970 |
 | `_drawn_box` | src/tessellate/core/overlay/sprites.py:197 |
-| `_feather_mask` | src/tessellate/core/overlay/sprites.py:924 |
-| `_glint` | src/tessellate/core/overlay/sprites.py:883 |
-| `_glint_tables` | src/tessellate/core/overlay/sprites.py:872 |
-| `_smooth` | src/tessellate/core/overlay/sprites.py:825 |
-| `_stamp` | src/tessellate/core/overlay/sprites.py:253 |
-| `_star` | src/tessellate/core/overlay/sprites.py:989 |
-| `_tail_shift` | src/tessellate/core/overlay/sprites.py:943 |
+| `_feather_mask` | src/tessellate/core/overlay/sprites.py:899 |
+| `_glint` | src/tessellate/core/overlay/sprites.py:858 |
+| `_glint_tables` | src/tessellate/core/overlay/sprites.py:847 |
+| `_smooth` | src/tessellate/core/overlay/sprites.py:800 |
+| `_star` | src/tessellate/core/overlay/sprites.py:964 |
+| `_tail_shift` | src/tessellate/core/overlay/sprites.py:918 |
 | `capped_pose` | src/tessellate/core/overlay/sprites.py:152 |
 | `captured_root` | src/tessellate/core/overlay/sprites.py:162 |
 | `clear_faint_alpha` | src/tessellate/core/overlay/sprites.py:186 |
 | `cleared_bgra` | src/tessellate/core/overlay/sprites.py:206 |
 | `clipped` | src/tessellate/core/overlay/sprites.py:133 |
-| `effect` | src/tessellate/core/overlay/sprites.py:1061 |
-| `flow_offsets` | src/tessellate/core/overlay/sprites.py:836 |
+| `effect` | src/tessellate/core/overlay/sprites.py:1036 |
+| `flow_offsets` | src/tessellate/core/overlay/sprites.py:811 |
 | `frames_dir` | src/tessellate/core/overlay/sprites.py:170 |
-| `fx_margin` | src/tessellate/core/overlay/sprites.py:982 |
+| `fx_margin` | src/tessellate/core/overlay/sprites.py:957 |
 | `graded` | src/tessellate/core/overlay/sprites.py:231 |
 | `look_for` | src/tessellate/core/overlay/sprites.py:177 |
-| `mix` | src/tessellate/core/overlay/sprites.py:963 |
-| `preload` | src/tessellate/core/overlay/sprites.py:262 |
+| `mix` | src/tessellate/core/overlay/sprites.py:938 |
 | `premultiplied_bgra` | src/tessellate/core/overlay/sprites.py:215 |
-| `squashed` | src/tessellate/core/overlay/sprites.py:1039 |
-| `tail_source` | src/tessellate/core/overlay/sprites.py:919 |
-| `take` | src/tessellate/core/overlay/sprites.py:271 |
+| `squashed` | src/tessellate/core/overlay/sprites.py:1014 |
+| `tail_source` | src/tessellate/core/overlay/sprites.py:894 |
 
 ### src/tessellate/core/overlay/sprites_taper.py (3)
 
