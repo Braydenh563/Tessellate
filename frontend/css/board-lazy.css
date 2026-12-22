@@ -119,9 +119,6 @@
     }
     .wb-rail .wb-tool-section-row > .select-shell .select-value {
       position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
       clip-path: inset(50%);
     }
   }

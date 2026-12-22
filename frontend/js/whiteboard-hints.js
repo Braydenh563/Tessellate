@@ -111,5 +111,5 @@
   onSurface("board", () => {
     document.getElementById("whiteboard-container")?.addEventListener("pointerdown", dropToolHints, true); // page wiring, at load (L-whiteboard-53)
   });
-  wbFmtState.hints = { toolHint, hintFor, TOOL_HINTS, dropToolHints, placeToolHint };
+  wbFmtState.hints = { toolHint, hintFor, TOOL_HINTS, placeToolHint, dropToolHints };
 })();

@@ -18,11 +18,12 @@ from tests._app_js import frontend_text
 INDEX = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
 
 
-def _run(calls: list[str], stored: dict | None = None) -> dict:
+def _run(calls: list[str], stored: dict | None = None, board: dict | None = None) -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
     script = f"""
+const wbState = {json.dumps(board or {"nodes": [{"id": 1}]})};
 const saved = {json.dumps(stored or {})};
 const lines = [];
 const classes = () => {{ const s = new Set(["hidden"]); return {{ add: (c) => s.add(c), remove: (c) => s.delete(c), contains: (c) => s.has(c) }}; }};
@@ -71,6 +72,13 @@ def test_every_tool_button_has_a_hint_in_plain_copy():
     assert all(got["shown"]), [t for t, s in zip(tools, got["shown"]) if not s]
     for line in got["shown"]:
         assert chr(8212) not in line and "!" not in line and line.endswith(".")
+
+
+def test_select_is_not_explained_on_an_empty_board():
+    """Nothing to select there, and the empty board's card is already talking: the line waits for a first thing."""
+    got = _run(["select"], board={"nodes": [], "objects": [], "sketches": []})
+    assert got["shown"] == [""] and got["saved"] == {}
+    assert _run(["select"])["shown"][0]
 
 
 def test_the_tool_switch_asks_for_the_hint():

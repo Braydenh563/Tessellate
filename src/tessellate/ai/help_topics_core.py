@@ -331,8 +331,8 @@ HELP_TOPICS: list[dict] = [
             "copy the board as a picture",
         ),
         "body": (
-            "The whiteboard (Library, Boards & maps) is a pannable canvas for "
-            "freehand sketches and note cards together. Hover (or focus) a Library tile for a larger preview beside the sidebar; Escape or a drag hides it. Freehand sketches also "
+            "The whiteboard (Library, Boards & maps) is a canvas for "
+            "sketches and note cards together. Hover (or focus) a Library tile for a larger preview beside the sidebar; Escape or a drag hides it. Freehand sketches also "
             "appear in the Library's Images sub-tab. A board's background colour "
             "and image are kept with the board. Board, Share and save, Export saves a PNG (1x, 2x "
             "or 3x, with a transparent background if you like), JPG, WebP, SVG or PDF named "
@@ -347,11 +347,9 @@ HELP_TOPICS: list[dict] = [
             "can see, clear of an open sidebar, Format panel, top bar and tools "
             "dock, and refits when one opens or closes until you pan or zoom "
             "yourself. Touch and pen erase. Drag an item to move it, or type its X and Y in the "
-            "Format panel; the context bar over a selection, or the Format "
-            "panel, changes its colour, line and words, and starts with what "
-            "the item is for (Open, Crop, Add row, Rename); Bring to front and "
-            "the rest of the order are in its More menu, lining several up is its Align menu, "
-            "and on a narrow window the dash moves into More too. Draw a link between "
+            "Format panel; the context bar over a selection starts with what the item is for "
+            "(Open, Crop, Add row, Rename), then its colour, line and words, with the "
+            "order in More and lining several up in Align. Draw a link between "
             "cards with the connector (C), from one card to the other; it "
             "ends in an arrow, and the bar over the rail sets its ends while "
             "the tool is held. Strokes and cards stack in one order; a new one "
