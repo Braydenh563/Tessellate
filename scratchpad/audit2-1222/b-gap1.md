@@ -23,8 +23,8 @@ Has it, well: right-click menu, undo/redo with history, bin with Undo, Alt+arrow
 Drove: drop of .md/.txt/.py/.csv/.docx/.png/.pdf on Notes, document editor (list, find, History, Download, Print or export to Word), card menus, selection bar, delete and restore, Ctrl+K, Settings > Import & export, Bookmarks. Read: reveal-targets.js, library-render.js, library-bulk.js, file-drop.js. Not reached: restore from a backup zip, a real Notion/Obsidian export, sync between two machines.
 Has it, well: document list continuation, find, History, Markdown/Word export, dropped files land as notes/documents/pictures, full backup with password.
 
-- [high] [bug] "Open the bin" leaves you on Pictures or Documents if that was the last Library tab; the URL says bin | repro: Library > Images, go to Dashboard, Ctrl+K "open the bin", Enter | measured: #/library/bin shows "No images" (from Documents: 3 live documents) | cause: frontend/js/reveal-targets.js "library-bin" never selects #library-subtab-all | fix: select the All sub-tab first | size: S
-- [high] [data] A deleted picture or PDF never reaches the bin; after a reload there is no way back in the app (L-general-3330 lists bookmarks, goals, contacts but not media) | repro: add pic.png, delete it, reload | measured: "Nothing to undo", /media returns [], bin lists only documents; the file is left in data_dir/undo-bin | cause: media delete is undo-stack only | fix: list undo-bin media in the bin with Restore | size: M
+- [high] [bug] "Open the bin" leaves you on Pictures or Documents if that was the last Library tab; the URL says bin | repro: Library > Images, go to Dashboard, Ctrl+K "open the bin", Enter (same from Notes ⋯ > Open the bin) | measured: #/library/bin shows "No images" (from Documents: 3 live documents) | cause: frontend/js/reveal-targets.js "library-bin" never selects #library-subtab-all | fix: select the All sub-tab first | size: S
+- [high] [data] A deleted picture or PDF never reaches the bin; after a reload there is no way back in the app (recordings do go to the bin; L-general-3330 lists bookmarks, goals, contacts but not pictures or files) | repro: add pic.png, delete it, reload | measured: "Nothing to undo", /media returns [], bin lists only documents; the file is left in data_dir/undo-bin | cause: media delete is undo-stack only | fix: list undo-bin media in the bin with Restore | size: M
 - [medium] [bug] A tag added to a document is write-only: not shown, not searchable | repro: tick a document card > ⋯ > Tags, add "autumn" | measured: toast "Added “autumn” on 1 document"; database has ["autumn"]; card and editor show none; Library search "tag:autumn", "autumn", "#autumn" all "Nothing matches"; /search?q=tag:autumn total 0 | cause: /documents list omits tags; search does not read Document.tags | fix: return tags, show chips on card and editor, index them | size: M
 - [medium] [missing] A single document can only be tagged, filed or given a property by ticking its card; neither the editor ⋯ nor the card menu offers it | repro: open a document, read both menus | measured: 0 tag/category items | cause: actions exist only in library-bulk.js | fix: add "Tags" and "Move to category" to both menus | size: S
 - [low] [ux] The editor ⋯ menu lacks Duplicate, Rename, New sub-page and Move under, which the card menu has, and says "Delete document" for the card's "Move to bin" | repro: compare the two menus | measured: card 8 items, editor 15, none of those four | cause: two separately built menus | fix: share the object actions and one delete label | size: S
@@ -50,3 +50,93 @@ Has it, well: import preview with tick boxes and Undo, wiki links and aliases re
 - [medium] [missing] Vault folders are lost when no model is running: everything lands in Uncategorised | repro: import vault/Projects/*.md | measured: both "Uncategorised", suggestions "Gardening" and "Cooking", nothing says Projects | cause: app_import.py `folder_hint` only feeds the model filer | fix: offer "Use folder names as categories" in the preview | size: S
 - [medium] [missing] Only notes can move to another space; documents, boards, recordings and files cannot | repro: look in their card, selection and editor menus | measured: no such item; the only move route is /spaces/{id}/move-notes | cause: routes_spaces.py:389 | fix: add the same move for documents and boards first | size: M
 - [low] [ux] One note cannot be moved to another space from its own menu; you must press Select, tick it, then ⋯ > Move to space | repro: right-click a note, open each submenu | measured: no space item in Manage, Add, Share or Copy and arrange | cause: batch-more.js:44 is the only entry | fix: add "Move to space" under Manage | size: S
+
+## Jobs tried
+P = presses, typing not counted. "found" = located, not run.
+
+| # | Job | Looked (in order) | Result | P |
+|---|---|---|---|---|
+|1|Add a note|Notes > Add a note|yes|2|
+|2|Add the next one|same box|yes|2|
+|3|Add a note inside a category|category > Add a note|lands in Uncategorised|3|
+|4|Make a category|sidebar menu|made but hidden behind "Show 1 empty"|-|
+|5|Double-click to rename a category|sidebar|nothing|2|
+|6|Double-click to edit a note|card|nothing|2|
+|7|Enter continues a list in a note|note box|no|0|
+|8|Paste a list|note box|kept as typed|1|
+|9|Paste a picture|note box|yes|1|
+|10|Link to a note|typed `[[`|yes, with create|1|
+|11|See what links here|card chip, Connections|yes|1|
+|12|Open a picture big|click|yes|1|
+|13|Rename or delete that picture|viewer ⋯, then Images card ⋯|card only|4|
+|14|Delete a picture, get it back later|toast, undo, bin|lost after reload|-|
+|15|Select several|Ctrl+click, Shift+click, Select|Select only; Ctrl+A works|2|
+|16|Drag to reorder|card handle|yes, Undo, kept|1|
+|17|Sort|notes ⋯|yes|3|
+|18|Search with a typo|filter box|yes|0|
+|19|Find a half-remembered thing|Ctrl+K|yes, notes, documents, code|2|
+|20|Print notes|card ⋯, Ctrl+P|one screen only|-|
+|21|Delete a note and undo|card ⋯|yes|3|
+|22|Open the bin|Ctrl+K, notes ⋯|wrong tab if last was not All|2|
+|23|Earlier version of a note|card ⋯ > Manage > History|yes (restore not run)|3|
+|24|Drop files on the window|Notes|yes, by type|1|
+|25|Write a document with lists|Library > New document|yes|2|
+|26|Find inside it|Ctrl+F|yes|1|
+|27|Send a report as Word|editor ⋯ > Download or print|yes|4|
+|28|Tag a document|editor ⋯, card ⋯, selection ⋯|selection only, then invisible|5|
+|29|New code file and run|New type list|yes; run needs the runner download|3|
+|30|Make it JavaScript by naming it|title|no|1|
+|31|Download the code file|editor ⋯|yes, `app.js.py`|3|
+|32|Import a recording|Library > Recordings|yes|2|
+|33|Delete it and find it|player ⋯, bin|yes|2|
+|34|Keep a reading list|Library > Bookmarks|yes, Unread and folders|-|
+|35|Clip a web page|Ctrl+K "web clipper"|found, sample window works|3|
+|36|Bring an Obsidian vault|Settings > Import & export|text and links yes; pictures, inline tags, folders no|5|
+|37|Rename or merge tags|sidebar Tags|found|2|
+|38|New space, rename it|space switcher, row ⋯|found|2|
+|39|Move one note to a space|note ⋯, then Select|Select route only|4|
+|40|Move a document to a space|card, editor, selection|not possible|-|
+|41|Back up everything|Settings > Import & export|found (not restored)|3|
+|42|Use on two computers|same page > Sync|found (not run)|3|
+|43|Middle-click a link to open beside|wiki link, main tabs|buttons, not links|1|
+|44|Copy a link to a note|card ⋯ > Share and export|found|3|
+|45|Duplicate a note|card ⋯ > Manage|found|3|
+
+## Compared
+| App, feature | Verdict |
+|---|---|
+|Obsidian: wiki links, backlinks, graph, properties, templates, daily note, embeds|has|
+|Obsidian: folders tree|flat categories and nesting tags: rightly (decided)|
+|Obsidian: vault import with attachments|weaker: pictures dropped (finding)|
+|Notion: sub-pages, slash menu, callouts, comments|has|
+|Notion: properties on documents, shown and filterable|weaker: tags set but unseen (finding)|
+|Notion: share a page by link|lacks, rightly (local; export instead)|
+|OneNote: freeform page, ink|has, as boards and sketch|
+|OneNote: import|lacks and missed|
+|Apple Notes: checklists, tables, lock a note, pin|has|
+|Apple Notes: print a note|lacks and missed|
+|Apple Notes: Recently Deleted holds attachments|lacks and missed for pictures and files|
+|Apple Notes: scan with camera|lacks, rightly (desktop)|
+|Word: export, page setup, track changes, comments, footnotes, spell, word goal|has|
+|VS Code: highlight, find and replace, problems, debug, tests|has|
+|VS Code: extension sets language|weaker (finding)|
+|VS Code: open a folder, git|lacks, rightly (a notebook, not an IDE)|
+
+## Top fifteen
+1. Obsidian and Apple Notes import drops every picture and PDF.
+2. Deleted pictures and files cannot be recovered after a reload.
+3. A note added inside a category lands elsewhere and vanishes from view.
+4. "Open the bin" shows Pictures or Documents instead.
+5. Tags on documents are invisible and unsearchable.
+6. Notes cannot be printed.
+7. Documents, boards and files cannot move between spaces.
+8. Imported inline #tags are not tags.
+9. Imported folders are lost without a model.
+10. Enter does not continue a list in a note.
+11. Documents cannot be tagged or filed from their own menus.
+12. Two notifications per note, one untrue.
+13. A new category is hidden at once.
+14. Double-click does nothing on notes and categories.
+15. Naming a file `.js` leaves it Python.
+
+Not reached: live microphone, transcription, OCR, Python runner, backup restore, two-machine sync, version restore, touch and phone width, dark theme.
