@@ -53,7 +53,7 @@ MANUAL = {
     "add_event": ("reminder-edit.js", "fields(startValue) {", "Reminders, More options, Make it an event"),
     "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked }, ", "Reminders, the tick box"),
     "rename_tag": ("tag-manager.js", '"/tags/rename",', "Manage tags, Rename"),
-    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove from all notes"),
+    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove everywhere"),
     "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),

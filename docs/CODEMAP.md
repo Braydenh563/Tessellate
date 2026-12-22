@@ -17976,7 +17976,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/budgets` | GET | `budgets` | src/tessellate/api/routes_bench.py:126 |
 | `/bulk` | POST | `bulk` | src/tessellate/api/routes_library_meta.py:51 |
 | `/bulk` | POST | `bulk_action` | src/tessellate/api/routes_learned.py:343 |
-| `/bulk` | POST | `bulk_edit_tags` | src/tessellate/api/routes_tags.py:116 |
+| `/bulk` | POST | `bulk_edit_tags` | src/tessellate/api/routes_tags.py:117 |
 | `/bundle.js` | GET | `bundle` | src/tessellate/api/routes_bundle.py:64 |
 | `/capabilities` | GET | `capabilities` | src/tessellate/api/routes_capabilities.py:67 |
 | `/capture/guess` | GET | `capture_guess` | src/tessellate/api/routes_adapt.py:94 |
@@ -18027,7 +18027,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/day` | GET | `day_digest_lines` | src/tessellate/api/routes_insights.py:415 |
 | `/delete` | POST | `delete_folder` | src/tessellate/api/routes_chat_folders.py:103 |
 | `/delete` | POST | `delete_model` | src/tessellate/api/routes_models.py:1434 |
-| `/delete` | POST | `delete_tag` | src/tessellate/api/routes_tags.py:105 |
+| `/delete` | POST | `delete_tag` | src/tessellate/api/routes_tags.py:106 |
 | `/desktop/fullscreen` | GET | `desktop_fullscreen_state` | src/tessellate/api/routes_tasks.py:879 |
 | `/desktop/fullscreen` | POST | `desktop_fullscreen_toggle` | src/tessellate/api/routes_tasks.py:894 |
 | `/diagnostics` | GET | `diagnostics` | src/tessellate/api/routes_diag.py:76 |
@@ -18296,7 +18296,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/memory/{preference_id}` | PATCH | `update_memory` | src/tessellate/api/routes_settings_memory.py:216 |
 | `/memory/{preference_id}/answer` | POST | `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:182 |
 | `/merge` | POST | `merge_notes` | src/tessellate/api/routes_duplicates.py:151 |
-| `/merge` | POST | `merge_tags` | src/tessellate/api/routes_tags.py:93 |
+| `/merge` | POST | `merge_tags` | src/tessellate/api/routes_tags.py:94 |
 | `/merges/accept` | POST | `accept_merge` | src/tessellate/api/routes_inbox.py:134 |
 | `/merges/{undo_id}/undo` | POST | `undo_merge_route` | src/tessellate/api/routes_entities.py:395 |
 | `/mermaid-frame` | GET | `mermaid_frame` | src/tessellate/api/app.py:1382 |
@@ -18413,7 +18413,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/remarks` | GET | `remarks` | src/tessellate/api/routes_insights.py:483 |
 | `/reminder-hours` | GET | `reminder_hours` | src/tessellate/api/routes_adapt.py:66 |
 | `/rename` | POST | `rename_folder` | src/tessellate/api/routes_chat_folders.py:85 |
-| `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:80 |
+| `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:81 |
 | `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:451 |
 | `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:403 |
 | `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:428 |
@@ -18421,7 +18421,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/restore` | POST | `restore` | src/tessellate/api/routes_usage.py:56 |
 | `/restore` | POST | `restore_ask_turns` | src/tessellate/api/routes_ask_history.py:220 |
 | `/restore` | POST | `restore_conversation` | src/tessellate/api/routes_conversations.py:1292 |
-| `/restore` | POST | `restore_tags` | src/tessellate/api/routes_tags.py:124 |
+| `/restore` | POST | `restore_tags` | src/tessellate/api/routes_tags.py:125 |
 | `/review-queue` | GET | `review_queue` | src/tessellate/api/routes_vision.py:89 |
 | `/review-queue/{entry_id}/accept` | POST | `accept_filing` | src/tessellate/api/routes_vision.py:98 |
 | `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:86 |
@@ -18541,8 +18541,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:214 |
 | `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:75 |
 | `/transcribe` | POST | `transcribe` | src/tessellate/api/routes_voice.py:131 |
-| `/turned-down` | GET | `list_turned_down` | src/tessellate/api/routes_tags.py:137 |
-| `/turned-down/offer-again` | POST | `offer_tag_again` | src/tessellate/api/routes_tags.py:160 |
+| `/turned-down` | GET | `list_turned_down` | src/tessellate/api/routes_tags.py:138 |
+| `/turned-down/offer-again` | POST | `offer_tag_again` | src/tessellate/api/routes_tags.py:161 |
 | `/types/accept` | POST | `accept_type` | src/tessellate/api/routes_inbox.py:153 |
 | `/undo` | POST | `undo` | src/tessellate/api/routes_learned_audit.py:52 |
 | `/undo/{token}` | POST | `undo_change` | src/tessellate/api/routes_adapt.py:136 |
@@ -34535,18 +34535,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `BulkBody` | src/tessellate/api/routes_tags.py:60 |
 | `DeleteBody` | src/tessellate/api/routes_tags.py:29 |
 | `MergeBody` | src/tessellate/api/routes_tags.py:55 |
-| `OfferAgainBody` | src/tessellate/api/routes_tags.py:156 |
+| `OfferAgainBody` | src/tessellate/api/routes_tags.py:157 |
 | `RenameBody` | src/tessellate/api/routes_tags.py:24 |
 | `RestoreBody` | src/tessellate/api/routes_tags.py:66 |
 | `_answer` | src/tessellate/api/routes_tags.py:73 |
-| `bulk_edit_tags` | src/tessellate/api/routes_tags.py:117 |
-| `delete_tag` | src/tessellate/api/routes_tags.py:106 |
+| `bulk_edit_tags` | src/tessellate/api/routes_tags.py:118 |
+| `delete_tag` | src/tessellate/api/routes_tags.py:107 |
 | `list_tags` | src/tessellate/api/routes_tags.py:44 |
-| `list_turned_down` | src/tessellate/api/routes_tags.py:138 |
-| `merge_tags` | src/tessellate/api/routes_tags.py:94 |
-| `offer_tag_again` | src/tessellate/api/routes_tags.py:161 |
-| `rename_tag` | src/tessellate/api/routes_tags.py:81 |
-| `restore_tags` | src/tessellate/api/routes_tags.py:125 |
+| `list_turned_down` | src/tessellate/api/routes_tags.py:139 |
+| `merge_tags` | src/tessellate/api/routes_tags.py:95 |
+| `offer_tag_again` | src/tessellate/api/routes_tags.py:162 |
+| `rename_tag` | src/tessellate/api/routes_tags.py:82 |
+| `restore_tags` | src/tessellate/api/routes_tags.py:126 |
 
 ### src/tessellate/api/routes_tasks.py (51)
 

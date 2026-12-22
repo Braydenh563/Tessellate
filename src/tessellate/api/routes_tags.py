@@ -71,10 +71,11 @@ class RestoreBody(BaseModel):
 
 
 def _answer(before: dict[int, list[str]], library: dict[str, dict[int, list[str]]] | None = None) -> dict:
-    """`changed` counts notes, `also` the documents, files and bookmarks that followed."""
-    library = library or {}
-    also = sum(len(rows) for rows in library.values())
-    return {"changed": len(before), "also": also, "before": {str(i): tags for i, tags in before.items()}, "library": library}
+    """`changed` counts notes, `also` the documents, files and bookmarks that followed, when any did."""
+    answer = {"changed": len(before), "before": {str(i): tags for i, tags in before.items()}}
+    if library:
+        answer |= {"also": sum(len(rows) for rows in library.values()), "library": library}
+    return answer
 
 
 @router.post("/rename")

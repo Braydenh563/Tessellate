@@ -194,12 +194,12 @@
     const total = names.length === 1 ? counts[names[0]] || 0 : null;
     const ok = await confirmDialog(
       names.length === 1
-        ? `Remove the tag “${names[0]}” from the ${tagNotesWord(total)} that carry it?\n\nThe notes are untouched.`
-        : `Remove ${nounCount(names.length, "tag")} (${tagNamesWords(names)}) from every note that carries them?\n\nThe notes are untouched.`,
+        ? `Remove the tag “${names[0]}” from the ${tagNotesWord(total)} that carry it, and from every document, file and saved link?\n\nOnly the tag goes.`
+        : `Remove ${nounCount(names.length, "tag")} (${tagNamesWords(names)}) from every note, document, file and saved link that carries them?\n\nOnly the tags go.`,
       { confirmLabel: "Remove" }
     );
     if (!ok) return;
-    await runTagEdit(`Removed ${tagNamesWords(names)} from every note`, "/tags/delete", { names },
+    await runTagEdit(`Removed ${tagNamesWords(names)} everywhere`, "/tags/delete", { names },
       Object.fromEntries(names.map((name) => [name, null])));
   }
 
@@ -218,9 +218,9 @@
   function tagMenuItems(name) {
     return [
       { label: "ph:eye Show notes", title: `Show every note tagged ${name}`, run: () => showTagNotes(name) },
-      { label: "ph:pencil-simple Rename…", title: `Rename ${name} on every note that has it`, run: () => renameTagEverywhere(name) },
+      { label: "ph:pencil-simple Rename…", title: `Rename ${name} everywhere it is used`, run: () => renameTagEverywhere(name) },
       { label: "ph:arrows-merge Merge into…", title: `Fold ${name} into another tag`, run: () => mergeTagsInto([name]) },
-      { label: "ph:trash Remove from all notes…", title: `Take ${name} off every note; the notes are kept`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
+      { label: "ph:trash Remove everywhere…", title: `Take ${name} off everything that has it; only the tag goes`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
     ];
   }
 
@@ -439,17 +439,17 @@
         tagManagerHead(card);
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
-        sub.textContent = "Rename, merge or remove tags across every note. Your notes are always kept.";
+        sub.textContent = "Rename, merge or remove a tag everywhere it is used. What it was on is always kept.";
         const helpBody = document.createElement("div");
         helpBody.className = "help-body hidden";
         helpBody.id = "manage-tags-help";
         helpBody.setAttribute("role", "dialog");
         helpBody.setAttribute("aria-label", "About managing tags");
         for (const line of [
-          "Rename changes a tag on every note that has it. Renaming onto a tag that exists merges the two.",
+          "Rename changes a tag on every note, document, file and saved link that has it. Renaming onto a tag that exists merges the two.",
           "Merge into folds one or more tags into another. Select several with Space to merge or remove them together. Tags that look like one (Idea and ideas, to-do and todo) are offered as one merge above the list.",
           "Sort by name, by how many notes carry a tag, or by the one used most recently. Used once shows the tags only one note carries, the usual place for a typo. The count after a tag shows its notes.",
-          "Remove from all notes takes the tag off every note. The notes themselves are never deleted, and every change can be undone.",
+          "Remove everywhere takes the tag off notes, documents, files and saved links. None of them is ever deleted, and every change can be undone.",
           "To add or remove tags on particular notes, choose Select in the Notes list, tick them and press Tags. To change one note's tags, right-click a tag on its card.",
           "A suggested tag you turn down on three notes or more is offered less on every note. Turned down, under the list, lists them; Offer again puts one back.",
           "Keys: arrows move, Space selects, Enter shows the notes, F2 renames, Delete removes.",
@@ -704,7 +704,7 @@
       state.selected.clear();
       redraw();
     });
-    const remove = smallButton("ph:trash Remove…", "Take the selected tags off every note; the notes are kept", async () => {
+    const remove = smallButton("ph:trash Remove…", "Take the selected tags off everything that has them; only the tags go", async () => {
       await removeTagsEverywhere(names);
       state.selected.clear();
       redraw();

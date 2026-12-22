@@ -810,7 +810,7 @@
     if (target) {
       const ok = await confirmDialog(
         `"${name}" already exists. Merge "${currentName}" into it?\n\n` +
-          `Its notes move across, nothing is deleted. "${name}" would then ` +
+          `Its notes, documents and files move across, nothing is deleted. "${name}" would then ` +
           `hold ${target.count + meta.count} notes.`,
         { confirmLabel: "Merge", danger: false }
       );
