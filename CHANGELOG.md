@@ -10,7 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: the settled Force map fills the shape of the free canvas (79% of a 1280 map's width, 34% before) and keeps it while you drag.
 - Graph: the key is one row; what does not fit folds behind N more, which opens it upward (Escape closes).
 - Graph: links are drawn thinner, and Text fade no longer shrinks the dots.
-- Graph: a category's unlinked notes stand in a block beside it; with a dozen categories nine of them stood in a column half the map high (120 notes now open at 0.63x, 0.46x before).
+- Graph: a category's unlinked notes stand in a block beside it; with a dozen categories nine of them stood in a column half the map high (120 notes now open at about 0.6x, 0.46x before).
 - Graph: the key's lines match the map's (a link in its category's colours, a line between categories in grey), and a favourite's ring stands clear of its dot.
 - Graph: a name no longer ends in half a word, and a shortened one does not stop on "to the".
 - Graph: the key is a named group for a screen reader, and the map's spoken keys include N (step through a note's links).

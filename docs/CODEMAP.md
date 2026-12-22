@@ -7014,13 +7014,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearChordInv` | frontend/js/graph-clearance-worker.js:305 |
-| `clearCurve` | frontend/js/graph-clearance-worker.js:271 |
-| `clearNearest` | frontend/js/graph-clearance-worker.js:312 |
-| `clearPush` | frontend/js/graph-clearance-worker.js:343 |
-| `clearSplitTurn` | frontend/js/graph-clearance-worker.js:376 |
-| `clearanceForce` | frontend/js/graph-clearance-worker.js:382 |
-| `orbitForce` | frontend/js/graph-clearance-worker.js:203 |
+| `clearChordInv` | frontend/js/graph-clearance-worker.js:307 |
+| `clearCurve` | frontend/js/graph-clearance-worker.js:273 |
+| `clearNearest` | frontend/js/graph-clearance-worker.js:314 |
+| `clearPush` | frontend/js/graph-clearance-worker.js:345 |
+| `clearSplitTurn` | frontend/js/graph-clearance-worker.js:378 |
+| `clearanceForce` | frontend/js/graph-clearance-worker.js:384 |
+| `orbitForce` | frontend/js/graph-clearance-worker.js:205 |
 | `orbitRadiusAt` | frontend/js/graph-clearance-worker.js:70 |
 | `orbitReach` | frontend/js/graph-clearance-worker.js:37 |
 | `orbitUpdate` | frontend/js/graph-clearance-worker.js:143 |
