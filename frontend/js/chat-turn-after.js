@@ -35,6 +35,21 @@
   }
   Kit.followupsInHand = followupsInHand;
 
+  //: Stop before the model's first word keeps the answer from the notes already on screen, as the composed answer
+  //: it is: it was dropped for "Stopped before an answer." (audit 2026-12-22 a1 harness).
+  function keepDraft(t) {
+    if (!t.draft?.isConnected || t.timeline.hasAnswer()) return;
+    t.draft.remove();
+    t.draft = null;
+    t.timeline.answer(t.draftEvent.text);
+    t.meta = { ...t.meta, composed: true, answered_by: null };
+    t.groundingSentences = t.draftEvent.grounding || [];
+    t.groundingSupport = t.draftEvent.support || null;
+    t.composedNext = t.previewNext || [];
+    renderAnswerGrounding(t.groundingHolder, t.groundingSentences, t.meta.raw_results || [], t.bubble.querySelectorAll(".bubble-answer"), t.question, null, t.groundingSupport);
+    t.keptDraft = true;
+  }
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
@@ -42,6 +57,7 @@
       const { status, timeline, viewing } = t;
       if (error.name === "AbortError") {
         t.stopped = true;
+        keepDraft(t);
         if (viewing()) status.textContent = "Stopped.";
       } else {
         // The timeline is this turn's own, detached or not, so it is always
@@ -283,7 +299,7 @@
         pausedForManual: t.pausedForManual,
         ranOutOfRounds: t.ranOutOfRounds,
         hasTools: toolEvents.length,
-        cutWords: Boolean(answerRaw), // a plain stopped answer offers Continue (E60)
+        cutWords: Boolean(answerRaw) && !t.keptDraft, // a plain stopped answer offers Continue (E60)
         useTools: effectiveUseTools,
       };
       Kit.appendRunResumeControls(bubble, { ...resumeState, timeline });

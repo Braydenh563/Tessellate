@@ -237,9 +237,10 @@
           if (Array.isArray(event.next)) t.previewNext = event.next;
           if (t.draft || !event.text) return;
           clearPending();
-          t.draft = document.createElement("p");
+          t.draft = document.createElement("div");
           t.draft.className = "muted answer-draft";
-          t.draft.textContent = event.text;
+          renderMarkdown(t.draft, event.text);
+          t.draftEvent = event;
           timeline.holder.appendChild(t.draft);
           chatScrollToEnd();
         },
