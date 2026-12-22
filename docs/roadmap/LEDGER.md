@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 3 | 0 | 0 | 9 | 3 |
 | chat | 0 | 11 | 1 | 0 | 51 | 12 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
-| documents | 0 | 5 | 0 | 0 | 2 | 5 |
+| documents | 0 | 4 | 1 | 0 | 2 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| all | 0 | 33 | 3 | 6 | 231 | 36 |
 
 ## Dispatch
 
@@ -474,7 +474,7 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2540** `general` open, S: Bring the desk Mind's stretch to within 4 hours of the table. From L-general-685 remainder. Evidence: stretch shows in 12 of 12 seeded hours against the table's 7 (a chain follower, rest_head then stretch); RARITY in behaviour.py does not reach it
 - [ ] **L-documents-2580** `documents` open, S: Re-measure the layout shift when a Python file opens without the Python package. From w-code2-1221 from L-documents-2129. Evidence: findings-code F15: a Python-runner banner shifted layout 61 px when it showed; the notice is now a status-bar chip (L-documents-1545), re-measure: editor top 103 to 137 px on opening a py file with the package missing (w-code2-1221, unexplained)
-- [ ] **L-documents-2581** `documents` open, M: Cut the keystroke cost in a 10,000-line code file. From w-code2-1221 from L-documents-2129. Evidence: findings-code F16: 10,000-line file keystroke 58 ms at 4x CPU
+- [ ] **L-documents-2581** `documents` partly, M: Cut the keystroke cost in a 10,000-line code file. From w-code2-1221 from L-documents-2129. Evidence: findings-code F16: 10,000-line file keystroke 58 ms at 4x CPU PARTLY 2026-12-22 (w-l2581-1222): the app's one per-key whole-document read found (the p5 sketch check copied the text on every completion query) is now remembered per rope node (tests/test_code_keystroke_2581.py). Measured, median of 32 keys at 4x, JS: 57 to 63 ms before (4 runs), 56 to 61 after (3 runs), inside the noise; 100 lines measures the same 65 to 71, so the rest is not file size: CodeMirror's autocomplete popup layout, DOM selection and view measure, and the browser's style, layout and paint. Left, upstream Lezer: a 10,000-line Python file reparses in idle slices after each key (long tasks 3,100 to 3,200 ms over 32 keys against 200 at 100 lines; key median 69 to 72 against 56 to 63), seen as `addActions` under CodeMirror's parse `work`.
 - [ ] **L-ui-modernisation-2861** `ui-modernisation` open, S: Reveal a newly added row in every add-row list (properties, checklist, table rows) as focusAddedRow does, one helper. From owner 2026-12-21 (hub 12), bug 10. Evidence: contacts.js focusAddedRow:484 does focus plus nearestScrollParent.reveal; note-properties.js:116 addRow, checklist and table-row adders do not reveal the new row
 - [ ] **L-graph-2600** `graph` open, M: Graph layout switch: the first whole frame of Tree after Radial is one 690 ms task. From w-graph3-1221, row 2134. Evidence: radial to tree switch at 2,000 notes, 1x: one 690 ms task with no script in it (profile: raster of one wide solid edge stroke on the visible canvas, painted whole not in bands); graphlayoutswitch.js
 - [ ] **L-graph-2601** `graph` open, M: Graph first 10 s at 2,000 notes, 4x CPU: 21 to 39 long tasks (1.9 to 3.8 s, max 218 to 402 ms) run to run; no single function owns them: the long animation frames are style, layout and raster after 10 to 70 ms of script (the light settle frames, the reveal's whole frame at about 4 s, the surface's first paint at 0.1 to 0.9 s). Lines and dots in the light frame are not the cost (a line budget of 1 changed nothing). Needs a trace-based fix per frame class, with a quieter rig than this one (the spread is the same size as any change). From w-graph3-1221 (L-graph-2138 split). Evidence: scratchpad/ui-sweeps/graphfirst10.js, graphfirst10loaf.js, graphfirst10style.js
