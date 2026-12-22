@@ -345,3 +345,12 @@ def sum_of(symbol: str, figure: str, times: str | None) -> float:
     elif figure.count(".") > 1 or symbol == "€" and re.fullmatch(r"\d{1,3}\.\d{3}", figure):
         figure = figure.replace(".", "")
     return float(figure.replace(",", "")) * _TIMES.get((times or "").strip().lower(), 1)
+
+
+#: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the
+#: thing asked for whether or not the note names it "email", "phone" or "formula" (audit 1222).
+WRITTEN_SHAPES = {
+    "email": lazy_compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[A-Za-z]"),
+    "phone": lazy_compile(r"(?<![\w.,/-])(?!\d{4}-\d\d-\d\d)\+?\(?\d(?:[ ()-]{0,2}\d){7,14}(?![\w/])"),
+    "formula": lazy_compile(r"[A-Za-z)]\s?=\s?[\w(√π-]"),
+}

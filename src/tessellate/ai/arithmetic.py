@@ -142,3 +142,12 @@ def spoken(value: float) -> str:
     if float(value).is_integer():
         return f"{int(value):,}"
     return f"{round(value, 6):,}".rstrip("0").rstrip(".")
+
+
+_COUNT = re.compile(r"\b(\d{1,4})\s*[x×@]\s*$", re.I)
+
+
+def times(text: str, at: int, each: float) -> tuple[int, float, int] | None:
+    """(how many, the whole price, where the count starts) of the price at `at` written as a count and a unit price ("2 x £45")."""
+    found = _COUNT.search(text[:at])
+    return (int(found[1]), int(found[1]) * each, found.start()) if found and isinstance(each, (int, float)) else None

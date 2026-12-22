@@ -25,6 +25,7 @@ import re
 from datetime import datetime
 
 from tessellate.ai import fact_dates, recognise
+from tessellate.core.sentence_end import SENTENCE_END
 
 _UNITS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
@@ -674,7 +675,7 @@ def _says_asked(said: list[tuple[str, str | None]], facts: str, question: str, e
 #: so a model saying "here is what I found" over it could not be caught; this one reads the negative itself.
 _NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|n't\b")
 _PIVOT = re.compile(r"\b(?:but|however|although|though|except|apart from|other than|instead|meanwhile)\b")
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 _APP_WORDS = {"notes", "note", "chat", "library", "tessellate", "settings", "ask", "documents", "reminders", "boards", "search", "i", "i'm", "i've", "i'd", "you", "you'll", "you've"}
 _LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s", re.M)
 _MAX_SENTENCES = 3

@@ -18,10 +18,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Reminder
+from tessellate.core.sentence_end import SENTENCE_END
 
 _WORD = re.compile(r"[a-z]{4,}")
 _DIGIT = re.compile(r"\d")
-_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+")
 _STOP = frozenset("that this with from have your what when about there their them been were will would could should".split())
 
 

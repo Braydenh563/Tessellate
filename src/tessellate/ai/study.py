@@ -26,15 +26,18 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai import realise
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry import properties
 
 #: One way through a line of tabs (CodeQL 2340s): the closing "#"s come off in `_heading_text`.
 _HEADING = re.compile(r"^(#{1,6})[ \t]++(\S.*+)$")
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d{1,2}[.)])\s+(?!\[[ xX]\])(.+)$")
+#: Every ticked or open box of a text, whatever its list mark, for counting (`notebook_tasks`, `composer_checklist`).
+BOX = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]", re.M)
 _CHECK = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$")
 #: One space after a stop: the prose is folded to single spaces before the split, so no `\s+` run is left for
 #: CodeQL to read as polynomial (it ignores the lookbehind; composer_brief has the same fix).
-_SENTENCE_END = re.compile(r"(?<=[.!?]) (?=[A-Z0-9*\"“(\[])")
+_SENTENCE_END = re.compile(SENTENCE_END + r" (?=[A-Z0-9*\"“(\[])")
 _MARKUP = re.compile(r"(\*\*|__|\*|`)")
 _FOOTNOTE = re.compile(r"\[\^[^\]\n]{0,300}\]|<sup>[^<]{0,6}</sup>")
 #: A list marker with nothing after it ("-", "* ", "3."): an empty bullet.
@@ -200,7 +203,7 @@ def title_of(content: str, *, size: int = 80) -> str:
         text = clean(_TITLE_MARK.sub("", _heading_text(heading) if heading else line.strip(), count=1))
         if heading:
             return realise.cut_title(text, size)
-        first = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+        first = re.split(SENTENCE_END + r"\s", text, maxsplit=1)[0]
         return realise.cut_title(first.rstrip(".") if len(first.split()) >= 3 else text, size)
     return ""
 
@@ -605,6 +608,15 @@ def _worth(rest: list[str], count: int, *, any_rest: bool = False) -> list[str]:
     return [rest[i] for i in sorted(i for _r, i in ranked[:count])]
 
 
+def _ticks_said(text: str) -> list[str]:
+    """A checklist as what is still open and what is done, never as points ("Points: Beta sign-off; Store listing; and
+    2 more" left out the two that were open, audit b1 2026-12-22)."""
+    found = [m for m in map(_CHECK.match, text.splitlines()) if m]
+    left = [clean(m.group(2)) for m in found if m.group(1) == " "]
+    done = [clean(m.group(2)) for m in found if m.group(1) != " "]
+    return [f"{name}: {realise.join_items(items)}." for name, items in (("Still open", left), ("Done", done)) if items]
+
+
 def _picks(sec: Section, level: int, said: set[str]) -> list[str]:
     sents = sentences(sec.text)
     #: The lead is the first sentence that says something: a note's name
@@ -619,11 +631,19 @@ def _picks(sec: Section, level: int, said: set[str]) -> list[str]:
         picks += _worth(sents[1:], 1 if level == 0 else 4, any_rest=level == 0 and len(sents) <= 4 and not listed)
     if level >= 1:
         picks = list(dict.fromkeys(picks + sents[1:5]))
+    #: A note that is only a checklist has no sentence to stand before its state: its points are the summary.
+    return picks + _items_said(sec.text, level, bool(picks)) if level >= 0 else picks
+
+
+def _items_said(text: str, level: int, led: bool) -> list[str]:
+    """A section's list after its sentences: what is open and done where it is ticked, else its first points."""
+    if led and (state := _ticks_said(text)):
+        return state
     shown = 3 if level == 0 else 8
-    items = bullets(sec.text)
-    if items and level >= 0:
-        picks.append("Points: " + "; ".join(items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more"))
-    return picks
+    items = bullets(text)
+    if not items:
+        return []
+    return ["Points: " + "; ".join(items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more")]
 
 
 _LABEL_ONLY = re.compile(r"^\W*[\w' -]{1,30}:\W*$")

@@ -12,6 +12,7 @@ from datetime import datetime
 
 from tessellate.ai.composer_study import Ctx, Reply, _link
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 _ASKS = lazy_compile(
     r"^(?:so\s+|and\s+)?how\s+(?:am\s+i|have\s+i\s+been|was\s+i|did\s+i\s+feel|do\s+i\s+feel)(?:\s+(?:feeling|doing))?"
@@ -20,7 +21,7 @@ _ASKS = lazy_compile(
 _FELT = lazy_compile(
     r"\b(?:felt|feel(?:ing)?|tired|exhausted|stressed|anxious|worried|happy|sad|low|rough|great|good\s+(?:day|week)|"
     r"bad\s+(?:day|week)|annoyed|upset|calm|excited|lonely|overwhelmed|burnt?\s+out)\b", re.I)
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 MAX_LINES = 3
 
 

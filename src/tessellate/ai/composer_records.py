@@ -107,7 +107,7 @@ _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|for every|each|every|
 _JOIN = re.compile(r"\b(?:with|and|plus|including|alongside) (?:their|its|the|each one's|each note's) (?P<j>[\w ,]+?)(?=$|[.?]|\s+(?:as|sorted|in|from|oldest|newest)\b)", re.I)
 _LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|(?<!'d )(?<!’d )(?<!would )(?<!\bi )like(?! to\b)|starting with|that start with|beginning with|ending with|that end with)\s+"
                    r"(?:the (?:word|words|phrase) )?(?P<q>\"[^\"]+\"|'[^']+'|[\w%.+-]+(?: [\w%.+-]+){0,3}?)(?=$|[,.?]|\s+(?:as|sorted|in|from|oldest|newest|with|and|by|say|says|said)\b)", re.I)
-_CMP = re.compile(rf"\b(?P<op>more than|longer than|farther than|further than|bigger than|larger than|over|above|greater than|at least|less than|shorter than|smaller than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
+_CMP = re.compile(rf"\b(?P<op>more than|longer than|farther than|further than|bigger than|larger than|over|above|greater than|at least|less than|shorter than|smaller than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
 _TAGGED = re.compile(r"\b(?:tagged|with the tag|labelled|labeled)\s+#?(?P<t>[\w-]+)", re.I)
 _FILED = re.compile(r"\b(?:in|filed (?:under|in)|from) (?:the )?(?:category|folder) (?P<c>[\w &-]{2,30}?)(?=$|[,.?]|\s+(?:as|sorted|oldest|newest|with|and|by)\b)"
                     r"|\b(?:in|filed under) (?!(?:each|every|all|any|which|what|this|that|a|the)\b)(?P<c2>[\w&-]+) (?:category|folder)\b", re.I)
@@ -384,7 +384,7 @@ def _compares(text: str, src: Source) -> list[Where]:
     for found in _CMP.finditer(text):
         col = _named(found.group("c") or "", src.words()) if found.group("c") else src.measure
         col = col if col and src.columns[col].type == "number" else src.measure
-        said = found.group("v")
+        said = found.group("v").replace(",", "")
         value = float(said) if re.fullmatch(r"\d+(?:\.\d+)?", said) else number(said)
         if col and value is not None:
             out.append(Where(col, _OPS[found.group("op").lower()], value))

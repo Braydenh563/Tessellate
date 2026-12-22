@@ -15,11 +15,13 @@ import re
 from tessellate.ai import composer_subject, realise, recognise
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
+from tessellate.ai.composer_digest_words import _verb_led
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going with|changed (?:my|our) mind|moves? to|moved to)\b", re.I)
 _CAPITAL = lazy_compile(r"\b[A-Z][a-z]{2,}\b")
-_SPLIT = lazy_compile(r"(?<=[.!?])\s+|\n+")
+_SPLIT = lazy_compile(SENTENCE_END + r"\s+|\n+")
 _MARK = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+")
 #: Headings and boxed tasks are the note's shape and what is left, not what happened.
 _NOT_SAID = lazy_compile(r"^\s*(?:#|[-*+]\s+\[[ xX]\])")
@@ -27,7 +29,7 @@ _CALENDAR = frozenset(
     "january february march april may june july august september october november december "
     "monday tuesday wednesday thursday friday saturday sunday".split()
 )
-_LABELLED = lazy_compile(r"^\s*[A-Za-z][\w ]{0,20}:\s")
+_LABELLED = lazy_compile(r"^\s*[A-Za-z][\w ]{0,40}:\s")
 _MUSING = lazy_compile(r"^\s*(?:thinking (?:about|of)|wondering|considering|not sure|maybe|might)\b", re.I)
 #: Four clauses read as a paragraph; more is the counts' job.
 _CLAUSES = 4
@@ -54,6 +56,9 @@ def _telling(sentence: str) -> bool:
     #: "Thinking about whether to move to ..." weighs a move, it decided nothing; "Idea: a bike route ..."
     #: and "Pros: more time" are a note's labels, not something that happened (the month recap, hub 12-13).
     if _MUSING.match(sentence):
+        return False
+    #: "Book the Alfa Pendular, 60 days ahead" is a job the note leaves to do, never what the month held (audit b1).
+    if _verb_led(sentence) and not composer_subject.did(sentence.split()[0].lower()):
         return False
     if _DECIDED.search(sentence):
         return True

@@ -12,6 +12,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: a very long name cut short in the greeting ends in an ellipsis alone, not an ellipsis and a full stop.
 - Timeline: the first row under a date range says its day again.
 - Timeline: when it can't load, the month and the week strip still show, and no day is said to have no page.
+- Composer: a note with the question's words is shown, code and diagrams included, instead of "not in your notes" or "that's general knowledge".
+- Composer: a yes or no question whose note says the opposite is answered No with the line, and one the note does not settle says so.
+- Composer: "how much is left in the Harbor budget" takes the spent figure off that budget only, and a count with a unit price ("2 x £45") is multiplied.
+- Composer: "which is cheaper", "is X more than N" and "is X going up" are worked out from the figures in your notes, or left open when one is missing.
+- Composer: "who is Maya" leads with the note titled "Maya Fernandez", and "who is the plumber" or "who owns X" names someone only when a line says so.
+- Composer: "what is left on" and "what have I finished on" read a note's checklist, and "why did we" and "why was" give the reason the note gives.
+- Composer: "is Harbor on track" is no longer answered No by a line that only says "on Harbor", and "amounts over 90,000" reads the whole number.
+- Composer: an answer whose notes say none of what was asked is given as nothing found, not as a quote from another note.
+- Composer: "do I have any notes on tax" says when no note holds the word and the ones listed are only near in meaning.
+- Composer: "did I book the dentist follow-up" over an unticked task says Not yet, and "notes without links" no longer says no note mentions links.
+- Composer: £12 a month is not called cheaper than a price with no span or a different one.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
@@ -96,6 +107,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "add a task", "new task" or "add a goal" on its own asks what it is, and the next message is taken as it; "remind me" and "set a reminder" now take the reply too, a reply to "make a note" no longer starts "Note:", and "add a to-do" no longer counts a "do".
 - Chat: typed, "what can you change?" says what Atlas can change (as the chip does), not the notes made this week.
 - Chat copy: "about owing Sam 20", a month-first date range reads "December 16 to 22", no bare "Sources:" line, and a reopened expired card loses "Confirm when you are ready".
+- Composer: a stop after "Dr.", "St.", "No." or an initial no longer cuts the sentence there; every reader splits sentences the same way.
+- Composer: a line is said as "you ..." only when it is surely something you did; "Fired by the kiln at noon", a job still to do and a described thing keep the note's own words.
+- Composer: a relative day in a note is said as a date only where the note tells that day; "every Friday" and "tomorrow" in a title stay as written.
+- Composer: a flight number in a note ("TP1351") is found when you ask for it.
+- Composer: "21 km in 2:04" is two hours four minutes, and a planned run is not counted as a run.
+- Composer: the greeting and the other lines that carry a count read right for one and for many.
+- Chat: a word with an accent ("café") is a word, not a nickname cut off the question.
+- Composer: a note's label is quoted with its line, never made into a sentence ("At the training log you wrote").
+- Composer: what two notes both say is said once and cites both.
+- Composer: an email address, phone number or formula it has just shown is no longer said to be missing.
+- Composer: a link to another note shows as that note's name inside a quote, not as "[[...]]".
+- Composer: an overview made mostly of quotes is one list, with dates, bookings, costs and open jobs first and the rest behind Show more.
+- Composer: a summary of one note says its relative days as dates and what its checklist still has open and has done.
+- Composer: a month or week recap no longer opens on a job you had only planned.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
