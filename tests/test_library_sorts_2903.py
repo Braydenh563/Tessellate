@@ -73,3 +73,11 @@ def test_the_dock_has_the_sort_and_the_list_asks_with_it(name, values):
     assert "dock-arrange" in dock
     js = frontend_text("meetings-recordings.js" if name.startswith("rec") else "contacts.js")
     assert f'"{name}"' in js and "&sort=" in js
+
+
+def test_an_empty_zone_does_not_make_a_dock_tight():
+    """With no contacts the dock's actions are 0px tall (New contact is the empty state's), and `dockTight` took
+    that for the lowest zone: every other zone read as wrapped and the sort went into the ⋯ at 1440."""
+    js = frontend_text("phone-dock-folding.js")
+    block = js.split("function dockTight(dock) {")[1].split("\n  }\n")[0]
+    assert "getBoundingClientRect()).filter((b) => b.height)" in block

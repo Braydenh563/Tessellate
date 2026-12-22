@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Docks: a row with an empty end (Contacts with no contacts) no longer folds its sort into the ⋯ at full width.
 - Library: Recordings and Contacts have a sort (recordings newest, oldest, A to Z or longest; contacts A to Z, Z to A or last contacted).
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
