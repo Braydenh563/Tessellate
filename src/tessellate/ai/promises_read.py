@@ -246,12 +246,6 @@ _NOT_PEOPLE = frozenset(
     "mon tue tues wed thu thur thurs fri sat sun jan feb mar apr jun jul aug sep sept oct nov dec chase still "
     "flight train trip phase version chapter section figure step room price budget invoice launch".split()
 )
-#: First names that are also words, so a sentence opening on one is still a person.
-_NAME_TOO = frozenset(
-    "mark will grace rose bill frank grant hope faith joy dawn lily jack rob pat sue drew art miles chase may june april "
-    "amber ruby daisy ivy holly iris violet summer autumn carol victor ray dean earl max sandy penny ginger jade pearl "
-    "heather robin martin jean gene tony guy christian mason tyler hunter cooper carter parker taylor baker".split()
-)
 
 
 @dataclass(frozen=True)
@@ -301,9 +295,9 @@ def is_person(name: str, known: frozenset[str], *, opens: bool) -> bool:
     if key in known or re.fullmatch(_ROLES, key):
         return True
     first = key.split()[0]
-    if first in _NOT_PEOPLE and not (first in _NAME_TOO and " " in key):
+    if first in _NOT_PEOPLE and not (first in common_words.NAME_TOO and " " in key):
         return False
-    if first in _NAME_TOO:
+    if first in common_words.NAME_TOO:
         return True
     return first not in _EMPTY and not (opens and _ordinary(first))
 
@@ -316,7 +310,7 @@ def names_somebody(text: str, known: frozenset[str]) -> bool:
         return True
     if any(is_person(m.group(0), known, opens=m.start() == 0) for m in re.finditer(_WHO, text)):
         return True
-    return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in _NAME_TOO)
+    return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in common_words.NAME_TOO)
 
 
 def _ordinary(word: str) -> bool:

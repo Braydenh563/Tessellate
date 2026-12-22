@@ -135,9 +135,9 @@ KIND_LANES: dict[str, str] = {
     #: Tidy's whole-notebook link reason pass (INBOX 691): no model, but a
     #: notebook-wide walk, so it waits behind nothing a person is waiting on.
     "tidy-link-reasons": "batch",
-    #: Reading the dates in notes saved before `timewords` read written-out
-    #: ones (`entry/redate.py`): a notebook-wide walk, once.
+    #: The dates in notes saved before `timewords` read written-out ones (`entry/redate.py`).
     "redate": "batch",
+    "names": "batch",  # notes already written, matched to an other name just given (`entry/name_matching.py`)
     #: The reminder notifier's loop (`core/reminder_notifier.py`).
     "reminder-notifier": "notify",
     #: Brief 9: a model download, and an autonomous pass (see the lanes).
@@ -216,6 +216,7 @@ LABELS: dict[str, str] = {
     "pass": "Running a scheduled pass",
     "tidy-link-reasons": "Naming link reasons",
     "redate": "Reading dates in notes",
+    "names": "Finding a person's other names",
     "pull": "Downloading a model",
     "autonomous": "Autonomous pass",
     "import": "Importing a folder of notes",

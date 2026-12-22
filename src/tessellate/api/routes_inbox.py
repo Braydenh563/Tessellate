@@ -24,6 +24,7 @@ from tessellate.core.database import LINK_TYPES, Entry
 from tessellate.core.deps import get_session
 from tessellate.repo import entities as entities_repo
 from tessellate.repo import inbox as inbox_repo
+from tessellate.repo import other_names
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import tags as tag_repo
 from tessellate.entry import manager_links
@@ -139,6 +140,7 @@ def accept_merge(body: MergeAccept, session: Session = Depends(get_session)) -> 
         raise HTTPException(status_code=404, detail="That name could not be found. Refresh the list.")
     if keep.id == gone.id:
         raise HTTPException(status_code=400, detail="That is one name already.")
+    other_names.refuse_sealed_merge(session, gone, keep)
     moved, undo_id = merge_with_undo(session, keep, gone)
     made = learning.record(session, kind="accept_merge", subject={"a": keep.id, "b": gone.id, "signals": body.signals})
     session.commit()

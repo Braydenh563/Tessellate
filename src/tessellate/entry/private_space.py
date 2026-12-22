@@ -310,7 +310,11 @@ def seal_space_members(session: Session, space_id: str) -> int:
     for document in documents:
         count += int(seal_document(session, document))
     owned = _owned_rows(session, space_id)
+    # Before the seal, while they are readable; not a plain import: `repo/other_names` asks this module what is sealed.
+    names = importlib.import_module("tessellate.repo.other_names")
     for row in owned:
+        if isinstance(row, database.Contact):
+            names.seal(session, row)
         seal_row(row, every_column=True)
     private_log.hide_rows(session, owned)
     _seal_files(owned, True)
@@ -347,8 +351,11 @@ def unseal_space_members(session: Session, space_id: str) -> int:
     entries, documents = _members(session, space_id)
     count = sum(int(unseal_entry(session, entry)) for entry in entries)
     owned = _not_privately_noted(session, _owned_rows(session, space_id))
+    names = importlib.import_module("tessellate.repo.other_names")
     for row in owned:
         unseal_row(row)
+        if isinstance(row, database.Contact):
+            names.unseal(session, row)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
     return count + sum(int(unseal_document(session, document)) for document in documents)
