@@ -269,7 +269,9 @@
   //: read, then the menu is drawn again in the picker's shape.
   function decorateModelMenu(menu, select, opener) {
     const rows = [...menu.querySelectorAll(":scope > .select-option")];
-    if (!rows.length) return;
+    //: No model to search (a stand-in and sentinels like "Connect a model"): the plain list says it.
+    menu.classList.toggle("model-menu", rows.some((row) => row.dataset.value && !row.dataset.value.startsWith("__")));
+    if (!menu.classList.contains("model-menu")) return;
     const fresh = menu.classList.contains("hidden");
     const kept = fresh ? "" : menu._modelQuery || "";
     const state = {
@@ -291,7 +293,6 @@
     const search = modelMenuSearch(state);
     state.input.value = kept;
     state.input.addEventListener("input", () => (menu._modelQuery = state.input.value));
-    menu.classList.add("model-menu");
     menu.replaceChildren(search, state.body);
     state.render();
     if (!menu.dataset.modelKeys) {

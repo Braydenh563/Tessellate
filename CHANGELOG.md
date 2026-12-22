@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: with no model the model list offers "Connect a model", not a search box over "Model: off".
 - Chat: switching between Ask and Agent no longer raises a settings toast over the buttons.
 - Chat: with no model, "Compress the earlier messages" is greyed and offers to set one up, instead of failing.
 - Chat: a citation mark no longer lands inside a number, between "75" and "%".

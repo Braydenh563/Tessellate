@@ -334,7 +334,7 @@ function syncFeatureModelSelects() {
     fillModelSelect(
       select,
       names,
-      { value: "", label: inherited },
+      syncFeatureModelSelects.choices(inherited, names),
       row.overridden ? row.model : ""
     );
     //: The inherited name moves when the chat model is changed in Settings,
@@ -363,6 +363,12 @@ function syncFeatureModelSelects() {
 //: fetched when either surface is built (the pills live in those lazy surfaces).
 for (const surface of ["notes", "documents"]) onSurface(surface, () => ensureModule("featureModelSheet"));
 
+//: With no server and nothing to list, the one choice left is the way on.
+syncFeatureModelSelects.choices = (inherited, names) => [
+  { value: "", label: inherited },
+  modelStatus?.ollama_running === false && !names.length && { value: "__connect__", label: "Connect a model" },
+];
+
 function wireFeatureModelSelects() {
   for (const [id, key] of FEATURE_MODEL_SELECTS) {
     const select = document.getElementById(id);
@@ -371,7 +377,10 @@ function wireFeatureModelSelects() {
     select.addEventListener("change", () => {
       const row = featureModelRow(key);
       const wanted = row && row.overridden ? row.model : "";
-      if (select.value !== wanted) applyFeatureModel(key, select.value);
+      if (select.value === "__connect__") {
+        select.value = wanted;
+        openSettingsModal("models");
+      } else if (select.value !== wanted) applyFeatureModel(key, select.value);
     });
   }
 }

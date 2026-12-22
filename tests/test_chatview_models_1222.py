@@ -50,3 +50,17 @@ def test_no_answering_picker_lists_every_installed_name():
     assert unfiltered == 2, unfiltered
     assert "(modelStatus.installed_models || []).map((m) => m.name)" not in js
     assert "!/embed/i.test(n)" not in js
+
+
+def test_with_no_model_the_feature_picker_offers_to_connect_one():
+    """A list holding only "Model: off" led nowhere (audit c1)."""
+    js = app_js_text()
+    assert '{ value: "__connect__", label: "Connect a model" }' in js
+    change = js[js.index("function wireFeatureModelSelects") :]
+    change = change[: change.index("\n}\n")]
+    assert 'select.value === "__connect__"' in change
+    assert 'openSettingsModal("models")' in change
+    from pathlib import Path
+
+    menu = Path(__file__).resolve().parents[1] / "frontend/js/model-menu.js"
+    assert 'row.dataset.value && !row.dataset.value.startsWith("__")' in menu.read_text()  # no search box over no models
