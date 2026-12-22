@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from tessellate.core import vault
 
@@ -39,6 +39,7 @@ def run(session) -> None:  # noqa: ANN001
         reindex = importlib.import_module("tessellate.entry.manager_private")._reindex_reminders
         for entry in session.scalars(private).all():
             reindex(session, entry.id, True)
+        _seal_left_readable(session)
         for contact in session.scalars(select(database.Contact).where(database.Contact.entity_id.is_not(None))).all():
             if not (contact.is_private or private_space.is_private_space(session, contact.workspace_id)):
                 continue
@@ -51,6 +52,21 @@ def run(session) -> None:  # noqa: ANN001
             names.seal(session, contact)
         log_action(session, _MARK[0], _MARK[1], 0)
     importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
+
+
+def _seal_left_readable(session) -> None:  # noqa: ANN001
+    """Columns that are sealed now and were not before: every row whose owner is private."""
+    from tessellate.core import database
+    from tessellate.entry.bin import including_binned
+
+    models = (database.Entry, database.Document, database.Bookmark, database.MediaUpload, database.Attachment, database.PageRead, database.BinnedReading)
+    with including_binned(session):
+        for model in models:
+            for row in session.scalars(select(model)):
+                if database._sealed_owner_private(session, row):  # noqa: SLF001
+                    database.seal_row(row, every_column=True)
+        private = select(database.Entry.id).where(database.Entry.is_private.is_(True))
+        session.execute(delete(database.EntryProperty).where(database.EntryProperty.entry_id.in_(private)))
 
 
 def _sweep(token: str) -> None:

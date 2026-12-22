@@ -499,6 +499,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         # its text and stored in the clear has to be cleared out here too.
         # "The appointment is tomorrow" plus a date is most of the note.
         session.execute(delete(EntryDate).where(EntryDate.entry_id == entry.id))
+        reindex_properties(session, entry)  # clears them: a private note has no rows (L-general-3837)
         # And the people and places a model read out of it: an entity's
         # membership is the note's text in another shape ("this note names Sam
         # Lee"), and the live query's `entity:` term and the graph would
@@ -521,6 +522,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         private_tags.unseal(session, entry)  # L-general-779
         entry.source_path = provenance.opened_path(entry.source_path, key)
         record_dates(session, entry)  # readable again, so it can be read again
+        reindex_properties(session, entry)
         _unseal_link_reasons(session, entry)
         private_files.unseal(session, entry)
         if entry.is_board:
