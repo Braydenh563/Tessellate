@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Chat: "add a task", "new task" or "add a goal" on its own asks what it is, and the next message is taken as it; "remind me" and "set a reminder" now take the reply too, a reply to "make a note" no longer starts "Note:", and "add a to-do" no longer counts a "do".
+- Chat: typed, "what can you change?" says what Atlas can change (as the chip does), not the notes made this week.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").

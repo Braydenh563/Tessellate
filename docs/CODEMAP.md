@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10449, frontend ids 3138, CSS sections 553, backend routes 896, backend modules 16529, test files 5022, tests 33149, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10449, frontend ids 3138, CSS sections 553, backend routes 896, backend modules 16531, test files 5022, tests 33149, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10449)
 
@@ -18468,7 +18468,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16529)
+## Backend modules (16531)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19505,18 +19505,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `from_settings` | src/tessellate/ai/budget.py:313 |
 | `spending` | src/tessellate/ai/budget.py:277 |
 
-### src/tessellate/ai/capability.py (8)
+### src/tessellate/ai/capability.py (9)
 
 | Name | File:line |
 |---|---|
 | `Capability` | src/tessellate/ai/capability.py:76 |
 | `_clean` | src/tessellate/ai/capability.py:271 |
 | `_overview_in_other_words` | src/tessellate/ai/capability.py:51 |
-| `_private` | src/tessellate/ai/capability.py:318 |
-| `answer` | src/tessellate/ai/capability.py:335 |
-| `asks` | src/tessellate/ai/capability.py:304 |
+| `_private` | src/tessellate/ai/capability.py:330 |
+| `answer` | src/tessellate/ai/capability.py:347 |
+| `asks` | src/tessellate/ai/capability.py:316 |
+| `asks_changes` | src/tessellate/ai/capability.py:311 |
 | `overview` | src/tessellate/ai/capability.py:214 |
-| `privacy_line` | src/tessellate/ai/capability.py:327 |
+| `privacy_line` | src/tessellate/ai/capability.py:339 |
 
 ### src/tessellate/ai/captioning.py (8)
 
@@ -25192,17 +25193,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `intents` | src/tessellate/ai/guide_aliases.py:157 |
 | `topic_ids` | src/tessellate/ai/guide_aliases.py:163 |
 
-### src/tessellate/ai/guide_intent.py (7)
+### src/tessellate/ai/guide_intent.py (8)
 
 | Name | File:line |
 |---|---|
 | `_acts_said` | src/tessellate/ai/guide_intent.py:188 |
 | `_app_overview` | src/tessellate/ai/guide_intent.py:200 |
 | `_pick` | src/tessellate/ai/guide_intent.py:178 |
+| `changes_line` | src/tessellate/ai/guide_intent.py:216 |
 | `read` | src/tessellate/ai/guide_intent.py:151 |
-| `reply` | src/tessellate/ai/guide_intent.py:216 |
+| `reply` | src/tessellate/ai/guide_intent.py:230 |
 | `surface` | src/tessellate/ai/guide_intent.py:169 |
-| `topics` | src/tessellate/ai/guide_intent.py:264 |
+| `topics` | src/tessellate/ai/guide_intent.py:271 |
 
 ### src/tessellate/ai/guide_lead.py (25)
 

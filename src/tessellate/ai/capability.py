@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import persona_voices
+from tessellate.ai import guide_intent, persona_voices
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 
@@ -301,10 +301,22 @@ _PRIVACY = lazy_compile(
 )
 
 
+#: "what can you change?": the chip on Chat's empty page, typed. Never "what did you change?" (that lists changes).
+_CHANGES = lazy_compile(
+    r"^what (?:can|could) (?:you|u|atlas|the assistant|the ai) (?:change|edit|modify)(?: (?:in|on) (?:my |the |this )?(?:notebook|notes|app))?$",
+    re.I,
+)
+
+
+def asks_changes(question: str) -> bool:
+    """"what can you change?", which the activity reader would otherwise take for what changed."""
+    return bool(_CHANGES.match(_clean(question)))
+
+
 def asks(question: str) -> bool:
     """Whether `question` asks what Atlas can do rather than asking it to."""
     text = _clean(question)
-    if _OVERVIEW.match(text) or _PRIVACY.match(text) or _overview_in_other_words(text):
+    if _CHANGES.match(text) or _OVERVIEW.match(text) or _PRIVACY.match(text) or _overview_in_other_words(text):
         return True
     m = _LEAD.match(text)
     if not m:
@@ -339,6 +351,9 @@ def answer(
     `prefs` are the saved preferences (the switches' state)."""
     prefs = prefs or {}
     text = _clean(question)
+    if _CHANGES.match(text):
+        #: The list the chip's own answer gives, so typed and pressed agree.
+        return guide_intent.changes_line(question)
     found = [c for c in CAPABILITIES if c.words.search(text)] if not _OVERVIEW.match(text) else []
     if _PRIVACY.match(text):
         found = [c for c in CAPABILITIES if c.key == "privacy"]
