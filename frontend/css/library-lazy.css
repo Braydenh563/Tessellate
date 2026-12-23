@@ -14709,7 +14709,7 @@ input[type="color"].wb-mixed {
   display: none;
 }
 
-:is(.doc-editor, .note-surface) .cm-search input[name="replace"] {
+:is(.doc-editor, .note-surface) .cm-search [name="replace"] {
   grid-column: 2;
 }
 
@@ -14742,6 +14742,18 @@ input[type="color"].wb-mixed {
   min-inline-size: 0;
   /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
   min-block-size: var(--target-min);
+}
+
+/* A field of lines (docFindRows): as tall as its lines, scrolled sideways as a one-line field is, no handle and no bar. */
+textarea.field-lines,
+:is(.doc-editor, .note-surface) .cm-search textarea.cm-textfield {
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding-block: calc((var(--target-min) - 1lh) / 2 - 1px);
+  line-height: 1.4;
+  resize: none;
+  white-space: pre;
+  scrollbar-width: none;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-textfield:focus-visible {
