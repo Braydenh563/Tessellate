@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Screensaver: with Shuffle on, the scene changes while it runs, every 5 minutes until it dims; Change scene sets how often, or say “change the screensaver every 10 minutes”. (L-general-5510)
+- View background (Alt+Shift+W, Settings, the command palette, Find anything): the animated background alone, without the app over it, until a key or a press. The last background cards no longer cover the buttons under them. (L-general-5511)
 - Screensaver scenes go on and are another each time they start: the lake shore, night hill, sea floor, firefly wood, dusk road, paper book and tiled courts are made as you come to them, and are the same again on the way back. Every thing moves with the ground it stands on; kelp, the coffee table and the plants in front no longer stay in one place on the screen. (L-general-5600)
 - Companion home is four rooms: the fire burns inside its fireplace, behind the hearth, and the furniture stands on the floor. The clock's pendulum swings stiff from its top and its hands tell the time. (L-general-5601)
 - Animated backgrounds: ten more from the screensaver (Companion home, the sky, meadow, pond, and the six nearly still battery savers), in three groups, with choices for the hour, weather, season, clock face, colours and pace. Change it every hour or day from the ones you tick, draw another, use one as the screensaver, or reset it all. (L-general-5605)

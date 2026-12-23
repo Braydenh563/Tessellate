@@ -115,7 +115,7 @@
   }
 
   // --- the controls ---------------------------------------------------------------
-  const PLAIN = ["on", "wait", "where", "lock", "time", "logo", "dim", "hour", "who", "colours", "moves", "sky", "year", "face", "size", "saver", "saverScene", "shuffle"];
+  const PLAIN = ["on", "wait", "where", "lock", "time", "logo", "dim", "hour", "who", "colours", "moves", "sky", "year", "face", "size", "saver", "saverScene", "shuffle", "each"];
   function fill(rec) {
     for (const key of PLAIN) {
       const el = control(key);
@@ -137,7 +137,7 @@
     const scene = sceneOf(rec.scene);
     //: What a start shows when it is not the one chosen here: the battery comes first, then the shuffle (`sceneNow`).
     const saves = powered === "battery" && rec.saver && scene.group !== "saver";
-    const instead = saves ? ` On battery now, so a start shows ${sceneOf(rec.saverScene).name}.` : rec.shuffle ? ` Shuffle is on, so a start picks one of the ${ticked.length} ticked below.` : "";
+    const instead = saves ? ` On battery now, so a start shows ${sceneOf(rec.saverScene).name}.` : rec.shuffle ? ` Shuffle is on, so what you see is one of the ${ticked.length} ticked below.` : "";
     control("says").textContent = `${scene.name}. ${scene.about}${instead}`;
     //: A choice is shown while something that may come up has it.
     const live = rec.shuffle ? ticked.map(sceneOf) : [scene];
@@ -147,7 +147,9 @@
     control("size-row").classList.toggle("hidden", !rec.time);
     control("behind").classList.toggle("hidden", !scene.behind || (bgArtOn() && bgArtStyle() === scene.id));
     control("colours").querySelector("[value=night]").hidden = live.every((one) => !one.own.includes("hour"));
-    control("mix").classList.toggle("hidden", !rec.shuffle);
+    for (const id of ["mix", "each-row"]) control(id).classList.toggle("hidden", !rec.shuffle);
+    //: Dimmed, it keeps the scene it has: a change later than that is never seen.
+    control("each-says").textContent = rec.each && rec.dim && rec.each >= rec.dim ? `It dims after ${rec.dim === 1 ? "1 minute" : `${rec.dim} minutes`}, before it would change.` : "While it runs, until it dims.";
     for (const tick of control("mix").querySelectorAll("input")) tick.checked = ticked.includes(tick.value);
     for (const key of ["wait", "where"]) control(key).disabled = !rec.on;
     control("lock-row").classList.toggle("hidden", !canLock);

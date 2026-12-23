@@ -33,7 +33,7 @@ CHOICES = {
 }
 _SWITCHES = ("on", "time", "logo", "lock", "saver", "shuffle")
 WAIT = range(1, 61)
-_MINUTES = {"wait": WAIT, "dim": range(0, 61)}
+_MINUTES = {"wait": WAIT, "dim": range(0, 61), "each": range(0, 121)}
 WAIT_LINE = f"The screensaver can wait {WAIT[0]} to {WAIT[-1]} minutes."
 
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|now|so|and|then|can you|could you|would you|i want you to|i want to|i'?d like to|let'?s|just)\s+)*"
@@ -93,6 +93,10 @@ _WAITS = (
     _c(rf"(?:wait|leave it|give it)(?: for)? {_WAIT} (?:before|until|till) (?:starting |you start |showing )?{_IT}(?: starts| comes on)?"),
     _c(rf"(?:set|change|make|put)\s+{_IT}(?:'s)? (?:wait|delay|time(?:out|r)?)\s+(?:to|as) {_WAIT}"),
 )
+#: Another scene as it runs; "every hour" is one of the two lengths `_words` leaves as they are.
+_EACH = _c(
+    rf"(?:(?:make|have|let|get)\s+{_IT}(?:s|'s scenes?| scenes?)?\s+(?:to )?(?:change|rotate|shuffle|switch)(?: scenes?)?|(?:change|rotate|shuffle|switch|alternate|mix up)\s+{_IT}(?:s|'s scenes?| scenes?)?)"
+    rf" (?:every|each|after every) (?:{_WAIT}|(?P<one>minute|hour))")
 _SCENE_ASKS = (
     _c(rf"(?:set|change|switch|make|turn|have)\s+{_IT}(?:'s)?(?: scene| picture)?\s+(?:(?:in)?to |show |be |as )?(?:be |show )?(?:{_SCENE})(?: scene)?"),
     _c(rf"(?:use|show|put|set|have|i want)\s+(?:{_SCENE})(?: scene)? (?:as|on|for|in) {_IT}"),
@@ -134,6 +138,8 @@ def _patch(said: str) -> dict | None:
             return dict(patch)
     if found := next((m for p in _WAITS if (m := p.match(said))), None):
         return {"wait": int(found.group("n"))}
+    if found := _EACH.match(said):
+        return {"shuffle": True, "each": int(found.group("n") or {"minute": 1, "hour": 60}[found.group("one").lower()])}
     if found := next((m for p in _SCENE_ASKS if (m := p.match(said))), None):
         return {"scene": _named(found)}
     return None
@@ -219,6 +225,9 @@ def fits(patch: object) -> bool:
 
 def label(patch: dict, past: bool = False) -> str:
     """The change in one line: what a card asks, or what the tool did (`past`)."""
+    if set(patch) == {"shuffle", "each"} and patch["shuffle"] and patch["each"]:
+        said = "minute" if patch["each"] == 1 else f"{patch['each']} minutes"
+        return f"The screensaver changes scene every {said}" if past else f"Change the screensaver's scene every {said}"
     if len(patch) > 1:  # the whole record, which is Undo of a reset
         return "The screensaver is set as it was" if past else "Set the screensaver as it was"
     (key, value), = patch.items()

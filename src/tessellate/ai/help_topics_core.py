@@ -524,7 +524,7 @@ HELP_TOPICS: list[dict] = [
             "## Everywhere\n- {keys:palette} command palette, {keys:findAnything} find anything, {keys:find} find on this page (in a note you edit, that note).\n"
             "- / jumps to search (Chat and Graph have their own), {keys:undo} undo, {keys:redo} redo (phones: More, Commands).\n"
             "- {keys:navigateBack} and {keys:navigateForward} back and forward, {keys:renameRow} rename, double-click Notes or Library for their first sub-tab.\n"
-            "- {keys:settings} settings, {keys:toggleTheme} light or dark, {keys:toggleCompanion} companion (show or hide the companion), {keys:screensaver} start the screensaver.\n"
+            "- {keys:settings} settings, {keys:toggleTheme} light or dark, {keys:toggleCompanion} companion (show or hide the companion), {keys:screensaver} start the screensaver, {keys:viewBackground} see the background without the app.\n"
             "- Ctrl+R or F5 reload, {keys:forceReload} reload clearing cached files.\n"
             "- Press t then a letter to jump to a tab (m works too).\n"
             "## Make something\n- {keys:newNote} new note, {keys:quickNote} Quick note, {keys:newDocument} new document (in code, Debug), {keys:todaysNote} today's note, {keys:save} save.\n"

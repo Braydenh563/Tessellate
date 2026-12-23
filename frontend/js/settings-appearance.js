@@ -529,6 +529,7 @@
       else prefs.set("bg-mix", on.join(" "));
       restartBackground();
     });
+    $("bg-view").addEventListener("click", () => screensaverDo("view"));
     $("bg-another").addEventListener("click", () => {
       window.BgArtKit.another();
       startBgArt.drawn = null;
