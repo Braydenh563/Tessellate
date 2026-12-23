@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_frame, composer_subject, composer_verbuse, factgraph, realise, recognise
+from tessellate.ai import composer_frame, composer_subject, composer_verbuse, factgraph, realise, recognise, study
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led
@@ -115,6 +115,15 @@ def _said(sentence: str) -> str:
     return text if _CAPITAL.fullmatch(first) and _name(first) else text[:1].lower() + text[1:]
 
 
+def _source(note: dict, content: str) -> str:
+    """" (Standup notes)": the note a clause came from, linked when it can be
+    opened. One line with no link to give is its own name already."""
+    if note.get("id"):
+        return f" ([{composer_frame.name_of(note)}](#/notes/{note['id']}))"
+    lines = [line for line in content.splitlines() if line.strip()]
+    return f" ({study.note_title(content, size=60)})" if len(lines) > 1 else ""
+
+
 def _clauses(notes: list[dict]) -> list[str]:
     """One clause a note, newest note first: its first two telling sentences joined with "and",
     then the note they came from, linked (L-general-3181)."""
@@ -123,8 +132,7 @@ def _clauses(notes: list[dict]) -> list[str]:
         content = str(note.get("content") or "")
         told = [_said(s) for s in _sentences(content) if _telling(s)][:2]
         if told:
-            source = f" ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" if note.get("id") else ""
-            out.append(" and ".join(told) + source)
+            out.append(" and ".join(told) + _source(note, content))
     return out[:_CLAUSES]
 
 
