@@ -288,6 +288,15 @@ def asks_web(question: str) -> bool:
 _PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
 
 
+_PLAN_SENTENCE = re.compile(r"\s*\bPlan this before you do any of it\.\s+Call make_plan with the goal and the\s+steps, then carry the plan out\.")
+
+
+def without_plan_sentence(text: str) -> str:
+    """The user's own words. Plan mode's sentence is for the model: read as part of the request, it was offered as the
+    note's new text (L-chat-876)."""
+    return _PLAN_SENTENCE.sub("", text).strip() or text
+
+
 def asks_for_plan(question: str) -> bool:
     return named_move(question) == "make_plan"
 

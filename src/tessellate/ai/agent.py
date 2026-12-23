@@ -718,6 +718,7 @@ def _claim_notice(state: _TurnState, answer: str, unsupported: list[str]) -> lis
                     "not happen and nothing was changed by it. Ask me again "
                     "and I'll do it properly."
                 ),
+                "unsupported": True,  # a plan step this is all there is of did not happen (L-chat-876)
             }
         ]
     if not state.did_write and claims_a_write(answer):

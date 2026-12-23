@@ -503,6 +503,11 @@ def _named_commit(text: str, names: set[str]) -> bool:
     return bool(said and said.group(1).lower() in names)
 
 
+#: A transcript's own line ("[0:14] Priya: I will send it"): its "I" is that person.
+_SPOKEN = re.compile(r"^[ \t]*(?:\[[\d:]+\][ \t]*)?([A-Z][\w'-]{1,39}):[ \t]+(.+)$", re.M)
+_I_WILL = re.compile(r"(?:I will|I'll|I\u2019ll|I am going to|I'm going to) ")
+
+
 def _read_line(line: str, now, names: set[str]) -> tuple[str, dict] | None:  # noqa: ANN001
     from tessellate.ai.recognise import recognise
 
@@ -522,6 +527,19 @@ def _read_line(line: str, now, names: set[str]) -> tuple[str, dict] | None:  # n
     return None
 
 
+def _read_said(line: str, said_by: dict[str, str], now, names: set[str]) -> tuple[str, tuple[str, dict] | None]:  # noqa: ANN001
+    """`(the sentence without its speaker label, what it is)`; "I will" is the speaker's."""
+    label = _SPOKEN.match(line)
+    if label and label.group(1).lower() in names:
+        line = label.group(2)
+    who = said_by.get(line)
+    mine = who and _I_WILL.match(line)
+    read = _read_line(f"{who} will {line[mine.end():]}" if mine else line, now, names)
+    if read and mine:
+        read[1]["quote"] = line
+    return line, read
+
+
 def find_items(source: str, people: list[str] | None = None, now=None) -> dict:  # noqa: ANN001
     """`{"decisions", "actions", "dropped": 0}` read from the meeting's notes
     by rules alone, in the shape `ai/meeting_summary.parse_reply` returns,
@@ -531,8 +549,9 @@ def find_items(source: str, people: list[str] | None = None, now=None) -> dict: 
     names = {str(p).lstrip("@").split(" ")[0].lower() for p in people or [] if p}
     found: dict[str, list[dict]] = {"decisions": [], "actions": []}
     seen: set[str] = set()
+    said_by = {said: who for who, rest in _SPOKEN.findall(str(source or "")) if who.lower() in names for said in _sentences(rest)}
     for line in _sentences(source):
-        read = _read_line(line, now or clock.wall(), names)
+        line, read = _read_said(line, said_by, now or clock.wall(), names)
         key = line.lower()
         if read is None or key in seen:
             continue

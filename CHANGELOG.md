@@ -93,6 +93,12 @@ below). Versioning is `0.x` while the app stabilises.
 - "Remind me a month before" says which day that was when it has already gone, and a first "test" is answered with what to do next.
 - "How much have we spent on Harbor" reads $31,200 whole; "what is left of the budget" answers from the note that has one.
 - "Tell me about harbor" counts every note that names harbor; a summary of a topic opens with its plan; a question on several subjects lists under each heading as many notes as it counts.
+- A plan step the model only claimed to do now fails instead of ticking done, and the unreachable-model message no longer assumes Ollama.
+- Plan mode's instruction is no longer read as part of your request (it could be written into a note on Confirm).
+- Tidy no longer flags a short tag such as "flu-jab" when the note says it, and a whole sentence is no longer suggested as a tag.
+- A note about something you run (a service run by two people, a book club) is no longer tagged running.
+- Speakers are named in a quick back-and-forth too, and "I will" in a transcript becomes that person's action item.
+- Live captions no longer repeat or invent words on short stretches of speech, and keep up better.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

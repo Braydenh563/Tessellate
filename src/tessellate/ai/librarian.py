@@ -1263,7 +1263,7 @@ def suggest_tags(
     tags: list[str] = []
     for raw in reply["content"].replace("\n", ",").split(","):
         tag = raw.strip().lstrip("#").lower()
-        if tag and tag not in seen and len(tag) <= 30:
+        if tag and tag not in seen and len(tag) <= 30 and (len(tag.split()) <= 3 or tag in {t.lower() for t in known}):  # 4+ words: a sentence
             seen.add(tag)
             tags.append(tag)
     return tags[:limit]

@@ -113,3 +113,18 @@ def test_a_speaker_is_renamed_everywhere_without_a_model(app_state, fake_ollama,
     assert [s["speaker"] for s in renamed.json()["segments"]] == ["Samir", "Samir", "Priya", "Priya", "Samir"]
     missing = client.put(f"/recordings/{rid}/speakers", json={"from_name": "Nobody", "to_name": "X"})
     assert missing.status_code == 404
+
+
+#: L-world-class-990, a real 3B model and Whisper: a conversation with no pause over 1.5 s was one turn,
+#: so the model was never asked, and "1. | Michael." kept its full stops in the name.
+QUICK = [{"start": i * 2000, "end": i * 2000 + 1500, "speaker": None, "text": text} for i, text in enumerate(("Morning, Priya.", "Yes, Michael.", "All right."))]
+
+
+def test_a_quick_conversation_is_named_line_by_line() -> None:
+    out = speakers.label(QUICK, [], _Manager(), _Model("1. | Michael.\n2. | Priya.\n3. | Michael."))
+    assert [s["speaker"] for s in out] == ["Michael", "Priya", "Michael"]
+
+
+def test_one_voice_with_no_pause_is_left_unlabelled() -> None:
+    out = speakers.label(QUICK, [], _Manager(), _Model("1 | Speaker A\n2 | Speaker A\n3 | Speaker A"))
+    assert all(s["speaker"] is None for s in out)

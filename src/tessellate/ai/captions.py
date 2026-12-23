@@ -17,7 +17,7 @@ marked `captions` and skipped without the URL, the shape of
 ggml authors) samples the microphone itself through SDL; the browser owns the
 microphone here, so the page posts 16 kHz mono PCM chunks and this module
 keeps the rolling window: every `STEP_MS` of new audio the last `LENGTH_MS`
-go to the helper as one WAV, with `audio_ctx` cut to the window (the encoder
+go to the helper as one WAV, with `audio_ctx` cut to the window, never under `AUDIO_CTX_FLOOR` (the encoder
 otherwise always works a full 30 s; measured 2.25 s to 0.72 s for a 5 s window
 on tiny.en, caption82-1010.md). At most one request is in flight: a chunk that
 arrives meanwhile only extends the buffer, so latency never queues. A pause, or
@@ -56,6 +56,9 @@ BYTES_PER_MS = SAMPLE_RATE * 2 // 1000  # 16-bit mono
 #: New audio between two helper calls, and the window each call carries.
 STEP_MS = 700
 LENGTH_MS = 6000
+#: The least encoder context a window is read with: cut to the window itself Whisper loops and invents
+#: (51% of words wrong on clips up to 6 s, 13% at this floor, and faster for not looping).
+AUDIO_CTX_FLOOR = 512
 #: Audio kept when a line commits, so a word cut by the boundary is not lost.
 KEEP_MS = 200
 #: A pause this long commits the running line.
@@ -348,7 +351,7 @@ class Session:
             if window is None:
                 return self.view(**({"busy": True} if busy else {}))
         try:
-            text, error = infer(window, audio_ctx=min(1500, len(window) // BYTES_PER_MS // 20 + 64)), None
+            text, error = infer(window, audio_ctx=min(1500, max(AUDIO_CTX_FLOOR, len(window) // BYTES_PER_MS // 20 + 64))), None
         except CaptionsError as exc:
             text, error = None, exc
         return self._settle(text, error, closing)

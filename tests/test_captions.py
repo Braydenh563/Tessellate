@@ -136,7 +136,9 @@ def test_silence_never_reaches_the_helper_and_saves_nothing(client, helper):
 def test_the_window_is_cut_to_the_encoder_context(client, helper):
     sid = client.post("/voice/captions/start").json()["id"]
     _post_all(client, sid, fake.tone_words([1, 2]))
-    assert int(helper.RequestHandlerClass.last["audio_ctx"]) < 400  # not the full 30 s (1500)
+    #: Not the full 30 s (1500), and never under the floor: measured on 43 clips up to 6 s, the bare
+    #: window/20 + 64 read 51% of words wrong and looped, 512 and full context 13% (L-world-class-999).
+    assert int(helper.RequestHandlerClass.last["audio_ctx"]) == 512
     assert helper.RequestHandlerClass.last["response_format"] == "json"
 
 
