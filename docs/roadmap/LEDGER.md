@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 174 | 1 | 7 | 17 | 175 |
-| all | 0 | 350 | 7 | 10 | 66 | 357 |
+| general | 0 | 173 | 1 | 7 | 17 | 174 |
+| all | 0 | 349 | 7 | 10 | 66 | 356 |
 
 ## Dispatch
 
@@ -629,7 +629,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3460** `general` open, S: A contact whose private space was turned ordinary (Keep it private) or deleted into another space before 2026-12-22 is still sealed on disk but marked ordinary: its next edit is stored unsealed. New ones are marked private; the ones already so need one repair pass while the private spaces are open. From w-nicknames-1222. Evidence: src/tessellate/entry/private_space.py:376; reproduced before the fix: 1 edit and 1 other name written in the clear
 - [ ] **L-general-4801** `general` open, M: Open beside in the note and document menus, in the pane Connections uses (two things side by side in one window). From w-docways-1222. Evidence: scratchpad/audit2-1222/a-gap1.md:97; frontend/js/notes-list.js follow() opens a window only
 - [ ] **L-general-4802** `general` open, S: Activity heat map on touch: cells are 12px at 390 and the first shade is close to the empty one (Dashboard and Statistics draw the same grid); a tap lands on the day, but it is small to aim at. From w-stats-1222.
-- [ ] **L-general-4803** `general` open, S: Chat's lists of notes (`tools._common._visible`) hold archived notes while its counts (`stat_answer._visible`) leave them out, so "list my work notes" can show more than "how many work notes" says. From w-stats-1222.
 - [ ] **L-general-4761** `general` open, S: With motion off, a space switch can show 50 ms of empty page before its outline. From page arrival, 2026-12-22. Evidence: scratchpad/ui-sweeps/pagearrive.js REDUCED=1: library space-back 50 ms under 8% detail before the outline in two full runs (reminders in one), none in 9 runs alone, API 0 and 400; frontend/js/space-swap.js spaceHeld
 - [ ] **L-general-4806** `general` open, M: Library Contents reads every note, a page at a time, before it draws: read the outline's own rows in one request. From page arrival, 2026-12-22. Evidence: frontend/js/library-contents-more.js:renderContents awaits loadEntries: at 2,200 notes the first Contents shows at 1332 ms, in two pieces (plain, 1440)
 - [ ] **L-general-4807** `general` open, S: Board library: on a slow server a board's thumbnail comes after its card. From page arrival, 2026-12-22. Evidence: ux audit finding 8, pagearrive.js lib-boards at API 400: card at one frame, its picture up to 300 ms later
