@@ -166,6 +166,7 @@ function stagedImageByUrl(url) {
 //: is a link target this app wrote and never a sentence a person typed.
 const STAGED_IN_BODY = /]\((?:staged|blob):/;
 
+//: The settings' own refusal goes through here too, so `api()` asks once.
 function refuseStagedUrls(body, path, method) {
   if (path === "/preferences" && method === "PUT") loadPreferences.known(body);
   if (typeof body !== "string" || !STAGED_IN_BODY.test(body)) return;

@@ -38,7 +38,7 @@ def test_every_request_passes_through_the_guard():
     #: The whole function, not a fixed width: the down-server refusal (L-world-class-99)
     #: put 1,400 more characters between the guard and the fetch.
     body = source[start : source.index("\n}\n", start)]
-    guard = body.index("refuseStagedUrls(fetchOptions.body)")
+    guard = body.index("refuseStagedUrls(fetchOptions.body")
     fetch = body.index("await fetch(path")
     assert guard < fetch, (
         "the staged-URL guard has to run before the request leaves, after it, "
@@ -63,7 +63,7 @@ def test_the_guard_covers_both_schemes_and_only_the_embed_shape():
 
 def test_the_guard_throws_rather_than_repairing():
     source = _source()
-    start = source.index("function refuseStagedUrls(body)")
+    start = source.index("function refuseStagedUrls(body")
     body = source[start : start + 400]
     assert "throw new Error" in body, (
         "a silent repair would ship a note missing its picture; a throw leaves "
