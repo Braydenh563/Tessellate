@@ -154,7 +154,7 @@ def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
     assert "A note needs some text" in form
     assert "noteFormMayClose()" in _function(notes, "openNoteEditor")
     # Every edit entry point goes through the guard.
-    for name in ("entry-card.js", "entry-menu.js", "chat-agent.js"):
+    for name in ("entry-card.js", "entry-menu.js", "answer-tools.js"):
         source = _read(name)
         assert "openNoteEditor(" in source, name
         assert not re.search(r"editingId = (entry|item|copy)\.id;\s*\n\s*renderEntries\(\)", source), name

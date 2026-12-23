@@ -8,6 +8,7 @@
     ["Esc", "Close any dialog, menu, or overlay"],
     ["Ctrl R / F5", "Reload the app"],
     ["Left / Right", "Move between tabs (when a tab is focused)"],
+    ["Ctrl Shift Left / Right", "Move the focused tab one place left or right"],
     ["Left / Right", "Move between a formatting toolbar's buttons (Tab reaches the toolbar once)"],
     ["Enter", "Send a chat message, or run the selected command"],
     ["Shift Enter", "New line in the chat box without sending"],
@@ -56,7 +57,7 @@
     if (!list || typeof TAB_JUMP_KEYS === "undefined" || typeof CHORD_ACTIONS === "undefined") return;
     const actions = Object.entries(CHORD_ACTIONS);
     let groups = [
-      ["Go to", Object.entries(TAB_JUMP_KEYS).map(([key, tab]) => [key, tab[0].toUpperCase() + tab.slice(1)]).concat(actions.filter(([, a]) => a.group === "go").map(([key, a]) => [key, a.label]))],
+      ["Go to", Object.entries(TAB_JUMP_KEYS).sort(([, a], [, b]) => tabBarOrder.names().indexOf(a) - tabBarOrder.names().indexOf(b)).map(([key, tab]) => [key, tab[0].toUpperCase() + tab.slice(1)]).concat(actions.filter(([, a]) => a.group === "go").map(([key, a]) => [key, a.label]))],
       ["Do", actions.filter(([, a]) => a.group !== "go").map(([key, a]) => [key, a.label])],
     ];
     if (each) groups = groups.flatMap(([, rows]) => rows.map((row) => ["", [row]]));

@@ -323,16 +323,15 @@
     -webkit-backdrop-filter: none;
     padding-bottom: 0;
   }
-  /* The three that moved into the sheet. `display: none` rather than a
+  /* The tabs past the fourth, which the More sheet holds; simple mode shows
+     only four, so none. `display: none` rather than a
      narrower strip: a tab button with no box is not in the roving tabindex's
      way and not in `tabContentWidth`'s sum either.
      Qualified by the strip, and measured rather than assumed: `#tab-bar
      button` in 07-whiteboard-misc.css is (1,0,1) and an id on its own is
      (1,0,0), so the bare ids lost to it and all seven columns stayed on
      screen. */
-  #tab-bar #tab-btn-graph,
-  #tab-bar #tab-btn-timeline,
-  #tab-bar #tab-btn-reminders {
+  :root:not([data-simple="on"]) #tab-bar button:nth-of-type(n+5) {
     display: none;
   }
   /* The fifth column, which mirrors `#tab-bar button`'s phone block in

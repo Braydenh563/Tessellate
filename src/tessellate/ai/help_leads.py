@@ -21,6 +21,7 @@ TOPIC_LEADS: dict[str, str] = {
     "import-files": "Imports keep the files a note carries.",
     # Getting started
     "tabs-overview": "A map of the seven tabs and what each one is for.",
+    "tab-order": "Put the main tabs in your own order, by dragging them or from their menu.",
     "phone-nav": "How to get round the app on a phone, from the bar along the bottom.",
     "first-steps": "A short checklist that gets a new notebook working, with no AI needed.",
     "tour": "A walk through the app that points at the real controls, one part at a time.",

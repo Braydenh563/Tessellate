@@ -2673,7 +2673,10 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
    wherever the phone shell puts the same buttons), the Library's Boards and
    maps, and the advanced response settings with their '?'.
    Hidden, never disabled: each still opens from the command palette. */
-:root[data-simple="on"] #tab-bar button[role="tab"]:is([data-tab="graph"], [data-tab="timeline"], [data-tab="reminders"]),
+/* A tab is held to move it (tab-order.js): no callout or selection under the finger, and the one lifted says so. */
+#tab-bar button { -webkit-touch-callout: none; user-select: none; }
+#tab-bar button.tab-dragging { cursor: grabbing; outline: 2px dashed var(--accent); outline-offset: -2px; }
+:root[data-simple="on"] #tab-bar button[role="tab"][data-extra],
 :root[data-simple="on"] [role="tab"][data-target="library-view-whiteboard"],
 :root[data-simple="on"] #sampling-box,
 :root[data-simple="on"] [data-help-for="sampling-help"] {
