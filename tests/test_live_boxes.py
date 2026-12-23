@@ -18,8 +18,9 @@ def test_a_quoted_list_reads_its_marker_after_the_quote_mark():
 
 def test_a_cells_marker_is_a_box():
     live = _js("documents-cm.js")
-    tables = live[live.index("const docLiveTablesPass") :]
-    assert "new DocTaskWidget(" in tables and "inclusiveStart: true" in tables
+    assert "docCellWords(record, ranges, rangeRevealed, row.cells[c]" in live[live.index("const docLiveTablesPass") :]
+    cell = _js("documents-cm-widgets.js").split("const docCellWordsFor")[1][:600]
+    assert "new DocTaskWidget(" in cell and "inclusiveStart: true" in cell
 
 
 def test_a_nested_task_on_a_notes_card_stands_under_its_parent():

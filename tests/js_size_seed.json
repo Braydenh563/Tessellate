@@ -65,7 +65,6 @@
  "note-edit-panels.js::renderEditForm": 396,
  "note-history.js::openEntryHistory": 251,
  "notes-list.js::appendInlineRun": 229,
- "notes-list-late.js::renderNoteText": 158,
  "notifications.js::openNotifications": 225,
  "palette.js::cmdPaletteAsk": 533,
  "phone-shell.js::openSheet": 196,

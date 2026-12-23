@@ -783,7 +783,7 @@
   //: `record.cells`, its own set at the lowest precedence: a cell wraps a selection, or "Porcelain" was two grid items on one track.
   const docLiveTablesPass = (c, d) => {
     const { view, doc, sel, ranges, record, focused, touched, rangeRevealed, source, tableSeen, hide } = c;
-    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocTaskWidget } = d;
+    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, docCellWords } = d;
     //: **Tables, from the model at the top of this file rather than from the
     //: syntax tree.** The tree's `Table` nodes would be enough to *find* one,
     //: and nothing like enough to edit one: the commands need each cell's own
@@ -884,15 +884,9 @@
             if (formula !== null) {
               ranges.push(Decoration.replace({ widget: new DocTableResultWidget(cls, formula, row.cells[c].trim()) }).range(span.from, span.to));
             } else if (span.to > span.from) {
-              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); record.cells.push(Decoration.mark({ class: cls, inclusiveStart: true }).range(span.from + pad, span.to)); // the padding space, drawn, indents only the first line
+              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); docCellWords(record, ranges, rangeRevealed, row.cells[c], cls, span, pad); // the padding space, drawn, indents only the first line
             } else {
               ranges.push(Decoration.widget({ widget: new DocTableCellWidget(cls) }).range(span.from));
-            }
-            //: A box in a cell is a box, as in Read (L-documents-3283): the tree has no task markers inside a table.
-            //: The cell's mark is inclusive at its start so a box standing first is inside it, in its column.
-            if (formula === null) for (const m of row.cells[c].matchAll(/(`+).+?\1|(\[[ xX]\])(?!\S)/g)) {
-              const from = span.from + m.index;
-              if (m[2] && !rangeRevealed(from, from + 3)) ranges.push(Decoration.replace({ widget: new DocTaskWidget(m[2] !== "[ ]", from, from + 3) }).range(from, from + 3));
             }
             if (c < row.cells.length - 1) hide(span.to, span.to + 1);
           }

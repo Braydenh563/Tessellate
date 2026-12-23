@@ -1148,8 +1148,7 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
   const from = tabHistory.index;
   tabHistory.index = next;
   tabHistory.navigating = true;
-  tabSwitchDeclined = false;
-  openHistoryEntry.gone = false;
+  tabSwitchDeclined = openHistoryEntry.gone = false;
   const scroll = entry.scroll;
   try {
     await openHistoryEntry(entry, { from: tabHistory.stack[from] });
@@ -1159,8 +1158,7 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
     // the flag on and silently stop recording every later visit.
     tabHistory.navigating = false;
   }
-  //: Binned or deleted since: the walk drops it and takes the next place.
-  if (openHistoryEntry.gone) return ensureModule("navHistory").then(() => navHistorySkip(next, from));
+  if (openHistoryEntry.gone) return ensureModule("navHistory").then(() => navHistorySkip(next, from)); //: binned since
   //: Declined at "Leave without saving?": the stack stays where it was, and
   //: a step the browser already took (Back) is taken back, so the address,
   //: the history menu and the tab on screen agree again.

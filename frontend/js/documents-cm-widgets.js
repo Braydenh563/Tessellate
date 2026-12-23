@@ -3,6 +3,17 @@
   const Kit = window.DocsCmKit;
 
 
+  //: A table cell's words, and a box in them as Read draws it (L-documents-3283): the tree has no task markers inside a
+  //: table. The mark is inclusive at its start so a box standing first is inside it, in its column.
+  const docCellWordsFor = (CM, DocTaskWidget) => (record, ranges, rangeRevealed, cell, cls, span, pad) => {
+    const { Decoration } = CM.view;
+    record.cells.push(Decoration.mark({ class: cls, inclusiveStart: true }).range(span.from + pad, span.to));
+    for (const m of cell.matchAll(/(`+).+?\1|(\[[ xX]\])(?!\S)/g)) {
+      const from = span.from + m.index;
+      if (m[2] && !rangeRevealed(from, from + 3)) ranges.push(Decoration.replace({ widget: new DocTaskWidget(m[2] !== "[ ]", from, from + 3) }).range(from, from + 3));
+    }
+  };
+
   //: The widget classes, one function so `docLivePlugin` is left with the build, the patch and the plugin.
   //: Nothing here reads the plugin's closure: only `CM`.
   const docLiveWidgets = (CM) => {
@@ -706,7 +717,7 @@
         return host;
       }
     }
-    return { DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocCommentWidget, DocMathWidget, DocIconWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget };
+    return { docCellWords: docCellWordsFor(CM, DocTaskWidget), DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocCommentWidget, DocMathWidget, DocIconWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget };
   };
   Object.assign(Kit, { docLiveWidgets });
 })();
