@@ -70,10 +70,10 @@ def test_glide_strip_animates_before_it_writes_the_glide_properties() -> None:
     # before the writes it finds style clean; the frame paints both together.
     source = (JS / "shell-reminders.js").read_text(encoding="utf-8")
     # L-general-568 moved the animate into `measure` (the observer's read phase), still before every
-    # write `draw` makes; the intent (animate first, then the `--glide-*` writes) is unchanged.
+    # write the `write` phase makes (inline there since 2026-12-23); the intent (animate first, then the `--glide-*` writes) is unchanged.
     measure = source.index("const measure = ")
-    draw = source.index("const draw = (seen) =>")
-    place = source.index("strip.glide = true;", draw)
+    draw = source.index("write: (seen) =>", measure)
+    place = source.index("const slide = ", draw)
     animate = source.index("strip.animate(", measure)
     assert animate < draw
     assert "strip.animate(" not in source[draw:place]
