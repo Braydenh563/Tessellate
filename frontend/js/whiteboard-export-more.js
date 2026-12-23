@@ -199,7 +199,8 @@ ${VIEWER}
     const written = await Promise.all(faces.map(async ({ rule, base }) => {
       const url = rule.style.getPropertyValue("src").match(/url\("?([^")]+)/)[1];
       const data = await dataUrl(await (await fetch(new URL(url, base))).blob());
-      return `@font-face{font-family:${rule.style.fontFamily};font-style:${rule.style.fontStyle};font-weight:${rule.style.fontWeight};src:url(${data}) format("woff2")${rule.style.getPropertyValue("unicode-range") && `;unicode-range:${rule.style.getPropertyValue("unicode-range")}`}}`;
+      //: The rule as written, its file in place of its address: the range and any size adjustment go with it.
+      return rule.cssText.replace(/url\([^)]*\)/, () => `url(${data})`);
     })).catch(() => []); // the picture without its face, never no picture
     return written.length ? `<style>${written.join("")}</style>` : "";
   }

@@ -52,3 +52,11 @@ def test_every_row_is_in_its_own_face_and_says_what_it_is_for():
             assert f'data-menu-class="select-face-{key}"' in row and "aria-description=" in row
             for rule in (f".select-face-{key} {{", f':root[data-font="{key}"] {{', f':root[data-note-font="{key}"]'):
                 assert re.search(rf'{re.escape(rule)}[^}}]*"{family}"', LAZY), (rule, family)
+
+
+def test_opendyslexic_is_drawn_to_the_size_of_the_others():
+    """At its own size it is 1.4 times as wide as Lexend and 1.82em tall: labels were cut (fontmatrix.js)."""
+    rules = [rule for rule in re.findall(r"@font-face \{[^}]*\}", LAZY) if "OpenDyslexic" in rule]
+    assert len(rules) == 2
+    for rule in rules:
+        assert all(f"{name}:" in rule for name in ("size-adjust", "ascent-override", "descent-override"))

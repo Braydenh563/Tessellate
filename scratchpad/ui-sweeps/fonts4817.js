@@ -80,9 +80,9 @@ const FACES = { lexend: "Lexend", literata: "Literata", opendyslexic: "OpenDysle
     const picture = await page.evaluate(async () => {
       const { svg } = wbBuildExportSvg("all");
       const out = await wbInlineSvgImages(svg);
-      return { faces: [...out.matchAll(/@font-face\{font-family:"?([\w ]+)/g)].map((m) => m[1]), kb: Math.round(out.length / 1024), valid: !new DOMParser().parseFromString(out, "image/svg+xml").querySelector("parsererror") };
+      return { faces: [...out.matchAll(/@font-face\s*\{\s*font-family:\s*"?([\w ]+)/g)].map((m) => m[1]), data: !/url\("?(?!data:)[^)]*woff2/.test(out), kb: Math.round(out.length / 1024), valid: !new DOMParser().parseFromString(out, "image/svg+xml").querySelector("parsererror") };
     });
-    ok(`${key}: goes with the board's picture`, picture.valid && picture.faces.length > 0 && picture.faces.every((f) => f === face), JSON.stringify(picture));
+    ok(`${key}: goes with the board's picture`, picture.valid && picture.data && picture.faces.length > 0 && picture.faces.every((f) => f === face), JSON.stringify(picture));
   }
 
   // --- the next start, with Lexend chosen and Literata for notes
