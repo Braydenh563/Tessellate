@@ -141,3 +141,6 @@ date | item | type | rung | rework | note
 2026-12-22 | Library pages redesign (w-libpages) | design | opus | 1 | 
 2026-12-22 | w-doing-1222 merged and the 33 reds of the wide run fixed | merge | opus | 1 | 
 2026-12-23 | w-syncthree review: 6 findings, back to w-syncfix | review | sonnet | 1 | 
+2026-12-23 | Companion stepped off a card's title with nothing under it (perchall red) | bugfix | opus | 0 | 
+2026-12-23 | Note save refused under 24 parallel writes: one 15 s write wait | bugfix | opus | 0 | 
+2026-12-23 | CI reds of run 51389121922: ticks, glass rule, shape and flick sweeps | bugfix | opus | 0 | 
