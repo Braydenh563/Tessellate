@@ -15,7 +15,7 @@ CSS = (FRONTEND / "css/meetings-lazy.css").read_text(encoding="utf-8")
 
 
 def test_the_page_is_the_shared_side_pane_and_comes_with_the_bundle():
-    bundle = re.search(r"\n  meetings: \[("/css.*?)\],\n", app_js_text()).group(1)
+    bundle = re.search(r"\n  meetings: \[(\W/css.*?)\],\n", app_js_text()).group(1)
     assert bundle.index("side-pane.js") < bundle.index("meetings-recordings-page.js")
     assert "file-preview-lazy.css" in bundle and "pane = sidePane({" in PAGE
     html = (FRONTEND / "surfaces/library.html").read_text(encoding="utf-8")
