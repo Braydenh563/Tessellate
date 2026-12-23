@@ -21,6 +21,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -108,10 +109,14 @@ def test_persona_faces_are_drawn_after_the_rows_have_painted():
 
 
 def test_job_lines_read_layout_only_for_a_running_job():
-    body = _function(JS / "settings.js", "refreshJobRuns")
-    line = next(row for row in body.splitlines() if "const running" in row)
-    #: The layout read is `checkVisibility()` since it replaced `offsetParent`; it still comes after the running check.
-    assert line.index("jobRunning") < line.index("checkVisibility"), line
+    """A poll with nothing running reads no line's layout; one running line on screen keeps the poll going."""
+    stands = """let jobRunsInFlight = false, jobRunsList = [], jobRunsTimer = 0, reads = 0, timers = 0; const window = {};
+      const line = (on) => ({ dataset: { jobRunning: on }, checkVisibility: () => (reads += 1, true) }); let lines = [line("0"), line("0")];
+      const document = { getElementsByClassName: () => lines }, paintJobLine = () => {}, authToken = () => "t", apiJson = async () => ({ jobs: [] });
+      globalThis.setTimeout = () => (timers += 1);"""
+    got = run(function("settings.js", "refreshJobRuns"), stands, """await refreshJobRuns(); const idle = [reads, timers];
+      lines = [line("0"), line("1")]; await refreshJobRuns(); return [idle, [reads, timers]];""")
+    assert got == [[0, 0], [1, 1]]
 
 
 def test_a_scroll_over_the_page_reads_no_layout():

@@ -130,6 +130,7 @@ PATHS_ONLY = {
     "repo/spaces.py::file_kinds": "paths unlinked after a space purge's commit",
     "core/config.py::__init__": "makes the folder",
     "core/media_gc.py::delete_orphaned_media": "deletes",
+    "core/media_gc.py::to_bin": "moves to the undo bin",
     "core/recordings.py::directory": "the folder",
     "core/selfcheck.py::missing_files": "names only",
     "entry/manager_purge.py::_delete_attachments_and_vectors": "deletes",

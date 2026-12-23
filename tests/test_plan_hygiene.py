@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from scripts import by_month
 from tests._repo_files import repo_files
 
 ROADMAP = Path(__file__).resolve().parent.parent / "docs" / "roadmap"
@@ -111,7 +112,7 @@ def test_an_inbox_item_is_listed_once_and_not_also_in_history() -> None:
     numbers = re.findall(r"(?m)^(\d+)\. \*\*", (ROADMAP / "INBOX.md").read_text(encoding="utf-8"))
     twice = sorted({n for n in numbers if numbers.count(n) > 1})
     assert not twice, f"INBOX lists {twice} more than once; keep the newest entry"
-    history = (ROADMAP / "HISTORY.md").read_text(encoding="utf-8")
+    history = by_month.whole(by_month.HISTORY)
     moved = [n for n in numbers if re.search(rf"(?m)^{n}\. \*\*", history)]
     assert not moved, f"INBOX still lists {moved}, already moved to HISTORY.md"
 
@@ -162,7 +163,7 @@ def test_no_entry_is_in_both_the_tray_and_the_history():
     """
     tray = set(re.findall(r"^(\d{3})\. ", (ROADMAP / "INBOX.md").read_text(encoding="utf-8"), re.M))
     history = set(
-        re.findall(r"^(\d{3})\. ", (ROADMAP / "HISTORY.md").read_text(encoding="utf-8"), re.M)
+        re.findall(r"^(\d{3})\. ", by_month.whole(by_month.HISTORY), re.M)
     )
     both = sorted(tray & history)
     assert not both, (

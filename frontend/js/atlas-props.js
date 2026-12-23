@@ -1,5 +1,5 @@
 // atlas-props.js: the props' own loops, split from atlas-life.js (the file-size
-// cap, tests/file_size_caps.json). `atlasPropLoops(box)` makes a figure's loops
+// bar of the time, L624). `atlasPropLoops(box)` makes a figure's loops
 // (called by `atlasFigure`, atlas.js) and `atlasPropLoops.frame` (`atlasPropsFrame`, called by the
 // tail's frame in atlas-life.js) plays them while each prop shows. Loaded right
 // after atlas-life.js in `LAZY_MODULES.atlasLife`.

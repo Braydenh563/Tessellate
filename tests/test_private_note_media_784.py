@@ -320,6 +320,7 @@ def test_the_grant_sweep_opens_a_sealed_file_whose_row_is_no_longer_flagged(sign
         "UPDATE media_uploads SET in_private_note = 0, caption = ?, original_name = ? WHERE id = ?",
         ("Caption " + CANARY.decode(), "shot.png", upload_id),
     )
+    conn.execute("DELETE FROM entries")  # what cleared the flag: no private note shows it any more
     conn.commit()
     conn.close()
     assert sealed_files.is_sealed(path)

@@ -11,6 +11,8 @@ number was already in Settings, About with nothing behind it.
 
 from __future__ import annotations
 
+from scripts import by_month
+
 
 def test_the_changelog_is_served(client):
     body = client.get("/changelog").json()
@@ -21,11 +23,7 @@ def test_the_changelog_is_served(client):
 def test_it_is_the_real_file_not_a_copy(client):
     """If this ever diverges, someone has started maintaining a second list, 
     which is exactly what serving the file exists to prevent."""
-    from pathlib import Path
-
-    on_disk = (Path(__file__).resolve().parents[1] / "CHANGELOG.md").read_text(
-        encoding="utf-8"
-    )
+    on_disk = by_month.whole(by_month.CHANGELOG)
     assert client.get("/changelog", params={"limit": 0}).json()["markdown"] == on_disk
 
 
@@ -57,3 +55,12 @@ def test_a_window_of_the_changelog_pages_to_the_end(client):
         seen += "\n" + page["markdown"]
         nxt = page["next"]
     assert seen == client.get("/changelog", params={"limit": 0}).json()["markdown"]
+
+
+def test_the_pages_run_on_into_the_months_before(client):
+    """The releases before this month's are in files of their own (scripts/by_month.py); the panel's Show older reaches them."""
+    path = by_month.CHANGELOG[0].read_text(encoding="utf-8")
+    page = client.get("/changelog", params={"limit": 2000, "offset": path.count("\n") - 30}).json()
+    first = by_month.body(by_month.older_files(by_month.CHANGELOG)[0].read_text(encoding="utf-8")).split("\n")[0]
+    assert first in page["markdown"].split("\n") and page["next"]
+    assert "# Changelog, 20" not in page["markdown"]

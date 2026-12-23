@@ -9,6 +9,12 @@ for a behaviour test that was never written. A new one says which in its
 docstring: scripts/gate.sh prints the counts and refuses a bare one added
 since its base (`--new`), leaving the old ones as they are.
 
+An old one that went red because its words were reworded is not reworded in turn
+(L-general-3702: 81 were, in three days, and not one had found a fault). It
+becomes a test of what the code does, or goes when another test covers that, or
+its docstring gains "Source text:" and why the words are all there is to check.
+`--new` refuses the fourth way: quoted words edited, and no such line.
+
     python scripts/source_text_tests.py              # the counts
     python scripts/source_text_tests.py --new BASE   # exit 1 on a bare one added since BASE
     python scripts/source_text_tests.py --baseline   # rewrite tests/source_text_baseline.txt
@@ -41,12 +47,13 @@ def _tests(tree: ast.Module):
             yield from (n for n in node.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test"))
 
 
-def scan_file(name: str, text: str) -> tuple[int, int, list[str]]:
-    """One test file's (tests, source-text tests, bare ones as file::name)."""
-    if not READS.search(text):
-        return sum(1 for _ in _tests(ast.parse(text))), 0, []
-    lines = text.splitlines()
+def _reading(text: str) -> tuple[list[ast.FunctionDef], list[ast.FunctionDef]]:
+    """(every test of the file, those that read source text)."""
     tree = ast.parse(text)
+    tests = list(_tests(tree))
+    if not READS.search(text):
+        return tests, []
+    lines = text.splitlines()
 
     def source(node: ast.AST) -> str:
         return "\n".join(lines[node.lineno - 1:node.end_lineno])
@@ -62,15 +69,27 @@ def scan_file(name: str, text: str) -> tuple[int, int, list[str]]:
         for node in tree.body
         if isinstance(node, ast.FunctionDef) and not node.name.startswith("test") and READS.search(source(node))
     }
-    total, reading, bare = 0, 0, []
-    for test in _tests(tree):
-        total += 1
-        names = {n.id for n in ast.walk(test) if isinstance(n, ast.Name)}
-        if READS.search(source(test)) or names & readers:
-            reading += 1
-            if not ast.get_docstring(test):
-                bare.append(f"{name}::{test.name}")
-    return total, reading, bare
+    return tests, [t for t in tests if READS.search(source(t)) or {n.id for n in ast.walk(t) if isinstance(n, ast.Name)} & readers]
+
+
+def scan_file(name: str, text: str) -> tuple[int, int, list[str]]:
+    """One test file's (tests, source-text tests, bare ones as file::name)."""
+    total, reading = _reading(text)
+    return len(total), len(reading), [f"{name}::{t.name}" for t in reading if not ast.get_docstring(t)]
+
+
+def reworded_in(name: str, before: str, now: str) -> list[str]:
+    """Source-text tests of one file whose quoted words changed and whose docstring does not say "Source text:"."""
+    def quotes(test: ast.FunctionDef) -> set[str]:
+        """The words looked for: `"..." in text`, `text.index("...")`, `text.count("...")`."""
+        asked = [n.left for n in ast.walk(test) if isinstance(n, ast.Compare) and isinstance(n.ops[0], (ast.In, ast.NotIn))]
+        asked += [n.args[0] for n in ast.walk(test) if isinstance(n, ast.Call) and n.args and isinstance(n.func, ast.Attribute)
+                  and n.func.attr in ("index", "count")]
+        return {a.value for a in asked if isinstance(a, ast.Constant) and isinstance(a.value, str)}
+
+    old = {t.name: quotes(t) for t in _reading(before)[1]}
+    return [f"{name}::{t.name}" for t in _reading(now)[1]
+            if t.name in old and old[t.name] - quotes(t) and quotes(t) - old[t.name] and "Source text:" not in (ast.get_docstring(t) or "")]
 
 
 def scan(root: Path = ROOT) -> tuple[int, int, list[str]]:
@@ -82,9 +101,9 @@ def scan(root: Path = ROOT) -> tuple[int, int, list[str]]:
     return total, reading, bare
 
 
-def new_bare(base: str, root: Path = ROOT) -> list[str]:
-    """Bare source-text tests that are not in `base` (a git ref): the ones a
-    change adds, which gate.sh refuses. Old ones are left as they are."""
+def new_bare(base: str, root: Path = ROOT) -> tuple[list[str], list[str]]:
+    """What gate.sh refuses of the test files changed since `base` (a git ref): bare source-text tests that are not in
+    it, and old ones whose quoted words were only edited. The rest are left as they are."""
     import subprocess
 
     def at_base(path: Path) -> str:
@@ -94,14 +113,16 @@ def new_bare(base: str, root: Path = ROOT) -> list[str]:
     changed = subprocess.run(
         ["git", "diff", "--name-only", base, "--", "tests/"], cwd=root, capture_output=True, text=True,
     ).stdout.split()
-    found = []
+    added, reworded = [], []
     for rel in changed:
         path = root / rel
         if not (path.name.startswith("test_") and path.suffix == ".py" and path.exists()):
             continue
-        before = set(scan_file(path.name, at_base(path))[2]) if at_base(path) else set()
-        found += [t for t in scan_file(path.name, path.read_text(encoding="utf-8"))[2] if t not in before]
-    return found
+        before, now = at_base(path), path.read_text(encoding="utf-8")
+        old = set(scan_file(path.name, before)[2])
+        added += [t for t in scan_file(path.name, now)[2] if t not in old]
+        reworded += reworded_in(path.name, before, now)
+    return added, reworded
 
 
 def source_text_files() -> list[str]:
@@ -120,10 +141,12 @@ def main(argv: list[str]) -> int:
     total, reading, bare = scan()
     print(f"source-text tests: {reading} of {total}, {len(bare)} without a docstring")
     if argv[:1] == ["--new"] and len(argv) == 2:
-        added = new_bare(argv[1])
+        added, reworded = new_bare(argv[1])
         for test in added:
             print(f"  new source-text test without a docstring saying why it cannot assert behaviour: {test}")
-        return 1 if added else 0
+        for test in reworded:
+            print(f"  source-text test reworded: test what it does, delete it if another test does, or say why in its docstring (Source text: ...): {test}")
+        return 1 if added or reworded else 0
     return 0
 
 

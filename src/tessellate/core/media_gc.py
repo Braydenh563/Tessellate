@@ -152,7 +152,7 @@ def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     return referenced, skipped_private
 
 
-def _conversation_referenced_ids(session: Session) -> set[int]:
+def chat_ids(session: Session) -> set[int]:
     """Every MediaUpload id a saved chat turn still attaches.
 
     A conversation stores its images as ids
@@ -335,12 +335,27 @@ def find_orphaned_media(session: Session) -> tuple[list[MediaUpload], bool]:
     refuses to act on it.
     """
     referenced, skipped_private = _referenced_filenames(session)
-    referenced_ids = _conversation_referenced_ids(session)
+    referenced_ids = chat_ids(session)
     uploads = session.scalars(select(MediaUpload)).all()
     orphans = [
         u for u in uploads if u.filename not in referenced and u.id not in referenced_ids
     ]
     return orphans, skipped_private
+
+
+def to_bin(session: Session, media_dir, upload: MediaUpload) -> None:  # noqa: ANN001
+    """The row and its bytes into the undo bin, as a file deleted by hand goes (L-general-4623); the caller deletes the row."""
+    media_dir = media_dir.resolve()
+    candidate = (media_dir / upload.filename).resolve()
+    inside = candidate.is_relative_to(media_dir)
+    undo_bin.stash(
+        media_dir.parent,
+        "media",
+        {"row": undo_bin.row_dict(upload), "notes": {}, "reads": reading_bin.page_reads_of(session, "upload", [upload.id])},
+        {"bytes": candidate} if inside else {},
+    )
+    if inside:
+        file_drop.after_commit(session, candidate)
 
 
 def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool]:
@@ -360,23 +375,12 @@ def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool
         return [], True
 
     media_dir = media_dir.resolve()
-    reads = {u.id: reading_bin.page_reads_of(session, "upload", [u.id]) for u in orphans}
     deleted = [
         {"id": u.id, "filename": u.filename, "original_name": u.original_name}
         for u in orphans
     ]
     for upload in orphans:
-        candidate = (media_dir / upload.filename).resolve()
-        inside = candidate.is_relative_to(media_dir)
-        #: To the bin, as a file deleted by hand goes (L-general-4623).
-        undo_bin.stash(
-            media_dir.parent,
-            "media",
-            {"row": undo_bin.row_dict(upload), "notes": {}, "reads": reads[upload.id]},
-            {"bytes": candidate} if inside else {},
-        )
-        if inside:
-            file_drop.after_commit(session, candidate)
+        to_bin(session, media_dir, upload)
         session.delete(upload)
     reading_bin.forget_page_reads(session, "upload", [u["id"] for u in deleted])
     session.commit()

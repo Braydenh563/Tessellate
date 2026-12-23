@@ -38,7 +38,7 @@ file folder, never a walk; measured in `tests/test_data_dir_selfcheck.py`.
 
 from __future__ import annotations
 
-from tessellate.core import clock, first_line
+from tessellate.core import clock, first_line, sync_state
 from tessellate.core.aside import set_aside_database
 import logging
 import os
@@ -196,10 +196,11 @@ def missing_files(session, data_dir: Path) -> dict:  # noqa: ANN001  # an SQLAlc
                 "filename": filename, "note": _title(content, bool(private)),
             })
     media = _names(Path(data_dir) / "media") or set()
+    coming = sync_state.coming(Path(data_dir), "media")  # the next sync brings those
     for media_id, filename, original in session.execute(
         select(MediaUpload.id, MediaUpload.filename, MediaUpload.original_name).order_by(MediaUpload.id)
     ).all():
-        if filename not in media:
+        if filename not in media and media_id not in coming:
             found.append({"kind": "media", "id": media_id, "entry_id": None, "filename": original or filename, "note": ""})
     return {"count": len(found), "items": found[:MISSING_LISTED]}
 

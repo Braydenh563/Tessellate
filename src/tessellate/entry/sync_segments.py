@@ -341,6 +341,7 @@ def _keep_theirs_as_version(session: Session, entry: Entry, item: dict, key: byt
 def _purge_copy(session: Session, entry: Entry, uploads: Path | None) -> str:
     manager_purge.seal_private_events(session, [entry.id])
     manager_purge.purge_entries(session, [entry], uploads_dir=uploads, whole=True)
+    mark_sealed(session)
     return "applied"
 
 
@@ -373,7 +374,8 @@ def mark_sealed(session: Session, sealed: bool = True) -> None:
 
 
 def scrub_sealed(session: Session) -> None:
-    """Once after a pull that sealed anything: its words go from the file's free pages too (SEC-03)."""
+    """Once after a pull that sealed or took back anything: its words go from the search tables and the file's free
+    pages too (SEC-03). Before SQLite 3.46.1 a deleted row's words stay in those tables till they are merged."""
     if session.info.pop(_SEALED_ANY, False):
         manager_private.scrub_private_leftovers(session)
 

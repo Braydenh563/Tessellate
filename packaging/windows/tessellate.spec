@@ -187,6 +187,7 @@ a = Analysis(
         # reads it from the bundle root when frozen). Without it the panel
         # was empty on every packaged build.
         (str(CHANGELOG), "."),
+        (str(REPO_ROOT / "docs" / "changelog"), "docs/changelog"),
         # The licence and third-party notices, at the bundle root, so the
         # installer, the MSI and the Linux tarball and zip carry them (L-general-3).
         (str(REPO_ROOT / "LICENSE"), "."),

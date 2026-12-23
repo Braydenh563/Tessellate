@@ -581,6 +581,8 @@ class MediaUpload(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     #: Library row, no search hit, no caption or reading job, until the person
     #: chooses Save to Library (`POST /media/{id}/library`), which clears this.
     board_only: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: When its owner last changed what it says (`core/changed.py`), not when its words were read; None before that.
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
 class UserPreference(Base):

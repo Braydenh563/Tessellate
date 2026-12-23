@@ -6,6 +6,8 @@ Two notebooks with a key each, as `test_sync_carries_1222.py` sets them up, over
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from sqlalchemy import text
 
@@ -15,7 +17,7 @@ from tests.test_sync_segments import Notebook, _at, pair  # noqa: F401
 from tests.test_sync_spaces_1222 import document, note, space
 from tessellate.core import crypto, vault
 from tessellate.core.database import Document, DocumentRevision, Entry, EntryRevision, Space
-from tessellate.entry import manager, moving, moving_things, private_space, service
+from tessellate.entry import manager, manager_private, moving, moving_things, private_space, service
 
 SECRET = "the locker code is 4417"
 
@@ -24,7 +26,8 @@ def lay(book: Notebook) -> str:
     """Every row of every table a shared thing's words can be in, as the file holds it."""
     book.session.commit()
     tables = [n for (n,) in book.session.execute(text("SELECT name FROM sqlite_master WHERE type='table' AND sql NOT LIKE '%VIRTUAL%'"))]
-    return "\n".join(str(tuple(row)) for name in tables for row in book.session.execute(text(f'SELECT * FROM "{name}"')))  # noqa: S608
+    said = "\n".join(str(tuple(row)) for name in tables for row in book.session.execute(text(f'SELECT * FROM "{name}"')))  # noqa: S608
+    return re.sub(r"(:\d\d)\.\d+", r"\1", said)  # the parts of a second can be any digits, a test's own too
 
 
 def shut_away(book: Notebook, *rows: object) -> str:
@@ -38,6 +41,7 @@ def shut_away(book: Notebook, *rows: object) -> str:
         else:
             moving_things.to_space(book.session, where, "document", [row.id])
     book.session.commit()
+    manager_private.scrub_private_leftovers(book.session)  # as the route does
     return where
 
 

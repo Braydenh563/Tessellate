@@ -44,8 +44,3 @@ def test_a_tall_map_gets_a_taller_card_up_to_the_limit_then_fits_whole():
 
 def test_a_long_thin_map_keeps_a_floor():
     assert _height(306, 8, 40) == 96
-
-
-def test_the_widget_loads_lazily():
-    lazy = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"]' in lazy

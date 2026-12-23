@@ -24,7 +24,9 @@ from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardSketchIn
 from tessellate.core import crypto, vault
 from tessellate.core.database import Attachment, Document, DocumentLink, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import folder_sync, manager, moving_things, private_space, service, sync_extras, sync_extras_apply, sync_here, sync_pull, sync_segments
+from tessellate.entry import (
+    folder_sync, manager, manager_private, moving_things, private_space, service, sync_extras, sync_extras_apply, sync_here, sync_pull, sync_segments,
+)
 
 ITEMS = (WhiteboardNode, WhiteboardSketch, WhiteboardObject)
 
@@ -255,6 +257,7 @@ def test_a_clock_hours_ahead_never_keeps_a_copy_readable(keyed, how):  # noqa: F
         for row in rows:
             private_space.switch(a.session, row, True)
         a.session.commit()
+        manager_private.scrub_private_leftovers(a.session)  # as the route does
     sync(b)
     assert "4417" not in lay(b)
     for _ in range(2):

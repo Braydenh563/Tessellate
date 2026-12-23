@@ -767,6 +767,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "sync", "sync between computers", "sync folder", "two computers", "usb stick", "syncthing", "no server",
             "merge notes", "another computer", "sync conflict", "edited on both", "what syncs", "reminders did not sync",
+            "pictures did not sync", "sync recordings", "sync chats", "sync contacts",
         ),
         "body": (
             "Sync between computers (Settings, Import & export; or the command palette) has two ways in with one result.\n"
@@ -774,11 +775,12 @@ MORE_TOPICS: list[dict] = [
             "- Sync through a folder when not: a USB stick, Syncthing or a cloud drive folder.\n"
             "- Type the folder and a sync passphrase (at least 8 characters, the same everywhere, never saved), then Sync now.\n"
             "- Each computer writes its own encrypted file and reads the others', so press Sync now on each.\n"
-            "## What travels\n- Notes, links, replies, documents, boards, reminders, saved links and files travel, each in its space (never a private one).\n"
-            "- Refresh fetches a saved link's icon, picture and text. Recordings, chats, contacts, goals and the Library's pictures do not travel yet.\n"
-            "- A file or reminder on a private note stays where it is.\n"
+            "## What travels\n- Notes, replies, documents, boards, reminders, saved links, files, pictures, recordings, contacts, goals and chats travel, each in its space.\n"
+            "- Words come first. Pictures and recordings follow, and the line under the group says how many are still to come: sync again.\n"
+            "- The Ask box's history, the settings and everything private but notes and documents stay on each computer.\n"
+            "- Refresh fetches a saved link's icon, picture and text.\n"
             "- Private notes never go in. One made private later is withdrawn there, History too (kept, noted, if changed there).\n"
-            "- Changed on both, the later wins; the other words stay in History, a board's in a copy beside it.\n"
+            "- Changed on both, the later wins. The other words stay in History, or as a copy: a board, contact, goal, chat or note.\n"
             "- Bin moves and file removals carry over.\n"
             "## Problems and pairing\n- A file that cannot be opened (a different passphrase) is counted and left alone.\n"
             "- A copied notebook folder shares the sync id and is refused. Press Make a new sync id, then sync again.\n"

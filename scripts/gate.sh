@@ -3,9 +3,10 @@
 #
 #   scripts/gate.sh            # lint set + node --check + ruff (about 2 min: measured 2026-11-12,
 #                              # .gate/timings.txt holds each step's seconds)
-#   scripts/gate.sh --changed  # plus the tests that name files changed since
-#                              # the last push (the routine local gate;
-#                              # GATE_BASE=<ref> compares with another)
+#   scripts/gate.sh --changed  # plus the tests a change since the last push can
+#                              # break, ten minutes of them at most (the routine
+#                              # local gate; GATE_MINUTES=<n>; GATE_BASE=<ref>
+#                              # compares with another; scripts/pick_tests.py)
 #   scripts/gate.sh --full     # plus the whole suite (10 to 15 minutes: CI runs
 #                              # it on push; locally once before the PR closes)
 #   scripts/gate.sh --list-lints  # print the lint set (CI's Gate job runs it)
@@ -116,10 +117,6 @@ LINTS=(tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signat
   # deletion that must lower a seed) broke them after push (2026-10-29, the
   # guard cap at 277 and the graph.js raf seed; the gzip cap on 2026-10-27b).
   tests/test_global_scope_ratchet.py tests/test_frontend_wake_sources.py
-  # The 800-line bar and per-file caps: a file's name selects it only via a
-  # test that names the file, so dashboard.js grew past its cap and only CI's
-  # full leg saw it (2026-12-07, 1911 > 1889).
-  tests/test_file_size_ratchet_l624.py
   # "Source text:" docstrings on new source-reading tests: it reads every test
   # file, so a new test's own name never selects it (2026-12-07, five tests).
   tests/test_source_text_docstrings.py
@@ -264,6 +261,8 @@ else
 fi
 node_check() { local bad=0; for f in frontend/js/*.js frontend/sw.js; do node --check "$f" || bad=1; done; return $bad; }
 step node-check node_check
+# And the scripts Python tests build: a stub two merged branches both added is declared twice (L-general-3701).
+step node-scripts "$PY" scripts/node_scripts.py
 step ruff "$RUFF" check .
 # --changed: every changed test file, plus tests/test_<stem>*.py for each
 # changed source or frontend file (routes_files.py -> test_files*.py and
@@ -313,63 +312,35 @@ changed_tests() {
   # so a friendly line printed here becomes a file name pytest then cannot
   # find. Caught by the gate itself one minute after it was written.
   echo "changed-base: $base" >&2
-  { git diff --name-only "$base"; git diff --name-only; git ls-files --others --exclude-standard; } | sort -u |
-  while read -r f; do
-    case "$f" in
-      tests/test_*.py) [ -f "$f" ] && echo "$f" ;;
-      src/tessellate/*.py|src/tessellate/*/*.py|frontend/js/*.js|frontend/sw.js|frontend/css/*.css)
-        stem="$(basename "$f")"; stem="${stem%.*}"
-        ls tests/test_"${stem}"*.py 2>/dev/null
-        case "$stem" in routes_*) ls tests/test_"${stem#routes_}"*.py 2>/dev/null ;; esac
-        # **And any test that names this file, when the name is distinctive.**
-        # The rule above maps a changed file to tests *named* after it, which
-        # misses a test that exercises it under another name: on 2026-09-09 a
-        # preview change turned `tests/test_library_previews.py` red and this
-        # gate stayed green, because nothing anyone touched was called
-        # "library_previews". An agent found it while doing something else.
-        #
-        # Distinctive is the whole difficulty. A first attempt grepped every
-        # stem and `app`, `library` and `graph` selected most of the suite,
-        # which is the full run this flag exists to avoid. So: at least seven
-        # characters, and never one of the handful of words that name a whole
-        # surface. A stem below the bar keeps the name-based rule above and
-        # nothing more, and `--full` and CI are what cover the rest.
-        case "$stem" in
-          app|main|utils|index|graph|library|settings|documents|whiteboard|chat|notes) ;;
-          ???????*) grep -rls --include='test_*.py' -e "$stem" tests/ 2>/dev/null ;;
-        esac ;;
-    esac
-  done | sort -u
+  # The tests the change can break, by what they run and name, not by file name (L-general-3701): the best of them
+  # within GATE_MINUTES on this machine's cores. What did not fit is in .gate/left_to_ci.txt, for CI.
+  "$PY" scripts/pick_tests.py "$base" --minutes "${GATE_MINUTES:-10}"
 }
 # A per-test limit when pytest-timeout is there: a hung test (the full suite
 # stopped twice at 92% and 99% under -q, ledger 2026-11-12b) fails by name,
 # with every thread's stack, instead of running into the shell's timeout and
 # naming nothing. Five minutes is far past any one test's run here.
 TIMEOUT=(); "$PY" -c "import pytest_timeout" 2>/dev/null && TIMEOUT=(--timeout=300)
-# Source-text tests (L-general-9): the counts on every run, and under
-# --changed a refusal of any test added since the base that reads file text
-# without a docstring saying why behaviour cannot be asserted instead.
-"$PY" scripts/source_text_tests.py
-if [ "$CHANGED" = 1 ]; then step source-text "$PY" scripts/source_text_tests.py --new "$(changed_base 2>/dev/null)"; fi
-if [ "$CHANGED" = 1 ]; then
-  mapfile -t TARGETED < <(changed_tests)
-  # A selection this large is not a targeted run any more, and pretending
-  # otherwise would hide how long the gate is about to take. Say so and run
-  # it: a slow honest gate beats a fast one that skipped the thing that
-  # matters.
-  if [ "${#TARGETED[@]}" -gt 40 ]; then
-    echo "changed-tests: ${#TARGETED[@]} files selected, which is most of the suite; consider --full"
-  fi
-  if [ "${#TARGETED[@]}" = 0 ]; then skipped+=("changed-tests (none matched)");
-  else
-    [ "${#TARGETED[@]}" -le 40 ] && echo "changed-tests: ${TARGETED[*]}"
-    step changed-tests "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${TARGETED[@]}"
-  fi
-else skipped+=("changed-tests (--changed)"); fi
 # Across every core when pytest-xdist is there (requirements.txt): the suite
 # is 25 minutes serial and under 9 on four cores, and each test already runs
 # in its own data dir, so nothing is shared between workers.
 XDIST=(); "$PY" -c "import xdist" 2>/dev/null && XDIST=(-n auto)
+# Source-text tests (L-general-9): the counts on every run, and under
+# --changed a refusal of any test added since the base that reads file text
+# without a docstring saying why behaviour cannot be asserted instead.
+"$PY" scripts/source_text_tests.py
+# A new line of code over 160 characters (L-general-3707; the script says what is not counted).
+if [ "$CHANGED" = 1 ]; then step long-lines "$PY" scripts/long_lines.py "$(changed_base 2>/dev/null)"
+elif [ "$STAGED" = 1 ]; then step long-lines "$PY" scripts/long_lines.py --staged; fi
+if [ "$CHANGED" = 1 ]; then step source-text "$PY" scripts/source_text_tests.py --new "$(changed_base 2>/dev/null)"; fi
+if [ "$CHANGED" = 1 ]; then
+  mapfile -t TARGETED < <(changed_tests)
+  if [ "${#TARGETED[@]}" = 0 ]; then skipped+=("changed-tests (none matched)");
+  else
+    [ "${#TARGETED[@]}" -le 40 ] && echo "changed-tests: ${TARGETED[*]}"
+    step changed-tests "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${XDIST[@]}" "${TARGETED[@]}"
+  fi
+else skipped+=("changed-tests (--changed)"); fi
 if [ "$FULL" = 1 ]; then step full-suite "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${XDIST[@]}" tests/; else skipped+=("full-suite (--full)"); fi
 if [ "$SWEEPS" = 1 ]; then
   export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}"

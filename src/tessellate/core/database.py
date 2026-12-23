@@ -46,6 +46,7 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.orm.attributes import flag_modified
 
+from tessellate.core import changed
 from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
@@ -1413,6 +1414,8 @@ class Goal(Base, PermanentIds):
     history: Mapped[str] = mapped_column(Text, default="")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    #: When the goal, a step or a note of it last changed (`core/changed.py`); None before that.
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
 class GoalItem(Base):
@@ -1858,3 +1861,5 @@ _SEALED_COLUMNS.update(
 
 
 _SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup))
+
+changed.listen(Goal, GoalItem, GoalNote)  # what a sync has to know of a change

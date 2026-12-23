@@ -67,13 +67,14 @@ class Bookmarks(Kind):
         """What was fetched belongs to the old address, as `bookmarks.update` has it."""
         return {"favicon": "", "page_text": "", "picture": ""} if values["url"] != row.url else {}
 
-    def remove(self, session: Session, row: Bookmark) -> None:
+    def remove(self, session: Session, names: Any, row: Bookmark, private: bool) -> bool:
         """For good: one made private on the other computer keeps no readable copy here, the bin included."""
         if row.deleted_at is None:
             bookmarks.delete(session, row.id)
         bookmarks.purge(session, row)
+        return True
 
-    def end(self, session: Session, row: Bookmark) -> bool:
+    def end(self, session: Session, names: Any, row: Bookmark) -> bool:
         """To the bin here; one already there goes for good, as it did on the other computer."""
         if row.deleted_at is None:
             bookmarks.delete(session, row.id)

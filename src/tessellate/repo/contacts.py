@@ -655,6 +655,8 @@ def unlink_note(session: Session, contact: Contact, interaction_id: int, entry_i
     gone = session.execute(
         sa_delete(ContactNote).where(ContactNote.interaction_id == item.id, ContactNote.entry_id == entry_id)
     ).rowcount
+    if gone:
+        contact.updated_at = _now()
     session.flush()
     return bool(gone)
 

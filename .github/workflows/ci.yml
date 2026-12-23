@@ -138,12 +138,25 @@ jobs:
 
       # --durations=0 with a one-second floor names every slow test; the junit file is summed by test file below,
       # so one run shows the whole tail and not only the fifteen slowest (OPEN W24).
+      # Each run also records which functions of the app each test file runs (tests/_test_map.py, no measurable cost):
+      # `gate.sh --changed` picks its tests from the last run's map (scripts/pick_tests.py, L-general-3701).
       - name: Run the test suite
+        env:
+          TESSELLATE_TEST_MAP: ${{ runner.temp }}/test-map
         run: python -m pytest -n auto --shard ${{ matrix.shard }}/2 --durations=0 --durations-min=1.0 --junitxml=junit.xml
 
       - name: Test time by file
         if: always()
         run: python scripts/ci_durations.py junit.xml 40 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the test map
+        if: ${{ !cancelled() && matrix.python-version == '3.13' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-map-${{ matrix.shard }}
+          path: ${{ runner.temp }}/test-map
+          if-no-files-found: ignore
+          retention-days: 14
 
   test-result:
     # The "Protect Main Branch" ruleset requires "Tests (Python 3.13)", the name from before the suite split into two legs

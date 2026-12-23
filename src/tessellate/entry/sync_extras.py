@@ -22,15 +22,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import threading
-from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Iterator
 
 from sqlalchemy import Text, select, type_coerce
 from sqlalchemy.orm import Session
 
-from tessellate.core import sealed_files, sync_state
+from tessellate.core import file_hash, sealed_files, sync_state
 from tessellate.core.database_base import note_private
 from tessellate.core.database import (
     Attachment,
@@ -43,7 +41,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.entry import (
-    export_folder, import_spaces, private_board, private_space, sync_facts, sync_kinds, sync_links, sync_rows, sync_spaces,
+    export_folder, import_spaces, private_board, private_space, sync_bytes, sync_facts, sync_kinds, sync_links, sync_rows, sync_spaces,
 )
 from tessellate.entry.bin import including_binned
 from tessellate.entry.rows import _iso, _row
@@ -53,6 +51,10 @@ FORMAT = 1
 #: Items per `items` answer; the puller asks in turns.
 MAX_ITEMS = 50
 KINDS = ("document", "board", "file")
+#: The kinds of row the list has only the hashes of (`sync_rows`).
+_WHOLE = {kind.name: kind for kind in sync_kinds.KINDS if kind.heavy}
+#: Everything `items` answers for.
+ASKABLE = (*KINDS, *_WHOLE, "bytes")
 #: A board's rows, in the order the export folder writes them.
 CANVAS = (("nodes", WhiteboardNode), ("sketches", WhiteboardSketch), ("objects", WhiteboardObject))
 #: The columns a private board seals (as `database._SEALED_COLUMNS` has them).
@@ -84,14 +86,21 @@ def digest(value: object) -> str:
 class Names:
     """This notebook's sids: an item that came from another computer keeps the sid it came with."""
 
-    def __init__(self, session: Session, device: str, landed: dict[str, dict[str, list]]) -> None:
-        self.session, self.device = session, device
-        self.arrived = {kind: {sid: local for sid, (local, stamp) in rows.items() if _still(session, kind, local, stamp)}
-                        for kind, rows in landed.items() if kind in KINDS}  # `sync_rows` reads its own
+    def __init__(self, session: Session, device: str, landed: dict[str, dict[str, list]], data_dir: Path | None = None) -> None:
+        self.session, self.device, self.data_dir = session, device, data_dir
+        #: Of a kind `sync_rows` carries every landing is known here: no later row takes a freed id of one (`PermanentIds`).
+        self.arrived = {kind: {sid: local for sid, (local, stamp) in rows.items()
+                               if kind not in KINDS or _still(session, kind, local, stamp)}
+                        for kind, rows in landed.items()}
         self._back = {kind: {i: s for s, i in rows.items()} for kind, rows in self.arrived.items()}
 
     def of(self, kind: str, local_id: int) -> str:
         return self._back.get(kind, {}).get(local_id) or f"{self.device}:{local_id}"
+
+    def landed(self, kind: str, sid: str, local_id: int) -> None:
+        """One came in just now: what is read next may hang on it."""
+        self.arrived.setdefault(kind, {})[sid] = local_id
+        self._back.setdefault(kind, {})[local_id] = sid
 
     def note(self, entry_id: int | None) -> str | None:
         entry = self.session.get(Entry, entry_id) if entry_id is not None else None
@@ -272,35 +281,8 @@ def _said(key: str, row: dict, state: dict) -> list[list]:
     return [[key, thing], *([[key, row.get("id"), said]] if told else [])]
 
 
-#: SHA-1 of an upload by (stored name, size, mtime_ns): a manifest is built for every sync, and the
-#: bytes of an unchanged file do not need reading again. Bounded; the oldest entry goes first.
-_SHA1_CACHE: OrderedDict[tuple[str, int, int], str] = OrderedDict()
-#: Manifests are built on the request threadpool and on the sync thread at once.
-_SHA1_LOCK = threading.Lock()
-_SHA1_CACHE_MAX = 4096
-
-
-def _file_sha1(path: Path, stored_name: str) -> str:
-    try:
-        stat = path.stat()
-    except OSError:
-        return ""
-    if not path.is_file():
-        return ""
-    key = (stored_name, stat.st_size, stat.st_mtime_ns)
-    with _SHA1_LOCK:
-        found = _SHA1_CACHE.get(key)
-    if found is None:
-        found = hashlib.sha1(path.read_bytes(), usedforsecurity=False).hexdigest()
-        with _SHA1_LOCK:
-            _SHA1_CACHE[key] = found
-            while len(_SHA1_CACHE) > _SHA1_CACHE_MAX:
-                _SHA1_CACHE.popitem(last=False)
-    return found
-
-
 def file_state(att: Attachment, names: Names, uploads: Path) -> dict[str, Any]:
-    sha1 = _file_sha1(uploads / att.stored_name, att.stored_name)
+    sha1 = file_hash.sha1(uploads / att.stored_name)
     name = raw(names.session, Attachment, att.id)["filename"] if note_private(names.session, att.entry_id) else att.filename
     return {"kind": "file", "sid": names.of("file", att.id), "note": names.note(att.entry_id),
             "filename": name, "mime": att.mime, "size": att.size, "sha1": sha1,
@@ -335,7 +317,7 @@ def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict 
 
 def names_for(session: Session, data_dir: Path, device: str) -> Names:
     with including_binned(session):  # one in the bin keeps its name, or it would arrive again as new
-        return Names(session, device, sync_state.arrived(data_dir))
+        return Names(session, device, sync_state.arrived(data_dir), data_dir)
 
 
 def version(line: dict) -> str:
@@ -389,6 +371,10 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
     names = names_for(session, data_dir, device)
     out = []
     with including_binned(session), impersonate_workspace(session, ""):
+        if kind == "bytes":
+            return sync_bytes.facts(session, data_dir, names, sids[:MAX_ITEMS])
+        if kind in _WHOLE:
+            return sync_rows.bodies(session, data_dir, names, _WHOLE[kind], sids[:MAX_ITEMS])
         for sid in sids[:MAX_ITEMS]:
             row = find_row(session, names, kind, sid)
             state = _state(session, names, kind, row, data_dir / "uploads") if row is not None else None
@@ -409,8 +395,12 @@ def _state(session: Session, names: Names, kind: str, row: Any, uploads: Path) -
 
 
 def file_bytes(session: Session, data_dir: Path, device: str, sid: str) -> tuple[bytes, str] | None:
-    """An attached file's bytes and type, if it is here and may leave."""
+    """An attached file's bytes and type, if it is here and may leave; or one piece of a Library file (`sync_bytes`)."""
     names = names_for(session, data_dir, device)
+    if "|" in sid:
+        with including_binned(session), impersonate_workspace(session, ""):
+            found = sync_bytes.piece(session, data_dir, names, sid)
+        return None if found is None else (found, "application/octet-stream")
     with impersonate_workspace(session, ""):
         att = find_row(session, names, "file", sid)
         if att is None or _state(session, names, "file", att, data_dir / "uploads") is None:

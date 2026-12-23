@@ -78,12 +78,13 @@ class Reminders(Kind):
             return {"entry_id": None, "document_id": doc.id} if doc is not None and not doc.is_private else None
         return {"entry_id": None, "document_id": None}
 
-    def remove(self, session: Session, row: Reminder) -> None:
+    def remove(self, session: Session, names: Any, row: Reminder, private: bool) -> bool:
         if row.deleted_at is None:
             reminders.move_to_bin(session, row)
         reminders.purge(session, row)
+        return True
 
-    def end(self, session: Session, row: Reminder) -> bool:
+    def end(self, session: Session, names: Any, row: Reminder) -> bool:
         """To the bin here, where its words can still be reached; one in it already stays till that is emptied."""
         if row.deleted_at is not None:
             return False

@@ -7,7 +7,8 @@ from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry, GoalNote
+from tessellate.core.database import Entry, Goal, GoalNote
+from tessellate.core.database_base import stamp
 
 
 def _same(goal_id: int, entry_id: int, item_id: int | None):  # noqa: ANN202
@@ -27,6 +28,8 @@ def link(session: Session, goal_id: int, entry_id: int, item_id: int | None = No
 def unlink(session: Session, goal_id: int, entry_id: int, item_id: int | None = None) -> bool:
     """Whether a link was there to take off."""
     gone = session.execute(sa_delete(GoalNote).where(*_same(goal_id, entry_id, item_id))).rowcount
+    if gone and (goal := session.get(Goal, goal_id)) is not None:
+        goal.updated_at = stamp()  # a statement passes `core/changed.py` by
     session.flush()
     return bool(gone)
 

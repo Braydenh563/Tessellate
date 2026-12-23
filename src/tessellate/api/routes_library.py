@@ -666,6 +666,7 @@ _ENTITY_WORDS = {
     "contact": "a contact",
     #: routes_recordings.py (Brief 80) logs created, binned, restored and transcribed.
     "recording": "a recording",
+    "media": "a Library file",
     "model": "a model",
     "data": "your notebook's data",
     "vault": "your private notes",
