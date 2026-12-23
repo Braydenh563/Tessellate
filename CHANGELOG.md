@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Try again on a skill run runs the skill again, and on a message about selected words sends the selection again; both used to send only the words shown.
 - Asking for short answers a third time no longer also asks which chat, and "make your answers shorter" is taken as a rule rather than searched for in your notes.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).

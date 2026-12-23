@@ -14,6 +14,10 @@
 //: E13), as Ctrl+Z does: sent as a question it got the Help line, and the
 //: change the person meant to take back stayed.
 (() => {
+  //: A skill run's own settings, kept on its question so asking again runs the skill (L-chat-3243).
+  const skillRunOf = ({ skill, skillInputs, skillCleanSig, skillFromStep, skillOnlyStep, skillStepText }) =>
+    skill ? { skill, skillInputs, skillCleanSig, skillFromStep, skillOnlyStep, skillStepText, skipPlanMode: true } : {};
+
   window.ChatTurnKit = window.ChatTurnKit || {};
   const Kit = window.ChatTurnKit;
 
@@ -174,7 +178,7 @@
         ? null
         : addBubble("user", opts.displayText || question, sentAttachmentCards);
       //: What asking it again carries (`questionForBubble.carried`); a reopened question has only its cards.
-      if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards };
+      if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards, appended: opts.appended, ...skillRunOf(opts) };
       //: A chip's question names the one it was offered under (INBOX 490); a
       //: regenerate keeps what the question it re-asks already had.
       const followupOf = opts.followupOf || (opts.skipUserBubble ? [...$("chat-messages").querySelectorAll(".msg.user")].at(-1)?.dataset.followupOf : "") || null;
@@ -411,6 +415,7 @@
       // for the model only. `displayText` already exists for exactly this.
       const planned = opts.plan || opts.skipPlanMode ? null : applyPlanMode(typed);
       let question = planned || typed;
+      const base = question;
       if (planned && !opts.displayText) opts = { ...opts, displayText: typed };
       //: **The selection joins the question here, and only for the model.** It is
       //: appended after Plan mode's own rewrite for the same reason that rewrite
@@ -439,6 +444,12 @@
           if (!opts.displayText) opts = { ...opts, displayText: typed };
           question = `${question}\n\n${webPageContextBlock(page)}`;
         }
+      }
+      //: Asked again or edited, the block that went with the words goes again (L-chat-3243).
+      if (question !== base) opts = { ...opts, appended: question.slice(base.length) };
+      else if (opts.appended) {
+        question += opts.appended;
+        opts = { ...opts, displayText: opts.displayText || typed };
       }
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
       if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };

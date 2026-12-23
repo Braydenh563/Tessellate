@@ -127,7 +127,8 @@ function editAndResend(bubble, text) {
     chatConv.turns = chatConv.turns.slice(0, turnIndex);
     close();
     loadConversationList();
-    await sendChatMessage(edited, { priorVersions, again: true, ...questionForBubble.carried(bubble) });
+    //: New words are a new question: they keep what was attached, never an old skill run.
+    await sendChatMessage(edited, { priorVersions, again: true, ...questionForBubble.carried(bubble), ...(edited === bubble.dataset.sent ? {} : { skill: undefined }) });
     //: Once the new answer is in, so the step knows the chat it landed in.
     if (cut) chatWriteRecord("chatEditUndo", wasId, turnIndex, cut, chatConv.id);
   });
@@ -287,9 +288,10 @@ async function regenerateLast(from = null) {
   regenerateLastAnswer.retries = (regenerateLastAnswer.retries || 0) + 1;
   //: Put back by `sendChatMessage` if no new answer comes (audit 1029 H7).
   const versions = assistantMessageActions.versionsOf(lastAssistant);
-  const sent = questionForBubble(lastAssistant)?.sent;
+  const again = questionForBubble(lastAssistant);
+  const sent = again?.sent;
   if (lastAssistant) lastAssistant.remove();
-  sendChatMessage(lastChatQuestion, {
+  sendChatMessage(sent?.appended ? again.text : lastChatQuestion, {
     priorVersions: versions,
     skipUserBubble: true,
     //: A failed exchange was never saved, so there is no turn of its own to write over.
