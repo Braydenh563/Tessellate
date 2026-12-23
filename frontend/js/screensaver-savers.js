@@ -16,6 +16,17 @@
     kit.pace.ms += performance.now() - began;
   };
   const toMinute = () => 60000 - (Date.now() % 60000) + 20;
+  const FADE_MS = 1400; // `.screensaver-saver`'s own transition (screensaver-lazy.css), and a moment of dark
+  //: Out, changed in the dark, and in again: nothing in a saver jumps (the owner, 2026-12-23: "can it have fade in
+  //: transitions"). The fades are the compositor's; a still picture and reduced motion change at once.
+  function swap({ run }, parts, change) {
+    if (run.quiet || still()) return void change();
+    for (const el of parts) el.style.opacity = "0";
+    run.later("fade", FADE_MS, () => {
+      change();
+      for (const el of parts) el.style.opacity = "";
+    });
+  }
   //: The time and the mark, somewhere else each minute. `small` is the one beside another saver, `mark` how much of the
   //: height a mark takes that is the saver itself: it settles again wherever it is put.
   function clock(kit, { small = false, mark = 0, onminute } = {}) {
@@ -44,12 +55,16 @@
       const [x, y] = kit.placed?.(roll, box) || [free * roll.of(0.06, 0.94), tall * roll.of(0.08, 0.9)];
       box.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     });
-    const each = () => {
+    const turn = () => {
       onminute?.(roll);
       if (shown) minute();
+    };
+    const each = () => {
+      swap(kit, [box, ...(kit.fading?.() || [])], turn);
       run.later("clock", toMinute(), each);
     };
-    each();
+    turn();
+    run.later("clock", toMinute(), each);
     return { box, minute };
   }
   function canvas(kit, name) {
@@ -116,79 +131,254 @@
     clock(kit, { small: true, onminute: () => { if (run.quiet) { n += 60; whole(); } } });
   }
 
-  //: What is left of a fire: a heap of broken coals, back row first, each with its edges, its cracks and its ash.
-  function coals(roll) {
-    return Array.from({ length: 13 }, (_, i) => {
-      const row = i < 6 ? 0 : i < 10 ? 1 : 2;
-      const [many, at] = [[6, 4, 3][row], [i, i - 6, i - 10][row]];
-      const sides = 6 + Math.floor(roll() * 3);
-      const turned = roll() * P.TAU;
-      return {
-        x: 0.5 + ((at + 0.5) / many - 0.5) * [0.62, 0.42, 0.3][row] + roll.near(0.02), y: 0.6 + [0.02, 0.09, 0.15][row] - (row ? 0 : 0.06 * (1 - Math.abs(at - 2.5) / 2.5)) + roll.near(0.012), beat: roll() * 9,
-        edge: Array.from({ length: sides }, (__, k) => { const [a, out] = [turned + k / sides * P.TAU, roll.of(0.75, 1.12) * [0.075, 0.07, 0.062][row]]; return [Math.cos(a) * out * 1.18, Math.sin(a) * out * 0.82]; }),
-        crack: [roll.of(-0.3, 0.3), roll.of(-0.3, 0.3)],
-      };
-    });
-  }
-  function embers(on, size, lumps, heatOf) {
-    const s = (v) => v * size;
-    for (const { x, y, edge, beat, crack } of lumps) {
-      const heat = Math.min(1.2, heatOf(beat));
-      const path = (k) => { on.beginPath(); edge.forEach(([ex, ey]) => on.lineTo(s(x + ex * k), s(y + ey * k))); on.closePath(); };
-      glow(on, s(x), s(y + 0.03), s(0.12), [255, 110, 34], 0.3 * heat);
-      path(1);
-      on.fillStyle = css([30 + 34 * heat, 14 + 8 * heat, 11]);
-      on.fill();
-      //: Each face by how it is turned: the ones that look down are lit by the coals under them.
-      edge.forEach(([ax, ay], k) => {
-        const [bx, by] = edge[(k + 1) % edge.length];
-        const down = Math.max(0, (ay + by) / 2 / 0.06);
-        on.beginPath();
-        on.moveTo(s(x + ax), s(y + ay));
-        on.lineTo(s(x + bx), s(y + by));
-        on.lineTo(s(x + bx * 0.5 + crack[0] * 0.02), s(y + by * 0.5));
-        on.lineTo(s(x + ax * 0.5 + crack[0] * 0.02), s(y + ay * 0.5));
-        on.fillStyle = css([44 + 150 * heat * down, 20 + 46 * heat * down, 14 + 8 * down], 0.9);
-        on.fill();
-      });
-      on.strokeStyle = css([255, 132 + 40 * heat, 58], Math.min(1, 0.3 + 0.6 * heat));
-      on.lineWidth = Math.max(0.8, s(0.0055) * (0.5 + heat * 0.5));
-      on.lineJoin = "round";
-      on.beginPath();
-      on.moveTo(s(x + edge[0][0] * 0.94), s(y + edge[0][1] * 0.94));
-      on.lineTo(s(x + crack[0] * 0.05), s(y + crack[1] * 0.04));
-      on.lineTo(s(x + edge[3][0] * 0.94), s(y + edge[3][1] * 0.94));
-      on.moveTo(s(x + crack[0] * 0.05), s(y + crack[1] * 0.04));
-      on.lineTo(s(x + edge[5][0] * 0.7), s(y + edge[5][1] * 0.7));
+  // --- the dark room: a fire nearly out, and what it still lights ----------------
+  //: Everything is measured from the middle of the hearth, where it meets the floor, in hundredths of the screen's height
+  //: (`u`). It is painted in its own colours, then all of it at once is given the fire's light, which falls off with the way.
+  const ROOM_MIN = 5; // the dark room is set out afresh; its time moves each minute as in the rest
+  const EMBER = [255, 150, 62];
+  const rectOf = (on, u) => (x, y, w, h, colour, alpha = 1) => { on.fillStyle = css(colour, alpha); on.fillRect(x * u, y * u, w * u, h * u); };
+  const shape = (on, u, points, colour) => {
+    on.beginPath();
+    for (const [x, y, cx, cy] of points) if (cx === undefined) on.lineTo(x * u, y * u); else on.quadraticCurveTo(cx * u, cy * u, x * u, y * u);
+    on.closePath();
+    if (colour) { on.fillStyle = css(colour); on.fill(); }
+  };
+  function walls(on, u, roll, [left, right, foot]) {
+    const put = rectOf(on, u);
+    put(left, -110, right - left, 110, [92, 84, 78]);
+    for (let x = Math.floor(left / 5) * 5; x < right; x += 5) put(x, -110, 2.2, 86, [104, 92, 82], 0.5); // the paper's stripe
+    put(left, -24, right - left, 24, [84, 60, 44]);
+    for (let x = Math.floor(left / 13) * 13; x < right; x += 13) {
+      put(x + 1.6, -20, 9.8, 15, [62, 43, 32]);
+      put(x + 2.2, -19.4, 8.6, 13.8, [92, 66, 48]);
+    }
+    put(left, -25.4, right - left, 1.8, [128, 92, 64]);
+    put(left, -2.4, right - left, 2.4, [112, 80, 56]);
+    put(left, 0, right - left, foot, [104, 68, 44]);
+    //: Boards, coming towards whoever sits here.
+    for (let i = -40; i < 40; i += 1) {
+      const [a, b] = [i * 7, (i + 1) * 7];
+      shape(on, u, [[a, 0], [b, 0], [b * 2.2, foot], [a * 2.2, foot]], [96 + roll.near(16), 62 + roll.near(10), 40 + roll.near(7)]);
+      on.strokeStyle = css([30, 18, 12], 0.8);
+      on.lineWidth = u * 0.16;
       on.stroke();
-      //: Ash where nothing has fallen on it.
-      path(0.42);
-      on.fillStyle = css([112, 104, 100], 0.2);
+    }
+  }
+  function hearth(on, u, roll) {
+    const put = rectOf(on, u);
+    put(-31, -110, 62, 110, [118, 108, 98]);
+    for (let y = 0, row = 0; y < 110; y += 6.4, row += 1) {
+      for (let x = -31 - (row % 2) * 5; x < 31; x += 10.4) {
+        const from = Math.max(-31, x);
+        const shade = roll.near(13);
+        put(from + 0.2, -y - 6.2, Math.min(31, x + 10.4) - from - 0.4, 6, [134 + shade, 122 + shade, 110 + shade]);
+      }
+    }
+    for (const side of [-1, 1]) {
+      put(side * 20.5 - 4, -40, 8, 40, [150, 138, 124]);
+      put(side * 20.5 - 2.6, -36, 5.2, 32, [126, 115, 103]);
+      put(side * 20.5 - 4.8, -3.4, 9.6, 3.4, [158, 146, 132]);
+      put(side * 20.5 - 4.8, -41.5, 9.6, 2.4, [160, 148, 134]);
+    }
+    //: The mouth: an arch of brick, black with old fires, and lit from below.
+    const mouth = [[-15.5, 0], [-15.5, -22], [0, -31, -14.5, -31], [15.5, -22, 14.5, -31], [15.5, 0]];
+    shape(on, u, [[-18, 0], [-18, -23], [0, -34, -17, -34], [18, -23, 17, -34], [18, 0]], [120, 74, 56]);
+    shape(on, u, mouth, [26, 17, 14]);
+    on.save();
+    shape(on, u, mouth);
+    on.clip();
+    for (let y = 0, row = 0; y < 32; y += 2.6, row += 1) for (let x = -16 - (row % 2) * 3; x < 16; x += 6) put(x + 0.2, -y - 2.4, 5.6, 2.2, [74 - y * 1.5 + roll.near(9), 44 - y + roll.near(5), 34 - y * 0.8]);
+    on.restore();
+    put(-29, 0, 58, 2.6, [150, 140, 128]);
+    put(-29, 2.6, 58, 1.8, [92, 84, 76]);
+    put(-29, -47, 58, 3.6, [156, 102, 64]);
+    put(-27.5, -43.4, 55, 1.6, [112, 72, 46]);
+    put(-29, -47, 58, 0.7, [190, 132, 86]);
+  }
+  function mantel(on, u) {
+    const put = rectOf(on, u);
+    shape(on, u, [[-5, -47], [-5, -54], [0, -60, -5, -60], [5, -54, 5, -60], [5, -47]], [104, 62, 40]);
+    disc(on, 0, -53.6 * u, 3.2 * u, css([206, 196, 172]));
+    on.strokeStyle = css([40, 30, 24]);
+    on.lineWidth = u * 0.36;
+    on.beginPath();
+    on.moveTo(1.5 * u, -54.6 * u);
+    on.lineTo(0, -53.6 * u);
+    on.lineTo(-0.4 * u, -56 * u);
+    on.stroke();
+    for (const x of [-22, -17.5]) {
+      put(x - 1.6, -48, 3.2, 1, [170, 132, 72]);
+      put(x - 0.4, -53, 0.8, 5, [186, 146, 82]);
+      put(x - 0.7, -59 + (x > -20 ? 2 : 0), 1.4, 6 - (x > -20 ? 2 : 0), [208, 198, 176]);
+    }
+    [[13, 7, [126, 52, 44]], [14.8, 8.2, [58, 82, 74]], [16.8, 6.6, [150, 116, 66]], [18.4, 7.6, [66, 66, 98]]].forEach(([x, high, colour]) => put(x, -47 - high, 1.5, high, colour));
+    put(-13, -84, 26, 18, [138, 94, 56]);
+    put(-11.6, -82.6, 23.2, 15.2, [92, 104, 108]);
+    shape(on, u, [[-11.6, -72], [-5, -77], [0, -73], [6, -79], [11.6, -73], [11.6, -67.4], [-11.6, -67.4]], [58, 66, 62]);
+  }
+  //: A chair pulled up to it, and somebody asleep on the rug.
+  function company(on, u, side) {
+    const ring = (rx, ry, colour) => { on.beginPath(); on.ellipse(0, 15 * u, rx * u, ry * u, 0, 0, P.TAU); on.fillStyle = css(colour); on.fill(); };
+    ring(40, 6.6, [120, 52, 44]);
+    ring(35, 5.6, [168, 144, 108]);
+    ring(32, 5.1, [70, 78, 92]);
+    ring(20, 3.1, [140, 66, 52]);
+    on.save();
+    on.scale(side, 1);
+    shape(on, u, [[31, 13], [31, -3], [35, -7, 31, -7], [38, -7], [40, -28], [46, -34, 40, -34], [57, -33, 52, -36], [62, -24, 63, -32], [60, 13]], [116, 66, 50]);
+    shape(on, u, [[31, 1], [31, -3], [35, -7, 31, -7], [50, -6], [50, 1]], [142, 84, 62]);
+    shape(on, u, [[38, -7], [40, -28], [46, -34, 40, -34], [45, -26, 43, -31], [44, -7]], [158, 94, 68]);
+    for (const x of [32.5, 57]) shape(on, u, [[x, 13], [x + 2.4, 13], [x + 1.8, 17.5], [x + 0.8, 17.5]], [64, 40, 28]);
+    on.restore();
+    const [cx, cy] = [-side * 13, 13.2];
+    const fur = [112, 92, 80];
+    on.fillStyle = css(fur);
+    on.beginPath();
+    on.ellipse(cx * u, cy * u, 6.4 * u, 3 * u, 0, 0, P.TAU);
+    on.ellipse((cx + side * 4.6) * u, (cy - 0.1) * u, 2.5 * u, 2.1 * u, 0, 0, P.TAU);
+    on.fill();
+    for (const at of [3.1, 5.2]) shape(on, u, [[cx + side * at, cy - 1.4], [cx + side * (at + 0.5), cy - 3.6], [cx + side * (at + 1.6), cy - 1.5]], fur);
+    on.strokeStyle = css([134, 110, 96]);
+    on.lineWidth = u * 1.3;
+    on.lineCap = "round";
+    on.beginPath();
+    on.moveTo((cx - side * 5.6) * u, (cy + 1) * u);
+    on.quadraticCurveTo(cx * u, (cy + 4) * u, (cx + side * 3.6) * u, (cy + 1.6) * u);
+    on.stroke();
+  }
+  //: The one other light: a window a long way from the fire, and what of the moon comes through it.
+  function moonlit(on, u, x, roll) {
+    const put = rectOf(on, u);
+    put(x - 13, -76, 26, 44, [7, 8, 12]);
+    for (const [dx, dy] of [[-11.6, -74.6], [0.6, -74.6], [-11.6, -53.4], [0.6, -53.4]]) {
+      const sky = on.createLinearGradient(0, -76 * u, 0, -32 * u);
+      sky.addColorStop(0, css([13, 18, 34]));
+      sky.addColorStop(1, css([27, 34, 54]));
+      on.fillStyle = sky;
+      on.fillRect((x + dx) * u, dy * u, 11 * u, 20.2 * u);
+      for (let i = 0; i < 4; i += 1) disc(on, (x + dx + roll.of(1, 10)) * u, (dy + roll.of(1, 13)) * u, u * 0.1, css([170, 180, 210], roll.of(0.3, 0.8)));
+    }
+    glow(on, (x + 6) * u, -64 * u, 9 * u, [120, 136, 176], 0.28);
+    disc(on, (x + 6) * u, -64 * u, 1.7 * u, css([176, 184, 206]));
+    on.fillStyle = css([96, 116, 166], 0.07);
+    for (const at of [0, 1]) {
+      shape(on, u, [[x - 11 + at * 12, 3], [x + at * 12, 3], [x - 6 + at * 14, 14], [x - 19 + at * 14, 14]]);
       on.fill();
     }
   }
+  function room(on, w, h, u, at, side) {
+    const roll = dice(41);
+    const [x0, y0] = at;
+    on.fillStyle = "#000";
+    on.fillRect(0, 0, w, h);
+    on.save();
+    on.translate(x0, y0);
+    walls(on, u, roll, [-x0 / u, (w - x0) / u, (h - y0) / u]);
+    hearth(on, u, roll);
+    mantel(on, u);
+    company(on, u, side);
+    const light = on.createRadialGradient(0, -3 * u, 0, 0, -3 * u, 112 * u);
+    for (const [far, colour] of [[0, [255, 164, 88]], [0.12, [222, 116, 56]], [0.28, [124, 56, 28]], [0.5, [54, 25, 16]], [0.8, [20, 11, 10]], [1, [11, 8, 9]]]) light.addColorStop(far, css(colour));
+    on.globalCompositeOperation = "multiply";
+    on.fillStyle = light;
+    on.fillRect(-x0, -y0, w, h);
+    on.globalCompositeOperation = "source-over";
+    moonlit(on, u, side * 88, roll);
+    on.globalCompositeOperation = "lighter";
+    glow(on, 0, -3 * u, 26 * u, [255, 96, 28], 0.3);
+    on.restore();
+  }
+  //: What is in the grate, twice: gone cold, and burning. The two are put over each other by how warm it is just now.
+  const [GRATE_W, GRATE_H] = [30, 15];
+  function coals(roll) {
+    const bed = Array.from({ length: 74 }, () => {
+      const x = roll.near(12);
+      return { x, y: -0.8 - roll() * 4.6 * (1 - (x / 12.6) ** 2), r: roll.of(0.6, 1.35), turn: roll() * 3, heat: roll.of(0.35, 1) };
+    });
+    bed.sort((a, b) => a.y - b.y);
+    return bed;
+  }
+  function embers(on, u, bed, roll, hot) {
+    on.save();
+    on.translate(GRATE_W / 2 * u, (GRATE_H - 1.4) * u);
+    if (hot) glow(on, 0, -2.4 * u, 14 * u, [255, 84, 20], 0.5);
+    for (const { x, y, r, turn, heat } of bed) {
+      on.beginPath();
+      on.ellipse(x * u, y * u, r * u, r * 0.72 * u, turn, 0, P.TAU);
+      const lit = on.createRadialGradient(x * u, (y + 0.3) * u, 0, x * u, y * u, r * u);
+      const [core, rim] = hot ? [[255, 150 + 80 * heat, 50 + 70 * heat], [190 * heat + 30, 44 * heat + 8, 8]] : [[52, 34, 28], [20, 13, 11]];
+      lit.addColorStop(0, css(core));
+      lit.addColorStop(1, css(rim));
+      on.fillStyle = lit;
+      on.fill();
+    }
+    //: Two logs burnt through: bark in scales, and the fire in the cracks between them.
+    for (const [x, y, long, lean] of [[-3.4, -5.6, 15, -0.1], [3.2, -7.6, 13, 0.15]]) {
+      on.save();
+      on.translate(x * u, y * u);
+      on.rotate(lean);
+      on.beginPath();
+      on.roundRect(-long / 2 * u, -1.5 * u, long * u, 3 * u, 1.4 * u);
+      on.fillStyle = hot ? css([236, 98, 30]) : css([34, 22, 18]);
+      on.fill();
+      on.clip();
+      for (let at = -long / 2; at < long / 2; at += 1.5) for (let row = 0; row < 3; row += 1) {
+        on.beginPath();
+        on.roundRect((at + (row % 2) * 0.6 + 0.1) * u, (-1.5 + row + 0.1) * u, (1.34 + roll.near(0.12)) * u, (0.84 - row * 0.05) * u, 0.24 * u);
+        on.fillStyle = css(row === 0 ? [86, 78, 74] : [36 + (hot ? 34 * row : 0), 20 + (hot ? 6 * row : 0), 16]);
+        on.fill();
+      }
+      on.restore();
+    }
+    on.fillStyle = css([10, 8, 8]);
+    for (let x = -12; x <= 12; x += 4) on.fillRect((x - 0.24) * u, -3.4 * u, 0.48 * u, 4.2 * u);
+    on.fillRect(-13.4 * u, -0.6 * u, 26.8 * u, 0.7 * u);
+    on.fillRect(-13.4 * u, -3.6 * u, 26.8 * u, 0.4 * u);
+    on.restore();
+  }
+  const grates = (u) => {
+    const bed = coals(dice(19));
+    return [false, true].map((hot) => {
+      const one = cloth(GRATE_W * u, GRATE_H * u);
+      embers(one.ctx, u, bed, dice(23), hot);
+      return one.canvas;
+    });
+  };
 
-  //: The heap, breathing about once in five seconds, a step each second; now and then a spark.
+  //: The room is painted once, and again a little to the side each minute; the grate, a step each second: it breathes about
+  //: once in ten, one end and then the other, and the light on the room goes with it. Now and then a spark goes up.
   function dim(kit) {
     const { view, run } = kit;
-    const el = canvas(kit, "ember");
-    const size = Math.round((view.clientHeight || 600) * 0.26);
-    const at = cloth(size, size, 1);
-    const roll = dice(Date.now() & 0xffff);
-    const lumps = coals(roll);
-    [el.width, el.height] = [size, size];
-    [el.style.width, el.style.height] = [`${size}px`, `${size}px`];
-    const ctx = el.getContext("2d");
+    const [back, fire] = [canvas(kit, "back"), canvas(kit, "ember")];
+    const all = Object.assign(document.createElement("div"), { className: "screensaver-fades" });
+    view.append(all);
+    all.append(back, fire);
+    let count = 0;
+    kit.fading = () => (count % ROOM_MIN === 0 ? [all] : []);
+    const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
+    const u = Math.min(h / 100, w / 72);
+    const side = Date.now() % 2 ? 1 : -1; // which way the chair, the window and the time are from the fire
+    const wide = w > 120 * u;
+    [back.width, back.height] = [w, h];
+    const [cold, hot] = grates(u);
+    [fire.width, fire.height] = [cold.width, Math.round(cold.height * 1.8)];
+    [fire.style.width, fire.style.height] = [`${fire.width}px`, `${fire.height}px`];
+    const [ground, on] = [back.getContext("2d", { alpha: false }), fire.getContext("2d")];
+    const foot = fire.height - cold.height;
     let beat = 0;
     const step = work(kit, () => {
-      const { ctx: on } = at;
-      on.clearRect(0, 0, size, size);
-      const breath = still() ? 0.6 : 0.55 + 0.3 * Math.sin(beat * 1.25) + 0.15 * Math.sin(beat * 0.37);
-      glow(on, size / 2, size / 2, size * 0.48, [120, 34, 10], 0.24 + 0.2 * breath);
-      embers(on, size, lumps, (p) => Math.max(0, breath + 0.4 * Math.sin(beat * 0.6 + p)));
-      if (beat % 23 > 20) disc(on, size * (0.5 + 0.02 * (beat % 23)) - size * 0.4, size * (0.4 - 0.05 * (beat % 23 - 20)), 1.6, "rgb(255,170,90)");
-      ctx.clearRect(0, 0, size, size);
-      ctx.drawImage(at.canvas, 0, 0, size, size);
+      const breath = still() ? 0.7 : 0.62 + 0.22 * Math.sin(beat * 0.62) + 0.1 * Math.sin(beat * 0.23 + 1);
+      on.clearRect(0, 0, fire.width, fire.height);
+      on.drawImage(cold, 0, foot);
+      const band = fire.width / 12;
+      for (let i = 0; i < 12; i += 1) {
+        on.globalAlpha = still() ? breath : Math.min(1, Math.max(0.2, breath + 0.16 * Math.sin(beat * 0.5 - i * 0.7)));
+        on.drawImage(hot, i * band, 0, band, cold.height, i * band, foot, band, cold.height);
+      }
+      on.globalAlpha = 1;
+      const rise = beat % 19 - 14;
+      if (rise > 0 && !still()) disc(on, fire.width * (0.42 + (beat % 3) * 0.08) + rise * u * 0.7, foot + (3 - rise * 2.6) * u, u * 0.16, css(EMBER, 1 - rise * 0.18));
+      back.style.opacity = (0.8 + 0.2 * breath).toFixed(3);
       beat += 1;
     });
     const each = () => {
@@ -196,14 +386,21 @@
       if (!run.quiet) run.later("ember", 1000, each);
     };
     clock(kit, { small: true, onminute: (dicing) => {
-      const [x, y] = [(view.clientWidth - size) * dicing.of(0.1, 0.9), (view.clientHeight - size) * dicing.of(0.3, 0.95)];
-      el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-      kit.placed = (more, box) => [(view.clientWidth - box.offsetWidth) * more.of(0.1, 0.9), Math.max(0, y - box.offsetHeight) * more.of(0.1, 0.7)];
+      count += 1;
+      if (count % ROOM_MIN !== 1) return;
+      const at = [Math.round(w * (wide ? 0.5 - side * 0.17 : 0.5) + u * dicing.near(2)), Math.round(h * 0.79 + u * dicing.near(1))];
+      room(ground, w, h, u, at, side);
+      fire.style.transform = `translate(${Math.round(at[0] - fire.width / 2)}px, ${Math.round(at[1] - fire.height + u)}px)`;
+      //: The time keeps to the dark wall over the chair, or over the mantel where there is no other.
+      kit.placed = (more, box) => (wide
+        ? [at[0] + side * 52 * u - box.offsetWidth / 2 + more.near(4) * u, h * more.of(0.08, 0.26)]
+        : [(w - box.offsetWidth) * more.of(0.1, 0.9), Math.max(0, at[1] - 90 * u - box.offsetHeight) * more.of(0.3, 0.9)]);
     } });
     each();
   }
 
-  //: A picture from one of the places, drawn once and left, on black; another, somewhere else, every five minutes.
+  //: A picture from one of the places, the whole of the screen, drawn once and left; another every five minutes, under the
+  //: one that is up until it is whole. (On four fifths of it, on black, it looked unfinished: the owner, 2026-12-23.)
   const EVERY_MIN = 5;
   async function postcard(kit) {
     const { view, rec, run } = kit;
@@ -217,18 +414,19 @@
       await screensaverDo("fetch", last);
       if (!run.on) return;
       const began = performance.now();
-      now?.stop();
-      view.querySelector(".screensaver-frame")?.remove();
+      const [was, old] = [now, view.querySelector(".screensaver-frame")];
       const card = document.createElement("div");
       card.className = "screensaver-frame";
       view.prepend(card);
-      const share = run.small || run.preview ? 0.86 : 0.8;
-      const [w, h] = [view.clientWidth, view.clientHeight];
-      [card.style.width, card.style.height] = [`${Math.round(w * share)}px`, `${Math.round(h * share)}px`];
-      card.style.transform = `translate(${Math.round(w * (1 - share) * roll())}px, ${Math.round(h * (1 - share) * roll())}px)`;
       now = screensaverScene(card, { ...rec, scene: last, time: rec.time, moves: "usual" }, { quiet: true, small: run.small, preview: run.preview });
       screensaverScene.now = kit;
       await now.ready;
+      if (old) {
+        delete old.dataset.ready;
+        await new Promise((go) => setTimeout(go, parseFloat(getComputedStyle(old.firstElementChild).transitionDuration) * 1000));
+        was.stop();
+        old.remove();
+      }
       kit.pace.frames += 1;
       kit.pace.ms += performance.now() - began;
     }
@@ -257,12 +455,10 @@
       ctx.stroke();
     },
     dim(ctx, w, h) {
-      const size = h * 0.62;
-      ctx.save();
-      ctx.translate(w * 0.6 - size / 2, h * 0.3);
-      glow(ctx, size / 2, size * 0.66, size * 0.46, [120, 34, 10], 0.5);
-      embers(ctx, size, coals(dice(7)), (p) => 0.7 + 0.3 * Math.sin(p));
-      ctx.restore();
+      const u = h / 82;
+      const at = [w * 0.42, h * 0.8];
+      room(ctx, w, h, u, at, 1);
+      ctx.drawImage(grates(u)[1], at[0] - GRATE_W / 2 * u, at[1] - (GRATE_H - 1) * u);
     },
     logo(ctx, w, h) {
       const at = new Image();

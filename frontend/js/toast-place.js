@@ -39,7 +39,7 @@
 
   const all = (sel, root = document) => [...root.querySelectorAll(sel)].map(rect);
   //: The open dialog, the last one opened: every control in it that is drawn.
-  const dialog = () => [...document.querySelectorAll(".modal-overlay[aria-modal=true]:not(.hidden)")].pop() || null;
+  const dialog = () => [...document.querySelectorAll(".modal-overlay[aria-modal=true]:not(.hidden, [data-panel-min])")].pop() || null;
 
   //: An open note editor's Cancel and Save row, all of them where two are open.
   const editRows = () => all(".note-edit-foot");
@@ -55,6 +55,16 @@
     return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), ...editRows()];
   }
 
+  //: **In Settings a notice stays by its corner.** The page there is one long column of controls: stepping over every one
+  //: of them put it half way up the window (the owner, 2026-12-23). One step up is taken; past that only what cannot be
+  //: scrolled clear of it counts: the window's own controls, the one in use and an open menu.
+  function inSettings(modal, card, band, at) {
+    const page = at !== null && modal?.id === "settings-modal" && modal.querySelector(".modal-content");
+    if (!page || Math.abs(at - card[1]) <= card[3] - card[1] + 2 * GAP) return at;
+    const fixed = [...modal.querySelectorAll("button:not(.panel-grip), select, input, textarea, a")].filter((el) => !page.contains(el));
+    return top(card, [focused(), ...all(OPEN), ...fixed.map(rect)].filter(Boolean), band);
+  }
+
   //: **A toast that had to fade keeps its time**: it cannot be read or pressed, so its life starts when it is drawn again.
   function hold(box) {
     const faded = box.classList?.contains("is-yielding");
@@ -68,8 +78,9 @@
 
   //: **Beside a floating panel, not on it.** With the panel's own switches under it a toast was ghosted there, its words
   //: lying over the panel's (the owner, 2026-12-23, the Appearance panel). No room to the left: it stays, and yields.
+  //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
   function beside(box, card) {
-    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden)").filter((r) => r && over(card, r)).map((r) => r[0]);
+    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min])").filter((r) => r && over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
     box.dataset.placed = "1";
@@ -95,7 +106,7 @@
       const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
-      const at = top(card, keepClear(modal).filter(Boolean), band);
+      const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) {
         box.dataset.placed = "1";
         box.style.top = `${at - (card[1] - box.getBoundingClientRect().top)}px`;
@@ -120,7 +131,10 @@
   //: Focus on the toast's own button leaves it where it is.
   const asked = (event) => {
     const box = document.getElementById("toast-box");
-    if (box?.childElementCount && !box.contains(event.target)) soon();
+    if (!box?.childElementCount || box.contains(event.target)) return;
+    soon();
+    //: Once more when a panel the press closed has faded out, or the toast stayed beside nothing.
+    if (event.type === "click") setTimeout(soon, 400);
   };
   //: And focus that goes nowhere: a menu closing under its own Move to bin fires no focusin, and the toast that had
   //: stepped aside for the row stayed unseen, its Undo out of reach (blind test 2026-12-23, 390).

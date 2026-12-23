@@ -329,7 +329,11 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     //: canvas and put on it in one pass, at the scene's own size: a filter on the element was one at the window's.
     toned(curve) {
       this.curve = curve;
-      if (curve) this.program("tone", QUAD_VS, TONE_FS); // asked for now, so that `caughtUp` waits for it too
+      if (curve) this.toning(); // asked for now, so that `caughtUp` waits for it too
+    }
+    //: The driver makes the curve's program while the pictures are painted, for a place that will want it.
+    toning() {
+      this.program("tone", QUAD_VS, TONE_FS);
     }
     whole() {
       return this.curve ? this.targets.whole : null;

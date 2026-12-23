@@ -1824,7 +1824,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 @media (min-width: 600px) {
   .setting-row:not(.setting-row-stack):has(> .setting-label:first-child:not(:last-child)):not(:has(> .setting-control.muted:not(.row))) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(var(--form-label-col), 1fr) minmax(0, auto);
     align-items: center;
     row-gap: var(--space-1);
   }
@@ -1835,6 +1835,13 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      before an unkeyed subject restyles the page: tests/test_has_invalidation.py). */
   .setting-row > .setting-label > * {
     grid-column: 1;
+  }
+  /* The words under the name take the whole row, under the control too: beside a wide one they stood in what was left
+     of a narrow pane, up to 22 lines of two words (the owner, 2026-12-23: "text on some settings still gets
+     squished"). */
+  .setting-row > .setting-label > :is(small, .setting-hint) {
+    grid-column: 1 / -1;
+    max-width: 72ch;
   }
   /* The control is named by class, never `*`: a sibling rule whose last part
      matches anything made Chrome restyle every later sibling on any insert,

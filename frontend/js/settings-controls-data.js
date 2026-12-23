@@ -313,12 +313,10 @@
     const box = $("status-bar-items");
     if (!box) return;
     const hidden = hiddenStatusSlots();
-    // The clock's and "Hide until needed" rows are static markup in this same
-    // container (settings.html), wrapping as chips alongside STATUS_SLOTS'.
-    // `replaceChildren()` below clears only the *generated* rows: the static
-    // labels are pulled out first and put back, or a redraw deletes them and
-    // settings-rows.js finds no `#status-autohide-toggle` (a load-time throw).
-    const fixedLabels = ["status-bar-clock-toggle", "status-autohide-toggle"].map((id) => document.getElementById(id)?.closest("label")).filter(Boolean);
+    // The clock's row is static markup in this same container (settings.html),
+    // wrapping as a chip alongside STATUS_SLOTS'. `replaceChildren()` below
+    // clears only the *generated* rows: it is pulled out first and put back.
+    const fixedLabels = [$("status-bar-clock-toggle")?.closest("label")].filter(Boolean);
     //: The clock's own opt-in toggle, not one of STATUS_SLOTS (it is off by default, so it is wired apart).
     const wireClock = () => {
       const clockToggle = $("status-bar-clock-toggle");

@@ -685,7 +685,11 @@
     //: (`gcBalanceFit`): names keep their size under a zoom.
     const name = 18;
     const insets = tab ? gcFitInsets(gcTab) : null;
-    const over = { left: name, right: name, top: name, bottom: name };
+    //: **What the last balance measured, once there is one**: on the guess every refit glided out past the frame and
+    //: the balance brought it back (0.675 to 0.635 to 0.675; the owner, 2026-12-23: "zooms out a little and goes back").
+    const known = all && gcTab.fitOver?.kind === gcTab.layoutKind ? gcTab.fitOver.over : null;
+    if (known) gcTab.fitOver.used = !instant;
+    const over = known || { left: name, right: name, top: name, bottom: name };
     const floor = tab ? gcFitFloor(gcTab) : GRAPH_FIT_FLOOR;
     let fit = graphFitFrame(box, width, height, insets, over, floor);
     if (all) GraphCanvasKit.gcZoomFloor(gcTab);

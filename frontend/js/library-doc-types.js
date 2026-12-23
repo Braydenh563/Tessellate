@@ -473,7 +473,11 @@ function renderLibraryView() {
   //: on the Boards sub-tab has to come back pressed on the All sub-tab, or
   //: the two read as unrelated controls that happen to look the same.
   //: The Documents list follows the same choice, as one class on its list (the rows are the same elements).
-  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView() === "grid");
+  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", current === "grid");
+  //: The two grids too, before their placeholders: those took the look of the last draw, or none, and changed shape as the
+  //: rows came (owner, 2026-12-23: "a lot of skeleton loaders were wrong ... due to wrong or different view").
+  document.getElementById("library-grid")?.classList.toggle("library-list", current === "list" || libraryKind === "activity");
+  document.getElementById("library-boards-grid")?.classList.toggle("library-list", current === "list");
   for (const button of document.querySelectorAll("button[data-library-view]")) {
     const active = button.dataset.libraryView === current;
     button.classList.toggle("active", active);

@@ -56,4 +56,7 @@ def test_a_background_is_built_in_short_turns_and_never_read_back_at_once():
     assert glimpse.index("PIXEL_PACK_BUFFER") < glimpse.index("await this.drawn();") < glimpse.index("getBufferSubData")
     assert "kit.back.canvas" not in behind
     painted = scene.split("async function painted(kit) {")[1].split("\n  }\n")[0]
-    assert painted.index("draw(at.ctx") < painted.index("if (run.behind) await turn();\n      if (!run.on)") < painted.index("stage.picture(at.canvas")
+    #: Since 2026-12-23 a turn ends when its time or its count of pictures is spent, not after each picture.
+    spent = painted.split("const spent = async () => {")[1].split("    };")[0]
+    assert "performance.now() < until && handed < HANDED" in spent and "await turn();" in spent
+    assert painted.index("draw(at.ctx") < painted.index("      await spent();\n      if (!run.on)") < painted.index("stage.picture(at.canvas")

@@ -209,6 +209,10 @@
   flex: 0 0 auto;
   font-size: var(--text-lg);
 }
+/* As tall as the title's line reads beside, and near the size of the tick that takes its place on hover. */
+:is(.library-card-icon, .doc-list-icon) > .ph {
+  font-size: 1.125rem;
+}
 
 .library-card-title {
   /* Two lines, then ellipsis. One line loses too many document titles; three
@@ -522,6 +526,17 @@
   margin-bottom: var(--space-6);
 }
 
+/* As rows, a placeholder is a row's height; a document as a card, the card's. */
+.library-list > .skeleton {
+  height: calc(var(--control-h-lg) * 1.5);
+}
+.library-file-rows > .skeleton {
+  height: calc(var(--control-h-lg) * 2);
+}
+.library-docs-cards > .skeleton {
+  height: calc(var(--control-h-lg) * 6);
+}
+
 /* A Library card names itself at its foot, under the preview: so do its
    placeholder's lines. */
 .library-grid > .skeleton::before {
@@ -751,8 +766,10 @@ body.scroll-top-visible #library-view-skills {
      aside while the tick shows, so nothing moves and the ⋯ keeps its corner. */
   .library-card .library-card-tick {
     position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
+    /* Its middle on the icon's: half an icon in, half the title's first line down. */
+    top: calc(var(--space-6) + var(--text-lg) * 0.75);
+    left: calc(var(--space-6) + 0.5625rem);
+    translate: -50% -50%;
     margin: 0;
     z-index: 1;
     opacity: 0;
@@ -1837,7 +1854,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 .library-card-top:where(:not(.row)) {
   display: flex;
   align-items: baseline;
-  column-gap: var(--space-3);
+  column-gap: var(--space-4);
 }
 
 .library-card-top:where(:not(.row, :is(.persona-row, .skill-row))) {
@@ -17646,8 +17663,7 @@ textarea.field-lines,
 @media (hover: hover) {
   .library-list .library-card .library-card-tick {
     top: 50%;
-    left: calc(var(--space-3) + 1px);
-    translate: 0 -50%;
+    left: calc(var(--space-3) + 0.875rem);
   }
 }
 
@@ -18462,6 +18478,9 @@ button.library-image-text:is(:hover, :focus-visible) {
   flex: none;
 }
 
+.file-pane-coming {
+  display: none;
+}
 /* The Files list beside its preview pane (file-preview.js), in a wide window with a pointer: a row was 1,900px from its name
    to its actions. The pane's column is kept from the first paint, so nothing moves when it arrives. */
 @media (min-width: 1100px) and (hover: hover) {
@@ -18471,8 +18490,13 @@ button.library-image-text:is(:hover, :focus-visible) {
     align-items: start;
     column-gap: var(--space-5);
   }
-  .has-file-pane > :not(.library-file-rows):not(.file-pane) {
+  .has-file-pane > :not(.library-file-rows, .file-pane, .file-pane-coming) {
     grid-column: 1 / -1;
+  }
+  .library-file-rows ~ .file-pane-coming {
+    display: block;
+    height: 60vh;
+    margin: 0;
   }
 }
 

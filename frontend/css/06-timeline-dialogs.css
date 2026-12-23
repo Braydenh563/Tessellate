@@ -365,6 +365,9 @@
    leaves the spine running down beside it, which is what a spine is for. */
 .timeline-row-detail {
   grid-column: 3 / -1;
+  /* Its words and tables take the row's width, never set it: the last column grows to its content (a row's facts),
+     so one long paragraph or an unwrapped table made the row 3,819px wide (the owner, 2026-12-23). */
+  contain: inline-size;
   margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--divider);

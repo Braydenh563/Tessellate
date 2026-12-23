@@ -229,6 +229,18 @@
     return li;
   }
 
+  //: Both views: the drawn nodes stay, those off the top go and the new ones join at the end; false when they don't line up.
+  function appendLogNodes(el, cur, nodes) {
+    if (!cur.length || !nodes.length) return false;
+    const dropped = cur.indexOf(nodes[0]);
+    if (dropped < 0 || cur.length - dropped > nodes.length) return false;
+    for (let i = dropped; i < cur.length; i++) if (cur[i] !== nodes[i - dropped]) return false;
+    for (let i = 0; i < dropped; i++) cur[i].remove();
+    const fresh = nodes.slice(cur.length - dropped);
+    if (fresh.length) el.append(...fresh);
+    return true;
+  }
+
   //: A new record appends to the rows already drawn instead of rebuilding the list (L-general-1626:
   //: replaceChildren relaid every row on each live record, 70 to 190 ms forced layout at 4x, 200 rows).
   //: Only when the drawn rows are the wanted ones in order, less any that fell off the top, and the
@@ -239,14 +251,7 @@
     const hasEarlier = !!head?.classList.contains("log-earlier");
     if (hasEarlier !== (earlierCount > 0)) return false;
     const cur = Array.from(list.children).filter((el) => !el.classList.contains("log-earlier"));
-    const nodes = wanted.map((record) => cachedLogNode(record, "row", sig, logRow));
-    if (!cur.length || !nodes.length) return false;
-    const dropped = cur.indexOf(nodes[0]);
-    if (dropped < 0 || cur.length - dropped > nodes.length) return false;
-    for (let i = dropped; i < cur.length; i++) if (cur[i] !== nodes[i - dropped]) return false;
-    for (let i = 0; i < dropped; i++) cur[i].remove();
-    const fresh = nodes.slice(cur.length - dropped);
-    if (fresh.length) list.append(...fresh);
+    if (!appendLogNodes(list, cur, wanted.map((record) => cachedLogNode(record, "row", sig, logRow)))) return false;
     //: The count on the "earlier" line grows with each record, and its click reads the cap it was drawn with.
     if (hasEarlier && head.textContent !== `Show ${earlierCount} earlier records`) head.replaceWith(earlierLogRow(list, cap, earlierCount));
     return true;
@@ -369,7 +374,7 @@
       nodes.push(cachedLogNode(record, "line", sig, logTerminalRow));
       if (record.trace) nodes.push(cachedLogNode(record, "trace", sig, logTerminalTraceRow));
     }
-    el.replaceChildren(...nodes);
+    if (!appendLogNodes(el, Array.from(el.children), nodes)) el.replaceChildren(...nodes);
 
     renderLogSharedUI(visible.length);
     if (shouldStick) scrollLogToBottom();

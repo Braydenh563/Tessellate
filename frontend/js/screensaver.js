@@ -120,6 +120,14 @@
 
   // --- a scene -------------------------------------------------------------------
   //: The timers by name, so a scene at rest keeps the clock's and drops the others; a hidden window has none.
+  //: While Settings is being scrolled every scene holds its picture: the preview and the background, both drawn under its
+  //: glass, took the time the scrolling needed (the owner, 2026-12-23).
+  const HOLD_MS = 160;
+  let heldTill = 0;
+  document.addEventListener("scroll", ({ target }) => {
+    if (target.closest?.("#settings-modal, #appearance-panel")) heldTill = performance.now() + HOLD_MS;
+  }, { capture: true, passive: true });
+
   //: `behind`: a background, whose own Movement setting has said whether it moves.
   function running({ preview = false, small = false, quiet = false, behind = false, asked = false } = {}) {
     return {
@@ -160,6 +168,7 @@
     const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
     kit.back = screensaverPaint.stage(canvases[0], { flat });
     kit.front = screensaverPaint.stage(canvases[1], { flat, clear: true });
+    if (run.behind) for (const stage of [kit.back, kit.front]) stage.toning?.();
     kit.tint = tintFor(rec);
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
@@ -172,7 +181,8 @@
   }
 
   const SLICE = 12; // milliseconds of drawing in one turn
-  //: The place's pictures, one to a frame, so the page never waits long for paint: `[name, width, height, draw, share]`.
+  const HANDED = 4; // pictures given to the card in one turn, at the most: what they cost it, the page's clock cannot see
+  //: The place's pictures, a few to a frame, so the page never waits long for paint: `[name, width, height, draw, share]`.
   //: Painted again, the same, when the context comes back.
   async function painted(kit) {
     const { run, place } = kit;
@@ -186,23 +196,30 @@
     //: front of it; so the drawing and the handing over to the card are a turn each there.
     const turn = () => new Promise((go) => (run.small ? setTimeout(go) : afterFrames(run.behind ? () => setTimeout(go) : go, 1)));
     if (run.behind) await turn();
+    //: A turn is given up when its share is spent, not at every picture: Paper hills has 47 ms of drawing in 47 pictures, and
+    //: at two frames each it took 1.5 s to appear (the owner, 2026-12-23: the places "take a long time to switch over").
+    let [until, handed] = [performance.now() + SLICE, 0];
+    const spent = async () => {
+      if (performance.now() < until && handed < HANDED) return;
+      await turn();
+      [until, handed] = [performance.now() + SLICE, 0];
+    };
     for (let i = 0; i < jobs.length; i += 1) {
       const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];
       const at = cloth(width, height, fine * share);
       //: A wood of a hundred trees was one task of a second on a slow computer: a drawing that yields between them is
       //: stopped where its share of a turn ends, and goes on in the next (L-general-5704).
       const trees = draw(at.ctx, dice(kit.seed + i * 7919), width, height);
-      for (let until = performance.now() + SLICE; trees?.next && !trees.next().done;) {
-        if (performance.now() < until) continue;
-        await turn();
+      while (trees?.next && !trees.next().done) {
+        await spent();
         if (!run.on) return false;
-        until = performance.now() + SLICE;
       }
-      if (run.behind) await turn();
+      await spent();
       if (!run.on) return false;
       const stage = front ? kit.front : kit.back;
       kit.pictures[name] = Object.assign(stage.picture(at.canvas, kit.pictures[name]), { w: width, h: height });
-      await turn();
+      handed += 1;
+      await spent();
       if (!run.on) return false;
     }
     return true;
@@ -244,6 +261,11 @@
     const tick = (now) => {
       id = 0;
       if (!run.on || run.quiet || document.hidden) return;
+      if (now < heldTill) {
+        last = 0;
+        nap = setTimeout(soon, heldTill - now);
+        return;
+      }
       frame(now);
       next();
     };

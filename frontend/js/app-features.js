@@ -259,7 +259,7 @@ function featureCatalog() {
 featureCatalog.restItems = () => [
   { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
   { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start"), chord: "screensaver" },
-  { name: "View background", desc: "The animated background alone, without the app over it; any key or press brings the app back.", act: () => screensaverDo("view"), chord: "viewBackground" },
+  { name: "View background", desc: "The animated background and the bottom bar, nothing else; Exit or any key brings the app back.", act: () => screensaverDo("view"), chord: "viewBackground" },
   { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
   ...(window.screensaverScenes || []).map((scene) => ({ name: `Screensaver: ${scene.name}`, desc: scene.about, act: () => screensaverDo("start", scene.id) })),
 ];
@@ -702,7 +702,7 @@ paletteCommands.restRows = function () {
   return [
     { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
     { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
-    { label: "ph:frame-corners View background", keywords: "animated background art wallpaper alone only without ui interface hide everything clean full screen see", about: "The background alone, without the app over it; any key or press brings the app back.", chord: "viewBackground", act: () => screensaverDo("view") },
+    { label: "ph:frame-corners View background", keywords: "animated background art wallpaper alone only without ui interface hide everything clean full screen see zen relax enjoy", about: "The background and the bottom bar, nothing else; Exit or any key brings the app back.", chord: "viewBackground", act: () => screensaverDo("view") },
     { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
     ...(window.screensaverScenes || []).map((scene) => ({ label: `ph:image Screensaver: ${scene.name}`, keywords: `scene lock picture ${scene.group === "saver" ? "battery saver" : scene.group}`, about: scene.about, act: () => screensaverDo("start", scene.id) })),
   ];

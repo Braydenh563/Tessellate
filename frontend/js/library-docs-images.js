@@ -174,8 +174,8 @@ async function renderLibraryDocuments() {
 
   const gen = ++libraryDocsScroll.gen;
   list.nextElementSibling?.classList.contains("library-docs-more") && list.nextElementSibling.remove();
-  showSkeletons(list, 4, "li");
   renderLibraryView();
+  showSkeletons(list, 4, "li");
   //: The type table names a code card's kind; the library can open before
   //: the Documents tab has asked for it.
   await loadDocTypeTable();
@@ -435,6 +435,18 @@ function isImageUrl(url) {
 const LIBRARY_MEDIA_VIEW_KEY = "library-media-view";
 let libraryMediaView = prefs.get(LIBRARY_MEDIA_VIEW_KEY, null) === "type" ? "type" : "preview";
 
+//: The pane's own column, bare until its code and the list were in, was half an empty page on a busy start (owner,
+//: 2026-12-23): it has its outline from the first paint, and file-preview.js takes that down as it draws.
+applyLibraryMediaView.pane = (grid, files) => {
+  if (files) setTimeout(() => ensureModule("filePreview"), 0);
+  const coming = grid?.parentElement.querySelector(":scope > .file-pane-coming");
+  if (!files || applyLibraryMediaView.pane.drawn) return void coming?.remove();
+  if (!grid || coming) return;
+  const outline = document.createElement("div");
+  outline.className = "skeleton file-pane-coming";
+  outline.setAttribute("aria-hidden", "true");
+  grid.after(outline);
+};
 function applyLibraryMediaView() {
   const grid = document.getElementById("library-images-grid");
   if (grid) grid.classList.toggle("show-file-types", libraryMediaView === "type");
@@ -451,7 +463,7 @@ function applyLibraryMediaView() {
   if (grid) grid.classList.toggle("library-file-rows", files);
   //: The list leaves the room its preview pane takes from the first paint, so nothing moves when the pane arrives.
   grid?.parentElement.classList.toggle("has-file-pane", files);
-  if (files) setTimeout(() => ensureModule("filePreview"), 0);
+  applyLibraryMediaView.pane(grid, files);
   //: **Hidden on Images, where it would do nothing.** Reported: "the one in
   //: the image subtab doesnt do anything", correct, and it never could. The
   //: toggle chooses between a file's rendered first page and its type glyph,

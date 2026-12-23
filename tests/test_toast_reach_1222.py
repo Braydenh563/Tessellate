@@ -65,6 +65,25 @@ window.toastPlace(); console.log(JSON.stringify(box.style.top));""")
     assert got == "614px"
 
 
+def test_a_notice_in_settings_stays_by_its_corner():
+    """The owner, 2026-12-23: over a page full of controls it climbed half way up the window. One step is taken; a
+    longer climb is not, unless the control under it is the window's own."""
+    got = _run("""const rows = (tops) => tops.map((t) => el(900, t, 1000, t + 32));
+const seen = [];
+const settings = (inside, outside = []) => {
+  box.style.top = null;
+  const page = { contains: (e) => inside.includes(e) };
+  const modal = el(0, 0, 1024, 768, { id: "settings-modal", querySelector: () => page, querySelectorAll: () => [...inside, ...outside] });
+  found = { ".modal-overlay": [modal] };
+  window.toastPlace(); seen.push(box.style.top);
+};
+settings(rows([690]));
+settings(rows([690, 610, 530, 450]));
+settings(rows([610, 530]), rows([690]));
+console.log(JSON.stringify(seen));""")
+    assert got == ["604px", None, "604px"]
+
+
 def test_a_faded_notice_keeps_its_time():
     got = _run("""let cleared = 0, set = 0; clearTimeout = () => { cleared += 1; }; setTimeout = (fn, ms) => { set = ms; return 7; };
 const TOAST_LIFE_MS = 6000; card.toastTimer = 1;
@@ -105,5 +124,29 @@ for (const left of [600, 100]) {
   found = { "[role=dialog]": [el(left, 64, 1016, 700)] };
   window.toastPlace(); seen.push(box.style.right);
 }
+console.log(JSON.stringify(seen));""")
+    assert got == ["432px", None]
+
+
+def test_a_minimised_panel_holds_no_notice_off_its_corner():
+    """The owner, 2026-12-23: the panel was minimised and the notice stayed in the middle. Minimised, it is hidden but
+    keeps its box, so it has to be left out by name."""
+    got = _run("""const asked = [];
+const all = document.querySelectorAll;
+document.querySelectorAll = (sel) => (asked.push(sel), all(sel));
+window.toastPlace(); console.log(JSON.stringify(asked.filter((sel) => sel.includes("role=dialog") || sel.includes("modal-overlay["))));""")
+    assert len(got) >= 2
+    assert all(":not(" in sel and "[data-panel-min]" in sel for sel in got), got
+
+
+def test_a_notice_is_placed_again_once_a_closed_panel_has_faded():
+    got = _run("""const later = [];
+globalThis.setTimeout = (fn, ms) => later.push([fn, ms]);
+found = { "[role=dialog]": [el(600, 64, 1016, 700)] };
+window.toastPlace(); const seen = [box.style.right];
+found = { "[role=dialog]": [el(600, 64, 1016, 700)] };
+listeners.click[0]({ type: "click", target: {} });
+found = {}; box.style.removeProperty = (k) => { box.style[k] = null; };
+later.forEach(([fn]) => fn()); seen.push(box.style.right);
 console.log(JSON.stringify(seen));""")
     assert got == ["432px", None]

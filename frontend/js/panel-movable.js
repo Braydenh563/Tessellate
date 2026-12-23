@@ -1011,6 +1011,7 @@
       return void setTimeout(settle, 50);
     }
     host.removeAttribute("data-panel-min");
+    window.dispatchEvent(new Event("panel-restored")); // for what a hidden window left undrawn (the log console)
     if (host.tagName === "DIALOG" && host.open && m.modal) panelReopen(host, true);
     if (gone()) return;
     panelPushSync();

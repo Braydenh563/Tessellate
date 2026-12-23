@@ -35,19 +35,48 @@
 .screensaver[data-ready] .screensaver-view,
 .bg-art-layer[data-ready] .screensaver-view { opacity: 1; }
 
+/* Over the window it comes slowly: the app goes dim, and the scene comes up over it once it is drawn, with no black wait
+   between (the owner, 2026-12-23: "an intro transition like a fade-in"). `--ui-slow` is nothing when motion is reduced. */
+body > .screensaver {
+  animation: screensaver-in calc(var(--ui-slow) * 3) var(--ease-out);
+  transition: background-color calc(var(--ui-slow) * 7) var(--ease-out);
+}
+
+body > .screensaver:not([data-ready], [data-turned]) { background: color-mix(in srgb, black 72%, transparent); }
+
+body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slow) * 7); }
+
+@keyframes screensaver-in { from { opacity: 0; } }
+
 /* From one scene to the next, through dark, and slower than it first comes up. */
 .screensaver[data-turned] > .screensaver-view { transition-duration: calc(var(--ui-slow) * 3); }
 
 .screensaver.is-changing > .screensaver-view { opacity: 0; }
 
-/* View background: only the art, as strong as it is painted. The rest keeps its place, unseen: the `#none`s outrank any
-   rule that shows a part of it. */
-:root.is-bg-alone .screensaver { background: transparent; }
+/* View background: only the art, as strong as it is painted, the bottom bar, and the companion, whole: with what its
+   drawing is painted from (`.atl-defs`), which hidden took its hair and eyes. The rest keeps its place, unseen: the `#none`s outrank any rule
+   that shows a part of it. */
+:root.is-bg-alone .screensaver { cursor: auto; background: transparent; }
 
-:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #none#none#none),
-:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #none#none#none) * { visibility: hidden; }
+:root.is-bg-alone .screensaver.is-quiet { cursor: none; }
 
-:root.is-bg-alone .screensaver-hint { background: color-mix(in srgb, black 72%, transparent); }
+:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #status-bar, #nm-buddy, .atl-defs, #none#none#none),
+:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #status-bar, #nm-buddy, .atl-defs, #none#none#none) * { visibility: hidden; }
+
+:root.is-bg-alone .screensaver-hint,
+.screensaver-exit { background: color-mix(in srgb, black 72%, transparent); }
+
+.screensaver-exit {
+  position: absolute;
+  inset: var(--space-4) var(--space-4) auto auto;
+  color: white;
+  border-color: color-mix(in srgb, white 32%, transparent);
+  transition: opacity var(--ui-slow) linear;
+}
+
+.screensaver-exit:hover { background: black; }
+
+.screensaver.is-quiet .screensaver-exit:not(:focus-visible) { opacity: 0; }
 
 /* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
 .bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
@@ -99,11 +128,16 @@
 
 .screensaver-time .screensaver-date { font-size: max(var(--text-sm), 0.7cqw + 1cqh); }
 
-/* A postcard is a scene in a scene: its own canvases, no more than this much of the screen lit. */
-.screensaver-frame,
+/* A postcard is a scene in a scene: its own canvases, the whole of the screen. */
+.screensaver-frame { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+
 .screensaver-ember { position: absolute; inset: 0 auto auto 0; }
 
-.screensaver-frame { overflow: hidden; container-type: size; border-radius: var(--radius-sm); }
+/* What a saver changes fades out, changes and fades in (`swap`, screensaver-savers.js). */
+.screensaver-fades,
+.screensaver-saver { transition: opacity calc(var(--ui-slow) * 5) var(--ease-out); }
+
+div.screensaver-fades { position: absolute; inset: 0; }
 
 .screensaver-frame[data-ready] .screensaver-view { opacity: 1; }
 
@@ -214,38 +248,34 @@
   cursor: auto;
 }
 
-@media (min-height: 40rem) {
-  .screensaver-preview { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); }
+.screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-4)); }
 
-  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-4) + min(56cqi, 330px)); }
-}
-
-/* Room for it: the preview with its words beside it, one short band that stays in sight, over a grid the full width of the
-   group. Two columns left the preview's half empty for the length of the grid (1,253px of it, at 1440). */
+/* Room for it: the preview with its words beside it, one short band over a grid the full width of the group. It scrolls
+   away with the rest: kept in sight it was half the window, and on glass the grid showed through it (the owner,
+   2026-12-23). Two columns left the preview's half empty for the length of the grid (1,253px of it, at 1440). */
 @container (min-width: 600px) {
   .screensaver-stand {
-    position: sticky;
-    top: var(--pane-stick-h, 0px);
     display: grid;
     grid-template: "scene says" 1fr "scene acts" auto / minmax(0, 17.5rem) minmax(0, 1fr);
     gap: var(--space-2) var(--space-4);
     padding-block: var(--space-2);
-    background: var(--inner);
   }
 
-  .screensaver-preview { grid-area: scene; position: relative; top: auto; max-width: none; }
+  .screensaver-preview { grid-area: scene; max-width: none; }
 
-  .screensaver-says { grid-area: says; align-self: end; }
+  .screensaver-words { grid-area: says; }
 
   .screensaver-stand > .row { grid-area: acts; }
-
-  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + 24vh); }
 }
 
 /* A date of four pixels is noise. */
 .screensaver-preview .screensaver-date { display: none; }
 
-.screensaver-says { margin: 0; }
+.screensaver-words > p { margin: var(--space-1) 0 0; }
+
+.screensaver-stand > .row { flex-wrap: wrap; gap: var(--space-2); }
+
+#screensaver-reset { margin-inline-start: auto; }
 
 .screensaver-kinds { display: grid; gap: var(--space-4); }
 
@@ -309,5 +339,6 @@
 
 .screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
 
-[data-motion="reduced"] .screensaver-view,
-[data-motion="reduced"] .screensaver-hint { transition: none; }
+[data-motion="reduced"] :is(.screensaver-view, .screensaver-fades, .screensaver-saver),
+[data-motion="reduced"] .screensaver-hint,
+[data-motion="reduced"] .screensaver-exit { transition: none; }

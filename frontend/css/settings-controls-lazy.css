@@ -116,8 +116,8 @@
   flex-wrap: wrap;
 }
 #zoom-slider {
-  flex: 1 1 8rem;
-  min-width: 8rem;
+  flex: 1 1 6rem;
+  min-width: 4.5rem;
 }
 
 /* Appearance at 390 (a11ysurfaces.js): the custom accent picker shrank to
@@ -810,15 +810,47 @@
   padding-inline: calc(var(--space-3) + 1px);
 }
 
+/* The section tabs' ground without glass; before the glass rules, which win by coming after. */
+#settings-modal .settings-section > .pane-tabs-bar {
+  background: var(--modal-bg-opaque);
+}
 /* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
    make it"), down to an 8% ground under at least 6px of blur: the app's own words behind a floating panel have to stay a
    smear (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
-:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
   --glass-filter-clear: blur(max(var(--glass-blur), 6px));
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
   backdrop-filter: var(--glass-filter-clear);
+}
+/* The window's glass is a layer behind its content, not the card's own: a blur inside a blurred box cannot smear what
+   scrolls between the two, and the page's words lay sharp under the heading (the owner, 2026-12-23). The heading and
+   the section tabs under it blur harder than the window, since the page's own words pass right behind theirs. */
+/* The layer fills the card, so the card has to be its containing block; a moved window's own position still wins. */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"]) #settings-modal > .modal-card) {
+  position: relative;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card {
+  isolation: isolate;
+  background: transparent;
+  backdrop-filter: none;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar {
+  --glass-filter-clear: blur(max(var(--glass-blur), 16px));
+  border-radius: 0;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card > .dialog-head {
+  background: transparent;
 }
 
 /* The Glass section's sample: the app's real card over a small picture in the theme's own colours, with fine lines so
@@ -1043,7 +1075,6 @@
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
-  background: var(--modal-bg-opaque);
 }
 #settings-modal .settings-section .settings-group,
 #settings-modal .settings-section .fold-help-wrap,
@@ -1546,19 +1577,6 @@
   margin-block-end: var(--space-2);
 }
 
-@media (max-width: 599.98px) {
-  /* "On this device" under the setting's name, not beside it: it took a third of the row, and a name went to four lines. */
-  #settings-modal .setting-hint-row:has(> .setting-scope) {
-    flex-wrap: wrap;
-  }
-  #settings-modal .setting-hint-row > .setting-scope {
-    flex: 1 0 100%;
-    margin: 0;
-    justify-content: flex-start;
-    text-align: start;
-  }
-}
-
 /* The background styles in their three groups, and the ones it changes between (settings-appearance.js). */
 .bg-style-kinds,
 .bg-style-kind {
@@ -1572,6 +1590,12 @@
 #bg-style-row { display: block; }
 
 #bg-style-row > .bg-style-kinds { margin-top: var(--space-3); }
+
+/* Four buttons, and the panel is as narrow as it is dragged: on one line they pushed it into a sideways scroll. */
+.settings-section .setting-control > input[type="range"] { min-width: 3rem; }
+
+#bg-does,
+.custom-theme-save-row { flex-wrap: wrap; row-gap: var(--space-2); }
 
 .bg-style-kind > p { margin: 0; }
 

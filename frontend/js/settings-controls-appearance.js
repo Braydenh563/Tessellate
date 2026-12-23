@@ -146,6 +146,27 @@
     put(next);
     if (own || "bg-intensity" in next) offerUndo("Kind of glass", "Glass changed.", () => put(was), () => put(next));
   }
+  //: **A setting stays where it was pressed** (the owner, 2026-12-23: after a change of zoom or text size "I dont have to
+  //: scroll back to the section"). Its height on screen is read before the change lands and the page is scrolled by what
+  //: it moved: on the next frame, and once more when a new font has come in, unless the person has scrolled by then.
+  function holdPlace(event) {
+    const el = event.target.closest?.(":is(.setting-row, .setting-check, .theme-grid)");
+    if (!el) return;
+    const pane = nearestScrollParent(el);
+    const was = el.getBoundingClientRect().top;
+    let left = pane.scrollTop;
+    const settle = () => {
+      if (!el.isConnected || pane.scrollTop !== left) return;
+      const moved = el.getBoundingClientRect().top - was;
+      if (Math.abs(moved) >= 1) pane.scrollTop += moved;
+      left = pane.scrollTop;
+    };
+    afterFrames(settle, 1);
+    clearTimeout(holdPlace.late);
+    holdPlace.late = setTimeout(settle, 400);
+  }
+  //: On the page, not on a pane: the Appearance panel takes the same rows out of the Settings window.
+  for (const type of ["click", "input", "change"]) document.addEventListener(type, holdPlace, true);
   onSurface("settings-appearance", () => {
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;
@@ -483,16 +504,33 @@
   //: Live records draw together, at most four times a second, not once each: every request is a
   //: log line, and each draw rebuilt up to 500 rows and laid them out (190ms of forced layout at
   //: 4x across the draws on opening Logs, INBOX 1111). `toBottom` is the browser's own errors.
+  //: Nothing is drawn while nobody can see it: with Settings minimised, or the app's window hidden, the
+  //: console went on drawing behind every other page (owner, 2026-12-23: up to a second of each second).
+  //: The next draw also waits ten times as long as the last one took, because a slow draw writes a lag
+  //: line of its own, and that line is a record to draw.
+  const logShows = () => !document.hidden && $("settings-logs").checkVisibility({ visibilityProperty: true });
   renderActiveLogView.soon = (toBottom) => {
     if ($("log-live").dataset.state === "paused") return;
     renderActiveLogView.bottom ||= toBottom;
+    renderActiveLogView.owed = !logShows();
+    if (renderActiveLogView.owed) return;
     renderActiveLogView.frame ||= setTimeout(() => {
       renderActiveLogView.frame = 0;
+      renderActiveLogView.owed = !logShows();
+      if (renderActiveLogView.owed) return;
+      const from = performance.now();
       renderActiveLogView();
       if (renderActiveLogView.bottom) scrollLogToBottom();
       renderActiveLogView.bottom = false;
-    }, 250);
+      renderActiveLogView.took = performance.now() - from;
+    }, Math.min(5000, Math.max(250, 10 * (renderActiveLogView.took || 0))));
   };
+  //: What arrived meanwhile is drawn once, when the console shows again.
+  const logCatchUp = () => {
+    if (renderActiveLogView.owed && logScreenOpen) renderActiveLogView.soon();
+  };
+  document.addEventListener("visibilitychange", logCatchUp);
+  window.addEventListener("panel-restored", logCatchUp);
   //: Only drawn with the Logs section open, which is after this file is in (settings.js: renderLogs).
 
   //: The read waits for a timer past the frame (the stream appends rows between scrolls, and

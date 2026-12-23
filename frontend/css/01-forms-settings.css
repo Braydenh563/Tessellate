@@ -3893,9 +3893,9 @@ html.modal-open body {
 .dash-head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: 0.8rem;
   margin-bottom: var(--space-6);
-  padding: var(--space-6) var(--space-7);
+  padding: 1rem 1.25rem;
   border-radius: var(--radius);
   border: 1px solid var(--glass-border);
   /* A corner glow, not a diagonal band; the inset highlight is the top edge
@@ -3915,7 +3915,10 @@ html.modal-open body {
    line under the title takes one step (`--space-8`), the clock stands on the title's baseline and its date on the
    next line's, and the mark runs from the title's capitals to the last line, held between two sizes. The rows over
    and under the words keep a short greeting in the mark's middle. `--dash-block` is the words' height
-   (dash-hero.js `sizeMark`); two lines until it is known. */
+   (dash-hero.js `sizeMark`); two lines until it is known.
+   **One size in every theme** (the owner, 2026-12-23: "switching between different themes and palettes changes the
+   size of the dashboard hero section and icon"): a look's own density scales `--space-*`, which took the mark from 54
+   to 97px, so the banner's sizes are plain rems. */
 .dash-hero {
   --dash-block: 3rem;
   display: grid;
@@ -3929,10 +3932,10 @@ html.modal-open body {
 .dash-hero-emblem {
   grid-area: mark;
   align-self: start;
-  width: clamp(3 * var(--space-8), var(--dash-block) - 2 * var(--space-3), 6rem);
+  width: clamp(4.5rem, var(--dash-block) - 1rem, 6rem);
   aspect-ratio: 1;
   /* The first line's capitals, not its line box, where the words are the taller. */
-  margin-top: clamp(0px, calc((var(--dash-block) - 3 * var(--space-8)) / 2), var(--space-3));
+  margin-top: clamp(0px, calc((var(--dash-block) - 4.5rem) / 2), 0.5rem);
 }
 /* Drawn at the most the view shows and fitted to the holder. */
 .dash-hero-emblem > *,
@@ -4020,7 +4023,7 @@ html.modal-open body {
 .dash-clock-date {
   margin: 0;
   font-size: var(--text-md);
-  line-height: var(--space-8);
+  line-height: 1.5rem;
   color: var(--muted);
 }
 /* The reminder the line above names is not counted again under it. */
@@ -6549,14 +6552,15 @@ select {
   border-radius: var(--radius-pill);
   background: var(--accent-text);
 }
-#settings-modal .setting-scope,
 #settings-modal .setting-reset,
 #settings-modal .settings-reset-section {
   flex: none;
   margin-inline-start: auto;
 }
-#settings-modal .setting-scope ~ .setting-reset {
-  margin-inline-start: var(--space-2);
+/* The end of a row's name line, so it always stands beside the control it resets. */
+#settings-modal .setting-check > .setting-reset {
+  grid-area: 1 / 3;
+  justify-self: end;
 }
 /* The reset keeps its full hit target but takes no height of its own: a row
    that gains one must not grow and push the rows below it (measured before:
@@ -6565,21 +6569,31 @@ select {
   margin-block: calc(-1 * var(--space-2));
   align-self: center;
 }
-/* Said in the quiet voice of a hint, not as a badge: a page of these was a pill on every second label (1222). */
+/* A small screen after the name. The words "On this device" stood here on every second row, and in a narrow pane they
+   pushed the name, its "?" and the reset onto three lines (the owner, 2026-12-23). */
 #settings-modal .setting-scope {
-  margin-block: calc(-1 * var(--space-1));
+  position: relative;
+  flex: none;
+  min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--muted);
+  align-self: center;
+  font-size: var(--text-base);
   font-weight: 400;
+  line-height: 1;
+  vertical-align: middle;
 }
-/* Beside the setting's name, in the line of its words. */
-#settings-modal .setting-label > span > .setting-scope,
-#settings-modal .setting-label > span > .setting-reset,
-#settings-modal .setting-label > span:not(.setting-hint-row) > .icon-only,
-#settings-modal .setting-hint-row > .setting-scope,
-#settings-modal .setting-hint-row > .setting-reset {
+#settings-modal .setting-scope > .ph-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#settings-modal .setting-label > span:not(.setting-hint-row) > .icon-only {
   margin-inline-start: var(--space-2);
   vertical-align: middle;
 }

@@ -191,7 +191,7 @@
     const layer = document.createElement("div");
     layer.className = "screensaver";
     layer.tabIndex = -1;
-    for (const [key, value] of [["role", "dialog"], ["aria-modal", "true"], ["aria-label", name]]) layer.setAttribute(key, value);
+    for (const [key, value] of [["role", "dialog"], ["aria-modal", String(!view)], ["aria-label", name]]) layer.setAttribute(key, value);
     const hint = document.createElement("p");
     hint.className = "screensaver-hint muted";
     hint.setAttribute("role", "status");
@@ -210,9 +210,15 @@
     shown = { layer, lock, focus, view, at: Date.now(), scene: scene(layer) };
     //: Written once the line is on the page, so a screen reader hears it.
     afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to go back`; });
-    shown.quiet = setTimeout(() => layer.classList.add("is-quiet"), 8000);
+    stir();
     letGo(); //: what was left of the press that ended the last one, or its timer would take these away
     for (const type of TAKEN) window.addEventListener(type, onInput, { capture: true, passive: false });
+  }
+  //: The words on it, the button and the pointer go when nothing has happened for a while.
+  function stir() {
+    clearTimeout(shown.quiet);
+    shown.layer.classList.remove("is-quiet");
+    shown.quiet = setTimeout(() => shown?.layer.classList.add("is-quiet"), 8000);
   }
   function show(rec, named) {
     raise("Screensaver", (layer) => screensaverScene(layer, rec));
@@ -251,11 +257,20 @@
   }
 
   // --- the background by itself --------------------------------------------------
-  const BESIDES = "body > :not(.bg-art-canvas, .screensaver, script, style, link, template)";
+  //: The bottom bar stays, and works (the owner, 2026-12-23: "hide all the ui except the bottom bar and have a button to exit").
+  const BAR = "#status-bar";
+  const BESIDES = `body > :not(.bg-art-canvas, .screensaver, ${BAR}, script, style, link, template)`;
   //: Every bar, card and window unseen and inert in its own place, so all of it is as it was when they come back. A
   //: notice that comes meanwhile is held, as one that is pointed at is (`toastHold`), and has its whole time after.
-  function alone() {
+  function alone(layer) {
     const root = document.documentElement;
+    const exit = document.createElement("button");
+    exit.type = "button";
+    exit.className = "screensaver-exit";
+    exit.title = "Bring the app back";
+    setLabel(exit, "ph:x Exit"); // it needs no hand of its own: any press on the layer ends it
+    layer.append(exit);
+    layer.style.bottom = `${byId("status-bar").offsetHeight}px`; // clear of the bar, so that a press there is the bar's
     const away = [...document.querySelectorAll(BESIDES)].filter((el) => !el.inert);
     //: They are in a box of their own, or in the window that is open (`toastHost`).
     const hold = (type) => { for (const note of document.querySelectorAll(".toast")) note.dispatchEvent(new Event(type, { bubbles: true })); };
@@ -370,7 +385,8 @@
     return !after.key && event.type !== "pointerdown";
   }
   function moved(event) {
-    if (shown.pressed || shown.view) return; // a look at the background is not ended by the hand that points at it
+    if (shown.view) return void stir(); // a look at the background is not ended by the hand that points at it
+    if (shown.pressed) return;
     if (Date.now() - shown.at < STILL_MS || !shown.from) shown.from = [event.clientX, event.clientY];
     else if (Math.hypot(event.clientX - shown.from[0], event.clientY - shown.from[1]) >= NUDGE_PX) finish({});
   }
@@ -384,7 +400,21 @@
     wheel: () => shown.view || finish({}),
     pointermove: moved,
   };
+  //: What a look at the background leaves alone: Tab, a Shift or a Ctrl by itself, and the bottom bar's own presses. What
+  //: a button there opens belongs to the app, so its click brings that back first.
+  function leaves(event) {
+    if (!shown?.view) return false;
+    const inBar = Boolean(event.target.closest?.(BAR));
+    if (event.type.startsWith("key") ? !/^(Tab|Shift|Control|Alt|Meta)$/.test(event.key) && !(inBar && /^(Enter| )$/.test(event.key)) : !inBar) return false;
+    stir();
+    if (event.type === "click") {
+      end();
+      letGo();
+    }
+    return true;
+  }
   function onInput(event) {
+    if (leaves(event)) return;
     if (!shown && !leftOver(event)) return void (event.type === "pointermove" || letGo());
     event.preventDefault();
     event.stopImmediatePropagation();

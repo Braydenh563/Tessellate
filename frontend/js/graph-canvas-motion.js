@@ -76,6 +76,10 @@
     };
     const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
     if (s.tree?.arc) return GC.gcBalanceArc(s, placed, W, H, t);
+    //: The next fit starts from these margins, not from a guess; and after one that did, a map a little small for its
+    //: frame stays there: a last nudge inwards read as the camera changing its mind.
+    const settled = s.fitOver?.used;
+    s.fitOver = { over, kind: s.layoutKind };
     const insets = gcFitInsets(s);
     const shown = s.nodes.filter((n) => Number.isFinite(at(n).x) && GC.gcVisibleAtTime(n, s)).map(at);
     const floor = gcFitFloor(s);
@@ -83,6 +87,7 @@
     if (!graphMinimapFinite(x, y, k)) return;
     //: Within a pixel and a percent is already balanced: no motion for nothing.
     if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
+    if (settled && k >= t.k && k < t.k * 1.04) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
     //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a

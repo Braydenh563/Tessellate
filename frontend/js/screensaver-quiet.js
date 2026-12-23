@@ -70,6 +70,14 @@
       foot: (name) => { const all = of(name); return [all.reduce((sum, one) => sum + one[0], 0) / all.length, Math.max(...all.map((one) => one[1]))]; },
     };
   }
+  function joined(ctx, at, name, ink, unit, alpha = 0.34) {
+    const [stars, joins] = FIGURES[name];
+    ctx.beginPath();
+    for (const pair of joins.split(" ")) { const [a, b] = [...pair].map((k) => at(stars[parseInt(k, 36)])); ctx.moveTo(...a); ctx.lineTo(...b); }
+    ctx.lineWidth = Math.max(0.8, unit);
+    ctx.strokeStyle = css(ink, alpha);
+    ctx.stroke();
+  }
   //: `shown` is the figure drawn (or all of them), `shade` what a colour becomes on a pale page (bg-art-quiet.js).
   const same = (colour) => colour;
   function heavens(ctx, { h, at, within }, shown, ink, fine = 1, shade = same) {
@@ -81,14 +89,7 @@
       ctx.fillStyle = css(shade(HUES[Math.floor(one[3] * 3)]), 0.24 + one[2] * 0.6);
       ctx.fillRect(x - size / 2, y - size / 2, size, size);
     }
-    for (const name of shown ? [shown].flat() : []) {
-      const [stars, joins] = FIGURES[name];
-      ctx.beginPath();
-      for (const pair of joins.split(" ")) { const [a, b] = [...pair].map((k) => at(stars[parseInt(k, 36)])); ctx.moveTo(...a); ctx.lineTo(...b); }
-      ctx.lineWidth = Math.max(0.8, unit);
-      ctx.strokeStyle = css(ink, 0.34);
-      ctx.stroke();
-    }
+    for (const name of shown ? [shown].flat() : []) joined(ctx, at, name, ink, unit);
     Object.values(FIGURES).forEach(([stars]) => stars.forEach((one, i) => {
       const [x, y] = at(one);
       if (!within([x, y])) return;
@@ -115,6 +116,7 @@
     box.append(...parts);
     box.style.color = css(kit.tint(PALE));
     view.append(box);
+    kit.fading = () => [box];
     const room = () => [view.clientWidth, view.clientHeight];
     let [first, edge] = [Math.random() < 0.5, 0];
     const put = (el, x, y) => { el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
@@ -144,6 +146,11 @@
   function turning(kit) {
     const [w, h] = [kit.view.clientWidth || 1, kit.view.clientHeight || 1];
     const ctx = sized(canvas(kit, "back"), w, h);
+    //: The figure and its name on a layer of their own, which fades out and in while the stars stay where they are.
+    const lit = canvas(kit, "back");
+    lit.classList.add("screensaver-fades");
+    const on = sized(lit, w, h);
+    kit.fading = () => [lit];
     const ink = kit.tint(PALE);
     const lead = Math.random() * 9;
     let [last, middle] = ["", 0];
@@ -156,14 +163,18 @@
       const whole = over.whole().filter((name) => name !== last);
       last = whole.length ? roll.pick(whole) : last;
       ctx.clearRect(0, 0, w, h);
-      heavens(ctx, over, last, ink);
+      heavens(ctx, over, "", ink);
+      on.clearRect(0, 0, w, h);
       if (!last) return;
+      const unit = Math.max(0.9, h / 800);
+      joined(on, over.at, last, ink, unit, 0.42);
+      for (const one of FIGURES[last][0]) glow(on, ...over.at(one), unit * 13, ink, 0.3);
       const [x, y] = over.foot(last);
       middle = x;
-      ctx.font = `400 ${Math.max(12, h * 0.02)}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.fillStyle = css(ink, 0.7);
-      ctx.fillText(last, x, y + Math.max(24, h * 0.042));
+      on.font = `400 ${Math.max(12, h * 0.02)}px system-ui, sans-serif`;
+      on.textAlign = "center";
+      on.fillStyle = css(ink, 0.8);
+      on.fillText(last, x, y + Math.max(24, h * 0.042));
     });
     clock(kit, { small: true, onminute: minute });
   }
@@ -462,9 +473,12 @@
   function windows(kit) {
     const { view, run } = kit;
     const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
-    const ctx = sized(canvas(kit, "back"), w, h);
+    const el = canvas(kit, "back");
+    el.classList.add("screensaver-fades");
+    const ctx = sized(el, w, h);
     const roll = dice(Date.now() & 0xffffff);
     let [town, lit, count] = [null, 0, 0];
+    kit.fading = () => (count % CITY_MIN === 0 ? [el] : []);
     const whole = () => {
       town = city(roll, w, h);
       lights(town, roll, upNow());

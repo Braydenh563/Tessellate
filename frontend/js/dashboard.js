@@ -1380,8 +1380,9 @@ function applyDashDensity(value, { persist = true } = {}) {
   //: while a window under 700px made the tiles 34px tall with no hint line.
   //: A choice always wins over Auto: an app density chosen in Appearance still
   //: folds Full, a short window alone no longer does once Full is chosen.
-  const appCompact = document.documentElement.dataset.density === "compact";
+  //: Nor does a theme's own Compact: picking a look resized the banner and its mark (the owner, 2026-12-23).
   const appChosen = Boolean(prefs.get("density", null));
+  const appCompact = document.documentElement.dataset.density === "compact" && (appChosen || DENSITY_SHORT.matches);
   if (page) page.dataset.density = density === "full" && appCompact && (appChosen || !dashDensityChosen()) ? "compact" : density;
   //: The mark is the one part of the banner CSS cannot resize (see
   //: `DASH_EMBLEM_SIZE`), so the level change redraws it, but only once the

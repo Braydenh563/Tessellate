@@ -84,6 +84,8 @@
 
   function drawn(images) {
     files = images;
+    applyLibraryMediaView.pane.drawn = true;
+    applyLibraryMediaView.pane(grid, true); // its outline goes
     pane.drawn(images, libraryMediaKind === "files");
   }
 

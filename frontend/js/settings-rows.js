@@ -339,7 +339,7 @@
     const label = own?.labels?.[0];
     if (label && rowEl === own.parentElement && !rowEl.matches(".setting-row, .row, .setting-check, .check-row, .select-shell")) return { host: label, before: null };
     const named = rowEl.querySelector(":scope > .setting-label > span:first-child");
-    if (named) return { host: named, before: null };
+    if (named) return { host: named.matches(".setting-hint-row") ? named : settingNameLine(named.parentElement), before: null };
     const words = rowEl.matches("label.setting-check") ? rowEl.querySelector(":scope > span") : null;
     if (words) return { host: settingNameLine(words), before: null };
     return { host: rowEl, before: null };
@@ -381,7 +381,10 @@
       event.stopPropagation();
       resetSettingRow(row);
     });
-    const place = settingMarkHost(rowEl, $(row.id));
+    //: **Always beside the control it resets** (the owner, 2026-12-23, on these rows: "shocking in structure"): at the
+    //: far end of the name's line, or on a switch's row between the words and the switch. It stood under the name, or
+    //: between the name and its "?", wherever the words had left it.
+    const place = rowEl.matches("label.setting-check") && rowEl.querySelector(":scope > span") ? { host: rowEl, before: null } : settingMarkHost(rowEl, $(row.id));
     place.host.insertBefore(button, place.before);
     //: A reset beside or inside a dropdown's shell keeps its gap from it in
     //: settings-controls-lazy.css (an inline margin here missed the inside case).
@@ -392,10 +395,15 @@
     if (!row.look || rowEl.querySelector(".setting-scope")) return;
     if (mirroredUiKeys().includes(row.key)) return;
     const scope = chip("On this device", "setting-scope");
-    scope.title = "Kept on this device only";
+    //: A small screen on the page; the words are its tooltip and what a screen reader hears.
+    const screen = document.createElement("i");
+    screen.className = "ph ph-monitor";
+    screen.setAttribute("aria-hidden", "true");
+    scope.prepend(screen);
+    scope.title = "On this device only";
     scope.setAttribute("aria-description", "Another browser, computer or phone has its own.");
     const place = settingMarkHost(rowEl, $(row.id));
-    place.host.insertBefore(scope, place.before);
+    place.host.insertBefore(scope, place.before || place.host.querySelector(":scope > :is(.graph-help-toggle, .setting-hint-toggle)"));
   }
 
   function paintSettingRow(row, pane) {

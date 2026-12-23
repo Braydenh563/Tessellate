@@ -601,7 +601,8 @@ window.startApp = async function () {
 //: in place moves); null when the person has left the page, which is then drawn afresh on their return.
 renderDashboard.filled = async () => {
   const grid = $("dash-grid");
-  while (grid.classList.contains("dash-filling")) await new Promise((done) => afterFrames(done, 1));
+  //: (A draw that stopped because the person left keeps its veil: the wait ends with them.)
+  while (grid.classList.contains("dash-filling") && !renderDashboard.away()) await new Promise((done) => afterFrames(done, 1));
   return renderDashboard.away() ? (renderDashboard.drawn = null) : grid;
 };
 //: A category's colour moved: the widgets that paint one, not the page. The categories land while the first draw fills,

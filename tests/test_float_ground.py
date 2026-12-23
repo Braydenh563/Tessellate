@@ -9,6 +9,9 @@ from pathlib import Path
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 GUARD = ':where(:root:not([data-glass="off"]):not([data-contrast="on"])) '
 
+LAYER = "#settings-modal:not(.peeking) > .modal-card::before"
+STUCK = ("#settings-modal .settings-section > .dock", "#settings-modal .settings-section > .pane-tabs-bar")
+
 
 def test_settings_card_dock_and_panel_floor():
     """The ground scales with the slider but never below 8%, behind the blur slider, 6px at least (the owner, 2026-12-23: the clearest
@@ -17,8 +20,21 @@ def test_settings_card_dock_and_panel_floor():
     ground = re.search(r"\{\n  --glass-filter-clear: blur\(max\(var\(--glass-blur\), 6px\)\);\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-clear\);", css)
     assert ground and "max(var(--glass-opacity), 0.08)" in ground.group(1)
     head = css[: ground.start()]
-    for name in ("#settings-modal > .modal-card", "#settings-modal .settings-section > .dock", ".appearance-panel:not(.peeking)"):
+    for name in (LAYER, STUCK[0], STUCK[1], ".appearance-panel:not(.peeking)"):
         assert GUARD + name in head[head.rindex("/* Glass on:"):]
+
+
+def test_what_scrolls_under_settings_heading_and_tabs_is_smeared():
+    """The owner, 2026-12-23: the section tabs were a solid bar on glass, and the page's words showed sharp through the
+    heading. A blur inside a blurred box cannot smear what scrolls between them, so the window's own blur is on a
+    layer behind its content, never on the card."""
+    css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    for selectors, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css):
+        if "#settings-modal > .modal-card" in selectors and "::before" not in selectors:
+            assert "backdrop-filter" not in body
+    for name in STUCK:
+        last = [body for names, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css) if GUARD + name in names][-1]
+        assert "--glass-filter-clear: blur(max(var(--glass-blur), 16px))" in last
 
 
 def test_glass_off_list_carries_both_surfaces():

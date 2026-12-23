@@ -4016,52 +4016,35 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
     inset: -4px -20px -20px -4px;
   }
 }
-/* **A 44px target, a lighter box** (the phone pass's first open item). On a
-   coarse pointer `--target-min` is the 44px floor, and the tick recipe in
-   07-whiteboard-misc.css draws its box at the full target size: a bordered,
-   shadowed 44px square beside every Library card, at
-   rest, heavier than the words it selects. The target has to stay 44px; the
-   drawing does not. So the input keeps its size and loses its own frame,
-   and the box is drawn half that size in its middle, where the checkmark
-   already sits. `.doc-list-tick` (a Bookmarks or Documents row) joined in
-   INBOX 437 (4): on a phone its 44px frame stood on every link at rest. A
-   reminder's tick is drawn this way for every pointer (reminders-lazy.css). */
-@media (pointer: coarse) {
-  .library-card-tick,
-  .doc-list-tick,
-  .library-tile-tick,
-  .library-card-tick:checked,
-  .doc-list-tick:checked,
-  .library-tile-tick:checked {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-  }
-  .library-card-tick::before,
-  .doc-list-tick::before,
-  .library-tile-tick::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(var(--target-min) / 2);
-    height: calc(var(--target-min) / 2);
-    transform: translate(-50%, -50%);
-    box-sizing: border-box;
-    border: 1px solid var(--muted);
-    border-radius: var(--radius-sm);
-    background: var(--modal-bg-opaque);
-    box-shadow: inset 0 1px 2px var(--field-inset);
-    transition:
-      background var(--ui-fast) var(--ease-out),
-      border-color var(--ui-fast) var(--ease-out);
-  }
-  .library-card-tick:checked::before,
-  .doc-list-tick:checked::before,
-  .library-tile-tick:checked::before {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
+/* **A 44px target, a lighter box**, for a finger and a mouse alike. The tick recipe above draws its box at the full
+   target: a bordered, shadowed 44px square beside every Library card on a phone, and with a mouse a 28px one that took
+   a 16px icon's place and lay against the title (the owner, 2026-12-23). The target stays; the drawing does not have
+   to fill it. So the input keeps its size and loses its own frame, and one 1.25rem box is drawn in its middle, where
+   the checkmark already sits: a reminder's tick is the same (reminders-lazy.css). */
+:is(.library-card-tick, .doc-list-tick, .library-tile-tick):is(*, :hover, :focus-visible, :checked) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+:is(.library-card-tick, .doc-list-tick, .library-tile-tick)::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - 1.25rem) / 2);
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-sm);
+  background: var(--modal-bg-opaque);
+  box-shadow: inset 0 1px 2px var(--field-inset);
+  transition:
+    background var(--ui-fast) var(--ease-out),
+    border-color var(--ui-fast) var(--ease-out);
+}
+:is(.library-card-tick, .doc-list-tick, .library-tile-tick):is(:hover, :focus-visible)::before {
+  border-color: var(--accent);
+}
+:is(.library-card-tick, .doc-list-tick, .library-tile-tick):checked::before {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 /* --- a list of rows reads as a list --------------------------------------
    The dashboard's category rows are `<button>`s with `background: none;
@@ -10822,21 +10805,14 @@ body .chip.item-label,
   display: none;
 }
 
-/* --- the dashboard and the labels, de-vibecoded ------------------------------
-   Measured at 1440 in Quiet (the stat tiles this block also tuned left the
-   page with INBOX 436):
-   1. The eyebrow over the greeting ("MEMORYMAP AI" in spaced accent
-      capitals) repeats the name the top bar's mark and the window title
-      already carry. Gone in the flat looks, as Compact already had it.
-   2. Quiet sets its labels in sentence case. Uppercase letter-spaced labels
-      everywhere ("START SOMETHING", every group in every menu) are the other
-      mark of a template; weight and colour already make them labels. Paper
-      keeps its small capitals (an editorial convention) and Mono its
-      technical capitals, and a code language or a log source tag keeps its
-      capitals in every look. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .dash-wordmark {
-  display: none;
-}
+/* --- the labels, de-vibecoded ------------------------------------------------
+   Quiet sets its labels in sentence case. Uppercase letter-spaced labels
+   everywhere ("START SOMETHING", every group in every menu) are the mark of a
+   template; weight and colour already make them labels. Paper keeps its small
+   capitals (an editorial convention) and Mono its technical capitals, and a
+   code language or a log source tag keeps its capitals in every look. The name
+   over the greeting stands in every look: three looks dropped it and the
+   banner changed height with the theme (the owner, 2026-12-23). */
 /* The search row inside the head (01-forms-settings.css, `.dash-head`): the
    dock's zones and heights without its card, because the panel around it is
    the card. Under the banner at every density, full width (INBOX 425: do not

@@ -162,11 +162,15 @@ async function renderDashboard({ refresh = false } = {}) {
   //: (L-world-class-879). The same end for all of them: what is later still
   //: fills in its own place.
   window.dashShown = Promise.race([Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]), late]);
-  afterFrames(() => {
-    if (window.dashSettled === settled && grid.classList.contains("dash-filling")) outline = dashFillingSkeleton(grid, drawing.length);
-  }, 1);
+  //: Not before the page's own outline goes, and then at once: that one can end first (it waits its own while, from an
+  //: earlier start), and under the greeting there was nothing until the widgets came (owner, 2026-12-23).
+  const mine = () => window.dashSettled === settled && gen === renderDashboard.gen;
+  afterFrames(() => pageArrives.with(grid, () => {
+    if (mine() && grid.classList.contains("dash-filling")) outline = dashFillingSkeleton(grid, drawing.length);
+  }), 1);
   settled.then(() => afterFrames(() => {
-    if (window.dashSettled !== settled) return;
+    //: A newer draw that emptied the grid shows it itself; one that stopped part way leaves it for the return.
+    if (!mine()) return void dashFillingSkeletonDone(outline);
     sizeDashWidgets();
     grid.classList.remove("dash-filling");
     dashFillingSkeletonDone(outline);

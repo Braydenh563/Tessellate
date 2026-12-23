@@ -1,6 +1,9 @@
 // notes-list-load.js: notes list paging and entry loading, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
+//: A list drawn as cards one time and as rows the next has a shape for each, and one for each density.
+skeletonRemember.at = (container) =>
+  [container.id, ...["library-list", "library-docs-cards", "library-file-rows", "is-cards"].filter((look) => container.classList.contains(look)), prefs.get("density", "")].filter(Boolean).join(" ");
 function skeletonRemember(container) {
   const rows = [...container.children].filter((el) => !el.matches(".skeleton, .empty-state"));
   //: The mean, not the first row: a group's heading would make every one short.
@@ -14,14 +17,14 @@ function skeletonRemember(container) {
   if (!shown.length) {
     //: Nothing here, and it says so: the next visit in this space gets no placeholders for rows that are not coming.
     if (!container.parentElement?.querySelector(".empty-state:not(.hidden, .is-failed)")) return;
-    (seen[container.id] ||= [])[3] = activeSpaceId();
+    (seen[skeletonRemember.at(container)] ||= [])[3] = activeSpaceId();
     return prefs.setJSON("skeleton-seen", seen);
   }
   const height = Math.round(shown.reduce((sum, el) => sum + el.offsetHeight, 0) / shown.length);
   if (!height) return;
   const n = Math.min(shown.length, 30);
   const span = shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
-  seen[container.id] = [n, height, Math.round(span)];
+  seen[skeletonRemember.at(container)] = [n, height, Math.round(span)];
   prefs.setJSON("skeleton-seen", seen);
 }
 

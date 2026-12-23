@@ -101,12 +101,13 @@
   //: page, and Images' twelve tiles stood where one empty card was): taken once it is whole and at rest, and again as the
   //: window is put away. By space and width, the last few. A first visit ever has the shape above.
   const ONE_CANVAS = ["tab-graph", "wb-canvas-view"]; //: the same shape always, drawn above
-  const BOXES_KEPT = 4;
+  const BOXES_KEPT = 6;
   const BOXES_MOST = 48;
   const SCREENS = 3; //: how far down a page its boxes go: one scrolled while it comes was bare under the first screen
   const BOX_TALL = 300; //: a box taller than this is drawn with what stands in it
   const BOX_LEAST = 48;
-  const boxesAt = () => `${activeSpaceId()}|${innerWidth}`;
+  //: Cards or rows, and how close together: a page drawn the other way is another shape (owner, 2026-12-23).
+  const boxesAt = () => [activeSpaceId(), innerWidth, prefs.get("density", ""), window.libraryView?.(), prefs.get("library-links-view", "")].join("|");
   const specOf = (page) => TAB_SKELETONS[page.id.replace(/^tab-/, "")];
   //: The Library's sub-tabs and the Settings window's sections are each a page of their own shape.
   const boxesOf = (page) => {
@@ -122,7 +123,8 @@
         const box = part.getBoundingClientRect();
         if (box.width < BOX_LEAST || box.height < BOX_LEAST / 2 || box.top > end || live?.some((name) => part.matches(name))) continue;
         const look = getComputedStyle(part);
-        if (look.visibility !== "visible" || look.opacity === "0") continue;
+        //: (A list's placeholder is see-through until its own short wait is over.)
+        if (look.visibility !== "visible" || (look.opacity === "0" && !part.classList.contains("skeleton"))) continue;
         const boxed = look.backgroundColor !== "rgba(0, 0, 0, 0)" || look.boxShadow !== "none" || parseFloat(look.borderTopWidth) > 0;
         if (boxed && found.push([box.left - from.left, box.top - from.top, box.width, box.height].map(Math.round)) >= BOXES_MOST) return found;
         if (!boxed || box.height > BOX_TALL) rows.push(part);
@@ -133,6 +135,8 @@
   function rememberBoxes(page) {
     const spec = specOf(page);
     if (ONE_CANVAS.includes(page.id) || !page.isConnected || page.closest(".hidden") || page.querySelector(":scope > .tab-placeholder")) return;
+    //: Half drawn is not its shape: the Dashboard with its grid still unseen kept the hero's boxes alone, and came back as them.
+    if (page.querySelector(".dash-filling") || [...page.querySelectorAll(".skeleton")].some((el) => el.checkVisibility())) return;
     const live = spec?.live;
     const boxes = boxesIn(page, (live ? page.querySelector(live[0]) : page).getBoundingClientRect(), live);
     const kept = prefs.json("pageBoxes", {}), name = boxesOf(page);
@@ -150,13 +154,21 @@
   function drawBoxes(ph, page, spec) {
     let [heights = [], boxes = []] = prefs.json("pageBoxes", {})[boxesOf(page)]?.[boxesAt()] || [];
     //: A Settings section is in the page before what fills it: its first outline is its own boxes, not a guess of rows.
-    if (!boxes.length && page.matches(".settings-section")) boxes = boxesIn(page, page.getBoundingClientRect());
+    //: So is a list's own placeholders, in the view it is about to be drawn in, where a guess was always rows.
+    if (!boxes.length && (page.matches(".settings-section") || page.querySelector(".skeleton"))) boxes = boxesIn(page, page.getBoundingClientRect());
+    standTall(page, Math.max(0, ...boxes.map(([, top, , tall]) => top + tall)));
     if (spec.live) drawLive(ph, page, spec, heights);
     else if (boxes.length) (ph.replaceChildren(), Object.assign(ph.style, { inset: "0", maxWidth: "none", gridTemplateRows: "1fr" })); //: the page's own corner
     for (const [left, top, width, tall] of boxes) {
       ph.appendChild(tabSkeletonPiece({ position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${tall}px` }, false));
     }
     return !!boxes.length;
+  }
+  //: A section with no rows yet is as tall as its bar, and an outline laid over it was squashed into that (Goals, 2026-12-23):
+  //: it stands as tall as its boxes, or down to the foot of the window.
+  function standTall(page, tall) {
+    if (page.matches(".tab-page, .settings-section")) return;
+    page.style.minBlockSize = `${Math.round(tall || Math.max(0, innerHeight - page.getBoundingClientRect().top - 2 * parseFloat(getComputedStyle(document.documentElement).fontSize)))}px`;
   }
   function drawLive(ph, page, spec, heights) {
     spec.live.forEach((part, i) => (page.querySelector(part).style.minHeight = heights[i] ? `${heights[i]}px` : ""));
@@ -242,6 +254,7 @@
     setTimeout(() => {
       ph.remove();
       page.classList.remove("tab-revealing");
+      page.style.minBlockSize = "";
       page.querySelector(":scope > .tab-live")?.classList.remove("tab-live");
       for (const part of TAB_SKELETONS[page.id.replace(/^tab-/, "")]?.live || []) page.querySelector(part).style.minHeight = "";
       //: Not before: with its outline still over it a page was never remembered, and drew a guess the next time too.
