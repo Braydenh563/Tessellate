@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 73 | 0 | 0 | 10 | 73 |
 | timeline | 0 | 12 | 0 | 1 | 1 | 12 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 128 | 1 | 5 | 17 | 129 |
-| all | 0 | 325 | 7 | 8 | 66 | 332 |
+| general | 0 | 127 | 1 | 5 | 17 | 128 |
+| all | 0 | 324 | 7 | 8 | 66 | 331 |
 
 ## Dispatch
 
@@ -214,7 +214,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
 - [ ] **L-general-4517** `general` open, L: Wording: every label, message and help text read again for plain words (w-words-1222). From owner 2026-12-22.
-- [ ] **L-general-4523** `general` open, L: Design pass, Phone widths: layout, controls, menus and empty states to the design rules (w-dsgn-phone-1222). From owner 2026-12-22.
 - [ ] **L-general-4525** `general` open, M: Windows checklist for the owner, about 15 minutes, once an installer is built from merged main. From owner decision 2026-12-22.
 - [ ] **L-general-4526** `general` open, M: Rows that need a device, sorted again: 40 a Windows runner can check, 23 an Apple runner, 11 Linux extras, 10 packaging, 7 a screen reader or Android, 41 this machine. From owner 2026-12-22. Evidence: only what no runner can check stays with the owner
 - [ ] **L-general-4527** `general` open, S: CodeQL quality queries for Python never finish on pull requests: find the cause, or run them nightly only. From hub 13, 2026-12-22.

@@ -57443,6 +57443,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-4523** `general` open, L: Design pass, Phone widths: layout, controls, menus and empty states to the design rules (w-dsgn-phone-1222). From owner 2026-12-22. Built: w-dsgn-phone-1222 merged on hub13-27: tests/test_phone_side_1222.py and the phone sweeps; its left rows are L-ui-modernisation-3257 and 3258
 - [x] **L-general-4880** `general` open, S: Three tests are red on the hub base: the learned master switch test and the screensaver preview tests. From w-askwords-1223. Evidence: tests/test_learned_spec.py::test_the_master_switch_pauses_every_runner and two tests in tests/test_screensaver_1222.py fail at cbb49972 too Built: 2026-12-23: all three fixed in 0b6ce919ea (facts.NOT_LEARNING; the preview words measured on both axes)
 - [x] **L-general-4522** `general` open, L: Design pass, Reminders, Timeline and Dashboard dates: layout, controls, menus and empty states to the design rules (w-dsgn-time-1222). From owner 2026-12-22. Built: 2026-12-23, w-dsgn-time-1222 merged; what it left is L-timeline-3161 to 3167
 - [x] **L-general-4519** `general` open, L: Design pass, Documents editor: layout, controls, menus and empty states to the design rules (w-dsgn-editor-1222). From owner 2026-12-22. Built: 2026-12-23, w-dsgn-editor-1222 merged; what it left is L-ui-modernisation-3080 to 3084

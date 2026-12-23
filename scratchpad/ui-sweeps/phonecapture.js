@@ -7,8 +7,13 @@ const { boot } = require('./lib.js');
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
   await page.waitForTimeout(2500);
-  await page.evaluate(() => { switchTab('notes'); showNotesSection('browse'); });
-  await page.waitForTimeout(800);
+  // A list longer than the window, so the bar can scroll away: a fresh notebook gets the notes it lacks.
+  await page.evaluate(async () => {
+    for (let n = allEntries.length; n < 14; n += 1) await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: `Garden bed ${n}\n\nWhat grows here, and when it was sown.`, defer_filing: true }) });
+    await refreshEntries();
+    switchTab('notes'); showNotesSection('browse');
+  });
+  await page.waitForTimeout(1500);
   const findings = [];
   const fab = await page.evaluate(() => {
     const b = document.getElementById('notes-new-note');
