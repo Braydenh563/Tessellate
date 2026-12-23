@@ -23,7 +23,7 @@ def test_the_viewer_remembers_its_opener_and_gives_the_focus_back_on_close():
     src = frontend_text("lightbox-view.js")
     open_at = src.index("function openLightbox(")
     assert "lb.opener = document.activeElement;" in src[open_at : open_at + 600]
-    close = src[src.index("  lb.close = () => {") :][:600]
+    close = src[src.index("  lb.close = (swapped) => {") :][:750]
     assert "lb.opener.focus(" in close and "lb.opener?.isConnected" in close
 
 

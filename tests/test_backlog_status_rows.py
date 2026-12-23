@@ -29,10 +29,10 @@ def test_saved_searches_row_is_marked_built_with_its_evidence():
     assert not row.startswith("**Next:**"), "saved searches are built; the row still says Next"
     assert "Built" in row.split("|")[0]
     # The evidence the row cites must still exist in the frontend.
-    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    wiring = "".join((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8") for name in ("settings-wiring.js", "notes-lazy.js"))
     for name in re.findall(r"`(renderSavedSearches|persistSavedSearches|saveCurrentSearch)`", row):
         assert f"function {name}(" in wiring
-    assert "settings-wiring.js" in row
+    assert "settings-wiring.js" in row and "notes-lazy.js" in row
     assert 'id="saved-searches"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 

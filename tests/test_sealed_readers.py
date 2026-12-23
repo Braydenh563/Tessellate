@@ -97,6 +97,7 @@ HANDS_ON = {
     "api/wb_items.py::_process_image": "media_process skips a sealed file (create_object and the bulk add, L-whiteboard-108)",
     "core/media_process.py::process_committed_upload_ids": "process_committed_upload skips a sealed file",
     "core/media_process.py::process_referenced_uploads": "process_committed_upload skips a sealed file",
+    "entry/folder_files.py::take_note_files": "copy_plain, below it, reads a sealed one through sealed_files",
     "entry/export_folder.py::export": "_write_note reads through sealed_files",
     "entry/export_folder.py::note_record": "_attachment_record hashes with _sha256_file, sealed-aware",
     "entry/export_folder.py::snapshot": "note_record, as above",

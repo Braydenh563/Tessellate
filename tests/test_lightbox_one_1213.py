@@ -8,8 +8,8 @@ def test_a_new_viewer_replaces_the_open_one():
     js = frontend_text("js/lightbox-view.js")
     #: The guard moved into LightboxParts.claim, which openLightbox calls first (its size seed).
     claim = js[js.index("LightboxParts.claim = ") :][:300]
-    assert "LightboxParts.open?.overlay?.isConnected" in claim and "LightboxParts.open.close?.()" in claim
-    assert claim.index("close?.()") < claim.index("LightboxParts.open = lb")
+    assert "LightboxParts.open?.overlay?.isConnected" in claim and "LightboxParts.open.close?.(true)" in claim
+    assert claim.index("close?.(true)") < claim.index("LightboxParts.open = lb")
     body = js[js.index("function openLightbox(") :][:200]
     assert "const lb = LightboxParts.claim({});" in body
 
