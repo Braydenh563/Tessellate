@@ -871,6 +871,10 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   border: 1px solid var(--border);
   white-space: nowrap;
 }
+/* A wide face or a larger text size puts "min" on its own line, never past the edge. */
+.clock-presets > button {
+  white-space: normal;
+}
 
 /* The name on its own line, then the length and Start. */
 .clock-length {

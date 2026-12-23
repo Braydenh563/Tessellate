@@ -312,7 +312,8 @@
       },
       "&.cm-focused": { outline: "none" },
       ".cm-scroller": {
-        fontFamily: "var(--ui-font, system-ui, -apple-system, 'Segoe UI', sans-serif)",
+        //: The place's own face: Note text sets one on the note's box, and `--ui-font` here undid it (L-general-4817).
+        fontFamily: "inherit",
         lineHeight: "1.6",
         overflow: "auto",
       },

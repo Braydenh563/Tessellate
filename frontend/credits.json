@@ -89,6 +89,21 @@
      "source": "https://github.com/googlefonts/atkinson-hyperlegible"
     },
     {
+     "name": "Lexend",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/googlefonts/lexend"
+    },
+    {
+     "name": "Literata",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/googlefonts/literata"
+    },
+    {
+     "name": "OpenDyslexic",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/antijingoist/opendyslexic"
+    },
+    {
      "name": "Emoji data",
      "licence": "MIT",
      "source": "https://github.com/milesj/emojibase"

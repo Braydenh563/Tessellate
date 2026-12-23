@@ -812,19 +812,15 @@
       try {
         // `api()` (F5), silent: a picture that will not load keeps its address.
         const res = await api(unescapeAttr(escaped), { silent: true });
-        const blob = await res.blob();
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(blob);
-        });
+        const dataUrl = await wbFmtState.exporters.dataUrl(await res.blob());
         out = out.split(`<image href="${escaped}"`).join(`<image href="${dataUrl}"`);
       } catch {
         // Keep the address: this picture is missing from the export, the rest is not.
       }
     }
-    return out;
+    const face = await wbFmtState.exporters.faceStyle(svg);
+    //: A function, so a `$` in it is a `$`.
+    return face ? out.replace(/<svg\b[^>]*>/, (open) => open + face) : out;
   }
 
   //: `quality` (0 to 1) only means something to the lossy types; PNG ignores it.

@@ -232,7 +232,12 @@
   //: default ink is remapped only while a shape renders (`wbDefaultInk`), so a board open
   //: across a switch kept white ink on white (1.00:1). Heard as `appearance-changed`, which settings.js
   //: fires after a theme or preset change (an observer here was one more wake source at rest).
-  document.addEventListener("appearance-changed", () => {
+  document.addEventListener("appearance-changed", ({ detail }) => {
+    //: Another face: a shape's words are wrapped and fitted by the widths they had in the last one (whiteboard-sketch-text.js).
+    if (detail === "face") {
+      wbBoardBgCache.faces = (wbBoardBgCache.faces || 0) + 1;
+      for (const label of wbInstances.container()?.querySelectorAll(".sketch-label") || []) label.__wbKey = label.__wbFit = null;
+    }
     if (window.currentBoardId != null && wbInstances.container()) wbScheduleRender();
   });
 

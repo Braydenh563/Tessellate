@@ -78,7 +78,7 @@ def test_the_constellation_is_its_full_height_when_it_first_draws() -> None:
     2 s late). The key is drawn from the counts the card was drawn from, in the same pass."""
     art = frontend_text("dash-art.js")
     start = art.index("async function renderArtWidget(body) {")
-    body = art[start : art.index("artSay(body, null);", start)]
+    body = art[start : art.index("async function artOpenView(", start)]
     assert body.count("fetchDashStats(") == 1, "one request for the counts, before anything is drawn"
     # The key holds only what the sky could not name since 2026-12-22, from the same counts.
     assert "const counts = (stats.categories || [])" in body and "groups.slice(0, CATEGORIES), groups.slice(CATEGORIES)" in body

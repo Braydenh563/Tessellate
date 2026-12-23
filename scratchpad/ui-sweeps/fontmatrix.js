@@ -6,8 +6,8 @@
 // (tests/test_font_matrix.py holds that). Prints errors.js's lines per run;
 // exits 1 if any run has a finding.
 // FONTS=mono THEMES=light WIDTHS=1440 narrow it; SLOW=1 for a loaded machine.
-// A font, a theme and a width take about 90s, so the whole matrix (5 x 2 x 3)
-// is 30 cells and 45 minutes in one go. SHARD=n runs the n-th pair of cells
+// A font, a theme and a width take about 90s, so the whole matrix (8 x 2 x 3)
+// is 48 cells and 72 minutes in one go. SHARD=n runs the n-th pair of cells
 // (CELLS_PER_SHARD); stable.txt lists every shard, so CI and `gate.sh --sweeps`
 // check every cell and each run stays inside the sweep time limit. Run alone (no SHARD) it runs
 // every cell. Cells run one after another: two at once slow the app's own

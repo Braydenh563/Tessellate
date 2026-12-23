@@ -43,8 +43,8 @@ def test_only_known_choices_are_stored():
 
 def test_every_choice_that_is_css_has_a_rule():
     for key, values in _HERO_LOOK.items():
-        if key in ("seconds",):
-            continue  # the ticker, not a rule
+        if key in ("seconds", "next"):
+            continue  # the ticker and the tile (test_hero_next_4815.py), not a rule
         for value in values:
             if key == "date" and value != "none":
                 assert "[data-date]" in CSS

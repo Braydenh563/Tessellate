@@ -17,8 +17,6 @@
   //: Names are read this near the pointer, and no more of them than this at once.
   const NEAR_PX = 170;
   const NEAR_MOST = 7;
-  const NAME_PX = 12;
-  const NAME_ROOM = 190;
   const date = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
   let up = null;
 
@@ -76,36 +74,11 @@
     return days;
   }
 
-  //: A star's name as a picture, drawn once like a category's.
-  function artNameSign(star, { washHue, dark, font, scale }) {
-    if (star.sign?.scale === scale) return star.sign;
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    const write = () => (ctx.font = `500 ${NAME_PX}px ${font}`);
-    write();
-    const words = still.sky.artFit(ctx, star.note.title, NAME_ROOM);
-    const [w, h] = [Math.ceil(ctx.measureText(words).width) + 8, NAME_PX + 8];
-    canvas.width = w * scale;
-    canvas.height = h * scale;
-    ctx.scale(scale, scale);
-    write();
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = `hsl(${washHue} 34% ${dark ? 11 : 96}% / 0.85)`;
-    ctx.strokeText(words, 4, h / 2);
-    ctx.fillStyle = dark ? "#eef0f6" : "#23252f";
-    ctx.fillText(words, 4, h / 2);
-    const sign = { canvas, w, h, scale };
-    if (document.fonts?.status !== "loading") star.sign = sign;
-    return sign;
-  }
-
   //: Which stars are named: in a category entered, all of them, the longest notes first; elsewhere what the star in
   //: hand is linked to, then the stars nearest the pointer, fainter the further.
   function artNamed({ stars, camera, held }, pointer, born) {
     const there = stars.filter((star) => star.note && star !== held && born(star) > 0.5);
-    if (camera.focused) return there.filter((star) => star.cat === camera.focused).sort((a, b) => b.size - a.size).map((star) => ({ star, part: 1 }));
+    if (camera.focused) return still.sky.artInside(there, camera.focused);
     const from = held ? { x: camera.sx(held.x), y: camera.sy(held.y) } : pointer;
     if (!from) return [];
     const linked = new Set(held?.near);
@@ -115,31 +88,6 @@
       .sort((a, b) => a.far - b.far)
       .slice(0, NEAR_MOST + linked.size)
       .map(({ star, far }) => ({ star, part: 1 - far ** 3 }));
-  }
-
-  //: Beside each star the first free side of four, the one it had last time before the others, so a drifting sky's names
-  //: stay put; a name with no free side, clear of the other names and of every star, is left out.
-  function artNames(ctx, sky, pointer, born) {
-    const { clusters, camera, held, width, height, strength, ink } = sky;
-    const taken = clusters.map((c) => ({ x: camera.sx(c.x) - (c.sign?.w ?? 90) / 2, y: camera.sy(c.y + c.ry) + 2, w: c.sign?.w ?? 90, h: 24 }));
-    //: The card naming the star in hand stands over it, or under it near the top.
-    if (held) taken.push({ x: camera.sx(held.x) - 110, y: camera.sy(held.y) < 80 ? camera.sy(held.y) - 10 : camera.sy(held.y) - 76, w: 220, h: 86 });
-    for (const star of sky.stars) if (born(star) > 0.5 && (!camera.focused || star.cat === camera.focused)) taken.push({ x: camera.sx(star.x) - 4, y: camera.sy(star.y) - 4, w: 8, h: 8 });
-    const free = (box) => box.x > 2 && box.y > 2 && box.x + box.w < width - 2 && box.y + box.h < height - 2
-      && !taken.some((other) => box.x < other.x + other.w && other.x < box.x + box.w && box.y < other.y + other.h && other.y < box.y + box.h);
-    for (const { star, part } of artNamed(sky, pointer, born)) {
-      const { canvas, w, h, scale } = artNameSign(star, ink);
-      const [x, y, off] = [camera.sx(star.x), camera.sy(star.y), (star.drawSize / 2) * camera.zoom() + 4];
-      const sides = [{ x: x + off, y: y - h / 2 }, { x: x - off - w, y: y - h / 2 }, { x: x - w / 2, y: y + off }, { x: x - w / 2, y: y - off - h }];
-      const side = [star.side ?? 0, 0, 1, 2, 3].find((i) => free({ ...sides[i], w, h }));
-      if (side === undefined) continue;
-      star.side = side;
-      taken.push({ ...sides[side], w, h });
-      const whole = (at) => Math.round(at * scale) / scale;
-      ctx.globalAlpha = part * strength * star.lit;
-      ctx.drawImage(canvas, whole(sides[side].x), whole(sides[side].y), w, h);
-    }
-    ctx.globalAlpha = 1;
   }
 
   //: The '?' beside the title and what it opens, as every sheet's head has them.
@@ -299,7 +247,7 @@
       tick: () => state.days.tick(),
       over(ctx, sky) {
         held = sky.held;
-        artNames(ctx, sky, pointer, state.days.born);
+        still.sky.artNames(ctx, sky, artNamed(sky, pointer, state.days.born), state.days.born);
       },
     };
     const point = (event) => {

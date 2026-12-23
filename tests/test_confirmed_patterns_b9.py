@@ -238,7 +238,7 @@ def test_one_set_of_actions_for_settings_tidy_and_the_dashboard():
     assert "kebabMenu([...done, ...confirmedPatternItems(" in patterns
     assert 'pattern.rule !== "drift"' not in patterns
     day = with_pieces("dash-day.js")
-    assert "confirmedPatternItems(" in day[day.index("function dashPatternBit(") :][:1600]
+    assert "confirmedPatternItems(" in day[day.index("function dashPatternBit(") : day.index("function dashPatternSettled(")]
     #: Lazy (the boot gzip budget): each caller loads it before drawing one.
     for caller in ("settings-controls.js", "tidy.js", "dash-day.js"):
         text = with_pieces(caller)
@@ -308,7 +308,7 @@ def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     assert 'const managed = body?.patterns.some((p) => p.confirmed_id) && (await lazyScript("/js/confirmed-patterns.js"));' in tidy
     assert "if (pattern.confirmed_id && managed)" in tidy
     day = with_pieces("dash-day.js")
-    assert ".then((ready) =>" in day[day.index("function dashPatternBit(") :][:1800]
+    assert ".then((ready) =>" in day[day.index("function dashPatternBit(") : day.index("function dashPatternSettled(")]
 
 
 def test_confirming_the_same_habit_under_a_second_tag_is_the_first_confirmation(client, session):

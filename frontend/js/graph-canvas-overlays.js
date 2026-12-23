@@ -425,13 +425,15 @@
   const gcLabelWidths = new Map();
 
   let gcLabelWidthFont = "";
+  let gcLabelWidthTokens = null; // a face that arrived late has the same name (`gcThemeChanged` reads the tokens again)
 
   let gcLabelMeasureCtx = null;
 
   function gcLabelWidth(text, size) {
     const font = `500 ${GC_LABEL_REF_PX}px ${GC.s.gcTokens.font}`;
-    if (font !== gcLabelWidthFont || !gcLabelMeasureCtx) {
+    if (font !== gcLabelWidthFont || GC.s.gcTokens !== gcLabelWidthTokens || !gcLabelMeasureCtx) {
       gcLabelWidths.clear();
+      gcLabelWidthTokens = GC.s.gcTokens;
       gcLabelWidthFont = font;
       if (!gcLabelMeasureCtx) gcLabelMeasureCtx = document.createElement("canvas").getContext("2d");
       gcLabelMeasureCtx.font = font;

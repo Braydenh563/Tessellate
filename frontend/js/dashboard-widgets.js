@@ -616,6 +616,24 @@ function refreshArtForTheme() {
   //: The graph's canvas reads the theme's tokens once, so it is told here too.
   window.gcThemeChanged?.();
 }
+//: **The app's face** (L-general-4817). Those that do not come with the page are in a sheet fetched when one is chosen
+//: (css/fonts-lazy.css). One changed, or arrived after a canvas had measured in the face before it: what draws its own
+//: words (the graph, the constellation) or keeps their widths (map cards, a board's shapes) measures again.
+refreshArtForTheme.faces = {
+  chosen({ font, noteFont }) {
+    if (/lexend|literata|opendyslexic/.test(font + noteFont)) lazyScript("/css/fonts-lazy.css");
+    if (this.was && this.was !== font) this.changed();
+    this.was = font;
+  },
+  changed() {
+    refreshArtForTheme();
+    document.dispatchEvent(new CustomEvent("appearance-changed", { detail: "face" }));
+  },
+};
+document.fonts?.addEventListener?.("loadingdone", ({ fontfaces = [] }) => {
+  const app = getComputedStyle(document.body).fontFamily;
+  if (fontfaces.some(({ family }) => /Atkinson|Lexend|Literata|OpenDyslexic/.test(family) && app.includes(family.replace(/["']/g, "")))) refreshArtForTheme.faces.changed();
+});
 //: A colour chosen while the dashboard is showing repaints it, after the frames
 //: (INBOX 1516: asked by its class, not by `checkVisibility`, a layout flush
 //: that was billed to the list's `loadCategories` continuation).

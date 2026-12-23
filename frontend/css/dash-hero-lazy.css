@@ -32,33 +32,83 @@
 #tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero-text > .name-nudge {
   font-size: var(--text-h2);
 }
-/* The question after a pattern's words, in their style: a button that reads as the end of the sentence, and the
-   pattern's own rows, not a second ⋯ in the banner (the owner, 2026-12-22). */
-.dash-sub-bit > .dash-pattern-open {
-  margin-inline-end: var(--space-2);
+/* The pattern and its question (dash-day.js): two boxes in a row with a gap of their own, so neither ring nor hover
+   ground reaches the underlined words. The row starts one button padding early and the words take it back, so the
+   question lines up with them when it wraps under them (L-general-4814). The question is a button in the sentence's
+   style, not a second meatball in the banner (the owner, 2026-12-22). */
+#dash-submessage > .dash-sub-bit[data-bit="patterns"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-inline-start: calc(-1 * var(--space-3));
 }
-.dash-sub-bit > .menu-wrap {
-  display: inline-flex;
-  /* On a line of its own its words start where the others do. */
-  margin-inline-start: calc(-1 * var(--space-2));
-  align-items: center;
-  height: 1lh;
-  vertical-align: top;
+.dash-pattern-words {
+  min-width: 0;
+  padding-inline-start: var(--space-3);
 }
+/* What an answer said, on the same edge as the question it replaces. */
+.dash-pattern-said {
+  padding-inline-start: var(--space-3);
+  margin-inline-end: calc(-1 * var(--space-3));
+}
+/* Drawn at 28px in a 24px line at every width; a finger's 44px is the clear box over it. */
 #dash-submessage .dash-pattern-ask {
-  min-height: var(--target-min);
-  padding: 0 var(--space-2);
+  position: relative;
+  gap: var(--space-1);
+  height: var(--control-h-dense);
+  min-height: 0;
+  margin-block: calc((1lh - var(--control-h-dense)) / 2);
+  padding: 0 var(--space-3);
   border-color: transparent;
   font-size: inherit;
   font-weight: 500;
   color: inherit;
 }
-/* Quiet at rest; the shared ghost's ground answers a pointer or the keyboard. */
+#dash-submessage .dash-pattern-ask::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--control-h-dense) - var(--target-min)) / 2)) 0;
+}
 button.dash-pattern-ask {
   background: transparent;
 }
-.dash-pattern-ask > .ph {
+#dash-submessage .dash-pattern-ask > .ph {
+  margin: 0;
   color: inherit;
+}
+/* --- what is next today (dash-hero.js `paintNext`; Full only) ----------------
+   Between the words and the clock, which it is read against (L-general-4815). A tile in a card is a tone, as the
+   Focused glance's are; no column is held while there is nothing to say. */
+#tab-dashboard[data-density="full"] #dash-hero[data-ahead] {
+  grid-template:
+    "mark . . ." 1fr
+    "mark text next clock" auto
+    "mark . . ." 1fr / auto minmax(0, 1fr) auto auto;
+}
+.dash-next {
+  grid-area: next;
+  align-self: start;
+  width: clamp(14rem, 24vw, 28rem);
+  padding: var(--space-3) var(--space-4);
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.dash-next:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.dash-next > .quick-link-icon {
+  color: var(--accent-text);
+}
+.dash-next .quick-link-hint {
+  -webkit-line-clamp: 1;
+}
+#tab-dashboard:not([data-density="full"]) .dash-next,
+/* Said by the tile, so not twice. */
+#tab-dashboard[data-density="full"] .dash-fact.is-next,
+#tab-dashboard[data-density="full"] #dash-hero[data-ahead-all] [data-bit="reminders"] {
+  display: none;
 }
 .dash-greeting[aria-busy="true"] {
   opacity: 0.6;
@@ -190,6 +240,12 @@ button.dash-pattern-ask {
     "mark clock text" auto
     "mark . ." 1fr / auto auto minmax(0, 1fr);
 }
+#tab-dashboard[data-density="full"] #dash-hero[data-place="left"][data-ahead] {
+  grid-template:
+    "mark . . ." 1fr
+    "mark clock text next" auto
+    "mark . . ." 1fr / auto auto minmax(0, 1fr) auto;
+}
 #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="left"] .dash-clock {
   align-items: flex-start;
   text-align: left;
@@ -200,6 +256,13 @@ button.dash-pattern-ask {
     "mark text" auto
     "mark clock" auto
     "mark ." 1fr / auto minmax(0, 1fr);
+}
+#tab-dashboard[data-density="full"] #dash-hero[data-place="below"][data-ahead] {
+  grid-template:
+    "mark . ." 1fr
+    "mark text next" auto
+    "mark clock next" auto
+    "mark . ." 1fr / auto minmax(0, 1fr) auto;
 }
 #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-clock {
   display: flex;
@@ -311,6 +374,17 @@ button.dash-pattern-ask {
     grid-template:
       "text" auto
       "clock" auto / minmax(0, 1fr);
+  }
+  /* The tile takes the row under the words, in place of the line it says. */
+  #tab-dashboard[data-density="full"] #dash-hero[data-ahead] {
+    grid-template:
+      "text" auto
+      "clock" auto
+      "next" auto / minmax(0, 1fr);
+  }
+  .dash-next {
+    width: 100%;
+    margin-top: var(--space-4);
   }
   .dash-look {
     right: 0;
