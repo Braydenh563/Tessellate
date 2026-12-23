@@ -3036,8 +3036,10 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
    the resolved value and is always present (theme-boot.js says so in its own
    comment), which is what this selector actually wants to ask. */
 /* **Words on glass this clear keep a soft edge** in the panel's own solid colour, so they stay readable on whatever the
-   picture does behind them (Opacity at 30% or less, `applyAppearance`). Inherited, and a button's own words reset it. */
+   picture does behind them (Opacity at 30% or less, `applyAppearance`). Inherited, and a button's own words reset it.
+   The quiet words move most of the way to the ink: made for a solid card, they fell to 2.8:1 on a clear light one. */
 :root[data-glass-clear="on"] body {
+  --muted: color-mix(in srgb, var(--ink) 82%, var(--modal-bg-opaque));
   text-shadow: 0 0 1px var(--modal-bg-opaque), 0 0 6px var(--modal-bg-opaque);
 }
 :root:not([data-mode="dark"])[data-glass-sheen="on"]:not([data-glass="off"]) .card {

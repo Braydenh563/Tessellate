@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Clear glass is clear: no blur and 5% opacity over the background at full strength (it was 4px, 10% and 85%), the floating panels let twice as much through, and quiet words darken so they read better than before (light aurora: the faintest went from 3.7 to 4.3:1). Pressing a glass kind no longer redraws the dashboard's picture (about 230 ms to 30 ms at a quarter of the speed).
+- A notice sits beside an open floating panel instead of being ghosted over it.
+- Right-click or hold a bookmark folder for its menu: Icon and colour, Rename, New folder inside, Manage folders, Delete folder.
 - A help card's last link reads "More in the manual", the name of the page it opens.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 115 | 1 | 5 | 17 | 116 |
-| all | 0 | 285 | 5 | 8 | 66 | 290 |
+| general | 0 | 119 | 1 | 5 | 17 | 120 |
+| all | 0 | 289 | 5 | 8 | 66 | 294 |
 
 ## Dispatch
 
@@ -198,6 +198,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5521** `general` open, L: Saved charts and diagrams sometimes come without their title or labels: every picture and file the app exports carries its title, axis names, legend and labels, is sized for its content and reads well (owner, 2026-12-23). From owner-1223.
 - [ ] **L-general-5701** `general` open, L: On a wide window a side panel beside the centred page: sources and related notes beside a chat, the open note beside a short Notes list, the day's details beside the Timeline; it can be closed and stays closed. Evidence: 72 to 81% bare at 2000px. From the owner, 2026-12-23, asked what the empty sides should hold: a useful side panel.
 - [ ] **L-general-5702** `general` open, M: A link card has a Get preview button: the page's title and picture are read once, kept in the notebook, shown offline after; nothing is fetched without the press. Evidence: frontend/js/link-cards.js draws the name and site only. From the owner, 2026-12-23: only when I press a button.
+- [ ] **L-general-5703** `general` open, M: Picking a background or a kind of glass holds the page: 150 to 330 ms of forced layout a press on the owner's PC (settings-prefs.js card onclick, settings-controls-maintenance.js #glass-looks onclick), 2,590 ms with a scene up. The glass half is built (the dashboard's picture was redrawn on every press); the background cards are with scenetravel. From owner-log-2026-12-23.
+- [ ] **L-general-5704** `general` open, M: A scene as the background freezes the page while it builds: animation frames of 1,225, 3,489, 1,090 and 1,163 ms and timers of 944 ms in the first seconds after a pick (owner's PC). From owner-log-2026-12-23.
+- [ ] **L-general-5705** `general` open, M: Idle work: the main thread spends 386 to 402 ms a second with no input on Library and Dashboard, the only animation named being #ai-mark's two (owner's PC, glass and companion on). From owner-log-2026-12-23.
+- [ ] **L-general-5706** `general` open, M: First load on the owner's PC: an 1,837 ms frame, /most-opened 3,003 ms and /statistics 3,682 ms while the warm-ups and housekeeping run. From owner-log-2026-12-23.
 
 ## Owner calls
 

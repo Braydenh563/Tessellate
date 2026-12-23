@@ -620,12 +620,14 @@ function refreshArtForTheme() {
 //: (css/fonts-lazy.css). One changed, or arrived after a canvas had measured in the face before it: what draws its own
 //: words (the graph, the constellation) or keeps their widths (map cards, a board's shapes) measures again.
 refreshArtForTheme.faces = {
+  changes: 0,
   chosen({ font, noteFont }) {
     if (/lexend|literata|opendyslexic/.test(font + noteFont)) lazyScript("/css/fonts-lazy.css");
     if (this.was && this.was !== font) this.changed();
     this.was = font;
   },
   changed() {
+    this.changes += 1;
     refreshArtForTheme();
     document.dispatchEvent(new CustomEvent("appearance-changed", { detail: "face" }));
   },

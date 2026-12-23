@@ -117,7 +117,12 @@
   //: sky is copied onto a veil that stays over the holder, and fades out over
   //: the new one; with interface animations off or less motion asked for there
   //: is no veil and the change is instant, as before.
+  //: **Only when what it is painted from changed** (L-general-5703): every appearance setting ends here, so a glass or
+  //: a slider press rebuilt the same picture, 150 to 330 ms of forced layout on the owner's PC.
+  const artPaint = () => [resolvedTheme(), currentAccentHex(), document.documentElement.dataset.font, window.devicePixelRatio, window.refreshArtForTheme.faces.changes].join("|");
+  let artPainted = "";
   function refreshArtForTheme() {
+    if (artPaint() === artPainted) return;
     artStill.view?.recolour();
     if (!artHolder || !artHolder.isConnected) {
       artHolder = null;
@@ -571,6 +576,7 @@
   //: skeleton, 2026-12-22). What can still go wrong says so, with Retry.
   //: `view` is the larger view's own (dash-art-view.js): its groups, size and what it draws over the stars; the card has none.
   function startArt(holder, view = null) {
+    artPainted = artPaint();
     //: A recolour of the sky in hand keeps the category being looked at; a new card starts wide.
     const looked = view ? view.looked : artHolder === holder && artInstance ? artInstance.focused() : null;
     if (!view) {

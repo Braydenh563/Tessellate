@@ -66,13 +66,24 @@
     }
   }
 
+  //: **Beside a floating panel, not on it.** With the panel's own switches under it a toast was ghosted there, its words
+  //: lying over the panel's (the owner, 2026-12-23, the Appearance panel). No room to the left: it stays, and yields.
+  function beside(box, card) {
+    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden)").filter((r) => r && over(card, r)).map((r) => r[0]);
+    const to = Math.min(...lefts) - GAP;
+    if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
+    box.dataset.placed = "1";
+    box.style.right = `${innerWidth - to}px`;
+    return card.map((v, i) => (i % 2 ? v : v - card[2] + to));
+  }
+
   function place() {
     const box = document.getElementById("toast-box");
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
     if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
     if (box.dataset.placed) {
       delete box.dataset.placed;
-      box.style.removeProperty("top");
+      for (const side of ["top", "right"]) box.style.removeProperty(side);
       if (box.style.bottom === "auto") box.style.removeProperty("bottom");
     }
     //: A phone's sheet and the tour have their own rules (`toastYield`, `.is-above`); a native dialog has its own box (`toastHost`).
@@ -80,7 +91,7 @@
     const elsewhere = modal ? innerWidth < 600 : document.querySelector("dialog:modal, [data-sheet][role=dialog]");
     const cards = elsewhere ? [] : [...box.children].map(rect).filter(Boolean);
     if (cards.length) {
-      const card = [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i])));
+      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))));
       const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];

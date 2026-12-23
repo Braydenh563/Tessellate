@@ -512,7 +512,7 @@ MID_TOPICS.extend(
                 "- With web on (Settings, Web search), saving fetches icon, excerpt and text, and Refresh again. Off, nothing is requested.\n"
                 "## Folders and icons\n- Icon and colour, in a link's or a folder's menu, picks an emoji and highlight colour.\n"
                 "- Drag a link onto a folder chip, another link (filed together) or All (taken out). New folder makes one.\n"
-                "- Drag a folder onto another to nest it, one level. Its double-click or F2 renames.\n"
+                "- Drag a folder onto another to nest it, one level. Right-click or hold a folder to rename, manage or delete it.\n"
                 "## Manage many\n- Duplicates appears when one address is saved twice (www, slash or tracking marks ignored). Keep one of each removes extras.\n"
                 "- Pin is in a link's menu. Several selected offer Move to folder, Mark read and Pin.\n"
                 "- Pinned links lead every order but By site, and every delete has Undo.\n"

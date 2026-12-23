@@ -811,13 +811,13 @@
 }
 
 /* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
-   make it"), down to a 15% ground under at least 10px of blur: the app's own words behind a floating panel have to stay a
+   make it"), down to an 8% ground under at least 6px of blur: the app's own words behind a floating panel have to stay a
    smear (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  --glass-filter-clear: blur(max(var(--glass-blur), 10px));
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.15) * 100%), transparent);
+  --glass-filter-clear: blur(max(var(--glass-blur), 6px));
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
   backdrop-filter: var(--glass-filter-clear);
 }
 

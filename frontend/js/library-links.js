@@ -560,6 +560,23 @@
     await putGroup(links, "", `Deleted the folder “${folder}”`);
   }
 
+  //: What a folder can do: the open folder's ⋯ and a right-click or a hold on any folder's chip.
+  function folderMenuItems(folder) {
+    const items = [
+      { ...makeMenuItem("ph:palette Icon and colour", "Choose an icon and a colour for this folder", () => chooseFolderLook(folder)), group: "change" },
+      { ...makeMenuItem("ph:pencil-simple Rename", "Rename this folder (double-click its chip to do it in place)", () => {
+        const chip = [...document.querySelectorAll("#bookmark-group-chips [data-folder]")].find((el) => el.dataset.folder === folder);
+        if (chip) renameInPlace(chip, folder);
+      }), group: "change" },
+    ];
+    if (!folder.includes("/")) {
+      items.push({ ...makeMenuItem("ph:folder-plus New folder inside", "Make a folder inside this one", () => newFolder(folder)), group: "change" });
+    }
+    items.push({ ...makeMenuItem("ph:folders Manage folders", "Rename or delete any folder", () => manageBookmarkGroups()), group: "all" });
+    items.push({ ...makeMenuItem("ph:trash Delete folder", "Delete the folder and keep its bookmarks", () => deleteFolder(folder)), danger: true, group: "danger" });
+    return items;
+  }
+
   //: The bar over the list while a folder is open: its name and one menu for what you do to a folder.
   function scopeBar() {
     const bar = $("bookmark-folder-bar");
@@ -582,18 +599,7 @@
     fillMark(mark, look, "ph:folder-simple");
     const name = document.createElement("strong");
     name.textContent = folder.split("/").join(" / ");
-    const items = [
-      { ...makeMenuItem("ph:palette Icon and colour", "Choose an icon and a colour for this folder", () => chooseFolderLook(folder)), group: "change" },
-      { ...makeMenuItem("ph:pencil-simple Rename", "Rename this folder (double-click its chip to do it in place)", () => {
-        const chip = [...document.querySelectorAll("#bookmark-group-chips [data-folder]")].find((el) => el.dataset.folder === folder);
-        if (chip) renameInPlace(chip, folder);
-      }), group: "change" },
-    ];
-    if (!folder.includes("/")) {
-      items.push({ ...makeMenuItem("ph:folder-plus New folder inside", "Make a folder inside this one", () => newFolder(folder)), group: "change" });
-    }
-    items.push({ ...makeMenuItem("ph:trash Delete folder", "Delete the folder and keep its bookmarks", () => deleteFolder(folder)), danger: true, group: "danger" });
-    bar.append(mark, name, kebabMenu(items, `Actions for the folder ${folder}`));
+    bar.append(mark, name, kebabMenu(folderMenuItems(folder), `Actions for the folder ${folder}`));
   }
 
   //: One chip per folder: its icon, its name, its count; a drag source and a drop target.
@@ -605,8 +611,8 @@
     chip.className = `library-chip bookmark-folder-chip${active ? " active" : ""}`;
     withLook(chip, look.color);
     chip.setAttribute("aria-pressed", active ? "true" : "false");
-    chip.title = "Press to filter; F2 to rename";
-    chip.setAttribute("aria-description", "Press to filter. Double-click or F2 to rename. Drag onto another folder to nest it.");
+    chip.title = "Press to filter; right-click for more";
+    chip.setAttribute("aria-description", "Press to filter. Right-click or hold for its menu, double-click or F2 to rename. Drag onto another folder to nest it.");
     const icon = document.createElement("span");
     icon.className = "bookmark-folder-icon";
     icon.setAttribute("aria-hidden", "true");
@@ -623,6 +629,12 @@
       if (event.detail >= 2) renameInPlace(chip, name);
       else onPress();
     });
+    const menu = (x, y) => openMenuAtPoint(folderMenuItems(name), `Actions for the folder ${name}`, x, y, chip);
+    chip.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      menu(event.clientX, event.clientY);
+    });
+    wireLongPress(chip, (event, point) => menu(point.x, point.y));
     wireChip(chip, name);
     box.append(chip);
     return chip;

@@ -207,3 +207,13 @@ def test_a_second_regenerate_leaves_at_rest_not_at_the_peak_speed() -> None:
     assert out["soft"] <= 1 / 16 and out["end"] == 1
     assert out["start"] < 0.1, "it leaves at rest"
     assert "soft: u < 1 && !!glide" in SOURCE and "glide?.soft ? artEaseSoft(u) : artEaseOut(u)" in SOURCE
+
+
+def test_a_setting_the_picture_is_not_painted_from_leaves_it_alone():
+    """Source text: measured in a browser at a quarter of the speed, a glass press went from 220 to 340 ms to under 40 (L-general-5703)."""
+    js = SOURCE
+    refresh = js[js.index("function refreshArtForTheme("):]
+    assert refresh.index("if (artPaint() === artPainted) return;") < refresh.index("startArt(holder)")
+    paint = next(line for line in js.splitlines() if "const artPaint = " in line)
+    for part in ("resolvedTheme()", "currentAccentHex()", "faces.changes", "devicePixelRatio"):
+        assert part in paint

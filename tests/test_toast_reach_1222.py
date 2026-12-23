@@ -95,3 +95,15 @@ def test_the_count_of_older_notices_sits_on_the_newest_card():
     layout = STATUS.split("function toastLayout", 1)[1].split("\nfunction ", 1)[0]
     assert "(live[0].querySelector(\":scope > .toast-actions\") || live[0].appendChild(toastActions())).append(open)" in layout
     assert "toast-more\"" not in STATUS
+
+
+def test_a_toast_goes_beside_a_floating_panel_and_stays_where_there_is_no_room():
+    """Measured in the app at 1600: the notice's right edge is at the panel's left, less the gap; before, it lay ghosted on the panel."""
+    got = _run("""const seen = [];
+for (const left of [600, 100]) {
+  box.style.right = null;
+  found = { "[role=dialog]": [el(left, 64, 1016, 700)] };
+  window.toastPlace(); seen.push(box.style.right);
+}
+console.log(JSON.stringify(seen));""")
+    assert got == ["432px", None]

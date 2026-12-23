@@ -104,3 +104,13 @@ def test_the_guide_topic_says_what_was_built():
     for phrase in ("Icon and colour", "A link's page is beside the list", "Cards", "Duplicates", "double-click or F2 renames", "nest it, one level", "Read later"):
         assert phrase in text, phrase
     assert "Add bookmark" in HTML and "Duplicates appears" in HTML
+
+
+def test_a_folder_chip_opens_the_folders_own_menu():
+    """Source text: a right-click, a hold and the open folder's ⋯ share one list, so none of them lacks Delete."""
+    items = JS.split("function folderMenuItems(folder)", 1)[1].split("\n  }\n", 1)[0]
+    for needle in ("ph:palette Icon and colour", "ph:pencil-simple Rename", "ph:folders Manage folders", "ph:trash Delete folder"):
+        assert needle in items, needle
+    chip = JS.split("function folderChip(", 1)[1].split("\n  }\n", 1)[0]
+    assert 'addEventListener("contextmenu"' in chip and "wireLongPress(chip" in chip
+    assert "kebabMenu(folderMenuItems(folder)" in JS

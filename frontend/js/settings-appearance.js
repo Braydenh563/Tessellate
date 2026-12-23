@@ -99,7 +99,7 @@
     thick: { "glass-opacity": "100", "glass-blur": "26" },
     frosted: { "glass-opacity": APPEARANCE_DEFAULTS["glass-opacity"], "glass-blur": APPEARANCE_DEFAULTS["glass-blur"] },
     light: { "glass-opacity": "55", "glass-blur": "12", ground: 60 },
-    clear: { "glass-opacity": "10", "glass-blur": "4", ground: 85 },
+    clear: { "glass-opacity": "5", "glass-blur": "0", ground: 100 },
   };
 
   //: The look the dials make, or "" for a mix of the person's own.

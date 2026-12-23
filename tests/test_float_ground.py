@@ -11,11 +11,11 @@ GUARD = ':where(:root:not([data-glass="off"]):not([data-contrast="on"])) '
 
 
 def test_settings_card_dock_and_panel_floor():
-    """The ground scales with the slider but never below 15%, behind the blur slider, 10px at least (the owner, 2026-12-23: the clearest
+    """The ground scales with the slider but never below 8%, behind the blur slider, 6px at least (the owner, 2026-12-23: the clearest
     setting hid the background)."""
     css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    ground = re.search(r"\{\n  --glass-filter-clear: blur\(max\(var\(--glass-blur\), 10px\)\);\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-clear\);", css)
-    assert ground and "max(var(--glass-opacity), 0.15)" in ground.group(1)
+    ground = re.search(r"\{\n  --glass-filter-clear: blur\(max\(var\(--glass-blur\), 6px\)\);\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-clear\);", css)
+    assert ground and "max(var(--glass-opacity), 0.08)" in ground.group(1)
     head = css[: ground.start()]
     for name in ("#settings-modal > .modal-card", "#settings-modal .settings-section > .dock", ".appearance-panel:not(.peeking)"):
         assert GUARD + name in head[head.rindex("/* Glass on:"):]
