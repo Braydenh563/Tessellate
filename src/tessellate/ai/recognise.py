@@ -629,22 +629,27 @@ def _first_reading(text: str, now: datetime, locale: str | None) -> datetime | N
 def _part_hour(clock: tuple, part: str | None) -> int:
     """The hour a clock means beside a part of the day: "at 5 this morning" is five, "at 7 tonight" nineteen."""
     hour, _minute, meridiem = clock
-    if part == "morning" and meridiem is None and hour < 12:
+    if meridiem is None and (part == "morning" and hour < 12 or _small_hours(part, hour)):
         return hour
     return _hour24(hour, meridiem, part in ("evening", "night", "tonight"))
+
+
+def _small_hours(part: str | None, hour: int) -> bool:
+    """"Tonight at 1", "at 2 at night": an hour before five said with the night is after its midnight (L-general-3271)."""
+    return part in ("night", "tonight") and 0 < hour < 5
 
 
 def _early_clock(day: date | None, clock: tuple, part: str | None, text: str, now: datetime) -> datetime | None:
     """A clock that answers by itself: midnight, or a bare hour with no day,
     which is the next such o'clock."""
     hour, minute, meridiem = clock
-    if hour == 24:
+    if hour == 24 or (hour == 12 and meridiem is None and part in ("night", "tonight")):
         return _midnight(day or now.date(), text, now) + timedelta(minutes=minute)
     hour = _part_hour(clock, part)
     if day is None and meridiem is None and 0 < hour < 12:
         # "at 9" with no day: the next 9 o'clock, morning or evening.
         #: "every morning at 7" is seven in the morning, never 19:00.
-        for candidate in (hour,) if part == "morning" else (hour, hour + 12):
+        for candidate in (hour,) if part == "morning" or _small_hours(part, hour) else (hour, hour + 12):
             at = datetime.combine(now.date(), time(candidate, minute), now.tzinfo)
             if at > now:
                 return at
@@ -661,6 +666,9 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
     """The day and clock as an instant, rolled forward when it has gone."""
     hour, minute = _clock_hm(clock, part)
     at = _still_tonight(datetime.combine(day or now.date(), time(hour, minute), now.tzinfo), now, part if clock is None else None)
+    #: The day named is the one the night starts on; said in the small hours, "tonight" is the hours now running.
+    if day is not None and clock is not None and _small_hours(part, hour) and not (day == now.date() and now.hour < 5):
+        at += timedelta(days=1)
     if at <= now and day is None:
         at += timedelta(days=1)
     elif at <= now and day == now.date() and _WEEKDAY.search(text):
@@ -1189,7 +1197,15 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
     at = in_part(at, part, low[start:end]) if at else time(_PARTS[part]) if part else None
     if at is None:
         return (start, end, "date", day, said, rank)
-    if at.hour == 0 and "midnight" in low[start:end]:
+    words = low[start:end]
+    if part in ("night", "tonight") and at.hour == 12 and not re.search(r"noon|p\.?m\b|12:", words):
+        at = time(0, at.minute)
+    elif not (part in ("night", "tonight") and at.hour < 5 and "midnight" not in words):
+        part = None
+    #: The day named is the one the night starts on; said in the small hours, "tonight" is the hours now running.
+    if part and not (day == now.date() and now.hour < 5):
+        return (start, end, "datetime", datetime.combine(day + timedelta(days=1), at, now.tzinfo), said, rank)
+    if at.hour == 0 and "midnight" in words:
         return (start, end, "datetime", datetime.combine(day + timedelta(days=1), at, now.tzinfo), said, rank)
     return (start, end, "datetime", datetime.combine(day, at, now.tzinfo), said, rank)
 
@@ -1230,7 +1246,8 @@ def _with_part_said(low: str, at: time, end: int, said_meridiem: bool) -> tuple[
     9 at night" twenty-one. The clock and where its words now end."""
     part = _rx("part_said").match(low[end:end + 20])
     if part and not said_meridiem:
-        return time(at.hour % 12 + (0 if part.group(1) == "morning" else 12), at.minute), end + part.end()
+        early = part[1] == "morning" or _small_hours(part[1] or part[2], at.hour % 12)
+        return time(at.hour % 12 + (0 if early else 12), at.minute), end + part.end()
     return at, end
 
 

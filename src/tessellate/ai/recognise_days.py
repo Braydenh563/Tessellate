@@ -380,6 +380,9 @@ def in_part(at: time, part: str | None, words: str) -> time:
     """A bare hour said with its part of the day: "at 5 this morning" is five, never seventeen."""
     if part == "morning" and 12 < at.hour < 19 and "pm" not in words and "p.m" not in words and not re.search(r"\b1[3-8]\b", words):
         return at.replace(hour=at.hour - 12)
+    #: An hour before five said with the night is after midnight, not the afternoon (L-general-3271).
+    if part in ("night", "tonight") and 0 < at.hour % 12 < 5 and not re.search(r"p\.?m\b|\b1[3-6]\b", words):
+        return at.replace(hour=at.hour % 12)
     if part in ("afternoon", "evening", "night", "tonight") and at.hour < 12 and "am" not in words and "a.m" not in words:
         return at if at.hour == 0 else at.replace(hour=at.hour + 12)
     return at

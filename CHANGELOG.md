@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - "Tonight at 1" and "at 1 at night" are one in the morning, not 13:00.
 - - A reminder keeps "standup", "signup", "catchup" and the like as one word.
 - - A timeline row no longer counts links to notes in the bin.
 - - Find anything finds a number typed with or without its thousands comma.
