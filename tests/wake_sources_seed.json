@@ -124,7 +124,6 @@
  "screen-driver.js::mutation-observer": 1,
  "screensaver.js::raf": 1,
  "screensaver.js::resize-observer": 1,
- "settings-appearance.js::raf": 2,
  "settings-controls.js::raf": 1,
  "settings-find.js::raf": 1,
  "settings-pane-tools.js::mutation-observer": 1,

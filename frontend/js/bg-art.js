@@ -1493,6 +1493,6 @@
   // `__bgArtProbe` is a measurement hook (scratchpad/ui-sweeps/bgartcost.js, L-world-class-894): the sweep times the
   // running loop's draw, which lives in this scope. Read-only, and nothing in the app sets the flag.
   if (window.__bgArtProbe === true) Object.defineProperty(window, "__bgArtInstance", { get: () => bgArtInstance });
-  Object.assign(kit, { another() { bgArtStart = Math.floor(Math.random() * 1e6); }, BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGrain, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgRandom, bgSprite, bgTurnBack });
+  Object.assign(kit, { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGrain, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgRandom, bgSprite, bgTurnBack, another: () => void (bgArtStart = Math.floor(Math.random() * 1e6)) });
   Object.assign(window, { BG_ART_COST, bgArtHalt, bgArtPreview, bgArtRun, bgArtSeedStale, bgArtSeedText, bgArtTier });
 })();

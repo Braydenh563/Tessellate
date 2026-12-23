@@ -390,7 +390,8 @@
     card.type = "button";
     card.className = "theme-card bg-style-card";
     card.dataset.bgStyle = name;
-    card.title = `${label}: ${note.toLowerCase()}. ${tier}, ${kindOf(name) === "quiet" ? "drawn once a minute or less" : `about ${BG_ART_COST[name].toFixed(1)}ms a frame`}.`;
+    const often = kindOf(name) === "quiet" ? "about once a minute" : `about ${BG_ART_COST[name].toFixed(1)}ms a frame`;
+    card.title = `${label}: ${note.toLowerCase()}. ${tier}, ${often}.`;
     const preview = document.createElement("canvas");
     preview.className = "theme-preview bg-style-preview";
     preview.width = 160;

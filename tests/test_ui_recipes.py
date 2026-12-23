@@ -9736,7 +9736,7 @@ def test_no_surface_keeps_its_own_loading_motion():
 
 #: The companion, Atlas and the faces, the screensaver's walker and the board's flowing connector keep their own
 #: timing (DESIGN.md, Motion: the large decorative motion); every other script-run animation is interface motion.
-_DECORATIVE_JS = re.compile(r"^(avatars|atlas|companion|nm-|screensaver|whiteboard-paint|diagram-)")
+_DECORATIVE_JS = re.compile(r"^(avatars|atlas|bg-art-quiet|companion|nm-|screensaver|whiteboard-paint|diagram-)")
 _KEYFRAME_STEP = re.compile(r"^(?:from|to|[\d.]+%)(?:\s*,\s*(?:from|to|[\d.]+%))*$")
 
 

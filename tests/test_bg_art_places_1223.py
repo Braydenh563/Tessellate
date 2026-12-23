@@ -88,7 +88,8 @@ def test_a_battery_saver_behind_the_page_costs_next_to_nothing(live: dict) -> No
 def test_a_change_shows_each_once_before_any_again(live: dict) -> None:
     seen = live["choices"]
     assert set(seen["rounds"]) == {5} and seen["twice"] == 0 and seen["same"]
-    assert seen["hours"] == ["night", "day", "dusk"]
+    dark, light, chosen = seen["hours"]  # by the theme, and at its edges by the real hour
+    assert dark in ("dusk", "night") and light in ("dawn", "day") and chosen == "dusk"
 
 
 def test_the_cards_stand_in_three_groups_lightest_first(live: dict) -> None:

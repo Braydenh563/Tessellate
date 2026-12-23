@@ -185,12 +185,13 @@
     const it = (id === "leaf" ? (v, c, o) => leaves(v, c, o) : (v, c, o) => drawn(id, v, c, o))(view, ctx, { quiet, clock, cost, read });
     layer.dataset.ready = "1";
     let [settle, was] = [0, `${view.clientWidth}x${view.clientHeight}`];
-    const sized = new ResizeObserver(() => {
-      const now = `${view.clientWidth}x${view.clientHeight}`;
+    const leave = onViewportResize({ write() {
       clearTimeout(settle);
-      if (now !== was) settle = setTimeout(() => { was = now; it.again(); }, 250);
-    });
-    sized.observe(view);
+      settle = setTimeout(() => {
+        const now = `${view.clientWidth}x${view.clientHeight}`;
+        if (now !== was) { was = now; it.again(); }
+      }, 250);
+    } });
     return {
       pace,
       //: Not looked at, nothing moves; a clock goes on telling the time, once a minute, while it may still be seen.
@@ -198,7 +199,7 @@
         it.moving?.(on);
         if (on) { it.minute(); clock.again(); } else clock.rest(document.hidden ? "" : "minute");
       },
-      stop() { clearTimeout(settle); sized.disconnect(); clock.rest(); it.moving?.(false); },
+      stop() { clearTimeout(settle); leave(); clock.rest(); it.moving?.(false); },
     };
   }
 

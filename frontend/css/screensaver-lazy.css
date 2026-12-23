@@ -81,9 +81,9 @@
 }
 
 /* Read from across a room on a big screen and at arm's length on a phone, and in Settings' small picture of it. */
-.screensaver-time .screensaver-hours { font-size: calc(max(var(--text-h2), 3cqw + 3.6cqh) * var(--clock-by, 1)); line-height: 1; }
+.screensaver-time .screensaver-hours { font-size: max(var(--text-h2), 3cqw + 3.6cqh); line-height: 1; }
 
-.screensaver-time .screensaver-date { font-size: calc(max(var(--text-sm), 0.7cqw + 1cqh) * var(--clock-by, 1)); }
+.screensaver-time .screensaver-date { font-size: max(var(--text-sm), 0.7cqw + 1cqh); }
 
 /* A postcard is a scene in a scene: its own canvases, no more than this much of the screen lit. */
 .screensaver-frame,
@@ -106,13 +106,14 @@
   white-space: nowrap;
 }
 
-.screensaver-saver .screensaver-hours { font-size: calc(clamp(var(--text-display), 14cqw, calc(var(--text-display) * 5)) * var(--clock-by, 1)); font-weight: 300; line-height: 1; }
+.screensaver-saver .screensaver-hours { font-size: clamp(var(--text-display), 14cqw, calc(var(--text-display) * 5)); font-weight: 300; line-height: 1; }
 
-.screensaver-saver.is-small .screensaver-hours { font-size: calc(clamp(var(--text-h2), 3cqw, var(--text-display)) * var(--clock-by, 1)); }
+.screensaver-saver.is-small .screensaver-hours { font-size: clamp(var(--text-h2), 3cqw, var(--text-display)); }
 
-.screensaver[data-size="small"] { --clock-by: 0.75; }
+/* The size chosen for the time: the words alone, so the box they stand in is measured round them. */
+.screensaver[data-size="small"] :is(.screensaver-hours, .screensaver-date) { zoom: 0.75; }
 
-.screensaver[data-size="large"] { --clock-by: 1.5; }
+.screensaver[data-size="large"] :is(.screensaver-hours, .screensaver-date) { zoom: 1.5; }
 
 /* The app's mark over a scene or beside a saver's clock; on black it is kept low. */
 .screensaver-mark { justify-self: end; margin-bottom: var(--space-1); }
