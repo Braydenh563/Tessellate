@@ -29,9 +29,11 @@ def _rule(selector: str) -> str:
 
 def test_a_diagram_marks_the_documents_tab_and_the_prose_chrome_goes_with_the_mark():
     assert '$("tab-documents")?.classList.toggle("doc-is-diagram", type.ext === "mmd");' in DOCS
-    rule = _rule("#tab-documents.doc-is-diagram .doc-actions > :is(")
-    for gone in ("#doc-code-format", "#doc-code-assist-open", "#doc-code-snippets-open", "#doc-focus-toggle", ".doc-view-cluster > .doc-view-menu"):
-        assert gone in rule, gone
+    hidden = "#tab-documents.doc-is-diagram .doc-actions > "
+    rule = _rule(f"{hidden}#doc-find-toggle,")
+    for gone in ("#doc-code-format", "#doc-code-assist-open", "#doc-code-snippets-open", "#doc-focus-toggle"):
+        assert hidden + gone in rule, gone
+    assert "#tab-documents.doc-is-diagram .doc-view-cluster > .doc-view-menu" in rule
     assert "display: none;" in rule
     # The phone's proxy rows for those buttons go too, so the menu offers nothing that presses a hidden button.
     # Intent moved (review of 1679): the rule named every proxy row, which also took "AI edit" and "About these controls" off a phone's menu
