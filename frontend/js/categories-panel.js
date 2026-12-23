@@ -173,7 +173,7 @@
     const recent = state.sort === "recent" ? manageRecent((entry) => [entry.category || "Uncategorised"]) : null;
     const shown = manageSorted(
       [...categoryMeta.keys()].filter(
-        (name) => (!state.filter || name.toLowerCase().includes(state.filter)) && (!state.rare || countOf(name) === 0)
+        (name) => (name !== "Uncategorised" || countOf(name)) && (!state.filter || name.toLowerCase().includes(state.filter)) && (!state.rare || countOf(name) === 0)
       ),
       state.sort,
       countOf,
@@ -248,7 +248,8 @@
       li.addEventListener("dblclick", () => showCategoryNotes(meta.name));
       list.appendChild(li);
     }
-    if (hadFocus) list.querySelector(`[data-category="${CSS.escape(hadFocus)}"] > .manage-cat-main`)?.focus();
+    //: A deleted row's focus goes to the row the list now offers, not to the page.
+    if (hadFocus) (list.querySelector(`[data-category="${CSS.escape(hadFocus)}"] > .manage-cat-main`) || list.querySelector(".manage-cat-main[tabindex='0']"))?.focus();
     syncManageSelection(list, footer, state);
   }
 
@@ -568,7 +569,7 @@
       const result = await apiJson(`/categories/${meta.id}${into}`, { method: "DELETE" });
       if (activeCategory === meta.name) activeCategory = null;
       offerCategoryUndo(
-        `Deleted "${result.name}". Its notes are in ${result.into || "Uncategorised"}.`,
+        `Deleted "${result.name}". ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}`,
         () => refileCategory(result, result.name),
         async () => {
           await loadCategories();

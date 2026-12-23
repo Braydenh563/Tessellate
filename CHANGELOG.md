@@ -15,6 +15,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: while selecting, Space and Enter tick the focused note; Enter opened the editor.
 - Closing History, Properties or any dialog opened from a ⋯ puts the keyboard back on that ⋯.
 - On a phone, a sidebar opened over the page is a dialog: the focus goes into it and comes back to its button.
+- A folded sidebar opens again when its button is pressed (Notes, Chat, Documents); the button moved away under the pointer.
+- Undo or Dismiss on a notice, and attaching a file to a note, no longer drop the keyboard's place.
+- History: a version that reads like the note now says so; it was an empty card.
+- "Go to bin" and "Archived notes" open the Library without its Filter menu over it.
+- Manage categories: deleting an empty category says it held no notes, and an empty Uncategorised is not listed.
 - Capture: Enter in the title goes on to the note. (L-general-4672)
 - Capture no longer opens with the voice package notice; pressing Dictate shows it there.
 - Notes on a phone: the floating New note waits until "Add a note" has scrolled away, so it no longer covers dates.

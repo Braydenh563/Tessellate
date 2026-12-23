@@ -896,7 +896,13 @@ function toastStack(box, change) {
 function dismissToast(note) {
   if (!note.isConnected || note.classList.contains("is-leaving")) return;
   note.classList.add("is-leaving");
-  const done = () => note.isConnected && toastStack(note.parentElement, () => note.remove());
+  const done = () => {
+    if (!note.isConnected) return;
+    //: A press on Undo or Dismiss held the focus here; it goes to the page's list, not to the page's body.
+    const held = note.contains(document.activeElement);
+    toastStack(note.parentElement, () => note.remove());
+    if (held) focusPageList({ preventScroll: true });
+  };
   note.addEventListener("animationend", done, { once: true });
   setTimeout(done, 400);
 }

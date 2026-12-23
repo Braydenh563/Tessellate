@@ -514,13 +514,19 @@ $("skip-link").addEventListener("click", (e) => {
 });
 //: Past the sidebar, the dock and the composer to the first row of the page's
 //: list (UX1: 51 Tabs from the composer to the first note).
-$("skip-to-list").addEventListener("click", (e) => {
-  e.preventDefault();
+function focusPageList(how) {
   const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
   const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
+  //: An open dialog holds the page still, so the focus stays in it.
+  const dialog = how && [...document.querySelectorAll('[aria-modal="true"]:not(.hidden, .hidden *)')].findLast((el) => el.checkVisibility());
+  if (dialog) return void dialog.querySelector("button, input, [tabindex]")?.focus(how);
   const first = [...rows].find((el) => el.tabIndex >= 0 && !el.closest("#sidebar") && el.checkVisibility?.() !== false);
   //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
-  (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
+  (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.(how);
+}
+$("skip-to-list").addEventListener("click", (e) => {
+  e.preventDefault();
+  focusPageList();
 });
 initSelectionPopup();
 onSurface("notes", initEntryListKeyboardNav);

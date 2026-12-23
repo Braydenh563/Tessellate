@@ -172,3 +172,66 @@ def test_a_phones_sidebar_sheet_is_a_dialog():
     side = (JS_DIR / "sidebar-resize.js").read_text(encoding="utf-8")
     body = side[side.index("function setSidebarSheet(") : side.index("function applySidebarSheetMode(")]
     assert '"aria-modal": "true"' in body and "under.inert = dialog" in body and ".focus(" in body
+
+
+#: What a fresh pair of eyes met (the blind test, 2026-12-22).
+
+
+def test_a_cards_last_tag_outlasts_a_plain_facts_words():
+    """A gallery card read "+3" beside a calendar: the "Mentions Jan 14" chip goes to its icon before the last tag."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    js = (JS_DIR / "note-cards-late.js").read_text(encoding="utf-8")
+    fn = js[js.index("noteMetaFit.lastWords = ") :]
+    fn = fn[: fn.index("\n};\n") + 3]
+    script = f"""
+const noteMetaFit = {{}};
+const matchMedia = () => ({{ matches: false }});
+{fn}
+const word = (cls) => ({{ parentElement: {{ cls, matches: (s) => s.split(", ").includes(cls) }} }});
+const [one, two] = ["one", "two"];
+const line = noteMetaFit.decide({{ folds: [one, two], meta: {{ closest: () => null }} }},
+  {{ natural: 330, spans: [60, 60], first: one, gap: 0, edited: null, words: [[word(".when"), 90], [word(".category"), 40]] }}, 210);
+console.log(JSON.stringify([line.fold, line.icons.map((c) => c.cls)]));
+"""
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
+    assert json.loads(out) == [["two"], [".when"]]
+
+
+def test_a_hidden_suggestion_is_not_counted_in_a_closed_row():
+    """Not drawn, it measured -1088px, so every real tag folded for it: 27 of 33 tagged rows showed none."""
+    late = (JS_DIR / "note-cards-late.js").read_text(encoding="utf-8")
+    assert '":scope > [data-tag]:not(.suggested-tag)"' in late
+
+
+def test_undo_and_dismiss_give_the_focus_to_the_list():
+    status = (JS_DIR / "status.js").read_text(encoding="utf-8")
+    body = status[status.index("function dismissToast(") :][:800]
+    assert body.index("note.contains(document.activeElement)") < body.index("note.remove()") < body.index("focusPageList(")
+    shell = (JS_DIR / "phone-shell.js").read_text(encoding="utf-8")
+    land = shell[shell.index("function focusPageList(") :][:900]
+    assert '[aria-modal="true"]:not(.hidden, .hidden *)' in land, "a hidden overlay still answers checkVisibility"
+
+
+def test_a_redrawn_row_gives_the_focus_to_the_button_of_the_same_name():
+    source = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    body = source[source.index("function restoreNoteControl(") :][:900]
+    assert "same.find((el) => el.ariaLabel === held.name) || same[0]" in body
+
+
+def test_deleting_an_empty_category_does_not_speak_of_its_notes():
+    panel = (JS_DIR / "categories-panel.js").read_text(encoding="utf-8")
+    assert '"It held no notes."' in panel
+    assert '(name !== "Uncategorised" || countOf(name))' in panel, "an empty Uncategorised is not a category to manage"
+
+
+def test_a_history_row_never_stands_empty():
+    history = (JS_DIR / "note-history.js").read_text(encoding="utf-8")
+    assert "This is the note as it is now." in history and "The same words, with other properties." in history
+
+
+def test_the_bin_and_the_archive_open_without_a_menu_over_them():
+    targets = (JS_DIR / "reveal-targets.js").read_text(encoding="utf-8")
+    assert "library-filter-menu" not in targets
+    assert targets.count("#library-filters [aria-pressed=\"true\"]") == 2

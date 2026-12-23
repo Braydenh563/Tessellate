@@ -100,7 +100,7 @@ function renderStatusBar() {
     //: 29, 30, or 31 notes?".
     value: entriesEverLoaded ? noteEngine.notebookTotal() : "–",
     label: noteEngine.notebookTotal() === 1 && entriesEverLoaded ? "note" : "notes",
-    title: "Your notebook: click to browse it",
+    title: "Your notebook, archived notes included",
   });
 
   // Due, or open. The same choice the dashboard's tile makes, and it has to

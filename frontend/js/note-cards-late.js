@@ -547,6 +547,8 @@ noteMetaFit.room = (meta, kept) => {
   const date = meta.querySelector(":scope > .entry-date");
   return meta.clientWidth - (parseFloat(getComputedStyle(meta).paddingInlineEnd) || 0) + (date && !date.getClientRects().length ? kept.date : 0);
 };
+//: The chips whose words go after the last tag, not before it.
+noteMetaFit.lastWords = ".tag-add, .category, .review, .result-reason-chip, .untagged-ai";
 //: What folds at `width`: the line's `fold`, `icons` and `edited`.
 noteMetaFit.decide = (line, kept, width) => {
   //: 12px spare: the end padding is not in the overflow, and folding moves the gaps left by a few px. Without
@@ -565,12 +567,19 @@ noteMetaFit.decide = (line, kept, width) => {
   //: Under a finger "+ Tag" keeps its word: it is no wider than the 44px its icon alone takes. Elsewhere the offer
   //: gives its word up before a tag the note has goes.
   const keep = matchMedia("(max-width: 819.98px), (pointer: coarse)").matches;
-  const offer = keep ? null : kept.words.find(([text]) => text.parentElement.matches(".tag-add"));
-  if (offer && over > 0) {
-    over -= offer[1];
-    line.icons.push(offer[0].parentElement);
-  }
+  const shrink = (which) => {
+    for (const [text, w] of kept.words.filter(([word]) => which(word.parentElement))) {
+      if (over <= 0) break;
+      over -= w;
+      line.icons.push(text.parentElement);
+    }
+  };
+  if (!keep) shrink((chip) => chip.matches(".tag-add"));
   for (let i = line.folds.length - 1; i >= 0 && over > 0; i--) {
+    //: The last tag by name outlasts a plain fact's words, whose icon still says what they are: a gallery card read
+    //: "+3" and a calendar (blind test, w-dsgn-notes-1222).
+    if (line.folds[i] === kept.first && !phone) shrink((chip) => !chip.matches(noteMetaFit.lastWords));
+    if (over <= 0) break;
     over -= kept.spans[i];
     line.fold.push(line.folds[i]);
   }
@@ -580,12 +589,7 @@ noteMetaFit.decide = (line, kept, width) => {
   //: On a phone the line wraps, so a fact keeps its words: as bare icons (a dot, a glyph, three circles) they
   //: named nothing (audit 1222 c2). Tags still fold into the "+N".
   if (phone) return line;
-  for (const [text, w] of kept.words) {
-    if (over <= 0) break;
-    if (text.parentElement.matches(".tag-add")) continue;
-    over -= w;
-    line.icons.push(text.parentElement);
-  }
+  shrink((chip) => !line.icons.includes(chip) && !chip.matches(".tag-add"));
   return line;
 };
 function fitNoteMetasDue() {
