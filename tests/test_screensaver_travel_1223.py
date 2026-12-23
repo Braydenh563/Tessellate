@@ -28,6 +28,8 @@ _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="u
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
 #: Drawn in browsers side by side, the slow ones apart.
 GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen", "lake,tiles", "dusk,meadow", "rain,paper")
+#: The battery savers of screensaver-quiet.js, twelve minutes of each (tests/_screensaver_savers_live.js).
+SAVERS = "turning,moon,faces,leaf,windows,year"
 DRAWN = tuple(name for group in GROUPS for name in group.split(","))
 #: What the light saver scenes and one's own pictures are is not drawn on the two stages.
 ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles")
@@ -61,11 +63,11 @@ def seen(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
 
         def run(group: str) -> subprocess.CompletedProcess:
-            return subprocess.run(["node", str(ROOT / "tests" / "_screensaver_travel_live.js")], capture_output=True, text=True, env={**node_env, "SCENES": group}, timeout=240)
+            return subprocess.run(["node", str(ROOT / "tests" / f"_screensaver_{'savers' if group == SAVERS else 'travel'}_live.js")], capture_output=True, text=True, env={**node_env, "SCENES": group}, timeout=240)
 
         found: dict = {}
         with ThreadPoolExecutor(3) as pool:
-            for group, done in zip(GROUPS, pool.map(run, GROUPS), strict=True):
+            for group, done in zip((*GROUPS, SAVERS), pool.map(run, (*GROUPS, SAVERS)), strict=True):
                 if "Executable doesn't exist" in done.stderr or "Cannot find module" in done.stderr:
                     pytest.skip("needs playwright and its browser")
                 assert done.returncode == 0, f"{group}: {done.stderr[-2000:]}"
@@ -150,3 +152,25 @@ def test_the_fire_burns_in_the_fireplace_behind_its_bars(seen):
         assert list(drawn)[0] == "grate", fire
         assert "wood" in drawn and fire["foot"] < int(drawn["wood"]), f"on the floor, not in the hearth: {fire}"
         assert fire["head"] > 500, f"over the arch of it: {fire}"
+
+
+@pytest.mark.parametrize("name", SAVERS.split(","))
+def test_a_battery_saver_is_dark_seldom_drawn_and_never_in_one_place(seen, name):
+    """The owner (2026-12-23): "can ther ebe more cheap options as well??" Milliseconds are for each second it is up."""
+    assert SCENES[name]["group"] == "saver"
+    got = seen[name]
+    assert got["ms"] < 1 and got["perMinute"] <= 60 and got["loops"] == 0, got
+    assert got["dark"] < 0.05, "mostly black"
+    assert got["placed"] > 9 * got["boxes"], "all words on it stand somewhere else each minute"
+    assert got["differs"], "another start, another picture"
+
+
+def test_the_sky_and_the_words_of_the_savers_are_true(seen):
+    """The moon against three eclipses, the stars' day against the sun's, and the lit words against the time."""
+    sums = seen["sums"]
+    assert all(min(age, 1 - age) < 0.002 for age in sums["new"]) and abs(sums["full"] - 0.5) < 0.002
+    assert abs(sums["next"]) < 60, "minutes off the eclipse"
+    assert sums["name"] == ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"]
+    assert 0.0655 < sums["day"] < 0.0659, "3 minutes 56 seconds earlier each night"
+    said = ["FOUR OCLOCK", "FIVE PAST FOUR", "HALF PAST FOUR", "QUARTER TO FIVE", "FIVE TO TWELVE", "TWENTY FIVE PAST TWELVE"]
+    assert sums["words"] == [[True, f"IT IS {words}"] for words in said]

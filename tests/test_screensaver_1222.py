@@ -108,8 +108,8 @@ def test_each_scene_draws_and_none_shows_a_word_of_the_notebook(live):
     scenes = live["record"]["scenes"]
     assert list(scenes) == list(SCENES)
     for name, scene in scenes.items():
-        assert (scene["kind"], scene["time"], scene["logo"]) == (name, 1, 1), name
-        assert scene["canvas"] is (SCENES[name]["group"] != "saver" or name in ("line", "still", "dim")), name
+        assert (scene["kind"], scene["time"], scene["logo"]) == (name, int(name != "faces"), 1), name  # a clock face is the time
+        assert scene["canvas"] is (SCENES[name]["group"] != "saver" or name not in ("clock", "logo")), name
         assert "ebrafish" not in scene["text"] and "Marguerite" not in scene["text"], name
         assert scene["buddiesAfter"] == 0, "a figure lent to the scene goes with it"
     assert scenes["home"]["figures"] == scenes["lake"]["figures"] == 1
