@@ -271,6 +271,18 @@
     return null;
   }
 
+  //: **When shows what Add will save** (L-timeline-3163): a time or a day read from the Reminder field's words
+  //: is shown in the date and time fields, unless those were set by hand.
+  function reminderDueFromWords(slots) {
+    const form = $("reminder-compose");
+    if (form.dataset.dueByHand) return;
+    const due = slots?.due ? toLocalInputValue(slots.due.toISOString()) : slots?.date ? `${slots.date}T${presetDate.time()}` : "";
+    if (due) form.dataset.dueFromWords = "1";
+    else if (!form.dataset.dueFromWords) return;
+    else delete form.dataset.dueFromWords;
+    setDue(due || defaultDueValue());
+  }
+
   onSurface("reminders", () => {
     const form = $("reminder-compose");
     for (const type of ["input", "change", "click"]) {
@@ -292,5 +304,5 @@
     });
   });
 
-  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks, addBoth: qaFormAddBoth, nothingSaid: QA_NOTHING_SAID };
+  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks, addBoth: qaFormAddBoth, nothingSaid: QA_NOTHING_SAID, dueFromWords: reminderDueFromWords };
 })();

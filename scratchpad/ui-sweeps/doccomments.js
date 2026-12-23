@@ -338,13 +338,14 @@ const seed = (title, content) => `(async () => {
     const focused = document.activeElement === input;
     // L332: Attach writes the picked link into the field; the form still fits the sidebar.
     const attachBtn = input.form.querySelector("button[title^='Attach']");
-    const realPick = window.pickLibraryItemDialog;
-    window.pickLibraryItemDialog = async () => ({ kind: "link", label: "Example", row: { url: "https://example.com/a" } });
+    await ensureModule("libraryPick"); // loading it later would put the real picker back over this one
+    const realPick = pickLibraryItemDialog.link;
+    pickLibraryItemDialog.link = async () => ({ kind: "link", label: "Example", row: { url: "https://example.com/a" } });
     attachBtn?.click();
     await wait(200);
     const attachedValue = input.value;
     const formBox = input.form.getBoundingClientRect();
-    window.pickLibraryItemDialog = realPick;
+    pickLibraryItemDialog.link = realPick;
     input.value = "Will do, thanks";
     input.form.requestSubmit();
     await wait(300);

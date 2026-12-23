@@ -29,7 +29,6 @@ from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     recorded_later,
 )
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS_LOWER
-from tessellate.ai.realise import numbered
 
 _DID = re.compile(r"^(?:did|have|has)\s+(?:i|we)\s+(?:already\s+|yet\s+|ever\s+)?(.+)$", re.I)
 #: "Do I need to renew my passport": a yes when a note says to (R9-7).
@@ -1050,9 +1049,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
     if len(owned) < len(ask.subject) and (asked := _subject_stems(owned)):
         about = [n for n in near if _score(n[2], n[3], asked)]
-        #: A name the notes hold is the person's own, so a miss is never "general knowledge".
-        out.held = bool(near) and not about
-        near = about
+        near, out.held = about, bool(near) and not about  # a name the notes hold is the person's own: a miss is never "general knowledge"
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
     subject = composer_slot_words.thing(flat, written)
     if not near:
@@ -1111,18 +1108,18 @@ def _only_mentioned(out, views: list, stems: list[str], subject: str) -> bool:  
     said = [v for v in views if all(composer._holds(s, set(v.words)) for s in stems)]  # noqa: SLF001
     if not said:
         return False
-    out.lines.append(f"No note is titled or tagged {subject}; {numbered(len(said), 'note')} only {'mentions' if len(said) == 1 else 'mention'} it in passing.")
+    out.lines.append(f"No note is titled or tagged {subject}; {realise.numbered(len(said), 'note')} only {'mentions' if len(said) == 1 else 'mention'} it in passing.")
     return True
 
 
 def _often_line(filed: list, subject: str, today: date) -> str:
     """How many notes are filed under the subject, from when to when and how far apart."""
     days = sorted(v.written for v in filed if v.written)
-    line = f"You have {numbered(len(filed), 'note')} titled or tagged {subject}"
+    line = f"You have {realise.numbered(len(filed), 'note')} titled or tagged {subject}"
     if len(days) >= 2 and days[-1] > days[0]:
         gap = round((days[-1] - days[0]).days / (len(days) - 1))
         line += f", from {composer_lists._day(days[0], today)} to {composer_lists._day(days[-1], today)}"  # noqa: SLF001
-        line += f", about one every {numbered(max(gap, 1), 'day')}"
+        line += f", about one every {realise.numbered(max(gap, 1), 'day')}"
     return line
 
 
@@ -1220,7 +1217,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
         if got := _start_day(view, today):
             day, s = got
             n = (today - day).days
-            line = f"Your {subject} is {numbered(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
+            line = f"Your {subject} is {realise.numbered(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
             line += f", about {n // 30} months." if n >= 60 else "."
             out.lines.append(line)
             composer_lists._cite(out, view, s, line)  # noqa: SLF001

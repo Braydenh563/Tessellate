@@ -10,7 +10,7 @@
   // --- fold a section --------------------------------------------------------
   //: Kept with the document's place, past a reload, as numbers of the heading's level and words: never the words.
   const folded = () => new Set(docRememberPosition.store.read()[currentDoc?.id]?.folds);
-  const foldKey = (heading) => [...`${levelOf(heading)} ${heading.textContent.trim()}`].reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)) | 0, 0);
+  const foldKey = (heading) => Array.from(`${levelOf(heading)} ${heading.textContent.trim()}`).reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)) | 0, 0);
 
   function fold(keys, shut) {
     const map = docRememberPosition.store.read();
