@@ -10033,12 +10033,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   color: var(--ink);
 }
 @media (max-width: 599.98px) {
-  /* The Notes + opens Capture, so while Capture is the section showing it
-     would float over the box it opens and offer what is already there. In the
-     Writing room it lay on Draft and Refine; in an empty notebook the page
-     has its own, and while picking notes nothing is being written. Goals and
-     Tasks add their own thing from their head (audit 1222 a3). */
-  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message, #goals, #tasks):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
+  /* The Notes + is the list's own: any other section (Capture, the Writing
+     room, Ask, Questions, Goals, Tasks, Promises) has its own add or is being
+     written in, and over Ask it lay on the answer. Asked as "is the list
+     shown", not by naming the others, so a new section cannot be missed. Not
+     in an empty notebook (the page has its own) or while picking notes. */
+  .tab-page:where(#tab-notes):has(#browse.hidden, #empty-message:not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
     display: none;
   }
 }

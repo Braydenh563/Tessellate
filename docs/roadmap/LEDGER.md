@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 54 | 0 | 0 | 10 | 54 |
+| ui-modernisation | 0 | 53 | 0 | 0 | 10 | 53 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 366 | 7 | 10 | 66 | 373 |
+| all | 0 | 365 | 7 | 10 | 66 | 372 |
 
 ## Dispatch
 
@@ -127,7 +127,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3000** `ui-modernisation` open, S: Tour: at 900x420 the card covers part of a tall control it points at. From w-opening-1222 2026-12-22. Evidence: ux-auditor: 4883 square px of a tall control hidden; the placer already takes the least overlap
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced
-- [ ] **L-ui-modernisation-3003** `ui-modernisation` open, S: Phone, Ask: the New note button covers part of the answer. From w-opening-1222 2026-12-22. Evidence: blind-tester at 390: the New note button lies over the answer on Notes, Ask
 - [ ] **L-ui-modernisation-3004** `ui-modernisation` open, S: Ask: the model picker's first word means nothing to a new user. From w-opening-1222 2026-12-22. Evidence: blind-tester: the picker beside Ask reads Inherited, then Model: off after the first question
 - [ ] **L-ui-modernisation-3005** `ui-modernisation` open, S: Tour: go on from the step it was left at. From w-opening-1222 2026-12-22. Evidence: blind-tester: left at step 2 of 4, Take the tour starts at step 1 again
 - [ ] **L-ui-modernisation-3040** `ui-modernisation` open, S: Back from a shortcut's row (opened from a setting's key chip) puts the focus on the dialog's Close, not on the chip it was pressed from. From shortcut chips audit 2026-12-22. Evidence: frontend/js/shortcut-fixed.js openShortcutRow; measured at 1440, 1024 and 390

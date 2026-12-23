@@ -479,11 +479,6 @@
   margin-top: var(--space-3);
 }
 
-/* New task and New goal are these lists' one filled act; the floating New note is the notes list's. */
-.tab-page:where(#tab-notes):has(:is(#goals, #tasks):not(.hidden)) > #notes-new-note.dock-fab {
-  display: none;
-}
-
 /* Narrow: the chips drop under the title, indented past the check, so the words keep the line. */
 @media (max-width: 599.98px) {
   .task-line {
