@@ -6,6 +6,8 @@ from collections.abc import Callable
 
 from tessellate.ai import ask_nearest, grounding, personal
 from tessellate.api.chat_request import _StreamRequest
+from tessellate.core import deps
+from tessellate.core.config import user_now
 
 #: `composer._words`, handed in (`tests/test_composer_boundary.py`).
 Words = Callable[[str], list[str]]
@@ -57,7 +59,7 @@ def off_subject(req: _StreamRequest, result: dict, follow, words: Words) -> dict
     if follow or not result.get("grounding") or not _asks_the_notebook(req):
         return result
     cited = [row["note_id"] for row in result["grounding"] if row.get("note_id")]
-    missing = ask_nearest.unsaid(req.session, req.question or "", str(result.get("text") or ""), cited, words)
+    missing = ask_nearest.unsaid(req.session, req.question or "", str(result.get("text") or ""), cited, words, user_now(deps.get_config()))
     if not missing:
         return result
     named = " or ".join(f"“{w}”" for w in missing[:3])

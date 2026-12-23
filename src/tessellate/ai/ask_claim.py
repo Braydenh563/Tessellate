@@ -79,6 +79,14 @@ def _days(text: str, now: datetime) -> tuple[date, ...]:
     return tuple(d for s in recognise.recognise(text, now=now) if s.rank == 0 and (d := _day(s.value)))
 
 
+def untimed(text: str, now: datetime) -> str:
+    """The words with the days and times they name taken out: "the filter tomorrow" is the filter."""
+    for span in reversed(recognise.recognise(text, now=now)):
+        if span.rank == 0 and span.kind in ("date", "time", "datetime", "range"):
+            text = text[:span.start].rstrip() + " " + text[span.end:].lstrip()
+    return text.strip()
+
+
 def _stems(words: Words, text: str, days: bool) -> tuple[str, ...]:
     """The words a sentence is matched on; a question's own date is compared as a day, never as words."""
     held = [w for w in words(text) if w not in _WEAK]

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -139,22 +140,22 @@ def _missed(owed: list[str], held: set[str], said: dict[int, set[str]], words: a
 
 _DOING = re.compile(r"\b(?:do|does|did|should|can|could|must|will|would|to|have) (?:i|we|you|they|he|she) (?:ever |last |always |next )?(?P<verb>[a-z]+)\b(?P<rest>[^?.!]*)", re.I)
 #: The thing done to is a thing named as one ("the filter", "my oil"): "spend last year", "mention most" and "bake at" name none.
-_THING = re.compile(r"^ (?:up |out |off )?(?:the|my|our|an?|this|that|these|those) (?P<thing>.+?)(?= (?:last|next|this|every|each|per|today|yesterday|tomorrow|tonight|in|at|on|for|to|from|with|by|of|before|after|since|until|during|when|while|if|and|or|so)\b|$)", re.I)
+_THING = re.compile(r"^ (?:up |out |off )?(?:the|my|our|an?|this|that|these|those) (?P<thing>.+?)(?= (?:last|next|this|every|each|per|in|at|on|for|to|from|with|by|of|before|after|since|until|during|when|while|if|and|or|so)\b|$)", re.I)
 
 
-def _done_to(question: str, words: ask_claim.Words) -> tuple[set[str], set[str]]:
+def _done_to(question: str, words: ask_claim.Words, now: datetime) -> tuple[set[str], set[str]]:
     """What is done, and the thing it is done to: "how often should I change the filter" is change, and filter."""
-    found = _DOING.search(question or "")
+    found = _DOING.search(ask_claim.untimed(question or "", now))
     thing = _THING.match(found["rest"]) if found else None
     return (set(words(found["verb"])), set(words(thing["thing"]))) if thing else (set(), set())
 
 
-def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words) -> list[str]:
+def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words, now: datetime) -> list[str]:
     """The words asked about, as typed, when the answer itself says no note it read mentions any of them: what it
     quoted is about something else."""
     terms = _terms(question, words)
     #: The thing, not only what is done to it: "how often should I change the filter" is not answered by "make the change easy".
-    doing, thing = _done_to(question, words)
+    doing, thing = _done_to(question, words, now)
     terms = [t for t in terms if t not in doing] or terms
     held = set().union(*_said_by_note(session, words, cited).values())
     thing &= set(terms)

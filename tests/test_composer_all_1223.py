@@ -268,3 +268,14 @@ def test_an_act_on_a_note_titled_with_quotes_reads_once(session):
     planned = acts.preview(session, acts.parse("pin the never let me go poster note", base.NOW))
     line = planned["line"] + str((planned.get("card") or {}).get("label"))
     assert "Never let me go" in line and "““" not in line and '“"' not in line, line
+
+
+@pytest.mark.parametrize("note", ["Shipped the export fix today.", "Yesterday we shipped the export fix.", "The export fix was shipped on Monday."])
+def test_the_day_a_thing_was_shipped_is_not_part_of_its_name(ask, note):
+    text = ask([note], "did the export fix ship")["text"]
+    assert text.startswith("Yes."), text
+
+
+def test_a_day_named_with_the_thing_is_not_the_thing(ask):
+    text = ask(["Make the change easy to see."], "when should I change the filter tomorrow")["text"]
+    assert "“filter”" in text and "tomorrow" not in text, text
