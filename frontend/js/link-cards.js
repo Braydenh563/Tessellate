@@ -8,7 +8,7 @@
   //: What an address says about itself: the last part's extension first, then the site. `[pattern, icon, word]`.
   const BY_FILE = [
     [/\.pdf$/i, "ph:file-pdf", "PDF"],
-    [/\.(?:png|jpe?g|gif|webp|svg|avif)$/i, "ph:image", "Picture"],
+    [{ test: (path) => isPictureName(path) }, "ph:image", "Picture"],
     [/\.(?:mp4|webm|mov|mkv)$/i, "ph:video-camera", "Video"],
     [/\.(?:mp3|m4a|wav|ogg|flac)$/i, "ph:music-notes", "Audio"],
     [/\.(?:zip|7z|tar|gz|rar)$/i, "ph:file-zip", "Archive"],
@@ -58,7 +58,7 @@
   function lookUp() {
     const cards = waiting;
     waiting = new Map();
-    apiJson("/bookmarks/known", { method: "POST", silent: true, body: JSON.stringify({ urls: [...cards.keys()] }) })
+    apiJson("/bookmarks/known", { method: "POST", silent: true, readOnly: true, body: JSON.stringify({ urls: [...cards.keys()] }) })
       .then(({ saved }) => {
         for (const [url, list] of cards) {
           known.set(url, saved[url] || null);
@@ -95,10 +95,18 @@
     try {
       const title = card.dataset.named ? card.querySelector(".link-card-title").textContent : "";
       const mark = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify({ url, title }) });
-      known.set(url, mark);
-      button.remove();
-      dress(card, url);
-      toast("Saved to Bookmarks.");
+      const now = (saved) => {
+        known.set(url, saved);
+        card.querySelector(".link-card-saved")?.remove();
+        delete card.dataset.dressed;
+        button.disabled = false;
+        button.classList.toggle("hidden", Boolean(saved));
+        if (saved) dress(card, url);
+      };
+      now(mark);
+      offerUndo("Saved a link", "Saved to Bookmarks.",
+        () => apiJson(`/bookmarks/${mark.id}`, { method: "DELETE" }).then(() => now(null)),
+        () => apiJson(`/bookmarks/${mark.id}/restore`, { method: "POST" }).then(() => now(mark)));
     } catch (error) {
       button.disabled = false;
       toast(error.message, true);
@@ -107,6 +115,9 @@
 
   //: What the notebook's bookmark of this address adds, or the offer to make one. A label keeps its words only
   //: (whiteboard-label-rich.js takes the class away), so a card that lost it is left alone.
+  //: Whoever drew the card hears that it may stand taller now (the document editor measures its lines again).
+  const drawn = (card) => card.dispatchEvent(new Event("linkcard", { bubbles: true }));
+
   function dress(card, url) {
     if (!card.classList.contains("link-card") || card.dataset.dressed) return;
     const mark = known.get(url);
@@ -118,7 +129,7 @@
       button.classList.add("quiet", "icon-only");
       card.replaceWith(row);
       row.append(card, button);
-      return;
+      return drawn(card);
     }
     card.dataset.dressed = "1";
     const title = card.querySelector(".link-card-title");
@@ -129,6 +140,7 @@
     if (mark.favicon) tile.replaceChildren(picture(mark.favicon, "", tile.firstElementChild));
     if (mark.picture) card.append(picture(mark.picture, "link-card-picture"));
     words.lastElementChild.append(el("span", "link-card-saved", "Saved"));
+    drawn(card);
   }
 
   //: The card `linkCard` made, given its mark and its kind at once (from the address), then what the notebook knows of it.
@@ -143,6 +155,7 @@
     const mark = el("span", "link-card-mark");
     setLabel(mark, icon);
     card.append(mark, words);
+    drawn(card);
     askFor(card, url);
     return card;
   };

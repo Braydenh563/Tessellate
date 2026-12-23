@@ -465,6 +465,20 @@
       //: The kind's own ink (`--callout-accent`, set per kind in
       //: 05-sidebars-themes.css for this class and the rendered `.callout`
       //: alike), so a warning is amber in the Live view as it is in Read.
+      //: The `:::` lines of a columns block being written in, as its headings (documents-columns.js).
+      ".doc-cols-edge": {
+        display: "inline-flex",
+        inlineSize: "100%",
+        minHeight: "var(--target-min)",
+        verticalAlign: "top",
+        alignItems: "center",
+        //: Its menu beside the words: the block's drag handle stands at the line's end.
+        gap: "var(--space-2)",
+        borderTop: "1px solid var(--border)",
+        color: "var(--muted)",
+        fontFamily: "var(--ui-font)",
+        fontSize: "var(--text-sm)",
+      },
       ".cm-md-callout": {
         borderLeft: "3px solid var(--callout-accent)",
         paddingLeft: "0.75em",

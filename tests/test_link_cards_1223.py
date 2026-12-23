@@ -68,7 +68,8 @@ def test_a_page_says_what_it_is_from_its_address(url, word):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    tables = CARDS[CARDS.index("const BY_FILE") : CARDS.index("const el =")]
+    pictures = re.search(r"const isPictureName = .*;", frontend_text("att-chip.js")).group(0)
+    tables = pictures + CARDS[CARDS.index("const BY_FILE") : CARDS.index("const el =")]
     out = subprocess.run([node, "-e", f"{tables}\nconsole.log(JSON.stringify(kindOf({json.dumps(url)})))"], capture_output=True, text=True, timeout=30, check=True)
     assert json.loads(out.stdout)[1] == word
 

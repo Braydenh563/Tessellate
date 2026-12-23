@@ -309,6 +309,52 @@
       }
     }
 
+    //: **While you write in the block its `:::` lines are its headings** ("Column 1", with the menu that changes the block, and a
+    //: plain end), so what is on screen is columns being filled and never markup (the owner, 2026-12-23). The caret on such a
+    //: line shows the line itself, as every mark in Live does.
+    class DocColumnsEdge extends WidgetType {
+      constructor(number) {
+        super();
+        this.number = number;
+      }
+      eq(other) {
+        return other.number === this.number;
+      }
+      ignoreEvent(event) {
+        return event.target instanceof Element && Boolean(event.target.closest("button"));
+      }
+      toDOM(view) {
+        const edge = document.createElement("span");
+        edge.className = "doc-cols-edge";
+        const words = document.createElement("span");
+        words.textContent = this.number ? `Column ${this.number}` : "End of columns";
+        edge.append(words);
+        if (this.number === 1) {
+          const more = smallButton("ph:dots-three", "Change these columns", () => {
+            const at = more.getBoundingClientRect();
+            docColumnsMenu(docStr(view.state.doc), view.posAtDOM(edge), (changes) => {
+              //: The caret in the first column, where its line is not one of the markup lines.
+              const into = changes.insert.startsWith(":::") ? changes.insert.indexOf("\n") + 1 : 0;
+              view.dispatch({ changes, selection: { anchor: changes.from + into } });
+              view.focus();
+            }, at.left, at.bottom + 4);
+          });
+          more.classList.add("quiet", "icon-only");
+          edge.append(more);
+        }
+        return edge;
+      }
+    }
+
+    const edges = (state, block, ranges) => {
+      const sel = state.selection.main;
+      const lines = [...block.columns.map((column) => state.doc.lineAt(column.from - 1)), state.doc.lineAt(block.to)];
+      lines.forEach((line, i) => {
+        if (sel.from <= line.to && sel.to >= line.from) return;
+        ranges.push(Decoration.replace({ widget: new DocColumnsEdge(i < block.columns.length ? i + 1 : 0) }).range(line.from, line.to));
+      });
+    };
+
     const build = (state, tr) => {
       //: The cheap test first: a document with no `:::` in it at all is most of
       //: them, and this runs on every keystroke, so an edit asks only its own lines (`docStr.lacks`).
@@ -317,7 +363,10 @@
       const sel = state.selection.main;
       const ranges = [];
       for (const block of docColumnsBlocks(text)) {
-        if (sel.from <= block.to && sel.to >= block.from) continue;
+        if (sel.from <= block.to && sel.to >= block.from) {
+          edges(state, block, ranges);
+          continue;
+        }
         ranges.push(
           Decoration.replace({
             widget: new DocColumnsWidget(text.slice(block.from, block.to), block.from),
@@ -370,6 +419,16 @@
     ]);
   }
 
+  //: What a block can become: the other count, or its text with no columns.
+  function docColumnsMenu(text, offset, write, x, y) {
+    const block = docColumnsAt(text, offset);
+    if (!block) return;
+    const rows = [[2, "Two columns"], [3, "Three columns"], [0, "Remove columns"]]
+      .filter(([n]) => n === 0 || n !== block.columns.length)
+      .map(([n, label]) => ({ label, run: () => { const edit = docColumnsSet(text, offset, n); if (edit) write(edit); } }));
+    openMenuAtPoint(rows, "Columns", x, y);
+  }
+
   //: The Columns and Page break commands, on the document's text box (`box.value`, as the notes' do).
   //: Columns on a selection wraps it; with the caret in a block it asks 2, 3 or remove.
   function docColumnsRun(kind, box, done) {
@@ -387,13 +446,9 @@
       done();
       return;
     }
-    const block = docColumnsAt(value, start);
-    if (block) {
-      const rows = [[2, "Two columns"], [3, "Three columns"], [0, "Remove columns"]]
-        .filter(([n]) => n === 0 || n !== block.columns.length)
-        .map(([n, label]) => ({ label, run: () => { const edit = docColumnsSet(box.value, box.selectionStart, n); if (edit) write(edit); } }));
+    if (docColumnsAt(value, start)) {
       const at = box.view ? box.view.coordsAtPos(box.view.state.selection.main.head) : null;
-      openMenuAtPoint(rows, "Columns", at ? at.left : window.innerWidth / 2, at ? at.bottom + 4 : window.innerHeight / 3);
+      docColumnsMenu(value, start, write, at ? at.left : window.innerWidth / 2, at ? at.bottom + 4 : window.innerHeight / 3);
       return;
     }
     const edit = docColumnsWrap(value, start, end);

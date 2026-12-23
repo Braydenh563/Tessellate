@@ -54,12 +54,8 @@
         edit.classList.add("quiet", "icon-only");
         host.append(linkCard(this.url, this.text), edit);
         //: What the notebook knows of the page arrives after the card is drawn, and the lines under it move down for it.
-        host.watch = new ResizeObserver(() => view.requestMeasure());
-        host.watch.observe(host);
+        host.addEventListener("linkcard", () => view.requestMeasure());
         return host;
-      }
-      destroy(host) {
-        host.watch.disconnect();
       }
     }
 

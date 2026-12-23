@@ -18,6 +18,7 @@ CM = frontend_text("documents-cm.js")
 FIELD = frontend_text("math-field.js")
 MATH = frontend_text("documents-math.js")
 CHART = frontend_text("ask-chart.js")
+COLUMNS = frontend_text("documents-columns.js")
 
 
 def _node(script: str) -> object:
@@ -66,3 +67,11 @@ def test_the_slash_row_opens_the_field_and_a_chart_opens_its_maker():
     assert "docMathRender.chartField(CM)" in frontend_text("documents-live-table.js")
     assert "drawAskChart.maker.open({ text: source, onInsert:" in MATH
     assert "chartMaker.parse(text).kind" in CHART, "the maker opens on the kind the chart has"
+
+
+def test_the_lines_of_a_columns_block_are_its_headings_while_it_is_written_in():
+    """`:::columns` was the one block the "/" menu left as markup on the screen (L-general-5515)."""
+    edges = COLUMNS[COLUMNS.index("const edges = (state, block, ranges)") : COLUMNS.index("const build = (state, tr)")]
+    assert "new DocColumnsEdge(i < block.columns.length ? i + 1 : 0)" in edges
+    assert "if (sel.from <= line.to && sel.to >= line.from) return;" in edges, "the caret on a line shows the line"
+    assert "edges(state, block, ranges);" in COLUMNS[COLUMNS.index("const build = (state, tr)") :]

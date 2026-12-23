@@ -90,7 +90,9 @@ def find(data_dir: Path, board_id: int, look: Look = "light") -> tuple[Path, str
 
 def stored_looks(data_dir: Path, board_id: int) -> dict[str, str]:
     """The fingerprint each look's stored thumbnail was drawn at."""
-    return {look: fp for look, (_, fp, _) in _kept(data_dir, board_id).items()}
+    kept = _kept(data_dir, board_id)
+    #: In the looks' own order: a folder lists its files in any.
+    return {look: kept[look][1] for look in get_args(Look) if look in kept}
 
 
 def forget(data_dir: Path, board_ids: list[int]) -> None:

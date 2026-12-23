@@ -75,6 +75,7 @@ CALL = re.compile(r"\b(?:api\.upload|api\.stream|apiJson|api|fetch)\(")
 CALLID = re.compile(r"\b([A-Za-z_$][\w$]*)\(")
 PREFS_PUT = re.compile(r"\s*[\"']/preferences[\"']")
 METHOD = re.compile(r"\bmethod\s*:\s*([^,}\n]+)")
+READ_ONLY = re.compile(r"\breadOnly\s*:\s*true\b")
 
 
 def mask(src: str) -> str:
@@ -394,6 +395,8 @@ def analyse():
                 value = mm.group(1).strip()
             if value in ('"GET"', "'GET'"):
                 continue
+            if READ_ONLY.search(src, c.end(), end):
+                continue  # `api()` treats it as a read too: it clears no cache and tells no page the notebook was written
             funcs = files[fn][2]
             chain = [funcs.index(f) for f in chain_of(fn, c.start())]
             owner_i = next((i for i in chain if funcs[i][2]), None)
@@ -513,16 +516,13 @@ EXEMPT: dict[str, str] = {
     "diagram-ai.js:applyPreview": "board: the change goes in through the builder's own history (h.commit, Ctrl+Z); the POST only names the saved version",
     "private-spaces.js:unlock": "auth: sign-in, recovery or lock; no user data",
     "private-spaces.js:report": "auth: sign-in, recovery or lock; no user data",
-    "private-spaces.js:(anonymous /private-spaces/lock)": "auth: sign-in, recovery or lock; no user data",
     "hello-unlock.js:helloPost": "auth: Windows Hello's enrol, unlock and remove; no user data",
     "diagram-suggest.js:compose": "read: asks /drafts/compose for a diagram to show as ghosts; nothing is saved until a block is placed, which the builder's own Undo takes back",
     "account-recovery.js:onclick": "inverse: restoring a backup on the lock screen snapshots the empty notebook first (POST /backups/restore), and that snapshot is the way back; there is no session to hold an Undo",
     "settings-health.js:onclick": "job: the data folder check only makes missing folders again and lists missing files; it deletes and overwrites nothing",
-    "statistics-ask.js:ask": "read: a counted answer to a question about the notebook (readOnly); nothing is written",
     "whiteboard-interchange-drawio.js:picture": "board: stores a picture read out of a .drawio file; the import that places it is one undo step and the file is unused if that is undone",
     "whiteboard-library-more.js:splitLink": "board: runs only inside the library drop's wbRecordGesture (whiteboard-library.js wbLibPlace, through wbFmtState.libraryMore), so the split is the drop's one Undo step",
     "whiteboard-thumbs.js:wbThumbFlush": "board: stores the board's preview picture, rebuilt from the board itself; nothing of the person's changes",
-    "documents-prose-grammar.js:docLinkOfferAsk": "read: asks which note names the text mentions; applying an offer is an editor change, undone by the editor's own history",
     "lan-watch.js:lanAnswerDevice": "auth: a sign-in decision for a device; Other devices lists it again to remove",
     "lan-watch.js:lanDismissSwitchedOff": "settings: dismisses a notice; nothing of the person's is changed",
     "meaning.js:meaningNearAsk": "read: asks which words are near the typed ones, shown as a filter",
@@ -542,7 +542,6 @@ EXEMPT: dict[str, str] = {
     "documents-subpages.js:place": "inverse: the one door for a page's parent; Move under and Move to the top level offer Undo and Redo, which call it with the parent before and after",
     "graph-layout.js:graphUnpinAllNow": "inverse: the one door for Unpin all; its callers (Reset, the More menu) offer Undo, which writes the released rows back",
     "agent-activity.js:saveAgentRun": "job: records a run as it ends, for the Activity panel's list after a reload (L-chat-1113); deletes nothing, and Remove offers Undo",
-    "lag-watch.js:lagFlush": "telemetry: sends lag reports to this app's own log file; nothing of the person's",
     "chat-docs.js:keepUnreadableChatFile": "send: keeps a dropped file the chat cannot read in Library > Files, which says so in its toast; deleting it there is the way back",
     "documents-templates.js:docDropIfUntouched": "purge: bins only a document never written in, so there is nothing to restore",
     "palette.js:agentCommitFiles": "send: stages files for the popup agent's turn, deleting them again if the send fails",
@@ -599,9 +598,6 @@ EXEMPT: dict[str, str] = {
     "gesture-kit.js:toggleDictation": "read: transcribes speech into the box being typed in",
     "documents-md-actions.js:docImageUpload": "send: uploads the picked image; the embed it writes is in the document's own undo (Ctrl+Z takes it out)",
     "documents-complete.js:docTuneSave": "board: what the word menu learned from the words typed; no setting anyone changed",
-    "documents-suggest.js:docAiReview": "read: asks the model to check a document, shows a result",
-    "documents-history.js:docHistoryStory": "read: asks for an account of the newest versions' changes (readOnly); nothing is written",
-    "documents-check-ai.js:claims": "read: asks which sentences the notes back (claim check), shows a result",
     "answer-kit.js:streamChatEvents": "send: streams the Ask box's answer; the question is kept in Ask history",
     "account-recovery.js:openResetLogs": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:requestResetCode": "auth: sign-in, recovery or lock; no user data",
@@ -623,12 +619,10 @@ EXEMPT: dict[str, str] = {
     "lightbox.js:submit": "auth: a locked PDF's password, kept in memory for the run (askPdfPassword); no user data",
     "app.js:startApp": "telemetry: telemetry or a background warm-up; no user data",
     "app.js:startWithoutPassword": "auth: sign-in, recovery or lock; no user data",
-    "ask-chart.js:renderAskChart": "read: reads or asks the model; shows a result, writes nothing",
     "ask-compose.js:renderActCard": "read: reads or asks the model; shows a result, writes nothing",
     "attachment-actions.js:caption": "read: asks the model for a caption shown for review",
     "attachment-actions.js:describe": "read: asks the model for a description shown for review",
     "boot-guard.js:report": "telemetry: telemetry or a background warm-up; no user data",
-    "captions.js:captionSendNext": "read: reads or asks the model; shows a result, writes nothing",
     "captions.js:startLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
     "captions.js:stopLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
     "answer-ground.js:renderAnswerGrounding": "telemetry: a click on a source records that the note was opened after the question, to rank later answers; there is nothing to take back",
@@ -646,8 +640,6 @@ EXEMPT: dict[str, str] = {
     "dash-night.js:renderNightCard": "job: starts or stops work or a model; deletes no user data",
     "dashboard-cards.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
     "date-field.js:dateFieldTyped": "read: reads or asks the model; shows a result, writes nothing",
-    "documents-code-format.js:docFormatRemoteRefusal": "read: reads or asks the model; shows a result, writes nothing",
-    "documents-code-check.js:docRemoteDiagnostics": "read: reads or asks the model; shows a result, writes nothing",
     "documents-codekit.js:docAssistAsk": "read: reads or asks the model; shows a result, writes nothing",
     "documents-word.js:docWordUploadPicture": "job: a picture inside a Word file being imported goes to the media store; the imported document is the step (Undo bins it)",
     "app-fullscreen.js:appDesktopFsToggle": "job: starts or stops work or a model; deletes no user data",
@@ -662,7 +654,6 @@ EXEMPT: dict[str, str] = {
     "embed-choices.js:embedPullTyped": "job: starts or stops work or a model; deletes no user data",
     "first-run.js:firstStepName": "settings: a setting with its own Reset or the settings history",
     "settings-panes.js:reportTimezone": "settings: the browser's own zone and locale, reported once at boot; the user chose nothing to undo (L-ui-modernisation-288)",
-    "graph-canvas-regions.js:gcShowTopic": "read: reads a topic summary",
     "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
     "help-chat-stream.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
     "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",
@@ -677,9 +668,7 @@ EXEMPT: dict[str, str] = {
     "meetings.js:meetingTakeBegin": "job: opens the recording's object when a take starts; the finished recording is the step (Undo bins it)",
     "model-bench.js:benchRow": "settings: a setting with its own Reset or the settings history",
     "model-bench.js:runModelBench": "job: starts or stops work or a model; deletes no user data",
-    "navigation.js:usageFlush": "telemetry: telemetry or a background warm-up; no user data",
     "entry-card.js:entryItem": "job: stops the background filing pass on a note; the note's category changes are edits with their own Undo",
-    "note-history.js:toggleThenAndNow": "read: reads a comparison",
     "ocr-engine.js:ocrEngineLanguagePicker": "settings: a setting with its own Reset or the settings history",
     "ocr-engine.js:ocrEngineStartInstall": "job: starts or stops work or a model; deletes no user data",
     "onboarding.js:maybeShowConsoleViewIntro": "settings: a setting with its own Reset or the settings history",
@@ -775,7 +764,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 55, "auth": 33, "telemetry": 14}
 
 
 def test_exempt_does_not_grow():
