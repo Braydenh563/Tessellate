@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 57 | 0 | 0 | 10 | 57 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 290 | 7 | 8 | 66 | 297 |
+| general | 0 | 120 | 1 | 5 | 17 | 121 |
+| all | 0 | 289 | 7 | 8 | 66 | 296 |
 
 ## Dispatch
 
@@ -189,7 +189,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3604** `general` open, M: The desktop companion's picture is about 100 small strip transforms. From w-lagtwo-1222, 2026-12-22. Evidence: runner tick at 2560x1504, dpi 192, on Linux: p50 6.0 ms, p95 12.5, max 20.6 (aim under 8 on Windows, where slow ticks spent 27 to 38 ms drawing); no single stage leads: transform 1.7, encode 0.6, resize 0.6 ms a picture; the still upper body could be one transform
 - [ ] **L-general-5400** `general` open, S: The Ctrl+P hint in the dashboard's search box reads 4.35 to 1 in the light theme, under 4.5. From w-screensavertwo-1222, bgartcontrast.js. Evidence: kbd.dash-find-keys, 1440x900, light, the art off and on
 - [ ] **L-general-4797** `general` open, M: Sync between computers does not carry the Library's pictures, so a note arrives on the other computer with a dead picture. From w-keep-1222. Evidence: entry/sync_left.py counts them as staying since 2026-12-22 and the help says so; sync_extras sends attachments only
-- [ ] **L-general-4811** `general` open, S: Connections says "Nothing is joined to this note yet" for a note that shows a document in place and links to its heading: count and list the documents and files its [[links]] and ![[embeds]] name. Evidence: note "![[Trip plan]] see [[Trip plan#Flights]]" with that document there; GET /entries/{id}/connections total 0 (entry/service.py connections). From hub 13 driving the merged app, 2026-12-22.
 - [ ] **L-ui-modernisation-3240** `ui-modernisation` open, M: [low] Code run: a page run (HTML, p5) can build a frame inside a shadow root, whose realm still has RTCPeerConnection. From w-dsgn-code-1222, security review. Evidence: run_sandbox_assets/sandbox_page.html prelude(): the MutationObserver that removes frames does not see into a shadow root; not tried in a browser. Runs that hold notebook data are workers, which build no frames
 - [ ] **L-ui-modernisation-3241** `ui-modernisation` open, S: [low] Two wordings for one way on with no model: "Set up a model" on buttons, "Connect a model in Settings" in tooltips. From w-dsgn-code-1222, design audit. Evidence: frontend/js/status-bar.js AI_OFFLINE_HINT, status-ai-pill.js, diagram-suggest.js against status-panels.js and index.html's setup buttons; app-wide, so not the code editor's to change alone
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.

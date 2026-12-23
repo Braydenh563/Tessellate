@@ -80,7 +80,7 @@ def test_connections_count_the_documents_and_files_a_note_names(client):
     doc = client.post("/documents", json={"title": "Trip plan", "content": "## Flights\n"}).json()
     note = client.post("/entries", json={"content": "![[Trip plan]] see [[Trip plan#Flights]] and ![[ticket]]"}).json()
     other = client.post("/entries", json={"content": "Booking"}).json()
-    client.post(f"/entries/{other['id']}/attachments", files={"file": ("ticket.txt", b"seat 12", "text/plain")})
+    client.post(f"/entries/{other['id']}/files", files={"file": ("ticket.txt", b"seat 12", "text/plain")})
     found = client.get(f"/entries/{note['id']}/connections").json()
     assert [d["id"] for d in found["documents"]] == [doc["id"]]
     assert [f["original_name"] for f in found["files"]] == ["ticket.txt"]
