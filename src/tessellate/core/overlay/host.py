@@ -160,7 +160,7 @@ class OverlayHost:
         """Make the window on its own thread; True once it exists."""
         if self._thread is not None:
             return self.alive
-        self._thread = jobs.thread("tessellate-overlay", self._run)
+        self._thread = jobs.thread("tessellate-overlay", self._run, stop=self.stop)
         if not self._ready.wait(timeout):
             #: Not a failure: a cold start loads the frames for longer than the wait (owner report 2026-12-21: ready at
             #: 10.7 s against a 10 s wait, so the window was closed and the card showed on the first minimise). The owner

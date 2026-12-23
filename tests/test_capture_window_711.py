@@ -10,6 +10,7 @@ import json
 import re
 import shutil
 import subprocess
+import threading
 import types
 from pathlib import Path
 
@@ -65,7 +66,7 @@ def desk(monkeypatch):
     monkeypatch.setattr(jobs, "thread", lambda name, fn, stop=None: fn())
     timers: list = []
     monkeypatch.setattr(jobs, "timer", lambda seconds, fn: timers.append(fn))
-    monkeypatch.setattr(instance_lock, "wait_until_answering", lambda port: port == 8123)
+    monkeypatch.setattr(instance_lock, "wait_until_answering", lambda port, **_: port == 8123)
     status = types.SimpleNamespace(registered=True)
     presses: list = []
     monkeypatch.setattr(hotkey, "start", lambda action: (presses.append(action), status)[1])
@@ -104,9 +105,21 @@ def test_with_the_shortcut_off_nothing_is_made_until_it_is_asked_for(desk):
 
 
 def test_there_is_none_to_show_before_the_app_answers(desk, monkeypatch):
-    monkeypatch.setattr(instance_lock, "wait_until_answering", lambda port: False)
+    monkeypatch.setattr(instance_lock, "wait_until_answering", lambda port, **_: False)
     desk.attach()
     assert cw.show() is False and desk.presses == []
+
+
+def test_closing_the_app_ends_the_wait_for_it_to_answer(monkeypatch):
+    """The shortcut waited 90 s for an app that had already closed (its thread outlived a test on CI)."""
+    monkeypatch.setattr(instance_lock, "answers", lambda port, timeout: False)
+    monkeypatch.setattr(cw, "_active", None)
+    waits = [thread.name for thread in threading.enumerate()].count("capture-shortcut")
+    cw.attach(Webview(), Window(), lambda: "http://127.0.0.1:8123", new_note=lambda: None, open_app=lambda: None)
+    (thread,) = [t for t in threading.enumerate() if t.name == "capture-shortcut"][waits:]
+    cw.shutdown()
+    thread.join(10)
+    assert not thread.is_alive()
 
 
 def test_closing_it_only_puts_it_away_and_quitting_ends_it(desk):

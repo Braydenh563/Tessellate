@@ -187,13 +187,14 @@ def attach(webview: Any, main_window: Any, origin: Callable[[], str], *, new_not
         logger.debug("the app window has no closed event")
 
     def begin() -> None:
-        if not instance_lock.wait_until_answering(urlsplit(origin()).port or 80) or owner.closing:
+        port = urlsplit(origin()).port or 80
+        if not instance_lock.wait_until_answering(port, given_up=lambda: owner.closing) or owner.closing:
             return
         owner.ready = True
         if hotkey.start(new_note).registered:
             jobs.timer(PRELOAD_AFTER, owner.preload)
 
-    jobs.thread("capture-shortcut", begin)
+    jobs.thread("capture-shortcut", begin, stop=owner.close)
     return owner
 
 

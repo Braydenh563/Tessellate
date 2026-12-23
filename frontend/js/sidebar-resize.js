@@ -364,22 +364,24 @@
 
   //: A resize grip says its value (WCAG 4.1.2: a focusable separator requires
   //: `aria-valuenow`). Read by an observer, so every way of resizing reports it.
+  //: `max` is a number, or a function where the room beside the panel decides it.
   function trackSeparatorValue(handle, panel, min, max, axis = "width") {
     handle.setAttribute("aria-valuemin", min);
-    handle.setAttribute("aria-valuemax", max);
     //: A horizontal separator (the code editor's output panel) reports its height.
     const tall = axis === "height";
     const size = () => (tall ? panel.getBoundingClientRect().height : panel.getBoundingClientRect().width);
-    const write = (px) => {
+    //: At setup the most is not asked for: the function reads a box.
+    const write = (px, most = Math.round(typeof max === "function" ? max() : max)) => {
       const now = Math.round(px);
       if (!now) return; // hidden or folded away: keep the last real value
-      handle.setAttribute("aria-valuenow", Math.min(Math.max(now, min), max));
+      handle.setAttribute("aria-valuemax", most);
+      handle.setAttribute("aria-valuenow", Math.min(Math.max(now, min), most));
       handle.setAttribute("aria-valuetext", `${now} pixels ${tall ? "tall" : "wide"}`);
     };
     //: The observer's first delivery reports the width before the first paint, so the grip's setup reads no box (a read there forced a layout of the whole page, 110 ms on the Documents cold open, L-documents-106).
     if (typeof ResizeObserver !== "function") write(size() || min);
     else {
-      write(min);
+      write(min, typeof max === "function" ? min : max);
       new ResizeObserver((entries) => {
         const box = entries[entries.length - 1].borderBoxSize?.[0];
         write((tall ? box?.blockSize : box?.inlineSize) ?? size());
@@ -660,7 +662,7 @@
     handle.setAttribute("tabindex", "0");
     handle.setAttribute("aria-label", "Resize the web panel, arrow keys, or drag");
     panel.appendChild(handle);
-    trackSeparatorValue(handle, panel, WEB_PANEL_MIN, WEB_PANEL_MAX);
+    trackSeparatorValue(handle, panel, WEB_PANEL_MIN, () => webPanelMaxWidth(panel));
 
     const startDrag = (event) => {
       event.preventDefault();

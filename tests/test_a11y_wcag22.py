@@ -59,7 +59,7 @@ def test_every_resize_grip_states_its_value():
         assert attr in track
     assert "ResizeObserver" in track
     assert "trackSeparatorValue(handle, aside, SIDEBAR_MIN, SIDEBAR_MAX)" in sheets
-    assert "trackSeparatorValue(handle, panel, WEB_PANEL_MIN, WEB_PANEL_MAX)" in sheets
+    assert "trackSeparatorValue(handle, panel, WEB_PANEL_MIN, () => webPanelMaxWidth(panel))" in sheets
     # the prose panel's grip is built by the shared `docSideGrip` in documents-findings.js (merge 187c1545)
     assert "trackSeparatorValue(handle, panel()" in _read("documents-findings.js")
     assert 'panel: () => $("doc-prose-panel")' in _read("documents-findings.js")

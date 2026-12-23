@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - A note that says you rang, told or asked May (or April, or June) links to that person again.
+- The web panel's resize handle tells a screen reader how wide the panel can really go beside the chat.
 - The firefly meadow and the lake no longer hold the page while they are drawn as a background: a wood's trees are painted
   a few at a time.
 - Running an HTML page in the code editor is shut tighter: a page could keep a frame inside a shadow root, or by replacing

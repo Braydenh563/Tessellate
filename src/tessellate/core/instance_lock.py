@@ -292,9 +292,10 @@ def find_running(
     return state, lock
 
 
-def wait_until_answering(port: int, timeout: float = BOOT_GRACE_SECONDS) -> bool:
+def wait_until_answering(port: int, timeout: float = BOOT_GRACE_SECONDS, *, given_up: Callable[[], bool] = lambda: False) -> bool:
+    """Whether the app on `port` answered in time. `given_up` ends the wait early: whoever waited has closed."""
     deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    while time.monotonic() < deadline and not given_up():
         if answers(port, timeout=1.0):
             return True
         time.sleep(0.5)
