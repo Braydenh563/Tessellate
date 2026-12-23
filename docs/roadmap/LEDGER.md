@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
-| chat | 0 | 39 | 5 | 1 | 15 | 44 |
+| chat | 0 | 38 | 5 | 1 | 15 | 43 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 19 | 0 | 0 | 2 | 19 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 182 | 1 | 5 | 17 | 183 |
-| all | 0 | 361 | 7 | 8 | 66 | 368 |
+| all | 0 | 360 | 7 | 8 | 66 | 367 |
 
 ## Dispatch
 
@@ -71,7 +71,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3250** `chat` open, S: "Who is on it?" after a project answers that the project comes up once, not who is on it. From hub 13, 2026-12-22, follow-up tests.
 - [ ] **L-chat-3400** `chat` open, M: The mistyped lines still answered differently from the clean one: 34 of 180. From w-typos-1222. Evidence: python -m tests._typo_lines -v: held-out acts 4 of 9, calculations 5 of 9, summaries 5 of 9. Open half still misses "whe id I plant the tomatoes", "whatt dis I write last week", two slips in "covert 5 milesto km"
 - [ ] **L-chat-3401** `chat` open, S: A first name typed in lower case that is in no list and no note can be read as another word. From w-typos-1222. Evidence: 231 common first names typed in lower case: 7 to 10 respelt (greyson, easton, gabriella, jace), 0 with a capital; ai/line_reading.py names_in
-- [ ] **L-chat-3402** `chat` open, S: A price asked as a follow-on is denied though the note gives it. From w-typos-1222. Evidence: tests/_typo_lines notebook: "when is the car service", then "how much does it cost" says none of the car service notes give a price; the note reads "It costs 320", and the same question asked alone finds it
 - [ ] **L-chat-3403** `chat` open, S: Proofread writes "I had went" for "i has went": a wrong verb after has or had (went, saw, did, came, took) is not put right, so the suggestion is still wrong English. From hub13.
 
 ## whiteboard
