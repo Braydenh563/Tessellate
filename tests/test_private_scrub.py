@@ -13,6 +13,7 @@ from __future__ import annotations
 import gzip
 import io
 import sqlite3
+import threading
 import zipfile
 
 import pytest
@@ -20,8 +21,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from tessellate.core import backup as backup_module, backup_tidy
-from tessellate.core import deps, vault
-from tessellate.entry import manager_private
+from tessellate.core import deps, jobs, vault
+from tessellate.entry import manager_private, private_files
 from tessellate.search import index_store
 
 SECRET = "# Zebrasecret plan\n\nMy bank PIN is 4417, the spare key is at Quokkatown station."
@@ -127,21 +128,130 @@ def test_every_connection_zeroes_what_it_frees():
         assert connection.exec_driver_sql("PRAGMA secure_delete").scalar() == 1
 
 
-def test_sealing_many_notes_leaves_no_page_of_their_text(client):
+def test_sealing_many_notes_leaves_no_page_of_their_text(client, monkeypatch):
     """Leaf pages freed long before the seal (a split, a filing update) kept
-    the text: only the sealing connection zeroed what it freed."""
+    the text: only the sealing connection zeroed what it freed. An SQLite that keeps a moved
+    row's old copy on its page has a job for that, run here once its queue would."""
+    from tessellate.api import app as app_module
+
+    app_module._rewrite_old_pages()  # as every start does
+    queued = _hold_the_job(monkeypatch)
     ids = _sixty_notes(client)
     for entry_id in ids[::3]:
         sealed = client.post(f"/entries/{entry_id}/privacy", json={"private": True})
         assert sealed.status_code == 200
+    assert bool(queued) is backup_tidy.leaves_copies()
+    for work in queued[-1:]:
+        work()
     assert _numbered_leaks(_database_bytes(), range(0, 60, 3)) == []
+    assert not backup_tidy.scrub_owed(deps.get_db().engine)
 
 
-def _old_leftovers() -> None:
+def _hold_the_job(monkeypatch) -> list:
+    """The jobs a seal queues, kept for the test to run."""
+    queued = []
+    real = jobs.enqueue
+
+    def enqueue(kind, func, *args, **kwargs):
+        if kind != "clear-copies":
+            return real(kind, func, *args, **kwargs)
+        queued.append(lambda: func(*args))
+        return 0
+
+    monkeypatch.setattr(jobs, "enqueue", enqueue)
+    return queued
+
+
+def test_a_copy_left_on_a_page_is_cleared_after_the_seal(client, monkeypatch):
+    """SQLite before 3.55 leaves a row's old copy in the free room of a page it was moved off, and no `secure_delete`
+    clears it (CI, 2026-12-23: one of twenty sealed notes). Planted here, so any SQLite shows it."""
+    engine = deps.get_db().engine
+    backup_tidy.rewrite_old_pages(engine)
+    monkeypatch.setattr(backup_tidy, "SPLITS_CLEARED_FROM", (99,))
+    queued = _hold_the_job(monkeypatch)
+    _old_leftovers(mark=False)
+    first, second = (client.post("/entries", json={"content": f"Boiler note {n}"}).json()["id"] for n in range(2))
+    client.post(f"/entries/{first}/privacy", json={"private": True})
+    assert b"quokkatown" in _database_bytes() and backup_tidy.scrub_owed(engine)
+    assert len(queued) == 1
+    queued[0]()
+    assert b"quokkatown" not in _database_bytes()
+    assert not backup_tidy.scrub_owed(engine) and not backup_tidy.rewrite_due(engine)
+    kept = client.get(f"/entries/{second}").json()
+    assert kept["content"] == "Boiler note 1"
+    with deps.get_db().session() as fresh:
+        words = "SELECT search_rows.ref_id FROM search_index JOIN search_rows ON search_rows.rowid = search_index.rowid WHERE search_index MATCH 'boiler'"
+        assert fresh.execute(text(words)).scalars().all() == [second]
+
+
+def test_an_earlier_seals_job_cannot_clear_the_mark_of_the_next(client, monkeypatch):
+    """The mark is part of the seal: until that is saved nobody else sees it, and nobody can swap the file."""
+    engine = deps.get_db().engine
+    backup_tidy.rewrite_old_pages(engine)
+    monkeypatch.setattr(backup_tidy, "SPLITS_CLEARED_FROM", (99,))
+    _hold_the_job(monkeypatch)
+    first, second = (client.post("/entries", json={"content": f"Boiler note {n}"}).json()["id"] for n in range(2))
+    client.post(f"/entries/{first}/privacy", json={"private": True})
+    path, tried = deps.get_config().data_dir / "tessellate.db", []
+    real = private_files.owe_scrub
+
+    def meanwhile(session):
+        real(session)
+        with sqlite3.connect(path, timeout=0) as other, pytest.raises(sqlite3.OperationalError, match="locked"):
+            other.execute("BEGIN IMMEDIATE")
+        tried.append(True)
+
+    monkeypatch.setattr(private_files, "owe_scrub", meanwhile)
+    sealed = client.post(f"/entries/{second}/privacy", json={"private": True})
+    assert sealed.status_code == 200 and tried and backup_tidy.scrub_owed(engine)
+
+
+def test_a_seal_that_is_taken_back_owes_nothing(app_state):
+    engine = deps.get_db().engine
+    backup_tidy.rewrite_old_pages(engine)
+    with deps.get_db().session() as session:
+        backup_tidy.owe_scrub(session.connection())
+        session.rollback()
+    assert not backup_tidy.scrub_owed(engine)
+
+
+def test_the_queue_does_the_rewrite(client, monkeypatch):
+    """Nothing held here: the job goes through the real pool while the app is used."""
+    engine = deps.get_db().engine
+    backup_tidy.rewrite_old_pages(engine)
+    monkeypatch.setattr(backup_tidy, "SPLITS_CLEARED_FROM", (99,))
+    monkeypatch.setattr(backup_tidy, "PAUSE", 0.05)
+    _old_leftovers(mark=False)
+    made = client.post("/entries", json={"content": "Boiler note"}).json()["id"]
+    client.post(f"/entries/{made}/privacy", json={"private": True})
+    for _ in range(400):
+        if not backup_tidy.scrub_owed(engine) and not jobs.in_flight("clear-copies"):
+            break
+        threading.Event().wait(0.05)
+    assert not backup_tidy.scrub_owed(engine) and b"quokkatown" not in _database_bytes()
+
+
+def test_a_note_sealed_while_its_job_was_stopped_is_cleared_at_the_next_start(client, monkeypatch):
+    from tessellate.api import app as app_module
+
+    engine = deps.get_db().engine
+    backup_tidy.rewrite_old_pages(engine)
+    monkeypatch.setattr(backup_tidy, "SPLITS_CLEARED_FROM", (99,))
+    _hold_the_job(monkeypatch)
+    _old_leftovers(mark=False)
+    made = client.post("/entries", json={"content": "Boiler note"}).json()["id"]
+    client.post(f"/entries/{made}/privacy", json={"private": True})
+    assert b"quokkatown" in _database_bytes()
+    app_module._rewrite_old_pages()
+    assert b"quokkatown" not in _database_bytes() and not backup_tidy.scrub_owed(engine)
+
+
+def _old_leftovers(mark: bool = True) -> None:
     """What an earlier version left: text on pages it freed without zeroing."""
     with sqlite3.connect(deps.get_config().data_dir / "tessellate.db") as db:
         db.execute("PRAGMA secure_delete=OFF")
-        db.execute("PRAGMA application_id=0")
+        if mark:
+            db.execute("PRAGMA application_id=0")
         db.execute("CREATE TABLE scratch (words TEXT)")
         db.executemany("INSERT INTO scratch VALUES (?)", [(f"quokkatown {n} " * 200,) for n in range(40)])
         db.commit()
@@ -275,6 +385,7 @@ def test_a_full_disk_after_the_commit_does_not_fail_the_switch(client, session, 
     engine = deps.get_db().engine
     backup_tidy.rewrite_old_pages(engine)
     entry_id = _with_neighbours(client)
+    queued = _hold_the_job(monkeypatch)
 
     def full(connection):
         raise OperationalError("INSERT", {}, sqlite3.OperationalError("database or disk is full"))
@@ -286,6 +397,8 @@ def test_a_full_disk_after_the_commit_does_not_fail_the_switch(client, session, 
     assert backup_tidy.scrub_owed(engine), "nothing would do the scrub again"
     with deps.get_db().session() as fresh:
         manager_private.scrub_private_leftovers(fresh)
+    for work in queued:  # the rest of it, on an SQLite that leaves copies
+        work()
     assert not backup_tidy.scrub_owed(engine)
 
 

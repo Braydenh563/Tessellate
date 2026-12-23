@@ -236,9 +236,11 @@ def delete_range(connection, low: int, high: int) -> None:  # noqa: ANN001
 
 
 def insert(connection, rowid: int, *, title: str, body: str, tags: str, kind: str, ref_id: int, source: str,  # noqa: ANN001, PLR0913
-           space: str, flags: str, written: str, entry_text: str | None) -> None:
+           space: str, flags: str, written: str, entry_text: str | None, sealed: str = "") -> None:
     """Write one row. `entry_text` is the entry's own text when `body` begins with it
-    (an entry kind); the side table then keeps only what follows."""
+    (an entry kind); the side table then keeps only what follows.
+    With `sealed` (`index_core.sealed_sql`) nothing is written for a row the notebook holds as private."""
+    unless, asked = (f" WHERE NOT {sealed}", (int(ref_id),)) if sealed else ("", ())
     extra, from_entry = body, 0
     if entry_text is not None:
         if body == entry_text:
@@ -250,7 +252,7 @@ def insert(connection, rowid: int, *, title: str, body: str, tags: str, kind: st
     _run(
         connection,
         "INSERT INTO search_docs (rowid, title, tags, kind, ref_id, source, space, flags, written, extra, from_entry) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (rowid, title or "", tags or "", kind, int(ref_id), source, space or "default", flags or "", written or "", extra or "", from_entry),
+        f"SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?{unless}",
+        (rowid, title or "", tags or "", kind, int(ref_id), source, space or "default", flags or "", written or "", extra or "", from_entry, *asked),
     )
-    _run(connection, "INSERT INTO search_index (rowid, title, body, tags) VALUES (?, ?, ?, ?)", (rowid, title, body, tags))
+    _run(connection, f"INSERT INTO search_index (rowid, title, body, tags) SELECT ?, ?, ?, ?{unless}", (rowid, title, body, tags, *asked))  # noqa: S608

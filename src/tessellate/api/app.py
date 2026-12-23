@@ -739,6 +739,7 @@ def _rewrite_old_pages() -> None:
         with deps.get_db().session() as session:
             private_files.scrub_private_leftovers(session)
     if not backup_tidy.rewrite_due(engine):
+        backup_tidy.clear_copies(engine)
         return
     #: Once, before the rewrite marks the file: an earlier version kept a private note's tags in the capture defaults.
     with deps.get_db().session() as session:

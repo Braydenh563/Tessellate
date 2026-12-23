@@ -362,8 +362,10 @@ def scrub_private_leftovers(session: Session) -> None:
     (`database_manager`), so the freed pages are zeroed. Then it truncates the WAL, whose old frames still hold the plaintext pages.
     The checkpoint is best effort: a reader holding a snapshot can stop it
     from finishing, and the next one takes it the rest of the way.
+    Most SQLite versions still leave a row's old copy on a page it moved off: a job then rewrites the
+    file (`backup_tidy.clear_copies`), so the person who pressed Private does not wait for it.
     """
-    from tessellate.core import backup_tidy
+    from tessellate.core import backup_tidy, jobs
     from tessellate.core.backup import optimize_fts
 
     try:
@@ -383,6 +385,8 @@ def scrub_private_leftovers(session: Session) -> None:
         logging.getLogger("tessellate.entries").warning("could not checkpoint after making a note private", exc_info=True)
     finally:
         raw.close()
+    if backup_tidy.copies_owed(session.get_bind()):
+        jobs.enqueue("clear-copies", backup_tidy.clear_copies, session.get_bind(), dedupe_key="clear-copies")
 
 
 @event.listens_for(Session, "after_commit")

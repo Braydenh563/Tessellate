@@ -108,6 +108,8 @@ KIND_LANES: dict[str, str] = {
     #: An edited note's new vector (filing_background `_queue_embedding`).
     "embed-entry": "model",
     "maintenance": "cpu",
+    #: The file rewritten after a note is sealed (`core/backup_tidy.py`): disk work, behind nobody's.
+    "clear-copies": "batch",
     "bench": "model",
     #: Loading the search model on a pause in typing (`search_manager.warm`).
     #: Not `model`: that lane is one wide, and a first launch's load (a
@@ -169,7 +171,7 @@ PENDING_ROWS_PER_KIND = 10
 #: `pull` and `autonomous` (Brief 9) have their own rows too
 #: (`model_manager.pull_statuses`, `autonomous.is_running`).
 QUIET_KINDS = frozenset({
-    "ledger", "maintenance", "warm", "model-info", "model-poll", "reindex", "extras", "embed-switch", "reminder-notifier",
+    "ledger", "maintenance", "clear-copies", "warm", "model-info", "model-poll", "reindex", "extras", "embed-switch", "reminder-notifier",
     "pull", "autonomous",
 })
 
@@ -217,6 +219,7 @@ LABELS: dict[str, str] = {
     "tidy-link-reasons": "Naming link reasons",
     "redate": "Reading dates in notes",
     "names": "Finding a person's other names",
+    "clear-copies": "Clearing old copies of private text",
     "pull": "Downloading a model",
     "autonomous": "Autonomous pass",
     "import": "Importing a folder of notes",

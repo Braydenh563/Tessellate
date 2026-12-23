@@ -72,6 +72,7 @@ from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers
     _written,
     logger,
     register,
+    sealed_sql,
 )
 from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
 
@@ -170,6 +171,7 @@ def _insert(connection, source: Source, ref_id: int, row: Row) -> None:  # noqa:
         flags=row.flags,
         written=row.written,
         entry_text=row.entry_text,
+        sealed=sealed_sql(source.model),
     )
 
 

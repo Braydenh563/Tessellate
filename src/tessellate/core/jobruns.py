@@ -81,6 +81,7 @@ KINDS: dict[str, str] = {
     "embedding-fix": "Search model fix",
     "embed-switch": "Embedding model switch",
     "maintenance": "Housekeeping",
+    "clear-copies": "Clearing old copies of private text",
     #: Notes saved before written-out dates were read (`entry/redate.py`).
     "redate": "Reading dates in notes",
     "extra": "Package install",

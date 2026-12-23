@@ -25,6 +25,7 @@ HOUSEKEEPING = {
     "warm-filing": "Warmed up",
     "model-info": "Looked up a model",
     "maintenance": "Did its housekeeping",
+    "clear-copies": "Cleared old copies of private text",
     "redate": "Read the dates in notes",
     "resurface": "Picked notes to bring back",
 }

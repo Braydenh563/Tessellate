@@ -8,12 +8,13 @@ import logging
 import os
 import shutil
 import sqlite3
+import threading
 import time
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import backup, backup_records, filecheck
+from tessellate.core import backup, backup_records, filecheck, txguard
 from tessellate.core.backup_read import open_file
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
@@ -21,10 +22,22 @@ from tessellate.core.backup_read import open_file
 REWRITTEN = 0x54455332
 #: The same, with words sealed that nothing has scrubbed yet (`owe_scrub`).
 SCRUB_OWED = REWRITTEN + 1
+#: The first SQLite that zeroes the room a split leaves on a page. Before it the row that moved stays there, whatever
+#: `secure_delete` says, and is still there when its note is sealed (measured from 3.45.1 to 3.54.1: 20 of 60 files; none
+#: on 3.55.0). So on those a seal is followed by the rewrite below, and its mark stays until that is done.
+SPLITS_CLEARED_FROM = (3, 55, 0)
 RETRY_AFTER = 7 * 24 * 3600
 #: How often the rewrite starts over when somebody writes while it works, and the seconds between.
 TRIES = 4
 PAUSE = 5.0
+
+
+#: One rewrite at a time: a start's and a seal's would share the copy's name.
+_REWRITING = threading.Lock()
+
+
+def leaves_copies() -> bool:
+    return sqlite3.sqlite_version_info < SPLITS_CLEARED_FROM
 
 
 class _WrittenMeanwhile(Exception):
@@ -37,20 +50,35 @@ def _mark(connection) -> int:  # noqa: ANN001  # SQLAlchemy Connection
 
 def owe_scrub(connection) -> None:  # noqa: ANN001  # SQLAlchemy Connection
     """Words are being sealed in this transaction: marked in the file with them, so a kill or a full
-    disk before the scrub has the next start do it. A notebook still to be rewritten needs no mark."""
+    disk before the scrub has the next start do it. A notebook still to be rewritten needs no mark.
+    The writer is taken first: a pragma opens no transaction, so the mark was saved on its own, and the job for
+    an earlier seal could finish and clear it before this one's words were sealed."""
+    txguard.begin_write(connection)
     if _mark(connection) == REWRITTEN:
         connection.exec_driver_sql(f"PRAGMA application_id = {SCRUB_OWED}")
 
 
 def scrub_paid(connection) -> None:  # noqa: ANN001  # SQLAlchemy Connection
-    """In the transaction that merged the search tables, so nothing sealed since is forgotten."""
-    if _mark(connection) == SCRUB_OWED:
+    """In the transaction that merged the search tables, so nothing sealed since is forgotten.
+    An SQLite that leaves copies on its pages still owes the rewrite, which pays it."""
+    if _mark(connection) == SCRUB_OWED and not leaves_copies():
         connection.exec_driver_sql(f"PRAGMA application_id = {REWRITTEN}")
 
 
 def scrub_owed(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     with engine.connect() as connection:
         return _mark(connection) == SCRUB_OWED
+
+
+def copies_owed(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
+    """Whether words were sealed whose old copies this SQLite may have left on a page (`SPLITS_CLEARED_FROM`)."""
+    return leaves_copies() and scrub_owed(engine)
+
+
+def clear_copies(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
+    """The rewrite after a seal, run as a job; again for a note sealed while it worked."""
+    while copies_owed(engine) and rewrite_old_pages(engine):
+        pass
 
 
 def rewrite_due(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
@@ -61,7 +89,8 @@ def rewrite_due(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
 
 def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     """Rewrite a notebook from before every connection zeroed what it freed, once (SEC-03): its
-    free pages can still hold the text of notes made private since. True when it did the work.
+    free pages can still hold the text of notes made private since. And one with copies owed
+    (`copies_owed`), after a seal. True when it did the work.
 
     The slow part (a `VACUUM`, both search tables filled again, the check) is done on a copy beside
     the notebook, so nobody waits for it. Only putting the copy's pages back takes the write lock,
@@ -72,9 +101,15 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     is left for a later start, and after a failure it waits a week, so a full disk is not met at
     every launch.
     """
+    with _REWRITING:
+        return _rewrite(engine)
+
+
+def _rewrite(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     database = Path(engine.url.database)
+    old = rewrite_due(engine)
     failed = database.with_name("rewrite-failed")
-    if not rewrite_due(engine) or (failed.exists() and time.time() - failed.stat().st_mtime < RETRY_AFTER):
+    if not (old or copies_owed(engine)) or (failed.exists() and time.time() - failed.stat().st_mtime < RETRY_AFTER):
         return False
     log = logging.getLogger(__name__)
     needed = 2 * database.stat().st_size
@@ -86,7 +121,7 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
         for attempt in range(TRIES):
             time.sleep(PAUSE if attempt else 0)
             try:
-                _swap_in_a_clean_copy(database, fresh)
+                _swap_in_a_clean_copy(database, fresh, refill=old)
                 break
             except _WrittenMeanwhile:
                 log.info("the notebook was written to while old copies of text were cleared: starting over")
@@ -117,7 +152,7 @@ def _held(connection: sqlite3.Connection) -> dict[str, int]:
     return {name: connection.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0] for (name,) in names.fetchall()}  # noqa: S608  # the notebook's own names
 
 
-def _swap_in_a_clean_copy(database: Path, fresh: Path) -> None:
+def _swap_in_a_clean_copy(database: Path, fresh: Path, refill: bool = True) -> None:
     fresh.unlink(missing_ok=True)
     os.close(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
     with closing(_open(database)) as live, closing(_open(database)) as watch:
@@ -131,7 +166,8 @@ def _swap_in_a_clean_copy(database: Path, fresh: Path) -> None:
             copy.execute("PRAGMA temp_store=FILE")
             copy.execute("BEGIN")
             #: Both indexes emptied and refilled: what a delete left in them before `secure-delete`.
-            importlib.import_module("tessellate.search.index_store").repopulate(copy)
+            if refill:
+                importlib.import_module("tessellate.search.index_store").repopulate(copy)
             copy.execute(f"PRAGMA application_id = {REWRITTEN}")
             copy.execute("COMMIT")
             backup.optimize_fts(copy)

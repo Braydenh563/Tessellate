@@ -261,7 +261,7 @@ def test_search_rows_of_a_private_notes_files_are_removed_at_the_next_start(app_
     """SEC-A2: rows indexed before files of private notes were left out are cleared once."""
     from tessellate.core import crypto, vault
     from tessellate.core.database import Attachment, Entry
-    from tessellate.search import index
+    from tessellate.search import index, index_store
 
     vault.set_key(crypto.new_dek())  # a private note's file name is sealed: it is stored with the key held
     with deps.get_db().session() as session:
@@ -274,7 +274,11 @@ def test_search_rows_of_a_private_notes_files_are_removed_at_the_next_start(app_
         session.add_all([hidden, shown])
         session.commit()
         source = index.source_for("attachments")
-        index._write(session.connection(), source, hidden.id, index.Row(title="hid.txt", body="LEAKWORD"))
+        #: As an earlier version wrote it: the write path itself refuses a private note's file now.
+        index_store.insert(
+            session.connection(), index._rowid(source, hidden.id), title="hid.txt", body="LEAKWORD", tags="", kind="file",
+            ref_id=hidden.id, source=source.name, space="default", flags="", written="", entry_text=None,
+        )
         index._write(session.connection(), source, shown.id, index.Row(title="shown.txt", body="fine"))
         session.commit()
         assert index.reconcile_private_files(session) is True

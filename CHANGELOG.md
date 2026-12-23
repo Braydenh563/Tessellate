@@ -20,6 +20,9 @@ below). Versioning is `0.x` while the app stabilises.
   Library card's tick, icon and title no longer crowd each other. Hiding the status bar gives its height to the page.
 - Saving many notes at once on a slow computer no longer refuses one as "The notebook is busy": a save waits longer for its turn.
 - Importing a folder no longer skips a file, and search no longer misses a change, when another job saves at the same moment.
+- Making a note private leaves none of its words in the notebook's file on every version of SQLite: most keep an old copy of a
+  row they moved, so the file is rewritten in the background after a note is sealed.
+- A background job that had read a note before it was made private can no longer put its title back in the search index.
 - The companion no longer steps aside from a card's title that is not under it, so it stays put and moves when a control really is.
 - Screensaver: the plain battery savers are finished pictures: the clock in the light of its hour with the day's arc under
   it, the mark in a lit tessellation, a line in three slow colours, a real moon with earthshine and stars behind it, and

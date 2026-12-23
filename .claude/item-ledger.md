@@ -146,3 +146,4 @@ date | item | type | rung | rework | note
 2026-12-23 | CI reds of run 51389121922: ticks, glass rule, shape and flick sweeps | bugfix | opus | 0 | 
 2026-12-23 | Import and search index no longer lose a write to another job's save | fix | opus | 1 | 
 2026-12-23 | CI: speed budgets take the least of three runs and name what was billed | fix | opus | 0 | 
+2026-12-23 | Sealed notes' words left on SQLite pages; a stale copy put a sealed title back in search | bugfix | opus | 1 | 
