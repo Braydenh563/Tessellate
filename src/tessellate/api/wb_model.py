@@ -1097,6 +1097,13 @@ def _require_table_merges(data: WhiteboardObjectData) -> None:
         taken |= spots
 
 
+def _require_table(data: WhiteboardObjectData) -> None:
+    _require_table_cells(data.cells)
+    if data.col_widths is not None and len(data.col_widths) != len(data.cells[0]):
+        raise HTTPException(status_code=422, detail="A table needs one width for each of its columns.")
+    _require_table_merges(data)
+
+
 def _require_object_data(body: WhiteboardObjectBase) -> None:
     if body.kind == "image":
         if not body.data.url or not (MEDIA_URL_RE.match(body.data.url) or PDF_PAGE_URL_RE.match(body.data.url)):
@@ -1111,10 +1118,7 @@ def _require_object_data(body: WhiteboardObjectBase) -> None:
     elif body.kind == DIAGRAM_KIND and not (body.data.mermaid or "").strip():
         raise HTTPException(status_code=422, detail="A diagram needs its Mermaid source.")
     elif body.kind == TABLE_KIND:
-        _require_table_cells(body.data.cells)
-        if body.data.col_widths is not None and len(body.data.col_widths) != len(body.data.cells[0]):
-            raise HTTPException(status_code=422, detail="A table needs one width for each of its columns.")
-        _require_table_merges(body.data)
+        _require_table(body.data)
     elif body.kind in MAP_REFERENCE_KINDS and body.data.ref_id is None and body.data.ref_sid is None:
         # A reference node with nothing to reference is the map equivalent of
         # a card pointing at note 9999 (this module's own opening comment): it

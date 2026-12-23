@@ -16,6 +16,17 @@
 (() => {
   const THINGS = ["goal", "reminder", "bookmark", "recording", "contact"];
 
+  //: A goal, a reminder, a bookmark, a recording or a contact: its row as the pickers read it, and a goal's steps.
+  async function thingEntry(item) {
+    await ensureModule("libraryPick");
+    const source = LIBRARY_PICK_SOURCES.find((one) => one.kind === (item.kind === "bookmark" ? "link" : item.kind));
+    const rows = await (source.read ? source.read() : apiPagedList(source.path, 200, { silent: true })).catch(() => null);
+    const row = rows?.find((one) => one.id === item.id);
+    if (!row) return null;
+    const lines = [source.about ? source.about(row) : row.note || row.url, ...(row.items || []).map((step) => `${step.done ? "✓" : "○"} ${step.text}`)].filter(Boolean);
+    return lines.length ? { content: lines.join("\n"), category: thingKind(item.kind).one.replace(/^./, (c) => c.toUpperCase()) } : null;
+  }
+
   async function attachmentPeek(item, door, open, keyboard) {
     let entry = item.entry;
     if (["document", "diagram", "quiz", "deck"].includes(item.kind)) {
@@ -33,15 +44,7 @@
       const file = await apiJson(`/files/${item.id}/text`).catch(() => null);
       if (file?.text) entry = { content: file.text.slice(0, 1200), category: "File" };
     }
-    //: A goal, a reminder, a bookmark, a recording or a contact: its row as the pickers read it, and a goal's steps.
-    if (THINGS.includes(item.kind)) {
-      await ensureModule("libraryPick");
-      const source = LIBRARY_PICK_SOURCES.find((one) => one.kind === (item.kind === "bookmark" ? "link" : item.kind));
-      const rows = await (source.read ? source.read() : apiPagedList(source.path, 200, { silent: true })).catch(() => []);
-      const row = rows.find((one) => one.id === item.id);
-      const lines = row ? [source.about ? source.about(row) : row.note || row.url, ...(row.items || []).map((step) => `${step.done ? "✓" : "○"} ${step.text}`)] : [];
-      if (lines.some(Boolean)) entry = { content: lines.filter(Boolean).join("\n"), category: thingKind(item.kind).one.replace(/^./, (c) => c.toUpperCase()) };
-    }
+    if (THINGS.includes(item.kind)) entry = (await thingEntry(item)) || entry;
     const what = THINGS.includes(item.kind) ? thingKind(item.kind).one : { note: "note", document: "document", map: "mind map", file: "file" }[item.kind] || "item";
     closeCitationPeek();
     //: Its kind's tile, as a reply link's peek has (citation-peek.js `KIND_PEEK`).

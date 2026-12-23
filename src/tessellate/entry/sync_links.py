@@ -121,8 +121,12 @@ def _checked(answer: object) -> dict | None:
     body = {k: answer.get(k) for k in ("links", "gone", "replies", "kinds")}
     if not _whole(body) or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
-    #: One not in order in a list that came whole is left out and said (L-general-5502): a link taken off is named in
-    #: `gone`, so one missing here takes nothing away.
+    return _in_order(body)
+
+
+def _in_order(body: dict) -> dict:
+    """What is in order of a list that came whole; the rest is left out and counted (L-general-5502). A link taken off
+    is named in `gone`, so one missing here takes nothing away."""
     kept = {k: [x for x in body[k] if _line(x)] for k in ("links", "gone")}
     kept["kinds"] = [x for x in body["kinds"] if storable(x)]
     kept["replies"] = {k: v for k, v in body["replies"].items() if isinstance(v, str) and storable([k, v])}

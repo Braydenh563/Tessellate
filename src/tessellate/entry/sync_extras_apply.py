@@ -301,16 +301,20 @@ class Apply:
         else:
             self._settle(doc, private, at)
             self._keep_mine(doc, words, item["sid"])
-            if item["sid"] not in self.force:
-                both = self._with_comments(words, sync_extras.document_state(self.session, doc, self.names))
-                if both is not words:
-                    words, item = both, {**item, "updated_at": _a_moment_on(_when(item["updated_at"])).isoformat()}
+            words, item = self._both_said(doc, words, item)
         self._write_document(doc, item, words)
         if created:
             sync_state.save_arrived(self.data_dir, "document", item["sid"], doc.id, sync_extras.mark(doc))
             self._log_switch("document", doc, at)
         manager.log_action(self.session, "created" if created else "edited", "document", doc.id, "from the other computer")
         return "applied"
+
+    def _both_said(self, doc: Document, words: dict, item: dict) -> tuple[dict, dict]:
+        """Their words with this notebook's comments added, saved a moment later when that changed them."""
+        if item["sid"] in self.force:
+            return words, item
+        both = self._with_comments(words, sync_extras.document_state(self.session, doc, self.names))
+        return (words, item) if both is words else (both, {**item, "updated_at": _a_moment_on(_when(item["updated_at"])).isoformat()})
 
     def _log_switch(self, kind: str, row: Any, at: str) -> None:
         """When a new copy was made private or readable, for the next comparison and the computers this one syncs with."""

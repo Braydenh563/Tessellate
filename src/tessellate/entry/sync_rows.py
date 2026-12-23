@@ -349,6 +349,21 @@ def _named(line: object) -> bool:
             and isinstance(line.get("had"), list) and all(isinstance(v, str) for v in line["had"]) and isinstance(line.get("hash", ""), str))
 
 
+def _in_order(row: object) -> bool:
+    return _named(row) and when(row.get("at")) and when(row.get("created_at")) and storable(row)
+
+
+def _sid_of(line: object) -> str | None:
+    """The row a line that is not in order names, None when it names none."""
+    sid = line.get("sid") if isinstance(line, dict) else None
+    return sid if isinstance(sid, str) else None
+
+
+def _placed(on: dict) -> dict[str, list[str]]:
+    """What each row is put on, of the entries that are in order."""
+    return {sid: v for sid, v in on.items() if isinstance(v, list) and all(isinstance(x, str) for x in v) and storable([sid, v])}
+
+
 def _checked(answer: object) -> _Told | None:
     """The other computer's rows and the ones it deleted or shut away; None from an older version, which sends none."""
     if answer is None:
@@ -360,13 +375,11 @@ def _checked(answer: object) -> _Told | None:
         raise SegmentError(DAMAGED)
     purged, home, on = _more(answer)
     gone = [*gone, *purged]
-    good = [[x for x in rows if _named(x) and when(x.get("at")) and when(x.get("created_at")) and storable(x)],
-            [x for x in gone if _named(x)], [x for x in home if _named(x)]]
-    placed = {sid: v for sid, v in on.items() if isinstance(v, list) and all(isinstance(x, str) for x in v) and storable([sid, v])}
+    good = [list(filter(_in_order, rows)), list(filter(_named, gone)), list(filter(_named, home))]
+    placed = _placed(on)
     kept = {id(x) for told in good for x in told}
     bad = [x for x in [*rows, *gone, *home] if id(x) not in kept]
-    unknown = {x["sid"] if isinstance(x, dict) and isinstance(x.get("sid"), str) else None for x in bad}
-    return _Told(*good, placed, len(bad) + len(on) - len(placed), unknown | (set(on) - set(placed)))
+    return _Told(*good, placed, len(bad) + len(on) - len(placed), {_sid_of(x) for x in bad} | (set(on) - set(placed)))
 
 
 #: What a row this app cannot keep raises on its way in.

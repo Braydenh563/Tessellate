@@ -63,6 +63,22 @@ def _find_space(session: Session, wanted: str) -> Space:
     return found
 
 
+def _categories_back(session: Session, rows: list) -> int:
+    """Each note back in the category it came from; how many moved."""
+    groups: dict[tuple[str, bool], list[int]] = {}
+    for row in rows:
+        groups.setdefault((str(row.get("category") or manager.UNCATEGORISED), bool(row.get("user_filed"))), []).append(int(row["id"]))
+    return sum(len(moving.to_category(session, _live_notes(session, note_ids), name, filed)) for (name, filed), note_ids in groups.items())
+
+
+def _spaces_back(session: Session, spaces: dict) -> int:
+    """Each note back in the space it came from; how many moved."""
+    by_space: dict[str, list[int]] = {}
+    for note_id, space_id in spaces.items():
+        by_space.setdefault(str(space_id), []).append(int(note_id))
+    return sum(moving.to_space(session, space_id, note_ids)["moved"] for space_id, note_ids in by_space.items())
+
+
 def _put_back(session: Session, args: dict) -> dict | None:
     """An undo's own call: the arguments the move returned, applied in reverse."""
     if isinstance(library := args.get("restore_library"), dict):
@@ -73,24 +89,11 @@ def _put_back(session: Session, args: dict) -> dict | None:
     if isinstance(queries := args.get("restore_queries"), dict):
         back = sum(len(rows) for rows in saved_words.put_back(session, queries).values())
         return {"restored": back, "label": f"ph:arrow-u-up-left Put {back} saved search{'' if back == 1 else 'es'} or document{'' if back == 1 else 's'} back"}
-    categories = args.get("restore_categories")
-    spaces = args.get("restore_spaces")
+    categories, spaces = args.get("restore_categories"), args.get("restore_spaces")
     if not categories and not spaces:
         return None
-    count = 0
-    if isinstance(categories, list):
-        groups: dict[tuple[str, bool], list[int]] = {}
-        for row in categories:
-            groups.setdefault((str(row.get("category") or manager.UNCATEGORISED), bool(row.get("user_filed"))), []).append(int(row["id"]))
-        for (name, filed), note_ids in groups.items():
-            entries = _live_notes(session, note_ids)
-            count += len(moving.to_category(session, entries, name, filed))
-    if isinstance(spaces, dict):
-        by_space: dict[str, list[int]] = {}
-        for note_id, space_id in spaces.items():
-            by_space.setdefault(str(space_id), []).append(int(note_id))
-        for space_id, note_ids in by_space.items():
-            count += moving.to_space(session, space_id, note_ids)["moved"]
+    count = _categories_back(session, categories) if isinstance(categories, list) else 0
+    count += _spaces_back(session, spaces) if isinstance(spaces, dict) else 0
     return {"restored": count, "label": f"ph:arrow-u-up-left Put {numbered(count, 'note')} back"}
 
 
