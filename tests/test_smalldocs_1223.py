@@ -108,3 +108,11 @@ def test_the_open_page_keeps_a_floor_at_very_large_text():
     css = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
     assert "min-height: min(9rem, 35vh);" in css.split("\n#doc-panes {")[1].split("\n}")[0]
     assert "overflow-y: auto;" in css.split("\n.doc-main {")[1].split("\n}")[0]
+
+
+@pytest.mark.parametrize("ident, word", [("wb-copy-style", "Copy"), ("wb-paste-style", "Paste"), ("wb-reset-style", "Reset")])
+def test_the_style_buttons_in_the_selections_menu_say_what_they_do(ident, word):
+    """L-ui-modernisation-3162 (first half): copy and paste style were icons with no words."""
+    html = (ROOT / "frontend/surfaces/library.html").read_text(encoding="utf-8")
+    button = html.split(f'id="{ident}"')[1].split("</button>")[0]
+    assert "icon-only" not in button and button.endswith(f"</i> {word}")
