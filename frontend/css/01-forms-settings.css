@@ -6837,6 +6837,43 @@ select {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
-.dash-list li:has(> .dash-check) { display: flex; align-items: center; gap: var(--space-2); }
-.dash-list li > .dash-check { flex: none; }
-.dash-check + .dash-list-text { flex: 1; min-width: 0; }
+/* **A reminder's row: the tick beside its words.** The row was a plain list item,
+   so the tick stood on a line of its own over the title: 86px a row, half of
+   it an empty box (measured 44x44 at 390). Its target stays whole and draws a
+   1.25rem box in it, as the Reminders list's does (reminders-lazy.css). */
+.dash-list li:has(> .dash-check) {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2) 0 0;
+}
+.dash-list li > input.dash-check:is(:not(:checked), :checked) {
+  appearance: none;
+  position: relative;
+  flex: none;
+  /* The box under the heading's icon. */
+  margin: 0 0 0 calc(-1 * var(--space-1));
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.dash-list li > .dash-check::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - 1.25rem) / 2);
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius) * 0.4);
+  background: var(--modal-bg-opaque);
+}
+.dash-list li > .dash-check:is(:hover, :focus-visible)::before {
+  border-color: var(--accent);
+}
+.dash-list li > .dash-check:checked::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.dash-list li > .dash-check + .dash-list-text {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: var(--target-min);
+}

@@ -173,3 +173,53 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+/* On a phone the panel is a sheet: the foot of the window upright, its end on
+   its side, clear of the home indicator, the notch and the keyboard. Hung from
+   its button at 390x844 it ran from 115 to 620, over the text the emoji was
+   for. The height is set for the reason the first rule gives. */
+.icon-picker.icon-picker-foot {
+  inset: auto 0 var(--keyboard-inset);
+  width: auto;
+  height: min(62dvh, calc(100dvh - var(--keyboard-inset) - var(--space-9)));
+  max-height: none;
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px));
+  border-width: 1px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+:root[data-phone-side] .icon-picker.icon-picker-foot {
+  inset: 0 0 0 auto;
+  width: calc(24rem + env(safe-area-inset-right, 0px));
+  height: auto;
+  padding-top: max(var(--space-3), env(safe-area-inset-top, 0px));
+  padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px), var(--keyboard-inset));
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+.icon-picker-foot::before,
+.icon-picker-foot::after {
+  display: none;
+}
+.icon-picker-foot:focus {
+  outline: none;
+}
+.icon-picker-foot .icon-picker-grid {
+  grid-template-columns: repeat(auto-fill, minmax(var(--target-min), 1fr));
+}
+.icon-picker-foot .icon-picker-tile:not(.icon-picker-tile-wide) {
+  font-size: var(--text-h2);
+}
+.icon-picker-foot .icon-picker-tones {
+  justify-content: space-between;
+}
+.icon-picker-foot .icon-picker-tone {
+  width: var(--target-min);
+  height: var(--target-min);
+}
+/* The line is about keys and the tile walked to; a finger has neither. */
+@media (pointer: coarse) {
+  .icon-picker .icon-picker-hint {
+    display: none;
+  }
+}

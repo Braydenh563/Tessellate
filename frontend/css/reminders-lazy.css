@@ -370,6 +370,22 @@ li.priority-low .reminder-text {
   font-size: inherit;
   font-weight: 400;
 }
+/* A long name is cut in its own words: cut by the chip, the chip's 44px of
+   press (`.chip-interactive::after`) was cut to its 14px of text with it. */
+#reminder-groups .reminder-facts > .chip-interactive {
+  overflow: visible;
+}
+/* The press reaches up over the date, not down: the next reminder's row lies over what hangs below this one. */
+#reminder-groups .reminder-facts > .chip-interactive::after {
+  top: calc(100% + var(--space-2) - max(100%, var(--target-min)));
+  bottom: calc(-1 * var(--space-2));
+  height: auto;
+}
+#reminder-groups .reminder-facts > .chip > .ph-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 #reminder-groups .reminder-facts > .chip-interactive:is(:hover, :focus-visible) {
   color: var(--ink);
   text-decoration: underline;

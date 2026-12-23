@@ -284,7 +284,7 @@
     panel.classList.remove("hidden");
     $("attach-note").setAttribute("aria-expanded", "true");
     renderNotePickerList();
-    if (window.matchMedia(PHONE_TABS).matches) {
+    if (window.matchMedia(PHONE_STATUS).matches) {
       const home = { parent: panel.parentElement, next: panel.nextSibling };
       //: The sheet's own head already carries a title and a Close; this
       //: panel's `.dialog-head` (built for the floating popover) would only
