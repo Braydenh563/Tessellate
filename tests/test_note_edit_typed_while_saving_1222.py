@@ -55,7 +55,7 @@ def _node(script: str):
     close = source.index("  async function closeNoteForm() {")
     helpers += "\n" + source[close : source.index("\n  }\n", close) + 5]
     listed = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
-    may = listed.index("async function noteFormMayClose() {")
+    may = listed.index("async function noteFormMayClose(")
     helpers += "\n" + listed[may : listed.index("\n}\n", may) + 3].replace("window.renderEditForm", "renderEditForm")
     for name in ("once", "saved", "pickCategory"):
         head = source.find(f"  renderEditForm.{name} = ")

@@ -150,6 +150,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Clearing old copies of text from an older notebook no longer makes saves wait: the work is done on a copy, and only putting it back holds the file (0.33 s for 188 MB, was 3.0 s).
 - Privacy: a private note's old words are cleared at the next start when the app was stopped, or the disk was full, before that was done; a full disk no longer fails the switch.
 - Guide: says that older reminders on private notes are sealed at the first unlock after an update.
+- - A reminder that repeats can end: "until 1 March", "for 4 weeks", "5 times".
+- - Attach from Library offers every file, not only the first page.
+- - Setting a property on a Library selection keeps what you typed when the save is refused.
+- - A figure logged for a goal now says it is counted as a counter of its own.
+- - "Tonight at 1" and "at 1 at night" are one in the morning, not 13:00.
+- - A reminder keeps "standup", "signup", "catchup" and the like as one word.
+- - A timeline row no longer counts links to notes in the bin.
+- - Find anything finds a number typed with or without its thousands comma.
+- - Opening another note over unsaved changes now offers Save and open beside Discard.
+- Forgotten notes are one daily card: Rediscover rows now have Keep (rests the note a month), Link and Not again, and the Notes connections column no longer lists them. A note opened this month is not offered.
+- Sidebars widen with larger text: at 200% text the Notes sidebar is 346px at 1440, was 260px with category names cut.
+- Summaries with no model: each line of what a week or month held links the note it came from.
+- Reminders: ticking one that names a task on a note ticks the card on the open page at once (in-app Done, Undo or the notification's Done).
+- Chat: Done on a repeating reminder moves it to its next time, as the app's Done does, and Undo moves it back; it ended the reminder.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

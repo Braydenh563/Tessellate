@@ -1381,7 +1381,7 @@ def _step_undo(name: str, args: dict, result: dict):  # noqa: ANN202
         step_undo = {"tool": "delete_reminder", "arguments": {"reminder_id": result["id"]}}
     if name == "add_event" and result.get("id") is not None:
         step_undo = {"tool": "delete_reminder", "arguments": {"reminder_id": result["id"]}}
-    if name == "complete_reminder":
+    if name == "complete_reminder" and not step_undo:  # a repeating one brings its own
         step_undo = task_acts.undo_step(name, args)
     if name == "save_user_preference" and (result.get("proposal") or {}).get("id") is not None:
         step_undo = {"tool": "drop_preference", "arguments": {"id": result["proposal"]["id"]}}

@@ -177,6 +177,7 @@ EXEMPT = {
     "bookmarksCache": "reset in the library row",
     "libraryItems": "reset in the library row",
     "libraryMediaSelection": "reset in the library row",
+    "lockPrompt": "the open password prompt's own handlers, nothing from a space; matched only because its declaration sits near apiJson",
     "librarySelection": "reset in the library row",
 }
 

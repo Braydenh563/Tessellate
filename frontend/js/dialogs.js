@@ -34,6 +34,7 @@ function confirmDialog(message, options = {}) {
     cancelLabel = "Cancel",
     danger = true,
     checkbox = null,
+    alt = "",
   } = options;
   const show = () => new Promise((resolve) => {
     const overlay = document.createElement("div");
@@ -91,7 +92,8 @@ function confirmDialog(message, options = {}) {
     const cancel = smallButton(cancelLabel, cancelLabel, () => close(false));
     const go = smallButton(confirmLabel, confirmLabel, () => close(true), false);
     if (danger) go.classList.add("danger");
-    row.append(cancel, go);
+    //: `alt`: one plain choice between the two ("Save and open"); it answers "alt".
+    row.append(cancel, ...(alt ? [smallButton(alt, alt, () => close("alt"))] : []), go);
     //: `insertBefore`, because the checkbox above was appended to the card already and the buttons belong under it.
     card.insertBefore(text, card.firstChild);
     card.appendChild(row);

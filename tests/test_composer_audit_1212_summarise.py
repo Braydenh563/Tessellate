@@ -26,9 +26,10 @@ def book(client, session, monkeypatch):
 def test_the_week_says_what_happened_before_its_counts(book):
     said = _chat(book, "summarise my week")["text"]
     assert said.startswith(
-        "This week: Dana asked for a plan by 20 December and you decided to hire a contractor for testing (1:1 with Dana); "
-        "you slept 5 hours and felt awful all day; launch moves to 15 January and export moves to January (Project sync); "
-        "Raj is blocked on the API keys and Dana wants the Q4 report draft by Wednesday (Standup notes)."
+        "This week: Dana asked for a plan by 20 December and you decided to hire a contractor for testing ([1:1 with Dana](#/notes/32)); "
+        "you slept 5 hours and felt awful all day ([“Slept 5 hours, felt awful all…”](#/notes/12)); "
+        "launch moves to 15 January and export moves to January ([Project sync](#/notes/17)); "
+        "Raj is blocked on the API keys and Dana wants the Q4 report draft by Wednesday ([Standup notes](#/notes/8))."
     ), said
     assert said.index("This week:") < said.index("You wrote four notes this week")
 

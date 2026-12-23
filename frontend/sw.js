@@ -218,7 +218,8 @@ async function actOnReminder(data, action) {
     body: JSON.stringify({ token: data.token || "", action, tz_offset_minutes: Number(data.tz) || 0 }),
   });
   if (!response.ok) throw new Error(`reminder ${action}: ${response.status}`);
-  for (const page of await appWindows()) page.postMessage({ type: "reminders-changed" });
+  const { entry_id } = await response.json().catch(() => ({}));
+  for (const page of await appWindows()) page.postMessage({ type: "reminders-changed", entry_id });
 }
 
 //: The reminder the notification is about, in its list (its own address when the app is shut).

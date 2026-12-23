@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
 from tessellate.api import bounds, paging, reminder_events, typed_line
-from tessellate.api.reminder_calendar import ICS_RRULE, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
+from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -340,7 +340,7 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
     elif reminder.recurring.startswith("FREQ="):
-        google["recur"] = f"RRULE:{reminder.recurring}"
+        google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",
@@ -763,8 +763,9 @@ def act_from_notification(
     session.commit()
     adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     if reminder.done:
-        _tick_its_task(session, reminder)  # as Done in the app does; the answer below carries none of the note
-    return {"ok": True, "action": body.action}
+        _tick_its_task(session, reminder)  # as Done in the app does
+    #: The note's id and none of its words: an open page draws that card again.
+    return {"ok": True, "action": body.action, **({"entry_id": reminder.entry_id} if reminder.entry_id else {})}
 
 
 @router.delete("/{reminder_id}")

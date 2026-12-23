@@ -362,7 +362,7 @@
       smallButton(
         "Save changes",
         "Save your corrections",
-        renderEditForm.once(async (known) => {
+        (renderEditForm.save = renderEditForm.once(async (known) => {
           commitTag();
           const category = await resolveCategoryChoice(categorySelect);
           if (category === undefined) return; // user cancelled the prompt
@@ -427,7 +427,7 @@
           offerWikiRename(entry.id, answer);
           await refreshEntries([entry.id]);
           if (mine && !more) focusNoteRow(entry.id); // the Save button went with the form (audit 1031 N11)
-        }),
+        })),
         false
       )
     );

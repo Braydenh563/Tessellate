@@ -315,9 +315,9 @@
       await apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
       loadReminders();
     };
-    pushUndo("Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: false }));
+    pushUndo(rolled.done ? "Completed a reminder" : "Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: rolled.done }));
     loadReminders();
-    toast(voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
+    toast(rolled.done ? "Reminder done." : voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
     if (reminder.entry_id) loadReminders.act("outcome", reminder);
   };
 

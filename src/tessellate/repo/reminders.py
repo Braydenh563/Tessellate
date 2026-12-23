@@ -324,6 +324,10 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
             due = recognise_reminders.next_occurrence(reminder.recurring, due, anchor)
             if due > now:
                 break
+        if recognise_reminders.past_end(reminder.recurring, due.date()):
+            reminder.done = True  # that was its last time
+            log_action(session, "edited", "reminder", reminder.id, "done")
+            return
         reminder.repeat_day = anchor if anchor > 28 else None
         move(reminder, event_times.stored(due, zone), zone)
         reminder.done = False

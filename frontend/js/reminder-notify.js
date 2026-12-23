@@ -36,6 +36,7 @@
     navigator.serviceWorker.addEventListener("message", (event) => {
       const kind = event.data && event.data.type;
       if (kind === "reminders-changed") loadReminders().catch(() => {});
+      if (event.data?.entry_id) refreshEntries([event.data.entry_id]);
       if (kind === "reminders-open") Number.isInteger(event.data.id) ? openThing("reminder", event.data.id) : switchTab("reminders");
     });
   }
