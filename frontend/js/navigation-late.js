@@ -16,7 +16,9 @@ function liftScrollTop() {
 }
 
 function restScrollTop(button) {
-  if (!button.matches(".visible:not(:hover, :focus)") || button.closest(".doc-statusbar")) return (button.style.translate = "");
+  //: In a document's foot line it covers nothing, so it has nowhere to rise from.
+  if (button.parentElement?.id === "doc-statusbar") return (button.style.translate = "");
+  if (!button.matches(".visible:not(:hover, :focus)")) return;
   const at = [4, 22, 40];
   //: It lets the pointer through while it looks: `elementsFromPoint` read all twelve layers under it (40 ms at 4x, now 20).
   button.style.pointerEvents = "none";

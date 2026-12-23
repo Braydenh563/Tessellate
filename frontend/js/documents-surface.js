@@ -846,6 +846,7 @@
     //: and everything below carries on against the textarea.
     //: The document is fetched while the bundle loads, not after it (L-documents-47, L-world-class-40).
     await ensureDocEditor();
+    //: One that is binned and reached by Back is stepped over without a toast (`goToTabHistory`).
     const doc = await (early || get());
     if (seq !== docOpenSeq) return;
     //: Typed while the page was on its way (a slow server): saved first, then read again.
@@ -853,7 +854,6 @@
     //: A fetch that failed says so (audit 1028 D35): the editor stays on the
     //: document it had, and the list goes back to marking that one.
     if (!doc || doc === "gone") {
-      //: Binned since, and reached by Back: no toast, the walk steps over it (`goToTabHistory`).
       if (doc === "gone" && tabHistory.navigating) openHistoryEntry.gone = true;
       else docOpenFailed(doc, id);
       renderDocList();

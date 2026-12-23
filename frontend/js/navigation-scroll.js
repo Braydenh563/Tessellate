@@ -160,7 +160,7 @@ function positionScrollTopForNested(button, tab) {
   // Notes' "Your notes" and "Ask" sub-tabs): and every tab shares the same
   // scroll container shape (`scrollTopTargetEl()`), so the fix has to be
   // general rather than three more special cases in `NESTED_SCROLL_TABS`.
-  const panel = tab === "chat" || button.closest(".doc-statusbar") ? null : scrollTopTargetEl();
+  const panel = tab === "chat" || button.parentElement?.id === "doc-statusbar" ? null : scrollTopTargetEl();
   const rect = panel?.getBoundingClientRect();
   if (!rect) {
     button.style.right = button.style.bottom = "";

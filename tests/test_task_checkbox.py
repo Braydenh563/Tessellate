@@ -36,4 +36,4 @@ def test_the_list_tick_rule_steps_aside_for_the_editors_box():
 def test_a_task_line_hides_its_bullet_while_the_caret_is_elsewhere():
     block = DOCS_JS.split('if (name === "ListItem") {')[1].split('if (name === "Blockquote")')[0]
     assert "taskLead" in block
-    assert "hidden.range(from, line.from + taskLead[0].length)" in block
+    assert "hidden.range(from, line.from + quoted.length + taskLead[0].length)" in block

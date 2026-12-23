@@ -174,14 +174,6 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
       if (element.childNodes.length) element.append("\n");
       const item = document.createElement("span");
       item.className = "entry-task";
-      //: Its depth among the list lines above it: each shallower one on the way up is a level (L-documents-3289).
-      let at = line.search(/\S/);
-      let depth = 0;
-      for (let k = i - 1; at > 0 && /^\s*([-*+]|\d+[.)])\s/.test(lines[k] || ""); k--) {
-        const above = lines[k].search(/\S/);
-        if (above < at) (at = above), depth++;
-      }
-      if (depth) item.style.marginInlineStart = `${Math.min(depth, 4) * 1.5}em`;
       const box = document.createElement("input");
       box.type = "checkbox";
       box.disabled = true;
@@ -199,6 +191,14 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
       item.title = "Open the note to tick this off";
       item.append(/^\s*(\d+[.)] )?/.exec(line)[1] || "", box);
       renderNoteInline(item, task[2], terms);
+      //: Its depth among the list lines above it: each shallower one on the way up is a level (L-documents-3289).
+      let at = line.search(/\S/);
+      let depth = 0;
+      for (let k = i - 1; at > 0 && /^\s*([-*+]|\d+[.)])\s/.test(lines[k] || ""); k--) {
+        const above = lines[k].search(/\S/);
+        if (above < at) (at = above), depth++;
+      }
+      if (depth) item.style.marginInlineStart = `${Math.min(depth, 4) * 1.5}em`;
       notePiece(element, item, i, i + 1);
       buffer.push("");
       i++;
