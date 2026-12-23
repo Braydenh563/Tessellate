@@ -237,6 +237,43 @@
 
   // DOC-BLOCKS-END
 
+  //: One `:::` line of a block being written in, as a heading; the first carries the block's menu.
+  function docColumnsEdge(WidgetType) {
+    return class extends WidgetType {
+      constructor(number) {
+        super();
+        this.number = number;
+      }
+      eq(other) {
+        return other.number === this.number;
+      }
+      ignoreEvent(event) {
+        return event.target instanceof Element && Boolean(event.target.closest("button"));
+      }
+      toDOM(view) {
+        const edge = document.createElement("span");
+        edge.className = "doc-cols-edge";
+        const words = document.createElement("span");
+        words.textContent = this.number ? `Column ${this.number}` : "End of columns";
+        edge.append(words);
+        if (this.number === 1) {
+          const more = smallButton("ph:columns", "Change these columns", () => {
+            const at = more.getBoundingClientRect();
+            docColumnsMenu(docStr(view.state.doc), view.posAtDOM(edge), (changes) => {
+              //: The caret in the first column, where its line is not one of the markup lines.
+              const into = changes.insert.startsWith(":::") ? changes.insert.indexOf("\n") + 1 : 0;
+              view.dispatch({ changes, selection: { anchor: changes.from + into } });
+              view.focus();
+            }, at.left, at.bottom + 4);
+          });
+          more.classList.add("quiet", "icon-only");
+          edge.append(more);
+        }
+        return edge;
+      }
+    };
+  }
+
   // -----------------------------------------------------------------------------
   // Columns in Live: a block widget from a StateField
   // -----------------------------------------------------------------------------
@@ -258,7 +295,6 @@
   // it (`docColumnsArrowKeymap`), because a block you can only reach with a
   // mouse is a block a keyboard user cannot edit.
   let docColumnsFieldCache = null;
-
   function docColumnsField(CM) {
     if (docColumnsFieldCache) return docColumnsFieldCache;
     const { StateField } = CM.state;
@@ -312,39 +348,7 @@
     //: **While you write in the block its `:::` lines are its headings** ("Column 1", with the menu that changes the block, and a
     //: plain end), so what is on screen is columns being filled and never markup (the owner, 2026-12-23). The caret on such a
     //: line shows the line itself, as every mark in Live does.
-    class DocColumnsEdge extends WidgetType {
-      constructor(number) {
-        super();
-        this.number = number;
-      }
-      eq(other) {
-        return other.number === this.number;
-      }
-      ignoreEvent(event) {
-        return event.target instanceof Element && Boolean(event.target.closest("button"));
-      }
-      toDOM(view) {
-        const edge = document.createElement("span");
-        edge.className = "doc-cols-edge";
-        const words = document.createElement("span");
-        words.textContent = this.number ? `Column ${this.number}` : "End of columns";
-        edge.append(words);
-        if (this.number === 1) {
-          const more = smallButton("ph:dots-three", "Change these columns", () => {
-            const at = more.getBoundingClientRect();
-            docColumnsMenu(docStr(view.state.doc), view.posAtDOM(edge), (changes) => {
-              //: The caret in the first column, where its line is not one of the markup lines.
-              const into = changes.insert.startsWith(":::") ? changes.insert.indexOf("\n") + 1 : 0;
-              view.dispatch({ changes, selection: { anchor: changes.from + into } });
-              view.focus();
-            }, at.left, at.bottom + 4);
-          });
-          more.classList.add("quiet", "icon-only");
-          edge.append(more);
-        }
-        return edge;
-      }
-    }
+    const DocColumnsEdge = docColumnsEdge(WidgetType);
 
     const edges = (state, block, ranges) => {
       const sel = state.selection.main;
