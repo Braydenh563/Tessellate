@@ -15,6 +15,7 @@ from tessellate.entry import bin as other_bin
 from tessellate.entry import folder_files
 from tessellate.entry import kept_bin
 from tessellate.repo import goal_notes
+from tests._clock import SUITE_NOW, pin_clock
 
 MADE = {
     "bookmark": ("/bookmarks", {"url": "https://example.org/seeds", "title": "Zinnia seeds", "note": "Order in March"}),
@@ -151,7 +152,8 @@ def test_only_one_in_the_bin_is_deleted_for_good_and_what_hung_on_it_goes(client
     assert _ok(client.get(f"/entries/{note}"))["id"] == note
 
 
-def test_emptying_the_bin_and_its_thirty_days_take_all_three(client, session):
+def test_emptying_the_bin_and_its_thirty_days_take_all_three(client, session, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     rows = {kind: _make(client, kind) for kind in MADE}
     for kind, row in rows.items():
         _ok(client.delete(f"{MADE[kind][0]}/{row}"))
