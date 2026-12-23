@@ -1479,9 +1479,10 @@ def test_type_keeps_three_weights_and_four_line_heights() -> None:
 
     css = "\n".join(_no_comments(p.read_text(encoding="utf-8")) for p in CSS_DIR.glob("*.css"))
     leading = [v for v in re.findall(r"line-height:\s*(1\.\d+)\s*;", css) if v not in ("1.3", "1.4", "1.5")]
-    bold = re.findall(r"font-weight:\s*700\s*;", css)
+    # A face's file names its own weight in its `@font-face`; that is no rule for a title.
+    bold = re.findall(r"font-weight:\s*700\s*;", re.sub(r"@font-face\s*\{[^}]*\}", "", css))
     assert len(leading) <= 47, f"{len(leading)} line heights off the scale: use 1.3, 1.4 or 1.5"
-    assert len(bold) <= 13, f"{len(bold)} bold rules: a title is 600"
+    assert len(bold) <= 11, f"{len(bold)} bold rules: a title is 600"
 
 
 def test_a_neutral_tint_is_a_share_of_the_looks_own_ink() -> None:

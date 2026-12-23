@@ -85,6 +85,13 @@
   const MAP_PREVIEW_TEXT_WIDTHS = new Map();
   const MAP_PREVIEW_MEASURE_SIZE = 100;
   let mapPreviewMeasureCtx = null;
+  //: Widths belong to the face they were measured in (settings.js `applyAppearance.faced`).
+  document.addEventListener("appearance-changed", ({ detail }) => {
+    if (detail !== "face") return;
+    MAP_PREVIEW_TEXT_WIDTHS.clear();
+    mapPreviewMeasureCtx = null;
+    document.querySelector(".map-preview-measure")?.remove();
+  });
 
   function mapPreviewMeasurer() {
     if (mapPreviewMeasureCtx !== null) return mapPreviewMeasureCtx;

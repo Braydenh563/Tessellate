@@ -1186,13 +1186,13 @@ body {
    keeps the app's face and code each rule's own `--mono` fallback; Courier
    New is written to `--mono` by applyAppearance (settings.js), which every
    code rule already reads, so no token is added (test_style_scale's budget). */
-:root[data-note-font="serif"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+:root[data-note-font="serif"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
 }
-:root[data-note-font="readable"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+:root[data-note-font="readable"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
   font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-:root[data-note-font="mono"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+:root[data-note-font="mono"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
 }
 /* Appearance → Font. Default (system) leaves --ui-font unset → the fallback. */

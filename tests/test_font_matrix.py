@@ -15,7 +15,7 @@ from tests._app_js import frontend_text, index_html_text
 ROOT = Path(__file__).resolve().parents[1]
 SWEEPS = ROOT / "scratchpad/ui-sweeps"
 HTML = index_html_text()
-CSS = (ROOT / "frontend/css/00-tokens-shell.css").read_text(encoding="utf-8")
+CSS = "".join((ROOT / "frontend/css" / name).read_text(encoding="utf-8") for name in ("00-tokens-shell.css", "fonts-lazy.css"))
 
 
 def _fonts() -> list[str]:

@@ -2086,6 +2086,7 @@
                 <select id="font-seg" class="small-select setting-control" aria-label="Font">
                   <option value="system">System</option>
                   <option value="serif" data-menu-class="select-face-serif">Serif</option>
+                  <option value="literata" data-menu-class="select-face-literata" title="Literata: a serif for reading books" aria-description="A serif drawn for reading books">Literata</option>
                   <option value="mono" data-menu-class="select-face-mono">Mono</option>
                   <option value="arial" data-menu-class="select-face-arial">Arial</option>
                   <!-- Row 1595: Atkinson Hyperlegible (SIL OFL 1.1), vendored
@@ -2093,12 +2094,15 @@
                        there offline; drawn for low vision, each letter told
                        apart from its neighbours (l, I and 1; O and 0). -->
                   <option value="readable" data-menu-class="select-face-readable" title="Atkinson Hyperlegible" aria-description="Atkinson Hyperlegible: each letter told apart from the ones it is mistaken for">Readable</option>
+                  <!-- L-general-4817: vendored too, in a sheet of their own that is
+                       fetched when one is chosen or this list is shown. -->
+                  <option value="lexend" data-menu-class="select-face-lexend" title="Lexend: wide, evenly spaced letters" aria-description="Wide, evenly spaced letters">Lexend</option>
+                  <option value="opendyslexic" data-menu-class="select-face-opendyslexic" title="OpenDyslexic: made for dyslexia" aria-description="Letters weighted at the foot, made for dyslexia">OpenDyslexic</option>
                 </select>
               </div>
 
               <!-- L-ui-modernisation-507: a face per surface. Only faces that
-                   are there offline: the note's list ends at the vendored
-                   Readable, the code list at Courier New. -->
+                   are there offline: the system's and the vendored ones. -->
               <div class="setting-row" id="note-font-row">
                 <div class="setting-label">
                   <span>Note text</span>
@@ -2107,7 +2111,10 @@
                 <select id="note-font" class="small-select setting-control" aria-label="Note text">
                   <option value="app">Same as the app</option>
                   <option value="serif" data-menu-class="select-face-serif">Serif</option>
+                  <option value="literata" data-menu-class="select-face-literata" title="Literata: a serif for reading books" aria-description="A serif drawn for reading books">Literata</option>
                   <option value="readable" data-menu-class="select-face-readable">Readable</option>
+                  <option value="lexend" data-menu-class="select-face-lexend" title="Lexend: wide, evenly spaced letters" aria-description="Wide, evenly spaced letters">Lexend</option>
+                  <option value="opendyslexic" data-menu-class="select-face-opendyslexic" title="OpenDyslexic: made for dyslexia" aria-description="Letters weighted at the foot, made for dyslexia">OpenDyslexic</option>
                   <option value="mono" data-menu-class="select-face-mono">Mono</option>
                 </select>
               </div>

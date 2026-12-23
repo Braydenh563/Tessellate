@@ -467,6 +467,7 @@ HELP_TOPICS: list[dict] = [
             "- Reveal replies lets a no-model reply rise a block at a time. Motion off fades it, and off shows it at once.\n"
             "## Type and density\n- Font and Density (Text & layout) are lists you pick from.\n"
             "- Font's Readable is Atkinson Hyperlegible, which keeps l, I and 1, or O and 0, apart. It works offline.\n"
+            "- Lexend is wide and evenly spaced, Literata a book serif, OpenDyslexic made for dyslexia. All work offline.\n"
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
             "- The sliders' numbers (Zoom, Corner rounding, Glass blur) type in too.\n"
             "## Glass and speed\n- Glass controls, beside the frosted-glass blur, puts icon buttons in the same glass while blur is on.\n"

@@ -129,6 +129,9 @@ MOTION.query.addEventListener?.("change", () => {
 
   _r.dataset.fontsize = pref("fontsize", "normal");
   _r.dataset.font = pref("font", "system");
+  //: A face that comes with the app but not with the page (css/fonts-lazy.css): its sheet is turned on here, before the first
+  //: paint. The same test is `applyAppearance`'s (settings.js).
+  if (/lexend|literata|opendyslexic/.test(pref("font", "") + pref("note-font", ""))) document.getElementById("face-sheet").disabled = false;
   //: **Height-aware density** (WORLD_CLASS_PLAN 22.1 item 2): with no
   //: density chosen, a window 700px tall or less is Compact, the laptop
   //: whose screen was mostly chrome. A choice in Appearance always wins.
