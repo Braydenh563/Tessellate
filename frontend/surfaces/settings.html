@@ -2770,6 +2770,7 @@
 
               <!-- settings-appearance.js (`renderBackground`): the rest of this fold. A row with `data-own` is there for the styles that have it. -->
               <div class="row" id="bg-does">
+                <button type="button" class="ghost" id="bg-view" data-shortcut="viewBackground" title="See it without the app over it">View background</button>
                 <button type="button" class="ghost" id="bg-another">Draw another</button>
                 <button type="button" class="ghost hidden" id="bg-as-screensaver">Use as screensaver</button>
                 <button type="button" class="ghost" id="bg-reset">Reset to default</button>
@@ -5313,6 +5314,23 @@
                   <small class="muted">A different scene each time, from the ones ticked.</small>
                 </span>
               </label>
+              <div class="setting-row hidden" id="screensaver-each-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-each">Change scene</label></span>
+                  <small class="muted" id="screensaver-each-says">While it runs, until it dims.</small>
+                </div>
+                <select id="screensaver-each" class="small-select setting-control" aria-describedby="screensaver-each-says">
+                  <option value="0">Only at each start</option>
+                  <option value="1">Every minute</option>
+                  <option value="2">Every 2 minutes</option>
+                  <option value="5">Every 5 minutes</option>
+                  <option value="10">Every 10 minutes</option>
+                  <option value="20">Every 20 minutes</option>
+                  <option value="30">Every 30 minutes</option>
+                  <option value="60">Every hour</option>
+                  <option value="120">Every 2 hours</option>
+                </select>
+              </div>
               <fieldset class="screensaver-mix hidden" id="screensaver-mix">
                 <legend class="sr-only">Scenes in the shuffle</legend>
               </fieldset>

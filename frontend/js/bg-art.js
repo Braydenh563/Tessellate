@@ -977,7 +977,7 @@
   const BG_ART_CALM_FPS = 12;
 
   function bgArtCalm() {
-    return performance.now() - bgArtPaused.pointerAt > BG_ART_CALM_MS;
+    return bgArtLastInput !== Infinity && performance.now() - bgArtPaused.pointerAt > BG_ART_CALM_MS;
   }
 
   function bgArtFrameRate() {
@@ -1462,11 +1462,10 @@
     }
   });
 
-  // Any input ends idle at once; otherwise it only stamps the time, which
-  // is all a pointer move can afford to cost.
+  // Any input ends idle at once; otherwise it only stamps the time.
   for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]) {
     window.addEventListener(type, () => {
-      bgArtLastInput = performance.now();
+      if (bgArtLastInput !== Infinity) bgArtLastInput = performance.now();
       if (type !== "keydown") bgArtPaused.pointerAt = performance.now();
       if (bgArtPaused.idle) {
         bgArtPaused.idle = false;
@@ -1474,6 +1473,7 @@
       }
     }, { passive: true, capture: true });
   }
+  window.addEventListener("background-watched", ({ detail }) => { bgArtLastInput = detail ? Infinity : performance.now(); }); // View background: never idle while it is looked at
 
   // Every canvas style sizes its buffers and population to the window, and a
   // still is an image of one size, so a resize rebuilds either, once the

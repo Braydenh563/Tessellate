@@ -440,7 +440,7 @@ def test_the_art_drops_to_12_frames_after_30_seconds_without_a_pointer():
     text = BG_ART.read_text(encoding="utf-8")
     pick = lambda name: text[text.index(name) :].split("\n}\n")[0] + "\n}\n"  # noqa: E731
     source = (
-        "let bgArtOnBattery = false, NOW = 0;\nconst bgArtPaused = { pointerAt: 0 };\n"
+        "let bgArtOnBattery = false, NOW = 0, bgArtLastInput = 0;\nconst bgArtPaused = { pointerAt: 0 };\n"
         "const performance = { now: () => NOW };\n"
         "const BG_ART_SMALL_MACHINE = false;\n"
         + re.search(r"const BG_ART_CALM_MS = \d+;", text).group(0) + "\n"
@@ -449,10 +449,11 @@ def test_the_art_drops_to_12_frames_after_30_seconds_without_a_pointer():
         + pick("function bgArtFrameRate(")
         + "const at = (t) => { NOW = t; return bgArtFrameRate(); };\n"
         "bgArtPaused.pointerAt = 1000;\n"
-        "console.log(JSON.stringify([at(1000), at(30999), at(31001), (bgArtPaused.pointerAt = 40000, at(40001))]));\n"
+        "console.log(JSON.stringify([at(1000), at(30999), at(31001), (bgArtPaused.pointerAt = 40000, at(40001)),"
+        " (bgArtLastInput = Infinity, at(99999))]));\n"
     )
     result = subprocess.run([node, "-e", source], capture_output=True, text=True, check=True)
-    assert json.loads(result.stdout) == [30, 30, 12, 30]
+    assert json.loads(result.stdout) == [30, 30, 12, 30, 30], "View background: somebody is looking at it"
     assert 'type !== "keydown"' in text and "bgArtPaused.pointerAt = performance.now()" in text
 
 

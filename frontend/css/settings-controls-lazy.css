@@ -1568,6 +1568,11 @@
 
 .bg-style-kinds { gap: var(--space-5); }
 
+/* In a flex column the groups were 63px taller than their own box, over the buttons under them. */
+#bg-style-row { display: block; }
+
+#bg-style-row > .bg-style-kinds { margin-top: var(--space-3); }
+
 .bg-style-kind > p { margin: 0; }
 
 /* The whole of the picture: a theme card's strip is a third of one. */

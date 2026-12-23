@@ -121,6 +121,7 @@
  "router-overlays.js::mutation-observer": 1,
  "row-select.js::mutation-observer": 1,
  "screen-driver.js::mutation-observer": 1,
+ "screensaver-control.js::mutation-observer": 1,
  "screensaver.js::raf": 1,
  "screensaver.js::resize-observer": 1,
  "settings-controls.js::raf": 1,

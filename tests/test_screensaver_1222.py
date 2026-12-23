@@ -96,7 +96,7 @@ def test_it_lies_over_an_open_dialog_and_leaves_it_open(live):
 def test_one_record_keeps_only_what_was_chosen(live):
     record = live["record"]
     assert record["usual"] == {"on": True, "scene": "home", "wait": 3, "where": "lock", "lock": False, "time": True, "logo": True, "dim": 10, "hour": "auto", "who": "current", "colours": "look", "moves": "usual",
-                               "saver": True, "saverScene": "clock", "shuffle": False, "mix": "", "sky": "any", "year": "now", "face": "any", "size": "usual"}
+                               "saver": True, "saverScene": "clock", "shuffle": False, "mix": "", "sky": "any", "year": "now", "face": "any", "size": "usual", "each": 5}
     assert json.loads(record["kept"]) == {"scene": "clock", "wait": 12}
     assert record["refused"] == record["kept"], "a value that does not fit changes nothing"
     assert record["backToUsual"] is None
@@ -276,7 +276,7 @@ def test_a_start_that_shows_another_scene_is_said(live: dict) -> None:
     """With the shuffle on, or on battery, the scene chosen in the grid is not the one a start shows."""
     plain, shuffled, unplugged = live["found"]["says"]
     assert "a start" not in plain
-    assert shuffled.endswith(" Shuffle is on, so a start picks one of the 2 ticked below.")
+    assert shuffled.endswith(" Shuffle is on, so what you see is one of the 2 ticked below.")
     assert unplugged.endswith(" On battery now, so a start shows One line.")
 
 

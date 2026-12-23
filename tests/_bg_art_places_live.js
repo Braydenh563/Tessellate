@@ -16,6 +16,7 @@ async function styles(page, ids, mode) {
     const hide = (layer) => page.evaluate((layer) => {
       const put = (el, value) => { el.style.setProperty('transition', 'none', 'important'); el.style.setProperty('visibility', value, 'important'); };
       for (const el of document.body.children) { if (el.matches('.bg-art-layer')) put(el, layer); else el.style.setProperty('display', 'none', 'important'); }
+      return new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))); // a loaded machine's shot is else of the frame before
     }, layer);
     await hide('visible'); const seen = (await page.screenshot()).toString('base64');
     await hide('hidden'); const bare = (await page.screenshot()).toString('base64');

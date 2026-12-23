@@ -35,6 +35,20 @@
 .screensaver[data-ready] .screensaver-view,
 .bg-art-layer[data-ready] .screensaver-view { opacity: 1; }
 
+/* From one scene to the next, through dark, and slower than it first comes up. */
+.screensaver[data-turned] > .screensaver-view { transition-duration: calc(var(--ui-slow) * 3); }
+
+.screensaver.is-changing > .screensaver-view { opacity: 0; }
+
+/* View background: only the art, as strong as it is painted. The rest keeps its place, unseen: the `#none`s outrank any
+   rule that shows a part of it. */
+:root.is-bg-alone .screensaver { background: transparent; }
+
+:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #none#none#none),
+:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #none#none#none) * { visibility: hidden; }
+
+:root.is-bg-alone .screensaver-hint { background: color-mix(in srgb, black 72%, transparent); }
+
 /* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
 .bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
 

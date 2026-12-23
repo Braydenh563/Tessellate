@@ -199,9 +199,9 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
             "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n"
-            "- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
             "- Change it shows another each time the app opens, each hour or each day, from the ones you tick.\n"
+            "- View background, or {keys:viewBackground}, shows it alone, without the app over it. Any key or press brings the app back.\n"
             "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
             "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
             "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"

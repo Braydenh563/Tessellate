@@ -9,7 +9,7 @@
   const KEY = "screensaver";
   const SKY = "screensaver-sky";
   const NOW = "screensaver-now";
-  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, logo: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual", sky: "any", year: "now", face: "any", size: "usual", saver: true, saverScene: "clock", shuffle: false, mix: "" };
+  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, logo: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual", sky: "any", year: "now", face: "any", size: "usual", saver: true, saverScene: "clock", shuffle: false, each: 5, mix: "" };
   const scenes = () => window.screensaverScenes;
   const CHOICES = {
     scene: scenes().map((scene) => scene.id),
@@ -24,8 +24,9 @@
     face: ["any", "hands", "dots", "words", "leaves", "day"],
     size: ["small", "usual", "large"],
   };
-  //: Minutes: the wait before it starts (never 0), and until it dims (0 is never).
-  const MINUTES = { wait: [1, 60], dim: [0, 60] };
+  //: Minutes: the wait before it starts (never 0), until it dims (0 is never), and between two scenes of the shuffle (0 is
+  //: only at each start; usually 5, so one change is seen before it dims at 10).
+  const MINUTES = { wait: [1, 60], dim: [0, 60], each: [0, 120] };
 
   const byId = (id) => document.getElementById(id);
   const lockMode = () => {
@@ -143,10 +144,11 @@
   let shuffled = "";
   async function sceneNow(rec) {
     const kind = (id) => scenes().find((scene) => scene.id === id).group;
-    if (rec.saver && (await battery()) === "battery") return kind(rec.scene) === "saver" ? rec.scene : rec.saverScene;
+    if (rec.saver && (await battery()) === "battery") return (shuffled = kind(rec.scene) === "saver" ? rec.scene : rec.saverScene);
     if (!rec.shuffle) return rec.scene;
-    const open = ticked(rec).filter((id) => id !== shuffled);
-    return (shuffled = open[Math.floor(Math.random() * open.length)] || rec.scene);
+    const all = ticked(rec);
+    const open = all.filter((id) => id !== shuffled);
+    return (shuffled = open[Math.floor(Math.random() * open.length)] || all[0]);
   }
 
   // --- starting and ending -----------------------------------------------------
@@ -167,8 +169,9 @@
     if (rec.lock && canLock() && !lockMode()) return lockFirst(scene);
     opening = true;
     const from = last;
+    const named = CHOICES.scene.includes(scene);
     try {
-      rec.scene = CHOICES.scene.includes(scene) ? scene : await sceneNow(rec);
+      rec.scene = named ? scene : await sceneNow(rec);
       await Promise.race([skyKeep(rec), new Promise((go) => setTimeout(go, 1500))]);
       await fetchScene(rec.scene);
     } finally {
@@ -176,18 +179,19 @@
     }
     //: Somebody came back, or the lock went, while the scene's files were on their way.
     if ((!byHand && last !== from) || (lockMode() && !locked())) return void arm();
-    show(rec);
+    show(rec, named);
     return true;
   }
 
   const tell = (on) => document.dispatchEvent(new CustomEvent("screensaver-shown", { detail: on }));
-  function show(rec) {
+  //: One layer over the window and what ends it; `scene` puts something in it, and hands back `rest`, `wake` and `stop`.
+  function raise(name, scene, view = false) {
     clearTimeout(timer);
     listen(false);
     const layer = document.createElement("div");
     layer.className = "screensaver";
     layer.tabIndex = -1;
-    for (const [name, value] of [["role", "dialog"], ["aria-modal", "true"], ["aria-label", "Screensaver"]]) layer.setAttribute(name, value);
+    for (const [key, value] of [["role", "dialog"], ["aria-modal", "true"], ["aria-label", name]]) layer.setAttribute(key, value);
     const hint = document.createElement("p");
     hint.className = "screensaver-hint muted";
     hint.setAttribute("role", "status");
@@ -203,26 +207,127 @@
     }
     lock?.setAttribute("inert", "");
     layer.focus({ preventScroll: true });
-    shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec) };
+    shown = { layer, lock, focus, view, at: Date.now(), scene: scene(layer) };
     //: Written once the line is on the page, so a screen reader hears it.
     afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to go back`; });
     shown.quiet = setTimeout(() => layer.classList.add("is-quiet"), 8000);
-    if (rec.dim) shown.dim = setTimeout(rest, rec.dim * 60000);
     letGo(); //: what was left of the press that ended the last one, or its timer would take these away
     for (const type of TAKEN) window.addEventListener(type, onInput, { capture: true, passive: false });
   }
+  function show(rec, named) {
+    raise("Screensaver", (layer) => screensaverScene(layer, rec));
+    if (rec.dim) shown.dim = setTimeout(rest, rec.dim * 60000);
+    if (rec.shuffle && rec.each && !named) later(rec);
+  }
+
+  // --- another scene while it runs ----------------------------------------------
+  const later = (rec, minutes = rec.each) => { shown.next = setTimeout(turn, minutes * 60000, rec); };
+  //: Through dark: the one that is up goes out, everything it had is let go, and the next comes up. A window nobody
+  //: sees keeps the one it has.
+  async function turn(rec) {
+    const mine = shown;
+    const { layer } = mine;
+    const up = () => shown === mine && !layer.classList.contains("is-dim");
+    if (document.hidden) return later(rec, 1);
+    const scene = await sceneNow(rec);
+    const has = await fetchScene(scene).then(() => true, () => false); // the app is not there: again after the next wait
+    if (!up()) return;
+    if (has && scene !== rec.scene) {
+      layer.dataset.turned = "1"; // slower than it first came up
+      layer.classList.add("is-changing");
+      const old = layer.querySelector(":scope > .screensaver-view");
+      await new Promise((go) => setTimeout(go, parseFloat(getComputedStyle(old).transitionDuration) * 1000));
+      if (up()) {
+        mine.scene.stop();
+        old.remove();
+        delete layer.dataset.ready;
+        rec.scene = scene;
+        mine.scene = screensaverScene(layer, rec);
+      }
+      layer.classList.remove("is-changing");
+      if (!up()) return;
+    }
+    later(rec);
+  }
+
+  // --- the background by itself --------------------------------------------------
+  const BESIDES = "body > :not(.bg-art-canvas, .screensaver, script, style, link, template)";
+  //: Every bar, card and window unseen and inert in its own place, so all of it is as it was when they come back. A
+  //: notice that comes meanwhile is held, as one that is pointed at is (`toastHold`), and has its whole time after.
+  function alone() {
+    const root = document.documentElement;
+    const away = [...document.querySelectorAll(BESIDES)].filter((el) => !el.inert);
+    //: They are in a box of their own, or in the window that is open (`toastHost`).
+    const hold = (type) => { for (const note of document.querySelectorAll(".toast")) note.dispatchEvent(new Event(type, { bubbles: true })); };
+    //: Each at full strength, by its own element: the page's strength is what the words were read against, and stays.
+    const strong = new Map();
+    //: Said again when another background comes up: it rests when nobody touches the app (bg-art.js), and here somebody looks.
+    const watched = (detail) => window.dispatchEvent(new CustomEvent("background-watched", { detail }));
+    const raiseArt = () => {
+      for (const art of document.querySelectorAll("body > .bg-art-canvas")) {
+        if (strong.has(art)) continue;
+        art.style.setProperty("--bg-art-opacity", "1");
+        strong.set(art, art.matches(".bg-art-layer") ? art.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: "forwards" }) : null);
+        watched(true);
+      }
+    };
+    const watch = new MutationObserver(() => {
+      hold("pointerover");
+      raiseArt();
+    });
+    for (const el of away) el.inert = true;
+    root.classList.add("is-bg-alone");
+    hold("pointerover");
+    raiseArt();
+    watch.observe(document.body, { childList: true, subtree: true });
+    return {
+      rest() {},
+      wake() {},
+      stop() {
+        watch.disconnect();
+        watched(false);
+        for (const [art, held] of strong) {
+          held?.cancel();
+          art.style.removeProperty("--bg-art-opacity");
+        }
+        root.classList.remove("is-bg-alone");
+        for (const el of away) el.inert = false;
+        hold("pointerout");
+      },
+    };
+  }
+  //: A page with a colour chosen, or a picture from the person's own CSS, is a background too; the look's soft shades alone are not.
+  const pageOwn = () => Boolean(prefs.get("page-bg", null)) || [document.documentElement, document.body].some((el) => getComputedStyle(el).backgroundImage.includes("url("));
+  async function view() {
+    if (shown || lockMode()) return Boolean(shown);
+    if (bgArtOn() || pageOwn()) {
+      raise("Background", alone, true);
+      return true;
+    }
+    const turnOn = async () => {
+      prefs.set("bgArt", "on"); // as Settings' own switch does, which is not fetched yet
+      applyAppearance();
+      window.renderAppearance?.();
+      await view();
+    };
+    toast("The animated background is off.", false, { exempt: true, action: ["Turn it on", turnOn] });
+    return false;
+  }
+
   //: Dimmed, nothing moves any more: it may be left on all night.
   function rest() {
+    clearTimeout(shown.next);
     shown.layer.classList.add("is-dim");
     shown.scene.rest();
   }
 
   function end() {
     if (!shown) return;
-    const { layer, lock, focus, scene, quiet, dim } = shown;
+    const { layer, lock, focus, scene, quiet, dim, next } = shown;
     shown = null;
     clearTimeout(quiet);
     clearTimeout(dim);
+    clearTimeout(next);
     scene.stop();
     layer.remove();
     if (!hasSky(record())) prefs.remove(SKY); // started by name, not chosen: its shape is not kept
@@ -265,7 +370,7 @@
     return !after.key && event.type !== "pointerdown";
   }
   function moved(event) {
-    if (shown.pressed) return;
+    if (shown.pressed || shown.view) return; // a look at the background is not ended by the hand that points at it
     if (Date.now() - shown.at < STILL_MS || !shown.from) shown.from = [event.clientX, event.clientY];
     else if (Math.hypot(event.clientX - shown.from[0], event.clientY - shown.from[1]) >= NUDGE_PX) finish({});
   }
@@ -276,7 +381,7 @@
     pointerup: () => shown.pressed && finish({}),
     pointercancel: () => shown.pressed && finish({}),
     click: () => Date.now() - shown.at > 300 && finish({}), // pressed by an assistive tool: no pointer before it
-    wheel: () => finish({}),
+    wheel: () => shown.view || finish({}),
     pointermove: moved,
   };
   function onInput(event) {
@@ -316,6 +421,7 @@
     read: record,
     set: change,
     start: (scene) => start(true, scene),
+    view,
     end: () => shown && finish({}), // as a press would: what is listening goes with it
     //: Everything as it was made, handing back what it was so the caller can offer it again.
     reset: () => change(USUAL).was,

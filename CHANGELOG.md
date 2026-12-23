@@ -12,6 +12,8 @@ below). Versioning is `0.x` while the app stabilises.
 - A notice sits beside an open floating panel instead of being ghosted over it.
 - Right-click or hold a bookmark folder for its menu: Icon and colour, Rename, New folder inside, Manage folders, Delete folder.
 - A help card's last link reads "More in the manual", the name of the page it opens.
+- Screensaver: with Shuffle on, the scene changes while it runs, every 5 minutes until it dims; Change scene sets how often, or say “change the screensaver every 10 minutes”. (L-general-5510)
+- View background (Alt+Shift+W, Settings, the command palette, Find anything): the animated background alone, without the app over it, until a key or a press. The last background cards no longer cover the buttons under them. (L-general-5511)
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.
