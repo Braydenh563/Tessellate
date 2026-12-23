@@ -18,14 +18,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from sqlalchemy import delete, select, update
-from sqlalchemy.exc import DataError, IntegrityError, InterfaceError, ProgrammingError
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, events, file_drop, sealed_files, sync_state, vault, clock
@@ -46,9 +44,8 @@ from tessellate.entry import (
 from tessellate.entry.bin import including_binned, purge_document
 from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_base import Base
-from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SID, SegmentError, _find, _hold_time
+from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SID, SegmentError, _find, _hold_time, commit_one
 
-logger = logging.getLogger("tessellate.sync")
 
 #: How many files one pull fetches at most; the rest come at the next.
 MAX_FILES = 200
@@ -558,12 +555,6 @@ class Apply:
             self.marks.append(("file", sid, None, ""))
 
 
-#: What a malformed item raises on its way in, however it is shaped. A database that is locked or full is not here: that
-#: is no fault of the item's.
-_MALFORMED = (ValueError, TypeError, AttributeError, LookupError, OverflowError, DataError, IntegrityError, InterfaceError,
-              ProgrammingError)
-
-
 def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[str]:
     """Files removed on the other computer: ones that came from there, or of this notebook's it had listed."""
     listed = {x["sid"] for x in lines if x["kind"] == "file"}
@@ -585,23 +576,10 @@ def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list
                     base.settle(kind, item, outcome, apply.ours, apply.row)
                     return outcome
 
-                _one(session, one, report)
+                commit_one(session, one, report)
         finally:
             apply.flush()
             base.save()
-
-
-def _one(session: Session, work: Callable[[], str], report: dict) -> None:
-    """One item, committed by itself. A malformed one is left out and counted: refusing the pull for it would stop
-    this computer syncing for as long as the other one has it."""
-    try:
-        outcome = work()
-        session.commit()
-    except _MALFORMED:
-        session.rollback()
-        logger.exception("sync: an item from the other computer could not be read")
-        outcome = "damaged"
-    report[outcome] += 1
 
 
 def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], report: dict) -> None:
@@ -610,7 +588,7 @@ def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], rep
             if isinstance(item, dict) and item.get("sid") in sids:
                 known = apply._note_id(item.get("note")) is not None  # noqa: SLF001
                 data = link.file(item["sid"], apply.me) if known else None
-                _one(session, lambda item=item, data=data: apply.file(item, data), report)
+                commit_one(session, lambda item=item, data=data: apply.file(item, data), report)
         apply.flush()
 
 

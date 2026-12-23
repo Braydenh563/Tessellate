@@ -129,11 +129,9 @@ def _drain(session: Session, data_dir: Path, link: Transport, totals: dict) -> s
         held = sync_state.peer(data_dir, link.name).get("held")
         totals["waiting"] = held["notes"] if held else 0  # from an earlier pull too: they still wait
         # Decision 13: documents, boards and files, by state, once the notes are in.
-        found = pull_extras(session, data_dir, link, me, sync_keys.keys(data_dir))
-        damaged = found.pop("damaged")
-        for key, count in found.items():
+        for key, count in pull_extras(session, data_dir, link, me, sync_keys.keys(data_dir)).items():
             totals[key] = totals.get(key, 0) + count
-        return LEFT_OUT if damaged else ""
+        return LEFT_OUT if totals["damaged"] else ""
     except SegmentError:
         return last_problem()
     except OSError:
@@ -157,8 +155,9 @@ def pull_from(session: Session, data_dir: Path, link: Transport, via: str) -> di
     """Pull everything `link` holds and record how it ended under its name; the counts and the failure sentence.
 
     `via` ("network" or "folder") names the transport on the shared Settings line (decision 14)."""
-    totals = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "links": 0}
+    totals = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "links": 0, "damaged": 0}
     error = _drain(session, data_dir, link, totals)
+    del totals["damaged"]  # said by the sentence
     done = {"error": error, "last": totals, "via": via}
     if not error:
         done["synced_at"] = time.time()

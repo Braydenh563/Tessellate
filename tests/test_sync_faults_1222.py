@@ -14,14 +14,16 @@ from sqlalchemy import select
 
 from tests.test_sync_bookmarks_1222 import edit as edit_link, save, titles
 from tests.test_sync_carries_1222 import keyed  # noqa: F401
-from tests.test_sync_private_moves_1222 import board, lay, shut_away
+from tests.test_folder_sync_q34 import sync as by_folder, two  # noqa: F401
+from tests.test_sync_private_moves_1222 import SECRET, board, lay, shut_away
 from tests.test_sync_segments import Notebook, _at, pair  # noqa: F401
 from tests.test_sync_spaces_1222 import document, note, space
 from tessellate.api import wb_items
 from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardSketchIn
+from tessellate.core import crypto, vault
 from tessellate.core.database import Document, DocumentLink, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import manager, moving_things, private_space, service
+from tessellate.entry import manager, moving_things, private_space, service, sync_here
 
 ITEMS = (WhiteboardNode, WhiteboardSketch, WhiteboardObject)
 
@@ -192,14 +194,14 @@ def test_a_reminder_or_a_saved_link_of_this_computers_own_keeps_the_note_sealed(
     from tests.test_sync_reminders_1222 import remind
 
     a, b, sync, keys = keyed
-    one, two = note(a, "one 4417", 1), note(a, "two 4417", 2)
-    remind(a, "came with it", entry_id=two.id)
+    one, other = note(a, "one 4417", 1), note(a, "two 4417", 2)
+    remind(a, "came with it", entry_id=other.id)
     sync(b)
     keys.at(b)
     [first, _] = b.notes()
     mine = remind(b, "ring them", entry_id=first.id)
     keys.at(a)
-    shut_away(a, one, two)
+    shut_away(a, one, other)
     sync(b)
     [kept] = b.notes()
     b.session.expire_all()
@@ -324,3 +326,94 @@ def test_shut_away_again_it_is_sealed_again(keyed):  # noqa: F811
     sync(b)
     assert "4417" not in lay(b)
 
+
+
+# --- 5: the folder, where the computer that shut it away is not the one that wrote it --------------------------------
+
+
+@pytest.fixture()
+def shared_by_folder(two):  # noqa: F811
+    """A's note, document and board, on both. Each computer has a vault of its own; `at` opens one, or neither."""
+    a, b, folder = two
+    keys = {book.dir: crypto.new_dek() for book in (a, b)}
+
+    def at(book: Notebook | None) -> None:
+        vault.close()
+        if book is not None:
+            vault.set_key(keys[book.dir])
+
+    def run(book: Notebook, unlocked: bool = True) -> dict:
+        at(book if unlocked else None)
+        return by_folder(book, folder)
+
+    note(a, SECRET, 1)
+    document(a, SECRET, 2)
+    board(a, SECRET, 3)
+    for book in (a, b, a):
+        run(book)
+    return a, b, run, at
+
+
+def _things(book: Notebook) -> list:
+    book.session.expire_all()
+    return [*book.notes(), *book.session.scalars(select(Document))]
+
+
+@pytest.mark.parametrize("unlocked", [True, False])
+def test_what_the_other_computer_shut_away_is_sealed_where_it_was_written(shared_by_folder, unlocked):
+    a, b, run, at = shared_by_folder
+    at(b)
+    shut_away(b, *_things(b))
+    run(b)
+    done = run(a, unlocked)
+    assert done["error"] == "" and len(_things(a)) == 3, "never deleted: it was written here"
+    if not unlocked:
+        assert not any(row.is_private for row in _things(a))
+        assert done["waiting"] == 3
+        run(a, unlocked)
+        said = [r for r in a.session.scalars(select(AuditLog)) if r.detail == sync_here.WITHHELD_KEPT]
+        assert len(said) == 3, "said of each one, once"
+        done = run(a)
+    assert done["error"] == "" and done["waiting"] == 0
+    assert all(row.is_private for row in _things(a))
+    assert SECRET not in lay(a)
+    assert run(a)["waiting"] == run(b)["waiting"] == 0
+    assert SECRET not in lay(b)
+
+
+def test_what_was_written_on_a_computer_that_shut_it_away_leaves_the_others(shared_by_folder):
+    a, b, run, at = shared_by_folder
+    at(a)
+    shut_away(a, *_things(a))
+    run(a)
+    assert run(b, unlocked=False)["error"] == ""
+    assert _things(b) == [] and SECRET not in lay(b)
+
+
+def test_a_private_note_moved_on_into_a_private_space_leaves_the_other_computer(keyed):  # noqa: F811
+    """Private already, it was held on both under each one's own key; the move into the space switched nothing."""
+    a, b, sync_now, keys = keyed
+    held = note(a, SECRET, 1)
+    service.set_privacy(a.session, held, True)
+    sync_now(b)
+    assert [e.is_private for e in b.notes()] == [True]
+    keys.at(a)
+    shut_away(a, held)
+    done = sync_now(b)
+    assert done["error"] == "" and all(e.is_private for e in b.notes())
+    assert SECRET not in lay(b)
+    assert sync_now(a)["error"] == "" and SECRET not in lay(a)
+
+
+def test_opened_where_it_was_written_it_stays_open_there_and_is_not_sealed_again(shared_by_folder):
+    a, b, run, at = shared_by_folder
+    at(b)
+    shut_away(b, *b.notes())
+    run(b)
+    run(a)
+    row = next(e for e in a.notes() if not e.is_board)
+    assert row.is_private
+    service.set_privacy(a.session, row, False)
+    run(a)
+    a.session.expire_all()
+    assert not row.is_private

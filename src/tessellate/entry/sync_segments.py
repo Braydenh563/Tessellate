@@ -22,13 +22,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 import threading
+from collections.abc import Callable
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Text, func, select, type_coerce, update
+from sqlalchemy.exc import DataError, DBAPIError, IntegrityError, InterfaceError, ProgrammingError, StatementError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
@@ -40,6 +44,7 @@ from tessellate.entry import import_spaces, manager, manager_private, manager_pu
 from tessellate.entry.sync_facts import iso as _iso, utc as _utc, when as _when
 from tessellate.entry.sync_here import KEY_PREFIX
 
+logger = logging.getLogger("tessellate.sync")
 FORMAT = 1
 #: Notes per segment; a longer log answers `more` and is pulled in turns.
 MAX_NOTES = 200
@@ -47,6 +52,10 @@ DAMAGED = "A sync segment arrived damaged or cut off; nothing from it was applie
 SAME_ID = ("This computer and the other one have the same sync id, so one notebook folder was copied from the other; "
            "nothing was synced. On one of them, press Make a new sync id in Settings, Import & export, "
            "Sync between computers, then sync again.")
+#: What a malformed item raises on its way in, however it is shaped, and what the database says of a value it cannot
+#: hold. A database that is locked, full or damaged is no fault of the item's.
+_MALFORMED = (ValueError, TypeError, AttributeError, LookupError, OverflowError, StatementError)
+_OF_A_VALUE = (DataError, IntegrityError, InterfaceError, ProgrammingError)
 #: On the session while a segment sealed a note, so the file is scrubbed once after it.
 _SEALED_ANY = "sync_sealed_a_note"
 _FIELDS = {"sid": str, "content": str, "tags": list, "category": str, "space": str,
@@ -203,25 +212,41 @@ def _valid_note(item: object) -> bool:
         return False
     if not all(isinstance(item.get(k), str | None) for k in _WORDS) or "plain" in item:  # `plain` is `sync_keys.opened`'s
         return False
-    return (SID.fullmatch(item["sid"]) is not None and _when(item["updated_at"]) is not None
+    return (SID.fullmatch(item["sid"]) is not None and sync_facts.storable(item) and _when(item["updated_at"]) is not None
             and all(isinstance(x, str) for x in item["tags"]) and isinstance(item.get("opened_after", []), list))
 
 
 def check(segment: object, me: str, folder: bool = False) -> list[dict]:
     """The segment's notes, or SegmentError before anything is written (decision 8). A `withheld` marker is the
-    folder's alone (it carries no key); over the home network one is refused."""
+    folder's alone (it carries no key); over the home network one is refused.
+
+    A segment that came whole with a note in it that is not in order is not refused: it would be the same at the next
+    sync, and nothing after it would ever arrive. That note is left out (`apply_segment` counts it)."""
     if not isinstance(segment, dict) or segment.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     notes, upto = segment.get("notes"), segment.get("upto")
-    if not isinstance(notes, list) or type(upto) is not int or not sync_facts.storable(notes) or segment.get("digest") != digest(notes):
+    if not isinstance(notes, list) or type(upto) is not int or segment.get("digest") != digest(notes):
         raise SegmentError(DAMAGED)
     if segment.get("device") == me or not isinstance(segment.get("device"), str):
         raise SegmentError("That segment came from this computer; nothing was applied.")
-    if not all(_valid_note(item) for item in notes):
+    if not folder and any(isinstance(item, dict) and item.get("withheld") for item in notes):
         raise SegmentError(DAMAGED)
-    if not folder and any(item.get("withheld") for item in notes):
-        raise SegmentError(DAMAGED)
-    return notes
+    return [item for item in notes if _valid_note(item)]
+
+
+def commit_one(session: Session, work: Callable[[], str], report: dict[str, int]) -> None:
+    """One item, committed by itself. A malformed one is left out and counted: refusing the pull for it would stop
+    this computer syncing for as long as the other one has it."""
+    try:
+        outcome = work()
+        session.commit()
+    except _MALFORMED as error:
+        if isinstance(error, DBAPIError) and not isinstance(error, _OF_A_VALUE):
+            raise
+        session.rollback()
+        logger.exception("sync: an item from the other computer could not be read")
+        outcome = "damaged"
+    report[outcome] += 1
 
 
 def _find(session: Session, me: str, sid: str) -> Entry | None:
@@ -464,7 +489,7 @@ def _apply_one(session: Session, me: str, peer: str, item: dict, both: sync_keys
 
 def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys | None = None,
                   uploads: Path | None = None, folder: bool = False, again: bool = False) -> dict[str, int]:  # noqa: PLR0913
-    """Apply a checked segment, one committed note at a time; counts by outcome.
+    """Apply a checked segment, one committed note at a time; counts by outcome, `damaged` for one left out.
     `again`: a backup was put back here, so a note of this computer's own that is missing comes back, unless the log
     says it was deleted.
 
@@ -473,18 +498,17 @@ def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys
     A withheld marker counts only from the folder."""
     notes = check(segment, me, folder)
     peer = segment["device"]
-    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
+    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "damaged": len(segment["notes"]) - len(notes)}
     ended = {f"{me}:{i}" for i in sync_facts.gone_here(session, "entry")} if again else set()
     with events.acting_as(sync_actor(peer)), impersonate_workspace(session, ""):
-        for item in notes:
+        def one(item: dict) -> str:
             if item["sid"] in ended and _find(session, me, item["sid"]) is None:
-                report["same"] += 1
-            elif item.get("closed") is True:
-                report[close_copy(session, me, peer, item, uploads)] += 1
-            elif item.get("withheld") is True:
-                report[close_copy(session, me, peer, item, uploads, folder=True)] += 1
-            else:
-                report[_apply_one(session, me, peer, sync_keys.opened(item, both), both)] += 1
-            session.commit()
+                return "same"
+            if item.get("closed") is True or item.get("withheld") is True:
+                return close_copy(session, me, peer, item, uploads, folder=item.get("closed") is not True)
+            return _apply_one(session, me, peer, sync_keys.opened(item, both), both)
+
+        for item in notes:
+            commit_one(session, partial(one, item), report)
     scrub_sealed(session)
     return report
