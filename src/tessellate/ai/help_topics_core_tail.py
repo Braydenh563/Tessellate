@@ -1471,8 +1471,8 @@ TAIL_TOPICS.extend(
                 "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
                 "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
                 "- Private on that form seals the note, and ? says more.\n"
-                "- Hover a note for its dates, links and properties. Move onto the card to use it, or Esc hides it.\n"
-                "## Lines and legend\n- Click a line to see what it is, its reason, how sure and the two notes.\n"
+                "- Hover a note for its dates, links and properties. Move onto the card to use it; Esc hides it.\n"
+                "## Lines and legend\n- Click a line for what it is, its reason, how sure and its two notes.\n"
                 "- A link there also has Edit reason, Two-way (no arrow) and Remove. Click a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
                 "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links, with Open on the notice.\n"
@@ -1483,7 +1483,7 @@ TAIL_TOPICS.extend(
                 "- Filter has a time slider you can play, and Groups paint notes matching some words one colour.\n"
                 "- Display has Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change and the minimap.\n"
                 "- Physics has Reshuffle layout, Gravity, Spread, Tidy spacing, Link force, Length by similarity and Group by category.\n"
-                "- Reset restores layout, colours, physics, switches, time filter and minimap, keeping groups and saved views.\n"
+                "- Reset restores all of these, keeping groups and saved views.\n"
                 "- Saved views keep the layout, filters and position under a name."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
