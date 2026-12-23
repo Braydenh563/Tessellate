@@ -39,7 +39,7 @@ const fail = (m) => { fails.push(m); console.log('FAIL', m); };
     //: "+N more" toast with no message (status.js toastStack): open the stack, skip that one.
     const toastGeom = async () => { await page.hover('#toast-box > .toast:last-child').catch(() => {}); await page.waitForTimeout(300); return page.evaluate(() => {
       const out = [];
-      for (const note of document.querySelectorAll('#toast-box > .toast:not(.toast-more)')) {
+      for (const note of document.querySelectorAll('#toast-box > .toast')) {
         const msg = note.querySelector('.toast-msg') || note.firstElementChild;
         const range = document.createRange();
         range.selectNodeContents(msg);

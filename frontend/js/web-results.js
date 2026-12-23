@@ -243,7 +243,7 @@
         runWebSearch();
       });
       row.classList.add("web-recent");
-      const remove = smallButton("ph:x", `Remove "${query}" from recent searches`, () => {
+      const remove = smallButton("ph:x", `Remove “${query}” from recent searches`, () => {
         prefs.setJSON(WEB_SEARCH_HISTORY_KEY, history.filter((q) => q !== query));
         renderWebSearchHistory();
         renderWebPanelMenu(webEngineInfo);

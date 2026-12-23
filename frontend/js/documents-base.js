@@ -368,7 +368,7 @@
       const pickKey = model.view === "board" ? "group" : model.view === "calendar" ? "date" : "";
       const names = current ? current.columns : [];
       if (pickKey && names.length) {
-        const items = names.map((name) => ({ label: name, current: name === model[pickKey], run: () => setKey(pickKey, name, false) }));
+        const items = names.map((name) => ({ label: name, radio: true, current: name === model[pickKey], run: () => setKey(pickKey, name, false) }));
         choose.append(el("span", "db-label", pickKey === "group" ? "Group by" : "Date in"), kebabMenu(items, pickKey === "group" ? "Group by property" : "Date property"));
       }
       if (current) draw(body, model, current, state, paint);

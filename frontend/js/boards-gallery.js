@@ -334,7 +334,7 @@ function drawLibraryBoardsGallery(listed) {
         }).then(() => renderLibraryBoardsGallery());
         try {
           await named(next);
-          pushUndo(`Renamed "${board.title}"`, () => named(board.title), () => named(next));
+          pushUndo(`Renamed “${board.title}”`, () => named(board.title), () => named(next));
           offerWikiRename(board.id, { renamed_from: board.title });
         } catch (e) {
           toast(e.message, true);
@@ -376,8 +376,8 @@ function drawLibraryBoardsGallery(listed) {
                 method: "POST",
               });
               renderLibraryBoardsGallery();
-              pushUndo(`Copied "${board.title}"`, () => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false));
-              toast(`Copied to “${copy.title}”`);
+              pushUndo(`Copied “${board.title}”`, () => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false));
+              toastAction(`Copied to “${copy.title}”.`, "Open it", () => openWhiteboardBoard(copy.id), { go: { open: "board", id: copy.id } });
             } catch (e) {
               toast(e.message, true);
             }

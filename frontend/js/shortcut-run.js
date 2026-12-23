@@ -129,6 +129,10 @@ function runShortcut(id, keys) {
       openNotePicker();
     },
     lanPanel: () => openLanPanel(),
+    //: The newest notice's first button, and back again; with none on screen, the panel that keeps them.
+    toast: () => {
+      if (!globalThis.toastPlace?.go()) $("notif-btn").click();
+    },
     // Same call the status bar's own Back/Forward buttons already make.
     navigateBack: () => stepTabHistory(-1),
     navigateForward: () => stepTabHistory(1),

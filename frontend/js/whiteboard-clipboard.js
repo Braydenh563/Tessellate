@@ -551,8 +551,8 @@
       toast(err.message || voiceLine("failed", "delete that board"), true);
       return false;
     }
-    const action = pushUndo(`Deleted "${title}"`, () => wbBinBoard(id, false), () => wbBinBoard(id, true));
-    toastAction(`Moved "${title}" to the bin.`, "Undo", async () => {
+    const action = pushUndo(`Deleted “${title}”`, () => wbBinBoard(id, false), () => wbBinBoard(id, true));
+    toastAction(`Moved “${title}” to the bin.`, "Undo", async () => {
       await wbBinBoard(id, false);
       settleUndoFromToast(action);
     }, { also: GO_TO_BIN });

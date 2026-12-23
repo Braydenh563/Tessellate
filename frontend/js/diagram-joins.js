@@ -43,6 +43,7 @@
         slot.append(glyph);
         return slot;
       },
+      radio: true,
       current: isKind(edge, kind),
       run: () => {
         const [style, arrow, name, both] = kind;

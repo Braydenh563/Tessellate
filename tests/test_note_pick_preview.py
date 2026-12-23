@@ -34,7 +34,7 @@ def _function(name: str, file: str) -> str:
 
 
 def _constant(name: str, file: str) -> str:
-    match = re.search(rf"^const {name} =.*?;$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
+    match = re.search(rf"^const {name} =(?:\s*\{{\n.*?^\}}|.*?);$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
     assert match, f"{name} is gone from {file}"
     return match.group(0)
 

@@ -641,7 +641,7 @@ function renderDraftSources() {
     const drop = document.createElement("button");
     drop.type = "button";
     drop.className = "ghost small icon-only draft-source-drop";
-    drop.setAttribute("aria-label", `Stop writing from "${source.label}"`);
+    drop.setAttribute("aria-label", `Stop writing from “${source.label}”`);
     drop.title = "Stop writing from this note";
     setLabel(drop, "ph:x");
     drop.addEventListener("click", () => {

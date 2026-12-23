@@ -73,7 +73,7 @@ EXPECTED = {
         'result.error',
     ],
     'documents-code-emmet.js': [
-        '`Emmet cannot read "${abbr}" as an abbreviation.`',
+        '`Emmet cannot read “${abbr}” as an abbreviation.`',
     ],
     'documents-code.js': [
         '"That fix no longer applies: the text has changed since it was offered."',
@@ -95,7 +95,7 @@ EXPECTED = {
         '"Drop a note from the Library onto the board. That was not a note."',
     ],
     'documents-embeds.js': [
-        '`Nothing called "${name}" yet.`',
+        '`Nothing called “${name}” yet.`',
     ],
     'documents-history.js': [
         '"Open a document first."',
@@ -227,7 +227,7 @@ EXPECTED = {
     ],
     #: The cross-link commands moved on (L624), folded into whiteboard-map-stamps.js (L-general-111).
     'whiteboard-map-stamps.js': [
-        '`"${wbMapLabel(source)}" is already under "${wbMapLabel(target)}": turn the cross-link around first.`',
+        '`“${wbMapLabel(source)}” is already under “${wbMapLabel(target)}”: turn the cross-link around first.`',
     ],
     'whiteboard-map.js': [
         '"A summary covers topics side by side under one parent."',

@@ -92,7 +92,7 @@
             pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Put on \u201c${title}\u201d.`, "Open", () => {
+            toastAction(`Put on \u201c${title}\u201d.`, "Open it", () => {
               openWhiteboardBoard(id);
             }, { go: { open: "board", id } });
           } catch (error) {
@@ -189,7 +189,7 @@
             );
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Added to “${title}”.`, "Open", () =>
+            toastAction(`Added to “${title}”.`, "Open it", () =>
               openDocumentFromNote(Number(id)), { go: { open: "doc", id: Number(id) } }
             );
           } catch (error) {

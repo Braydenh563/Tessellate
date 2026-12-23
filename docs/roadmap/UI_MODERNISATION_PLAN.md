@@ -898,6 +898,17 @@ inside a 4,000px section.
 - **Kept for a reason:** six groups and the tab row in each page; both are how a page is found, and the presses below
   did not improve by removing them.
 
+### What appears over every page, 2026-12-23 (w-dsgn-overlays-1222)
+
+Notices, before: one place (bottom right, a phone's foot), up to three cards stacked, over whatever was there; a press
+within 400px made it step aside, its own Undo with it; no key reached it; a new thing offered Undo alone.
+After: one card at rest, the rest counted on it; it is placed clear of the open menu, the dialog's controls and the
+focus, and stays pressable; Alt+T goes to its first button and back; a new thing offers Open it or Show it.
+Sheets, before: every sheet rose from the bottom edge at every width. After: under 600px the bottom edge, from 600px
+the middle of the window with the dialog's radius and room; only a panel read beside the page (`panel`) stays low.
+Menus of one choice, before: a tint, a drawn tick or a dot, per file. After: `radio` and `current`, one look, said aloud.
+`⋯` in a bar and `⋮` at a row's end stay two glyphs: the owner's rule (INBOX 706), pinned by its test.
+
 ## Placed from INBOX, 2026-11-11 (tray at its cap)
 
 - compalive-1109: built but for three desk acts, now L-ui-modernisation-287; text moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").

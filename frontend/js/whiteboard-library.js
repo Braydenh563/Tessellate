@@ -825,7 +825,7 @@
       //: once, as the map opens (K15: Career plan said "Tree, downward" over
       //: a sideways ladder).
       if (board.type === "map") await wbMapTidyFresh();
-      toast(`Started "${board.title}" from ${entry.name}.`);
+      toast(voiceLine("done", `Started “${board.title}” from ${entry.name}`));
     } catch (err) {
       toast(err.message || voiceLine("failed", "start a board from that"), true);
     }
@@ -1128,7 +1128,7 @@
         wbPushCall(`Saved “${made.name}” to the library`, bin("bin"), bin("restore"));
       }
       wbLibState.lib = null;
-      toastAction(`Saved "${made.name}" to your library.`, "Show", () => wbLibReveal(made));
+      toastAction(`Saved “${made.name}” to your library.`, "Show it", () => wbLibReveal(made));
       if (!document.getElementById("wb-sidebar-panel")?.classList.contains("hidden")) await wbLoadLibrary({ force: true });
       wbAnnounce(`Saved ${made.name} to the library.`);
       return made;
@@ -1361,7 +1361,7 @@
       wbLibPairStep(`Imported the library “${out.library.name}”`, out.library.id, null, { created: true, withItems: true });
       await wbLoadLibrary({ force: true });
       const extra = [note, out.skipped ? `${out.skipped} skipped` : "", out.dropped_media ? `${nounCount(out.dropped_media, "picture")} not in this notebook left out` : ""].filter(Boolean).join(", ");
-      toast(`Imported ${out.items} into "${out.library.name}"${extra ? ` (${extra})` : ""}.`);
+      toast(`Imported ${out.items} into “${out.library.name}”${extra ? ` (${extra})` : ""}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "import that library"), true);
     }

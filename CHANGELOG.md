@@ -7,6 +7,17 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A notice moves out of the way of what is under it: an open menu, the button in use, a phone's Options. Its Undo can always be pressed, also over Settings. (L-general-3360)
+- Alt+T goes to the newest notice's button from anywhere, a note's text too, and Escape or the press itself goes back to where you were. (L-general-3300)
+- Several notices take the room of one, with "+2 more" on the card.
+- A notice about something new opens it: "Open it" or "Show it", also after making a note from a selection, an attachment, a copied board, a reminder and a drawn picture.
+- A name in a notice, a question or a list no longer shows a picture's own words ("Name|360|left"), and stands in curly quotes everywhere.
+- In a phone's sheet of actions, rows that open a further list line up with the rest.
+- On a computer or a tablet a sheet opens in the middle of the window, as every other dialog does; it hung from the bottom edge.
+- A menu that picks one of several marks the choice one way and says it aloud. (L-ui-modernisation-2933)
+- After a choice in a menu's flyout the keyboard is back on the menu's button.
+- The empty graph shows its picture, as every other empty page does.
+- Suggestions: the Links menu stands on the pane's own line, not on an empty row.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

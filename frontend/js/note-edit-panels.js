@@ -305,6 +305,7 @@
         group: option.value === "__new__" ? "new" : "pick",
         label: option.dataset.category ? option.textContent : `${option.value ? "ph:plus" : "ph:sparkle"} ${option.textContent.replace(/^\+ /, "")}`,
         lead: option.dataset.category ? () => categoryMark(option.dataset.category) : null,
+        radio: option.value !== "__new__",
         current: option.selected,
         run: async () => {
           let value = option.value;

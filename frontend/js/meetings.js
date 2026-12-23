@@ -237,14 +237,14 @@
           const binned = meetingBinPair("note", made.id);
           pushUndo("Started a meeting", binned.undo, binned.redo);
           //: From the "/" menu: the link is written where the person is, so they stay there.
-          if (stay && !record) return toastAction("Meeting started and linked here.", "Open", () => openMeetingSheet(made.id));
+          if (stay && !record) return toastAction("Meeting started and linked here.", "Open it", () => openMeetingSheet(made.id));
           //: Straight into the note: the meeting is where the writing happens.
           await flashEntry(made.id);
           if (record) return meetingRecordInto(made.id, true);
           await openNoteEditor(made.id);
           //: After the editor's own focus frame, which was asked for first.
           setTimeout(() => meetingCaretUnderNotes(made.id), 60);
-          toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
+          toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open it", () => openMeetingSheet(made.id));
         };
         const recordButton = document.createElement("button");
         recordButton.type = "button";
@@ -330,7 +330,7 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show", () => switchTab("reminders"));
+      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it", () => switchTab("reminders"));
       redraw();
     } catch (error) {
       button.disabled = false;
@@ -1200,7 +1200,7 @@
       setMeetingState("saved");
       meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes add-on, in Settings, Packages.`);
       //: Stopped from the dock: the dialog is not on screen to say so.
-      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open", () => kit.openRecordings(saved.id));
+      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open it", () => kit.openRecordings(saved.id));
       return;
     }
     return meetingTranscribeTake(saved, length);
@@ -1484,7 +1484,7 @@
   //: so the lazy bundle is fetched only then.
   function noteRecoveredRecordings(rows) {
     for (const row of rows || []) {
-      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open", () => kit.openRecordings(row.id));
+      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open it", () => kit.openRecordings(row.id));
     }
   }
 

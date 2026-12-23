@@ -12,7 +12,7 @@ function bookmarkRow(bookmark) {
   tick.type = "checkbox";
   tick.className = "doc-list-tick";
   tick.checked = libraryLinksSelection.has(bookmark.id);
-  tick.setAttribute("aria-label", `Select "${bookmark.title || bookmark.url}"`);
+  tick.setAttribute("aria-label", `Select “${bookmark.title || bookmark.url}”`);
   tick.addEventListener("click", (event) => event.stopPropagation());
   tick.addEventListener("change", () => {
     if (tick.checked) libraryLinksSelection.set(bookmark.id, bookmark);

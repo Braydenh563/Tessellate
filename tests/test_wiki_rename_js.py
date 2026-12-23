@@ -169,8 +169,5 @@ console.log(JSON.stringify(on));"""
     )
 
 
-def test_the_more_card_does_not_fade_the_rename_offer_over_a_chip():
-    #: At 390 "+1 more" has no timer, so it counted as a question kept up and a chip under
-    #: it faded the whole stack: the chip took the tap meant for "Rename to".
-    assert _yields('null, 561, "toast-more"') is False
-    assert _yields('null, 561, "toast"') is True  # a question with no timer still steps aside
+def test_a_question_with_no_timer_still_steps_aside():
+    assert _yields('null, 561, "toast"') is True

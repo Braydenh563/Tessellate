@@ -499,7 +499,7 @@
         //: A map frames itself (`wbFrameMapOnOpen`: 1:1 on its root); fitting it again here made a
         //: wide template open at 17% on a phone.
         if (board.type !== "map") wbFrameBoardOnOpen();
-        toast(`"${board.title}" started from a template.`);
+        toast(`“${board.title}” started from a template.`);
       } catch (err) {
         toast(err.message || voiceLine("failed", "create that board"), true);
       }
@@ -604,9 +604,9 @@
         //: header, and Tab there walks the header, not the map the toast says Tab grows.
         wbInstances.container()?.focus({ preventScroll: true });
         //: One line and an action (U41, the owner 2026-11-03): the typing keys are in the Guide's map keys topic.
-        toast(`Mind map "${board.title}" created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] });
+        toast(`Mind map “${board.title}” created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] });
       } else {
-        toast(`Board "${board.title}" created.`);
+        toast(`Board “${board.title}” created.`);
       }
     } catch (err) {
       toast(err.message || voiceLine("failed", "create that board"), true);

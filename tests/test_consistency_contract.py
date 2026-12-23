@@ -411,6 +411,7 @@ CONTEXTUAL_CHORDS = {
     "agentMode": "a switch on the Chat tab",
     "attachNote": "clips the note in front to the next question",
     "whiteboard": "opens the Boards sub-tab; Go to Library and New whiteboard board are its palette doors",
+    "toast": "goes to a notice that lasts seconds and back to the field in use; Open notifications is its palette row",
 }
 
 

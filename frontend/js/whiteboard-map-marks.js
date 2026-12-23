@@ -632,7 +632,7 @@
       title: "Branches from your notes",
       about: said,
       node,
-      meta: (row) => [`From your note "${row.note_title}"`],
+      meta: (row) => [`From your note “${row.note_title}”`],
     });
     await wbMapAddChosenBranches(node, boardId, chosen);
   }

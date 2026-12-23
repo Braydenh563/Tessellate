@@ -308,7 +308,7 @@
     //: (`items`, the kebab recipe's flyout) so the menu stays eight rows; the
     //: current choice in each is ticked. Each choice goes through its own
     //: Appearance control's change, so the menu and Settings cannot disagree.
-    const tick = (on, label) => `${on ? "ph:check" : "ph:dot-outline"} ${label}`;
+    const pick = (on, label) => ({ label, radio: true, current: on });
     //: `$` builds the Settings body and the change listeners are lazy: before
     //: Settings had opened once, a choice here found no select, or one nothing
     //: listened to, and did nothing (the owner: "I cant change atlas to feminine").
@@ -331,7 +331,7 @@
       items: [
         ...[["atlas", "Atlas"], ["me", "You"], ["persona", "The chat's persona"], ["custom", "Your own character"]]
           .map(([value, label]) => ({
-            label: tick(who === value, label),
+            ...pick(who === value, label),
             //: Your own character, never made: chosen, and its maker opened,
             //: rather than a face quietly made up for it.
             run: () => {
@@ -348,14 +348,14 @@
       group: "who",
       label: "ph:coat-hanger Atlas look",
       items: [["masculine", "Masculine"], ["feminine", "Feminine"], ["auto", "Auto: match your faces"]]
-        .map(([value, label]) => ({ label: tick(look === value, label), run: () => choose("atlas-look", value) })),
+        .map(([value, label]) => ({ ...pick(look === value, label), run: () => choose("atlas-look", value) })),
     });
     const size = nmb.scale || 1;
     items.push({
       group: "who",
       label: "ph:resize Size",
       items: Object.entries(NMB_SIZES).map(([name, value]) => ({
-        label: tick(size === value, `${name[0].toUpperCase()}${name.slice(1)}`),
+        ...pick(size === value, `${name[0].toUpperCase()}${name.slice(1)}`),
         title: `Make it ${name}`,
         run: () => nameMarkBuddySetSize(value),
       })),
@@ -365,7 +365,7 @@
       group: "settings",
       label: "ph:lightning Behaviour",
       items: NMB_BEHAVIOURS.map(([value, name, title]) => ({
-        label: tick(nameMarkBuddyActions() === value, name),
+        ...pick(nameMarkBuddyActions() === value, name),
         title,
         //: Answers in its own voice: the row only relabelled itself, which read as nothing happening.
         run: () => choose("avatar-buddy-actions", value).then(() => nameMarkSay(buddy, `${name} now.`)),
@@ -641,7 +641,7 @@
     nmbPresetRenaming = "";
     input.value = "";
     nameMarkBuddyKeepPresets([...others, { name, values }]);
-    toast(`Saved “${name}”.`);
+    toast(voiceLine("done", `Saved “${name}”`));
   }
   function nameMarkBuddyApplyPreset(preset) {
     for (const key of NMB_PRESET_KEYS) {
@@ -661,7 +661,7 @@
     }
     syncNameMarkBuddy();
     mountBuddyActivities();
-    toast(`Applied “${preset.name}”.`);
+    toast(voiceLine("done", `Applied “${preset.name}”`));
   }
   function mountBuddyPresets() {
     const box = document.getElementById("avatar-buddy-presets");
@@ -701,7 +701,7 @@
       remove.setAttribute("aria-label", `Delete the saved companion “${preset.name}”`);
       remove.addEventListener("click", () => {
         nameMarkBuddyKeepPresets(nameMarkBuddyPresets().filter((p) => p.name !== preset.name));
-        toast(`Deleted “${preset.name}”.`);
+        toast(voiceLine("done", `Deleted “${preset.name}”`));
       });
       row.append(apply, rename, remove);
       box.appendChild(row);

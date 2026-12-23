@@ -30,7 +30,7 @@ def test_one_announcement_with_an_open_action_and_the_openers_focus():
     quick = _src("quick-note.js")
     assert quick.count("function announceSavedNote(") == 1
     body = _body(quick, "announceSavedNote")
-    assert '"Open"' in body and "flashEntry(saved.id)" in body
+    assert '"Open it"' in body and "flashEntry(saved.id)" in body
     assert "pushEntryCreateUndo(" in body
     assert "focusOpener(" in body
     assert "function focusOpener(" in quick

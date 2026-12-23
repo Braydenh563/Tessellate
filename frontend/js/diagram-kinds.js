@@ -833,7 +833,7 @@
     const n = f.node;
     const A = S.k;
     const say = (text) => kit.commit(S, text);
-    const sub = (title, list, current, set) => ({ label: `ph:caret-right ${title}`, group: "edit", items: list.map(([value, name]) => ({ label: `${value === current ? "ph:check" : "ph:square"} ${name}`, run: () => set(value) })) });
+    const sub = (title, list, current, set) => ({ label: `ph:caret-right ${title}`, group: "edit", items: list.map(([value, name]) => ({ label: name, radio: true, current: value === current, run: () => set(value) })) });
     const numbering = { label: `${S.m.autonumber ? "ph:check-square" : "ph:square"} Number the messages`, group: "edit", run: () => (S.m.autonumber ? delete S.m.autonumber : (S.m.autonumber = true), say(S.m.autonumber ? "Messages are numbered." : "Messages are not numbered.")) };
     const items = [{ label: "ph:pencil-simple Rename", run: () => relabel(S, key), group: "edit" }];
     if (A.name === "mindmap") items.push(sub("Shape", ops.SHAPES.map((s) => [s, MM_NAME[s]]), n.shape || "default", (shape) => (delete n.raw, (n.shape = shape), say(`${nameOf(S, key)} is now ${MM_NAME[shape].toLowerCase()}.`))));

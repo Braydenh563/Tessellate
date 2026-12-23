@@ -115,7 +115,7 @@ def test_no_picker_or_suggestion_list_answers_to_a_private_notes_words():
     properties = (JS_DIR / "note-properties.js").read_text(encoding="utf-8")
     names = properties[properties.index('names.id = "prop-note-names"') :][:400]
     assert "!e.is_private" in names
-    pick = _lift("selection.js", "function pickEntryDialog(")
+    pick = _lift("library-pick.js", "function pickEntryDialog(", "\n  }\n")
     assert "!e.is_private && (e.content" in pick and 'entry.is_private ? "Private note"' in pick
     chat = (JS_DIR / "chat-picker.js").read_text(encoding="utf-8")
     assert 'search: (entry) => (entry.is_private ? "Private note"' in chat

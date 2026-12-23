@@ -39,7 +39,7 @@ libraryDocsScroll.item = function (doc) {
     const top = mk("div", "doc-list-top");
     const tick = Object.assign(mk("input", "doc-list-tick"), { type: "checkbox" });
     tick.checked = libraryDocsSelection.has(doc.id);
-    tick.setAttribute("aria-label", `Select "${doc.title || "Untitled"}"`);
+    tick.setAttribute("aria-label", `Select “${doc.title || "Untitled"}”`);
     tick.addEventListener("click", (event) => event.stopPropagation());
     tick.addEventListener("change", () => {
       libraryDocsSelection[tick.checked ? "add" : "delete"](doc.id);

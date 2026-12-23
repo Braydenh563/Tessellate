@@ -474,7 +474,7 @@ function attachBoardTick(card, board) {
   tick.type = "checkbox";
   tick.className = "library-card-tick";
   tick.checked = libraryBoardsSelection.has(board.id);
-  tick.setAttribute("aria-label", `Select "${board.title}"`);
+  tick.setAttribute("aria-label", `Select “${board.title}”`);
   tick.addEventListener("click", (event) => event.stopPropagation());
   tick.addEventListener("change", () => {
     if (tick.checked) libraryBoardsSelection.set(board.id, board);

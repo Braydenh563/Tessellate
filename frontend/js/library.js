@@ -729,7 +729,7 @@ filterLibraryImagesGallery.steps = {
       const box = document.createElement("textarea");
       box.className = "library-image-caption-input";
       box.value = image.caption || "";
-      box.setAttribute("aria-label", `Caption for "${pictureName(image)}"`);
+      box.setAttribute("aria-label", `Caption for “${pictureName(image)}”`);
       box.maxLength = 2000;
       captionText.replaceChildren(box);
       box.focus();

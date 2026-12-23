@@ -68,7 +68,10 @@
           const desc = inboxEl("p", "muted inbox-desc");
           desc.textContent = line;
           const list = inboxEl("div", "inbox-list");
-          pane.append(desc, list);
+          //: The pane's tools stand on its one line of words: alone under it the Links ⋯ read as stray.
+          const about = inboxEl("div", "inbox-line");
+          about.append(desc);
+          pane.append(about, list);
           body.appendChild(pane);
           state.options[key] = option;
           state.lists[key] = list;
@@ -639,7 +642,9 @@
     //: When "Explain your existing links" last ran (INBOX 438); settings.js.
     linkSure.hidden = !sureCount;
     tools.append(linkSure, more, status);
-    list.appendChild(tools);
+    const line = list.previousElementSibling;
+    line.querySelector(".inbox-tools")?.remove();
+    line.append(tools);
     for (const s of suggestions) list.appendChild(inboxLinkRow(s, rowReasons));
     inboxCount("links", suggestions.length);
     if (!suggestions.length) inboxEmpty(list, list.dataset.empty);

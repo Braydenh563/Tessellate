@@ -711,7 +711,7 @@
   // reaches them through LAZY_ENTRY_POINTS (app.js).
 
   async function renameCategory(meta, currentName) {
-    const name = await promptDialog(`Rename "${currentName}"`, currentName, { confirmLabel: "Rename", required: true });
+    const name = await promptDialog(`Rename “${currentName}”`, currentName, { confirmLabel: "Rename", required: true });
     if (!name || name === currentName) return;
 
     // Renaming onto a category that already exists merges them, which is

@@ -74,7 +74,7 @@ def test_a_copy_of_the_open_board_undoes_to_the_bin_and_redoes_out_of_it():
 
 def test_the_gallerys_copy_undoes_the_same_way():
     """Undo and redo were swapped: undoing a copy restored a board that was not binned, and did nothing."""
-    rule = re.search(r"pushUndo\(`Copied \"\$\{board\.title\}\"`, (.*)\);", _src("boards-gallery.js")).group(1)
+    rule = re.search(r"pushUndo\(`Copied “\$\{board\.title\}”`, (.*)\);", _src("boards-gallery.js")).group(1)
     assert rule == "() => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false)"
     bin_board = frontend_text("whiteboard.js") + _src("boards-gallery.js")
     assert re.search(r"function wbBinBoard\(\w+, \w+", bin_board)
@@ -307,7 +307,7 @@ def test_a_connector_waits_for_the_box_it_joins():
 
 def test_show_after_a_save_goes_to_the_saved_tile():
     library = _src("whiteboard-library.js")
-    assert '"Show", () => wbLibReveal(made)' in library
+    assert '"Show it", () => wbLibReveal(made)' in library
     reveal = _fn("whiteboard-library.js", "  async function wbLibReveal(")
     assert "`lib:${made.library_id}`, true" in reveal and "flashRevealed(tile)" in reveal
 

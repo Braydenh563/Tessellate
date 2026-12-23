@@ -361,7 +361,7 @@
       const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(body) });
       await loadReminders();
       reminderMadeUndo(made);
-      toast(`Duplicated ${toastName(reminder.text, "the reminder")}.`);
+      toastAction(`Duplicated ${toastName(reminder.text, "the reminder")}.`, "Show it", () => flashReminder(made.id), { go: { open: "reminder", id: made.id } });
     } catch (e) {
       toast(e.message, true);
     }

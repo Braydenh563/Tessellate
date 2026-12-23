@@ -113,7 +113,7 @@ async function watchFiling(entry, { quiet = false } = {}) {
         //: The toast offers the same one-tap choices as the saved line, three at most (L-general-614).
         if (!shown) toastAction(text, "Choose category", () => chooseNoteCategory([entry.id], status.category), { also: filingChoices(status).slice(0, 3) });
       } else if (!shown) {
-        toastAction(text, "Go to it", () => flashEntry(entry.id), { go: { open: "entry", id: entry.id } });
+        toastAction(text, "Open it", () => flashEntry(entry.id), { go: { open: "entry", id: entry.id } });
       }
       // The near-duplicate search moved into the same background pass, so
       // this warning arrives here now rather than on the create response.

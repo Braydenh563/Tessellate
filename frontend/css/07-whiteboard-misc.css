@@ -12872,9 +12872,8 @@ body.settings-open .sheet-overlay.sheet-modeless {
    keeps the scrim, the z-index tier (1010, above the agent monitor and below
    the toasts) and the backdrop press identical, and leaves the sheet classes
    saying only where it sits and how wide it is.
-   Bottom edge at every width rather than below 600 only: a sheet is a thing
-   with a direction, and a panel that arrives from the bottom on a phone and
-   from the middle on a tablet is two components sharing a name. */
+   The bottom edge is the phone's: from 600 up a sheet is centred like every
+   other dialog (09-editor.css). */
 .sheet-overlay {
   align-items: flex-end;
   padding: 0;
@@ -14458,9 +14457,11 @@ input[type="file"]:active::file-selector-button {
       translate: 0 var(--space-2);
       scale: 0.985;
     }
-    & > .sheet-card {
-      translate: 0 var(--space-6);
-      scale: 1;
+    @media (max-width: 599.98px) {
+      & > .sheet-card {
+        translate: 0 var(--space-6);
+        scale: 1;
+      }
     }
   }
 }

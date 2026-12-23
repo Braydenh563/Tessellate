@@ -644,7 +644,7 @@
           () => api(`/documents/${doc.id}`, { method: "DELETE" }),
           () => api(`/documents/${doc.id}/restore`, { method: "POST" })
         );
-        toastAction(`Made ${nounCount(deck.count, "flashcard")}.`, "Open", () => {
+        toastAction(`Made ${nounCount(deck.count, "flashcard")}.`, "Open them", () => {
           switchTab("documents");
           openDocument(doc.id);
         }, { go: { open: "doc", id: doc.id } });

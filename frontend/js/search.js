@@ -757,7 +757,7 @@ async function saveFinderSearch() {
   const next = savedFinds().filter((item) => item.name !== name);
   next.push({ name: name.slice(0, 40), query: query.slice(0, 200) });
   await persistSavedFinds(next.slice(-30));
-  toast(`Saved "${name}" to the Notes sidebar.`);
+  toast(voiceLine("done", `Saved “${name}” to the Notes sidebar`));
 }
 
 async function renameSavedFind(item) {
@@ -771,7 +771,7 @@ async function renameSavedFind(item) {
 
 async function forgetSavedFind(item) {
   await persistSavedFinds(savedFinds().filter((other) => other.name !== item.name));
-  toast(`Forgot "${item.name}".`);
+  toast(`Forgot “${item.name}”.`);
 }
 
 //: The sidebar's row recipe (notes-list.js `renderSidebar`): an `li` that is

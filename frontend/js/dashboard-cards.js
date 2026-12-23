@@ -84,7 +84,7 @@ function firstNoteImage(content) {
   const m = FIRST_MD_IMAGE.exec(content || "");
   if (!m) return null;
   const [, alt, url] = m;
-  return isRenderableUrl(url) ? { alt, url } : null;
+  return isRenderableUrl(url) ? { alt: alt.split("|")[0], url } : null;
 }
 
 //: **An attached picture is a picture too.** Reported: "the widgets and other

@@ -38,7 +38,7 @@
     //: The place not on screen is the one to be taken to.
     const where = places.find((one) => !showing(one));
     if (!where || open) return toast(words(landed));
-    toastAction(words(landed), "Show", () => show(where), { go: { tab: "library", media: where } });
+    toastAction(words(landed), "Show it", () => show(where), { go: { tab: "library", media: where } });
   }
 
   //: Both lists it can be in, once the Library has been opened.
