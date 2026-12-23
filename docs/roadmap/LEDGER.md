@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 117 | 1 | 5 | 17 | 118 |
-| all | 0 | 287 | 5 | 8 | 66 | 292 |
+| general | 0 | 115 | 1 | 5 | 17 | 116 |
+| all | 0 | 285 | 5 | 8 | 66 | 290 |
 
 ## Dispatch
 
@@ -190,8 +190,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5502** `general` open, S: Sync: one record not in order in the list of links, spaces, reminders or saved links refuses that whole list, and those after it, at every sync, with the damaged sentence. A line missing from one can mean removed, so it needs a not known state, not a plain skip. From w-syncfix-1222. Evidence: src/tessellate/entry/sync_rows.py:_checked
 - [ ] **L-general-4818** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
 - [ ] **L-general-5503** `general` open, M: Dates in sentences the server writes are day first ('since 21 May 2024') while the page beside them follows the person's locale ('December 21'): DESIGN.md asks for the person's locale everywhere. Seen on the Dashboard hero with an en-US browser. From hub 13, 2026-12-23.
-- [ ] **L-general-5510** `general` open, S: The screensaver changes scene as it runs, on an interval the person sets (shuffle only picks at each start). With w-scenetravel-1223. From owner, 2026-12-23.
-- [ ] **L-general-5511** `general` open, M: A way to view the animated background without any of the interface, back with any key or press. With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5515** `general` open, L: Blocks from the / menu (math first, then chart, table, callout) as cards worked on in place in the note editor, not raw markdown. Built 2026-12-23: maths (field in place, /maths opens it, Remove) and charts (drawn live, pencil opens the maker, Remove); columns (their lines are headings with a menu while written in); toggles, tables, callouts, contents, footnotes already were. Left: check each at 390 with touch; inline maths opening its field in place. From owner-1223.
 - [ ] **L-general-5521** `general` open, L: Saved charts and diagrams sometimes come without their title or labels: every picture and file the app exports carries its title, axis names, legend and labels, is sized for its content and reads well (owner, 2026-12-23). From owner-1223.
 - [ ] **L-general-5701** `general` open, L: On a wide window a side panel beside the centred page: sources and related notes beside a chat, the open note beside a short Notes list, the day's details beside the Timeline; it can be closed and stays closed. Evidence: 72 to 81% bare at 2000px. From the owner, 2026-12-23, asked what the empty sides should hold: a useful side panel.
