@@ -1413,6 +1413,8 @@ class Goal(Base, PermanentIds):
     period_start: Mapped[str] = mapped_column(String(10), default="")
     history: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    #: When the goal, a step or a note of it last changed (`core/changed.py`); None before that.
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
 class GoalItem(Base):
@@ -1858,3 +1860,5 @@ _SEALED_COLUMNS.update(
 
 
 _SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment))
+
+from tessellate.core import changed as _changed  # noqa: E402, F401  (what a sync has to know of a change)

@@ -13,7 +13,7 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.core import crypto, vault
+from tessellate.core import crypto, file_hash, vault
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -403,7 +403,7 @@ def test_a_kill_between_a_commit_and_the_page_flush_leaves_no_duplicates(pair, m
 def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path, monkeypatch):
     import threading
 
-    monkeypatch.setattr(sync_extras, "_SHA1_CACHE_MAX", 8)
+    monkeypatch.setattr(file_hash, "_MOST", 8)
     files = []
     for n in range(40):
         path = tmp_path / f"f{n}"
@@ -415,7 +415,7 @@ def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path,
         try:
             for _ in range(200):
                 for path in files:
-                    sync_extras._file_sha1(path, path.name)  # noqa: SLF001
+                    file_hash.sha1(path)
         except (RuntimeError, KeyError, StopIteration) as exc:
             errors.append(exc)
 
@@ -424,7 +424,7 @@ def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path,
         t.start()
     for t in threads:
         t.join()
-    assert errors == [] and len(sync_extras._SHA1_CACHE) <= 8  # noqa: SLF001
+    assert errors == [] and len(file_hash._KNOWN) <= 8  # noqa: SLF001
 
 
 def test_a_public_sub_page_names_its_private_parent_by_sid_only(pair):

@@ -1,4 +1,4 @@
-"""What a sync leaves behind is said (audit c3, 2026-12-22): three recordings on one computer are none on the other,
+"""What a sync leaves behind is said (audit c3, 2026-12-22): private things on one computer are not on the other,
 and nothing on the sheet, the last-synced line or the help mentioned it. Counts only: no title, so a locked private
 space gives nothing away. Times are the suite's fixed one."""
 
@@ -13,24 +13,32 @@ PHRASE = "correct horse battery"
 
 
 def _fill(session) -> None:
-    session.add_all([Recording(filename="talk.webm") for _ in range(3)])
-    session.add(Contact(name="Sam"))
-    session.add(Entry(content="gAAAAAsealed", is_private=True))
+    vault.set_key(crypto.new_dek())
+    note = Entry(content="gAAAAAsealed", is_private=True)
+    session.add(note)
+    session.flush()
+    session.add_all([Recording(filename=f"talk{n}.webm", state="saved", entry_id=note.id) for n in range(3)])
+    session.add_all([Recording(filename="shop.webm", state="saved"), Contact(name="Ann")])
+    session.add(Contact(name="Sam", is_private=True))
     session.commit()
+    vault.close()
 
 
 def test_the_words_name_what_stayed_and_why(session):
     _fill(session)
     assert sync_left.said(session, "folder") == (
-        "Stayed on this computer: 1 private item (never put in a folder), 3 recordings and 1 contact.")
-    assert sync_left.said(session, "network") == "Stayed on this computer: 3 recordings and 1 contact."
+        "Stayed on this computer: 1 private item (never put in a folder), 3 private recordings and 1 private contact.")
+    assert sync_left.said(session, "network") == "Stayed on this computer: 3 private recordings and 1 private contact."
 
 
 def test_the_librarys_pictures_are_counted(session):
-    """A note's picture is a Library file the sync does not send, so the note arrived without it and nothing said so."""
-    session.add(MediaUpload(filename="fern.png", original_name="fern.png"))
+    """The ones a private note shows: the rest travel (L-general-4797)."""
+    vault.set_key(crypto.new_dek())
+    session.add_all([MediaUpload(filename="fern.png", original_name="fern.png"),
+                     MediaUpload(filename="scan.png", original_name="scan.png", in_private_note=True)])
     session.commit()
-    assert sync_left.said(session, "network") == "Stayed on this computer: 1 Library file."
+    vault.close()
+    assert sync_left.said(session, "network") == "Stayed on this computer: 1 private Library file."
 
 
 def test_nothing_left_is_no_words_and_the_bin_is_not_counted(session):
@@ -65,13 +73,19 @@ def test_both_ways_in_say_it_and_a_computer_that_never_synced_does_not(client, t
     folder = tmp_path / "shared"
     folder.mkdir()
     done = client.post("/sync/folder", json={"folder": str(folder), "passphrase": PHRASE}).json()
-    assert "3 recordings" in done["left"] and "1 private item (never put in a folder)" in done["left"]
+    assert "3 private recordings" in done["left"] and "1 private item (never put in a folder)" in done["left"]
     data_dir = deps.get_config().data_dir
     sync_state.save_peer(data_dir, "feedfacecafe", cursor=1, synced_at=1.0, error="", via="network", last={"waiting": 2})
     line = client.get("/sync/status").json()
     assert line["left"] == (
         "2 changes to private items wait: pair again with both notebooks unlocked. "
-        "Stayed on this computer: 3 recordings and 1 contact.")
+        "Stayed on this computer: 3 private recordings and 1 private contact.")
+
+
+def test_files_still_to_come_are_said():
+    assert sync_left.coming(0) == ""
+    assert sync_left.coming(1) == "1 file is still to come: sync again."
+    assert sync_left.coming(1200) == "1,200 files are still to come: sync again."
 
 
 def test_waiting_changes_are_said_with_what_to_do():

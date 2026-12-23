@@ -153,6 +153,7 @@ def pull_from(session: Session, data_dir: Path, link: Transport, via: str) -> di
     `via` ("network" or "folder") names the transport on the shared Settings line (decision 14)."""
     totals = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "links": 0}
     error = _drain(session, data_dir, link, totals)
+    totals["coming"] = sync_state.files_coming(data_dir, link.name)
     done = {"error": error, "last": totals, "via": via}
     if not error:
         done["synced_at"] = time.time()
@@ -178,4 +179,5 @@ def status(data_dir: Path) -> dict:
         "conflicts": int(last.get("conflicts") or 0),
         "links": int(last.get("links") or 0),
         "waiting": int(last.get("waiting") or 0),
+        "coming": int(last.get("coming") or 0),
     }

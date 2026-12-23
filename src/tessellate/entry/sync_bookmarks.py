@@ -59,8 +59,9 @@ class Bookmarks(Kind):
         """What was fetched belongs to the old address, as `bookmarks.update` has it."""
         return {"favicon": "", "page_text": ""} if values["url"] != row.url else {}
 
-    def remove(self, session: Session, row: Bookmark) -> None:
+    def remove(self, session: Session, names: Any, row: Bookmark, private: bool) -> bool:
         bookmarks.delete(session, row.id)
+        return True
 
     def words(self, row: Bookmark) -> str:
         return (row.title or row.url)[:200]

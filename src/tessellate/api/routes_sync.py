@@ -64,23 +64,23 @@ def sync_manifest(peer: str = Query(min_length=1, max_length=40), session: Sessi
 
 @open_router.get("/sync/items", dependencies=[Depends(require_unlock_or_pass)])
 def sync_items(
-    kind: str = Query(pattern="^(document|board|file)$"),
+    kind: str = Query(pattern=f"^({'|'.join(sync_extras.ASKABLE)})$"),
     sid: list[str] = Query(default=[], max_length=sync_extras.MAX_ITEMS),
     peer: str = Query(min_length=1, max_length=40),
     session: Session = Depends(get_session),
 ) -> dict:
-    """The whole state of each asked document, board or file."""
+    """The whole state of each asked document, board, file or row."""
     data_dir = deps.get_config().data_dir
     return {"items": sync_extras.items(session, data_dir, sync_state.device_id(data_dir), kind, sid)}
 
 
 @open_router.get("/sync/file", dependencies=[Depends(require_unlock_or_pass)])
 def sync_file(
-    sid: str = Query(min_length=3, max_length=80),
+    sid: str = Query(min_length=3, max_length=120),
     peer: str = Query(min_length=1, max_length=40),
     session: Session = Depends(get_session),
 ) -> Response:
-    """An attached file's bytes, for the paired computer to keep."""
+    """An attached file's bytes, or a piece of a Library file or recording, for the paired computer to keep."""
     data_dir = deps.get_config().data_dir
     found = sync_extras.file_bytes(session, data_dir, sync_state.device_id(data_dir), sid)
     if found is None:

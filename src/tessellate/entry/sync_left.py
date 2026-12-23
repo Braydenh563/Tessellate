@@ -7,12 +7,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.listing import listed
-from tessellate.core.database import Attachment, Contact, Conversation, Document, Entry, Goal, MediaUpload, Recording, impersonate_workspace
+from tessellate.core.database import Attachment, Document, Entry, impersonate_workspace
 from tessellate.entry import sync_kinds, sync_rows
-
-#: What no sync carries: (its table, its name). A kind that starts to travel leaves this list.
-_NEVER = ((Recording, "recording"), (Conversation, "chat"), (Contact, "contact"), (Goal, "goal"),
-          (MediaUpload, "Library file"))
 
 
 def _count(session: Session, model, *where) -> int:  # noqa: ANN001
@@ -36,7 +32,6 @@ def said(session: Session, via: str) -> str:
         if files := _count(session, Attachment, Attachment.entry_id.in_(select(Entry.id).where(Entry.is_private.is_(True)))):
             parts.append("1 file on a private note" if files == 1 else f"{files:,} files on private notes")
         parts += [_several(count, f"private {kind.said}") for kind in sync_kinds.KINDS if (count := sync_rows.staying(session, kind))]
-        parts += [_several(count, word) for model, word in _NEVER if (count := _count(session, model))]
     if not parts:
         return ""
     words = listed(parts)
@@ -53,8 +48,16 @@ def held(count: int, via: str, readable: bool) -> str:
     return f"{who}: unlock private notes, then sync again."
 
 
+def coming(count: int) -> str:
+    """Files a sync has told of and not brought yet (`sync_bytes`)."""
+    if not count:
+        return ""
+    return f"{'1 file is' if count == 1 else f'{count:,} files are'} still to come: sync again."
+
+
 def line(session: Session, state: dict) -> str:
-    """Both sentences for the last sync `state` (`sync_pull.status`, or a folder run's counts) describes."""
+    """The sentences for the last sync `state` (`sync_pull.status`, or a folder run's counts) describes."""
     via = state.get("via") or "folder"
-    both = (held(int(state.get("waiting") or 0), via, bool(state.get("private_readable"))), said(session, via))
+    both = (held(int(state.get("waiting") or 0), via, bool(state.get("private_readable"))),
+            coming(int(state.get("coming") or 0)), said(session, via))
     return " ".join(words for words in both if words)

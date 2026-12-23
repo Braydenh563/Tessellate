@@ -39,6 +39,7 @@ from tessellate.core.database import (
 )
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import (
+    sync_bytes,
     export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_keys, sync_kinds, sync_links,
     sync_rows, sync_spaces,
 )
@@ -520,10 +521,12 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
             links = sync_links.pull(session, me, answer.get("links"), both)
             report["applied"] += sync_spaces.pull(session, apply.names, answer.get("spaces"))
             for kind in sync_kinds.KINDS:
-                for outcome, count in sync_rows.pull(session, data_dir, apply.names, peer, answer.get(kind.name), kind).items():
+                for outcome, count in sync_rows.pull(session, data_dir, apply.names, peer, answer.get(kind.name), kind, link).items():
                     report[outcome] += count
     finally:
         apply.flush()
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))
     sync_state.save_peer(data_dir, peer, seen_files=own, synced=agreed)
+    with events.acting_as(f"sync:{peer}"), including_binned(session), impersonate_workspace(session, ""):
+        sync_bytes.pull(session, data_dir, apply.names, link, answer)
     return {**report, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}

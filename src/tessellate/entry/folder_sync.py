@@ -36,6 +36,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import secrets
 import threading
 from pathlib import Path
@@ -47,7 +48,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import atomic_io, crypto, paths, sync_state
 from tessellate.core import events
 from tessellate.core.database import Entry, impersonate_workspace, utcnow
-from tessellate.entry import manager, sync_extras, sync_pull, sync_segments
+from tessellate.entry import manager, sync_bytes, sync_extras, sync_kinds, sync_pull, sync_rows, sync_segments
+from tessellate.entry.bin import including_binned
 
 FORMAT = "tessellate-sync"
 VERSION = 2
@@ -213,8 +215,17 @@ def extras(session: Session, data_dir: Path, device: str, shipped: set[str] | No
                     found[kind][item["sid"]] = item
                 elif _withdrawn(item, shipped):
                     found[kind][item["sid"]] = sync_extras.withheld(item)
+    for kind in sync_kinds.KINDS:  # nothing private is listed, so nothing private is asked for
+        if kind.heavy:
+            found[kind.name] = _whole(session, data_dir, device, kind, [x["sid"] for x in whole[kind.name]["rows"]])
     lines = [_listed(x, found[x["kind"]]) for x in whole["items"]]
     return {**whole, "items": lines, "digest": sync_extras.digest(lines)}, found
+
+
+def _whole(session: Session, data_dir: Path, device: str, kind: Any, sids: list[str]) -> dict[str, dict]:
+    with including_binned(session), impersonate_workspace(session, ""):
+        names = sync_extras.names_for(session, data_dir, device)
+        return {x["sid"]: x for x in sync_rows.bodies(session, data_dir, names, kind, sids)}
 
 
 def _listed(line: dict, found: dict[str, dict]) -> dict:
@@ -226,19 +237,37 @@ def _listed(line: dict, found: dict[str, dict]) -> dict:
 
 
 def _blob_name(sid: str) -> str:
-    return sid.replace(":", "-") + ".bin"
+    return sid.replace(":", "-").replace("|", "_") + ".bin"
+
+
+_SHA1 = re.compile(rb'"sha1":\s*"([0-9a-f]{40})"')
 
 
 def _sealed_sha1(target: Path) -> str:
+    """Which file a blob holds: said at its start, so the megabytes after it are not read at every sync."""
     try:
-        return str(json.loads(target.read_text("utf-8")).get("sha1") or "")
-    except (OSError, ValueError, AttributeError):
+        with target.open("rb") as fh:
+            found = _SHA1.search(fh.read(120))
+    except OSError:
         return ""
+    return found[1].decode("ascii") if found else ""
 
 
-def _write_blobs(session: Session, data_dir: Path, blobs: Path, files: dict, sealing: tuple[bytes, bool]) -> None:
-    """Each attached file sealed once under its sid (again under a new key); one gone from the manifest leaves too."""
-    key, kept = sealing
+def _pieces(session: Session, data_dir: Path, device: str, found: dict[str, dict]) -> tuple[dict[str, dict], dict[str, dict]]:
+    """(each Library file and recording as the other computer asks for it, each of its pieces as a blob to write)."""
+    with including_binned(session), impersonate_workspace(session, ""):
+        names = sync_extras.names_for(session, data_dir, device)
+        sids = [f"{kind}|{sid}" for kind in sync_bytes.KINDS for sid in found[kind]]
+        facts = {x["sid"]: x for x in sync_bytes.facts(session, data_dir, names, sids)}
+    return facts, {f"{sid}|{at}": {"sha1": x["sha1"], "whole": sid, "size": min(sync_bytes.PIECE, x["size"] - at)}
+                   for sid, x in facts.items() for at in range(0, x["size"], sync_bytes.PIECE)}
+
+
+def _write_blobs(session: Session, data_dir: Path, blobs: Path, files: dict, sealing: tuple[bytes, bool]) -> set[str]:
+    """Each attached file, and each piece of a Library file, sealed once under its sid (again under a new key); one gone
+    from the manifest leaves too. Answers the Library files that are not all there yet: one sync writes `BUDGET` of
+    them, so a large Library never holds the words up."""
+    (key, kept), left, waiting = sealing, sync_bytes.BUDGET, set()
     blobs.mkdir(exist_ok=True)
     keep = set()
     for sid, item in files.items():
@@ -250,6 +279,11 @@ def _write_blobs(session: Session, data_dir: Path, blobs: Path, files: dict, sea
             continue
         if kept and _sealed_sha1(target) == item["sha1"]:
             continue
+        whole = item.get("whole")
+        if whole in waiting or (whole and left <= 0):
+            waiting.add(whole)
+            continue
+        left -= item["size"] if whole else 0
         found = sync_extras.file_bytes(session, data_dir, sync_state.device_id(data_dir), sid)
         if found is not None:
             sealed = crypto.encrypt(key, base64.b64encode(found[0]).decode("ascii"))
@@ -257,6 +291,7 @@ def _write_blobs(session: Session, data_dir: Path, blobs: Path, files: dict, sea
     for old in blobs.glob("*.bin"):
         if old.name not in keep:
             old.unlink(missing_ok=True)
+    return waiting
 
 
 def _own_salt(own: Path, passphrase: str) -> tuple[bytes, bool]:
@@ -282,14 +317,16 @@ def write(session: Session, data_dir: Path, path: Path, passphrase: str, token: 
     if shipped is None:
         _announce_withdrawals(session)
     manifest, found = extras(session, data_dir, device, shipped)
+    whole, pieces = _pieces(session, data_dir, device, found)
     body = {"device": device, "written": utcnow().isoformat(), "token": token,
-            "segments": segments(session, device, shipped), "manifest": manifest, "items": found}
+            "segments": segments(session, device, shipped), "manifest": manifest, "items": {**found, "bytes": whole}}
     sent = [n for s in body["segments"] for n in s["notes"]]
     sent_extras = {f"{kind}|{sid}" for kind in ("document", "board") for sid in found[kind]}
     names = sorted((shipped or set()) | {n["sid"] for n in sent} | sent_extras)
     #: Before the file is written: a write cut short must not forget what may already have gone out.
     save_state(data_dir, shipped=names, token=token, prev=_raw_state(data_dir).get("token") or "")
-    _write_blobs(session, data_dir, path / f"{FILE_PREFIX}{device}{FILES_SUFFIX}", found["file"], (key, kept))
+    waiting = _write_blobs(session, data_dir, path / f"{FILE_PREFIX}{device}{FILES_SUFFIX}", {**found["file"], **pieces}, (key, kept))
+    body["items"]["bytes"] = {sid: x for sid, x in whole.items() if sid not in waiting}
     sealed = {"format": FORMAT, "version": VERSION, "device": device,
               "salt": base64.b64encode(salt).decode("ascii"),
               "data": crypto.encrypt(key, json.dumps(body, ensure_ascii=False))}
@@ -393,7 +430,7 @@ def run(session: Session, data_dir: Path, folder: str, passphrase: str) -> dict[
     path = _checked(folder, passphrase, data_dir)
     device = sync_state.device_id(data_dir)
     counts: dict[str, Any] = {"applied": 0, "conflicts": 0, "waiting": 0, "unreadable": 0, "peers": 0, "error": "",
-                              "shared": 0, "links": 0}
+                              "shared": 0, "links": 0, "coming": 0}
     if _written_by_a_copy(data_dir, path / f"{FILE_PREFIX}{device}{FILE_SUFFIX}", passphrase):
         counts["error"] = sync_segments.SAME_ID  # nothing is read, written or deleted while two copies share the name
         return counts
@@ -418,7 +455,7 @@ def _read_peer(session: Session, data_dir: Path, where: tuple[Path, Path, str], 
         return
     done = sync_pull.pull_from(session, data_dir, link, "folder")
     counts["peers"] += 1
-    for key in ("applied", "conflicts", "waiting", "links"):
+    for key in ("applied", "conflicts", "waiting", "links", "coming"):
         counts[key] += int(done.get(key) or 0)
     counts["error"] = counts["error"] or done["error"]
 

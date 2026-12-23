@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sync between computers brings the pictures too: a note no longer arrives with an empty frame, and the Library's own files come with their tags, dates and stars. Words come first, files after them in pieces, and one cut off carries on with the next sync. (L-general-4797)
+- Sync brings recordings with their transcripts and marks, contacts with their log and other names, goals and lists with their steps, and saved chats. Changed on both computers, the later stands and what only the other said is kept beside it. Private ones stay home. (L-general-3191)
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

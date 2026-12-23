@@ -336,7 +336,9 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     pictures = set().union(*(private_files.media_names(readable_content(e)) for e in entries if e.is_private))
     pictures |= private_files.board_media(session, [e.id for e in entries if e.is_private and e.is_board])  # L-general-789
     seal_private_events(session, [e.id for e in entries if e.is_private])
-    importlib.import_module("tessellate.entry.stay_home").keep(session, Entry, ids)
+    stay_home = importlib.import_module("tessellate.entry.stay_home")
+    stay_home.keep(session, Entry, ids)
+    stay_home.keep_pictures(session, pictures)
     empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)

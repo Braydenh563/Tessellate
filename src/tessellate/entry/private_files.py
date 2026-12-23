@@ -52,7 +52,7 @@ from types import SimpleNamespace
 from sqlalchemy import event, inspect as sa_inspect, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, jobs, paths, question_seal, sealed_files, vault
+from tessellate.core import crypto, jobs, paths, question_seal, sealed_files, sync_state, vault
 from tessellate.core.database import (
     Attachment, Entry, MediaUpload, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
@@ -546,12 +546,20 @@ def _stale_sealed(session: Session) -> set[tuple[str, int]]:
     return stale
 
 
-def _flag_board_media(session: Session) -> int:
-    """A private board's picture an older version left unflagged: flagged and
-    sealed, as a private note's is (L-general-789). How many."""
-    boards = list(session.connection().execute(text("SELECT id FROM entries WHERE is_private = 1 AND is_board = 1")).scalars())
+def shown_privately(session: Session) -> set[str]:
+    """Every picture a private note or board shows, as far as it can be read now: with the vault locked, none."""
+    return _privately_embedded(session, None) or set()
+
+
+def flag_embedded(session: Session) -> int:
+    """A picture a private note or board shows that was never flagged (an older version's, or the note came by a sync):
+    flagged and sealed, as `embed_media` leaves it (L-general-789, L-general-4797). How many. The caller holds the key."""
+    names = _privately_embedded(session, None)
+    if names is None:  # one note does not open: the boards at least
+        boards = list(session.connection().execute(text("SELECT id FROM entries WHERE is_private = 1 AND is_board = 1")).scalars())
+        names = board_media(session, boards)
     flagged = 0
-    for row in _uploads(session, board_media(session, boards)):
+    for row in _uploads(session, names):
         if not row.in_private_note:
             row.in_private_note = True
             seal_row(row, every_column=True)
@@ -564,11 +572,14 @@ def _release_unreferenced(session: Session) -> int:
     """Pictures still flagged though nothing private shows them: a release that
     could not read the notes (the vault locked) left them, and this has the key.
     How many were written back."""
+    from tessellate.entry import stay_home
+
     flagged = set(session.connection().execute(text("SELECT filename FROM media_uploads WHERE in_private_note = 1")).scalars())
     still = _privately_embedded(session, None) if flagged else None
     if still is None:
         return 0
     before = {row.id for row in _uploads(session, flagged - still)}
+    stay_home.keep_pictures(session, flagged - still)  # its note was deleted for good while nobody could read it
     release_media(session, flagged - still)
     return len(before)
 
@@ -584,12 +595,12 @@ def seal_legacy() -> int:
     if vault.key() is None:
         return 0
     with deps.get_db().session() as session:
-        ids, media_ids = _plain_rows(session), _plain_media(session)
+        ids, media_ids, read = _plain_rows(session), _plain_media(session), _privately_embedded(session, None) is not None
         stale = _stale_sealed(session)
         session.rollback()  # end the read, so the checks below see later commits
         sealed = 0
         with impersonate_workspace(session, ""):
-            sealed += _flag_board_media(session) + _release_unreferenced(session)
+            sealed += flag_embedded(session) + _release_unreferenced(session)
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
                 if row is None or not note_private(session, row.entry_id):
@@ -608,6 +619,8 @@ def seal_legacy() -> int:
         if stale:
             _settle(session.get_bind(), stale)  # written back plain, as `_settle` does for a committed row
             sealed += len(stale)
+    if read:
+        sync_state.pictures_checked(deps.get_config().data_dir, True)
     return sealed
 
 

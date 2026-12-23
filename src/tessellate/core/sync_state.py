@@ -137,6 +137,7 @@ def restored(data_dir: Path) -> None:
     peers = state.get("peers") if isinstance(state.get("peers"), dict) else {}
     state["peers"] = {name: {k: v for k, v in row.items() if k not in ("synced", "rows")} for name, row in peers.items()}
     state["restored"] = True
+    state.pop("pictures_checked", None)  # an older version may have made it
     _write(data_dir, state)
 
 
@@ -150,16 +151,38 @@ def take_restored(data_dir: Path) -> bool:
     return True
 
 
-def held_with_peers(data_dir: Path, kind: str) -> dict[str, list[str]]:
-    """{sid: what each paired computer's copy of the row was when it was last taken from there} (`entry/sync_rows.py`).
+def held_with_peers(data_dir: Path, kind: str) -> dict[str, list[tuple[str, str]]]:
+    """{sid: (what each paired computer's copy of the row was when it was last taken from there, what it became here)}
+    (`entry/sync_rows.py`).
     One that was read and not taken, ours being later, has a third part and is left out."""
-    out: dict[str, list[str]] = {}
+    out: dict[str, list[tuple[str, str]]] = {}
     for row in _peers(data_dir):
         rows = row.get("rows")
         for sid, was in ((rows if isinstance(rows, dict) else {}).get(kind) or {}).items():
             if len(was) == 2:
-                out.setdefault(sid, []).append(was[0])
+                out.setdefault(sid, []).append((was[0], was[1]))
     return out
+
+
+@_locked
+def pictures_checked(data_dir: Path, done: bool | None = None) -> bool:
+    """Whether every picture a private note shows was marked as private once with the notebook open; `done` says so."""
+    state = _read(data_dir)
+    if done is not None and bool(state.get("pictures_checked")) != done:
+        state["pictures_checked"] = done
+        _write(data_dir, state)
+    return bool(state.get("pictures_checked"))
+
+
+def files_coming(data_dir: Path, name: str | None = None) -> int:
+    """How many files a sync has told of and not brought yet, from one computer or all of them."""
+    rows = [peer(data_dir, name)] if name else _peers(data_dir)
+    return len({(kind, i) for row in rows for kind, ids in (row.get("coming") or {}).items() for i in ids})
+
+
+def coming(data_dir: Path, kind: str) -> set[int]:
+    """The rows of `kind` whose file a sync has not brought yet (`entry/sync_bytes.py`)."""
+    return {i for row in _peers(data_dir) for i in (row.get("coming") or {}).get(kind, [])}
 
 
 def last_peer(data_dir: Path) -> tuple[str, dict] | None:

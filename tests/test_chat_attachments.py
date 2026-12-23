@@ -486,7 +486,7 @@ def test_a_sent_library_file_comes_back_as_a_card_and_is_not_an_orphan(client, s
     assert user["attachments"][0]["name"] == "plan.txt"
     from tessellate.core import media_gc
 
-    assert row.id in media_gc._conversation_referenced_ids(session)
+    assert row.id in media_gc.chat_ids(session)
 
 
 def test_a_picture_attached_as_a_file_reads_as_a_picture_to_the_composer():

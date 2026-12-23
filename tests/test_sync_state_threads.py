@@ -7,7 +7,7 @@ import threading
 
 from sqlalchemy import event
 
-from tessellate.core import sync_state
+from tessellate.core import file_hash, sync_state
 from tessellate.core.database import Attachment
 from tessellate.core.database_manager import DatabaseManager
 from tessellate.entry import manager, sync_extras
@@ -56,16 +56,15 @@ def _attach(session, uploads, note, name, data):
 
 
 def test_an_unchanged_file_is_hashed_once_and_a_changed_one_again(tmp_path, monkeypatch):
-    sync_extras._SHA1_CACHE.clear()  # noqa: SLF001
     path = tmp_path / "f.bin"
     path.write_bytes(b"one")
     reads = []
-    real = type(path).read_bytes
-    monkeypatch.setattr(type(path), "read_bytes", lambda self: (reads.append(self), real(self))[1])
-    first = sync_extras._file_sha1(path, "f.bin")  # noqa: SLF001
-    assert sync_extras._file_sha1(path, "f.bin") == first and len(reads) == 1  # noqa: SLF001
+    real = file_hash.hashlib.file_digest
+    monkeypatch.setattr(file_hash.hashlib, "file_digest", lambda fh, how: (reads.append(fh.name), real(fh, how))[1])
+    first = file_hash.sha1(path)
+    assert file_hash.sha1(path) == first and len(reads) == 1
     path.write_bytes(b"three")
-    assert sync_extras._file_sha1(path, "f.bin") != first and len(reads) == 2  # noqa: SLF001
+    assert file_hash.sha1(path) != first and len(reads) == 2
 
 
 def test_rows_load_the_notes_in_one_query(app_state, tmp_path):
