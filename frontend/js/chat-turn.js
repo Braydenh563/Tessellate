@@ -1403,8 +1403,7 @@
         label: "ph:speaker-high",
         title: "Read aloud",
         speak: true,
-        //: Turns to Stop reading for as long as it speaks, the icon button and the same
-        //: item in the ⋯ menu alike (both carry `data-speak`, chatMessageActions).
+        //: Turns to Stop reading while it speaks, icon button and ⋯ menu item alike (`data-speak`, chatMessageActions).
         onClick: () => {
           const said = speakText(fullText());
           const paint = (on) => {
