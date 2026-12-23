@@ -15,4 +15,4 @@ def test_the_answer_opens_on_select(question, lead):
     content = help_chat.offline_answer(question)["content"]
     assert content.startswith(lead), content
     if "tag" in question:
-        assert "The selection bar's Tags adds or removes tags" in content.split("\n\n")[0], content
+        assert "To add or remove a tag on all of them, press Tags in the selection bar" in content.split("\n\n")[0], content
