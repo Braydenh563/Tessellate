@@ -331,5 +331,6 @@
     openNavHistoryMenu.focusFirst(anchorEl, menu);
   };
 
-  Object.assign(window, { renderNavHistoryMenu, navHistorySkip });
+  Object.assign(renderNavHistoryMenu, { skip: navHistorySkip });
+  Object.assign(window, { renderNavHistoryMenu });
 })();

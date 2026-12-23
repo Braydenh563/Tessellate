@@ -83,7 +83,8 @@ class _Nesting(HTMLParser):
         classes = set((a.get("class") or "").split())
         name = a.get("id") or ".".join(sorted(classes)) or tag
         for surface in self.SURFACES:
-            if surface in classes:
+            # Settings, Appearance, Glass: a picture of the app's card (hidden from a reader, on its own solid stage).
+            if surface in classes and "glass-sample-card" not in classes:
                 self.seen[surface] += 1
                 if any(surface in f["classes"] for f in self.stack):
                     self.found.append(f".{surface} inside .{surface}: {name} (line {self.getpos()[0]})")
@@ -125,6 +126,8 @@ def test_a_surface_is_never_inside_the_same_surface():
 _NOT_PRIMARY = {
     "ghost", "icon-only", "icon-button", "linklike", "doc-dock-menu-item",
     "seg-btn", "chip",
+    # An outlined tile with its own picture (05-sidebars-themes.css): the themes' are made by script, the four Glass looks are markup.
+    "theme-card",
 }  # fmt: skip
 
 #: Stage-gated pairs: (unit, the first stage's button, the later one). The

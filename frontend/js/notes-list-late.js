@@ -54,7 +54,7 @@ function mdBlockEnd(lines, i) {
 }
 
 //: One task line of a card: the box, its words, and its depth under the list lines above it.
-function noteTaskItem(task, lines, i, terms) {
+renderNoteText.taskItem = function noteTaskItem(task, lines, i, terms) {
   const item = document.createElement("span");
   item.className = "entry-task";
   const box = document.createElement("input");
@@ -83,7 +83,7 @@ function noteTaskItem(task, lines, i, terms) {
   }
   if (depth) item.style.marginInlineStart = `${Math.min(depth, 4) * 1.5}em`;
   return item;
-}
+};
 
 // A note card's text: block constructs first, then the inline pass.
 // Not renderMarkdown: this pass keeps search-term highlighting. Block
@@ -204,7 +204,7 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     if (task) {
       flush();
       if (element.childNodes.length) element.append("\n");
-      const item = noteTaskItem(task, lines, i, terms);
+      const item = renderNoteText.taskItem(task, lines, i, terms);
       notePiece(element, item, i, i + 1);
       buffer.push("");
       i++;

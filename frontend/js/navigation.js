@@ -1158,7 +1158,7 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
     // the flag on and silently stop recording every later visit.
     tabHistory.navigating = false;
   }
-  if (openHistoryEntry.gone) return ensureModule("navHistory").then(() => navHistorySkip(next, from)); //: binned since
+  if (openHistoryEntry.gone) return ensureModule("navHistory").then(() => renderNavHistoryMenu.skip(next, from)); //: binned since
   //: Declined at "Leave without saving?": the stack stays where it was, and
   //: a step the browser already took (Back) is taken back, so the address,
   //: the history menu and the tab on screen agree again.
