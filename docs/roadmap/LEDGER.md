@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
+| ui-modernisation | 0 | 60 | 0 | 0 | 10 | 60 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 120 | 1 | 5 | 17 | 121 |
-| all | 0 | 288 | 7 | 8 | 66 | 295 |
+| all | 0 | 287 | 7 | 8 | 66 | 294 |
 
 ## Dispatch
 
@@ -405,7 +405,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-3250** `ui-modernisation` open, M: Notes: the quick line under the bar files a new note as Uncategorised; it has no way to pick a category. From w-dsgn-notes-1222. Evidence: blind test 2026-12-22, 390 and 1440: "Add a note" kept to one line by design; New note has the category
 - [ ] **L-ui-modernisation-3251** `ui-modernisation` open, M: Notes: under Newest first the favourites come first with nothing that says so. From w-dsgn-notes-1222. Evidence: blind test 2026-12-22, 1440: three starred notes from weeks ago above a note made just now
 - [ ] **L-ui-modernisation-3252** `ui-modernisation` open, M: Library: opening Archived notes or the bin leaves the keyboard on the page, not on the list. From w-dsgn-notes-1222. Evidence: m11.js 2026-12-22: document.activeElement is body after revealFeature('library-archived')
-- [ ] **L-ui-modernisation-3246** `ui-modernisation` open, S: Compact choice buttons and dock search boxes are under the 28px floor. From w-dsgn-time-1222. Evidence: measured at 1440 and 1024: compact .seg buttons 24px, dock search 26px, against --target-min 28 in DESIGN.md; every tab's dock shares the recipe
 - [ ] **L-ui-modernisation-3253** `ui-modernisation` open, S: Library All: Tags and Activity offer only the sorts that change them. From Library design audit 2026-12-23. Evidence: 1440: Newest, Oldest and Biggest first draw the Tags chip in one order (by note count); on Activity, Biggest first is newest first
 - [ ] **L-ui-modernisation-3254** `ui-modernisation` open, M: Library Activity: pressing a row opens the thing it is about, not a dialog with only Close. From Library design audit 2026-12-23. Evidence: library-cards.js opens a dialog with the title and Close for a record with no entry_id
 - [ ] **L-ui-modernisation-3255** `ui-modernisation` open, S: Library Files: Read this stands once and has one name in the row, the pane and the menu. From Library design audit 2026-12-23. Evidence: 1440 Files: the button on the hovered row and in the side pane both show; the row menu says Open reader
