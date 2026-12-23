@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 178 | 1 | 5 | 17 | 179 |
-| all | 0 | 354 | 7 | 8 | 66 | 361 |
+| general | 0 | 177 | 1 | 5 | 17 | 178 |
+| all | 0 | 353 | 7 | 8 | 66 | 360 |
 
 ## Dispatch
 
@@ -211,7 +211,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
 - [ ] **L-general-3392** `general` open, L: Second full set of audits by two models: every control pressed and its result checked, then fixed, repeated until a round finds nothing real. From owner 2026-12-22, brief audit2-full in .claude/briefs-1222.json.
-- [ ] **L-general-3700** `general` open, M: The red tests at the shared base are fixed before any more work is handed out. From w-process-1222, the process review. Evidence: aa33d0ed: 77 red cases in 60 tests (scripts/ci_red.py claude/hub-1219-ledger --list). Of 56 traced, 30 arrived red in one worker's branch, 20 were already on the base, 6 failed only once merged
 - [ ] **L-general-3701** `general` open, M: The gate picks the tests a change can break from recorded coverage, not from file names. From w-process-1222, the process review. Evidence: scripts/gate.sh --changed picks up to 1,827 files and times out; 613 of the 628 tests red in CI on 2026-12-19 to 12-22 are outside the lint set. First step: one CI leg with coverage contexts, saved as a file-to-tests map
 - [ ] **L-general-3702** `general` open, L: Tests that read the source's wording are replaced by tests of behaviour, or deleted, whenever one goes red for a rewording. From w-process-1222, the process review. Evidence: scripts/source_text_tests.py: 7,502 of 34,142; 81 were edited to turn green in three days. First step: those 81
 - [ ] **L-general-3705** `general` open, S: Two branches never give a new row the same id. From w-process-1222, the process review. Evidence: scripts/ledger.py next_id is the highest number plus one, so 88 of the 617 merges of 2026-12-19 to 12-22 met one id on two rows. First step: refuse an id outside the range the branch was given

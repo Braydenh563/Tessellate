@@ -160,7 +160,8 @@ test("highlightInto keeps every character and marks only the searched words", ()
   const body = source.slice(start, source.indexOf("\n}\n", start) + 2);
   const fakeElement = (tag) => ({ tag, text: "", children: [], appendChild(c) { this.children.push(c); }, replaceChildren() { this.children = []; }, set textContent(v) { this.text = v; this.children = []; }, get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join("") : this.text; } });
   const document = { createTextNode: (t) => ({ tag: "#text", textContent: t }), createElement: fakeElement };
-  const highlightInto = new Function("document", `${body}; return highlightInto;`)(document);
+  const foldText = take("notes-list.js", "foldText");
+  const highlightInto = new Function("document", "foldText", `${body}; return highlightInto;`)(document, foldText);
   const word = fc.stringMatching(/^[a-z]{1,5}$/);
   fc.assert(
     fc.property(fc.string({ maxLength: 60 }), fc.array(word, { maxLength: 4 }), (text, terms) => {
@@ -168,11 +169,12 @@ test("highlightInto keeps every character and marks only the searched words", ()
       highlightInto(el, text, terms);
       assert.equal(el.textContent, text);
       const marks = el.children.filter((c) => c.tag === "mark");
-      for (const m of marks) assert.ok(terms.includes(m.textContent.toLowerCase()), `"${m.textContent}" is a term`);
+      //: Matched folded (accents, thousands commas, case), so the mark's words are a term's.
+      for (const m of marks) assert.ok(terms.some((t) => foldText(t) === foldText(m.textContent)), `"${m.textContent}" is a term`);
       if (!terms.length) assert.equal(marks.length, 0);
       // No term is left unmarked in the plain runs between marks, except one cut by an earlier longer match.
       const plain = el.children.filter((c) => c.tag === "#text").map((c) => c.textContent.toLowerCase());
-      if (marks.length === 0) for (const t of terms) assert.ok(!text.toLowerCase().includes(t), `"${t}" in "${text}" was missed`);
+      if (marks.length === 0) for (const t of terms) assert.ok(!foldText(text).includes(foldText(t)), `"${t}" in "${text}" was missed`);
       assert.ok(plain.every((p) => p.length > 0));
     }),
     cfg,
