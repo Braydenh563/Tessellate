@@ -1426,11 +1426,8 @@ sheet-host[hidden] {
   display: none;
 }
 
-@media (max-width: 599.98px) {
-  /* The whole row: the switch alone went and left its name behind. */
-  .wb-menu-row:has(> #wb-dock-toggle) {
-    display: none;
-  }
+/* On its side too, where the full rail took two rows, 99px of a 308px board. */
+@media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
   #wb-tools-opener {
     display: inline-flex;
     align-items: center;
@@ -1438,6 +1435,12 @@ sheet-host[hidden] {
     gap: var(--space-2);
     min-height: var(--target-min);
     min-width: var(--target-min);
+  }
+}
+@media (max-width: 599.98px) {
+  /* The whole row: the switch alone went and left its name behind. */
+  .wb-menu-row:has(> #wb-dock-toggle) {
+    display: none;
   }
   /* A phone's formatting is the bar at the thumb (below), always there in
      Edit, so the dock's way back to the desktop strip (INBOX 574) would be a

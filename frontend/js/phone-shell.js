@@ -828,7 +828,7 @@ watchStatusBarIdle();
 // the space switcher, where a phone keeps its back chevron (the HIG's
 // navigation-bar order); the AI dot sits before the bell, since both say
 // what the app is doing rather than go anywhere.
-const PHONE_STATUS = "(max-width: 599.98px)";
+const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE}`;
 
 function dockPhoneStatus(phone) {
   const bar = $("top-bar");
@@ -1501,9 +1501,8 @@ function syncPhoneMoreButton(activeTabName) {
 // keyboard, so what is tested here is that the property is written, that it
 // is 0 with no keyboard, and that the two docks read it. The behaviour with
 // a real keyboard on a real phone is reasoned, not observed.
-// `scratchpad/ui-sweeps/kbinset.js` stubs the visual viewport (height and
-// offsetTop, three pan states) and measures the composer's bottom against the
-// visible bottom.
+// `scratchpad/ui-sweeps/iphone1011.js` stubs the visual viewport's height and
+// measures the composer's bottom against the visible bottom.
 function initKeyboardInset() {
   const viewport = window.visualViewport;
   if (!viewport) return;
