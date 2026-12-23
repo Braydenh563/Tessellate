@@ -399,11 +399,15 @@ def import_ics(
             if _past_and_open(event):
                 skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past"})
                 continue
+            if reminder_repo.already_here(session, event):
+                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already here"})
+                continue
             verb, reminder = reminder_repo.import_event(session, event)
             (added if verb == "added" else updated).append(reminder.id)
-    if added or updated:
-        log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
-    session.commit()
+        if added or updated:
+            log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
+        #: Saved before the run is: its record is written by its own connection, which would wait out this one's lock.
+        session.commit()
     return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"])}
 
 

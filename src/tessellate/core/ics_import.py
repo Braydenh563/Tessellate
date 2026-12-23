@@ -55,6 +55,9 @@ class IcsReminder:
     #: Midnight of the first day when the file gave days, not times: an event of whole days starts there; a lone day is a reminder at the usual time.
     whole_from: datetime | None = None
     kind: str = ""
+    #: "event", or "to-do" (VTODO, how Apple Reminders and task apps write one): its DUE is the time, not its start.
+    what: str = "event"
+    due_said: bool = False
 
     @property
     def event_end(self) -> datetime | None:
@@ -186,7 +189,9 @@ def _own_id(uid: str) -> int | None:
 
 def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone) -> bool:
     """The event's time, its end, its repeat and its kind; False for any other property."""
-    if name == "DTSTART":
+    if name == "DUE":
+        event.due_at, event.due_said = _when(value, params, local), True
+    elif name == "DTSTART" and not event.due_said:
         event.due_at = _when(value, params, local)
         if _is_day(value, params):
             event.whole_from = _day(value, local)
@@ -228,21 +233,25 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         event.own_id = _own_id(value.strip())
 
 
+#: The parts of a calendar file that become a reminder, and what each is called.
+_WHAT = {"VEVENT": "event", "VTODO": "to-do"}
+
+
 def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
-    """Every VEVENT in `text`, each a reminder or a line in `skipped`."""
+    """Every VEVENT and VTODO in `text`, each a reminder or a line in `skipped`."""
     local = timezone(timedelta(minutes=tz_offset_minutes))
     reading = IcsReading()
     event: IcsReminder | None = None
     in_alarm = False
     for number, line in _unfold(text):
         name, params, value = _split(line)
-        if name == "BEGIN" and value.upper() == "VEVENT":
-            event, in_alarm = IcsReminder(line=number), False
+        if name == "BEGIN" and value.upper() in _WHAT:
+            event, in_alarm = IcsReminder(line=number, what=_WHAT[value.upper()]), False
         elif name == "BEGIN" and value.upper() == "VALARM":
             in_alarm = True
         elif name == "END" and value.upper() == "VALARM":
             in_alarm = False
-        elif name == "END" and value.upper() == "VEVENT" and event is not None:
+        elif name == "END" and value.upper() in _WHAT and event is not None:
             _close(event, reading)
             event = None
         elif event is not None and not event.problem:
@@ -256,9 +265,9 @@ def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
 def _close(event: IcsReminder, reading: IcsReading) -> None:
     problem = event.problem
     if not problem and not event.text:
-        problem = f"line {event.line}: the event has no summary"
+        problem = f"line {event.line}: the {event.what} has no summary"
     if not problem and event.due_at is None:
-        problem = f"line {event.line}: the event has no start"
+        problem = f"line {event.line}: the {event.what} has no {'start' if event.what == 'event' else 'due date'}"
     if problem:
         reading.skipped.append({"line": event.line, "text": event.text, "reason": problem})
     else:

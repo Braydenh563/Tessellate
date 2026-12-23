@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings says it couldn't read which apps have a link rather than showing none, making a space private no longer says "0 items" when they could not be counted, and the picture picker no longer keeps half a list.
 - A pasted time that names its own zone ("2026-12-24T10:00:00Z") is read as that moment on your clock; in a reminder it
   crashed the chat. "3pm EST" is asked about instead of quietly kept as three o'clock here.
+- Importing a calendar no longer waits five seconds at the end, reads to-dos (Apple Reminders and task apps write them) as
+  well as events, and leaves out what is already here instead of adding it twice.
 - A date that stands for no date ("9999-12-31", "0000-00-00") is read as none; beside a clock or a range it crashed the reader.
 - Searching the Library finds people too, by a name, another name or a word in their details.
 - Categories stay in the sidebar when their list could not be read again, and Manage categories, Manage tags and Kinds of link say a read failed instead of "none yet".

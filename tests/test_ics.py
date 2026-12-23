@@ -215,3 +215,31 @@ def test_a_round_trip_tells_a_real_end_from_the_stand_in_l_timeline_1720(client)
         client.delete(f"/reminders/{row['id']}")
     _upload(client, old)
     assert _by_text(client, "Plain")["kind"] == "reminder"
+
+
+def test_a_task_apps_to_dos_come_in_by_the_day_they_are_due(client):
+    due, start = SUITE_NOW + timedelta(days=3), SUITE_NOW + timedelta(days=1)
+    stamp = "%Y%m%dT%H%M%SZ"
+    todo = f"BEGIN:VTODO\r\nSUMMARY:Pay rent\r\nDUE:{due.strftime(stamp)}\r\nDTSTART:{start.strftime(stamp)}\r\nPRIORITY:1\r\nEND:VTODO\r\n"
+    undated = "BEGIN:VTODO\r\nSUMMARY:Someday\r\nEND:VTODO\r\n"
+    got = _upload(client, f"BEGIN:VCALENDAR\r\nVERSION:2.0\r\n{todo}{undated}END:VCALENDAR\r\n").json()
+    assert len(got["added"]) == 1 and "to-do has no due date" in got["skipped"][0]["reason"]
+    row = _by_text(client, "Pay rent")
+    assert datetime.fromisoformat(row["due_at"]).strftime(stamp) == due.strftime(stamp) and row["priority"] == "high"
+
+
+def test_another_calendars_event_is_not_added_twice(client):
+    start = (SUITE_NOW + timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    body = _event_ics("SUMMARY:Lunch", f"DTSTART:{start}", "UID:abc@example.org")
+    first, again = _upload(client, body).json(), _upload(client, body).json()
+    assert len(first["added"]) == 1
+    assert not again["added"] and "already here" in again["skipped"][0]["reason"]
+
+
+def test_an_import_is_in_the_activity_record_it_does_not_lock_out(client):
+    """The record is written by another connection: with the import still unsaved it waited five seconds, then was lost."""
+    from tessellate.core import jobruns
+
+    start = (SUITE_NOW + timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    _upload(client, _event_ics("SUMMARY:Lunch", f"DTSTART:{start}"))
+    assert any("Importing a calendar" in str(run) for run in jobruns.history())

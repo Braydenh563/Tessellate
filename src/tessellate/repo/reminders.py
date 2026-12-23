@@ -260,6 +260,16 @@ def create(session: Session, **fields) -> Reminder:
     return reminder
 
 
+def already_here(session: Session, event) -> bool:  # noqa: ANN001
+    """Whether an event of another app's calendar is a reminder already: the same words at the same time."""
+    if event.own_id:
+        return False
+    same = select(Reminder.id).where(
+        Reminder.text == event.text, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc), Reminder.deleted_at.is_(None)
+    )
+    return session.scalar(same.limit(1)) is not None
+
+
 def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN001
     """A calendar event as a reminder: the one this app wrote (its UID names
     it) is updated, so importing the same file twice doubles nothing."""
