@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 172 | 1 | 7 | 17 | 173 |
-| all | 0 | 348 | 7 | 10 | 66 | 355 |
+| general | 0 | 174 | 1 | 7 | 17 | 175 |
+| all | 0 | 350 | 7 | 10 | 66 | 357 |
 
 ## Dispatch
 
@@ -291,6 +291,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5402** `general` open, S: UI sweeps: OVERRIDE_JS does nothing for a file that is served in a bundle. From w-calm-1222, 2026-12-22. Evidence: scratchpad/ui-sweeps/lib.js routes the file's own address, but the page asks /bundle.js?f=... and a service worker answers: the override is never served and nothing says so
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
+- [ ] **L-general-4880** `general` open, S: Three tests are red on the hub base: the learned master switch test and the screensaver preview tests. From w-askwords-1223. Evidence: tests/test_learned_spec.py::test_the_master_switch_pauses_every_runner and two tests in tests/test_screensaver_1222.py fail at cbb49972 too
+- [ ] **L-general-4881** `general` open, S: A search with a year in it can ask for a card because a note's date holds the year. From w-askwords-1223. Evidence: tests/test_search_words_from_notes_1222.py '2026/27' case failed once in a parallel run, passed three times alone; a tool result's created date makes a typed year look taken from the notes
 
 ## Owner calls
 
