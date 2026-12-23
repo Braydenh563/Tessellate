@@ -230,6 +230,11 @@ function updatePeekAvailability(section) {
 
 //: `learned` and `adapt` were panes: saved chats and bookmarks still say so, and the name is now a group's id (L-ui-modernisation-2868).
 function settingsLanding(section, scrollToId) {
+  //: No panel is out, so a line that says one is goes, however it came to be left (the owner, 2026-12-23).
+  if (!document.body.classList.contains("appearance-open")) {
+    document.querySelector(".appearance-popped")?.remove();
+    $("settings-appearance")?.classList.remove("appearance-popped-out");
+  }
   const named = $(`settings-${section}`);
   return scrollToId || (named?.matches("details") ? named.id : null);
 }
@@ -270,9 +275,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     return;
   }
   surfaceBuild("settings");
-  //: No panel is out, so a line that says one is goes, however it came to be left (the owner, 2026-12-23).
-  if (!popped) document.querySelector(".appearance-popped")?.remove();
-  if (!popped) $("settings-appearance").classList.remove("appearance-popped-out");
   //: **The window's own listeners arrive before the window does** (the gzip
   //: budget, settings-controls.js). Only the first open waits, and only for
   //: that file: once its marker constant exists this stays synchronous, so a

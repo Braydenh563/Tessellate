@@ -84,7 +84,7 @@ def test_the_controls_are_moved_and_put_back_never_cloned():
     gone = PANEL[PANEL.index("function appearanceNoteGone") :]
     assert 'querySelectorAll(".appearance-popped")) note.remove()' in gone and 'classList.remove("appearance-popped-out")' in gone
     assert 'popped = document.body.classList.contains("appearance-open")' in (JS / "settings.js").read_text(encoding="utf-8")
-    assert "if (!popped) document.querySelector(\".appearance-popped\")?.remove()" in (JS / "settings.js").read_text(encoding="utf-8")
+    assert "document.querySelector(\".appearance-popped\")?.remove()" in (JS / "settings.js").read_text(encoding="utf-8")
     # The title bar stays in Settings: its Pop out button and reset live there.
     assert '".settings-pane-title, .dock"' in host
 
