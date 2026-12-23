@@ -28,7 +28,7 @@ LOCK_WAIT = 5.0
 #: Options an older pywebview may not know, dropped together.
 _NEWER = ("hidden", "easy_drag", "focus", "min_size")
 #: What the page runs each time it is shown: the lock is asked, the unsaved words come back, the box takes the keys.
-_SHOWN = "window.captureShown && window.captureShown()"
+_SHOWN = "document.dispatchEvent(new Event('captureshown'))"
 
 
 class CaptureApi:

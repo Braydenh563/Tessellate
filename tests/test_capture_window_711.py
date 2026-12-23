@@ -236,7 +236,7 @@ const type = (text) => { box().value = text; box().dispatchEvent({ type: "input"
 const key = (target, name, more = {}) => target.dispatchEvent({ type: "keydown", key: name, preventDefault() {}, ...more });
 const press = (id) => el(id).dispatchEvent({ type: "click", currentTarget: el(id), preventDefault() {} });
 const lockFromApp = () => { for (const one of channels) one.dispatchEvent({ type: "message", data: { type: "locked" } }); };
-const show = async () => { window.captureShown(); await wait(); };
+const show = async () => { document.dispatchEvent({ type: "captureshown" }); await wait(); };
 const outbox = () => JSON.parse(store.noteOutbox || "[]");
 (async () => {
   store.token = "t";

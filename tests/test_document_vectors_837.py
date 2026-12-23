@@ -11,6 +11,7 @@ from tessellate.ai import embeddings, embeddings_documents
 from tessellate.core import crypto, deps, vault
 from tessellate.core.database import Document, DocumentVector
 from tessellate.search import document_vectors
+from tests._clock import SUITE_NOW, pin_clock
 from tests._meaning_fake import MeaningEmbeddings
 
 FILLER = "Plain words about nothing in particular that say very little to anyone who happens to read them here."
@@ -129,9 +130,10 @@ def test_an_edit_during_the_embedding_stays_owed(fake, session, monkeypatch):
     assert len(rows) == 1, "the rows left are the old text's"
 
 
-def test_the_bin_hides_a_document_and_restore_brings_it_back(fake, client, session):
+def test_the_bin_hides_a_document_and_restore_brings_it_back(fake, client, session, monkeypatch):
     from tessellate.core.database import utcnow
 
+    pin_clock(monkeypatch, SUITE_NOW)
     deps.override_ai(embeddings=fake)
     document = _made(session)
     _pass(fake)

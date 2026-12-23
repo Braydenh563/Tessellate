@@ -1,7 +1,7 @@
 // capture.js: the quick capture window (capture.html), a note over any other app (WORLD_CLASS_PLAN H9; L-general-711).
 //
 // Two ways in, one page. The desktop app opens it as a small window of its own, always on top, from the tray and the
-// system-wide shortcut (core/capture_window.py, `?window=1`): made once, shown and hidden, told by `captureShown`.
+// system-wide shortcut (core/capture_window.py, `?window=1`): made once, shown and hidden, told by a `captureshown` event.
 // `tessellate --capture` opens it in the browser. Either way it saves through the Quick note's own `createNoteSafely`:
 // filed, tagged, private or not, and held on this device while the server is gone.
 //
@@ -161,6 +161,6 @@
     // No BroadcastChannel: the next opening asks.
   }
 
-  window.captureShown = shown;
+  document.addEventListener("captureshown", shown);
   shown();
 })();
