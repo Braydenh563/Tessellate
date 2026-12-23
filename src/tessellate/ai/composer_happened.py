@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_subject, composer_verbuse, factgraph, realise, recognise
+from tessellate.ai import composer_frame, composer_subject, composer_verbuse, factgraph, realise, recognise
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led
@@ -116,12 +116,14 @@ def _said(sentence: str) -> str:
 
 
 def _clauses(notes: list[dict]) -> list[str]:
-    """One clause a note, newest note first: its first two telling sentences joined with "and"."""
+    """One clause a note, newest note first: its first two telling sentences joined with "and",
+    then the note they came from, linked (L-general-3181)."""
     out = []
     for note in sorted(notes, key=lambda n: str(n.get("created_at") or ""), reverse=True):
         told = [_said(s) for s in _sentences(str(note.get("content") or "")) if _telling(s)][:2]
         if told:
-            out.append(" and ".join(told))
+            source = f" ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" if note.get("id") else ""
+            out.append(" and ".join(told) + source)
     return out[:_CLAUSES]
 
 
@@ -159,6 +161,6 @@ def recap_lead(session, rows: list, said: str, themed: bool) -> list[str]:  # no
     if not themed:
         return []
     ids = {int(m.group(1)) for _w, doing, kind, link in rows if doing == "made" and kind == "note" and (m := note_marks.NOTE_TARGET.search(link))}
-    notes = [{"created_at": e.created_at, "content": e.content} for e in session.scalars(select(Entry).where(Entry.id.in_(ids))).all()] if ids else []
+    notes = [{"id": e.id, "created_at": e.created_at, "content": e.content} for e in session.scalars(select(Entry).where(Entry.id.in_(ids))).all()] if ids else []
     lead = happened(notes, [r[3] for r in rows if r[1] == "done" and r[2] == "reminder"], said)
     return [lead, ""] if lead else []
