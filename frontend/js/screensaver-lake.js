@@ -42,7 +42,7 @@
   }
   //: The far shore, three ways: a dark wood with a cabin and its landing, a village with its church, fields and a barn.
   const LIT = { shore0: [[879, 33], [933, 33]], shore1: [[560, 40], [640, 36], [742, 44], [838, 38], [930, 36], [1012, 42]], shore2: [[1210, 34]] };
-  const shore = (kind) => (ctx, roll, w, h) => {
+  const shore = (kind) => function* (ctx, roll, w, h) {
     const line = P.wave(roll, 0.0016, 4);
     const top = (x) => h - 34 - 26 * P.inner(x, w, 160, 200) * (0.5 + 0.5 * line(x));
     const [thick, open] = [[0.9, [[905, 84]]], [0.5, [[790, 330]]], [0.34, [[1210, 120], [560, 240]]]][kind];
@@ -51,6 +51,7 @@
       const tall = roll.of(52, 128) * (0.8 + 0.4 * line(x * 1.7));
       if (roll() < (kind ? 0.3 : 0.62)) P.pine(ctx, x, top(x) + 14, tall, { roll, colour: tone([58, 86, 66], roll.of(0.75, 1.1)) });
       else P.broadleaf(ctx, x, top(x) + 14, tall * 0.86, { roll, colour: roll.pick([[92, 122, 62], [112, 128, 60], [84, 110, 66]]) });
+      yield;
     }
     P.land(ctx, w, h, (x) => top(x) + 10, { colour: kind === 2 ? [142, 138, 78] : [98, 112, 66], foot: [92, 88, 72], roll, strokes: 2 });
     for (let x = 0; x < w; x += roll.of(8, 30)) P.stone(ctx, x, h - roll.of(0, 5), roll.of(6, 22), roll.of(3, 9), { roll, moss: 0.1 });

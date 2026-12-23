@@ -20,7 +20,7 @@
     P.feather(ctx, w, h);
   }
   //: The wood behind: firs close together, leafy trees with sky between, or young birches with their pale stems.
-  const wood = (kind) => (ctx, roll, w, h) => {
+  const wood = (kind) => function* (ctx, roll, w, h) {
     const top = (x) => h - 154 + P.inner(x, w) * (12 * Math.sin(x * 0.004) + 7 * Math.sin(x * 0.013));
     const [colour, tall] = { firs: [[44, 62, 62], 340], leafy: [[56, 72, 62], 290], young: [[66, 82, 68], 240] }[kind];
     for (const [k, gap] of [[0.72, 22], [1, 34]]) for (let x = 84; x < w - 84; x += roll.of(gap * 0.5, gap * 1.6)) {
@@ -28,6 +28,7 @@
       const c = tone(colour, (k < 1 ? 0.8 : 1) * roll.of(0.86, 1.14));
       if (kind === "firs" || roll() < 0.12) P.pine(ctx, x, y, high, { roll, colour: c });
       else P.broadleaf(ctx, x, y, high, { roll, colour: c, many: 0.42, bark: kind === "young" ? [132, 134, 130] : [58, 56, 54] });
+      yield;
       if (kind !== "leafy") continue;
       if (roll() < 0.05) x += roll.of(120, 260); // a way through, with the sky in it
     }
@@ -35,7 +36,7 @@
     P.feather(ctx, w, h);
   };
   //: The nearer slope: whole trees with room between them, and what grows at their feet.
-  const slope = (kind) => (ctx, roll, w, h) => {
+  const slope = (kind) => function* (ctx, roll, w, h) {
     const line = P.wave(roll, 0.0019, 3);
     const top = (x) => h - 96 - P.inner(x, w) * (18 + 40 * line(x));
     const gap = { firs: 76, leafy: 160, open: 460 }[kind];
@@ -43,6 +44,7 @@
       const c = tone([58, 78, 62], roll.of(0.86, 1.12));
       if (kind === "firs" || (kind === "open" && roll() < 0.5)) P.pine(ctx, x, top(x) + 10, roll.of(260, 500), { roll, colour: tone([46, 68, 60], roll.of(0.9, 1.1)) });
       else P.broadleaf(ctx, x, top(x) + 10, roll.of(270, 450), { roll, colour: c, many: 0.7, bark: roll() < 0.3 ? [150, 150, 146] : [70, 62, 56] });
+      yield;
     }
     P.land(ctx, w, h, top, { colour: [70, 92, 68], roll, strokes: 1.4 });
     P.blades(ctx, w, (x) => top(x) + 3, { colour: [78, 100, 66], roll, tall: 13, many: 1.2 });
