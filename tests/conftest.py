@@ -168,7 +168,6 @@ def pytest_configure(config):
     _test_map.register(config)
     if os.environ.get("TESSELLATE_SIM_CACHE") or os.environ.get("PYTEST_XDIST_WORKER"):
         return
-    import tempfile
 
     os.environ["TESSELLATE_SIM_CACHE"] = tempfile.mkdtemp(prefix="tessellate-sim-")
     config._tessellate_sim_cache = os.environ["TESSELLATE_SIM_CACHE"]
