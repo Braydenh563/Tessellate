@@ -353,15 +353,20 @@ function openLibraryItem(item) {
     // The note the entry in the log is about, when it still exists.
     flashEntry(item.entry_id);
   } else if (item.kind === "activity") {
-    // No related note to jump to (a preference change, a tag merge, a
-    // password change): the click's only useful job left is showing the
-    // whole record. `item.preview` is what the card already shows, clipped
+    // No related note (a preference change, a tag merge, a password
+    // change). Where there is nowhere to go, the whole record is shown: `item.preview` is what the card already shows, clipped
     // to ACTIVITY_DETAIL_CHARS server-side; re-fetching by id gets the
     // record's real, un-clipped `detail` for anything long enough to have
     // lost the end of it.
-    apiJson(`/audit?id=${item.id}&limit=1`)
-      .then((rows) => showDetailDialog(item.title, rows[0]?.detail || item.preview || "(no detail recorded)"))
-      .catch(() => showDetailDialog(item.title, item.preview || "(no detail recorded)"));
+    const record = () =>
+      apiJson(`/audit?id=${item.id}&limit=1`)
+        .then((rows) => showDetailDialog(item.title, rows[0]?.detail || item.preview || "(no detail recorded)"))
+        .catch(() => showDetailDialog(item.title, item.preview || "(no detail recorded)"));
+    //: What it is about opens first (L-ui-modernisation-3254); the record is for what has nowhere to go.
+    if (item.thing === "preferences") openSettingsModal();
+    else if (item.thing_id != null && ["document", "reminder", "bookmark", "goal", "contact", "recording", "conversation", "space"].includes(item.thing)) {
+      openThing(item.thing, item.thing_id).then((opened) => opened === false && record());
+    } else record();
   } else if (item.kind === "archived") {
     // Restore and permanent delete are both on this card's own ⋯ menu, and
     // reading the note in full is the one thing a card cannot do, so that is

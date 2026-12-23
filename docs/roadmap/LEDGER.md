@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
+| ui-modernisation | 0 | 54 | 0 | 0 | 10 | 54 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 290 | 7 | 8 | 66 | 297 |
+| all | 0 | 289 | 7 | 8 | 66 | 296 |
 
 ## Dispatch
 
@@ -411,7 +411,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-3252** `ui-modernisation` open, M: Library: opening Archived notes or the bin leaves the keyboard on the page, not on the list. From w-dsgn-notes-1222. Evidence: m11.js 2026-12-22: document.activeElement is body after revealFeature('library-archived')
 - [ ] **L-ui-modernisation-3245** `ui-modernisation` open, S: The Notes tour loses its fifth card. From w-dsgn-time-1222. Evidence: toursteps at 1440 and 390 walks 4 cards of 5, on cbb49972 too
 - [ ] **L-ui-modernisation-3246** `ui-modernisation` open, S: Compact choice buttons and dock search boxes are under the 28px floor. From w-dsgn-time-1222. Evidence: measured at 1440 and 1024: compact .seg buttons 24px, dock search 26px, against --target-min 28 in DESIGN.md; every tab's dock shares the recipe
-- [ ] **L-ui-modernisation-3254** `ui-modernisation` open, M: Library Activity: pressing a row opens the thing it is about, not a dialog with only Close. From Library design audit 2026-12-23. Evidence: library-cards.js opens a dialog with the title and Close for a record with no entry_id
 - [ ] **L-ui-modernisation-3255** `ui-modernisation` open, S: Library Files: Read this stands once and has one name in the row, the pane and the menu. From Library design audit 2026-12-23. Evidence: 1440 Files: the button on the hovered row and in the side pane both show; the row menu says Open reader
 - [ ] **L-ui-modernisation-3249** `ui-modernisation` open, M: Library Bookmarks: tap opens the bookmark's page, one filled button, labelled add form, no host banner. From Library design audit 2026-12-23. Evidence: 390: a tap on a.bookmark-title opens the site, details only in the row menu; two filled buttons beside each other at 1440 (Add bookmark, Open); add form's five fields named by placeholder only; host banner 812x52 repeats the address
 - [ ] **L-ui-modernisation-3256** `ui-modernisation` open, S: Library redesign of 2026-12-23: a tester who has not seen it tries it cold. From Library design audit 2026-12-23. Evidence: the audit agent ran; the fresh tester did not (usage limit)

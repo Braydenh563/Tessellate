@@ -746,6 +746,9 @@ def _activity(session: Session, q: str = "") -> list[dict]:
                 # means anything, and "biggest first" falls back to it.
                 "size": 0,
                 "entry_id": row.entity_id if row.entity_type == "entry" else None,
+                #: What the row is about, so a press can open it; nothing to open once it is gone.
+                "thing": row.entity_type,
+                "thing_id": None if row.action in ("deleted", "purged") else row.entity_id,
                 "mime": None,
                 "pinned": False,
             }
