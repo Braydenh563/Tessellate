@@ -59,6 +59,8 @@ class Base:
         return out, force
 
     def _same(self, key: str, line: dict, mine: dict, was: dict | None) -> None:
+        if line.get("privacy_at") and line["privacy_at"] != mine.get("privacy_at"):
+            self._learn(line)
         if line["kind"] == "file":
             self.now[key] = _agreed(line, mine.get("at"))
         elif was is not None and was["hash"] == line["hash"] and "held" in was:
@@ -68,6 +70,13 @@ class Base:
             # Kept by an older version: taken there since, with nothing fetched here, it was changed here.
             ours = _ours(was, core) or (was is not None and "held" not in was and was["hash"] != line["hash"])
             self.now[key] = {**_agreed(line, mine.get("at")), "held": core, "ours": ours}
+
+    def _learn(self, line: dict) -> None:
+        row = sync_extras.find_row(self.session, self.names, line["kind"], line["sid"])
+        if row is not None and row.is_private:
+            kind = "document" if line["kind"] == "document" else "entry"
+            sync_facts.learn(self.session, kind, row.id, line, sync_facts.marks(self.session, [row.id], kind)[row.id])
+            self.session.commit()
 
     def _as_it_was(self, line: dict, mine: dict, was: dict | None) -> bool:
         """This copy differs from theirs of the last sync, and from its own of that time only by notes that are gone."""
@@ -101,8 +110,17 @@ class Base:
             return was["hash"] != sync_extras.item_hash(state)
         return _ours(was, sync_extras.core(state))
 
-    def settle(self, kind: str, item: dict, outcome: str, ours: bool, row: Any) -> None:
-        """What both have now that `item` was applied. `ours`: `changed` before that; `row`: this copy, None once gone."""
+    @staticmethod
+    def told(kind: str, item: dict) -> list[str] | None:
+        """What a readable document from there says (`sync_extras.core`), to compare this copy with; None for one that
+        cannot be. Read while the item can still be left out, for one not in order raises here."""
+        if kind == "board" or item.get("is_private") or item.get("withheld") is True:
+            return None
+        return sync_extras.core(item)
+
+    def settle(self, kind: str, item: dict, outcome: str, ours: bool, row: Any, said: list[str] | None) -> None:  # noqa: PLR0913
+        """What both have now that `item` was applied. `ours`: `changed` before that; `row`: this copy, None once gone;
+        `said`: `told` of the item."""
         key = key_of(kind, item["sid"])
         line, was = self.listed[key], self.was.get(key)
         if item.get("withheld") is True:
@@ -115,7 +133,7 @@ class Base:
         elif outcome in ("applied", "same") and row is not None:
             state = sync_extras.state_of(self.session, row, self.names, item["sid"])
             core = sync_extras.core(state)
-            theirs = kind == "board" or bool(item.get("is_private")) or core == sync_extras.core(item)
+            theirs = said is None or core == said
             self.now[key] = {**_agreed(line, taken=outcome == "applied"), "held": core if theirs else [],
                              "ours": ours and was is not None}
 

@@ -38,6 +38,7 @@ from sqlalchemy.orm.attributes import set_committed_value
 
 from tessellate.core import crypto, events, vault
 from tessellate.core.database import Document, Entry, EntryRevision, impersonate_workspace
+from tessellate.core.database_base import SealedWriteRefused
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import private_space  # its hook seals what lands in a private space here
 from tessellate.entry import import_spaces, manager, manager_private, manager_purge, sync_facts, sync_here, sync_keys
@@ -234,19 +235,26 @@ def check(segment: object, me: str, folder: bool = False) -> list[dict]:
     return [item for item in notes if _valid_note(item)]
 
 
-def commit_one(session: Session, work: Callable[[], str], report: dict[str, int]) -> None:
-    """One item, committed by itself. A malformed one is left out and counted: refusing the pull for it would stop
-    this computer syncing for as long as the other one has it."""
+def _locked(error: Exception) -> bool:
+    """This notebook was locked while the item was on its way in: it waits for the key, and nothing is wrong with it."""
+    return isinstance(getattr(error, "orig", None) or error, (SealedWriteRefused, private_space.VaultLocked))
+
+
+def commit_one(session: Session, work: Callable[[], str], report: dict[str, int]) -> str:
+    """One item, committed by itself; its outcome. A malformed one is left out and counted: refusing the pull for it
+    would stop this computer syncing for as long as the other one has it."""
     try:
         outcome = work()
         session.commit()
-    except _MALFORMED as error:
+    except (*_MALFORMED, private_space.VaultLocked) as error:
         if isinstance(error, DBAPIError) and not isinstance(error, _OF_A_VALUE):
             raise
         session.rollback()
-        logger.exception("sync: an item from the other computer could not be read")
-        outcome = "damaged"
+        outcome = "waiting" if _locked(error) else "damaged"
+        if outcome == "damaged":
+            logger.exception("sync: an item from the other computer could not be read")
     report[outcome] += 1
+    return outcome
 
 
 def _find(session: Session, me: str, sid: str) -> Entry | None:
@@ -351,7 +359,8 @@ def close_copy(session: Session, me: str, peer: str, item: dict, uploads: Path |
     if verdict != "seal":
         return verdict
     was = entry.updated_at
-    manager_private.set_private(session, entry, True, at=sync_facts.closing(item))
+    if not manager_private.set_private(session, entry, True, at=sync_facts.closing(item)):
+        return "waiting"  # locked since `sync_here.close` looked
     mark_sealed(session)
     _hold_time(session, entry, was)
     return "applied"

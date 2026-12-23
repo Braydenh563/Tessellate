@@ -11,6 +11,7 @@ from datetime import timedelta
 
 import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 
 from tests.test_sync_bookmarks_1222 import edit as edit_link, save, titles
 from tests.test_sync_carries_1222 import keyed  # noqa: F401
@@ -23,7 +24,7 @@ from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardSketchIn
 from tessellate.core import crypto, vault
 from tessellate.core.database import Document, DocumentLink, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import manager, moving_things, private_space, service, sync_here
+from tessellate.entry import manager, moving_things, private_space, service, sync_extras, sync_here, sync_pull, sync_segments
 
 ITEMS = (WhiteboardNode, WhiteboardSketch, WhiteboardObject)
 
@@ -417,3 +418,122 @@ def test_opened_where_it_was_written_it_stays_open_there_and_is_not_sealed_again
     run(a)
     a.session.expire_all()
     assert not row.is_private
+
+
+# --- the second review (2026-12-23) ---------------------------------------------
+
+
+def _full_once(book: Notebook, monkeypatch, when) -> None:  # noqa: ANN001
+    """The disk is full for the one commit `when` picks."""
+    real, state = book.session.commit, {"due": True}
+
+    def commit() -> None:
+        if state["due"] and when():
+            state["due"] = False
+            raise OperationalError("COMMIT", {}, Exception("database or disk is full"))
+        real()
+
+    monkeypatch.setattr(book.session, "commit", commit)
+
+
+def test_what_a_full_disk_refused_comes_at_the_next_sync(keyed, monkeypatch):  # noqa: F811
+    a, b, sync, keys = keyed
+    doc = document(a, "first", 2)
+    _full_once(b, monkeypatch, lambda: any(isinstance(o, Document) for o in b.session.identity_map.values()))
+    assert sync(b)["error"]
+    assert sync(b)["error"] == "" and [d.title for d in b.session.query(Document)] == ["first"]
+    doc.content, doc.updated_at = "later words", _at(5)
+    a.session.commit()
+    b.session.expunge_all()
+    _full_once(b, monkeypatch, lambda: any(isinstance(o, Document) and o.content == "later words" for o in b.session.identity_map.values()))
+    assert sync(b)["error"]
+    sync(b)
+    b.session.expire_all()
+    assert [d.content for d in b.session.query(Document)] == ["later words"]
+
+
+def test_a_copy_that_could_not_be_taken_back_is_at_the_next_sync(keyed, monkeypatch):  # noqa: F811
+    a, b, sync, keys = keyed
+    doc = document(a, SECRET, 2)
+    sync(b)
+    shut_away(a, doc)
+    _full_once(b, monkeypatch, lambda: not b.session.query(Document).count())
+    assert sync(b)["error"]
+    sync(b)
+    assert "4417" not in lay(b)
+
+
+@pytest.mark.parametrize("closes", [False, True])
+def test_a_notebook_that_locks_half_way_takes_the_note_after_the_unlock(keyed, monkeypatch, closes):  # noqa: F811
+    a, b, sync, keys = keyed
+    first = note(a, SECRET, 1)
+    if not closes:
+        service.set_privacy(a.session, first, True)
+        a.stamp(first, 1)
+    sync(b)
+    keys.at(b)
+    manager.log_action(b.session, "edited", "entry", b.notes()[0].id, "looked over")
+    b.session.commit()
+    keys.at(a)
+    if closes:
+        shut_away(a, first)
+        name, module = "close", sync_here
+    else:
+        manager.update_entry(a.session, first, content=f"{SECRET}, later")
+        a.stamp(first, 5)
+        name, module = "fill", sync_segments._Match  # noqa: SLF001
+    real = getattr(module, name)
+
+    def locks(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        done = real(*args, **kwargs)
+        vault.close()
+        return done
+
+    monkeypatch.setattr(module, name, locks)
+    done = sync(b)
+    assert done["error"] == "" and done["waiting"] == 1
+    monkeypatch.setattr(module, name, real)
+    assert sync(b)["waiting"] == 0
+    keys.at(b)
+    b.session.expire_all()
+    [copy] = b.notes()
+    assert copy.is_private and manager.readable_content(copy) == (SECRET if closes else f"{SECRET}, later")
+
+
+@pytest.mark.parametrize("kind", ["document", "board"])
+def test_two_that_were_made_private_by_themselves_know_of_each_other(keyed, kind):  # noqa: F811
+    """Sealed, both read alike and neither is fetched; opening one must still be known to follow the other's closing."""
+    a, b, sync, keys = keyed
+    own = document(a, SECRET, 1) if kind == "document" else board(a, SECRET, 1)
+    sync(b)
+    keys.at(b)
+    [copy] = list(b.session.query(Document)) if kind == "document" else b.notes()
+    private_space.switch(b.session, copy, True)
+    b.session.commit()
+    keys.at(a)
+    private_space.switch(a.session, own, True)
+    a.session.commit()
+    sync(a)
+    keys.at(a)
+    private_space.switch(a.session, own, False)
+    a.session.commit()
+    for _ in range(2):
+        sync(b)
+        sync(a)
+    a.session.expire_all(), b.session.expire_all()
+    assert not own.is_private and not copy.is_private
+
+
+def test_one_bad_line_in_the_list_of_documents_stops_only_itself(keyed, monkeypatch):  # noqa: F811
+    a, b, sync, keys = keyed
+    document(a, "words", 1)
+    real = sync_extras.manifest
+
+    def bad(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        out = real(*args, **kwargs)
+        out["items"].append({"kind": "document", "sid": "bad sid:1", "hash": "x"})
+        return {**out, "digest": sync_extras.digest(out["items"])}
+
+    monkeypatch.setattr(sync_extras, "manifest", bad)
+    assert sync(b)["error"] == sync_pull.LEFT_OUT
+    assert [d.title for d in b.session.query(Document)] == ["words"]

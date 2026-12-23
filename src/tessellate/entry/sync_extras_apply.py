@@ -21,6 +21,8 @@ import json
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 from sqlalchemy import delete, select, update
@@ -57,21 +59,20 @@ def _when(text: object) -> datetime | None:
 
 
 def checked(answer: object, peer: str) -> list[dict]:
-    """The manifest's lines, or SegmentError before anything is fetched."""
+    """The manifest's lines, or SegmentError before anything is fetched. One not in order in a list that came whole is
+    left out, as a note is (`sync_segments.check`): it would refuse every document and board at every sync."""
     if not isinstance(answer, dict) or answer.get("format") != sync_extras.FORMAT or answer.get("device") != peer:
         raise SegmentError(DAMAGED)
     lines = answer.get("items")
     if not isinstance(lines, list) or answer.get("digest") != sync_extras.digest(lines):
         raise SegmentError(DAMAGED)
-    if not all(isinstance(x, dict) and _line(x) for x in lines):
-        raise SegmentError(DAMAGED)
-    return lines
+    return [x for x in lines if isinstance(x, dict) and _line(x)]
 
 
 def _line(x: dict) -> bool:
     kind, sid, had = x.get("kind"), x.get("sid"), x.get("had", [])
     return (isinstance(kind, str) and kind in sync_extras.KINDS and isinstance(sid, str) and bool(SID.fullmatch(sid))
-            and isinstance(x.get("hash"), str) and isinstance(x.get("at", ""), str)
+            and isinstance(x.get("hash"), str) and all(isinstance(x.get(k, ""), str) for k in ("at", "privacy_at"))
             and isinstance(had, list) and all(isinstance(v, str) for v in had))
 
 
@@ -157,6 +158,18 @@ class Apply:
     def _note_id(self, sid: object) -> int | None:
         entry = _find(self.session, self.me, sid) if isinstance(sid, str) and ":" in sid else None
         return entry.id if entry is not None else None
+
+    def commit(self, work: Callable[[], str], report: dict[str, int]) -> str:
+        """`commit_one`; what it did not write leaves no mark: a copy that is still here must keep its name, or the
+        other computer could not take it back."""
+        marks, parents = len(self.marks), len(self.parents)
+        outcome = ""
+        try:
+            outcome = commit_one(self.session, work, report)
+        finally:
+            if outcome in ("", "damaged", "waiting"):
+                del self.marks[marks:], self.parents[parents:]
+        return outcome
 
     # --- documents -------------------------------------------------------------
 
@@ -544,7 +557,7 @@ class Apply:
         manager.log_action(self.session, "edited", "entry", note, f"a file from the other computer: {name}")
         return "applied"
 
-    def remove_file(self, sid: str) -> None:
+    def remove_file(self, sid: str) -> str:
         local = self.names.local("file", sid)
         att = self.session.get(Attachment, local) if local is not None else None
         if att is not None:
@@ -553,6 +566,7 @@ class Apply:
             manager.log_action(self.session, "edited", "entry", att.entry_id, f"a file removed on the other computer: {att.filename}")
         if not sid.startswith(f"{self.me}:"):
             self.marks.append(("file", sid, None, ""))
+        return "same"
 
 
 def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[str]:
@@ -570,13 +584,16 @@ def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list
                 if not (isinstance(item, dict) and item.get("kind") == kind and item.get("sid") in sids):
                     continue
                 apply.ours = base.changed(kind, item["sid"])
+                said: list = [None]
 
-                def one(item: dict = item) -> str:
+                def one(item: dict = item, said: list = said) -> str:
                     outcome = getattr(apply, kind)(item)
-                    base.settle(kind, item, outcome, apply.ours, apply.row)
+                    said[0] = base.told(kind, item)
                     return outcome
 
-                commit_one(session, one, report)
+                outcome = apply.commit(one, report)
+                if outcome != "damaged":  # settled once it is written: what a full disk refused is asked for again
+                    base.settle(kind, item, outcome, apply.ours, apply.row, said[0])
         finally:
             apply.flush()
             base.save()
@@ -588,7 +605,7 @@ def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], rep
             if isinstance(item, dict) and item.get("sid") in sids:
                 known = apply._note_id(item.get("note")) is not None  # noqa: SLF001
                 data = link.file(item["sid"], apply.me) if known else None
-                commit_one(session, lambda item=item, data=data: apply.file(item, data), report)
+                apply.commit(partial(apply.file, item, data), report)
         apply.flush()
 
 
@@ -598,13 +615,14 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
     peer = link.name
     answer = link.manifest(me)
     lines = checked(answer, peer)
+    left_out = len(answer["items"]) - len(lines)
     apply = Apply(session, data_dir, me, peer, both)
     apply.folder = bool(getattr(link, "withdraws", False))
     if sync_state.take_restored(data_dir):
         with impersonate_workspace(session, ""):
             for kind in sync_kinds.KINDS:
                 sync_rows.forget_lost(session, data_dir, apply.names, kind)
-    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "damaged": 0}
+    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "damaged": left_out}
     base = Base(session, data_dir, me, peer)
     try:
         with events.acting_as(f"sync:{peer}"), including_binned(session), impersonate_workspace(session, ""):
@@ -614,9 +632,9 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
                 if kind == "document":
                     apply.link_parents()
             _apply_files(session, link, apply, wanted["file"][:MAX_FILES], report)
-            for sid in [] if answer.get("behind") is True else _gone_files(data_dir, me, peer, lines):
-                apply.remove_file(sid)
-                session.commit()
+            # A line left out may name a file that is still there.
+            for sid in [] if answer.get("behind") is True or left_out else _gone_files(data_dir, me, peer, lines):
+                apply.commit(partial(apply.remove_file, sid), report)
             links = sync_links.pull(session, me, answer.get("links"), both)
             places = sync_state.peer(data_dir, peer).get("spaces")
             places = dict(places) if isinstance(places, dict) else {}

@@ -314,13 +314,18 @@ def _file_stays(att: Attachment, note: Entry | None, uploads: Path, private: set
     return bool(note.is_private) and sealed_files.is_sealed(uploads / att.stored_name)
 
 
+def _shut_since(session: Session, row: Document | Entry) -> dict[str, Any]:
+    kind = "document" if isinstance(row, Document) else "entry"
+    return sync_facts.switches(row, sync_facts.marks(session, [row.id], kind)[row.id]) if row.is_private else {}
+
+
 def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict | None, str, str]]:
     """(state or None when a private space keeps it home, kind, sid) for every item."""
     private = private_space.private_space_ids(session)
     for doc in session.scalars(select(Document).order_by(Document.id)):
-        yield (None if private_space.stays_home(doc, private) else document_state(session, doc, names)), "document", names.of("document", doc.id)
+        yield (None if private_space.stays_home(doc, private) else document_state(session, doc, names) | _shut_since(session, doc)), "document", names.of("document", doc.id)
     for board in session.scalars(select(Entry).where(Entry.is_board.is_(True)).order_by(Entry.id)):
-        yield (None if private_space.stays_home(board, private) else board_state(session, board, names)), "board", note_sid(board, names.device)
+        yield (None if private_space.stays_home(board, private) else board_state(session, board, names) | _shut_since(session, board)), "board", note_sid(board, names.device)
     # One query for every file and its note; the notes land in the session, so `names.note` finds them there.
     for att, note in session.execute(select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id, isouter=True)
                                      .order_by(Attachment.id)).all():
@@ -347,7 +352,9 @@ def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, Any]]
 
 
 def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]:
-    return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had}
+    #: When it was made private: two sealed by themselves hash alike, and each has to hear of the other's closing.
+    shut = {"privacy_at": state["privacy_at"]} if state.get("privacy_at") else {}
+    return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had, **shut}
 
 
 def _told(line: dict[str, Any]) -> dict[str, Any]:

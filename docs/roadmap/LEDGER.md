@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 216 | 1 | 7 | 17 | 217 |
-| all | 0 | 400 | 8 | 10 | 66 | 408 |
+| general | 0 | 219 | 1 | 7 | 17 | 220 |
+| all | 0 | 403 | 8 | 10 | 66 | 411 |
 
 ## Dispatch
 
@@ -334,6 +334,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
 - [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
+- [ ] **L-general-5500** `general` open, M: Sync with three computers in a chain (A to B to C): what A moves into a private space B gives up, and B then has nothing left to tell C by, so C keeps it readable. B should pass the closing on (its name and time only). From w-syncfix-1222. Evidence: src/tessellate/entry/sync_segments.py:_purge_copy
+- [ ] **L-general-5501** `general` open, M: Sync: a document commented on here and edited later on the other computer loses the comments made here with nothing said; History keeps its title and words only. Older than the 2026-12-22 sync work. From w-syncfix-1222. Evidence: src/tessellate/entry/sync_extras_apply.py:_keep_mine
+- [ ] **L-general-5502** `general` open, S: Sync: one record not in order in the list of links, spaces, reminders or saved links refuses that whole list, and those after it, at every sync, with the damaged sentence. A line missing from one can mean removed, so it needs a not known state, not a plain skip. From w-syncfix-1222. Evidence: src/tessellate/entry/sync_rows.py:_checked
 
 ## Owner calls
 
