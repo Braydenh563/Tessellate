@@ -52,7 +52,8 @@ def test_the_tick_stays_out_of_the_menus_corner() -> None:
         assert "left:" in value and "right:" not in value, value
 
 
-LOG = ROOT / "frontend" / "js" / "library-log.js"
+JS = ROOT / "frontend" / "js"
+LOG = JS / "library-log.js"
 
 
 def _log(items: list[dict], sort: str = "recent") -> list[dict]:
@@ -61,7 +62,7 @@ def _log(items: list[dict], sort: str = "recent") -> list[dict]:
         f"const $ = () => ({{ value: {json.dumps(sort)} }});"
         "const parseServerTime = (t) => new Date(t); const clockOptions = () => ({ hour12: false });"
     )
-    script = stage + LOG.read_text(encoding="utf-8")
+    script = stage + (JS / "things.js").read_text(encoding="utf-8") + LOG.read_text(encoding="utf-8")
     script += f"\nconsole.log(JSON.stringify(libraryLog({json.dumps(items)})));"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
     return json.loads(done.stdout)

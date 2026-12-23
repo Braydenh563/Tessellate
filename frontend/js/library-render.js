@@ -220,7 +220,7 @@ renderLibrary.empty = (items, query) => {
   const fresh = !items.length && !query && !madeAnything && !bin;
   const freshText = $("library-empty-text");
   setLabel(empty.querySelector(".empty-icon"), bin ? "ph:trash" : "ph:books");
-  freshText.textContent = bin ? `What you delete stays here for ${nounCount(binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  freshText.textContent = bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
   freshText.classList.toggle("hidden", !freshText.textContent);
   empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
   if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);
@@ -582,7 +582,7 @@ async function linkNoteFromLibrary(item) {
   refreshEntries([item.id, other.id]);
 }
 
-const binDays = () => (prefsCache ? prefsCache.recycle_bin_days : 30);
+renderLibrary.binDays = () => (prefsCache ? prefsCache.recycle_bin_days : 30);
 // The two strips that only appear when they have something to say.
 function renderLibraryContextBars() {
   // The bin's own controls, where the bin now is. "Empty now" used to live in
@@ -598,7 +598,7 @@ function renderLibraryContextBars() {
     // one thing it said that this bar did not. It is the difference between a
     // bin you can trust to clear itself and one you assume you have to empty.
     $("library-bin-note").textContent =
-      `Each is kept for ${nounCount(binDays(), "day")}, then cleared. Open one to read it, or restore it from its ⋯ menu.`;
+      `Each is kept for ${nounCount(renderLibrary.binDays(), "day")}, then cleared. Open one to read it, or restore it from its ⋯ menu.`;
   }
   // The audit trail's one action, on its own screen (BACKLOG 115 row 11).
   $("library-activitybar").classList.toggle("hidden", libraryKind !== "activity");

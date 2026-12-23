@@ -59,7 +59,7 @@ const finderState = { total: null, corrected: "", nearest: "", notices: [], page
 //: row the keyboard is on, `opener` what to give focus back to.
 
 //: What pressing a result does: the app's one way to open a thing (`openThing`, things.js), at the words searched for.
-const openFinderHit = (hit) => openThing(hit.kind, hit.id, { ...hit, terms: ["note", "meeting", "chat"].includes(hit.kind) ? finderState.terms() : null });
+finderState.openHit = (hit) => openThing(hit.kind, hit.id, { ...hit, terms: ["note", "meeting", "chat"].includes(hit.kind) ? finderState.terms() : null });
 
 //: The query's words and phrases, as the Notes filter would mark them.
 finderState.terms = () => {
@@ -447,7 +447,7 @@ function finderRender() {
       lastKind = groupOf(hit);
       results.appendChild(groupHead(hit));
     }
-    const open = hit.run || openFinderHit;
+    const open = hit.run || finderState.openHit;
     const row = document.createElement(open ? "button" : "div");
     if (open) row.type = "button";
     row.className = "finder-row";

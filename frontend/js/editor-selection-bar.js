@@ -539,7 +539,7 @@ async function askAboutSelection(textarea) {
   if (!context.text.trim()) return;
   if (!(await ensureModule("selectionPopup"))) return;
   const note = context.entityKind === "note" ? context.entityId : null;
-  if (!(await mayAskAbout([note, wordsBoxPrivate(context.surfaceId)]))) return;
+  if (!(await mayAskAbout([note, mayAskAbout.box(context.surfaceId)]))) return;
   attachSelectionContext(context);
 }
 

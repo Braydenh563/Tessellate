@@ -54,7 +54,7 @@ const LIBRARY_EMPTY_SAYS = {
 };
 
 //: The foot's first fact: the category or what the file is, and the note a file is on, which opens it (L-general-3325).
-function libraryFootDetail(item, isNoteKind) {
+libraryCard.footDetail = function libraryFootDetail(item, isNoteKind) {
   //: **"Uncategorised" is not a fact.** It was printed on the foot of every
   //: note card that has no category, eleven identical copies on one seeded
   //: screen, each as loud as a real category on the card beside it. An
@@ -76,7 +76,7 @@ function libraryFootDetail(item, isNoteKind) {
     detail.append(" · in ", thingKind.link("note", item.entry_id, item.note_title));
   }
   return detail;
-}
+};
 
 //: What the grid's delegated listeners need of a card: its item, and the rows and name of its ⋯ menu.
 function libraryCard(item) {
@@ -185,7 +185,7 @@ function libraryCard(item) {
   const foot = document.createElement("div");
   foot.className = "library-card-meta";
   const isNoteKind = item.kind === "note" || item.kind === "shelved" || item.kind === "archived";
-  const detail = libraryFootDetail(item, isNoteKind);
+  const detail = libraryCard.footDetail(item, isNoteKind);
   const when = document.createElement("span");
   when.className = "library-card-when";
   libraryCard.when(when, item);

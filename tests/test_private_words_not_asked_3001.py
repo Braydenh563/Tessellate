@@ -25,7 +25,7 @@ def _read(name: str) -> str:
 
 
 def _function(name: str, file: str) -> str:
-    found = re.search(rf"^(?:async )?function {name}\(.*?^}}\n", _read(file), re.S | re.M)
+    found = re.search(rf"^(?:\w+\.\w+ = )?(?:async )?function {name}\(.*?^}};?\n", _read(file), re.S | re.M)
     assert found, f"{name} is not in {file}"
     return found.group(0)
 
@@ -58,7 +58,7 @@ const editorSurfaceFor = (el) => el?.surface || null;
 const makeMenuItem = (label, title, run) => ({ label, run });
 const selectionContextFrom = (t) => ({ text: "words", surfaceId: t.id }), selectionContextSource = () => source;
 const attachSelectionContext = (c) => sent.push(c.text);
-const Event = class {};
+const Event = class {}, appendSelectionToNote = {};
 """
 
 

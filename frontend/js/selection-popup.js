@@ -19,7 +19,7 @@ function selectionMenuItems() {
   const stage = at?.closest?.("#ocr-workspace") && typeof ocrWorkspaceCurrent !== "undefined" ? ocrWorkspaceCurrent : null;
   const noteId = noteIdOf(at) ?? ((stage?.url || stage?._src || "").split("?")[0] || null);
   //: Whose words these are, for a chat: the note or picture, or `true` for a private box or document.
-  const from = [noteId, noteId && allEntries.find((entry) => entry.id === noteId)?.is_private, wordsBoxPrivate(at?.closest("#tab-documents") ? "doc-content" : editorSurfaceFor(at)?.id)].filter(Boolean);
+  const from = [noteId, noteId && allEntries.find((entry) => entry.id === noteId)?.is_private, mayAskAbout.box(at?.closest("#tab-documents") ? "doc-content" : editorSurfaceFor(at)?.id)].filter(Boolean);
   const items = [];
 
   // **Where highlighting is discovered** ("I still dont know how to highlight
@@ -325,15 +325,15 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
 // into a note": `flashEntry` would walk off its half-written draft, so the
 // trip is offered (`toastAction`) instead.
 //: `from`: note ids, a picture's address, or `true` for what is already known to be private.
-async function wordsArePrivate(from) {
+mayAskAbout.words = async function wordsArePrivate(from) {
   const ask = (one) => one === true || apiJson(typeof one === "string" ? `/kept-words/private-source?url=${encodeURIComponent(one)}` : `/entries/${one}`).then((said) => said.is_private, () => true);
   return (await Promise.all([from].flat().filter(Boolean).map(ask))).some(Boolean);
-}
+};
 
 //: **Private words are never sent to Atlas** (L-general-3001): the chat keeps its transcript readable. One in an
 //: open private space is sealed with the space, so it may.
 async function mayAskAbout(from) {
-  if (atlasMayRead({ is_private: await wordsArePrivate(from) })) return true;
+  if (atlasMayRead({ is_private: await mayAskAbout.words(from) })) return true;
   toast("Private words are not sent to Atlas. Ask in a chat inside an open private space.");
   return false;
 }
@@ -352,23 +352,23 @@ async function askAtlasAboutThing(kind, name, from = null) {
 }
 
 //: Whether an editing box holds private words, by its id: the open document, or a note box with Private pressed.
-function wordsBoxPrivate(id) {
+mayAskAbout.box = function wordsBoxPrivate(id) {
   if (id === "doc-content") return Boolean(typeof currentDoc !== "undefined" && currentDoc?.is_private);
   const [button, kept] = { "entry-content": ["#entry-private", "captureDraftPrivate"], "capture-card-body": ['[data-cc="private"]', "captureCardPrivate"], "quick-note-text": ["#quick-note-private"] }[id] || [];
   return Boolean(button) && noteBoxPrivate(document.querySelector(button), kept);
-}
+};
 
 //: A private note's words into a readable note is the person's call, asked, never done quietly. A source
 //: that cannot be read is taken as private.
-async function mayTakeWordsFrom(from, target) {
-  if (target.is_private || !(await wordsArePrivate(from))) return true;
+appendSelectionToNote.mayTake = async function mayTakeWordsFrom(from, target) {
+  if (target.is_private || !(await mayAskAbout.words(from))) return true;
   return confirmDialog("These words come from a private note, and that note is readable. Add them to it anyway?");
-}
+};
 
 async function appendSelectionToNote(text, { jump = true, message = null, what = "the selected text", from = null } = {}) {
   const entry = await pickEntryDialog(message || "Add the selected text to which note?");
   if (!entry) return;
-  if (!(await mayTakeWordsFrom(from, entry))) return;
+  if (!(await appendSelectionToNote.mayTake(from, entry))) return;
   const before = entry.content;
   const after = `${before.trimEnd()}\n\n${text}`;
   try {
