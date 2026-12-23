@@ -186,6 +186,7 @@
   const tell = (on) => document.dispatchEvent(new CustomEvent("screensaver-shown", { detail: on }));
   //: One layer over the window and what ends it; `scene` puts something in it, and hands back `rest`, `wake` and `stop`.
   function raise(name, scene, view = false) {
+    drop(); // the last one, if its own things are still waiting for their frame
     clearTimeout(timer);
     listen(false);
     const layer = document.createElement("div");
@@ -336,24 +337,44 @@
     shown.scene.rest();
   }
 
+  //: Out of sight in the press's own frame; what letting a scene go costs (its timers, the card's contexts, its nodes,
+  //: whatever redraws behind it) comes after that frame. On a slow computer all of it was in the press (the owner's log,
+  //: 2026-12-23: 96 to 535 ms, once 2272). A new one asked for meanwhile drops the old first.
+  let leaving = null;
+  function drop() {
+    const go = leaving;
+    leaving = null;
+    go?.();
+  }
   function end() {
     if (!shown) return;
-    const { layer, lock, focus, scene, quiet, dim, next } = shown;
+    const { layer, lock, focus, scene, quiet, dim, next, view: looking } = shown;
     shown = null;
     clearTimeout(quiet);
     clearTimeout(dim);
     clearTimeout(next);
-    scene.stop();
-    layer.remove();
+    scene.wake(false); // no frame and no timer of it runs again
+    //: Opacity alone, which the compositor does: `inert` or `pointer-events` would restyle every node of the scene in the press.
+    Object.assign(layer.style, { animation: "none", transition: "none", opacity: "0" });
+    const gone = () => {
+      //: A lock that came down under the scene (idle too long) has its own field.
+      const before = focus?.isConnected && focus !== document.body && (!locked() || byId("lock-overlay").contains(focus)) ? focus : null;
+      const back = before || (locked() ? byId("lock-password") : null);
+      if (back && document.activeElement !== back) back.focus({ preventScroll: true });
+      scene.stop();
+      layer.remove();
+      tell(false);
+    };
+    if (looking) gone(); // the background is the app itself, which is wanted back in this frame
+    else {
+      leaving = gone;
+      afterFrames(() => setTimeout(drop), 1);
+      setTimeout(drop, 300); // a window nobody sees draws no frame
+    }
     if (!hasSky(record())) prefs.remove(SKY); // started by name, not chosen: its shape is not kept
     lock?.removeAttribute("inert");
-    //: A lock that came down under the scene (idle too long) has its own field.
-    const before = focus?.isConnected && focus !== document.body && (!locked() || byId("lock-overlay").contains(focus)) ? focus : null;
-    const back = before || (locked() ? byId("lock-password") : null);
-    if (back && document.activeElement !== back) back.focus({ preventScroll: true });
     noted();
     arm();
-    tell(false);
   }
 
   // --- any key, press or touch ends it, and does nothing else ------------------
