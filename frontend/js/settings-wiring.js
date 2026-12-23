@@ -69,7 +69,7 @@ async function saveCurrentSearch() {
   const next = savedSearches().filter((s) => s.name !== name);
   next.push({ name, query });
   await persistSavedSearches(next);
-  toast(`Saved “${name}”.`);
+  toast(voiceLine("done", `Saved “${name}”`));
 }
 
 onSurface("notes", () => {

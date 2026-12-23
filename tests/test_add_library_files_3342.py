@@ -57,9 +57,9 @@ def _add(names: list[str], options: str = "", **on) -> dict:
 
 
 def test_it_says_where_the_file_went_and_offers_the_way_there():
-    assert _add(["lease.pdf"], sub="images")["toasts"] == ["Added “lease.pdf” to your Library, under Files. [Show]"]
+    assert _add(["lease.pdf"], sub="images")["toasts"] == ["Added “lease.pdf” to your Library, under Files. [Show it]"]
     assert _add(["shot.png"], sub="images")["toasts"] == ["Added “shot.png” to your Library, under Images."]
-    assert _add(["a.png", "b.png", "c.pdf"], sub="images")["toasts"] == ["Added 3 files to your Library: 2 under Images, 1 under Files. [Show]"]
+    assert _add(["a.png", "b.png", "c.pdf"], sub="images")["toasts"] == ["Added 3 files to your Library: 2 under Images, 1 under Files. [Show it]"]
 
 
 def test_a_picked_file_opens_the_tab_that_holds_it():
@@ -87,7 +87,7 @@ const at = (target, words, taken) => paste({ target, defaultPrevented: taken, pr
 def test_a_picture_pasted_on_the_library_is_added_to_it():
     got = _run(PASTE + "at(plain, '', false)")
     assert got["taken"] == 1 and got["sent"] == ["image.png"]
-    assert got["toasts"] == ["Added “image.png” to your Library, under Images. [Show]"]
+    assert got["toasts"] == ["Added “image.png” to your Library, under Images. [Show it]"]
 
 
 def test_a_paste_something_else_takes_is_left_alone():

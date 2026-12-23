@@ -641,7 +641,7 @@
     nmbPresetRenaming = "";
     input.value = "";
     nameMarkBuddyKeepPresets([...others, { name, values }]);
-    toast(`Saved “${name}”.`);
+    toast(voiceLine("done", `Saved “${name}”`));
   }
   function nameMarkBuddyApplyPreset(preset) {
     for (const key of NMB_PRESET_KEYS) {
@@ -661,7 +661,7 @@
     }
     syncNameMarkBuddy();
     mountBuddyActivities();
-    toast(`Applied “${preset.name}”.`);
+    toast(voiceLine("done", `Applied “${preset.name}”`));
   }
   function mountBuddyPresets() {
     const box = document.getElementById("avatar-buddy-presets");
@@ -701,7 +701,7 @@
       remove.setAttribute("aria-label", `Delete the saved companion “${preset.name}”`);
       remove.addEventListener("click", () => {
         nameMarkBuddyKeepPresets(nameMarkBuddyPresets().filter((p) => p.name !== preset.name));
-        toast(`Deleted “${preset.name}”.`);
+        toast(voiceLine("done", `Deleted “${preset.name}”`));
       });
       row.append(apply, rename, remove);
       box.appendChild(row);

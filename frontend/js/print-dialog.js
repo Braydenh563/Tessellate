@@ -276,7 +276,7 @@
       if (!(name in saved) && Object.keys(saved).length >= 20) return void toast("Twenty saved sets is the most: forget one first.", "info");
       if (!printPages.sets.keep(name, d.setup)) return void toast("This browser would not keep the set.", "info");
       fill(name);
-      toast(`Saved the set “${name}”.`);
+      toast(voiceLine("done", `Saved the set “${name}”`));
     });
     const forget = smallButton("ph:trash", "Forget the chosen set", () => {
       printPages.sets.forget(box.value);

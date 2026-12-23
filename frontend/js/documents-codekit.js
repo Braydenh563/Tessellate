@@ -642,7 +642,7 @@
     const twin = (await docKitFetch()).find((e) => e.payload?.language === docKitCurrent() && e.name.toLowerCase() === name.toLowerCase());
     if (twin && (await confirmDialog(`You already have a ${noun} called “${twin.name}”. Replace its code, or keep both?`, { confirmLabel: "Replace it", cancelLabel: "Keep both", danger: false }))) {
       const swapped = await apiJson(`/code-snippets/${twin.id}`, { method: "PUT", body: JSON.stringify({ code, tags }) }).catch((error) => toast(error.message, true));
-      if (swapped) (await docKitFetch(true), docSnippetsRender(), toast(`Replaced “${twin.name}”.`));
+      if (swapped) (await docKitFetch(true), docSnippetsRender(), toast(voiceLine("done", `Replaced “${twin.name}”`)));
       return;
     }
     const made = await apiJson("/code-snippets", {

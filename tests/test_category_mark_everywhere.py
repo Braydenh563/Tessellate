@@ -65,7 +65,7 @@ WORDS_ONLY = {
     "quickadd.js": "an option in a native list; its menu paints it",
     "palette.js": "a row's tooltip",
     "palette-notes.js": "the palette's own rows are painted by app-features.js",
-    "selection.js": "the picker's rows are painted by rich-picker.js",
+    "library-pick.js": "the picker's rows are painted by rich-picker.js",
     "note-edit-kept.js": "a kept draft's fields, not drawn",
     "graph-layout.js": "the canvas's numbers",
     "graph-tessellate.js": "the canvas's numbers",

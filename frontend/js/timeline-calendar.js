@@ -907,7 +907,7 @@
     }
     const when = `${TIMELINE_CAL_SHORT.format(after)}, ${TIMELINE_CAL_TIME.format(after)}`;
     pushUndo(`Moved “${row.title}” to ${when}`, put(before.toISOString(), true), put(after.toISOString(), true));
-    toast(`Moved “${row.title}” to ${when}.`);
+    toast(voiceLine("done", `Moved “${row.title}” to ${when}`));
   }
 
   //: A day page is a note titled with its day (`dailyNoteTitle`), so moving it
