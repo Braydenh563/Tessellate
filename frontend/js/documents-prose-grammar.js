@@ -707,6 +707,12 @@ function docReadAloudExtension(CM) {
     field,
     EditorView.updateListener.of((update) => {
       if (!update.docChanged || !docReadAloud) return;
+      //: Sentences of another text (`setState` maps nothing): `mapPos` throws past its end (L-general-1122).
+      if (docReadAloud.queue.some((sentence) => sentence.to > update.changes.length)) {
+        docReadAloud.queue = [];
+        setTimeout(docReadAloudStop);
+        return;
+      }
       for (const sentence of docReadAloud.queue) {
         sentence.from = update.changes.mapPos(sentence.from, 1);
         sentence.to = update.changes.mapPos(sentence.to, -1);

@@ -2413,6 +2413,18 @@ button.chat-trail-link {
     color: var(--accent-text);
   }
 
+  /* Folded to its button once an answer is on screen (L-general-3102). */
+  #chat-main:has(.msg.assistant) #chat-offline .ai-offline-text {
+    display: none;
+  }
+
+  /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
+  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect,
+  #chat-main:has(.msg.assistant) #chat-offline > .split-button {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+
   .ai-offline-note > .icon-only {
     grid-area: 1 / 3 / 3 / 4;
     align-self: start;

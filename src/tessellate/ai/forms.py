@@ -15,7 +15,7 @@ from tessellate.core import ring_times
 from tessellate.core.calendar_words import localised_days
 
 TYPES = ("text", "long_text", "date", "time", "choice", "multi_choice", "checkbox", "number")
-KINDS = ("ask", "plan_week", "due")
+KINDS = ("ask", "plan_week", "due", "record", "table", "board")
 MAX_FIELDS = 40
 MAX_OPTIONS = 20
 MAX_ROWS = 10
@@ -166,9 +166,66 @@ def due_form(events: list) -> dict | None:
     return due(rows) if rows else None
 
 
+def _cell(value) -> str:  # noqa: ANN001
+    return ("yes" if value else "") if isinstance(value, bool) else " ".join(str(value).split()).replace("|", "\\|")
+
+
+def _board_lines(fields: list[dict], clean: dict) -> list[str]:
+    body = []
+    for f in fields:
+        body += [f"## {f['label']}", "", *[f"- {c.strip()}" for c in clean[f["name"]].splitlines() if c.strip()], ""]
+    return body
+
+
+def _table_lines(fields: list[dict], clean: dict) -> list[str]:
+    rows: dict[str, list] = {}
+    for f in fields:
+        rows.setdefault(f["group"], []).append(f)
+    heads = [f["label"] for f in next(iter(rows.values()))]
+    filled = [row for row in rows.values() if any(clean[f["name"]] for f in row)]
+    return [f"| {' | '.join(heads)} |", f"|{' --- |' * len(heads)}", *[f"| {' | '.join(_cell(clean[f['name']]) for f in row)} |" for row in filled]]
+
+
+def _note_of(spec: dict, clean: dict) -> str:
+    """A written form as its note's text; `Refused` when nothing was filled in."""
+    kind, fields = spec["kind"], spec["fields"]
+    if not any(clean[f["name"]] for f in fields):
+        raise Refused("Fill in at least one field.")
+    if kind == "board":
+        body = _board_lines(fields, clean)
+    elif kind == "table":
+        body = _table_lines(fields, clean)
+    else:
+        body = [f"- {f['label']}: {_cell(clean[f['name']])}" for f in fields if clean[f["name"]]]
+    return "\n".join([f"# {spec['title']}", "", *body]).strip()
+
+
+def from_model(arguments: dict) -> dict:
+    """`ask_user`'s `fields` as an `ask` card: names are ours, a bare string is a text field."""
+    raw = arguments.get("fields")
+    fields = []
+    for i, field in enumerate(raw if isinstance(raw, list) else []):
+        field = {"label": field} if isinstance(field, str) else field
+        if isinstance(field, dict):
+            kind = field.get("type") or ("choice" if field.get("options") else "text")
+            #: A type the app lacks ("html", "string") is a plain text box.
+            fields.append({**field, "type": kind if kind in TYPES else "text", "name": f"f{i}"})
+    title = _words(arguments.get("question"), 120)
+    return {"form": check({"kind": "ask", "title": title, "submit": "Send", "fields": fields}), "meta": {}}
+
+
+def event(card: dict) -> dict:
+    """A form card as an act card (`renderActCard`): parked whole, its values the only thing sent back."""
+    from tessellate.ai import consent_store
+
+    label = card["form"]["title"]
+    key = consent_store.park({"label": label, "steps": [], "skipped": [], **card})
+    return {"type": "act", "label": label, "steps": [], "skipped": [], "items": [], "notice": consent_store.CONFIRM_NOTICE, "form": card["form"], "consent_id": key}
+
+
 def build(asked: tuple | None) -> dict | None:
     """The card for a composed `Reply.form`: its kind, then what `plan_form` or `due_form` reads. None when it has no row."""
-    makers = {"plan_week": plan_form, "due": due_form}
+    makers = {"plan_week": plan_form, "due": due_form, "custom": lambda spec: {"form": check(spec), "meta": {}}}
     return makers[asked[0]](*asked[1:]) if asked else None
 
 
@@ -191,6 +248,8 @@ def steps(card: dict, clean: dict, now: datetime) -> list[dict]:
     kind = card["form"]["kind"]
     if kind == "ask":
         return []
+    if kind not in ("plan_week", "due"):
+        return [{"name": "create_note", "arguments": {"content": _note_of(card["form"], clean)}}]
     rows = card["meta"]["rows"]
     out = _plan_steps(card["meta"], clean) if kind == "plan_week" else [s for name, row in rows.items() if (s := _due_step(row, clean.get(name), now))]
     if not out:

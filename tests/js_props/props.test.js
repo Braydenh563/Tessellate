@@ -168,11 +168,12 @@ test("highlightInto keeps every character and marks only the searched words", ()
       highlightInto(el, text, terms);
       assert.equal(el.textContent, text);
       const marks = el.children.filter((c) => c.tag === "mark");
-      for (const m of marks) assert.ok(terms.includes(m.textContent.toLowerCase()), `"${m.textContent}" is a term`);
+      //: Matched folded (accents, thousands commas, case), so the mark's words are a term's.
+      for (const m of marks) assert.ok(terms.some((t) => foldText(t) === foldText(m.textContent)), `"${m.textContent}" is a term`);
       if (!terms.length) assert.equal(marks.length, 0);
       // No term is left unmarked in the plain runs between marks, except one cut by an earlier longer match.
       const plain = el.children.filter((c) => c.tag === "#text").map((c) => c.textContent.toLowerCase());
-      if (marks.length === 0) for (const t of terms) assert.ok(!text.toLowerCase().includes(t), `"${t}" in "${text}" was missed`);
+      if (marks.length === 0) for (const t of terms) assert.ok(!foldText(text).includes(foldText(t)), `"${t}" in "${text}" was missed`);
       assert.ok(plain.every((p) => p.length > 0));
     }),
     cfg,

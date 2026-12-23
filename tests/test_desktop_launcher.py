@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.core import print_hook
+
 import tessellate.__main__ as launcher
 from tessellate.core import startup_status
 
@@ -59,6 +61,12 @@ def _restore_desktop_env_var():
     else:
         os.environ["TESSELLATE_DESKTOP"] = original
     print_hook.set_printer(None)
+
+
+@pytest.fixture(autouse=True)
+def _no_printer_left_behind(monkeypatch):
+    """`_run_desktop` registers its window's printer; the next test file must not find this fake one."""
+    monkeypatch.setattr(print_hook, "_printer", None)
 
 
 class _FakeEvents:

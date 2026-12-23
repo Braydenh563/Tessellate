@@ -587,8 +587,7 @@
 #nm-buddy.nmb-act-blanket .atl-orbits { opacity: 0.28; }
 #nm-buddy .atl-lw-neb,
 #nm-buddy .atl-lw-neb-front { transition: scale calc(var(--motion-slow) * 5) var(--ease-in-out), opacity calc(var(--motion-slow) * 5) var(--ease-in-out); }
-#nm-buddy.nmb-act-blanket .atl-lw-neb,
-#nm-buddy.nmb-act-blanket .atl-lw-neb-front { scale: 0.58; opacity: 0.45; }
+#nm-buddy.nmb-act-blanket :is(.atl-lw-neb, .atl-lw-neb-front) { scale: 0.58; opacity: 0.45; }
 #nm-buddy.nmb-act-blanket .atl-nap-z-0 { opacity: 0.9; }
 #nm-buddy.nmb-act-blanket .atl-nap-z-1 { opacity: 0.6; }
 /* Watering: the can raised in the left hand over the pot, leaning to it, eyes on the leaves. */

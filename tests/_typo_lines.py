@@ -175,7 +175,7 @@ def _still(value):  # noqa: ANN001, ANN202
 def _heard_off(text: str) -> str:
     """The answer without its first paragraph when that only says how the question was read."""
     first, gap, rest = text.partition("\n\n")
-    return rest if gap and len(first) < 90 and not _FIGURE.search(first) else text
+    return rest if gap and len(first) < 90 and "“" in first and not _FIGURE.search(_ASIDE.sub(" ", first)) else text
 
 
 def signature(events: list[dict]) -> dict:
@@ -188,7 +188,7 @@ def signature(events: list[dict]) -> dict:
         "figures": sorted(set(_FIGURE.findall(plain))),
         "names": sorted({(a or b).strip().lower() for a, b in _NAME.findall(plain)}),
         "text": text,
-        "words": frozenset(w for w in re.findall(r"[a-z]{4,}", _heard_off(plain).lower())),
+        "words": frozenset(w for w in re.findall(r"[a-z]{4,}", _ASIDE.sub(" ", _heard_off(text)).lower())),
     }
 
 

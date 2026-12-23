@@ -41,6 +41,8 @@ _declined: dict[str, float] = {}
 #: carries `sign_call`'s tag, and `/chat/tools/execute` runs only what still matches it (L566).
 #: Not persisted on purpose: a restart voids every tag, as it voids every parked card.
 _SECRET = secrets.token_bytes(32)
+#: What an act card says under its label: the person decides, nothing has run.
+CONFIRM_NOTICE = "Nothing changes until you confirm, and Undo takes it back."
 
 
 def sign_call(name: str, arguments: dict | None, steps: list | None = None) -> str:

@@ -4,7 +4,14 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+#: `lib.js` needs Playwright, which the CI test job does not install (its browser job does).
+pytestmark = pytest.mark.skipif(
+    subprocess.run(["node", "-e", "require.resolve('playwright')"], cwd=ROOT / "scratchpad/ui-sweeps", capture_output=True).returncode != 0,
+    reason="Playwright is not installed for node",
+)
 
 #: A context that keeps what `serveOverrides` routes, answered from three app files.
 HARNESS = """

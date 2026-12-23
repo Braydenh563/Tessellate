@@ -41,7 +41,7 @@ from tessellate.ai import composer_ages, composer_answer, composer_firstline, co
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_reminder_rank, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
-from tessellate.ai import composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions
+from tessellate.ai import composer_carry, composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
@@ -610,7 +610,7 @@ def _no_price(out: _Out, cue, question: str, members) -> bool:  # noqa: ANN001
     """"what does espresso cost" when no note on it holds an amount: that is
     said, not the machine's model name (R3-28)."""
     #: "Apple Pay" is a name, not a price asked for (audit 1222).
-    if not (isinstance(cue, _MoneyCue) and _PRICE_WORDS.search(re.sub(r"(?<=[a-z] )(?:[A-Z]\w+ )+[A-Z]\w+", " ", question))) or any(cue.search(x.text) for m in members for x in m.sentences):
+    if not (isinstance(cue, _MoneyCue) and _PRICE_WORDS.search(re.sub(r"(?<=[a-z] )(?:[A-Z]\w+ )+[A-Z]\w+", " ", question))) or any(cue.search(x.text) or re.search(composer_carry.PRICED, x.text, re.I) for m in members for x in m.sentences):
         return False
     named = [w for w in composer.subject_terms(clean(question)) if not _PRICE_WORDS.fullmatch(w) and w.lower() not in {"much", "does", "did", "do"}]
     out.lines.append(f"None of your {' '.join(named[:2])} notes give a price." if named else "None of your notes give a price.")

@@ -1112,7 +1112,8 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .nm-atlas.atl-full .nmb-arm-r,
 #nm-buddy:not([data-pose="hang"], [data-pose="sit"], [data-travel="climb"], .nm-buddy-dragging, .nmb-arms) .nm-atlas .nmb-arm-r { opacity: calc(1 - var(--atl-chin)); }
 
-.nm-atlas.atl-full :is(.nmb-arm-l, .nmb-arm-r) { transition: transform calc(var(--motion-slow) * 2) var(--ease-spring), opacity var(--motion-base) var(--ease-out); }
+.nm-atlas.atl-full .nmb-arm-l,
+.nm-atlas.atl-full .nmb-arm-r { transition: transform calc(var(--motion-slow) * 2) var(--ease-spring), opacity var(--motion-base) var(--ease-out); }
 
 #nm-buddy[data-pose="sit"] .atl-figure.nmb-leg-l { transform: rotate(54deg) scaleY(0.7); }
 
@@ -1321,7 +1322,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
     &:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-r { animation: nmb-arm-swing 0.34s ease-in-out infinite alternate; }
 
-    &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) :is(.nmb-arm-l, .nmb-arm-r) { animation-duration: 0.4s; }
+    &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l,
+&[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-r { animation-duration: 0.4s; }
 
     &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l { animation-delay: -0.4s; }
 

@@ -191,6 +191,17 @@ below). Versioning is `0.x` while the app stabilises.
 - A note about something you run (a service run by two people, a book club) is no longer tagged running.
 - Speakers are named in a quick back-and-forth too, and "I will" in a transcript becomes that person's action item.
 - Live captions no longer repeat or invent words on short stretches of speech, and keep up better.
+- Chat draws a fill-in card for "make me a form for …", a table or a board with columns, and a model can ask several things at once.
+- Ticking a promise that is a checkbox in its note no longer fails.
+- Opening another document while one was being read aloud no longer breaks the editor on the next key.
+- Three more skills run with no model: Pin the chats I return to, Archive stale notes and Fix my links, each as one card with a tick per change.
+- Attaching from the Library, attaching a bookmark to a document and counting a page's subpages now look at everything, not only the newest 200.
+- More mistyped questions are read as meant ("whe id I", "did I male", "mind nap"), and the words of a dictated note are kept as you typed them.
+- On a phone, the chat's "no model" banner folds to its button once an answer is on screen.
+- First names typed without a capital (greyson, maeve, jace and eleven more) are no longer read as other words.
+- A follow-on "how much does it cost" finds a price the note writes without a currency sign.
+- Try again on a skill run runs the skill again, and on a message about selected words sends the selection again; both used to send only the words shown.
+- Asking for short answers a third time no longer also asks which chat, and "make your answers shorter" is taken as a rule rather than searched for in your notes.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

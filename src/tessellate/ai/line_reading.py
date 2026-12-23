@@ -325,16 +325,20 @@ def _joined(core: str, before: str, book: _Notebook) -> tuple[str, str] | None:
     return (a, b) if two else None
 
 
+#: First names a lower-case line had respelt as another word ("greyson" as "greys on"): the 14 of 503 common ones (L-chat-3401).
+_FIRST_NAMES = frozenset("amy axel brody callum colton easton gabriella greyson jace kinsley maeve norah tegan xander".split())
+
+
 @lru_cache(maxsize=1)
 def _names() -> frozenset:
     """Words nearly always written with a capital."""
-    return frozenset(table("word_pairs.json")["names"].split(" "))
+    return frozenset(table("word_pairs.json")["names"].split(" ")) | _FIRST_NAMES
 
 
 def names_in(text: str) -> frozenset:
     """The names in `text`, which no reader respells: "theo" is not "the". Three small letters may be a slip ("lit")."""
     words = (token.strip("?!.,:;()'\"").removesuffix("'s") for token in text.split())
-    return _names() & {_plain(w) for w in words if len(w) > 3 or w[:1].isupper()}
+    return _names() & {_plain(w) for w in words if len(w) > 3 or w[:1].isupper() or w in _FIRST_NAMES}
 
 
 def _halves(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:

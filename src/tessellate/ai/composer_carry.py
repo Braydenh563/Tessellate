@@ -49,7 +49,9 @@ _WHO = lazy_compile(_LEAD + r"who (?P<verb>[a-z ]+?) (?:it|that|this)$", re.I)
 _PROPERTY = lazy_compile(
     _LEAD + r"(?:(?:what|how) about |(?:what|how much)(?:'s| is| was) )?(?:the |its )?(?P<x>(?:[a-z]+ )?(?P<head>temperature|temp|price|cost|budget|deadline|owner|address|serial(?: number)?|pressure|due date))$", re.I)
 #: What a note writes the property as, when not by its own name.
-_WRITTEN = {"temperature": r"\b\d+\s?°?\s?[cf]\b", "temp": r"\b\d+\s?°?\s?[cf]\b", "price": _MONEY, "cost": _MONEY, "due date": r"\bdue\b"}
+#: "It costs 320": a price a note writes with no currency after its cost word (L-chat-3402).
+PRICED = _MONEY + r"|\b(?:costs?|priced at|paid|charged)\b[^.\n\d]{0,12}\d"
+_WRITTEN = {"temperature": r"\b\d+\s?°?\s?[cf]\b", "temp": r"\b\d+\s?°?\s?[cf]\b", "price": PRICED, "cost": PRICED, "due date": r"\bdue\b"}
 #: The baking step's words: a recipe writes "Bake at 250 C", not "oven temperature".
 _OVEN = lazy_compile(r"\b(bake|roast)\b[^.\n]*\d+\s?°?\s?[cf]\b", re.I)
 #: A person the notes never named ("who is my GP", then "where does she work"): asked of the note itself.

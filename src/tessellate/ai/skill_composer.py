@@ -16,7 +16,9 @@ says so ("composed from your notes, no AI"):
   Undo, exactly as the typed acts;
 - **report**: the skill is a count or a list the notebook can read off
   itself (`Tidy suggestions`, `Notebook health check`, `Find notes worth
-  combining`), read-only like the skills they stand in for.
+  combining`), read-only like the skills they stand in for;
+- **act**: the skill changes things the notebook can pick by a plain rule
+  (`ai/skill_acts.py`): one card, a tick per change.
 
 Anything else writes in its own words, asks questions or edits with
 judgement, so it says that, and which skills do run, and where to connect a
@@ -45,6 +47,9 @@ RUNS: dict[str, tuple[str, str]] = {
     "Tidy suggestions": ("report", "tidy"),
     "Notebook health check": ("report", "health"),
     "Find notes worth combining": ("report", "combine"),
+    "Pin the chats I return to": ("act", "pin_chats"),
+    "Archive stale notes": ("act", "archive_stale"),
+    "Fix my links": ("act", "fix_links"),
 }
 
 #: How alike two unlinked notes must be to be worth reading side by side.

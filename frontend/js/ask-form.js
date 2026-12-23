@@ -18,6 +18,7 @@
     else box.type = field.type === "text" ? "text" : field.type;
     if (field.type === "number") box.step = "any";
     box.value = field.default || "";
+    if (field.help) box.placeholder = field.help;
     return box;
   }
 

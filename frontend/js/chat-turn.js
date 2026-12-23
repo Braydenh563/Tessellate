@@ -413,6 +413,7 @@
       // for the model only. `displayText` already exists for exactly this.
       const planned = opts.plan || opts.skipPlanMode ? null : applyPlanMode(typed);
       let question = planned || typed;
+      const base = question;
       if (planned && !opts.displayText) opts = { ...opts, displayText: typed };
       //: **The selection joins the question here, and only for the model.** It is
       //: appended after Plan mode's own rewrite for the same reason that rewrite
@@ -442,6 +443,7 @@
           question = `${question}\n\n${webPageContextBlock(page)}`;
         }
       }
+      ({ question, opts } = Kit.withAppended(question, base, opts, typed));
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
       if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
