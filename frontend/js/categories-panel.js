@@ -187,7 +187,9 @@
       none.setAttribute("role", "row");
       const cell = document.createElement("span");
       cell.setAttribute("role", "gridcell");
-      cell.textContent = state.filter ? "No category matches that." : state.rare ? "Every category holds a note." : "No categories yet.";
+      cell.textContent = loadCategories.failed
+        ? voiceLine("failed", "read your categories")
+        : state.filter ? "No category matches that." : state.rare ? "Every category holds a note." : "No categories yet.";
       none.appendChild(cell);
       list.appendChild(none);
     }

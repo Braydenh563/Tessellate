@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Categories stay in the sidebar when their list could not be read again, and Manage categories, Manage tags and Kinds of link say a read failed instead of "none yet".
 - A search in Notes or the Library that the app could not finish says so, in place of saying that nothing matches. So do
   the Activity panel's runs, the log of skill runs, a board's snapshots, Suggestions, similar notes and a transcript.
 - When your saved settings, skills or writing guides could not be read, adding or changing one no longer saves over the

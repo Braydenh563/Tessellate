@@ -658,7 +658,10 @@ function categoryMark(name, className = "") {
 let categoryMeta = new Map();
 
 async function loadCategories() {
-  const rows = await apiJson("/categories", { silent: true }).catch(() => []);
+  //: A read that failed keeps the categories already known: an empty map took every name out of the sidebar.
+  const rows = await apiJson("/categories", { silent: true }).catch(() => null);
+  loadCategories.failed = !rows;
+  if (!rows) return;
   const was = categoryMeta;
   //: In All spaces two spaces can each have a "Work"; the server lists the
   //: bigger first, and the first is kept (INBOX 432: the empty one used to

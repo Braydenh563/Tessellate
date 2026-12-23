@@ -33,7 +33,10 @@
   const fetchTagCounts = async () => (await fetchTags()).counts;
   //: `counts`, `elsewhere` (how many of them are not notes) and `families` (a tag with others nested under it, which
   //: counts them: its rename carries them and its filter finds them, L-general-4621).
-  const fetchTags = () => apiJson("/tags/overview").catch(() => ({ counts: {}, elsewhere: {}, families: {} }));
+  const fetchTags = async () => {
+    const read = await apiJson("/tags/overview").catch(() => null);
+    return read || { counts: {}, elsewhere: {}, families: {}, failed: true };
+  };
 
   //: After any change: the notes redrawn, and the open manager with fresh counts.
   async function refreshAfterTagEdit() {
@@ -571,9 +574,9 @@
   }
 
   //: What the manager holds: a tag nothing has itself is still a row while others are nested under it.
-  function tagState({ counts, elsewhere, families }) {
+  function tagState({ counts, elsewhere, families, failed = false }) {
     tagsElsewhere = elsewhere;
-    return { counts: { ...counts, ...families }, elsewhere, families };
+    return { counts: { ...counts, ...families }, elsewhere, families, failed };
   }
 
   function drawTagRows(list, footer, state) {
@@ -606,11 +609,13 @@
       none.setAttribute("role", "row");
       const cell = document.createElement("span");
       cell.setAttribute("role", "gridcell");
-      cell.textContent = state.filter
-        ? "No tag matches that."
-        : state.rare
-          ? "Every tag is on more than one thing."
-          : `No tags yet. Add some to a note, or let ${aiNameNow()} suggest them as you write.`;
+      cell.textContent = state.failed
+        ? voiceLine("failed", "read your tags")
+        : state.filter
+          ? "No tag matches that."
+          : state.rare
+            ? "Every tag is on more than one thing."
+            : `No tags yet. Add some to a note, or let ${aiNameNow()} suggest them as you write.`;
       none.appendChild(cell);
       list.appendChild(none);
     }

@@ -9,7 +9,10 @@
 
 (() => {
   async function linkTypesList() {
-    return apiJson("/relation-types").catch(() => []);
+    return apiJson("/relation-types").catch(() => {
+      toast(voiceLine("failed", "read your kinds of link"), "info");
+      return null;
+    });
   }
 
   /** "count: 4, since: 2026" and back. Numbers and yes/no read as themselves. */
@@ -82,6 +85,7 @@
   /** One link's kind and properties. */
   async function openLinkTypeSheet(entryId, link) {
     const types = await linkTypesList();
+    if (!types) return;
     //: Each change has an app Undo (INBOX 537): the kind or properties it had.
     const send = (body) => apiJson(`/entries/${entryId}/links/${link.link_id}`, { method: "PATCH", body: JSON.stringify(body) })
       .then((saved) => { refreshEntries([entryId, link.entry_id]).catch(() => {}); return saved; });
@@ -144,6 +148,7 @@
    *  given the other end's name, or deleted (their links keep no kind). */
   async function openRelationTypesSheet() {
     const types = await linkTypesList();
+    if (!types) return;
     openSheet({
       label: "Kinds of link",
       sub: "A link can say what it is: Part of, Cites, Supports. Each has a name from the other end.",

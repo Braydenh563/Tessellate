@@ -77,3 +77,27 @@ console.log(JSON.stringify([said, reads]));
 """
     )
     assert got == [["refused", "refused", "sent", "sent"], 2]
+
+
+def test_categories_already_known_stay_when_the_list_cannot_be_read():
+    source = frontend_text("notes-list-view.js")
+    start = source.index("async function loadCategories() {")
+    body = source[start : source.index("\n}\n", start) + 3]
+    got = _run(
+        """
+let categoryMeta = new Map([["Garden", { name: "Garden", count: 3 }]]), fails = true;
+const categoryAutoDot = { count: 1 }, renderSidebar = () => {}, document = { querySelectorAll: () => [], dispatchEvent() {} };
+const apiJson = async () => { if (fails) throw new Error("500"); return [{ id: 1, name: "Boats" }]; };
+"""
+        + body
+        + """
+(async () => {
+  await loadCategories();
+  const first = [[...categoryMeta.keys()], loadCategories.failed];
+  fails = false;
+  await loadCategories();
+  console.log(JSON.stringify([first, [[...categoryMeta.keys()], loadCategories.failed]]));
+})();
+"""
+    )
+    assert got == [[["Garden"], True], [["Boats"], False]]
