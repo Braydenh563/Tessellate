@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - Settings on a phone: the page picker shows long page names whole (it takes more of the row than search).
 - - Settings on a phone: Expand all sits at the end of the section tabs instead of on a row of its own.
 - On a phone the chat's no-model notice goes once an answer is on screen.
 - On a phone, Skills sits in the chat composer; it was behind the gear.

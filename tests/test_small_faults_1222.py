@@ -57,3 +57,10 @@ def test_a_phones_expand_all_shares_the_section_tabs_row():
     assert "max-width: 599.98px" in block
     assert ".settings-fold-all:only-child" in block
     assert "& + .pane-tabs-bar" in block and "padding-inline-end: var(--target-min)" in block
+
+
+def test_a_phones_page_picker_takes_most_of_its_row():
+    """L-ui-modernisation-3242: "Background tas…" beside a search field as wide."""
+    css = read("css/07-whiteboard-misc.css")
+    block = css[css.index("L-ui-modernisation-3242") :][:600]
+    assert "flex: 30 1 9rem" in block and "flex: 1 1 7rem" in block

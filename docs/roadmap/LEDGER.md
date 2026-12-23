@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 46 | 0 | 0 | 10 | 46 |
+| ui-modernisation | 0 | 45 | 0 | 0 | 10 | 45 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 186 | 1 | 7 | 17 | 187 |
-| all | 0 | 357 | 7 | 10 | 66 | 364 |
+| all | 0 | 356 | 7 | 10 | 66 | 363 |
 
 ## Dispatch
 
@@ -135,7 +135,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both.
 - [ ] **L-ui-modernisation-3104** `ui-modernisation` open, M: Opening a source from an answer shows that note itself, and Back returns to the answer. From w-dsgn-chat blind test 2026-12-22. Evidence: a source's Open note lands in the 75-note list with a faint outline; Back returns to the chat's end, not the answer
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
-- [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
 - [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
 
 ## timeline

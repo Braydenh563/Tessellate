@@ -9386,12 +9386,15 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
      what the strip's removal just bought back. */
   .settings-jump {
     display: block;
-    flex: 1 1 9rem;
+    /* The page's name is the longer of the two: it takes most of the room (L-ui-modernisation-3242, "Background tas…"). */
+    flex: 30 1 9rem;
     min-width: 0;
     min-height: var(--target-min);
+    padding-inline: var(--space-1) calc(var(--space-6) + var(--space-2));
   }
   .modal-nav .search-field {
-    flex: 1 1 8rem;
+    /* 7rem: Chromium keeps room for the clear cross, and "Search" was cut under it. */
+    flex: 1 1 7rem;
     min-width: 0;
   }
   .modal-nav > div[role="group"] {
