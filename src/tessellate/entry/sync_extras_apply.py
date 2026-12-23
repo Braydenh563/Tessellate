@@ -243,17 +243,19 @@ class Apply:
 
         verdict = sync_here.close(self.session, doc, item, take_back, self.folder)
         if verdict == "purge":
-            return self._purge_document(doc, item["sid"])
+            return self._purge_document(doc, item)
         if verdict != "seal":
             return verdict
         self._settle(doc, True, sync_facts.closing(item))
         return "applied"
 
-    def _purge_document(self, doc: Document, sid: str) -> str:
+    def _purge_document(self, doc: Document, item: dict) -> str:
         self.session.execute(update(AuditLog).where(AuditLog.entity_type == "document", AuditLog.entity_id == doc.id)
                              .values(detail=None, payload={"private": True}))
+        gone = doc.id
         purge_document(self.session, doc)
-        self.marks.append(("document", sid, None, ""))
+        manager.log_action(self.session, "purged", "document", gone, payload={"private": True, **sync_facts.given_up(item)})
+        self.marks.append(("document", item["sid"], None, ""))
         self.row = None
         return "applied"
 

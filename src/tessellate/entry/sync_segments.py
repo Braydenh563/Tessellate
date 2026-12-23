@@ -133,34 +133,51 @@ def withheld(state: dict) -> dict[str, Any]:
 
 def closed(session: Session, entry: Entry, device: str, mark: sync_facts.Marks) -> dict[str, Any]:
     """A note or board in a private space: its name and when it was shut away, nothing of what it says or where it is."""
-    at = sync_facts.switches(entry, mark)["privacy_at"] or ""
-    return {**withheld({"sid": note_sid(entry, device), "updated_at": at, "privacy_at": at}), "withheld": False, "closed": True}
+    return _shut(note_sid(entry, device), sync_facts.switches(entry, mark)["privacy_at"] or "")
+
+
+def _shut(sid: str, at: str) -> dict[str, Any]:
+    return {**withheld({"sid": sid, "updated_at": at, "privacy_at": at}), "withheld": False, "closed": True}
 
 
 #: A closed note for a version that knows no `closed`: made private at that time, with no words, and too old to win.
 _LONG_AGO = "1970-01-01T00:00:00+00:00"
 
 
-def _was_open(session: Session, entry: Entry, sid: str, since: int, peer: str) -> bool:
+def _was_open(session: Session, entry_id: int, sid: str, since: int, peer: str) -> bool:
     """The computer that read this log up to `since` has the note in the clear: only it is told, for its older version
     would make an empty note of one it never had."""
     lines = list(session.execute(select(AuditLog.id, AuditLog.detail).where(
-        AuditLog.entity_type == "entry", AuditLog.entity_id == entry.id, AuditLog.id <= since).order_by(AuditLog.id)))
+        AuditLog.entity_type == "entry", AuditLog.entity_id == entry_id, AuditLog.id <= since).order_by(AuditLog.id)))
     switches = [detail for _, detail in lines if (detail or "").startswith("private=")]
     return bool(lines or sid.partition(":")[0] == peer) and not (switches and switches[-1].startswith("private=True"))
 
 
-def _sent(session: Session, entry: Entry | None, device: str, mark: sync_facts.Marks, to: tuple[int, str, int]) -> dict | None:
+def _given_up(session: Session, entry_id: int, device: str) -> dict | None:
+    """A copy its author shut away, which left here for it: told on by name, unless it came back since."""
+    line = sync_facts.passed_on(session, "entry", entry_id).get(entry_id)
+    return _shut(line["sid"], line["at"]) if line and _find(session, device, line["sid"]) is None else None
+
+
+def _sent(session: Session, entry_id: int, device: str, mark: sync_facts.Marks, to: tuple[int, str, int]) -> dict | None:
     """The note as the reader `to` (its cursor, its name, what it reads) gets it, or None for one that stays home."""
-    if entry is None or entry.is_board:
+    entry = session.get(Entry, entry_id)
+    if entry is None:
+        told = _given_up(session, entry_id, device)
+        return _shut_for(session, entry_id, told, to) if told else None
+    if entry.is_board:
         return None
     if not private_space.stays_home(entry, private_space.private_space_ids(session)):
         return note_state(session, entry, device, mark)
+    return _shut_for(session, entry_id, closed(session, entry, device, mark), to)
+
+
+def _shut_for(session: Session, entry_id: int, told: dict, to: tuple[int, str, int]) -> dict | None:
+    """The closing `told` as this reader takes it."""
     since, peer, reads = to
-    told = closed(session, entry, device, mark)
     if reads >= 3:
         return told
-    if not _was_open(session, entry, told["sid"], since, peer):
+    if not _was_open(session, entry_id, told["sid"], since, peer):
         return None
     return {k: v for k, v in told.items() if k not in ("closed", "withheld")} | {"updated_at": _LONG_AGO}
 
@@ -201,7 +218,7 @@ def export_segment(session: Session, device: str, since: int, peer: str, reads: 
         if whole:
             rows = _not_its_own_deletes(session, rows, peer)
         log = sync_facts.marks(session, [i for i, _ in rows])
-        told = [_sent(session, session.get(Entry, i), device, log[i], (since, peer, reads)) for i, _ in rows]
+        told = [_sent(session, i, device, log[i], (since, peer, reads)) for i, _ in rows]
         notes = [note for note in told if note is not None]
     upto = last if more else max(top, since)
     return {"format": FORMAT, "carries": sync_facts.CARRIES, "device": device, "since": since, "upto": upto, "more": more,
@@ -338,9 +355,9 @@ def _keep_theirs_as_version(session: Session, entry: Entry, item: dict, key: byt
     return True
 
 
-def _purge_copy(session: Session, entry: Entry, uploads: Path | None) -> str:
+def _purge_copy(session: Session, entry: Entry, uploads: Path | None, item: dict) -> str:
     manager_purge.seal_private_events(session, [entry.id])
-    manager_purge.purge_entries(session, [entry], uploads_dir=uploads, whole=True)
+    manager_purge.purge_entries(session, [entry], uploads_dir=uploads, whole=True, said=sync_facts.given_up(item))
     return "applied"
 
 
@@ -357,7 +374,7 @@ def close_copy(session: Session, me: str, peer: str, item: dict, uploads: Path |
 
     verdict = sync_here.close(session, entry, item, take_back, folder)
     if verdict == "purge":
-        return _purge_copy(session, entry, uploads)
+        return _purge_copy(session, entry, uploads, item)
     if verdict != "seal":
         return verdict
     was = entry.updated_at

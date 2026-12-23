@@ -177,6 +177,20 @@ def gone_here(session: Session, kind: str) -> set[int]:
     return out
 
 
+def given_up(item: dict) -> dict[str, dict[str, str]]:
+    """What the log keeps of a copy that left because its author shut it away: the name and when, nothing it said."""
+    return {"closed": {"sid": item["sid"], "at": closing(item)}}
+
+
+def passed_on(session: Session, kind: str, only: int | None = None) -> dict[int, dict[str, str]]:
+    """The copies given up here (`given_up`), by the id each had. A third computer that has its copy from this one hears
+    of the closing from nobody else (L-general-5500)."""
+    lines = select(AuditLog.entity_id, AuditLog.payload).where(
+        AuditLog.entity_type == kind, AuditLog.action == "purged", AuditLog.entity_id.is_not(None), AuditLog.actor.like("sync:%"))
+    told = session.execute(lines if only is None else lines.where(AuditLog.entity_id == only)).all()
+    return {i: payload["closed"] for i, payload in told if isinstance(payload, dict) and isinstance(payload.get("closed"), dict)}
+
+
 def own_id(sid: str, device: str) -> int | None:
     """The local id in a name this computer gave, or None: a sid comes from outside, and not every digit is a number
     (`"\u00b2".isdigit()`), nor every number one the database can hold."""

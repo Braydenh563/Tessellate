@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat can read more of what you keep: Attach has a More tab with your goals, reminders, contacts, recordings and bookmarks. A goal says how far it is and a reminder when it is due, with or without a model, and the cards are there again when the chat is reopened. "When is it due" about an attached document is answered from it, not from your next two weeks (L-general-5504).
+- A comment on a synced document is kept when the document was edited on the other computer as well: it goes back where it was, and the answers of both are joined. (L-general-5501)
+- Three computers synced in a chain: what the first moves into a private space now leaves, or is sealed on, the third as well. (L-general-5500)
+- Days in the app's own sentences (Statistics, the Dashboard, reminders, briefings, templates) follow your browser's date order, or the one chosen in Settings, as the rest of the page does: May 21 or 21 May. (L-general-5503)
 - A data folder with a ? or a % in its name keeps its own notebook. A ? used to put it in a file beside the folder; that notebook is brought in on the next start. (L-general-5506)
 - Leaving a private space leaves nothing of it behind: files and pictures waiting in Capture, Quick note, the capture card, Chat and the command palette, and half-typed chat words, stay sealed in that space and are back when you return. (L-general-5505, L-general-5507)
 - Sync: a map that points at a document, a file, a bookmark or another map points at the same thing on the other computer. One that has not come across yet is found as soon as it does. (L-general-5405)

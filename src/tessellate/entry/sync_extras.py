@@ -351,6 +351,13 @@ def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, Any]]
                 for state, kind, sid in _rows(session, names, data_dir / "uploads")]
 
 
+def _given_up(session: Session, names: Names) -> dict[str, str]:
+    """{sid: when} of the documents shut away by their author that left here for it, told on to a third computer. Its
+    own closings of notes and boards go in the segment (`sync_segments`)."""
+    told = sync_facts.passed_on(session, "document").values()
+    return {x["sid"]: x["at"] for x in told if names.local("document", x["sid"]) is None}
+
+
 def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]:
     shut = {"privacy_at": state["privacy_at"]} if state.get("is_private") and state.get("privacy_at") else {}
     return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had, **shut}
@@ -364,7 +371,9 @@ def _told(line: dict[str, Any]) -> dict[str, Any]:
 def manifest(session: Session, data_dir: Path, device: str, folder: bool = False, peer: str = "") -> dict[str, Any]:  # noqa: PLR0913
     """The lines, and beside them the links between notes, the space each item is in and the kinds of row `sync_rows`
     carries (`sync_links`, `sync_spaces`; an older version reads past those)."""
-    listed, names = [_told(x) for x in lines(session, data_dir, device)], names_for(session, data_dir, device)
+    names = names_for(session, data_dir, device)
+    shut = [{"kind": "document", "sid": sid, "hash": WITHHELD} for sid in _given_up(session, names)]
+    listed = [_told(x) for x in lines(session, data_dir, device)] + shut
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
             #: A backup was put back here: a file missing from this list was not removed.
             "behind": sync_state.behind(data_dir, peer),
@@ -391,6 +400,8 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
         for sid in sids[:MAX_ITEMS]:
             row = find_row(session, names, kind, sid)
             state = _state(session, names, kind, row, data_dir / "uploads") if row is not None else None
+            if row is None and kind == "document" and sid in (shut := _given_up(session, names)):
+                state = withheld({"kind": kind, "sid": sid, "updated_at": shut[sid], "privacy_at": shut[sid]})
             if state is not None:
                 out.append(state)
     return out

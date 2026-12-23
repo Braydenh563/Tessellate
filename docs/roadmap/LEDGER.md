@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 116 | 1 | 5 | 17 | 117 |
-| all | 0 | 292 | 7 | 8 | 66 | 299 |
+| general | 0 | 115 | 1 | 5 | 17 | 116 |
+| all | 0 | 291 | 7 | 8 | 66 | 298 |
 
 ## Dispatch
 
@@ -201,7 +201,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
 - [ ] **L-general-4881** `general` open, S: A search with a year in it can ask for a card because a note's date holds the year. From w-askwords-1223. Evidence: tests/test_search_words_from_notes_1222.py '2026/27' case failed once in a parallel run, passed three times alone; a tool result's created date makes a typed year look taken from the notes
 - [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
-- [ ] **L-general-5500** `general` open, M: Sync with three computers in a chain (A to B to C): what A moves into a private space B gives up, and B then has nothing left to tell C by, so C keeps it readable. B should pass the closing on (its name and time only). From w-syncfix-1222. Evidence: src/tessellate/entry/sync_segments.py:_purge_copy
 - [ ] **L-general-5501** `general` open, M: Sync: a document commented on here and edited later on the other computer loses the comments made here with nothing said; History keeps its title and words only. Older than the 2026-12-22 sync work. From w-syncfix-1222. Evidence: src/tessellate/entry/sync_extras_apply.py:_keep_mine
 - [ ] **L-general-4818** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
 - [ ] **L-general-5503** `general` open, M: Dates in sentences the server writes are day first ('since 21 May 2024') while the page beside them follows the person's locale ('December 21'): DESIGN.md asks for the person's locale everywhere. Seen on the Dashboard hero with an en-US browser. From hub 13, 2026-12-23.
@@ -209,7 +208,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5511** `general` open, M: A way to view the animated background without any of the interface, back with any key or press. With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5515** `general` open, L: Blocks from the / menu (math first, then chart, table, callout) as cards worked on in place in the note editor, not raw markdown. Built 2026-12-23: maths (field in place, /maths opens it, Remove) and charts (drawn live, pencil opens the maker, Remove); columns (their lines are headings with a menu while written in); toggles, tables, callouts, contents, footnotes already were. Left: check each at 390 with touch; inline maths opening its field in place. From owner-1223.
 - [ ] **L-general-5521** `general` open, L: Saved charts and diagrams sometimes come without their title or labels: every picture and file the app exports carries its title, axis names, legend and labels, is sized for its content and reads well (owner, 2026-12-23). From owner-1223.
-- [ ] **L-general-5608** `general` open, S: A map in a folder import keeps the old numbers of the documents, files and bookmarks its cards point at, so a card can open something else. From found with L-general-5405. Evidence: entry/export_folder.py:_fix_object_links maps ref_id of note nodes alone; document, file and link nodes keep the old number. docmap is known only after the boards are hung (_second_pass before _write_extra), and files and bookmarks carry no id in the export
+- [ ] **L-general-6200** `general` open, S: A map in a folder import keeps the old numbers of the documents, files and bookmarks its cards point at, so a card can open something else. From found with L-general-5405. Evidence: entry/export_folder.py:_fix_object_links maps ref_id of note nodes alone; document, file and link nodes keep the old number. docmap is known only after the boards are hung (_second_pass before _write_extra), and files and bookmarks carry no id in the export
 
 ## Owner calls
 
