@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 367 | 7 | 10 | 66 | 374 |
+| general | 0 | 186 | 1 | 6 | 17 | 187 |
+| all | 0 | 366 | 7 | 9 | 66 | 373 |
 
 ## Dispatch
 
@@ -258,7 +258,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
-- [ ] **L-general-4506** `general` open, S: The order of the main tabs: suggest one, let a person drag them, with a reset. From owner 2026-12-22. Evidence: needs the owner's answer before a tab moves
 - [ ] **L-general-4513** `general` open, S: A sign in the app for what is done elsewhere: seen states, the quick note sweep's two old expectations (w-seen-1222). From hub 13, 2026-12-22.
 - [ ] **L-general-4517** `general` open, L: Wording: every label, message and help text read again for plain words (w-words-1222). From owner 2026-12-22.
 - [ ] **L-general-4518** `general` open, L: Design pass, Notes: layout, controls, menus and empty states to the design rules (w-dsgn-notes-1222). From owner 2026-12-22.
@@ -311,7 +310,6 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-3210** `general` open, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start Owner, 2026-12-22: go with the recommendation (yes, a copy encrypted with a key the server gives only after unlock; security review before merge).
 - [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
 - [ ] **L-general-3820** `general` owner-call, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first.
-- [ ] **L-general-3825** `general` owner-call, S: Approving an outside program's sign-in asks for no password. From the security review w-security-1222, 2026-12-22. Evidence: `api/routes_mcp_oauth.py`: any signed-in session, a phone included, can approve a client. Ask for the password, or keep approval to this computer.
 
 ## Needs hardware
 
