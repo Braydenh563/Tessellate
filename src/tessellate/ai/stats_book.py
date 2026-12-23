@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import composer_frame, notebook_tasks
 from tessellate.ai.stat_answer import _tags_of
 from tessellate.ai.stats_period import Period
+from tessellate.core import first_line
 from tessellate.core import filetypes
 from tessellate.core.database import (
     Attachment, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryRevision, Goal, GoalItem,
@@ -108,7 +109,7 @@ class Book:
                 self.archived += 1
                 continue
             at = self.local(made)
-            self.facts[ident] = NoteFacts(categories.get(category, UNCATEGORISED), tuple(dict.fromkeys(_tags_of(raw))), title=(content or "").strip().split("\n", 1)[0])
+            self.facts[ident] = NoteFacts(categories.get(category, UNCATEGORISED), tuple(dict.fromkeys(_tags_of(raw))), title=first_line.of(content))
             notes.append(Item("note", ident, at, ident, composer_frame.note_words(content)))
             if _PICTURE.search(content or ""):
                 self.drawn_in.add(ident)

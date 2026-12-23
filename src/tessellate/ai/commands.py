@@ -42,9 +42,8 @@ from tessellate.ai import capture_said, composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
-from tessellate.ai.common_words import WORDS
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (_put_back, _untagged, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (_put_back, _untagged, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target, _a_thing)
 from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned, set_step)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
                                           _plan_navigate)
@@ -470,16 +469,6 @@ _BARE_CALL = lazy_compile(
 )
 #: What a lower-case "call X" is not a person: a pronoun, a time or a place.
 _NOT_A_PERSON = frozenset({"me", "it", "us", "back", "them", "him", "her", "you", "again", "later", "now", "today", "tomorrow", "tonight", "home", "off", "out", "up", "down", "in", "over", "this", "that", "these", "those", "ahead", "away"})
-
-
-#: Everyday words that are still someone to phone ("call landlord", "ring jack"); any other is a topic
-#: ("Phone question", "phone charger") unless capitalised as a name (L-chat-3241).
-_CALLABLE = frozenset("boss landlord landlady dentist doctor plumber electrician vet bank school work accountant lawyer solicitor neighbour neighbor manager mechanic builder gp surgery office garage council pharmacy chemist jack mark frank rose".split())
-
-
-def _a_thing(word: str) -> bool:
-    """An everyday word ("question", "charger") that is nobody to phone."""
-    return word not in _CALLABLE and any(w in WORDS for w in (word, word.removesuffix("s"), word.removesuffix("ing"), word.removesuffix("r") if word.endswith("er") else word))
 
 
 def _bare_call(text: str, now: datetime, locale: str | None) -> dict | None:

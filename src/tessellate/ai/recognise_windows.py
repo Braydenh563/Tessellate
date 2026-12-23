@@ -59,9 +59,7 @@ SPAN_MINUTES = {
 
 _PARTS = {"morning": 9, "afternoon": 15, "evening": 18, "night": 20, "tonight": 20}
 # --- numbers spoken in words, one to ninety-nine ("twenty-one"), for the dates utility ---
-_NW_UNITS = (
-    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
-).split()
+_NW_UNITS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 _NW_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 _NW_ONES = _NW_UNITS[:9]
 
@@ -84,9 +82,7 @@ def number_word_value(said: str) -> int | None:
 
 
 def spoken_counts() -> dict[str, int]:
-    """Every count a length can be said in: "seventeen", "twenty five",
-    "twenty-five", "a hundred and twenty" (L-general-3760: the last word
-    alone was read)."""
+    """Every count a length can be said in, up to "a hundred and ninety-nine" (L-general-3760)."""
     small = {w: _NW_VALUE[w] for w in _NW_UNITS + _NW_TENS}
     small |= {f"{t}{gap}{o}": _NW_VALUE[t] + _NW_VALUE[o] for t in _NW_TENS for o in _NW_ONES for gap in " -"}
     return small | {f"{h} hundred and {w}": 100 + n for h in ("a", "one") for w, n in small.items()}
