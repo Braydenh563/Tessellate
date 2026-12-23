@@ -2550,17 +2550,17 @@
   "Add link", and was the heaviest thing on the page for a job done
   now and then. Escape or Done folds it again. -->
       <form id="bookmark-form" class="row hidden">
-        <input id="bookmark-url-input" type="text" class="library-search"
-          placeholder="example.com" aria-label="Bookmark URL" required>
-        <input id="bookmark-title-input" data-autocorrect type="text"
-          placeholder="Title (optional)" aria-label="Bookmark title">
-        <input id="bookmark-group-input" type="text" list="bookmark-group-options"
-          placeholder="Folder (optional, e.g. Work/Reading)" aria-label="Bookmark folder">
+        <label class="bookmark-add-field"><span class="muted text-xs">Address</span>
+          <input id="bookmark-url-input" type="text" class="library-search" placeholder="example.com" required></label>
+        <label class="bookmark-add-field"><span class="muted text-xs">Title</span>
+          <input id="bookmark-title-input" data-autocorrect type="text" placeholder="Optional"></label>
+        <label class="bookmark-add-field"><span class="muted text-xs">Folder</span>
+          <input id="bookmark-group-input" type="text" list="bookmark-group-options" placeholder="e.g. Work/Reading"></label>
         <datalist id="bookmark-group-options"></datalist>
-        <input id="bookmark-tags-input" type="text"
-          placeholder="Tags (optional, commas)" aria-label="Bookmark tags" maxlength="400">
-        <input id="bookmark-note-input" data-autocorrect type="text"
-          placeholder="Note (optional)" aria-label="Bookmark note" maxlength="2000">
+        <label class="bookmark-add-field"><span class="muted text-xs">Tags</span>
+          <input id="bookmark-tags-input" type="text" placeholder="Separate with commas" maxlength="400"></label>
+        <label class="bookmark-add-field"><span class="muted text-xs">Note</span>
+          <input id="bookmark-note-input" data-autocorrect type="text" placeholder="Optional" maxlength="2000"></label>
         <button type="submit" class="small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
         <button type="button" id="bookmark-form-done" class="ghost small" title="Fold the form away (Esc)">Done</button>
       </form>

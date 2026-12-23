@@ -34,7 +34,7 @@
       const picture = el("img", "bookmark-cover-picture");
       picture.src = bookmark.picture;
       picture.alt = "";
-      picture.addEventListener("error", () => picture.remove());
+      picture.addEventListener("error", () => cover.remove());
       cover.prepend(picture);
     }
     return cover;
@@ -50,7 +50,7 @@
     address.addEventListener("click", () => LinkShelf.opened(bookmark));
     const acts = el("div", "file-pane-acts");
     const open = act("ph:arrow-square-out Open", "Open this link in a new tab", () => LinkShelf.visit(bookmark));
-    open.classList.remove("ghost");
+    if (!titled) open.classList.remove("ghost"); // beside the list, "Add bookmark" is the one filled
     acts.append(open);
     if (bookmark.has_text) acts.append(act("ph:book-open Read here", "Read the text kept from this page", (event) => readHere(bookmark, event.currentTarget)));
     acts.append(
@@ -141,7 +141,9 @@
     const left = words ? [...note, saysOf(bookmark)] : [factsOf(bookmark)];
     const right = words ? [factsOf(bookmark), namedOf(bookmark)] : [namedOf(bookmark), saysOf(bookmark)];
     const body = el("div", "file-pane-body is-split", el("div", "file-pane-words", ...left), el("div", "file-pane-words", ...right));
-    return el("div", "bookmark-page", coverOf(bookmark), headOf(bookmark, { titled, edit }), body);
+    //: A cover is the page's picture: without one it was a band saying the address's site a second time.
+    const covers = bookmark.picture ? [coverOf(bookmark)] : [];
+    return el("div", "bookmark-page", ...covers, headOf(bookmark, { titled, edit }), body);
   }
 
   // ---- the form -----------------------------------------------------------------------------------------
@@ -284,6 +286,16 @@
     const row = target.closest?.(".bookmark-row");
     return row && bookmarksCache.find((one) => one.id === Number(row.dataset.bookmarkId));
   };
+  //: Where there is no pane (a phone), a tap on the title is the bookmark's page, not the site: the page has Open, and
+  //: the row had no other way to its note and facts. Capture, so the link's "opened" is not counted for a tap that did not.
+  list.addEventListener("click", (event) => {
+    const link = event.target.closest("a.bookmark-title");
+    const bookmark = link && !pane.isOpen() && !(event.ctrlKey || event.metaKey || event.shiftKey) && bookmarkAt(link);
+    if (!bookmark) return;
+    event.preventDefault();
+    event.stopPropagation();
+    open(bookmark);
+  }, true);
   list.addEventListener("click", (event) => {
     if (event.target.closest("a, button, input, .menu-wrap")) return;
     const bookmark = bookmarkAt(event.target);

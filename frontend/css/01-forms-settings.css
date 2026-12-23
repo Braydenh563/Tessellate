@@ -2556,8 +2556,18 @@ button:not(.ghost) > .spinner {
   gap: var(--space-3);
   margin: var(--space-4) 0;
 }
-#bookmark-form input {
+.bookmark-add-field {
+  display: flex;
   flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+#bookmark-form input,
+#bookmark-form button {
+  flex: none;
+  block-size: max(var(--target-min), var(--button-min-h));
+  padding-block: 0;
 }
 /* **The links list is on the app's list-row tokens** (the owner, 2026-09-13:
    "is there a wya to redesign the links cards/rows in the links library subtab
@@ -4815,11 +4825,9 @@ html.modal-open body {
    inputs. Matching the row rather than the class, the same
    one-height-per-control-strip rule DESIGN.md applies elsewhere. */
 #bookmark-form {
-  align-items: stretch;
+  align-items: flex-end;
 }
 #bookmark-form button[type="submit"] {
-  align-self: stretch;
-  padding-block: 0;
   white-space: nowrap;
 }
 

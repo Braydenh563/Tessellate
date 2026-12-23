@@ -508,7 +508,7 @@ MID_TOPICS.extend(
                 "Library, Bookmarks is a reading list of web links; Add bookmark saves one.\n"
                 "## Read and view\n- Unread and Pinned narrow the list, with counts. Opening a link marks it read, and Read later undoes that.\n"
                 "- Sort by newest, oldest, title or By site (folds per site), and view a List or Cards.\n"
-                "- A link's page is beside the list in a wide window, else Details opens it: Open, Read here with find, Edit and what names it.\n- Under a short list are addresses in your notes to Add, or Not now.\n"
+                "- A link's page is beside the list in a wide window, else tapping its title opens it: Open, Read here with find, Edit and what names it.\n- Under a short list are addresses in your notes to Add, or Not now.\n"
                 "- With web on (Settings, Web search), saving fetches icon, excerpt and text, and Refresh again. Off, nothing is requested.\n"
                 "## Folders and icons\n- Icon and colour, in a link's or a folder's menu, picks an emoji and highlight colour.\n"
                 "- Drag a link onto a folder chip, another link (filed together) or All (taken out). New folder makes one.\n"

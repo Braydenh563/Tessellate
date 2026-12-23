@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library bookmarks: on a narrow screen a tap on a bookmark opens its page, the add form names its fields, and a page without a picture has no banner over it
 - Library Files: Read this stands once, on the row, and the row's menu calls it the same.
 - Library Activity: pressing a row opens the document, reminder, bookmark or other thing it is about.
 - Library: Tags and Activity offer only the sorts that change them.
