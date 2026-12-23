@@ -70,3 +70,20 @@ def test_a_pair_that_fails_is_told_and_the_rest_still_go():
         "await gcUnlinkPairs(pairs).catch((error) => { why = error.message; }); return { why, asked: calls.length };"
     )
     assert got == {"why": "2 links of 2 could not be changed. The disk is full.", "asked": 2}
+
+
+def test_a_second_try_sends_only_what_is_left():
+    got = _run(
+        "const pairs = [{ from: 1, to: 2, linkId: null }, { from: 3, to: 2, linkId: 6 }];"
+        "await gcRelinkPairs(pairs); await gcUnlinkPairs(pairs); await gcUnlinkPairs(pairs);"
+        "return calls.map((call) => call.slice(0, 2).join(' '));"
+    )
+    assert got == ["POST /entries/1/links", "DELETE /entries/1/links/71", "DELETE /entries/3/links/6"]
+
+
+def test_the_graph_hands_over_a_links_own_properties(client):
+    a, b, c = (client.post("/entries", json={"content": f"Note {word} here."}).json()["id"] for word in ("oak", "elm", "ash"))
+    client.post(f"/entries/{a}/links", json={"target_id": b, "props": {"page": 4}})
+    client.post(f"/entries/{a}/links", json={"target_id": c})
+    links = {edge["target"]: edge for edge in client.get("/graph").json()["edges"] if edge.get("kind") == "link"}
+    assert links[b]["props"] == {"page": 4} and "props" not in links[c]

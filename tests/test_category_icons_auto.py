@@ -186,5 +186,5 @@ def test_a_folder_copy_and_a_space_undo_carry_both_icons(session):
     assert (category.icon, category.auto_icon) == ("dot", "ph-gift")
 
 
-def test_the_default_is_on():
+def test_the_default_is_on(app_state):
     assert deps.get_config().get_preference("category_icons_auto", True) is True

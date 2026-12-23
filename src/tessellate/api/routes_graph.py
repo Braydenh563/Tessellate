@@ -975,6 +975,8 @@ def _link_edges(session: Session, node_ids: set[int], taken: set[frozenset[int]]
                 if kind:
                     edges[-1]["type_name"] = kind["name"]
                     edges[-1]["type_inverse"] = kind["inverse"]
+                if link.props:  # its own properties, so that Undo of a removed link has them
+                    edges[-1]["props"] = link.props
     return edges
 
 

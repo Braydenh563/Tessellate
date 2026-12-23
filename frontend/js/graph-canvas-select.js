@@ -605,17 +605,19 @@
     if (failed.length) throw new Error(`${nounCount(failed.length, "link")} of ${pairs.length} could not be changed. ${failed[0].message}`);
   }
 
-  //: A link gone already, taken away by a try before this one, is what was asked for.
+  //: `linkId` is null while the link is away, so a second try after a failure sends only what is left to do.
   async function gcUnlinkPairs(pairs) {
-    await gcEachPair(pairs, (pair) => api(`/entries/${pair.from}/links/${pair.linkId}`, { method: "DELETE" })
-      .catch((error) => { if (error.status !== 404) throw error; }));
+    const there = pairs.filter((pair) => pair.linkId != null);
+    await gcEachPair(there, (pair) => api(`/entries/${pair.from}/links/${pair.linkId}`, { method: "DELETE" })
+      .catch((error) => { if (error.status !== 404) throw error; })
+      .then(() => { pair.linkId = null; }));
   }
 
   async function gcRelinkPairs(pairs) {
-    await gcEachPair(pairs, (pair) => {
+    await gcEachPair(pairs.filter((pair) => pair.linkId == null), (pair) => {
       const body = JSON.stringify({ target_id: pair.to, reason: pair.reason || null, link_type: pair.linkType || undefined, props: pair.props || undefined });
       return apiJson(`/entries/${pair.from}/links`, { method: "POST", body })
-        .then((made) => { pair.linkId = pushLinkCreateUndo.idOf(made, pair.to) ?? pair.linkId; });
+        .then((made) => { pair.linkId = pushLinkCreateUndo.idOf(made, pair.to); });
     });
   }
 

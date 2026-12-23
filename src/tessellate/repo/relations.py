@@ -30,6 +30,7 @@ _GRAPH_FIELDS = (
     EntryLink.reason_confidence,
     EntryLink.link_type,
     EntryLink.two_way,
+    EntryLink.props,
 )
 
 
@@ -121,7 +122,7 @@ def wiki_sources(session: Session, target_id: int) -> list[int]:
 
 def columns(session: Session, *, ordered: bool = False) -> list[Row]:
     """The graph's fields of every link (`id`, ends, `reason`,
-    `reason_confidence`, `link_type`, `two_way`); by id when `ordered`."""
+    `reason_confidence`, `link_type`, `two_way`, `props`); by id when `ordered`."""
     query = select(*_GRAPH_FIELDS)
     if ordered:
         query = query.order_by(EntryLink.id)
