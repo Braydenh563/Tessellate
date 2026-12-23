@@ -19,6 +19,7 @@ from datetime import date, timedelta
 from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
 from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.listing import numbered
 
 #: At most this many lines under the opening; the rest are on the right.
 SHOWN = 8
@@ -339,10 +340,6 @@ def _more_on_the_right(n: int) -> str:
     return f"{realise.count_word(n).capitalize()} more {'is' if n == 1 else 'are'} on the right."
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}" if n == 1 else f"{n} {word}s"
-
-
 #: The most notes a sum line names; the rest are counted (L-chat-709: a 450-note total named 400 in one
 #: 8.7 KB line, sent once per row as a 3.56 MB grounding event).
 LIST_MOST = 12
@@ -451,9 +448,9 @@ def _order(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         d_first, d_later = (da, db) if da < db else (db, da)
         if holds:
             word = "before" if before else "after"
-            line = f"Yes, {ta} is on {_day(da, today)}, {_plural(gap, 'day')} {word} {tb} on {_day(db, today)}."
+            line = f"Yes, {ta} is on {_day(da, today)}, {numbered(gap, 'day')} {word} {tb} on {_day(db, today)}."
         else:
-            line = f"No, {first} comes first: {_day(d_first, today)}, {_plural(gap, 'day')} before {later} on {_day(d_later, today)}."
+            line = f"No, {first} comes first: {_day(d_first, today)}, {numbered(gap, 'day')} before {later} on {_day(d_later, today)}."
     out.lines.append(line)
     for view, sentence in ((va, sa), (vb, sb)):
         _cite(out, view, sentence, line)
@@ -904,8 +901,8 @@ def _holding_detail(view, got: list, kind: str, today: date) -> str:  # noqa: AN
         days = _dated(view, today, "future") or _dated(view, today, "past")
         return _day(days[0][0], today)
     if kind == "links":
-        return _plural(_link_count(view), "link")
-    return _plural(len(got), "row" if kind == "tables" else "item")
+        return numbered(_link_count(view), "link")
+    return numbered(len(got), "row" if kind == "tables" else "item")
 
 
 def _holding(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001

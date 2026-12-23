@@ -31,6 +31,7 @@ from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
+from tessellate.core.listing import numbered
 
 #: The charts the app can already draw from the notes, in the order offered.
 CHARTS = ("time", "tag", "category", "weekday")
@@ -61,11 +62,6 @@ class Prev:
     shown: set = field(default_factory=set)
     window: tuple[date, date] | None = None
     empty: bool = False
-
-
-def _n(n: int, word: str) -> str:
-    """"10 tags": the figure as the overview writes it."""
-    return f"{n} {word}{'' if n == 1 else 's'}"
 
 
 def _clean(text: str) -> str:
@@ -202,7 +198,7 @@ def _tag_list(session: Session, today: date) -> list[dict] | None:
     top = counts.most_common(SHOWN_TAGS)
     lines = "\n".join(f"- {tag} ({n})" for tag, n in top)
     more = f"\n\n{realise.count_word(len(counts) - len(top)).capitalize()} more are in Notes." if len(counts) > len(top) else ""
-    events: list[dict] = [{"type": "answer", "delta": f"Your {_n(len(counts), 'distinct tag')}, most used first:\n\n{lines}{more}"}]
+    events: list[dict] = [{"type": "answer", "delta": f"Your {numbered(len(counts), 'distinct tag')}, most used first:\n\n{lines}{more}"}]
     drawn = drawing(session, "tag", today)
     return events + ([drawn] if drawn else [])
 
@@ -222,7 +218,7 @@ def _document_list(session: Session, today: date) -> list[dict] | None:
     titles = [str(d.title) for d in session.scalars(select(Document).order_by(Document.updated_at.desc()).limit(SHOWN_TAGS))]
     if not titles:
         return _none_yet("none_documents")
-    return [{"type": "answer", "delta": f"Your {_n(len(titles), 'document')}, newest first:\n\n" + "\n".join(f"- {t}" for t in titles)}]
+    return [{"type": "answer", "delta": f"Your {numbered(len(titles), 'document')}, newest first:\n\n" + "\n".join(f"- {t}" for t in titles)}]
 
 
 def _busiest_month(session: Session) -> tuple[int, int, int] | None:
@@ -243,7 +239,7 @@ def _month_list(session: Session, today: date) -> list[dict] | None:
     start = datetime(year, month, 1)
     end = datetime(year + (month == 12), month % 12 + 1, 1)
     rows = list(session.scalars(select(entry).where(*visible, entry.created_at >= start, entry.created_at < end).order_by(entry.created_at.desc(), entry.id.desc())))
-    lead = f"{start:%B %Y} was your busiest month, with {_n(n, 'note')}:"
+    lead = f"{start:%B %Y} was your busiest month, with {numbered(n, 'note')}:"
     return [{"type": "answer", "delta": f"{lead}\n\n{slash_more._rows(session, rows)}{slash_more._more(len(rows))}"}]  # noqa: SLF001
 
 

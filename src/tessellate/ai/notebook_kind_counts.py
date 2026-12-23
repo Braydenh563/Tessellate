@@ -13,13 +13,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entry
 from tessellate.entry import manager
+from tessellate.core.listing import numbered
 
 _PRIVATE = re.compile(r"\bprivate (?:notes?|entries)\b|\bnotes? (?:that (?:are|is) )?(?:marked |set )?(?:as )?private\b")
 _BINNED = re.compile(r"\b(?:deleted|binned|trashed) (?:notes?|entries)\b|\bnotes? (?:(?:are|is|do i have|have i got) )?(?:in|from|inside) (?:the |my )?(?:bin|trash|recycle bin)\b|\b(?:bin|trash) (?:holds?|has|contains?)\b")
-
-
-def _plural(n: int, noun: str) -> str:
-    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
 
 
 def answer(text: str, session: Session) -> tuple[str, str, list[dict]] | None:
@@ -27,9 +24,9 @@ def answer(text: str, session: Session) -> tuple[str, str, list[dict]] | None:
     if _PRIVATE.search(text):
         query = manager.note_filter(select(func.count()).select_from(Entry)).where(Entry.is_private.is_(True))
         n = session.scalar(query) or 0
-        return "private-count", f"You have {_plural(n, 'private note')}.", [{"label": "private notes", "count": n}]
+        return "private-count", f"You have {numbered(n, 'private note')}.", [{"label": "private notes", "count": n}]
     if _BINNED.search(text):
         query = select(func.count()).select_from(Entry).where(Entry.deleted_at.is_not(None), Entry.is_board.is_(False), Entry.is_draft.is_(False))
         n = session.scalar(query) or 0
-        return "bin-count", f"You have {_plural(n, 'note')} in the bin.", [{"label": "notes in the bin", "count": n}]
+        return "bin-count", f"You have {numbered(n, 'note')} in the bin.", [{"label": "notes in the bin", "count": n}]
     return None

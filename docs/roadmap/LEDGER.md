@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 115 | 1 | 5 | 17 | 116 |
-| all | 0 | 285 | 5 | 8 | 66 | 290 |
+| general | 0 | 113 | 1 | 5 | 17 | 114 |
+| all | 0 | 283 | 5 | 8 | 66 | 288 |
 
 ## Dispatch
 
@@ -156,12 +156,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3871** `general` open, S: Button and option names a new person did not understand, which a help card can only explain: plainer labels for them. From w-helpshort-1222. Evidence: two blind readers of the help cards, 2026-12-22: graph Force, Entities, Similarity; reminders Triage; Packages; Snippets
 - [ ] **L-general-3731** `general` open, M: The shape of a task line `- [ ]` is written about 60 ways in Python and the page. From w-codehealth-1222. Evidence: they differ (indent, `*`, `[X]`, `[/]`), so one reader changes what some lists count; a red test per difference first
 - [ ] **L-general-3732** `general` open, M: Small page helpers are written many times: a hex colour test (26), a regex escape (8), a scroller test (15), a slug (9), hex to rgb (4). From w-codehealth-1222. Evidence: grep `[0-9a-f]{6}` in frontend/js; one lint in tests/test_one_source.py per helper moved
-- [ ] **L-general-3733** `general` open, S: `1 note, 2 notes` has about 8 private `_plural`/`_counted` helpers beside `realise.counted`. From w-codehealth-1222. Evidence: stat_answer.py:88, facts.py:658, utilities.py:161, composer_lists.py:342, notebook_kind_counts.py:21, routes_document_story.py:100
 - [ ] **L-general-3734** `general` open, L: The ai package reaches up into api: 41 imports, most of them acts that call a route's function. From w-codehealth-1222. Evidence: act_steps, app_acts, board_acts, board_edit, commands, notebook_actions, open_acts, task_acts; the work belongs in entry, with the route and the act both calling it
 - [ ] **L-general-3736** `general` open, S: Eleven dialogs still end their own way, and two of them do not give the focus back. From w-codehealth-1222. Evidence: `ENDS_ITS_OWN_WAY` in tests/test_dialog_life.py; lightbox-actions.js:109 and whiteboard-map-stamps.js:306 remove the overlay and leave the focus on the page
 - [ ] **L-general-3737** `general` open, M: 258 page requests drop their failure with an empty catch, most rightly, not all checked. From w-codehealth-1222. Evidence: two that claimed success were fixed (tests/test_settings_say_failure.py); read the rest that write (POST, PUT, PATCH, DELETE) first
 - [ ] **L-general-3738** `general` open, S: About 45 Python names are read only by their own tests. From w-codehealth-1222. Evidence: tests/test_dead_names.py counts a test as a reader; either the app should call them or both go
-- [ ] **L-general-3739** `general` open, S: The name Uncategorised is typed about 40 times, and the user's clock without its zone 26 times. From w-codehealth-1222. Evidence: grep `user_now(...).replace(tzinfo=None)`; core/clock.py is the home for the second
 - [ ] **L-general-3840** `general` open, S: A cloud model copied under a plain name is not recognised when Ollama is reached through its /v1 address on another port. From audit w-security-1222. Evidence: ai/cloud_models.py: over the OpenAI dialect remote_host is asked for on port 11434 only; read in code, not driven
 - [ ] **L-general-3720** `general` open, M: A private file's words are kept unsealed once a page of it is read in the OCR workspace: its page readings, captions and binned readings are plain columns, where ocr_text is sealed; seal them with their file, with the rows already there. From Pictures worker w-pictures-1222, 2026-12-22. Evidence: src/tessellate/core/database_models_more.py PageRead.text, caption, regions and BinnedReading.text are Text, not SealedText; read raw in search/index.py:562 and core/readings.py:88
 

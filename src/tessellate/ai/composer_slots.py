@@ -29,6 +29,7 @@ from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     recorded_later,
 )
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS_LOWER
+from tessellate.core.listing import numbered
 
 _DID = re.compile(r"^(?:did|have|has)\s+(?:i|we)\s+(?:already\s+|yet\s+|ever\s+)?(.+)$", re.I)
 #: "Do I need to renew my passport": a yes when a note says to (R9-7).
@@ -1105,18 +1106,18 @@ def _only_mentioned(out, views: list, stems: list[str], subject: str) -> bool:  
     said = [v for v in views if all(composer._holds(s, set(v.words)) for s in stems)]  # noqa: SLF001
     if not said:
         return False
-    out.lines.append(f"No note is titled or tagged {subject}; {composer_lists._plural(len(said), 'note')} only {'mentions' if len(said) == 1 else 'mention'} it in passing.")  # noqa: SLF001
+    out.lines.append(f"No note is titled or tagged {subject}; {numbered(len(said), 'note')} only {'mentions' if len(said) == 1 else 'mention'} it in passing.")
     return True
 
 
 def _often_line(filed: list, subject: str, today: date) -> str:
     """How many notes are filed under the subject, from when to when and how far apart."""
     days = sorted(v.written for v in filed if v.written)
-    line = f"You have {composer_lists._plural(len(filed), 'note')} titled or tagged {subject}"  # noqa: SLF001
+    line = f"You have {numbered(len(filed), 'note')} titled or tagged {subject}"
     if len(days) >= 2 and days[-1] > days[0]:
         gap = round((days[-1] - days[0]).days / (len(days) - 1))
         line += f", from {composer_lists._day(days[0], today)} to {composer_lists._day(days[-1], today)}"  # noqa: SLF001
-        line += f", about one every {composer_lists._plural(max(gap, 1), 'day')}"  # noqa: SLF001
+        line += f", about one every {numbered(max(gap, 1), 'day')}"
     return line
 
 
@@ -1214,7 +1215,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
         if got := _start_day(view, today):
             day, s = got
             n = (today - day).days
-            line = f"Your {subject} is {composer_lists._plural(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
+            line = f"Your {subject} is {numbered(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
             line += f", about {n // 30} months." if n >= 60 else "."
             out.lines.append(line)
             composer_lists._cite(out, view, s, line)  # noqa: SLF001

@@ -26,6 +26,7 @@ from tessellate.core import deps
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
 from tessellate.repo import documents as document_repo
+from tessellate.core.listing import numbered
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -97,10 +98,6 @@ def _clip(line: str) -> str:
     return line if len(line) <= LINE_CHARS else line[: LINE_CHARS - 1] + "…"
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}" + ("" if n == 1 else "s")
-
-
 def _step_line(s: dict) -> str:
     if not (s["added"] or s["removed"]):
         return f"{s['when']}: only the title or spacing changed."
@@ -115,10 +112,10 @@ def _plain(steps: list[dict]) -> str:
     sections: list[str] = []
     for s in steps:
         sections += [x for x in s["sections"] if x not in sections]
-    head = f"Over the last {_plural(len(steps), 'version')}: {_plural(sum(s['added'] for s in steps), 'line')} added, {sum(s['removed'] for s in steps)} removed"
+    head = f"Over the last {numbered(len(steps), 'version')}: {numbered(sum(s['added'] for s in steps), 'line')} added, {sum(s['removed'] for s in steps)} removed"
     if sections:
         more = f" and {len(sections) - 5} more" if len(sections) > 5 else ""
-        head += f", across {_plural(len(sections), 'section')} ({', '.join(sections[:5])}{more})"
+        head += f", across {numbered(len(sections), 'section')} ({', '.join(sections[:5])}{more})"
     return "\n".join([head + ".", *map(_step_line, steps)])
 
 

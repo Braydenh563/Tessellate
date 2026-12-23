@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import func
 
 from tessellate.core.database import Entry
+from tessellate.core.listing import numbered
 
 
 @dataclass(frozen=True)
@@ -90,10 +91,5 @@ def _tags_of(raw: str) -> list[str]:
 
 
 def _plural(n: int, word: str) -> str:
-    #: "10 categorys" was said in the overview (INBOX 801's NOTEBOOK STATS).
     #: "0 distinct tags" was said of nothing: none is "no", then the plural.
-    if n == 1:
-        return f"{n} {word}"
-    if n == 0:
-        return f"no {_plural(2, word)[2:]}"
-    return f"{n} {word[:-1]}ies" if word.endswith("y") and word[-2:-1] not in "aeiou" else f"{n} {word}s"
+    return numbered(n, word) if n else f"no {numbered(0, word)[2:]}"

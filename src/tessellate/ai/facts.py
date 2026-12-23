@@ -69,6 +69,7 @@ from tessellate.core import first_line, jobruns, model_gate, undo_bin
 from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.sentence_end import ends_at
+from tessellate.core.listing import numbered
 
 logger = logging.getLogger("tessellate.ai.facts")
 
@@ -661,11 +662,6 @@ def _halt_reason(spent: int, budget: int) -> str:
     return "budget" if spent + TOKENS_PER_NOTE > budget else ""
 
 
-def _counted(n: int, noun: str) -> str:
-    """`1 note`, `2 notes`."""
-    return f"{n} {noun}{'' if n == 1 else 's'}"
-
-
 def _known_fingerprints(session: Session) -> dict[int, set[str]]:
     """The fingerprint of every fact already held, by note (tombstones included)."""
     known: dict[int, set[str]] = {}
@@ -756,7 +752,7 @@ def run(
         reachable = min(len(to_read), max(budget // TOKENS_PER_NOTE, 0))
         progress.within(0.0, 0.7)
         progress.step(0, reachable, "Reading notes")
-        progress.say(f"{_counted(len(to_read), 'note')} to read.")
+        progress.say(f"{numbered(len(to_read), 'note')} to read.")
         for entry in to_read:
             #: Stop (Background jobs) is honoured between notes; the pair passes are skipped.
             if halt := _halt_reason(spent, budget):
@@ -769,7 +765,7 @@ def run(
             boards += int(bool(entry.is_board))
             progress.step(scanned, reachable)
             if scanned % 25 == 0:
-                progress.say(f"Read {scanned} of {reachable} notes, {_counted(derived, 'fact')} found so far.")
+                progress.say(f"Read {scanned} of {reachable} notes, {numbered(derived, 'fact')} found so far.")
             proposed = _read_note(found, entry, content, questions_on, templates)
             if not proposed:
                 continue
@@ -785,7 +781,7 @@ def run(
             finally:
                 spent = spent_box[0]
         if stopped == "done":
-            progress.say(f"Read {_counted(scanned, 'note')}, found {_counted(derived, 'fact')}.")
+            progress.say(f"Read {numbered(scanned, 'note')}, found {numbered(derived, 'fact')}.")
             # Passes 4 and 5 read the rows pass 3 just added, by id.
             session.flush()
             spent, paired, stopped = _pair_passes(

@@ -20,6 +20,7 @@ from tessellate.ai import composer, composer_lists, factgraph, realise, recognis
 from tessellate.ai import recognise_questions
 from tessellate.ai import composer_named_days
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, MONTH_ALT_LOWER
+from tessellate.core.listing import numbered
 
 _SELF = r"(?:do|did|have|has|does) i"
 _ASKS = (
@@ -194,7 +195,7 @@ def _lead(shape: str, did: str, done: list[Done], span: str) -> str:
     line = f"You {did} {_times(n)}{span}, on {_days_said(done)}"
     if shape == "often" and days > 1:
         gap = round((done[-1].day - done[0].day).days / (days - 1))
-        line += f", about every {composer_lists._plural(max(gap, 1), 'day')}"  # noqa: SLF001
+        line += f", about every {numbered(max(gap, 1), 'day')}"
     return line + "."
 
 

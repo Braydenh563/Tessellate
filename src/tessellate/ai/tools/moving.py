@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entry, Space
+from tessellate.core.listing import numbered
 from tessellate.entry import manager, moving
 from tessellate.repo import library_meta
 
@@ -62,10 +63,6 @@ def _find_space(session: Session, wanted: str) -> Space:
     return found
 
 
-def _plural(count: int) -> str:
-    return f"{count} note{'' if count == 1 else 's'}"
-
-
 def _put_back(session: Session, args: dict) -> dict | None:
     """An undo's own call: the arguments the move returned, applied in reverse."""
     if isinstance(library := args.get("restore_library"), dict):
@@ -91,7 +88,7 @@ def _put_back(session: Session, args: dict) -> dict | None:
             by_space.setdefault(str(space_id), []).append(int(note_id))
         for space_id, note_ids in by_space.items():
             count += moving.to_space(session, space_id, note_ids)["moved"]
-    return {"restored": count, "label": f"ph:arrow-u-up-left Put {_plural(count)} back"}
+    return {"restored": count, "label": f"ph:arrow-u-up-left Put {numbered(count, 'note')} back"}
 
 
 def _describe(session: Session, name: str, description: str) -> None:
@@ -134,7 +131,7 @@ def _move_notes(session: Session, args: dict) -> dict:
             "moved": len(previous),
             "category": category,
             "ids": [row["id"] for row in previous],
-            "label": f"ph:folder Moved {_plural(len(previous))} to “{category}”",
+            "label": f"ph:folder Moved {numbered(len(previous), 'note')} to “{category}”",
             "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": _titled(previous, entries)}},
         }
     target = _find_space(session, space)
@@ -148,6 +145,6 @@ def _move_notes(session: Session, args: dict) -> dict:
         "moved": result["moved"],
         "space": target.name,
         "ids": [int(i) for i in result["from"]],
-        "label": f"ph:squares-four Moved {_plural(result['moved'])} to the space “{target.name}”",
+        "label": f"ph:squares-four Moved {numbered(result['moved'], 'note')} to the space “{target.name}”",
         "undo": {"tool": "move_notes", "arguments": {"ids": [int(i) for i in result["from"]], "restore_spaces": result["from"]}},
     }

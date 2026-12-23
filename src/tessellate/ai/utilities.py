@@ -31,7 +31,7 @@ from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported: a dated t
     current_rates,
     source_said,
 )
-from tessellate.core.listing import listed
+from tessellate.core.listing import listed, numbered
 from tessellate.core import cjk, clock, text_memo
 from tessellate.core.lazyre import lazy_compile
 import sys
@@ -159,10 +159,6 @@ def _day_words(day: date) -> str:
     return f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}" if n == 1 else f"{n} {word}s"
-
-
 def _temperature(value: float, src: str, dst: str) -> float:
     celsius = value if src == "°C" else (value - 32) * 5 / 9 if src == "°F" else value - 273.15
     return celsius if dst == "°C" else celsius * 9 / 5 + 32 if dst == "°F" else celsius + 273.15
@@ -232,8 +228,8 @@ def _weeks_and_days(days: int) -> str:
     """17 days as "2 weeks and 3 days": "how many weeks until" is answered in weeks (L-chat-22)."""
     whole, left = divmod(days, 7)
     if not whole:
-        return _plural(left, "day")
-    return _plural(whole, "week") + (f" and {_plural(left, 'day')}" if left else "")
+        return numbered(left, "day")
+    return numbered(whole, "week") + (f" and {numbered(left, 'day')}" if left else "")
 
 
 _IN_WEEKS = lazy_compile(r"^(?:how many|(?:the )?(?:number of |count of )?)\s*weeks\b", re.I)
@@ -246,12 +242,12 @@ def _days_to_or_from(asked: tuple, today: date, weeks: bool = False) -> list[tup
         return None
     if asked[0] != "future":
         days = (today - found[0]).days
-        return [("computed", f"{_day_words(found[0])} was {_plural(days, 'day')} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
+        return [("computed", f"{_day_words(found[0])} was {numbered(days, 'day')} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
     days = (found[0] - today).days
     if days < 0:
-        return [("computed", f"{_day_words(found[0])} was {_plural(-days, 'day')} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
+        return [("computed", f"{_day_words(found[0])} was {numbered(-days, 'day')} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
     return [
-        ("computed", f"{_day_words(found[0])} is {_weeks_and_days(days) if weeks else _plural(days, 'day')} away." if days else "That is today."),
+        ("computed", f"{_day_words(found[0])} is {_weeks_and_days(days) if weeks else numbered(days, 'day')} away." if days else "That is today."),
         ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}."),
     ]
 
@@ -283,7 +279,7 @@ def _span_words(start: date, end: date) -> str:
     back = date(start.year + (start.month - 1 + months) // 12, (start.month - 1 + months) % 12 + 1, 1)
     days = (end - back.replace(day=min(start.day, 28))).days - (start.day - min(start.day, 28))
     parts = [(months // 12, "year"), (months % 12, "month"), (days, "day")]
-    said = [_plural(n, w) for n, w in parts if n]
+    said = [numbered(n, w) for n, w in parts if n]
     return listed(said) or "0 days"
 
 
@@ -327,10 +323,10 @@ def _between_answer(unit: str, days_: tuple[date, date]) -> list[tuple]:
     """"1 March to 2 April is 32 days", or in weeks and days when asked so."""
     a, b = days_
     days = abs((b - a).days)
-    said = _plural(days, "day")
+    said = numbered(days, "day")
     if unit == "weeks":
-        rest = f" and {_plural(days % 7, 'day')}" if days % 7 else ""
-        said = f"{_plural(days // 7, 'week')}{rest}"
+        rest = f" and {numbered(days % 7, 'day')}" if days % 7 else ""
+        said = f"{numbered(days // 7, 'week')}{rest}"
     return [("computed", f"{_day_words(a)} to {_day_words(b)} is {said}."), ("computed", "\nRead as the days from the first to the second.")]
 
 
