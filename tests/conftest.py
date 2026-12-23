@@ -6,7 +6,6 @@ real database, and singletons are rebuilt between tests.
 
 from __future__ import annotations
 
-import atexit
 import os
 import re
 import importlib
@@ -19,14 +18,7 @@ from datetime import date
 
 import pytest
 
-# A test without `app_state` that reaches `get_config()` (or a hook run at exit)
-# builds the app in the default data folder, the repo's own `./data`: database
-# and all, and under xdist it outlives the run. So each test process has its own,
-# set here so child processes inherit it too. Before the app is imported, so the
-# removal runs after the app's own exit hooks.
-_PROCESS_DATA = tempfile.mkdtemp(prefix="tessellate-tests-")
-os.environ["TESSELLATE_DATA_DIR"] = _PROCESS_DATA
-atexit.register(shutil.rmtree, _PROCESS_DATA, ignore_errors=True)
+from tests import _own_data  # noqa: F401 (first: the app reads its data folder from here on)
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
