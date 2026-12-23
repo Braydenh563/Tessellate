@@ -782,6 +782,9 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     plain = without_contractions(_LEADING_COMMAND.sub("", (text or "").lower()))
     #: "to-do list" is the note called Todo, not the stop words "to" and "do" (L103).
     plain = _TODO_NAME.sub("todo", plain)
+    #: "18,500" is one number to the search (`engine._spellings` finds it written either way).
+    if numbers:
+        plain = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", plain)
     plain = _OWN_THOUGHT.sub(" ", plain)
     #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).

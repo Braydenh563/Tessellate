@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 181 | 1 | 7 | 17 | 182 |
-| all | 0 | 361 | 7 | 10 | 66 | 368 |
+| general | 0 | 180 | 1 | 7 | 17 | 181 |
+| all | 0 | 360 | 7 | 10 | 66 | 367 |
 
 ## Dispatch
 
@@ -209,7 +209,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3384** `general` open, S: A move to another space goes by the two clocks: moved back on a computer whose clock is behind, the next pull moves it away again. From w-synctwo-1222 review. Evidence: src/tessellate/entry/sync_spaces.py pull compares `at` only; `sync_rows._version` has the rule to copy
 - [ ] **L-general-3385** `general` open, M: After a backup is put back, notes and edits newer than it do not come again from the paired computer: the cursor into its log is kept (documents, reminders and saved links do). By reading, not run. Evidence: src/tessellate/core/sync_state.py restored() leaves `cursor`
 - [ ] **L-general-3300** `general` open, S: A toast's buttons cannot be reached by Tab from a writing box (Tab indents there); give the newest toast a key. From ux audit of the @ menu, 2026-12-22. Evidence: frontend/js/status.js:1357: eight Tab presses in the note box never left the editor, and the toast lasts 8 s
-- [ ] **L-general-3270** `general` open, S: Find anything does not find a number typed without its comma ("18500" misses "$18,500"). From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/search/literal.py:1; GET /search?q=18500 returned [] on 2026-12-22
 - [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
