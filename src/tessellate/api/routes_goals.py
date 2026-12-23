@@ -15,7 +15,6 @@ from sqlalchemy.orm import Session
 from tessellate.ai import promises_read
 from tessellate.api import bounds
 from tessellate.core import clock, config, deps
-from tessellate.core.database import GoalItem, Reminder
 from tessellate.core.deps import get_session
 from tessellate.repo import NotFound, goal_repeat, goals
 from tessellate.repo import reminders as reminder_repo
@@ -107,11 +106,12 @@ def _days_in_words(session: Session, goal: dict) -> None:
         return
     if not goal["target_date"] and (day := _day(goal["title"], goal["created_at"])):
         goal["title_day"] = day
+    rows = {row.id: row for row in goals.items_of(session, goal["id"])}
     for item in goal["items"]:
         if item["done"] or not (day := _day(item["text"], goal["created_at"])):
             continue
-        row = session.get(GoalItem, item["id"])
-        held = session.get(Reminder, row.reminder_id) if row.reminder_id else None
+        linked = rows[item["id"]].reminder_id
+        held = reminder_repo.find(session, linked) if linked else None
         if held is None or held.deleted_at is not None:
             item["day"] = day
 

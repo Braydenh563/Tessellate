@@ -231,9 +231,7 @@
     const found = atCaret();
     if (!found) return;
     const { view, refs, name } = found;
-    const next = ((await promptDialog(`Rename ${name} in ${nounCount(refs.length, "place")}`, name, {
-      required: true,
-      confirmLabel: "Rename",
+    const next = ((await promptDialog(`Rename ${name} in ${nounCount(refs.length, "place")}`, name, { required: true, confirmLabel: "Rename",
       check: (typed) => (!/^[A-Za-z_$][\w$]*$/.test(typed)
         ? "A name starts with a letter, _ or $ and holds only letters, digits, _ and $."
         : RESERVED.has(typed) ? `${typed} is a reserved word.` : ""),
