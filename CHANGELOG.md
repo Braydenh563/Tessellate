@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The web panel's resize handle tells a screen reader how wide the panel can really go beside the chat.
 - Running an HTML page in the code editor is shut tighter: a page could keep a frame inside a shadow root, or by replacing
   the methods the guard used, and that frame could send packets out of the run. Every way tried now ends with no frame.
 - The Guide knows the buttons the app's scripts make too ("Sort out", "Panel layouts"), and a button's own full name is
