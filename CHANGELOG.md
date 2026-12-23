@@ -26,6 +26,8 @@ below). Versioning is `0.x` while the app stabilises.
 - A notice sits beside an open floating panel instead of being ghosted over it.
 - Right-click or hold a bookmark folder for its menu: Icon and colour, Rename, New folder inside, Manage folders, Delete folder.
 - A help card's last link reads "More in the manual", the name of the page it opens.
+- Animated backgrounds can be seen: a place or a saver is shown at the Intensity you ask for, with only its brightest parts brought down so words stay readable. One bright light used to fade the whole picture. Turning, Falling leaf, Rain, Wander and Mycelium are drawn bolder. (L-general-5610)
+- Pressing a background's card answers at once, and the new background is built in short steps while the old one stays up. (L-general-5608, L-general-5609)
 - Screensaver: with Shuffle on, the scene changes while it runs, every 5 minutes until it dims; Change scene sets how often, or say “change the screensaver every 10 minutes”. (L-general-5510)
 - View background (Alt+Shift+W, Settings, the command palette, Find anything): the animated background alone, without the app over it, until a key or a press. The last background cards no longer cover the buttons under them. (L-general-5511)
 - A saved chart has its title, its total, its axis names, every value and a key when there are two series, and long names are no longer cut. (L-general-5521)

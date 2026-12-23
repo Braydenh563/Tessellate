@@ -41,6 +41,13 @@ void main(){
 void main(){ vec4 c = texture(t, uv); float g = texture(noise, at * 0.0039 + vec2(fract(time * 7.13), fract(time * 3.71))).a - 0.5;
   o = vec4((c.rgb + g * 0.016 * c.a) * tone.rgb, c.a * (1.0 - add)) * tone.a; }`;
 
+  //: The whole frame through a curve of 33 stops (`toned`). A light laid over what is behind (no cover of its own) is given
+  //: some, so that it cannot add up past the curve's end either.
+  const TONE_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D t; uniform float curve[33];
+float to(float v){ v = clamp(v, 0.0, 1.0) * 32.0; int i = int(min(v, 31.0)); return mix(curve[i], curve[i + 1], v - float(i)); }
+void main(){ vec4 c = texture(t, uv); float a = max(c.a, max(c.r, max(c.g, c.b))); if (a < 0.002) { o = vec4(0.0); return; }
+  vec3 v = c.rgb / a; o = vec4(vec3(to(v.r), to(v.g), to(v.b)) * a, a); }`;
+
   //: The sky, drawn small and drawn up: nothing in it is sharp but the sun, the moon and the stars, which are sprites.
   const SKY_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D noise; uniform vec3 top, mid, low, glow, cloudL, cloudD; uniform vec4 sun; uniform vec4 cloud; uniform vec4 aurora; uniform vec4 river; uniform float time; uniform vec2 view; uniform float line;
 float fbm(vec2 p){ return smoothstep(0.24, 0.78, texture(noise, p).r * 0.55 + texture(noise, p * 2.13 + 0.31).g * 0.27 + texture(noise, p * 4.7 + 0.77).r * 0.18); }
@@ -210,14 +217,45 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     //: The driver has made every program asked for, and then drawn all it was given (Windows makes the last of a program at
     //: its first draw): looked at now and then, never waited on. `again` draws once more with the programs made.
     async caughtUp(again) {
-      const { gl } = this;
-      const until = async (done) => { while (!this.lost && !this.gone && !done()) await new Promise((go) => setTimeout(go, 16)); };
-      await until(() => ![...this.programs].filter(([name, one]) => !this.made(name, one)).length);
+      await this.until(() => ![...this.programs].filter(([name, one]) => !this.made(name, one)).length);
       if (this.lost || this.gone) return;
       again();
-      const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      await this.drawn();
+    }
+    async until(done) {
+      while (!this.lost && !this.gone && !done()) await new Promise((go) => setTimeout(go, 16));
+    }
+    //: Asking the context anything while it has work to do holds the page until that is done; this does not.
+    async drawn() {
+      const { gl } = this;
+      const mark = this.lost || this.gone ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
-      await until(() => !mark || gl.clientWaitSync(mark, 0, 0) !== gl.TIMEOUT_EXPIRED);
+      await this.until(() => !mark || gl.clientWaitSync(mark, 0, 0) !== gl.TIMEOUT_EXPIRED);
+      gl.deleteSync(mark);
+    }
+    //: The frame just drawn, small, as bytes, once the card has them: taken in that frame and never waited on. A copy
+    //: through a 2D canvas held the page for all the card had left to draw, 250 ms here and four times that on Windows.
+    async glimpse(width, height) {
+      const { gl, canvas } = this;
+      const { frame } = this.target("glimpse", width, height);
+      const [out, size] = [gl.createBuffer(), width * height * 4];
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.whole()?.frame || null);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame);
+      gl.blitFramebuffer(0, 0, canvas.width, canvas.height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, out);
+      gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      await this.drawn();
+      if (this.lost || this.gone) return null;
+      const data = new Uint8Array(size);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, out);
+      gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, data);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      gl.deleteBuffer(out);
+      return data;
     }
     //: Uniforms by name; a list of 3s and 4s by its own length, an int where the name says so.
     use(made, values) {
@@ -287,10 +325,20 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
       return (this.targets[name] = { texture, frame, width, height });
     }
+    //: From the next frame on, every colour through `curve` (null: as it is painted). The frame is then drawn beside the
+    //: canvas and put on it in one pass, at the scene's own size: a filter on the element was one at the window's.
+    toned(curve) {
+      this.curve = curve;
+      if (curve) this.program("tone", QUAD_VS, TONE_FS); // asked for now, so that `caughtUp` waits for it too
+    }
+    whole() {
+      return this.curve ? this.targets.whole : null;
+    }
     into(target) {
       const { gl, canvas } = this;
       this.flush();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, target?.frame || null);
+      if (!target && this.curve) this.target("whole", canvas.width, canvas.height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, (target || this.whole())?.frame || null);
       gl.viewport(0, 0, target?.width || canvas.width, target?.height || canvas.height);
       this.at = target || null;
     }
@@ -299,12 +347,26 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.light = light || DAYLIGHT;
       this.lamps = lamps;
       this.into(null);
-      if (this.clear) {
+      if (this.clear || this.curve) {
         this.gl.clearColor(0, 0, 0, 0);
         this.gl.clear(this.gl.COLOR_BUFFER_BIT);
       }
     }
-    end() { this.flush(); }
+    end() {
+      const { gl, canvas, curve } = this;
+      this.flush();
+      if (!curve) return;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      const made = this.program("tone", QUAD_VS, TONE_FS);
+      if (!made) return;
+      gl.useProgram(made.program);
+      gl.uniform1fv(made.at("curve"), curve);
+      this.bind(0, this.whole().texture, made, "t");
+      gl.disable(gl.BLEND);
+      this.fill(made, [0, 0, ...this.view], [0, 0, 1, 1], 1);
+      gl.enable(gl.BLEND);
+    }
     fill(made, box, cut = [0, 0, 1, 1], flip = 0, skew = 0) {
       const { gl } = this;
       if (!made) return;

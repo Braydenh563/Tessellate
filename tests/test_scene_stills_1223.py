@@ -36,11 +36,24 @@ def test_a_program_is_not_waited_on():
 def test_a_scene_is_ready_when_the_card_has_drawn_it():
     stage, scene = _read("screensaver-stage.js"), _read("screensaver.js")
     caught = _body(stage, "    async caughtUp(again) {")
-    assert "fenceSync" in caught and "clientWaitSync(mark, 0, 0)" in caught
+    drawn = _body(stage, "    async drawn() {")
+    assert "await this.drawn();" in caught
+    assert "fenceSync" in drawn and "clientWaitSync(mark, 0, 0)" in drawn
     begin = scene[scene.index("  async function begin(kit) {") :]
     assert begin.index("caughtUp") < begin.index("dataset.ready")
 
 
 def test_a_small_picture_gives_the_page_its_turn_between_two_paintings():
     painted = _read("screensaver.js").split("async function painted(kit) {")[1].split("\n  }\n")[0]
-    assert re.search(r"await new Promise\(\(go\) => \(run\.small \? setTimeout\(go\)", painted)
+    assert re.search(r"const turn = \(\) => new Promise\(\(go\) => \(run\.small \? setTimeout\(go\)", painted)
+
+
+def test_a_background_is_built_in_short_turns_and_never_read_back_at_once():
+    """Frames of 1 to 3.5 s in the seconds after a pick (L-general-5609): the picture was copied out of the card while it
+    still had the scene to draw, and each picture was painted and handed over inside a frame."""
+    stage, scene, behind = _read("screensaver-stage.js"), _read("screensaver.js"), _read("bg-art-scenes.js")
+    glimpse = _body(stage, "    async glimpse(width, height) {")
+    assert glimpse.index("PIXEL_PACK_BUFFER") < glimpse.index("await this.drawn();") < glimpse.index("getBufferSubData")
+    assert "kit.back.canvas" not in behind
+    painted = scene.split("async function painted(kit) {")[1].split("\n  }\n")[0]
+    assert painted.index("draw(at.ctx") < painted.index("if (run.behind) await turn();\n      if (!run.on)") < painted.index("stage.picture(at.canvas")

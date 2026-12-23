@@ -73,7 +73,33 @@ def test_nothing_goes_wrong_on_the_page(live: dict) -> None:
 def test_each_shows_and_the_words_over_it_stay_readable(live: dict, part: str) -> None:
     """At full intensity: quiet text keeps 4.5 to 1 over the brightest or darkest part of the picture."""
     assert [name for name, seen in live[part].items() if not seen] == []
-    assert {name: seen for name, seen in live[part].items() if seen["contrast"] < 4.5 or not 0 < seen["opacity"] <= 1 or seen["inked"] < 0.002} == {}
+    assert {name: seen for name, seen in live[part].items() if seen["contrast"] < 4.5 or seen["inked"] < 0.002} == {}
+
+
+@pytest.mark.parametrize("part", LOOKS)
+def test_each_is_as_strong_as_asked_and_clearly_there(live: dict, part: str) -> None:
+    """The owner, 2026-12-23: "you can still barely see through clear glass". One bright dot had a whole place shown at a
+    third of the Intensity asked for (L-general-5610): it is the bright end that is brought down, not the picture."""
+    assert {name: seen["opacity"] for name, seen in live[part].items() if seen["opacity"] != 1} == {}
+    assert {name: seen["spread"] for name, seen in live[part].items() if name in PLACES and seen["spread"] < 9} == {}
+
+
+def test_looked_at_alone_it_is_as_it_was_painted(live: dict) -> None:
+    seen = {**live[LOOKS[0]], **live[LOOKS[2]]}
+    assert {name: one for name in ("home", "moon", "leaf", "windows") if (one := seen[name])["alone"] < one["top"] + 15} == {}
+
+
+def test_quiet_text_is_stronger_over_any_of_them(live: dict) -> None:
+    over, without = live["choices"]["words"]
+    assert over.startswith("rgb(") and without == ""
+
+
+def test_a_press_on_a_card_waits_for_nothing(live: dict) -> None:
+    """150 to 330 ms a press on the owner's computer, nearly all of it layout (L-general-5608)."""
+    press = live["choices"]["press"]
+    assert press["first"] == "true" and press["second"] == ["false", "true"]
+    assert press["inPress"] == []
+    assert press["made"] == ["dusk"] and press["up"] == "dusk"
 
 
 def test_a_battery_saver_behind_the_page_costs_next_to_nothing(live: dict) -> None:

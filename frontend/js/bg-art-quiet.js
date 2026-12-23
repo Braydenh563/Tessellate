@@ -23,7 +23,7 @@
       const [x, y] = [roll.of(0.3, 0.7), roll.of(0.3, 0.62)];
       return (ctx, w, h, now) => {
         const { heavens, sky, FIGURES } = art();
-        heavens(ctx, sky(w, h, screensaverPaint.quietSums.starHour(now), [w * x, h * y]), Object.keys(FIGURES), ink, dark ? 1.1 : 1.25, shade);
+        heavens(ctx, sky(w, h, screensaverPaint.quietSums.starHour(now), [w * x, h * y]), Object.keys(FIGURES), ink, 1.9, shade);
       };
     },
     moon({ dark, roll }) {
@@ -65,11 +65,12 @@
     },
     windows({ dark, roll }) {
       const look = dark ? undefined : DAY;
-      let town = null;
+      let [town, size] = [null, ""];
       const draw = (ctx, w, h) => {
         const { city, lights, paintCity, pane, upNow } = art();
-        town = city(roll, w, h);
-        lights(town, roll, dark ? Math.max(0.16, upNow()) : 0.1);
+        //: Painted again at the same size, it is the same town with the same windows lit.
+        if (size !== `${w}x${h}`) lights((town = city(roll, w, h)), roll, dark ? Math.max(0.16, upNow()) : 0.1);
+        size = `${w}x${h}`;
         paintCity(ctx, town, w, h, look);
         for (const one of town.panes) pane(ctx, town, one, h, look);
       };
@@ -112,43 +113,61 @@
 
   // --- drawn once a minute ----------------------------------------------------------
   const STEP_MS = [2600, 6400];
-  function drawn(id, view, ctx, { quiet, clock, cost, read }) {
+  function drawn(id, view, ctx, { quiet, clock, cost, tone }) {
     const el = Object.assign(document.createElement("canvas"), { className: "screensaver-back" });
     view.append(el);
     const draw = made(id, ctx, Math.floor(Math.random() * 1e9));
-    let [on, size] = [null, ""];
+    let [on, size, filter] = [null, "", "none"];
     const paint = cost((fresh) => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
       if (draw.once && !fresh && size === `${w}x${h}`) return;
       size = `${w}x${h}`;
       on = art().sized(el, w, h);
       draw(on, w, h, new Date());
+      filter = tone([el]);
     });
     const minute = () => {
-      if (!document.hidden) { paint(); read([el]); }
+      if (!document.hidden) paint();
       clock.later("minute", MINUTE - (Date.now() % MINUTE) + 20, minute);
     };
-    const step = cost(() => draw.step(on, view.clientHeight || 1));
+    const step = cost(() => {
+      on.filter = filter; // one window more, in the colours of the rest
+      draw.step(on, view.clientHeight || 1);
+      on.filter = "none";
+    });
     const next = () => { step(); clock.later("step", screensaverPaint.dice(Date.now()).of(...STEP_MS), next); };
     minute();
     if (draw.step && !quiet) clock.later("step", STEP_MS[1], next);
-    return { again: () => { paint(true); read([el]); }, minute };
+    const again = () => paint(true);
+    return { again, retone: again, minute };
   }
 
   // --- leaves, or petals, or snow ---------------------------------------------------
-  const LIE = 6;
+  const LIE = 9;
   const NEXT_MS = [16000, 34000];
-  function leaves(view, ctx, { quiet, clock, cost, read }) {
+  function leaves(view, ctx, { quiet, clock, cost, tone }) {
     const roll = screensaverPaint.dice(Math.floor(Math.random() * 1e9));
     const shade = shadeFor(ctx.dark);
     const all = [];
     const many = Math.max(2, Math.round(LIE * Math.min(1, ctx.density || 1)));
     const one = () => {
       const [w, h, month] = [view.clientWidth || 1, view.clientHeight || 1, new Date().getMonth()];
-      const size = art().leafSize(roll, h, month) * 1.3;
-      const el = art().picture(Math.round(size), roll, month, shade);
+      const size = art().leafSize(roll, h, month) * 1.9;
+      const seed = Math.floor(roll() * 1e9);
+      const draw = () => art().picture(Math.round(size), screensaverPaint.dice(seed), month, shade);
+      const el = draw();
+      tone([el]);
       view.append(el);
       all.push(el);
+      //: The same leaf, painted again where it lies.
+      el.again = () => {
+        const on = el.getContext("2d");
+        on.setTransform(1, 0, 0, 1, 0, 0);
+        on.globalCompositeOperation = "copy";
+        on.drawImage(draw(), 0, 0);
+        on.globalCompositeOperation = "source-over";
+        tone([el]);
+      };
       return { el, ...art().fall(roll, w, h, size) };
     };
     //: Where some of them are when the page opens: here and there in the air for a still picture, else at the foot.
@@ -167,22 +186,19 @@
       clock.later("leaf", takes + roll.of(...NEXT_MS), drop);
     });
     scatter();
-    read(all);
     if (!quiet) clock.later("leaf", 1500, drop);
-    const minute = () => { read(all); clock.later("minute", MINUTE, minute); };
-    clock.later("minute", MINUTE, minute);
-    return { again: () => { all.splice(0).forEach((el) => el.remove()); scatter(); read(all); }, minute, moving: (go) => all.forEach((el) => el.getAnimations().forEach((a) => (go ? a.play() : a.pause()))) };
+    return { again: () => { all.splice(0).forEach((el) => el.remove()); scatter(); }, retone: () => all.forEach((el) => el.again()), minute() {}, moving: (go) => all.forEach((el) => el.getAnimations().forEach((a) => (go ? a.play() : a.pause()))) };
   }
 
-  //: Into `layer`: `read` is told the canvases to weigh against the words. What comes back is stopped, or woken.
-  function mount(id, layer, ctx, quiet, read) {
+  //: Into `layer`: `tone` is given the canvases just painted, and says the filter they went through. What comes back is stopped, or woken.
+  function mount(id, layer, ctx, quiet, tone) {
     const view = Object.assign(document.createElement("div"), { className: "screensaver-view" });
     layer.append(view);
     layer.dataset.kind = id;
     const pace = { frames: 0, ms: 0 };
     const cost = (fn) => (...given) => { const began = performance.now(); fn(...given); pace.frames += 1; pace.ms += performance.now() - began; };
     const clock = timers();
-    const it = (id === "leaf" ? (v, c, o) => leaves(v, c, o) : (v, c, o) => drawn(id, v, c, o))(view, ctx, { quiet, clock, cost, read });
+    const it = (id === "leaf" ? (v, c, o) => leaves(v, c, o) : (v, c, o) => drawn(id, v, c, o))(view, ctx, { quiet, clock, cost, tone });
     layer.dataset.ready = "1";
     let [settle, was] = [0, `${view.clientWidth}x${view.clientHeight}`];
     const leave = onViewportResize({ write() {
@@ -194,6 +210,7 @@
     } });
     return {
       pace,
+      retone: it.retone,
       //: Not looked at, nothing moves; a clock goes on telling the time, once a minute, while it may still be seen.
       wake(on) {
         it.moving?.(on);

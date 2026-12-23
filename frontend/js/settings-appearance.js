@@ -473,14 +473,16 @@
       return;
     }
     if (!grid.childElementCount) buildBgGrid(grid);
-    const current = styleNow();
-    for (const card of grid.querySelectorAll(".bg-style-card")) {
-      const on = card.dataset.bgStyle === current && bgArtOn();
+    markBgCards(bgArtOn() ? styleNow() : "");
+    renderBackground();
+    drawBgCards();
+  }
+  function markBgCards(style) {
+    for (const card of $("bg-art-style").querySelectorAll(".bg-style-card")) {
+      const on = card.dataset.bgStyle === style;
       card.classList.toggle("active", on);
       card.setAttribute("aria-pressed", String(on));
     }
-    renderBackground();
-    drawBgCards();
   }
   async function drawBgCards() {
     const grid = $("bg-art-style");
@@ -496,19 +498,19 @@
     });
     try {
       for (;;) {
+        //: One preview a frame, so opening the section never holds a frame for all of them at once (a place's own picture
+        //: is painted over some); after the frame, when where the cards stand is known and asking costs nothing.
+        await new Promise((go) => afterFrames(() => setTimeout(go), 1));
         const o = looks();
         const key = JSON.stringify(o);
         const card = [...grid.querySelectorAll(".bg-style-card")].find((one) => one.dataset.drawn !== key && near(one));
         if (!card) return;
         card.dataset.drawn = key;
-        //: One preview a frame, so opening the section never holds a frame for
-        //: all of them at once; a place's own picture is painted over some.
         try {
           await bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas"));
         } catch (err) {
           console.warn("Background preview failed:", err);
         }
-        await new Promise((go) => afterFrames(go, 1));
       }
     } finally {
       bgDrawing = false;
@@ -518,12 +520,20 @@
   // --- the rest of the fold --------------------------------------------------------
   const BG_OWN = { "bg-hour": "hour", "bg-sky": "sky", "bg-year": "year", "bg-face": "face", "bg-colours": "colours", "bg-pace": "moves" };
   const BG_KEYS = ["bg-style", "bg-motion", "bg-intensity", "bg-turn", "bg-mix", ...Object.keys(BG_OWN)];
+  //: **The press marks the card, and the rest waits for that to be painted** (L-general-5608; the owner's log, 2026-12-23:
+  //: 150 to 330 ms a press, nearly all of it the page's layout, settled for the swap inside it). Pressed twice, the last counts.
+  let choosing = 0;
   function chooseBackground(style) {
     prefs.set("bg-style", style);
     prefs.remove("bg-turn"); // a style picked by hand stays
-    if (!bgArtOn()) toggleBgArt(true);
-    else startBgArt();
-    renderAppearance();
+    markBgCards(style);
+    const mine = (choosing += 1);
+    afterFrames(() => setTimeout(() => {
+      if (mine !== choosing) return;
+      if (!bgArtOn()) toggleBgArt(true);
+      else startBgArt();
+      renderAppearance();
+    }), 1);
   }
   renderBgStyleGrid.choose = chooseBackground;
   function renderBackground() {
