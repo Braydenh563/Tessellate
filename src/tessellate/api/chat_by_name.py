@@ -57,6 +57,17 @@ def _laid_out(head: str, lines: list[str]) -> str:
     return f"{head} {lines[0]}." if len(lines) == 1 else f"{head}:\n\n" + "\n".join(f"- {line[:1].upper()}{line[1:]}" for line in lines)
 
 
+def _items(session: Session, terms: list[str], thing: str, whole: bool) -> list:
+    """Said by its own words, never by meaning or by its kind alone, and no saved chat: those are listed, not named."""
+    items = [(key, f) for key, f in chat_items.matched(session, terms, thing) if key[0] != "chat" and not any(map(f.get, ("by_meaning", "by_kind")))]
+    return [(key, f) for key, f in items if " ".join(str(f.get("title") or "").lower().split()) == thing.lower()] if whole else items
+
+
+def _answered(question: str, quoted: set) -> bool:
+    """A note answers, or the item's own words do where the question asks for them ("tell me about the boiler")."""
+    return bool(quoted) and bool(quoted - set(chat_items.LABELS) or _ABOUT.match(" ".join(question.split())))
+
+
 def said(session: Session, question: str, words, unplaced, now, whole: bool = False) -> tuple[str, str, list[str]] | None:  # noqa: ANN001
     """(the answer, the thing asked about, what to ask next) for what holds the name but is no note; None when nothing does.
     `whole`: only what is called exactly that (a saved link's bare name was answered with its address, L-chat-2881)."""
@@ -64,10 +75,7 @@ def said(session: Session, question: str, words, unplaced, now, whole: bool = Fa
     terms = words(thing) if thing else []
     if not terms:
         return None
-    #: Said by its own words, never by meaning or by its kind alone, and no saved chat: those are listed, not named.
-    items = [(key, f) for key, f in chat_items.matched(session, terms, thing) if key[0] != "chat" and not any(map(f.get, ("by_meaning", "by_kind")))]
-    if whole:
-        items = [(key, f) for key, f in items if " ".join(str(f.get("title") or "").lower().split()) == thing.lower()]
+    items = _items(session, terms, thing, whole)
     due = _reminders(session, [int(key[2]) for key, _ in items if key[0] == "reminder"], now)
     lines = [*(f"a reminder: {line}" for line in due), *_others([i for i in items if i[0][0] != "reminder"])]
     if not lines:
@@ -84,8 +92,8 @@ def events(req: _StreamRequest, result: dict | None, words, unplaced) -> list[di
     if req.images_raw or req.skill or req.body.note_ids or (result or {}).get("shape") == "help":
         return None
     quoted = {row.get("kind") for row in rows} - {"reminder"}
-    if quoted and (quoted - set(chat_items.LABELS) or _ABOUT.match(" ".join((req.question or "").split()))):
-        return None  # a note answers, or a question of the thing is answered from the item's own words
+    if _answered(req.question or "", quoted):
+        return None
     found = said(req.session, req.question or "", words, unplaced, user_now(deps.get_config()), whole=bool(quoted))
     if found is None:
         return None

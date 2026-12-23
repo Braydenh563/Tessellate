@@ -652,11 +652,8 @@ def read_note(note: dict, rank: int) -> NoteView | None:
     return view
 
 
-def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
-    """A note as its units: prose split into sentences, each list item one."""
-    content = str(note.get("content") or "")
-    if not content.strip() or note.get("id") is None:
-        return None
+def _named_view(note: dict, rank: int, content: str) -> tuple[NoteView, int, int]:
+    """The view with its name read, where the note's words start, and where its text after the name starts."""
     #: A note that opens with a properties block ("---", "tags: [meeting]",
     #: "---") is read from after it: its name and every quote start at the
     #: note's words, never at "---" (audit 1029 X19). Offsets stay the
@@ -676,6 +673,16 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
         body_start = front + len(content[front:].split("\n", 1)[0])
     if view.kind in ("map", "board") and (head := _FOR_A_MODEL.match(content, body_start)):
         body_start = head.end()  # the attached board's "(4 nodes, ...)" line is told to a model, never quoted (L-general-3090)
+    return view, front, body_start
+
+
+def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
+    """A note as its units: prose split into sentences, each list item one."""
+    content = str(note.get("content") or "")
+    if not content.strip() or note.get("id") is None:
+        return None
+    view, front, body_start = _named_view(note, rank, content)
+    title = view.title
     view.title_words = set(_words(title))
     filed = [str(t) for t in (note.get("tags") or [])] + [str(note.get("category") or "")]
     view.filed_words = set(_words(" ".join(filed)))
