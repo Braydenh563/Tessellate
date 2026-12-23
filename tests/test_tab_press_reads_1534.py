@@ -141,6 +141,6 @@ def test_the_companions_tempo_does_not_flush_style_while_a_popup_is_arriving():
 def test_the_notes_column_is_found_by_its_rule_before_any_style_read():
     #: L705: the first walk's getComputedStyle cost 93ms of style at 4x on the first Notes press.
     body = _body(frontend_text("notes-list.js"), "function notesScroller(")
-    assert body.index('list.closest("#tab-notes .layout > .tab-main")') < body.index("getComputedStyle(")
+    assert body.index('list.closest("#tab-notes .layout > .tab-main")') < body.index("nearestScrollParent.scrolls(")
     css = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
     assert "#tab-notes .layout>.tab-main {\n  overflow-y: auto;" in css

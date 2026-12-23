@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import hex_rgb_js
+from tests._app_js import shared_js
 
 FRAME = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas-frame.js"
 PALETTE = ["#2f80ed", "#56a3f5", "#8ec2f7", "#c3dcf7", "#9aa1ad", "#17bebb", "#ffffb3", "#d9d9d9", "#ccebc5", "#ffed6f", "#4e79a7", "#e15759", "#1c1c1a", "#eceBe8"]
@@ -37,7 +37,7 @@ def test_every_rules_line_holds_three_to_one_in_both_themes() -> None:
     consts = "".join(re.search(rf"\n  const {n} = [^\n]+\n", text).group(0) for n in ("GC_LINE_CONTRAST", "GC_LINE_COVER"))
     script = (
         consts
-        + hex_rgb_js()
+        + shared_js()
         + _fn(text, "gcInkAlpha")
         + _fn(text, "gcLineInk")
         + f"""

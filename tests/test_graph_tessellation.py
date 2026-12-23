@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import canvas_text
-from tests._app_js import index_html_text, with_pieces
+from tests._app_js import index_html_text, with_pieces, shared_js
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -42,6 +42,7 @@ def _run(body: str) -> dict:
             "const prefs = { get: () => null };",
             _function(GRAPH, "layoutTreemap"),
             "globalThis.window = {};",
+            shared_js(),
             TESS,
             "const { layout: layoutTessellation, fit: fitHeaderLabel } = window.gcTess;",
             """

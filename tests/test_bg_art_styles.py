@@ -26,7 +26,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, shared_js
 
 from tests._app_js import joined_file
 
@@ -229,7 +229,7 @@ const fs = require("fs");
 const vm = require("vm");
 // bgLuma is boot code in settings.js; the lazy bg-art.js calls it.
 const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const src = shared + luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const box = {
   document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop,
@@ -267,7 +267,7 @@ def genome(tmp_path_factory):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path_factory.mktemp("bgart") / "genome.js"
-    script.write_text(_GENOME_SCRIPT, encoding="utf-8")
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_GENOME_SCRIPT}", encoding="utf-8")
     out = subprocess.run(
         [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
     )
@@ -461,7 +461,7 @@ _FLOW_SCRIPT = r"""
 const fs = require("fs");
 const vm = require("vm");
 const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const src = shared + luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop, navigator: {}, performance: { now: () => 0 }, console };
 vm.createContext(box);
@@ -487,7 +487,7 @@ def test_a_run_of_noise_is_the_same_numbers_as_one_call_at_a_time(tmp_path):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path / "flow.js"
-    script.write_text(_FLOW_SCRIPT, encoding="utf-8")
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_FLOW_SCRIPT}", encoding="utf-8")
     run = subprocess.run(
         [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
     )
@@ -499,7 +499,7 @@ _CONSTELLATION_SCRIPT = r"""
 const fs = require("fs");
 const vm = require("vm");
 const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const src = shared + luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const bad = [];
 const g = {};
@@ -532,7 +532,7 @@ def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path / "constellation.js"
-    script.write_text(_CONSTELLATION_SCRIPT, encoding="utf-8")
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_CONSTELLATION_SCRIPT}", encoding="utf-8")
     run = subprocess.run(
         [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
     )
@@ -561,7 +561,7 @@ function opening(luck) {
   box.window = box;
   vm.createContext(box);
   box.luck = () => { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x7fffffff; };
-  vm.runInContext("Math.random = luck;" + luma, box);
+  vm.runInContext("Math.random = luck;" + shared + luma, box);
   for (const text of files) vm.runInContext(text + ";Object.assign(window, { BG_ART_BUILDERS, bgArtContext });", box);
   const names = vm.runInContext("Object.keys(BG_ART_BUILDERS)", box);
   const draw = (name) => {
@@ -592,7 +592,7 @@ def test_every_background_is_another_picture_each_time_the_app_is_opened(tmp_pat
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path / "starts.js"
-    script.write_text(_STARTS_SCRIPT, encoding="utf-8")
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_STARTS_SCRIPT}", encoding="utf-8")
     run = subprocess.run(
         [node, str(script), str(SETTINGS), str(BG_ART)], capture_output=True, text=True, timeout=100, check=False
     )

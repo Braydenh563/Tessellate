@@ -25,6 +25,11 @@
 
   const hex = (r, g, b) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 
+  function rgb(colour) {
+    const n = parseInt(colour.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
   //: What a person types for a colour, as `#rrggbb`: with or without the hash, three digits or six. Null for anything else.
   function read(text) {
     const typed = String(text ?? "").trim().replace(/^#/, "").toLowerCase();
@@ -34,7 +39,7 @@
 
   //: Hue 0 to 360, saturation and brightness 0 to 1: the three the picker's area and slider are.
   function toHsv(colour) {
-    const [r, g, b] = hexRgb(colour).map((v) => v / 255);
+    const [r, g, b] = rgb(colour).map((v) => v / 255);
     const max = Math.max(r, g, b);
     const span = max - Math.min(r, g, b);
     let hue = 0;
@@ -55,7 +60,7 @@
     const text = String(colour).trim();
     //: Computed colours come back as `rgb(...)` or `color(srgb r g b)` (0 to 1).
     const nums = (text.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
-    const channels = text.startsWith("#") ? hexRgb(text) : text.startsWith("color(") ? nums.map((v) => v * 255) : nums;
+    const channels = text.startsWith("#") ? rgb(text) : text.startsWith("color(") ? nums.map((v) => v * 255) : nums;
     const [r, g, b] = channels.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }

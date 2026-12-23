@@ -169,11 +169,12 @@
     return { ...doc, ops: kept, under: doc.under && seen(doc.under, underBox(doc), doc.ops, env) };
   }
 
+  const HEX = /^#[0-9a-f]{6}$/i;
   const PICTURE = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
   const MODES = new Set(["outline", "both", "fill"]);
   const finite = (...values) => values.every((v) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 1e5);
   const points = (list, least) => Array.isArray(list) && list.length >= least && list.length < 50000 && list.every((p) => Array.isArray(p) && p.length >= 2 && finite(...p));
-  const shaped = (op) => hexRgb.six(op.f) && MODES.has(op.m);
+  const shaped = (op) => HEX.test(op.f) && MODES.has(op.m);
 
   //: What makes each kind of mark one this pad could have written.
   const VALID = {
@@ -191,7 +192,7 @@
 
   function validOp(op) {
     if (!op || !Object.hasOwn(VALID, op.t) || !finite(op.w) || op.w < 0) return false;
-    return (op.t === "pic" || hexRgb.six(op.c)) && VALID[op.t](op);
+    return (op.t === "pic" || HEX.test(op.c)) && VALID[op.t](op);
   }
 
   function validPage(doc) {
@@ -212,7 +213,7 @@
     try {
       const ops = await Promise.all(doc.ops.map(async (op) => (op.t === "pic" ? { ...op, src: await load(op.src) } : op)));
       const under = PICTURE.test(doc.under || "") ? await load(doc.under) : null;
-      return { w: doc.w, h: doc.h, paper: hexRgb.six(doc.paper) ? doc.paper : "none", pattern: String(doc.pattern || "plain"), under, ops };
+      return { w: doc.w, h: doc.h, paper: HEX.test(doc.paper) ? doc.paper : "none", pattern: String(doc.pattern || "plain"), under, ops };
     } catch {
       return null;
     }

@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import hex_rgb_js
+from tests._app_js import shared_js
 from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,7 +50,7 @@ def _run(script: str):
 def test_a_dot_on_a_light_ground_has_a_rim_that_clears_three_to_one() -> None:
     script = (
         "let gcTokens = { card: '#ffffff' };"
-        + hex_rgb_js()
+        + shared_js()
         + _fn("gcMixRgb")
         + _fn("gcRimShare")
         + f"""

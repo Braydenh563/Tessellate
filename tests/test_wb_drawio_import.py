@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text, frontend_text
+from tests._app_js import index_html_text, frontend_text, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = frontend_text("whiteboard-interchange.js")
@@ -26,7 +26,7 @@ def _run(expr: str):
     if not node:
         pytest.skip("node is not installed")
     pure = SOURCE[: SOURCE.index("//: The rows inside an SVG")]
-    out = subprocess.run([node, "-e", pure + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + pure + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 

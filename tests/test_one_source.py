@@ -199,11 +199,13 @@ def test_the_page_reads_a_note_link_one_way():
 
 #: What the page reads one way, the pattern a second copy would hold, and the files with a rule of their own: the diagram
 #: writer's colours are lower case in its own text, and the companion's pages have no menus.js (L-general-3732).
+#: The sketch pad runs on its own page too (`tools/sketch-standalone/`), with none of the app's scripts beside it.
+_PAD = {"sketch-colour.js", "sketch-file.js"}
 _PAGE_HELPERS = {
-    "`hexRgb.six(colour)`": (r"/\^#\[0-9a-f\]\{6\}\$/i?\.test\(", {"prefs.js", "documents-mermaid.js"}),
+    "`hexRgb.six(colour)`": (r"/\^#\[0-9a-f\]\{6\}\$/i?\.test\(", {"prefs.js", "documents-mermaid.js", *_PAD}),
     "`escapeForFind(words)`": (re.escape(r"[.*+?^${}()|[\]\\]"), {"wiring.js"}),
     "`nearestScrollParent.scrolls(box)`": (r"auto\|scroll\)?/\.test\((?!across\.overflowX)", {"menus.js", "avatars-place.js"}),
-    "`hexRgb(colour)`": (r">> 16\) & 255", {"prefs.js"}),
+    "`hexRgb(colour)`": (r">> 16\) & 255", {"prefs.js", *_PAD}),
 }
 
 

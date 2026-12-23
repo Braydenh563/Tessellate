@@ -18,7 +18,7 @@ import pytest
 
 from tessellate.api.wb_model import Said, check_sketch_data
 from tests import _js_scope
-from tests._app_js import frontend_text, script_file_text
+from tests._app_js import frontend_text, script_file_text, shared_js
 from tests._guide import guide
 from tests.test_wb_ports_more import _function, _node
 
@@ -34,7 +34,7 @@ def _pure(expr: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    out = subprocess.run([node, "-e", PURE + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + PURE + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 

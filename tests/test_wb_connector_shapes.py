@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 SHAPES = ["double", "block", "flex", "tapered", "pipe", "wire"]
 
@@ -26,7 +26,7 @@ def _node(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+    return json.loads(subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, timeout=30, check=True).stdout)
 
 
 def _outline(shape, pts, width=3, heads=None):
