@@ -340,7 +340,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
       {
         label: "ph:file-csv Save as CSV",
         title: "Save the table as CSV", description: "Save this table as a CSV file in the exports folder",
-        run: () => saveFile(`table-${Date.now()}.csv`, new Blob([csv], { type: "text/csv" })),
+        run: () => buildTableBlock.saveCsv(block, csv, block.classList.contains("is-full") ? fromNote : noteIdOf(actions)),
       },
       { label: "ph:frame-corners", title: full.title, run: () => full.click() },
     ],
@@ -374,6 +374,14 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
   block.append(bar, scroller);
   return block;
 }
+
+//: The table as a spreadsheet, named after the heading it stands under, else the note it is in (L-general-5521).
+buildTableBlock.saveCsv = async function tableSaveCsv(block, csv, note) {
+  if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => buildTableBlock.saveCsv(block, csv, note)] });
+  const { name, headingOver } = saveFile.picture;
+  const title = headingOver(block) || allEntries.find((entry) => entry.id === note)?.title;
+  return saveFile(name(title, "csv", "Table"), new Blob([csv], { type: "text/csv" }));
+};
 
 //: **What full view adds round the panel** (the owner, 2026-12-13, light theme: a grey body, a
 //: 2px ring round it). The dim is its own element under the panel: as the panel's `::before` it

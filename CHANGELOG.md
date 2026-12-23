@@ -15,6 +15,12 @@ below). Versioning is `0.x` while the app stabilises.
 - A help card's last link reads "More in the manual", the name of the page it opens.
 - Screensaver: with Shuffle on, the scene changes while it runs, every 5 minutes until it dims; Change scene sets how often, or say “change the screensaver every 10 minutes”. (L-general-5510)
 - View background (Alt+Shift+W, Settings, the command palette, Find anything): the animated background alone, without the app over it, until a key or a press. The last background cards no longer cover the buttons under them. (L-general-5511)
+- A saved chart has its title, its total, its axis names, every value and a key when there are two series, and long names are no longer cut. (L-general-5521)
+- A saved diagram has its title, or the heading it stands under, and a background and margins of its own in light and dark. (L-general-5521)
+- A board or map picture has the board's name above it. Title, in the export dialog, leaves it out. (L-general-5521)
+- Save as a picture on Statistics holds the charts as the page draws them, the days counted and the year's grid with its months, with nothing cut at the edge. (L-general-5521)
+- The saved graph says what it shows, with its counts and its colour key beside it and no longer over the notes; a downloaded sketch has its caption. (L-general-5521)
+- Saved files are named after the thing in any language: a table by the heading over it, a chat or a map by its own title. A Word file opens with its title. (L-general-5521)
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

@@ -182,35 +182,26 @@ ${VIEWER}
 `;
   }
 
-  //: **The face a picture's words are in goes with it** (L-general-4817): an SVG drawn through `<img>`, or opened elsewhere,
-  //: has only the system's faces, so words fitted in Lexend were drawn in another. Each vendored face the picture names is
-  //: read off the page's own sheets and written into it, only the files whose letters are in it.
-  async function faceStyle(svg) {
-    const words = new Set([...svg.replace(/<[^>]*>/g, "")].map((letter) => letter.codePointAt(0)));
-    const drawn = (rule) => {
-      const ranges = [...rule.style.getPropertyValue("unicode-range").matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].map(([, from, to]) => [parseInt(from, 16), parseInt(to || from, 16)]);
-      return !ranges.length || [...words].some((at) => ranges.some(([from, to]) => at >= from && at <= to));
-    };
-    const slant = /font-style\W+italic/.test(svg);
-    const faces = [...document.styleSheets]
-      .filter((sheet) => !sheet.disabled && /\/css\/(00-tokens-shell|fonts-lazy)\.css/.test(sheet.href || ""))
-      .flatMap((sheet) => [...sheet.cssRules].filter((rule) => rule instanceof CSSFontFaceRule).map((rule) => ({ rule, base: sheet.href })))
-      .filter(({ rule }) => svg.includes(rule.style.fontFamily.replace(/["']/g, "")) && (slant || rule.style.fontStyle !== "italic") && drawn(rule));
-    const written = await Promise.all(faces.map(async ({ rule, base }) => {
-      const url = rule.style.getPropertyValue("src").match(/url\("?([^")]+)/)[1];
-      const data = await dataUrl(await (await fetch(new URL(url, base))).blob());
-      //: The rule as written, its file in place of its address: the range and any size adjustment go with it.
-      return rule.cssText.replace(/url\([^)]*\)/, () => `url(${data})`);
-    })).catch(() => []); // the picture without its face, never no picture
-    return written.length ? `<style>${written.join("")}</style>` : "";
+  //: **The board's name on its picture** (L-general-5521): above the drawing, in the frame every saved picture has
+  //: (picture-frame.js). Not on a part of a board, which is not the board; nor on a map whose one central topic already
+  //: says it. "" is no title; `title: false` is the dialog's switch.
+  function titleOf(scope) {
+    const name = wbBoardTitleForExport();
+    if (scope === "selection" || !name || /^untitled\b/i.test(name) || prefs.json("wb-export-png", {}).title === false) return "";
+    const roots = wbIsMap() ? wbState.objects.filter((topic) => topic.kind === "topic" && !topic.parent_id) : [];
+    return roots.length === 1 && wbMapLabel(roots[0]).trim() === name ? "" : name;
   }
 
-  const dataUrl = (blob) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
+  //: What `wbBuildExportSvg` made, under its title.
+  function titled(made, scope) {
+    const title = titleOf(scope);
+    if (!title) return made;
+    const ground = /^<svg[^>]*><rect [^>]*fill="([^"]+)"/.exec(made.svg)?.[1] || "none";
+    return saveFile.picture.frame(made.svg, { title, ground, pad: 0 });
+  }
 
-  wbFmtState.exporters = { pngWith, dpiOf, rowsOf, htmlPage, faceStyle, dataUrl, dpis: DPIS };
+  //: The size that will be, for the dialog's line, from the board's box alone.
+  const sized = (box, scope) => (titleOf(scope) ? saveFile.picture.layout(box, { title: titleOf(scope), pad: 0 }) : box);
+
+  wbFmtState.exporters = { titled, sized, pngWith, dpiOf, rowsOf, htmlPage, dpis: DPIS };
 })();

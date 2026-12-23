@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_the_numbers_fold_is_counted_readable_capped_and_totalled():
     js = frontend_text("ask-chart.js")
-    table = js[js.index("function askChartTable"):js.index("function askChartInline")]
+    table = js[js.index("function askChartTable"):js.index("async function askChartSave")]
     assert 'setLabel(summary, `ph:table The numbers (${chart.rows.length})`)' in table
     assert "askChartWhen(row.label)" in table
     assert 'createTFoot' in table and '"Total"' in table

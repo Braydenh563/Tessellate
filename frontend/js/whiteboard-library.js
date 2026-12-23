@@ -1330,7 +1330,8 @@
       const res = await api(`/board-library/export?library_id=${lib.id}`);
       const out = await wbDrawioStyle.more.mxlibrary.write(await res.json());
       if (!out.count) return toast("Nothing in that library has shapes a draw.io library can hold.", "info");
-      await saveFile(`${String(lib.name).replace(/[^\w .-]+/g, "").trim() || "library"}.xml`, new Blob([out.xml], { type: "text/xml" }));
+      if (!(await ensureModule("pictureFrame"))) throw new Error(voiceLine("failed", "export that library"));
+      await saveFile(saveFile.picture.name(lib.name, "xml", "Library"), new Blob([out.xml], { type: "text/xml" }));
       toast(`Saved ${nounCount(out.count, "shape")} for draw.io${out.left ? `; ${out.left} left out` : ""}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "export that library"), true);

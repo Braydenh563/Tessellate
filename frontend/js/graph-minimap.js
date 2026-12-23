@@ -116,26 +116,13 @@ async function exportGraphPng() {
     toast("Nothing to export yet.", "info");
     return;
   }
-  // GRAPH_PLAN Phase 4: exactly the visible frame, re-rendered at 2x with
-  // the legend and a caption painted on (gcExportPng); the live bitmap is
-  // the fallback if the renderer is not wired yet.
-  const out =
-    gcExportPng(2) ||
-    (() => {
-      const fallback = document.createElement("canvas");
-      fallback.width = liveCanvas.width;
-      fallback.height = liveCanvas.height;
-      const ctx = fallback.getContext("2d");
-      ctx.fillStyle = resolvedTheme() === "dark" ? "#12141c" : "#eef1f5";
-      ctx.fillRect(0, 0, fallback.width, fallback.height);
-      ctx.drawImage(liveCanvas, 0, 0);
-      return fallback;
-    })();
+  // GRAPH_PLAN Phase 4: exactly the visible frame, re-rendered at 2x (gcExportPng), in the frame every saved picture
+  // has: its name, what is counted and the key to its colours.
   try {
-    const blob = await new Promise((resolve, reject) =>
-      out.toBlob((result) => (result ? resolve(result) : reject(new Error("Couldn't export the graph."))), "image/png")
-    );
-    await saveFile("graph.png", blob);
+    const drawn = gcExportPng(2);
+    if (!drawn || !(await ensureModule("pictureFrame"))) throw new Error("Couldn't export the graph.");
+    const { name, canvasPng } = saveFile.picture;
+    await saveFile(name(drawn.frame.title, "png"), await canvasPng(drawn.canvas, drawn.frame, drawn.scale));
   } catch (error) {
     toast(error.message || voiceLine("failed", "export the graph"), true);
   }

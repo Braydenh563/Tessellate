@@ -150,7 +150,7 @@
     const step = (high - low) / count || 1;
     const bins = Array.from({ length: count }, (_, i) => ({ label: `${+(low + step * i).toFixed(2)} to ${+(low + step * (i + 1)).toFixed(2)}`, value: 0 }));
     for (const value of values) bins[Math.min(count - 1, Math.floor((value - low) / step))].value += 1;
-    return { ...chart, kind: "bar", rows: bins, columns: ["Range", "Values"] };
+    return { ...chart, kind: "bar", rows: bins, columns: [chart.axes?.[1] || "Range", "Values"], axes: null };
   }
 
   //: **A pie: one whole, cut into its shares** (L-world-class-179, the owner's
@@ -180,7 +180,7 @@
     const cx = r + 14;
     const cy = ASK_CHART_H / 2;
     const svg = askChartSvgEl("svg", { viewBox: `0 0 ${width} ${ASK_CHART_H}`, class: "ask-chart-svg ask-chart-pie", role: chart.interactive ? "group" : "img" });
-    svg.setAttribute("aria-label", `${chart.title}, as a pie chart; the table below has the numbers`);
+    svg.setAttribute("aria-label", `${chart.title || "Chart"}, as a pie chart; the table below has the numbers`);
     const legendX = cx + r + 24;
     const room = width - legendX - 8;
     const step = Math.min(28, (ASK_CHART_H - 24) / Math.max(1, rows.length));
@@ -229,7 +229,7 @@
     const plotH = ASK_CHART_H - pt - pb;
     const y = (value) => pt + plotH - ((value - base) / (top - base)) * plotH;
     const svg = askChartSvgEl("svg", { viewBox: `0 0 ${width} ${ASK_CHART_H}`, class: "ask-chart-svg", role: chart.interactive ? "group" : "img" });
-    svg.setAttribute("aria-label", `${chart.title}, as a ${chart.kind} chart${chart.plain ? "" : `; the ${chart.bare ? "list" : "table"} below has the numbers`}`);
+    svg.setAttribute("aria-label", `${chart.title || "Chart"}, as a ${chart.kind} chart${chart.plain ? "" : `; the ${chart.bare ? "list" : "table"} below has the numbers`}`);
     for (const tick of ticks) {
       svg.appendChild(askChartSvgEl("line", { x1: pl, x2: width - pr, y1: y(tick), y2: y(tick), class: "ask-chart-grid" }));
       const text = askChartSvgEl("text", { x: pl - 6, y: y(tick) + 4, "text-anchor": "end", class: "ask-chart-axis" });
@@ -331,7 +331,7 @@
       tr.insertCell().textContent = row.text || String(row.value);
     }
     //: A total for counts only (a custom `columns` chart is not notes counted), and for more than one row.
-    if (!chart.columns && chart.rows.length > 1) {
+    if ((!chart.columns || chart.summed) && chart.rows.length > 1) {
       const sum = chart.rows.reduce((n, row) => n + (Number(row.value) || 0), 0);
       const foot = table.createTFoot().insertRow();
       foot.insertCell().textContent = "Total";
@@ -356,63 +356,13 @@
     return at.toLocaleDateString(undefined, { timeZone: "UTC", day: found[3] ? "numeric" : undefined, month: "short", year: "numeric" });
   }
 
-  //: The SVG as a standalone file: the resolved colours written onto each mark.
-  function askChartSvgText(svg) {
-    const clone = askChartInline(svg);
-    const wide = svg.viewBox.baseVal.width || ASK_CHART_W;
-    clone.setAttribute("width", wide);
-    clone.setAttribute("height", ASK_CHART_H);
-    return new XMLSerializer().serializeToString(clone);
-  }
-
-  function askChartInline(svg) {
-    const clone = svg.cloneNode(true);
-    const live = [svg, ...svg.querySelectorAll("*")];
-    const copies = [clone, ...clone.querySelectorAll("*")];
-    live.forEach((el, i) => {
-      const style = getComputedStyle(el);
-      for (const prop of ["fill", "stroke", "stroke-width", "font-size", "font-family", "opacity"]) {
-        copies[i].setAttribute(prop, style.getPropertyValue(prop));
-      }
-    });
-    clone.setAttribute("xmlns", SVG_NS);
-    return clone;
-  }
-
-  //: The chart as a PNG: the SVG with its resolved colours written onto each
-  //: mark (a file has no stylesheet), on the card's own flat background.
-  function askChartPng(svg, title) {
-    const name = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "chart"}.png`;
-    return askChartSave(askChartInline(svg), svg.viewBox.baseVal.width || ASK_CHART_W, ASK_CHART_H, name);
-  }
-
-  //: A drawing with its colours on it, as a PNG at twice its size.
-  async function askChartSave(clone, wide, tall, name) {
-    clone.setAttribute("width", wide * 2);
-    clone.setAttribute("height", tall * 2);
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
+  //: A chart as a file: its title, axis names, key and values drawn with it (chart-picture.js, loaded on the first save).
+  async function askChartSave(chart, kind) {
     try {
-      const img = new Image();
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = () => reject(new Error("Couldn't draw the chart."));
-        img.src = url;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = wide * 2;
-      canvas.height = tall * 2;
-      const ctx = canvas.getContext("2d");
-      //: A flat card colour per theme, as the graph's PNG does: the page's own
-      //: background is a gradient and a translucent card, neither a fill.
-      ctx.fillStyle = document.documentElement.dataset.theme === "dark" ? "rgb(27, 30, 38)" : "rgb(255, 255, 255)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise((resolve, reject) =>
-        canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("Couldn't save the chart."))), "image/png")
-      );
-      await saveFile(name, blob);
-    } finally {
-      URL.revokeObjectURL(url);
+      if (!(await ensureModule("pictureFrame")) || !(await lazyScript("/js/chart-picture.js"))) throw new Error("The picture writer could not be loaded. Try again.");
+      await drawAskChart.picture.save(chart, kind);
+    } catch (error) {
+      toast(error.message, true);
     }
   }
 
@@ -481,17 +431,17 @@
     head.className = "ask-chart-head";
     const title = document.createElement("strong");
     title.className = "ask-chart-title";
-    title.textContent = chart.title;
+    title.textContent = chart.title || "Chart";
     const total = document.createElement("span");
     total.className = "muted text-sm";
     const source = chart.source || "from your notes";
     if (chart.total != null) total.textContent = `${chart.total.toLocaleString()} in all, ${source}`;
     else total.textContent = source[0].toUpperCase() + source.slice(1);
     const svg = chart.kind === "table" ? null : askChartSvg(chart);
-    const asPicture = () => askChartPng(host.querySelector(".ask-chart-svg"), chart.title).catch((error) => toast(error.message, true));
+    const asPicture = () => askChartSave(chart, "png");
     //: One save is a button; a chart block's three are one menu, so its head stays one line (the owner, 2026-12-23).
     const save = chart.saves
-      ? labelledMenu("ph:download-simple Save as", [...(svg ? [{ label: "ph:image PNG picture", run: asPicture }] : []), ...chart.saves(Boolean(svg))], "Save this chart as a file")
+      ? labelledMenu("ph:download-simple Save as", [...(svg ? [{ label: "ph:image PNG picture", run: asPicture }] : []), ...(svg ? [{ label: "ph:file-svg SVG drawing", run: () => askChartSave(chart, "svg") }] : []), ...chart.saves()], "Save this chart as a file")
       : smallButton("ph:download-simple Save as PNG", "Save this chart as a picture", asPicture);
     save.classList.add("quiet");
     //: A chart of the notebook's own counts opens the page that holds them all (the owner, 2026-12-13:
@@ -618,10 +568,11 @@
   //: shared scope gains no name (tests/test_global_scope_ratchet.py).
   //:
   //: The block is plain text: `title:` and `kind:` lines, then a label and a number a
-  //: line, split on a comma, tab or semicolon (or the last run of spaces).
+  //: line, split on a comma, tab or semicolon (or the last run of spaces). A first line of two
+  //: words ("Day, Hours") names the two axes. A block with no title has none: nothing is made up for it.
   const chartMaker = {
     parse(text) {
-      const chart = { title: "Chart", kind: "bar", rows: [] };
+      const chart = { title: "", kind: "bar", rows: [] };
       for (const raw of String(text || "").split(/\r?\n/)) {
         const line = raw.trim();
         if (!line) continue;
@@ -634,7 +585,7 @@
         const cells = line.split(/[,;\t]/).length > 1 ? line.split(/[,;\t]/) : line.split(/\s+(?=\S+$)/);
         const value = Number(String(cells[cells.length - 1]).trim().replace(/^\$/, "").replace(/,/g, ""));
         const label = cells.slice(0, -1).join(", ").trim();
-        //: A header row ("Day, Hours") has no number in its last cell: skipped, not an error.
+        if (!chart.rows.length && !chart.columns && label && /[,;\t]/.test(line) && /\p{L}/u.test(cells[cells.length - 1])) chart.columns = [label.slice(0, 60), cells[cells.length - 1].trim().slice(0, 60)];
         if (!label || !Number.isFinite(value) || value < 0) continue;
         chart.rows.push({ label: label.slice(0, 60), value });
       }
@@ -643,21 +594,19 @@
     },
     csv(chart) {
       const cell = (text) => (/[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
-      return ["Label,Value", ...chart.rows.map((row) => `${cell(row.label)},${row.value}`)].join("\n") + "\n";
+      return [(chart.columns || ["Label", "Value"]).map(cell).join(","), ...chart.rows.map((row) => `${cell(row.label)},${row.value}`)].join("\n") + "\n";
     },
     fence(chart) {
-      return ["```chart", `title: ${chart.title}`, `kind: ${chart.kind}`, ...chart.rows.map((row) => `${row.label}, ${row.value}`), "```"].join("\n");
+      return ["```chart", ...(chart.title ? [`title: ${chart.title}`] : []), `kind: ${chart.kind}`, ...(chart.columns ? [chart.columns.join(", ")] : []), ...chart.rows.map((row) => `${row.label}, ${row.value}`), "```"].join("\n");
     },
     //: The finished card for a block's text: the chart, the numbers, and the three exports.
     render(host, text) {
       const chart = chartMaker.parse(text);
       if (!chart.rows.length) return false;
       host.className = "ask-chart chart-block";
-      const name = chart.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "chart";
-      const keep = (kind, words, type) => saveFile(`${name}.${kind}`, new Blob([words], { type })).catch((error) => toast(error.message, true));
-      const asDrawing = { label: "ph:file-svg SVG drawing", run: () => keep("svg", askChartSvgText(host.querySelector(".ask-chart-svg")), "image/svg+xml") };
-      const asNumbers = { label: "ph:table CSV numbers", run: () => keep("csv", chartMaker.csv(chart), "text/csv") };
-      drawAskChart(host, { ...chart, source: "from a chart block", unit: ["", ""], saves: (drawn) => [...(drawn ? [asDrawing] : []), asNumbers] });
+      const csv = () => saveFile(saveFile.picture.name(chart.title, "csv", "Chart"), new Blob([chartMaker.csv(chart)], { type: "text/csv" }));
+      const asNumbers = { label: "ph:table CSV numbers", run: async () => !(await ensureModule("pictureFrame")) ? toast("The picture writer could not be loaded.", true, { action: ["Try again", asNumbers.run] }) : csv().catch((error) => toast(error.message, true)) };
+      drawAskChart(host, { ...chart, columns: chart.columns || ["Label", "Value"], axes: chart.columns || [], summed: true, source: "from a chart block", unit: ["", ""], saves: () => [asNumbers] });
       return true;
     },
     //: The maker: a sheet with the values, the kinds, the live chart, and Add to note (`onInsert(block)`) when it was
@@ -670,7 +619,7 @@
           card.classList.add("chart-maker-card");
           const help = document.createElement("p");
           help.className = "muted text-sm";
-          help.textContent = "Paste values, one label and number a line, or CSV.";
+          help.textContent = "Paste values, one label and number a line, or CSV. A first line like Day, Hours names the two axes.";
           const box = document.createElement("textarea");
           box.className = "chart-maker-box";
           box.rows = 6;
@@ -754,8 +703,8 @@ chartMaker.swap = (block, text) => {
   if (block.isConnected && chartMaker.render(host, text)) block.replaceWith(host);
 };
 drawAskChart.maker = chartMaker;
-//: The Statistics page's picture is made of these (statistics-save.js).
-Object.assign(drawAskChart, { inline: askChartInline, save: askChartSave });
+//: What a saved picture is drawn from (chart-picture.js, statistics-save.js).
+Object.assign(drawAskChart, { draw: askChartSvg, label: askChartLabel });
 //: A Chat answer's chart under its bubble, live and on reopen (L-chat-380): one recipe, no new global name.
 drawAskChart.inChat = (holder, chart) => {
   const host = document.createElement("div");

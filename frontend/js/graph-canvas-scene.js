@@ -84,8 +84,7 @@
   //: Re-renders the map into an offscreen canvas at `scale` times the screen's
   //: pixel density by swapping the draw target for one frame (gcDraw reads
   //: gcCtx and gcDpr; gcDims, the CSS size, stays the same, so the transform
-  //: is identical and nothing moves), then paints the legend and a caption
-  //: over it. Upscaling the live bitmap would only blur it.
+  //: is identical and nothing moves). Upscaling the live bitmap would only blur it.
   function gcExportPng(scale = 2, s = gcTab) {
     if (!s.ctx || !s.canvas || !s.dims.w) return null;
     const out = document.createElement("canvas");
@@ -106,42 +105,18 @@
     //: canvas first, so a fill laid before it left a transparent file (audit b3).
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "destination-over";
-    ctx.fillStyle = GC.s.gcTokens.page || (document.documentElement.dataset.mode === "dark" ? "#12141c" : "#eef1f5");
+    const ground = { fill: GC.s.gcTokens.page || (resolvedTheme() === "dark" ? "#12141c" : "#eef1f5") };
+    ctx.fillStyle = ground.fill;
     ctx.fillRect(0, 0, out.width, out.height);
     ctx.globalCompositeOperation = "source-over";
-    ctx.setTransform(s.dpr * scale, 0, 0, s.dpr * scale, 0, 0);
-    const rows = [...document.querySelectorAll("#graph-legend .legend-toggle:not(.legend-off)")]
+    //: What goes round it (picture-frame.js): the key to the colours and what is counted, beside the map and never over its notes.
+    const legend = [...document.querySelectorAll("#graph-legend .legend-toggle:not(.legend-off)")]
       .map((item) => ({ text: item.textContent.trim(), colour: item.dataset.ink || GC.s.gcTokens.muted }))
-      .filter((row) => row.text)
-      .slice(0, 14);
+      .filter((row) => row.text);
     const noteCount = s.nodes.filter((n) => !n.isGroup).length;
     const caption = `${nounCount(noteCount, "note")} · ${new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
-    ctx.font = "12px system-ui, sans-serif";
-    const lineH = 18;
-    const pad = 10;
-    const width = Math.max(ctx.measureText(caption).width, ...rows.map((r) => ctx.measureText(r.text).width + 18)) + pad * 2;
-    const height = (rows.length + 1) * lineH + pad * 2;
-    const x = 12;
-    const y = s.dims.h - height - 12;
-    ctx.globalAlpha = 0.92;
-    ctx.fillStyle = GC.s.gcTokens.card || "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 8);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = GC.s.gcTokens.ink || "#111";
-    ctx.textBaseline = "middle";
-    ctx.fillText(caption, x + pad, y + pad + lineH / 2);
-    rows.forEach((row, i) => {
-      const cy = y + pad + lineH * (i + 1) + lineH / 2;
-      ctx.fillStyle = row.colour;
-      ctx.beginPath();
-      ctx.arc(x + pad + 5, cy, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = GC.s.gcTokens.ink || "#111";
-      ctx.fillText(row.text, x + pad + 18, cy);
-    });
-    return out;
+    const around = document.querySelector("#graph-focus-chip .graph-focus-name")?.textContent.trim();
+    return { canvas: out, scale: s.dpr * scale, frame: { title: around ? `Graph around ${around}` : "Graph", note: caption, legend, ground: ground.fill } };
   }
 
   // --- the composed frame ------------------------------------------------------------

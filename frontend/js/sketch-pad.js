@@ -1500,6 +1500,12 @@
 
   async function downloadPng() {
     const blob = await pngBlob();
+    //: The app's own way out: named and titled from the caption, and to the exports folder on the desktop.
+    if (S.host.download) {
+      await S.host.download(blob, (S.el.caption?.value || "").trim());
+      say("");
+      return;
+    }
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     const a = h("a", { href: URL.createObjectURL(blob), download: `sketch-${stamp}.png` });
     document.body.append(a);

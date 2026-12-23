@@ -10,6 +10,7 @@
   const APP = {
     title: "Quick sketch",
     save: saveSketch,
+    download: downloadSketch,
     toast: (message, isError = false) => toast(message, isError),
     toastAction: (message, label, run) => toastAction(message, label, run),
     onResize: (job) => onViewportResize(job),
@@ -59,6 +60,21 @@
       toast(voiceLine("done", "Saved to the note. Undo puts the earlier picture back"));
     },
   });
+
+  //: The sketch as a file: under its caption's first line when it has one, on its own paper; the picture alone when not.
+  async function downloadSketch(blob, caption) {
+    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => downloadSketch(blob, caption)] });
+    const title = noteNamePlain(caption || "", 100) || "";
+    const { name, canvasPng } = saveFile.picture;
+    return saveFile(name(title, "png", "Sketch"), title ? await canvasPng(await canvasOf(blob), { title }, 2) : blob);
+  }
+
+  async function canvasOf(blob) {
+    const bitmap = await createImageBitmap(blob);
+    const canvas = Object.assign(document.createElement("canvas"), { width: bitmap.width, height: bitmap.height });
+    canvas.getContext("2d").drawImage(bitmap, 0, 0);
+    return canvas;
+  }
 
   //: Open on a board: each mark an item of the board's own, on a new board, to carry on there (whiteboard-boards.js
   //: `wbBoardWith`). The pad stays open with the sketch in it when that does not happen.

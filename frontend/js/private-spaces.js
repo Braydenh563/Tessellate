@@ -253,7 +253,7 @@
       return;
     }
     const name = spacesCache.find((space) => space.id === id)?.name || "space";
-    await saveFile(`tessellate-${name.replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "") || "space"}.zip`, await got.blob());
+    await saveFile(`tessellate-${name.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "") || "space"}.zip`, await got.blob());
   }
 
   //: Always on close: the window going away locks them, whatever the idle clock says.

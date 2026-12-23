@@ -295,6 +295,8 @@ Object.assign(LAZY_MODULES, {
   //: Skills, the composer's nudges, saving a file and the selection bar's actions (skills.js; L-general-153): no
   //: boot path runs them, so they come with the first gesture; what boot reads synchronously is skills-boot.js.
   skills: ["/js/sheets-selects-late.js", "/js/skills.js"],
+  //: The title, key, ground and margins round every picture that is saved (picture-frame.js; L-general-5521), on `saveFile`.
+  pictureFrame: ["/js/sheets-selects-late.js", "/js/skills.js", "/js/picture-frame.js"],
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
   timeline: ["/js/timeline.js", "/js/timeline-rows.js", "/js/timeline-scrubber.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.

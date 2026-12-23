@@ -497,8 +497,8 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       setLabel(save, "ph:download-simple Save");
       save.title = "Save to the exports folder";
       save.setAttribute("aria-description", "Save this code block to the exports folder");
-      save.addEventListener("click", () =>
-        saveFile(`code-${Date.now()}.${language || "txt"}`, new Blob([text], { type: "text/plain" }))
+      save.addEventListener("click", async () => !(await ensureModule("pictureFrame")) ? toast("The picture writer could not be loaded.", true, { action: ["Try again", () => save.click()] })
+        : saveFile(saveFile.picture.name(saveFile.picture.headingOver(block), language || "txt", "Code"), new Blob([text], { type: "text/plain" }))
       );
       //: Wrap or scroll (the owner, 2026-10-27), one icon beside Copy; the
       //: card's `data-wrap` is what the stylesheet reads.

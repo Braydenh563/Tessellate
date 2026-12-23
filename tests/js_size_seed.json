@@ -24,7 +24,7 @@
  "dash-art.js::startArt": 344,
  "diagram-edge-pick.js::wire": 170,
  "diagram-edges.js::wire": 307,
- "diagram-embed.js::arrow": 182,
+ "diagram-embed.js::arrow": 166,
  "diagram-multi.js::wire": 168,
  "diagram-overlay.js::wire": 157,
  "diagram-view.js::wire": 335,

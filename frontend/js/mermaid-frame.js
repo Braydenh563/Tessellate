@@ -79,8 +79,9 @@
     //: a transparent picture vanished on white paper).
     if (background) {
       const rect = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
-      rect.setAttribute("width", "100%");
-      rect.setAttribute("height", "100%");
+      //: From the picture's own corner: a sequence diagram's box starts left of nought, and a ground from nought left a bare strip.
+      const [x, y, width, height] = box.length === 4 ? box : [0, 0, "100%", "100%"];
+      for (const [name, value] of Object.entries({ x, y, width, height, "data-ground": "" })) rect.setAttribute(name, String(value));
       rect.setAttribute("fill", background);
       root.insertBefore(rect, root.firstChild);
     }
