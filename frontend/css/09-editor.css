@@ -1093,15 +1093,28 @@ sheet-host[hidden] {
   justify-content: center;
 }
 /* Its button is no box of its own here, so the Skills panel hung from the page's top edge, 185px out of sight. */
-.chat-dock-more-toggles .chat-skills-panel {
-  position: static;
-  order: 1;
-  grid-column: 1 / -1;
-  width: auto;
-  max-height: none;
-  min-width: 0;
-  max-width: none;
-  box-shadow: none;
+/* Skills stays in the composer on a phone (L-ui-modernisation-3105); its list takes the composer's width, as at
+   its own button's left edge it ran 49px off a 390 screen. */
+@media (max-width: 599.98px) {
+  /* One row at 360 with Skills in it: the gear wrapped under Ask and Agent. */
+  .chat-dock .chat-dock-bar,
+  .chat-dock .chat-tool-group-mode {
+    column-gap: var(--space-1);
+  }
+  /* Its empty spacer and markers take no gap. */
+  .chat-dock .chat-dock-controls {
+    column-gap: 0;
+  }
+  .chat-dock .chat-tool-group-skills {
+    position: static;
+    flex: none;
+    margin-inline-end: var(--space-1);
+  }
+  .chat-dock .chat-skills-panel {
+    inset-inline: 0;
+    width: auto;
+    max-height: calc(100dvh - 24rem);
+  }
 }
 .chat-dock-more-voice > .chat-voice-slot,
 .chat-dock-more-tools ~ .chat-dock-more-model > .select-shell {
