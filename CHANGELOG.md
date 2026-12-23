@@ -18,6 +18,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind maps: the thumbnail's centre topic is coloured as on the map, and a one-topic map no longer prints its name beside its box.
 - Mind maps: the messages and menus say topic everywhere, never node.
 - Mind maps: the Guide names the right places for Study the map (the arrow beside Present) and Write map as a document, which a phone's Board menu now has too.
+- Boards and maps: the keyboard focus ring on the Format panel's fields is no longer cut at the panel's edges.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

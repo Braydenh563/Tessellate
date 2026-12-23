@@ -14654,6 +14654,12 @@ input[type="file"]:active::file-selector-button {
   margin-inline: calc(-1 * var(--ring-room));
 }
 
+/* The Format panel's body, on a board and a map: its fields fill it to both edges, and its last one its foot. */
+.wb-format-body {
+  padding: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
+
 .doc-sidebar-section,
 .library-view-section,
 .doc-list {
