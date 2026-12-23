@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Privacy: a person or place read only from a note you make private, or delete for good, goes with it; one another note, a contact or your own edit uses stays. Names left by an older version go at the next start.
 - Privacy: what a question's answer was built on, and the run history of a private chat, recording, overview, document or agent task, are encrypted in the notebook file. Older entries are cleaned once at the next start.
 - Links: a note made from the link list or the finder says when private notes are locked and were not looked through.
 - Library: closing a picture opened by its own address puts the list's address back, so a reload no longer opens it again.

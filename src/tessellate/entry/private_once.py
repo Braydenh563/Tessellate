@@ -16,7 +16,7 @@ from tessellate.core import vault
 
 _log = logging.getLogger(__name__)
 #: Its own name: a notebook the earlier, narrower pass marked ("private_copies") still gets this one.
-MARK = ("backfilled", "private_sealed_3")
+MARK = ("backfilled", "private_sealed_4")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
@@ -55,6 +55,8 @@ def run(session) -> None:  # noqa: ANN001
                 continue
             contact.made_entity_id = entity.id
             names.seal(session, contact)
+        #: Names left by notes made private or deleted for good while only the mention went.
+        importlib.import_module("tessellate.entry.names_let_go").let_go(session)
         log_action(session, MARK[0], MARK[1], 0)
     importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
 
