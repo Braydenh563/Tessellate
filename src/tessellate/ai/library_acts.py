@@ -76,8 +76,8 @@ def read(text: str, one_target) -> dict | None:  # noqa: ANN001
 
 
 def _shown_name(entry) -> str:  # noqa: ANN001
-    """A note as a card names it: the one reader (`composer_frame.note_title`), cut short, with the caller's own "Untitled"."""
-    from tessellate.ai.composer_frame import note_title
+    """A note as a card names it: the one reader (`study.note_title`), cut short, with the caller's own "Untitled"."""
+    from tessellate.ai.study import note_title
 
     return note_title(entry.content, size=48) or "Untitled note"
 

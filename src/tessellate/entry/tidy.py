@@ -597,13 +597,13 @@ def _rows_own_titles(session, ids: dict[str, int], taken: set[str], offered: set
     when `RENAME_SHARE` of its notes' titles carry it and the name does not."""
     from collections import Counter
 
-    from tessellate.ai import composer_frame, study
+    from tessellate.ai import study
 
     rows = []
     for name, (count, _profile, _own) in sorted(profiles.items(), key=lambda kv: kv[0].casefold()):
         if count < RENAME_MIN_NOTES or f"rename:{ids[name]}" in offered:
             continue
-        titles = [composer_frame.note_title(c) for c in session.scalars(
+        titles = [study.note_title(c) for c in session.scalars(
             select(Entry.content).where(Entry.category_id == ids[name], Entry.is_deleted == False))]  # noqa: E712
         titles = [t for t in titles if t]
         held: Counter = Counter()

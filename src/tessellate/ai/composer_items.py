@@ -486,10 +486,5 @@ def hit_kind(session: Session, hit) -> str:  # noqa: ANN001
     return hit.kind
 
 
-def address(kind: str, source: str) -> str:
-    """A picture on a note is said as an image but addressed as the attachment it is (`#/library/file/N`)."""
-    return "file" if kind == "image" and source not in ("media", "media_images") else kind
-
-
 def hit_address(kind: str, hit) -> str:  # noqa: ANN001
-    return address(kind, hit.source)
+    return activity.thing_address(kind, hit.source)

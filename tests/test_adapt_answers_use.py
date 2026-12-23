@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from tessellate.ai import adapt, adapt_answers
+from tessellate.ai import adapt, adapt_answers, chat_directives
 from tessellate.core import deps
 from tessellate.core.database import utcnow
 from tests._clock import SUITE_NOW, pin_clock
@@ -91,3 +91,20 @@ def test_reminder_times_learned_from_done_and_snooze(client, monkeypatch):
     assert put.status_code == 200
     got = client.get("/adapt/reminder-hours").json()
     assert got == {"hours": []}
+
+
+def test_the_ask_that_moves_the_default_does_not_also_ask_for_how_long(client):
+    out = _three(client, "make your answers shorter")
+    assert "from now on" in out["text"], out["text"]
+    assert "or always?" not in out["text"] and "until you say stop" not in out["text"], out["text"]
+    assert UNDO in _asks(out) and not set(chat_directives.CHOICES) & set(_asks(out))
+    first = _ask(client, "I want longer answers")
+    assert "until you say stop. Just this chat, or always?" in first["text"]
+
+
+def test_a_plain_ask_for_the_length_of_answers_is_not_a_search():
+    for words in ("make your answers shorter", "Make answers shorter", "make your replies shorter please", "I want shorter answers",
+                  "can you make your answers shorter?", "I'd like shorter answers"):
+        assert chat_directives.begin(words, []).held == ["brief"], words
+    for words in ("make the report shorter", "make my notes shorter", "why are exam answers short", "answers shorter than a page"):
+        assert not chat_directives.begin(words, []).held, words

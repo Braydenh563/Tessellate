@@ -159,14 +159,6 @@ def _lines(rows: list[str]) -> str:
     return "\n".join([f"- {row}" for row in rows[:_SHOWN]] + more)
 
 
-#: Addresses the peek's writer (`activity._link`) has no line for (router.js `ROUTE_OBJECTS`).
-_ADDRESS = {"reminder": "reminders", "goal": "notes/goals", "bookmark": "library/links", "contact": "library/contacts", "chat": "chat"}
-
-
-def _link(kind: str, ident: int, title: str) -> str:
-    title = " ".join(str(title).replace("[", "(").replace("]", ")").split())
-    path = _ADDRESS.get(kind)
-    return f"[{title}](#/{path}/{ident})" if path else activity._link(kind, ident, title)
 
 
 def _hits(session: Session, subject: str, kinds: tuple[str, ...]) -> list:
@@ -183,7 +175,7 @@ def _found(session: Session, kind: str, subject: str) -> list[str]:
     for hit in _hits(session, subject, kinds):
         said = composer_items.hit_kind(session, hit)
         #: A picture on a note is addressed as the attachment it is (`composer_items.hit_address`).
-        link = _link(composer_items.hit_address(said, hit), hit.ref_id, hit.title)
+        link = activity.thing_link(composer_items.hit_address(said, hit), hit.ref_id, hit.title)
         out.append(f"the {said} {link}" if kind == "task" else link)
     return out
 
@@ -196,7 +188,7 @@ def _chats(session: Session, subject: str, typed: str) -> list[str]:
         if " ".join(hit.title.lower().split()).strip(" ?.!") == mine:
             continue
         #: An Ask turn has no address; a saved chat does.
-        out.append(_link("chat", hit.ref_id, hit.title) if hit.source == "conversations" else f"“{hit.title}” (in Ask)")
+        out.append(activity.thing_link("chat", hit.ref_id, hit.title) if hit.source == "conversations" else f"“{hit.title}” (in Ask)")
     return out
 
 
@@ -205,20 +197,20 @@ def _found_contacts(session: Session, subject: str) -> list[str]:
     from tessellate.search import extras
 
     hits = extras.find(session, deps.get_config(), subject, ["contact"])
-    return [_link("contact", int(hit["id"]), hit["title"]) for hit in hits]
+    return [activity.thing_link("contact", int(hit["id"]), hit["title"]) for hit in hits]
 
 
 def _all_contacts(session: Session) -> list[str]:
     from tessellate.search import extras
 
-    return [_link("contact", contact.id, contact.name) for contact, _ in extras.contacts(session)]
+    return [activity.thing_link("contact", contact.id, contact.name) for contact, _ in extras.contacts(session)]
 
 
 def _all_bookmarks(session: Session) -> list[str]:
     from tessellate.core.database import Bookmark
 
     rows = session.scalars(select(Bookmark).order_by(Bookmark.id.desc())).all()
-    return [_link("bookmark", row.id, row.title or row.url) for row in rows]
+    return [activity.thing_link("bookmark", row.id, row.title or row.url) for row in rows]
 
 
 def _open_lines(session: Session, subject: str) -> list[str]:
@@ -233,6 +225,6 @@ def _open_lines(session: Session, subject: str) -> list[str]:
     out = []
     for note in notes:
         title = activity._title_of(note.content)
-        out += [f"{task} ({_link('note', note.id, title)})" for task in study.open_tasks(note.content)
+        out += [f"{task} ({activity.thing_link('note', note.id, title)})" for task in study.open_tasks(note.content)
                 if all(word in f"{task} {title}".lower() for word in words)]
     return out

@@ -9,7 +9,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import clock_words, composer_items, composer_kind_asks, realise
+from tessellate.ai import activity, clock_words, realise
 from tessellate.api import chat_items
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.core import deps
@@ -48,7 +48,7 @@ def _others(items: list) -> list[str]:
         title = " ".join(str(found.get("title") or "").split()) or "Untitled"
         body = next((line.strip() for line in str(found.get("body") or "").splitlines() if line.strip() and line.strip() != title), "")
         label = chat_items.LABELS.get(kind, kind).lower()
-        link = composer_kind_asks._link(composer_items.address(kind, source), int(ref), realise.cut_title(title, 60))
+        link = activity.thing_link(activity.thing_address(kind, source), int(ref), realise.cut_title(title, 60))
         out.append(f"{realise.with_article(label)} called {realise.in_quotes(link)}" + (f": {realise.cut_title(body, 120).rstrip('.')}" if body else ""))
     return out
 

@@ -32,6 +32,7 @@ from tessellate.core.listing import listed
 from tessellate.core.note_marks import NOTE_TARGET
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
+from tessellate.ai.thing_links import link as _link, thing_address, thing_link  # noqa: F401  # read as activity.thing_link
 from tessellate.core.calendar_words import MONTHS_LOWER, day_said
 
 #: The person is asking about their own doings.
@@ -226,15 +227,6 @@ def _note_name(content: str) -> str:
     """A note's name as every surface says it (R9-15): its title, or its first words in quotes."""
     from tessellate.ai import composer_frame
     return composer_frame.feed_name(content)
-
-
-def _link(kind: str, ident: int, title: str) -> str:
-    #: Every kind a chat answer names has an address the peek and the router read (lane P, router.js `ROUTE_OBJECTS`).
-    path = {"note": "notes", "document": "docs", "diagram": "docs", "board": "library/board", "map": "library/board",
-            "image": "library/image", "file": "library/file", "recording": "library/recording"}.get(kind)
-    #: A title-less note's quoted words are not bold, as in the day lists (R9-15).
-    mark = "" if title.startswith("“") else "**"
-    return f"[{mark}{title}{mark}](#/{path}/{ident})" if path else f"**{title}**"
 
 
 _Event = tuple[datetime, str, str, str]

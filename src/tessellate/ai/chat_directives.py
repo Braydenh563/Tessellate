@@ -141,6 +141,7 @@ _ALL = lazy_compile(
     r"(?:\s+(?:please|now|thanks|thank you))*$"
 )
 #: The one question asked of a new directive, and the two one-tap answers.
+_HELD_END = " in this chat until you say stop."
 ASK_LINE = "Just this chat, or always?"
 CHOICES = ["Just this chat", "Always"]
 _JUST = lazy_compile(r"^(?:just |only )?(?:(?:for |in )?(?:this|the) (?:chat|conversation|session|one)|here|for now|temporar(?:y|ily))(?: please| only)?$")
@@ -543,7 +544,7 @@ def _ack(turn: Turn, r: _Read, keys: list[str]) -> str:
         return f"{said}. {_saved_line(words)}"
     for key in keys:
         turn.held = _add(list(turn.held or []), key)
-    ack = f"{said} in this chat until you say stop."
+    ack = f"{said}{_HELD_END}"
     if words == "":
         return f"{ack} {_saved_line('')}"
     #: A name kept for good is the Settings name ("call me Sam", `ai/address.py`), so it is not asked.
@@ -590,11 +591,13 @@ def _learn(turn: Turn, r: _Read) -> None:
     say = learned.asked(key) if key else None
     if not say:
         return
+    #: The default just moved for good, so "until you say stop" and "just this chat, or always?" are answered already.
+    kept = [line.replace(_HELD_END, ".").replace(ASK_LINE, "").strip() for line in (turn.reply or "", turn.tail)]
     if turn.reply is not None:
-        turn.reply = f"{turn.reply} {say}"
+        turn.reply = f"{kept[0]} {say}"
     else:
-        turn.tail = f"{turn.tail} {say}".strip()
-    turn.asks = [*turn.asks, learned.UNDO_ASK]
+        turn.tail = f"{kept[1]} {say}".strip()
+    turn.asks = [*(a for a in turn.asks if a not in CHOICES), learned.UNDO_ASK]
 
 
 def _undo_default(turn: Turn, r: _Read) -> bool:

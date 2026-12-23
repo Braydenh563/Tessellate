@@ -44,7 +44,7 @@ TARGETS: dict[str, str] = {
 }
 #: The comparatives of "brief", added to its own reader.
 BRIEF_MORE = (
-    r"|\b(?:answer|reply|respond|write|talk|speak|go) (?:a bit |a little |much )?(?:shorter|briefer|more briefly|in fewer words)\b|\bshorter (?:answers|replies|responses)\b"
+    r"|\b(?:make |keep )?(?:your )?(?:answers|replies|responses) (?:a bit |a little |much )?(?:shorter|briefer|more concise|short|brief)\b|\b(?:answer|reply|respond|write|talk|speak|go) (?:a bit |a little |much )?(?:shorter|briefer|more briefly|in fewer words)\b|\bshorter (?:answers|replies|responses)\b"
     r"|\b(?:stop|quit) being (?:so |too )?(?:wordy|verbose|long)\b|\btoo (?:long|wordy|verbose)\b|\bless (?:wordy|verbose)\b|\bto the point\b"
 )
 #: Said as a complaint or a plain state, with no verb to tell (the cue `chat_directives` wants).
@@ -52,7 +52,7 @@ TOLD = (
     r"^(?:(?:that'?s|this is|it'?s|your (?:answers|replies) are|answers are|replies are)\s+)?too (?:long|wordy|verbose)\b"
     r"|^(?:no|no more|stop the|stop|skip the|quit the|enough|cut the|cut out the)\s+(?:jokes|joking|puns|humou?r|banter)\b"
     r"|^(?:normal|default) (?:length|answers|replies|responses)\b|^(?:more detail(?:ed)? please|more detail)$"
-    r"|^(?:(?:give|show) me )?(?:shorter|briefer|longer|fuller|more detailed|detailed|plainer|simpler|friendlier|more formal|short|brief) (?:answers|replies|responses)\b"
+    r"|^(?:(?:give|show) me |i (?:want|need|prefer|would like) |i'?d (?:like|prefer) )?(?:shorter|briefer|longer|fuller|more detailed|detailed|plainer|simpler|friendlier|more formal|short|brief) (?:answers|replies|responses)\b"
     r"|^(?:stop|quit) being\b"
 )
 NAMES: dict[str, str] = {

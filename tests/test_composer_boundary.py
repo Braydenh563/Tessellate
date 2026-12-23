@@ -28,7 +28,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 AI = SRC / "ai"
 
 #: 2026-11-29 (L-world-class-909), counted with lazy imports.
-OUTSIDE_IMPORTERS_CAP = 60
+OUTSIDE_IMPORTERS_CAP = 58
 COMPOSER_MODULES_REACHED_CAP = 63
 DEPENDENCIES_CAP = 63
 

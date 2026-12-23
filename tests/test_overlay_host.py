@@ -227,10 +227,13 @@ def test_a_failing_handler_or_command_never_leaves_the_window_procedure(started)
 
 def test_an_exception_in_the_procedure_answers_defwindowproc(started, monkeypatch) -> None:
     fake, host, _ = started
-    monkeypatch.setattr(host, "_message", lambda *a: (_ for _ in ()).throw(ValueError("x")))
-    before = fake.names().count("DefWindowProcW")
-    assert host._wndproc(1234, k.WM_MOUSEMOVE, 0, 0) == 0
-    assert fake.names().count("DefWindowProcW") == before + 1
+    #: Put back before the host is stopped: the closing message is read by the same method, and the thread stayed alive.
+    with monkeypatch.context() as broken:
+        broken.setattr(host, "_message", lambda *a: (_ for _ in ()).throw(ValueError("x")))
+        before = fake.names().count("DefWindowProcW")
+        assert host._wndproc(1234, k.WM_MOUSEMOVE, 0, 0) == 0
+        assert fake.names().count("DefWindowProcW") == before + 1
+    assert host.stop()
 
 
 def test_the_callback_is_kept_alive_in_a_module_reference(started) -> None:
