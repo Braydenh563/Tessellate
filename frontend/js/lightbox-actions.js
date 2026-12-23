@@ -102,19 +102,8 @@
     const grid = document.createElement("div");
     grid.className = "library-image-grid library-attach-grid";
 
-    const done = () => {
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        done();
-      }
-    };
-    close.addEventListener("click", done);
-    wireBackdropClose(overlay, () => done());
-    document.addEventListener("keydown", onKey, true);
+    const { close: done, open } = dialogLife(overlay);
+    close.addEventListener("click", () => done());
 
     const isPdf = (url) => /\.pdf$/i.test(url);
     const isVideo = (url) => /\.(?:mp4|webm)$/i.test(url);
@@ -171,7 +160,7 @@
 
     card.append(head, hint, grid);
     overlay.appendChild(card);
-    document.body.appendChild(overlay);
+    open();
     close.focus();
   }
 

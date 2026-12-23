@@ -1706,27 +1706,19 @@
         : "");
     }
 
-    let settled = false;
-    const close = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      wbExportReturnFocus(returnFocus);
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        close();
-      } else if (event.key === "Enter" && !event.target.closest?.("button:not([role='radio'])")) {
+    const returnFocus = document.activeElement;
+    const life = dialogLife(overlay, () => wbExportReturnFocus(returnFocus), {
+      keys(event) {
         //: A focused button answers Enter itself: Cancel and Copy image exported a file before this.
+        if (event.key !== "Enter" || event.target.closest?.("button:not([role='radio'])")) return false;
         event.preventDefault();
         event.stopPropagation();
         event.target.blur?.(); //: a typed border is taken on leaving the field
         go();
-      }
-    };
+        return true;
+      },
+    });
+    const close = () => life.close();
     const send = async (chosen) => {
       const where = scope;
       close();
@@ -1739,7 +1731,6 @@
     const row = (value) => WB_EXPORT_FORMATS.find((f) => f.value === value);
     const go = () => send(saveTo === "library" && !libraryRow.hidden ? row("library") : format);
 
-    const returnFocus = document.activeElement;
     const copyBtn = smallButton("ph:copy Copy image", row("copy").note, () => send(row("copy")));
     copyBtn.classList.add("quiet");
     const exportBtn = smallButton("Export", "Export", go, false);
@@ -1755,9 +1746,7 @@
     body.append(formatList, options);
     card.append(dialogHead(heading, close), body, foot);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    life.open();
     sync();
     exportBtn.focus();
   }

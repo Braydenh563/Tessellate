@@ -283,6 +283,8 @@ class Landing:
     def __init__(self, session, spaces: dict, said: list[str]) -> None:  # noqa: ANN001
         self.session, self.spaces, self.said = session, spaces, said
         self.files = 0
+        #: Old number to new, for what a map's card can stand for beside a note (`folder_refs.point`).
+        self.new: dict[str, dict] = {"document": {}, "link": {}}
 
     def _taken(self, model) -> set[str]:  # noqa: ANN001
         """Every name in use, other spaces' and the locked vault's included: read from the table, not through a space."""
@@ -398,6 +400,7 @@ def write_bookmarks(landing: Landing, records: list[dict], idmap: dict, docmap: 
                 continue
             session.add(row)
             session.flush()
+        landing.new["link"][record.get("id")] = row.id
         for model, column, ids, now in ((EntryBookmark, "entry_id", record.get("notes"), idmap),
                                         (DocumentBookmark, "document_id", record.get("documents"), docmap)):
             wanted = {now[i] for i in ids or [] if now.get(i) is not None}

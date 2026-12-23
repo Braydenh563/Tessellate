@@ -178,15 +178,28 @@ def create(session: Session, title: str, kind: str = "goal", target_date: str = 
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
         raise Invalid("There are too many goals and lists; delete some first.")
     back = restore or {}
-    #: Still in the bin, it is there whole: taken out, never made a second time.
+    #: Still in the bin, it is there whole: taken out, never made a second time. Sent with other words than it went in with
+    #: (the Undo of one a backup had put back), it gets those: its steps and links are made again under it.
     if back.get("id") and content.in_bin(session, "goal", back["id"]):
-        return content.restore(session, "goal", back["id"])[0]
+        goal = content.restore(session, "goal", back["id"])[0]
+        sent = [(row.get("text", "").strip(), bool(row.get("done"))) for row in items or []]
+        if (goal.title, [(i.text, i.done_at is not None) for i in items_of(session, goal.id)]) == (_title(title), sent):
+            return goal
+        update(session, goal.id, title, kind, target_date, bool(back.get("done_at")), term)
+        session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal.id))
+        goal_links.drop_goal(session, goal.id)
+        return _fill(session, goal, items, repeat, period_start, history, back)
     #: Goal ids are never handed out twice (`PermanentIds`), so the old one is free unless this Undo already ran.
     old = back.get("id") if back.get("id") and find(session, back["id"]) is None else None
     goal = Goal(id=old, title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term),
                 done_at=_when(back.get("done_at")), created_at=_when(back.get("created_at")))
     session.add(goal)
     session.flush()
+    return _fill(session, goal, items, repeat, period_start, history, back)
+
+
+def _fill(session: Session, goal: Goal, items: list[dict] | None, repeat: str, period_start: str, history: list | None, back: dict) -> Goal:
+    """What hangs from a goal just made, or emptied: its rhythm, its steps under the ids they had, and its links."""
     goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
     goal_repeat.restore(goal, period_start, history)
     item_ids = {}

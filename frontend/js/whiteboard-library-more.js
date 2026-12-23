@@ -348,7 +348,6 @@
     async open() {
       document.getElementById("wb-sets-dialog")?.remove();
       if (!wbLibState.lib) await wbLoadLibrary();
-      const returnFocus = document.activeElement;
       const overlay = document.createElement("div");
       overlay.className = "modal-overlay confirm-overlay wb-sets-overlay";
       overlay.id = "wb-sets-dialog";
@@ -378,25 +377,10 @@
         label.append(box, name, count);
         list.append(label);
       }
-      let settled = false;
-      const close = () => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        returnFocus?.focus?.();
-      };
-      const onKey = (event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        event.stopPropagation();
-        close();
-      };
-      card.append(dialogHead("Shape libraries", close), hint, list);
+      const { close, open } = dialogLife(overlay);
+      card.append(dialogHead("Shape libraries", () => close()), hint, list);
       overlay.append(card);
-      wireBackdropClose(overlay, close);
-      document.addEventListener("keydown", onKey, true);
-      document.body.appendChild(overlay);
+      open();
       list.querySelector("input")?.focus();
     },
   };

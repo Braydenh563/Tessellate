@@ -15,11 +15,10 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 SOURCE = (JS / "dialogs.js").read_text(encoding="utf-8")
 CODE = SOURCE[SOURCE.index("function dialogLife(") :]
 
-#: These end their own way: a preview to stop, a board window, a print setup, a draft to ask about, a place in the
-#: history, a sheet that fades out. The list only gets shorter.
+#: These end their own way: a drawing to stop, a draft to ask about, a page of a book, a sheet that fades out, a place in
+#: the history. The list only gets shorter.
 ENDS_ITS_OWN_WAY = {
-    "companion-menu.js", "diagram-embed.js", "lightbox-actions.js", "manual.js", "phone-shell.js", "statistics.js",
-    "update-dialogs.js", "whiteboard-export.js", "whiteboard-library-more.js", "whiteboard-map-stamps.js",
+    "companion-menu.js", "diagram-embed.js", "manual.js", "phone-shell.js", "statistics.js",
 }  # fmt: skip
 
 PAGE = """

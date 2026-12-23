@@ -4,9 +4,6 @@
 #appearance-panel .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]) {
   min-width: min(100%, 15rem);
 }
-#appearance-panel :is(.status, .muted) {
-  overflow-wrap: anywhere;
-}
 #appearance-panel .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row, .doc-dock-menu-item):not([class*="swatch"]):not([class*="preview"]):not(.icon-only):not(.icon-button):not([class*="help"]):not([class*="hint"]):not(.linklike),
 #appearance-panel .settings-section select,
 #appearance-panel .settings-section .select-opener,

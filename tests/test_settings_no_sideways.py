@@ -93,7 +93,7 @@ def test_a_status_naming_an_address_wraps_inside_the_pane():
     Settings' status and muted lines take `overflow-wrap: anywhere`, which also
     lowers a flex item's minimum width, and the chip is capped at its parent."""
     css = re.sub(r"/\*.*?\*/", "", "\n".join(p.read_text(encoding="utf-8") for p in sorted(CSS_DIR.glob("*.css"))), flags=re.S)
-    status = re.search(r"#settings-modal :is\(\.status, \.muted\) \{([^}]*)\}", css)
+    status = re.search(r"#settings-modal \.status,\s*#settings-modal \.muted \{([^}]*)\}", css)
     assert status and "overflow-wrap: anywhere" in status.group(1)
     chip = re.search(r"\.help-atlas > \.atlas-suggest \{([^}]*)\}", css)
     assert chip and "max-width: 100%" in chip.group(1)

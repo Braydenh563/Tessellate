@@ -121,7 +121,7 @@
       reading: 600,
       most: 720,
       back: () => (chipOf(state.scope) || document.getElementById("chat-input"))?.focus(),
-      said: "Sources are back under each answer. The chat's ⋯ menu shows the panel again.",
+      said: "Sources are back under each answer. The chat's more menu shows the panel again.",
       sync: () => sync(),
     });
     pane.addEventListener("scroll", () => aside.on && pickSoon(), { passive: true });

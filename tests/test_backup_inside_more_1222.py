@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tests.test_backup_inside_1222 import _back_up, _bring, _inside, _note, _purge, _row
 
 
@@ -62,13 +64,31 @@ def test_a_chat_that_is_gone_comes_back_with_its_turns(client):
     assert "weekly" in json.dumps(chat) and _kinds(client, name) == []
 
 
+def _gone(client, at: str, row_id: int) -> None:
+    """Deleted, and deleted from the bin too: only the backup has it."""
+    _ok(client.delete(f"/{at}/{row_id}"))
+    _ok(client.delete(f"/{at}/{row_id}/purge"))
+
+
+@pytest.mark.parametrize(("at", "made", "name"), [("bookmarks", {"url": "https://example.org/fern", "title": "Fern care"}, "Fern care"),
+                                                 ("contacts", {"name": "Ana Lima"}, "Ana Lima"), ("goals", {"title": "Walk the coast"}, "Walk the coast")])
+def test_one_still_in_the_bin_comes_out_of_it_under_its_own_number(client, at, made, name):
+    row = _ok(client.post(f"/{at}", json=made))
+    backup = _back_up(client)
+    _ok(client.delete(f"/{at}/{row['id']}"))
+    held = _row(client, backup, name)
+    assert held["why"] == "bin"
+    [done] = _bring(client, backup, held)["items"]
+    assert done["id"] == row["id"] and _kinds(client, backup) == []
+
+
 def test_a_link_comes_back_on_its_note_and_a_changed_one_gets_its_old_words(client):
     note = _note(client, "the fern")
     link = _ok(client.post("/bookmarks", json={"url": "https://example.org/fern", "title": "Fern care", "tags": ["plants"]}))
     _ok(client.post(f"/entries/{note['id']}/bookmarks", json={"bookmark_id": link["id"]}))
     other = _ok(client.post("/bookmarks", json={"url": "https://example.org/moss", "title": "Moss"}))
     name = _back_up(client)
-    _ok(client.delete(f"/bookmarks/{link['id']}"))
+    _gone(client, "bookmarks", link["id"])
     _ok(client.put(f"/bookmarks/{other['id']}", json={"title": "Moss, wrong"}))
     gone, changed = _row(client, name, "Fern care"), _row(client, name, "Moss")
     assert (gone["kind"], gone["why"], changed["why"]) == ("bookmark", "gone", "changed")
@@ -92,7 +112,7 @@ def test_a_contact_comes_back_with_its_log_and_a_changed_one_keeps_what_it_gaine
     name = _back_up(client)
     assert _kinds(client, name) == []
 
-    _ok(client.delete(f"/contacts/{ana['id']}"))
+    _gone(client, "contacts", ana["id"])
     _ok(client.patch(f"/contacts/{ben['id']}", json={"description": "painter"}))
     _ok(client.delete(f"/contacts/{ben['id']}/interactions/{log[0]['id']}"))
     _ok(client.post(f"/contacts/{ben['id']}/interactions", json={"text": "called on Friday"}))
@@ -117,7 +137,7 @@ def test_a_goal_comes_back_whole_and_ticks_since_are_not_a_difference(client):
     _ok(client.patch(f"/goals/{shop['id']}/items/{shop['items'][0]['id']}", json={"done": True}))
     assert _kinds(client, name) == []
     _ok(client.delete(f"/goals/{shop['id']}/items/{shop['items'][1]['id']}"))
-    _ok(client.delete(f"/goals/{goal['id']}"))
+    _gone(client, "goals", goal["id"])
     gone, changed = _row(client, name, "Walk the coast"), _row(client, name, "Groceries")
     assert (gone["kind"], gone["why"], changed["kind"], changed["why"]) == ("goal", "gone", "list", "changed")
     assert "buy boots" in gone["words"]

@@ -44,7 +44,7 @@ from urllib.parse import quote
 
 from tessellate.core import clock
 from tessellate.core import paths, sealed_files
-from tessellate.entry import folder_files, folder_rest, import_files
+from tessellate.entry import folder_files, folder_refs, folder_rest, import_files
 from tessellate.entry.import_spaces import space_for
 from tessellate.entry.rows import _row, _parsed, _restore, _decoded, _json, _keep_updated
 
@@ -131,6 +131,7 @@ def _attachment_names(attachments: list) -> list[str]:
 
 def _attachment_record(attachment, name: str, uploads_dir: Path) -> dict:  # noqa: ANN001
     record = _row(attachment, _ROW_LEFT_OUT | {"entry_id", "stored_name"})
+    record["id"] = attachment.id  # a map's card names the file by it (`entry/folder_refs.py`)
     record["file"] = name
     record["sha256"] = _sha256_file(uploads_dir / attachment.stored_name)
     return record
@@ -828,7 +829,7 @@ def _second_pass(session, made: list, idmap: dict, said: list[str]) -> None:  # 
         _keep_updated(entry, record)
 
 
-def _existing_documents(session) -> set:  # noqa: ANN001
+def _existing_documents(session) -> dict:  # noqa: ANN001
     from sqlalchemy import select
 
     from tessellate.core.database import Document
@@ -836,7 +837,7 @@ def _existing_documents(session) -> set:  # noqa: ANN001
 
     #: The bin too: the export carries binned documents, so a re-import merges them.
     with including_binned(session):
-        return {(_fingerprint(d.created_at, d.content), d.title) for d in session.scalars(select(Document))}
+        return {(_fingerprint(d.created_at, d.content), d.title): d.id for d in session.scalars(select(Document))}
 
 
 def _write_documents_in(session, records: list[dict], idmap: dict, said: list[str], docmap: dict) -> tuple[int, int]:  # noqa: ANN001
@@ -847,6 +848,7 @@ def _write_documents_in(session, records: list[dict], idmap: dict, said: list[st
     for record in records:
         key = (_fingerprint(_parsed("created_at", record.get("created_at")), record.get("content") or ""), record.get("title"))
         if key in existing:
+            docmap[record.get("id")] = existing[key]
             merged += 1
             continue
         document = Document()
@@ -900,7 +902,8 @@ def _write_first(landing: folder_files.Landing, result, existing: dict, uploads_
 
 def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tuple[int, int]:
     """What comes after the notes it points at. The documents made, and the ones already here."""
-    docmap: dict = dict(extra.get("docmap") or {})
+    docmap = landing.new["document"]
+    docmap.update(extra.get("docmap") or {})
     session, said = landing.session, landing.said
     documents = _write_documents_in(session, extra.get("documents") or [], idmap, said, docmap)
     folder_rest.write(session, extra, idmap, docmap, landing.spaces, said)
@@ -944,6 +947,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
             progress.step(done, len(result.notes))
     _second_pass(session, made, idmap, said)
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
+    folder_refs.point(landing, [(entry, record) for entry, record in made if record.get("canvas")], result.notes, idmap, same=known is not None)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
             "idmap": idmap, "said": said, "stopped": stopped, "documents": documents[0], "documents_already": documents[1],

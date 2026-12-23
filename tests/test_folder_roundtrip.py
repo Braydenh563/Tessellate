@@ -85,7 +85,15 @@ def _binned_stamp_aside(snap: dict) -> dict:
 
 
 def _by_title(snap: dict) -> dict:
-    return dict(snap, documents={r["title"]: dict(r, id=None) for r in snap["documents"].values()})
+    return dict(_file_ids_aside(snap), documents={r["title"]: dict(r, id=None) for r in snap["documents"].values()})
+
+
+def _file_ids_aside(snap: dict) -> dict:
+    """A file's number is new here, as a document's is."""
+    def bare(rows: dict) -> dict:
+        return {k: dict(v, attachments=[dict(a, id=None) for a in v["attachments"]]) for k, v in rows.items()}
+
+    return dict(snap, notes=bare(snap["notes"]), boards=bare(snap["boards"]))
 
 
 def _bin_date_aside(snap: dict) -> dict:
@@ -128,7 +136,7 @@ def test_the_500_note_notebook_comes_back_equal_on_every_field(exported):
     assert result.skipped == []
     assert written["said"] == []
     assert written["imported"] == 503 and written["already"] == 0
-    diff = first_difference(_binned_stamp_aside(_by_title(before)), _binned_stamp_aside(_back(after, written["idmap"])))
+    diff = first_difference(_binned_stamp_aside(_by_title(before)), _binned_stamp_aside(_file_ids_aside(_back(after, written["idmap"]))))
     assert diff is None, diff
 
 
@@ -263,6 +271,51 @@ def test_a_connector_and_a_map_reference_come_back_joined_to_their_items(client,
     assert link["targetKind"] == "object" and link["endCap"] == "arrow"
     assert json.loads(objects["note"].data)["ref_id"] == new_note.id
     assert new_note.id != note_id and new_card.id != card_id and objects["text"].id != box_id
+    session.close()
+
+
+def test_a_maps_cards_open_the_same_document_file_and_link(client, tmp_path):
+    """L-general-6200: these came in with their old numbers, so a card opened whatever had that number here."""
+    from tessellate.core.database import Attachment, Bookmark, Document, Entry, WhiteboardObject
+    from tessellate.entry import manager
+
+    session = deps.get_db().session()
+    uploads = deps.get_config().uploads_dir
+    uploads.mkdir(parents=True, exist_ok=True)
+    (uploads / "plan.txt").write_text("the plan", encoding="utf-8")
+    note, board = manager.create_entry(session, "Note with a file"), manager.create_entry(session, "Map of things")
+    board.is_board = True
+    paper, link = Document(title="Paper", content="words"), Bookmark(url="https://example.org/a", title="A")
+    held = Attachment(entry_id=note.id, filename="plan.txt", stored_name="plan.txt", size=8)
+    session.add_all([paper, link, held])
+    session.flush()
+    olds = {"document": paper.id, "link": link.id, "file": held.id}
+    session.add_all([WhiteboardObject(board_id=board.id, kind=k, data=json.dumps({"ref_id": i, "content": k})) for k, i in olds.items()])
+    session.add(WhiteboardObject(board_id=board.id, kind="document", data=json.dumps({"ref_id": 9999, "content": "gone"})))
+    session.commit()
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        export_folder.export(session, uploads, archive)
+    session.close()
+    deps.reset_app_state()
+    deps.init_app_state(data_dir=tmp_path / "empty")
+    session = deps.get_db().session()
+    first = manager.create_entry(session, "Already here")
+    session.add_all([Document(title="Mine", content="x"), Bookmark(url="https://example.org/mine", title="Mine"),
+                     Attachment(entry_id=first.id, filename="mine.txt", stored_name="mine.txt", size=1)])
+    session.commit()
+    session.close()
+    session, _, written = _import(buffer.getvalue())
+    new_board = session.query(Entry).filter(Entry.content.like("Map of things%")).one()
+    cards = {}
+    for row in session.query(WhiteboardObject).filter_by(board_id=new_board.id):
+        data = json.loads(row.data)
+        cards[data["content"]] = data.get("ref_id")
+    assert session.get(Document, cards["document"]).title == "Paper"
+    assert session.get(Bookmark, cards["link"]).url == "https://example.org/a"
+    assert session.get(Attachment, cards["file"]).filename == "plan.txt"
+    assert cards["gone"] is None and any("9999" in line for line in written["said"]), written["said"]
+    assert all(cards[k] != olds[k] for k in olds)
     session.close()
 
 

@@ -23,8 +23,8 @@
     const rows = await (source.read ? source.read() : apiPagedList(source.path, 200, { silent: true })).catch(() => null);
     const row = rows?.find((one) => one.id === item.id);
     if (!row) return null;
-    const lines = [source.about ? source.about(row) : row.note || row.url, ...(row.items || []).map((step) => `${step.done ? "✓" : "○"} ${step.text}`)].filter(Boolean);
-    return lines.length ? { content: lines.join("\n"), category: thingKind(item.kind).one.replace(/^./, (c) => c.toUpperCase()) } : null;
+    const lines = [source.about ? source.about(row) : row.note || row.url, ...(row.items || []).map((step) => (step.done ? `${step.text} (done)` : step.text))].filter(Boolean);
+    return lines.length ? { content: lines.join(" · "), category: thingKind(item.kind).one.replace(/^./, (c) => c.toUpperCase()) } : null;
   }
 
   //: What the kind is called, and its tile, as a reply link's peek has (citation-peek.js `KIND_PEEK`).

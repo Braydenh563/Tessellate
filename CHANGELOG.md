@@ -6,6 +6,10 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+
+- Undo on a goal brought back from a backup gives it the words and steps it had before.
+- A map brought in from a folder opens the same documents, files and bookmarks from its cards; a card whose item is not in the folder says so instead of opening something else.
+- More dialogs give the keyboard back to where it was when they close: Attach from Library, Group by theme, Shape libraries, Update and Export board.
 - Under a chat answer the sources are listed once, and an evidence passage no longer starts with its note's title.
 - A chat answer can be printed or saved as a PDF from its menu.
 

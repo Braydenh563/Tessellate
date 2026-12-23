@@ -296,15 +296,20 @@ const graphPoints = () => {
 //: read then is empty by the time it is clicked. Still is every point within half a pixel between two reads.
 async function stillPoints(env) {
   let pts = await env.js(graphPoints);
+  let last = '';
   for (let i = 0; i < 100; i++) {
     await env.wait(400);
     const again = await env.js(graphPoints);
     const was = new Map(pts.nodes.map((n) => [n.id, n]));
     const still = again.nodes.length > 0 && again.nodes.every((n) => was.has(n.id) && Math.hypot(n.x - was.get(n.id).x, n.y - was.get(n.id).y) < 0.5);
+    //: What moved last, for the log of a run that gives up: a drift, a list that keeps changing, or none on screen.
+    const far = again.nodes.map((n) => (was.has(n.id) ? Math.hypot(n.x - was.get(n.id).x, n.y - was.get(n.id).y) : null));
+    last = `${again.nodes.length} of ${again.total} on screen, ${far.filter((d) => d === null).length} new, furthest ${Math.max(0, ...far).toFixed(1)}px`;
     pts = again;
     if (still) return pts;
   }
-  throw new Error('the graph was still moving after 40s');
+  const at = await env.js(() => { const s = gcTab; const t = s.transform || {}; return `alpha ${s.simulation?.alpha?.()}, zoom ${t.k}, ${s.canvas.clientWidth}x${s.canvas.clientHeight}`; }).catch((e) => String(e).slice(0, 80));
+  throw new Error(`the graph was still moving after 40s: ${last}; ${at}`);
 }
 
 flows.graph = async (env) => {

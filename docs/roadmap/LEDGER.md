@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 28 | 0 | 0 | 10 | 28 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 77 | 1 | 5 | 17 | 78 |
-| all | 0 | 182 | 5 | 8 | 66 | 187 |
+| general | 0 | 75 | 1 | 5 | 17 | 76 |
+| all | 0 | 180 | 5 | 8 | 66 | 185 |
 
 ## Dispatch
 
@@ -126,7 +126,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3731** `general` open, M: The shape of a task line `- [ ]` is written about 60 ways in Python and the page. From w-codehealth-1222. Evidence: they differ (indent, `*`, `[X]`, `[/]`), so one reader changes what some lists count; a red test per difference first
 - [ ] **L-general-3732** `general` open, M: Small page helpers are written many times: a hex colour test (26), a regex escape (8), a scroller test (15), a slug (9), hex to rgb (4). From w-codehealth-1222. Evidence: grep `[0-9a-f]{6}` in frontend/js; one lint in tests/test_one_source.py per helper moved
 - [ ] **L-general-3734** `general` open, L: The ai package reaches up into api: 41 imports, most of them acts that call a route's function. From w-codehealth-1222. Evidence: act_steps, app_acts, board_acts, board_edit, commands, notebook_actions, open_acts, task_acts; the work belongs in entry, with the route and the act both calling it
-- [ ] **L-general-3736** `general` open, S: Eleven dialogs still end their own way, and two of them do not give the focus back. From w-codehealth-1222. Evidence: `ENDS_ITS_OWN_WAY` in tests/test_dialog_life.py; lightbox-actions.js:109 and whiteboard-map-stamps.js:306 remove the overlay and leave the focus on the page
 - [ ] **L-general-3737** `general` open, M: 258 page requests drop their failure with an empty catch, most rightly, not all checked. From w-codehealth-1222. Evidence: two that claimed success were fixed (tests/test_settings_say_failure.py); read the rest that write (POST, PUT, PATCH, DELETE) first
 - [ ] **L-general-3720** `general` open, M: A private file's words are kept unsealed once a page of it is read in the OCR workspace: its page readings, captions and binned readings are plain columns, where ocr_text is sealed; seal them with their file, with the rows already there. From Pictures worker w-pictures-1222, 2026-12-22. Evidence: src/tessellate/core/database_models_more.py PageRead.text, caption, regions and BinnedReading.text are Text, not SealedText; read raw in search/index.py:562 and core/readings.py:88
 
@@ -463,4 +462,3 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-4810** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0
 - [ ] **L-general-3740** `general` open, M: A composer test run may write the repo's data/tessellate.db. From L-general-2902. Evidence: a data/tessellate.db appeared at 03:40Z during a 613-file composer run; llama_server's exit hook was the uploads writer, the db writer is not identified
 - [ ] **L-general-5522** `general` open, M: Reds on the hub base: one test and six sweeps. From w-phonefive-1222 2026-12-23. Evidence: Each fails the same on the hub base before this branch: tests/test_companion_rests_3388.py (over 240s here; with 560s, 61 looks against 5); sweeps doctabs (x opacity 1,1,1), graphphone (layout picker not in the sheet), perchall (resize beat on #status-bar), companionsmooth, companionlife; phonecapture on an empty notebook (+ is hidden)
-- [ ] **L-general-6200** `general` open, S: A map in a folder import keeps the old numbers of the documents, files and bookmarks its cards point at, so a card can open something else. From found with L-general-5405. Evidence: entry/export_folder.py:_fix_object_links maps ref_id of note nodes alone; document, file and link nodes keep the old number. docmap is known only after the boards are hung (_second_pass before _write_extra), and files and bookmarks carry no id in the export

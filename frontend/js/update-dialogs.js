@@ -237,19 +237,8 @@ function showSourceUpdatedDialog(result) {
   const row = document.createElement("div");
   row.className = "row confirm-actions";
 
-  let dismissed = false;
-  const dismiss = () => {
-    if (dismissed) return;
-    dismissed = true;
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      dismiss();
-    }
-  };
+  const { close, open } = dialogLife(overlay);
+  const dismiss = () => close();
   const ok = smallButton("Got it", "Got it", dismiss, false);
   const news = smallButton("What's new", "What changed in each version", () => {
     dismiss();
@@ -259,8 +248,6 @@ function showSourceUpdatedDialog(result) {
 
   card.append(heading, text, row);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => dismiss());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   ok.focus();
 }

@@ -66,8 +66,12 @@ const BUSY = Number(process.env.BUSY || 12);
     const r = card.getBoundingClientRect();
     const buddy = document.getElementById('nm-buddy');
     nameMarkBuddyIndexReset();
-    const landed = nameMarkBuddyDrop(Math.round(r.left + 360), Math.round(r.top - 74));
-    nameMarkBuddyMoveTo(buddy, landed, true);
+    // Along the card until it rides: a drop over the words of the card above steps aside (CI, 2026-12-23: it went to the
+    // status bar, and the flicks were measured against a companion that rode nothing).
+    for (let dx = 360; dx < r.width - 80 && !nmb.ride; dx += 90) {
+      nameMarkBuddyMoveTo(buddy, nameMarkBuddyDrop(Math.round(r.left + dx), Math.round(r.top - 74)), true);
+    }
+    if (!nmb.ride) return { error: 'nowhere along the card to ride' };
     card.style.outline = '3px solid rgb(255, 0, 255)';
     card.style.outlineOffset = '0px';
     buddy.style.outline = '3px solid rgb(0, 255, 0)';

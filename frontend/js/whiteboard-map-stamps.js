@@ -301,18 +301,7 @@
         list.append(box);
         return { group, tick, name };
       });
-      const close = (chosen) => {
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        resolve(chosen);
-      };
-      const onKey = (event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          close(null);
-        }
-      };
+      const { close, open } = dialogLife(overlay, resolve, { leave: null });
       const go = smallButton("Make frames", "Make a frame for each ticked theme", () => {
         const chosen = picks.filter((p) => p.tick.checked).map((p) => ({ name: p.name.value.trim() || p.group.name, items: p.group.items }));
         close(chosen.length ? chosen : null);
@@ -322,9 +311,7 @@
       row.append(smallButton("Cancel", "Cancel", () => close(null)), go);
       card.append(dialogHead("Group by theme", () => close(null)), about, list, row);
       overlay.append(card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      document.body.append(overlay);
+      open();
       go.focus();
     });
   }
