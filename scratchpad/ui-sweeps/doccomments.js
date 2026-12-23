@@ -460,7 +460,7 @@ const seed = (title, content) => `(async () => {
     const ask = document.querySelector(".confirm-overlay input");
     ask.value = "check this";
     ask.dispatchEvent(new Event("input", { bubbles: true }));
-    ask.closest(".confirm-overlay").querySelector("button.primary, button[type=submit]").click();
+    [...ask.closest(".confirm-overlay").querySelectorAll("button")].find((b) => b.textContent.trim() === "Comment").click();
     await new Promise((r) => setTimeout(r, 600));
     return JSON.stringify({
       wrote: docText().includes("%%check this%%"),
