@@ -80,9 +80,11 @@ def test_a_note_in_a_private_space_and_one_deleted_for_good_leave_no_name(client
     entities = named(NAME, inside), named("Larkspur", gone)
     made = client.put(f"/spaces/{space}/private", json={"private": True})
     assert made.status_code == 200, made.text
-    assert client.delete(f"/entries/{gone}").status_code in (200, 204)
+    binned = client.delete(f"/entries/{gone}")
+    assert binned.status_code in (200, 204)
     assert _there(session, entities[1]), "in the bin it can still come back"
-    assert client.delete(f"/entries/{gone}/purge").status_code in (200, 204)
+    purged = client.delete(f"/entries/{gone}/purge")
+    assert purged.status_code in (200, 204)
     assert not _there(session, entities[0]) and not _there(session, entities[1])
 
 

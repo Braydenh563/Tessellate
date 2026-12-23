@@ -358,7 +358,7 @@ function libraryActions(item) {
       makeMenuItem("ph:arrow-square-out Open in Notes", "Show this note in the list", () => flashEntry(item.id)),
       makeMenuItem("ph:graph Show in graph", "Open the graph centred on this note", () => showNoteInGraph(item.id)),
       makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this note", () =>
-        askAtlasAboutThing("note", item.title)
+        askAtlasAboutThing("note", item.title, item.id)
       ),
       //: The two rows the Notes card's menu has and this twin did not
       //: (WORLD_CLASS_PLAN 1.3, row 15). Link to is a picker here: the Notes
@@ -453,7 +453,7 @@ function libraryActions(item) {
       //: 393's vocabulary); a file's read text and caption are searchable by
       //: the agent, so the question has something to answer from.
       makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this file", () =>
-        askAtlasAboutThing("file", item.title)
+        askAtlasAboutThing("file", item.title, (door.get || "").split("?")[0])
       ),
       //: A file is not a note, so its reminder is the words alone (no jump back).
       makeMenuItem("ph:alarm Remind me", "Set a reminder about this file", () => remindAbout({ title: item.title })),

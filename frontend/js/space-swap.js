@@ -86,6 +86,8 @@
       renderDocumentAttachments();
       renderBoardAttachments();
       renderFileAttachments();
+      clearSelectionAttachment(); // a private space's passage or page is not asked about outside it
+      if (attachedWebPage) renderWebPageAttachment((attachedWebPage = null));
       captureDocumentList = [];
       captureDocumentTitles = new Map();
       captureDocuments.clear();

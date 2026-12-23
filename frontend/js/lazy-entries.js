@@ -356,7 +356,7 @@ installStandIns({
 });
 //: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
 installStandIns({
-  selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote"],
+  selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote", "mayAskAbout", "askAtlasAboutThing"],
 });
 installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.

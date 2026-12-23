@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Privacy: words selected in a private note, document or picture, and its name, are no longer offered to chat or put into it; a chat inside an open private space still takes them. A passage or web page attached there is dropped when you leave.
 - Privacy: a person or place read only from a note you make private, or delete for good, goes with it; one another note, a contact or your own edit uses stays. Names left by an older version go at the next start.
 - Privacy: what a question's answer was built on, and the run history of a private chat, recording, overview, document or agent task, are encrypted in the notebook file. Older entries are cleaned once at the next start.
 - Links: a note made from the link list or the finder says when private notes are locked and were not looked through.

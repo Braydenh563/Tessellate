@@ -546,16 +546,9 @@ async function showNoteInGraph(id, options = {}) {
   return graphShowNote(id, options);
 }
 
-//: One door into the chat for any object: a note, a document, a board, a
-//: file. Named, so the agent's own tools find it.
-async function askAtlasAboutThing(kind, name) {
-  const label = String(name || "").trim().slice(0, 80) || `this ${kind}`;
-  await switchTab("chat");
-  const input = $("chat-input");
-  if (!input) return;
-  input.value = `Tell me about my ${kind} "${label}" and what it connects to.`;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.focus();
+//: A private thing is offered to Atlas only where the chat itself is sealed: in an open private space.
+function atlasMayRead(thing) {
+  return !thing?.is_private || Boolean(spacesCache.find((space) => space.id === activeSpaceId())?.is_private);
 }
 
 //: UX-10: only the Notes list's stop card lends its controls to Tab (27

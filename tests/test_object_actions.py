@@ -29,7 +29,7 @@ def test_a_note_card_reaches_the_graph_and_the_chat():
     # group, the graph in the last, both before the Add rows.
     menu = _block(APP, "function fillEntryMenu(menu, entry) {", "const addItems = [")
     assert "showNoteInGraph(entry.id)" in menu
-    assert "askAtlasAboutNote(entry)" in menu
+    assert "...askAtlasRow(entry)" in menu and "run: () => askAtlasAboutNote(entry)" in APP
 
 
 def test_library_notes_and_documents_reach_the_chat():
@@ -74,15 +74,15 @@ def test_a_document_links_to_a_note_and_a_file_sets_a_reminder():
 
 
 def test_a_board_or_map_card_reaches_the_chat():
-    assert "askAtlasAboutThing(board.type === \"map\" ? \"map\" : \"board\", board.title)" in BOARDS
+    assert "askAtlasAboutThing(board.type === \"map\" ? \"map\" : \"board\", board.title, board.id)" in BOARDS
 
 
 def test_a_file_and_a_reminder_reach_the_chat():
     """The ledger's "left: files, reminders" (OPEN.md, INBOX 393). A reminder
     already had the row; a file card's menu held Download and Delete only."""
     file_menu = _block(LIBRARY, 'if (item.kind === "file" || item.kind === "image") {', "return [];\n}")
-    assert 'askAtlasAboutThing("file", item.title)' in file_menu
-    assert 'askAtlasAboutThing("reminder", reminder.text)' in APP
+    assert 'askAtlasAboutThing("file", item.title, ' in file_menu
+    assert 'askAtlasAboutThing("reminder", reminder.text, reminder.private)' in APP
 
 
 def test_the_shared_row_says_the_same_thing_everywhere():

@@ -345,7 +345,7 @@ function drawLibraryBoardsGallery(listed) {
           //: The shared "act on this" row (INBOX 393): a board or a map can
           //: be taken to the chat that answers about it, like a note.
           makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this board or map", () =>
-            askAtlasAboutThing(board.type === "map" ? "map" : "board", board.title)
+            askAtlasAboutThing(board.type === "map" ? "map" : "board", board.title, board.id)
           ),
           //: A board is an `Entry`, so its reminder is an `entry_id` one; the
           //: row in Reminders opens the board (WORLD_CLASS_PLAN 1.3, row 15).

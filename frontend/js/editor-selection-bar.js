@@ -193,6 +193,7 @@ function selectionBarElement() {
     if (action.md) button.dataset.md = action.md;
     if (action.turn) button.dataset.turn = "1";
     if (action.note) button.dataset.note = "1";
+    if (action.ask) button.dataset.ask = "1";
     button.title = shortcutTitle(action.title, action.chord);
     button.setAttribute("aria-label", action.title);
     setLabel(button, action.label);
@@ -261,6 +262,11 @@ selectionBarState.below = function (textarea, top, lineHeight, height, margin) {
   return Math.min(end.top + (end.lineHeight || lineHeight || 20) + 6, Math.max(y, window.innerHeight - height - margin));
 };
 
+function selectionBarAsk(bar, textarea) {
+  const doc = textarea.id === "doc-content" && typeof currentDoc !== "undefined" ? currentDoc : null;
+  bar.querySelector("[data-ask]").hidden = !atlasMayRead(doc);
+}
+
 function selectionBarShow(textarea) {
   //: The menu code (editor.js) arrives with the first selection; the bar is drawn once it has (L-general-153).
   if (!ensureModule.ready.has("editor")) {
@@ -287,6 +293,7 @@ function selectionBarShow(textarea) {
   //: Shown only where it can run. A control that is present and refuses is
   //: worse than one that is absent: the first teaches that the feature is
   //: broken, the second that it belongs to documents.
+  selectionBarAsk(bar, textarea);
   const magic = bar.querySelector("[data-inline-ai]");
   if (magic) magic.hidden = !inlineAiAvailable(textarea);
   //: **No prose formatting over code** (the owner, 2026-09-24, INBOX 409:
@@ -514,7 +521,7 @@ function selectionContextSource(surfaceId) {
   return { title: "the note you're writing", entityKind: "note", entityId: null };
 }
 
-function askAboutSelection(textarea) {
+async function askAboutSelection(textarea) {
   //: The *resolved* surface, not the textarea that was focused: a live-view
   //: block reports itself as `doc-content` (see `selectionContextFrom`), and
   //: looking the label up by the block's own id would call a document "the
@@ -522,6 +529,9 @@ function askAboutSelection(textarea) {
   const where = selectionContextFrom(textarea);
   const context = { ...where, ...selectionContextSource(where.surfaceId) };
   if (!context.text.trim()) return;
+  if (!(await ensureModule("selectionPopup"))) return;
+  const note = context.entityKind === "note" ? context.entityId : null;
+  if (!(await mayAskAbout([note, wordsBoxPrivate(context.surfaceId)]))) return;
   attachSelectionContext(context);
 }
 

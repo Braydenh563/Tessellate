@@ -204,11 +204,7 @@
           : "Every chat carries its start",
         run: () => toggleKeptInChat(entry),
       }]),
-      {
-        label: "ph:chat-circle Ask Atlas about this note",
-        title: "Chat about this note", description: "Start a chat about this note and what it connects to",
-        run: () => askAtlasAboutNote(entry),
-      },
+      ...askAtlasRow(entry),
       //: **One rule per group** (L763, the owner 2026-11-12): AI actions holds
       //: every act the AI does, so Similar, Add context (Atlas may refile it) and
       //: Continue thought live here, not in Connect or Add.
@@ -543,7 +539,16 @@
   //: whole note into the box. Here with its only caller, not boot (the boot gzip budget).
   function askAtlasAboutNote(entry) {
     const name = (entry.title || noteNamePlain(entry.content) || "this note").trim();
-    askAtlasAboutThing("note", name);
+    askAtlasAboutThing("note", name, entry.is_private);
+  }
+
+  function askAtlasRow(entry) {
+    if (!atlasMayRead(entry)) return [];
+    return [{
+      label: "ph:chat-circle Ask Atlas about this note",
+      title: "Chat about this note", description: "Start a chat about this note and what it connects to",
+      run: () => askAtlasAboutNote(entry),
+    }];
   }
 
   async function toggleEntryPrivacy(entry) {

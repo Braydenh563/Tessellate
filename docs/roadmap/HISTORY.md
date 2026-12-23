@@ -57426,6 +57426,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-3000** `general` open, S: A note made private leaves the people and places read from it in entities.name. From private-leak audit 2026-12-22. Evidence: src/tessellate/entry/manager_private.py:500 deletes EntityMention only; the Entity row keeps the name in plain text Built: 8a99a0ab, tests/test_private_names_3000.py
 - [x] **L-general-3713** `general` open, S: Verify first: GET /adapt can name a locked note's tag, depending on what ran before it. From hub 13, 2026-12-22, order-dependent test. Built: false: not reproduced
 - [x] **L-general-3711** `general` open, S: Verify first: the capture draft file keeps a note's words after the note is made private. From hub 13, 2026-12-22, found while merging. Built: not a fault of its own: covered by 7f59367a, tests/test_private_words_in_the_browser_3722.py
 - [x] **L-general-3096** `general` open, S: Drive reading-view 'Add to a note' from a private picture in the browser: the question shows and nothing is written on no. From private-words branch review, 2026-12-22. Evidence: library-ocr-actions.js ocrAppendToNote and selection-popup.js pictureOf are covered by shape tests only (tests/test_private_words_round_two.py) Built: already works: the question shows, Cancel and Escape write nothing (browser), tests/test_private_words_round_two.py
