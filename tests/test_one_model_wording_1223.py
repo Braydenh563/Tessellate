@@ -1,4 +1,6 @@
-"""L-ui-modernisation-3241: the way on with no model has one name, "Connect a model"."""
+"""Source text: the rule is about the words on the buttons.
+
+L-ui-modernisation-3241: the way on with no model has one name, "Connect a model"."""
 
 from __future__ import annotations
 

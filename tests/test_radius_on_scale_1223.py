@@ -1,4 +1,6 @@
-"""L-ui-modernisation-3063: a tick box's radius is a step of the scale, not a factor of its own."""
+"""Source text: the rule is that stylesheets name a scale token.
+
+L-ui-modernisation-3063: a tick box's radius is a step of the scale, not a factor of its own."""
 
 from pathlib import Path
 

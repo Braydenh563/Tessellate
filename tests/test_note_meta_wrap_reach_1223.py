@@ -1,4 +1,6 @@
-"""L-ui-modernisation-3257: a wrapped meta line leaves the category chip its reach on a phone."""
+"""Source text: the reach is a stylesheet rule under a phone media query.
+
+L-ui-modernisation-3257: a wrapped meta line leaves the category chip its reach on a phone."""
 
 from pathlib import Path
 

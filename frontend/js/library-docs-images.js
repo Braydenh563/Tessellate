@@ -206,10 +206,7 @@ async function renderLibraryDocuments() {
   renderLibraryDocsPropertyFilter(docs);
   const propertyFiltered = Boolean(libraryDocsProperty);
   if (propertyFiltered) docs = docs.filter(libraryDocsMatchesProperty);
-  //: Against the whole list, so a search with no match says "0 of 12" as every other tab does (L-ui-modernisation-3248).
-  const found = scrolled ? libraryDocsScroll.total : docs.length;
-  if (!needle) libraryDocsScroll.whole = found;
-  nounCount.dock("library-docs", found, "document", undefined, Math.max(found, libraryDocsScroll.whole || libraryDocsAll.length));
+  renderLibraryDocuments.count(scrolled ? libraryDocsScroll.total : docs.length, needle);
 
   // A reload can drop a document that was ticked (deleted, or filtered out
   // by a new search) - drop it from the selection too, or the bar's count
@@ -258,6 +255,12 @@ async function renderLibraryDocuments() {
   if (scrolled) libraryDocsScroll.watch(list);
   syncLibraryDocsSelectbar();
 }
+
+//: "0 of 12" on no match, as every tab (L-ui-modernisation-3248).
+renderLibraryDocuments.count = (found, needle) => {
+  if (!needle) libraryDocsScroll.whole = found;
+  nounCount.dock("library-docs", found, "document", undefined, Math.max(found, libraryDocsScroll.whole || libraryDocsAll.length));
+};
 
 renderLibraryDocuments.noMatch = function (host, needle) {
   //: Which of the two narrowings came up empty, by name: over a list narrowed

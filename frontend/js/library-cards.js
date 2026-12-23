@@ -353,16 +353,12 @@ function openLibraryItem(item) {
     // The note the entry in the log is about, when it still exists.
     flashEntry(item.entry_id);
   } else if (item.kind === "activity") {
-    // No related note (a preference change, a tag merge, a password
-    // change). Where there is nowhere to go, the whole record is shown: `item.preview` is what the card already shows, clipped
-    // to ACTIVITY_DETAIL_CHARS server-side; re-fetching by id gets the
-    // record's real, un-clipped `detail` for anything long enough to have
-    // lost the end of it.
+    // Nowhere to go: the whole record, re-fetched because `preview` is clipped.
     const record = () =>
       apiJson(`/audit?id=${item.id}&limit=1`)
         .then((rows) => showDetailDialog(item.title, rows[0]?.detail || item.preview || "(no detail recorded)"))
         .catch(() => showDetailDialog(item.title, item.preview || "(no detail recorded)"));
-    //: What it is about opens first (L-ui-modernisation-3254); the record is for what has nowhere to go.
+    //: What it is about opens first (L-ui-modernisation-3254).
     if (item.thing === "preferences") openSettingsModal();
     else if (item.thing_id != null && ["document", "reminder", "bookmark", "goal", "contact", "recording", "conversation", "space"].includes(item.thing)) {
       openThing(item.thing, item.thing_id).then((opened) => opened === false && record());

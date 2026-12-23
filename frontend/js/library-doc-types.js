@@ -669,16 +669,13 @@ function libraryCustomCmp(scope, keyOf) {
   return (a, b) => (window.objOrderRank ? objOrderRank(scope, keyOf(a)) - objOrderRank(scope, keyOf(b)) : 0);
 }
 
-//: A chip offers only the sorts that change it (L-ui-modernisation-3253): a tag has no date, a record of what was done
-//: no size. The choice kept for every other chip comes back with it.
+//: A chip offers only the sorts that change it (L-ui-modernisation-3253).
 librarySorted.offered = () => {
-  const select = $("library-sort");
+  const select = $("library-sort"), none = { tag: ["recent", "oldest"], activity: ["biggest"] }[libraryKind] || [];
   if (!select) return;
-  const none = { tag: ["recent", "oldest"], activity: ["biggest"] }[libraryKind] || [];
   for (const option of select.options) option.hidden = none.includes(option.value);
   const kept = prefs.get(LIBRARY_SORT_KEY, "recent");
-  const want = !none.includes(kept) ? kept : libraryKind === "tag" ? "biggest" : "recent";
-  if (select.value !== want) select.value = want;
+  select.value = !none.includes(kept) ? kept : libraryKind === "tag" ? "biggest" : "recent";
 };
 
 function librarySorted(items) {
@@ -688,10 +685,7 @@ function librarySorted(items) {
   if (sort === "az") {
     copy.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
   } else if (sort === "biggest") {
-    // Within a kind this is words, turns or bytes; across a mixed list it is
-    // whichever of those each card is showing. Deliberately not normalised: 
-    // a number that made a document's words comparable with an image's bytes
-    // would sort cleanly and mean nothing.
+    // By kind, words, turns or bytes: deliberately not normalised.
     copy.sort((a, b) => (b.size || 0) - (a.size || 0));
   } else {
     copy.sort((a, b) => {

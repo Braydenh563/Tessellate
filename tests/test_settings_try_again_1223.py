@@ -10,7 +10,7 @@ from tests._app_js import frontend_text
 PLACES = [
     ("settings-controls-panes.js", "Couldn't read the account state.", "renderAccount"),
     ("settings-exports.js", "The exports folder could not be read.", "renderExportsList"),
-    ("status-settings.js", "slow: \"The model server is slow to answer.", "refreshModelStatus"),
+    ("status-settings.js", "renderSettings.retry = (line)", "refreshModelStatus"),
     ("settings-controls-about.js", "const aboutHealth = ", "refreshAboutPane"),
     ("settings-controls-maintenance.js", "Couldn't read this computer's state.", "renderMaintenance"),
     ("settings-rows.js", "async function paintSync(request)", "paintSync"),

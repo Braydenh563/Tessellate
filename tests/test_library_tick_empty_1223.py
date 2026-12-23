@@ -1,4 +1,6 @@
-"""L-ui-modernisation-3247: while choosing, an unticked box is empty; its faint check read as ticked."""
+"""Source text: what the tick draws is a stylesheet rule.
+
+L-ui-modernisation-3247: while choosing, an unticked box is empty; its faint check read as ticked."""
 
 from __future__ import annotations
 
