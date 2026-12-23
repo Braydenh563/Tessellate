@@ -83,3 +83,13 @@ def test_the_records_hold_two_months_at_most(kind):
     old months back shows here too."""
     _, older = by_month.split(kind[0].read_text(encoding="utf-8"))
     assert len(older) <= 1, f"{kind[0].name} still holds {sorted(older)}: run python scripts/by_month.py"
+
+
+def test_a_link_still_points_at_its_file_from_the_months_own(tmp_path):
+    """Runs the split on a sample; the files read are the ones it wrote."""
+    (tmp_path / "PLAN.md").write_text("x", encoding="utf-8")
+    log = LOG.replace("- November.", "- [Plan](PLAN.md#a), [site](https://a.b/PLAN.md), `[words](url)`.")
+    kind = _kind(tmp_path, log)
+    by_month.cut(kind)
+    assert "[Plan](../PLAN.md#a), [site](https://a.b/PLAN.md), `[words](url)`" in (kind[1] / "2026-11.md").read_text(encoding="utf-8")
+    assert by_month.whole(kind) == log

@@ -103,8 +103,9 @@ jobs:
           # an awk range (`/^## x/,/^## /`): its end pattern matches the
           # start line itself, so the range was that one line and the notes
           # were always empty. The header is matched as text, so the dots
-          # in a version are not regex wildcards.
-          NOTES=$(awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 || index($0, "## " v) == 1 {on = 1; next} on && /^## / {exit} on' CHANGELOG.md)
+          # in a version are not regex wildcards. An older month's releases
+          # are in docs/changelog (scripts/by_month.py), so those are read on.
+          NOTES=$(awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 || index($0, "## " v) == 1 {on = 1; next} on && /^##? / {exit} on' < <(cat CHANGELOG.md docs/changelog/*.md 2>/dev/null))
           # A release body is capped at 125,000 characters and the API
           # refuses a longer one, failing the release (0.4.0's section is
           # about 278,000). Cut at a line end under the cap, in bytes, which

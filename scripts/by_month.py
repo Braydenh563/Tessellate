@@ -5,12 +5,13 @@
 CHANGELOG.md had grown to 3.4 MB and HISTORY.md to 8.7 MB, read whole by every tool that opens them and by git at every
 merge (L-general-3710). `docs/changelog/2026-11.md` holds November's releases and `docs/roadmap/history/2026-11.md` what
 was built in November; the app's What's new pages on from CHANGELOG.md into the months (`/changelog` in api/app.py).
-Nothing is reworded: `whole()` is every line, newest month first. An entry goes by the newest date it carries, and one
+Nothing is reworded but where a relative link starts from: `whole()` is every line, newest month first. An entry goes by the newest date it carries, and one
 with no date goes with the entry before it.
 """
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -24,6 +25,7 @@ FIRST = "2026-07"
 SECTION = re.compile(r"^(?=## )", re.M)
 ROW = re.compile(r"^(?=- \[x\] \*\*)", re.M)
 ROWS_HEAD = "## Moved from the LEDGER"
+LINK = re.compile(r"(?<=\]\()(?![a-z][a-z0-9+.-]*:|[/#])[^)\s]+(?=\))", re.I)
 
 
 def older_files(kind: tuple[Path, Path, str]) -> list[Path]:
@@ -35,9 +37,32 @@ def body(text: str) -> str:
     return text[SECTION.search(text).start():] if SECTION.search(text) else ""
 
 
+def _way(kind: tuple[Path, Path, str]) -> str:
+    """From a month's file back to where the first file is: `../`, or `../../`."""
+    return Path(os.path.relpath(kind[0].parent, kind[1])).as_posix() + "/"
+
+
+def moved_links(kind: tuple[Path, Path, str], text: str) -> str:
+    """Text for a month's file: a link that pointed at a file from the first one still does, a folder or two down."""
+    def out(link: re.Match) -> str:
+        return _way(kind) + link[0] if _there(kind, link[0]) else link[0]
+    return LINK.sub(out, text)
+
+
+def _there(kind: tuple[Path, Path, str], link: str) -> bool:
+    return (kind[0].parent / link.split("#")[0]).is_file()
+
+
+def _as_written(kind: tuple[Path, Path, str], text: str) -> str:
+    def back(link: re.Match) -> str:
+        first = link[0].removeprefix(_way(kind))
+        return first if first != link[0] and _there(kind, first) else link[0]
+    return LINK.sub(back, text)
+
+
 def whole(kind: tuple[Path, Path, str]) -> str:
     """Every line of the record: the newest month's file, then the older ones."""
-    return "".join([kind[0].read_text(encoding="utf-8"), *(body(f.read_text(encoding="utf-8")) for f in older_files(kind))])
+    return "".join([kind[0].read_text(encoding="utf-8"), *(_as_written(kind, body(f.read_text(encoding="utf-8"))) for f in older_files(kind))])
 
 
 def newest(text: str) -> str:
@@ -86,6 +111,7 @@ def cut(kind: tuple[Path, Path, str]) -> list[Path]:
     kept, months = split(path.read_text(encoding="utf-8"))
     written = []
     for month, text in sorted(months.items()):
+        text = moved_links(kind, text)
         out = folder / f"{month}.md"
         old = body(out.read_text(encoding="utf-8")) if out.exists() else ""
         have = {s.strip() for s in SECTION.split(old)}

@@ -1542,9 +1542,9 @@ def _changelog_reach(lines: list[str], older: list[Path], end: int) -> None:
 
 
 def _changelog_month(path: Path) -> str:
-    """A month's releases, without the file's own title."""
+    """A month's releases, without the file's own title, its links as CHANGELOG.md writes them (scripts/by_month.py)."""
     text = path.read_text(encoding="utf-8")
-    return text[text.index("\n## ") + 1:]
+    return text[text.index("\n## ") + 1:].replace("](../../", "](")
 
 
 def create_app(*, lazy_routes: bool | None = None) -> FastAPI:

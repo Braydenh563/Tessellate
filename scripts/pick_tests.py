@@ -49,8 +49,8 @@ FUNCTION_LINE = re.compile(r"(?:function\s*\*?\s+|^\s*(?:async\s+)?def\s+|(?:con
 UNTIMED = 3.0
 #: A test that shares less than this with the change is left to CI.
 FLOOR = 0.1
-#: What starting any file costs, so a test of no seconds does not beat every other.
-START = 0.3
+#: What any file costs besides its tests: found, read, its app started. 3,422 files said to be 10 min took 16 on 4 cores.
+START = 0.45
 #: A name more test files than this hold is a word, not a name.
 A_NAME = 60
 
@@ -177,10 +177,10 @@ def scores(change: Change, tests: dict[str, str], ran: dict[str, list[str]], rea
 def pick(score: dict[str, float], secs: dict[str, float], limit: float) -> tuple[list[str], list[str]]:
     """The files worth most for their seconds that fit in `limit`, and those left out. A changed test file is always in."""
     def cost(t: str) -> float:
-        return secs.get(t, UNTIMED)
+        return secs.get(t, UNTIMED) + START
 
     taken, left, used = [], [], 0.0
-    for t in sorted(score, key=lambda t: (score[t] < 1000, -score[t] / (cost(t) + START), t)):
+    for t in sorted(score, key=lambda t: (score[t] < 1000, -score[t] / cost(t), t)):
         if score[t] >= 1000 or (score[t] >= FLOOR and used + cost(t) <= limit):
             taken.append(t)
             used += cost(t)
@@ -269,7 +269,7 @@ def main() -> int:
     print("\n".join(sorted(taken)))
     MAP.parent.mkdir(exist_ok=True)
     (MAP.parent / "left_to_ci.txt").write_text("\n".join(left) + "\n", encoding="utf-8")
-    print(f"pick_tests: {len(taken)} files, about {sum(known['secs'].get(t, UNTIMED) for t in taken) / 60 / (os.cpu_count() or 1):.1f} min;"
+    print(f"pick_tests: {len(taken)} files, about {sum(known['secs'].get(t, UNTIMED) + START for t in taken) / 60 / (os.cpu_count() or 1):.1f} min;"
           f" {len(left)} less likely left to CI (.gate/left_to_ci.txt)", file=sys.stderr)
     return 0
 
