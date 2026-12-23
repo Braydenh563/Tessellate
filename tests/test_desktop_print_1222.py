@@ -7,8 +7,10 @@ with `Invoke` and a `webview`); `packaging/print_check.py` drives the real one o
 
 from __future__ import annotations
 
+import importlib.util
+import sys
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -159,3 +161,25 @@ def test_one_print_at_a_time(core):
 def test_a_faulted_task_is_a_refusal_in_plain_words():
     with pytest.raises(PrintFailed, match="could not be printed"):
         webview_print.WebViewPrinter._finished(Task(faulted=True))
+
+
+def test_the_print_check_waits_for_the_spooler_to_let_go(monkeypatch):
+    """CI, 2026-12-23: the file was there with a size while the spooler still held it shut, and the check failed on reading it."""
+    monkeypatch.setitem(sys.modules, "webview", ModuleType("webview"))
+    spec = importlib.util.spec_from_file_location("print_check", Path(__file__).parents[1] / "packaging" / "print_check.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    clock = SimpleNamespace(now=0.0)
+    clock.monotonic, clock.sleep = lambda: clock.now, lambda s: setattr(clock, "now", clock.now + s)
+    monkeypatch.setattr(check, "time", clock)
+    answers = [FileNotFoundError(), PermissionError(13, "denied"), b"%PDF-1.7 half", b"%PDF-1.7 whole %%EOF\r\n"]
+
+    def read():
+        answer = answers.pop(0) if len(answers) > 1 else answers[0]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert check._printed(SimpleNamespace(read_bytes=read)).startswith(b"%PDF-1.7 whole")
+    answers[:] = [PermissionError(13, "denied")]
+    assert check._printed(SimpleNamespace(read_bytes=read)) == b"" and clock.now >= 30

@@ -49,6 +49,21 @@ def _held(boxes: list[tuple[float, float]], paper: Paper) -> bool:
     return len(boxes) == 2 and all(abs(w - paper.width) < 1 and abs(h - paper.height) < 1 for w, h in boxes)
 
 
+def _printed(path: Path, seconds: float = 30) -> bytes:
+    """What the printer wrote at `path`, once it is done: the spooler makes the file first and holds it shut while it writes."""
+    until = time.monotonic() + seconds
+    while True:
+        try:
+            data = path.read_bytes()
+        except (FileNotFoundError, PermissionError):
+            data = b""
+        if b"%%EOF" in data[-1024:]:
+            return data
+        if time.monotonic() >= until:
+            return b""
+        time.sleep(0.5)
+
+
 def _drive(window, args, failures: list[str]) -> None:  # noqa: ANN001
     try:
         print("the window's printers:", print_hook.state())
@@ -66,11 +81,8 @@ def _drive(window, args, failures: list[str]) -> None:  # noqa: ANN001
                 failures.append(f"a PDF of {paper} came out as {boxes}")
         if args.printer:
             print_hook.send(Job(args.printer, copies=1), SHEETS[-1])
-            until = time.monotonic() + 30
-            while not (args.file and args.file.is_file() and args.file.stat().st_size) and time.monotonic() < until:
-                time.sleep(0.5)
-            arrived = args.file.is_file() and args.file.stat().st_size
-            print(f"sent to {args.printer}: {arrived} bytes at {args.file}, pages {_boxes(args.file.read_bytes()) if arrived else []}")
+            arrived = _printed(args.file)
+            print(f"sent to {args.printer}: {len(arrived)} bytes at {args.file}, pages {_boxes(arrived)}")
             if not arrived:
                 failures.append(f"nothing arrived at {args.printer}")
     except Exception:  # noqa: BLE001 - a check: whatever went wrong is the answer
@@ -84,6 +96,8 @@ def main() -> int:
     parser.add_argument("--printer")
     parser.add_argument("--file", type=Path)
     args = parser.parse_args()
+    if args.printer and not args.file:
+        parser.error("--printer needs --file, to see the print arrive")
     failures: list[str] = []
     window = webview.create_window("Print check", html=_page(SHEETS[0]))
     print_hook.set_printer(WebViewPrinter(window))
