@@ -128,3 +128,20 @@ process.stdout.write(JSON.stringify(out));"""
     assert re.search(r"#chat-messages > \[data-earlier\] \{\s*display: none;", css)
     for name in ("search-kinds.js", "chat-turn.js", "answer-kit.js"):
         assert "openConversation.earlier.show(" in _read(name), name
+
+
+def test_a_buttons_own_press_does_not_have_the_companion_settle_the_page() -> None:
+    """Its `scale` transition stamped "something moves", and `getAnimations()` laid the page out after every press."""
+    follow, travel = _read("avatars-follow.js"), _read("avatars-travel.js")
+    names = follow[follow.index("  const NMB_PLACES = ") : follow.index("  function nameMarkBuddyPanelMoving(")]
+    script = f"""class Node {{ constructor(...inside) {{ this.inside = inside; }} contains(o) {{ return o === this || this.inside.includes(o); }} }}
+{names}
+const panel = new Node(), page = new Node(panel), button = new Node();
+const moves = (target, propertyName, animationName) => !nameMarkBuddyMovesNothing({{ target, propertyName, animationName }}, panel);
+const out = [moves(button, "scale"), moves(page, "scale"), moves(page, "color"), moves(button, "height"), moves(button, undefined, "ui-grow")];
+nameMarkBuddyAnimProps({{ animationName: "ui-grow", effect: {{ getKeyframes: () => [{{ offset: 0, transform: "scale(0.9)" }}, {{ offset: 1, opacity: "1" }}] }} }});
+out.push(moves(button, undefined, "ui-grow"), moves(page, undefined, "ui-grow"));
+process.stdout.write(JSON.stringify(out));"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout or "null") == [False, True, False, True, True, False, True], done.stderr
+    assert travel.index("if (nameMarkBuddyMovesNothing(event, el)) return;") < travel.index("nmbFollow.animAt = performance.now()")

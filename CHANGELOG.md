@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - A long chat opens sooner: its last 20 turns are drawn, and Show earlier above them draws the next 20 without moving your place.
+- The companion no longer slows a press: a button lighting up is not taken for its panel moving.
 - Duplicating or opening a note answers its press sooner: the notice that comes with it no longer lays the page out first.
 - Library, Contents opens and filters about four times faster: it asks which notes changed instead of reading every note again.
 - A list that arrives late fades in without redrawing itself when the fade ends.
