@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Restoring a backup from a much older version no longer lets a new note take the number of one a paired computer knows.
 - Sync: a board that leaves the other computer takes its drawings, cards and text with it; they stayed on that computer's default board, readable.
 - Sync: what you drew, placed or commented on the other computer's board or document counts as changed here, so it is sealed here, not deleted, when that computer makes the item private.
 - Sync: an edit of yours that won over the other computer's is no longer deleted when that computer moves its copy into a private space; it is sealed.

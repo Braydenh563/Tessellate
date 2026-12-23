@@ -81,7 +81,9 @@ def _rebuild(conn, table, tables: set[str]) -> None:  # noqa: ANN001
     old = {row[1] for row in conn.exec_driver_sql(f'PRAGMA table_info("{name}")')}
     columns = ", ".join(f'"{c.name}"' for c in table.columns if c.name in old)
     conn.exec_driver_sql(f'INSERT INTO "{temp}" ({columns}) SELECT {columns} FROM "{name}"')
-    seed = _highest_remembered(conn, name, tables)
+    # Its own row is there when `keep_ahead` put it, for a backup from before AUTOINCREMENT.
+    kept = conn.exec_driver_sql("SELECT MAX(seq) FROM sqlite_sequence WHERE name = ?", (name,)).scalar() or 0
+    seed = max(_highest_remembered(conn, name, tables), kept)
     conn.exec_driver_sql(f'DROP TABLE "{name}"')
     conn.exec_driver_sql(f'ALTER TABLE "{temp}" RENAME TO "{name}"')
     conn.exec_driver_sql("DELETE FROM sqlite_sequence WHERE name = ?", (name,))
@@ -140,26 +142,42 @@ def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
     return rebuilt
 
 
+def _given_out(replaced: Path) -> tuple[dict[str, int], int]:
+    """The highest id each table of the notebook being replaced ever gave out, and the last line of its log."""
+    if not replaced.exists():
+        return {}, 0
+    try:
+        with closing(sqlite3.connect(replaced)) as was:
+            made = {name for (name,) in was.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            ids = dict(was.execute("SELECT name, seq FROM sqlite_sequence")) if "sqlite_sequence" in made else {}
+            for table in made & HISTORY.keys():
+                ids[table] = max(ids.get(table) or 0, was.execute(f'SELECT max(id) FROM "{table}"').fetchone()[0] or 0)
+            return ids, was.execute("SELECT max(id) FROM audit_log").fetchone()[0] or 0
+    except sqlite3.Error:
+        _logger.warning("the notebook being replaced could not be read; its ids are not kept")
+        return {}, 0
+
+
 def keep_ahead(replaced: Path, restored: Path) -> None:
     """A backup about to take the place of `replaced` gives out no id that notebook gave out after it was made: the
     paired computers know those rows by them, and read this notebook's log from the last line they saw (L-general-3385).
-    A replaced file that is gone or cannot be read has no ids to tell, and the backup goes in as it is."""
-    if not replaced.exists():
-        return
-    try:
-        with closing(sqlite3.connect(replaced)) as was:
-            ids = dict(was.execute("SELECT name, seq FROM sqlite_sequence"))
-            last = was.execute("SELECT max(id) FROM audit_log").fetchone()[0] or 0
-    except sqlite3.Error:
-        _logger.warning("the notebook being replaced could not be read; its ids are not kept")
+    A replaced file that is gone or cannot be read has no ids to tell, and the backup goes in as it is.
+
+    `sqlite_sequence` binds only a table made with AUTOINCREMENT. In a backup from before that, the tables in `HISTORY`
+    have none, so the numbers wait there for `make_ids_permanent`, which rebuilds those tables on the first start. The
+    log is not in `HISTORY`, so a line of its own holds its place. No other table's id leaves this notebook."""
+    ids, last = _given_out(replaced)
+    if not ids and not last:
         return
     with closing(sqlite3.connect(restored)) as now, now:
         have = {name for (name,) in now.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        if "sqlite_sequence" in have:
-            known = dict(now.execute("SELECT name, seq FROM sqlite_sequence"))
-            now.executemany("UPDATE sqlite_sequence SET seq = ? WHERE name = ? AND seq < ?", [(n, k, n) for k, n in ids.items() if k in known])
-            now.executemany("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", [
-                (k, n) for k, n in ids.items() if k in have and k not in known])
+        if "sqlite_sequence" not in have:  # SQLite makes it with the first such table, and never drops it
+            now.execute("CREATE TABLE ids_kept (id INTEGER PRIMARY KEY AUTOINCREMENT)")
+            now.execute("DROP TABLE ids_kept")
+        known = dict(now.execute("SELECT name, seq FROM sqlite_sequence"))
+        now.executemany("UPDATE sqlite_sequence SET seq = ? WHERE name = ? AND seq < ?", [(n, k, n) for k, n in ids.items() if k in known])
+        now.executemany("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", [
+            (k, n) for k, n in ids.items() if k in have and k not in known])
         if "audit_log" in have and last > (now.execute("SELECT max(id) FROM audit_log").fetchone()[0] or 0):
             now.execute("INSERT INTO audit_log (id, action, entity_type, detail, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                         (last + 1, "restored", "backup", "a backup was put back", "system:restore",
