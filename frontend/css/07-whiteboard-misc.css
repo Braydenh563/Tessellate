@@ -4021,12 +4021,16 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    a 16px icon's place and lay against the title (the owner, 2026-12-23). The target stays; the drawing does not have
    to fill it. So the input keeps its size and loses its own frame, and one 1.25rem box is drawn in its middle, where
    the checkmark already sits: a reminder's tick is the same (reminders-lazy.css). */
-:is(.library-card-tick, .doc-list-tick, .library-tile-tick):is(*, :hover, :focus-visible, :checked) {
+.library-card-tick:is(*, :hover, :focus-visible, :checked),
+.doc-list-tick:is(*, :hover, :focus-visible, :checked),
+.library-tile-tick:is(*, :hover, :focus-visible, :checked) {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
-:is(.library-card-tick, .doc-list-tick, .library-tile-tick)::before {
+.library-card-tick::before,
+.doc-list-tick::before,
+.library-tile-tick::before {
   content: "";
   position: absolute;
   inset: calc((100% - 1.25rem) / 2);
@@ -4039,10 +4043,17 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
     background var(--ui-fast) var(--ease-out),
     border-color var(--ui-fast) var(--ease-out);
 }
-:is(.library-card-tick, .doc-list-tick, .library-tile-tick):is(:hover, :focus-visible)::before {
+.library-card-tick:hover::before,
+.doc-list-tick:hover::before,
+.library-tile-tick:hover::before,
+.library-card-tick:focus-visible::before,
+.doc-list-tick:focus-visible::before,
+.library-tile-tick:focus-visible::before {
   border-color: var(--accent);
 }
-:is(.library-card-tick, .doc-list-tick, .library-tile-tick):checked::before {
+.library-card-tick:checked::before,
+.doc-list-tick:checked::before,
+.library-tile-tick:checked::before {
   background: var(--accent);
   border-color: var(--accent);
 }

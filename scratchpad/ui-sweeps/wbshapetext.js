@@ -49,10 +49,13 @@ const rgb = (s) => (String(s).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
   async function draw(key, x, y, w, h) {
     await page.keyboard.press("Escape");
     await page.keyboard.press(key);
+    const had = await page.evaluate(() => wbState.sketches.length);
     await page.mouse.move(box.x + x, box.y + y);
     await page.mouse.down();
     await page.mouse.move(box.x + x + w, box.y + y + h, { steps: 6 });
     await page.mouse.up();
+    //: It joins the board's list when the save answers (its stroke stays drawn till then), over 700 ms on a cold server.
+    await page.waitForFunction((n) => wbState.sketches.length > n, had);
     await page.waitForTimeout(700); // drawn, the shape is selected and the tool is Select again: a letter now is its label
     return page.evaluate(() => wbState.sketches[wbState.sketches.length - 1].id);
   }

@@ -392,7 +392,6 @@
   z-index: var(--layer-stuck);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
-  --glass-filter-clear: blur(max(var(--glass-blur), 6px));
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
   backdrop-filter: var(--glass-filter-clear);
 }

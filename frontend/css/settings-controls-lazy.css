@@ -831,9 +831,12 @@
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  --glass-filter-clear: blur(max(var(--glass-blur), 6px));
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
   backdrop-filter: var(--glass-filter-clear);
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
+  --glass-filter-clear: blur(max(var(--glass-blur), 6px));
 }
 /* The window's glass is a layer behind its content, not the card's own: a blur inside a blurred box cannot smear what
    scrolls between the two, and the page's words lay sharp under the heading (the owner, 2026-12-23). The heading and
