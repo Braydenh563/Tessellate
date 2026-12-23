@@ -63,6 +63,23 @@ In their order there. In force instead: the 2026-12-22 "No usage stop" note, and
 
 **Now (2026-12-20 ~15:50Z, hub 9, session_01NKjURs9ogSmFiVxSbSo3aD, claude/hub-1219-ledger, PR 391 open, not merged: the owner merges; subscribed to PR 391):** pushed 6e1105c0 15:43Z (polish, e2e401, holes merges); local b3e88ce7 merges w-perf (holes rows renumbered L-general-1119 to 1124, perf owns 1106 to 1118). CI red on 579646a3: Tests leg 2 (local tests worker), E2E sweeps (local sweeps worker), deepflows settings, perchall and app.js cap (cloud w-e2eb); PR comment 7888401017 lists them. Cloud Fable workers (claude/w-NAME-1220): chatB2, composer3, design4, filing3, graph3, graph4, polish, complft, docsBC, docsA2, docsC2, ui642, chatCD, chatC2, chatD, generalB, generalB2, e2eb, perf2, model (real-model rows, building llama.cpp). Local: sweeps, g2c, tests. Merge lesson: LEDGER 'ours' drops worker rows; diff added rows and check ids against HISTORY after each merge. Next: merge workers as they report; generalB's left rows and the holes follow-up go to fresh workers.
 
+## Pull notes: sync and private items, 2026-12-23 (w-syncthree-1222, w-syncfix-1222; the rules a new kind of record follows)
+
+One rule for a note, board or document, in `entry/sync_facts.privacy`: the later switch wins, and an opening counts only when it was made knowing of the closing ("seen": a closing made here, or one that sealed the copy here).
+
+| An item was shared, then its author made it private | On the other computer |
+| --- | --- |
+| Copy untouched, the author's own item | Copy, its History and its log words are removed |
+| Copy changed there or first made there, key held | Sealed in place |
+| The same, locked | Waits, readable until it is unlocked and synced; tried at every sync |
+| Copy opened there, knowing of the closing | Stays readable |
+| Reminder or saved link, untouched | Removed; comes back when public again |
+| Reminder or saved link, changed there | Kept readable, said once |
+
+Changed on both: a note or document takes the later, the other words are in History; a board takes the later, the other is kept as a board; for a reminder or link an edit beats a delete.
+
+What the other side learns: that an item was shut, its id and the time, never its words or the space's name. A computer on older code never says that a note moved into a private space, so its copies elsewhere stay readable until it is updated. A put-back backup carries on from the replaced notebook's ids. Limits: L-general-5403, 5500, 5501, 5502.
+
 ## Documents rows, 2026-12-21 (w-docs4-1221)
 
 - **L-documents-2124, docs polish (part):** at 390 with a coarse pointer the findings chip `#doc-prose` was 37.5 x 44 and is 44 x 44 (`min-width: 44px`); Edit and Read have `aria-label`s (they had a title only); the slash menu's 97 rows no longer repeat a name (callout Quote is `Quote callout`, the selection row is `Wrap in columns`); a finding row under keyboard focus shows its reason in full (the clipped case was not reproduced: the test reason was 21 characters and unclipped, so the CSS is unmeasured on a clipped one). Left as a new row: a Recent group in the slash menu, and the /calc hint. Sweep: `scratchpad/ui-sweeps/doc2124.js`; test: `tests/test_docs_polish_2124.py`. Also measured for 2128 (txt, csv rows) in the same app: not run in the browser, source-checked only.
