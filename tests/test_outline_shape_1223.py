@@ -13,7 +13,7 @@ OUTLINE = (JS_DIR / "page-outline.js").read_text(encoding="utf-8")
 
 def test_a_settings_section_is_outlined_by_its_own_boxes():
     draw = OUTLINE.split("function drawBoxes(ph, page, spec) {")[1].split("\n  }\n")[0]
-    assert 'page.matches(".settings-section")) boxes = boxesIn(page' in draw
+    assert 'page.matches(".settings-section") || page.querySelector(".skeleton"))) boxes = boxesIn(page' in draw
 
 
 def test_an_outline_goes_past_the_first_screen():

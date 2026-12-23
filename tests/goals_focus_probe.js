@@ -39,6 +39,7 @@ const fs = require("fs");
       return e;
     };
     window.surfaceFailed = () => {};
+    window.showSkeletons = () => {};
     window.promptDialog = async () => null;
     window.offerUndo = () => {};
   });

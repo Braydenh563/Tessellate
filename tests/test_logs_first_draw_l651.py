@@ -33,6 +33,6 @@ def test_a_live_record_appends_to_the_drawn_rows_instead_of_rebuilding_them():
     # went from a 71 ms median to 8 ms (scratchpad sweep logappend, 30 appends).
     draw = LOG[LOG.index("function renderLogList"):LOG.index("function widenLogList")]
     assert draw.index("appendLogRows(") < draw.index("list.replaceChildren()")
-    fast = LOG[LOG.index("function appendLogRows"):LOG.index("function renderLogList")]
+    fast = LOG[LOG.index("function appendLogNodes"):LOG.index("function renderLogList")]
     assert "cur[i] !== nodes[i - dropped]" in fast and "cur[i].remove()" in fast
     assert "replaceWith(earlierLogRow(" in fast

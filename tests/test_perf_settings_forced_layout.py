@@ -22,5 +22,8 @@ def test_reset_appearance_does_not_redraw_the_dashboard_mark_or_read_layout_in_t
     assert "paintDashEmblem.drawnFor !== paintDashEmblem.key()" in body
     assert "paintDashEmblem.drawnFor = paintDashEmblem.key();" in dash
     reset = _body(frontend_text("settings-appearance.js"), "function resetAppearance()")
-    assert 'afterFrames(() => toast("Appearance reset to defaults."));' in reset
-    assert "\n    toast(" not in reset
+    #: The rows' redraw and the toast both follow the frame that shows the reset.
+    assert "afterFrames(resetAppearance.after);" in reset
+    press, after = reset.split("resetAppearance.after = () => {")
+    for later in ("renderAppearance();", 'toast("Appearance reset to defaults.");'):
+        assert later in after and later not in press
