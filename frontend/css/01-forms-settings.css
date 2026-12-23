@@ -2091,6 +2091,13 @@ button.chip::after,
   outline-offset: 2px;
 }
 
+/* Wrapped onto two rows under a finger, the second row sat on the first chips' overhang and took it: the rows
+   stand apart by what a 1.5rem chip lacks of a target (L-ui-modernisation-3257). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  #entry-list:not(.is-rows) .entry-meta.note-meta {
+    row-gap: max(var(--space-2), calc(var(--target-min) - 1.5rem));
+  }
+}
 /* A click on it opens its menu (INBOX 432, 447): a `.chip-interactive`,
    so it tones under the pointer (the veil over its own fill) and stays a
    pill at rest. */

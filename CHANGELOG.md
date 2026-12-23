@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notes on a phone: a note's category chip keeps its full tap reach when the line under the note wraps
 - Notes: with favourites in the list the sort says "Favourites, then newest"
 - Library: opening Archived notes or the bin puts the keyboard on the list
 - Notes: the card under "Add a note" can file the note in a category
