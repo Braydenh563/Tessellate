@@ -340,7 +340,7 @@ const seed = (title, content) => `(async () => {
     const attachBtn = input.form.querySelector("button[title^='Attach']");
     await ensureModule("libraryPick"); // loading it later would put the real picker back over this one
     const realPick = pickLibraryItemDialog.link;
-    pickLibraryItemDialog.link = async () => ({ kind: "link", label: "Example", row: { url: "https://example.com/a" } });
+    pickLibraryItemDialog.link = async () => ({ kind: "link", label: "Example", row: { url: "https://example.com/a", title: "Example" } });
     attachBtn?.click();
     await wait(200);
     const attachedValue = input.value;
