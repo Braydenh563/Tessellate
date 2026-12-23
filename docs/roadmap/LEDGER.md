@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 48 | 0 | 0 | 10 | 48 |
+| ui-modernisation | 0 | 47 | 0 | 0 | 10 | 47 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 283 | 7 | 8 | 66 | 290 |
+| all | 0 | 282 | 7 | 8 | 66 | 289 |
 
 ## Dispatch
 
@@ -409,7 +409,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-3245** `ui-modernisation` open, S: The Notes tour loses its fifth card. From w-dsgn-time-1222. Evidence: toursteps at 1440 and 390 walks 4 cards of 5, on cbb49972 too
 - [ ] **L-ui-modernisation-3246** `ui-modernisation` open, S: Compact choice buttons and dock search boxes are under the 28px floor. From w-dsgn-time-1222. Evidence: measured at 1440 and 1024: compact .seg buttons 24px, dock search 26px, against --target-min 28 in DESIGN.md; every tab's dock shares the recipe
 - [ ] **L-ui-modernisation-3256** `ui-modernisation` open, S: Library redesign of 2026-12-23: a tester who has not seen it tries it cold. From Library design audit 2026-12-23. Evidence: the audit agent ran; the fresh tester did not (usage limit)
-- [ ] **L-ui-modernisation-3258** `ui-modernisation` open, S: The Library dock is read in its markup's order by VoiceOver on an iPhone, not in the order drawn. From hub 13, w-dsgn-phone-1222. Evidence: library-lazy.css reading-flow: flex-visual; Safari ignores it, so VoiceOver reads the DOM order
 - [ ] **L-general-2760** `general` open, S: Real Windows: confirm the fallback card window is see-through (background_color key #010101), has no taskbar button, and the log says why the overlay fell back. From owner 2026-12-21 desk companion in an opaque white box with a taskbar thumbnail. Evidence: tests/test_companion_card_fallback.py; needs real Windows Can be done on GitHub runner (windows-desktop): Check the card is see-through by screenshot and has no taskbar style, and read the log.
 - [ ] **L-general-2901** `general` open, S: Run a Windows installer built with the bundled models: Package check green, the installer's real size read, search by meaning found with no network. From L-general-2900. Evidence: only the Linux build and the Docker image were run; installer.iss was not compiled here Can be done on GitHub runner (packaging): The job already builds with bundled models and searches by meaning offline; read a run and print the installer size.
 - [ ] **L-general-3530** `general` open, S: Owner check, Windows 200%: maximise the app, Documents focus mode, Fill the whole screen, then Leave full screen: still maximised (no visible second jump), title bar restore gives the earlier smaller window. Repeat from a smaller window: same size and place back. Then maximised, minimise or close to tray, reopen: maximised. Send the 'app window:' log lines if any differ. From owner Windows log 2026-12-22 (window worker, hub 13). Evidence: fake form only: tests/test_window_fit.py; core/window_fit.py fullscreen_toggle Can be done on GitHub runner (windows-desktop): Script fullscreen, leave, restore, tray and reopen and read geometry; the visible jump at 200% is left to the owner.

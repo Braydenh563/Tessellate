@@ -1056,6 +1056,15 @@ const PHONE_SHEET_DIALOGS = ["extract-panel", "history-overlay", "connections-ov
 //: Also called by `surfaceBuild` (settings-body.js): the meeting dialog's card
 //: arrives after boot, so the boot pass found nothing to stamp.
 function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
+  //: Safari ignores `reading-flow` (07-whiteboard-misc.css), so VoiceOver read a phone's dock as written: its actions
+  //: are drawn beside the title, so they are moved before the search there, and back after (L-ui-modernisation-3258).
+  for (const dock of document.querySelectorAll('.dock:not([data-dock-name="dashboard"])')) {
+    const actions = dock.querySelector(":scope > .dock-actions");
+    const find = dock.querySelector(":scope > .dock-find");
+    if (!actions || !find) continue;
+    if (phone) find.before(actions);
+    else if (actions.nextElementSibling === find) dock.append(actions);
+  }
   for (const id of PHONE_SHEET_DIALOGS) {
     const overlay = $(id);
     overlay?.classList.toggle("sheet-overlay", phone);
