@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
+| ui-modernisation | 0 | 60 | 0 | 0 | 10 | 60 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 120 | 1 | 5 | 17 | 121 |
-| all | 0 | 295 | 7 | 8 | 66 | 302 |
+| all | 0 | 294 | 7 | 8 | 66 | 301 |
 
 ## Dispatch
 
@@ -110,7 +110,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3121** `ui-modernisation` open, S: Settings: Account, Import and export, Models and About offer Try again when they could not be read. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: every read forced to 500 at 1440: Account, Import and export, Models and About have no Try again; About says Not available right now five times; Memory, Packages, Privacy and Skills have it
 - [ ] **L-ui-modernisation-3122** `ui-modernisation` open, S: Settings page list is one Tab stop. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: 1440, keyboard: 21 Tab stops between the search box and the first control; the arrows already walk the list (settings.js settings-nav keydown)
 - [ ] **L-ui-modernisation-3123** `ui-modernisation` open, S: Toasts: an undo that a later change replaced does not come up again. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: blind test 2026-12-22: older toasts with a live Undo surface after newer ones, and stand over controls such as Check now on a phone
-- [ ] **L-ui-modernisation-3160** `ui-modernisation` open, M: A board can be opened to look at only: no accidental drag or delete, said on the top bar, with one press to edit. From board controls pass, 2026-12-22. Evidence: Board settings and the Board menu have no such state; Lock everything (Ctrl+A, Ctrl+Shift+L) is the nearest
 - [ ] **L-ui-modernisation-3161** `ui-modernisation` open, M: A link to one card or frame on a board, to paste in a note or on another board. From board controls pass, 2026-12-22. Evidence: Miro's Copy link to item; [[Board]] links open the whole board only
 - [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both.
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text

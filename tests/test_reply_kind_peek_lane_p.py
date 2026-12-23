@@ -27,7 +27,7 @@ def test_every_app_link_in_a_reply_is_wired_to_the_one_peek():
     assert "openCitationPeek.forLink(link, () => {" in KIT, "a note link keeps its own door through the same wiring"
     assert 'link.addEventListener("mouseenter"' not in KIT, "no second hover wiring in reply-kit.js"
     #: `kinds` is the attached-file peek's tile table (the owner, 2026-12-13), on the same name.
-    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK });" in PEEK
+    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK, prose: PROSE_TYPES });" in PEEK
 
 
 @pytest.mark.parametrize(("kind", "glyph", "what"), [

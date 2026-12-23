@@ -93,6 +93,36 @@ def test_a_board_open_to_look_at_runs_only_what_reads_it():
     assert not {i for i in ids if re.match(r"(delete|clear|paste|cut|group|lock|undo|redo|align|insert)", i)}
 
 
+def _item_link(script: str) -> list:
+    """`wbItemLink.copy` and `.show`, run against a board of a text box and a frame."""
+    src = _src("whiteboard-comments.js")
+    body = src[src.index("  wbItemLink.copy = ") : src.index("  //: Link…: anything the app keeps")]
+    out = subprocess.run(["node", "-e", f"""
+const log = [], say = (...a) => log.push(a.join(" ")), wbItemLink = {{}}, historyTitles = new Map(), window = {{ currentBoardId: 12 }};
+const items = {{ "object/3": {{ id: 3, kind: "text" }}, "object/4": {{ id: 4, kind: "frame" }} }}, wbFit = {{ on: true }}, wbFmtState = {{}};
+let wbSelectedItem = null; const wbFindItem = (k, id) => items[k + "/" + id], wbIsMap = () => false, reducedMotionWanted = () => true;
+const wbFrameTitle = () => "Phase two", wbPaintCommentMarks = {{ called: () => "Budget plan" }}, toast = (t) => say("toast", t);
+const copyObjectAddress = (...a) => say("copy", ...a), wbPageGo = (id) => say("page", id), clearWbSelection = () => {{}};
+const selectWbItem = (k, id) => say("pick", k, id), wbItemBBox = () => 0, wbCenterOn = () => say("centre", wbFit.on);
+{body}
+{script}
+console.log(JSON.stringify(log));"""], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+def test_a_link_to_one_item_carries_its_address_and_its_name():
+    got = _item_link("""wbItemLink.copy(); wbSelectedItem = { kind: "object", id: 4 }; wbItemLink.copy(); say(historyTitles.get("board:12/object/4"));""")
+    assert got == ["toast Select one item first.", "copy board 12 /object/4", "Phase two"]
+
+
+def test_a_link_to_one_item_opens_at_it_and_says_when_it_is_gone():
+    got = _item_link("""wbItemLink.show("object/3"); wbItemLink.show("object/4"); wbItemLink.show("object/9");
+wbFmtState.look = { looking: () => true }; wbItemLink.show("object/3");""")
+    #: The fit is off first, or the board just opened is fitted again over the view. A board open to look at picks nothing.
+    assert got == ["pick object 3", "centre false", "page 4", "toast What this links to is no longer on the board.", "centre false"]
+
+
 def test_a_copy_of_the_open_board_undoes_to_the_bin_and_redoes_out_of_it():
     got = _look("""window.currentBoardId = 4; await kit.duplicate(); undo(); redo(); console.log(JSON.stringify(log.filter((l) => /^(open|bin|restore)/.test(l))));""")
     assert got == ["open 9", "bin 9", "restore 9"]

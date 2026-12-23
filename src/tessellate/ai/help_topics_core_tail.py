@@ -648,7 +648,7 @@ TAIL_TOPICS.extend(
                 "## Change and link\n- Change the shape… (More, right-click Arrange, {keys:palette}) turns a closed shape into another kind.\n"
                 "- It keeps the text, colours, line and connectors.\n"
                 "- Link… (More or right-click) links a shape, text box or picture to one of your notes, a page or a web page.\n"
-                "- An app link from Copy app link works too. A mark at its bottom left opens it, unless the item is small; Link… changes or removes it.\n"
+                "- An app link from Copy app link works too. A mark at its bottom left opens it, unless the item is small; Link… changes or removes it.\n- Copy link to this item, in an item's own menu, is the other way round: paste it in a note or on another board and it opens this board at the item.\n"
                 "- Fit, in the Format panel's Text tab (or {keys:palette}, Shrink the text to fit), shrinks long words into a shape.\n"
                 "- It never goes past the size you gave them.\n"
                 "## Labels and loops\n- Shift+Delete clears the labels of the selected shapes and connectors; one Undo puts them back.\n"

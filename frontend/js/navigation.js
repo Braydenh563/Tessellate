@@ -1264,10 +1264,10 @@ openHistoryEntry.section = async (entry) => {
     if (entry.section?.startsWith("board:")) {
       //: Awaited for the same reason chat's `conv:` and documents' `doc:`
       //: branches are: it fetches before it finishes, and returning early
-      //: would clear `tabHistory.navigating` in the `finally` below: turning
-      //: every back/forward through a board into a fresh history entry
-      //: instead of a no-op.
+      //: would clear `tabHistory.navigating` in the `finally` below, and every
+      //: back/forward through a board would be a fresh history entry.
       await openWhiteboardBoard(Number(entry.section.slice("board:".length)));
+      if (entry.at) wbItemLink.show(entry.at); // one thing on it (router.js)
     } else {
       //: `library-view-media:files`: the view and, for the media view, its
       //: kind (library.js records both).

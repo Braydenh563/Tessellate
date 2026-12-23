@@ -311,6 +311,7 @@
     { id: "clear-votes", group: "Edit", icon: "ph:eraser", label: "Clear every vote dot on this board", menu: "Clear all vote dots", keys: "", surface: "board", run: () => wbClearVotes() },
     { id: "timer", group: "Edit", icon: "ph:timer", label: "Start a workshop timer…", menu: "Workshop timer…", keys: "", surface: "board", run: () => wbOpenTimerMenu() },
     { id: "select-more", group: "Edit", icon: "ph:selection-plus", label: "Select more: each item you press joins the selection", menu: "Select more", keys: "", surface: "both", needs: "selection", run: () => wbAddGate.pickMore() },
+    { id: "copy-item-link", group: "Edit", icon: "ph:link", label: "Copy link to this item", keys: "", surface: "both", needs: "one", run: () => wbItemLink.copy() },
     { id: "item-link", group: "Edit", icon: "ph:link-simple", label: "Link to a note or a web page…", menu: "Link…", keys: "Alt+Shift+L", surface: "board", needs: "linkable", run: () => wbEditItemLink() },
     { id: "sticky-remind", group: "Edit", icon: "ph:alarm", label: "Remind me about the selected stickies", menu: "Remind me…", keys: "", surface: "board", needs: "sticky", run: () => wbRemindStickies() },
     { id: "sticky-note", group: "Edit", icon: "ph:note", label: "Make a note from the selected stickies", menu: "Make a note", keys: "", surface: "board", needs: "sticky", run: () => wbNoteFromStickies() },
@@ -1168,7 +1169,12 @@
     return { kind: "sketch", key, payload: { data: JSON.stringify(data), x: 0, y: 0, z: 1, group_id: null }, ...extra };
   }
 
+  //: An address of this app (`#/…`) as one, so the pasted link opens here and reads as the thing's name.
+  const wbPasteAppHash = (url) => globalThis.appAddressHash?.(url) || "";
+
   function wbPasteLinkLabel(url) {
+    const hash = wbPasteAppHash(url);
+    if (hash) return appAddressLabel(hash);
     try {
       const u = new URL(url);
       return (u.host + u.pathname).replace(/\/$/, "");
@@ -1282,7 +1288,7 @@
     const lines = wbPastedLines(text);
     if (!lines.length) return { items: [], said: "" };
     const make = {
-      link: () => [wbPasteTextBoxItem(`[${wbPasteLinkLabel(lines[0]).replace(/[[\]]/g, "")}](${lines[0]})`, cx, cy, { md: true })],
+      link: () => [wbPasteTextBoxItem(`[${wbPasteLinkLabel(lines[0]).replace(/[[\]]/g, "")}](${wbPasteAppHash(lines[0]) || lines[0]})`, cx, cy, { md: true })],
       url: () => [wbPasteTextBoxItem(lines[0], cx, cy)],
       textbox: () => [wbPasteTextBoxItem(lines.join("\n"), cx, cy)],
       plain: () => [wbPasteTextBoxItem(pasteClean(text), cx, cy)],

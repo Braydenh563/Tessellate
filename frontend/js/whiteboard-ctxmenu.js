@@ -25,8 +25,8 @@
   }
 
   //: Cut, Copy and Duplicate (the Edit menu's order), from the command table so the key shown is the key that works.
-  function wbCtxEditRows(item) {
-    for (const [id, icon] of [["cut", "ph:scissors"], ["copy", "ph:copy-simple"], ["duplicate", "ph:copy"]]) {
+  function wbCtxEditRows(item, kind) {
+    for (const [id, icon] of [...(kind === "node" ? [] : [["cut", "ph:scissors"], ["copy", "ph:copy-simple"], ["duplicate", "ph:copy"]]), ["copy-item-link", "ph:link"]]) {
       const row = wbCommandMenuRow(id);
       if (row) item(`${icon} ${row[0]}`, "", row[2], row[1]);
     }
@@ -155,7 +155,7 @@
     };
     const way = wbFmtState.pdf?.opener();
     if (way) item(`ph:arrow-square-out ${way.label}`, way.about, way.run);
-    if (kind !== "node") wbCtxEditRows(item);
+    wbCtxEditRows(item, kind);
     rule();
     //: **The whole of what a topic can do, in words** (MINDMAP_PLAN §12.5, INBOX
     //: 200: "how the item radials are used is confusing and doesnt feel clean").
