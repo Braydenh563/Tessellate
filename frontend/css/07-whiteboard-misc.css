@@ -7426,13 +7426,14 @@ input[type="file"] {
   .dock .segmented-control {
     padding: max(2px, calc((var(--control-h) - var(--target-min)) / 2));
   }
-  /* The press reaches the floor where the drawing is the well's (L-ui-modernisation-3246). */
+  /* The press reaches the floor where the drawing is the well's (L-ui-modernisation-3246). `::before`: a view's name is its
+     `::after` (`data-word`), and taken out of the row it lay over the control beside it (the Timeline's Calendar). */
   .dock .seg > button,
   .seg-compact > button {
     position: relative;
   }
-  .dock .seg > button::after,
-  .seg-compact > button::after {
+  .dock .seg > button::before,
+  .seg-compact > button::before {
     content: "";
     position: absolute;
     inset-block: min(0px, calc((100% - var(--target-min)) / 2));
