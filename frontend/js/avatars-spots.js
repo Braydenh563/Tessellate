@@ -178,10 +178,13 @@
   function nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best) {
     kst.nmbCoverCache = new Map();
     const pool = near ? [...fallbacks].sort((a, b) => Math.abs(a.x - near[0]) - Math.abs(b.x - near[0])) : fallbacks;
-    const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsAt(tab, spot) <= NMB_WORDS_PX;
-    const tuck = pool.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || pool.find(fits);
+    //: A tuck over a control is never one of the choices, the last included: a card's title under its head at 1152px
+    //: was taken for having the fewest words (CI, 2026-12-23). `best` is off every control already.
+    const tucks = pool.filter((spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs));
+    const fits = (spot) => nameMarkBuddyWordsAt(tab, spot) <= NMB_WORDS_PX;
+    const tuck = tucks.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || tucks.find(fits);
     const clean = tuck || nmb.windowFit(tab, obstacles) || (nameMarkBuddyWordsAt(tab, best) <= NMB_WORDS_PX ? best : null);
-    const pick = clean || nameMarkBuddyFewest(tab, [...pool.filter((spot) => spot.legs === "peek"), best]) || best;
+    const pick = clean || nameMarkBuddyFewest(tab, [...tucks, best]) || best;
     kst.nmbCoverCache = null;
     return pick;
   }

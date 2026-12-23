@@ -33,7 +33,6 @@ mapmidpan 25s
 animcost 19s
 mapdoors 16s
 canvasconventions 66s
-libtlscroll 60s
 wbshapetext 24s
 calheadalign 16s
 maplayouts 26s
@@ -87,3 +86,5 @@ wbpresentcursor 23s
 dashstay 36s
 spacing 105s
 gaps 120s SHARD=1/8|2/8|3/8|4/8|5/8|6/8|7/8|8/8
+# Last: it puts 1,000 notes in the notebook its slice shares, and the graph's flows then found no link to press.
+libtlscroll 60s

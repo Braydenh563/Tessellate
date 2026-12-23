@@ -30,7 +30,9 @@ from tessellate.entry import manager
 #: below; the statement figure in each comment is what was measured.
 BUDGET = {
     "/entries?limit=60": (12, 2.0),  # measured 9 statements, 12 ms
-    "/entries/reference-counts?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20": (8, 1.0),  # 6, 16 ms
+    #: 9, no slack: 6 as first measured, then one read each for the private spaces, the links made by hand (audit 1222 b1)
+    #: and the goals that point here (L-general-5404). Each is one read for the page, not one per note.
+    "/entries/reference-counts?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20": (9, 1.0),
     "/insights/stats": (6, 1.0),  # 4, 7 ms
     "/insights/heatmap": (4, 1.0),  # 2, 6 ms
     "/categories": (5, 1.0),  # 3, 5 ms

@@ -171,7 +171,7 @@ def test_the_empty_outline_speaks_of_the_file_it_is_in():
 
 def test_read_has_no_formatting_strip_and_its_lists_start_where_the_editor_draws_them():
     assert _hidden_in_read("#doc-toolbar")
-    for lists in (r"#doc-preview > ul,\n#doc-preview > ol", r"#doc-preview li > :is\(ul, ol\)"):
+    for lists in (r"#doc-preview > ul,\n#doc-preview > ol", r"#doc-preview li > ul,\n#doc-preview li > ol"):
         assert re.search(lists + r" \{\s*padding-inline-start: var\(--space-8\)", LAZY), lists
 
 
