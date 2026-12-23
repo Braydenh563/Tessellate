@@ -9,10 +9,10 @@
 (() => {
   const CAPTURE_COLOURS = ["red", "orange", "amber", "green", "teal", "blue", "violet", "pink"];
 
-  //: The reminder setter's own quick-set times (`presetDate`, shell-reminders.js).
+  //: The reminder setter's own quick-set times (`presetDate`, shell-reminders.js), which names the ones with none here.
   const CAPTURE_REMINDERS = [
     ["30m", "In 30 min", "soon"], ["1h", "In 1 hour", "soon"], ["3h", "In 3 hours", "soon"],
-    ["tonight", "Tonight 7pm", "day"], ["tomorrow", "Tomorrow 9am", "day"], ["tomorrowpm", "Tomorrow 2pm", "day"],
+    ["tonight", "", "day"], ["tomorrow", "", "day"], ["tomorrowpm", "", "day"],
     ["weekend", "This weekend", "later"], ["nextweek", "Next week", "later"],
   ];
 
@@ -51,7 +51,7 @@
 
   function captureBell() {
     const items = CAPTURE_REMINDERS.map(([key, label, group]) => ({
-      label: `ph:clock ${label}`,
+      label: `ph:clock ${label || presetDate.label(key)}`,
       group,
       run: () => setCaptureReminder(presetDate(key)),
     }));

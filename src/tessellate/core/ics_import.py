@@ -21,9 +21,8 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from tessellate.ai import recognise_reminders
+from tessellate.core import ring_times
 
-#: The hour a date-only event is due at, local time.
-ALL_DAY_HOUR = 9
 #: A bigger file is not a reminders export; the cap keeps a stray upload of a
 #: whole calendar archive from being read into memory line by line.
 MAX_BYTES = 2_000_000
@@ -53,7 +52,7 @@ class IcsReminder:
     people: list[str] = field(default_factory=list)
     #: DTEND as naive UTC; `kind` is this app's own export naming the row ("event" or "reminder").
     end_at: datetime | None = None
-    #: Midnight of the first day when the file gave days, not times: an event of whole days starts there; a lone day is a reminder at `ALL_DAY_HOUR`.
+    #: Midnight of the first day when the file gave days, not times: an event of whole days starts there; a lone day is a reminder at the usual time.
     whole_from: datetime | None = None
     kind: str = ""
 
@@ -123,7 +122,7 @@ def _day(value: str, local: timezone) -> datetime:
 def _when(value: str, params: dict[str, str], local: timezone) -> datetime:
     """A DTSTART as naive UTC; ValueError for a value that is not one."""
     if _is_day(value, params):
-        return _to_utc(datetime.strptime(value.strip(), "%Y%m%d").replace(hour=ALL_DAY_HOUR), local)
+        return _to_utc(datetime.combine(datetime.strptime(value.strip(), "%Y%m%d"), ring_times.default_time()), local)  # a day names no time
     value = value.strip()
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ")

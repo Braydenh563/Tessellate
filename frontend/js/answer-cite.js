@@ -95,7 +95,7 @@
     };
     actions.append(
       smallButton("ph:check Done", "Mark this reminder done", () => followReminder.done(entry.id)),
-      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () =>
+      smallButton("ph:arrow-right Tomorrow", `Snooze to tomorrow ${presetDate.says()}`, () =>
         lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo({ id: entry.id, due_at: stands.due_at, done: false }, presetDate("tomorrow")))),
     );
     //: The card opens on a press; a press on an act is the act's own.

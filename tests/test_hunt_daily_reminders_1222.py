@@ -34,7 +34,7 @@ def test_the_focus_returns_to_the_very_field():
 
 
 def test_a_tick_that_fails_puts_the_box_back_and_says_so():
-    assert ".catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;" in SHELL
+    assert ".catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;" in EDIT
     assert "error.status === 409 || toast(error.message, true)" in EDIT
 
 

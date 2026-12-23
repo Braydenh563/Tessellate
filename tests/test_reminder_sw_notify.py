@@ -27,7 +27,7 @@ def test_the_reminder_notification_is_a_lazy_file_not_boot_code():
 def test_the_page_shows_it_through_the_worker_with_done_and_snooze():
     assert "registration.showNotification(" in LAZY
     assert '{ action: "done", title: "Done" }' in LAZY
-    assert '{ action: "snooze", title: "Snooze 10 minutes" }' in LAZY
+    assert '{ action: "snooze", title: `Snooze ${presetDate.snooze()} minutes` }' in LAZY
     # The desktop launcher posts its own; the page does not post a second.
     assert "health.os_notify" in LAZY
     # An early alert is not due yet, so it carries no Done.

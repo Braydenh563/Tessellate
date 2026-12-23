@@ -79,7 +79,7 @@ FIND_WORDS = 8
 
 def _day(moment: datetime) -> str:
     """A day as "17 October", with no platform-only strftime flag."""
-    return f"{moment.day} {moment:%B}"
+    return realise.day_and_month(moment)
 
 
 #: An open checkbox line: "- [ ] call the dentist". Spaces and tabs only, never

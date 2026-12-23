@@ -29,7 +29,8 @@
     const settle = async (key) => {
       for (const r of saved.reminders || []) await apiJson(`/reminders/${r.id}`, { method: "PUT", body: JSON.stringify({ ...r[key], restore: true }) });
       await loadTasks();
-      if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path === "/tick" ? ".task-check input" : ".task-title"}`));
+      renderRemindersWidget.redraw?.();
+      if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path.startsWith("/tick") ? ".task-check input" : ".task-title"}`));
     };
     const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
     //: The Notes list holds a copy of each note written here: told now, not at its next look for changes.
@@ -52,9 +53,10 @@
 
   //: A tick, from a row or the sheet. A repeating task stays open: the server rolls its reminder on and says when.
   async function tickTask(project, task, done) {
-    const words = `${done ? "Ticked" : "Unticked"} “${task.text}”`;
-    await change(() => send(project, `/tick${zone()}`, { ...named(task), done }, words, done), "tick that");
+    await change(() => loadReminders.tickTask(project, task, done), "tick that");
   }
+  //: The Dashboard's Today ticks a task the way its own row here does (dash-today.js).
+  loadReminders.tickTask = (project, task, done) => send(project, `/tick${zone()}`, { ...named(task), done }, `${done ? "Ticked" : "Unticked"} “${task.text}”`, done);
 
   //: Every change reloads the list: the server reads the note again, so a line edited elsewhere shows here too.
   async function change(run, failed) {
@@ -439,8 +441,8 @@
     const alone = !day && !!slots?.time;
     if (alone) day = new Date().toLocaleDateString("sv");
     if (!day) return { day, due: null };
-    const when = new Date(`${day}T${slots.time || "09:00"}`);
-    //: "today" with no hour, typed after nine: an hour from now, not a time gone by (the server refused it and the task had no due time).
+    const when = new Date(`${day}T${slots.time || presetDate.time()}`);
+    //: "today" with no hour, typed after the usual time: an hour from now, not a time gone by (the server refused it and the task had no due time).
     if (!slots.time && when < Date.now() && when.toDateString() === new Date().toDateString()) when.setTime(Math.min(Date.now() + 3600000, new Date(when).setHours(23, 59)));
     if (alone && when < Date.now()) when.setDate(when.getDate() + 1);
     return { day, due: Number.isNaN(when.getTime()) ? null : when };
@@ -647,7 +649,7 @@
 
   async function loadTasks() {
     const list = $("tasks-list");
-    if (!list) return;
+    if (!list || !tasksView.ready) return;
     const seq = ++tasksView.seq;
     let reply;
     try {

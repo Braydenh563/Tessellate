@@ -117,9 +117,10 @@
     return list;
   }
 
+  //: The month in full, as the answer above it says its days (L-general-4735).
   function formatLayoutDate(iso) {
     const day = new Date(String(iso).length === 10 ? `${iso}T00:00:00` : iso);
-    return Number.isNaN(day.getTime()) ? String(iso) : day.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    return Number.isNaN(day.getTime()) ? String(iso) : day.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   }
 
   const BODIES = { tiles: tilesBody, table: tableBody, cards: cardsBody, timeline: timelineBody, record: recordBody };

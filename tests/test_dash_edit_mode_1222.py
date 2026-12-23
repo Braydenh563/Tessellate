@@ -115,7 +115,7 @@ def test_activity_says_one_thing_once():
     ],
 )
 def test_a_reminder_near_now_is_said_by_its_day(due, said):
-    words = _function(CARDS, "dashDueWords").replace("(undefined,", '("en-US",')
+    words = _function(WIDGETS, "dashDueWords").replace("(undefined,", '("en-US",')
     stubs = 'const parseServerTime = (t) => (t ? new Date(t) : null), clockOptions = () => ({}), reminderDueText = () => "in full";'
     got = _node(f'{stubs}{words}\nconsole.log(JSON.stringify(dashDueWords("{due}", new Date("2026-06-10T12:00:00Z"))))')
     assert got.replace("\u202f", " ") == said

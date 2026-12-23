@@ -410,12 +410,12 @@
   }
 
   //: **A day with no time is saved at once** (L-general-4671): at the hour the person acts on reminders
-  //: (Settings, What it knows about you, "Reminder time"), else 9:00; a time today already gone is an hour from now.
+  //: picked in Settings, General, else the one learned (What it knows about you, "Reminder time"), else 9:00; a time today already gone is an hour from now.
   async function qaAssume(slots) {
     const day = slots?.date || slots?.first;
     if (!day || slots.due || slots.ask || slots.time) return slots;
-    const { hours } = await apiJson("/adapt/reminder-hours", { silent: true }).catch(() => ({}));
-    const due = new Date(`${day}T${String(hours?.[0] ?? 9).padStart(2, "0")}:00:00`);
+    const { hours } = prefsCache?.reminder_time ? {} : await apiJson("/adapt/reminder-hours", { silent: true }).catch(() => ({}));
+    const due = new Date(`${day}T${hours?.length ? `${String(hours[0]).padStart(2, "0")}:00` : presetDate.time()}`);
     if (due < Date.now()) due.setTime(Math.min(Date.now() + 3600000, new Date(due).setHours(23, 59)));
     return { ...slots, due, assumed: true };
   }

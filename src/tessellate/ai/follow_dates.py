@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
+from tessellate.core import ring_times
 from tessellate.core.calendar_words import MONTHS, day_said
 from tessellate.ai import clock_words, phrasing, realise, recognise
 from tessellate.ai import recognise_questions
@@ -76,10 +77,10 @@ def _anchor(history: list[dict], last, now: datetime) -> tuple[datetime, str, st
         return (at, last.title, "", True) if at else None
     answer = _PLAIN.sub(lambda m: m.group(1) or "", str((history or [{}])[-1].get("answer") or ""))
     stated = _stated_day(history, answer)
-    #: A day with its year is that day (`resolve` rolls a past one a year on: "24 November" said in December is 2027), at nine
+    #: A day with its year is that day (`resolve` rolls a past one a year on: "24 November" said in December is 2027), at the ring time
     #: like the day it would have resolved to (L-chat-327).
     if stated and stated[2]:
-        at = datetime(stated[2], stated[0], stated[1], 9, 0)
+        at = datetime.combine(datetime(stated[2], stated[0], stated[1]), ring_times.default_time())
     else:
         at = recognise.resolve(f"{stated[1]} {MONTHS[stated[0] - 1]}", now) if stated else None
     named = _FROM_NOTE.search(answer)

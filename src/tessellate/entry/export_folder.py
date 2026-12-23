@@ -899,7 +899,7 @@ def _write_first(landing: folder_files.Landing, result, existing: dict, uploads_
 
 def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tuple[int, int]:
     """What comes after the notes it points at. The documents made, and the ones already here."""
-    docmap: dict = {}
+    docmap: dict = dict(extra.get("docmap") or {})
     session, said = landing.session, landing.said
     documents = _write_documents_in(session, extra.get("documents") or [], idmap, said, docmap)
     folder_rest.write(session, extra, idmap, docmap, landing.spaces, said)

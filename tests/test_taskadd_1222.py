@@ -29,6 +29,7 @@ const Real = Date;
 const NOW = new Real("2026-03-04T12:00:00").getTime();
 globalThis.Date = class extends Real {{ constructor(...a) {{ super(...(a.length ? a : [NOW])); }} static now() {{ return NOW; }} }};
 {mark}
+const presetDate = {{ time: () => "09:00" }};
 const quickAddSlots = async () => ({json.dumps(slots)});
 {fn}
 readTask({{ value: {json.dumps(words)} }}).then((r) => console.log(JSON.stringify({{ ...r, due: r.due && [r.due.getDate(), r.due.getHours()] }})));

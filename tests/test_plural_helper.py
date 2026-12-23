@@ -22,7 +22,7 @@ NOUNS = (
 )
 COUNT = re.compile(r"\$\{[\w.\[\]()]*(?:length|count|size|total|rest|words|done|steps|days|minutes|stepCount|omitted_results|more)\} (?:more )?(?:" + NOUNS + r")\b")
 GUARD = re.compile(r"[=!]==? 1\b|>\s*1\b|nounCount|toLocaleString|^\s*(?://|\*)")
-CAP = 9
+CAP = 8
 
 
 def _unguarded() -> list[str]:

@@ -42,7 +42,8 @@ def test_what_i_spend_on_insurance_adds_the_yearly_amounts(say):
 
 def test_a_timer_is_not_read_as_a_recipe(client, session, monkeypatch):  # R9-11
     #: Its intent (a timer is never a recipe) holds; BC1 moved the answer from a reminder offer to the Clock with the length ready.
+    #: Since 2026-12-22 the timer is started there and then.
     sd.seed(session)
     text = sd.asker(client, monkeypatch, chat=True)("set a timer for 40 minutes")[0]
     assert "Bake at 230C" not in text
-    assert "clock" in text.lower() and "40 minutes" in text
+    assert "timer" in text.lower() and "40 minutes" in text

@@ -20,6 +20,7 @@ let nextId = 1;
 const fail = (status) => Object.assign(new Error(String(status)), { status });
 sandbox.activeSpaceId = () => 1;
 sandbox.loadReminders = () => {};
+sandbox.presetDate = { snooze: () => 10 };
 sandbox.offerUndo = (label, message, undo) => (sandbox.undo = undo);
 sandbox.addReminder = async (text, local, note, extra) => {
   const r = { id: nextId++, text, due_at: new Date(local).toISOString(), recurring: extra.recurring, done: false };
@@ -181,6 +182,19 @@ def test_an_alarm_set_before_the_list_is_taken_in_and_another_spaces_is_kept():
     )
     assert got["found"] == [7], "an ordinary reminder is not an alarm"
     assert got["kept"] == [[90, "2"], [7, "1"]]
+
+
+@needs_node
+def test_an_alarm_from_before_the_mark_is_marked_and_stays_at_its_time():
+    """Quiet hours let a marked alarm ring (L-general-4740); the mark moves nothing."""
+    row = '{"id": %d, "time": "06:45", "days": [], "label": "Up", "on": true, "space": "1"}'
+    got = _api(
+        "const r = (id, day) => rows.set(id, { id, text: 'Up', due_at: `2023-11-${day}T06:45:00.000Z`, recurring: 'none', done: false, kind: 'reminder' });"
+        "r(7, 15); r(8, 22); await A().read();"
+        "out({rows: [7, 8].map((id) => [rows.get(id).kind, rows.get(id).due_at])});",
+        stored={"utility-alarms": f"[{row % 7}, {row % 8}]"},
+    )
+    assert got["rows"] == [["alarm", "2023-11-15T06:45:00.000Z"], ["alarm", "2023-11-22T06:45:00.000Z"]]
 
 
 @needs_node

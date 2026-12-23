@@ -129,17 +129,22 @@ def _goal(session, words: str):  # noqa: ANN001, ANN202
         return None, {"line": str(exc.detail)}
 
 
+def _named(goal, size: int = 50) -> str:  # noqa: ANN001
+    """"the goal “Learn piano”", "the list “Groceries”": each by its own kind (L-general-4735)."""
+    return f"the {goal.kind} “{goal.title[:size]}”"
+
+
 def _step_of(session, goal, words: str):  # noqa: ANN001, ANN202
     from tessellate.repo import goals
 
-    want = words.lower().strip()
+    want, part = words.lower().strip(), "item" if goal.kind == "list" else "step"
     items = goals.items_of(session, goal.id)
     hits = [i for i in items if want == i.text.lower()] or [i for i in items if want in i.text.lower()]
     if len(hits) == 1:
         return hits[0], None
     if not hits:
-        return None, {"line": f"The goal “{goal.title[:50]}” has no step like “{words[:50]}”."}
-    return None, {"line": f"{len(hits)} steps of “{goal.title[:50]}” match “{words[:50]}”: " + "; ".join(i.text[:40] for i in hits[:5]) + ". Say more of the words."}
+        return None, {"line": f"T{_named(goal)[1:]} has no {part} like “{words[:50]}”."}
+    return None, {"line": f"{len(hits)} {part}s of “{goal.title[:50]}” match “{words[:50]}”: " + "; ".join(i.text[:40] for i in hits[:5]) + ". Say more of the words."}
 
 
 def _card(c: dict, label: str, arguments: dict) -> dict:
@@ -154,10 +159,9 @@ def _plan_make(parsed: dict, c: dict) -> dict:
 
 
 def _plan_finish(goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
-    title = goal.title[:50]
     if parsed["done"] == bool(goal.done_at):
-        return {"line": f"The goal “{title}” is {'finished' if goal.done_at else 'open'} already."}
-    return _card(c, f"{'Finish' if parsed['done'] else 'Reopen'} the {goal.kind} “{title}”", {"action": "finish" if parsed["done"] else "reopen", "goal": str(goal.id)})
+        return {"line": f"T{_named(goal)[1:]} is {'finished' if goal.done_at else 'open'} already."}
+    return _card(c, f"{'Finish' if parsed['done'] else 'Reopen'} {_named(goal)}", {"action": "finish" if parsed["done"] else "reopen", "goal": str(goal.id)})
 
 
 def _plan_tick(session, goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
@@ -167,7 +171,7 @@ def _plan_tick(session, goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     title = goal.title[:50]
     if parsed["done"] == bool(item.done_at):
         return {"line": f"“{item.text[:50]}” is {'ticked' if item.done_at else 'not ticked'} already on “{title}”."}
-    return _card(c, f"{'Tick off' if parsed['done'] else 'Untick'} “{item.text[:50]}” on the {goal.kind} “{title}”", {"action": "tick" if parsed["done"] else "untick", "goal": str(goal.id), "item": item.text})
+    return _card(c, f"{'Tick off' if parsed['done'] else 'Untick'} “{item.text[:50]}” on {_named(goal)}", {"action": "tick" if parsed["done"] else "untick", "goal": str(goal.id), "item": item.text})
 
 
 def _link_target(session, parsed: dict):  # noqa: ANN001
@@ -195,7 +199,7 @@ def _plan_link(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if refusal:
         return refusal
     held = any(n["id"] == note["id"] and n["item_id"] == (item.id if item else None) for n in goal_notes.notes_of(session, goal.id))
-    where = f"“{item.text[:50]}” on the {goal.kind} “{goal.title[:50]}”" if item else f"the {goal.kind} “{goal.title[:50]}”"
+    where = f"“{item.text[:50]}” on {_named(goal)}" if item else _named(goal)
     if held == parsed["on"]:
         return {"line": f"The note “{note['title'][:50]}” is {'already linked to' if held else 'not linked to'} {where}."}
     label = f"{'Link' if parsed['on'] else 'Unlink'} the note “{note['title'][:50]}” {'to' if parsed['on'] else 'from'} {where}"
@@ -208,7 +212,7 @@ def _plan_set(goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
         return {"line": f"“{title}” is a goal, and only a list repeats. A goal can have a term instead."}
     if getattr(goal, field) == value:
         return {"line": f"“{title}” is {'set to ' + value if value else 'not set'} already."}
-    label = (f"Make the list “{title}” repeat {value}" if value else f"Stop the list “{title}” repeating") if field == "repeat" else f"Set the term of the goal “{title}” to {value or 'none'}"
+    label = (f"Make the list “{title}” repeat {value}" if value else f"Stop the list “{title}” repeating") if field == "repeat" else f"Set the term of {_named(goal)} to {value or 'none'}"
     return _card(c, label, {"action": f"set_{field}", "goal": str(goal.id), "value": value})
 
 
@@ -228,13 +232,13 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if intent == "goal_set":
         return _plan_set(goal, parsed, c)
     if intent == "goal_step":
-        return _card(c, f"Add “{parsed['step'][:50]}” to the {goal.kind} “{title}”", {"action": "add", "goal": str(goal.id), "item": parsed["step"]})
+        return _card(c, f"Add “{parsed['step'][:50]}” to {_named(goal)}", {"action": "add", "goal": str(goal.id), "item": parsed["step"]})
     if intent == "goal_finish":
         return _plan_finish(goal, parsed, c)
     if intent == "goal_delete":
         if parsed.get("kind") == "list" and goal.kind != "list":
             return {"line": f"“{title}” is a goal, not a list."}
-        return _card(c, f"Delete the {goal.kind} “{title}”", {"action": "delete", "goal": str(goal.id)})
+        return _card(c, f"Delete {_named(goal)}", {"action": "delete", "goal": str(goal.id)})
     return _plan_tick(session, goal, parsed, c)
 
 
@@ -263,7 +267,7 @@ def step_anywhere(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN00
     if len(hits) != 1:
         return None
     goal, item = hits[0]
-    return _card(c, f"{'Untick' if reopen else 'Tick off'} “{item.text[:50]}” on the {goal.kind} “{goal.title[:50]}”", {"action": "untick" if reopen else "tick", "goal": str(goal.id), "item": item.text})
+    return _card(c, f"{'Untick' if reopen else 'Tick off'} “{item.text[:50]}” on {_named(goal)}", {"action": "untick" if reopen else "tick", "goal": str(goal.id), "item": item.text})
 
 
 _KIND_TAIL = lazy_compile(r"^(?:my\s+|the\s+|our\s+)?(?P<name>.+?)\s+(?P<kind>list|checklist|goal)$", re.I)
@@ -300,4 +304,4 @@ def reminder_step(session, text: str, due_iso: str, label: str, steps: list[dict
     if found is None:
         return label, steps
     goal, item = found
-    return f"{label} (a step of the goal “{goal.title[:40]}”)", [{"name": "edit_goals", "arguments": {"action": "remind", "goal": str(goal.id), "item": item.text, "due_at": due_iso}}]
+    return f"{label} ({'an item' if goal.kind == 'list' else 'a step'} of {_named(goal, 40)})", [{"name": "edit_goals", "arguments": {"action": "remind", "goal": str(goal.id), "item": item.text, "due_at": due_iso}}]

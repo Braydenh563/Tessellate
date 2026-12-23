@@ -1079,7 +1079,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
       ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
     }
     groupsBox.appendChild(ul);
-    if (label === "Done") remindersDone.watch(ul);
+    if (label === "Done") lazyScript("/js/reminder-edit.js").then(() => remindersDone.watch(ul));
   }
 };
 
@@ -1101,47 +1101,10 @@ function reminderFocusBack(box, held) {
   (row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row)?.focus({ preventScroll: true });
 }
 
-//: The next page of done reminders when the end of the list scrolls into view
-//: (a button too, for a keyboard and for a browser with no observer).
 //: The same words as the server's `matches`: every word somewhere in the reminder.
 loadReminders.matches = function (r, q) {
   const hay = [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
-};
-
-remindersDone.watch = function (ul) {
-  const mine = remindersDone.token;
-  if (!remindersDone.cursor) return;
-  const more = document.createElement("button");
-  more.type = "button";
-  more.className = "ghost small reminders-done-more";
-  more.textContent = "Show more completed";
-  ul.after(more);
-  let busy = false;
-  const observer = "IntersectionObserver" in window
-    ? new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) next(); }, { rootMargin: "200px" })
-    : null;
-  async function next() {
-    if (busy || mine !== remindersDone.token || !remindersDone.cursor) return;
-    busy = true;
-    try {
-      const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}${remindersDone.q || ""}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
-      const rows = await response.json();
-      if (mine !== remindersDone.token) return;
-      remindersDone.cursor = response.headers.get("X-Next-Cursor");
-      for (const reminder of rows) ul.appendChild(reminderItem(reminder, "Done"));
-    } catch {
-      return;
-    } finally {
-      busy = false;
-    }
-    if (!remindersDone.cursor) {
-      observer?.disconnect();
-      more.remove();
-    }
-  }
-  more.addEventListener("click", next);
-  observer?.observe(more);
 };
 
 // A count of due-or-overdue reminders on the Reminders tab button, so you
@@ -1183,17 +1146,7 @@ let editingReminderId = null;
 loadReminders.act = (name, detail) => lazyScript("/js/reminder-triage.js").then(() => document.dispatchEvent(new CustomEvent(`reminders:${name}`, { detail })));
 
 //: A tick on a reminder, from its row or the home widget (L-general-4674): one act, one Undo.
-loadReminders.tick = async (reminder, checkbox) => {
-  const before = { due_at: reminder.due_at, done: reminder.done };
-  //: A repeating one rolls on to its next time instead (reminder-edit.js).
-  if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return lazyScript("/js/reminder-edit.js").then(() => loadReminders.roll(reminder, before));
-  if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
-  //: A reminder ticked off: Atlas looks proud (INBOX 742).
-  if (checkbox.checked) {
-    atlasOn("done");
-    reminder.entry_id && loadReminders.act("outcome", reminder);
-  }
-};
+loadReminders.tick = (reminder, checkbox) => lazyScript("/js/reminder-edit.js").then(() => loadReminders.ticked(reminder, checkbox));
 
 //: The reminders whose time was assumed (quickadd.js `qaAssume`), by the time they were given: a time changed since is the person's own.
 loadReminders.assumed = (reminder) => JSON.parse(prefs.get("assumedTimes") || "{}")[reminder.id] === reminder.due_at;
@@ -1250,7 +1203,7 @@ function reminderItem(reminder, label) {
   if (!reminder.done) {
     actions.append(
       smallButton("+1h", "Snooze one hour", () => snooze(inMinutes(60))),
-      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () => snooze(tomorrow))
+      smallButton("ph:arrow-right Tomorrow", `Snooze to tomorrow ${presetDate.says()}`, () => snooze(tomorrow))
     );
   }
   actions.appendChild(smallButton("ph:pencil-simple Edit", "Edit this reminder", edit));
@@ -1264,7 +1217,7 @@ function reminderItem(reminder, label) {
   if (target) menuItems.push({ label: target.label, run: target.open, group: "go" });
   if (!reminder.done) {
     menuItems.push(
-      { label: "ph:clock-countdown Snooze 10 minutes", run: () => snooze(inMinutes(10)), group: "snooze" },
+      { label: `ph:clock-countdown Snooze ${presetDate.snooze()} minutes`, run: () => snooze(inMinutes(presetDate.snooze())), group: "snooze" },
       { label: "ph:clock-clockwise Snooze 1 hour", run: () => snooze(inMinutes(60)), group: "snooze" },
       { label: "ph:arrow-right Snooze to tomorrow", run: () => snooze(tomorrow), group: "snooze" }
     );
@@ -1429,7 +1382,7 @@ function presetDate(preset) {
       break;
     case "tomorrow":
       d.setDate(d.getDate() + 1);
-      d.setHours(9, 0, 0, 0);
+      presetDate.usual(d);
       break;
     case "tomorrowpm":
       d.setDate(d.getDate() + 1);
@@ -1444,13 +1397,37 @@ function presetDate(preset) {
     }
     case "nextweek":
       d.setDate(d.getDate() + 7);
-      d.setHours(9, 0, 0, 0);
+      presetDate.usual(d);
       break;
     default:
       break;
   }
   return d;
 }
+
+//: **When reminders ring** (Settings, General; L-general-4740): the usual time ("09:00"), a day set to it,
+//: a clock as a button says it ("9am", or "09:00" on a 24 hour one), the quick snooze's minutes, and when
+//: quiet hours end (null outside them). The server's twin is core/ring_times.py.
+presetDate.time = () => prefsCache?.reminder_time || "09:00";
+presetDate.usual = (day) => (day.setHours(...presetDate.time().split(":").map(Number), 0, 0), day);
+presetDate.says = (clock = presetDate.time()) => {
+  if (!new Intl.DateTimeFormat([], { hour: "numeric", ...clockOptions() }).resolvedOptions().hour12) return clock;
+  const [h, m] = clock.split(":").map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+};
+//: The named times on a menu, null for the ones that say a length or a day.
+presetDate.label = (name) => ({ tonight: `Tonight ${presetDate.says("19:00")}`, tomorrow: `Tomorrow ${presetDate.says()}`, tomorrowpm: `Tomorrow ${presetDate.says("14:00")}` })[name];
+presetDate.snooze = () => prefsCache?.snooze_minutes || 10;
+presetDate.quietEnd = (at = new Date()) => {
+  const [from, until] = (prefsCache?.quiet_hours || "").split("-");
+  if (!until || from === until) return null;
+  const now = `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
+  if (!(from < until ? now >= from && now < until : now >= from || now < until)) return null;
+  const end = new Date(at);
+  if (now >= until) end.setDate(end.getDate() + 1);
+  end.setHours(...until.split(":").map(Number), 0, 0);
+  return end;
+};
 
 // --- the due time, split across two fields ------------------------------------
 // #reminder-due stays the single source of truth (every caller already writes
@@ -1474,7 +1451,7 @@ function syncPartsFromDue() {
 
 function syncDueFromParts() {
   const date = $("reminder-date").value;
-  const time = $("reminder-time").value || "09:00";
+  const time = $("reminder-time").value || presetDate.time();
   // A date with no time is still a usable intention; a time with no date
   // isn't, so that combination is left alone until a date is picked.
   $("reminder-due").value = date ? `${date}T${time}` : "";

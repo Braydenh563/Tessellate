@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .engine_consts import LIVELY
+from .engine_consts import FLOW_REST_MS, FLOW_REST_SLEEP_MS, FLOW_SLEEP_MS, FLOW_TICK_MS, LIVELY
 
 #: The two that rest: nothing of their own but, Calm, a small act in place every `CALM_ACT` seconds.
 SETTLED = ("calm", "still")
@@ -18,6 +18,17 @@ class CalmMixin:
     def set_lively(self, name: str) -> None:
         """The menu's Activity: Calm, Lively, Still or a kept Usual; anything else is Usual."""
         self.lively = name if name in LIVELY else "usual"
+
+    def _still_here(self, now: float) -> bool:
+        """At rest in Calm or Still with nothing going on: a plain stand, sit or sleep, no blink under way, no pointer near."""
+        return self.settled and self.state in ("stand", "sit", "sleep") and not self.flash and not self.turn_to and not self._tail_fast(now)
+
+    def _streams_ms(self, now: float) -> int:
+        """The streams' own pace: slower asleep, and slower again at rest in Calm or Still (L-general-5401)."""
+        asleep = self.state == "sleep"
+        if self._still_here(now):
+            return FLOW_REST_SLEEP_MS if asleep else FLOW_REST_MS
+        return FLOW_SLEEP_MS if asleep else FLOW_TICK_MS
 
     def _spells_follow(self) -> bool:
         """One thing follows another: it is about, may roam and move, and is not at rest."""

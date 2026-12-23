@@ -31,7 +31,7 @@ def test_a_tick_s_undo_waits_for_the_undo_kit_and_puts_the_reminder_back():
     const tasksView = { chain: Promise.resolve() };
     const loadTasks = async () => calls.push("load"); const refreshEntries = async () => {};
     const toast = () => {}; const toastAction = (m, l, fn) => { press = fn; }; const pushUndo = () => {};
-    const undoLastAction = () => {}; const undoStack = []; const listRefocus = () => {}; const $ = () => null;
+    const renderRemindersWidget = () => {}; const undoLastAction = () => {}; const undoStack = []; const listRefocus = () => {}; const $ = () => null;
     const settleUndoFromToast = async (a) => a.undo();
     const apiJson = async (path, o) => { calls.push(path + " " + (o?.body || "")); return { before: "b", content: "c", reminders: [{ id: 7, before: { done: false }, after: { done: true } }] }; };
     const pushEntriesPutUndo = async (label, changes, after) => ({ undo: () => after("before") });

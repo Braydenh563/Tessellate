@@ -28,7 +28,7 @@ from tessellate.api.settings_apply import (  # the write path lives there
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import backup_bundle, deps, desktop_entry, opening
+from tessellate.core import backup_bundle, deps, desktop_entry, opening, ring_times
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
@@ -363,6 +363,10 @@ class PreferencesBody(BaseModel):
     date_order: Literal["auto", "day", "month"] | None = None
     #: A 12 or 24 hour clock everywhere; "auto" follows the browser's region.
     time_format: Literal["auto", "12", "24"] | None = None
+    #: When reminders ring (`core/ring_times.py`).
+    reminder_time: str | None = Field(default=None, pattern=ring_times.TIME_PATTERN)
+    snooze_minutes: Literal[ring_times.SNOOZE_CHOICES] | None = None
+    quiet_hours: str | None = Field(default=None, pattern=ring_times.QUIET_PATTERN)
     #: Which half of the year "summer" and "last winter" mean: the person's
     #: pick, or "auto" to follow the locale the browser reports (`season_locale`).
     season_hemisphere: Literal["auto", "north", "south"] | None = None
@@ -873,6 +877,9 @@ def _prefs_notebook(config) -> dict:
         "before_includes_day": config.get_preference("before_includes_day", False),
         "date_order": config.get_preference("date_order", "auto"),
         "time_format": config.get_preference("time_format", "auto"),
+        "reminder_time": config.get_preference("reminder_time", ""),
+        "snooze_minutes": config.get_preference("snooze_minutes", 10),
+        "quiet_hours": config.get_preference("quiet_hours", ""),
         "season_hemisphere": config.get_preference("season_hemisphere", "auto"),
         "birthday": config.get_preference("birthday", ""),
         "season_locale": config.get_preference("season_locale", ""),

@@ -49,6 +49,7 @@ const SURFACES = {{ fill: () => {{}} }};
 const markPrefsSaved = () => {{ prefsDirty = false; }};
 {fills.group(0)}
 {match.group(0)}
+renderPrefs.ring = () => {{}};
 renderPrefs().then(() => process.stdout.write(JSON.stringify(order)));
 """
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)

@@ -104,6 +104,7 @@ KEPT_ON_RESTORE = frozenset(
         "searxng_url",
         "web_search_enabled",
         "update_check_enabled",
+        "last_version_run",  # which version this computer last opened, for What's new
         "auto_update_enabled",
         "autonomous_tasks_enabled",
         # SEC-A1: this computer's own folder, model download, update and window settings.

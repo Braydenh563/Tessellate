@@ -5,8 +5,8 @@
 const taskActs = {
   due({ change, loadTasks, part }) {
     async function remind(project, task) {
-      //: A day already in its words is offered, at nine.
-      const said = await promptDialog("When is it due?", task.due_day ? `${task.due_day}T09:00` : "", { confirmLabel: "Set", type: "datetime-local", required: true });
+      //: A day already in its words is offered, at the usual time.
+      const said = await promptDialog("When is it due?", task.due_day ? `${task.due_day}T${presetDate.time()}` : "", { confirmLabel: "Set", type: "datetime-local", required: true });
       const due = said ? new Date(said) : null;
       if (!due || Number.isNaN(due.getTime())) return;
       await setDue(project, task, due);

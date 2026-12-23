@@ -62,4 +62,4 @@ def test_ticking_a_reminder_offers_undo_in_a_toast() -> None:
     body = _read("shell-reminders.js")
     fn = body[body.index("async function reminderPutUndoably"):][:900]
     assert "offerUndo(label, message, undo, redo)" in fn
-    assert 'voiceLine("done", "Reminder done")' in body
+    assert 'voiceLine("done", "Reminder done")' in _read("reminder-edit.js")
