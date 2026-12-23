@@ -566,6 +566,8 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         "tags": None, "fold_h": None, "stack": None,
         # And with a PDF page's file (L-whiteboard-2) and a frame's property binding (L-whiteboard-12).
         "pdf": None, "pdf_name": None, "binds": None,
+        # And with the synced thing a map card waits for (L-general-5405).
+        "ref_sid": None,
     }
     #: L-general-491: an object goes out without its unset fields (each was an explicit
     #: null: 578 KB for 300 cards), so what was set comes back as written, and every

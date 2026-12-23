@@ -439,7 +439,7 @@ FRONT_TOPICS: list[dict] = [
             "- rename the goal Learn Spanish to Learn Italian, add milk to the shopping list.\n"
             "- how far am I on my goals. Changes wait for Confirm and have Undo.\n"
             "- what goals do I have shows X of Y done; what's left on a goal names open steps.\n"
-            "## Links, repeats and terms\n- Link to… in a card's menu, or a step's link button, points it at a note, a document, a board, a bookmark or anything else.\n"
+            "## Links, repeats and terms\n- Link to… in a card's menu, or a step's link button, points it at a note, a document or anything else.\n"
             "- Each link is a chip that opens it; its cross unlinks. Referenced by on the thing names the goal.\n"
             "- In Chat: link the Harbor report note to the Learn Spanish goal (or to vocab on the goal); unlink removes.\n"
             "- what notes are on the Learn Spanish goal lists them.\n"

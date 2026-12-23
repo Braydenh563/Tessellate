@@ -72,7 +72,8 @@ def test_a_saved_message_draws_its_cards_and_drops_one_that_is_gone(client, sess
 
 
 def test_a_ref_of_no_such_kind_is_refused(client):
-    assert client.post("/chat/stream", json={"question": "hi", "thing_refs": ["password:1"]}).status_code == 422
+    refused = client.post("/chat/stream", json={"question": "hi", "thing_refs": ["password:1"]})
+    assert refused.status_code == 422
 
 
 def test_two_goals_attached_are_both_said(client, session):

@@ -69,6 +69,12 @@ def _remind(session: Session, goal, item, action: str, args: dict) -> dict:  # n
     return {**made, "goal": goal.id, "label": f"ph:bell Set a reminder for “{item.text[:50]}” on “{goal.title[:50]}”: {made['due']}", "undo": _undo(action="unremind", goal=str(goal.id), item=item.text)}
 
 
+def _link_said(word: str, on: bool, changed: bool, at: str) -> str:
+    if not changed:
+        return f"The {word} was {'already' if on else 'not'} linked to {at}"
+    return f"ph:link Linked the {word} to {at}" if on else f"ph:link Unlinked the {word} from {at}"
+
+
 def _thing_link(session: Session, goal, action: str, args: dict) -> dict:  # noqa: ANN001
     """Link a note, or the thing of `kind` whose id `note_id` is, to the goal or to one step (`item`), or take it off
     (L-chat-279, L-general-5404); a private one is refused."""
@@ -85,9 +91,8 @@ def _thing_link(session: Session, goal, action: str, args: dict) -> dict:  # noq
     except NotFound as exc:
         raise ToolError(f"No such {kind} to link") from exc
     session.commit()
-    word = "mind map" if kind == "map" else kind
     at = f"“{item.text[:50]}” on “{goal.title[:50]}”" if item else f"“{goal.title[:50]}”"
-    label = f"ph:link {'Linked' if on else 'Unlinked'} the {word} {'to' if on else 'from'} {at}" if changed else f"The {word} was {'already' if on else 'not'} linked to {at}"
+    label = _link_said("mind map" if kind == "map" else kind, on, changed, at)
     undo = {"goal": str(goal.id), "note_id": ref, **({} if kind == "note" else {"kind": kind}), **({"item": item.text} if item else {})}
     return {"id": goal.id, "changed": changed, "label": label, "undo": _undo(action="unlink_note" if on else "link_note", **undo)}
 

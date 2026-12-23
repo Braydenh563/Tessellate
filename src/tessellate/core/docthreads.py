@@ -136,6 +136,14 @@ def _bare(line: str) -> str:
     return _REMARK.sub("", re.sub(_HIGHLIGHTED + r"(?=[ \t]?%%)", r"\1", line)).strip()
 
 
+def _remarked(line: str, was: str, remark: str) -> str:
+    """`line` with the remark, on its highlighted words as `was` had them when the line still holds them."""
+    words = re.search(_HIGHLIGHTED + re.escape(remark), was)
+    if words and words[1] in line and "==" not in line:
+        return line.replace(words[1], f"=={words[1]}== {remark}", 1)
+    return f"{line} {remark}"
+
+
 def _put_back(text: str, source: str, remark: str) -> str:
     """`remark` on the line of `text` it was on in `source`, by the words around it; at the end when that line is gone."""
     was, lines = source.split("\n"), text.split("\n")
@@ -143,17 +151,10 @@ def _put_back(text: str, source: str, remark: str) -> str:
     if at is None:
         return text  # its remark was gone from there too
     bare = _bare(was[at])
-    if bare:
-        found = next((i for i, line in enumerate(lines) if _bare(line) == bare), None)
-        if found is not None:
-            words = re.search(_HIGHLIGHTED + re.escape(remark), was[at])
-            marked = f"=={words[1]}== {remark}" if words else ""
-            line = lines[found]
-            lines[found] = line.replace(words[1], marked, 1) if words and words[1] in line and "==" not in line else f"{line} {remark}"
-            return "\n".join(lines)
-    else:
-        above = next((_bare(line) for line in reversed(was[:at]) if _bare(line)), "")
-        found = next((i for i, line in enumerate(lines) if above and _bare(line) == above), None)
-        if found is not None:
-            return "\n".join([*lines[:found + 1], remark, *lines[found + 1:]])
+    #: A remark on a line of its own goes under the words that were above it.
+    anchor = bare or next((_bare(line) for line in reversed(was[:at]) if _bare(line)), "")
+    found = next((i for i, line in enumerate(lines) if anchor and _bare(line) == anchor), None)
+    if found is not None:
+        lines[found:found + 1] = [_remarked(lines[found], was[at], remark)] if bare else [lines[found], remark]
+        return "\n".join(lines)
     return f"{text.rstrip()}\n\n{remark}\n" if text.strip() else remark

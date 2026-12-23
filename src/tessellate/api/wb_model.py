@@ -1115,7 +1115,7 @@ def _require_object_data(body: WhiteboardObjectBase) -> None:
         if body.data.col_widths is not None and len(body.data.col_widths) != len(body.data.cells[0]):
             raise HTTPException(status_code=422, detail="A table needs one width for each of its columns.")
         _require_table_merges(body.data)
-    elif body.kind in MAP_REFERENCE_KINDS and body.data.ref_id is None and body.data.ref_sid is None:
+    elif body.kind in MAP_REFERENCE_KINDS and {body.data.ref_id, body.data.ref_sid} == {None}:
         # A reference node with nothing to reference is the map equivalent of
         # a card pointing at note 9999 (this module's own opening comment): it
         # stores fine, draws as an empty box, and there is no way to tell from

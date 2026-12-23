@@ -94,7 +94,7 @@
         goal.done_at
           ? { label: "ph:arrow-counter-clockwise Reopen", run: () => setDone(goal, false) }
           : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => setDone(goal, true) },
-        { label: "ph:link Link to…", title: "A note, a document, a board, a bookmark or anything else you keep", run: () => linkThing(goal) },
+        { label: "ph:link Link to…", title: "A note, a document or anything you keep", run: () => linkThing(goal) },
         { label: "ph:arrow-u-up-left Referenced by", title: `What points at this ${goal.kind}`, run: () => referencedBy("goal", goal.id, goal.title) },
         { label: "ph:copy Use again", title: "A new copy with every step unticked", run: () => useAgain(goal) },
         { label: `ph:trash Delete ${goal.kind}`, danger: true, run: () => removeGoal(goal) },

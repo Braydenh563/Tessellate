@@ -702,13 +702,13 @@ def _add_kept_nodes(session: Session, entries: list, nodes: list[dict], edges: l
     drawn = {("note", entry.id) for entry in entries if not entry.is_private}
     drawn |= {("document", int(n["id"].split(":")[1])) for n in nodes if n.get("type") == "document"}
     things, ties = graph_kept.joined(session, kinds, drawn, GRAPH_DOCUMENT_CAP)
-    for thing in things:
-        nodes.append(
-            {
-                "id": f"{thing['kind']}:{thing['id']}", "type": thing["kind"], "preview": thing["title"],
-                "category": thing["kind"].capitalize(), "created_at": thing["created_at"].isoformat(),
-            }
-        )
+    nodes.extend(
+        {
+            "id": f"{thing['kind']}:{thing['id']}", "type": thing["kind"], "preview": thing["title"],
+            "category": thing["kind"].capitalize(), "created_at": thing["created_at"].isoformat(),
+        }
+        for thing in things
+    )
     key = lambda end: end[1] if end[0] == "note" else f"{end[0]}:{end[1]}"  # noqa: E731
     edges.extend({"source": key(one), "target": key(other), "kind": "kept"} for one, other in ties)
 
@@ -779,7 +779,7 @@ def graph(
     include_tags: bool = False,
     include_unresolved: bool = False,
     include_attachments: bool = False,
-    kept: str = Query(default="", max_length=80),
+    kept: str = "",
     slim: bool = False,
     session: Session = Depends(get_session),
 ) -> Response:

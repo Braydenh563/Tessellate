@@ -25,7 +25,6 @@ from tessellate import data
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import localised_days
 
-
 #: The connecting words, one table (decision 72: a voice swaps this, never
 #: the facts). `{}` slots are filled in order.
 _BASE = {

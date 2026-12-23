@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Iterator
+from itertools import chain
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,7 +29,7 @@ End = tuple[str, int]
 
 def _end(kind: str, row_id: int) -> End:
     """A board and a map are entries, drawn under their note's number."""
-    return ("note" if kind in goal_links.ENTRIES else kind, row_id)
+    return ("note" if kind in goal_links.ENTRY_KINDS else kind, row_id)
 
 
 def _stored(session: Session) -> Iterator[tuple[End, End]]:
@@ -72,24 +73,26 @@ def _titled(session: Session) -> Iterator[tuple[End, End]]:
             yield from ((("recording", recording.id), ("document", document.id)) for document in documents)
 
 
+def _pairs(session: Session, wanted: list[str]) -> list[tuple[End, End]]:
+    found = [*_stored(session), *(pair for kind in wanted for pair in _written(session, kind))]
+    return [*found, *_titled(session)] if "recording" in wanted else found
+
+
+def _rows(session: Session, kind: str, titles: dict[int, str], kept: set[End]) -> list[dict]:
+    model = KINDS[kind]
+    ids = [row_id for name, row_id in kept if name == kind]
+    made = session.execute(select(model.id, model.created_at).where(model.id.in_(ids)).order_by(model.id))
+    return [{"kind": kind, "id": row_id, "title": titles[row_id], "created_at": at} for row_id, at in made]
+
+
 def joined(session: Session, kinds: Iterable[str], drawn: set[End], limit: int) -> tuple[list[dict], list[tuple[End, End]]]:
     """(the things of these kinds with a tie to something drawn or to each other, `{kind, id, title, created_at}`; the
     ties, each once). `drawn` is what the map has already: `("note", 4)`, `("document", 2)`. The newest `limit` of a kind."""
     wanted = [kind for kind in KINDS if kind in set(kinds)]
-    pairs = list(_stored(session)) if wanted else []
-    for kind in wanted:
-        pairs += _written(session, kind)
-    if "recording" in wanted:
-        pairs += _titled(session)
-    ends = {end for pair in pairs for end in pair}
+    pairs = _pairs(session, wanted)
+    ends = set(chain.from_iterable(pairs))
     names = {kind: goal_links.named(session, kind, [row_id for name, row_id in ends if name == kind]) for kind in wanted}
     there = drawn | {(kind, row_id) for kind, titles in names.items() for row_id in sorted(titles, reverse=True)[:limit]}
-    ties = {tuple(sorted(pair)): pair for pair in pairs if pair[0] != pair[1] and pair[0] in there and pair[1] in there}
-    kept = {end for pair in ties.values() for end in pair} - drawn
-    things = []
-    for kind in wanted:
-        model = KINDS[kind]
-        ids = [row_id for name, row_id in kept if name == kind]
-        for row_id, made in session.execute(select(model.id, model.created_at).where(model.id.in_(ids)).order_by(model.id)):
-            things.append({"kind": kind, "id": row_id, "title": names[kind][row_id], "created_at": made})
-    return things, list(ties.values())
+    ties = {tuple(sorted(pair)): pair for pair in pairs if pair[0] != pair[1] and there.issuperset(pair)}
+    kept = set(chain.from_iterable(ties.values())) - drawn
+    return [row for kind in wanted for row in _rows(session, kind, names[kind], kept)], list(ties.values())

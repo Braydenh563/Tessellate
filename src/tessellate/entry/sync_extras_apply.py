@@ -275,6 +275,13 @@ class Apply:
         self.session.add(doc)
         return doc
 
+    def _both_remarks(self, doc: Document, item: dict, words: dict) -> tuple[dict, dict]:
+        """The words with this computer's comments kept, dated a moment on so they go back; as they came when forced."""
+        both = words if item["sid"] in self.force else self._with_comments(words, sync_extras.document_state(self.session, doc, self.names))
+        if both is words:
+            return words, item
+        return both, {**item, "updated_at": _a_moment_on(_when(item["updated_at"])).isoformat()}
+
     def document(self, item: dict) -> str:
         local = self.names.local("document", item["sid"])
         self.row = doc = self.session.get(Document, local) if local is not None else None
@@ -300,10 +307,7 @@ class Apply:
         else:
             self._settle(doc, private, at)
             self._keep_mine(doc, words, item["sid"])
-            if item["sid"] not in self.force:
-                both = self._with_comments(words, sync_extras.document_state(self.session, doc, self.names))
-                if both is not words:
-                    words, item = both, {**item, "updated_at": _a_moment_on(_when(item["updated_at"])).isoformat()}
+            words, item = self._both_remarks(doc, item, words)
         self._write_document(doc, item, words)
         if created:
             sync_state.save_arrived(self.data_dir, "document", item["sid"], doc.id, sync_extras.mark(doc))

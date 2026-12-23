@@ -467,6 +467,12 @@ def _of_what_is_held(req: _StreamRequest) -> bool:
     return bool(body.document_ids or body.file_ids or body.media_file_ids or body.board_ids or body.thing_refs) and attached_ask.points(req.question)
 
 
+def _held_events(req: _StreamRequest, follow, question: str) -> list[dict] | None:  # noqa: ANN001
+    """What the things attached, the note open beside the chat or the focus answer, then the small extras."""
+    found = chat_items.standing(req.session, req.body.thing_refs, question) or _this_note_events(req) or _focus_events(req)
+    return found or (None if _of_what_is_held(req) else _extra_events(req, follow))
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -480,10 +486,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return exact
     if not _app_answers(req, ollama_running):
         return _model_on_events(req, question)
-    if not req.skill:
-        found = chat_items.standing(req.session, req.body.thing_refs, question) or _this_note_events(req) or _focus_events(req) or (None if _of_what_is_held(req) else _extra_events(req, follow))
-        if found is not None:
-            return found
+    if not req.skill and (found := _held_events(req, follow, question)) is not None:
+        return found
     link = composer_web.url_in(question)
     if link and composer_web.reads_link(question):
         return _link_events(req, link)
