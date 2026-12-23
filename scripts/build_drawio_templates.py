@@ -26,6 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "frontend" / "js" / "whiteboard-interchange.js"
 DRAWIO = ROOT / "frontend" / "js" / "whiteboard-interchange-drawio.js"  # the planner, carved out of SOURCE (L-world-class-914)
+#: The shared helpers the reader calls, and the files every page takes them from.
+SHARED = {"hexRgb": ROOT / "frontend" / "js" / "prefs.js", "escapeForFind": ROOT / "frontend" / "js" / "wiring.js"}
 NOTE = "Template by JGraph, CC BY 4.0"
 MAX_BYTES = 200_000
 
@@ -82,6 +84,18 @@ def cells_of(model: ET.Element) -> list[dict]:
     return cells
 
 
+def shared_helpers() -> str:
+    """Each `SHARED` function as its own file writes it, its `name.x` additions with it."""
+    out = []
+    for name, path in SHARED.items():
+        text = path.read_text(encoding="utf-8")
+        start = text.index(f"function {name}(")
+        end = text.index("\n}\n", start) + 3
+        more = re.compile(rf"(?:(?://[^\n]*)?\n|{name}\.[^\n]*\n)*").match(text, end)
+        out.append(text[start : more.end()])
+    return "".join(out)
+
+
 def convert(cell_lists: list[list[dict]]) -> list[dict | None]:
     """Each cell list through the app's planner: `{plan, made}` or None, from one node run."""
     node = shutil.which("node")
@@ -91,7 +105,7 @@ def convert(cell_lists: list[list[dict]]) -> list[dict | None]:
     pure = source[: source.index("//: The rows inside an SVG")]
     #: Two wrapped scripts sharing a kit: the file's head makes the kit, closed at the cut, then the planner's
     #: file registers `wbDrawioPlan` and `wbDrawioStyle` on it.
-    pure = "globalThis.window = globalThis;\n" + pure + "\n})();\n" + DRAWIO.read_text(encoding="utf-8")
+    pure = "globalThis.window = globalThis;\n" + shared_helpers() + pure + "\n})();\n" + DRAWIO.read_text(encoding="utf-8")
     pure += "\nglobalThis.__interchange = window.WbInterchangeKit;"
     script = (pure + "\nconst { wbDrawioPlan, wbDrawioStyle } = globalThis.__interchange;\nconst all = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n"
               "console.log(JSON.stringify(all.map((cells) => { const plan = wbDrawioPlan(cells);"

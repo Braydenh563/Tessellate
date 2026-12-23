@@ -149,4 +149,10 @@
     }, true);
     return wrap;
   };
+  //: A panel opened while these files were still arriving was passed over (`panelAdopt`): the laid out ones now.
+  if (typeof document !== "undefined" && document.querySelectorAll) {
+    for (const head of document.querySelectorAll('dialog .dialog-head, [role="dialog"] .dialog-head')) {
+      if (head.getClientRects().length) panelAdopt(panelId.sweep.panelOf(head));
+    }
+  }
 })();

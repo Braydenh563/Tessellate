@@ -7,7 +7,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 FMT = frontend_text("whiteboard-format.js")
@@ -26,6 +26,7 @@ def _kit_function(name: str) -> str:
 
 def test_saved_palettes_are_cleaned_before_they_are_shown():
     script = "\n".join([
+        shared_js(),
         _kit_function("wbColourPaletteList"),
         """
 const entries = [
