@@ -217,7 +217,7 @@
       row("look", ...read, () => toggleRead(bookmark)),
       row("look", ...pin, () => togglePin(bookmark)),
       !page && row("change", "ph:pencil-simple Edit this bookmark", "Change the title, address, folder, tags or note", () => showPage(bookmark, { edit: true })),
-      page && row("change", "ph:arrows-clockwise Refresh", "Fetch the page again for its icon and text (needs the web switched on)", () => refresh(bookmark, renderBookmarks)),
+      page && row("change", "ph:arrows-clockwise Refresh", "Fetch the page again for its icon, picture and text (needs the web switched on)", () => refresh(bookmark, renderBookmarks)),
       row("change", "ph:palette Icon and colour", "Choose an icon and a highlight colour for this bookmark", () => chooseBookmarkLook(bookmark, bookmarkKind(bookmark.url))),
       row("change", "ph:folder-simple Move to folder", "Move this bookmark to a folder", () => moveToFolder(bookmark)),
       { ...filedLine.menu("bookmark", bookmark.id, renderBookmarks)[0], group: "change" },

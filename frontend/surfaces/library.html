@@ -51,7 +51,7 @@
                   aria-label="Search the library">
               </div>
               <details class="doc-dock-menu dock-menu" id="library-filter-menu">
-                <summary class="ghost small doc-dock-menu-btn" title="Filter options" aria-description="Filter options: match by meaning, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options" aria-description="Filter options: match by meaning, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
                   <label class="dock-menu-check checkbox-label"
                     title="Match notes by meaning" aria-description="Also match notes by meaning, not just the words you typed. Documents, chats and images still match on their words.">
@@ -62,6 +62,7 @@
                     <input type="checkbox" id="library-show-binned" class="accent-check">
                     <i class="ph ph-trash ph-lead" aria-hidden="true"></i> Include the bin
                   </label>
+                  <button class="doc-dock-menu-item dock-filter-clear hidden" type="button"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
                 </div>
               </details>
             </div>
@@ -79,8 +80,6 @@
               </div>
             </div>
             <div class="dock-actions">
-              <button id="library-refresh" class="ghost small icon-only" type="button"
-                title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
               <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library" data-guide="library#Chips and search">
                 <p>Everything you have made, in one list.</p>
                 <ul>
@@ -100,6 +99,9 @@
               <option value="50">50 per page</option>
               <option value="100">100 per page</option>
             </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <button id="library-refresh" class="doc-dock-menu-item" type="button" title="Reload the list"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload the list</button>
                   </div>
                   <div id="library-overview" class="library-overview" role="group" aria-label="Your notebook at a glance"></div>
                 </div>
@@ -157,7 +159,7 @@
           <!-- The next step, beside the sentence that names it (INBOX 266
   part 1): the dock's Create for this kind, relabelled to match
   it by `renderLibrary`. -->
-          <button id="library-empty-create" class="ghost small hidden" type="button"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Create</button>
+          <button id="library-empty-create" class="small hidden" type="button"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Create</button>
         </div>
         </section>
 
@@ -197,22 +199,22 @@
               <input id="library-docs-search" data-search-scope="documents" class="search-field-input" type="search" placeholder="Search documents"
                 aria-label="Search documents by title or content">
             </div>
+            <!-- A property the documents on screen declare about themselves, as "value (count)" under its key. The whole
+  button is away until some document has one (`renderLibraryDocsPropertyFilter`). -->
+            <details class="doc-dock-menu dock-menu hidden" id="library-docs-filter-menu">
+              <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+              <div class="doc-dock-menu-list dock-menu-list">
+                <div class="dock-menu-section">
+                  <label class="muted dock-menu-label" for="library-docs-property">Property</label>
+                  <select id="library-docs-property" aria-label="Filter documents by a property" title="Filter by property" aria-description="Show only documents whose front matter carries this property">
+                    <option value="">Any property</option>
+                  </select>
+                </div>
+                <button class="doc-dock-menu-item dock-filter-clear hidden" type="button"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
+              </div>
+            </details>
           </div>
           <div class="dock-group dock-arrange">
-            <!-- **Filter by a property the document declares about itself**
-  (DOCUMENTS_PLAN Phase 3 item 4's second clause). One select,
-  not two: a key picker plus a value picker would be two
-  controls saying one thing and would take this dock to the
-  seven-control ceiling. The options are built from the list
-  that is on screen (library.js, `libraryDocsPropertyOptions`),
-  grouped by key with `<optgroup>` (INBOX 273) and each option
-  reading "value (count)", so the control can only ever offer
-  a property some document actually has. -->
-            <select id="library-docs-property"
-              aria-label="Filter documents by a property"
-              title="Filter by property" aria-description="Show only documents whose front matter carries this property">
-              <option value="">Any property</option>
-            </select>
             <!-- The fourth Library sub-tab to get the sort control they were
   reported as missing. One select, never a select and a segment
   saying the same thing. -->
@@ -231,8 +233,6 @@
             </div>
           </div>
           <div class="dock-actions">
-            <button id="library-docs-refresh" class="ghost small icon-only" type="button" data-fold-narrow
-              title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
             <div class="help-body hidden" id="library-docs-help" role="dialog" aria-label="About documents" data-guide="library-controls#Sub-tabs and sorting">
               <p>Documents are for longer writing, with an editor, an outline and history.</p>
               <ul>
@@ -271,6 +271,9 @@
                     <option value="50">50 per page</option>
                     <option value="100">100 per page</option>
                   </select>
+                </div>
+                <div class="dock-menu-section">
+                  <button id="library-docs-refresh" class="doc-dock-menu-item" type="button" title="Reload the list"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload the list</button>
                 </div>
               </div>
             </details>
@@ -2361,43 +2364,44 @@
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input id="library-images-search" data-search-scope="images" type="search" class="library-search search-field-input"
-              placeholder="Search names, descriptions and text found in files"
+              placeholder="Search images and their text"
               aria-label="Search the images">
           </div>
-          <!-- **Images only: which kind of picture** (the owner, 2026-09-23:
-  filter the Images sub-tab by sketches and uploaded images,
-  keeping the sort). The Timeline's "Kinds" dock menu, the recipe
-  DESIGN.md's index names for a set of toggles that belong to one
-  question: one button that says what it is set to, a checkbox
-  row per kind that keeps the menu open. The mirror of the read
-  filter above, which is Files only, so the dock's count of
-  controls is the same on both sub-tabs. -->
-          <details class="doc-dock-menu dock-menu" id="library-media-origin-menu">
-            <summary class="ghost small doc-dock-menu-btn" id="library-media-origin-btn"
-              title="Which kinds of picture the gallery shows"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i> <span id="library-media-origin-label">Kinds: all</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
-            <div class="doc-dock-menu-list dock-menu-list" id="library-media-origins" role="group" aria-label="Kinds of picture to show"></div>
+          <!-- One Filter button for both sub-tabs, named, placed and drawn as All's: kinds of picture are Images' own,
+  read or not is Files' (`setLibraryMediaKind`); tag, category, rating and flag are both's. -->
+          <details class="doc-dock-menu dock-menu" id="library-media-filter-menu">
+            <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list dock-menu-list">
+              <div class="dock-menu-section" id="library-media-origins" role="group" aria-label="Kinds of picture to show"></div>
+              <div class="dock-menu-section hidden" id="library-media-read-section">
+                <label class="muted dock-menu-label" for="library-media-read">Read</label>
+                <select id="library-media-read" aria-label="Filter by whether it has been read">
+                  <option value="all">Read or not</option>
+                  <option value="read">Read</option>
+                  <option value="unread">Not read yet</option>
+                </select>
+              </div>
+              <div class="dock-menu-section">
+                <label class="muted dock-menu-label" for="library-media-filed">Tag or category</label>
+                <select id="library-media-filed" aria-label="Filter by tag or category">
+                  <option value="all">Any tag or category</option>
+                </select>
+              </div>
+              <div class="dock-menu-section">
+                <label class="muted dock-menu-label" for="library-media-marks">Rating and flag</label>
+                <select id="library-media-marks" aria-label="Filter by rating and flag">
+                  <option value="all">Any rating</option>
+                  <option value="flagged">Flagged</option>
+                  <option value="rated">Rated</option>
+                  <option value="top">4 stars or more</option>
+                  <option value="unrated">Not rated</option>
+                </select>
+              </div>
+              <button class="doc-dock-menu-item dock-filter-clear hidden" type="button"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
+            </div>
           </details>
         </div>
         <div class="dock-group dock-arrange">
-          <!-- Read or not is Files only (`setLibraryMediaKind` hides it on Images). Both filters stand with Sort, as
-  Documents' property filter does, so a narrow dock folds them together and keeps search and Kinds. -->
-          <select id="library-media-read" class="hidden"
-            aria-label="Filter by whether it has been read"
-            title="Filter by whether it has been read">
-            <option value="all">Read or not</option>
-            <option value="read">Read</option>
-            <option value="unread">Not read yet</option>
-          </select>
-          <select id="library-media-filed" aria-label="Filter by tag or category" title="Filter by tag or category">
-            <option value="all">Any tag or category</option>
-          </select>
-          <select id="library-media-marks" aria-label="Filter by rating and flag" title="Filter by rating and flag">
-            <option value="all">Any rating</option>
-            <option value="flagged">Flagged</option>
-            <option value="rated">Rated</option>
-            <option value="top">4 stars or more</option>
-            <option value="unrated">Not rated</option>
-          </select>
           <!-- Reported: "the library subtabs are missing sorting and filtering
   options." Measured: none of the six sub-tabs had a sort control at
   all; only the "All" view did. -->
@@ -2411,30 +2415,25 @@
             <option value="taken">Date taken</option>
             <option value="custom">Custom order</option>
           </select>
-          <!-- Asked for directly: "make it togglable to change between filetype
-  and previews". A preview tells four similarly-named PDFs apart; a
-  type icon scans a long mixed list faster. Neither is right for
-  everyone, so it is a choice rather than a default someone has to
-  live with. The same `.seg` the notes list uses for rows-vs-cards,
-  in the same zone: a segmented control means *view*, everywhere. -->
-          <div class="seg library-media-view" role="group" aria-label="How to show files">
-            <button type="button" id="library-media-view-preview" class="active icon-only"
-              title="Show a preview of each file" aria-label="Show a preview of each file"><i class="ph ph-image" aria-hidden="true"></i></button>
-            <button type="button" id="library-media-view-type" class="icon-only"
-              title="Show each file's type icon" aria-label="Show each file's type icon"><i class="ph ph-file" aria-hidden="true"></i></button>
-          </div>
         </div>
         <div class="dock-actions">
           <input id="library-images-upload-input" aria-label="Choose files to upload" title="Choose files to upload" type="file" multiple class="hidden">
-          <button id="library-images-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-          <!-- The overflow the other Library docks already have, so
-  `foldDockArrange` (phone-shell.js) has somewhere to put sort and view
-  below 1100 (pass2.md finding 14: at 390 this dock was three
-  rows, 166px, where All and Documents are two). It holds only
-  the folded zone, so it is hidden while it is empty. -->
+          <!-- What is set once or seldom pressed. Preview or type icon is the viewer's choice: a preview tells four
+  similarly named PDFs apart, a type icon scans a long mixed list faster. Files only. -->
           <details class="doc-dock-menu dock-menu dock-more" id="library-media-more-menu">
-            <summary class="ghost small icon-only doc-dock-menu-btn" title="Sort and view" aria-label="Sort and view"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
-            <div class="doc-dock-menu-list dock-menu-list"></div>
+            <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list dock-menu-list">
+              <div class="dock-menu-section library-media-view">
+                <span class="muted dock-menu-label" id="library-media-view-label">Show each file as</span>
+                <div class="seg seg-fill" role="group" aria-labelledby="library-media-view-label">
+                  <button type="button" id="library-media-view-preview" class="active" title="Show a preview of each file"><i class="ph ph-image ph-lead" aria-hidden="true"></i> Preview</button>
+                  <button type="button" id="library-media-view-type" title="Show each file's type icon"><i class="ph ph-file ph-lead" aria-hidden="true"></i> Icon</button>
+                </div>
+              </div>
+              <div class="dock-menu-section">
+                <button id="library-images-refresh" class="doc-dock-menu-item" type="button" title="Reload the list"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload the list</button>
+              </div>
+            </div>
           </details>
           <button id="library-images-upload" class="small" type="button"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
         </div>
@@ -2651,7 +2650,7 @@
   </div>
 
   <div id="library-view-recordings" class="library-view-section hidden">
-    <section class="card glass">
+    <section class="card glass beside">
       <div class="dock" data-dock-name="library-recordings" role="toolbar" aria-label="Recording controls">
         <div class="dock-identity">
           <h2>Recordings</h2>
@@ -2677,13 +2676,13 @@
         <div class="dock-actions">
           <!-- Live captions' door where a person looks for audio (V6). -->
           <button id="recordings-captions" class="small ghost" type="button" data-fold-narrow title="Live captions" aria-description="Live captions: what the microphone hears, written as it is said">
-            <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> Captions</button>
+            <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> <span class="dock-word">Captions</span></button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
           <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings" data-guide="recordings-library#Find and play">
             <p>Your meetings, lectures and voice notes, kept on this computer.</p>
             <ul>
               <li><b>Find a moment</b> Search for what was said, then press the sentence to hear it.</li>
-              <li><b>Get the words</b> Press Transcribe in a recording's ... menu.</li>
+              <li><b>Get the words</b> Press a recording, then Transcribe.</li>
               <li><b>Mark a moment</b> Press the pin button, or the M key, while it plays.</li>
               <li><b>Your own audio</b> Press Import audio in the ... menu.</li>
             </ul>
@@ -2699,7 +2698,8 @@
         </div>
       </div>
       <div id="xn-speakers"></div>
-      <ul id="recordings-list" class="recordings-list" aria-label="Recordings"></ul>
+      <!-- The list, and beside it the chosen recording's page (meetings-recordings-page.js), as on Bookmarks. -->
+      <div class="beside-list"><ul id="recordings-list" class="recordings-list" aria-label="Recordings"></ul></div>
     </section>
   </div>
 

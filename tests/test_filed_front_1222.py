@@ -140,3 +140,15 @@ def test_a_row_that_only_shows_more_rows_leaves_the_phone_drawer_open() -> None:
     """Tags and Show empty add rows to the list the drawer holds: closing it hid what the press had just shown."""
     pick = re.search(r"closeOnChoose = \(asideId, ids, pick = (.*?)\) => \{\n", _read("phone-shell.js"))
     assert pick and '[data-row="tags"]' in pick.group(1) and ".category-empty-toggle" in pick.group(1)
+
+
+def test_an_empty_filed_line_says_what_its_button_adds() -> None:
+    """The viewer's "Filed under" over a file with no tag was a lone ⋯: it names what it adds until there is something."""
+    line = _read("filed.js").split("async function filedLine")[1].split("filedFilter.has")[0]
+    empty = line.split("if (!filedWords(row) && !props.length) {")[1].split("}")[0]
+    assert 'setLabel(opener, "ph:tag Add a tag or category")' in empty and 'removeAttribute("aria-label")' in empty
+
+
+def test_a_picture_has_one_name_on_all_and_on_images() -> None:
+    card = _read("library-cards.js").split("libraryCard.called = ")[1]
+    assert 'item.kind === "image" && pictureName({ original_name: item.title })' in card

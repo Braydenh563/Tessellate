@@ -33,13 +33,13 @@ def _node(script: str):
 def test_the_search_reads_every_text_a_picture_has():
     source = frontend_text("library.js")
     start = source.index("  const matched = query\n")
-    block = source[start : source.index("    : ofKind;", start) + 13]
+    block = source[start : source.index("    : filtered;", start) + 15]
     got = _node(
         filed_words_js()
         + """
 const pictureName = (row) => row.shown || "";
 const rows = [{ original_name: "Zebra.png" }, { caption: "a zebra" }, { ocr_text: "ZEBRA" }, { vision_ocr_text: "Zebra crossing" }, { caption: "a horse" }, { shown: "Zebra plan" }];
-const find = (query, ofKind) => {"""
+const find = (query, filtered) => {"""
         + block
         + """ return matched.map((row) => rows.indexOf(row)); };
 console.log(JSON.stringify([find("zebra", rows), find("", rows).length]));

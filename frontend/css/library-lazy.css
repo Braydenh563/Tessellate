@@ -583,9 +583,8 @@ body.scroll-top-visible .library-view-section {
   }
 
   /* These two draw theirs as the list's one row. */
-  & > .recordings-list,
-  & > .beside-list:has(> .contacts-list),
-  & > .beside-list > .contacts-list {
+  & > .beside-list:has(> :is(.contacts-list, .recordings-list)),
+  & > .beside-list > :is(.contacts-list, .recordings-list) {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -876,14 +875,6 @@ body.scroll-top-visible #library-view-skills {
   line-clamp: 4;
 }
 
-/* 16. The Files and Images dock at a phone's width (finding 14): three rows,
-       166px, where every other Library dock is two. It has an overflow menu
-       now, for `foldDockArrange` to move sort and view into, and that menu
-       holds nothing else, so it is not drawn while it is empty. */
-#library-media-more-menu:not(:has(.dock-menu-list > *)) {
-  display: none;
-}
-
 @media (max-width: 599.98px) {
 #library-boards-filter {
     gap: var(--space-1);
@@ -967,6 +958,12 @@ body.scroll-top-visible #library-view-skills {
   /* Pinned to the bottom of the card, so the metadata line agrees across a row
      whose previews are different lengths. */
   margin-top: auto;
+}
+
+/* A time is never broken over two lines: what is beside it gives way. */
+.library-card-meta > .library-card-when {
+  flex: none;
+  white-space: nowrap;
 }
 
 .library-card-meta:where(:not(:is(.persona-row, .skill-row))) {
@@ -7846,23 +7843,6 @@ Every other embed in this editor draws an *object* through the renderer
   color: var(--muted);
 }
 
-@media (min-width: 600px) {
-.library-grid .library-card.library-activity > .library-card-meta {
-    order: -1;
-    flex: 0 0 7rem;
-    margin-left: 0;
-    justify-content: flex-start;
-  }
-
-/* No room kept for a tick: a record of the past has none to offer. */
-  .library-grid .library-card.library-activity > .library-card-top {
-    flex: 0 0 16rem;
-    min-width: 0;
-    padding-right: 0;
-  }
-
-}
-
 /* The wrapper says which engine is in charge, so the fallback textarea can be
    taken out of the layout without being taken out of the DOM: it is still the
    surface the adapter falls back to if the bundle never loads, and a
@@ -10480,98 +10460,6 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-map-markers-hint {
   margin: 0;
   font-size: var(--text-sm);
-}
-
-/* --- the Library's Activity rows (library.js, `library-${item.kind}`) ------
-   Here rather than at boot: only the Library draws them, and that bundle
-   (`libraryList` as well as `library`) brings this file. */
-
-/* --- activity, as a timeline rather than as cards -----------------------------
-   Reported: *"the activity should be visualised better and it cuts off half of
-   the majority of the logs."* Both halves had the same cause, a log line was
-   being rendered as a **card**, so it got a card's width (a quarter of the
-   grid) and a card's three-line clamp, and a log line's detail is the whole of
-   what it says.
-
-   A log is a sequence, not a collection. So an activity row spans the grid,
-   keeps its detail on one unclamped line, and reads left to right as
-   *when · what · about what*, the shape every log you have ever read uses,
-   and the reason you can scan one at all. It is flat and not pressable,
-   because a record of something that already happened is not a thing you open. */
-.library-activity {
-  grid-column: 1 / -1;
-  column-span: all;
-  flex-direction: row;
-  align-items: baseline;
-  gap: var(--space-5);
-  padding: var(--space-2) var(--space-5);
-  background: none;
-  box-shadow: inset 4px 0 0 var(--border);
-  cursor: default;
-  font-size: var(--text-md);
-}
-
-.library-activity:hover,
-.library-activity:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--chip-bg);
-  border-color: var(--glass-border);
-}
-
-/* Time first and in a fixed column, so the eye reads down a straight edge
-   instead of hunting for it at the end of a sentence of variable length. */
-.library-activity .library-card-meta {
-  order: -1;
-  flex: 0 0 7rem;
-  justify-content: flex-start;
-  margin-top: 0;
-  padding-top: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The "a note" / "your settings" half is already in the title, so the meta
-   line would say it twice. */
-.library-activity .library-card-meta span:first-child {
-  display: none;
-}
-
-.library-activity .library-card-top {
-  flex: 0 0 auto;
-  padding-right: 0;
-}
-
-.library-activity .library-card-title {
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* The detail is the record. It takes the rest of the row and is never clamped;
-   a long one wraps rather than disappearing. */
-.library-activity .library-card-preview {
-  flex: 1 1 auto;
-  display: block;
-  -webkit-line-clamp: none;
-  line-clamp: none;
-  overflow: visible;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 599.98px) {
-
-  /* Stacked on a phone: three columns in 390px would leave the detail four
-     characters wide, which is the clipping this rule set out to fix. */
-  .library-activity {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-1);
-  }
-
-  .library-activity .library-card-meta {
-    flex: 0 0 auto;
-  }
-
-  .library-activity .library-card-title {
-    white-space: normal;
-  }
 }
 
 /* --- the documents editor ------------------------------------------------ */
@@ -17694,6 +17582,17 @@ input[type="color"].wb-mixed {
   opacity: 1;
 }
 
+/* The Activity log: rows under the day they happened. */
+.library-log-day {
+  margin: var(--space-5) var(--space-3) var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.library-log-day:first-child {
+  margin-top: var(--space-2);
+}
+
 /* A log line is the whole record: it wraps in its column instead of ending in dots. */
 .library-list .library-activity .library-card-preview {
   white-space: normal;
@@ -17797,23 +17696,20 @@ input[type="color"].wb-mixed {
   font-size: var(--text-sm);
 }
 
-/* The page (INBOX 1325, L-documents-54): the document's opening lines on a sheet the height of a board's map, or its first
-   picture (L-documents-80). Built from the summary the list already has; decoration, so the row's words say it too. */
+/* The page (INBOX 1325, L-documents-54): the document's opening lines at reading size, on the card itself and in no box of
+   their own, or its first picture (L-documents-80). Built from the summary the list already has; decoration, so the row's words say it too. */
 .doc-list-page {
   grid-column: 1 / -1;
   position: relative;
-  block-size: 9rem;
+  block-size: 8rem;
   overflow: hidden;
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--page);
   pointer-events: none;
 }
 
 .doc-list-page-leaf {
   display: block;
   block-size: 100%;
-  padding: var(--space-5) var(--space-6);
 }
 
 .doc-list-page-lines {
@@ -17906,6 +17802,16 @@ input[type="color"].wb-mixed {
     grid-column: 4;
     grid-row: 1 / 4;
     align-self: center;
+  }
+}
+
+/* A record has no tick, so its words start at the edge. */
+@media (max-width: 819.98px) {
+  .library-list .library-activity {
+    grid-template-columns: 0 auto minmax(0, 1fr) auto;
+  }
+  .library-log-day {
+    margin-inline: var(--space-3);
   }
 }
 
@@ -18388,14 +18294,19 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin-inline-end: var(--space-2);
 }
 
-/* The kinds shown can run to five names: cut on a phone, where the whole line sent the menu to a row of its own. */
-@media (max-width: 599.98px) {
-  #library-media-origin-label {
-    max-inline-size: 6rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+/* The kinds are rows of the menu itself, so a section's own inset is not added to theirs. */
+#library-media-origins {
+  padding-inline: 0;
+}
+#library-media-origins.hidden + .dock-menu-section {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+/* How many filters are on, in the Filter button's own ink. */
+.dock-filter-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 /* An empty list takes no room, so the empty state sits where every other tab's does. */
@@ -18741,4 +18652,17 @@ button.library-image-text:is(:hover, :focus-visible) {
   grid-column: 1 / -1;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
+}
+
+/* "Read this" on a file nobody has read is an offer, not a fact about it: fourteen of them down the list were the loudest
+   thing on the page. It arrives with the pointer or the keyboard, as the row's menu does; a finger always has it. */
+@media (hover: hover) {
+  .library-read-open.is-offer {
+    opacity: 0;
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
+
+  :is(.library-image-tile, .is-shown):is(:hover, :focus-within) > .library-read-open.is-offer {
+    opacity: 1;
+  }
 }

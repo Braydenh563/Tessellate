@@ -1371,10 +1371,8 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     #: Tags, comma-joined (`repo/bookmarks.py` `clean_tags` writes it and `tag_list` reads it): a link in many
     #: places at once, which a single group cannot be. Scalar default so the additive auto-migrator backfills "".
     tags: Mapped[str] = mapped_column(SealedTitle(400), default="")
-    #: A link you have been through. Set when it is opened from the list or
-    #: ticked by hand; an "Unread" filter is the reading list a saved link is
-    #: usually for. Scalar default so the additive auto-migrator backfills
-    #: existing rows to unread.
+    #: A link you have been through: set when it is opened from the list or ticked by hand; an "Unread" filter is
+    #: the reading list a saved link is usually for. Scalar default, so existing rows backfill to unread.
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
     #: The look of the card (INBOX 827 L5). `icon` is "" (the site's own, else its kind's glyph), a Phosphor
     #: name as "ph:star" or an emoji; `color` is "" or a palette key (`repo/bookmarks.COLORS`). Scalar defaults,
@@ -1382,14 +1380,16 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     icon: Mapped[str] = mapped_column(String(80), default="")
     color: Mapped[str] = mapped_column(String(20), default="")
     #: What the last fetch found (L3, and the stale-icon bug): the site's own icon as a `data:` address (nothing
-    #: is requested from the site to draw it), a two-line excerpt and the page's text. Written only by
+    #: is requested from the site to draw it), the `og:image` it offers, made small, an excerpt and its text. Written only by
     #: `POST /bookmarks/{id}/refresh`, which needs the web switch; "" until then.
     #: Loaded on first read (PR 226 review): an icon is up to 60 KB and the text 20 KB, so a list of links loads
     #: neither; the list reads the two flags below, worked out in SQL, and the icon has its own route.
     favicon: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="favicon")
     excerpt: Mapped[str] = mapped_column(SealedTitle(400), default="")
     page_text: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="page_text")
+    picture: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="picture")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
+    has_picture: Mapped[bool] = column_property(func.length(func.coalesce(picture, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
     #: When it was last opened from the app; none until then. Not an edit, so a sync never carries it.
     opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
@@ -1847,7 +1847,7 @@ _SEALED_COLUMNS.update(
         Conversation: ("title", "messages", "folder"),
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),
-        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text"),
+        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
         PageRead: ("text", "caption", "regions"),
         BinnedReading: ("text", "caption", "regions", "label"),
         Recording: ("title", "segments", "markers", *FILED),

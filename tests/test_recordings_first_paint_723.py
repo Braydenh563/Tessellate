@@ -23,4 +23,4 @@ def test_the_render_clears_the_skeleton_on_both_outcomes():
     render = js.split("async function renderRecordings()", 1)[1].split("//: **A redrawn list keeps its place**", 1)[0]
     assert len(re.findall(r"clearSkeletons\(list\)", render)) == 2
     assert render.index("clearSkeletons(list)") < render.index("list.replaceChildren(failed)")
-    assert render.rindex("clearSkeletons(list)") < render.index("list.replaceChildren(...rows.map(recordingRow))")
+    assert render.rindex("clearSkeletons(list)") < render.index("list.replaceChildren(...rows.map((rec) => recordingRowAgain(rec, before)))")

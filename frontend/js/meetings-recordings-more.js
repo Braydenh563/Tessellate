@@ -5,24 +5,15 @@
   const kit = window.MeetingsKit;
   const { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, openRecordings, recordingFacts, recordingReady, renderRecordings } = kit;
 
-  //: **The transcript under its recording** (28.5 row 7): each line a button
+  //: **The transcript on its recording's page** (28.5 row 7): each line a button
   //: that plays from its moment, the line being spoken marked, as Otter's
-  //: are. Read when first opened: an hour is about 700 lines, and the shelf
+  //: are. Read when the page is first opened: an hour is about 700 lines, and the shelf
   //: lists every recording.
   function recordingTranscript(rec, audio) {
     const list = document.createElement("ol");
-    list.className = "recording-transcript hidden";
-    const flip = async (open) => {
-      toggle.setAttribute("aria-expanded", String(open));
-      list.classList.toggle("hidden", !open);
-      if (open && !list.childElementCount) await recordingTranscriptFill(rec, audio, list);
-    };
-    const toggle = smallButton("ph:caret-down Transcript", "Show the transcript; a line plays from its moment", () => flip(toggle.getAttribute("aria-expanded") !== "true"));
-    //: A mark opens it on its line (`recordingShowLine`).
-    toggle.recordingOpen = () => flip(true);
-    toggle.classList.add("recording-fold", "recording-transcript-toggle");
-    toggle.setAttribute("aria-expanded", "false");
-    return [toggle, list];
+    list.className = "recording-transcript";
+    list.recordingRead = recordingTranscriptFill(rec, audio, list); // a mark waits for it (`recordingShowLine`)
+    return list;
   }
 
   async function recordingTranscriptFill(rec, audio, list) {
@@ -138,6 +129,12 @@
   //: is .m4a); webm, ogg and wav are their own.
   const RECORDING_EXTENSIONS = { mp4: "m4a" };
 
+  async function askTranscribe(rec) {
+    if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
+    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
+    transcribeRecording(rec);
+  }
+
   function recordingMenu(rec) {
     const items = [
       makeMenuItem("ph:pencil-simple Rename", "Give this recording a name", () => renameRecording(rec)),
@@ -151,11 +148,7 @@
     //: first had no Transcribe even with the add-on installed, and one without
     //: the add-on had no row to say why. Pressed, it asks once and either runs
     //: or says what is missing.
-    items.push(makeMenuItem("ph:text-aa Transcribe", "Transcribe it on this computer", async () => {
-      if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
-      if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
-      transcribeRecording(rec);
-    }));
+    items.push(makeMenuItem("ph:text-aa Transcribe", "Transcribe it on this computer", () => askTranscribe(rec)));
     if (rec.transcribed) {
       const name = (rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_");
       //: By voice, from the audio: behind the optional Speakers bundle, which the action points to when it is missing.
@@ -220,7 +213,7 @@
     try {
       const body = await apiJson(`/recordings/${rec.id}/speakers`, { method: "POST" });
       await renderRecordings();
-      toast(body.speakers ? "Named the speakers; open Transcript to see them." : "The local AI could not tell the speakers apart.", "info");
+      toast(body.speakers ? "Named the speakers in the transcript." : "The local AI could not tell the speakers apart.", "info");
     } catch (error) {
       toast(error.message || voiceLine("failed", "name the speakers"), true);
     }
@@ -349,24 +342,27 @@
     if (!$("library-view-recordings")?.classList.contains("hidden")) renderRecordings();
   }
 
-  //: Every card of the recording, told how its run is going: the facts line,
-  //: and a bar with Stop while it runs.
+  //: The recording's row, and its page when that is drawn, told how its run is going: the facts line, and a bar with Stop.
   function recordingCardsRun(id, run) {
     for (const li of document.querySelectorAll(`#recordings-list [data-recording-id="${Number(id)}"]`)) {
       if (!li.recording) continue;
-      li.recording.rec.transcription = run;
-      recordingFacts(li.recording.rec, li.recording.facts);
+      const { rec, facts, headFacts } = li.recording;
+      rec.transcription = run;
+      recordingFacts(rec, facts);
+      if (headFacts) recordingFacts(rec, headFacts);
       recordingRunLine(li);
     }
   }
 
   function recordingRunLine(li) {
-    const { rec } = li.recording;
+    const { rec, act, untold } = li.recording;
+    if (!act) return;
     const running = rec.transcription?.state === "running";
-    let line = li.querySelector(".recording-run");
-    if (!running) return line?.remove();
+    untold?.classList.toggle("hidden", running);
+    let { run: line } = li.recording;
+    if (!running) return (delete li.recording.run, line?.remove());
     if (!line) {
-      line = document.createElement("div");
+      line = li.recording.run = document.createElement("div");
       line.className = "recording-run";
       const bar = document.createElement("progress");
       bar.className = "recording-run-bar";
@@ -379,7 +375,7 @@
         stop.classList.add("quiet");
         line.append(stop);
       }
-      li.querySelector(".recording-more").after(line);
+      act.after(line);
     }
     const bar = line.querySelector("progress");
     if (rec.transcription.progress == null) bar.removeAttribute("value");
@@ -507,5 +503,5 @@
     }
     return new Blob([view], { type: "audio/wav" });
   }
-  Object.assign(kit, { recordingMenu, recordingRunLine, recordingTranscript, recordingWatches, recordingWav, startRecordingTranscription, stopRecordingTranscription, watchRecordingTranscription });
+  Object.assign(kit, { askTranscribe, recordingMenu, recordingRunLine, recordingTranscript, recordingWatches, recordingWav, startRecordingTranscription, stopRecordingTranscription, watchRecordingTranscription });
 })();

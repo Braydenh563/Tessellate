@@ -609,16 +609,9 @@ function renderLibraryFilters() {
     //: What the Recycle bin row in Tools and features rings (`recycle-bin`
     //: in app.js's REVEAL_TARGETS).
     button.dataset.kind = button.dataset.chip = kind.key;
-    // Reported live: "can the activity button be moved somewhere better", 
-    // it isn't a *kind of thing you made* the way the ten chips before it
-    // are (it is excluded from "Everything"'s own count above for exactly
-    // that reason), so it read as just one more chip in a row it doesn't
-    // really belong to. `library-chip-activity` pushes it to the row's own
-    // far end with a divider ahead of it, the same "different question,
-    // visually apart" treatment the reminder view-toggle already gets next
-    // to the reminder filter (05-sidebars-themes.css). Still one click away
-    // in the same toolbar, a second surface for one chip would be a second
-    // place to remember, not a better one.
+    // Activity is not a kind of thing you made ("can the activity button be moved somewhere better"): it is left
+    // out of "Everything"'s count above, so `library-chip-activity` puts it at the row's far end past a divider,
+    // still one click away in the same bar.
     if (kind.key === "activity") {
       button.classList.add("library-chip-activity");
       button.title = "What you did, not a thing made";
@@ -665,6 +658,8 @@ function renderLibraryFilters() {
     });
     box.appendChild(button);
   }
+  //: One chip is no choice: an empty notebook showed "Everything 0" alone over the empty state.
+  box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
   refocus();
 }
 

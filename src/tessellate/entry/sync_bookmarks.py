@@ -59,7 +59,7 @@ class Bookmarks(Kind):
 
     def changing(self, row: Bookmark, values: dict[str, Any]) -> dict[str, Any]:
         """What was fetched belongs to the old address, as `bookmarks.update` has it."""
-        return {"favicon": "", "page_text": ""} if values["url"] != row.url else {}
+        return {"favicon": "", "page_text": "", "picture": ""} if values["url"] != row.url else {}
 
     def remove(self, session: Session, row: Bookmark) -> None:
         bookmarks.delete(session, row.id)

@@ -1282,3 +1282,13 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 - Capture: Enter in the title goes on to the note; the voice package is offered when Dictate is pressed, there.
 - The sidebar has one hairline, between the ways of looking (All to Groups) and the notebook's own categories.
 - The note's ⋯ on a phone starts with Edit (three presses, now two); Properties is under Manage, beside History, since it is about the note and adds nothing to it.
+
+### Decided, 2026-12-23: the Library's lists share one arrangement (do not remake)
+
+- Before: each tab arranged itself. Files had 10 controls in its dock (Read or not, tag, rating, sort, two view buttons, Reload, Upload, search, help), Images 9 with "Kinds: all", All 9 with "Filter", Documents 10 with a property list. Reload stood in sight on four tabs. A filter with no match said "No images yet".
+- After, on All, Documents, Images and Files alike: name and help; search, then one **Filter** button (its count when on, Clear inside); sort and rows or cards; ⋯ for what is set once (page size, preview or icon, Reload, import); one filled button. Six to nine in sight.
+- Recordings is a list with the chosen recording beside it, as Files, Bookmarks and Contacts are: play, its words, marks and actions are the pane's; the row is a name and its facts.
+- Selection's actions stay on the bar that a tick brings; a row's own on hover, focus and in its ⋯; the pane's are its first line.
+- Activity is a log: one line each under a day's heading, repeats of one act in a row told once with a count.
+- The bin says what it holds and for how long once, under its chip; empty, it says so once, in the bin's own glyph.
+- The reader is called by the file it holds; "OCR workspace" stays the name Ctrl+K, its key and Atlas find it by.

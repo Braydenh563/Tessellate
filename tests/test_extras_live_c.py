@@ -169,12 +169,12 @@ def test_a_dense_chart_mark_is_a_44px_target_on_a_tablet(scenario) -> None:
     assert got["nearTip"] == got["labels"][3], got
 
 
-def test_the_recordings_list_lays_out_once_for_every_wave(scenario) -> None:
-    """L-world-class-946: a redraw of five recordings measures every waveform in one read pass and then
-    paints them all, so the layout is forced once, not once per row."""
+def test_the_recordings_list_draws_no_wave_and_its_page_lays_out_once(scenario) -> None:
+    """L-world-class-946: a redraw of five recordings forced the layout once per row. The rows hold no waveform now:
+    the chosen recording's page draws the one there is, measured before it is painted."""
     got = scenario("recordingsLayout")
-    assert got.get("rows", 0) >= 5 and all(got["painted"]), got
-    assert got["writes"] >= got["rows"] and got["forced"] <= 1, got
+    assert got.get("rows", 0) >= 5 and len(got["painted"]) == 1 and all(got["painted"]), got
+    assert got["writes"] >= 1 and got["forced"] <= 1, got
 
 
 def test_library_activity_is_one_column_not_css_columns(scenario) -> None:

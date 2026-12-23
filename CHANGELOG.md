@@ -93,6 +93,22 @@ below). Versioning is `0.x` while the app stabilises.
 - Find anything finds "$18,500" when you type 18500, and a reminder keeps "catchup", "washup" and "standup" as one word.
 - "In twenty five minutes" is 25 minutes, not five, and "tonight at 1" is 1am, not 1pm.
 - The week's opening line names the note each part came from.
+- An empty Library: Create and Open recorder are filled like every other tab's one button, the Recordings message is centred, and a lone "Everything 0" is gone.
+- On a phone, the search box's hint in Images and Files fits, and the Recordings menu says Captions once.
+- Library, Activity: a log by day with each thing's clock time, one line each; the same act many times is one row that says how often.
+- Library, Bin: how long things stay is said once, and an empty bin has no buttons that do nothing.
+- Library, All: a saved link shows its site, one with no title its address; a picture goes by the name it has in Images.
+- Library, Documents: a card is as tall as its words, with no sheet inside it. In Files, "Read this" shows on the row you point at.
+- The file reader is named by its file, and a text file's words take the whole width; they stood twice, side by side, under "OCR workspace".
+- A contact's page lists the notes, documents and boards that write their full name in plain words; it read only @ mentions. Ask finds them too.
+- The viewer's "Filed under" says what its button adds when nothing is filed.
+- Library, Recordings: press a recording for its page: waveform, marks and transcript, beside the list or under its name on a phone. Each one was a tall row with everything in it. (L-ui-modernisation-2950)
+- Recordings: a transcript's lines start at the left in plain weight; they were centred and bold.
+- Recordings: sorting, searching or renaming while one plays no longer leaves it playing with no way to stop it, and only one plays at a time.
+- Library: All, Documents, Images and Files have one Filter button, with its count when on and Clear inside; Files showed four separate controls for it. Reload the list, and Files' preview or icon, are in each list's ⋯.
+- Library, Images: a filter that matches nothing says so and offers Clear; it said "No images yet" and hid Upload.
+- A list's Filter button shows when it is on, in the Library and in Notes; its colour never appeared.
+- Library, Bookmarks: a bookmark's page shows the picture the website offers, kept on this computer with its icon and text. Press Refresh for one saved before. (L-library-4300)
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

@@ -7440,7 +7440,6 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "library-docs-view"): "the Library dock",
     # A dropdown until the design pass of 2026-12-22; it sits beside the sort like the two above.
     ("index.html", "bookmark-view"): "the Library dock",
-    ("index.html", "seg library-media-view"): "the Library files dock",
     ("index.html", "ocr-view"): "the OCR workspace's toolbar",
     ("index.html", "theme-seg"): "a Settings row: the label and its help, then the control",
     ("index.html", "fontsize-seg"): "a Settings row: the label and its help, then the control",
@@ -8650,13 +8649,13 @@ def test_a_show_all_button_repeated_down_a_picker_is_the_quiet_text_action() -> 
 def test_a_document_in_a_list_is_a_page_not_a_line_of_grey() -> None:
     """INBOX 1325 / L-documents-54: a Library document card draws `.doc-list-page` (DESIGN.md "A document in a
     list"): tokens only, decoration (aria-hidden), text through `textContent`, between the tick and the words. The 3:4
-    miniature is gone (2026-12-22): at 3.5rem its scaled words could not be read, so the page is a band at reading size."""
+    miniature is gone (2026-12-22): at 3.5rem its scaled words could not be read, so the page is a band at reading size.
+    Its own border and ground went on 2026-12-23: they were a box inside the card's box."""
     css = (_SHEETS / "library-lazy.css").read_text(encoding="utf-8")
     rules = {sel: body for sel, body in _rules(css) if sel.startswith(".doc-list-page")}
     page, lines = rules[".doc-list-page"], rules[".doc-list-page-lines"]
-    assert "block-size: 9rem" in page and "overflow: hidden" in page
-    for token in ("var(--page)", "var(--border)", "var(--radius-sm)"):
-        assert token in page, token
+    assert "block-size: 8rem" in page and "overflow: hidden" in page and "var(--radius-sm)" in page
+    assert "background" not in page and "border:" not in page
     assert "font-size: var(--text-base)" in lines and "line-clamp: " in lines
     assert "scale(" not in "".join(rules.values())
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", "".join(rules.values()))

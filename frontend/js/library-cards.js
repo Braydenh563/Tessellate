@@ -5,7 +5,7 @@
 //: The glyph is for any item (the type's, else the kind's); the preview says whether it took the item (L-documents-165).
 libraryCard.glyph = function (icon, item, meta) {
   const code = item.kind === "document" ? loadDocTypeTable.codeKind(item) : null;
-  setLabel(icon, code ? `ph:${code.icon}` : meta ? meta.icon : "•");
+  setLabel(icon, code ? `ph:${code.icon}` : item.icon || (meta ? meta.icon : "•"));
 };
 libraryCard.codePreview = function (preview, item) {
   if (item.kind !== "document" || !loadDocTypeTable.codeKind(item)) return false;
@@ -45,49 +45,6 @@ function libraryTitleAndPreview(title, preview, mayBeClipped = true) {
   const shownTitle = at === bare.length ? title : `${bare.slice(0, at).trim()}…`;
   return { title: shownTitle, preview: rest ? `…${rest}` : "" };
 }
-
-//: **A settings change, said in words.** The log records a preference edit
-//: as the server wrote it, `key=value` with the value in Python's own
-//: spelling (routes_settings.py `update_preferences`): `disabled_tools=[
-//: 'find_contradictions']`, `avatar_style={'variant': 14, ...}`. A reader
-//: of their own notebook's history should see "Tools switched off: find
-//: contradictions". Rows already in the log are read the same way, so
-//: this is done here rather than when the row is written. Anything that
-//: is not one `key=value` is returned as it came.
-function activityDetailText(detail) {
-  const ACTIVITY_SETTING_NAMES = {
-    notifications_muted_except_reminders: "Mute notifications except reminders",
-    disabled_tools: "Tools switched off",
-    avatar_style: "Your look",
-    user_profile: "About me",
-    display_name: "Your name",
-  };
-
-  function activitySettingValue(raw) {
-    const value = raw.trim();
-    if (value === "True") return "on";
-    if (value === "False") return "off";
-    if (value === "None" || value === "" || value === "[]" || value === "{}") return "none";
-    if (value === "…") return "changed";
-    //: A dict is a whole group of choices (a look, a layout): which of them
-    //: moved is not in the record, so it says only that it changed.
-    if (value.startsWith("{")) return "changed";
-    if (value.startsWith("[")) {
-      const items = value.slice(1, -1).split(",").map((s) => s.trim().replace(/^['"]|['"]$/g, ""));
-      return items.filter(Boolean).map((s) => s.replace(/_/g, " ")).join(", ") || "none";
-    }
-    return value.replace(/^['"]|['"]$/g, "");
-  }
-
-  const text = String(detail || "").trim();
-  const match = /^([a-z][a-z0-9_]*)=([\s\S]*)$/.exec(text);
-  if (!match) return text;
-  const [, key, raw] = match;
-  const words = key.replace(/_/g, " ");
-  const name = ACTIVITY_SETTING_NAMES[key] || words.charAt(0).toUpperCase() + words.slice(1);
-  return `${name}: ${activitySettingValue(raw)}`;
-}
-
 //: **A kind whose label does not make a sentence** (libtl-0926, measured
 //: on every chip at zero): the Archived chip said "No archived yet.". One
 //: short sentence, as the recipe asks (DESIGN.md, empty state); how a thing
@@ -147,12 +104,10 @@ function libraryCard(item) {
   }
   const title = document.createElement("strong");
   title.className = "library-card-title";
-  // A note's title is its first line, so it carries the note's own markup too.
-  // Everything else has a real title and renders as plain text through the
-  // same call, which is harmless.
-  // Strip block markdown (like headings) from the title before inline rendering,
-  // so a note starting with `# Title` doesn't show the raw `# `.
-  let cleanTitle = item.title.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+  // A note's title is its first line, markup and all, so block markdown comes off before inline
+  // rendering: `# Title` showed the raw `# `. Everything else has a real title, which it leaves alone.
+  const said = libraryCard.called(item);
+  let cleanTitle = said.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
   const { title: shownTitle, preview: shownPreview } = libraryTitleAndPreview(
     cleanTitle,
     item.preview,
@@ -181,36 +136,18 @@ function libraryCard(item) {
   top.append(icon, title);
   card.appendChild(top);
 
-  // A chat's title *is* its first question, so its preview would be the same
-  // sentence again one line down and one shade greyer, a card that looks like
-  // a bug rather than one with more metadata on it.
-  //
-  // **But "starts with the title" was the wrong test**, and it is what was
-  // behind "I can't see a lot of the response in the cards": a *note's* title
-  // is the first 60 characters of the note, so every note card matched and
-  // every note card lost its preview entirely, leaving 60 characters of a
-  // 420-character card. The question is not whether the preview begins with
-  // the title, it is whether it goes on to say anything more.
-  //: The repeat itself is now taken out by `libraryTitleAndPreview` above:
-  //: what reaches here is only what the preview says beyond the title. A
-  //: card whose words are all in its title gets two more lines of title
-  //: (`.library-card-whole`), so a one-sentence note is read to its end.
-  card.classList.toggle("library-card-whole", !shownPreview && cleanTitle !== item.title);
+  //: `shownPreview` is only what the preview says beyond the title (`libraryTitleAndPreview`): "starts with the
+  //: title" was the wrong test, as a note's title is its first 60 characters, so every note card lost its preview.
+  //: A card whose words are all in its title gets two more lines of title, so a one-sentence note is read to its end.
+  card.classList.toggle("library-card-whole", !shownPreview && cleanTitle !== said);
   //: In Rows a title with no preview takes the preview's column too.
   card.classList.toggle("library-card-bare", !shownPreview);
   if (shownPreview) {
     const preview = document.createElement("p");
     preview.className = "library-card-preview";
-    // Inline markdown, the same renderer the note list uses (§22): a note
-    // written with **bold** and `code` in it was showing its asterisks and
-    // backticks here, which is the Library rendering the *source* of a note
-    // while every other surface renders the note. Inline only: block elements
-    // would turn a card into a document, which is what the clamp is for.
-    //: **An activity row's detail is a record, never markdown** (INBOX 426
-    //: z, image 90): `notifications_muted_except_reminders=False` went
-    //: through the inline renderer, which read `_muted_except_` as italics
-    //: and printed "notificationsmutedexcept_reminders". It is plain text,
-    //: and a settings change is said in words (`activityDetailText`).
+    // Inline markdown, as the note list draws it; blocks would turn a card into a document.
+    //: **An activity row's detail is a record, never markdown** (INBOX 426 z): the inline renderer read
+    //: `notifications_muted_except_reminders` as italics. A settings change is said in words (`activityDetailText`).
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
     } else if (!libraryCard.codePreview(preview, item)) {
@@ -242,10 +179,7 @@ function libraryCard(item) {
   }
   const when = document.createElement("span");
   when.className = "library-card-when";
-  //: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
-  const shownAt = item.last_at || item.updated_at;
-  when.textContent = relativeTime(shownAt);
-  when.title = whenText(shownAt);
+  libraryCard.when(when, item);
   foot.append(detail, when);
   card.appendChild(foot);
 
@@ -272,6 +206,14 @@ function libraryCard(item) {
   setLibraryCardStop(card, false);
   return card;
 }
+//: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
+libraryCard.when = (when, item) => {
+  const shownAt = item.last_at || item.updated_at;
+  when.textContent = item.clock || relativeTime(shownAt);
+  when.title = whenText(shownAt);
+};
+//: A picture goes by one name here and on Images: "harbour-dawn.jpg" there read "harbour dawn".
+libraryCard.called = (item) => (item.kind === "image" && pictureName({ original_name: item.title })) || item.title;
 //: A card's picture, split from `libraryCard`.
 libraryCard.thumb = (card, item) => {
   if (item.kind === "image") {
@@ -297,17 +239,8 @@ libraryCard.thumb = (card, item) => {
     (item.kind === "note" || item.kind === "shelved" || item.kind === "archived") &&
     (item.thumb_attachment_id || (item.thumb_url && !isRemoteImage(item.thumb_url)))
   ) {
-    // A sketch is a note whose actual content is a file attachment, not
-    // text: without this a sketch card in the Library was a bare title
-    // with nothing under it, indistinguishable from any empty note.
-    //
-    // `thumb_url` is the other half of the same fix: a pasted or dropped
-    // image lives as inline markdown in the note's own content, never as an
-    // Attachment, so it needed its own source, a sketch's card showed its
-    // drawing and a pasted-image note's card showed nothing at all, which
-    // is the inconsistency this closes. Already an absolute URL
-    // (`/media/...` or `https://...`, whatever the note itself renders it
-    // as), so it goes to mediaSrc() as-is rather than through `/files/{id}`.
+    // A sketch's content is a file attachment (`thumb_attachment_id`); a pasted picture is inline markdown in the
+    // note, never an Attachment, so it has `thumb_url`, already an address the note renders, used as it is.
     const thumb = document.createElement("img");
     thumb.className = "library-card-thumb";
     thumb.src = item.thumb_attachment_id
@@ -320,16 +253,9 @@ libraryCard.thumb = (card, item) => {
   }
 };
 
-//: **One Tab stop for the whole grid** (libtl-0926). Every card was three
-//: stops (itself, its tick, its ⋯), and the grid keeps growing as it
-//: scrolls, so Tab from the search went through 400 presses without leaving
-//: the grid on a thousand-note notebook: the pages, the bin's bar and
-//: everything after the grid could not be reached from the keyboard. Now one
-//: card is the grid's stop, with its own tick and ⋯ after it, the arrow keys
-//: move between cards (navigation.js, `ARROW_NAV_LISTS`), and whichever card
-//: takes the focus, by key or by click, becomes the stop. The same pattern
-//: as the Notes list and the Timeline's rows.
-//: The card itself is not a stop (INBOX 433): its title is (`cardOpener`).
+//: **One Tab stop for the whole grid** (libtl-0926), as in the Notes list: with three stops a card, Tab from the search
+//: took 400 presses to leave a thousand-note grid. The arrow keys move between cards (navigation.js,
+//: `ARROW_NAV_LISTS`), and whichever takes the focus becomes the stop: its title (`cardOpener`), then its tick and ⋯.
 const LIBRARY_CARD_STOPS = ".card-open, .library-card-tick, .library-card-menu > button";
 function setLibraryCardStop(card, on) {
   for (const control of card.querySelectorAll(LIBRARY_CARD_STOPS)) control.tabIndex = on ? 0 : -1;
@@ -675,7 +601,6 @@ async function runLibrarySearch() {
 }
 onSurface("library", () => {
   $("library-semantic-toggle").addEventListener("change", () => {
-    syncLibraryFilterButton();
     runLibrarySearch();
   });
 });
@@ -708,18 +633,9 @@ onSurface("library", () => {
     renderLibrary();
   });
 });
-//: The Filter menu's button says when a filter is on (Phase 8): a menu that
-//: hides "Include bin" must not also hide that the bin is being shown.
-function syncLibraryFilterButton() {
-  const on = Boolean($("library-semantic-toggle")?.checked || $("library-show-binned")?.checked);
-  const summary = document.querySelector("#library-filter-menu > summary");
-  summary?.classList.toggle("is-on", on);
-  summary?.setAttribute("aria-pressed", String(on));
-}
 onSurface("library", () => {
   $("library-show-binned").addEventListener("change", () => {
     libraryCurrentPage = 1;
-    syncLibraryFilterButton();
     renderLibraryFilters();
     renderLibrary();
   });

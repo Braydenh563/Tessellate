@@ -752,3 +752,44 @@ onDomReady(() => onSurface("library", () => {
   $("library-subtab-contacts")?.addEventListener("click", () => showSkeletons($("contacts-list"), 3, "li", renderContacts()));
   $("contacts-search")?.addEventListener("input", debounced(() => renderContacts()));
 }));
+
+//: **One Filter button on every Library list, in one place, saying how many of its filters are on** (a menu that hides
+//: "Include the bin" must not hide that the bin is being shown). The menu's own controls are the state: a select off its
+//: first choice, a ticked switch, or a group of kinds with one left out.
+const libraryFilter = {
+  set: (menu) => [
+    ...[...menu.querySelectorAll("select")].filter((s) => !s.closest(".dock-menu-section.hidden") && s.selectedIndex > 0),
+    ...menu.querySelectorAll(".dock-menu-check > input:checked"),
+    ...[...menu.querySelectorAll("[data-image-origin]:not(:checked)")].filter((box) => !box.closest(".hidden")).slice(0, 1),
+  ],
+  sync(menu) {
+    const on = libraryFilter.set(menu).length;
+    const summary = menu.firstElementChild;
+    summary.classList.toggle("is-on", on > 0);
+    summary.setAttribute("aria-label", on ? `Filter, ${on} on` : "Filter");
+    const count = summary.querySelector(".dock-filter-count");
+    count.textContent = on || "";
+    count.classList.toggle("hidden", !on);
+    menu.querySelector(".dock-filter-clear").classList.toggle("hidden", !on);
+    return on;
+  },
+  //: One `change` each, so every filter is undone by the code that does it. A kind's rows are redrawn by the first.
+  clear(menu) {
+    for (const control of libraryFilter.set(menu)) {
+      if (control.tagName === "SELECT") control.selectedIndex = 0;
+      else control.checked = !control.checked;
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  },
+};
+onSurface("library", () => {
+  for (const id of ["library-filter-menu", "library-docs-filter-menu", "library-media-filter-menu"]) {
+    const menu = $(id);
+    menu.addEventListener("change", () => libraryFilter.sync(menu));
+    menu.querySelector(".dock-filter-clear").addEventListener("click", () => {
+      libraryFilter.clear(menu);
+      menu.open = false;
+      menu.firstElementChild.focus();
+    });
+  }
+});

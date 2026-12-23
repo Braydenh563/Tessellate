@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import re
 
 from sqlalchemy.orm import Session
 
@@ -135,6 +136,12 @@ def recordings(session: Session, q: str, found: dict[str, dict[int, object]]) ->
     return out
 
 
+def _address(url: str) -> tuple[str, str]:
+    """A link's site, and its address without "https://www.": how the Bookmarks list says them (`bookmarkAddress`)."""
+    bare = re.sub(r"^[a-z][a-z0-9+.-]*://(?:www\.)?", "", url.strip(), flags=re.IGNORECASE).rstrip("/")
+    return re.split(r"[/?#]", bare)[0] or url, bare or url
+
+
 def links(session: Session, q: str, found: dict[str, dict[int, object]]) -> list[dict]:
     """Every saved link, or with a query the ones the search found by title, address or note."""
     ids = found.get("bookmarks", {})
@@ -145,10 +152,10 @@ def links(session: Session, q: str, found: dict[str, dict[int, object]]) -> list
         {
             "kind": "link",
             "id": mark.id,
-            "title": mark.title or mark.url,
+            "title": mark.title or _address(mark.url)[1],
             "preview": (_reason(ids.get(mark.id)) or mark.note or "")[:240],
             "updated_at": mark.created_at.isoformat() if getattr(mark, "created_at", None) else "",
-            "detail": mark.url,
+            "detail": _address(mark.url)[0],
             "size": 0,
             "entry_id": None,
             "mime": None,
