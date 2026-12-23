@@ -187,16 +187,6 @@
     for (const [a, b] of [[50, 54], [60, 60], [70, 66]]) P.line(ctx, [[a, 116], [b, 136]], 0.9, css([70, 60, 54]));
     P.shape(ctx, css([132, 98, 66]), () => { ctx.moveTo(52, 136); ctx.lineTo(68, 136); ctx.lineTo(66, 149); ctx.lineTo(54, 149); });
   }
-  function deer(ctx) {
-    const c = css([126, 92, 66]);
-    P.disc(ctx, 40, 36, 20, c, 9.5, -0.04);
-    P.line(ctx, [[56, 32], [66, 12]], 7.5, c);
-    P.disc(ctx, 70, 9, 7.5, c, 4, 0.35);
-    P.line(ctx, [[65, 6], [60, 1]], 2.6, c);
-    for (const [x, b] of [[26, 24], [31, 32], [51, 50], [56, 58]]) P.line(ctx, [[x, 40], [b, 52], [b, 66]], 3, c);
-    P.line(ctx, [[21, 32], [18, 37]], 4, css([224, 212, 196]));
-    for (const [a, b] of [[62, -7], [72, -8]]) P.line(ctx, [[67, 4], [a, b + 4], [a + 3, b]], 1.4, css([108, 84, 62]));
-  }
   function heron(ctx) {
     const c = css([128, 138, 150]);
     P.disc(ctx, 26, 44, 17, c, 8, -0.35);
@@ -371,7 +361,7 @@
       ...looks.map((look, i) => [`bank${i}`, PIECE, 250, bank(rise(`bank${i}`), look)]), ["cove", PIECE, 250, bank(rise("cove"), { ...looks[0], path: false })],
       ["jetty", WALK[1] - WALK[0], 140, jetty], ["ford", WALK[1] - WALK[0], 70, ford], ["lantern", 40, 100, lantern],
       ...way.C.pictures(["bench", "cairn"]),
-      ["boat", 144, 70, boat], ["sail0", 80, 100, sail([232, 222, 204])], ["sail1", 80, 100, sail([196, 92, 70])], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 80, (c) => { c.translate(4, 12); deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
+      ["boat", 144, 70, boat], ["sail0", 80, 100, sail([232, 222, 204])], ["sail1", 80, 100, sail([196, 92, 70])], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 80, (c) => { c.translate(4, 12); P.deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
       ["fore0", ...fore], ["fore1", ...fore],
       ["bough", 760, 280, (c, r) => { const tips = [P.limb(c, 380, -10, Math.PI * 0.86, 300, 18, [84, 70, 62], r, 0.25), P.limb(c, 390, -10, Math.PI * 0.16, 290, 16, [84, 70, 62], r, 0.25), P.limb(c, 384, -10, Math.PI * 0.6, 150, 10, [84, 70, 62], r, 0.3)]; for (const [x, y] of [...tips, [250, 50], [510, 56], [380, 60], [170, 70], [590, 60]]) P.leaves(c, x, y + 14, 62, { colour: [88, 116, 58], roll: r, dab: 7, many: 0.5 }); }, { front: true }],
     ];

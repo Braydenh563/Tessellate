@@ -207,6 +207,12 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
         },
       };
     },
+    //: The moon of the hour, and its picture for the list of a scene's.
+    moon(kit, stage, strong = kit.world.night) {
+      const { moon, cloud } = kit.world;
+      if (moon.up > -0.1) stage.copy(kit.pictures.moon, [moon.x - 36, moon.y - 36, 72, 72], { tone: [1, 1, 1, clamp(1 - cloud * 0.8) * clamp(strong)] });
+    },
+    moonly: (kit) => ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
     //: Mist in long low banks, one behind another.
     mist(kit, n = 9, { y = [520, 640], tall = 90, far = 0.4 } = {}) {
       const { roll } = kit;

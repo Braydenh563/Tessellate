@@ -101,6 +101,16 @@
     for (const r of [24, 16, 8]) { ctx.beginPath(); ctx.ellipse(61, 22, r, r * 0.3, 0, 0, 7); ctx.lineWidth = 1.2; ctx.strokeStyle = css([140, 106, 74], 0.8); ctx.stroke(); }
     for (let i = 0; i < 24; i += 1) P.disc(ctx, roll.of(12, 60), roll.of(50, 72), roll.of(2, 5), css(tone([104, 126, 66], roll.of(0.7, 1.2)), 0.8), 3);
   }
+  screensaverPaint.deer = (ctx) => {
+    const c = css([126, 92, 66]);
+    P.disc(ctx, 40, 36, 20, c, 9.5, -0.04);
+    P.line(ctx, [[56, 32], [66, 12]], 7.5, c);
+    P.disc(ctx, 70, 9, 7.5, c, 4, 0.35);
+    P.line(ctx, [[65, 6], [60, 1]], 2.6, c);
+    for (const [x, b] of [[26, 24], [31, 32], [51, 50], [56, 58]]) P.line(ctx, [[x, 40], [b, 52], [b, 66]], 3, c);
+    P.line(ctx, [[21, 32], [18, 37]], 4, css([224, 212, 196]));
+    for (const [a, b] of [[62, -7], [72, -8]]) P.line(ctx, [[67, 4], [a, b + 4], [a + 3, b]], 1.4, css([108, 84, 62]));
+  };
   //: Each: width, height, where its foot is in the picture, its painter, how many of it there are, and whether it stands
   //: behind the ground's crest (a tree) or on this side of it.
   const THINGS = {

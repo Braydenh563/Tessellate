@@ -368,6 +368,27 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.bind(1, this.noise, made, "noise");
       this.fill(made, box, cut, flip);
     }
+    //: The distance, which moves too little to be drawn at every frame: kept as one picture, and made again at every
+    //: `every`-th, or when the camera (`at`) has gone further than an eye would let pass.
+    held(name, at, draw, every = 4) {
+      const { canvas, gl } = this;
+      const own = this.target(name, canvas.width, canvas.height);
+      own.age = (own.age || 0) + 1;
+      if (!own.drawn || own.age >= every || Math.abs(at - own.from) > 1) {
+        const back = this.at;
+        this.into(own);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        draw();
+        this.into(back);
+        Object.assign(own, { drawn: true, age: 0, from: at });
+      }
+      this.flush();
+      if (this.at) return void this.copy(own, [0, 0, ...this.view], { flip: 1 });
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, own.frame);
+      gl.blitFramebuffer(0, 0, own.width, own.height, 0, 0, own.width, own.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    }
     //: What stands over the water is drawn into a picture first (`over`), the water then gives it back.
     over(draw) {
       const { canvas } = this;

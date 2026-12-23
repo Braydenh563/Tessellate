@@ -111,7 +111,7 @@
       const step = wide - lap;
       const chosen = (i) => {
         const roll = rolls(key, i);
-        const kind = pick?.(roll, country(i * step + wide / 2, far).kind, i) || roll.pick(pieces);
+        const kind = pick?.(roll, country(i * step + wide / 2, far), i) || roll.pick(pieces);
         return { i, kind, flip: roll() < 0.5, x: i * step };
       };
       const piece = kept(chosen);

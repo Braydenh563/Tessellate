@@ -118,69 +118,6 @@
     };
   };
 
-  // --- a firefly meadow ---------------------------------------------------------------------------------------------
-  const JAR = 1290;
-  screensaverPlaces.meadow = (kit) => {
-    const { roll, cells } = kit;
-    const field = art(kit, "fireflies", { hue: 76, density: 1, fine: 0.7 });
-    //: The companion's jar: each light it catches goes in, and at five the lid comes off.
-    const S = {
-      caught: 1, freed: -99, stars: L.stars(kit, 420, { line: 560 }), meteors: L.meteors(kit, { gap: [24, 90], line: 400, onstart: (one) => kit.guest?.look(one.x + kit.cam.x, one.y) }),
-      mist: L.mist(kit, 7, { y: [640, 740], tall: 90, far: 0.3 }), bats: L.flock(kit, { n: 3, gap: [60, 170], size: 13, tint: [0.05, 0.05, 0.08] }), near: L.fireflies(kit, 16, { x: [0, WIDE], y: [720, 930], tint: [0.86, 1, 0.42] }),
-      owl: L.sometimes(kit, { gap: [90, 300], lasts: [9, 13], start: () => ({ y: roll.of(300, 430), way: roll() < 0.5 ? 1 : -1 }) }), hedgehog: L.sometimes(kit, { gap: [60, 240], lasts: [44, 60], start: () => ({ way: roll() < 0.5 ? 1 : -1 }) }),
-    };
-    const glow = () => Math.min(1, S.caught / 5) * (0.8 + 0.2 * Math.sin(kit.t * 1.9) * Math.sin(kit.t * 0.7));
-    const catches = () => { S.caught += 1; if (S.caught > 5) Object.assign(S, { caught: 0, freed: kit.t }); };
-    const spot = (id, x, acts, weight, more) => ({ id, x, secs: [18, 46], acts, when: () => weight, ...more });
-    return {
-      wide: WIDE, line: 600, S, world: { sky: ["clear", "fair", "mist"], hour: "night", moonlit: 1.5 },
-      start: () => ({ x: roll.of(980, 1220) }),
-      ground: (x) => ({ y: riseAt(x) + 34, size: 0.96 }),
-      lamps: ({ cam }) => [{ x: JAR - cam.x, y: 800, reach: 330, power: glow(), colour: [0.86, 1.05, 0.36] }],
-      lightOn: (guest) => { const by = Math.max(0, 1 - Math.abs(guest.x - JAR) / 380) ** 1.4 * glow(); return [0.44, 0.5, 0.6].map((v, i) => v + by * [0.4, 0.5, 0.14][i]); },
-      spots: [
-        spot("catch", 900, ["firefly"], 2, { secs: [9, 15], on: catches }), spot("chase", 1660, ["firefly"], 1.6, { secs: [9, 15], on: catches }),
-        spot("log", 1130, ["rest", "daydream", "tea"], 1.6, { y: riseAt(1130) - 14, pose: "sit" }), spot("jar", JAR - 74, ["crouch", "look"], 1.5, { face: 1 }),
-        spot("lie", 720, ["lie", "stars"], 1.5), spot("dance", 1480, ["dance", "stretch"], 0.7, { secs: [10, 18] }), spot("nap", 1900, ["nap", "yawn"], 0.6),
-      ],
-      paint: () => {
-        field.again();
-        return [
-          MOON(kit), ["wood", 2000, 260, (c, r, w, h) => { P.wood(c, w, (x) => 150 + 16 * Math.sin(x * 0.004) + 8 * Math.sin(x * 0.011), { colour: [58, 74, 74], roll: r, tall: 120, gap: 9, pines: 0.55 }); P.land(c, w, h, (x) => 150 + 16 * Math.sin(x * 0.004) + 8 * Math.sin(x * 0.011), { colour: [74, 92, 76], roll: r }); }],
-          ["knoll", WIDE, 300, (c, r, w, h) => knoll(c, r, w, h, [92, 112, 70], (ctx, dice, top) => { P.boards(ctx, 1030, top(1130) + 2, 176, 34, { colour: [120, 94, 70], roll: dice, wide: 9, across: true }); P.disc(ctx, 1206, top(1130) + 19, 9, css([186, 152, 112]), 17); })],
-          ["jar", 44, 60, (c) => { c.fillStyle = css([190, 214, 214], 0.28); c.beginPath(); c.roundRect(5, 14, 34, 42, 8); c.fill(); c.strokeStyle = css([226, 240, 238], 0.7); c.lineWidth = 1.6; c.stroke(); c.fillStyle = css([150, 116, 78]); c.fillRect(9, 6, 26, 9); P.line(c, [[11, 22], [11, 48]], 2, css([255, 255, 255], 0.5)); }, { share: 1.5 }],
-          ["hedgehog", 62, 32, (c, r) => { c.translate(6, 0); P.disc(c, 27, 22, 20, css([92, 74, 60]), 12); for (let i = 0; i < 90; i += 1) { const a = Math.PI * (1.02 + 0.8 * r()); const d = r.of(8, 21); P.line(c, [[24 + Math.cos(a) * d, 24 + Math.sin(a) * d * 0.8], [22 + Math.cos(a) * (d + 5), 23 + Math.sin(a) * (d + 5) * 0.8]], 1, css(r() < 0.5 ? [70, 56, 46] : [166, 144, 118])); } P.shape(c, css([164, 132, 104]), () => { c.moveTo(40, 15); c.lineTo(54, 25); c.lineTo(38, 30); }); P.disc(c, 53, 25, 1.6, "#171012"); P.disc(c, 44, 21, 1.4, "#171012"); }, { share: 1.4 }],
-          FORE([54, 72, 48]),
-        ];
-      },
-      frame(k, t, dt) {
-        const { back: stage, cam, pictures: pic, sheet, world, size } = k;
-        field.step(dt);
-        stage.sky(world.sky, 600, !(k.n = ((k.n || 0) + 1) % 4) || k.run.quiet);
-        S.stars(stage, world.stars * 1.3);
-        moonOn(k, stage);
-        S.meteors(stage);
-        S.owl.draw((q, one) => { const x = (one.way > 0 ? q : 1 - q) * (size[0] + 200) - 100; stage.sprite(sheet, cells[Math.sin(t * 4) > 0 ? "bird0" : "bird1"], x, one.y - Math.sin(q * Math.PI) * 60, 54 * one.way, 54, 0, [0.1, 0.1, 0.14], 0.9); });
-        S.bats(stage);
-        stage.layer(pic.wood, [-60 - cam.x * 0.24, 510, 2300, 300], { fog: [0.3, 0.3, 1.5], rim: 0.4 });
-        S.mist(stage, 0.4 + world.mist * 0.6);
-        field.draw(stage, [-20 - cam.x * 0.02, -150, size[0] + 60, 1000]);
-        stage.layer(pic.knoll, [-cam.x, 700, WIDE, 300], { rim: 0.7 });
-        S.hedgehog.draw((q, one) => { const x = 200 + (one.way > 0 ? q : 1 - q) * 1800; stage.layer(pic.hedgehog, [x - cam.x, riseAt(x) + 12 + Math.abs(Math.sin(t * 6)) * 1.5, 57 * one.way, 30], { season: false }); });
-        const [x, y] = [JAR - cam.x, riseAt(JAR) - 16];
-        stage.layer(pic.jar, [x - 21, y - 16, 42, 58], { rim: 0.8, season: false });
-        for (let i = 0; i < S.caught; i += 1) stage.sprite(sheet, cells.glow, x + Math.sin(t * 0.9 + i * 2.4) * 10, y + 18 + Math.cos(t * 1.1 + i * 1.7) * 13, 16, 16, 0, [0.86, 1, 0.44], 0.65 + 0.35 * Math.sin(t * 2.1 + i * 2), 1);
-        stage.sprite(sheet, cells.glow, x, y + 14, 260, 220, 0, [0.62, 0.8, 0.24], 0.5 * glow(), 1);
-        //: The lid off: five lights up and away, each its own road.
-        const since = t - S.freed;
-        if (since < 14) for (let i = 0; i < 5; i += 1) stage.sprite(sheet, cells.glow, x + Math.sin(since * (0.5 + i * 0.13) + i) * since * 16, y - since * (22 + i * 7), 20, 20, 0, [0.86, 1, 0.44], (1 - since / 14) * (0.6 + 0.4 * Math.sin(t * 5 + i)), 1);
-        S.near.draw(stage, 0.8);
-        k.guest?.shadow(stage);
-      },
-      fore: (k) => near(k.front, k),
-    };
-  };
-
   // --- rain on the window -------------------------------------------------------------------------------------------
   const PANE = 520;
   const LAMP = 1540;

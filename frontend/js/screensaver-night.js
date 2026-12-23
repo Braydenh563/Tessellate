@@ -404,8 +404,8 @@ void main(){ vec3 c = vec3(0.0);
   function heavens(kit, { S, power }) {
     const { cells } = kit;
     return (stage, k, t) => {
-      const { world, cam, size, pictures: pic, sheet } = k;
-      stage.sky(world.sky, LINE, !(k.n = ((k.n || 0) + 1) % 4) || k.run.quiet);
+      const { world, size, pictures: pic, sheet } = k;
+      stage.sky(world.sky, LINE, true);
       stage.copy(pic.milky, [size[0] * 0.5 - 760 - 200 * Math.sin(t * 0.0006 + S.spin), -70, 1500, 760], { tone: [1, 1, 1, 0.85 * world.stars], add: 1 });
       S.stars(stage, world.stars * 1.5);
       const p = power();
@@ -428,9 +428,6 @@ void main(){ vec3 c = vec3(0.0);
         stage.sprite(sheet, cells.glow, world.moon.x, world.moon.y, 340, 340, 0, [0.5, 0.58, 0.8], 0.22, 1);
         stage.copy(pic.moon, [world.moon.x - 27, world.moon.y - 27, 54, 54]);
       }
-      S.satellite.draw((q, one) => stage.sprite(sheet, cells.glow, one.way > 0 ? q * size[0] : (1 - q) * size[0], one.y + one.a * q * 500, 4.5, 4.5, 0, [1, 1, 1], 0.8 * world.stars, 1));
-      S.meteors(stage);
-      void cam;
     };
   }
 
@@ -442,11 +439,15 @@ void main(){ vec3 c = vec3(0.0);
     return {
       frame(k, t, dt) {
         const { back: stage, world, pictures: pic } = k;
-        sky(stage, k, t);
         S.fed = Math.max(0.15, S.fed - dt * 0.006);
         const range = (row, y, w, h, look) => row.each((one, sx) => stage.layer(pic[one.kind], box(one.flip, sx, y, w, h), look));
-        range(way.far, 430, 1900, 260, { fog: [0.5, 0.45, 1.6], rim: 0.7 });
-        range(way.mid, 500, 2050, 220, { fog: [0.32, 0.5, 1.4], rim: 0.6 });
+        stage.held("valley", k.cam.x, () => {
+          sky(stage, k, t);
+          range(way.far, 430, 1900, 260, { fog: [0.5, 0.45, 1.6], rim: 0.7 });
+          range(way.mid, 500, 2050, 220, { fog: [0.32, 0.5, 1.4], rim: 0.6 });
+        }, k.run.quiet ? 1 : 3);
+        S.satellite.draw((q, one) => stage.sprite(k.sheet, cells.glow, one.way > 0 ? q * k.size[0] : (1 - q) * k.size[0], one.y + one.a * q * 500, 4.5, 4.5, 0, [1, 1, 1], 0.8 * world.stars, 1));
+        S.meteors(stage);
         S.bats(stage);
         land(stage, k, t);
         S.mist(stage, 0.12 + world.mist * 0.6);
