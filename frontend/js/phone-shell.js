@@ -1291,7 +1291,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: Settings included (measured at 390 on Settings, Packages: the sheet
     //: stayed up and the Settings window closed, INBOX 595's sweep).
     const menus = document.querySelectorAll(".action-menu:not(.hidden)");
-    if ([...menus].some((menu) => !card.contains(menu))) return;
+    if ([...menus].some((menu) => !card.contains(menu) || menu.closest(".menu-wrap"))) return;
     //: A math field in LaTeX mode takes its own Escape, back to the formula (maths1527: the sheet closed first).
     const field = document.activeElement?.closest?.("math-field");
     if (field && card.contains(field) && field.mode === "latex") return;

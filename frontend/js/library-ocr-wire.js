@@ -355,7 +355,7 @@
   onSurface("ocr", () => {
     press("ocr-close", () => closeOcrWorkspace());
     //: The backdrop closes, the card keeps working, as in every dialog.
-    $("ocr-workspace").addEventListener("click", (event) => event.target === event.currentTarget && closeOcrWorkspace());
+    wireBackdropClose($("ocr-workspace"), () => closeOcrWorkspace());
     document.addEventListener("keydown", keyDown);
     document.addEventListener("paste", pasted);
     wireFiles();

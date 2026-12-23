@@ -950,7 +950,7 @@ const LAZY_MODULES = {
   chipMenus: ["/js/note-cards-late.js", "/js/chip-menus.js"],
   noteHistory: ["/js/note-history.js"],
   //: The chart maker (ask-chart.js).
-  chartMaker: ["/css/utilities-lazy.css", "/js/ask-chart.js"],
+  chartMaker: ["/css/utilities-lazy.css", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
   askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"],

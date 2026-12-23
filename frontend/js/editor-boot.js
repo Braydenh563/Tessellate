@@ -506,6 +506,7 @@ const editorMenuState = {
   index: 0,
   start: 0, // index in textarea.value where the trigger token begins
   query: "", // what was typed after the trigger, for the highlight
+  walked: false, // a row was reached with the keys, so Space takes it
   passed: null, // where the "@" the writer closed with Escape stands
   byButton: null, // the "/" the Insert button wrote, so Escape can take it back out
 };

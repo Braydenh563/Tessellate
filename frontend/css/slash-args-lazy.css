@@ -6,6 +6,10 @@
   gap: var(--space-2);
   padding: var(--space-1) 0;
 }
+/* In the popup Agent the strip stands between the card's edges, so it takes the card's own inset. */
+.slash-args-inset {
+  padding: var(--space-3) var(--card-pad-x) 0;
+}
 .slash-args-chip[aria-pressed="true"] {
   background: var(--accent-soft);
   color: var(--accent-text);

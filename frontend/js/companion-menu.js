@@ -125,9 +125,7 @@
     }
     //: Not closed by the second click of the double-click that opened it:
     //: a click on the ground within 400ms of opening is that click.
-    overlay.addEventListener("click", (event) => {
-      if (event.target === overlay && performance.now() - openedAt > 400) shut();
-    });
+    wireBackdropClose(overlay, () => performance.now() - openedAt > 400 && shut());
     document.addEventListener("keydown", onKey, true);
     document.body.appendChild(overlay);
     if (visiting) home = nameMarkBuddyVisit(figure);

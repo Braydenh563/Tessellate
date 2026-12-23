@@ -640,9 +640,7 @@ function wireFinder() {
     document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
     document.getElementById("finder-close")?.addEventListener("click", closeFinder);
   });
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay) closeFinder();
-  });
+  wireBackdropClose(overlay, () => closeFinder());
   document.addEventListener("keydown", (event) => {
     //: A dialog over the box (naming a saved search) takes its own Escape.
     if (event.key === "Escape" && !overlay.classList.contains("hidden") && !document.querySelector(".confirm-overlay")) {

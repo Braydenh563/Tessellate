@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
-| chat | 0 | 38 | 5 | 1 | 15 | 43 |
+| chat | 0 | 37 | 5 | 1 | 15 | 42 |
 | whiteboard | 0 | 6 | 0 | 1 | 2 | 6 |
 | documents | 0 | 17 | 0 | 0 | 2 | 17 |
 | mindmap | 0 | 5 | 0 | 0 | 4 | 5 |
 | ui-modernisation | 0 | 73 | 0 | 0 | 10 | 73 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 131 | 1 | 5 | 17 | 132 |
-| all | 0 | 333 | 7 | 8 | 66 | 340 |
+| general | 0 | 126 | 1 | 5 | 17 | 127 |
+| all | 0 | 327 | 7 | 8 | 66 | 334 |
 
 ## Dispatch
 
@@ -72,7 +72,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3401** `chat` open, S: A first name typed in lower case that is in no list and no note can be read as another word. From w-typos-1222. Evidence: 231 common first names typed in lower case: 7 to 10 respelt (greyson, easton, gabriella, jace), 0 with a capital; ai/line_reading.py names_in
 - [ ] **L-chat-3402** `chat` open, S: A price asked as a follow-on is denied though the note gives it. From w-typos-1222. Evidence: tests/_typo_lines notebook: "when is the car service", then "how much does it cost" says none of the car service notes give a price; the note reads "It costs 320", and the same question asked alone finds it
 - [ ] **L-chat-3403** `chat` open, S: Proofread writes "I had went" for "i has went": a wrong verb after has or had (went, saw, did, came, took) is not put right, so the suggestion is still wrong English. From hub13.
-- [ ] **L-chat-3404** `chat` open, S: Popup Agent: the /count chips are filled buttons flush with the panel edge; draw them as the app's suggestion chips with the panel's inset. From owner-1223.
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
@@ -240,13 +239,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5511** `general` open, M: A way to view the animated background without any of the interface, back with any key or press. With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5512** `general` open, S: Quick sketch: the colour row wraps to two lines, and the drawing dot trails the cursor (owner, 2026-12-23). From owner-1223.
 - [ ] **L-general-5513** `general` open, S: Quick sketch: the caption is one short line; it takes a whole note below the picture (owner, 2026-12-23). From owner-1223.
-- [ ] **L-general-5514** `general` open, M: Chart maker: values box crushed to a line, kinds strip cut off without arrows, panel too small, exports wrap. From owner-1223.
 - [ ] **L-general-5515** `general` open, L: Blocks from the / menu (math first, then chart, table, callout) as cards worked on in place in the note editor, not raw markdown. From owner-1223.
-- [ ] **L-general-5516** `general` open, S: Popup Agent closes when a text drag is released outside it; the same rule for every panel that closes on an outside press. From owner-1223.
 - [ ] **L-general-5517** `general` open, M: Links drawn as cards (site, title, note or document facts), without fetching anything unasked. From owner-1223.
-- [ ] **L-general-5518** `general` open, S: Contact in the / menu writes @ but its list does not open until @ is typed by hand. From owner-1223.
-- [ ] **L-general-5519** `general` open, S: The @ and / lists: Tab moves, Enter or Space takes, and the pointer lights the row under it. From owner-1223.
-- [ ] **L-general-5520** `general` open, S: Bin: no gap between its line and the cards. From owner-1223.
 
 ## Owner calls
 

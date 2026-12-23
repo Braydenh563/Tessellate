@@ -43,10 +43,12 @@
     for (const chip of spec.chips) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "chip-interactive slash-args-chip";
+      button.className = "chip chip-interactive slash-args-chip";
       button.dataset.value = chip.value;
-      button.textContent = chip.hint ? `${chip.value} (${chip.hint})` : chip.value;
-      button.title = `Use ${chip.value}`;
+      //: A tag and a category wear the marks they have everywhere else; the word for the kind is in the name read out.
+      const words = Object.assign(document.createElement("span"), { className: "ph-text", textContent: `${chip.hint === "tag" ? "#" : ""}${chip.value}` });
+      button.append(...(chip.hint === "category" ? [categoryMark(chip.value)] : []), words);
+      button.title = `Use ${chip.value}${chip.hint ? ` (${chip.hint})` : ""}`;
       //: Pressing a chip must not take the box's focus away first, or the caret is lost on a touch screen.
       button.addEventListener("mousedown", (e) => e.preventDefault());
       button.addEventListener("click", () => choose(chip.value));
@@ -94,6 +96,7 @@
     if (!spec || box.value !== `/${name} `) return;
     Object.assign(state, { box, name });
     state.strip = build(spec);
+    state.strip.classList.toggle("slash-args-inset", Boolean(box.closest(".command-palette-bar")));
     (box.parentElement || box).before(state.strip);
     const onInput = () => paint();
     box.addEventListener("input", onInput);

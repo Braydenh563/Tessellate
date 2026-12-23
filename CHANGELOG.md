@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chart maker: a wider panel with the values beside the chart. The values box keeps its size, the kinds scroll with arrows, and one Save as menu holds PNG, SVG and CSV. (L-general-5514)
+- A text selection let go outside a panel no longer closes it: the popup Agent, Find anything, the companion's sheet, Read text. (L-general-5516)
+- Contact and Link to a note, pressed in the "/" menu, open their list at once. (L-general-5518)
+- In the "@" and "/" lists Tab moves, Enter or Space takes, and Somebody new is a row you can press. (L-general-5519)
+- The popup Agent's choices for a command are chips in line with its box, with a tag's # and a category's mark. (L-chat-3404)
+- Library: the bin's line and the Activity record's line keep a gap to the cards. (L-general-5520)
 - A notice moves out of the way of what is under it: an open menu, the button in use, a phone's Options. Its Undo can always be pressed, also over Settings. (L-general-3360)
 - Alt+T goes to the newest notice's button from anywhere, a note's text too, and Escape or the press itself goes back to where you were. (L-general-3300)
 - Several notices take the room of one, with "+2 more" on the card.

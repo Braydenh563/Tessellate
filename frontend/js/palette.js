@@ -388,11 +388,8 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-cmdPaletteOverlay.addEventListener("click", (e) => {
-  if (e.target === cmdPaletteOverlay) {
-    cmdPaletteOverlay.classList.add("hidden");
-  }
-});
+//: The press has to start on the backdrop too: a selection dragged out of the panel closed it (the owner, 2026-12-23).
+wireBackdropClose(cmdPaletteOverlay, () => cmdPaletteOverlay.classList.add("hidden"));
 
 
 //: The header's agent button moved to the status bar with INBOX 207; the slot's own

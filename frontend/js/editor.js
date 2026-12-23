@@ -1381,6 +1381,7 @@ function editorOpenMenu(textarea, trigger) {
   editorLinkBox(textarea, true);
   editorMenuState.trigger = trigger;
   editorMenuState.index = 0;
+  editorMenuState.walked = false;
   if (trigger === "[[") {
     const again = () => {
       if (editorMenuState.open) editorRefreshMenu();
@@ -1428,6 +1429,7 @@ function editorRefreshMenu() {
   if (!token) return editorCloseMenu();
 
   const changed = editorMenuState.query !== token.fragment;
+  if (changed) editorMenuState.walked = false;
   editorMenuState.start = token.start;
   editorMenuState.query = token.fragment;
   const context = editorSurfaceKind(textarea) || "note";

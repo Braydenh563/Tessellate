@@ -471,7 +471,7 @@ CANVAS_TOPICS: list[dict] = [
             "## Make one\n- It draws a bar, line, area, pie, scatter, histogram or table chart.\n"
             "- In the note view, it is a chart block.\n"
             "- Press a drawn chart to change its values or its kind.\n"
-            "- Save as SVG, PNG or CSV is under the chart.\n"
+            "- Save as, over the chart, keeps a PNG picture, an SVG drawing or the numbers as CSV.\n"
             "## Ask Chat or Ask\n- Chat and Ask draw one too: \"chart this:\" with the values after it, or after an answer that lists them.\n"
             "- \"chart my notes on running\" charts the measure those notes share, one point a note.\n"
             "- The answer's Save as a note keeps it as a chart block."

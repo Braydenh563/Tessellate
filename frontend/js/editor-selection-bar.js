@@ -21,12 +21,13 @@ document.addEventListener(
     }
     const { items } = editorMenuState;
 
-    //: Arrows walk the rows (wrapping), Home and End jump to the ends, Tab
-    //: and Shift+Tab jump to the first row of the next or previous group
-    //: (Coda's gesture, and the only fast way through a menu of sixty rows),
-    //: Enter chooses, Escape closes. Tab chooses instead in a list with one
-    //: group, where there is nowhere to jump, which is what it always did in
-    //: the `[[` picker.
+    //: Arrows walk the rows (wrapping), Home and End jump to the ends, Enter
+    //: chooses, Escape closes. Tab and Shift+Tab walk too (the owner,
+    //: 2026-12-23: "I cant tab through popup auto fill options"), except in
+    //: the whole "/" catalogue, where they jump a group (Coda's gesture, the
+    //: only fast way through sixty rows). The only row there is, is taken.
+    //: Once a row has been walked to, Space takes it as Enter does; before
+    //: that it is a space in the text being written.
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       if (!items.length) return;
       //: No row is lit (somebody new under "@"): only Down goes into the list, the rest move the caret as in any text.
@@ -38,16 +39,20 @@ document.addEventListener(
           : event.key === "End" ? last
             : (editorMenuState.index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       editorSetActive(next, true);
+      editorMenuState.walked = true;
       return;
     }
-    //: The people list is short: there Tab chooses too.
-    if (event.key === "Tab" && editorMenuState.trigger !== "@" && editorGroupStarts().length > 1) {
+    if (event.key === "Tab" && items.length > 1) {
       event.preventDefault();
       event.stopPropagation();
-      editorSetActive(editorNextGroupStart(event.shiftKey ? -1 : 1), true);
+      const step = event.shiftKey ? -1 : 1;
+      const at = editorMenuState.index;
+      const jump = editorMenuState.trigger === "/" && !editorMenuState.query && editorGroupStarts().length > 1;
+      editorSetActive(jump ? editorNextGroupStart(step) : at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length, true);
+      editorMenuState.walked = true;
       return;
     }
-    if (event.key === "Enter" || event.key === "Tab") {
+    if (event.key === "Enter" || event.key === "Tab" || (event.key === " " && editorMenuState.walked)) {
       if (!items[editorMenuState.index]) return;
       event.preventDefault();
       // stopPropagation as well as preventDefault: the capture box submits on
@@ -71,7 +76,9 @@ document.addEventListener(
 // Clicking anywhere else, or moving the caret with the mouse, dismisses it.
 document.addEventListener("mousedown", (event) => {
   if (!editorMenuState.open) return;
-  if ($("editor-menu")?.contains(event.target)) return;
+  //: By the press's path, not where the row is now: a row that opens the next list ("Contact", "Link to a note") has redrawn
+  //: the menu by the time the press gets here, and its own press closed the list it had just opened (2026-12-23).
+  if (event.composedPath().includes($("editor-menu"))) return;
   editorCloseMenu();
 });
 
