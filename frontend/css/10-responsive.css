@@ -151,7 +151,7 @@
     --topbar-h: 3.25rem;
   }
   #tab-bar {
-    --target-min: max(2.75rem, 44px);
+    --target-min: 44px;
   }
   #tab-bar button {
     min-height: var(--target-min);
@@ -170,7 +170,7 @@
      This is the height the strip gives the header when it is in the flow
      (56px at 1000), so the two modes are one height. */
   header#top-bar {
-    min-height: calc(max(2.75rem, 44px) + 4px + 2 * var(--header-pad-y) + 1px);
+    min-height: calc(44px + 4px + 2 * var(--header-pad-y) + 1px);
   }
   /* **A mouse keeps the laptop bar** (WORLD_CLASS_PLAN 22.4, shell pass): the
      44px strip is for an iPad in landscape. At 1093x614 with a mouse it made
@@ -536,6 +536,29 @@
   }
   #top-bar .header-cluster-nav {
     gap: var(--space-1);
+  }
+  /* **At large text the bar's air gives, not its buttons** (L-ui-modernisation-3100). Padding and gaps grow with
+     the text and the buttons do not need them to: at 200% the row was 437px in a 390 window, which widened the
+     page and carried every floating Create button 47px off its right edge. So they are capped at a share
+     of a button. The switcher shrinks last, to its icon. */
+  header#top-bar {
+    --header-pad-x: min(var(--space-4), calc(var(--target-min) / 4));
+    column-gap: min(var(--space-2), calc(var(--target-min) / 6));
+  }
+  #top-bar :is(.header-controls, .header-cluster) {
+    column-gap: min(var(--space-1), calc(var(--target-min) / 11));
+  }
+  #top-bar .space-switcher {
+    flex-shrink: 1;
+    min-width: var(--target-min);
+  }
+  #top-bar .space-switcher-btn.ghost {
+    max-width: 100%;
+    overflow: hidden;
+    padding-inline: min(var(--space-5), calc(var(--target-min) * 0.3));
+  }
+  #top-bar :is(.notif-wrap, .menu-wrap) > button.icon-only {
+    padding-inline: 0;
   }
   /* The status bar's own item style, at the header's height and the band's
      floor, so the two moved squares match the bell beside them. */

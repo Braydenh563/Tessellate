@@ -1703,8 +1703,8 @@
   }
 
   .dgm-kindbtn {
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
   }
 }
 
@@ -2047,8 +2047,8 @@
   .dgm-addmain,
   .dgm-addcaret,
   .dgm-dock .dock-actions button:not(.dgm-add) {
-    min-block-size: 2.75rem;
-    min-inline-size: 2.75rem;
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
     inline-size: auto;
   }
 
@@ -2502,8 +2502,8 @@
 
 @media (pointer: coarse) {
   .dgm-fold {
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
   }
 }
 
@@ -2512,16 +2512,16 @@
   .dgm-grip {
     display: inline-grid;
     place-items: center;
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
   }
 
   .dgm-swatch,
   .dgm-card > button.dgm-connect,
   .dgm-join,
   .dgm-joinline > .dgm-menu > button {
-    min-block-size: 2.75rem;
-    min-inline-size: 2.75rem;
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
   }
 
   /* The shelf is touch too (a finger holds a tile, then drags it: obj-drag.js's hold). On a phone it scrolls sideways rather than run past the stage. */
@@ -2533,8 +2533,8 @@
 
   .dgm-shelf .dgm-tile,
   .dgm-shelf > button {
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
     flex: none;
   }
 
@@ -2545,7 +2545,7 @@
   }
 
   .dgm-stage.dgm-shelved > .dgm-picture {
-    margin-block-start: calc(2.75rem + 2 * var(--space-1) + var(--space-3) + var(--space-2));
+    margin-block-start: calc(var(--target-min) + 2 * var(--space-1) + var(--space-3) + var(--space-2));
   }
 
   /* No shelf at the top here, so the offer takes the top of the stage, whole width. */
@@ -2659,7 +2659,7 @@
 /* A touch screen's zoom readout is a 44 px target too (it measured 42 x 54 at 390: its 3 characters and padding). */
 @media (pointer: coarse) {
   .dgm-zoom .dgm-zoom-level .value-field-input {
-    min-inline-size: 2.75rem;
+    min-inline-size: var(--target-min);
     box-sizing: border-box;
   }
 }

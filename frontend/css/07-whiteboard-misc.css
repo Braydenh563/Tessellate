@@ -7901,13 +7901,15 @@ summary > .ph-lead,
    component; what belongs here is the part that is true of the whole app at
    a width. */
 /* --- 1. touch targets, one step, one block -------------------------------
-   Below 820 the pointer is a finger. 2.75rem is 44px at the default root
-   size: the figure both Apple's and Google's guidance give, and the one
-   `touch.js` asserts against every dock control on Notes, Library and Chat.
-   max() with 44px because Small text (14.5px root) made 2.75rem 39.9px. */
+   Below 820 the pointer is a finger. 44px is the figure both Apple's and
+   Google's guidance give, and the one `touch.js` asserts against every dock
+   control on Notes, Library and Chat. In px, because a finger does not grow
+   with the text: in rem, Small text made it 39.9 and 200% made it 88, and a
+   390 window's heads and tool strips ran past the edge (gaps.js, TEXT=200).
+   It is a minimum, so a control still grows with the words in it. */
 @media (max-width: 819.98px), (pointer: coarse) {
   :root {
-    --target-min: max(2.75rem, 44px);
+    --target-min: 44px;
     --control-h-dense: var(--control-h-touch);
     /* The composers' row (Capture and the rest) is a finger's too: 36px on a phone was the audit's 16 short controls. */
     --control-h-body: var(--target-min);
@@ -10204,7 +10206,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .finder-filters {
   display: flex;
   gap: var(--space-2);
-  flex: 1;
+  flex: 1 1 9rem; /* takes a line of its own at large text, or its first chip ran under Sort */
   min-width: 0;
 }
 /* The chips are `.library-chip`s (the app's own interactive filter chip), so

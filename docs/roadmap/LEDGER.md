@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 25 | 0 | 0 | 10 | 25 |
+| ui-modernisation | 0 | 24 | 0 | 0 | 10 | 24 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 56 | 1 | 5 | 17 | 57 |
-| all | 0 | 156 | 4 | 8 | 66 | 160 |
+| all | 0 | 155 | 4 | 8 | 66 | 159 |
 
 ## Dispatch
 
@@ -77,7 +77,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
 - [ ] **L-ui-modernisation-3061** `ui-modernisation` open, M: Shorten the :where(:not()) chains in the Library's sheet until each rule is plain. From design system pass 2026-12-22. Evidence: frontend/css/library-lazy.css, 360 lines with :where(:not(; 124 names that could never apply went in the same pass
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
-- [ ] **L-ui-modernisation-3100** `ui-modernisation` open, M: Large text on a phone: cap the touch floor in px so heads and tool strips fit at 200%. From spacing pass 2026-12-22. Evidence: gaps.js W=390 TEXT=200: 47 places (34 cut rings, 11 at an edge, 2 touching), the Settings head, agent monitor, dock labels, map and board strips, document status bar; the touch floor is in rem, so a 44px target is 88px there
 - [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced. 2026-12-23: 20 SIGTERM stops during note writes, edits and deletes, then 12 stops and kills during startup and writes (to 1,896 notes, SQLite 3.55, secure-delete on): quick_check ok every time. Next: the seeding script of that report, or the file itself
 - [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both. 2026-12-23 (w-smalldocs): copy and paste style now have words. Open: arrowheads fold at 1440 because the bar is capped at 40rem (owner, INBOX 1354) and a link needs ink 160 + shape and Label 196 + caps 398 (start 120, end 158, size 98) + acts 106 = 860px; needs compact cap pickers (glyph only) and end size moved out, not a fold-order swap.

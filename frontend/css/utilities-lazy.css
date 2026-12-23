@@ -1072,13 +1072,13 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
   .clock-days > button,
   .clock-switch,
   .clock-sound {
-    min-height: max(2.75rem, 44px);
+    min-height: var(--target-min);
   }
 
   .clock-item-head > button,
   .clock-alarm-row .menu-wrap > button,
   .clock-switch {
-    min-width: max(2.75rem, 44px);
+    min-width: var(--target-min);
   }
 }
 

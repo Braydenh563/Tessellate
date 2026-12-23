@@ -1126,7 +1126,13 @@ sheet-host[hidden] {
   .chat-dock .chat-skills-panel {
     inset-inline: 0;
     width: auto;
-    max-height: calc(100dvh - 24rem);
+    /* The rem grows with the text: at 200% it left the panel 76px (L-ui-modernisation-3100). There it has
+       what is over the tall box, and scrolls whole. */
+    max-height: max(calc(100dvh - 24rem), 28dvh);
+    overflow-y: auto;
+  }
+  .chat-dock .chat-skill-list {
+    min-height: calc(var(--target-min) * 3);
   }
 }
 .chat-dock-more-voice > .chat-voice-slot,

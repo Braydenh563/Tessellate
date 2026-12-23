@@ -889,7 +889,7 @@
    the pad's buttons keep it on a page of its own. */
 @media (max-width: 819.98px), (pointer: coarse) {
   .sp-root {
-    --target-min: max(2.75rem, 44px);
+    --target-min: 44px;
   }
 }
 /* Folded (sketch-pad.js `FOLD`): the strip is what a hand is never without,

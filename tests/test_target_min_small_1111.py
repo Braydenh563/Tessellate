@@ -2,8 +2,9 @@
 
 `--target-min` was 2.75rem, which is 44px only at the default 16px root; at Small it
 measured 39.9px (Chromium, 390 wide, `data-fontsize="small"`). A finger does not
-shrink with the caption size, so the floor is in CSS pixels as well as rem: Large still
-steps up with its root, Small and Normal stop at 44.
+shrink or grow with the text, so the floor is 44 CSS pixels at every text size: as
+`max(2.75rem, 44px)` it was 88 at 200%, and heads and tool strips ran past a 390
+window's edge (L-ui-modernisation-3100). It is a minimum: words still make a control taller.
 """
 
 import re
@@ -20,18 +21,17 @@ def test_the_touch_floor_is_never_under_44_css_pixels() -> None:
     block = css[css.index("/* --- 1. touch targets, one step, one block"):]
     root = re.search(r":root \{\s*--target-min: ([^;]+);", block)
     assert root, "the touch block no longer sets --target-min on :root"
-    assert root.group(1) == "max(2.75rem, 44px)", root.group(1)
+    assert root.group(1) == "44px", root.group(1)
 
 
 def test_the_tab_bar_and_header_floors_are_44_pixels_at_small_text() -> None:
     css = _css()
-    assert re.search(r"#tab-bar \{\s*--target-min: max\(2\.75rem, 44px\);", css)
+    assert re.search(r"#tab-bar \{\s*--target-min: 44px;", css)
     # The header is capped at 44 so Large cannot widen it; the cap is now also its floor.
     assert re.search(r"header#top-bar \{\s*--target-min: 44px;", css)
-    assert "--target-min: min(2.75rem, 44px)" not in css
-    assert not re.search(r"--target-min: 2\.75rem;", css)
+    assert not re.search(r"--target-min: [^;]*2\.75rem", css)
     pad = (CSS_DIR / "sketch-pad.css").read_text(encoding="utf-8")
-    assert "--target-min: max(2.75rem, 44px);" in pad and "--target-min: 2.75rem;" not in pad
+    assert "--target-min: 44px;" in pad and "2.75rem" not in pad
 
 
 def test_a_mouse_keeps_the_32px_tab_row_in_band_2() -> None:

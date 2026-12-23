@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- At 200% text on a phone the header fits, so the page no longer widens and the New, Create and Add buttons stay
+  whole on screen. Buttons stop at 44px instead of doubling, the skills panel in Chat has room for its list, and the
+  picture viewer's Rotate is in reach
+- A resting companion no longer sits over a button when every spot on the page has words under it
 - When the notebook refuses a change, the app no longer says it worked: graph links, tags and topic names, calendar moves, and reading for questions. A removed link's Undo keeps its kind and direction.
 - A damaged backup no longer breaks the restore window: it says the file cannot be read. Long runs of spaces, brackets
   or digits in a note, a page or a search no longer hold the app up (up to a second before).

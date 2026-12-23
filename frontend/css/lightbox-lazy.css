@@ -683,6 +683,12 @@ mark.lightbox-hit {
   .lightbox .lightbox-bottom {
     padding: var(--space-2);
   }
+  /* A second line at large text: Rotate sat 59px past the window's edge at 200%. */
+  .lightbox .lightbox-dock {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
   .lightbox .lightbox-topbar {
     gap: var(--space-2);
   }
