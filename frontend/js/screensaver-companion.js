@@ -199,7 +199,8 @@
         const suits = typeof spot.when === "function" ? spot.when(world, guest) : 1;
         const ago = guest.done.lastIndexOf(spot.id);
         const fresh = spot === guest.spot ? 0 : ago < 0 ? 1.6 : clamp((guest.done.length - ago) / 5, 0.12, 1);
-        return Math.max(0, suits) * fresh * roll.of(0.7, 1.3);
+        const on = place.endless && spot.x < guest.x ? 0.3 : 1; // a road that goes on is for going on along
+        return Math.max(0, suits) * fresh * on * roll.of(0.7, 1.3);
       });
       let left = roll() * open.reduce((a, b) => a + b, 0);
       return place.spots[open.findIndex((one) => (left -= one) <= 0 && one > 0)] || null;

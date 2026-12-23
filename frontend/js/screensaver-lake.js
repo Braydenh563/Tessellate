@@ -124,7 +124,7 @@
     P.disc(ctx, 247, y - 112, 6, css([176, 146, 106]), 15, 0.18);
   }
   const OWN = {
-    reeds: [420, 170, 146, (c, r, w, h) => { P.blades(c, w - 40, () => h - 6, { colour: [112, 128, 66], roll: r, tall: 146, many: 0.8, lean: 0.12, wide: 2.2, heads: 0.13, head: P.mace }); P.fade(c, w, h, 26); }, 2, true],
+    reeds: [420, 170, 146, (c, r, w, h) => { c.translate(44, 0); P.blades(c, w - 88, () => h - 6, { colour: [112, 128, 66], roll: r, tall: 146, many: 0.8, lean: 0.12, wide: 2.2, heads: 0.13, head: P.mace }); c.translate(-44, 0); P.fade(c, w, h, 26); }, 2, true],
     hut: [280, 200, 190, hut, 1, false], skiff: [144, 70, 60, boat, 1, false],
   };
   function jetty(ctx, roll, w, h) {

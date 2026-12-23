@@ -318,8 +318,8 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
         //: The lantern's light on the cloud, and the boat, its back half first.
         stage.sprite(sheet, cells.glow, ship.x + 262, ship.y - 150, 560, 460, 0, [1, 0.64, 0.32], 0.24, 1);
         stage.layer(pic.hull, box(), { rim: 0.6, season: false, sway: [ship.a * 160, 0, 0, 1] });
-        const lx = ship.x - 317 + 584 + ship.a * 160 + Math.sin(t * 0.9) * 2;
-        stage.layer(pic.lantern, [lx - 17, ship.y - 164, 34, 41], { own: 0.95, season: false });
+        const lx = ship.x - 317 + 584 + ship.a * 160;
+        P.hang(stage, pic.lantern, "lantern", lx, ship.y - 164, 34, 41, Math.sin(t * 0.9) * 0.07 - ship.a, [1, 1, 1]);
         stage.sprite(sheet, cells.glow, lx, ship.y - 144, 90, 90, 0, [1, 0.8, 0.5], 0.8, 1);
       },
       fore(k, t) {

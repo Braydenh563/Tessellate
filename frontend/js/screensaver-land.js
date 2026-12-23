@@ -12,7 +12,7 @@
   }
   const spruce = (ctx, roll, w, h) => P.pine(ctx, w / 2, h - 8, h * 0.95, { roll, colour: [48, 78, 64] });
   function birches(ctx, roll, w, h) {
-    for (const x of [0.3, 0.64]) {
+    for (const x of [0.35, 0.64]) {
       const [at, tall] = [w * x + roll.near(14), h * roll.of(0.74, 0.92)];
       P.broadleaf(ctx, at, h - 8, tall, { roll, colour: [122, 142, 74], bark: [196, 192, 184], many: 0.55, lean: roll.near(0.06) });
       for (let i = 0; i < 12; i += 1) { const y = h - 14 - roll() * tall * 0.36; P.line(ctx, [[at - 4, y], [at + roll.of(-1, 4), y + 1]], 2, css([58, 52, 50], 0.8)); }
@@ -54,7 +54,7 @@
   }
   function ferns(ctx, roll, w, h) {
     for (let i = 0; i < 26; i += 1) {
-      const x = roll.of(40, w - 40);
+      const x = roll.of(112, w - 112);
       const a = roll.near(1.1);
       const long = roll.of(46, h - 14);
       const c = tone([94, 126, 62], roll.of(0.6, 1.2));
@@ -114,9 +114,9 @@
   //: Each: width, height, where its foot is in the picture, its painter, how many of it there are, and whether it stands
   //: behind the ground's crest (a tree) or on this side of it.
   const THINGS = {
-    oak: [620, 600, 592, oak([98, 126, 62]), 2, true], pines: [420, 460, 450, pines, 2, true], spruce: [260, 560, 552, spruce, 2, true], birches: [430, 440, 432, birches, 2, true],
+    oak: [620, 600, 592, oak([98, 126, 62]), 2, true], pines: [420, 460, 450, pines, 2, true], spruce: [260, 560, 552, spruce, 2, true], birches: [560, 440, 432, birches, 2, true],
     willow: [560, 480, 472, willow, 1, true], bush: [260, 110, 104, bush, 2, false], rocks: [280, 120, 110, rocks, 2, false], slab: [190, 52, 46, slab, 1, false],
-    log: [186, 46, 40, log, 1, false], ferns: [300, 110, 104, ferns, 2, false], wall: [640, 84, 76, wall, 1, false], fence: [530, 84, 78, fence, 1, false], bench: [176, 80, 74, bench, 1, false],
+    log: [186, 46, 40, log, 1, false], ferns: [440, 110, 104, ferns, 2, false], wall: [640, 84, 76, wall, 1, false], fence: [530, 84, 78, fence, 1, false], bench: [176, 80, 74, bench, 1, false],
     cairn: [120, 156, 148, cairn, 1, false], post: [122, 164, 158, post, 1, false], stump: [122, 80, 72, stump, 1, false],
   };
 

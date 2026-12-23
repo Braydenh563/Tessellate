@@ -5,7 +5,7 @@
 
 (() => {
   const kit = window.BgArtKit;
-  const { BG_ART_BUILDERS, bgArtFrameRate, bgFbmRow, bgFlow, bgGlowSprite, bgHslToRgb, bgHsla, bgLattice, bgRandom, bgSprite, bgTurnBack } = kit;
+  const { BG_ART_BUILDERS, bgArtFrameRate, bgArtGrain, bgFbmRow, bgFlow, bgGlowSprite, bgHslToRgb, bgHsla, bgLattice, bgRandom, bgSprite, bgTurnBack } = kit;
 
   //: A colour from `bgHslToRgb` as one pixel of an ImageData's 32-bit view.
   const bgPixel = (c, a) => ((a << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
@@ -75,7 +75,7 @@
         lightFloor: 0.55,
         init() {
           W = p.width; H = p.height; stale = 0;
-          const bw = p.canvas.width, bh = p.canvas.height, h = ctx.baseHue, rand = bgRandom(Math.round(h * 5) + 41);
+          const bw = p.canvas.width, bh = p.canvas.height, h = ctx.baseHue, rand = bgRandom(bgArtGrain(ctx, 5, 41));
           k = W / bw;
           lead = rand() * 20; height = 0.2 + rand() * 0.15;
           sky = bgSprite(bw, bh, (g) => {
@@ -182,7 +182,7 @@
           img = g.createImageData(bw, bh);
           px = new Uint32Array(img.data.buffer);
           now = new Float32Array(bw * bh); was = new Float32Array(bw * bh);
-          rand = bgRandom(Math.round(ctx.baseHue * 7) + 11);
+          rand = bgRandom(bgArtGrain(ctx, 7, 11));
           sx = bw * 0.3; sy = bh * 0.6;
           gap = Math.round(34 - 20 * ctx.density);
           const h = ctx.baseHue;
@@ -268,7 +268,7 @@
         lightFloor: 0.34,
         init() {
           W = p.width; H = p.height;
-          const rand = bgRandom(Math.round(ctx.baseHue * 13) + 5);
+          const rand = bgRandom(bgArtGrain(ctx, 13, 5));
           n = Math.round(14 + 24 * ctx.density);
           for (let i = 0; i < n; i++) {
             fx[i] = rand() * W; fy[i] = H * (0.28 + 0.68 * Math.sqrt(rand())); fp[i] = rand() * 6.28; fs[i] = 0.5 + rand() * 0.9;
@@ -361,7 +361,7 @@
         lightFloor: 0.32,
         init() {
           W = p.width; H = p.height;
-          rand = bgRandom(Math.round(ctx.baseHue * 17) + 3);
+          rand = bgRandom(bgArtGrain(ctx, 17, 3));
           n = Math.round(80 + 140 * ctx.density);
           for (let i = 0; i < n; i++) {
             const depth = i % 3;
@@ -499,7 +499,7 @@
         lightFloor: 0.3,
         init() {
           W = p.width; H = p.height;
-          rand = bgRandom(Math.round(ctx.baseHue * 19) + 23);
+          rand = bgRandom(bgArtGrain(ctx, 19, 23));
           n = Math.max(2, Math.round(MAX * (0.4 + 0.6 * ctx.density)));
           inks.length = 0;
           for (const off of [0, 34, -34]) inks.push(bgHsla(ctx.baseHue + off, ctx.dark ? 60 : 52, ctx.dark ? 60 : 46, 1));
@@ -539,7 +539,7 @@
           bw = p.canvas.width; bh = p.canvas.height;
           img = g.createImageData(bw, bh);
           px = new Uint32Array(img.data.buffer);
-          const seed = Math.round(ctx.baseHue * 31) + 7;
+          const seed = bgArtGrain(ctx, 31, 7);
           lat = bgLattice(seed);
           row = new Uint8Array(bw + 8);
           ox = (seed % 97) * 0.7; oy = (seed % 53) * 0.9;

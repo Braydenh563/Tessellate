@@ -538,3 +538,63 @@ def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)
     assert out["bad"] == [] and out["ends"] > 1000 and out["alphas"] > 1000, out
+
+
+_STARTS_SCRIPT = r"""
+const fs = require("fs");
+const vm = require("vm");
+const files = process.argv.slice(3).map((name) => fs.readFileSync(name, "utf8"));
+const luma = fs.readFileSync(process.argv[2], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
+//: One opening of the page: `luck` is where its chance starts, `draw(name)` a hash of all a style hands the canvas.
+function opening(luck) {
+  let [s, h] = [luck, 0];
+  const said = (...all) => { for (const v of all) { const k = String(typeof v === "number" ? v.toFixed(3) : typeof v === "string" ? v : ""); for (let i = 0; i < k.length; i++) h = (Math.imul(h, 31) + k.charCodeAt(i)) | 0; } };
+  const fill = { addColorStop: () => {} };
+  const pixels = [];
+  const own = { createRadialGradient: () => fill, createLinearGradient: () => fill, measureText: () => ({ width: 9 }),
+    createImageData: (w, n) => { const data = new Uint8ClampedArray(w * n * 4); pixels.push(data); return { data, width: w, height: n }; }, putImageData: (one) => { for (let i = 0; i < one.data.length; i += 41) said(one.data[i]); } };
+  own.getImageData = (x, y, w, n) => ({ data: new Uint8ClampedArray(w * n * 4) });
+  const g = new Proxy(own, { get: (t, k) => t[k] || said, set: (t, k, v) => { said(v); return true; } });
+  const canvas = () => ({ width: 300, height: 150, style: {}, classList: { add() {} }, setAttribute() {}, getContext: () => g, toDataURL: () => "" });
+  const box = { document: { addEventListener() {}, createElement: canvas }, onViewportResize() {}, navigator: {}, performance: { now: () => 0 }, console, addEventListener() {} };
+  box.window = box;
+  vm.createContext(box);
+  box.luck = () => { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  vm.runInContext("Math.random = luck;" + luma, box);
+  for (const text of files) vm.runInContext(text + ";Object.assign(window, { BG_ART_BUILDERS, bgArtContext });", box);
+  const names = vm.runInContext("Object.keys(BG_ART_BUILDERS)", box);
+  const draw = (name) => {
+    h = 0;
+    const p = { width: 960, height: 600, frameCount: 0, canvas: canvas(), drawingContext: g, random: (a, b) => (a === undefined ? box.luck() : b === undefined ? box.luck() * a : a + box.luck() * (b - a)), noise: () => 0.5, quarter() {}, clear() {}, circle: said, rect: said, line: said, twin: null };
+    Object.assign(p.canvas, { width: 480, height: 300 });
+    const ctx = vm.runInContext("bgArtContext", box)({ dark: true, accent: "#4060c0", density: 0.6, seedText: "x", still: false });
+    const style = box.BG_ART_BUILDERS[name](p, ctx);
+    style.init();
+    style.settle?.();
+    for (let i = 1; i < 4; i++) { p.frameCount = i; style.frame(i * 0.03); }
+    return h;
+  };
+  return { names, draw };
+}
+const [one, two] = [opening(7), opening(90210)];
+const out = {};
+for (const name of one.names) out[name] = [one.draw(name) !== two.draw(name), name in { dusk: 1, bubbles: 1, mesh: 1, fireflies: 1, drift: 1 } ? one.draw(name) === one.draw(name) : true];
+console.log(JSON.stringify(out));
+"""
+
+
+def test_every_background_is_another_picture_each_time_the_app_is_opened(tmp_path):
+    """The owner (2026-12-23): "they dont procedurally generate". Nine of them grew from the accent alone, so one accent
+    had one set of hills, one meadow, one fall of rain for ever. Each now has a number of its own for the opening; a change
+    of theme or of the window's size within it draws the same place again."""
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    script = tmp_path / "starts.js"
+    script.write_text(_STARTS_SCRIPT, encoding="utf-8")
+    run = subprocess.run(
+        [node, str(script), str(SETTINGS), str(BG_ART)], capture_output=True, text=True, timeout=100, check=False
+    )
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    assert len(out) >= 12 and out == {name: [True, True] for name in out}

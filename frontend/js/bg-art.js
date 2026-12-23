@@ -303,6 +303,11 @@
     return v < lo ? lo : v > hi ? hi : v;
   }
 
+  //: This opening's own number: a style that lays out a place (hills, a meadow, a pane of rain) grows it from this and the
+  //: accent, so each opening has another, and a change of theme or of the window's size draws the same one again (L-general-5603).
+  const bgArtStart = Math.floor(Math.random() * 1e6);
+  const bgArtGrain = (ctx, by, add) => Math.round(ctx.baseHue * by) + add + (ctx.start || 0);
+
   // A seeded 0..1 generator for the CSS styles, which have no p5 to ask.
   function bgRandom(seed) {
     let s = (seed >>> 0) || 1;
@@ -656,7 +661,7 @@
     // upscale softens their edges by one pixel, which is the only difference.
     waves(p, ctx) {
       let fills = [];
-      let layers = 0;
+      let [layers, lead] = [0, 0];
       return {
         background: "wash",
         pixelDensity: 0.5,
@@ -665,6 +670,7 @@
         init() {
           // Five layers at full intensity, fewer at less.
           layers = Math.max(2, Math.round(5 * ctx.density));
+          lead = bgRandom(bgArtGrain(ctx, 3, 19))() * 2000; // each layer has a pace of its own, so another moment is another sea
           fills = [];
           for (let l = 0; l < layers; l++) {
             const hue = (ctx.baseHue + l * 12) % 360;
@@ -674,7 +680,7 @@
         frame(t0) {
           const g = p.drawingContext;
           const W = p.width, H = p.height;
-          const t = t0 * (Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate()));
+          const t = lead + t0 * (Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate()));
           for (let l = 0; l < layers; l++) {
             const yBase = H * (0.35 + l * 0.13);
             const amp = 26 + l * 10;
@@ -728,7 +734,7 @@
         fps: 15,
         init() {
           W = p.width; H = p.height;
-          const rand = bgRandom(Math.round(ctx.baseHue * 1000) + 7);
+          const rand = bgRandom(bgArtGrain(ctx, 1000, 7));
           const L = ctx.dark ? 62 : 52;
           const SPRITE = 160;
           const glass = (hue) => bgSprite(SPRITE, SPRITE, (g, w) => {
@@ -851,7 +857,7 @@
         lightFloor: 0.55,
         init() {
           W = p.width; H = p.height;
-          const rand = bgRandom(Math.round(ctx.baseHue * 1000) + 3);
+          const rand = bgRandom(bgArtGrain(ctx, 1000, 3));
           ground = bgHsla(ctx.baseHue, ctx.dark ? 35 : 45, ctx.dark ? 13 : 95, 1);
           const n = bgClamp(Math.round(4 + 3 * ctx.density), 4, offsets.length);
           const l = ctx.dark ? 42 : 70;
@@ -1234,6 +1240,8 @@
     };
   }
 
+  const bgArtContext = (o) => ({ dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, start: bgArtStart, still: !!o.still, requested: !!o.requested });
+
   // Mount one style. `o`: { style, dark, accent, density, seedText, still,
   // requested (Movement is explicitly "Moving"), restart }.
   function bgArtRun(o) {
@@ -1242,14 +1250,7 @@
     const gen = bgArtGeneration;
     bgArtRestart = o.restart || null;
     const entry = BG_ART_BUILDERS[o.style] || BG_ART_BUILDERS.aurora;
-    const ctx = {
-      dark: o.dark,
-      baseHue: bgColourHue(o.accent),
-      density: o.density,
-      seedText: o.seedText,
-      still: !!o.still,
-      requested: !!o.requested,
-    };
+    const ctx = bgArtContext(o);
 
     if (entry.dom) {
       const layer = document.createElement("div");
@@ -1407,7 +1408,7 @@
     if (!entry) return;
     if (entry.dom) return entry.preview(target, o);
     const shim = {};
-    const ctx = { dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, still: true };
+    const ctx = bgArtContext({ ...o, still: true });
     const style = entry(shim, ctx);
     const pd = Math.min(style.pixelDensity || 1, 1);
     const surface = bgArtSurface(pd, Math.min(style.pixelDensityY || pd, pd), target.width * 3, target.height * 3);
@@ -1493,6 +1494,6 @@
   // `__bgArtProbe` is a measurement hook (scratchpad/ui-sweeps/bgartcost.js, L-world-class-894): the sweep times the
   // running loop's draw, which lives in this scope. Read-only, and nothing in the app sets the flag.
   if (window.__bgArtProbe === true) Object.defineProperty(window, "__bgArtInstance", { get: () => bgArtInstance });
-  Object.assign(kit, { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgRandom, bgSprite, bgTurnBack });
+  Object.assign(kit, { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGrain, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgRandom, bgSprite, bgTurnBack });
   Object.assign(window, { BG_ART_COST, bgArtHalt, bgArtPreview, bgArtRun, bgArtSeedStale, bgArtSeedText, bgArtTier });
 })();

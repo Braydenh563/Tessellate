@@ -265,7 +265,7 @@ def test_the_companion_is_never_cut_by_its_own_way_in(live: dict) -> None:
 def test_no_drawing_runs_out_of_its_picture(live: dict) -> None:
     """The oak's crown, the plant's leaves and the branch's shadow had straight cut sides."""
     assert {name: part for name, part in live["found"]["edges"].items() if part > 0.01} == {}
-    assert len(live["found"]["edges"]) == 11
+    assert len(live["found"]["edges"]) == 24
 
 
 def test_back_ends_it_and_leaves_the_page_where_it_was(live: dict) -> None:
@@ -281,13 +281,14 @@ def test_a_start_that_shows_another_scene_is_said(live: dict) -> None:
 
 
 def test_a_scene_out_of_a_background_uses_the_backgrounds_own_drawing() -> None:
-    """Dusk hills, the meadow, the rain, the pond and the pen: one builder each, fetched before the scene that runs it."""
+    """The rain, the pond and the pen: one builder each, fetched before the scene that runs it. (Dusk hills and the meadow
+    were two more until 2026-12-23: a picture the size of the view cannot go on, so they are roads of their own now.)"""
     js = ROOT / "frontend" / "js"
     builders = (js / "bg-art-nature.js").read_text(encoding="utf-8")
     grown = [scene for scene in SCENES.values() if "from" in scene]
-    assert {scene["id"] for scene in grown} == {"dusk", "meadow", "rain", "pond", "pen"}
+    assert {scene["id"] for scene in grown} == {"rain", "pond", "pen"}
     used = "".join((js / f"screensaver-{name}.js").read_text(encoding="utf-8") for name in ("nature", "pond"))
-    for name in ("dusk", "fireflies", "rain", "ripples", "wander"):
+    for name in ("rain", "ripples", "wander"):
         assert f'art(kit, "{name}"' in used
         assert f"BG_ART_BUILDERS.{name} =" in builders or f"{name}(p, ctx)" in builders, name
     assert all(scene["from"] == "bgArt" and scene["files"][0] == "art" for scene in grown)

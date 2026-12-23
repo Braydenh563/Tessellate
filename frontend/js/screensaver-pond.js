@@ -95,6 +95,9 @@
       dragon: { x: 0.5, y: 0.4, to: [0.6, 0.5], next: 0 },
     };
     const touch = (x, y, r = 2.4, deep = 0.5) => { const { p, share, style } = water; void p; style.press(x * share, y * share, r, deep); };
+    //: Where a leaf is now: it rocks on the water, and in some minutes it has gone a little way.
+    const lies = (one, t) => [(one.x + 0.045 * Math.sin(t * 0.0093 + one.p * 3)) * wide() + Math.sin(t * 0.11 + one.p) * 5, (one.y + 0.05 * Math.sin(t * 0.0071 + one.p * 5)) * 1000 + Math.cos(t * 0.09 + one.p) * 5];
+    const turned = (one, t) => one.turn + Math.sin(t * 0.05 + one.p) * 0.08 + Math.sin(t * 0.0057 + one.p) * 0.6;
     function swim(one, t, dt) {
       const [w, x, y] = [wide(), one.x * 1000, one.y * 1000];
       const fed = t - S.crumbs.at < 24;
@@ -115,7 +118,7 @@
     }
     function dragonfly(stage, t, dt) {
       const d = S.dragon;
-      if (t > d.next) { const on = roll() < 0.6 ? roll.pick(pads) : { x: roll.of(0.3, 0.7), y: roll.of(0.2, 0.8) }; Object.assign(d, { to: [on.x, on.y], next: t + roll.of(4, 11) }); if (roll() < 0.4) touch(d.x * wide(), d.y * 1000, 2, 0.4); }
+      if (t > d.next) { const on = roll() < 0.6 ? lies(roll.pick(pads), t) : [roll.of(0.3, 0.7) * wide(), roll.of(200, 800)]; Object.assign(d, { to: [on[0] / wide(), on[1] / 1000], next: t + roll.of(4, 11) }); if (roll() < 0.4) touch(d.x * wide(), d.y * 1000, 2, 0.4); }
       const [dx, dy] = [d.to[0] - d.x, d.to[1] - d.y];
       const far = Math.hypot(dx * wide() / 1000, dy);
       const go = Math.min(1, dt * (far > 0.02 ? 2.4 : 0));
@@ -142,7 +145,7 @@
         const cell = (one) => { const at = ((Math.floor(one.beat * BENDS / 2) % BENDS) + BENDS) % BENDS; return [at / BENDS, one.coat / COATS.length, (at + 1) / BENDS, (one.coat + 1) / COATS.length]; };
         for (const one of fish) swim(one, t, dt);
         for (const one of fish) stage.sprite(school, cell(one), one.x * 1000 + 26 + (1 - one.high) * 6, one.y * 1000 + 40, 132 * one.s, 66 * one.s, one.a, [0.05, 0.14, 0.14], 0.17);
-        for (const one of pads) stage.sprite(green, pad(one.n), one.x * w + 26, one.y * 1000 + 40, one.r, one.r, one.turn, [0.02, 0.1, 0.1], 0.3);
+        for (const one of pads) { const [x, y] = lies(one, t); stage.sprite(green, pad(one.n), x + 26, y + 40, one.r, one.r, turned(one, t), [0.02, 0.1, 0.1], 0.3); }
         for (const one of [...fish].sort((a, b) => a.high - b.high)) stage.sprite(school, cell(one), one.x * 1000, one.y * 1000, 128 * one.s, 64 * one.s, one.a, P.mix([0.74, 0.9, 0.88], [1, 1, 1], one.high), 0.78 + 0.22 * one.high);
         if (t > S.crumbs.next) Object.assign(S.crumbs, { next: t + roll.of(80, 220), at: t, x: roll.of(0.36, 0.62), y: roll.of(0.3, 0.7) });
         water.step(dt);
@@ -150,9 +153,8 @@
         const since = t - S.crumbs.at;
         if (since < 24) for (let i = 0; i < 9; i += 1) if (since < 24 - i * 1.6) { const [x, y] = [S.crumbs.x * w + Math.cos(i * 2.4) * i * 6, S.crumbs.y * 1000 + Math.sin(i * 2.4) * i * 6]; stage.sprite(sheet, cells.disc, x, y, 5, 5, 0, [0.72, 0.52, 0.3], 0.9); if (since < dt * 2) touch(x, y, 2, 0.7); }
         for (const one of pads) {
-          const [x, y, r] = [one.x * w + Math.sin(t * 0.11 + one.p) * 5, one.y * 1000 + Math.cos(t * 0.09 + one.p) * 5, one.r];
-          const turn = one.turn + Math.sin(t * 0.05 + one.p) * 0.08;
-          stage.sprite(green, pad(one.n), x, y, r, r, turn);
+          const [x, y, r] = [...lies(one, t), one.r];
+          stage.sprite(green, pad(one.n), x, y, r, r, turned(one, t));
           if (one.bloom) for (const [dx, tint, there] of [[9, [0.05, 0.14, 0.1], 0.24], [0, [1, 1, 1], 1]]) { const open = r * 0.62 * (0.88 + 0.12 * Math.sin(t * 0.021 + one.p)); stage.sprite(green, flower(one.n % 2), x + r * 0.2 + dx, y - r * 0.14 + dx * 1.3, open, open, one.p, tint, there); };
         }
         for (const one of S.petals) {

@@ -105,7 +105,7 @@ void main(){ vec3 c = vec3(0.0);
     for (const [x, tall] of [[0.24, 0.72], [0.74, 0.8], [0.5, 0.97]]) P.pine(ctx, w * x + roll.near(16), h - 8, h * tall * roll.of(0.86, 1), { roll, colour: [52, 78, 66] });
   }
   function birches(ctx, roll, w, h) {
-    for (const x of [0.3, 0.62]) P.broadleaf(ctx, w * x + roll.near(14), h - 8, h * roll.of(0.72, 0.9), { roll, colour: [104, 124, 74], bark: [188, 184, 176], many: 0.55, lean: roll.near(0.07) });
+    for (const x of [0.36, 0.64]) P.broadleaf(ctx, w * x + roll.near(14), h - 8, h * roll.of(0.72, 0.9), { roll, colour: [104, 124, 74], bark: [188, 184, 176], many: 0.55, lean: roll.near(0.07) });
   }
   function menhirs(ctx, roll, w, h) {
     for (const [x, tall] of [[70, 150], [196, 214], [330, 172], [440, 96]]) {
@@ -211,7 +211,7 @@ void main(){ vec3 c = vec3(0.0);
 
   // --- the place ----------------------------------------------------------------
   //: What stands on the hill: its picture's size, where its foot is in it, and how far down the slope it may stand.
-  const THINGS = { oak: [540, 590, 584], pines0: [420, 460, 450], pines1: [420, 460, 450], birches: [420, 430, 420], menhirs: [510, 236, 228], wall: [640, 92, 82], bench: [176, 80, 74], cairn: [120, 156, 148], gorse0: [260, 110, 104], gorse1: [260, 110, 104], tent: [376, 214, 206], scope: [132, 178, 168], log: [170, 40, 34] };
+  const THINGS = { oak: [540, 590, 584], pines0: [420, 460, 450], pines1: [420, 460, 450], birches: [560, 430, 420], menhirs: [510, 236, 228], wall: [640, 92, 82], bench: [176, 80, 74], cairn: [120, 156, 148], gorse0: [260, 110, 104], gorse1: [260, 110, 104], tent: [376, 214, 206], scope: [132, 178, 168], log: [170, 40, 34] };
   const BEHIND = new Set(["oak", "pines", "birches"]);
   const SCATTER = {
     camp: [["gorse", 0.5]], pines: [["pines", 2.1], ["gorse", 0.3]], birches: [["birches", 1.7], ["pines", 0.3]], stones: [["gorse", 0.7]],
@@ -332,7 +332,7 @@ void main(){ vec3 c = vec3(0.0);
       ["hill0", PIECE, 250, hill(rise("hill0"), [96, 118, 70], pale, 0.04)], ["hill1", PIECE, 250, hill(rise("hill1"), [104, 114, 74], pale, 0.015)], ["hill2", PIECE, 250, hill(rise("hill2"), [104, 104, 84], [[176, 140, 190], [196, 160, 200], [150, 120, 170]], 0.3)],
       ["ring", 320, 62, ring(false)], ["ringNear", 320, 62, ring(true)], ["log", 170, 40, log],
       ["tent", 376, 214, tent], ["scope", 132, 178, scope], ["oak", 540, 590, oak], ["owl", 48, 62, owl, { share: 1.4 }],
-      ["pines0", 420, 460, pines], ["pines1", 420, 460, pines], ["birches", 420, 430, birches], ["menhirs", 510, 236, menhirs], ["wall", 640, 92, wall], ["bench", 176, 80, bench], ["cairn", 120, 156, cairn], ["gorse0", 260, 110, gorse], ["gorse1", 260, 110, gorse],
+      ["pines0", 420, 460, pines], ["pines1", 420, 460, pines], ["birches", 560, 430, birches], ["menhirs", 510, 236, menhirs], ["wall", 640, 92, wall], ["bench", 176, 80, bench], ["cairn", 120, 156, cairn], ["gorse0", 260, 110, gorse], ["gorse1", 260, 110, gorse],
       ["fox0", 136, 70, fox(1), { share: 1.3 }], ["fox1", 136, 70, fox(-1), { share: 1.3 }],
       ["fore0", ...fore], ["fore1", ...fore],
     ];

@@ -540,7 +540,7 @@ async function found(out) {
       scene.stop(); layer.remove();
     }
     return cut;
-  }, { home: ['plant', 'young', 'fore'], night: ['oak', 'owl'], lake: ['tree', 'deer'], deep: ['coral', 'ruin'], dusk: ['tree'], pen: ['bough'] });
+  }, { home: ['plant', 'young', 'leafy', 'fore'], night: ['oak', 'owl', 'birches', 'fox0'], lake: ['oak0', 'birches0', 'ferns0', 'reeds0', 'deer'], deep: ['coral0', 'ruin', 'wreck'], dusk: ['apple0', 'sheep0', 'bales'], meadow: ['oak0', 'pines0'], paper: ['castle', 'fir0'], pen: ['bough'] });
   await browser.close();
 }
 

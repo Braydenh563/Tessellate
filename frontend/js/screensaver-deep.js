@@ -148,7 +148,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
     for (let row = 0; row < 9; row += 1) {
       const y = (x) => mix(rail(x), keel(x), row / 9);
       for (let x = 40; x < 800;) {
-        const long = roll.of(70, 190);
+        const long = Math.min(roll.of(70, 190), 822 - x);
         const gone = Math.abs(x + long / 2 - 470) < 150 ? 0.72 : 0.16;
         if (roll() > gone) {
           const c = tone(wood, roll.of(0.75, 1.2));
@@ -160,7 +160,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
       }
     }
     for (let x = 90; x < 780; x += 62) P.line(ctx, [[x, rail(x) - roll.of(4, 34)], [x + 9, mix(rail(x), keel(x), 0.5)], [x + 2, keel(x) + 6]], 10, css(tone(wood, roll.of(0.6, 0.9))));
-    P.line(ctx, [[42, rail(42)], [-4, rail(42) - 66]], 15, css(tone(wood, 0.9)));
+    P.line(ctx, [[42, rail(42)], [9, rail(42) - 60]], 15, css(tone(wood, 0.9)));
     for (let i = 0; i < 700; i += 1) { const x = roll.of(50, 790); P.disc(ctx, x, mix(rail(x), keel(x), roll()), roll.of(1, 5), css(roll.pick([[96, 118, 88], [126, 142, 104], [150, 104, 96], [84, 104, 100]]), 0.35), roll.of(1, 4)); }
     for (let i = 0; i < 16; i += 1) { const x = roll.of(60, 770); P.line(ctx, [[x, rail(x) + 8], [x + roll.near(8), rail(x) + roll.of(40, 110)]], 2.4, css([86, 120, 84], 0.75)); }
   }
@@ -360,7 +360,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
     const far = (c, r, w, h) => rocks(c, r, w, h, [116, 128, 132], 300);
     const mid = (c, r, w, h) => rocks(c, r, w, h, [122, 118, 112], 210);
     const [weed, brown] = [[96, 116, 74], [122, 122, 60]];
-    const reef = (c, r) => { c.translate(32, 0); coral(c, r); };
+    const reef = (c, r) => { c.translate(37, 0); c.scale(0.98, 1); coral(c, r); };
     return [
       ["rocksFar0", 1500, 330, far, { share: 0.7 }], ["rocksFar1", 1500, 330, far, { share: 0.7 }], ["rocksLow", 1500, 330, (c, r, w, h) => rocks(c, r, w, h, [116, 126, 128], 120), { share: 0.7 }],
       ["rocksMid0", 1500, 300, mid, { share: 0.8 }], ["rocksMid1", 1500, 300, mid, { share: 0.8 }],
