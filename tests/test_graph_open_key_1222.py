@@ -122,7 +122,7 @@ def test_the_open_key_is_one_surface_with_its_button_inside() -> None:
     surface = CSS[CSS.index(".legend-open > .graph-legend-key {") :]
     assert "background: var(--modal-bg-opaque)" in surface[: surface.index("}")]
     grid = CSS[CSS.index(".legend-open #graph-legend {") :]
-    assert "display: grid" in grid[: grid.index("}")] and "gap: 0 var(--space-2)" in grid[: grid.index("}")]
+    assert "display: grid" in grid[: grid.index("}")] and "gap: var(--space-1) var(--space-2)" in grid[: grid.index("}")]
     facts = CSS[CSS.index(".legend-open .legend-facts {") :]
     assert "grid-column: 1 / -1" in facts[: facts.index("}")]
     row = CSS[CSS.index(".graph-legend-row.legend-open {") :]

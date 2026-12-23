@@ -143,7 +143,8 @@ def test_every_row_is_one_height_and_none_is_cut() -> None:
         _fn(GRAPH, "graphPopupCap")
         + "console.log(JSON.stringify([graphPopupCap(430, false, 330), graphPopupCap(430, false, 900), graphPopupCap(430, false)]));"
     )
-    assert out == [330, 280, 280], "a short note's card is shown whole; a long one keeps the room to follow its dot"
+    #: A longer note had 280 here: at 1000x513 that showed 127 of its 305px, so it has 420 of any room that holds it (L-graph-2801).
+    assert out == [330, 414, 280], "a short note's card is shown whole; a longer one takes the room up to 420; no height known, the floor"
 
 
 def test_the_card_takes_the_side_that_hides_fewest_of_a_row() -> None:

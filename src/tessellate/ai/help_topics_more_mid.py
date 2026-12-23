@@ -1099,7 +1099,7 @@ MID_TOPICS.extend(
                 "- Python runs once installed in Settings, Packages. input() and prompt() read lines from the panel's Input box.\n"
                 "- The arrow beside Run runs the selected lines and the cell at the caret (between # %% markers).\n"
                 "- Stop ends a run; one still going after two seconds is listed in Activity, whose Stop ends it too.\n"
-                "## Notebook data\n- Notebook data, behind the arrow beside Run, lets the next run read a CSV file (notebook.csv) or a tag's notes (notebook.notes), read-only and without private notes. Add an example writes the lines that read it.\n"
+                "## Notebook data\n- Notebook data is behind the arrow beside Run. The next run can read a CSV file (notebook.csv) or a tag's notes (notebook.notes).\n- It is read-only and leaves private notes out. Add an example writes the lines that read it.\n"
                 "## Preview and tests\n- HTML, CSS (over a sample page), SVG and p5.js sketches show as a page; Live refreshes it as you type.\n"
                 "- A CSV or TSV shows as a read-only table (first 500 rows). Grid edits a CSV or TSV as cells.\n"
                 "- Add and Delete row and column, and Ctrl+Z undoes (see the CSV grid topic).\n"
