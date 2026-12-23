@@ -225,7 +225,7 @@ globalThis.setTimeout = (fn) => { due.set(++ids, fn); return ids; };
 globalThis.clearTimeout = (id) => due.delete(id);
 const later = () => { const now = [...due.values()]; due.clear(); now.forEach((fn) => fn()); return drawn; };
 const scrollLogToBottom = () => {}, stopLogStream = () => {}, setLogLive = () => {};
-const $ = () => ({ dataset: { state: "live" } });
+const $ = () => ({ dataset: { state: "live" } }), logShows = () => true;
 const renderActiveLogView = () => { drawn += 1; };
 """
         + soon

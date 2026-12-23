@@ -129,7 +129,7 @@ renderDashboard.filled().then((g) => console.log(JSON.stringify([g, renderDashbo
 
 
 def test_list_placeholders_are_remembered_for_each_view_and_density():
-    memory = _cut("notes-list-load.js", "skeletonRemember.at = ", 'prefs.setJSON("skeleton-seen", seen);\n}')
+    memory = _cut("notes-list-load.js", "function skeletonRemember(container) {", '.filter(Boolean).join(" ");')
     show = _cut("notes-list-view.js", "showSkeletons.most = ", "\n}\n")
     out = _run(
         """
@@ -140,7 +140,7 @@ const setTimeout = () => 0, resizeNextFrame = () => {};
 const document = { createElement: () => ({ style: {}, setAttribute() {}, matches: () => true }) };
 const list = (looks, rows) => ({
   id: "library-docs", children: rows, parentElement: null, ariaBusy: null,
-  classList: { contains: (c) => looks.includes(c) }, setAttribute() {}, appendChild(el) { this.children.push(el); },
+  classList: { contains: (c) => looks.includes(c) }, setAttribute() {}, appendChild(el) { this.children.push(el); }, querySelectorAll: () => [],
 });
 const row = (h, i) => ({ offsetHeight: h, matches: () => false, getBoundingClientRect: () => ({ top: i * h, bottom: (i + 1) * h }) });
 """
@@ -162,7 +162,8 @@ console.log(JSON.stringify(out));
 
 def test_a_refit_goes_straight_to_the_frame_the_last_balance_left():
     balance = _cut("graph-canvas-motion.js", "function gcBalanceFit(s, placed, passes = 0) {", "\n  }\n")
-    margins = _cut("graph-render.js", "const name = 18;", "const over = known || { left: name, right: name, top: name, bottom: name };")
+    balance = "".join(_cut("graph-canvas-motion.js", f"function {name}(", "\n  }\n") for name in ("gcDotsBox", "gcOverhang")) + balance
+    margins = _cut("graph-render.js", "function fitOverhang(whole, instant) {", "\n  }\n")
     out = _run(
         """
 const moves = [];
@@ -180,9 +181,11 @@ const s = { size: "full", nodes: [{ x: 0, y: 0, r: 5 }, { x: 990, y: 0, r: 5 }],
         + """
 //: Names keep their size under a zoom: the same screen pixels past the dots at any scale.
 const names = () => [{ left: -5 - 91.2 / s.transform.k, right: 995 + 100.8 / s.transform.k, top: -5, bottom: 5 }];
-const marginsOf = (instant) => { const gcTab = s, all = true, tab = true; """
+const gcTab = s;
+"""
         + margins
-        + """ return over; };
+        + """
+const marginsOf = (instant) => fitOverhang(true, instant);
 const out = { guess: marginsOf(false) };
 s.transform = { k: 0.96, x: 0, y: 0 };
 gcBalanceFit(s, names());

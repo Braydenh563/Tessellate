@@ -45,8 +45,11 @@ def test_power_rule_one_frame_loop_that_hidden_quiet_and_reduced_motion_never_en
     assert [name for name, text in scripts.items() if "requestAnimationFrame" in text] == ["screensaver.js"]
     assert not [name for name, text in scripts.items() if "setInterval" in text or "secondTick" in text]
     assert "if (!run.on || run.quiet || document.hidden) return;" in SAVER and "AvatarKit.nameMarkMotionStill" in SAVER
-    #: No `!important` (test_style_scale's ratchet only falls); nothing in the sheet moves by itself.
-    assert "!important" not in CSS and "animation" not in CSS
+    #: No `!important` (test_style_scale's ratchet only falls); nothing in the sheet moves a scene. Its two animations are
+    #: the window coming up once, and a waiting picture in Settings, and both stop with motion reduced.
+    assert "!important" not in CSS
+    assert sorted(re.findall(r"animation: ([\w-]+)", CSS)) == ["none", "none", "screensaver-in", "shimmer"]
+    assert CSS.count('[data-motion="reduced"]') >= 2
 
 
 def test_companion_shows_in_the_home_only_while_locked():

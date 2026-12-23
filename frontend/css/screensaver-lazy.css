@@ -36,7 +36,7 @@
 .bg-art-layer[data-ready] .screensaver-view { opacity: 1; }
 
 /* Over the window it comes slowly: the app goes dim, and the scene comes up over it once it is drawn, with no black wait
-   between (the owner, 2026-12-23: "an intro transition like a fade-in"). `--ui-slow` is nothing when motion is reduced. */
+   between (the owner, 2026-12-23: "an intro transition like a fade-in"). With motion reduced it is simply there. */
 body > .screensaver {
   animation: screensaver-in calc(var(--ui-slow) * 3) var(--ease-out);
   transition: background-color calc(var(--ui-slow) * 7) var(--ease-out);
@@ -47,6 +47,8 @@ body > .screensaver:not([data-ready], [data-turned]) { background: color-mix(in 
 body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slow) * 7); }
 
 @keyframes screensaver-in { from { opacity: 0; } }
+
+[data-motion="reduced"] body > .screensaver { animation: none; transition: none; }
 
 /* From one scene to the next, through dark, and slower than it first comes up. */
 .screensaver[data-turned] > .screensaver-view { transition-duration: calc(var(--ui-slow) * 3); }
