@@ -652,6 +652,9 @@ _ENTITY_WORDS = {
     "bookmark": "a bookmark",
     #: routes_recordings.py (Brief 80) logs created, binned, restored and transcribed.
     "recording": "a recording",
+    "media": "a Library file",
+    "goal": "a goal",
+    "contact": "a contact",
     "model": "a model",
     "data": "your notebook's data",
     "vault": "your private notes",

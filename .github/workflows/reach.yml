@@ -5,9 +5,6 @@ name: Reach crawl
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/w-syncprocess-1223]
-    paths: [.github/workflows/reach.yml]
 
 permissions:
   contents: read
