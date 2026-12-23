@@ -696,7 +696,7 @@ textarea.drag-over {
   /* Five kinds in a phone's width: they share it, so the last is never past the edge. */
   .command-palette-examples > .starter-kinds > button {
     flex: 1 1 auto;
-    min-width: 0;
+    min-width: var(--target-min);
     padding-inline: var(--space-1);
   }
 }
@@ -10021,10 +10021,11 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 @media (max-width: 599.98px) {
   /* The Notes + opens Capture, so while Capture is the section showing it
      would float over the box it opens and offer what is already there. In the
-     Writing room it lay on Draft and Refine; in an empty notebook the page
+     Writing room it lay on Draft and Refine, and on Ask over the questions
+     it suggests; in an empty notebook the page
      has its own, and while picking notes nothing is being written. Goals and
      Tasks add their own thing from their head (audit 1222 a3). */
-  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message, #goals, #tasks):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
+  .tab-page:where(#tab-notes):has(:is(#capture, #ask, #writing-room, #empty-message, #goals, #tasks):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
     display: none;
   }
 }
@@ -12196,6 +12197,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 @media (max-width: 599.98px) {
+  /* The bar's actions stand beside its title and the search below both, so Tab follows what is drawn: it went
+     from the title down to the search, then back up to Reload. */
+  .dock {
+    reading-flow: flex-visual;
+  }
   .dock .dock-find {
     flex: 1 1 100%;
     min-width: 0;
