@@ -327,7 +327,7 @@ void main(){ float z = 300.0 / (at.y - ${EYE}.0), down = at.y - 560.0; vec2 p = 
         way.fore.each((one, sx) => stage.layer(pic.lavender, P.box(one.flip, sx - 210 * one.s, FRONT - 330 * one.s, 420 * one.s, 330 * one.s), { sway: [5 + world.gust * 9, 0.01, 1, 2.2], dim: 0.55 }));
         S.petals(stage, 0.35 + world.gust * 0.6, sheet, dt);
         S.fall(stage, sheet);
-        way.boughs.each((one, sx) => stage.layer(pic.bough, P.box(one.flip, sx - 430, one.y, 860, 380), { sway: [5 + world.gust * 9, 0.01, 0.8, -1.4], dim: 0.62 }));
+        way.boughs.each((one, sx) => stage.layer(pic.bough, P.box(one.flip, sx - 430, one.y, 860, 380), { sway: [5 + world.gust * 9, 0.01, 0.8, -1.4], dim: 0.62, season: false }));
       },
     };
     return T.spots(place, (from, to) => [...way.marks.near(from - 400, to + 400), ...way.rests.near(from, to)].flatMap((one) => one.spots).filter((one) => one.x > from && one.x < to));
@@ -385,7 +385,7 @@ void main(){ float z = 300.0 / (at.y - ${EYE}.0), down = at.y - 560.0; vec2 p = 
       if (one.name === "fountain") return well(stage, k, t, x, y - 294);
       const tree = h > 320;
       if (one.name !== "pool") stage.sprite(sheet, cells.glow, x, y + 2, w * s * (tree ? 0.64 : 1.05), 28 * s, 0, [0.04, 0.03, 0.04], 0.6);
-      stage.layer(pic[one.name], P.box(one.flip, x - w * s / 2, y - foot * s, w * s, h * s), { sway: tree ? [3 + world.gust * 6, 0.012, 1, 1.8] : undefined, rim: 0.7, season: tree });
+      stage.layer(pic[one.name], P.box(one.flip, x - w * s / 2, y - foot * s, w * s, h * s), { sway: tree ? [3 + world.gust * 6, 0.012, 1, 1.8] : undefined, rim: 0.7, season: false });
       if (one.name === "pool") for (let i = 0; i < 4; i += 1) { const beat = (t * 0.16 + i / 4) % 1; const n = Math.floor(t * 0.16 + i / 4) + i * 7; stage.sprite(sheet, cells.ring, x + Math.sin(n * 2.4) * 130 * s, y + Math.cos(n * 1.7) * 14 * s, (14 + beat * 70) * s, (4 + beat * 15) * s, 0, world.lit([1.1, 1.2, 1.24], 0.6), 0.4 * (1 - beat)); }
     }
     //: The water's height comes and goes; each drop leaves the top, falls to the bowl or past it, and rings.
