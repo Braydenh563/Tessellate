@@ -13,10 +13,10 @@ from typing import Any
 
 from sqlalchemy import event, insert, inspect, update
 
-from tessellate.core import events
-from tessellate.core.database import Contact, ContactInteraction, ContactNote, Goal, GoalItem, GoalNote, MediaUpload, Recording
+from tessellate.core.actor import current_actor
 from tessellate.core.database_base import stamp
-from tessellate.core.database_models_more import AuditLog
+from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote
+from tessellate.core.database_models_more import AuditLog, MediaUpload, Recording
 from tessellate.core.filed import SEALED as FILED
 
 _FILED = (*FILED, "category_id", "workspace_id")
@@ -25,13 +25,9 @@ WATCHED: dict[type, tuple[str, ...]] = {
     MediaUpload: ("original_name", "board_only", "date_taken", "gps_lat", "gps_lon", "rating", "flagged", "caption",
                   "caption_edited", "in_private_note", *_FILED),
     Recording: ("title", "markers", "segments", "entry_id", "source_id", "derived", "state", "deleted_at", *_FILED),
-    Goal: ("title", "kind", "target_date", "done_at", "term", "repeat", "period_start", "history"),
     Contact: ("name", "description", "details", "fields", "birthday", "is_private", "workspace_id"),
 }
-#: Rows that are part of another one: (the table, its column naming that one, that table).
-_PARTS = ((GoalItem, "goal_id", Goal), (GoalNote, "goal_id", Goal), (ContactInteraction, "contact_id", Contact))
-#: Deleted for good with nothing in the log about it.
-_UNSAID = {MediaUpload: "media", Goal: "goal"}
+_GOAL = ("title", "kind", "target_date", "done_at", "term", "repeat", "period_start", "history")
 
 
 def _changed(mapper: Any, connection: Any, row: Any) -> None:
@@ -60,21 +56,21 @@ def _joined(mapper: Any, connection: Any, row: ContactNote) -> None:
 def _deleted(kind: str) -> Any:
     def gone(mapper: Any, connection: Any, row: Any) -> None:
         connection.execute(insert(AuditLog).values(
-            action="deleted", entity_type=kind, entity_id=row.id, actor=events.current_actor(), created_at=stamp()))
+            action="deleted", entity_type=kind, entity_id=row.id, actor=current_actor(), created_at=stamp()))
     return gone
 
 
-def listen() -> None:
-    """Once, when the models are loaded."""
+def listen(goal: type, step: type, note: type) -> None:
+    """Once, by `core/database.py` when its tables are made; the goal's are its own, so it hands them over."""
+    WATCHED[goal] = _GOAL
     for model in WATCHED:
         event.listen(model, "before_update", _changed)
-    for model, column, parent in _PARTS:
+    #: Rows that are part of another one: (the table, its column naming that one, that table).
+    for model, column, parent in ((step, "goal_id", goal), (note, "goal_id", goal), (ContactInteraction, "contact_id", Contact)):
         for when in ("after_insert", "after_update", "after_delete"):
             event.listen(model, when, _part(column, parent))
     for when in ("after_insert", "after_delete"):
         event.listen(ContactNote, when, _joined)
-    for model, kind in _UNSAID.items():
+    #: Deleted for good with nothing in the log about it.
+    for model, kind in ((MediaUpload, "media"), (goal, "goal")):
         event.listen(model, "after_delete", _deleted(kind))
-
-
-listen()

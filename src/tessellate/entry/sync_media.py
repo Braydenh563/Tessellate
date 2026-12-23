@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock, events, file_drop, media_gc, reading_bin, recordings, sync_state, transcript, vault
 from tessellate.core.database import Category, Entry, MediaUpload, Recording
 from tessellate.entry import manager, private_files
+from tessellate.entry.folder_files import STORED_NAME
 from tessellate.entry.sync_facts import iso, when
 from tessellate.entry.sync_rows import Kind
 from tessellate.entry.sync_segments import _find, note_sid
@@ -26,7 +27,6 @@ from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import library_meta
 
 #: A stored file's name: this app makes every one of them, so nothing else is let in.
-NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,139}")
 _SUFFIX = re.compile(r"(\.[a-z0-9_-]{1,11})?")
 _LONGEST_CAPTION = 4000
 
@@ -99,7 +99,7 @@ class Media(Kind):
 
     def values(self, line: dict) -> dict[str, Any]:
         filename, rating = str(line.get("filename") or ""), line.get("rating")
-        if not NAME.fullmatch(filename) or not _SUFFIX.fullmatch(PurePath(filename).suffix):
+        if not STORED_NAME.fullmatch(filename) or not _SUFFIX.fullmatch(PurePath(filename).suffix):
             raise ValueError("not a name a file is stored under")
         taken, caption = line.get("taken"), str(line.get("caption") or "")[:_LONGEST_CAPTION]
         return {"filename": filename, "original_name": str(line.get("original_name") or filename)[:300], "size_bytes": _size(line.get("size")),
@@ -180,7 +180,7 @@ class Recordings(Kind):
 
     def values(self, line: dict) -> dict[str, Any]:
         filename, mime, length = str(line.get("filename") or ""), str(line.get("mime") or ""), _size(line.get("duration"))
-        if recordings.container(mime) != mime or not NAME.fullmatch(filename) or PurePath(filename).suffix != recordings.CONTAINERS[mime][0]:
+        if recordings.container(mime) != mime or not STORED_NAME.fullmatch(filename) or PurePath(filename).suffix != recordings.CONTAINERS[mime][0]:
             raise ValueError("not a sound this app keeps")
         return {"title": str(line.get("title") or "")[:200], "mime": mime, "filename": filename, "size_bytes": _size(line.get("size")),
                 "duration_ms": length, "peaks": recordings.clean_peaks(line.get("peaks")),

@@ -775,7 +775,7 @@ MORE_TOPICS: list[dict] = [
             "- Each computer writes its own encrypted file and reads the others', so press Sync now on each.\n"
             "## What travels\n- Notes, documents, boards, reminders, saved links, files, pictures, recordings, contacts, goals and chats travel, each in its space.\n"
             "- Words come first. Pictures and recordings follow, and the line under the group says how many are still to come: sync again.\n"
-            "- Settings, the Ask box's history and everything private but notes and documents stay on each computer.\n"
+            "- The Ask box's history, the settings and everything private but notes and documents stay on each computer.\n"
             "- Private notes never go in. One made private later is withdrawn there, History too (kept, noted, if changed there).\n"
             "- Changed on both, the later wins. The other words stay in History, or as a second contact, goal, chat or note.\n"
             "- Bin moves and file removals carry over.\n"

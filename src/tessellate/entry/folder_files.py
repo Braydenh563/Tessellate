@@ -84,7 +84,7 @@ WORKED_OUT = {
     "goal_items": "counted as its goal", "goal_notes": "counted as its goal",
 }
 
-_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,139}")
+STORED_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,139}")
 _UPWARD = re.compile(r"(?:\.\./)+(media/[A-Za-z0-9][A-Za-z0-9._-]{0,119})")
 _LEFT = {"id", "workspace_id", "category_id", "entry_id", "source_id"}
 _SOUND = {".webm": "audio/webm", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
@@ -250,7 +250,7 @@ def _records_in(folder: str, files: dict, skipped: list[str]) -> list[dict]:
             if rel[: -len(".json")] not in files:
                 skipped.append(f"{rel[:-len('.json')]}: missing from the folder")
             continue
-        if not _NAME.fullmatch(name) or os.path.splitext(name)[1].lower() not in _suffixes(folder):
+        if not STORED_NAME.fullmatch(name) or os.path.splitext(name)[1].lower() not in _suffixes(folder):
             skipped.append(f"{rel}: not a kind of file the Library keeps")
             continue
         sidecar = files.get(f"{rel}.json")

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -39,22 +39,29 @@ def _carried(value: Any, turn: Turn, text: Callable[[str], str]) -> Any:
         return [_carried(x, turn, text) for x in value]
     if not isinstance(value, dict):
         return value
-    out: dict[str, Any] = {}
-    for key, held in value.items():
-        if key in _STAYS:
-            continue
-        if key in _LISTS and isinstance(held, list):
-            out[key] = [x for x in (turn(_LISTS[key], i) for i in held) if x is not None]
-        elif key in _ROWS and isinstance(held, list):
-            on = _ROWS[key]
-            rows = [{**_carried(r, turn, text), on: turn("note", r[on])} for r in held if isinstance(r, dict) and on in r]
-            out[key] = [r for r in rows if r[on] is not None]
-        elif key == "refs" and isinstance(held, list):
-            refs = [{**r, "id": turn(_REFS[r["kind"]], r.get("id"))} for r in held if isinstance(r, dict) and r.get("kind") in _REFS]
-            out[key] = [r for r in refs if r["id"] is not None]
-        else:
-            out[key] = _carried(held, turn, text)
-    return out
+    return {key: _named(key, held, turn, text) if isinstance(held, list) else _carried(held, turn, text)
+            for key, held in value.items() if key not in _STAYS}
+
+
+def _named(key: str, held: list, turn: Turn, text: Callable[[str], str]) -> list:
+    """A list under `key`: of numbers, of rows with one, or of anything else."""
+    if key in _LISTS:
+        return [x for x in (turn(_LISTS[key], i) for i in held) if x is not None]
+    if key in _ROWS:
+        on = _ROWS[key]
+        return _still_there(on, ({**_carried(r, turn, text), on: turn("note", r[on])} for r in held if isinstance(r, dict) and on in r))
+    if key == "refs":
+        return _refs(held, turn)
+    return [_carried(x, turn, text) for x in held]
+
+
+def _refs(held: list, turn: Turn) -> list[dict]:
+    named = (r for r in held if isinstance(r, dict) and r.get("kind") in _REFS)
+    return _still_there("id", ({**r, "id": turn(_REFS[r["kind"]], r.get("id"))} for r in named))
+
+
+def _still_there(on: str, rows: Iterable[dict]) -> list[dict]:
+    return [r for r in rows if r[on] is not None]
 
 
 def _turns(value: object) -> list[dict]:

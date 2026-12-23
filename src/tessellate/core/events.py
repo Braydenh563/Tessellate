@@ -43,6 +43,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.actor import ACTOR_USER, actor as _actor, current_actor
 from tessellate.core import event_words, private_turn, question_seal, sealed_tags
 from tessellate.core.database import (
     Entry,
@@ -57,7 +58,6 @@ from tessellate.repo import memberships
 
 #: A person pressed something. The default, and the honest description of
 #: every row written before this module existed.
-ACTOR_USER = "user"
 
 #: A person saved text that includes an Atlas suggestion they applied (the
 #: edit form's Improve writing): both of them, said as both (INBOX 446).
@@ -69,13 +69,7 @@ ACTOR_USER_AND_AI = "user+ai"
 #: is the audit trail rather than a feed, still shows everything.
 QUIET_ACTIONS = frozenset({"revised", "dated"})
 
-_actor: ContextVar[str] = ContextVar("memorymap_event_actor", default=ACTOR_USER)
 _suppress: ContextVar[bool] = ContextVar("memorymap_event_suppress", default=False)
-
-
-def current_actor() -> str:
-    """Who the events being recorded right now belong to."""
-    return _actor.get()
 
 
 @contextlib.contextmanager

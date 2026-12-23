@@ -46,6 +46,7 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.orm.attributes import flag_modified
 
+from tessellate.core import changed
 from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
@@ -1861,4 +1862,4 @@ _SEALED_COLUMNS.update(
 
 _SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment))
 
-from tessellate.core import changed as _changed  # noqa: E402, F401  (what a sync has to know of a change)
+changed.listen(Goal, GoalItem, GoalNote)  # what a sync has to know of a change

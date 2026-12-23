@@ -26,6 +26,7 @@ like no change at all, and the two computers would stay different.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -305,12 +306,14 @@ def _checked(answer: object) -> tuple[list[dict], list[dict]] | None:
     rows, gone = answer.get("rows"), answer.get("gone")
     if not isinstance(rows, list) or not isinstance(gone, list) or answer.get("digest") != digest([rows, gone]):
         raise SegmentError(DAMAGED)
-    if not all(isinstance(x, dict) and isinstance(x.get("sid"), str) and x["sid"].partition(":")[2]
-               and isinstance(x.get("had"), list) and isinstance(x.get("hash", ""), str) for x in [*rows, *gone]):
-        raise SegmentError(DAMAGED)
-    if not all(when(x.get("at")) and when(x.get("created_at")) for x in rows):
+    if not all(map(_is_line, [*rows, *gone])) or not all(when(x.get("at")) and when(x.get("created_at")) for x in rows):
         raise SegmentError(DAMAGED)
     return rows, gone
+
+
+def _is_line(x: object) -> bool:
+    return (isinstance(x, dict) and isinstance(x.get("sid"), str) and bool(x["sid"].partition(":")[2])
+            and isinstance(x.get("had"), list) and isinstance(x.get("hash", ""), str))
 
 
 #: What a line says beside the row's own record. `had`: what it was when that computer last took it from another one,
@@ -431,19 +434,11 @@ class _Apply:
             return "same"  # gone there between the list and the asking
         if held is None and (met := self._met(line)) is not None:
             return met
-        owner = self.kind.owned_by(self.session, self.names, line)
-        space = import_spaces.here(self.session, line)
-        if owner is None or (space is not None and space.is_private):
-            return "same"  # its note is not here, or it would hang on something private: read again at the next sync
-        try:
-            values = {**self.kind.values(line), **owner}
-        except (ValueError, TypeError, Invalid):  # not something this app can keep
+        if (values := self._values(line)) is None:
             return "same"
         before = self.kind.words(held.row) if held else ""
         if clash and held:
-            self.kind.lost(self.session, self.names, held.row, line)
-        if clash and held and (spare := self.kind.spare(self.names, held.record, line)) is not None:
-            self._keep(held, spare)
+            self._keep(held, line)
         row = self._put(line, values, held.row if held else None, bool(held))
         if held is None:
             self.marks.append((self.kind.name, line["sid"], row.id, iso(row.created_at)))
@@ -455,6 +450,17 @@ class _Apply:
         now = {**self.kind.whole(self.session, self.names, row), **owned, **_space_of(row)}
         self.base[line["sid"]] = [_version(line, when(line["at"])), _version(now, when(line["at"]))]
         return "applied"
+
+    def _values(self, line: dict) -> dict[str, Any] | None:
+        """The columns this line gives, or None for one that cannot land."""
+        owner = self.kind.owned_by(self.session, self.names, line)
+        space = import_spaces.here(self.session, line)
+        if owner is None or (space is not None and space.is_private):
+            return None  # its note is not here, or it would hang on something private: read again at the next sync
+        try:
+            return {**self.kind.values(line), **owner}
+        except (ValueError, TypeError, Invalid):  # not something this app can keep
+            return None
 
     def _put(self, line: dict, values: dict[str, Any], row: Any, old: bool) -> Any:
         """The row with these values, made when there is none, and what it keeps in other tables."""
@@ -478,13 +484,31 @@ class _Apply:
             set_committed_value(row, "updated_at", values["updated_at"])
         return row
 
-    def _keep(self, held: _Held, spare: dict[str, Any]) -> None:
-        """The words that lose, as a row of this computer's own."""
+    def _keep(self, held: _Held, theirs: dict[str, Any]) -> None:
+        """The words that lose: where the kind keeps them, or as a row of this computer's own."""
+        self.kind.lost(self.session, self.names, held.row, theirs)
+        spare = self.kind.spare(self.names, held.record, theirs)
+        if spare is None:
+            return
         line = {**spare, "at": iso(held.at), "created_at": iso(held.row.created_at)}
         owner = self.kind.owned_by(self.session, self.names, line) or {}
         row = self._put(line, {**self.kind.values(line), **owner}, None, False)
         manager.log_action(self.session, "created", self.kind.name, row.id,
                            f"kept as it was here; the other computer changed it later: {self.kind.words(row)}"[:300])
+
+
+def _in_batches(session: Session, data_dir: Path, apply: _Apply, lines: list[dict], gone: list[dict], twins: dict[str, int]) -> Iterator[str]:  # noqa: PLR0913
+    """What became of each line, a commit for every `BATCH` of them."""
+    work = [(apply.line, (line, twins)) for line in lines] + [(apply.take_away, (line,)) for line in gone]
+    for start in range(0, len(work), BATCH):
+        for at in range(start, min(start + BATCH, len(lines)), ASKED):
+            apply.ask_for(lines[at:at + ASKED])
+        for do, given in work[start:start + BATCH]:
+            yield do(*given)
+        # Before the commit: a committed row with no mark would go back as this computer's own, a second copy.
+        sync_state.save_arrived_many(data_dir, apply.marks)
+        apply.marks = []
+        session.commit()
 
 
 def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object, kind: Kind, link: Any = None) -> dict[str, int]:  # noqa: PLR0913
@@ -501,16 +525,8 @@ def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object
         #: Rows made here that the other computer has never had, by what they say.
         twins = {_hash(held.record): i for i, held in apply.here.held.items()
                  if i not in apply.here.sid and apply.here.named(i) not in listed}
-        work = [(apply.line, (line, twins)) for line in lines] + [(apply.take_away, (line,)) for line in gone]
-        for start in range(0, len(work), BATCH):
-            for at in range(start, min(start + BATCH, len(lines)), ASKED):
-                apply.ask_for(lines[at:at + ASKED])
-            for do, given in work[start:start + BATCH]:
-                report[do(*given)] += 1
-            # Before the commit: a committed row with no mark would go back as this computer's own, a second copy.
-            sync_state.save_arrived_many(data_dir, apply.marks)
-            apply.marks = []
-            session.commit()
+        for done in _in_batches(session, data_dir, apply, lines, gone, twins):
+            report[done] += 1
         kind.settled(session, names)
         session.commit()
         base = {sid: was for sid, was in apply.base.items() if sid in listed or apply.here.local(sid) is not None}
