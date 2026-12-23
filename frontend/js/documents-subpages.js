@@ -116,7 +116,7 @@
   //: The page and every page under it: what Move under must not offer (a page under its own sub-page is a loop,
   //: which the server refuses; the picker does not list it). Read from the live list, so a sub-page made a moment ago counts.
   async function selfAndBelow(doc) {
-    const all = await apiJson("/documents", { silent: true }).catch(() => (typeof libraryDocsAll !== "undefined" ? libraryDocsAll : []));
+    const all = await apiPagedList("/documents", 200, { silent: true }).catch(() => (typeof libraryDocsAll !== "undefined" ? libraryDocsAll : []));
     const out = new Set([doc.id]);
     for (let grew = true; grew; ) {
       grew = false;

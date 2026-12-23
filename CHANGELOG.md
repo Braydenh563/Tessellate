@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Attaching from the Library, attaching a bookmark to a document and counting a page's subpages now look at everything, not only the newest 200.
 - More mistyped questions are read as meant ("whe id I", "did I male", "mind nap"), and the words of a dictated note are kept as you typed them.
 - On a phone, the chat's "no model" banner folds to its button once an answer is on screen.
 - First names typed without a capital (greyson, maeve, jace and eleven more) are no longer read as other words.

@@ -68,7 +68,8 @@
   // attached to anything" state to pick from, so this is images/PDFs only,
   // same as the Library gallery itself.
   async function attachFromLibrary(entry) {
-    const images = await apiJson("/media", { silent: true }).catch(() => null);
+    //: Every page (L-general-3236): one request listed the newest 200 and nothing older could be attached.
+    const images = await apiPagedList("/media", 200, { silent: true }).catch(() => null);
     if (!images) {
       toast(voiceLine("failed", "load the Library gallery"), true, { action: ["Try again", () => attachFromLibrary(entry)] });
       return;

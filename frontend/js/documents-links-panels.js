@@ -130,7 +130,7 @@
     if (!currentDoc) return;
     let all;
     try {
-      all = await apiJson("/bookmarks");
+      all = await apiPagedList("/bookmarks", 200);
     } catch (error) {
       toast(error.message, true, { retry: attachBookmarkToDocument });
       return;

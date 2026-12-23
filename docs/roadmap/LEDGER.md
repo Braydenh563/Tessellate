@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 181 | 1 | 5 | 17 | 182 |
-| all | 0 | 357 | 7 | 8 | 66 | 364 |
+| general | 0 | 180 | 1 | 5 | 17 | 181 |
+| all | 0 | 356 | 7 | 8 | 66 | 363 |
 
 ## Dispatch
 
@@ -159,7 +159,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2902** `general` open, S: A test writes the repo's data/ folder. From agent report 2026-12-22. Evidence: on the hub head too, test_ask_records_linked_962 run alone leaves an empty data/uploads after passing the guard (made after teardown); a data/tessellate.db appeared at 03:40Z during a 613-file composer run, writer not identified; run those files with -p no:xdist on a tree with no data/
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-3181** `general` open, S: The digest with no model does not name the note each line came from (ai/composer_happened.py). From audit a2 digest finding (2026-12-22).
-- [ ] **L-general-3236** `general` open, S: Library, Attach from Library lists only the first page of files. From bug hunt 2026-12-22. Evidence: from reading the code: the picker asks /media once and has no next page
 - [ ] **L-general-3230** `general` open, S: The bulk property prompt loses what was typed when the save is refused. From bug hunt 2026-12-22. Evidence: Library, select two documents, Set a property, answer /library/meta/bulk with 500: the prompt has closed; library-bulk.js libraryMetaProperty (the tag sheet now stays open)
 - [ ] **L-general-3120** `general` open, M: Graph: first paint at 500 notes takes about 2 s on a slow CPU. From audit a3 graph, w-graph-1222. Evidence: 500 notes, 325 links, CDP 4x: first canvas paint 1.9 to 2.3 s after pressing Graph; longest long task after it 73 ms; GC_SEAT_SLICE_NODES 300 changed neither
 - [ ] **L-general-3211** `general` open, M: The home page opens with about 50 requests, one of them (/goals) sent twice: fold the small home reads into one answer. From hub 13 speed worker, 2026-12-22. Evidence: scratchpad measure at start: 50 requests on 2,000 notes with four widgets shown; dashboard.js:522 and :753 ask /goals twice under cacheMs 4000
