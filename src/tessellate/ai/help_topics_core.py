@@ -327,7 +327,7 @@ HELP_TOPICS: list[dict] = [
             "- A board's background colour and image are kept with the board.\n"
             "- Fit (Shift+1) goes into the canvas you can see, clear of an open sidebar, Format panel, top bar and dock.\n"
             "- It refits when one opens or closes, until you pan or zoom yourself.\n"
-            "## Export and paste\n- Board, Share and save, Export saves PNG (1x, 2x or 3x, transparent if you like), JPG, WebP, SVG or PDF, named after the board and titled with its name (Title there leaves it out).\n"
+            "## Export and paste\n- Board, Share and save, Export saves PNG (1x, 2x or 3x, transparent if you like), JPG, WebP, SVG or PDF.\n- The file has the board's name and title; Title there leaves the title out.\n"
             "- PDF can be A4 or Letter, per frame or tiled. A zip with its notes is there too.\n"
             "- Copy image (also in {keys:palette}) puts the picture on the clipboard, and Copy as SVG in {keys:palette} copies SVG text.\n"
             "- Right-click a selection for Export selection, Copy as image and Copy as SVG.\n"

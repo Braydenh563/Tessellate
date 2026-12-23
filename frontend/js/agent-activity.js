@@ -374,6 +374,9 @@
 
   function openPanelForRun(run) {
     if (!run || !agentRunWantsPanel(run)) return;
+    //: On a phone the panel is a sheet over the page: the first Housekeeping run covered all ten of the chat box's
+    //: controls (L-general-6350). The runs are in More, with a count.
+    if (window.matchMedia("(max-width: 599.98px)").matches) return;
     if (!agentMonitor.classList.contains("hidden")) return;
     if (Date.now() - agentMonitorDismissedAt < AGENT_MONITOR_REOPEN_AFTER_MS) return;
     setAgentMonitorVisible(true);

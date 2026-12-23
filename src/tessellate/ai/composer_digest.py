@@ -532,7 +532,7 @@ class _MoneyCue:
     with the line that merely holds a digit (audit 1030 Z32)."""
 
     def search(self, text: str) -> bool:
-        return recogniser.says_shape("money", text) or bool(composer_digest_cues.RATE.search(text))
+        return recogniser.says_shape("money", text) or bool(composer_digest_cues.RATE.search(text) or composer_digest_cues.BARE_PRICE.search(text))
 
 
 _MONEY_ASK = lazy_compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)

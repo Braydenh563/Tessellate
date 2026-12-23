@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 1 | 0 | 6 | 1 |
-| chat | 0 | 28 | 3 | 1 | 15 | 31 |
+| chat | 0 | 27 | 3 | 1 | 15 | 30 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 28 | 0 | 0 | 10 | 28 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 78 | 1 | 5 | 17 | 79 |
-| all | 0 | 184 | 5 | 8 | 66 | 189 |
+| general | 0 | 77 | 1 | 5 | 17 | 78 |
+| all | 0 | 182 | 5 | 8 | 66 | 187 |
 
 ## Dispatch
 
@@ -62,7 +62,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3111** `chat` open, M: The Guide can still call a word that is a button or menu label outside the app: ai/guide_table.py covers the audited questions only; test every visible label resolves to a topic. From audit-b1-1222.
 - [ ] **L-chat-3400** `chat` open, M: The mistyped lines still answered differently from the clean one: 34 of 180. From w-typos-1222. Evidence: python -m tests._typo_lines -v: held-out acts 4 of 9, calculations 5 of 9, summaries 5 of 9. Open half still misses "whe id I plant the tomatoes", "whatt dis I write last week", two slips in "covert 5 milesto km"
 - [ ] **L-chat-3401** `chat` open, S: A first name typed in lower case that is in no list and no note can be read as another word. From w-typos-1222. Evidence: 231 common first names typed in lower case: 7 to 10 respelt (greyson, easton, gabriella, jace), 0 with a capital; ai/line_reading.py names_in
-- [ ] **L-chat-3402** `chat` open, S: A price asked as a follow-on is denied though the note gives it. From w-typos-1222. Evidence: tests/_typo_lines notebook: "when is the car service", then "how much does it cost" says none of the car service notes give a price; the note reads "It costs 320", and the same question asked alone finds it
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
@@ -144,7 +143,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3240** `ui-modernisation` open, M: [low] Code run: a page run (HTML, p5) can build a frame inside a shadow root, whose realm still has RTCPeerConnection. From w-dsgn-code-1222, security review. Evidence: run_sandbox_assets/sandbox_page.html prelude(): the MutationObserver that removes frames does not see into a shadow root; not tried in a browser. Runs that hold notebook data are workers, which build no frames
 - [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
 - [ ] **L-general-4818** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
-- [ ] **L-general-6350** `general` open, S: The Activity panel opens by itself for the first Housekeeping run and covers the chat composer on a phone. From the touch sweep, 2026-12-23. Evidence: frontend/js/agent-activity.js:460, 10 of 10 composer controls covered at 390 on a fresh notebook, the same on the base
 - [ ] **L-general-5703** `general` open, M: Picking a background or a kind of glass holds the page: 150 to 330 ms of forced layout a press on the owner's PC (settings-prefs.js card onclick, settings-controls-maintenance.js #glass-looks onclick), 2,590 ms with a scene up. The glass half is built (the dashboard's picture was redrawn on every press); the background cards are with scenetravel. From owner-log-2026-12-23.
 - [ ] **L-general-5704** `general` open, M: A scene as the background freezes the page while it builds: animation frames of 1,225, 3,489, 1,090 and 1,163 ms and timers of 944 ms in the first seconds after a pick (owner's PC). From owner-log-2026-12-23.
 - [ ] **L-general-5705** `general` open, M: Idle work: the main thread spends 386 to 402 ms a second with no input on Library and Dashboard, the only animation named being #ai-mark's two (owner's PC, glass and companion on). From owner-log-2026-12-23.

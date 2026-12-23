@@ -53,8 +53,7 @@ const rgb = (s) => (String(s).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     await page.mouse.down();
     await page.mouse.move(box.x + x + w, box.y + y + h, { steps: 6 });
     await page.mouse.up();
-    await page.waitForTimeout(700);
-    await page.keyboard.press("v");
+    await page.waitForTimeout(700); // drawn, the shape is selected and the tool is Select again: a letter now is its label
     return page.evaluate(() => wbState.sketches[wbState.sketches.length - 1].id);
   }
   const shapeState = (id) =>

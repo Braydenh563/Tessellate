@@ -1669,7 +1669,7 @@ MORE_TOPICS.append({
         "- Both are kept in the diagram's own text as front matter and Undo takes them back; the picture is then drawn by the dagre layout.\n"
         "- Wrap long lines, under Look in the ... menu or by the Wrap button beside Source, folds long Source lines onto the next row and hides their numbers.\n"
         "- A diagram's page menu keeps Download or print, Connections and History, and leaves out the writing switches, Read aloud and Extract notes.\n"
-        "## Export and view\n- Export, beside Picture, List and Source, saves it as a PNG or an SVG, or copies it as a picture, as Mermaid or as SVG. It is titled, and named, by the diagram's title or the heading over it.\n"
+        "## Export and view\n- Export, beside Picture, List and Source, saves it as a PNG or an SVG, or copies it as a picture, as Mermaid or as SVG.\n- Its title and file name are the diagram's title, or the heading over it.\n"
         "- A picture larger than its pane (zoomed in, or big at Fit) shows a small overview in its lower left corner.\n"
         "- Press or drag the overview to move the picture.\n"
         "- A phone pans by finger instead.\n"

@@ -101,7 +101,8 @@
     }
   }
 
-  function answerFootGather(scope) {
+  /** The parts of the answer in `scope` that get a chip, and whether the page's side panel holds its sources. */
+  function answerFootFound(scope) {
     //: A part whose holder is switched off (the evidence row with checks
     //: off, a cleared Ask) has no chip; a hidden tab around the scope is
     //: not a switched-off holder.
@@ -118,6 +119,11 @@
       else if (parts.length) found.push({ spec, parts });
     }
     answerFootOneList(found);
+    return { held, found };
+  }
+
+  function answerFootGather(scope) {
+    const { held, found } = answerFootFound(scope);
     let bar = scope.querySelector(":scope > .answer-foot-bar");
     const stats = [...scope.querySelectorAll(".msg-meta")].find((el) => !el.closest(".answer-foot-bar"));
     if (!found.length) {

@@ -103,6 +103,9 @@ def did_ask(when_did, question: str, cue) -> bool:  # noqa: ANN001
 #: A rate with no currency sign ("Pay is 29.50 an hour") is an amount too (L-chat-1893).
 RATE = lazy_compile(r"\b\d[\d,]*(?:\.\d+)?\s*(?:an?|per|/)\s*(?:hour|hr|day|week|fortnight|month|year)\b", re.I)
 
+#: A price said with no currency sign: "It costs 320", "I paid 45 for it" (L-chat-3402).
+BARE_PRICE = lazy_compile(r"\b(?:costs?|priced? (?:is|was|at)|charge[sd]?|pays?|paid)\s+(?:(?:me|us|about|around|only|just)\s+)*\d[\d,]*(?:\.\d+)?\b(?!\s*(?:%|per ?cent|weeks?|days?|months?|years?|times?|people|bills?))", re.I)
+
 
 def said_before(body: str, words: frozenset, said: set, seen: list[frozenset]) -> bool:
     """The same fact written in two notes, in words that mostly agree (L-chat-1661); records what it was shown."""
