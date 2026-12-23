@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, presets, question_noise, skills, study_say, tools, vocative
+from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -150,6 +150,8 @@ class ChatRequest(BaseModel):
         if isinstance(scanned, str):
             #: "make flashcards from my stats tag" reads as the sentence the study reader knows (L-chat-391).
             scanned = study_say.restate(scanned)
+            #: The app's readers get the user's words; the model gets Plan mode's sentence too (L-chat-876).
+            scanned = toolwords.without_plan_sentence(scanned)
         if isinstance(typed, str) and scanned != typed:
             data = {**data, "question": scanned, "raw_question": typed}
         #: A sentence command is its sentence to every reader, the model included ("/time perth", L-chat-851).
