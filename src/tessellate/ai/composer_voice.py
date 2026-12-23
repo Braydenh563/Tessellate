@@ -307,7 +307,10 @@ def lead(view: NoteView) -> Sentence | None:
     for s in view.sentences:
         if s.kind == "task" and not s.done:
             return _clip(s)
-    return _clip(view.sentences[0]) if view.sentences else None
+    #: A note of two words is read whole to answer a question about it (`NoteView.terse`); it is no lead.
+    first = view.sentences[0] if view.sentences else None
+    scrap = first is not None and view.terse and first.kind == "prose" and len(first.text.split()) < 3
+    return _clip(first) if first is not None and not scrap else None
 
 
 def _views(notes: list[dict]) -> list[NoteView]:

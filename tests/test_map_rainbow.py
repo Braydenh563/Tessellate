@@ -55,7 +55,7 @@ def test_rainbow_changes_the_third_level_and_off_does_not():
 
 
 def test_the_map_dialog_offers_it_as_a_check_in_the_whole_map_group():
-    assert '{ key: "rainbow", label: "Colour every level", kind: "check" }' in MAP
+    assert '{ label: "Show", kind: "checks", checks: [{ key: "rainbow", label: "Colour every level" }' in MAP
     assert '"rainbow", "legend"]);' in MAP  # never merged onto a topic (WB_MAP_THEME_META)
 
 

@@ -20,6 +20,8 @@ CONTAINS = {
     ".sp-viewport", ".stats-body",
     # The Activity popup's one scrolling part, and the two panes of the OCR workspace, which covers the page.
     ".activity-scroll", ".ocr-page", ".ocr-rail",
+    # The chart maker's one scrolling part: a sheet over the page, its head and foot standing still.
+    ".chart-maker-body",
 }  # fmt: skip
 
 

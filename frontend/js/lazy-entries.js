@@ -437,8 +437,6 @@ installStandIns({
 });
 //: On their way before the first picture is pasted, as app.js's own list of these is.
 whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles"].forEach(ensureModule), 3000));
-//: After the Library's page, not with it: it holds the page's paste and drop.
-["library", "libraryList"].forEach((page) => ensureModule.when(page).then(() => ensureModule("libraryAdd")));
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.
 document.addEventListener("keydown", (e) => { document.altAlone = e.key === "Alt"; }, true);
@@ -592,6 +590,8 @@ function onDomReady(fn) {
 //: Here, not in app.js, whose gzipped size is ratcheted; `ensureModule` resolves the waits once a bundle has run.
 ensureModule.waits = {};
 ensureModule.when = (name) => new Promise((done) => (ensureModule.ready.has(name) ? done(true) : (ensureModule.waits[name] ||= []).push(done)));
+//: After the Library's page, not with it: it holds the page's paste and drop.
+["library", "libraryList"].forEach((page) => ensureModule.when(page).then(() => ensureModule("libraryAdd")));
 
 
 //: One helper for the three "fetch it before it is wanted" doors: `bundle` is

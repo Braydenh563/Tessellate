@@ -294,7 +294,7 @@
     $("doc-ai-verb").classList.toggle("hidden", asking);
     //: One '?' in the head, for the mode on show.
     for (const [help, shown] of [["doc-ai-verb-help", !asking], ["doc-ai-mode-help", asking]]) {
-      document.querySelector(`#doc-ai-panel [data-help-for="${help}"]`).classList.toggle("hidden", !shown);
+      $("doc-ai-panel").querySelector(`[aria-controls="${help}"]`).classList.toggle("hidden", !shown);
     }
     $("doc-ai-guide-row")?.classList.toggle("hidden", asking);
     $("doc-ai-ask-block").classList.toggle("hidden", !asking);
