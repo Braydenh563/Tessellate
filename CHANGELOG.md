@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- With no model, every button and tooltip says Connect a model.
 - Toasts: a newer Undo replaces the older one, which no longer comes back up over the page.
 - Settings: Account, Import and export, Models and About offer Try again where a read failed.
 - Settings: the page list is one Tab stop; the arrows walk it.

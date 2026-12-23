@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 59 | 0 | 0 | 10 | 59 |
+| ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 294 | 7 | 8 | 66 | 301 |
+| all | 0 | 293 | 7 | 8 | 66 | 300 |
 
 ## Dispatch
 
@@ -194,7 +194,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4797** `general` open, M: Sync between computers does not carry the Library's pictures, so a note arrives on the other computer with a dead picture. From w-keep-1222. Evidence: entry/sync_left.py counts them as staying since 2026-12-22 and the help says so; sync_extras sends attachments only
 - [ ] **L-general-4811** `general` open, S: Connections says "Nothing is joined to this note yet" for a note that shows a document in place and links to its heading: count and list the documents and files its [[links]] and ![[embeds]] name. Evidence: note "![[Trip plan]] see [[Trip plan#Flights]]" with that document there; GET /entries/{id}/connections total 0 (entry/service.py connections). From hub 13 driving the merged app, 2026-12-22.
 - [ ] **L-ui-modernisation-3240** `ui-modernisation` open, M: [low] Code run: a page run (HTML, p5) can build a frame inside a shadow root, whose realm still has RTCPeerConnection. From w-dsgn-code-1222, security review. Evidence: run_sandbox_assets/sandbox_page.html prelude(): the MutationObserver that removes frames does not see into a shadow root; not tried in a browser. Runs that hold notebook data are workers, which build no frames
-- [ ] **L-ui-modernisation-3241** `ui-modernisation` open, S: [low] Two wordings for one way on with no model: "Set up a model" on buttons, "Connect a model in Settings" in tooltips. From w-dsgn-code-1222, design audit. Evidence: frontend/js/status-bar.js AI_OFFLINE_HINT, status-ai-pill.js, diagram-suggest.js against status-panels.js and index.html's setup buttons; app-wide, so not the code editor's to change alone
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
 - [ ] **L-general-4881** `general` open, S: A search with a year in it can ask for a card because a note's date holds the year. From w-askwords-1223. Evidence: tests/test_search_words_from_notes_1222.py '2026/27' case failed once in a parallel run, passed three times alone; a tool result's created date makes a typed year look taken from the notes
 - [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75

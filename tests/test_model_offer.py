@@ -2,7 +2,7 @@
 
 With no model, a control marked `data-model-offer` is `aria-disabled`, not
 disabled: a press opens a popover with why, what still works (the
-attribute's line) and Set up a model. Measured by `probe76d`-style driving:
+attribute's line) and Connect a model. Measured by `probe76d`-style driving:
 the documents' two AI controls each open it and its button opens Settings.
 """
 
@@ -36,7 +36,7 @@ def test_the_gate_marks_them_aria_disabled_and_the_press_opens_the_offer():
     assert "closeModelGate(control)" in _body("syncModelGatedControls")
     assert "openModelGate(control)" in _body("syncModelGatedControls")
     offer = _body("openModelOffer")
-    assert "Set up a model" in offer and 'openSettingsModal("models")' in offer
+    assert "Connect a model" in offer and 'openSettingsModal("models")' in offer
     assert "placeHelpPopover(panel, control)" in offer
     assert '[data-model-offer][aria-disabled="true"]' in STATUS
     assert "stopImmediatePropagation" in STATUS

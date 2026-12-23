@@ -511,7 +511,7 @@ function aiIsOff(strict = false, status = modelStatus) {
 //: CHAT_PLAN gating pattern). One marked `data-model-offer` is not disabled
 //: with no model: it is `aria-disabled`, still a Tab stop, and a press opens a
 //: popover saying why, what still works here (the attribute's own line) and
-//: one way on, Set up a model. A disabled button explains nothing to someone
+//: one way on, Connect a model. A disabled button explains nothing to someone
 //: who presses it: the no-model sweep counted the documents' two as dead.
 function closeModelGate(control) {
   if (control.dataset.modelOffer !== undefined) {
