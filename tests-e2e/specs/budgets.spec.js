@@ -12,6 +12,7 @@
 const { test, expect } = require("@playwright/test");
 const { openApp, api } = require("../helpers");
 const measure = require("../budget-measure");
+const { calibrate } = require("../calibrate");
 
 const ROUNDS = 3;
 // The runner's trace snapshots the DOM around every action and adds main-thread CPU to what these budgets read (the Atlas idle spec: +140, +192, +174 ms/s over off with it, about +105 median over 12 samples without), so they read with it off, as tab-budgets and map-budgets do.
@@ -113,6 +114,9 @@ test("document: 50,000 words open", async ({ page }) => {
 const ATLAS_IDLE_CPU_CAP_MS = 120;
 test("companion_idle_cpu: Atlas idle costs at most 120 ms/s of main-thread CPU over off", async ({ page, browser }) => {
   await openApp(page);
+  // CPU time, so read on the reference machine (../calibrate.js). The wall-clock budgets above are not: they
+  // are mostly the server and the network, which a browser throttle cannot slow or speed.
+  const cal = await calibrate(page);
   // The full figure on every runner (L-ui-modernisation-201): a slow one would otherwise switch to the lite set.
   await measure.pinFullFigure(page);
   const idle = async (kind) => {
@@ -122,7 +126,7 @@ test("companion_idle_cpu: Atlas idle costs at most 120 ms/s of main-thread CPU o
     // budget is idle at rest, and the first 3 s after a build are the build and its
     // entrance (625 and 465 ms/s in its first two seconds, then 50 to 240), not idle.
     await page.waitForTimeout(8000);
-    return measure.idleCpuPerSecond(browser, page, 3000);
+    return measure.idleCpuPerSecond(browser, page, 3000, cal);
   };
   const runs = [];
   for (let i = 0; i < 3; i++) runs.push((await idle("atlas")) - (await idle("off")));

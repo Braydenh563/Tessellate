@@ -577,7 +577,9 @@ renderWhiteboard.parts.phases = {
     const count = (wbState.objects || []).length;
     if (count < this.from) return renderWhiteboardNow();
     const box = wbInstances.container();
-    box.style.visibility = "hidden";
+    //: Hidden by a class (opacity and a cover), never `visibility`: that is inherited, so dropping it restyled every
+    //: element on the board a second time.
+    box.classList.add("wb-drawing");
     try {
       if (!wbIsMap()) await this.slices(count);
       this.collect = true;
@@ -592,7 +594,7 @@ renderWhiteboard.parts.phases = {
       }
       await new Promise((resolve) => setTimeout(resolve, 0));
     } finally {
-      box.style.visibility = "";
+      box.classList.remove("wb-drawing");
     }
   },
 };
