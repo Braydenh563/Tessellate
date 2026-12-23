@@ -73,7 +73,7 @@ function drawSidebar() {
     name.title = label;
     const badge = document.createElement("span");
     badge.className = "count";
-    badge.textContent = count;
+    badge.textContent = drawSidebar.counted(count);
     li.append(name, badge);
     li.addEventListener("click", () => sidebarPickCategory(category));
 
@@ -186,13 +186,15 @@ drawSidebar.filterRow = (ul, label, count, current, title, run) => {
   setLabel(name, label);
   const badge = document.createElement("span");
   badge.className = "count";
-  badge.textContent = count;
+  badge.textContent = drawSidebar.counted(count);
   li.append(name, badge);
   if (title) li.title = title;
   li.addEventListener("click", run);
   ul.appendChild(li);
   return li;
 };
+//: Notes that could not be read are not none (L-general-4810): no number, while the list beside it offers Try again.
+drawSidebar.counted = (count) => (loadEntries.failed && !allEntries.length ? "" : count);
 drawSidebar.toggleFilter = (drafts) => () => {
   clearSidebarQuery(false);
   if (drafts) draftsOnly = !draftsOnly;

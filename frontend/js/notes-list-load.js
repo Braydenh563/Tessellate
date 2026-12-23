@@ -164,7 +164,10 @@ async function loadEntries() {
   const held = heldNoteControl();
   const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries).finally(() => mine.resolve());
   loadEntries.failed = result === null;
-  if (loadEntries.failed) SURFACES.fill("empty-message", (el) => loadEntries.failed && surfaceFailed(el, "your notes", loadEntries));
+  if (loadEntries.failed) {
+    SURFACES.fill("empty-message", (el) => loadEntries.failed && surfaceFailed(el, "your notes", loadEntries));
+    renderSidebar(); // its counts go: "All 0" said the notebook was empty
+  }
   restoreNoteControl(held);
   return result;
 }

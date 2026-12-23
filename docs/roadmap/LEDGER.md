@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 26 | 0 | 0 | 10 | 26 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 64 | 1 | 5 | 17 | 65 |
-| all | 0 | 167 | 5 | 8 | 66 | 172 |
+| general | 0 | 63 | 1 | 5 | 17 | 64 |
+| all | 0 | 166 | 5 | 8 | 66 | 171 |
 
 ## Dispatch
 
@@ -446,6 +446,5 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-4761** `general` open, S: With motion off, a space switch can show 50 ms of empty page before its outline. From page arrival, 2026-12-22. Evidence: scratchpad/ui-sweeps/pagearrive.js REDUCED=1: library space-back 50 ms under 8% detail before the outline in two full runs (reminders in one), none in 9 runs alone, API 0 and 400; frontend/js/space-swap.js spaceHeld
 - [ ] **L-general-4808** `general` open, M: Graph: the first map of a big notebook takes 0.6 s longer to show, whole, than it took to show in pieces. From page arrival, 2026-12-22. Evidence: pagearrive.js graph cold, 2,200 notes, 1440: whole map at 2285 ms (base 1651, in 8 pieces); it waits for the layout to settle
-- [ ] **L-general-4810** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0
 - [ ] **L-general-3740** `general` open, M: A composer test run may write the repo's data/tessellate.db. From L-general-2902. Evidence: a data/tessellate.db appeared at 03:40Z during a 613-file composer run; llama_server's exit hook was the uploads writer, the db writer is not identified
 - [ ] **L-general-5522** `general` open, M: Reds on the hub base: one test and six sweeps. From w-phonefive-1222 2026-12-23. Evidence: Each fails the same on the hub base before this branch: tests/test_companion_rests_3388.py (over 240s here; with 560s, 61 looks against 5); sweeps doctabs (x opacity 1,1,1), graphphone (layout picker not in the sheet), perchall (resize beat on #status-bar), companionsmooth, companionlife; phonecapture on an empty notebook (+ is hidden) 2026-12-23 (hub 13): doctabs and graphphone pass on the merged head; perchall and companionsmooth were the sweeps' own (they looked before the companion had settled, and dropped it off the card) and are fixed. Open: companionlife, phonecapture on an empty notebook, the time test_companion_rests_3388 takes
