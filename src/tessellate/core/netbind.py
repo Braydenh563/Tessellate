@@ -627,7 +627,10 @@ def loopback_opener():  # noqa: ANN201  (urllib's OpenerDirector, imported only 
     thread set an environment variable at the same moment (a test run, 2026-12-22)."""
     import urllib.request
 
+    from tessellate.core import egress
+
     opener = urllib.request.OpenerDirector()
     for name in ("HTTPHandler", "HTTPDefaultErrorHandler", "HTTPErrorProcessor", "UnknownHandler"):
         opener.add_handler(getattr(urllib.request, name)())
+    opener.open = egress.labelled("Asking a program on this computer")(opener.open)
     return opener

@@ -6,8 +6,9 @@ from datetime import timedelta
 import pytest
 
 from tessellate.ai import skill_acts, skill_composer, tools
-from tessellate.core.database import Conversation, EntryLink, utcnow
+from tessellate.core.database import Conversation, EntryLink
 from tessellate.entry import manager
+from tests._clock import SUITE_NOW, pin_clock
 
 
 @pytest.mark.parametrize("name", ["Pin the chats I return to", "Archive stale notes", "Fix my links"])
@@ -36,10 +37,11 @@ def test_only_long_unpinned_chats_are_offered(session):
     assert [i.split(" (")[0] for i in card["items"]] == ["Boiler"]
 
 
-def test_stale_notes_are_archived_and_fresh_ones_left(session):
+def test_stale_notes_are_archived_and_fresh_ones_left(session, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     old = manager.create_entry(session, content="Old allotment plan")
     new = manager.create_entry(session, content="Fresh shopping list")
-    old.created_at = old.updated_at = utcnow() - timedelta(days=200)
+    old.created_at = old.updated_at = SUITE_NOW.replace(tzinfo=None) - timedelta(days=200)
     session.commit()
     _, card = _run(session, "archive_stale", {"span": "3 months"})
     session.refresh(old), session.refresh(new)

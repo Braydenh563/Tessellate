@@ -21,7 +21,6 @@ STALE_DAYS = 90
 
 _SPAN = re.compile(r"(\d+|an?|one|two|three|four|five|six|nine|twelve)?\s*(day|week|month|year)", re.I)
 _NUMBERS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "nine": 9, "twelve": 12}
-_UNIT_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
 
 
 def _card(label: str, steps: list[dict], items: list[str]) -> list[dict]:
@@ -37,7 +36,7 @@ def days_in(span: str) -> int:
     found = _SPAN.search(span or "")
     if found:
         number = (found.group(1) or "1").lower()
-        return (int(number) if number.isdigit() else _NUMBERS[number]) * _UNIT_DAYS[found.group(2).lower()]
+        return (int(number) if number.isdigit() else _NUMBERS[number]) * {"d": 1, "w": 7, "m": 30, "y": 365}[found.group(2)[0].lower()]
     bare = re.search(r"\d+", span or "")
     return int(bare.group()) if bare else STALE_DAYS
 

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 
-from tessellate.core import clock
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 22, 12, 0)  # a Tuesday
 NOTES = (
@@ -20,8 +20,8 @@ NOTES = (
 
 @pytest.fixture()
 def notebook(client, monkeypatch):
-    monkeypatch.setattr(clock, "now", lambda *a, **k: NOW, raising=False)
-    monkeypatch.setattr(clock, "today", lambda *a, **k: NOW.date())
+    #: One clock for the app and the rows' own stamps: the window "Tuesday" is that day's notes.
+    pin_clock(monkeypatch, NOW.replace(tzinfo=timezone.utc))
     for text in NOTES:
         saved = client.post("/entries", json={"content": text})
         assert saved.status_code in (200, 201)

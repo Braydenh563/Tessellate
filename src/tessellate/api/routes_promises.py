@@ -73,5 +73,5 @@ def _tick(session: Session, said: promises.Said, done: bool) -> None:
     if task is None:
         return
     routes_note_tasks.tick(
-        said.entry_id, routes_note_tasks.TickIn(line=task["line"], text=task["text"], done=done), session
+        said.entry_id, routes_note_tasks.TickIn(line=task["line"], text=task["text"], done=done), tz_offset_minutes=0, session=session
     )
