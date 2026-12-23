@@ -24,6 +24,7 @@ from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, sa
 from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end  # noqa: F401
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES
 from tessellate.core.calendar_words import usual_clock, localised_days
+from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
@@ -537,12 +538,27 @@ def _not_understood(said: str, text: str, spans: list, repeat: Span | None, now:
     return unread_clock(dotted_clocks(said.lower()) if said != text else text.lower(), left, days, clocked)
 
 
+#: A clock with another place's zone after it, in capitals: "3pm EST", "10:00 UTC".
+_ZONED_CLOCK = lazy_compile(
+    r"\b(\d{1,2}(?:[:.]\d{2}\s?(?:[aApP]\.?[mM]\.?)?|\s?[aApP]\.?[mM]\.?))\s\(?"
+    r"(UTC|GMT|BST|CES?T|EES?T|IST|JST|SGT|HKT|[ECMP][SD]T|AKS?T|HST|AE[SD]T|AC[SD]T|AWST|NZ[SD]T)\b"
+)
+
+
+def _other_zone(text: str, now: datetime) -> str:
+    """What to ask of a clock on another place's time, else "": read as this clock it would ring hours out."""
+    found = _ZONED_CLOCK.search(text)
+    here = on_users_zone(now)
+    own = {here.tzname()} | ({"UTC", "GMT"} if not here.utcoffset() else set())
+    return f"{found[0].replace('(', '')} is another place's time. What time is that where you are?" if found and found[2] not in own else ""
+
+
 def _what_to_ask(text: str, spans: list, repeat: Span | None, at: datetime | None, now: datetime) -> str:
     """The question a sentence's times leave open, or "" when they say one thing."""
     unkept = unkept_repeat(text) if repeat is None else None
     if unkept:
         return f"A reminder cannot repeat {text[slice(*unkept)].lower()}. Give one time and the days, like \u201cevery weekday at 9\u201d."
-    if second := second_question(text):
+    if second := second_question(text) or _other_zone(text, now):
         return second
     timed = [s for s in spans if _is_time_words(s, text, spans) and s.kind != "alert"]
     if _two_days(text, timed, repeat):

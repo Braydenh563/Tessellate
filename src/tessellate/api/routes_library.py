@@ -869,6 +869,7 @@ def library(
         + library_found.pictures(session, q, found, files)
         + library_found.recordings(session, q, found)
         + library_found.links(session, q, found)
+        + library_found.contacts(session, q)
         + [tag for tag in _tags(session) if not q or q.casefold() in str(tag["title"]).casefold()]
         + _archive(session)
         + _shelved(session)

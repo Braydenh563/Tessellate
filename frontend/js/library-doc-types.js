@@ -398,6 +398,7 @@ const LIBRARY_KINDS = [
   { key: "image", icon: thingIcon("image"), label: "Images", subtab: true },
   { key: "recording", icon: thingIcon("recording"), label: "Recordings", subtab: true },
   { key: "link", icon: thingIcon("link"), label: "Links", subtab: true },
+  { key: "contact", icon: thingIcon("contact"), label: "Contacts", subtab: true },
   { key: "tag", icon: "ph:tag", label: "Tags" },
   //: A board and a mind map are `Entry` rows carrying `is_board`
   //: (MINDMAP_PLAN §4 chose option B), so "Everything" listed them with a

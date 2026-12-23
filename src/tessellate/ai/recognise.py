@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -417,7 +418,11 @@ def _iso(text: str, now: datetime) -> datetime | None:
         parsed = datetime.fromisoformat(text.strip().upper().replace("Z", "+00:00"))
     except ValueError:
         return None
-    return parsed.replace(tzinfo=now.tzinfo) if parsed.tzinfo is None else parsed
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=now.tzinfo)
+    #: A stamp that names its own zone is the same moment on the person's clock, with a zone only when `now` has one.
+    here = parsed.astimezone(on_users_zone(now).tzinfo)
+    return here if now.tzinfo else here.replace(tzinfo=None)
 
 
 def _named_day(text: str, today: date) -> tuple[date, str] | None:

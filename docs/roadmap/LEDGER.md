@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 20 | 0 | 0 | 10 | 20 |
+| ui-modernisation | 0 | 19 | 0 | 0 | 10 | 19 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 52 | 1 | 5 | 17 | 53 |
-| all | 0 | 146 | 4 | 8 | 66 | 150 |
+| all | 0 | 145 | 4 | 8 | 66 | 149 |
 
 ## Dispatch
 
@@ -79,7 +79,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced. 2026-12-23: 20 SIGTERM stops during note writes, edits and deletes, then 12 stops and kills during startup and writes (to 1,896 notes, SQLite 3.55, secure-delete on): quick_check ok every time. Next: the seeding script of that report, or the file itself
 - [ ] **L-ui-modernisation-3259** `ui-modernisation` open, S: Quiet text over the older canvas backgrounds at Intensity 85 is under 4.5:1: constellation 1.6 dark and 1.9 light, bubbles 2.0 dark, waves 3.2 light, aurora 3.8 dark, wander and mycelium 4.4 light. Evidence: measured pages at 1920 by 1080; the scenes' own tone pass already holds 4.5. From w-scenetravel, 2026-12-23.
-- [ ] **L-ui-modernisation-3260** `ui-modernisation` open, S: Searching All in the Library finds no contacts: the All list holds no contact kind, so a person's name there says nothing matches. From Library cold try 2026-12-23.
 
 ## timeline
 

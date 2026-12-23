@@ -113,3 +113,15 @@ def test_the_apps_with_a_link_are_not_said_to_be_none_when_unread():
         + "console.log(JSON.stringify([said(undefined), said([]), said([{ name: 'Editor' }])]));"
     )
     assert got == [["Couldn't read them"], [], ["Editor"]]
+
+
+def test_the_library_search_finds_a_person(client):
+    made = client.post("/contacts", json={"name": "Marek Nowak", "description": "boat builder"}).json()
+    client.post("/contacts", json={"name": "Ana Lima"})
+
+    def people(query):
+        items = client.get("/library", params={"q": query}).json()["items"]
+        return [(item["id"], item["title"]) for item in items if item["kind"] == "contact"]
+
+    assert people("marek") == people("boat") == [(made["id"], "Marek Nowak")]
+    assert people("") == []
