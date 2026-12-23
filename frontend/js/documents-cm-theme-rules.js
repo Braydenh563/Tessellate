@@ -477,6 +477,9 @@
         borderLeftColor: "var(--border)",
         backgroundColor: "transparent",
       },
+      //: A list in a quote or a callout hangs inside the bar: the box's own inset, then the depth's.
+      ...Object.fromEntries([["quote", "var(--space-5)"], ["callout", "0.75em"]].flatMap(([box, inset]) =>
+        [0, 1, 2, 3, 4].map((depth) => [`.cm-md-${box}.cm-md-li-${depth}`, { paddingLeft: `calc(${inset} + ${(depth + 1) * 1.6}em)` }]))),
       //: A quote's attribution line, set small and muted like the rendered
       //: figure's caption.
       ".cm-md-quote-cite": { fontSize: "0.88em", fontStyle: "normal" },

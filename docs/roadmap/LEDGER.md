@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
 | chat | 0 | 41 | 5 | 1 | 15 | 46 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
-| documents | 0 | 15 | 0 | 0 | 2 | 15 |
+| documents | 0 | 13 | 0 | 0 | 2 | 13 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 183 | 1 | 5 | 17 | 184 |
-| all | 0 | 360 | 7 | 8 | 66 | 367 |
+| all | 0 | 358 | 7 | 8 | 66 | 365 |
 
 ## Dispatch
 
@@ -85,8 +85,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-3255** `documents` open, M: Long documents: CodeMirror gives up measuring. From bug hunt 2026-12-22. Evidence: scroll a long document quickly: the console says 'Measure loop restarted more than 5 times'. 2026-12-23: not reproduced (live, source and read at 1440, 1024 and 390; mixed markdown, tables, math, mermaid, images, a code file; 4x slow CPU; wheel and random jumps: 0 messages); needs the document it happened in
 - [ ] **L-documents-3257** `documents` open, M: Run, test and debug more languages, and say which work without a package (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-3280** `documents` open, M: Read mode: a `<details>` written as HTML is drawn as its own text; only a callout or toggle folds. From w-readmode-1222. Evidence: read-tasks/read-acts work; the renderer never passes raw HTML
-- [ ] **L-documents-3283** `documents` open, M: Documents, Edit (Live): a checkbox in a table cell is shown as text, not as a box. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
-- [ ] **L-documents-3284** `documents` open, S: Documents, Edit (Live): a checklist in a quote draws its box over the quote's bar. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
 - [ ] **L-documents-3285** `documents` open, S: Documents: Archive is in the list's row menu but not in the open document's own menu. From w-readmode-1222. Evidence: documents-surface.js:776 is the only caller; blind test 2026-12-22
 - [ ] **L-documents-3286** `documents` open, S: Read mode: Run on Python without its runner says so but has no button to Settings, Packages. From w-readmode-1222. Evidence: blind test 2026-12-22
 - [ ] **L-documents-3287** `documents` open, M: Read mode: only a date written like 2026-12-30 opens its menu, not "30 December". From w-readmode-1222. Evidence: blind test 2026-12-22, read-acts.js

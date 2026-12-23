@@ -254,7 +254,11 @@
         //: four levels the indent signals depth better than it counts it, and an uncapped one would push a line off the measure.
         if (name === "ListItem") {
           const line = doc.lineAt(node.from);
-          const lead = /^[ \t]*/.exec(line.text)[0];
+          //: A list in a quote is read after its ">" (L-documents-3284): matched against the whole line, its marker
+          //: stayed, hung left of the quote's bar with the box over it.
+          const quoted = /^(?:[ \t]{0,3}>[ \t]?)*/.exec(line.text)[0];
+          const body = line.text.slice(quoted.length);
+          const lead = /^[ \t]*/.exec(body)[0];
           const depth = Math.min(
             LIST_DEPTH_MAX,
             Math.floor(lead.replace(/\t/g, "  ").length / 2)
@@ -276,9 +280,9 @@
           //: unordered take the same class: an editor that draws "1." in
           //: one colour and "-" in another is saying they are different
           //: kinds of thing, and they are not.
-          const mark = /^[ \t]*([-*+]|\d+[.)])(?=\s)/.exec(line.text);
+          const mark = /^[ \t]*([-*+]|\d+[.)])(?=\s)/.exec(body);
           if (mark) {
-            const from = line.from + mark[0].length - mark[1].length;
+            const from = line.from + quoted.length + mark[0].length - mark[1].length;
             const to = from + mark[1].length;
             //: A number carries information ("this is item 3") and stays as
             //: it was typed; a dash does not, and becomes a bullet while
@@ -289,11 +293,11 @@
             //: widget, 1.1em and its 0.4em margin) takes the hanging
             //: indent's 1.6em, so a wrapped line still aligns under its
             //: words.
-            const taskLead = /^[ \t]*[-*+]\s+(?=\[[ xX]\]\s)/.exec(line.text);
+            const taskLead = /^[ \t]*[-*+]\s+(?=\[[ xX]\]\s)/.exec(body);
             if (taskLead && !touched(line.from, line.to)) {
-              ranges.push(hidden.range(from, line.from + taskLead[0].length));
+              ranges.push(hidden.range(from, line.from + quoted.length + taskLead[0].length));
             } else if (/^[-*+]$/.test(mark[1]) && !touched(line.from, line.to)) {
-              const style = docLists.bulletStyle(line.text);
+              const style = docLists.bulletStyle(body);
               ranges.push(
                 Decoration.replace({ widget: new DocBulletWidget(style) }).range(from, to)
               );
@@ -778,8 +782,8 @@
 
   //: `record.cells`, its own set at the lowest precedence: a cell wraps a selection, or "Porcelain" was two grid items on one track.
   const docLiveTablesPass = (c, d) => {
-    const { view, doc, sel, ranges, record, focused, touched, source, tableSeen, hide } = c;
-    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget } = d;
+    const { view, doc, sel, ranges, record, focused, touched, rangeRevealed, source, tableSeen, hide } = c;
+    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocTaskWidget } = d;
     //: **Tables, from the model at the top of this file rather than from the
     //: syntax tree.** The tree's `Table` nodes would be enough to *find* one,
     //: and nothing like enough to edit one: the commands need each cell's own
@@ -880,9 +884,15 @@
             if (formula !== null) {
               ranges.push(Decoration.replace({ widget: new DocTableResultWidget(cls, formula, row.cells[c].trim()) }).range(span.from, span.to));
             } else if (span.to > span.from) {
-              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); record.cells.push(Decoration.mark({ class: cls }).range(span.from + pad, span.to)); // the padding space, drawn, indents only the first line
+              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); record.cells.push(Decoration.mark({ class: cls, inclusiveStart: true }).range(span.from + pad, span.to)); // the padding space, drawn, indents only the first line
             } else {
               ranges.push(Decoration.widget({ widget: new DocTableCellWidget(cls) }).range(span.from));
+            }
+            //: A box in a cell is a box, as in Read (L-documents-3283): the tree has no task markers inside a table.
+            //: The cell's mark is inclusive at its start so a box standing first is inside it, in its column.
+            if (formula === null) for (const m of row.cells[c].matchAll(/(`+).+?\1|(\[[ xX]\])(?!\S)/g)) {
+              const from = span.from + m.index;
+              if (m[2] && !rangeRevealed(from, from + 3)) ranges.push(Decoration.replace({ widget: new DocTaskWidget(m[2] !== "[ ]", from, from + 3) }).range(from, from + 3));
             }
             if (c < row.cells.length - 1) hide(span.to, span.to + 1);
           }
