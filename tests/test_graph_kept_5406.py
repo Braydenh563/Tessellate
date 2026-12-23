@@ -1,4 +1,5 @@
-"""Goals, reminders, bookmarks and recordings are nodes on the Graph when their switch is on (L-general-5406)."""
+"""Source text: the last test reads the scripts for the four switches, which only a browser could press. The rest ask
+the server: goals, reminders, bookmarks and recordings are nodes on the Graph when their switch is on (L-general-5406)."""
 from __future__ import annotations
 
 import re
@@ -37,6 +38,11 @@ def made(client, session) -> dict[str, int]:
     client.post(f"/goals/{goal}/links", json={"kind": "note", "id": note})
     client.post(f"/goals/{goal}/links", json={"kind": "bookmark", "id": bookmark})
     return {"note": note, "goal": goal, "reminder": reminder, "bookmark": bookmark, "recording": recording.id}
+
+
+def _seal(client, note: int) -> None:
+    sealed = client.post(f"/entries/{note}/privacy", json={"private": True})
+    assert sealed.status_code == 200, sealed.text
 
 
 def _graph(client, kept: str, more: str = "") -> tuple[dict[str, str], set[frozenset]]:
@@ -80,7 +86,7 @@ def test_a_document_joins_them_while_documents_are_drawn(client, made):
 def test_nothing_private_or_binned_is_drawn_or_joined(client, made, open_vault):
     secret = _note(client, "Secret plan")
     client.post("/reminders", json={"text": "Hush", "due_at": "2099-01-01T09:00:00Z", "entry_id": secret})
-    assert client.post(f"/entries/{secret}/privacy", json={"private": True}).status_code == 200
+    _seal(client, secret)
     client.delete(f"/bookmarks/{made['bookmark']}")
     nodes, ties = _graph(client, ALL)
     assert "Hush" not in str(nodes) and "Course" not in str(nodes)
@@ -90,7 +96,7 @@ def test_nothing_private_or_binned_is_drawn_or_joined(client, made, open_vault):
 
 
 def test_a_goal_linked_to_a_note_made_private_later_is_not_joined_to_it(client, made, open_vault):
-    assert client.post(f"/entries/{made['note']}/privacy", json={"private": True}).status_code == 200
+    _seal(client, made["note"])
     _, ties = _graph(client, ALL)
     assert not any(made["note"] in tie for tie in ties)
 
@@ -106,4 +112,4 @@ def test_every_switch_reaches_the_server_the_defaults_and_the_page():
         assert f'"{box}": false' in js["graph"] and f'"{box}"' in js["graph-search"], box
         #: A ring of its own, so a click never takes it for a note.
         assert re.search(rf"GC_KIND_DASH = \{{.*\b{kind}: ", js["graph-canvas"]), kind
-        assert re.search(rf"GC_KEPT_HELP = \{{[^}}]*\b{kind}: ", js["graph-canvas-card"]), kind
+        assert re.search(rf"GC_KEPT = \[[^\]]*\"{kind}\"", js["graph-canvas-card"]), kind

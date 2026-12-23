@@ -779,7 +779,7 @@ def graph(
     include_tags: bool = False,
     include_unresolved: bool = False,
     include_attachments: bool = False,
-    kept: str = Query(default="", max_length=80),
+    kept: str = "",
     slim: bool = False,
     session: Session = Depends(get_session),
 ) -> Response:

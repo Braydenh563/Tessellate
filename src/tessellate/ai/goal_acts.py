@@ -196,7 +196,7 @@ def _link_target(session, parsed: dict):  # noqa: ANN001
         return None, None, None, refusal
     name, kind = parsed["note"][:50], parsed.get("kind") or "note"
     word = _KIND_WORD.get(kind, kind)
-    rows = open_acts._candidates(session, kind) if kind in goal_links.ENTRIES else [{"id": i, "title": title} for i, title in goal_links.named(session, kind).items()]  # noqa: SLF001
+    rows = open_acts._candidates(session, kind) if kind in goal_links.ENTRY_KINDS else [{"id": i, "title": title} for i, title in goal_links.named(session, kind).items()]  # noqa: SLF001
     found = open_acts._matches(rows, parsed["note"])  # noqa: SLF001
     if len(found) != 1:
         return None, None, None, {"line": f"I found no {word} called “{name}”." if not found else f"{len(found)} {word}s match “{name}”: " + "; ".join(r["title"][:40] for r in found[:5]) + ". Say more of the title."}

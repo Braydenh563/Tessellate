@@ -10,6 +10,27 @@
   //: until a reload.
   const notePickerCache = { documents: null, files: null, images: null, maps: null, things: null };
 
+  //: The five kinds with few rows each, in one list (L-general-5504): a tab apiece scrolled the strip out of the panel.
+  function notePickerThings() {
+    const ref = (row) => `${row.kind}:${row.id}`;
+    return {
+      nouns: "goals, reminders, contacts, recordings and bookmarks",
+      hint: "Search goals, reminders, contacts…",
+      label: (row) => row.name,
+      icon: (row) => row.icon,
+      meta: (row) => [notePickerFacts(thingKind(row.kind).one.replace(/^./, (c) => c.toUpperCase()), row.about)],
+      search: (row) => `${row.name} ${row.about} ${thingKind(row.kind).many}`,
+      isOn: (row) => attachedBoards.some((held) => held.id === ref(row)),
+      add: (row) => attachBoardToChat(ref(row), row.name, row.kind),
+      remove: (row) => {
+        attachedBoards = attachedBoards.filter((held) => held.id !== ref(row));
+        renderBoardAttachments();
+      },
+      full: "Maps and other things: four fit on one message.",
+      empty: "No goals, reminders, contacts, recordings or bookmarks yet.",
+    };
+  }
+
   //: One row's identity, label, icon, meta line and "is it attached" test, per
   //: source. A table rather than five branches in the renderer: the renderer is
   //: the same row for every source, and five copies of it is how they drift.
@@ -63,26 +84,7 @@
         empty: "No mind maps yet.",
       };
     }
-    //: The five kinds with few rows each, in one list (L-general-5504): a tab apiece scrolled the strip out of the panel.
-    if (source === "things") {
-      const ref = (row) => `${row.kind}:${row.id}`;
-      return {
-        nouns: "goals, reminders, contacts, recordings and bookmarks",
-        hint: "Search goals, reminders, contacts…",
-        label: (row) => row.name,
-        icon: (row) => row.icon,
-        meta: (row) => [notePickerFacts(thingKind(row.kind).one.replace(/^./, (c) => c.toUpperCase()), row.about)],
-        search: (row) => `${row.name} ${row.about} ${thingKind(row.kind).many}`,
-        isOn: (row) => attachedBoards.some((held) => held.id === ref(row)),
-        add: (row) => attachBoardToChat(ref(row), row.name, row.kind),
-        remove: (row) => {
-          attachedBoards = attachedBoards.filter((held) => held.id !== ref(row));
-          renderBoardAttachments();
-        },
-        full: "Maps and other things: four fit on one message.",
-        empty: "No goals, reminders, contacts, recordings or bookmarks yet.",
-      };
-    }
+    if (source === "things") return notePickerThings();
     if (source === "files") {
       return {
         nouns: "files",

@@ -17,13 +17,13 @@ from tessellate.core.database import (
 from tessellate.entry import private_space
 from tessellate.entry.manager_purge import board_type_of
 from tessellate.repo import Invalid, NotFound, goal_notes
+from tessellate.search.index_store import ENTRY_KINDS
 
 THINGS = {
     "document": Document, "bookmark": Bookmark, "recording": Recording, "reminder": Reminder,
     "contact": Contact, "goal": Goal, "file": Attachment, "image": MediaUpload,
 }
-ENTRIES = ("note", "board", "map")
-KINDS = (*ENTRIES, *THINGS)
+KINDS = (*ENTRY_KINDS, *THINGS)
 _UNNAMED = {"document": "Untitled document", "recording": "Recording", "bookmark": "Bookmark"}
 
 
@@ -59,7 +59,7 @@ def _same(goal_id: int, kind: str, ref_id: int, item_id: int | None):  # noqa: A
 
 def link(session: Session, goal_id: int, kind: str, ref_id: int, item_id: int | None = None) -> bool:
     """Whether it is a new link; one that is there stays as it is. A private or missing thing is refused."""
-    if kind in ENTRIES:
+    if kind in ENTRY_KINDS:
         note = session.get(Entry, ref_id)
         if note is None or note.is_private or note.is_deleted:
             raise NotFound("That note could not be found.")
@@ -73,7 +73,7 @@ def link(session: Session, goal_id: int, kind: str, ref_id: int, item_id: int | 
 
 def held(session: Session, goal_id: int, kind: str, ref_id: int, item_id: int | None = None) -> bool:
     """Whether that goal or step links to it."""
-    if kind in ENTRIES:
+    if kind in ENTRY_KINDS:
         return any(note["id"] == ref_id and note["item_id"] == item_id for note in goal_notes.notes_of(session, goal_id))
     return session.scalar(select(GoalLink.id).where(*_same(goal_id, kind, ref_id, item_id))) is not None
 
@@ -88,7 +88,7 @@ def _put(session: Session, goal_id: int, kind: str, ref_id: int, item_id: int | 
 
 def unlink(session: Session, goal_id: int, kind: str, ref_id: int, item_id: int | None = None) -> bool:
     """Whether a link was there to take off."""
-    if kind in ENTRIES:
+    if kind in ENTRY_KINDS:
         return goal_notes.unlink(session, goal_id, ref_id, item_id)
     return bool(session.execute(sa_delete(GoalLink).where(*_same(goal_id, kind, ref_id, item_id))).rowcount)
 
@@ -144,10 +144,10 @@ def pointing_at(session: Session, kind: str, ids: Iterable[int]) -> dict[int, li
     wanted = set(ids)
     if not wanted:
         return {}
-    table, ref = (GoalNote, GoalNote.entry_id) if kind in ENTRIES else (GoalLink, GoalLink.ref_id)
+    table, ref = (GoalNote, GoalNote.entry_id) if kind in ENTRY_KINDS else (GoalLink, GoalLink.ref_id)
     query = (
         select(ref, Goal, GoalItem.text).join(Goal, Goal.id == table.goal_id).outerjoin(GoalItem, GoalItem.id == table.item_id)
-        .where(ref.in_(wanted), *([] if kind in ENTRIES else [GoalLink.kind == kind])).order_by(Goal.id.desc(), table.id)
+        .where(ref.in_(wanted), *([] if kind in ENTRY_KINDS else [GoalLink.kind == kind])).order_by(Goal.id.desc(), table.id)
     )
     found: dict[int, dict[int, tuple[Goal, str]]] = {}
     for ref_id, goal, step in session.execute(query):

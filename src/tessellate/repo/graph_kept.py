@@ -28,7 +28,7 @@ End = tuple[str, int]
 
 def _end(kind: str, row_id: int) -> End:
     """A board and a map are entries, drawn under their note's number."""
-    return ("note" if kind in goal_links.ENTRIES else kind, row_id)
+    return ("note" if kind in goal_links.ENTRY_KINDS else kind, row_id)
 
 
 def _stored(session: Session) -> Iterator[tuple[End, End]]:

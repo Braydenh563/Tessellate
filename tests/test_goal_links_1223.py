@@ -49,7 +49,9 @@ def test_a_goal_links_to_each_kind_and_names_it(client, goal, things):
         assert _link(client, goal, kind, row_id).json() == {"linked": False}, "twice is one link"
     assert {row["kind"]: row["title"] for row in _linked(client, goal["id"])} == NAMES
     for kind, row_id in things.items():
-        assert client.delete(f"/goals/{goal['id']}/links/{kind}/{row_id}").json() == {"unlinked": True}, kind
+        goal_id = goal["id"]
+        taken = client.delete(f"/goals/{goal_id}/links/{kind}/{row_id}")
+        assert taken.json() == {"unlinked": True}, kind
     assert _linked(client, goal["id"]) == []
 
 
@@ -67,7 +69,8 @@ def test_what_is_not_there_is_refused(client, goal, things):
     assert _link(client, goal, "document", 9999).status_code == 404
     assert _link(client, goal, "document", things["document"], 9999).status_code == 404
     assert _link(client, goal, "goal", goal["id"]).status_code == 422
-    assert client.post("/goals/9999/links", json={"kind": "note", "id": things["note"]}).status_code == 404
+    missing = client.post("/goals/9999/links", json={"kind": "note", "id": things["note"]})
+    assert missing.status_code == 404
 
 
 def test_the_thing_says_which_goal_points_at_it(client, goal, things):
@@ -107,7 +110,8 @@ def test_undo_and_the_bin_keep_the_links_and_a_purge_drops_them(client, session,
     _link(client, goal, "contact", things["contact"], step)
     _link(client, goal, "note", things["note"])
     whole = client.delete(f"/goals/{goal['id']}").json()
-    assert client.post("/goals", json=whole).status_code == 201
+    back = client.post("/goals", json=whole)
+    assert back.status_code == 201
     assert {row["kind"] for row in _linked(client, goal["id"])} == {"contact", "note"}
     client.delete(f"/goals/{goal['id']}")
     client.delete(f"/goals/{goal['id']}/purge")

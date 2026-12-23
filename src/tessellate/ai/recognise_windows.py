@@ -1068,12 +1068,10 @@ def configure_date_order(setting: str | None) -> None:
 
 
 def note_locale(locale: str | None) -> None:
-    """The locale a request carried is the freshest report of the person's
-    place (kept in memory only; Settings holds the saved one)."""
+    """The locale a request or its page carried: the freshest report of the person's place (in memory; Settings holds the saved one)."""
     if locale:
         _HEMISPHERE["reported"] = str(locale)
-        if _CALL_LOCALE.get():
-            _CALL_LOCALE.set(str(locale))  # what the page says of itself, over the browser's header
+        _CALL_LOCALE.set(str(locale) if _CALL_LOCALE.get() else None)  # what the page says of itself, over the browser's header
 
 
 def _hemisphere() -> str:

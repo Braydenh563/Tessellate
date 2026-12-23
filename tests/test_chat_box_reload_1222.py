@@ -22,8 +22,8 @@ def test_the_words_come_back_once_and_a_private_chats_do_not():
     piece = re.search(r"^//: \*\*The box after a reload\*\*.*?^\}\);", js, re.S | re.M)
     assert piece, "a reload empties the box"
     script = f"""const kept = {{}}, store = {{ getItem: (k) => kept[k] ?? null, setItem: (k, v) => {{ kept[k] = v; }}, removeItem: (k) => delete kept[k] }};
-const load = (typed, isPrivate = false, waiting = []) => {{ let leave; const box = {{ value: "" }};
-  new Function("sessionStorage", "onSurface", "$", "autoGrow", "chatConv", "addEventListener", "chatQueue", String.raw`{piece.group(0).replace("`", "'")}`)(store, (name, run) => run(), () => box, () => {{}}, {{ private: isPrivate }}, (type, run) => {{ leave = run; }}, {{ items: waiting }});
+const load = (typed, isPrivate = false, waiting = []) => {{ let leave; const box = {{ value: "", addEventListener() {{}} }};
+  new Function("sessionStorage", "onSurface", "$", "autoGrow", "chatConv", "addEventListener", "chatQueue", "document", String.raw`{piece.group(0).replace("`", "'")}`)(store, (name, run) => run(), () => box, () => {{}}, {{ private: isPrivate }}, (type, run) => {{ leave = run; }}, {{ items: waiting }}, {{ addEventListener() {{}} }});
   const found = box.value; box.value = typed; leave(); return found; }};
 console.log(JSON.stringify([load("half a thought"), load(""), load("secret", true), load("half", false, ["first", "second"]), load("")]));"""
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=False)
