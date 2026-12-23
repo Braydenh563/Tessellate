@@ -24,7 +24,8 @@ def _rule(text: str, selector: str) -> str:
 def test_896_library_tick_sits_left_so_tab_order_matches_reading_order():
     css = _css("library-lazy.css")
     tick = _rule(css, ".library-card .library-card-tick")
-    assert "left: var(--space-3)" in tick and "right:" not in tick
+    # Drawn over the icon it stands in for, so the title beside it never moves (the owner, 2026-12-23).
+    assert "left: calc(var(--space-6)" in tick and "right:" not in tick
     # Rows keep the tick on the left too: no right inset survives there.
     rows = _rule(css, ".library-list .library-card .library-card-tick")
     assert "right:" not in rows

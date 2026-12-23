@@ -653,6 +653,18 @@
     zoomBehavior.scaleExtent([Math.max(0.05, Math.min(fitK / 2, 1)), zoomBehavior.scaleExtent()[1]]);
   }
 
+  //: **What the last balance measured, once there is one**: on the guess every refit glided out past the frame and
+  //: the balance brought it back (0.675 to 0.635 to 0.675; the owner, 2026-12-23: "zooms out a little and goes back").
+  function fitOverhang(whole, instant) {
+    //: Room for a name beside a dot, in screen pixels, before the drawn names are measured (`gcBalanceFit`): names
+    //: keep their size under a zoom.
+    const name = 18;
+    const last = whole ? gcTab.fitOver : null;
+    if (!last || last.kind !== gcTab.layoutKind) return { left: name, right: name, top: name, bottom: name };
+    last.used = !instant;
+    return last.over;
+  }
+
   function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false) {
     if (!nodes.length) return;
     //: The minimap's box is drawn from where the notes stood at its last paint
@@ -673,7 +685,7 @@
     // Reported: fit-to-view "zooms out like crazy so you only see the generic
     // cluster blobs". It bounded only the node *centres*, and its scale had no
     // floor (`graphFitFrame` has one). The box is each dot's own extent; a
-    // name's room is in screen pixels (`name` below), and the tab's
+    // name's room is in screen pixels (`fitOverhang`), and the tab's
     // canvas then balances on the names it actually drew (`gcBalanceFit`).
     const box = graphDotBox(nodes);
     const tab = typeof gcTab !== "undefined" && gcTab.svg === svg;
@@ -681,15 +693,8 @@
     //: Fitted to the whole map is a view a panel may refit (`gcRefitForPanels`);
     //: framed on some of it (a topic) is a place the person was taken to.
     if (tab) gcTab.userZoomed = !all;
-    //: Room for a name beside a dot, in screen pixels, before the drawn names are measured
-    //: (`gcBalanceFit`): names keep their size under a zoom.
-    const name = 18;
     const insets = tab ? gcFitInsets(gcTab) : null;
-    //: **What the last balance measured, once there is one**: on the guess every refit glided out past the frame and
-    //: the balance brought it back (0.675 to 0.635 to 0.675; the owner, 2026-12-23: "zooms out a little and goes back").
-    const known = all && gcTab.fitOver?.kind === gcTab.layoutKind ? gcTab.fitOver.over : null;
-    if (known) gcTab.fitOver.used = !instant;
-    const over = known || { left: name, right: name, top: name, bottom: name };
+    const over = fitOverhang(all, instant);
     const floor = tab ? gcFitFloor(gcTab) : GRAPH_FIT_FLOOR;
     let fit = graphFitFrame(box, width, height, insets, over, floor);
     if (all) GraphCanvasKit.gcZoomFloor(gcTab);

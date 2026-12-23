@@ -3893,9 +3893,9 @@ html.modal-open body {
 .dash-head {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: calc(var(--space-5) / var(--density));
   margin-bottom: var(--space-6);
-  padding: 1rem 1.25rem;
+  padding: calc(var(--space-6) / var(--density)) calc(var(--space-7) / var(--density));
   border-radius: var(--radius);
   border: 1px solid var(--glass-border);
   /* A corner glow, not a diagonal band; the inset highlight is the top edge
@@ -3935,7 +3935,8 @@ html.modal-open body {
   width: clamp(4.5rem, var(--dash-block) - 1rem, 6rem);
   aspect-ratio: 1;
   /* The first line's capitals, not its line box, where the words are the taller. */
-  margin-top: clamp(0px, calc((var(--dash-block) - 4.5rem) / 2), 0.5rem);
+  position: relative;
+  top: clamp(0px, calc((var(--dash-block) - 4.5rem) / 2), 0.5rem);
 }
 /* Drawn at the most the view shows and fitted to the holder. */
 .dash-hero-emblem > *,
@@ -6585,13 +6586,6 @@ select {
   font-weight: 400;
   line-height: 1;
   vertical-align: middle;
-}
-#settings-modal .setting-scope > .ph-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 #settings-modal .setting-label > span:not(.setting-hint-row) > .icon-only {
   margin-inline-start: var(--space-2);

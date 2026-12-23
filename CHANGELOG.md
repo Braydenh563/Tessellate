@@ -7,6 +7,17 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **View background** (Alt+Shift+W, Find anything, or Settings > Appearance): everything but the status bar steps aside so you can
+  look at your background; Esc or the button brings it back.
+- Picking a background or a kind of glass, resetting Appearance and opening Settings no longer hold the window: the page is
+  restyled once per press instead of up to four times. The Logs page stops drawing while it is minimised, and place backgrounds switch in about half the time.
+- Settings rows have one build: name, hint, then reset and switch on one edge. A changed switch's reset no longer covers the
+  switch on a phone, text sizes keep the row you are changing in place, and the four kinds of glass look different from each other.
+- Notices return to the corner when a panel beside them is minimised, and no longer sit high above the status bar.
+- The screensaver fades in, the postcard and the dark room fill the window, and its settings no longer cover half the page when scrolled.
+- Pages come back whole: Dashboard, Goals, Files and every Library view show an outline in the shape of what is coming.
+- The graph settles without zooming out and back, a Timeline table opens inside the window, drag grips stand on their own card, and a
+  Library card's tick, icon and title no longer crowd each other. Hiding the status bar gives its height to the page.
 - The dependency audit skips one Pillow advisory (CVE-2026-137940) that has no fixed release: it is in
   `ImageMath`, which the app never uses, and a test fails if that changes.
 - Settings says it couldn't read which apps have a link rather than showing none, making a space private no longer says "0 items" when they could not be counted, and the picture picker no longer keeps half a list.

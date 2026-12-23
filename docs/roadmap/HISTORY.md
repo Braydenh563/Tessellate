@@ -9284,3 +9284,17 @@ Owner decided 2026-12-06: moved to BACKLOG. Each row needs the owner's Windows d
 1926. **Scenes as animated backgrounds** (owner, 2026-12-22, typed in the screensaver session, verbatim): "can you make
     some of these animated backgrounds as well haha??" Built 2026-12-22: seven of the scenes (lake, night, deep, tiles, paper, watercolour, relief) are in Animated background, at a few frames a second.
 
+## Owner reports resolved, 2026-12-23
+
+Thirty-odd reports from one afternoon (hub 13), each reproduced in the running app and measured again after.
+
+- **Lag** (4x slowed CPU, forced layout per press): a background pick 901 to 26 ms, Reset Appearance 526 to 36, opening Settings at
+  Appearance 483 to 8, opening a chat 204 to 81. Cause: colours read back right after the root changed, once per reader;
+  `currentAccentHex.worn` now says whether they can have changed. The minimised Logs page drew 8 times a second, now none.
+- **Settings rows**: one grid (name, "?", reset, switch), the row being changed stays in place within 1 px, kinds of glass a clear step
+  apart, glass on the pane's tab strip. At 390 a changed switch lay under its own reset (0 px track); now 7 px clear.
+- **Notices**: back in the corner when the panel beside them is minimised, and never above the panel's top.
+- **Backgrounds and screensaver**: View background (Alt+Shift+W); fades in; the postcard fills the window; the dark room redrawn.
+- **Coming back to a page**: outlines for Dashboard, Goals, Files and each Library view (cards as cards, rows as rows).
+- **Graph, Timeline, Library**: no zoom out and back while settling; an opened table stays in the window; grips on their own card; tick,
+  icon and title apart; hiding the status bar gives its 37 px to the page.

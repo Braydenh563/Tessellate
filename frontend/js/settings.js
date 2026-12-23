@@ -619,14 +619,20 @@ function activeAccent() {
 //: INBOX 1534), and a class, the motion or the density says nothing about the
 //: colour. Keyed on those values, not watched: a change made in this same task
 //: is seen at once.
-function currentAccentHex() {
-  if (!currentAccentHex.watched) {
-    currentAccentHex.watched = true;
-    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => (currentAccentHex.kept = null));
-  }
+//: What decides every colour token, `more` naming the tokens set on the root itself.
+currentAccentHex.system = matchMedia("(prefers-color-scheme: dark)");
+currentAccentHex.worn = (...more) => {
   const root = document.documentElement;
-  const key = ["data-palette", "data-mode", "data-theme", "data-accent"].map((n) => root.getAttribute(n)).join("|")
-    + root.style.getPropertyValue("--accent") + prefs.get("custom-css", "");
+  return [
+    ...["palette", "mode", "theme", "accent", "contrast"].map((one) => root.dataset[one]),
+    ...["--accent", ...more].map((one) => root.style.getPropertyValue(one)),
+    prefs.get("custom-css", ""),
+    currentAccentHex.system.matches,
+  ].join("|");
+};
+function currentAccentHex() {
+  const root = document.documentElement;
+  const key = currentAccentHex.worn();
   if (currentAccentHex.kept?.key !== key) {
     currentAccentHex.kept = { key, value: getComputedStyle(root).getPropertyValue("--accent").trim() };
   }

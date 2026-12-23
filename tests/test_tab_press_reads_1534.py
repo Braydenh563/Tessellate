@@ -25,8 +25,9 @@ def _body(text: str, head: str) -> str:
 
 
 def test_the_kept_accent_is_keyed_on_what_sets_it_not_on_every_attribute():
-    body = _body(frontend_text("settings.js"), "function currentAccentHex(")
-    assert "getAttribute(n)" in body and 'root.style.getPropertyValue("--accent")' in body
+    text = frontend_text("settings.js")
+    body = _body(text, "function currentAccentHex(") + text.split("currentAccentHex.worn = ", 1)[1].split("\n};\n")[0]
+    assert "root.dataset[one]" in body and '"--accent", ...more' in body
     assert "MutationObserver" not in body, "a watcher forgot it on every class flip and on a late task"
     assert "[...root.attributes]" not in body, "data-motion and the density say nothing about the colour"
 

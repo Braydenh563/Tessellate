@@ -24,6 +24,31 @@
 
   const GC_HOVER_GROW = 3;         // half the gap from a core to its own halo
 
+  //: The dots' own extent, in world units.
+  function gcDotsBox(dots) {
+    const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    for (const { x, y, r = 6 } of dots) {
+      const reach = r || 6;
+      box.minX = Math.min(box.minX, x - reach);
+      box.maxX = Math.max(box.maxX, x + reach);
+      box.minY = Math.min(box.minY, y - reach);
+      box.maxY = Math.max(box.maxY, y + reach);
+    }
+    return box;
+  }
+
+  //: How far the names and plates reach past the dots, in screen pixels: constant under a zoom.
+  function gcOverhang(dots, names, k) {
+    const past = { left: 0, right: 0, top: 0, bottom: 0 };
+    for (const name of names) {
+      past.left = Math.max(past.left, (dots.minX - name.left) * k);
+      past.right = Math.max(past.right, (name.right - dots.maxX) * k);
+      past.top = Math.max(past.top, (dots.minY - name.top) * k);
+      past.bottom = Math.max(past.bottom, (name.bottom - dots.maxY) * k);
+    }
+    return past;
+  }
+
   //: **A fit is balanced on what was drawn** (the owner, 2026-10-10, two
   //: screenshots: "this is my graph's fitted view and it is a bit off",
   //: "thats more fitted"). `fitGraphToView` pads every dot by the same 34
@@ -46,42 +71,19 @@
     const t = s.transform;
     const W = s.dims.w;
     const H = s.dims.h;
-    let dMinX = Infinity, dMaxX = -Infinity, dMinY = Infinity, dMaxY = -Infinity;
     //: **A tree-kind layout's dots are where they are going** (`_toX`; L-graph-94): `x` is the old place until
     //: the glide ends, so a fit run first measured the previous layout and zoomed the new one to 1.23.
     const at = (node) => (s.tree && node._toX !== undefined ? { x: node._toX, y: node._toY, r: node.r } : node);
-    for (const dot of s.nodes) {
-      const node = at(dot);
-      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(dot, s)) continue;
-      const r = node.r || 6;
-      dMinX = Math.min(dMinX, node.x - r);
-      dMaxX = Math.max(dMaxX, node.x + r);
-      dMinY = Math.min(dMinY, node.y - r);
-      dMaxY = Math.max(dMaxY, node.y + r);
-    }
-    if (!Number.isFinite(dMinX)) return;
-    let cMinX = dMinX, cMaxX = dMaxX, cMinY = dMinY, cMaxY = dMaxY;
-    for (const box of [...(placed || []), ...(s.topicPlates || [])]) {
-      cMinX = Math.min(cMinX, box.left);
-      cMaxX = Math.max(cMaxX, box.right);
-      cMinY = Math.min(cMinY, box.top);
-      cMaxY = Math.max(cMaxY, box.bottom);
-    }
-    //: Overhang past the dots, in screen pixels: constant under a zoom.
-    const over = {
-      left: (dMinX - cMinX) * t.k,
-      right: (cMaxX - dMaxX) * t.k,
-      top: (dMinY - cMinY) * t.k,
-      bottom: (cMaxY - dMaxY) * t.k,
-    };
-    const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
+    const shown = s.nodes.filter((n) => Number.isFinite(at(n).x) && Number.isFinite(at(n).y) && GC.gcVisibleAtTime(n, s)).map(at);
+    if (!shown.length) return;
+    const box = gcDotsBox(shown);
+    const over = gcOverhang(box, [...(placed || []), ...(s.topicPlates || [])], t.k);
     if (s.tree?.arc) return GC.gcBalanceArc(s, placed, W, H, t);
     //: The next fit starts from these margins, not from a guess; and after one that did, a map a little small for its
     //: frame stays there: a last nudge inwards read as the camera changing its mind.
     const settled = s.fitOver?.used;
     s.fitOver = { over, kind: s.layoutKind };
     const insets = gcFitInsets(s);
-    const shown = s.nodes.filter((n) => Number.isFinite(at(n).x) && GC.gcVisibleAtTime(n, s)).map(at);
     const floor = gcFitFloor(s);
     const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over, floor), box, W, H, insets, over, shown, (n) => n.r || 6, floor);
     if (!graphMinimapFinite(x, y, k)) return;

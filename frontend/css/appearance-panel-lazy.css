@@ -180,13 +180,6 @@
   line-height: 1;
   vertical-align: middle;
 }
-#appearance-panel .setting-scope > .ph-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 #appearance-panel .setting-label > span:not(.setting-hint-row) > .icon-only {
   margin-inline-start: var(--space-2);
   vertical-align: middle;
@@ -318,7 +311,7 @@
   }
 }
 #appearance-panel .setting-check:not(.tool-picker > *) {
-  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto;
   column-gap: var(--space-2);
 }
 #appearance-panel .setting-check:not(.tool-picker > *) > span,
@@ -392,7 +385,11 @@
   width: min(100%, 22rem);
 }
 #appearance-panel .settings-section > .pane-tabs-bar {
+  margin-bottom: var(--space-6);
   background: var(--modal-bg-opaque);
+  position: sticky;
+  top: var(--pane-dock-h, 0px);
+  z-index: var(--layer-stuck);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
   --glass-filter-clear: blur(max(var(--glass-blur), 6px));
@@ -416,12 +413,6 @@
 #appearance-panel .settings-group > .row:first-child > h3.flush {
   font-size: var(--text-lg);
   font-weight: 600;
-}
-#appearance-panel .settings-section > .pane-tabs-bar {
-  margin-bottom: var(--space-6);
-  position: sticky;
-  top: var(--pane-dock-h, 0px);
-  z-index: var(--layer-stuck);
 }
 #appearance-panel .settings-section .settings-group,
 #appearance-panel .settings-section .fold-help-wrap,

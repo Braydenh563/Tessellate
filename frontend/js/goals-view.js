@@ -407,8 +407,10 @@
     const seq = ++goalsView.seq;
     const finished = goalsView.state === "done";
     let reply;
+    const asked = apiJson(`/goals?state=${goalsView.state}${goalsView.kind ? `&kind=${goalsView.kind}` : ""}${goalsView.term ? `&term=${goalsView.term}` : ""}`, { silent: true });
+    showSkeletons(list, 3, "li", asked);
     try {
-      reply = await apiJson(`/goals?state=${goalsView.state}${goalsView.kind ? `&kind=${goalsView.kind}` : ""}${goalsView.term ? `&term=${goalsView.term}` : ""}`, { silent: true });
+      reply = await asked;
     } catch {
       surfaceFailed(list, "your goals", () => loadGoals());
       return;

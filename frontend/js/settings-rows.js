@@ -394,12 +394,15 @@
   function settingScopeChip(row, rowEl) {
     if (!row.look || rowEl.querySelector(".setting-scope")) return;
     if (mirroredUiKeys().includes(row.key)) return;
-    const scope = chip("On this device", "setting-scope");
+    const scope = chip("", "setting-scope");
     //: A small screen on the page; the words are its tooltip and what a screen reader hears.
     const screen = document.createElement("i");
     screen.className = "ph ph-monitor";
     screen.setAttribute("aria-hidden", "true");
-    scope.prepend(screen);
+    const words = document.createElement("span");
+    words.className = "sr-only";
+    words.textContent = "On this device";
+    scope.replaceChildren(screen, words);
     scope.title = "On this device only";
     scope.setAttribute("aria-description", "Another browser, computer or phone has its own.");
     const place = settingMarkHost(rowEl, $(row.id));

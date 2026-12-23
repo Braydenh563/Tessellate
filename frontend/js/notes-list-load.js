@@ -1,17 +1,18 @@
 // notes-list-load.js: notes list paging and entry loading, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
-//: A list drawn as cards one time and as rows the next has a shape for each, and one for each density.
-skeletonRemember.at = (container) =>
-  [container.id, ...["library-list", "library-docs-cards", "library-file-rows", "is-cards"].filter((look) => container.classList.contains(look)), prefs.get("density", "")].filter(Boolean).join(" ");
 function skeletonRemember(container) {
-  const rows = [...container.children].filter((el) => !el.matches(".skeleton, .empty-state"));
+  //: Cards dealt into columns are remembered as cards: a whole column is no card's height.
+  const dealt = [...container.querySelectorAll(":scope > .library-col")];
   //: The mean, not the first row: a group's heading would make every one short.
   //: Rows run down the page, so the walk stops at the first one below the fold: every row read the whole list's layout (INBOX 1426 L6).
   const shown = [];
-  for (const el of rows) {
-    if (el.getBoundingClientRect().top >= innerHeight) break;
-    shown.push(el);
+  for (const run of dealt.length ? dealt : [container]) {
+    for (const el of run.children) {
+      if (el.matches(".skeleton, .empty-state")) continue;
+      if (el.getBoundingClientRect().top >= innerHeight) break;
+      shown.push(el);
+    }
   }
   const seen = prefs.json("skeleton-seen", {});
   if (!shown.length) {
@@ -23,10 +24,14 @@ function skeletonRemember(container) {
   const height = Math.round(shown.reduce((sum, el) => sum + el.offsetHeight, 0) / shown.length);
   if (!height) return;
   const n = Math.min(shown.length, 30);
-  const span = shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
+  const span = dealt.length ? 0 : shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
   seen[skeletonRemember.at(container)] = [n, height, Math.round(span)];
   prefs.setJSON("skeleton-seen", seen);
 }
+
+//: A list drawn as cards one time and as rows the next has a shape for each, and one for each density.
+skeletonRemember.at = (container) =>
+  [container.id, ...["library-list", "library-docs-cards", "library-file-rows", "is-cards"].filter((look) => container.classList.contains(look)), prefs.get("density", "")].filter(Boolean).join(" ");
 
 function clearSkeletons(container) {
   if (!container) return;

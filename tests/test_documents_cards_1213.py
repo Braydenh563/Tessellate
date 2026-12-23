@@ -58,10 +58,10 @@ def test_one_list_of_switches_and_one_stored_choice() -> None:
 
 def test_the_documents_list_follows_the_choice_with_one_class() -> None:
     types = frontend_text("library-doc-types.js")
-    assert 'getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView() === "grid")' in types
+    assert 'getElementById("library-docs-list")?.classList.toggle("library-docs-cards", current === "grid")' in types
     # Drawn before the rows arrive, so the list never flashes the other mode.
     docs = frontend_text("library-docs-images.js")
-    assert re.search(r'showSkeletons\(list, 4, "li"\);\s+renderLibraryView\(\);', docs)
+    assert re.search(r'renderLibraryView\(\);\s+showSkeletons\(list, 4, "li"\);', docs)
 
 
 def test_a_card_is_the_row_element_so_every_action_is_the_same_code() -> None:

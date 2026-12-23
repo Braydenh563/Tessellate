@@ -105,7 +105,7 @@ def test_the_shared_functions():
     script = (
         """
 let store = {}, idle = [], timers = [], empty = false;
-const prefs = { json: () => store, setJSON: (k, v) => { store = JSON.parse(JSON.stringify(v)); } };
+const prefs = { get: () => "", json: () => store, setJSON: (k, v) => { store = JSON.parse(JSON.stringify(v)); } };
 const activeSpaceId = () => "all", innerHeight = 900, pageArrives = { over: () => null }, resizeNextFrame = () => {};
 const requestIdleCallback = (f) => idle.push(f), setTimeout = (f, ms) => timers.push([f, ms]);
 const window = { requestIdleCallback };

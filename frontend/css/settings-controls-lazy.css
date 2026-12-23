@@ -253,7 +253,7 @@
    2026-12-22): the words, their "?" right after them, then the switch. The markup keeps the switch first, so the label
    names it. A pick-list (a skill's tools, the status bar's parts) keeps the box beside its word. */
 #settings-modal .setting-check:not(.tool-picker > *) {
-  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto; /* the reset's own width, or it lay over the switch at 390 */
   column-gap: var(--space-2);
 }
 #settings-modal .setting-check:not(.tool-picker > *) > span,
@@ -810,9 +810,19 @@
   padding-inline: calc(var(--space-3) + 1px);
 }
 
-/* The section tabs' ground without glass; before the glass rules, which win by coming after. */
+/* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
+   quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
+   to `--pane-dock-h` and dock plus row to `--pane-stick-h` on the pane, so the
+   row never overlaps the dock whatever its height, and a jump
+   target stops below both (`scroll-margin-top`), not under them. The same
+   opaque ground as the dock, for the same reason; with glass on the rules after it win by coming later. */
 #settings-modal .settings-section > .pane-tabs-bar {
+  /* Whatever comes first stands off the row: the profile's picture touched its line (the owner, 2026-12-22). */
+  margin-bottom: var(--space-6);
   background: var(--modal-bg-opaque);
+  position: sticky;
+  top: var(--pane-dock-h, 0px);
+  z-index: var(--layer-stuck);
 }
 /* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
    make it"), down to an 8% ground under at least 6px of blur: the app's own words behind a floating panel have to stay a
@@ -1062,19 +1072,6 @@
 }
 .privacy-row-head {
   gap: var(--space-2);
-}
-/* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
-   quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
-   to `--pane-dock-h` and dock plus row to `--pane-stick-h` on the pane, so the
-   row never overlaps the dock whatever its height, and a jump
-   target stops below both (`scroll-margin-top`), not under them. The same
-   opaque ground as the dock, for the same reason. */
-#settings-modal .settings-section > .pane-tabs-bar {
-  /* Whatever comes first stands off the row: the profile's picture touched its line (the owner, 2026-12-22). */
-  margin-bottom: var(--space-6);
-  position: sticky;
-  top: var(--pane-dock-h, 0px);
-  z-index: var(--layer-stuck);
 }
 #settings-modal .settings-section .settings-group,
 #settings-modal .settings-section .fold-help-wrap,

@@ -1131,8 +1131,11 @@
         bgArtApplyPause();
       }
     };
-    bgArtCoverTimer = setInterval(look, 2000);
-    afterFrames(look, 1); // not in the press that chose the picture: the reading settles the whole page
+    //: After a frame, when the page is settled: read whenever the clock came round, it settled what a press had just
+    //: changed (300ms at 4x), and so did the press that chose the picture.
+    const soon = () => document.hidden || afterFrames(() => setTimeout(look), 1);
+    bgArtCoverTimer = setInterval(soon, 2000);
+    soon();
   }
 
   function bgArtRetire() {

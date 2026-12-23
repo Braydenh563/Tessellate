@@ -77,6 +77,8 @@
     if (themeDefaultAccent.kept?.key === key) return themeDefaultAccent.kept.value;
     const chosen = root.dataset.accent;
     const inline = root.style.getPropertyValue("--accent");
+    //: Nothing chosen: what the page wears is the theme's own, and is already known.
+    if (chosen === undefined && !inline) return currentAccentHex();
     const priority = root.style.getPropertyPriority("--accent");
     delete root.dataset.accent;
     root.style.removeProperty("--accent");
@@ -331,15 +333,19 @@
     stopBgArt();
     applyAppearance();
     renderBrandLogo();
+    //: The rows read the colours the page now has. In the press that was a restyle of the whole page, and what they write
+    //: a second (400ms at 4x): they follow the frame that shows the reset.
+    afterFrames(resetAppearance.after);
+  }
+  resetAppearance.after = () => {
     renderAppearance();
     //: Sent now, not after the 15 s hold: the removed keys are the notebook's copy too, or the next unlock or focus
     //: seeds the old theme back from it (L-documents-267).
     clearTimeout(uiStateSaveTimer);
     flushUiState();
-    //: After the frame that shows the reset: the toast places itself with a rect read, and read inside the click it paid the
-    //: whole page's restyle (the 40 prefs just written), 205 to 255ms forced at 4x CPU (L-general-564).
-    afterFrames(() => toast("Appearance reset to defaults."));
-  }
+    //: Here, not in the press: the toast places itself with a rect read (L-general-564).
+    toast("Appearance reset to defaults.");
+  };
 
 
   function applyAccent(name, remember = true) {

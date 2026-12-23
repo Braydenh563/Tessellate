@@ -94,6 +94,9 @@ def test_every_blurred_surface_is_on_the_glass_off_list_or_in_a_named_family() -
                 if not name or name.startswith("@") or name.startswith(":root"):
                     continue
                 full = part.strip()
+                # Written only for glass on, so with glass off there is no blur to take away.
+                if full.startswith(':where(:root:not([data-glass="off"])'):
+                    continue
                 if any(fam in full for fam in GLASS_FAMILIES):
                     continue
                 if name in allowed or any(n in full for n in allowed):
@@ -3938,7 +3941,7 @@ def _last_radius_by_class() -> dict[str, str]:
     for path in CSS:
         for selector, body in _rules(path.read_text(encoding="utf-8")):
             m = re.search(r"(?<![\w-])border-radius:\s*([^;]+);", body)
-            if not m:
+            if not m or m.group(1).strip() == "inherit":  # a layer inside the card that follows the card's own corner
                 continue
             for part in selector.split(","):
                 tail = re.split(r"[\s>+~]+", part.strip())[-1].split(":")[0]

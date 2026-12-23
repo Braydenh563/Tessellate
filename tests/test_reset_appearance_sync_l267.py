@@ -13,8 +13,10 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 def test_reset_appearance_sends_the_notebook_copy_at_once():
     text = (JS / "settings-appearance.js").read_text(encoding="utf-8")
     body = text[text.index("function resetAppearance()") :].split("\n  }\n")[0]
-    assert body.index("prefs.remove(key)") < body.index("flushUiState()")
-    assert "clearTimeout(uiStateSaveTimer)" in body
+    #: In the frame after the press, which it once held 526 ms at 4x: still ahead of the 15 s hold.
+    assert body.index("prefs.remove(key)") < body.index("afterFrames(resetAppearance.after)")
+    after = text[text.index("resetAppearance.after = ") :].split("\n  };\n")[0]
+    assert after.index("clearTimeout(uiStateSaveTimer)") < after.index("flushUiState()")
 
 
 def test_a_pull_waits_while_a_change_is_unsent():

@@ -565,7 +565,7 @@ onSurface("chat", () => {
     if (!box.value) box.value = sessionStorage.getItem(key) || "";
     sessionStorage.removeItem(key);
   } catch {} // storage is off: nothing is kept
-  autoGrow(box);
+  if (box.value) autoGrow(box); // an empty box has its size from the sheet, and asking settles the whole page
   const isPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
   const words = () => [...(chatQueue.items || []), box.value].filter((said) => said.trim()).join("\n\n"); // the waiting messages first
   let shut = false; // typed on in a private space

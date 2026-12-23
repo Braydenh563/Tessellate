@@ -38,7 +38,8 @@
       //: The filter chips, then the tiles.
       const chips = add({ display: "flex", gap: "var(--space-2)", background: "none", border: "0", animation: "none", overflow: "hidden" }, false);
       for (let i = 0; i < 6; i++) chips.appendChild(tabSkeletonBar({ flex: "0 0 auto", width: "5.5rem", height: "1.9rem", borderRadius: "var(--radius-pill)" }));
-      const tiles = add({ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gridAutoRows: "9rem", gap: "var(--space-4)", alignContent: "start", background: "none", border: "0", animation: "none" }, false);
+      const rows = prefs.get("libraryView", "") === "list";
+      const tiles = add({ display: "grid", gridTemplateColumns: rows ? "1fr" : "repeat(auto-fill, minmax(min(17rem, 100%), 1fr))", gridAutoRows: rows ? "2.6rem" : "6.5rem", gap: "var(--space-4)", alignContent: "start", background: "none", border: "0", animation: "none" }, false);
       for (let i = 0; i < 12; i++) tiles.appendChild(tabSkeletonPiece({}));
     } },
     documents: { name: "documents", rows: "auto 1fr", build: (add) => {

@@ -345,7 +345,8 @@ DECORATIVE = re.compile(
     r"#nm-buddy|\.nm-|\.nmb|\.nms|\.atl-|\.name-mark|\.graph-node|\.graph-edge|\.graph-label|"
     r"\.graph-minimap|\.graph-halo|\.graph-core|graph-orb|\.emblem|\.typing|\.progress-|\.ai-writing|"
     r"\.boot-splash|\.mic-bar|recording|\.wb-|\.sketch-color|\.onboarding-dot|"
-    r"\.is-generating"
+    # The screensaver coming up over the page, and its clock and names: a picture's slow fade, not the interface.
+    r"\.is-generating|^body > \.screensaver$|\.screensaver-fades|\.screensaver-saver$"
 )
 
 
@@ -407,7 +408,8 @@ def _rules_with_selectors():
 def test_a_colour_change_never_runs_on_the_slow_token():
     offenders = []
     for where, selector, body in _rules_with_selectors():
-        if ".has-glide" in selector:
+        # `body > .screensaver`: the whole window going dim as the scene enters, a surface arriving and not a state.
+        if ".has-glide" in selector or selector == "body > .screensaver":
             continue
         for value in re.findall(r"(?<![-\w])transition\s*:\s*([^;]+)", body):
             for item in _split_top(value):

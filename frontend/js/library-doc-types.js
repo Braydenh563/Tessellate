@@ -487,7 +487,7 @@ function renderLibraryView() {
 
 async function loadLibrary() {
   //: Back on the tab with Contacts showing: a note written since may name one of them.
-  if ($("contacts-list")?.offsetParent && ensureModule.ready.has("contacts")) renderContacts();
+  if (ensureModule.ready.has("contacts") && $("contacts-list")?.offsetParent) renderContacts();
   const grid = document.getElementById("library-grid");
   //: The view switch shows the stored choice now, not after `/library`
   //: answers: it reads one local key. Drawn only at the end, the dock's
@@ -495,7 +495,7 @@ async function loadLibrary() {
   //: (qa-1005: past 6s on a loaded machine; dockgrammar621.js read it as a
   //: second segment style).
   renderLibraryView();
-  showSkeletons(grid);
+  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * libraryColumnCount(grid));
   //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
   //: Kept a minute (L-general-506): any write here empties `apiJson`'s cache, a
   //: change from another window or device does too (notes-sync.js).

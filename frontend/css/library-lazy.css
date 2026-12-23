@@ -211,7 +211,7 @@
 }
 /* As tall as the title's line reads beside, and near the size of the tick that takes its place on hover. */
 :is(.library-card-icon, .doc-list-icon) > .ph {
-  font-size: 1.125rem;
+  font-size: var(--text-h3);
 }
 
 .library-card-title {
@@ -524,6 +524,12 @@
   height: 6.5rem;
   break-inside: avoid;
   margin-bottom: var(--space-6);
+}
+
+/* The cards are dealt into columns once they are here: until then their placeholders stand in as many. */
+.library-grid[aria-busy="true"]:not(.library-list, .library-columns) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 }
 
 /* As rows, a placeholder is a row's height; a document as a card, the card's. */

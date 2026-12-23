@@ -28,7 +28,17 @@
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const light = (r, g, b) => 0.2126 * linear(r / 255) + 0.7152 * linear(g / 255) + 0.0722 * linear(b / 255);
   //: The colours in a token: one, or every stop of a gradient (the page's own ground is one).
+  //: Kept while what sets them stands, as the accent is (`currentAccentHex`): read afresh in a change of background it
+  //: settled the whole page a second time (165ms at 4x).
+  const known = new Map();
   function coloursOf(name) {
+    const worn = currentAccentHex.worn("--page");
+    if (known.worn !== worn) known.clear();
+    known.worn = worn;
+    if (!known.has(name)) known.set(name, colours(name));
+    return known.get(name);
+  }
+  function colours(name) {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return (value.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|color)a?\([^()]*\)/gi) || [value || "#888"]).map((one) => {
       read.clearRect(0, 0, 1, 1);
