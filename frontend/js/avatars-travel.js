@@ -277,6 +277,8 @@
     const x = Math.round(Math.min(Math.max(0, spot.x), innerWidth - NMB_W));
     //: A tuck behind the bottom bar is chosen below the box's own limit (its body is behind the bar, `bottom.top - NMB_SEAT`); clamped to the box it sat 14px higher than the chooser measured, head over the words it had cleared (L-ui-modernisation-2029: 42 px of words chosen, 561 settled at 1093x614).
     const y = Math.round(Math.min(Math.max(0, spot.y), innerHeight - NMB_H * Number(spot.legs !== "peek")));
+    //: Tucked out of sight where it stood (`data-crowded`, avatars-place.js): somewhere else, it shows again.
+    if (x !== nmb.x || y !== nmb.y) buddy.removeAttribute("data-crowded");
     //: **Never a teleport** (the owner: "let the companions appear smoothly
     //: not just appear suddenly in different locations"): a move that starts
     //: while another is under way starts from where it is drawn now, not from

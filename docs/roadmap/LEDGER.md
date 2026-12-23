@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 49 | 0 | 0 | 10 | 49 |
+| ui-modernisation | 0 | 48 | 0 | 0 | 10 | 48 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 361 | 7 | 10 | 66 | 368 |
+| all | 0 | 360 | 7 | 10 | 66 | 367 |
 
 ## Dispatch
 
@@ -134,7 +134,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3160** `ui-modernisation` open, M: A board can be opened to look at only: no accidental drag or delete, said on the top bar, with one press to edit. From board controls pass, 2026-12-22. Evidence: Board settings and the Board menu have no such state; Lock everything (Ctrl+A, Ctrl+Shift+L) is the nearest
 - [ ] **L-ui-modernisation-3161** `ui-modernisation` open, M: A link to one card or frame on a board, to paste in a note or on another board. From board controls pass, 2026-12-22. Evidence: Miro's Copy link to item; [[Board]] links open the whole board only
 - [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both.
-- [ ] **L-ui-modernisation-3103** `ui-modernisation` open, M: Atlas on a phone: with no clear place it tucks away instead of covering a control. From w-dsgn-chat blind test 2026-12-22. Evidence: 390px: Atlas sits over the chat title, Send or the composer's controls; no clear place is wide enough
 - [ ] **L-ui-modernisation-3104** `ui-modernisation` open, M: Opening a source from an answer shows that note itself, and Back returns to the answer. From w-dsgn-chat blind test 2026-12-22. Evidence: a source's Open note lands in the 75-note list with a faint outline; Back returns to the chat's end, not the answer
 - [ ] **L-ui-modernisation-3105** `ui-modernisation` open, S: Skills on a phone is in sight in the composer, not behind the gear. From w-dsgn-chat blind test 2026-12-22. Evidence: 390px: 4 presses, Skills sits behind the composer's gear, which has no word
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
