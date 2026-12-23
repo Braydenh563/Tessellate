@@ -346,7 +346,7 @@ def test_a_meeting_is_found_with_words_not_its_properties_fence(client):
     ("name", "wanted"),
     [
         ("dashboard-cards.js", "flashReminder(reminder.id)"),
-        ("chat-agent.js", "open: (item) => flashReminder(item.id)"),
+        ("answer-tools.js", "open: (item) => flashReminder(item.id)"),
         ("dashboard-cards.js", 'flashReminder.one("goal", goal.id)'),
         ("timeline-detail.js", "flashReminder(row.id)"),
         ("timeline-detail.js", 'flashReminder.one("goal", row.id)'),

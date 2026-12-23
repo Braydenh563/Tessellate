@@ -281,8 +281,8 @@ MORE_TOPICS: list[dict] = [
             "phone menu", "app menu",
         ),
         "body": (
-            "On a phone the tabs are a bar along the bottom. They are Dashboard (captioned Home under 480 pixels wide), Notes, Chat, Library and, last, More.\n"
-            "## The More sheet\n- More opens a sheet with Graph, Timeline and Reminders first.\n"
+            "On a phone the tabs are a bar along the bottom: the first four in your tab order, then More. Dashboard is captioned Home under 480 pixels wide.\n"
+            "## The More sheet\n- More opens a sheet with the other tabs first.\n"
             "- Then come Ask the agent, Commands, Guide, Agent activity while the agent runs, and Settings.\n"
             "- More is lit while one of its pages is showing, and carries the count of reminders due.\n"
             "## Moving around\n- Press the tab you are on again to go back to the top of its page.\n"
@@ -455,7 +455,7 @@ MORE_TOPICS: list[dict] = [
             "where did the graph go", "where did the timeline go", "where are reminders",
         ),
         "body": (
-            "Settings, General, Simple mode: Show only Dashboard, Notes, Chat and Library.\n"
+            "Settings, General, Simple mode: Show only Dashboard, Notes, Library and Chat.\n"
             "## What it hides\n- It hides the Graph, Timeline and Reminders tab, Library's Boards & maps and advanced response settings.\n"
             "- Nothing is turned off. Hidden places still open from the command palette ({keys:palette}), and reminders still ring.\n"
             "- It is remembered on this device; turn it off in the same place to bring the tabs back."
@@ -1221,7 +1221,7 @@ TOPIC_META: dict[str, dict] = {
 #: entry is in no group, or in two.
 HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Getting started", (
-        "tabs-overview", "phone-nav", "first-steps", "tour", "guide", "manual", "hidden-features", "shortcuts",
+        "tabs-overview", "tab-order", "phone-nav", "first-steps", "tour", "guide", "manual", "hidden-features", "shortcuts",
         "what-is-note", "command-palette", "find-anything", "find-a-place", "search", "addresses", "settings-overview", "settings-reset", "install-app", "running-copies", "name",
     )),
     ("Writing notes", (

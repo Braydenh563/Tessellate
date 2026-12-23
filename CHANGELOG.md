@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The main tabs start as Dashboard, Notes, Library, Reminders, Timeline, Graph, Chat, and can be put in your own order: drag a tab, or right-click or hold it for Move left, Move right and Reset the tab order. A phone's bar holds the first four.
+- Approving an outside app's sign-in asks for your password each time, and works from any signed-in device.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

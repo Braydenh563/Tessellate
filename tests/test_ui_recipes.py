@@ -2991,9 +2991,8 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
     assert '"Agent activity"' in more and '$("status-activity")?.click()' in more, (
         "More no longer holds the agent's runs, their only way in on a phone"
     )
-    assert '"reminders"' in app.split("const PHONE_MORE_TABS", 1)[1][:200], (
-        "Reminders left the More sheet, and the status bar's count was its phone way in"
-    )
+    #: Reminders is a tab on the bar or, moved behind it, a row of More: either way in on a phone.
+    assert "for (const tab of tabBarOrder.behind())" in more, "More no longer lists the tabs the bar does not hold"
     for word in ("Ask the agent", "Guide"):
         assert f'"{word}"' in more, f"'{word}' left the More sheet; give its status control a header row"
     missing = sorted(ids - in_menu - moved - exceptions - transient - in_more)

@@ -267,7 +267,7 @@ MID_TOPICS.extend(
                 "- Let the search model go after an idle hour frees its memory. The next search loads it again.\n"
                 "- Filing style files by topic, by project or by time."
             ),
-            "badge": {"label": "Notes", "tab": "notes"},
+            "badge": {"label": "Filing and pictures", "section": "filing"},
         },
         {
             "id": "suggested-tags",

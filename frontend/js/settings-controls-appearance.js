@@ -235,7 +235,6 @@
     renderBrandLogo();
   });
   //: **Accent per tab** (L-ui-modernisation-508): one colour input and a Clear for each tab, stored as `accent-tabs`.
-  const ACCENT_TABS = [["dashboard", "Dashboard"], ["notes", "Notes"], ["chat", "Chat"], ["graph", "Graph"], ["library", "Library"], ["timeline", "Timeline"], ["reminders", "Reminders"]];
   function renderAccentTabs() {
     const holder = $("accent-tabs");
     if (!holder) return;
@@ -250,7 +249,8 @@
       if (bgArtOn()) startBgArt();
       renderBrandLogo();
     };
-    holder.replaceChildren(...ACCENT_TABS.map(([tab, label]) => {
+    holder.replaceChildren(...tabBarOrder.names().map((tab) => {
+      const label = document.querySelector(`#tab-bar [data-tab="${tab}"] .tab-label`).textContent.trim();
       const row = document.createElement("div");
       row.className = "row setting-control";
       const input = document.createElement("input");

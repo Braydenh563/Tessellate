@@ -9,6 +9,7 @@ const checks={"Ask the agent":()=>{const i=document.querySelector('#command-pale
 "Guide":()=>{const i=document.querySelector('#help-chat-input');const r=i?.getBoundingClientRect();return {r:r&&[r.x|0,r.y|0,r.width|0,r.height|0],top:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===i}},
 "Timeline":()=>({tab:document.querySelector('#tab-bar button.active')?.dataset.tab,vis:!!document.querySelector('#timeline-tab, #tab-timeline, [data-panel=timeline]')?.getClientRects().length}),
 "Reminders":()=>({tab:document.querySelector('#tab-bar button.active')?.dataset.tab}),
+"Chat":()=>({tab:document.querySelector('#tab-bar button.active')?.dataset.tab}),
 "Graph":()=>({tab:document.querySelector('#tab-bar button.active')?.dataset.tab}),
 "Commands":()=>{const i=document.querySelector('#palette-input');const r=i?.getBoundingClientRect();return {r:r&&[r.x|0,r.y|0,r.width|0,r.height|0],top:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===i}},
 "Settings":()=>({open:!!document.querySelector('#settings-modal')?.getClientRects().length})};

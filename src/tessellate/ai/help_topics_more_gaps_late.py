@@ -129,3 +129,22 @@ GAPS_LATE_TOPICS.append(
     }
 )
 GAPS_LATE_META["calendar-events"] = {"title": "Events on the calendar", "path": "Timeline tab, Calendar"}
+
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "tab-order",
+        "keywords": (
+            "reorder tabs", "tab order", "move a tab", "rearrange tabs", "order of the tabs", "drag a tab",
+            "move left", "move right", "reset the tab order",
+        ),
+        "body": (
+            "The main tabs can be put in your own order.\n"
+            "## Moving a tab\n- Drag it. On a touch screen, hold it first, then drag.\n"
+            "- Or right-click or hold it and choose Move left or Move right. Ctrl+Shift+Left or Right moves the focused tab.\n"
+            "## Where it shows\n- The phone's bar holds the first four and More the rest.\n"
+            "- To go back: Reset the tab order, in the same menu or in Settings, General, Simple mode."
+        ),
+        "badge": {"label": "Tab order", "section": "general", "target": "tab-order-reset"},
+    }
+)
+GAPS_LATE_META["tab-order"] = {"title": "Changing the order of the tabs", "path": "Drag a tab, or right-click or hold one"}

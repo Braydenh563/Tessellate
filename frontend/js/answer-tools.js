@@ -2,6 +2,113 @@
 (() => {
   const Kit = window.AnswerKit;
 
+  //: **A tool result as things with actions, one renderer per kind** (PLAN.md
+  //: §4 A1). `TOUCHED_KINDS` above covers the two kinds the backend's `touched`
+  //: list has ever carried; `cards.py` now sends five, because a file, a board
+  //: and a reminder are equally openable and had no representation at all, a
+  //: `search_files` result was a JSON blob behind a disclosure, and every
+  //: reminder the agent set was a sentence.
+  //:
+  //: Deliberately the *same* chip-opens-a-card interaction the touched row
+  //: already had, rather than a second strip beside it: the chip is the handle
+  //: and the panel it opens is the card, with that kind's real actions under
+  //: it. `toolTouchedRow` is now a thin adapter onto this, so an old saved
+  //: transcript (which has only `touched`) renders through exactly one code
+  //: path, not a fork that ages differently.
+  //:
+  //: Nothing here interpolates user text into markup, every label goes through
+  //: `setLabel`/`textContent`, and the note and document bodies go through the
+  //: app's own markdown renderer, the same as everywhere else.
+  const CARD_KINDS = {
+    note: {
+      icon: "ph:note",
+      title: "Open this note",
+      open: (item) => flashEntry(item.id),
+      actions: (item) => [
+        smallButton("ph:pencil-simple Edit", "Open this note with the editor on", () => {
+          //: The same two steps the note list's own Edit does, in the order that
+          //: works from here: `flashEntry` switches tab and re-renders, and
+          //: the note slice (`appState.get("note")`) is what that render reads to open the editor. Set it
+          //: first and the jump would clear it.
+          flashEntry(item.id);
+          openNoteEditor(item.id);
+        }),
+      ],
+    },
+    document: {
+      icon: "ph:file-text",
+      title: "Open this document",
+      open: (item) => openDocumentFromNote(item.id),
+    },
+    file: {
+      icon: "ph:paperclip",
+      title: "Find this file in the Library",
+      //: `focusLibraryFile` (library.js) picks Images or Files from the url and
+      //: searches for the name, the three steps this would otherwise be.
+      open: (item) => focusLibraryFile(item.label, item.url || item.label),
+      actions: (item) =>
+        isPictureName(item.url)
+          ? [
+              smallButton("ph:image View", "Open the full-size image", () =>
+                openLightbox([{ filename: item.label, getUrl: () => mediaSrc(item.url) }], 0),
+              ),
+            ]
+          : [],
+      //: No fetch: a file's own reading is already on the card as `snippet`
+      //: (the OCR/caption line `search_files` returned), and re-reading a
+      //: scanned PDF to show one line of it would be the expensive way to say
+      //: the same thing. An image gets the lightbox instead, which is the real
+      //: full-size view rather than a thumbnail.
+      preview: (item, holder) => cardTextPreview(item, holder, "Nothing was read out of this file."),
+    },
+    board: {
+      icon: "ph:squares-four",
+      title: "Open this board",
+      //: `id` is genuinely nullable here and that is not sloppiness: `null` is
+      //: the default board, which is what every whiteboard tool means when it
+      //: is given no `board_id` (see `_whiteboard_board_filter` in
+      //: ai/tools/whiteboard.py). `?? null` keeps that meaning intact.
+      open: (item) => openWhiteboardBoard(item.id ?? null),
+      preview: (item, holder) => cardTextPreview(item, holder, "An empty board."),
+    },
+    //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12). Opens
+    //: the board; its "preview" is one line, because a board's Entry content is
+    //: the single line `# My map` and rendering that as the map would look like
+    //: an empty map. `cards.py` sends these as `board`, this entry covers the
+    //: `touched` fallback, which names the kind `map`.
+    map: {
+      icon: "ph:tree-structure",
+      title: "Open this mind map",
+      open: (item) => openWhiteboardBoard(item.id ?? null),
+      preview: (item, holder) => cardTextPreview(item, holder, "A mind map: open it to see the tree."),
+    },
+    reminder: {
+      icon: "ph:alarm",
+      title: "Open this reminder",
+      open: (item) => flashReminder(item.id),
+      //: Always made, and hidden while the reminder is settled, so an undo anywhere brings it back.
+      actions: (item) => {
+        const done = smallButton("ph:check-circle Mark done", "Complete this reminder", () =>
+          lazyScript("/js/reminder-follow.js").then(() => followReminder.done(item.id)));
+        done.classList.add("reminder-card-done");
+        done.classList.toggle("hidden", Boolean(item.done || item.gone));
+        return [done];
+      },
+      preview: (item, holder) => {
+        const line = document.createElement("div");
+        line.className = "tool-preview-body";
+        const draw = () => {
+          const due = item.due_at ? new Date(item.due_at) : null;
+          const when = due && !Number.isNaN(due.valueOf()) ? ` ${whenText(due)}` : "";
+          line.textContent = item.gone ? "In the bin." : item.done ? `Done${when}` : when ? `Due${when}` : "No due date.";
+          holder.parentElement?.querySelector(".reminder-card-done")?.classList.toggle("hidden", Boolean(item.done || item.gone));
+        };
+        draw();
+        holder.replaceChildren(line);
+        lazyScript("/js/reminder-follow.js").then(() => followReminder(item.id, holder, (now) => { Object.assign(item, now); draw(); }, item)).catch(() => {});
+      },
+    },
+  };
 
   //: The writes a plan's step will make, said before it runs (row 3, the
   //: server's `plan_writes`): the exact act, the tool it names, or that it reads.

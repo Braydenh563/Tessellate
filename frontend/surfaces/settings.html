@@ -1804,8 +1804,8 @@
                 </div>
               </div>
               <ul id="mcp-client-list" class="entry-list" aria-label="Apps with a link"></ul>
-              <!-- OAuth sign-ins waiting for this computer's approval (routes_mcp_oauth.py). -->
-              <p id="mcp-oauth-head" class="muted hidden">Waiting to sign in. Approve gives the app the notes and changes chosen above.</p>
+              <!-- OAuth sign-ins waiting for an approval (routes_mcp_oauth.py). -->
+              <p id="mcp-oauth-head" class="muted hidden">Waiting to sign in. Approve asks for your password, then gives the app the notes and changes chosen above.</p>
               <ul id="mcp-oauth-list" class="entry-list" aria-label="Waiting to sign in"></ul>
             </details>
             </div>
@@ -3481,8 +3481,15 @@
               </div></summary>
               <label class="setting-check">
                 <input type="checkbox" id="pref-simple-mode">
-                <span>Show only Dashboard, Notes, Chat and Library</span>
+                <span>Show only Dashboard, Notes, Library and Chat</span>
               </label>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span>Tab order</span>
+                  <small class="muted">Drag a tab, or right-click or hold one to move it.</small>
+                </div>
+                <button type="button" id="tab-order-reset" class="ghost small setting-control">Reset the tab order</button>
+              </div>
               <div class="help-body hidden" id="simple-mode-help" role="dialog" aria-label="About simple mode" data-guide="simple-mode">
                 <p>Hides the parts of the app you may not need yet.</p>
                 <ul>

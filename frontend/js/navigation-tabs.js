@@ -586,3 +586,32 @@ renderMarkdown.paragraph = function (box, para) {
   });
   box.appendChild(p);
 };
+
+//: The bar's buttons are the one order of the main tabs (L-general-4506): index.html states the default, `tabOrder`
+//: a person's own. Drawn here, before first paint; changed by tab-order.js, fetched just after it.
+//: pure:start
+//: Moves the bar's buttons into `order`. A tab the saved order has never seen (a new version's) travels behind its
+//: present neighbour; a name this version lacks does nothing.
+function drawTabOrder(bar, order) {
+  for (const name of order) {
+    let button = bar.querySelector(`[data-tab="${name}"]`);
+    while (button) {
+      const next = button.nextElementSibling;
+      bar.append(button);
+      button = next && !order.includes(next.dataset.tab) && next;
+    }
+  }
+}
+//: pure:end
+
+const tabBarOrder = (() => {
+  const bar = $("tab-bar");
+  const names = () => Array.from(bar.children, (b) => b.dataset.tab);
+  const home = names();
+  const apply = (order = (prefs.get("tabOrder") || `${home}`).split(",")) => drawTabOrder(bar, order);
+  apply();
+  //: Fetched ahead of any press: a drag cannot wait for its own file.
+  whenScriptsLoaded().then(() => setTimeout(() => lazyScript("/js/tab-order.js"), 3000));
+  //: What the phone's More holds: its bar has four columns (10-responsive.css), and simple mode shows only four.
+  return { home, names, apply, behind: () => (document.documentElement.dataset.simple === "on" ? [] : names().slice(4)) };
+})();

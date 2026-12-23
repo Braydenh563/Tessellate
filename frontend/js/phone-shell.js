@@ -1410,13 +1410,10 @@ customElements.define("sheet-host", class extends HTMLElement {
   }
 });
 
-// --- More: the three tabs the phone's five-item bar does not show -------------
-// UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314 for which three. The
-// bar's four are Dashboard, Notes, Chat and Library, Simple mode's four, and
-// these are the rest, ordered as the tab strip orders them. The sheet itself
-// is built in phone-more.js (lazy, `LAZY_MODULES.phoneMore`): boot keeps the
-// list, which `syncPhoneMoreButton` reads on every tab change.
-const PHONE_MORE_TABS = ["graph", "timeline", "reminders"];
+// --- More: the tabs the phone's five-item bar does not show -----------------
+// UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314. The bar holds the
+// first four tabs in the person's order and More the rest (tab-order.js). The
+// sheet itself is built in phone-more.js (lazy, `LAZY_MODULES.phoneMore`).
 
 $("phone-more-btn")?.addEventListener("click", () => openPhoneMoreSheet());
 
@@ -1469,7 +1466,7 @@ function phoneMoreDueCount() {
 function syncPhoneMoreButton(activeTabName) {
   const more = $("phone-more-btn");
   if (!more) return;
-  const behindMore = PHONE_MORE_TABS.includes(activeTabName);
+  const behindMore = tabBarOrder.behind().includes(activeTabName);
   more.classList.toggle("active", behindMore);
   //: `aria-current`, not `aria-selected`: this is a button that opens a sheet,
   //: not a tab in the tablist, and the two must not be confused by anything
