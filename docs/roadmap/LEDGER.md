@@ -146,8 +146,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
 - [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
-- [ ] **L-ui-modernisation-3244** `ui-modernisation` open, S: A note's category chip is under 44px of reach on a phone when the meta line wraps. From hub 13, w-dsgn-phone-1222. Evidence: iphone1011.js, tab notes at 390x844 and 360x740: Category chip 68x24, the wrapped row 34px below takes its overhang
-- [ ] **L-ui-modernisation-3245** `ui-modernisation` open, S: The Library dock is read in its markup's order by VoiceOver on an iPhone, not in the order drawn. From hub 13, w-dsgn-phone-1222. Evidence: library-lazy.css reading-flow: flex-visual; Safari ignores it, so VoiceOver reads the DOM order
+- [ ] **L-ui-modernisation-3257** `ui-modernisation` open, S: A note's category chip is under 44px of reach on a phone when the meta line wraps. From hub 13, w-dsgn-phone-1222. Evidence: iphone1011.js, tab notes at 390x844 and 360x740: Category chip 68x24, the wrapped row 34px below takes its overhang
+- [ ] **L-ui-modernisation-3258** `ui-modernisation` open, S: The Library dock is read in its markup's order by VoiceOver on an iPhone, not in the order drawn. From hub 13, w-dsgn-phone-1222. Evidence: library-lazy.css reading-flow: flex-visual; Safari ignores it, so VoiceOver reads the DOM order
 
 ## timeline
 
