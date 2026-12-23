@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library: a search with no match reads the same on All and Documents as on the other lists.
 - Library: while choosing, an unticked box is empty.
 - With no model, every button and tooltip says Connect a model.
 - Toasts: a newer Undo replaces the older one, which no longer comes back up over the page.
