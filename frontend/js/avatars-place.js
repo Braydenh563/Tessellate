@@ -375,6 +375,15 @@
     return true;
   }
 
+  //: A phone with no clear place along its edge tucks it out of sight (L-ui-modernisation-3103); no `under` shows it.
+  function nameMarkBuddyTuck(buddy, under) {
+    if (!under) return buddy.removeAttribute("data-crowded");
+    if (!under.length || innerWidth >= 600) return;
+    const spot = { ...nmb.spot, x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
+    const aside = nameMarkBuddyStepAside(spot, under);
+    buddy.toggleAttribute("data-crowded", aside.x === spot.x && aside.y === spot.y);
+  }
+
   //: The cheap check (a placement's worth of rects, no sampling unless it
   //: has to move): a control has come up under it, and it steps aside along
   //: the same edge. Nothing else moves it from here: a panel that moved is
@@ -509,18 +518,12 @@
       nmb.faceScan = scanned;
       nmb.lastClear = { same, at: performance.now() };
       nmbChurnClear("cover");
-      buddy.removeAttribute("data-crowded");
+      nameMarkBuddyTuck(buddy);
       return;
     }
     nmb.faceScan = "";
     nmb.lastClear = null;
-    //: **A phone with no clear place along its edge: it tucks out of sight** (L-ui-modernisation-3103: over the chat's
-    //: Send and title at 390). Not a move, so no gate; the next move, or a look that finds it clear, brings it back.
-    if (under.length && innerWidth < 600) {
-      const spot = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
-      const aside = nameMarkBuddyStepAside(spot, under);
-      buddy.toggleAttribute("data-crowded", aside.x === spot.x && aside.y === spot.y);
-    }
+    nameMarkBuddyTuck(buddy, under);
     if (!nmbChurnGate("cover", tab)) return;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };

@@ -35,8 +35,7 @@
 // design tokens: they are arguments to `getBoundingClientRect` arithmetic,
 // which is why they live here and not in the stylesheet.
 (() => {
-  const kit = window.TourKit;
-  const { TOUR_SECTIONS } = kit;
+  const { TOUR_SECTIONS, tourRemember, tourResumeAt } = window.TourKit;
   const TOUR_GAP = 12; // between the highlighted control and the card
   const TOUR_EDGE = 12; // the closest the card may come to the window's edge
   const TOUR_PAD = 6; // how far the bright cut-out is held off the control
@@ -1341,26 +1340,6 @@
     //: sat over a ringed control at 390 and was what a step's cover check and a tap found there.
     document.documentElement.toggleAttribute("data-touring", true);
     tourStep();
-  }
-
-  //: **Left part way, taken up where it was left** (L-ui-modernisation-3005: left at step 2 of 4, it began at 1
-  //: again). The step is kept as its section and its place in it, which a phone and a desktop both have; it is
-  //: taken up by a run of that section, or of the whole tour. Finishing forgets it, and Back reaches the start.
-  function tourRemember(run, finished) {
-    const step = run.steps[run.index];
-    const nth = step ? run.steps.slice(0, run.index).filter((s) => s.sectionId === step.sectionId).length : 0;
-    try {
-      prefs.set("tourAt", !finished && run.index > 0 && step ? `${step.sectionId}:${nth}` : "");
-    } catch {}
-  }
-
-  function tourResumeAt(steps, sectionId) {
-    const [at, nth] = String(prefs.get("tourAt", "") || "").split(":");
-    if (!at || (sectionId && sectionId !== at && sectionId !== TOUR_SECTIONS[0].id)) return 0;
-    const first = steps.findIndex((s) => s.sectionId === at);
-    if (first < 0) return 0;
-    const inSection = steps.filter((s) => s.sectionId === at).length;
-    return first + Math.min(Number(nth) || 0, inSection - 1);
   }
 
   function tourClose(finished) {

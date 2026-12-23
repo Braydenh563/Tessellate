@@ -594,5 +594,24 @@
       ],
     },
   ];
-  Object.assign(kit, { TOUR_SECTIONS });
+  //: **Left part way, taken up where it was left** (L-ui-modernisation-3005: left at step 2 of 4, it began at 1
+  //: again). The step is kept as its section and its place in it, which a phone and a desktop both have; it is
+  //: taken up by a run of that section, or of the whole tour. Finishing forgets it, and Back reaches the start.
+  function tourRemember(run, finished) {
+    const at = !finished && run.index && run.steps[run.index]?.sectionId;
+    try {
+      prefs.set("tourAt", at ? `${at}:${run.index - run.steps.findIndex((s) => s.sectionId === at)}` : "");
+    } catch {}
+  }
+
+  function tourResumeAt(steps, sectionId) {
+    const [at, nth] = String(prefs.get("tourAt", "") || "").split(":");
+    if (!at || (sectionId && sectionId !== at && sectionId !== TOUR_SECTIONS[0].id)) return 0;
+    const first = steps.findIndex((s) => s.sectionId === at);
+    if (first < 0) return 0;
+    const inSection = steps.filter((s) => s.sectionId === at).length;
+    return first + Math.min(Number(nth) || 0, inSection - 1);
+  }
+
+  Object.assign(kit, { TOUR_SECTIONS, tourRemember, tourResumeAt });
 })();

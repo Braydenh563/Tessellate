@@ -48,6 +48,7 @@ def _look(classes: list[str], anim: str) -> dict:
             "const nameMarkBuddyFaceControls = () => [PILL];",
             "const nameMarkBuddyNear = () => [], nameMarkBuddyObstacles = () => [PILL], nameMarkBuddyYoursObstacles = (b) => b;",
             "const nameMarkBuddyHits = () => false, nameMarkBuddyStepAside = (here) => here;",
+            "const nameMarkBuddyTuck = () => {};",
             "const nameMarkBuddyMoveTo = (b, spot) => log.moves.push(spot.x);",
             "function queueNameMarkBuddyCheck() {}",
             "function nameMarkBuddyBeat() {}",

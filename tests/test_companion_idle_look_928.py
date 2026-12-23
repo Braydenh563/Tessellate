@@ -49,6 +49,7 @@ def _look(*, idle: bool, age_ms: int, written: bool = False) -> int:
             "const nameMarkBuddyMoveTo = () => {}; function queueNameMarkBuddyCheck() {} function nameMarkBuddyBeat() {}",
             # L-ui-modernisation-317: the look's two layout moves go through a gate (tested on its own); this test is about the reads.
             "const nmbChurnClear = () => {}, nmbChurnGate = () => true;",
+            "const nameMarkBuddyTuck = () => {};",
             _fn("nameMarkBuddyCheck"),
             "nameMarkBuddyCheck();",
             "console.log(JSON.stringify(reads));",

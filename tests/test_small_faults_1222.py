@@ -1,6 +1,7 @@
-"""Small faults a new person met, most on a phone (rows L-ui-modernisation-3002 to 3243 and neighbours, 2026-12-22)."""
+"""Source text: each fix is wiring or CSS that only a running browser shows; measured there first.
 
-import re
+Small faults a new person met, most on a phone (rows L-ui-modernisation-3002 to 3243 and neighbours, 2026-12-22)."""
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,7 @@ def test_the_tour_is_taken_up_where_it_was_left():
     tour = read("js/tour.js")
     assert "index: tourResumeAt(steps, sectionId)" in tour
     assert "tourRemember(run, finished)" in tour
+    assert "function tourResumeAt(" in read("js/tour-sections.js")
 
 
 def test_one_long_contents_group_runs_in_columns():
