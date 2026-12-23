@@ -14,6 +14,8 @@
 //: `keyboard` is true when Enter or Space pressed it, so focus moves into the
 //: panel as it does for a mark (capture-ask.js).
 (() => {
+  const THINGS = ["goal", "reminder", "bookmark", "recording", "contact"];
+
   async function attachmentPeek(item, door, open, keyboard) {
     let entry = item.entry;
     if (["document", "diagram", "quiz", "deck"].includes(item.kind)) {
@@ -31,11 +33,20 @@
       const file = await apiJson(`/files/${item.id}/text`).catch(() => null);
       if (file?.text) entry = { content: file.text.slice(0, 1200), category: "File" };
     }
-    const what = { note: "note", document: "document", map: "mind map", file: "file" }[item.kind] || "item";
+    //: A goal, a reminder, a bookmark, a recording or a contact: its row as the pickers read it, and a goal's steps.
+    if (THINGS.includes(item.kind)) {
+      await ensureModule("libraryPick");
+      const source = LIBRARY_PICK_SOURCES.find((one) => one.kind === (item.kind === "bookmark" ? "link" : item.kind));
+      const rows = await (source.read ? source.read() : apiPagedList(source.path, 200, { silent: true })).catch(() => []);
+      const row = rows.find((one) => one.id === item.id);
+      const lines = row ? [source.about ? source.about(row) : row.note || row.url, ...(row.items || []).map((step) => `${step.done ? "✓" : "○"} ${step.text}`)] : [];
+      if (lines.some(Boolean)) entry = { content: lines.filter(Boolean).join("\n"), category: thingKind(item.kind).one.replace(/^./, (c) => c.toUpperCase()) };
+    }
+    const what = THINGS.includes(item.kind) ? thingKind(item.kind).one : { note: "note", document: "document", map: "mind map", file: "file" }[item.kind] || "item";
     closeCitationPeek();
     //: Its kind's tile, as a reply link's peek has (citation-peek.js `KIND_PEEK`).
     const kinds = openCitationPeek.kinds;
-    const glyph = (kinds[item.kind] || kinds[{ quiz: "document", deck: "document" }[item.kind]] || kinds.note)[0];
+    const glyph = THINGS.includes(item.kind) ? thingIcon.glyph(item.kind) : (kinds[item.kind] || kinds[{ quiz: "document", deck: "document" }[item.kind]] || kinds.note)[0];
     openCitationPeek(door, { noteId: item.id, number: "", glyph, entry, title: item.name, label: item.facts || item.name, what, open }, { pinned: true });
     const panel = citationPeekState.panel;
     panel?.setAttribute("aria-label", `Preview of ${item.name}`);

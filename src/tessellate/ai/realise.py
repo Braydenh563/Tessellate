@@ -37,7 +37,7 @@ from datetime import date, datetime
 from tessellate.ai import day_sense, quote_marks
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
-from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS, day_said
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said, localised_days, month_first_days
 
 #: Number words for counts a reader takes in at a glance; past twelve the digits read better.
 NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
@@ -446,26 +446,6 @@ def drop_dangling(words: list[str]) -> list[str]:
 #: A stop after "?", "!" or a clip's "…", also past the quote or link that closes it: the mark ends the sentence (L-chat-469).
 _STOP_AFTER_STOP = lazy_compile(r"([?!…][”’\"]?(?:\]\([^)\s]*\))?)\.(?!\.)")
 _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
-
-
-_DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + MONTH_ALT + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
-_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to|and) (?P<b>\d{1,2}) (?P<month>" + MONTH_ALT + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (?P<year>\d{4}))?\b")  # one range: its first day moves with the month, never "16 to December 22"
-
-
-def month_first_days(text: str) -> str:
-    """"3 April 2025" said the way a month-first locale reads it: "April 3, 2025"
-    (CHAT_PLAN decision 43). Only a day the app measured goes through here; a
-    note's own words are never reordered."""
-    text = _DAY_RANGE.sub(lambda m: f"{m['month']} {m['a']} {m['join']} {m['b']}" + (f", {m['year']}" if m["year"] else ""), text)
-    return _DAY_FIRST.sub(lambda m: f"{m.group(2)} {m.group(1)}" + (f", {m.group(3)}" if m.group(3) else ""), text)
-
-
-def localised_days(text: str) -> str:
-    """`text` with its days said the way the person's date order reads them: month
-    first for en-US or Settings, Dates like 3/4 mean, Month first; day first otherwise."""
-    from tessellate.ai import recognise
-
-    return month_first_days(text) if recognise._reads_month_first(None) else text
 
 
 def day_and_month(day: date) -> str:

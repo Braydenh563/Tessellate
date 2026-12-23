@@ -20,6 +20,7 @@ from tessellate.entry import by_address, manager_purge, manager_text
 from tessellate.entry.service import REFERENCE_SOURCES_MAX
 from tessellate.entry.mentions import MENTION_MIN_TITLE_CHARS, names_label
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import goal_links
 from tessellate.repo import references as references_repo
 
 
@@ -166,7 +167,7 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
 
 
 def _linked_rows(session: Session, wanted: set[int]) -> dict[int, list[dict]]:
-    """Per note, a row for each note linked to it, whatever the text says (audit 1222 b1), or by its address."""
+    """Per note, a row for each note linked to it, whatever the text says (audit 1222 b1), or by its address, and each goal."""
     from tessellate.entry.manager_text import plain_label
 
     found: dict[int, dict[int, dict]] = {}
@@ -176,7 +177,10 @@ def _linked_rows(session: Session, wanted: set[int]) -> dict[int, list[dict]]:
             if note_id != target_id and len(rows) < REFERENCE_SOURCES_MAX:
                 label = plain_label(content, 60) or "Untitled note"
                 rows[note_id] = {"kind": "note", "id": note_id, "label": label, "how": "links to it"}
-    return {target_id: list(rows.values()) for target_id, rows in found.items()}
+    out = {target_id: list(rows.values()) for target_id, rows in found.items()}
+    for target_id, goals in goal_links.pointing_at(session, "note", wanted).items():
+        out.setdefault(target_id, []).extend({"kind": "goal", "id": goal.id, "label": goal.title, "how": "links to it"} for goal, _ in goals)
+    return out
 
 
 def _document_mentions(session: Session, distinct: list[str], wanted: set[int]) -> tuple[dict[str, list[tuple[int, str, str]]], dict[int, list[dict]]]:

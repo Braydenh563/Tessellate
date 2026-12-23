@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from tessellate.core.calendar_words import MONTHS
+from tessellate.core.calendar_words import MONTHS, localised_days
 
 #: Units of each currency to one US dollar: approximate mid-market rates, set
 #: by hand on `RATES_DATE` and said with every answer. A person who needs
@@ -146,7 +146,7 @@ def current_rates() -> tuple[dict[str, float], date]:
 
 
 def said_day(day: date) -> str:
-    return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
+    return localised_days(f"{day.day} {MONTHS[day.month - 1]} {day.year}")
 
 
 BANK_NAME = "European Central Bank"

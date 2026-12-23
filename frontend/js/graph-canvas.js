@@ -412,12 +412,14 @@
     document: { width: 1.6, alpha: 1, dash: null, colour: "ink" },
     tagged: { width: 1.1, alpha: 1, dash: [2, 3], colour: "ink" },
     attachment: { width: 1.2, alpha: 0.9, dash: null, colour: "ink" },
+    //: A goal, a reminder, a bookmark or a recording to what it is joined to.
+    kept: { width: 1.2, alpha: 0.9, dash: null, colour: "ink" },
     unresolved: { width: 1, alpha: 0.3, dash: [3, 4], colour: "ink" },
   };
 
   //: Nodes that are not notes (GRAPH_PLAN 514 adds tags, files and unwritten
   //: [[names]]): never opened in the popup, ringed in their own dash.
-  const GC_KIND_DASH = { entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], unresolved: [2, 2], private: [1, 2] };
+  const GC_KIND_DASH = { entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], goal: [5, 2], reminder: [5, 2], bookmark: [1, 3], recording: [1, 3], unresolved: [2, 2], private: [1, 2] };
 
   function gcIsNote(node) {
     return !node.isGroup && !GC_KIND_DASH[node.type];

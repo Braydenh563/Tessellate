@@ -211,7 +211,7 @@ $("graph-search").addEventListener("input", graphSearchTyped);
 
 //: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a fetch (renderGraph),
 //: the drawing ones a frame, the local ones a fetch of their own surface.
-for (const id of ["graph-tags", "graph-attachments", "graph-unresolved"]) $(id)?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
+for (const id of ["graph-tags", "graph-attachments", "graph-goals", "graph-reminders", "graph-bookmarks", "graph-recordings", "graph-unresolved"]) $(id)?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
 
 //: **Saved graph views, by name** (L-chat-422), hung on `graphSearch` so the shared scope gains no name. Each view is kept
 //: whole in this browser (`graphSavedViews`: every node's position is too long for the settings mirror's 400 characters a

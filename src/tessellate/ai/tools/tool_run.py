@@ -116,9 +116,11 @@ def check_arguments(name: str, arguments: dict) -> tuple[dict, str | None]:
     props = spec.parameters.get("properties") or {}
     args = {_schema_key(key, props, arguments): value for key, value in arguments.items()}
     wrong = _coerce_in_place(args, props)
+    #: An Undo's own call says what goes back under a `restore_` name, and needs nothing else (L-general-5407).
+    required = [] if any(key.startswith("restore_") for key in args) else spec.parameters.get("required") or []
     missing = [
         _describe_param(key, props.get(key) or {})
-        for key in spec.parameters.get("required") or []
+        for key in required
         if args.get(key) in (None, "", [])
     ]
     problems = (["missing " + ", ".join(missing)] if missing else []) + (

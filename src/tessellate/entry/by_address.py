@@ -16,6 +16,7 @@ from tessellate.entry import media_names
 from tessellate.entry.manager_purge import board_type_of
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import goal_links
 from tessellate.repo import references as references_repo
 
 #: The words before the number, as router.js `ROUTE_OBJECTS` writes them.
@@ -71,6 +72,10 @@ def reminder_row(reminder: Reminder) -> dict:
     return {"kind": "reminder", "id": reminder.id, "title": words, "at": _day(reminder.due_at), "done": bool(reminder.done)}
 
 
+def goal_row(goal: Goal) -> dict:
+    return {"kind": "goal", "id": goal.id, "title": goal.title, "at": None}
+
+
 def _written(session: Session, like: str) -> Iterable[tuple[dict, str]]:
     """(a row, its text) for every note, document, board and map matching the pattern, newest first of each."""
     for note in reversed(references_repo.entries_holding(session, like)):
@@ -95,7 +100,7 @@ def holders(session: Session, kind: str, wanted: Collection[int]) -> dict[int, l
 
 
 def added(session: Session, kind: str, row_id: int, rows: list[dict]) -> list[dict]:
-    """`rows` with everything that holds this thing's address, each thing once: its first row stands."""
+    """`rows` with everything that holds this thing's address or is a goal linked to it, each thing once: its first row stands."""
     more = holders(session, kind, {row_id})[row_id]
     more += [
         reminder_row(reminder)
@@ -103,6 +108,7 @@ def added(session: Session, kind: str, row_id: int, rows: list[dict]) -> list[di
         if (kind, row_id) != ("reminder", reminder.id)
         and row_id in ids_in(kind, f"{reminder.text}\n{reminder.description or ''}")
     ]
+    more += [goal_row(goal) for goal, _ in goal_links.pointing_at(session, kind, [row_id]).get(row_id, [])]
     have = {(row["kind"], row["id"]) for row in rows}
     return (rows + [row for row in more if (row["kind"], row["id"]) not in have])[:MOST]
 
@@ -110,7 +116,7 @@ def added(session: Session, kind: str, row_id: int, rows: list[dict]) -> list[di
 def _own(session: Session, kind: str, item: Goal | Reminder | Recording) -> list[dict]:
     """What points at it another way: a recording's note and the `[[title]]`s, the goals a reminder is a step of."""
     if kind == "reminder":
-        return [{"kind": "goal", "id": goal.id, "title": goal.title, "at": None} for goal in references_repo.goals_with_step(session, item.id)]
+        return [goal_row(goal) for goal in references_repo.goals_with_step(session, item.id)]
     if kind != "recording":
         return []
     note = session.get(Entry, item.entry_id) if item.entry_id else None

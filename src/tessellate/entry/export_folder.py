@@ -725,7 +725,8 @@ def _hang_links(session, entry, record: dict, idmap: dict, said: list[str]) -> N
         session.add(row)
 
 
-def _hang_canvas(session, board, canvas: dict, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
+def _hang_canvas(session, board, canvas: dict, idmap: dict, said: list[str], pointed: bool = False) -> None:  # noqa: ANN001, PLR0913
+    """`pointed`: a map's nodes name their notes by this notebook's ids already (a sync)."""
     from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
 
     #: Each list kept in step with the export's, a skipped card as None, so a
@@ -735,7 +736,7 @@ def _hang_canvas(session, board, canvas: dict, idmap: dict, said: list[str]) -> 
     shapes = _hang_rows(session, WhiteboardObject, board, canvas.get("objects"), _ROW_LEFT_OUT | {"board_id", "parent_id"})
     session.flush()
     for row, shape in zip(shapes, canvas.get("objects") or []):
-        _fix_object_links(row, shape, shapes, board, idmap, said)
+        _fix_object_links(row, shape, shapes, board, None if pointed else idmap, said)
     rows = {"node": cards, "object": shapes, "sketch": lines}
     for row, sketch in zip(lines, canvas.get("sketches") or []):
         _hang_connector_ends(row, sketch, rows, board, said)
@@ -767,7 +768,7 @@ def _hang_rows(session, model, board, items, left_out) -> list:  # noqa: ANN001
     return rows
 
 
-def _fix_object_links(row, shape: dict, shapes: list, board, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
+def _fix_object_links(row, shape: dict, shapes: list, board, idmap: dict | None, said: list[str]) -> None:  # noqa: ANN001
     """Point an object at its new parent row, and a map's note reference at the new note id."""
     place = shape.get("parent_id")
     changed = False
@@ -776,7 +777,7 @@ def _fix_object_links(row, shape: dict, shapes: list, board, idmap: dict, said: 
         changed = True
     #: A map's note reference names a note by id, which is new here too.
     data = _json_dict(row.data)
-    if row.kind == "note" and isinstance(data.get("ref_id"), int):
+    if idmap is not None and row.kind == "note" and isinstance(data.get("ref_id"), int):
         new = idmap.get(data["ref_id"])
         if new is None:
             said.append(f"board {board.id}: a map node for note {data['ref_id']}, which is not in the folder")

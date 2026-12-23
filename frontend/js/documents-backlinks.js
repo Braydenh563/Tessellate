@@ -62,6 +62,10 @@
       openDocument(row.id);
       return;
     }
+    if (row.kind === "goal") {
+      openThing("goal", row.id);
+      return;
+    }
     switchTab("notes");
     showNotesSection("browse"); // focusing inside a hidden section does nothing
     flashEntry(row.id);
@@ -148,11 +152,13 @@
     const open = document.createElement("button");
     open.type = "button";
     open.className = "outline-link doc-backlink-title";
-    setLabel(open, `${row.kind === "document" ? "ph:file-text" : "ph:note"} ${row.title}`);
-    open.title = row.kind === "document" ? "Open this document" : "Show this note";
+    setLabel(open, `${thingIcon(row.kind)} ${row.title}`);
+    open.title = `Open this ${thingKind(row.kind).one}`;
     open.addEventListener("click", () => docOpenBacklinkSource(row));
     const foot = document.createElement("div");
     foot.className = "doc-backlink-foot";
+    //: A goal has no `[[name]]` to write back.
+    if (row.kind === "goal") return item.append(open, ...(row.context ? [docBacklinkContext(row)] : [])), item;
     if (linked) {
       const already = docLinksTo(row.title);
       const back = smallButton(

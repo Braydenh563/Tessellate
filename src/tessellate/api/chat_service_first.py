@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -465,6 +465,15 @@ def _kept_or_walked(req: _StreamRequest) -> list[dict] | None:
     return private_asks.events(req.session, question, req.body, composer_digest_sentences.about_this(question)) or chat_service_walk.events(req)
 
 
+def _of_what_is_held(req: _StreamRequest) -> bool:
+    """"When is it due" with a document or a reminder attached: the readers over the notebook know only the open note, and
+    answered with the fortnight's agenda (L-general-5504)."""
+    from tessellate.ai import attached_ask
+
+    body = req.body
+    return bool(body.document_ids or body.file_ids or body.media_file_ids or body.board_ids or body.thing_refs) and attached_ask.points(req.question)
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -479,7 +488,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         return _model_on_events(req, question)
     if not req.skill:
-        found = _this_note_events(req) or _focus_events(req) or _extra_events(req, follow)
+        found = chat_items.standing(req.session, req.body.thing_refs, question) or _this_note_events(req) or _focus_events(req) or (None if _of_what_is_held(req) else _extra_events(req, follow))
         if found is not None:
             return found
     link = composer_web.url_in(question)

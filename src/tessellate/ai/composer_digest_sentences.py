@@ -23,6 +23,7 @@ from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noq
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate import data
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import localised_days
 
 
 #: The connecting words, one table (decision 72: a voice swaps this, never
@@ -710,7 +711,7 @@ def _span(views: list[composer.NoteView], today: date) -> str:
     if first == last:
         return "all from today" if first == today else f"on {_day(first, today)}"
     if (first.year, first.month) == (last.year, last.month):
-        return f"{first.day} to {_day(last, today)}"
+        return localised_days(f"{first.day} to {_day(last, today)}")
     return f"{_day(first, today)} to {_day(last, today)}"
 
 

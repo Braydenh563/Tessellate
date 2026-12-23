@@ -436,9 +436,9 @@ def clear_dangling_filing_similar(session: Session) -> int:
 
 @events.writes("entry", "purged")
 def purge_entries(
-    session: Session, entries: list[Entry], uploads_dir: Path | None = None, whole: bool = False
+    session: Session, entries: list[Entry], uploads_dir: Path | None = None, whole: bool = False, said: dict | None = None
 ) -> int:
-    """Permanently delete specific notes. Commits.
+    """Permanently delete specific notes. Commits. `said` goes in the log's line beside their ids.
 
     The named half of `_hard_delete`, so "delete this one for good" and "empty
     the bin" destroy a note by exactly the same code, vectors, links, files,
@@ -460,7 +460,7 @@ def purge_entries(
             "entry",
             ids[0],
             f"{count} entries",
-            payload={"ids": ids, "count": count},
+            payload={"ids": ids, "count": count, **(said or {})},
         )
         # The purge event is itself about the first id; sealed when that was private.
         seal_private_events(session, private_ids[:1] if private_ids[:1] == ids[:1] else [])

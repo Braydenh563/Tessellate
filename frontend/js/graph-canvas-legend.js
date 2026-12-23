@@ -531,6 +531,10 @@
     "graph-documents": "No documents are linked to a note yet.",
     "graph-maps": "No boards are linked to a note yet.",
     "graph-attachments": "No files or pictures are on your notes yet.",
+    "graph-goals": "No goals point to anything on the map yet.",
+    "graph-reminders": "No reminders are joined to anything on the map yet.",
+    "graph-bookmarks": "No bookmarks are joined to anything on the map yet.",
+    "graph-recordings": "No recordings are joined to anything on the map yet.",
     "graph-unresolved": "Every [[link]] already has a note.",
   };
 

@@ -13,7 +13,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from tessellate.api import bounds, conversation_drawn, paging
+from tessellate.api import bounds, chat_items, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -137,6 +137,8 @@ class TurnBody(BaseModel):
     #: model reads its outline), and stored so a reloaded chat draws the same
     #: card the send did (INBOX 1460: "Restored chats (reload) render the same").
     board_ids: list[int] | None = Field(default=None, max_length=4)
+    #: Goals, reminders, bookmarks, recordings and contacts attached, each "kind:id" (`chat_items.THINGS`).
+    thing_refs: list[Annotated[str, Field(pattern=chat_items.THING_REF)]] | None = Field(default=None, max_length=4)
     #: Which mode actually answered this turn, Ask (read-only) or Request
     #: (tools allowed). Reported directly: a conversation can span mode
     #: switches, and each past message should say what answered it, not what
@@ -249,6 +251,8 @@ def _user_message(turn: TurnBody, asked: datetime) -> dict:
         user["note_ids"] = turn.note_ids
     if turn.board_ids:
         user["board_ids"] = turn.board_ids
+    if turn.thing_refs:
+        user["thing_refs"] = turn.thing_refs
     followup_of = (turn.followup_of or "").strip()
     if followup_of:
         user["followup_of"] = followup_of
@@ -724,7 +728,7 @@ def _hydrate_attachments(session: Session, messages: list[dict]) -> None:
     which is what happened before this existed. Nothing here 404s.
     """
     #: In the order a bubble shows them: pictures, documents, files, notes, maps.
-    keys = ("image_media_ids", "document_ids", "file_ids", "media_file_ids", "note_ids", "board_ids")
+    keys = ("image_media_ids", "document_ids", "file_ids", "media_file_ids", "note_ids", "board_ids", "thing_refs")
     wanted = {key: {i for m in messages for i in (m.get(key) or [])} for key in keys}
     if not any(wanted.values()):
         return
@@ -736,6 +740,7 @@ def _hydrate_attachments(session: Session, messages: list[dict]) -> None:
         "media_file_ids": _upload_cards(session, wanted["media_file_ids"]),
         "note_ids": notes,
         "board_ids": maps,
+        "thing_refs": chat_items.thing_cards(session, wanted["thing_refs"]),
     }
     for message in messages:
         attachments = [cards[key][i] for key in keys for i in (message.get(key) or []) if i in cards[key]]

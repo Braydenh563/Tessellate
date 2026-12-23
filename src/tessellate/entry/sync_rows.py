@@ -324,6 +324,10 @@ class _Told(NamedTuple):
     home: list[dict]
     #: What each row is put on; a row with no word of it comes from an older version.
     on: dict[str, list[str]]
+    #: Lines left out for not being in order (L-general-5502), and the rows they name, None where one names none: what
+    #: those rows are there is not known, which is not the same as gone.
+    damaged: int
+    unknown: set[str | None]
 
 
 def _more(answer: dict) -> tuple[list[dict], list[dict], dict[str, list[str]]]:
@@ -334,8 +338,7 @@ def _more(answer: dict) -> tuple[list[dict], list[dict], dict[str, list[str]]]:
     if not isinstance(more, dict) or answer.get("more_digest") != digest(more):
         raise SegmentError(DAMAGED)
     purged, home, on = (more.get(k) for k in ("purged", "home", "on"))
-    if not isinstance(purged, list) or not isinstance(home, list) or not isinstance(on, dict) or not all(
-            isinstance(v, list) and all(isinstance(x, str) for x in v) for v in on.values()):
+    if not isinstance(purged, list) or not isinstance(home, list) or not isinstance(on, dict):
         raise SegmentError(DAMAGED)
     return purged, home, on
 
@@ -357,11 +360,13 @@ def _checked(answer: object) -> _Told | None:
         raise SegmentError(DAMAGED)
     purged, home, on = _more(answer)
     gone = [*gone, *purged]
-    if not storable([rows, on]) or not all(_named(x) for x in [*rows, *gone, *home]):
-        raise SegmentError(DAMAGED)
-    if not all(when(x.get("at")) and when(x.get("created_at")) for x in rows):
-        raise SegmentError(DAMAGED)
-    return _Told(rows, gone, home, on)
+    good = [[x for x in rows if _named(x) and when(x.get("at")) and when(x.get("created_at")) and storable(x)],
+            [x for x in gone if _named(x)], [x for x in home if _named(x)]]
+    placed = {sid: v for sid, v in on.items() if isinstance(v, list) and all(isinstance(x, str) for x in v) and storable([sid, v])}
+    kept = {id(x) for told in good for x in told}
+    bad = [x for x in [*rows, *gone, *home] if id(x) not in kept]
+    unknown = {x["sid"] if isinstance(x, dict) and isinstance(x.get("sid"), str) else None for x in bad}
+    return _Told(*good, placed, len(bad) + len(on) - len(placed), unknown | (set(on) - set(placed)))
 
 
 #: What a row this app cannot keep raises on its way in.
@@ -500,10 +505,11 @@ class _Apply:
         self.base[sid] = _SHUT
         return "applied"
 
-    def attach(self, on: dict[str, list[str]], base: dict[str, list[str]]) -> dict[str, list[str]]:
+    def attach(self, on: dict[str, list[str]], base: dict[str, list[str]], unknown: set[str | None]) -> dict[str, list[str]]:
         """What each row is put on, three ways against what both had (`base`), so one taken off here is not put back
-        and one whose note is not here yet is tried again. The next base."""
-        have, out = self.kind.attached(self.session, self.names), {}
+        and one whose note is not here yet is tried again. The next base; of a row whose line could not be read, the last one."""
+        have = self.kind.attached(self.session, self.names)
+        out = {sid: was for sid, was in base.items() if sid not in on and (sid in unknown or None in unknown)}
         for sid, theirs in on.items():
             local = self.here.local(sid)
             if local is None or (local not in self.here.held and local in self.here.ids):
@@ -631,29 +637,30 @@ def _twins(here: _Here, listed: set[str]) -> dict[str, int]:
     return {_hash(held.record): i for i, held in here.held.items() if i not in here.sid and here.named(i) not in listed}
 
 
-def _attached(data_dir: Path, peer: str, apply: _Apply, on: dict) -> object:
+def _attached(data_dir: Path, peer: str, apply: _Apply, body: _Told) -> object:
     """The base the next sync compares what rows are attached to with; another kind's list leaves it alone."""
     before = sync_state.peer(data_dir, peer).get("attached")
-    return apply.attach(on, before if isinstance(before, dict) else {}) if on else before
+    return apply.attach(body.on, before if isinstance(before, dict) else {}, body.unknown) if body.on else before
 
 
 def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object, kind: Kind, link: Any = None) -> dict[str, int]:  # noqa: PLR0913
     """The other computer's rows into this notebook; counts. In the caller's `acting_as` and every space."""
-    body, report = _checked(answer), {"applied": 0, "same": 0, "conflicts": 0}
+    body, report = _checked(answer), {"applied": 0, "same": 0, "conflicts": 0, "damaged": 0}
     if body is None:
         return report
+    report["damaged"] = body.damaged
     kept = sync_state.peer(data_dir, peer).get("rows")
     kept = kept if isinstance(kept, dict) else {}
     with including_binned(session):
         apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}), link,
                        sync_state.behind(data_dir, peer))
-        listed = {x["sid"] for x in [*body.rows, *body.home]}
+        listed = {x["sid"] for x in [*body.rows, *body.home]} | (body.unknown - {None})
         for done in _in_batches(session, data_dir, apply, body, _twins(apply.here, listed)):
             report[done] += 1
         kind.settled(session, names)
         apply.here = _Here(session, names, kind, _landed(data_dir, kind))
-        on = _attached(data_dir, peer, apply, body.on)
+        on = _attached(data_dir, peer, apply, body)
         session.commit()
-        base = {sid: was for sid, was in apply.base.items() if sid in listed or apply.here.local(sid) is not None}
+        base = {sid: was for sid, was in apply.base.items() if sid in listed or None in body.unknown or apply.here.local(sid) is not None}
     sync_state.save_peer(data_dir, peer, rows={**kept, kind.name: base}, attached=on)
     return report

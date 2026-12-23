@@ -44,7 +44,7 @@ def _ask_about_people(session: Session, body: ChatRequest) -> None:
     if about is None:
         return
     body.question, body.raw_question = about[0][:20000], body.raw_question or body.question
-    held = body.note_ids or body.document_ids or body.file_ids or body.media_file_ids or body.board_ids
+    held = body.note_ids or body.document_ids or body.file_ids or body.media_file_ids or body.board_ids or body.thing_refs
     if held or not about[1] or intent.classify(body.question) != intent.NOTES:
         return
     hit = search_manager.retrieve_detailed(session, body.question, deps.get_embeddings(), limit=OPEN_CATEGORY_NOTES * 2, locale=body.locale)

@@ -512,7 +512,8 @@ async function openConversation(id, turn = null) {
 }
 
 //: **The box after a reload**: half-written words are kept for this tab as the page goes and put back once, as
-//: Capture's are. A private chat's never leave the page.
+//: Capture's are. A private chat's never leave the page; what is typed in a private space is sealed as its notes'
+//: drafts are (kept-words.js), leaves the box with the space and comes back in one.
 onSurface("chat", () => {
   const box = $("chat-input"), key = "chat-box";
   try {
@@ -520,10 +521,38 @@ onSurface("chat", () => {
     sessionStorage.removeItem(key);
   } catch {} // storage is off: nothing is kept
   autoGrow(box);
+  const isPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
+  const words = () => [...(chatQueue.items || []), box.value].filter((said) => said.trim()).join("\n\n"); // the waiting messages first
+  let shut = false; // typed on in a private space
+  let timer = null;
+  const seal = (said = words()) => {
+    clearTimeout(timer);
+    if (shut && isPrivate(activeSpaceId())) keepWords(key, said, !chatConv.private);
+  };
+  const put = (text) => {
+    box.value = text;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  box.addEventListener("input", () => {
+    clearTimeout(timer);
+    shut = isPrivate(activeSpaceId());
+    if (shut) timer = setTimeout(() => seal(), box.value ? 400 : 0);
+  });
+  document.addEventListener("spaceleave", () => seal(box.value)); // the waiting ones stay with their chat
+  document.addEventListener("spacechange", ({ detail }) => {
+    if (shut && isPrivate(detail.from) && !isPrivate(detail.id)) put("");
+  });
+  document.addEventListener("words-back", (event) => {
+    if (event.detail.key !== key || box.value === event.detail.text) return;
+    if (box.value.trim()) return event.preventDefault(); // other words are in it: these wait
+    put(event.detail.text);
+  });
+  const held = globalThis.keepWords?.read?.(key); // back before Chat was opened
+  if (held && !box.value) put(held);
   addEventListener("pagehide", () => {
+    if (shut) return seal();
     try {
-      const words = [...(chatQueue.items || []), box.value].filter((said) => said.trim()).join("\n\n"); // the waiting messages first
-      if (words && !chatConv.private) sessionStorage.setItem(key, words);
+      if (words() && !chatConv.private) sessionStorage.setItem(key, words());
     } catch {}
   });
 });

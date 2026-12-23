@@ -25,7 +25,7 @@ CHATS = "chats/"
 _LEFT_OUT = {"id", "workspace_id", "entry_id", "document_id", "forked_from_id"}
 #: A turn's lists of note ids, and of ids of things the folder does not carry.
 _NOTE_LISTS = ("note_ids", "board_ids", "connected_ids")
-_NOT_CARRIED = ("file_ids", "media_file_ids", "image_media_ids")
+_NOT_CARRIED = ("file_ids", "media_file_ids", "image_media_ids", "thing_refs")
 
 
 def record(row, spaces: dict) -> dict:  # noqa: ANN001

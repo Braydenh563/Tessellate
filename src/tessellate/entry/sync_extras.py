@@ -32,6 +32,7 @@ from tessellate.core import file_hash, sealed_files, sync_state
 from tessellate.core.database_base import note_private
 from tessellate.core.database import (
     Attachment,
+    Bookmark,
     Document,
     DocumentLink,
     Entry,
@@ -41,11 +42,12 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.entry import (
-    export_folder, import_spaces, private_board, private_space, sync_bytes, sync_facts, sync_kinds, sync_links, sync_rows, sync_spaces,
+    export_folder, import_spaces, private_board, private_space, sync_bytes, sync_facts, sync_kinds, sync_links, sync_refs, sync_rows,
+    sync_spaces,
 )
 from tessellate.entry.bin import including_binned
 from tessellate.entry.rows import _iso, _row
-from tessellate.entry.sync_segments import note_sid
+from tessellate.entry.sync_segments import KEY_PREFIX, note_sid
 
 FORMAT = 1
 #: Items per `items` answer; the puller asks in turns.
@@ -102,6 +104,13 @@ class Names:
         self.arrived.setdefault(kind, {})[sid] = local_id
         self._back.setdefault(kind, {})[local_id] = sid
 
+    def came(self, kind: str) -> dict[int, str]:
+        """Every item of the kind that came from another computer: its number here, and its sid."""
+        if kind != "entry":
+            return self._back.get(kind, {})
+        rows = self.session.execute(select(Entry.id, Entry.client_key).where(Entry.client_key.startswith(KEY_PREFIX, autoescape=True)))
+        return {i: key[len(KEY_PREFIX):] for i, key in rows}
+
     def note(self, entry_id: int | None) -> str | None:
         entry = self.session.get(Entry, entry_id) if entry_id is not None else None
         return note_sid(entry, self.device) if entry is not None else None
@@ -112,13 +121,15 @@ class Names:
         return sync_facts.own_id(sid, self.device) if found is None else found
 
 
-def mark(row: Document | Attachment) -> str:
+def mark(row: Document | Attachment | Bookmark) -> str:
     """What tells a row that came from another computer from a later one given its freed id."""
+    if isinstance(row, Bookmark):
+        return sync_facts.iso(row.created_at) or ""  # as `sync_rows` marks one
     return row.stored_name if isinstance(row, Attachment) else iso(row.created_at) or ""
 
 
 def _still(session: Session, kind: str, local: int, stamp: str) -> bool:
-    row = session.get(Attachment if kind == "file" else Document, local)
+    row = session.get({"file": Attachment, "bookmark": Bookmark}.get(kind, Document), local)
     return row is not None and (not stamp or mark(row) == stamp)
 
 
@@ -175,15 +186,14 @@ def board_time(session: Session, board: Entry) -> str:
 def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
     canvas = _canvas(session, board)
     refs = {str(n["entry_id"]): names.note(n["entry_id"]) for n in canvas["nodes"]}
-    for shape in canvas["objects"]:
-        ref = _json(shape.get("data")).get("ref_id")
-        if isinstance(ref, int):
-            refs[str(ref)] = names.note(ref)
+    shapes = session.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == board.id, WhiteboardObject.kind.in_(sync_refs.ALL)))
+    notes, things = sync_refs.told([(shape.kind, shape.data) for shape in shapes], names)
+    refs.update(notes)
     return {"kind": "board", "sid": note_sid(board, names.device), "content": board.content,
             "board_settings": private_board.raw_settings(board), **import_spaces.sent(session, board.workspace_id),
             "is_private": bool(board.is_private), "is_deleted": bool(board.is_deleted),
             "deleted_at": iso(board.deleted_at), "archived_at": iso(board.archived_at),
-            "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "updated_at": _stamp(board, canvas),
+            "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "things": things, "updated_at": _stamp(board, canvas),
             "created_at": iso(board.created_at)}
 
 
@@ -191,14 +201,6 @@ def state_of(session: Session, row: Document | Entry, names: Names, sid: str = "
     """The document's or board's state; `sid` for one that arrived just now, which `names` does not know yet."""
     state = document_state(session, row, names) if isinstance(row, Document) else board_state(session, row, names)
     return {**state, "sid": sid or state["sid"]}
-
-
-def _json(text: object) -> dict:
-    try:
-        found = json.loads(text) if isinstance(text, str) else None
-    except ValueError:
-        return {}
-    return found if isinstance(found, dict) else {}
 
 
 def folder_canvas(canvas: dict[str, list[dict]]) -> dict[str, list[dict]]:
@@ -224,7 +226,7 @@ def _line(row: dict, places: dict) -> dict:
 
 
 #: What rides in an item's state and is no part of its sameness: its times, what this notebook calls things.
-_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named", "privacy_at", "opened_after")
+_NOT_HASHED = ("refs", "things", "updated_at", "created_at", "size", "space_named", "privacy_at", "opened_after")
 
 
 def _portable_board(state: dict) -> dict:
@@ -234,12 +236,9 @@ def _portable_board(state: dict) -> dict:
     canvas = folder_canvas(state["canvas"])
     for row in canvas["nodes"]:
         row["entry_id"] = refs.get(str(row.get("entry_id")))
-    for row in canvas["objects"]:
-        data = _json(row.get("data"))
-        if isinstance(data.get("ref_id"), int):
-            row["data"] = json.dumps(dict(data, ref_id=refs.get(str(data["ref_id"]))), sort_keys=True)
+    canvas["objects"] = [sync_refs.portable(row, state) for row in canvas["objects"]]
     for row in canvas["sketches"]:
-        data = _json(row.get("data"))
+        data = sync_refs.loads(row.get("data"))
         if row.get("ends") and data:
             row["data"] = json.dumps({k: v for k, v in data.items() if k not in ("sourceId", "targetId")}, sort_keys=True)
     for rows in canvas.values():
@@ -334,6 +333,13 @@ def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, Any]]
                 for state, kind, sid in _rows(session, names, data_dir / "uploads")]
 
 
+def _given_up(session: Session, names: Names) -> dict[str, str]:
+    """{sid: when} of the documents shut away by their author that left here for it, told on to a third computer. Its
+    own closings of notes and boards go in the segment (`sync_segments`)."""
+    told = sync_facts.passed_on(session, "document").values()
+    return {x["sid"]: x["at"] for x in told if names.local("document", x["sid"]) is None}
+
+
 def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]:
     shut = {"privacy_at": state["privacy_at"]} if state.get("is_private") and state.get("privacy_at") else {}
     return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had, **shut}
@@ -347,7 +353,9 @@ def _told(line: dict[str, Any]) -> dict[str, Any]:
 def manifest(session: Session, data_dir: Path, device: str, folder: bool = False, peer: str = "") -> dict[str, Any]:  # noqa: PLR0913
     """The lines, and beside them the links between notes, the space each item is in and the kinds of row `sync_rows`
     carries (`sync_links`, `sync_spaces`; an older version reads past those)."""
-    listed, names = [_told(x) for x in lines(session, data_dir, device)], names_for(session, data_dir, device)
+    names = names_for(session, data_dir, device)
+    shut = [{"kind": "document", "sid": sid, "hash": WITHHELD} for sid in _given_up(session, names)]
+    listed = [_told(x) for x in lines(session, data_dir, device)] + shut
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
             #: A backup was put back here: a file missing from this list was not removed.
             "behind": sync_state.behind(data_dir, peer),
@@ -378,6 +386,8 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
         for sid in sids[:MAX_ITEMS]:
             row = find_row(session, names, kind, sid)
             state = _state(session, names, kind, row, data_dir / "uploads") if row is not None else None
+            if row is None and kind == "document" and sid in (shut := _given_up(session, names)):
+                state = withheld({"kind": kind, "sid": sid, "updated_at": shut[sid], "privacy_at": shut[sid]})
             if state is not None:
                 out.append(state)
     return out

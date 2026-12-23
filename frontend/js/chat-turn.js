@@ -145,7 +145,7 @@
       // build one prompt and then forgotten, the bubble showed no sign the
       // answer had been given a note to read.
       note_ids: sentAttachments.length ? sentAttachments : null,
-      board_ids: sentBoards.length ? sentBoards : null,
+      ...streamChatEvents.heldBody(sentBoards),
       followup_of: followupOf,
       //: Who wrote it and why, so a reload draws the badge, note card and Why trail (INBOX 1693).
       by: t.meta && { composed: t.meta.composed, model },
@@ -506,7 +506,7 @@
         // A mind map, same card list again, the bubble has to show every
         // reference the question was given, and a map is the one whose absence
         // would be least obvious (its outline is invisible in the transcript).
-        ...attachedBoards.map((b) => ({ kind: "map", id: b.id, name: b.name })),
+        ...attachedBoards.map((b) => ({ kind: b.kind, id: b.kind === "map" ? b.id : Number(b.id.split(":")[1]), name: b.name })),
         // The paperclip's own attachments. Same card list as the other two kinds
         // so the bubble shows every reference this question was given, not two of
         // the three.

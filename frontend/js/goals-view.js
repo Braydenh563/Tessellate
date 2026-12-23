@@ -94,6 +94,7 @@
         goal.done_at
           ? { label: "ph:arrow-counter-clockwise Reopen", run: () => setDone(goal, false) }
           : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => setDone(goal, true) },
+        { label: "ph:link Link to…", title: "A note, a document, a board, a bookmark or anything else you keep", run: () => linkThing(goal) },
         { label: "ph:arrow-u-up-left Referenced by", title: `What points at this ${goal.kind}`, run: () => referencedBy("goal", goal.id, goal.title) },
         { label: "ph:copy Use again", title: "A new copy with every step unticked", run: () => useAgain(goal) },
         { label: `ph:trash Delete ${goal.kind}`, danger: true, run: () => removeGoal(goal) },
@@ -161,9 +162,54 @@
     const path = `/${goal.id}/items`;
     await change(async () => {
       const gone = await send(`${path}/${item.id}`, "DELETE");
-      const back = () => send(path, "POST", { text: gone.text, done: gone.done, id: gone.id }).then(loadGoals).then(() => listRefocus($("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${gone.id}"] input`)));
+      const back = () => send(path, "POST", { text: gone.text, done: gone.done, id: gone.id, links: gone.links }).then(loadGoals).then(() => listRefocus($("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${gone.id}"] input`)));
       offerUndo(`Removed a ${goal.kind === "goal" ? "step" : "line"}`, `Removed “${gone.text}”.`, back, () => send(`${path}/${gone.id}`, "DELETE").then(loadGoals));
     }, "remove that");
+  }
+
+  //: **What a goal or a step is about** (L-chat-279, L-general-5404): anything kept here, chosen in the one picker, each a chip that
+  //: opens it. The picker's names for a kind, where they are not the thing's own.
+  const LINK_KINDS = { link: "bookmark", meeting: "note", upload: "image" };
+
+  async function linkThing(goal, item = null) {
+    const on = item ? item.text : goal.title;
+    const chosen = await pickLibraryItemDialog(`Link “${clipText(on, 40)}” to…`, { all: true });
+    if (!chosen) return;
+    const link = { kind: LINK_KINDS[chosen.kind] || chosen.kind, id: Number(chosen.id), title: chosen.label, item_id: item?.id ?? null };
+    await change(async () => {
+      const { linked } = await joinThing(goal, link);
+      if (linked) offerUndo("Linked to a goal", `Linked to ${toastName(link.title, "it")}.`, () => partThing(goal, link).then(loadGoals), () => joinThing(goal, link).then(loadGoals));
+      else toast("That is linked already.");
+    }, "link that");
+  }
+
+  const joinThing = (goal, { kind, id, item_id }) => send(`/${goal.id}/links`, "POST", { kind, id, item_id });
+  const partThing = (goal, { kind, id, item_id }) => send(`/${goal.id}/links/${kind}/${id}${item_id == null ? "" : `?item_id=${item_id}`}`, "DELETE");
+
+  function linkedRow(goal, item = null) {
+    const links = (goal.linked || []).filter((link) => link.item_id === (item?.id ?? null));
+    if (!links.length) return [];
+    const row = evidenceSpan("goal-links", "", "div");
+    for (const link of links) {
+      const name = link.title || "Untitled";
+      const linked = chip(`${thingIcon(link.kind)} ${clipText(name, 36)}`, "link", () => openThing(link.kind, link.id));
+      linked.title = `Open the ${thingKind(link.kind).one} “${name}”`;
+      const off = evidenceSpan("unlink");
+      setLabel(off, "ph:x");
+      off.title = "Unlink it";
+      off.setAttribute("aria-label", `Unlink ${name}`);
+      off.addEventListener("click", (event) => {
+        event.stopPropagation();
+        change(async () => {
+          await partThing(goal, link);
+          offerUndo("Unlinked from a goal", `Unlinked ${toastName(name, "it")}.`, () => joinThing(goal, link).then(loadGoals), () => partThing(goal, link).then(loadGoals));
+        }, "unlink that");
+      });
+      makeUnlinkAccessible(off);
+      linked.append(off);
+      row.append(linked);
+    }
+    return [row];
   }
 
   const focusCard = (id) => listRefocus($("goals-list").querySelector(`[data-goal="${id}"] button`));
@@ -210,9 +256,11 @@
     const drop = smallButton("ph:x", `Remove “${item.text}”`, () => removeItem(goal, item));
     drop.classList.add("quiet");
     const actions = evidenceSpan("task-actions");
-    actions.append(drop);
+    const tie = smallButton("ph:link", `Link “${item.text}” to something`, () => linkThing(goal, item));
+    tie.classList.add("quiet");
+    actions.append(tie, drop);
     line.append(check, text, ...(item.day ? [dayOffer(item.day, "Remind me", () => remindStep(goal, item))] : []), actions);
-    li.append(line);
+    li.append(line, ...linkedRow(goal, item));
     return li;
   }
 
@@ -314,15 +362,7 @@
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
-    //: The notes this goal or a step points to (L-chat-279): each a link, never a private one (the server leaves those out).
-    const notes = evidenceSpan("goal-notes muted", goal.notes?.length ? "Notes: " : "", "p");
-    (goal.notes || []).forEach((note, at) => {
-      const link = document.createElement("a");
-      link.href = `#/notes/${note.id}`;
-      link.textContent = note.title || "Untitled";
-      notes.append(...(at ? [", "] : []), link);
-    });
-    li.append(head, ...(goal.title_day ? [dayOffer(goal.title_day, "Set the target day", () => takeTarget(goal))] : []), ...(goal.notes?.length ? [notes] : []), list, addLine(goal), ...(goalsView.history.has(goal.id) ? [historyBlock(goalsView.history.get(goal.id))] : []));
+    li.append(head, ...(goal.title_day ? [dayOffer(goal.title_day, "Set the target day", () => takeTarget(goal))] : []), ...linkedRow(goal), list, addLine(goal), ...(goalsView.history.has(goal.id) ? [historyBlock(goalsView.history.get(goal.id))] : []));
     return li;
   }
 

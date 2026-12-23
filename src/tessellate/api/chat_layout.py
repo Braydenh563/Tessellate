@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import answer_layout
 from tessellate.api.chat_request import _event
 from tessellate.core.database import UNCATEGORISED
+from tessellate.core.calendar_words import localised_days
 
 if TYPE_CHECKING:
     from tessellate.api.chat_request import _StreamRequest, _Turn
@@ -54,7 +55,7 @@ def _table(stats: dict) -> dict | None:
 def _meta(out) -> str:  # noqa: ANN001
     #: The row's own count when the list sent one, else the words of its text, marks off (the card's `wordCount`).
     words = out.word_count or len(_WORD.findall(out.content or ""))
-    when = f"{out.created_at.day} {out.created_at:%B %Y}" if getattr(out, "created_at", None) else ""
+    when = localised_days(f"{out.created_at.day} {out.created_at:%B %Y}") if getattr(out, "created_at", None) else ""
     return " · ".join(x for x in (out.category if out.category != UNCATEGORISED else "", when, f"{words:,} {'word' if words == 1 else 'words'}" if words else "") if x)
 
 
@@ -109,7 +110,7 @@ def _record(session: Session, prepared: dict) -> dict | None:
         return None
     out = outs[0]
     words = out.word_count or len(_WORD.findall(out.content or ""))
-    facts = [("Written", f"{out.created_at.day} {out.created_at:%B %Y}"), ("Category", "" if out.category == UNCATEGORISED else out.category),
+    facts = [("Written", localised_days(f"{out.created_at.day} {out.created_at:%B %Y}")), ("Category", "" if out.category == UNCATEGORISED else out.category),
              ("Tags", ", ".join(out.tags or [])), ("Words", words)]
     return answer_layout.record(_name(out), [{"label": k, "value": v} for k, v in facts if v], out.id)
 
@@ -219,7 +220,7 @@ def _cell(value: object, kind: str) -> object:
     if kind == "date" and isinstance(value, str) and len(value) >= 10:
         try:
             day = date.fromisoformat(value[:10])
-            return f"{day.day} {day:%B %Y}"
+            return localised_days(f"{day.day} {day:%B %Y}")
         except ValueError:
             return value
     return ", ".join(map(str, value)) if isinstance(value, list) else value

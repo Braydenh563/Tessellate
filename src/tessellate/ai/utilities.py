@@ -41,7 +41,7 @@ from typing import NamedTuple
 from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
-from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS
+from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS, localised_days
 
 # --- units -----------------------------------------------------------------------
 
@@ -156,7 +156,7 @@ def _clean(question: str) -> str:
 
 
 def _day_words(day: date) -> str:
-    return f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}"
+    return localised_days(f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}")
 
 
 def _temperature(value: float, src: str, dst: str) -> float:
@@ -269,7 +269,7 @@ def _weekday_of(match: re.Match, today: date) -> list[tuple] | None:
         return None
     verb = "was" if found[0] < today else "is"
     which = "" if re.search(r"\d{4}", match.group(1)) else ", the next one from today"
-    return [("computed", f"{found[0].day} {MONTHS[found[0].month - 1]} {found[0].year} {verb} a {WEEKDAYS[found[0].weekday()]}."),
+    return [("computed", f"{localised_days(f'{found[0].day} {MONTHS[found[0].month - 1]} {found[0].year}')} {verb} a {WEEKDAYS[found[0].weekday()]}."),
             ("computed", f"\nRead as {match.group(1)}{which}.")]
 
 

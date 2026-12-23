@@ -64,7 +64,7 @@ def _prepare(
     attached_notes_only: bool = False,
     document_ids: list[int] | None = None,
     file_ids: list[int] | None = None, media_file_ids: list[int] | None = None,
-    board_ids: list[int] | None = None,
+    board_ids: list[int] | None = None, thing_refs: list[str] | None = None,
     surface: str = ASK_SURFACE,
     as_of: "date | None" = None,
     locale: str | None = None,
@@ -83,6 +83,7 @@ def _prepare(
     attached = _attached_notes(session, note_ids or [])
     attached_docs = _attached_documents(session, document_ids or [])
     attached_files = _attached_files(session, file_ids or []) + _attached_media_files(session, media_file_ids or [])
+    attached_files += chat_items.attached(session, thing_refs or [])
     attached_boards = _attached_boards(session, board_ids or [])
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
@@ -129,7 +130,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         attached_notes_only=body.attached_notes_only,
         document_ids=body.document_ids,
         file_ids=body.file_ids, media_file_ids=body.media_file_ids,
-        board_ids=body.board_ids,
+        board_ids=body.board_ids, thing_refs=body.thing_refs,
         # This endpoint has no tool loop, it retrieves and answers, nothing
         # else: so every turn through it is an ask by construction.
         surface=ASK_SURFACE,
@@ -274,7 +275,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         attached_notes_only=bool(scoped) or req.body.attached_notes_only,
         document_ids=req.body.document_ids,
         file_ids=req.body.file_ids, media_file_ids=req.body.media_file_ids,
-        board_ids=req.body.board_ids,
+        board_ids=req.body.board_ids, thing_refs=req.body.thing_refs,
         # Asking vs requesting, decided from what the caller can already
         # do rather than from a new flag: `notes_only` is the Notes tab's
         # Ask box, and tools-off is the Chat tab's Ask mode. Anything that

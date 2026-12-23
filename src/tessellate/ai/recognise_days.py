@@ -15,7 +15,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.ai.recognise_units import UNITS
 from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
-from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
 from tessellate.core.lazyre import lazy_compile
 
 _NAMES = WEEKDAY_ALT_LOWER + "|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
@@ -114,7 +114,7 @@ def which_after_next(low: str, today: date) -> str:
     if not open_:
         return ""
     later = first + timedelta(days=7)
-    return f"Is that {WEEKDAYS[first.weekday()]} {first.day} {first:%B} or {WEEKDAYS[later.weekday()]} {later.day} {later:%B}?"
+    return localised_days(f"Is that {WEEKDAYS[first.weekday()]} {first.day} {first:%B} or {WEEKDAYS[later.weekday()]} {later.day} {later:%B}?")
 
 
 def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:

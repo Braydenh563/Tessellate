@@ -86,9 +86,10 @@
       documents: attachedDocuments.length,
       files: attachedFiles.length,
       images: attachedImages.length,
-      maps: attachedBoards.length,
+      maps: attachedBoards.filter((held) => held.kind === "map").length,
+      things: attachedBoards.filter((held) => held.kind !== "map").length,
     };
-    const words = { notes: "note", documents: "document", files: "file", images: "image", maps: "mind map" };
+    const words = { notes: "note", documents: "document", files: "file", images: "image", maps: "mind map", things: "other thing" };
     const parts = Object.entries(counts)
       .filter(([, n]) => n)
       .map(([key, n]) => `${n} ${words[key]}${n === 1 ? "" : "s"}`);

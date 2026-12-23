@@ -226,7 +226,7 @@ function syncChatJumpLatest() {
 const NOTEBOOK_KINDS = {
   file: { word: "File", open: (i) => focusLibraryFile(i.name, `/files/${i.id}`) },
 };
-for (const kind of ["note", "document", "map", "diagram"]) {
+for (const kind of ["note", "document", "map", "diagram", "goal", "reminder", "bookmark", "recording", "contact"]) {
   const word = thingKind(kind).one;
   NOTEBOOK_KINDS[kind] = { icon: thingIcon.glyph(kind), word: word.charAt(0).toUpperCase() + word.slice(1), open: (i) => openThing(kind, i.id) };
 }

@@ -46,7 +46,7 @@ from datetime import date, timedelta
 from statistics import median
 
 from tessellate.ai import composer_tables, recognise
-from tessellate.core.calendar_words import MONTHS, day_said
+from tessellate.core.calendar_words import MONTHS, day_said, localised_days
 
 #: The thresholds each rule fires on (decision 32): below them, silence.
 MIN_NOTES = 3
@@ -431,7 +431,7 @@ def confirmed_line(said: str, on: date) -> str:
     """The person's own word, with its source, as a person says it (INBOX
     1483, the owner: "(confirmed by you, 11 October)" read as a record):
     "Golf is a hobby of yours, as you told me on 10 October."."""
-    return f"{said.rstrip('.')}, as you told me on {on.day} {MONTHS[on.month - 1]}."
+    return f"{said.rstrip('.')}, as you told me on {localised_days(f'{on.day} {MONTHS[on.month - 1]}')}."
 
 
 #: A line confirmed before INBOX 1483, stored as it was said then.

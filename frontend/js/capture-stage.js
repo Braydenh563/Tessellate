@@ -75,6 +75,15 @@
     captureCardStatus(left ? `Added what fits: a note takes ${CAPTURE_PICTURE_LIMIT} pictures and ${CAPTURE_FILE_LIMIT} files, of the kinds the chat takes.` : "", Boolean(left));
   }
 
+  //: A private space was left: what was staged there waits there (held-files.js).
+  document.addEventListener("files-away", ({ detail }) => {
+    if (detail.slot !== "card") return;
+    for (const picture of captureCard.pictures) if (detail.goes(picture)) URL.revokeObjectURL(picture.preview);
+    captureCard.pictures = captureCard.pictures.filter((picture) => !detail.goes(picture));
+    captureCard.files = captureCard.files.filter((file) => !detail.goes({ file }));
+    renderCaptureStage();
+  });
+
   function renderCaptureStage() {
     const thumbs = captureCardField("thumbs");
     const chips = captureCardField("chips");

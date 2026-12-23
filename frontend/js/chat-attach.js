@@ -246,16 +246,18 @@ let attachedBoards = [];
 //: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
 //: `max_length=4`. An outline is capped at 3,000 characters server-side, so
 //: four maps is ~12k, the same ceiling one attached file already has.
-function attachBoardToChat(id, name) {
+//: A goal, a reminder, a bookmark, a recording or a contact (`kind`) is held here too, its id "goal:3" as the server
+//: takes it (`thing_refs`, split from the maps in `streamChatEvents.heldBody`).
+function attachBoardToChat(id, name, kind = "map") {
   if (!id) return false;
   if (attachedBoards.some((b) => b.id === id)) {
     renderBoardAttachments();
     return true;
   }
   if (attachedBoards.length >= 4) return false;
-  attachedBoards.push({ id, name: name || "Mind map" });
+  attachedBoards.push({ id, kind, name: name || (kind === "map" ? "Mind map" : thingKind(kind).one) });
   renderBoardAttachments();
-  announce(`Attached “${name || "mind map"}”. ${attachedBoards.length} map(s) attached.`);
+  announce(`Attached “${name || thingKind(kind).one}”.`);
   return true;
 }
 
@@ -266,12 +268,12 @@ function renderBoardAttachments() {
   box.classList.toggle("hidden", attachedBoards.length === 0);
   for (const board of attachedBoards) {
     box.appendChild(
-      notebookCard({ kind: "map", id: board.id, name: board.name }, {
+      notebookCard({ kind: board.kind, id: board.kind === "map" ? board.id : Number(board.id.split(":")[1]), name: board.name }, {
         removeTitle: `Don't send “${board.name}” with this message`,
         onRemove: () => {
           attachedBoards = attachedBoards.filter((b) => b.id !== board.id);
           renderBoardAttachments();
-          announce(`Removed attachment. ${attachedBoards.length} map(s) attached.`);
+          announce(`Removed “${board.name}”.`);
         },
       }),
     );

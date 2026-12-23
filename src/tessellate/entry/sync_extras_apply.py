@@ -19,7 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from collections.abc import Callable
 from functools import partial
@@ -28,7 +28,7 @@ from typing import Any
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, events, file_drop, sealed_files, sync_state, vault, clock
+from tessellate.core import crypto, docthreads, events, file_drop, sealed_files, sync_state, vault, clock
 from tessellate.core.database_base import SealOrHide, note_private
 from tessellate.core.database import (
     Attachment,
@@ -41,7 +41,7 @@ from tessellate.core.database import (
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import (
     export_folder, import_spaces, manager, private_board, private_files, private_space, sync_bytes, sync_extras, sync_facts, sync_here,
-    sync_keys, sync_kinds, sync_links, sync_rows, sync_segments, sync_spaces,
+    sync_keys, sync_kinds, sync_links, sync_refs, sync_rows, sync_segments, sync_spaces,
 )
 from tessellate.entry.bin import including_binned, purge_document
 from tessellate.repo import documents as document_repo
@@ -151,6 +151,11 @@ class Apply:
                 doc.parent_id = parent.id
         self.session.commit()
 
+    def link_nodes(self, base: Base) -> None:
+        """The map nodes that stand for something this pull brought after the map (`sync_refs`)."""
+        self.names = sync_extras.names_for(self.session, self.data_dir, self.me)
+        sync_refs.find_waiting(self.session, sync_refs.finder(self.session, self.names, self._note_id), base.unmoved)
+
     def flush(self) -> None:
         marks, self.marks = self.marks, []
         sync_state.save_arrived_many(self.data_dir, marks)
@@ -238,18 +243,20 @@ class Apply:
 
         verdict = sync_here.close(self.session, doc, item, take_back, self.folder)
         if verdict == "purge":
-            return self._purge_document(doc, item["sid"])
+            return self._purge_document(doc, item)
         if verdict != "seal":
             return verdict
         self._settle(doc, True, sync_facts.closing(item))
         return "applied"
 
-    def _purge_document(self, doc: Document, sid: str) -> str:
+    def _purge_document(self, doc: Document, item: dict) -> str:
         self.session.execute(update(AuditLog).where(AuditLog.entity_type == "document", AuditLog.entity_id == doc.id)
                              .values(detail=None, payload={"private": True}))
+        gone = doc.id
         purge_document(self.session, doc)
         sync_segments.mark_sealed(self.session)
-        self.marks.append(("document", sid, None, ""))
+        manager.log_action(self.session, "purged", "document", gone, payload={"private": True, **sync_facts.given_up(item)})
+        self.marks.append(("document", item["sid"], None, ""))
         self.row = None
         return "applied"
 
@@ -285,15 +292,19 @@ class Apply:
             words = {k: _plain(v, vault.key() or b"") for k, v in words.items()}
         if self._mine_stays(doc, item):
             switched = self._settle(doc, private, at)
-            if not self._only_elsewhere("document", doc, item) and self._keep_theirs(doc, words):
-                return "conflicts"
-            return "applied" if switched else "same"
+            clashed = not self._only_elsewhere("document", doc, item) and self._keep_theirs(doc, words)
+            self._add_comments(doc, words)
+            return "conflicts" if clashed else "applied" if switched else "same"
         created = doc is None
         if created:
             self.row = doc = self._new_document(item)
         else:
             self._settle(doc, private, at)
             self._keep_mine(doc, words, item["sid"])
+            if item["sid"] not in self.force:
+                both = self._with_comments(words, sync_extras.document_state(self.session, doc, self.names))
+                if both is not words:
+                    words, item = both, {**item, "updated_at": _a_moment_on(_when(item["updated_at"])).isoformat()}
         self._write_document(doc, item, words)
         if created:
             sync_state.save_arrived(self.data_dir, "document", item["sid"], doc.id, sync_extras.mark(doc))
@@ -349,6 +360,26 @@ class Apply:
         self.session.add(DocumentRevision(document_id=doc.id, title=theirs["title"] or "", content=theirs["content"] or "",
                                           source="edit", name=sync_here.THEIRS_KEPT))
         return True
+
+    @staticmethod
+    def _with_comments(stands: dict, other: dict) -> dict:
+        """The words of the copy that stands, with the comments only the other one had (`docthreads.together`)."""
+        key = vault.key() or b""
+        opened = [_plain(words[k] or "", key) for words in (stands, other) for k in ("content", "threads")]
+        if None in opened:
+            return stands
+        text, threads = docthreads.together((opened[0], opened[1]), (opened[2], opened[3]))
+        if (text, threads) == (opened[0], opened[1]):
+            return stands
+        sealed = any(crypto.is_encrypted(stands[k] or "") for k in ("title", "content", "threads"))
+        return {**stands, **{k: crypto.encrypt(key, v) if sealed and v else v for k, v in (("content", text), ("threads", threads))}}
+
+    def _add_comments(self, doc: Document, theirs: dict) -> None:
+        own = sync_extras.document_state(self.session, doc, self.names)
+        words, was = self._with_comments(own, theirs), doc.updated_at
+        if words is not own:
+            doc.content, doc.threads = words["content"], words["threads"]
+            _hold_time(self.session, doc, _a_moment_on(was))
 
     def _links(self, doc: Document, sids: object) -> None:
         wanted = {self._note_id(s) for s in sids} - {None} if isinstance(sids, list) else set()
@@ -466,7 +497,8 @@ class Apply:
     def _face(words: tuple, item: dict) -> dict:
         """What the board shows, by note sid and in the clear, to tell two versions apart."""
         key = vault.key() or b""
-        shown = sync_extras._portable_board({"canvas": words[0], "refs": item.get("refs") or {}})  # noqa: SLF001
+        shown = sync_extras._portable_board({"canvas": words[0], "refs": item.get("refs") or {},
+                                              "things": item.get("things")})  # noqa: SLF001
         return {**shown, "words": [_plain(words[1], key), _plain(words[2] or "", key) or None]}
 
     def _write_board(self, board: Entry, item: dict, canvas: dict, content: str, settings: str | None) -> None:
@@ -480,8 +512,10 @@ class Apply:
             self.session.execute(delete(model).where(model.board_id == board.id))
         refs = item.get("refs") if isinstance(item.get("refs"), dict) else {}
         idmap = {int(k): self._note_id(v) for k, v in refs.items() if k.isascii() and k.isdigit()}
-        export_folder._hang_canvas(self.session, board, sync_extras.folder_canvas(canvas),  # noqa: SLF001
-                                   {k: v for k, v in idmap.items() if v is not None}, [])
+        rows = sync_extras.folder_canvas(canvas)
+        rows["objects"] = sync_refs.put(rows["objects"], item, self.peer, sync_refs.finder(self.session, self.names, self._note_id))
+        export_folder._hang_canvas(self.session, board, rows,  # noqa: SLF001
+                                   {k: v for k, v in idmap.items() if v is not None}, [], pointed=True)
         self.session.flush()
         board.updated_at = _when(item["updated_at"])
         self.session.flush()
@@ -568,6 +602,12 @@ class Apply:
         return "same"
 
 
+def _a_moment_on(at: datetime) -> datetime:
+    """The time of a document that took the other copy's comments: later than both, for a private one is told by its
+    time alone (`sync_extras.item_hash`), and the other computer has yet to take them."""
+    return clock.aware_utc(at) + timedelta(milliseconds=1)
+
+
 def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[str]:
     """Files removed on the other computer: ones that came from there, or of this notebook's it had listed."""
     listed = {x["sid"] for x in lines if x["kind"] == "file"}
@@ -642,11 +682,14 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
             links = sync_links.pull(session, me, answer.get("links"), both)
             places = sync_state.peer(data_dir, peer).get("spaces")
             places = dict(places) if isinstance(places, dict) else {}
-            report["applied"] += sync_spaces.pull(session, apply.names, answer.get("spaces"), places)
+            moved, not_read = sync_spaces.pull(session, apply.names, answer.get("spaces"), places)
+            report["applied"] += moved
+            report["damaged"] += links["damaged"] + not_read
             sync_state.save_peer(data_dir, peer, spaces=places)
             for kind in sync_kinds.KINDS:
                 for outcome, count in sync_rows.pull(session, data_dir, apply.names, peer, answer.get(kind.name), kind, link).items():
                     report[outcome] += count
+            apply.link_nodes(base)
     finally:
         apply.flush()
     sync_segments.scrub_sealed(session)

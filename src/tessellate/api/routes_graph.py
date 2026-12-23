@@ -37,7 +37,7 @@ from tessellate.entry import manager_links
 from tessellate.entry import manager_text
 from tessellate.entry.manager import PRIVATE_LABEL
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import graph_layers
+from tessellate.repo import graph_kept, graph_layers
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import relation_types
 from tessellate.repo import relations as relations_repo
@@ -697,6 +697,22 @@ def _add_attachment_nodes(
         edges.append({"source": key, "target": row.entry_id, "kind": "attachment"})
 
 
+def _add_kept_nodes(session: Session, entries: list, nodes: list[dict], edges: list[dict], kinds: list[str]) -> None:
+    """L-general-5406: goals, reminders, bookmarks and recordings joined to what the map has already."""
+    drawn = {("note", entry.id) for entry in entries if not entry.is_private}
+    drawn |= {("document", int(n["id"].split(":")[1])) for n in nodes if n.get("type") == "document"}
+    things, ties = graph_kept.joined(session, kinds, drawn, GRAPH_DOCUMENT_CAP)
+    for thing in things:
+        nodes.append(
+            {
+                "id": f"{thing['kind']}:{thing['id']}", "type": thing["kind"], "preview": thing["title"],
+                "category": thing["kind"].capitalize(), "created_at": thing["created_at"].isoformat(),
+            }
+        )
+    key = lambda end: end[1] if end[0] == "note" else f"{end[0]}:{end[1]}"  # noqa: E731
+    edges.extend({"source": key(one), "target": key(other), "kind": "kept"} for one, other in ties)
+
+
 def _word_count(text: str | None) -> int:
     """Words in a note's text, for the map's size-by-length rule."""
     return cjk.word_count(text)
@@ -763,16 +779,19 @@ def graph(
     include_tags: bool = False,
     include_unresolved: bool = False,
     include_attachments: bool = False,
+    kept: str = Query(default="", max_length=80),
     slim: bool = False,
     session: Session = Depends(get_session),
 ) -> Response:
     """The notebook as nodes and edges, served from a cache of the encoded
     payload while nothing it is made of has moved (`_payload_key`).
 
-    Only the common shape is cached: entities, documents, unresolved links
-    and attachments as nodes read tables the key does not hash, so a request
-    for any of them is built every time, as before.
+    Only the common shape is cached: entities, documents, unresolved links,
+    attachments and the `kept` kinds (`goal,reminder,bookmark,recording`) as
+    nodes read tables the key does not hash, so a request for any of them is
+    built every time, as before.
     """
+    kept_kinds = [kind for kind in kept.split(",") if kind in graph_kept.KINDS]
     build = lambda: _build_graph(  # noqa: E731
         similarity=similarity,
         include_entities=include_entities,
@@ -781,10 +800,11 @@ def graph(
         include_tags=include_tags,
         include_unresolved=include_unresolved,
         include_attachments=include_attachments,
+        kept_kinds=kept_kinds,
         slim=slim,
         session=session,
     ).body
-    if include_entities or include_documents or include_unresolved or include_attachments:
+    if include_entities or include_documents or include_unresolved or include_attachments or kept_kinds:
         companion_events.record("graph_laid")
         return Response(content=build(), media_type="application/json")
     key = _payload_key(session, similarity, include_maps, include_tags)
@@ -1095,6 +1115,7 @@ def _build_graph(
     include_tags: bool = False,
     include_unresolved: bool = False,
     include_attachments: bool = False,
+    kept_kinds: list[str] | None = None,
     session: Session | None = None,
     slim: bool = False,
 ) -> JSONResponse:
@@ -1124,6 +1145,8 @@ def _build_graph(
         "attachments": include_attachments,
     }
     _add_optional_layers(session, entries, nodes, edges, node_ids, taken, flags)
+    if kept_kinds:
+        _add_kept_nodes(session, entries, nodes, edges, kept_kinds)
     if with_similarity:
         on_map = {n["id"] for n in nodes if n.get("type") in ("document", "entity")}
         edges.extend(_layer_similarity_edges(session, include_documents, include_entities, on_map))

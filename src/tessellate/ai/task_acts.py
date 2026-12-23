@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
-from tessellate.core.calendar_words import PLACES_IN_LIST
+from tessellate.core.calendar_words import PLACES_IN_LIST, localised_days
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
@@ -472,7 +472,7 @@ def _reminders(session: Session, done: bool) -> list[dict]:
     private = set(session.scalars(select(Entry.id).where(Entry.id.in_(linked), Entry.is_private.is_(True)))) if linked else set()
     return [
         {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at,
-         "where": f"reminder due {due.strftime('%a')} {due.day} {due.strftime('%b')}"}
+         "where": localised_days(f"reminder due {due.strftime('%a')} {due.day} {due.strftime('%b')}")}
         for row in rows for due in (task_times.own_wall(row.due_at),) if row.entry_id not in private
     ]
 

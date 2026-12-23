@@ -15,6 +15,14 @@
     "An entity is a person, place or thing Atlas found named across your notes, " +
     "joined to every note that mentions it. Click it for its page";
 
+  //: What a node of each kind kept beside notes is (L-general-5406), said on its card and its tooltip.
+  const GC_KEPT_HELP = {
+    goal: "A goal, joined to what it points to",
+    reminder: "A reminder, joined to what it is about",
+    bookmark: "A bookmark, joined to what uses it",
+    recording: "A recording, joined to what holds it",
+  };
+
   //: **A note's hover card** (INBOX 1300 C11, the owner: "I wanna be able to
   //: hover over and click graph nodes and see their values and dates etc").
   //: What the card says, worked out apart from the DOM so it is tested in
@@ -29,6 +37,7 @@
       map: "A mind map, joined to the notes on it",
       tag: "A tag, joined to the notes that carry it",
       attachment: "A file on the note it is joined to",
+      ...GC_KEPT_HELP,
       unresolved: "No note has this name yet. Click to write it",
       board: "A whiteboard, joined to the notes on it",
       whiteboard: "A whiteboard, joined to the notes on it",
@@ -468,6 +477,7 @@
     if (node.type === "map") return `${node.preview}\nA mind map, joined to the notes on it`;
     if (node.type === "tag") return `${node.preview}\nA tag, joined to the notes that carry it`;
     if (node.type === "attachment") return `${node.preview}\nA file on the note it is joined to`;
+    if (GC_KEPT_HELP[node.type]) return `${node.preview}\n${GC_KEPT_HELP[node.type]}`;
     if (node.type === "unresolved") return `${node.preview}\nNo note has this name yet. Click to write it`;
     if (node.type === "private") return `${node.preview}\nIn a locked private space`;
     if (node.type === "board" || node.type === "whiteboard") {
@@ -602,6 +612,10 @@
     }
     if (node.type === "document" && /^\d+$/.test(id)) {
       openDocumentFromNote(Number(id));
+      return true;
+    }
+    if (GC_KEPT_HELP[node.type] && /^\d+$/.test(id)) {
+      openThing(node.type, Number(id));
       return true;
     }
     return false;

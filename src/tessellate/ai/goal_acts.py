@@ -39,8 +39,11 @@ _DELETE = lazy_compile(rf"{ACT_LEAD}(?:delete|remove|bin|get rid of)\s+{_G}\W*$"
 _DELETE_LIST = lazy_compile(rf"{ACT_LEAD}(?:delete|remove|bin|get rid of)\s+(?:the\s+|my\s+)?list\s+[“\"](?P<g>[^”\"]+)[”\"]\W*$", re.I)
 
 
+#: What the words call a thing, where it is not the kind itself.
+_KIND_SAID = {"doc": "document", "whiteboard": "board", "mindmap": "map", "mind map": "map"}
+_KIND_WORD = {"map": "mind map"}
 _LINK = lazy_compile(
-    rf"{ACT_LEAD}(?P<verb>link|attach|connect|tie|unlink|detach)\s+(?:the\s+|my\s+)?{QUOTE_OPEN}(?P<note>.+?){QUOTE_CLOSE}\s+note\s+(?:to|onto|from)\s+(?:{QUOTE_OPEN}(?P<step>.+?){QUOTE_CLOSE}\s+on\s+)?{_G}\W*$", re.I)
+    rf"{ACT_LEAD}(?P<verb>link|attach|connect|tie|unlink|detach)\s+(?:the\s+|my\s+)?{QUOTE_OPEN}(?P<note>.+?){QUOTE_CLOSE}\s+(?P<kind>note|document|doc|(?:white)?board|mind\s*map|map|bookmark|contact|reminder|recording)\s+(?:to|onto|from)\s+(?:{QUOTE_OPEN}(?P<step>.+?){QUOTE_CLOSE}\s+on\s+)?{_G}\W*$", re.I)
 
 
 _PERIOD = r"(?P<value>daily|weekly|monthly|every\s+day|every\s+week|every\s+month|each\s+day|each\s+week|each\s+month)"
@@ -77,7 +80,9 @@ def _read_link(said: str) -> dict | None:
     if not found:
         return None
     off = found.group("verb").lower() in ("unlink", "detach")
-    return {"intent": "goal_link", "note": found.group("note").strip(), "goal": found.group("g").strip(), "step": (found.group("step") or "").strip(), "on": not off}
+    kind = " ".join(found.group("kind").lower().split())
+    kind = _KIND_SAID.get(kind, kind)
+    return {"intent": "goal_link", **({} if kind == "note" else {"kind": kind}), "note": found.group("note").strip(), "goal": found.group("g").strip(), "step": (found.group("step") or "").strip(), "on": not off}
 
 
 def _steps(text: str) -> list[str]:
@@ -181,16 +186,20 @@ def _plan_tick(session, goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
 
 
 def _link_target(session, parsed: dict):  # noqa: ANN001
-    """`(note, goal, item, refusal)` for a link phrase: the note by its title (never a private one), the goal, the step."""
+    """`(note, goal, item, refusal)` for a link phrase: the note, or the thing of another kind, by its title (never a
+    private one), the goal, the step."""
     from tessellate.ai import open_acts
+    from tessellate.repo import goal_links
 
     goal, refusal = _goal(session, parsed["goal"])
     if refusal:
         return None, None, None, refusal
-    name = parsed["note"][:50]
-    found = open_acts._matches(open_acts._candidates(session, "note"), parsed["note"])  # noqa: SLF001
+    name, kind = parsed["note"][:50], parsed.get("kind") or "note"
+    word = _KIND_WORD.get(kind, kind)
+    rows = open_acts._candidates(session, kind) if kind in goal_links.ENTRIES else [{"id": i, "title": title} for i, title in goal_links.named(session, kind).items()]  # noqa: SLF001
+    found = open_acts._matches(rows, parsed["note"])  # noqa: SLF001
     if len(found) != 1:
-        return None, None, None, {"line": f"I found no note called “{name}”." if not found else f"{len(found)} notes match “{name}”: " + "; ".join(r["title"][:40] for r in found[:5]) + ". Say more of the title."}
+        return None, None, None, {"line": f"I found no {word} called “{name}”." if not found else f"{len(found)} {word}s match “{name}”: " + "; ".join(r["title"][:40] for r in found[:5]) + ". Say more of the title."}
     item = None
     if parsed["step"]:
         item, refusal = _step_of(session, goal, parsed["step"])
@@ -198,18 +207,20 @@ def _link_target(session, parsed: dict):  # noqa: ANN001
 
 
 def _plan_link(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
-    """Link a note to a goal or one of its steps, or take it off."""
-    from tessellate.repo import goal_notes
+    """Link a note, or a thing of another kind, to a goal or one of its steps, or take it off."""
+    from tessellate.repo import goal_links
 
     note, goal, item, refusal = _link_target(session, parsed)
     if refusal:
         return refusal
-    held = any(n["id"] == note["id"] and n["item_id"] == (item.id if item else None) for n in goal_notes.notes_of(session, goal.id))
+    kind = parsed.get("kind") or "note"
+    word = _KIND_WORD.get(kind, kind)
+    held = goal_links.held(session, goal.id, kind, note["id"], item.id if item else None)
     where = f"“{item.text[:50]}” on {_named(goal)}" if item else _named(goal)
     if held == parsed["on"]:
-        return {"line": f"The note “{note['title'][:50]}” is {'already linked to' if held else 'not linked to'} {where}."}
-    label = f"{'Link' if parsed['on'] else 'Unlink'} the note “{note['title'][:50]}” {'to' if parsed['on'] else 'from'} {where}"
-    return _card(c, label, {"action": "link_note" if parsed["on"] else "unlink_note", "goal": str(goal.id), "note_id": note["id"], **({"item": item.text} if item else {})})
+        return {"line": f"The {word} “{note['title'][:50]}” is {'already linked to' if held else 'not linked to'} {where}."}
+    label = f"{'Link' if parsed['on'] else 'Unlink'} the {word} “{note['title'][:50]}” {'to' if parsed['on'] else 'from'} {where}"
+    return _card(c, label, {"action": "link_note" if parsed["on"] else "unlink_note", "goal": str(goal.id), "note_id": note["id"], **({} if kind == "note" else {"kind": kind}), **({"item": item.text} if item else {})})
 
 
 def _plan_set(goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001

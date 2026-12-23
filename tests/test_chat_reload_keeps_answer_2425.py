@@ -36,7 +36,7 @@ globalThis.setTimeout = (run) => timers.push(run);
 const document = { addEventListener() {} }, savedPersona = () => null;
 const chatQueue = { items: ["next"], live: new Map(), held: false };
 const apiJson = async (path, opts) => { wrote.push([opts.method, path, opts.keepalive ?? false, JSON.parse(opts.body)]); return { id: 9, title: "t" }; };
-const Kit = { chatSendTurn: { stage: {} } };
+const Kit = { chatSendTurn: { stage: {} } }, streamChatEvents = { heldBody: () => ({}) };
 const turn = (more) => ({ question: "q", opts: {}, effectiveUseTools: false, toolEvents: none, sentImages: none, sentDocuments: none, sentFiles: none, sentMediaFiles: none,
   sentAttachments: none, sentBoards: none, timeline: { text: () => "so far", thinkingText: () => "", serialise: () => [] }, convRef: { id: 4, turns: [] }, bubble: {}, viewing: () => false, ...more });
 """

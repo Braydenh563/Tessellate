@@ -594,7 +594,7 @@
           file_ids: sentFiles.length ? sentFiles : null,
           media_file_ids: sentMediaFiles.length ? sentMediaFiles : null,
           note_ids: sentAttachments.length ? sentAttachments : null,
-          board_ids: sentBoards.length ? sentBoards : null,
+          ...streamChatEvents.heldBody(sentBoards),
           followup_of: followupOf,
           persona: savedPersona(sentPersona),
         };

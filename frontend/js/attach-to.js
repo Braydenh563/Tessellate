@@ -223,6 +223,22 @@
   //: source's shape stay out of this file: the whiteboard's pickers draw the
   //: same row synchronously.
 
+  //: The rows of the More tab, read as every other picker reads them (pick-things.js), bookmarks last: they are the many.
+  //: One kind that would not load leaves the rest; null when none did.
+  async function pickedThings() {
+    await ensureModule("libraryPick");
+    const kinds = { goal: "goal", reminder: "reminder", contact: "contact", recording: "recording", link: "bookmark" };
+    const lists = await Promise.all(Object.entries(kinds).map(async ([from, kind]) => {
+      const source = LIBRARY_PICK_SOURCES.find((one) => one.kind === from);
+      const rows = await (source.read ? source.read() : apiPagedList(source.path, 200, { silent: true })).catch(() => null);
+      return rows && rows.map((row) => ({
+        id: row.id, kind, icon: thingIcon(kind), name: row.title || row.name || row.text || row.url || thingKind(kind).one,
+        about: source.about ? source.about(row) : row.note || row.url || "",
+      }));
+    }));
+    return lists.every((rows) => !rows) ? null : lists.flatMap((rows) => rows || []);
+  }
+
   async function notePickerRows(source) {
     if (source === "notes") return allEntries; // already in memory
     if (openNotePicker.cache[source]) return openNotePicker.cache[source];
@@ -240,6 +256,7 @@
       await lazyScript("/js/library-pick.js");
       return (openNotePicker.cache.files = await pickLibraryItemDialog.fileRows());
     }
+    if (source === "things") return (openNotePicker.cache.things = await pickedThings());
     const path = source === "documents" ? "/documents" : "/media";
     //: All three are paged, and `apiPagedList` reads each to the end: a picker
     //: that silently cannot reach half the library is worse than a slow one.

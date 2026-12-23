@@ -259,4 +259,4 @@ def _empty(session: Session, now: datetime) -> str:
     if row is None:
         return "Nothing is due and nothing changed since yesterday."
     day = due_summary.wall(row.due_at, now)
-    return f"Nothing is due today. Next up: {_cut(row.text)}, {day:%A} {day.day} {day:%B}."
+    return f"Nothing is due today. Next up: {_cut(row.text)}, {day:%A} {realise.day_and_month(day)}."

@@ -143,6 +143,12 @@ def restore(session: Session, saved: list[dict], documents: list[dict]) -> dict:
     return _answer(back, wrote)
 
 
+def put_back(session: Session, held: object) -> dict:
+    """`restore` for what `follow` answered, as an Undo's own arguments hold it."""
+    lists = [held.get(key) for key in ("saved", "documents")] if isinstance(held, dict) else []
+    return restore(session, *([row for row in rows or [] if isinstance(row, dict)] for rows in lists)) if lists else {}
+
+
 def undo_of(session: Session, undo: dict) -> int:
     """One of `tidy._UNDO_STEPS`: the queries that followed its merges. A plain rename's follow its own undo, and none is counted."""
     for held in reversed(undo.get("queries") or []):

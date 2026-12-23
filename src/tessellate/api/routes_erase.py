@@ -34,7 +34,7 @@ ERASE_WORD = "DELETE"
 #: What is made from the notes and has no space column of its own: gone with them.
 #: The settings, the note types, the job history and the audit log are not content.
 _DERIVED = (
-    "entities", "goals", "goal_items", "goal_notes", "derived_facts", "tensions", "web_pages",
+    "entities", "goals", "goal_items", "goal_notes", "goal_links", "derived_facts", "tensions", "web_pages",
     "binned_readings", "board_libraries", "board_library_items", "board_library_marks",
     "embeddings", "embeddings_staged", "chunk_vectors", "page_reads", "entity_mentions",
 )

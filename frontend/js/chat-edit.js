@@ -324,13 +324,14 @@ questionForBubble.carried = (bubble) => {
   if (bubble?.sent) return bubble.sent;
   const cards = bubble?.attachments || [];
   const ids = (test) => cards.filter(test).map((c) => c.id);
+  const THINGS = ["goal", "reminder", "bookmark", "recording", "contact"];
   return {
     noteIds: ids((c) => c.kind === "note"),
     imageMediaIds: ids((c) => c.kind === "image"),
-    documentIds: ids((c) => !["note", "image", "file", "map"].includes(c.kind)),
+    documentIds: ids((c) => !["note", "image", "file", "map", ...THINGS].includes(c.kind)),
     fileIds: ids((c) => c.kind === "file" && c.store !== "media"),
     mediaFileIds: ids((c) => c.kind === "file" && c.store === "media"),
-    boardIds: ids((c) => c.kind === "map"),
+    boardIds: [...ids((c) => c.kind === "map"), ...cards.filter((c) => THINGS.includes(c.kind)).map((c) => `${c.kind}:${c.id}`)],
     attachmentCards: cards,
   };
 };

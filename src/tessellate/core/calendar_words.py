@@ -53,16 +53,40 @@ PLACES_IN_LIST = {**ORDINALS, "last": -1}
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 
 
+#: Whether the person reads a date month first ("April 3"). Day first until the reader of dates puts its own answer here
+#: (`ai/recognise.py`), so a layer that only says a day need not import the reader.
+reads_month_first = [lambda: False]
+
+_MONTHS_SAID = MONTH_ALT + "|" + "|".join(name for name in MONTHS_SHORT if name not in MONTHS)
+_DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + _MONTHS_SAID + r")(?: (\d{4}))?\b")
+#: One range: its first day moves with the month, never "16 to December 22".
+_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to(?: (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))?|and) (?P<b>\d{1,2}) (?P<month>" + _MONTHS_SAID + r")(?: (?P<year>\d{4}))?\b")
+
+
+def month_first_days(text: str) -> str:
+    """"3 April 2025" said the way a month-first locale reads it: "April 3, 2025"
+    (CHAT_PLAN decision 43). Only a day the app measured goes through here; a
+    note's own words are never reordered."""
+    text = _DAY_RANGE.sub(lambda m: f"{m['month']} {m['a']} {m['join']} {m['b']}" + (f", {m['year']}" if m["year"] else ""), text)
+    return _DAY_FIRST.sub(lambda m: f"{m.group(2)} {m.group(1)}" + (f", {m.group(3)}" if m.group(3) else ""), text)
+
+
+def localised_days(text: str) -> str:
+    """`text` with its days said the way the person's date order reads them: month
+    first for en-US or Settings, Dates like 3/4 mean, Month first; day first otherwise."""
+    return month_first_days(text) if reads_month_first[0]() else text
+
+
 def month_said(day: date, today: date) -> str:
     """"December", or "December 2025" when it is not this year's."""
     return MONTHS[day.month - 1] + ("" if day.year == today.year else f" {day.year}")
 
 
 def day_said(day: date, today: date) -> str:
-    """"8 December", or "8 December 2025" when it is not this year's."""
-    return f"{day.day} {month_said(day, today)}"
+    """"8 December", or "8 December 2025" when it is not this year's, in the person's own order."""
+    return localised_days(f"{day.day} {month_said(day, today)}")
 
 
 def short_said(day: date, *, with_day: bool = True) -> str:
     """"8 Dec 2026", or "Dec 2026": a label under a mark, which is read alone, so it holds its year."""
-    return (f"{day.day} " if with_day else "") + f"{MONTHS_SHORT[day.month - 1]} {day.year}"
+    return localised_days((f"{day.day} " if with_day else "") + f"{MONTHS_SHORT[day.month - 1]} {day.year}")

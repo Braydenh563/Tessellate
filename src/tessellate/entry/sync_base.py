@@ -11,14 +11,16 @@ other computer may have taken it since and both be the same again.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from sqlalchemy.orm import Session
 
 from tessellate.core import sync_state
+from tessellate.core.database import Entry
 from tessellate.entry import sync_extras, sync_facts
-from tessellate.entry.sync_segments import _find
+from tessellate.entry.sync_segments import _find, note_sid
 
 
 def key_of(kind: str, sid: str) -> str:
@@ -137,6 +139,16 @@ class Base:
             theirs = said is None or core == said
             self.now[key] = {**_agreed(line, taken=outcome == "applied"), "held": core if theirs else [],
                              "ours": ours and was is not None}
+
+    @contextmanager
+    def unmoved(self, board: Entry) -> Iterator[None]:
+        """What is written to the board in here is no change made on this computer."""
+        sid = note_sid(board, self.me)
+        before = sync_extras.core(self._state("board", sid) or {})
+        yield
+        after, kept = sync_extras.core(self._state("board", sid) or {}), self.now.get(key_of("board", sid))
+        if kept is not None and kept.get("held"):
+            self.now[key_of("board", sid)] = {**kept, "held": sorted((set(kept["held"]) - (set(before) - set(after))) | (set(after) - set(before)))}
 
     def save(self) -> None:
         """Kept as the pull goes: one cut off here must not take what it took for a change made on this computer, and

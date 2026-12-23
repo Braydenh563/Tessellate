@@ -84,6 +84,9 @@
     draw();
   }
 
+  //: A private space was left: its files wait there (held-files.js).
+  document.addEventListener("files-away", ({ detail }) => detail.slot === "quick" && remove(list.filter(detail.goes)));
+
   function draw() {
     heldFilesKeep("quick", list);
     const box = $("quick-note-text");

@@ -619,6 +619,8 @@ class WhiteboardObjectData(BaseModel):
     #: this node stands for. Only meaningful for `MAP_REFERENCE_KINDS`; a
     #: topic has nothing to point at and leaves it None.
     ref_id: int | None = Field(default=None, ge=1)
+    #: In place of `ref_id` while what it stands for has not come from the other computer (`entry/sync_refs.py`).
+    ref_sid: str | None = Field(default=None, max_length=120)
     #: What a reference node says on the map in place of the item's own name
     #: (B38: "a node that I cant edit"). The tree still resolves the item's
     #: name, so renaming the note renames every node that has no caption; one
@@ -1113,7 +1115,7 @@ def _require_object_data(body: WhiteboardObjectBase) -> None:
         if body.data.col_widths is not None and len(body.data.col_widths) != len(body.data.cells[0]):
             raise HTTPException(status_code=422, detail="A table needs one width for each of its columns.")
         _require_table_merges(body.data)
-    elif body.kind in MAP_REFERENCE_KINDS and body.data.ref_id is None:
+    elif body.kind in MAP_REFERENCE_KINDS and body.data.ref_id is None and body.data.ref_sid is None:
         # A reference node with nothing to reference is the map equivalent of
         # a card pointing at note 9999 (this module's own opening comment): it
         # stores fine, draws as an empty box, and there is no way to tell from

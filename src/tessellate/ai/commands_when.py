@@ -7,11 +7,11 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from tessellate.core.calendar_words import day_said
+from tessellate.core.calendar_words import day_said, localised_days
 
 
 def _when_words(due: datetime) -> str:
-    return f"{due.strftime('%a')} {due.day} {due.strftime('%b')} at {due.strftime('%H:%M')}"
+    return localised_days(f"{due.strftime('%a')} {due.day} {due.strftime('%b')} at {due.strftime('%H:%M')}")
 
 
 def _clock(due: datetime) -> str:

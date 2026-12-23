@@ -33,7 +33,7 @@ from tessellate.core.request_words import PLACES
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.listing import listed
 from tessellate.core import text_memo
-from tessellate.core.calendar_words import MONTHS, WEEKDAYS
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -310,7 +310,7 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
         #: A day with no time is asked, never filled with 9:00 (decision 50).
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",
-                       question=f"What time on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}?")
+                       question=localised_days(f"What time on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}?"))
     if confirm:
         return Reading(surface, slots, spans, SCORES["ambiguous"], "reminder", question=confirm)
     return _weigh(Reading(surface, slots, spans, SCORES["act"], "reminder"), used, context)

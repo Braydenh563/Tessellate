@@ -18,7 +18,7 @@ from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-from tessellate.core import concurrency, database_ids, txguard, wal_flush
+from tessellate.core import concurrency, database_ids, database_url, txguard, wal_flush
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 from tessellate.core.database_base import opened
@@ -214,14 +214,14 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
 
         cfg = Config(str(ini_path))
         cfg.set_main_option("script_location", str(root / "migrations"))
-        cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+        cfg.attributes["url"] = database_url.url(db_path)  # not an option: a `%` in one is an escape
         # alembic.ini's own [loggers] section defaults to INFO, meant for a
         # human watching a terminal run `alembic upgrade head` by hand: not
         # for every one of this app's own startups. This runs silently
         # unless something actually goes wrong (the except below still logs).
         logging.getLogger("alembic").setLevel(logging.WARNING)
 
-        probe_engine = _create_engine(f"sqlite:///{db_path}")
+        probe_engine = _create_engine(database_url.url(db_path))
         try:
             with probe_engine.connect() as connection:
                 # Heads, not the one revision: more than one row made
@@ -277,13 +277,14 @@ class DatabaseManager(IndexesMixin):
     """Owns the one engine + session factory for the whole app."""
 
     def __init__(self, db_path: Path) -> None:
+        database_url.bring_in(Path(db_path))
         #: A log with something in it at a start means the last run did not close cleanly.
         log = Path(f"{db_path}-wal")
         crashed = log.is_file() and log.stat().st_size > 0
         # check_same_thread=False because FastAPI serves requests from a
         # threadpool; SQLAlchemy still gives each request its own session.
         self.engine = create_engine(
-            f"sqlite:///{db_path}",
+            database_url.url(db_path),
             connect_args={"check_same_thread": False},
             pool_size=concurrency.POOL_SIZE,
             max_overflow=concurrency.POOL_OVERFLOW,

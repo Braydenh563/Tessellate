@@ -87,23 +87,25 @@ def _checked(answer: object) -> dict | None:
         raise SegmentError(DAMAGED)
     body = {k: answer.get(k) for k in ("items", "names")}
     whole = isinstance(body["items"], list) and isinstance(body["names"], dict)
-    if not whole or not all(isinstance(x, dict) and _line(x) for x in body["items"]) or not storable(body) or answer.get("digest") != digest([body]):
+    if not whole or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
-    return body
+    #: One not in order is left out and said (L-general-5502). An item that is not listed stays in its space.
+    items = [x for x in body["items"] if _line(x)]
+    return {"items": items, "names": {k: v for k, v in body["names"].items() if storable([k, v])}, "damaged": len(body["items"]) - len(items)}
 
 
-def _line(x: dict) -> bool:
-    return (all(isinstance(x.get(k), str) for k in ("kind", "sid", "space")) and x["kind"] in _MODELS
+def _line(x: object) -> bool:
+    return (isinstance(x, dict) and storable(x) and all(isinstance(x.get(k), str) for k in ("kind", "sid", "space")) and x["kind"] in _MODELS
             and isinstance(x.get("at"), str | None) and isinstance(x.get("had", []), list) and bool(SID.fullmatch(x["sid"])))
 
 
-def pull(session: Session, names: Any, answer: object, base: dict[str, list[str]] | None = None) -> int:
-    """Everything the other computer moved since this one, moved here; how many. In the caller's `acting_as` and every
+def pull(session: Session, names: Any, answer: object, base: dict[str, list[str]] | None = None) -> tuple[int, int]:
+    """Everything the other computer moved since this one, moved here; how many, and how many lines were left out. In the caller's `acting_as` and every
     space. `base` is [their place then, ours] for each item after the last sync, and is brought up to date: a move back
     on a computer whose clock is behind counts (L-general-3384); the clocks settle only what moved on both."""
     body, base = _checked(answer), {} if base is None else base
     if body is None:
-        return 0
+        return 0, 0
     taken: dict[tuple[str, str], tuple[str, str | None]] = {}
     here, locked = _Here(session, names), vault.key() is None
     moves: dict[tuple[str, str | None], dict[str, list[int]]] = defaultdict(lambda: {"entry": [], "document": []})
@@ -125,7 +127,7 @@ def pull(session: Session, names: Any, answer: object, base: dict[str, list[str]
                 for (space, at), ids in moves.items())
     if taken:
         _agree(_Here(session, names), taken, base)
-    return moved
+    return moved, body["damaged"]
 
 
 def _agree(now: _Here, taken: dict[tuple[str, str], tuple[str, str | None]], base: dict[str, list[str]]) -> None:

@@ -70,11 +70,12 @@
   font-weight: 600;
 }
 
-.goal-notes {
-  margin: 0;
-  overflow-wrap: anywhere;
+.goal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding: 0 0 var(--space-2) calc(var(--target-min) + var(--space-2));
 }
-
 
 .goal-items {
   display: grid;

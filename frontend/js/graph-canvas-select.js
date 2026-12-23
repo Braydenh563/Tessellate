@@ -511,10 +511,10 @@
     const items = entry ? graphPopupActionList(entry).map((a) => ({
       label: `ph:${a.icon} ${a.word}`, title: a.title, description: a.description, run: () => a.run(null), danger: a.danger, group: a.group,
     })) : [];
-    if (node.type === "attachment" || node.type === "document") {
+    if (["attachment", "document", "goal", "reminder", "bookmark", "recording"].includes(node.type)) {
       items.push({
         label: "ph:arrow-square-out Open",
-        title: node.type === "document" ? "Open this document" : "Open this file",
+        title: `Open this ${node.type === "attachment" ? "file" : node.type}`,
         run: () => GC.gcOpenNodeTarget(node),
       });
     }
