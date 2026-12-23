@@ -145,7 +145,7 @@
     //: again on the way in, when the outline has a box.
     if (wanted === "outline") {
       docOutlineMarked = -1;
-      markDocOutline();
+      afterFrames(markDocOutline, 1); // reads where the caret is: in the press it laid the page out twice (78ms at 4x)
       //: The comments section is in this tab and is drawn from the document's own
       //: text on every facts pass, so the same argument applies to it: a hidden
       //: list has nothing to draw into, and the pass that ran while the Documents

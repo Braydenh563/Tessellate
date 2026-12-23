@@ -463,22 +463,31 @@
   //: spell lasts, so a quiet page pays nothing for them), and the animations running, by the element that holds them.
   const LAG_IDLE = { quiet: 10000, budget: 100, seconds: 10, inputAt: Date.now(), on: false, free: 0, busy: [], raf: new Map(), timers: null };
   //: **One idle callback per beat, not one per idle period** (audit 2026-12-06 perf #15: 4,556 callbacks in 60 s, 76 a
-  //: second, the page never slept). The beat re-arms it, and each sample counts as the idle share it saw (of the 50 ms
-  //: the browser offers at most) times the time since the last sample.
-  LAG_IDLE.last = null;
-  LAG_IDLE.armed = false;
+  //: second, the page never slept). A whole idle period (50 ms) offered is a free page. A shorter one is cut by the next
+  //: frame or timer, not by work: read as busy, a page at rest was 144 ms a second (9 of real task time) and a light
+  //: 60-frame loop 720 (90), the owner's "400 ms on every page". So the next 100 ms of idle periods are summed instead.
+  Object.assign(LAG_IDLE, { last: null, armed: false, seen: null });
   LAG_IDLE.arm = () => {
     if (!LAG_IDLE.on || LAG_IDLE.armed) return;
     LAG_IDLE.armed = true;
     requestIdleCallback(LAG_IDLE.loop);
   };
   LAG_IDLE.loop = (deadline) => {
-    LAG_IDLE.armed = false;
-    if (!LAG_IDLE.on) return;
+    const I = LAG_IDLE;
+    I.armed = false;
+    if (!I.on) return void (I.seen = null);
     const now = performance.now();
-    const gap = LAG_IDLE.last !== null ? Math.min(now - LAG_IDLE.last, 2 * LAG_IDLE.beatMs) : 0;
-    LAG_IDLE.last = now;
-    LAG_IDLE.free += (Math.min(50, deadline.timeRemaining()) / 50) * gap;
+    const left = Math.min(50, deadline.timeRemaining());
+    const span = I.seen ? now - I.seen.at : 0;
+    if (I.seen ? span < 100 : left < 45) {
+      I.seen ||= { at: now, free: 0 };
+      I.seen.free += left;
+      return I.arm();
+    }
+    const share = I.seen ? Math.min(1, I.seen.free / span) : 1;
+    I.free += share * (I.last !== null ? Math.min(now - I.last, 2 * I.beatMs) : 0);
+    I.last = now;
+    I.seen = null;
   };
   //: **A second cross-check** (L463 report: 986 to 1000 ms a second every time, while the same page measured 4 to 30 ms of
   //: real task time under DevTools): idle callbacks that a browser withholds (an occluded or unfocused window, a throttled
@@ -502,7 +511,7 @@
     const idle = !document.hidden && Date.now() - I.inputAt >= I.quiet && "requestIdleCallback" in globalThis;
     if (!idle || !I.on) {
       I.end();
-      if (idle) (I.on = true), (I.free = 0), (I.late = 0), (I.last = performance.now()), I.arm(), I.beat(0);
+      if (idle) (I.on = true), (I.free = 0), (I.late = 0), (I.seen = null), (I.last = performance.now()), I.arm(), I.beat(0);
       return;
     }
     let busy = Math.max(0, 1000 - I.free);

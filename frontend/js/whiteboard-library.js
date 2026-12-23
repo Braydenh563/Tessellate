@@ -71,25 +71,26 @@
     if (title) title.textContent = { library: "Shapes and templates", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want];
     wbCloseSidebar.button(true);
     wbSaveSideState({ open: true, tab: want });
+    //: Focused once painted (in the press it laid the board out, 55 to 85ms at 4x), unless shut or left in between.
+    const from = document.activeElement, still = () => !panel.classList.contains("hidden") && [from, document.body].includes(document.activeElement);
+    const focusSoon = (find) => focus && afterFrames(() => setTimeout(() => still() && find()?.focus({ preventScroll: true })), 1);
     if (want === "library") {
-      //: Focused once painted (in the press it laid the board out, 85ms at 4x), unless shut or left in between.
-      const from = document.activeElement, still = () => !panel.classList.contains("hidden") && [from, document.body].includes(document.activeElement);
-      wbLoadLibrary().then(() => focus && afterFrames(() => setTimeout(() => still() && document.getElementById("wb-lib-search")?.focus({ preventScroll: true })), 1));
+      wbLoadLibrary().then(() => focusSoon(() => document.getElementById("wb-lib-search")));
     } else if (want === "notes") {
       renderWbLibrary();
     } else if (want === "layers") {
       kit.wbRenderLayers();
-      if (focus) document.querySelector("#wb-layers-tree [tabindex='0']")?.focus({ preventScroll: true });
+      focusSoon(() => document.querySelector("#wb-layers-tree [tabindex='0']"));
     } else if (want === "pages") {
       wbRenderPages();
-      if (focus) document.querySelector("#wb-pages-list [tabindex='0']")?.focus({ preventScroll: true });
+      focusSoon(() => document.querySelector("#wb-pages-list [tabindex='0']"));
     } else if (want === "map") {
       wbRenderSideMap();
     } else if (want === "outline") {
       wbOutlineSync(true);
       if (focus) wbOutlineFocusSelected();
     }
-    wbCloseSidebar.hold(focus, want);
+    afterFrames(() => setTimeout(() => still() && wbCloseSidebar.hold(focus, want)), 1); // after `focusSoon`'s: only where that found nothing
   }
 
 

@@ -28,8 +28,10 @@
     kst.nmbCoverCache = new Map();
     //: Dropped when this call's stack unwinds, however it returns: the page can move after.
     nmb.wordsCache = new Map();
+    nmb.cells = new Map();
     queueMicrotask(() => {
       nmb.wordsCache = null;
+      nmb.cells = null;
     });
     for (const perch of nameMarkBuddyPerches(tab, near && per < 12 ? near[0] : null, visit)) {
       if (scored > 0 && (nmb.budget.left <= 0 || performance.now() > nmb.budget.until)) break;

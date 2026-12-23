@@ -582,6 +582,7 @@
     //: which every other view (Live's decorations, Source's syntax colours)
     //: should not carry.
     $("doc-source-wrap").dataset.docView = docView;
+    const shown = !$("doc-preview").classList.contains("hidden");
     $("doc-preview").classList.toggle("hidden", !docPreviewShowing());
     $("doc-panes").classList.toggle("split", docView === "split");
     $("doc-panes").classList.toggle("reading", docView === "rendered");
@@ -605,7 +606,7 @@
     if (diagramSeg?.firstElementChild && !diagramSeg.querySelector('[tabindex="0"]')) diagramSeg.firstElementChild.tabIndex = 0;
 
     if (docPreviewShowing()) {
-      renderDocPreview();
+      renderDocPreview({ shown });
       // Opening the preview on a document you have already scrolled into
       // should show the part you are looking at, not the top of the file.
       if (docView === "rendered") {

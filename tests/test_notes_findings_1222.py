@@ -62,17 +62,21 @@ process.stdout.write(JSON.stringify([during, opened]));
 @pytest.mark.parametrize(("section", "fine", "expected"), [("capture", True, 1), ("capture", False, 0), ("browse", True, 0)])
 def test_pressing_the_capture_tab_puts_the_keyboard_in_the_box(section, fine, expected):
     got = _node(f"""
-let focused = 0, click = null;
+let focused = 0, click = null, frame = null;
+const afterFrames = (fn) => {{ frame = fn; }};
 const strip = {{ dataset: {{}}, addEventListener: (type, fn) => {{ if (type === "click") click = fn; }} }};
 const document = {{ getElementById: () => strip }};
 const window = {{ matchMedia: () => ({{ matches: {json.dumps(fine)} }}) }}, matchMedia = window.matchMedia;
-const showNotesSection = () => {{}}, activeNotesSection = () => "browse", focusCaptureBox = () => {{ focused += 1; }};
+const showNotesSection = () => {{}}, activeNotesSection = () => "{section}", focusCaptureBox = () => {{ focused += 1; }};
 {_function("navigation-scroll.js", "initNotesSubtabs")}
 initNotesSubtabs();
 click({{ target: {{ closest: () => ({{ dataset: {{ section: "{section}" }} }}) }} }});
-process.stdout.write(JSON.stringify(focused));
+const during = focused;
+frame?.();
+process.stdout.write(JSON.stringify([during, focused]));
 """)
-    assert got == expected
+    #: In the frame after the press, not in it: the focus laid the page out twice (L-general-4818).
+    assert got == [0, expected]
 
 
 def test_a_note_linked_from_another_says_so_once(client):

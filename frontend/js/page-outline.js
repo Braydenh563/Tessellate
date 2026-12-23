@@ -261,4 +261,10 @@
   }, true);
 
   Object.assign(window, { tabPlaceholder });
+
+  //: Asked by `pageArrives` (navigation-tabs.js): a picture in view that is still on its way comes with its page
+  //: while the hold lasts, and with this outline a while longer, never past that. Here and not in a picker's file: that
+  //: one was not loaded when a gallery opened, so nothing waited and each card came before its picture (L-general-4807).
+  pageArrives.pictures = (to, until) => performance.now() < until && [...to.querySelectorAll("img")].some((img) =>
+    !img.complete && img.checkVisibility() && img.getBoundingClientRect().top < innerHeight);
 })();

@@ -111,7 +111,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (held && a.from) pageArrives.fade(to);
   };
   const timers = [setTimeout(outline, hold), setTimeout(() => pageArrives.late(a, timers, whole), Math.max(hold, 0) + PAGE_LATE_MS - PAGE_HOLD_MS)];
-  const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton")) && !(a.held && pageArrives.pictures?.(a));
+  const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton")) && !pageArrives.pictures?.(to, a.held ? a.until : a.until + 3 * PAGE_HOLD_MS);
   //: Looked at a frame on and again after it: a loader that goes from one list to the next is still loading.
   a.look = () => {
     if (a.owed || !pageArrives.live.has(a)) return;

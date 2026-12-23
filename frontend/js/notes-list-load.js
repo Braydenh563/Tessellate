@@ -41,10 +41,10 @@ function clearSkeletons(container) {
   const arrival = pageArrives.over(container);
   if (arrival) return void arrival.look(); //: still unseen: it comes with its page
   //: **A late panel fades in alone, as one piece** (docs/DESIGN.md, "A page arrives as one piece"): no row after row.
-  //: Only on this first swap: the class is gone before any later redraw.
-  if (held.length) {
-    container.classList.add("ui-settle");
-    setTimeout(() => container.classList.remove("ui-settle"), 600);
+  //: Only on this first swap, played on the rows its caller has drawn by the next frame: a class on the panel restyled
+  //: every row in it when it came off (L-general-2783). A widget's refresh swaps in with no fade: its old picture was on screen.
+  if (held.length && !container.classList.contains("dash-body-next")) {
+    afterFrames(() => { for (const row of container.children) row.animate([{ opacity: 0 }, {}], uiTiming("base")); }, 1);
   }
 }
 

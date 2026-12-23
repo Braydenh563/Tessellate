@@ -1772,7 +1772,7 @@ function refreshDashWidgets(grid, only = () => true) {
       mountWidgetBody(widget, next).then(() => {
         if (!next.isConnected || !old.isConnected) return next.remove();
         next.removeAttribute("style");
-        next.classList.remove("dash-body-next", "ui-settle"); //: the picture it replaces was on screen: no fade from nothing
+        next.classList.remove("dash-body-next");
         card.style.position = "";
         old.replaceWith(next);
       })

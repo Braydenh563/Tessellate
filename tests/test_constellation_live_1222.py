@@ -110,6 +110,33 @@ await renderArtWidget(body); out.fresh = art().focused();
     assert out == {"rebuilt": True, "focused": "Work", "same": True, "fresh": None}
 
 
+def test_a_look_changed_from_another_page_draws_the_sky_once_when_the_dashboard_is_back():
+    """L-general-4818: each look tried in Settings over Notes built the hidden dashboard's sky, a font twice."""
+    out = _run(
+        """
+await renderArtWidget(body); run(3000); const holder = one("art-holder"); let away = true;
+const near = holder.closest; holder.closest = (s) => (s === ".tab-page.hidden" ? (away ? holder : null) : near(s));
+const before = art(), had = watchers.length; dashArtRefresh(); dashArtRefresh(); dashArtRefresh();
+out.kept = art() === before; out.waits = watchers.length - had;
+const seen = watchers[had]; seen([{ isIntersecting: false }]); seen([{ isIntersecting: true }]); out.stillKept = art() === before;
+away = false; seen([{ isIntersecting: true }]); out.drawn = art() !== before;
+"""
+    )
+    assert out == {"kept": True, "waits": 1, "stillKept": True, "drawn": True}
+
+
+def test_several_settings_changed_at_once_build_the_sky_once():
+    source = (JS / "dashboard-widgets.js").read_text(encoding="utf-8")
+    told = source[source.index("function refreshArtForTheme() {") : source.index("refreshArtForTheme.faces = {")]
+    script = f"""let frame = [], drawn = 0, graph = 0; const afterFrames = (f) => frame.push(f);
+const window = {{ dashArtRefresh: () => drawn++, gcThemeChanged: () => graph++ }};
+{told}
+refreshArtForTheme(); refreshArtForTheme(); const early = drawn; frame.splice(0).forEach((f) => f());
+refreshArtForTheme(); frame.splice(0).forEach((f) => f()); process.stdout.write(JSON.stringify([early, drawn, graph]));"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout or "null") == [0, 2, 3], done.stderr
+
+
 def test_nothing_is_drawn_while_the_cards_settle_and_the_glimpse_follows():
     out = _run(
         """

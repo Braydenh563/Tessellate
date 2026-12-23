@@ -808,7 +808,9 @@ function timelineCountLine(shown, loaded, tail) {
   let count = shown === loaded ? `${shown}${more}` : `${shown} of ${loaded}${more}`;
   if (known) count = shown === loaded ? `${shown} of ${total}` : `${shown} of ${loaded}`;
   const range = known && shown !== loaded ? ` (${total} in the range)` : "";
-  return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range} · ${tail}`;
+  //: The days drawn so far say nothing of the range's: left off until the whole is in, or each page moved the search along.
+  const said = known && /^\d/.test(tail) ? "" : ` · ${tail}`;
+  return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range}${said}`;
 }
 //: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover.
 timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) =>

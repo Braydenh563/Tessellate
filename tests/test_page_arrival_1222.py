@@ -313,8 +313,11 @@ def test_the_recipe_is_written_once_and_names_the_rule():
 
 def test_a_picture_in_view_comes_with_its_page_and_never_past_the_hold():
     """Measured: a board's stored picture landed in its card 150ms after the boards had arrived."""
-    assert "!(a.held && pageArrives.pictures?.(a))" in frontend_text("js/navigation-tabs.js")
-    asked = frontend_text("js/pick-row.js").split("pageArrives.pictures = ", 1)[1].split(";", 1)[0]
+    # And under its outline: on a slow server the cards came, then each one's picture (L-general-4807).
+    assert "!pageArrives.pictures?.(to, a.held ? a.until : a.until + 3 * PAGE_HOLD_MS)" in frontend_text("js/navigation-tabs.js")
+    # In the file loaded after boot for every page: a picker's file was not in yet, and `?.` waited for nothing.
+    assert 'lazyScript("/js/page-outline.js");' in frontend_text("js/shell-reminders.js")
+    asked = frontend_text("js/page-outline.js").split("pageArrives.pictures = ", 1)[1].split(";", 1)[0]
     assert "performance.now() < until" in asked and "!img.complete" in asked
 
 

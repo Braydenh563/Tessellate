@@ -14187,18 +14187,6 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* --- motion: a late panel fades in alone (2026-12-22) ---------------------
-   The rows that replace a panel's skeletons (`clearSkeletons`) fade in
-   together, in the place the skeletons held: no step from row to row and no
-   rise. The class lives for that one swap only, so a filter keystroke's
-   redraw does not replay it. */
-.ui-settle > * {
-  transition: opacity var(--ui-base) var(--ease-out);
-  @starting-style {
-    opacity: 0;
-  }
-}
-
 /* --- band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) ---
    The phase ends "Touch targets 44px", and most of that band was already built
    by Phase 9's sheets: measured at 390x820 (`scratchpad/ui-sweeps/docnarrow.js`)

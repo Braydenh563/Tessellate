@@ -21,7 +21,7 @@
   display: block;
   border-radius: var(--radius-lg);
 }
-/* The sky has no fade of its own (2026-12-22): it comes with the page, or late with its card (`.ui-settle`), and a
+/* The sky has no fade of its own (2026-12-22): it comes with the page, or late with its card (`clearSkeletons`), and a
    card drawn again in place blanked for one. A theme change's fade is the old sky's, over it (`.art-veil`). */
 /* The old sky over the new one for a theme change, fading out (`refreshArtForTheme`).
    `--ui-slow` (one of the three motion durations), which is 0 with interface animations

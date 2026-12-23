@@ -107,6 +107,19 @@ below). Versioning is `0.x` while the app stabilises.
 - A board or map can be opened to look at only: nothing on it can be moved or deleted, the top bar says so, and one press on Edit lets you change it again. (L-ui-modernisation-3160)
 - Open beside: a note's or a document's menu reads it in a panel beside the page you are on, so two things are in view at once. (L-general-4801)
 - A source opened from an answer is shown beside it, at the words the answer used, and Back leaves you at the answer; it used to land in the notes list. (L-ui-modernisation-3104)
+- The board's sidebar, tools and Format, a document's Find, writing panel and Read view answer their press sooner; the board's list of notes draws as you scroll it.
+- A long chat opens sooner: its last 20 turns are drawn, and Show earlier above them draws the next 20 without moving your place.
+- The companion no longer slows a press: a button lighting up is not taken for its panel moving.
+- On a slow server a board's picture arrives with its card, not after it.
+- The Timeline's search stays put while the rest of the list loads.
+- Duplicating or opening a note answers its press sooner: the notice that comes with it no longer lays the page out first.
+- Library, Contents opens and filters about four times faster: it asks which notes changed instead of reading every note again.
+- A list that arrives late fades in without redrawing itself when the fade ends.
+- Appearance: a look tried from another page no longer redraws the dashboard's picture behind it, and a new font restyles the window once, not twice.
+- Presses that waited on the page's layout answer sooner: the Notes page's Capture tab, folding a sidebar, a document's Outline, and opening the Guide or Settings.
+- The companion looks for a place to stand in less time, and a cloud or a gust carries it without waking every part of its drawing.
+- The lag notice no longer reads a page at rest as busy: it counted the gaps between frames as work.
+
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

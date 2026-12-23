@@ -339,6 +339,8 @@
   const NMB_LAYOUT = /^(inset|top|left|right|bottom|margin|padding|width|height|min-|max-|flex|grid|gap|border-width|font-size|all)/;
   function nameMarkBuddyAnimProps(anim) {
     if (anim.transitionProperty) return [anim.transitionProperty];
+    const known = NMB_ANIM_PROPS.get(anim.animationName);
+    if (known) return known;
     try {
       const keys = new Set();
       for (const frame of anim.effect?.getKeyframes?.() || []) {
@@ -346,10 +348,21 @@
           if (!["offset", "computedOffset", "easing", "composite"].includes(k)) keys.add(k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
         }
       }
+      if (anim.animationName && keys.size) NMB_ANIM_PROPS.set(anim.animationName, [...keys]);
       return [...keys];
     } catch (e) {
       return ["all"];
     }
+  }
+  //: **What starts away from the panel moves it only by its layout** (L-general-4818): every button's press is a `scale`
+  //: transition on the button, and each one had `getAnimations()` settle the whole page a frame after the press (91ms
+  //: opening Settings, 53 on Notes, 46 on Chat at 4x). A named animation is known once it has been looked at.
+  const NMB_ANIM_PROPS = new Map();
+  function nameMarkBuddyMovesNothing(event, el) {
+    const props = event.propertyName ? [event.propertyName] : NMB_ANIM_PROPS.get(event.animationName);
+    if (!el || !props || !(event.target instanceof Node)) return false;
+    const moves = event.target.contains(el) ? NMB_PLACES : NMB_LAYOUT;
+    return !props.some((p) => moves.test(p));
   }
   //: **One look in 120ms** (INBOX 1591): `getAnimations()` settles the page's style, and
   //: `nameMarkBuddyCatchUp` asked on every frame of a move, after the frame's own writes
@@ -699,6 +712,6 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && !nmbTempo.timer) nameMarkBuddyTempo();
   });
-  Object.assign(K, { NMB_GLIDE_PX, NMB_PLACES, NMB_RESTING_ACTS, nameMarkBuddyFollow, nameMarkBuddyKeepUp, nameMarkBuddyTempo, nmbFollow, nmbTempo });
+  Object.assign(K, { NMB_GLIDE_PX, NMB_PLACES, NMB_RESTING_ACTS, nameMarkBuddyFollow, nameMarkBuddyKeepUp, nameMarkBuddyMovesNothing, nameMarkBuddyTempo, nmbFollow, nmbTempo });
   Object.assign(window, { nmbFollow, nmbTempo });
 })();

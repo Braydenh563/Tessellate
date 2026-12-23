@@ -687,21 +687,21 @@
     const handle = docProseResizeHandle();
     const focus = $("tab-documents")?.classList.contains("doc-focus") === true;
     if (right) {
+      docProseApplyWidth(docProseSavedWidth()); // it measures the row: before the panel moves into it (39ms at 4x after)
       if (panel.parentElement !== panes) panes.append(handle, panel);
       handle.classList.remove("hidden");
-      docProseApplyWidth(docProseSavedWidth());
     } else {
       //: In focus mode the panel is a fixed side panel whatever side was chosen,
       //: so it has the grip and the remembered width too (INBOX 1408); the grip
       //: is fixed there, so it only has to sit before the panel. It stays in the
       //: page and is hidden outside focus mode: inserting and removing it under
       //: `.doc-main` on each toggle restyled the whole subtree (L-documents-310).
+      if (focus) docProseApplyWidth(docProseSavedWidth());
       if (handle.previousElementSibling !== bar || panel.previousElementSibling !== handle) {
         bar.after(panel);
         panel.before(handle);
       }
       handle.classList.toggle("hidden", !focus);
-      if (focus) docProseApplyWidth(docProseSavedWidth());
     }
     panes.classList.toggle("doc-prose-right", right);
     panel.classList.toggle("doc-prose-right", right);

@@ -363,12 +363,14 @@ def test_the_constellation_keeps_its_room_and_fades_in_once():
     CSS_GRAPH = (ROOT / "frontend" / "css" / "dash-art-lazy.css").read_text(encoding="utf-8")
     assert "min-block-size: 280px;" in CSS_GRAPH[CSS_GRAPH.index(".art-holder {") :].split("}", 1)[0]
     assert "const ART_HEIGHT = 280;" in (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
-    #: One fade, and it is the card's (`.ui-settle` for a late one, the page's otherwise): the sky's own ran again each
+    #: One fade, and it is the card's (`clearSkeletons` for a late one, the page's otherwise): the sky's own ran again each
     #: time the card was drawn in place, a blank panel on a page already up (2026-12-22).
     assert "@starting-style" not in CSS_GRAPH
     assert ".art-holder > .art-veil.is-leaving {\n  opacity: 0;" in CSS_GRAPH
     refresh = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
-    assert 'next.classList.remove("dash-body-next", "ui-settle");' in refresh[refresh.index("function refreshDashWidgets(") :]
+    assert 'next.classList.remove("dash-body-next");' in refresh[refresh.index("function refreshDashWidgets(") :]
+    rows = (ROOT / "frontend" / "js" / "notes-list-load.js").read_text(encoding="utf-8")
+    assert 'held.length && !container.classList.contains("dash-body-next")' in rows
 
 
 def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():

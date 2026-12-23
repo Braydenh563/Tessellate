@@ -118,11 +118,6 @@
     }
   };
 
-  //: Asked by `pageArrives` (navigation-tabs.js): a picture in view that is still on its way comes with
-  //: its page while the hold lasts, never past it.
-  pageArrives.pictures = ({ to, until }) => performance.now() < until && [...to.querySelectorAll("img")].some((img) =>
-    !img.complete && img.checkVisibility() && img.getBoundingClientRect().top < innerHeight);
-
   //: **A note field's picker** (GRAPH_PLAN KG4): a note-kind property was a text
   //: box with the first 300 titles as suggestions, so a note past the 300th
   //: could only be typed from memory. This puts the notebook's own search beside

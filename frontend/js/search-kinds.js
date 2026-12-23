@@ -37,7 +37,9 @@
         const terms = finderState.terms().map((term) => term.toLowerCase());
         const bubbles = [...(document.getElementById("chat-messages")?.children || [])];
         const turn = terms.length && bubbles.find((bubble) => terms.some((term) => (bubble.textContent || "").toLowerCase().includes(term)));
-        if (turn) flashRevealed(turn);
+        if (!turn) return;
+        openConversation.earlier.show(turn);
+        flashRevealed(turn);
       });
     }
   }

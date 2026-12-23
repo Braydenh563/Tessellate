@@ -831,7 +831,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     if (!saved || !pane) return chatScrollToEnd();
     requestAnimationFrame(() => {
       pane.dataset.stuck = "0";
-      pane.scrollTop = Math.min(saved.top, pane.scrollHeight);
+      //: Kept from the end, which holds with the older messages undrawn (`openConversation.earlier`) or drawn.
+      const end = saved.end ?? Infinity;
+      while (end > pane.scrollHeight && pane.querySelector(":scope > .chat-earlier")) openConversation.earlier.show();
+      pane.scrollTop = saved.end === undefined ? Math.min(saved.top, pane.scrollHeight) : pane.scrollHeight - end;
       syncChatJumpLatest();
     });
   }

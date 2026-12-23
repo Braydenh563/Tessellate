@@ -88,8 +88,9 @@ console.log(JSON.stringify(out));
         "2 of 7 items · 1 week",
         "100+ items · 4 months",
         "1+ items · 1 year",
-        "100 of 1200 items · 4 months",
-        "2 of 100 items (1200 in the range) · 4 months",
+        # The months of a part say nothing of the range's, and growing they moved the search (L-general-4809).
+        "100 of 1200 items",
+        "2 of 100 items (1200 in the range)",
         "3 items · 2 days",
     ]
 

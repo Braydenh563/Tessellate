@@ -612,9 +612,15 @@ function renderDashWidgetsList(filterText = "") {
 //: `renderArtWidget` is a stand-in (lazy-entries.js); this does nothing
 //: until it has drawn, because nothing is on screen to recolour.
 function refreshArtForTheme() {
-  window.dashArtRefresh?.();
   //: The graph's canvas reads the theme's tokens once, so it is told here too.
   window.gcThemeChanged?.();
+  //: Once a frame: a look is several settings, and each of them built the sky (twice for a font or the picture's strength).
+  if (refreshArtForTheme.due) return;
+  refreshArtForTheme.due = true;
+  afterFrames(() => {
+    refreshArtForTheme.due = false;
+    window.dashArtRefresh?.();
+  }, 1);
 }
 //: **The app's face** (L-general-4817). Those that do not come with the page are in a sheet fetched when one is chosen
 //: (css/fonts-lazy.css). One changed, or arrived after a canvas had measured in the face before it: what draws its own

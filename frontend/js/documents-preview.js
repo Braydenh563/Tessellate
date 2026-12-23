@@ -256,14 +256,14 @@
     docPreviewTicked = null;
     return ticked?.id === currentDoc?.id && ticked?.text === text;
   }
-  function renderDocPreview() {
+  function renderDocPreview({ shown = true } = {}) {
     const preview = $("doc-preview");
     if (preview.classList.contains("hidden")) return;
     const text = docText();
     if (docPreviewHasTick(text)) return;
     preview.classList.remove("doc-body-cols-2", "doc-body-cols-3"); // L-documents-1104: a diagram keeps no old columns
     if (docFileType().ext === "mmd") return docPreviewDiagram(preview);
-    const back = renderMarkdown.tasks.keep(preview, currentDoc?.id);
+    const back = renderMarkdown.tasks.keep(preview, currentDoc?.id, shown);
     docPreviewLineShift = docPreviewFill(preview, text, { comments: docPrintComments });
     docRenderMermaidIn(preview);
     docEmbedFill.editButtons(preview);

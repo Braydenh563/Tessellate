@@ -37,7 +37,7 @@ const requestAnimationFrame = (fn) => fn();
 const scrollEditingEntryIntoView = () => order.push('scroll');
 const renderEntries = () => order.push('render');
 const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw
-let shown = {{ offsetParent: true }};
+let shown = {{ closest: () => null }};
 const noteRowFor = () => shown;
 const refreshEntries = async (ids) => order.push(`fetch ${{ids}}`);
 const flashEntry = async (id) => order.push(`bring ${{id}}`);
@@ -80,7 +80,7 @@ def test_a_note_the_list_does_not_show_is_brought_there_first():
     """Filtered out, or on another tab: the form was made where nobody sees it (scripts/soak.js, 2026-12-22)."""
     got = _run("let notePageClose = null; shown = null;", "openNoteEditor(7)")
     assert got["order"] == ["render", "fetch 7", "bring 7", "scroll"]
-    hidden = _run("let notePageClose = null; shown = { offsetParent: null };", "openNoteEditor(7)")
+    hidden = _run("let notePageClose = null; shown = { closest: () => ({}) };", "openNoteEditor(7)")
     assert hidden["order"] == ["render", "fetch 7", "bring 7", "scroll"]
 
 

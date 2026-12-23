@@ -114,7 +114,7 @@ function noteChatPosition(element, atEnd) {
   chatPositionTimer = setTimeout(() => {
     const map = chatPositions();
     if (atEnd) delete map[id];
-    else map[id] = { top: Math.round(element.scrollTop), at: Date.now() };
+    else map[id] = { top: Math.round(element.scrollTop), end: Math.round(element.scrollHeight - element.scrollTop), at: Date.now() };
     const keys = Object.keys(map).sort((a, b) => map[b].at - map[a].at);
     for (const stale of keys.slice(40)) delete map[stale];
     try {

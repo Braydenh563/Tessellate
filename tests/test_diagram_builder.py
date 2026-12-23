@@ -274,7 +274,7 @@ def test_the_document_shows_blocks_for_a_diagram_and_hands_its_edits_to_the_hist
     state = docs[docs.index("const docViewState = {") :]
     state = state[: state.index("\n};")]
     assert '["split", "rendered", "canvas", "blocks"].includes(mode)' in state
-    preview = docs[docs.index("function renderDocPreview() {") :]
+    preview = docs[docs.index("function renderDocPreview(") :]
     preview = preview[: preview.index("\n}\n")]
     pane = docs[docs.index("function docPreviewDiagram(preview) {") :]
     pane = pane[: pane.index("\n}\n")]

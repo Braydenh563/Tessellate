@@ -168,7 +168,8 @@ def test_the_board_sidebar_opens_without_a_layout_in_the_press():
     body = js[js.index("function wbOpenSidebar(") :]
     body = body[: body.index("\n}\n")]
     assert body.index("button.tabIndex =") < body.index('panel.classList.remove("hidden")')
-    focus = body[body.index("wbLoadLibrary().then(") : body.index('want === "notes"')]
+    assert "wbLoadLibrary().then(() => focusSoon(" in body
+    focus = body[body.index("const focusSoon = ") :].split(";\n", 1)[0]
     assert focus.index("afterFrames(") < focus.index(".focus(")
 
 

@@ -179,10 +179,16 @@
   function showToolHint(line) {
     const el = document.getElementById("wb-tool-hint");
     if (!el) return;
-    el.textContent = line;
-    el.classList.remove("hidden");
-    placeToolHint();
     clearTimeout(hintTimer);
+    //: Shown and placed by the frame that draws the tool's own options: placed in the press, every tool laid the board
+    //: out twice (40 to 47ms at 4x). A hint dropped in between stays dropped.
+    const own = (showToolHint.own = {});
+    afterFrames(() => {
+      if (showToolHint.own !== own) return;
+      el.textContent = line;
+      el.classList.remove("hidden");
+      placeToolHint();
+    }, 1);
     hintTimer = setTimeout(dropToolHints, 8000);
   }
   //: Centred on the dock and clear of what already stands over it: the tool's own options (parked by
@@ -205,6 +211,7 @@
   //: Leaving the tool, presenting and an open dialog all drop it (L-ui-modernisation-1369, L-whiteboard-2132).
   function dropToolHints() {
     clearTimeout(hintTimer);
+    showToolHint.own = null;
     document.getElementById("wb-tool-hint")?.classList.add("hidden");
   }
   onSurface("board", () => {

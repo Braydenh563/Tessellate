@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRest, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nmb, nmbFollow } = K;
+  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyMovesNothing, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRest, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nmb, nmbFollow } = K;
   //: The one size observer (`nameMarkBuddyWatch`), and the companion's read hook on it.
   //: **`nmb.afterLayout(fn)`: a read on a page just laid out** (L-ui-modernisation-367): a size observer's
   //: callback runs in the frame's own update, after its layout and before its paint, so a box read there
@@ -168,6 +168,7 @@
       //: transition every second kept the loop up for ever, and each look settled the page's style, 157
       //: forced settles in 30s at 4x CPU): one that places no box announces nothing.
       if (type.startsWith("transition") && event.propertyName && !NMB_PLACES.test(event.propertyName)) return;
+      if (nameMarkBuddyMovesNothing(event, el)) return;
       if (!el || event.target?.closest?.("#nm-buddy")) return;
       //: Not the companion's own (its drawing starts animations all day): only a page's can move its panel.
       if (type === "transitionrun" || type === "animationstart") nmbFollow.animAt = performance.now();

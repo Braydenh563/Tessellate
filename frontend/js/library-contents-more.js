@@ -95,15 +95,10 @@ async function renderContents() {
   const hint = $("contents-hint");
   if (!outline) return;
   showSkeletons(outline, 4);
-  // Refetched on every visit, not gated behind `entriesEverLoaded`, every
-  // sibling Library subtab (Documents, Image Gallery, AI Skills) re-fetches
-  // its own data on each visit too, and this outline is exactly the kind of
-  // view where showing a note that was just deleted, or missing one just
-  // added, would be a wrong answer, not just a stale one. The documents'
-  // headings come in the same breath (`GET /documents/outline`); if that one
-  // fails the notes still show.
+  //: Right on every visit: a note just deleted, or one just added elsewhere, would be a wrong answer. The documents'
+  //: headings come in the same breath (`GET /documents/outline`); if that one fails the notes still show.
   const [, docs, topics] = await Promise.all([
-    loadEntries(),
+    renderContents.notes(),
     apiJson("/documents/outline", { silent: true }).catch(() => []),
     contentsMode === "topic" ? apiJson("/graph/structure?topics=1", { silent: true }).catch(() => null) : null,
   ]);
@@ -400,6 +395,14 @@ renderContents.hint = (hint, groups) => {
       : "The topics could not be found just now.";
     hint.classList.remove("hidden");
   }
+};
+
+//: The notes are in memory and kept up to date (notes-sync.js), so a visit asks what moved since the last answer. It read
+//: the whole notebook again, a page at a time, on every visit and every pause in the filter box (L-general-4806).
+renderContents.notes = async () => {
+  if (entriesComplete && typeof noteChanges === "object" && noteChanges.since && !noteChanges.busy) await followNoteChanges();
+  else await loadEntries();
+  if (!entriesComplete) await loadEntries(); // too much had moved for a patch: a whole read has begun
 };
 
 renderContents.same = (outline, from) => {

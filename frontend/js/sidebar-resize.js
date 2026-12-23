@@ -21,7 +21,11 @@
   // one-word category names.
   const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
   //: Unsized widths grow with the text (L-general-3132); a dragged one stays in pixels.
-  const textScale = () => Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
+  //: Read once a task: read again after a fold's own writes, it laid the folded page out inside the press (36ms at 4x).
+  const textScale = () => {
+    if (!textScale.now) queueMicrotask(() => { textScale.now = 0; });
+    return (textScale.now ||= Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16) || 1);
+  };
   const sidebarDefault = (id) => Math.round((SIDEBAR_DEFAULTS[id] || 260) * textScale());
 
   function sidebarWidth(id) {
@@ -100,8 +104,7 @@
     const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * Math.min(0.34, SIDEBAR_VIEWPORT_SHARE * textScale())));
     const banded = window.matchMedia(SIDEBAR_TABLET_BAND).matches ? Math.min(cap, SIDEBAR_TABLET_MAX) : cap;
     //: The saved width is at 16px text; larger text widens it with the names in it (L-general-3132).
-    const text = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
-    return Math.min(Math.round(saved * Math.max(1, text)), banded);
+    return Math.min(Math.round(saved * textScale()), banded);
   }
 
   //: The skill logs sidebar sits *after* `main` in `.skills-split`
@@ -461,6 +464,7 @@
         collapseBtn.setAttribute("aria-expanded", open);
         return;
       }
+      const width = sidebarWidth(aside.id); // read before the fold: its text size settled the folded page (86ms at 4x)
       const folded = aside.classList.toggle("sidebar-collapsed");
       collapseBtn.setAttribute("aria-expanded", String(!folded));
       if (folded && event.detail > 0) holdPeekOff(aside, event);
@@ -476,7 +480,7 @@
       // routed through applySidebarWidth so the left/right branch lives in one
       // place rather than being re-decided here, which is how a right-side
       // sidebar's collapse used to put its rail column on the wrong edge.
-      applySidebarWidth(aside, sidebarWidth(aside.id), { remember: false });
+      applySidebarWidth(aside, width, { remember: false });
     });
     // First in flow so it can stick with Notes' sticky head (INBOX 1311).
     if (aside.id === "sidebar") aside.prepend(collapseBtn);
