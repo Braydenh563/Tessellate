@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
 | chat | 0 | 41 | 5 | 1 | 15 | 46 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
-| documents | 0 | 10 | 0 | 0 | 2 | 10 |
+| documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 183 | 1 | 5 | 17 | 184 |
-| all | 0 | 355 | 7 | 8 | 66 | 362 |
+| all | 0 | 354 | 7 | 8 | 66 | 361 |
 
 ## Dispatch
 
@@ -85,7 +85,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-3255** `documents` open, M: Long documents: CodeMirror gives up measuring. From bug hunt 2026-12-22. Evidence: scroll a long document quickly: the console says 'Measure loop restarted more than 5 times'. 2026-12-23: not reproduced (live, source and read at 1440, 1024 and 390; mixed markdown, tables, math, mermaid, images, a code file; 4x slow CPU; wheel and random jumps: 0 messages); needs the document it happened in
 - [ ] **L-documents-3257** `documents` open, M: Run, test and debug more languages, and say which work without a package (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-3280** `documents` open, M: Read mode: a `<details>` written as HTML is drawn as its own text; only a callout or toggle folds. From w-readmode-1222. Evidence: read-tasks/read-acts work; the renderer never passes raw HTML
-- [ ] **L-documents-3288** `documents` open, S: Phone, Read mode: the back to top arrow stands over the end of the lines under it, as in Edit. From w-readmode-1222. Evidence: ux audit and blind test 2026-12-22
 - [ ] **L-documents-3289** `documents` open, S: Notes: a nested checklist item on a note's card is drawn level with its parent. From w-readmode-1222. Evidence: `renderNoteText`, seen at 1440 and 390, 2026-12-22
 - [ ] **L-general-4516** `documents` open, L: Run, test and debug every supported kind of code file, not Python alone (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-4200** `documents` open, S: A note and a chat answer have no Print of their own; the documents' print dialog can take both. From w-print-1222, 2026-12-22 (item 8). Evidence: a note's menu and an answer's Word button are their only ways out as pages; no other print path exists (window.print is called in print-pages.js alone). `printDialog(source)` takes any rendered text: a source is `live`, `facts`, `formats`

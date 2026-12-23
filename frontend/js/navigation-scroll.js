@@ -160,7 +160,7 @@ function positionScrollTopForNested(button, tab) {
   // Notes' "Your notes" and "Ask" sub-tabs): and every tab shares the same
   // scroll container shape (`scrollTopTargetEl()`), so the fix has to be
   // general rather than three more special cases in `NESTED_SCROLL_TABS`.
-  const panel = tab === "chat" ? null : scrollTopTargetEl();
+  const panel = tab === "chat" || button.closest(".doc-statusbar") ? null : scrollTopTargetEl();
   const rect = panel?.getBoundingClientRect();
   if (!rect) {
     button.style.right = button.style.bottom = "";
@@ -335,6 +335,10 @@ function initScrollTopButton() {
     const after = tab === "documents" ? target?.clientHeight / 2 : tab === "dashboard" ? 200 : 400;
     const visible = scrollTop > after && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
+    //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288).
+    const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar");
+    if (foot && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
+    else if (button.parentElement?.id === "doc-statusbar") document.body.append(button);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty
     //: Ask sub-tab, three notes on a fresh space) scrolled a hundred-odd
