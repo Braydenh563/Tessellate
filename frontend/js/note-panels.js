@@ -367,7 +367,8 @@
   async function linkToPicked(entry) {
     if (typeof pickLibraryItemDialog !== "function") return;
     const chosen = await pickLibraryItemDialog("Link to which note?", { sources: ["note"], exclude: new Set([entry.id]) });
-    const other = chosen && allEntries.find((e) => e.id === chosen.id);
+    //: The dashboard links before the Notes list was ever read.
+    const other = chosen && (allEntries.find((e) => e.id === chosen.id) || (await apiJson(`/entries/${chosen.id}`)));
     if (!other) return;
     linkSource = entry.id;
     beginOrCompleteLink(other);

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Forgotten notes are one daily card: Rediscover rows now have Keep (rests the note a month), Link and Not again, and the Notes connections column no longer lists them. A note opened this month is not offered.
 - Sidebars widen with larger text: at 200% text the Notes sidebar is 346px at 1440, was 260px with category names cut.
 - Summaries with no model: each line of what a week or month held links the note it came from.
 - Reminders: ticking one that names a task on a note ticks the card on the open page at once (in-app Done, Undo or the notification's Done).

@@ -75,7 +75,6 @@ PAGE_TOPICS: list[dict] = [
             "- It lists notes it links to, and notes linking to it with the sentence that says so.\n"
             "- \"Mentioned, not linked\" shows notes and documents naming it, with a Link button.\n"
             "- Link is greyed out when the name has a square bracket, which a [[link]] cannot hold.\n"
-            "- \"Forgotten, and close to this\" shows notes not opened in a while.\n"
             "- Documents, boards and maps it is used in, and files it shows, are listed too.\n"
             "## Numbers and counts\n- Numbers you keep lists numbers you write again and again. Press one for every reading.\n"
             "- Outlined counts at the top tally each kind.\n"
@@ -304,7 +303,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Learned from you", "section": "memory", "target": "settings-adapt"},
         "body": (
             "You can steer how often the app offers you things unasked.\n"
-            "## More or less\n- More of this and Less of this are in the menu on a Rediscover card or forgotten connection.\n"
+            "## More or less\n- More of this and Less of this are in the menu on a Rediscover card or forgotten connection.\n- A Rediscover note has Keep (rests it a month), Link and Not again.\n"
             "- Also on a pattern, a note's suggested tags and each suggestion row.\n"
             "- Less shows fewer of that kind.\n"
             "## Quiet hours\n- Quiet hours are learned from when you turn suggestions down, or set with Edit (22, 23 or none).\n"

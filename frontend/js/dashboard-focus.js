@@ -90,20 +90,29 @@
       }
       card.appendChild(main);
 
-      //: Icon-only, in its own column: the label "Never again" under a
+      //: Icon-only, in its own column: the worded label under a
       //: three-line title put every row's control at a different height and
       //: the widget read as a stack of uneven blocks (INBOX 216). The words
       //: stay as the name and the tooltip.
-      const dismiss = smallButton("ph:x", "Never again: stop showing this note here", async () => {
+      //: Keep is an open counted (the card leaves it alone for a month); Link opens the note picker.
+      const gone = () => {
+        card.remove();
+        // Emptied: ask again rather than leaving a blank panel, the next three are already ranked.
+        if (!list.querySelector(".faded-card")) renderRandomNoteWidget(body);
+      };
+      const keep = smallButton("ph:check", "Keep: leave it alone for a month", async () => {
+        await apiJson(`/entries/${item.id}?open=true`);
+        clearApiCache();
+        gone();
+      });
+      const link = smallButton("ph:link", "Link it to another note", async () => beginOrCompleteLink(await apiJson(`/entries/${item.id}`)));
+      const dismiss = smallButton("ph:x", "Not again: stop showing this note here", async () => {
         dismiss.disabled = true;
         try {
           const said = { kind: "dismiss_resurface", subject: { entry_id: item.id } };
           const made = await apiJson("/learned/corrections", { method: "POST", body: JSON.stringify(said) });
           pushCorrectionUndo("Hid a note from Rediscover", said, made, () => renderRandomNoteWidget(body));
-          card.remove();
-          // Emptied by dismissals: ask again rather than leaving a blank panel,
-          // the next three are already ranked.
-          if (!list.querySelector(".faded-card")) renderRandomNoteWidget(body);
+          gone();
         } catch (error) {
           dismiss.disabled = false;
         }
@@ -111,7 +120,7 @@
       dismiss.classList.add("faded-dismiss");
       const actions = document.createElement("span");
       actions.className = "faded-actions";
-      actions.append(adaptPace.menu("resurface", title.textContent), dismiss);
+      actions.append(keep, link, adaptPace.menu("resurface", title.textContent), dismiss);
       card.appendChild(actions);
       list.appendChild(card);
     }
