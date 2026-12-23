@@ -1032,28 +1032,28 @@ async function loadReminders() {
   reminderFocusBack(groupsBox, held);
 }
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
-//: Each reminder's group: done, past due, due by the end of today, or later.
+//: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
+//: one "Upcoming" held everything after today). Counted day by day, so a clock change moves nothing.
 loadReminders.group = function groupReminders(reminders) {
   const now = new Date();
-  const endOfToday = new Date(now);
-  endOfToday.setHours(23, 59, 59, 999);
-  const groups = { Overdue: [], Today: [], Upcoming: [], Done: [] };
+  const ends = [1, 2, 8].map((days) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+  const later = ["Today", "Tomorrow", "Next 7 days", "Later"];
+  const groups = { Overdue: [], Today: [], Tomorrow: [], "Next 7 days": [], Later: [], Done: [] };
   for (const reminder of reminders) {
     const due = reminderDueText.over(reminder); // an event once it has ended, not while it is on
     if (reminder.done) groups.Done.push(reminder);
     else if (due < now) groups.Overdue.push(reminder);
-    else if (new Date(reminder.due_at) <= endOfToday) groups.Today.push(reminder);
-    else groups.Upcoming.push(reminder);
+    else groups[later[ends.filter((end) => new Date(reminder.due_at) >= end).length]].push(reminder);
   }
   return groups;
 };
 //: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
 loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
-  for (const label of ["Overdue", "Today", "Upcoming", "Done", "Done recently"]) {
+  for (const label of ["Overdue", "Today", "Tomorrow", "Next 7 days", "Later", "Done", "Done recently"]) {
     const items = groups[label] || [];
     if (!items.length) continue;
     const heading = document.createElement("h3");
-    heading.className = `reminder-group-head group-${label.toLowerCase()}`;
+    heading.className = `reminder-group-head${label === "Overdue" ? " group-overdue" : ""}`;
     const text = document.createElement("span");
     text.textContent = label;
     const count = document.createElement("span");
@@ -1183,7 +1183,7 @@ function reminderItem(reminder, label) {
   text.textContent = reminder.text;
 
   const target = reminderTarget(reminder);
-  const facts = reminderItem.facts(reminder, text, target, () => edit());
+  const facts = reminderItem.facts(reminder, text, target, () => edit(), label);
   text.addEventListener("dblclick", () => edit()); // the words open Edit (L-general-4680)
   const main = document.createElement("div");
   main.className = "reminder-main";
@@ -1200,13 +1200,18 @@ function reminderItem(reminder, label) {
     editingReminderId = reminder.id;
     loadReminders();
   };
+  //: The mouse's short ways: the menu beside them has all three, so a row is two Tab stops and not five.
+  const quick = (label, title, run) => {
+    const button = smallButton(label, title, run);
+    button.tabIndex = -1;
+    button.setAttribute("aria-label", `${button.textContent.trim()} “${reminder.text}”`);
+    actions.append(button);
+  };
   if (!reminder.done) {
-    actions.append(
-      smallButton("+1h", "Snooze one hour", () => snooze(inMinutes(60))),
-      smallButton("ph:arrow-right Tomorrow", `Snooze to tomorrow ${presetDate.says()}`, () => snooze(tomorrow))
-    );
+    quick("+1h", "Snooze one hour", () => snooze(inMinutes(60)));
+    quick("ph:arrow-right Tomorrow", `Snooze to tomorrow ${presetDate.says()}`, () => snooze(tomorrow));
   }
-  actions.appendChild(smallButton("ph:pencil-simple Edit", "Edit this reminder", edit));
+  quick("ph:pencil-simple Edit", "Edit this reminder", edit);
   //: One menu holds every act (INBOX 393). The snoozes and Edit are on the row
   //: for a mouse and in here too: a finger's row has the ⋯ alone.
   //: A deleted reminder goes to the recycle bin (WORLD_CLASS_PLAN 5 item
@@ -1269,7 +1274,7 @@ function reminderItem(reminder, label) {
 //: **One line of facts under the words, in their own column**: when it is due first, since that
 //: is what the list is read for, then the repeat, the early alert, the place and the note. The
 //: date stood at the row's far end, 900px from its words, and gave way to the actions on hover.
-reminderItem.facts = (reminder, text, target, edit) => {
+reminderItem.facts = (reminder, text, target, edit, label) => {
   const facts = document.createElement("div");
   facts.className = "entry-links reminder-facts";
   const due = document.createElement("span");
@@ -1280,6 +1285,11 @@ reminderItem.facts = (reminder, text, target, edit) => {
     setLabel(due, `ph:calendar-check ${reminderDueText.span(reminder.due_at, reminder.end_at)} · ${on}`);
     due.title = "An event";
   } else due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
+  //: Under a heading that names the day, the clock (decision 29): the full date stays in the title.
+  if (reminder.kind !== "event" && ["Today", "Tomorrow"].includes(label)) {
+    due.title = reminderDueText(reminder.due_at);
+    due.textContent = `${parseServerTime(reminder.due_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}${label === "Today" ? ` · ${relativeWhen(reminder.due_at)}` : ""}`;
+  }
   facts.appendChild(due);
   //: A flag before the words says "high" to the eye, and the words go to a screen reader in the
   //: row (uisweep-1011: a state shown only by colour). Low is a quieter text, so it is said.
@@ -1495,14 +1505,6 @@ function updateDueReadout() {
   }
   setLabel(readout, `ph:alarm ${relative}: ${pretty}`);
   readout.classList.toggle("error", minutes < 0);
-}
-
-// Shift the due time by a number of minutes, from whatever is there now.
-function nudgeDue(minutes) {
-  const raw = $("reminder-due").value;
-  const base = raw && !Number.isNaN(new Date(raw).getTime()) ? new Date(raw) : new Date();
-  base.setMinutes(base.getMinutes() + minutes);
-  setDue(toLocalInputValue(base.toISOString()));
 }
 
 // True when the compose form is untouched, nothing typed anywhere. Only then

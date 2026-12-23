@@ -75,10 +75,11 @@
 /* Today's note button sits at the day head's end, like the other days' counts. */
 .timeline-bucket-head > .timeline-today-action {
   margin-inline-start: auto;
-  /* Into the head's own padding, so today's head is as tall as every other
-     day's (INBOX 437 (4): 47px against 35, the one head in the list a row
-     taller because a 32px button sat inside 8px of padding each side). */
-  margin-block: calc(-1 * var(--space-2));
+  /* Into half of the head's own padding: today's head is 3px taller than another day's, not a row (INBOX 437 (4)), and
+     the button and its focus ring stand 4px off the scroll's edge and the rule (L-general-4812: 0.6px at 32px tall). */
+  margin-block: calc(-0.5 * var(--space-1));
+  height: var(--target-min);
+  min-height: 0;
 }
 /* Today, with nothing in it yet (TIMELINE_PLAN.md Phase 4). The section is
    drawn so the journal always has a today to write into; the line says which
@@ -3622,10 +3623,17 @@ aside[data-resizable="1"] {
    first day), since the find zone is the full width and Options is the
    arrange zone's. The zone dissolves: Kinds sits beside the search, and the
    feed, table and calendar switch has the second row with Options, its icon
-   alone there, and the ? (L-general-4722: Calendar was inside Options). */
+   alone there, and Today (L-general-4722: Calendar was inside Options). The ?
+   sits by Kinds: with Today it wrapped to a third row of 56px. */
 @media (max-width: 599.98px) {
-  .dock[data-dock-name="timeline"] .dock-find {
+  .dock[data-dock-name="timeline"] :is(.dock-find, .dock-actions) {
     display: contents;
+  }
+  .dock[data-dock-name="timeline"] #timeline-help {
+    order: -1;
+  }
+  .dock[data-dock-name="timeline"] #timeline-jump-today {
+    margin-left: auto;
   }
   .dock[data-dock-name="timeline"] .dock-find > .dock-search {
     order: -2;
@@ -3759,6 +3767,7 @@ aside[data-resizable="1"] {
      (44px) where there is a finger. */
   min-height: max(var(--target-min), 2.5rem);
   padding: 0 0 var(--space-2);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 /* A dot under the number for a day with a page, as the strip's days have. */
@@ -3773,7 +3782,7 @@ aside[data-resizable="1"] {
   border-radius: var(--radius-pill);
   background: var(--accent);
 }
-.timeline-monthday.is-today {
+.timeline-monthpop-grid .timeline-monthday.is-today.ghost.small {
   color: var(--accent-text);
   font-weight: 600;
 }

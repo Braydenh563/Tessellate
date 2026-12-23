@@ -1036,12 +1036,13 @@ function paintTimeline() {
   }
 }
 
-function paintTimelineFeed(rows, agenda = null) {
+function paintTimelineFeed(rows, picked = null) {
   const feed = $("timeline-feed");
-  const scale = timelineResolvedScale();
+  //: A phone's calendar (`picked`: the day its list begins at) is always read by the day.
+  const scale = picked ? "day" : timelineResolvedScale();
   const density = TIMELINE_DENSITY[scale];
   //: B56: Auto names the bucket it chose, as the other Auto options do.
-  $("timeline-scale").options[0].textContent = `Auto (${scale} now)`;
+  if (!picked) $("timeline-scale").options[0].textContent = `Auto (${scale} now)`;
   feed.dataset.scale = scale;
   feed.dataset.density = density;
   timelineWindow.rows.begin(`${scale}|${timelineFilter}|${$("timeline-search").value}`, feed);
@@ -1075,14 +1076,14 @@ function paintTimelineFeed(rows, agenda = null) {
   //: the feed's newest header being a date three days ago is the reading that
   //: makes the tab feel out of date rather than empty. On every scale (L-timeline-16):
   //: an empty "this week" was not drawn, so the feed began at last week.
-  const todayKey = timelineBucketKey(new Date(), "day");
+  //: The calendar's list begins at the picked day instead, drawn though it is empty, then the days that hold something.
+  const todayKey = picked || timelineBucketKey(new Date(), "day");
   const showsToday = !timelineFilter && !$("timeline-search").value.trim();
   let newer = null;
-  //: The calendar's agenda (`agenda`: its month's ends) is the days in the order they come, and its own month's only.
-  const ahead = showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets;
-  const inside = agenda ? ahead.filter((b) => b.rows.length || (b.key >= agenda.first && b.key <= agenda.last)).sort((a, b) => (a.key < b.key ? -1 : 1)) : ahead;
+  const ahead = picked || showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets;
+  const inside = picked ? ahead.filter((b) => b.rows.length || b.key === picked).reverse() : ahead;
   for (const bucket of inside) {
-    const gap = newer && !agenda && timelineSpans.gapMarker(newer, bucket.key, scale);
+    const gap = newer && !picked && timelineSpans.gapMarker(newer, bucket.key, scale);
     if (gap) fragment.appendChild(gap);
     fragment.appendChild(timelineBucketSection(bucket, scale, density, showsToday && scale === "day" && bucket.key === todayKey));
     newer = bucket.key;
@@ -1164,7 +1165,7 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
   } else if (!bucket.rows.length) {
     const empty = document.createElement("p");
     empty.className = "muted timeline-bucket-empty empty-line";
-    empty.textContent = `Nothing written ${{ day: "today", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
+    empty.textContent = `Nothing written ${{ day: bucket.key === timelineBucketKey(new Date(), "day") ? "today" : "on this day", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
     section.appendChild(empty);
   }
   return section;

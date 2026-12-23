@@ -344,8 +344,8 @@
     }
   }
 
-  //: **The meeting sheet**: when and who in its head, the action items, the
-  //: decisions, and three things to do with the meeting. Reached from the
+  //: **The meeting sheet**: when and who in its head, the decisions, the
+  //: action items and the next date, and three things to do with the meeting. Reached from the
   //: meeting chip on the note's details line, the note's ⋯ menu, and after
   //: New meeting.
   async function openMeetingSheet(entryId) {
@@ -368,6 +368,7 @@
       label: entry?.title || "Meeting",
       sub: `${when} · ${who}`,
       name: "meeting",
+      hasWork: () => kit.meetingWrapHasWork(entryId),
       build: (card, close) => {
         card.classList.add("inbox-card", "meeting-view");
         const body = document.createElement("div");
@@ -394,31 +395,21 @@
         const fill = () => {
           actionsList.replaceChildren();
           for (const item of data.actions) actionsList.appendChild(meetingActionRow(entryId, item, redraw));
-          if (!data.actions.length) {
-            const none = document.createElement("li");
-            none.className = "muted meeting-empty";
-            none.textContent = "None yet. Write them as “- [ ] Send the deck @Sam by Friday” under Action items.";
-            actionsList.appendChild(none);
-          }
           decisionsList.replaceChildren();
           for (const text of data.decisions) {
             const li = document.createElement("li");
             li.textContent = text;
             decisionsList.appendChild(li);
           }
-          if (!data.decisions.length) {
-            const none = document.createElement("li");
-            none.className = "muted meeting-empty";
-            none.textContent = "None yet. Write them under Decisions, or let Summarise find them in your notes.";
-            decisionsList.appendChild(none);
-          }
         };
         fill();
-        body.append(actionsHead, actionsList, decisionsHead, decisionsList, proposal);
-
         const status = document.createElement("p");
         status.className = "status";
         status.setAttribute("role", "status");
+        //: The wrap-up (meetings-wrap.js): each list ends in fields to type the next into, then the next date.
+        const wrap = kit.meetingWrap(entryId, data, status, close);
+        body.append(decisionsHead, decisionsList, wrap.decisions, actionsHead, actionsList, wrap.actions, wrap.remind, proposal, wrap.next);
+
         const bar = document.createElement("div");
         bar.className = "row right space-dialog-actions meeting-view-actions";
         const details = smallButton("ph:users Date and people", "Change when it was and who was there", () => {
@@ -434,7 +425,7 @@
           meetingSummarise(entryId, proposal, status, summarise, redraw)
         );
         summarise.id = "meeting-summarise";
-        bar.append(details, record, summarise);
+        bar.append(details, record, summarise, wrap.save);
         card.append(body, status, bar);
       },
     });

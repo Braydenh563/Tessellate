@@ -176,13 +176,10 @@ function refuseStagedUrls(body) {
 function mediaSrc(url) {
   //: A staged picture has no server url yet; its bytes are a Blob in this
   //: tab. Resolved here rather than at each `<img>` so every surface that
-  //: renders note markdown, the composer preview, the live view, a widget ,
-  //: shows it without knowing staging exists.
-  if (typeof url === "string" && url.startsWith(STAGED_URL_PREFIX)) {
-    return stagedImageByUrl(url)?.objectUrl || url;
-  }
+  //: renders note markdown, the composer preview, the live view, a widget,
+  //: shows it without knowing staging exists. Any other url comes back as it was.
   //: **No credential goes in the URL** (WORLD_CLASS_PLAN §12, S1). This used to append the session token as a query parameter, which put the key to the whole notebook into history, the server's access log and any note an image address was pasted into. The media cookie the server sets at unlock (`MEDIA_COOKIE`, routes_auth.py) rides along on these loads by itself, opens `/media` and `/files` only, and no script can read it; `refreshMediaSession` (shell-reminders.js) re-asks for it when a token is restored.
-  return url;
+  return stagedImageByUrl(url)?.objectUrl || url;
 }
 
 //: The media cookie for a token this tab already holds: called on the boot path before anything renders a picture, because a profile that kept the token in localStorage may have lost its cookies (cleared site data, a browser that drops them on exit). Unlock, setup and a password change set the cookie in their own responses, so they never need this. Never throws: a failure here is a broken picture, not a broken boot, and the first locked request will show the lock screen anyway if the token is stale.
@@ -1017,9 +1014,9 @@ const LAZY_MODULES = {
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
   libraryList: ["/css/library-lazy.css", "/js/picture-name.js", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-add-files.js", "/js/library-selectbars.js"],
-  //: The Capture box's template picker (note-templates.js's header).
+  //: Capture's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
-  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
+  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],

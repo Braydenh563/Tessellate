@@ -196,6 +196,94 @@ def append_to_meeting(
     )
 
 
+class WrapBody(BaseModel):
+    """What the meeting sheet's Save sends: the lines typed since it opened, and the next date."""
+
+    decisions: list[str] = Field(default_factory=list, max_length=60)
+    actions: list[str] = Field(default_factory=list, max_length=60)
+    #: Each new action item that says when is made a reminder too.
+    remind: bool = True
+    #: The next meeting, on the writer's own clock; empty for none.
+    next_when: str = Field(default="", max_length=20, pattern=r"^$|^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?$")
+    tz_offset_minutes: int = Field(default=0, ge=-840, le=840)
+
+
+def _new_lines(content: str, section: str, typed: list[str]) -> list[str]:
+    """The typed lines, one line each, without the ones the section already holds."""
+    said = [" ".join(line.split())[:2_000] for line in typed]
+    return [line for line in dict.fromkeys(said) if line and not shape.already_written(content, section, line)]
+
+
+def _next_day_or_422(when: str, offset: int) -> None:
+    if not when:
+        return
+    try:
+        at = datetime.fromisoformat(when)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="That is not a date. Pick a day for the next meeting.") from exc
+    now = utcnow().astimezone(timezone(timedelta(minutes=offset))).replace(tzinfo=None)
+    if (at.date() < now.date()) if len(when) == 10 else (at < now):
+        raise HTTPException(status_code=422, detail="That date has passed. Pick a later day for the next meeting.")
+
+
+def _remind_new(entry_id: int, items: list[dict], body: WrapBody, session: Session) -> list[int]:
+    """A reminder for each action item just added that says when; the others keep Remind me on their row."""
+    made_ids: list[int] = []
+    for item in items:
+        try:
+            made = remind_action(entry_id, RemindBody(line=item["line"], tz_offset_minutes=body.tz_offset_minutes), session)
+        except HTTPException as exc:
+            #: It says no time, two times or one gone by.
+            if exc.status_code != 422:
+                raise
+            continue
+        made_ids.append(made["id"] if isinstance(made, dict) else made.id)
+    return made_ids
+
+
+def _next_meeting(before: str, content: str, items: list[dict], when: str, session: Session) -> int:
+    """The next one takes this one's title and people, and what is still open is its agenda."""
+    return create_meeting(
+        MeetingCreate(
+            title=(manager_text.extract_title(before) or "")[: shape.MAX_TITLE],
+            when=when,
+            attendees=shape.attendees(content)[: shape.MAX_ATTENDEES],
+            agenda=[item["text"] for item in items if not item["done"]][:50],
+        ),
+        session,
+    ).id
+
+
+@router.post("/entries/{entry_id}/meeting/wrap")
+def wrap_meeting(entry_id: int, body: WrapBody, response: Response, session: Session = Depends(get_session)) -> dict:
+    """Decisions, action items and the next date in one press (TIMELINE_PLAN decision 35). Everything that can be
+    refused is refused before the first write; the ids it made come back, so one Undo takes all of it away."""
+    entry = _meeting_entry(session, entry_id)
+    before = manager_text.readable_content(entry)
+    if not shape.is_meeting(before, manager.entry_tags(entry)):
+        raise HTTPException(status_code=422, detail="That note isn't a meeting, so nothing was added to it.")
+    decisions = _new_lines(before, shape.DECISIONS, body.decisions)
+    actions = _new_lines(before, shape.ACTIONS, body.actions)
+    if not (decisions or actions or body.next_when):
+        raise HTTPException(status_code=422, detail="Nothing new to save. Add a decision, an action item or the next date.")
+    _next_day_or_422(body.next_when, body.tz_offset_minutes)
+    content = shape.append_to_section(before, shape.DECISIONS, [f"- {line}" for line in decisions])
+    content = shape.append_to_section(content, shape.ACTIONS, [f"- [ ] {line}" for line in actions])
+    if content != before:
+        routes_entries.update_entry(entry.id, EntryUpdate(content=content), response, session, None)
+    items = shape.action_items(content)
+    reminders = _remind_new(entry.id, [i for i in items if body.remind and i["text"] in actions], body, session)
+    following = _next_meeting(before, content, items, body.next_when, session) if body.next_when else None
+    return {
+        "before": before,
+        "content": content,
+        "decisions": len(decisions),
+        "actions": len(actions),
+        "reminder_ids": reminders,
+        "next_id": following,
+    }
+
+
 #: What the sheet says under the list, one line each way (28.5 row 2).
 RULES_NOTE = "Found by reading the words (decided, agreed, action, a name and a day); the local AI is off."
 FAILED_NOTE = "The local AI could not reword these just now, so they were found by reading the words."

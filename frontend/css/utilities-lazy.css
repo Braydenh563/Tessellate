@@ -523,11 +523,12 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
    card (a movable, modeless panel) with a tab strip over Timer, Stopwatch and
    Alarm, and the same drawn into a dashboard widget. The popup's height is
    fixed and the tab's pane scrolls, so a button never moves when a list grows
-   (the card is anchored to the window's foot; INBOX 1651). Each clock is a card:
+   (the card is anchored to the window's foot; INBOX 1651). 28rem holds each
+   tab's own form with a line to spare; at 40rem half of it was empty. Each clock is a card:
    the figure large, then buttons of one size in equal columns, the filled one
    last; the cross that removes it sits in the corner, away from Pause. */
 .sheet-card.clock-card {
-  height: min(40rem, 82dvh);
+  height: min(30rem, 82dvh);
   max-height: 82dvh;
   overflow: hidden;
 }

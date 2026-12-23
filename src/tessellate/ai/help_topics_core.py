@@ -180,7 +180,7 @@ HELP_TOPICS: list[dict] = [
         #: that rule deliberately does not guess at.
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
-            "Reminders groups items into Overdue / Today / Upcoming / Done.\n"
+            "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
             "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- A chip's pencil edits it; a dashed chip adds one. More options has each field.\n"
             "- Quick set adds your usual times.\n- An unclear or past time, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
@@ -192,7 +192,7 @@ HELP_TOPICS: list[dict] = [
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
             "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- A reminder you snooze comes back in ten minutes, an hour, or tomorrow.\n- Set a priority, edit inline or repeat one, with an early alert like \"1 day before\".\n"
+            "## Look after them\n- Double-click a row to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- A reminder you snooze comes back in ten minutes, an hour, or tomorrow.\n- Set a priority or repeat one, with an early alert like \"1 day before\".\n"
             "- Repeats include \"every weekday\", \"every Monday and Thursday\", \"the 15th of every month\" and \"the last Friday\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
@@ -818,6 +818,8 @@ HELP_TOPICS: list[dict] = [
             "standup",
             "decisions",
             "summarise meeting",
+            "wrap up a meeting",
+            "next meeting",
         ),
         "body": (
             "New meeting asks for a title, when and who, then opens a note with Agenda, Notes, Decisions and Action items.\n"
@@ -826,12 +828,10 @@ HELP_TOPICS: list[dict] = [
             "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
             "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
             "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
+            "- Record into it transcribes on this machine, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
             "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
-            "- Record into it transcribes on this machine, and Date and people changes when and who.\n"
-            "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n"
-            "- With the AI on it rewords the same list.\n"
-            "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n"
-            "- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
+            "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
+            "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },

@@ -37,6 +37,12 @@
   }
 }
 
+/* Open, All, Done keep to one line; the search beside them gives the room. */
+#reminder-filter {
+  flex: none;
+  width: max-content;
+}
+
 /* Below 1100 the list is the page and the form is the sheet "New reminder"
    opens (`openReminderCompose`, wiring.js). */
 @media (max-width: 1099.98px) {
@@ -75,15 +81,29 @@
 
 /* --- the add form ---------------------------------------------------------- */
 .reminders-head {
-  align-items: baseline;
+  align-items: start;
 }
 .reminders-head > h2 {
   margin: 0;
 }
-.reminders-head .clock-time {
-  font-size: var(--text-md);
+/* The way to the Clock: two lines whose words end on the form's edge, the hover ground hanging outside them. */
+#reminder-clock {
+  display: grid;
+  gap: 0;
+  height: auto;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: end;
 }
-.reminders-head .clock-date {
+#reminder-clock > .clock-time {
+  font-size: var(--text-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#reminder-clock > .clock-date {
   font-size: var(--text-sm);
 }
 
@@ -219,13 +239,15 @@
 
 /* --- the month under the add form -------------------------------------------
    date-field.js draws the grid; a day with an open reminder has its dot, in
-   the warning colour when one is late, and the day pressed is listed under it. */
+   a ring in the warning colour when one is late, and the day pressed is listed under it. */
 #reminder-month:not(.hidden) {
   display: grid;
   gap: var(--space-3);
 }
 .timeline-monthday.is-late::after {
-  background: var(--warn);
+  box-sizing: border-box;
+  border: 1.5px solid var(--warn);
+  background: none;
 }
 .reminder-day {
   display: grid;
@@ -394,6 +416,15 @@ li.priority-low .reminder-text {
   margin-block: calc((1.4 * var(--text-md) - max(var(--button-min-h), var(--target-min))) / 2);
   margin-block-start: calc(var(--space-1) - var(--space-3)); /* on the title's line, but a step clear of the row above */
 }
+/* A repeated row action is never in the accent (DESIGN.md): Edit stood blue on every row of the page. */
+#reminder-groups .entry-actions > button,
+#reminder-groups .entry-actions > button > .ph {
+  color: var(--muted);
+}
+#reminder-groups .entry-actions > button:is(:hover, :focus-visible),
+#reminder-groups .entry-actions > button:is(:hover, :focus-visible) > .ph {
+  color: var(--ink);
+}
 #tab-reminders .entry-actions > button:not(:last-of-type) {
   opacity: 0;
   transition: opacity var(--ui-fast) var(--ease-out);
@@ -415,10 +446,8 @@ li.priority-low .reminder-text {
 #reminder-groups .entry-list > li {
   overflow: visible;
 }
-/* A row being edited is the add form's own fields in the row's place. */
-.reminder-edit {
-  padding: var(--space-3) 0;
-}
+/* A row being edited is the add form's own fields in the row's place. The row pads it: padding of its own
+   left 24px under the heading and 48 before the next one. */
 @media (min-width: 820px) {
   .reminder-edit {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -430,6 +459,15 @@ li.priority-low .reminder-text {
 /* The floating New reminder sat over the form's own fields. */
 #tab-reminders:has(.reminder-edit) > .dock-fab {
   display: none;
+}
+.reminder-event-toggle {
+  min-height: var(--target-min);
+}
+/* The Clock is in the form's head, which a phone and a tablet keep in a sheet: the menu has it there. */
+@media (min-width: 1100px) {
+  #reminders-more-menu #reminders-open-clock {
+    display: none;
+  }
 }
 .reminder-form > .reminder-event-toggle {
   margin: 0;

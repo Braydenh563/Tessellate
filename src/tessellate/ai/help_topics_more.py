@@ -630,6 +630,7 @@ MORE_TOPICS: list[dict] = [
             "## Open it\n- In the command palette ({keys:palette}), use Start a timer, Start a stopwatch or Set an alarm.\n"
             "- Or ask Chat to \"set a timer for 25 minutes\", or press the timer chip in the status bar.\n"
             "- The chip never stops the clock.\n"
+            "- On Reminders, press the time above the form, or Clock in the more menu of a narrow window.\n"
             "- The palette also takes a length, such as timer 10 minutes or 90s timer.\n"
             "## Timer and stopwatch\n- Press 5 to 45 minutes, or type a length (10, 90s, 1h30m, 1:30) and a name, then Start.\n"
             "- Each card has Pause or Resume, +1 min, Reset and a cross. Several run at once and survive a reload.\n"

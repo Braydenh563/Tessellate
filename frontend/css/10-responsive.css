@@ -185,21 +185,15 @@
     }
   }
 }
-/* A count on a tab is a badge on its glyph, not a word beside it, wherever the
-   strip is narrow enough to care (everything below 1100: band 2's icons, band
-   3's small captions, band 4's five columns). In the flow it cost 31px of a
-   448px row; on the corner it costs nothing and is the shape a badge on an icon
-   has everywhere else. `position: relative` on the button rather than on the
-   strip: the badge belongs to the tab it counts. */
+/* Below 1100 the strip is words alone, so a count follows its word in the room the button's end padding gives it:
+   on the corner it covered the last 16px of "Reminders" (TIMELINE_PLAN 13). The phone's glyphs take it on the corner
+   (the rule below). */
 @media (max-width: 1099.98px) {
   #tab-bar button {
     position: relative;
   }
   #tab-bar .tab-badge {
-    position: absolute;
-    top: var(--space-1);
-    right: var(--space-1);
-    margin-left: 0;
+    margin-left: var(--space-1);
   }
 }
 
@@ -209,8 +203,10 @@
    it touched it (L426). */
 @media (max-width: 599.98px) {
   #tab-bar .tab-badge {
-    right: auto;
+    position: absolute;
+    top: var(--space-1);
     left: calc(50% + var(--space-1));
+    margin-left: 0;
   }
 }
 /* The agent's run count on a phone's More (INBOX 430, `syncPhoneMoreRuns`):

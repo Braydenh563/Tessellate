@@ -8216,7 +8216,8 @@ header#top-bar {
 .dock-menu-list .timeline-view-seg > button::after {
   content: attr(data-word);
 }
-/* Calendar says its name in the switch too: it is where a calendar is found (L-general-4683). */
+/* Calendar says its name in the switch too: it is where a calendar is found (L-general-4683). Where the bar has the room
+   all three do (TIMELINE_PLAN 13: two pictures and a word read as two kinds of button). */
 .timeline-view-seg > #timeline-view-calendar {
   width: auto;
   aspect-ratio: auto;
@@ -8225,6 +8226,17 @@ header#top-bar {
 }
 .timeline-view-seg > #timeline-view-calendar::after {
   content: attr(data-word);
+}
+@media (min-width: 1100px) {
+  .timeline-view-seg > button.icon-only {
+    width: auto;
+    aspect-ratio: auto;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+  .timeline-view-seg > button::after {
+    content: attr(data-word);
+  }
 }
 .dock-arrange-label {
   display: block;
@@ -15095,14 +15107,8 @@ input[type="file"]:active::file-selector-button {
    its chips (17px measured to the card's edge), so the row is given that:
    `--space-6` visible, less the 4px of ring room the padding already
    supplies. */
-#reminder-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
 #timeline-recall, /* 0px above the table's sort heads at 390 (gaps.js on CI): a class rule lost the same way */
-#library-boards-filter,
-#reminder-filter {
+#library-boards-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
 

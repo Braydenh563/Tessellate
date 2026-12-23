@@ -65,6 +65,7 @@ def _run(permission: str | None, *, ua: str = CHROME, reminders_open: int = 1, o
     """Run the sync over a Reminders line (the one with the x) and a Settings line."""
     script = f"""
 globalThis.window = globalThis;
+globalThis.appState = {{ subscribe() {{}} }};
 const listeners = {{}}, toasts = [], copied = [], posted = [];
 let asked = 0;
 function el(tag, extra = {{}}) {{
