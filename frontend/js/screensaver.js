@@ -171,6 +171,7 @@
     return kit;
   }
 
+  const SLICE = 12; // milliseconds of drawing in one turn
   //: The place's pictures, one to a frame, so the page never waits long for paint: `[name, width, height, draw, share]`.
   //: Painted again, the same, when the context comes back.
   async function painted(kit) {
@@ -188,7 +189,15 @@
     for (let i = 0; i < jobs.length; i += 1) {
       const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];
       const at = cloth(width, height, fine * share);
-      draw(at.ctx, dice(kit.seed + i * 7919), width, height);
+      //: A wood of a hundred trees was one task of a second on a slow computer: a drawing that yields between them is
+      //: stopped where its share of a turn ends, and goes on in the next (L-general-5704).
+      const trees = draw(at.ctx, dice(kit.seed + i * 7919), width, height);
+      for (let until = performance.now() + SLICE; trees?.next && !trees.next().done;) {
+        if (performance.now() < until) continue;
+        await turn();
+        if (!run.on) return false;
+        until = performance.now() + SLICE;
+      }
       if (run.behind) await turn();
       if (!run.on) return false;
       const stage = front ? kit.front : kit.back;
