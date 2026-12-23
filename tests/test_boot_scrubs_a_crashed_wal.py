@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 
 from sqlalchemy import event
+from tessellate.core import concurrency
 from tessellate.core.database_manager import DatabaseManager
 
 
@@ -50,9 +51,9 @@ def test_a_reader_holding_the_log_is_said_and_does_not_hold_the_start(tmp_path, 
         manager._scrub_after_crash()
     reader.close()
     with manager.engine.connect() as connection:
-        assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() == 5000
+        assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() == concurrency.WRITE_WAIT_MS
     manager.engine.dispose()
-    #: The wait in force at the checkpoint is a tenth of the usual one.
+    #: The wait in force at the checkpoint is half a second, not the usual one.
     at = next(i for i, statement in enumerate(said) if "wal_checkpoint" in statement)
     assert said[at - 1] == "PRAGMA busy_timeout=500", said
     assert "write-ahead log" in caplog.text

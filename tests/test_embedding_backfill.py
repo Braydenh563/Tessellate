@@ -10,7 +10,7 @@ from __future__ import annotations
 from sqlalchemy import select
 
 from tessellate.ai import embeddings
-from tessellate.core import vault
+from tessellate.core import concurrency, vault
 from tessellate.core.database import EmbeddingRecord
 
 
@@ -97,7 +97,7 @@ def test_wal_and_busy_timeout_are_set(app_state):
 
     with deps.get_db().engine.connect() as connection:
         assert connection.exec_driver_sql("PRAGMA journal_mode").scalar() == "wal"
-        assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() == 5000
+        assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() == concurrency.WRITE_WAIT_MS
         assert connection.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
 
 

@@ -305,7 +305,7 @@ class DatabaseManager(IndexesMixin):
             # When two writers do collide, wait rather than failing instantly.
             # The default is 0, which turns a millisecond of contention into a
             # "database is locked" error the user sees as a broken save.
-            dbapi_connection.execute("PRAGMA busy_timeout=5000")
+            dbapi_connection.execute(f"PRAGMA busy_timeout={concurrency.WRITE_WAIT_MS}")
             # NORMAL is the recommended durability level under WAL: still
             # crash-safe, without an fsync on every single commit. A power
             # cut could still take the last half minute of saves, so
@@ -364,7 +364,7 @@ class DatabaseManager(IndexesMixin):
             try:
                 busy = connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)").first()
             finally:
-                connection.exec_driver_sql("PRAGMA busy_timeout=5000")
+                connection.exec_driver_sql(f"PRAGMA busy_timeout={concurrency.WRITE_WAIT_MS}")
         if busy and busy[0]:
             logging.getLogger(__name__).warning("Could not empty the write-ahead log at start: another reader holds it")
 

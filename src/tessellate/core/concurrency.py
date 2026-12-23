@@ -28,6 +28,11 @@ POOL_SIZE = 40
 POOL_OVERFLOW = 20
 #: Seconds a request waits for a connection before it answers 503.
 POOL_TIMEOUT = 5
+#: Milliseconds a write waits for the file's one writer before it is refused ("The notebook is busy"). SQLite does not
+#: queue the waiters, it lets each try again, so with many saves at once one can lose every turn: at 5 s the last of 24
+#: notes saved together was refused on a slow computer (CI, 2026-12-23; 2.8 s on an idle one). No pass holds the writer
+#: this long (`tests/test_write_lock_during_passes.py`), so a longer wait only turns a refusal into a save.
+WRITE_WAIT_MS = 15_000
 #: `Retry-After` on that 503.
 RETRY_AFTER_SECONDS = 2
 #: Model turns (chat answers) that may run at once. Each holds a worker thread for

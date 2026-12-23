@@ -609,7 +609,7 @@ def compact(
             pending += 1
         #: Committed in batches: one transaction over every entity held the
         #: database's write lock for the whole pass, and a note saved at
-        #: start waited it out (the `busy_timeout` is 5s).
+        #: start waited it out (`concurrency.WRITE_WAIT_MS`).
         if pending >= COMPACT_BATCH:
             session.commit()
             pending = 0
