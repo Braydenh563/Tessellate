@@ -41,7 +41,7 @@ _PARTS = {
     "top-bar": ("in the bar at the top", "tabs-overview", ""),
     "status-bar": ("in the bar at the bottom", "statusbar", ""),
 }
-#: A button a script makes is where that script's part of the app is, by the first word of its file name.
+#: A button a script makes is where that script's part of the app is, by the first word of its file name (or the whole name).
 _SCRIPTS = {
     name: place
     for place, names in {
@@ -51,10 +51,12 @@ _SCRIPTS = {
         _PAGES["chat"]: "answer ask chat reply",
         _PAGES["notes"]: "capture categories entry note notes tag tidy",
         _PAGES["library"]: "boards contact contacts library meetings",
-        _PAGES["reminders"]: "reminder tasks",
+        _PAGES["reminders"]: "reminder tasks shell-reminders",
         _PAGES["timeline"]: "timeline",
         _PAGES["settings"]: "settings",
         _PARTS["tab-dashboard"]: "clock dash dashboard",
+        _PARTS["status-bar"]: "status",
+        _PAGES["agent-monitor"]: "activity",
     }.items()
     for name in names.split()
 }
@@ -166,7 +168,7 @@ def _around(page: _Page, words: str, boxes: list[dict[str, str]]) -> tuple[str, 
 def _made(scripts: Path) -> Iterator[tuple[str, Label]]:
     """The buttons the scripts make, which no page has: each needs a tooltip, the only thing said of it there."""
     for script in sorted(scripts.glob("*.js")):
-        place, topic, tab = _SCRIPTS.get(script.stem.split("-")[0], ("", "tabs-overview", ""))
+        place, topic, tab = _SCRIPTS.get(script.stem) or _SCRIPTS.get(script.stem.split("-")[0], ("", "tabs-overview", ""))
         for made in _MADE.finditer(script.read_text(encoding="utf-8")):
             yield _key(made[1]), Label(place, topic, tab, "", _KEYS.sub("", made[1]).rstrip("…"), made[2].rstrip("."))
 

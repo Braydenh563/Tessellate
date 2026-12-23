@@ -30,7 +30,7 @@ def test_a_button_is_placed_and_its_tooltip_says_what_it_does(question):
 
 @pytest.mark.parametrize(("question", "place", "says"), [
     ("where can I find Panel layouts", "on a board or map", "save or switch panel layouts"),
-    ("what does the Sort out button do", "", "keep, drop or reschedule each"),
+    ("what does the Sort out button do", "in reminders", "keep, drop or reschedule each"),
 ])
 def test_a_button_a_script_makes_is_known_by_its_tooltip(question, place, says):
     """These were "outside the app", or the note templates for the one word they share."""
