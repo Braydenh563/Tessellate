@@ -665,6 +665,8 @@ function renderLibraryFilters() {
     });
     box.appendChild(button);
   }
+  //: One chip is no choice: an empty notebook showed "Everything 0" alone over the empty state.
+  box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
   refocus();
 }
 

@@ -583,9 +583,8 @@ body.scroll-top-visible .library-view-section {
   }
 
   /* These two draw theirs as the list's one row. */
-  & > .recordings-list,
-  & > .beside-list:has(> .contacts-list),
-  & > .beside-list > .contacts-list {
+  & > .beside-list:has(> :is(.contacts-list, .recordings-list)),
+  & > .beside-list > :is(.contacts-list, .recordings-list) {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;

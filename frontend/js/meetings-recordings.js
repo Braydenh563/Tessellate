@@ -164,14 +164,14 @@
     title.className = "empty-title";
     title.textContent = "Nothing recorded yet";
     const line = document.createElement("p");
-    line.textContent = "Record a voice note, or import audio you already have.";
+    line.textContent = "Record a voice note, or import audio you already have. A meeting's recording lands here too.";
     li.append(icon, title, line);
     //: Two actions (L2): Open recorder, as the header's button says, labelled by outcome; Import audio keeps a file already on this computer.
     const actions = document.createElement("div");
     actions.className = "row empty-actions";
     const record = document.createElement("button");
     record.type = "button";
-    record.className = "ghost small";
+    record.className = "small"; // the header's own steps aside while there is nothing
     const mic = document.createElement("i");
     mic.className = "ph ph-microphone ph-lead";
     mic.setAttribute("aria-hidden", "true");
@@ -186,10 +186,7 @@
     pick.append(up, " Import audio");
     pick.addEventListener("click", () => $("recordings-import-file")?.click());
     actions.append(record, pick);
-    const more = document.createElement("p");
-    more.className = "muted text-sm";
-    more.textContent = "A meeting's recording and its transcript land here too.";
-    li.append(actions, more);
+    li.append(actions);
     return li;
   }
 

@@ -857,8 +857,8 @@
 }
 
 .ocr-message > button {
-  margin: 0;
-  vertical-align: middle;
+  display: flex; /* under its sentence, not inside its last line */
+  margin-block-start: var(--space-2);
 }
 
 .ocr-region-list {
