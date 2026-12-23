@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 65 | 0 | 0 | 10 | 65 |
 | timeline | 0 | 12 | 0 | 1 | 1 | 12 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 160 | 1 | 5 | 17 | 161 |
-| all | 0 | 349 | 7 | 8 | 66 | 356 |
+| general | 0 | 152 | 1 | 5 | 17 | 153 |
+| all | 0 | 341 | 7 | 8 | 66 | 348 |
 
 ## Dispatch
 
@@ -241,9 +241,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
 - [ ] **L-general-4517** `general` open, L: Wording: every label, message and help text read again for plain words (w-words-1222). From owner 2026-12-22.
-- [ ] **L-general-4518** `general` open, L: Design pass, Notes: layout, controls, menus and empty states to the design rules (w-dsgn-notes-1222). From owner 2026-12-22.
-- [ ] **L-general-4519** `general` open, L: Design pass, Documents editor: layout, controls, menus and empty states to the design rules (w-dsgn-editor-1222). From owner 2026-12-22.
-- [ ] **L-general-4522** `general` open, L: Design pass, Reminders, Timeline and Dashboard dates: layout, controls, menus and empty states to the design rules (w-dsgn-time-1222). From owner 2026-12-22.
 - [ ] **L-general-4523** `general` open, L: Design pass, Phone widths: layout, controls, menus and empty states to the design rules (w-dsgn-phone-1222). From owner 2026-12-22.
 - [ ] **L-general-4525** `general` open, M: Windows checklist for the owner, about 15 minutes, once an installer is built from merged main. From owner decision 2026-12-22.
 - [ ] **L-general-4526** `general` open, M: Rows that need a device, sorted again: 40 a Windows runner can check, 23 an Apple runner, 11 Linux extras, 10 packaging, 7 a screen reader or Android, 41 this machine. From owner 2026-12-22. Evidence: only what no runner can check stays with the owner
@@ -269,16 +266,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3240** `ui-modernisation` open, M: [low] Code run: a page run (HTML, p5) can build a frame inside a shadow root, whose realm still has RTCPeerConnection. From w-dsgn-code-1222, security review. Evidence: run_sandbox_assets/sandbox_page.html prelude(): the MutationObserver that removes frames does not see into a shadow root; not tried in a browser. Runs that hold notebook data are workers, which build no frames
 - [ ] **L-ui-modernisation-3241** `ui-modernisation` open, S: [low] Two wordings for one way on with no model: "Set up a model" on buttons, "Connect a model in Settings" in tooltips. From w-dsgn-code-1222, design audit. Evidence: frontend/js/status-bar.js AI_OFFLINE_HINT, status-ai-pill.js, diagram-suggest.js against status-panels.js and index.html's setup buttons; app-wide, so not the code editor's to change alone
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
-- [ ] **L-general-4880** `general` open, S: Three tests are red on the hub base: the learned master switch test and the screensaver preview tests. From w-askwords-1223. Evidence: tests/test_learned_spec.py::test_the_master_switch_pauses_every_runner and two tests in tests/test_screensaver_1222.py fail at cbb49972 too
 - [ ] **L-general-4881** `general` open, S: A search with a year in it can ask for a card because a note's date holds the year. From w-askwords-1223. Evidence: tests/test_search_words_from_notes_1222.py '2026/27' case failed once in a parallel run, passed three times alone; a tool result's created date makes a typed year look taken from the notes
 - [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
 - [ ] **L-general-5500** `general` open, M: Sync with three computers in a chain (A to B to C): what A moves into a private space B gives up, and B then has nothing left to tell C by, so C keeps it readable. B should pass the closing on (its name and time only). From w-syncfix-1222. Evidence: src/tessellate/entry/sync_segments.py:_purge_copy
 - [ ] **L-general-5501** `general` open, M: Sync: a document commented on here and edited later on the other computer loses the comments made here with nothing said; History keeps its title and words only. Older than the 2026-12-22 sync work. From w-syncfix-1222. Evidence: src/tessellate/entry/sync_extras_apply.py:_keep_mine
 - [ ] **L-general-5502** `general` open, S: Sync: one record not in order in the list of links, spaces, reminders or saved links refuses that whole list, and those after it, at every sync, with the damaged sentence. A line missing from one can mean removed, so it needs a not known state, not a plain skip. From w-syncfix-1222. Evidence: src/tessellate/entry/sync_rows.py:_checked
-- [ ] **L-general-4814** `general` open, M: Dashboard hero: 'Is this right?' stands against the Pattern line with no gap once focused, and reads as a stray button; place, weight and wording judged again. From owner 2026-12-23.
-- [ ] **L-general-4815** `general` open, M: Dashboard hero: the wide empty middle between the greeting and the clock at 1440 and up: decide whether something useful belongs there. From owner 2026-12-23.
-- [ ] **L-general-4816** `general` open, M: Notebook constellation: another design pass, look, reading and use. From owner 2026-12-23.
-- [ ] **L-general-4817** `general` open, M: App font options: more choices, all offline, each shown in its own face. From owner 2026-12-23.
 - [ ] **L-general-4818** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
 
 ## Owner calls
