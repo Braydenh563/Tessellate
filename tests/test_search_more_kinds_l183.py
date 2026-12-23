@@ -86,21 +86,18 @@ def test_an_operator_only_query_reads_no_extras(client, extra_notebook):
 
 
 def test_the_finder_has_a_chip_and_an_opener_for_every_extra_kind():
-    import re
-
     from tessellate.search.extras import EXTRA_KINDS
     from tests._app_js import frontend_text
+    from tests._things import openers, table_kinds
 
-    js = frontend_text("search.js")
-    for kind in EXTRA_KINDS:
-        assert re.search(r'\{ key: "%s", icon: "ph:[\w-]+"' % kind, js), f"no chip for {kind}"
-        assert re.search(r"^  %s: " % kind, js, re.M), f"no opener for {kind}"
+    assert not set(EXTRA_KINDS) - table_kinds(frontend_text("search.js")), "no chip"
+    assert not set(EXTRA_KINDS) - openers(), "no opener"
 
 
 def test_a_snippet_opens_on_the_snippet_itself_not_only_the_library_tab():
     """L-general-184: the finder's snippet row reads the snippet and shows it, falling back to the Library."""
     from tests._app_js import frontend_text
 
-    assert 'hit.source === "snippets" ? finderState.kinds.openSnippet(hit)' in frontend_text("search.js")
+    assert 'item.source === "snippets"' in frontend_text("things-open.js") and "finderState.kinds.openSnippet(" in frontend_text("things-open.js")
     kinds = frontend_text("search-kinds.js")
     assert "/code-snippets" in kinds and "showDetailDialog(" in kinds and 'switchTab("library")' in kinds

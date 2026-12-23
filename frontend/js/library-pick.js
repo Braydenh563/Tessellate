@@ -104,7 +104,7 @@
   //: What each tab holds, fetched once per dialog and per source, not per keystroke. A failed read is not remembered as an
   //: empty source: the next visit to the tab asks again.
   //: `exclude`: a Set of ids to leave out of the shown rows (Move under leaves out the page and its sub-pages).
-  function pickReader(available, { noUploads, exclude }) {
+  function pickReader(available, { exclude }) {
     const cache = {};
     //: Notes are never cached: `allEntries` is kept current by every save.
     //: Drafts, deleted, private notes and boards are left out (a board is
@@ -118,9 +118,9 @@
       if (cache[kind]) return cache[kind];
       const source = available.find((s) => s.kind === kind);
       //: The gallery is paged (tests/test_gallery_paging.py); the rest answer once.
-      //: Files are both tables (`fileRows`); a map's reference names a note's attachment only, so it asks `noUploads`.
+      //: Files are both tables (`fileRows`).
       const read = source.kind === "file"
-        ? pickLibraryItemDialog.fileRows({ silent: true }, !noUploads)
+        ? pickLibraryItemDialog.fileRows({ silent: true })
         : source.read ? source.read() : apiJson(source.path, { silent: true });
       const rows = await read.catch(() => null);
       if (!rows) return [];
@@ -169,7 +169,7 @@
   //: words typed, or everything) and opens at once. A slow fetch that lands after the tab changed paints nothing.
   //: `all` offers every kind the app keeps, under one tab that holds them together. `typed(words)` is a row for the words
   //: as they stand (an address to link, a source to cite), first in every tab; `query` is what the field starts with.
-  function pickLibraryItemDialog(message, { sources = null, noUploads = false, exclude = null, all = false, typed = null, query = "" } = {}) {
+  function pickLibraryItemDialog(message, { sources = null, exclude = null, all = false, typed = null, query = "" } = {}) {
     const named = LIBRARY_PICK_SOURCES.filter((source) =>
       all ? !NOT_THINGS.includes(source.kind) : sources ? sources.includes(source.kind) : !source.optIn
     );
@@ -178,7 +178,7 @@
       let active = (!all && available.length > 1 && pickerRememberedSource(available)) || available[0];
       const shell = pickerDialog({ title: message, placeholder: active.placeholder, searchLabel: message });
       const box = pickerListbox(shell, active.label);
-      const reader = pickReader(available, { noUploads, exclude });
+      const reader = pickReader(available, { exclude });
       const seg = document.createElement("div");
       //: A tab strip, never a pill, in a popup (INBOX 715, DESIGN.md "A popup
       //: that chooses a kind"); each tab carries its count.
