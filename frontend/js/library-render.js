@@ -101,6 +101,7 @@ function renderLibrary(options) {
     $("library-page-next").disabled = libraryCurrentPage >= totalPages;
   }
 
+  if (libraryKind === "activity") items = libraryLog(items);
   //: **A render that was overtaken never draws** (tests/test_library_render_race.py).
   //: A cross-fade runs `updateDOM` a frame later, with the `items` it
   //: filtered now; Ctrl+K "Open the bin" ticked the bin before `/library`
@@ -117,7 +118,7 @@ function renderLibrary(options) {
     const cols = libraryColumnCount(grid);
     renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
-    grid.classList.toggle("library-list", libraryView() === "list");
+    grid.classList.toggle("library-list", libraryView() === "list" || libraryKind === "activity");
     libraryColumnsShown = cols;
     grid.classList.toggle("library-columns", cols > 1);
     const columns = [];
@@ -132,7 +133,7 @@ function renderLibrary(options) {
     //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a
     //: chunk that lands later still deals its cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
-      const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => libraryCard(item));
+      const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => (item.day ? libraryLog.heading(item) : libraryCard(item)));
       if (!columns.length) return card;
       columns[i % columns.length].appendChild(card);
       return document.createDocumentFragment();
@@ -179,20 +180,21 @@ function renderLibrary(options) {
       //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
       dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
     }
-    const fresh = !items.length && !query && !madeAnything;
+    const bin = libraryKind === "archived" && !query;
+    const fresh = !items.length && !query && !madeAnything && !bin;
     const freshText = $("library-empty-text");
-    if (freshText) {
-      freshText.textContent = fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
-      freshText.classList.toggle("hidden", !fresh);
-    }
+    setLabel(empty.querySelector(".empty-icon"), bin ? "ph:trash" : "ph:books");
+    freshText.textContent = bin ? `What you delete stays here for ${nounCount(binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+    freshText.classList.toggle("hidden", !freshText.textContent);
+    empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
     if (!items.length) {
       const kindName = LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
       $("library-empty-title").textContent = query
         ? `Nothing matches “${$("library-search").value.trim()}”`
-        : !madeAnything
-          ? "Nothing here yet"
-          : libraryKind === "archived"
-            ? "The bin is empty."
+        : bin
+          ? "The bin is empty"
+          : !madeAnything
+            ? "Nothing here yet"
             : LIBRARY_EMPTY_SAYS[libraryKind]
               ? LIBRARY_EMPTY_SAYS[libraryKind]
               : kindName && libraryKind !== "all"
@@ -575,29 +577,27 @@ async function linkNoteFromLibrary(item) {
   refreshEntries([item.id, other.id]);
 }
 
+const binDays = () => (prefsCache ? prefsCache.recycle_bin_days : 30);
 // The two strips that only appear when they have something to say.
 function renderLibraryContextBars() {
   // The bin's own controls, where the bin now is. "Empty now" used to live in
   // a panel behind a sidebar button; a Bin filter you can look at but not
   // empty is half a move, and half a move leaves the user with two places.
   const binBar = $("library-binbar");
-  const showingBin = libraryKind === "archived";
+  const count = libraryCounts.archived || 0;
+  //: An empty bin has nothing to empty and says so once, in the empty state (`renderLibrary`).
+  const showingBin = libraryKind === "archived" && count > 0;
   binBar.classList.toggle("hidden", !showingBin);
   if (showingBin) {
-    const count = libraryCounts.archived || 0;
     // "Kept for N days" came down from the deleted #bin-panel, which is the
     // one thing it said that this bar did not. It is the difference between a
     // bin you can trust to clear itself and one you assume you have to empty.
-    const days = prefsCache ? prefsCache.recycle_bin_days : 30;
-    $("library-bin-note").textContent = count
-      ? `${nounCount(count, "item")} in the bin, kept for ${days} days ` +
-        "then cleared automatically. Open one to read it, or use its ⋯ menu."
-      : `The bin is empty. What you delete is kept here for ${nounCount(days, "day")} ` +
-        "(change that in Preferences) before they clear.";
-    $("library-bin-empty").disabled = !count;
+    $("library-bin-note").textContent =
+      `Each is kept for ${nounCount(binDays(), "day")}, then cleared. Open one to read it, or restore it from its ⋯ menu.`;
   }
   // The audit trail's one action, on its own screen (BACKLOG 115 row 11).
   $("library-activitybar").classList.toggle("hidden", libraryKind !== "activity");
+  $("library-view").classList.toggle("hidden", libraryKind === "activity"); // a log is always rows
 
   const bar = $("library-selectbar");
   const chosen = [...librarySelection];

@@ -98,11 +98,20 @@
       el.title = title;
       return el;
     };
+    const menu = kebabMenu(filedMenu(kind, id, again)[0].items, "Tags, category and space");
+    //: With nothing on the line a lone ⋯ said nothing of what it adds, so the button says it.
+    if (!filedWords(row) && !props.length) {
+      const opener = menu.firstElementChild;
+      opener.classList.remove("icon-only", "kebab-opener");
+      opener.classList.add("ghost");
+      setLabel(opener, "ph:tag Add a tag or category");
+      opener.removeAttribute("aria-label");
+    }
     host.replaceChildren(
       ...(row.category ? [go(`ph:folder-simple ${row.category}`, "", `Show everything in ${row.category}`, "cat", row.category)] : []),
       ...row.tags.map((tag) => go(`#${tag}`, "tag", `Show everything tagged ${tag}`, "tag", tag)),
       ...props.map(([name, value]) => go(`${name}: ${value}`, "", `Show everything with this ${name}`, name, value)),
-      kebabMenu(filedMenu(kind, id, again)[0].items, "Tags, category and space")
+      menu
     );
   }
 

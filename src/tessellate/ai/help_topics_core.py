@@ -255,7 +255,7 @@ HELP_TOPICS: list[dict] = [
             "- Each sub-tab's top bar ends with a ? that says what it holds.\n"
             "## Chips and search\n- Filter chips narrow All to one kind. Filter can also match by meaning or include the bin.\n"
             "- The Highlights chip lists every passage you marked in a note, each with its note.\n"
-            "- The Activity chip lists everything you and Atlas did. Export activity saves a spreadsheet: when, who, what, which item.\n"
+            "- The Activity chip lists everything you and Atlas did, by day. Export activity saves a spreadsheet: when, who, what, which item.\n"
             "- Events about private notes are left out of it.\n"
             "- Search reads the Graph's filters (\"connected to Harbor\", \"tagged work\", \"pinned\", \"untouched since June\"). Slips still match.\n"
             "- A chat found by words inside it opens at the message that has them.\n"

@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library, Activity: a log by day with each thing's clock time, one line each; the same act many times is one row that says how often.
+- Library, Bin: how long things stay is said once, and an empty bin has no buttons that do nothing.
+- Library, All: a saved link shows its site, one with no title its address; a picture goes by the name it has in Images.
+- Library, Documents: a card is as tall as its words, with no sheet inside it. In Files, "Read this" shows on the row you point at.
+- The file reader is named by its file, and a text file's words take the whole width; they stood twice, side by side, under "OCR workspace".
+- A contact's page lists the notes, documents and boards that write their full name in plain words; it read only @ mentions. Ask finds them too.
+- The viewer's "Filed under" says what its button adds when nothing is filed.
 - Library, Recordings: press a recording for its page: waveform, marks and transcript, beside the list or under its name on a phone. Each one was a tall row with everything in it. (L-ui-modernisation-2950)
 - Recordings: a transcript's lines start at the left in plain weight; they were centred and bold.
 - Recordings: sorting, searching or renaming while one plays no longer leaves it playing with no way to stop it, and only one plays at a time.

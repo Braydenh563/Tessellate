@@ -5,7 +5,7 @@
 //: The glyph is for any item (the type's, else the kind's); the preview says whether it took the item (L-documents-165).
 libraryCard.glyph = function (icon, item, meta) {
   const code = item.kind === "document" ? loadDocTypeTable.codeKind(item) : null;
-  setLabel(icon, code ? `ph:${code.icon}` : meta ? meta.icon : "•");
+  setLabel(icon, code ? `ph:${code.icon}` : item.icon || (meta ? meta.icon : "•"));
 };
 libraryCard.codePreview = function (preview, item) {
   if (item.kind !== "document" || !loadDocTypeTable.codeKind(item)) return false;
@@ -45,49 +45,6 @@ function libraryTitleAndPreview(title, preview, mayBeClipped = true) {
   const shownTitle = at === bare.length ? title : `${bare.slice(0, at).trim()}…`;
   return { title: shownTitle, preview: rest ? `…${rest}` : "" };
 }
-
-//: **A settings change, said in words.** The log records a preference edit
-//: as the server wrote it, `key=value` with the value in Python's own
-//: spelling (routes_settings.py `update_preferences`): `disabled_tools=[
-//: 'find_contradictions']`, `avatar_style={'variant': 14, ...}`. A reader
-//: of their own notebook's history should see "Tools switched off: find
-//: contradictions". Rows already in the log are read the same way, so
-//: this is done here rather than when the row is written. Anything that
-//: is not one `key=value` is returned as it came.
-function activityDetailText(detail) {
-  const ACTIVITY_SETTING_NAMES = {
-    notifications_muted_except_reminders: "Mute notifications except reminders",
-    disabled_tools: "Tools switched off",
-    avatar_style: "Your look",
-    user_profile: "About me",
-    display_name: "Your name",
-  };
-
-  function activitySettingValue(raw) {
-    const value = raw.trim();
-    if (value === "True") return "on";
-    if (value === "False") return "off";
-    if (value === "None" || value === "" || value === "[]" || value === "{}") return "none";
-    if (value === "…") return "changed";
-    //: A dict is a whole group of choices (a look, a layout): which of them
-    //: moved is not in the record, so it says only that it changed.
-    if (value.startsWith("{")) return "changed";
-    if (value.startsWith("[")) {
-      const items = value.slice(1, -1).split(",").map((s) => s.trim().replace(/^['"]|['"]$/g, ""));
-      return items.filter(Boolean).map((s) => s.replace(/_/g, " ")).join(", ") || "none";
-    }
-    return value.replace(/^['"]|['"]$/g, "");
-  }
-
-  const text = String(detail || "").trim();
-  const match = /^([a-z][a-z0-9_]*)=([\s\S]*)$/.exec(text);
-  if (!match) return text;
-  const [, key, raw] = match;
-  const words = key.replace(/_/g, " ");
-  const name = ACTIVITY_SETTING_NAMES[key] || words.charAt(0).toUpperCase() + words.slice(1);
-  return `${name}: ${activitySettingValue(raw)}`;
-}
-
 //: **A kind whose label does not make a sentence** (libtl-0926, measured
 //: on every chip at zero): the Archived chip said "No archived yet.". One
 //: short sentence, as the recipe asks (DESIGN.md, empty state); how a thing
@@ -147,12 +104,11 @@ function libraryCard(item) {
   }
   const title = document.createElement("strong");
   title.className = "library-card-title";
-  // A note's title is its first line, so it carries the note's own markup too.
-  // Everything else has a real title and renders as plain text through the
-  // same call, which is harmless.
-  // Strip block markdown (like headings) from the title before inline rendering,
-  // so a note starting with `# Title` doesn't show the raw `# `.
-  let cleanTitle = item.title.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+  // A note's title is its first line, markup and all, so block markdown comes off before inline
+  // rendering: `# Title` showed the raw `# `. Everything else has a real title, which it leaves alone.
+  //: A picture goes by one name here and on Images: "harbour-dawn.jpg" there read "harbour dawn".
+  const said = (item.kind === "image" && pictureName({ original_name: item.title })) || item.title;
+  let cleanTitle = said.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
   const { title: shownTitle, preview: shownPreview } = libraryTitleAndPreview(
     cleanTitle,
     item.preview,
@@ -195,7 +151,7 @@ function libraryCard(item) {
   //: what reaches here is only what the preview says beyond the title. A
   //: card whose words are all in its title gets two more lines of title
   //: (`.library-card-whole`), so a one-sentence note is read to its end.
-  card.classList.toggle("library-card-whole", !shownPreview && cleanTitle !== item.title);
+  card.classList.toggle("library-card-whole", !shownPreview && cleanTitle !== said);
   //: In Rows a title with no preview takes the preview's column too.
   card.classList.toggle("library-card-bare", !shownPreview);
   if (shownPreview) {
@@ -244,7 +200,7 @@ function libraryCard(item) {
   when.className = "library-card-when";
   //: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
   const shownAt = item.last_at || item.updated_at;
-  when.textContent = relativeTime(shownAt);
+  when.textContent = item.clock || relativeTime(shownAt);
   when.title = whenText(shownAt);
   foot.append(detail, when);
   card.appendChild(foot);

@@ -10,12 +10,8 @@
     <div class="card modal-card ocr-card">
       <div class="ocr-head">
         <div class="row space-between ocr-head-top dialog-head">
-          <div class="ocr-headline">
-            <h2 class="dialog-head-title"><i class="ph ph-scan pop-glyph" aria-hidden="true"></i>OCR workspace</h2>
-            <!-- Which file is on the stage: a reading is not worth reading
-                 before you know what it is a reading of. -->
-            <span id="ocr-file" class="ocr-file" hidden></span>
-          </div>
+          <!-- Named by the file on it: it opens anything, and "OCR workspace" over a note or a table was somebody else's word. -->
+          <h2 class="dialog-head-title ocr-headline"><i class="ph ph-scan pop-glyph" aria-hidden="true"></i><span id="ocr-file" class="ocr-file">Read text</span></h2>
           <span class="row ocr-pager" id="ocr-pager" hidden>
             <button type="button" id="ocr-prev-page" class="ghost small icon-only"
               title="Previous page (Left arrow)" aria-label="Previous page" aria-keyshortcuts="ArrowLeft"><i class="ph ph-caret-left" aria-hidden="true"></i></button>

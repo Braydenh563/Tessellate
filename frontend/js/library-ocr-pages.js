@@ -197,8 +197,7 @@
   //: reading only "Text on the page" made you close it to find out.
   function ocrShowFile(image) {
     const fileLabel = $("ocr-file");
-    fileLabel.textContent = pictureName(image);
-    fileLabel.hidden = !fileLabel.textContent;
+    fileLabel.textContent = pictureName(image) || "Read text";
     fileLabel.title = fileLabel.textContent;
     const text = ocrIsTextFile(image);
     //: A text file has nothing to transcribe and no picture to look at.
@@ -207,8 +206,10 @@
     $("ocr-zoom").classList.toggle("hidden", text);
     $("ocr-regions").classList.toggle("hidden", text);
     $("ocr-image").classList.toggle("hidden", text);
-    $("ocr-stage").classList.toggle("ocr-stage-text", text);
-    if (!text) $("ocr-stage").querySelector(".ocr-text-view")?.remove();
+    //: Its words are the file, so they stand once and take the whole width; anything but prose keeps its columns.
+    const panes = $("ocr-page-pane").parentElement;
+    panes.classList.toggle("is-words", text);
+    panes.classList.toggle("is-code", text && !/\.(?:txt|md|markdown|rtf|docx?|odt|html?)$/i.test(image.original_name || image.filename || ""));
   }
 
   //: **What this page says while its text is on the way.** A read started
@@ -276,14 +277,6 @@
       pages: 1,
       page: 0,
     });
-    const stage = $("ocr-stage");
-    let pre = stage.querySelector(".ocr-text-view");
-    if (!pre) {
-      pre = document.createElement("pre");
-      pre.className = "ocr-text-view";
-      stage.appendChild(pre);
-    }
-    pre.textContent = file.text || "";
     ocrSyncPager(image);
   }
 
@@ -463,7 +456,10 @@
   //: button in the same notice.
   function ocrNoRendererLink() {
     const message = $("ocr-message");
-    if (!message.textContent.includes("Settings, Packages") || message.querySelector("button")) return;
+    const undrawn = message.textContent.includes("Settings, Packages");
+    //: With no page to draw, its pane was an empty grey half: the notice and the text have the room.
+    $("ocr-page-pane").parentElement.classList.toggle("is-words", undrawn);
+    if (!undrawn || message.querySelector("button")) return;
     message.append(" ", smallButton("ph:package Open Settings, Packages", "Install the PDF pages package", () => openSettingsModal("extras")));
   }
 

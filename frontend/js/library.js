@@ -1224,6 +1224,7 @@ filterLibraryImagesGallery.steps = {
     };
     const words = wordCount(mediaReading(image));
     setLabel(read, words ? "ph:text-aa Text" : "ph:scan Read this");
+    read.classList.toggle("is-offer", !words); // nothing read yet: it waits for the pointer (library-lazy.css)
     read.title = words ? `Show the ${nounCount(words, "word")} read from this file` : "Open the reader and transcribe it";
     read.addEventListener("click", (event) => {
       event.stopPropagation();

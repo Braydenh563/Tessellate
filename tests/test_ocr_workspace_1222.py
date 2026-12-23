@@ -189,3 +189,16 @@ def test_a_stopped_read_leaves_a_read_page_as_it_was() -> None:
 def test_back_off_a_link_closes_what_the_link_opened() -> None:
     """Source text: a note's link to a picture is an address of its own over the same tab entry; Back changed it and left the reader up."""
     assert "if (to >= 0 && !delta && routerCloseTopOverlay()) return true;" in _js("router-overlays.js")
+
+
+def test_the_reader_is_named_by_its_file_and_words_stand_once() -> None:
+    """Every file opened under "OCR workspace", a note and a table too, and a text file's words stood twice, side by
+    side. The file's name is the title; a file that is words already takes the one pane."""
+    head = SURFACE[SURFACE.index('class="dialog-head') : SURFACE.index('id="ocr-dock"')]
+    assert re.search(r"<h2[^>]*ocr-headline[^>]*>.*id=\"ocr-file\"", head) and ">OCR workspace" not in head
+    pages = _js("library-ocr-pages.js")
+    assert 'pictureName(image) || "Read text"' in pages
+    assert "ocr-text-view" not in pages + CSS, "the second copy of the words is back"
+    assert 'panes.classList.toggle("is-words", text)' in pages
+    assert re.search(r"\.ocr-panes\.is-words \{\s*grid-template-columns: minmax\(0, 1fr\);", CSS)
+    assert re.search(r"\.is-words > \.ocr-page \{\s*display: none;", CSS)

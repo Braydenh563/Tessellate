@@ -131,8 +131,9 @@ def board_objects(session: Session) -> list[str]:
     return list(session.scalars(query))
 
 
-def boards_writing_at(session: Session) -> list[tuple[Entry, object]]:
-    """(board, its words as JSON) for each object, sketch and card comment holding an `@`, on live, open boards."""
+def boards_writing(session: Session, words_like: list[str]) -> list[tuple[Entry, object]]:
+    """(board, its words as JSON) for each object, sketch and card comment holding any of these words, on live, open boards."""
+    likes = [f"%{like_part(json.dumps(words)[1:-1])}%" for words in words_like]
     rows = []
     for board_id, words in (
         (WhiteboardObject.board_id, WhiteboardObject.data),
@@ -142,7 +143,7 @@ def boards_writing_at(session: Session) -> list[tuple[Entry, object]]:
         query = (
             select(Entry, words)
             .join(Entry, Entry.id == board_id)
-            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), cast(words, String).like("%@%"))
+            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), or_(*(cast(words, String).ilike(like, escape=LIKE_ESCAPE) for like in likes)))
             .order_by(Entry.id.desc())
         )
         rows += [(board, json.loads(held) if isinstance(held, str) else held) for board, held in session.execute(query)]

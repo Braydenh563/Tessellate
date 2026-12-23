@@ -506,3 +506,11 @@ def test_counts_are_totals_and_a_search_reaches_past_the_page(client, session):
 
     wild = client.get("/library", params={"q": "100%"}).json()
     assert _of_kind(wild, "note") == []  # % is literal, not a wildcard
+
+
+def test_a_link_says_its_site_and_an_untitled_one_its_address() -> None:
+    from tessellate.api.library_found import _address
+
+    assert _address("https://www.shop.example.com/tea/?p=2") == ("shop.example.com", "shop.example.com/tea/?p=2")
+    assert _address("https://example.com/") == ("example.com", "example.com")
+    assert _address("mailto:a@example.com") == ("mailto:a@example.com", "mailto:a@example.com")

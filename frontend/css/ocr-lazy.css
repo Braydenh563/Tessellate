@@ -44,24 +44,16 @@
   min-width: 0;
 }
 
-.ocr-headline {
+.dialog-head .ocr-headline {
   display: flex;
   flex: 1 1 auto;
-  align-items: baseline;
-  gap: var(--space-3);
+  align-items: center;
   min-width: 0;
-}
-
-.ocr-headline .dialog-head-title {
-  flex: none;
-  margin: 0;
 }
 
 .ocr-file {
   min-width: 0;
   overflow: hidden;
-  color: var(--muted);
-  font-size: var(--text-md);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -311,6 +303,30 @@
   grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr);
 }
 
+/* A file that is words already has no picture to stand beside: one side, the width of a page of text. */
+.ocr-panes.is-words {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1100px) {
+  .ocr-panes.is-words.is-files {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+}
+
+.is-words > .ocr-page {
+  display: none;
+}
+
+.is-words .ocr-region-text {
+  max-width: 72ch;
+}
+
+.is-words.is-code .ocr-region-text {
+  max-width: none;
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
 .ocr-rail-column {
   display: none;
   flex-direction: column;
@@ -325,7 +341,7 @@
 /* Under 1100 the two sides need the whole width, so the files lie over the
    picture while one is being chosen, and go again. */
 @media (max-width: 1099.98px) {
-  .ocr-panes.is-files {
+  .ocr-panes.is-files:not(.is-words) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
@@ -515,25 +531,6 @@
   max-width: none;
 }
 
-.ocr-stage.ocr-stage-text {
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-md);
-  background: var(--card);
-}
-
-.ocr-text-view {
-  max-width: 60rem;
-  margin: 0;
-  padding: var(--space-4) var(--space-5);
-  color: var(--ink);
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
 .ocr-scroll {
   display: flex;
   flex-direction: column;
@@ -589,10 +586,6 @@
 .ocr-page.is-marking .ocr-select {
   z-index: var(--layer-raised);
   touch-action: none;
-}
-
-.ocr-stage-text .ocr-select {
-  display: none;
 }
 
 /* What is drawn on the picture is read against the picture, not the theme: a
@@ -1180,21 +1173,6 @@
     height: 100dvh;
   }
 
-  /* The surface's name is the least of the three things the head has room
-     for: which file, which page, and the way back. */
-  .sheet-card-page .ocr-headline .dialog-head-title {
-    position: absolute;
-    width: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .sheet-card-page .ocr-file {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
   .sheet-card-page .ocr-page-label {
     min-width: 0;
   }
@@ -1229,8 +1207,8 @@
   }
 
   /* The picture over the text, both in view and both scrolling. */
-  .sheet-card-page .ocr-panes,
-  .sheet-card-page .ocr-panes.is-files {
+  .sheet-card-page .ocr-panes:not(.is-words),
+  .sheet-card-page .ocr-panes.is-files:not(.is-words) {
     grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
