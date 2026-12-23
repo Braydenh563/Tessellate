@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 186 | 1 | 7 | 17 | 187 |
-| all | 0 | 366 | 7 | 10 | 66 | 373 |
+| general | 0 | 185 | 1 | 7 | 17 | 186 |
+| all | 0 | 365 | 7 | 10 | 66 | 372 |
 
 ## Dispatch
 
@@ -178,7 +178,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3191** `general` open, L: Sync carries no recordings, chats, contacts or goals; the last-synced line only counts them. Reminders and saved links travel since 2026-12-22 (`entry/sync_rows.py`; a new kind is one `Kind` in `sync_kinds.py`). From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:13, 4 kinds
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
-- [ ] **L-general-3400** `general` open, S: An open page keeps a note's task unticked after a reminder ticks it (in-app Done, chat or notification). From w-tasksthree 2026-12-22. Evidence: Chromium 1440x900: /reminders/{id}/complete or notification-act, then the Notes tab: the card's box stays unticked until reload; reminders-changed from sw.js only reloads reminders
 - [ ] **L-general-3080** `general` open, S: Asking for short answers a third time says both "Just this chat, or always?" and "I'll make answers shorter from now on", and "make your answers shorter" is searched for in the notes. From worker w-chatmodel-1222, area chat-ai, impact 2. Evidence: Found driving the app with no model on 2026-12-22. ai/adapt_answers.py:43 (the third ask in a row makes the style the default and says so) runs in the same turn as the held rule's question; and 'make your answers shorter' as a first message is answered from the notes, though 'shorter answers please' is a rule
 - [ ] **L-general-3260** `general` open, S: "Is the export fix done" over "Shipped the export fix" gives the line without a yes. From audit 1222 composer asks. Evidence: asked over that note, the answer is 'You shipped the export fix' with no yes
 - [ ] **L-general-3261** `general` open, M: "What did I decide about the database" says nothing found when the decision names Postgres. From audit 1222 composer asks. Evidence: composer_decisions.py matches words only; the note 'Decision: Postgres over Mongo' never says database

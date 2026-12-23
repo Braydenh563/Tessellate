@@ -772,8 +772,9 @@ def act_from_notification(
     session.commit()
     adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     if reminder.done:
-        _tick_its_task(session, reminder)  # as Done in the app does; the answer below carries none of the note
-    return {"ok": True, "action": body.action}
+        _tick_its_task(session, reminder)  # as Done in the app does
+    #: The note's id and none of its words: an open page draws that card again.
+    return {"ok": True, "action": body.action, "entry_id": reminder.entry_id}
 
 
 @router.delete("/{reminder_id}")

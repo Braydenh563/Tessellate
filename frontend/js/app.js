@@ -381,6 +381,8 @@ async function apiJson(path, options = {}) {
     if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("carry");
     if (typeof atlasOn === "function") atlasOn("saved");
   }
+  //: A reminder ticks or unticks the task it names: that note's card is drawn again.
+  if (data?.entry_id && path.startsWith("/reminders") && options.method && options.method !== "GET") refreshEntries([data.entry_id]);
   return data;
 }
 
