@@ -16,9 +16,9 @@ openEntryHistory.says = (then, now) => {
 //: The focus goes back to the note's button when the dialog shuts (Escape and Back press Close too).
 openEntryHistory.giveBack = (id) => {
   const opener = document.activeElement;
-  $("history-close").addEventListener("click", () => {
+  $("history-overlay").giveBack = () => {
     (opener?.isConnected && opener !== document.body ? opener : noteRowFor(id))?.focus({ preventScroll: true });
-  }, { once: true });
+  };
 };
 
 async function openEntryHistory(entry) {

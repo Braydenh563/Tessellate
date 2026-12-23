@@ -150,6 +150,10 @@ def test_most_used_names_a_note_by_its_title_line_alone():
     assert "4921" not in json.dumps(rows)
 
 
+#: The two helpers the sheet calls, set on `openEntryHistory` above it.
+HISTORY_HELPERS = "\n".join(re.findall(r"^openEntryHistory\.\w+ = .*?^};$", with_pieces("note-history.js"), re.S | re.M))
+
+
 def _history_texts(current: str, events: list[str]) -> list[str]:
     """Every line of text the History sheet draws for a note with these versions, newest first."""
     items = [{"id": 9 - i, "action": "updated", "content": c, "created_at": "2026-12-01T10:00:00"} for i, c in enumerate(events)]
@@ -162,6 +166,7 @@ const apiJson = async () => ({{ items: {json.dumps(items)}, revisions: [] }});
 const HISTORY_ACTION_WORDS = {{}}, relativeTime = () => "just now", whenText = () => "", historyActorLabel = () => "";
 const notePreviewText = (t) => t, smallButton = el, chipWords = () => {{}}, loadingLine = el, fullEntry = null;
 {_fn("note-history.js", "openEntryHistory")}
+{HISTORY_HELPERS}
 openEntryHistory({{ id: 1, content: {json.dumps(current)}, tags: [] }}).then(() => process.stdout.write(JSON.stringify(all.map((e) => e.textContent))));
 """)
 

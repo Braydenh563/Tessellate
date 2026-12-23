@@ -76,9 +76,10 @@ onSurface("notes", () => {
   $("save-search").addEventListener("click", saveCurrentSearch);
 });
 
-$("history-close").addEventListener("click", () =>
-  $("history-overlay").classList.add("hidden")
-);
+$("history-close").addEventListener("click", () => {
+  $("history-overlay").classList.add("hidden");
+  $("history-overlay").giveBack?.(); // the focus, to what opened it (note-history.js)
+});
 
 
 
