@@ -1311,6 +1311,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   //: A stray press on the scrim does not throw away work the sheet holds (`hasWork`); Escape and the X still close it.
   wireBackdropClose(overlay, () => hasWork?.() || close());
   document.addEventListener("keydown", onKey, true);
+  window.uiSettlingUntil = performance.now() + 400; // arriving: the companion's looks wait it out, as they do a tab's and Settings'
   document.body.appendChild(overlay);
   //: A '?' a sheet builds is wired here, once, for every sheet: the
   //: boot-time pass over the page ran before it existed, and the Suggestions

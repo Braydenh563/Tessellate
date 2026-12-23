@@ -174,7 +174,7 @@
   //: Whether one point of the figure would be over something to read: 1 or 0.
   function nameMarkBuddyCoverPoint(px, py) {
     nmb.budget.left -= 1;
-    const el = nmb.under(px, py);
+    const el = nmb.underCell(px, py);
     if (!el || el === document.body || el === document.documentElement) return 0;
     //: A picture counts; a canvas or a drawing the size of a pane (the
     //: graph, a board) is a ground, not a picture, or every perch over it
@@ -480,7 +480,7 @@
         const px = p.left + (p.right - p.left) * fx;
         const py = p.top + (p.bottom - p.top) * fy;
         if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
-        const el = nmb.under(px, py);
+        const el = nmb.underCell(px, py);
         if (!el || el === document.body || el === document.documentElement || el.closest("#top-bar, #status-bar")) continue;
         const root = el.closest(NMB_CARDS) || el.parentElement || el;
         if (!root.id?.startsWith("tab-")) roots.add(root);

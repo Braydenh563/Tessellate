@@ -275,6 +275,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   if (typeof SETTINGS_CONTROLS_READY === "undefined") {
     await ensureModule("settingsControls");
   }
+  window.uiSettlingUntil = performance.now() + 400; // again: a first open's files outlast the first mark, and the companion's reaction read the window half built (60 to 90ms at 4x)
   const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
   $("settings-modal").classList.remove("hidden");
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
@@ -1278,7 +1279,9 @@ function labelOpticsProbe() {
   const ascent = base - line.top;
   const descent = line.bottom - base;
   const dy = ((ascent - descent) / 2 - capHeight / 2) / 100;
-  document.documentElement.style.setProperty("--ph-cap-dy", String(Math.round(dy * 1000) / 1000));
+  //: Into a rule on the icons that read it, not onto the root, which restyled the whole window a second time after a font change (3,062 elements, 204ms at 4x).
+  if (!labelOptics.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (labelOptics.sheet = new CSSStyleSheet())];
+  labelOptics.sheet.replaceSync(`.ph-lead, .ph-trail, .dash-hint-item::before { --ph-cap-dy: ${Math.round(dy * 1000) / 1000} }`);
 }
 
 afterFrames(() => setTimeout(function labelOpticsFirst() {

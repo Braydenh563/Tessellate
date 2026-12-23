@@ -838,8 +838,9 @@ function openHelpChat() {
   renderAtlasStarters();
   renderHelpChatMenu();
   //: `openSheet` focuses the first focusable in the card, which here is the
-  //: head's '?' toggle. The field is what a person opening a chat wants.
-  $("help-chat-input")?.focus();
+  //: head's '?' toggle. The field is what a person opening a chat wants. A frame on, as the Settings window's close
+  //: button is: in the press it laid the whole window out (127 to 148ms at 4x, L-general-4818).
+  afterFrames(() => document.querySelector('[data-sheet="guide"]') && $("help-chat-input")?.focus(), 1);
   return close;
 }
 

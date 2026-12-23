@@ -46,7 +46,7 @@
     //: a Notes page of 200 notes took a median 302ms (max 397) at 4x CPU to place, 435 hit tests, and settled on the
     //: window's bar every time; at 100/180/50/80 the same pages settle on the same perch in a median 148ms (max 186),
     //: Library 119 to 75ms, the Graph 52 to 36ms.
-    budget: { ms: 100, hits: 180, fitMs: 50, fitHits: 80, until: 0, left: 0, coverStop: 3, wordsEl: 1500, noWords: /^(img|picture|canvas|video|audio|iframe|style|script|template|noscript)$/ },
+    budget: { ms: 70, hits: 180, fitMs: 35, fitHits: 80, cell: 12, until: 0, left: 0, coverStop: 3, wordsEl: 1500, noWords: /^(img|picture|canvas|video|audio|iframe|style|script|template|noscript)$/ },
     wordsCache: null,
     //: **The topmost thing under a point that is not the companion** (INBOX 1575). `elementsFromPoint`
     //: builds the whole stack at the point and was most of a placement: 1,010 to 1,412 calls a Library
@@ -56,6 +56,17 @@
       const top = document.elementFromPoint(px, py);
       if (!top || !top.closest("#nm-buddy")) return top;
       return document.elementsFromPoint(px, py).find((node) => !node.closest("#nm-buddy"));
+    },
+    //: **One hit test per 12px of page while a place is chosen** (L-general-4818, the owner's laptop: a look 78 to 213ms):
+    //: perches 12px apart ask nearly the same points, 110 to 200 hit tests a choice. The element is the cell's; the
+    //: words are still measured at the point itself, and a winner by every line of the page (`nameMarkBuddyDenseWords`).
+    //: Same picks on six pages, a third fewer hit tests. Kept only as long as `wordsCache` is.
+    cells: null,
+    underCell(px, py) {
+      if (!nmb.cells) return nmb.under(px, py);
+      const key = `${Math.floor(px / nmb.budget.cell)},${Math.floor(py / nmb.budget.cell)}`;
+      if (!nmb.cells.has(key)) nmb.cells.set(key, nmb.under(px, py) || null);
+      return nmb.cells.get(key);
     },
     //: **What is under a point that is on the figure itself** (L-general-546: the face scan asks five points of the drawn face, every
     //: one answered by the companion, so each `elementFromPoint` was spent to learn that and the stack was built anyway: 16 of each

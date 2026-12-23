@@ -746,7 +746,7 @@
     }
     return r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
   };
-  //: At rest: a corner companion, in a calm lower-body state, not walking, doing no act, and two seconds from the last input.
+  //: At rest: a corner companion, in a calm lower-body state, not walking, no act (carried, `nmb-poofing`, is none), 2 s from the last input.
   //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the
   //: rest and played its loops by script, which a CSS pause cannot hold (mapperf, 500 topics: worst pan frame 114 to 151ms).
   atlasTailCalm.resting = (box, state) => {
@@ -755,7 +755,7 @@
     //: Under a board gesture, in any state but a walk and whatever the motion setting, as the CSS hold on a name mark is:
     //: mid-fit (`nmb-fitting`) its 106 loops ran through a pan (mapperf: 206ms of native work in its first 250ms).
     if (buddy.hasAttribute?.("data-board-moving")) return !/\bnmb-walking\b/.test(buddy.className);
-    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && !atlasTailCalm.busyAct(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
+    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|think|music|reading|dodge|stir|fitting)/.test(buddy.className) && !atlasTailCalm.busyAct(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
   };
   //: **A presence spell rests as idle does** (L-general-438, the owner's lag log: the stars act pegged the dashboard at
   //: 1000 ms/s for its 150 to 420 s, 101 to 133 animations running on `#nm-buddy`). Any act ended the rest, so a spell

@@ -124,6 +124,7 @@
       return;
     }
     const holder = artHolder;
+    if (holder.closest?.(".tab-page.hidden")) return artStill.whenSeen(holder, () => artHolder === holder && startArt(holder));
     const old = holder.querySelector("canvas:not(.art-veil)");
     const still = reducedMotionWanted() || document.documentElement.dataset.uiMotion === "off";
     holder.querySelector(".art-veil")?.remove();

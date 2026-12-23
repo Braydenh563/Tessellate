@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Appearance: a look tried from another page no longer redraws the dashboard's picture behind it, and a new font restyles the window once, not twice.
+- Presses that waited on the page's layout answer sooner: the Notes page's Capture tab, folding a sidebar, a document's Outline, and opening the Guide or Settings.
+- The companion looks for a place to stand in less time, and a cloud or a gust carries it without waking every part of its drawing.
+- The lag notice no longer reads a page at rest as busy: it counted the gaps between frames as work.
+
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

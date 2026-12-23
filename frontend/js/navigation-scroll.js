@@ -10,7 +10,8 @@ function initNotesSubtabs() {
     if (section) showNotesSection(section);
     //: With a keyboard, Capture opens ready to type: left on the tab, the first words ran single-key shortcuts.
     //: Not on touch, where it would raise the on-screen keyboard over the form.
-    if (section === "capture" && matchMedia("(pointer: fine)").matches) focusCaptureBox();
+    //: In the next frame, whose layout it is: in the press it laid the page out twice (317ms at 4x, L-general-4818).
+    if (section === "capture" && matchMedia("(pointer: fine)").matches) afterFrames(() => activeNotesSection() === "capture" && focusCaptureBox(), 1);
   });
   strip.addEventListener("keydown", (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];

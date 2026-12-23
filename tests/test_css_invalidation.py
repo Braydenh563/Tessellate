@@ -159,9 +159,6 @@ ROOT_CUSTOM_PROPERTIES = {
     # settings.js applyAppearance: the Code face (L-ui-modernisation-507), written
     # only when Appearance changes it, never per frame.
     "--mono",
-    # settings.js, `measureLabelOptics`: at boot, when the fonts are ready and
-    # when Appearance changes the font (INBOX 592), never per frame.
-    "--ph-cap-dy",
     # settings.js and theme-boot.js: the splash's and lock screen's hue, at boot
     # and when an accent is picked, never per frame.
     "--opening-hue",

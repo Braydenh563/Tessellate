@@ -54,7 +54,7 @@ const I = vm.runInContext("LAG_IDLE", ctx);
 const bucket = new Map([["atlasTailFrame", { n: 60, ms: 40 }], ["graphTick", { n: 2, ms: 3 }]]);
 // One second: the idle loop runs its pending callbacks with `freeEach` ms offered across 20 idle periods.
 const second = () => {
-  clock += 1000; if (I.on) I.last = perf;
+  clock += 1000;
   for (let i = 0; i < 20; i += 1) { perf += 50; if (!idle.length) I.arm(); const fn = idle.shift(); if (fn) fn({ timeRemaining: () => freeEach }); }
   I.second(bucket);
 };
@@ -89,8 +89,8 @@ process.stdout.write(JSON.stringify({ before, wrapped, notes, restored: ctx.wind
     assert out["wrapped"] is True, "timers are wrapped once a busy idle second is seen"
     assert len(out["notes"]) == 1
     note = out["notes"][0]
-    assert note["kind"] == "idle" and note["ms"] == 300
-    assert "300 ms/s for 10 s with no input" in note["cause"]
+    assert note["kind"] == "idle" and abs(note["ms"] - 300) <= 15  # 100 ms windows: the last one of a run is cut
+    assert f"{note['ms']} ms/s for 10 s with no input" in note["cause"]
     assert "frame loops: atlasTailFrame 400ms" in note["cause"] and "graphTick 30ms" in note["cause"]
     # The owner is the setter's file from its stack (`lagRafOwner`, as for frame loops); on stubs there is none.
     assert "timers: unknown 12ms x1" in note["cause"], note["cause"]
@@ -173,3 +173,27 @@ process.stdout.write(JSON.stringify({ asked }));
 """
     )
     assert out["asked"] <= 10
+
+
+@needs_node
+def test_an_idle_period_cut_by_a_frame_is_not_busy_time():
+    # Owner, 2026-12-23: "400 ms of every second on every page"; a light 60-frame loop leaves 15 of every 16.7 ms, the page's
+    # own estimate read that as 720 ms a second busy (90 of real task time), and a page at rest as 144 (9).
+    out = _node(
+        r"""
+I.inputAt = clock - 20000;
+second();
+const run = (left, period) => {                    // one second of idle periods, each `left` ms of `period`
+  I.last = perf; I.seen = null; I.free = 0;
+  for (let end = perf + 1100, beat = perf; perf < end; perf += period) {
+    if (perf >= beat) { I.arm(); beat += I.beatMs; }
+    const fn = idle.shift(); if (fn) fn({ timeRemaining: () => left });
+  }
+  return Math.round(1000 - I.free);
+};
+process.stdout.write(JSON.stringify({ frames: run(15, 16.7), rest: run(50, 50), busy: run(10, 16.7) }));
+"""
+    )
+    assert out["rest"] <= 60
+    assert out["frames"] <= 320 and out["busy"] >= 400
+    assert out["frames"] < out["busy"]

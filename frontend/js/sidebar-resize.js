@@ -461,6 +461,7 @@
         collapseBtn.setAttribute("aria-expanded", open);
         return;
       }
+      const width = sidebarWidth(aside.id); // read before the fold: its text size settled the folded page (86ms at 4x)
       const folded = aside.classList.toggle("sidebar-collapsed");
       collapseBtn.setAttribute("aria-expanded", String(!folded));
       if (folded && event.detail > 0) holdPeekOff(aside, event);
@@ -476,7 +477,7 @@
       // routed through applySidebarWidth so the left/right branch lives in one
       // place rather than being re-decided here, which is how a right-side
       // sidebar's collapse used to put its rail column on the wrong edge.
-      applySidebarWidth(aside, sidebarWidth(aside.id), { remember: false });
+      applySidebarWidth(aside, width, { remember: false });
     });
     // First in flow so it can stick with Notes' sticky head (INBOX 1311).
     if (aside.id === "sidebar") aside.prepend(collapseBtn);

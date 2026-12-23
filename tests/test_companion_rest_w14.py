@@ -55,6 +55,7 @@ process.stdout.write(JSON.stringify({
   quiet: at(2500, "", "idle"),
   walking: at(2500, "nmb-walking", "idle"),
   act: at(2500, "nmb-act-juggle", "idle"),
+  carried: at(2500, "nmb-poofing", "idle"),
   thinking: at(2500, "nmb-think", "idle"),
   busyState: at(2500, "", "glide"),
   large: at(2500, null, "idle"),
@@ -70,7 +71,9 @@ process.stdout.write("\n" + JSON.stringify(at(500, "board", "idle")));
     assert run.returncode == 0, run.stderr[-1500:]
     first, setting_off = run.stdout.split("\n")
     got = json.loads(first)
-    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "thinking": False, "busyState": False, "large": False, "boardMoves": True, "boardMovesWalking": False, "boardMovesBusy": [True, True, True, True]}
+    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "carried": True, "thinking": False, "busyState": False, "large": False, "boardMoves": True, "boardMovesWalking": False, "boardMovesBusy": [True, True, True, True]}
+    #: Carried from page to page (wind, a cloud, a bubble) five seconds after a press, it is moved, not acting: a travel
+    #: woke 112 of its loops for 0.4 s on each page change.
     #: Under a board gesture it holds still in any state but a walk, and whatever the motion setting: as the CSS hold on a
     #: name mark does. Mid-fit (`nmb-fitting`) its 106 loops ran through a pan, 206ms of native work in the first 250ms.
     assert json.loads(setting_off) is True
