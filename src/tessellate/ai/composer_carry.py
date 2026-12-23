@@ -11,7 +11,10 @@ input past the typed words. No model; the same with one on. Never imports `compo
 from __future__ import annotations
 
 import re
+from calendar import monthrange
+from datetime import date, timedelta
 
+from tessellate.ai.recognise_windows import spoken_counts
 from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
@@ -130,6 +133,34 @@ def named_act(question: str, person: str) -> str:
     if not person or names or not _KEPT_ACT.match((question or "").strip()):
         return question
     return _THEM.sub(lambda m: person + ("'s" if m.group("his") else ""), question, count=1)
+
+
+#: "remind me a month before": before the day the last answer named (L-general-3060).
+_OFFSET_ACT = lazy_compile(
+    r"^(?:please )?(?:(?:can|could) you )?remind me (?P<n>a|an|one|two|three|four|five|six|\d{1,2}) (?P<unit>day|week|month|year)s? (?P<way>before|after)"
+    r"(?: (?:it|that|then|the day))?\W*$", re.I)
+_ASKED_WHEN = lazy_compile(r"^when(?:['’]s| is| are| was| do| does)\s+(?P<what>.+?)\W*$", re.I)
+
+
+def offset_act(question: str, day: str, ask: str) -> str:
+    """The reminder with its own day and subject ("remind me on 3 December 2026 about mum's birthday"),
+    from the day the last answer named (`day`, ISO) and the question it answered; else `question`."""
+    found, what = _OFFSET_ACT.match((question or "").strip()), _ASKED_WHEN.match((ask or "").strip())
+    if not found or not what or not day:
+        return question
+    raw = found["n"].lower()
+    n = int(raw) if raw.isdigit() else spoken_counts().get(raw, 1)
+    n = n if found["way"].lower() == "after" else -n
+    try:
+        at, unit = date.fromisoformat(day), found["unit"].lower()
+        if unit in ("day", "week"):
+            at += timedelta(days=n * (7 if unit == "week" else 1))
+        else:
+            year, month = divmod(at.year * 12 + at.month - 1 + n * (12 if unit == "year" else 1), 12)
+            at = date(year, month + 1, min(at.day, monthrange(year, month + 1)[1]))
+    except (ValueError, OverflowError):
+        return question
+    return f"remind me on {at.day} {at:%B} {at.year} about {what['what']}"
 
 
 def of_person(question: str, thing: str, notes: list[tuple[int, str]]) -> tuple[str, int] | None:
