@@ -2404,6 +2404,20 @@ dialog[data-panel-moved]::backdrop {
 .note-composer-foot > .char-count:last-child {
   margin-inline-start: auto;
 }
+/* Tab indents in the box, so the way out is said while the caret is in it; not on touch, which has no Tab. */
+.note-composer-foot > .capture-tab-hint {
+  display: none;
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+}
+@media (pointer: fine) {
+  .note-composer:has(.note-surface :focus) .capture-tab-hint {
+    display: inline;
+  }
+  .note-composer:has(.note-surface :focus) .note-composer-foot > .char-count:last-child {
+    margin-inline-start: 0;
+  }
+}
 
 .field-clear:hover,
 .field-clear:focus-visible {

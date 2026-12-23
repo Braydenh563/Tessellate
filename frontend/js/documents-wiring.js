@@ -309,6 +309,7 @@
       })),
       //: Bullets that do not nest when retyped, fences that close at their own indent, Enter on an empty item ending the list (dogfood round 1).
       docListFenceExtensions(CM, false),
+      docCmHands.disarm(CM),
       //: Grammar rides with the rendering: the note's own list (PROSE-TOOLS, `noteGrammarPlugin`).
       host.noteLiveSlot.of(noteSourceWanted() && NOTE_SOURCE_HOSTS.has(host.id) ? [] : live),
       (host.noteGutterSlot = new CM.state.Compartment()).of(noteSurfaceGutter(CM, host)),
@@ -348,6 +349,7 @@
       ]),
       CM.view.EditorView.updateListener.of((update) => noteSurfaceUpdate(host, update)),
       CM.view.EditorView.contentAttributes.of({ "aria-label": noteSurfaceName(host) }),
+      NOTE_SURFACES[host.id]?.tabMoves ? [] : CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To move on, press Escape, then Tab." }),
     ];
   }
 
@@ -385,10 +387,13 @@
         key: "Mod-/",
         run: () => (typeof editorOpenMenuByShortcut === "function" ? editorOpenMenuByShortcut() : false),
       },
+      //: The document editor's way out, with no clock on it: the engine's own lets go two seconds after
+      //: Escape (measured: at 2.5 s the Tab indented).
+      { key: "Escape", run: docCmKeymap.arm },
       {
         key: "Tab",
         run: () => {
-          if (NOTE_SURFACES[host.id]?.tabMoves) return false;
+          if (NOTE_SURFACES[host.id]?.tabMoves || docTakeTabEscape()) return false;
           indentDocSelection(surface(), false);
           return true;
         },
@@ -396,7 +401,7 @@
       {
         key: "Shift-Tab",
         run: () => {
-          if (NOTE_SURFACES[host.id]?.tabMoves || !docCanOutdent(surface())) return false;
+          if (NOTE_SURFACES[host.id]?.tabMoves || docTakeTabEscape() || !docCanOutdent(surface())) return false;
           indentDocSelection(surface(), true);
           return true;
         },
