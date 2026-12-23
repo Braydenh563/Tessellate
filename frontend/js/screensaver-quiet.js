@@ -179,21 +179,37 @@
     clock(kit, { small: true, onminute: minute });
   }
 
+  //: Its own light round it, as much as is lit; the dark part faintly seen by the light off the earth; then the lit part.
   function paintMoon(ctx, size, age) {
-    const r = size / 2.4;
-    disc(ctx, size / 2, size / 2, r, "rgb(22 24 30)"); // the rest of it, by the light off the earth
-    ctx.drawImage(P.moon(age, r), 0, 0, size, size);
-    ctx.globalCompositeOperation = "multiply";
-    disc(ctx, size / 2, size / 2, r * 1.01, "rgb(206 204 198)");
-    ctx.globalCompositeOperation = "source-over";
+    const [c, r] = [size / 2, size / 3.4];
+    const face = (phase) => ctx.drawImage(P.moon(phase, r), c - r * 1.2, c - r * 1.2, r * 2.4, r * 2.4);
+    const bright = (1 - Math.cos(age * TAU)) / 2;
+    glow(ctx, c, c, c, [150, 170, 220], 0.1 + 0.2 * bright);
+    disc(ctx, c, c, r, css([12, 15, 24]));
+    ctx.globalAlpha = 0.13;
+    face(0.5);
+    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.9; // a little of the dark through it, so that it is light and not a white disc
+    face(age);
+    ctx.globalAlpha = 1;
+  }
+  //: Behind it, the northern sky of this hour, faint: the moon hangs in something.
+  function faintSky(kit) {
+    const [w, h] = [kit.view.clientWidth || 1, kit.view.clientHeight || 1];
+    const ctx = sized(canvas(kit, "back"), w, h);
+    ctx.globalAlpha = 0.45;
+    return (now) => { ctx.clearRect(0, 0, w, h); heavens(ctx, sky(w, h, starHour(now), [w * 0.62, h * 0.3]), "", PALE, 0.9, kit.tint); };
   }
   function moon(kit) {
+    const stars = faintSky(kit);
     const el = document.createElement("canvas");
-    const size = Math.round(Math.min(kit.view.clientHeight * 0.4, kit.view.clientWidth * 0.6)) || 200;
+    el.className = "screensaver-face";
+    const size = Math.round(Math.min(kit.view.clientHeight * 0.52, kit.view.clientWidth * 0.86)) || 200;
     const ctx = sized(el, size, size);
     const [name, lit, next] = [says("name"), says("date"), says("date")];
     beside(kit, [el, name, lit, next], (now) => {
       const age = moonAge(now.getTime());
+      stars(now);
       ctx.clearRect(0, 0, size, size);
       paintMoon(ctx, size, age);
       const to = age < 0.5 ? 0.5 : 0;
@@ -353,23 +369,45 @@
     ctx.fillStyle = "rgb(0 0 0 / 0.16)"; // the half turned from the light
     ctx.fillRect(n / 2, 0, n / 2, n);
     ctx.restore();
+    //: A fine edge the light catches.
+    ctx.lineWidth = n * 0.004;
+    ctx.strokeStyle = css(tone(colour, 1.45), 0.55);
+    ctx.stroke();
     const vein = css(tone(colour, name === "petal" ? 0.86 : 1.35), 0.6);
-    P.line(ctx, [at(0, -0.17, 1), at(0.01, -0.06, 1), at(0, 0.02, 1), at(0, edge.at(-1)[1] * 0.94, 1)], n * 0.011, vein);
-    for (const [from, x, y] of veins) for (const side of [-1, 1]) P.line(ctx, [at(0, from, side), at(x * 0.55, from + (y - from) * 0.62, side), at(x, y, side)], n * 0.006, vein);
+    const fine = css(tone(colour, name === "petal" ? 0.86 : 1.3), 0.3);
+    P.line(ctx, [at(0, -0.17, 1), at(0.01, -0.06, 1), at(0, 0.02, 1), at(0, edge.at(-1)[1] * 0.94, 1)], n * 0.009, vein);
+    for (const [from, x, y] of veins) for (const side of [-1, 1]) {
+      const bend = [x * 0.55, from + (y - from) * 0.62];
+      P.line(ctx, [at(0, from, side), at(...bend, side), at(x, y, side)], n * 0.0045, vein);
+      //: And the small ones off each, to both sides of it.
+      if (name !== "petal") for (const u of [0.3, 0.55, 0.8]) {
+        const [px, py] = [x * u * 0.96, from + (y - from) * u];
+        for (const [dx, dy] of [[0.075, 0.015], [0.02, 0.085]]) P.line(ctx, [at(px, py, side), at(px + dx * (1 - u * 0.5), py + dy * (1 - u * 0.5), side)], n * 0.0022, fine);
+      }
+    }
   }
   //: A crystal: one arm by chance, six times round, and each side of it the same.
   function paintSnow(ctx, n, roll, shade = same) {
     const many = 3 + Math.floor(roll() * 3);
-    const twigs = Array.from({ length: many }, (_, i) => [0.22 + 0.62 * (i + roll.of(0.1, 0.8)) / many, roll.of(0.1, 0.3)]);
-    const heart = roll.of(0.08, 0.2);
+    const twigs = Array.from({ length: many }, (_, i) => [0.24 + 0.6 * (i + roll.of(0.1, 0.8)) / many, roll.of(0.11, 0.3)]);
+    const [heart, tip] = [roll.of(0.13, 0.22), roll.of(0.04, 0.08)];
+    const [bright, pale] = [shade([226, 238, 255]), shade([170, 196, 236])];
+    const r = n * 0.42;
     ctx.save();
     ctx.translate(n / 2, n / 2);
+    glow(ctx, 0, 0, n / 2, pale, 0.16);
+    const plate = Array.from({ length: 6 }, (_, k) => [Math.sin(k * TAU / 6) * heart * r, -Math.cos(k * TAU / 6) * heart * r]);
+    P.shape(ctx, css(pale, 0.22), () => plate.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))));
+    P.line(ctx, [...plate, plate[0]], n * 0.006, css(bright, 0.9));
     for (let k = 0; k < 6; k += 1) {
       ctx.rotate(TAU / 6);
-      const r = n * 0.42;
-      P.line(ctx, [[0, 0], [0, -r]], n * 0.014, css(shade([206, 220, 238])));
-      for (const [y, long] of twigs) for (const side of [-1, 1]) P.line(ctx, [[0, -y * r], [side * long * r * 0.87, -(y + long * 0.5) * r]], n * 0.01, css(shade([180, 200, 226])));
-      P.line(ctx, [[0, -heart * r], [heart * r * 0.87, -heart * r * 0.5]], n * 0.012, css(shade([214, 226, 242])));
+      P.line(ctx, [[0, 0], [0, -r]], n * 0.01, css(bright));
+      for (const [y, long] of twigs) for (const side of [-1, 1]) {
+        const [x, up] = [side * long * r * 0.87, -(y + long * 0.5) * r];
+        P.line(ctx, [[0, -y * r], [x, up]], n * 0.006, css(pale));
+        P.line(ctx, [[x * 0.55, -y * r + (up + y * r) * 0.55], [x * 0.56, -y * r + (up + y * r) * 0.55 - long * r * 0.32]], n * 0.0035, css(pale, 0.85));
+      }
+      P.shape(ctx, css(bright), () => [[0, -r - tip * r * 1.4], [tip * r * 0.7, -r], [0, -r + tip * r], [-tip * r * 0.7, -r]].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))));
     }
     ctx.restore();
   }
@@ -396,27 +434,46 @@
     return { frames, takes: 9000 + beats * 1400 };
   }
   const leafSize = (roll, h, month) => Math.round(h * (FALLS[month] === "petal" ? 0.055 : 0.11) * roll.of(0.85, 1.2));
-  //: One comes down and stays a while, then goes out; a minute or so later, another.
+  //: Three at three depths, each on a way of its own: a large one near, two smaller and dimmer further off. Each comes
+  //: down, stays a while and goes out; a minute or so later another is on its way. A soft light lies where they land.
+  const DEPTHS = [{ size: 1.7, show: 1, slow: 1, begun: 0.3 }, { size: 1, show: 0.55, slow: 1.3, begun: 0.62 }, { size: 0.65, show: 0.34, slow: 1.7, begun: 0.85 }];
   function leaf(kit) {
     const { view, run } = kit;
     const roll = dice(Date.now() & 0xffffff);
-    const lies = (el, frames, fade) => { Object.assign(el.style, { transform: frames.at(-1).transform, opacity: fade ? "0" : "1" }); };
-    const drop = work(kit, () => {
-      const [w, h] = [view.clientWidth, view.clientHeight];
+    const pool = Object.assign(document.createElement("div"), { className: "screensaver-pool" });
+    pool.style.setProperty("--halo", css(kit.tint(P.saverKit.hourHue(new Date())), 0.13));
+    view.append(pool);
+    const made = (depth) => {
       const month = new Date().getMonth();
-      const size = leafSize(roll, h, month);
-      const el = picture(size, roll, month);
-      const { frames, takes } = fall(roll, w, h, size);
+      const el = picture(Math.round(leafSize(roll, view.clientHeight, month) * depth.size), roll, month);
+      el.style.opacity = String(depth.show);
+      el.classList.toggle("is-far", depth.show < 1);
+      return el;
+    };
+    const lies = (el, frames) => { el.style.transform = frames.at(-1).transform; };
+    const way = (el, frames) => fall(roll, view.clientWidth, view.clientHeight, parseFloat(el.style.width), frames);
+    //: `begun`: how far down the first of a start already is, so the screen is not empty while they come.
+    const drop = (k, begun = 0) => work(kit, () => {
+      const el = made(DEPTHS[k]);
+      const { frames, takes } = way(el);
+      const all = takes * DEPTHS[k].slow;
       view.append(el);
-      if (still()) { el.style.transform = frames[Math.floor(roll.of(0.3, 1) * (frames.length - 1))].transform; run.later("leaf", 60000, () => { el.remove(); drop(); }); return; }
+      if (still()) { el.style.transform = frames[Math.floor(roll.of(0.3, 1) * (frames.length - 1))].transform; run.later(`leaf${k}`, 60000, () => { el.remove(); drop(k)(); }); return; }
       lies(el, frames);
-      el.animate(frames, { duration: takes, easing: "linear" });
-      run.later("lie", takes + 40000, () => { lies(el, frames, true); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 4000 }).finished.then(() => el.remove(), () => {}); });
-      run.later("leaf", takes + roll.of(46000, 70000), drop);
+      el.animate(frames, { duration: all, delay: -all * begun, easing: "linear" });
+      run.later(`lie${k}`, all * (1 - begun) + 40000, () => { el.style.opacity = "0"; el.animate([{ opacity: DEPTHS[k].show }, { opacity: 0 }], { duration: 4000 }).finished.then(() => el.remove(), () => {}); });
+      run.later(`leaf${k}`, all * (1 - begun) + roll.of(46000, 70000), drop(k));
     });
     clock(kit, { small: true });
-    if (run.quiet) return void view.append(Object.assign(picture(Math.round(view.clientHeight * 0.2), roll, new Date().getMonth()), { style: `transform: translate(${Math.round(view.clientWidth * roll.of(0.2, 0.7))}px, ${Math.round(view.clientHeight * 0.5)}px) rotate(${Math.round(roll.of(-50, 50))}deg)` }));
-    drop();
+    if (run.quiet) {
+      for (const [k, x, y] of [[0, 0.3, 0.56], [1, 0.66, 0.34], [2, 0.14, 0.2]]) {
+        const el = made(DEPTHS[k]);
+        el.style.transform = `translate(${Math.round(view.clientWidth * x * roll.of(0.85, 1.15))}px, ${Math.round(view.clientHeight * y)}px) rotate(${Math.round(roll.of(-50, 50))}deg)`;
+        view.append(el);
+      }
+      return;
+    }
+    DEPTHS.forEach((depth, k) => drop(k, depth.begun)());
   }
 
   // --- city windows ---------------------------------------------------------------
@@ -507,7 +564,7 @@
   const inBox = (ctx, x, y, draw) => { ctx.save(); ctx.translate(x, y); draw(); ctx.restore(); };
   const small = {
     turning: (ctx, w, h) => heavens(ctx, sky(w, h, 3, [w * 0.46, h * 0.5]), "The Plough", PALE, 0.6),
-    moon: (ctx, w, h) => { const el = document.createElement("canvas"); const n = h * 0.62; paintMoon(sized(el, n, n), n, 0.36); ctx.drawImage(el, w * 0.52, h * 0.16, n, n); },
+    moon: (ctx, w, h) => { const el = document.createElement("canvas"); const n = h * 0.9; paintMoon(sized(el, n, n), n, 0.36); ctx.drawImage(el, w * 0.44, h * 0.04, n, n); },
     faces: (ctx, w, h) => inBox(ctx, w * 0.24, h * 0.1, () => FACES.hands(ctx, h * 0.8, new Date(2026, 0, 1, 10, 9), PALE)),
     leaf: (ctx, w, h) => { ctx.save(); ctx.translate(w * 0.56, h * 0.5); ctx.rotate(0.6); ctx.translate(-h * 0.28, -h * 0.28); paintLeaf(ctx, h * 0.56, "maple", dice(5)); ctx.restore(); },
     windows: (ctx, w, h) => { const roll = dice(11); const town = city(roll, w * 2, h * 2); lights(town, roll, 0.3); ctx.save(); ctx.scale(0.5, 0.5); paintCity(ctx, town, w * 2, h * 2); for (const one of town.panes) pane(ctx, town, one, h * 2); ctx.restore(); },

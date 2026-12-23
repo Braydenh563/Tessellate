@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Screensaver: the plain battery savers are finished pictures: the clock in the light of its hour with the day's arc under
+  it, the mark in a lit tessellation, a line in three slow colours, a real moon with earthshine and stars behind it, and
+  three leaves or snowflakes at three depths.
 - The dependency audit skips one Pillow advisory (CVE-2026-137940) that has no fixed release: it is in
   `ImageMath`, which the app never uses, and a test fails if that changes.
 - Settings says it couldn't read which apps have a link rather than showing none, making a space private no longer says "0 items" when they could not be counted, and the picture picker no longer keeps half a list.

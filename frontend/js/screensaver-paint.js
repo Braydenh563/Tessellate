@@ -444,17 +444,45 @@
     });
     return (sheetCanvas = canvas);
   }
-  //: The moon with its seas, lit by `phase` (0 new, 0.5 full).
+  //: The moon's seas as they lie on the face we see: across, down (shares of its radius), how wide and how dark.
+  const SEAS = [[-0.28, -0.44, 0.27, 1], [0.18, -0.42, 0.17, 1], [0.34, -0.17, 0.2, 1], [0.64, -0.27, 0.11, 1], [0.56, 0.08, 0.15, 0.8], [0.4, 0.27, 0.1, 0.8], [-0.6, -0.14, 0.3, 0.8], [-0.5, 0.14, 0.23, 0.7], [-0.2, 0.34, 0.18, 0.8], [-0.45, 0.42, 0.11, 0.9], [0.02, -0.17, 0.11, 0.7], [-0.12, -0.72, 0.2, 0.55], [0.14, -0.7, 0.17, 0.5]];
+  //: The moon with its seas and craters, lit by `phase` (0 new, 0.5 full).
   function moon(phase, r = 60) {
     const { canvas, ctx } = cloth(r * 2.4, r * 2.4, 1.5);
     const roll = dice(31);
     ctx.translate(r * 1.2, r * 1.2);
     ctx.save();
-    disc(ctx, 0, 0, r, css([236, 234, 224]));
+    disc(ctx, 0, 0, r, css([232, 230, 221]));
     ctx.clip();
-    for (const [x, y, s] of [[-0.3, -0.35, 0.3], [0.2, -0.3, 0.24], [-0.45, 0.1, 0.33], [0.42, 0.02, 0.2], [0.05, 0.4, 0.2], [0.55, -0.4, 0.14]]) glow(ctx, x * r, y * r, s * r * 1.35, [150, 152, 158], 0.7, 0.3);
-    for (let i = 0; i < 70; i += 1) disc(ctx, roll.near(r), roll.near(r), roll.of(0.6, 3.4), css(roll() < 0.5 ? [205, 204, 198] : [250, 249, 242], 0.5));
+    for (const [x, y, s, deep] of SEAS) {
+      glow(ctx, x * r, y * r, s * r * 1.25, [138, 141, 150], 0.5 * deep, 0.35);
+      for (let i = 0; i < 60; i += 1) disc(ctx, (x + roll.near(s * 0.8)) * r, (y + roll.near(s * 0.7)) * r, s * r * roll.of(0.08, 0.4), css([124, 128, 140], 0.07 * deep));
+    }
+    for (let i = 0; i < 520; i += 1) disc(ctx, roll.near(r), roll.near(r), r * roll.of(0.004, 0.016), css(roll() < 0.55 ? [168, 167, 164] : [252, 251, 244], 0.45));
+    //: Craters: a shadow inside one edge and light on the other.
+    for (let i = 0; i < 46; i += 1) {
+      const [x, y, size] = [roll.near(r * 0.95), roll.of(-0.2, 0.95) * r * (roll() < 0.3 ? -1 : 1), r * (0.012 + roll() ** 3 * 0.06)];
+      disc(ctx, x - size * 0.18, y - size * 0.18, size, css([150, 148, 146], 0.4));
+      disc(ctx, x + size * 0.14, y + size * 0.14, size * 0.82, css([246, 244, 236], 0.5));
+      disc(ctx, x, y, size * 0.6, css([200, 198, 192], 0.55));
+    }
+    //: The young bright ones, the southern one with its rays.
+    ctx.lineWidth = r * 0.012;
+    for (let i = 0; i < 15; i += 1) {
+      const [turn, long] = [i * TAU / 15 + roll.near(0.2), r * roll.of(0.3, 1.1)];
+      line(ctx, [[-0.08 * r, 0.68 * r], [-0.08 * r + Math.cos(turn) * long, 0.68 * r + Math.sin(turn) * long]], r * roll.of(0.008, 0.022), css([255, 254, 248], 0.16));
+    }
+    for (const [x, y, s] of [[-0.08, 0.68, 0.055], [-0.32, -0.09, 0.05], [-0.56, -0.07, 0.03], [-0.68, -0.34, 0.025]]) {
+      glow(ctx, x * r, y * r, s * r * 3, [255, 254, 246], 0.55);
+      disc(ctx, x * r, y * r, s * r * 0.55, css([255, 253, 244]));
+    }
     ctx.restore();
+    //: A ball: darker towards its rim. Over what is painted, not clipped again, which left the edge a bright ring.
+    const limb = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
+    for (const [at, alpha] of [[0, 0], [0.6, 0.1], [1, 0.42]]) limb.addColorStop(at, css([58, 58, 70], alpha));
+    ctx.fillStyle = limb;
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4);
     ctx.globalCompositeOperation = "destination-in";
     const k = Math.cos(phase * TAU);
     const side = phase < 0.5 ? 1 : -1;
