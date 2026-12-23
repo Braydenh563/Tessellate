@@ -54,9 +54,10 @@ from collections.abc import Callable, Iterable, Iterator
 
 from sqlalchemy import event, select, text
 from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, object_session
 
-from tessellate.core import clock
+from tessellate.core import clock, txguard
 from tessellate.search import document_rows, filed_rows, index_store, title_rank  # noqa: F401  (document_rows: its flush hook)
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
@@ -254,8 +255,23 @@ def _whole(connection, write: Callable[[], None]) -> bool:  # noqa: ANN001
     A removal is two statements, the words and then the row they are read back
     from. Tried again with only the first one done, FTS5 takes the same words
     out twice, and that loses other notes from the index (w-soak-1222).
+
+    With no transaction open (a flush that wrote no row) it is one of its own, begun as a write (`txguard`) and committed
+    here, so the file's writer is not held for whatever the session does next.
     """
+    try:
+        own = txguard.begin_write(connection)
+    except OperationalError:  # the writer never came free
+        logger.warning("an index write was undone", exc_info=True)
+        return False
     connection.exec_driver_sql("SAVEPOINT index_write")
+    made = _kept_or_undone(connection, write)
+    if own:
+        connection.exec_driver_sql("COMMIT")
+    return made
+
+
+def _kept_or_undone(connection, write: Callable[[], None]) -> bool:  # noqa: ANN001
     try:
         write()
     except Exception:  # noqa: BLE001  # see `_index_on_flush`

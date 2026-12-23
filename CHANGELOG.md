@@ -19,6 +19,7 @@ below). Versioning is `0.x` while the app stabilises.
 - The graph settles without zooming out and back, a Timeline table opens inside the window, drag grips stand on their own card, and a
   Library card's tick, icon and title no longer crowd each other. Hiding the status bar gives its height to the page.
 - Saving many notes at once on a slow computer no longer refuses one as "The notebook is busy": a save waits longer for its turn.
+- Importing a folder no longer skips a file, and search no longer misses a change, when another job saves at the same moment.
 - The companion no longer steps aside from a card's title that is not under it, so it stays put and moves when a control really is.
 - Screensaver: the plain battery savers are finished pictures: the clock in the light of its hour with the day's arc under
   it, the mark in a lit tessellation, a line in three slow colours, a real moon with earthshine and stars behind it, and

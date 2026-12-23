@@ -7,6 +7,11 @@ than its index row) then goes on in a new, empty transaction, and the commit
 succeeds with the person's words not in it. So the error is remembered on the
 connection and the commit is refused with it: the caller rolls back and says
 what happened.
+
+A savepoint outside a transaction starts one as a write. Left to SQLite it is a
+read: the first row read inside it fixes what it sees, another connection's
+commit then refuses its first write at once ("database is locked", with no
+wait), and its release commits it apart from the save it belongs to.
 """
 
 from __future__ import annotations
@@ -23,6 +28,14 @@ _ENDS = {sqlite3.SQLITE_FULL, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_NOMEM}
 
 def _raw(connection):  # noqa: ANN001, ANN202
     return connection.connection.driver_connection
+
+
+def begin_write(connection) -> bool:  # noqa: ANN001
+    """Take the file's one writer, waiting for it, unless a transaction is open; True when this opened one."""
+    if _raw(connection).in_transaction:
+        return False
+    connection.exec_driver_sql("BEGIN IMMEDIATE")
+    return True
 
 
 def watch(engine: Engine) -> None:
@@ -47,3 +60,7 @@ def watch(engine: Engine) -> None:
     @event.listens_for(engine, "rollback")
     def _forget(connection) -> None:  # noqa: ANN001
         connection.info.pop(_KEY, None)
+
+    @event.listens_for(engine, "savepoint")
+    def _as_a_write(connection, _name) -> None:  # noqa: ANN001
+        begin_write(connection)
