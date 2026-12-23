@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "What did I say about X last week" with nothing that week now says so instead of quoting an older note.
 - A skill step or approved run now asks before a search or web address takes words from your notes.
 - A bare item or contact name in Chat is answered with the item, not "Not sure what you mean".
 - Asking again after a skill run, or with text selected, sends the skill and the selection, not only the words shown.
