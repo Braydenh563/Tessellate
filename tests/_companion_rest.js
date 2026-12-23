@@ -1,8 +1,8 @@
 // What a resting companion reads of an untouched page (L-general-3388), on the page's own clock run by hand.
 // Prints one JSON object: for each behaviour, the reads and the looks (the reads of two seconds) in
-// five minutes. Env: BASE, SWEEPS (scratchpad/ui-sweeps).
+// MINUTES. Env: BASE, SWEEPS (scratchpad/ui-sweeps), MINUTES.
 const { boot } = require(process.env.SWEEPS + '/lib.js');
-const MINUTES = 5;
+const MINUTES = Number(process.env.MINUTES);
 async function rest(browserOpts, behaviour) {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', buddy: 'atlas', clock: '2026-08-01T12:00:00Z', ...browserOpts });
   if (behaviour) await page.evaluate((v) => prefs.set('avatar-buddy-actions', v), behaviour);

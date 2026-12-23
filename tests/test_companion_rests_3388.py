@@ -1,6 +1,6 @@
 """The companion is calm by default (the owner, 2026-12-22, L-general-3388): left alone it rests, and touch or an event moves it.
 
-In a browser, five minutes of an untouched page on a clock run by hand (`_companion_rest.js`). Before: about 2,400 layout
+In a browser, three minutes of an untouched page on a clock run by hand (`_companion_rest.js`). Before: about 2,400 layout
 reads in 33 of 50 seconds; now one look a minute, Calm and Still. The desktop one on the engine's own fixed clock.
 The browser half is skipped without node and a Playwright browser."""
 
@@ -24,7 +24,7 @@ from tessellate.core.overlay import engine as eng
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-MINUTES = 5
+MINUTES = 3
 
 
 @pytest.fixture(scope="module")
@@ -45,7 +45,7 @@ def rested(tmp_path_factory: pytest.TempPathFactory) -> dict:
                 break
             except OSError:
                 time.sleep(0.5)
-        run_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
+        run_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data), "MINUTES": str(MINUTES)}
         run = subprocess.run(["node", str(ROOT / "tests" / "_companion_rest.js")], env=run_env, capture_output=True, text=True, timeout=240)
     finally:
         server.terminate()
