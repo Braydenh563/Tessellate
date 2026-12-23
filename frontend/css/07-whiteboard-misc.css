@@ -11139,6 +11139,7 @@ summary,
 .entry-list input.note-edit-title {
   width: 100%;
   height: auto;
+  min-height: var(--target-min);
   /* Top: the card's own gap, not a second band inside the frame (INBOX 1619). */
   padding: var(--space-2) var(--space-4) var(--space-1);
   font-size: var(--text-h3);
@@ -14842,7 +14843,7 @@ input[type="file"]:active::file-selector-button {
 }
 @media (min-width: 600px) {
   #entry-list.is-rows > li:not(.row-expanded) > .entry-meta.note-meta > .chip.category {
-    flex: 0 0 8rem;
+    flex: 0 0 6.5rem;
     justify-content: flex-start;
   }
 }

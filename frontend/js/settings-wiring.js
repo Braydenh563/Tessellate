@@ -675,9 +675,10 @@ document.addEventListener("keydown", (e) => {
     closeImprove();
     return;
   }
-  const plain = e.key === "Escape" && $(["connections-overlay", "history-overlay"].find(inFront));
+  //: Through its Close, which gives the focus back.
+  const plain = e.key === "Escape" && ["connections", "history"].find((name) => inFront(`${name}-overlay`));
   if (plain) {
-    plain.classList.add("hidden");
+    $(`${plain}-close`).click();
     return;
   }
   if (e.key === "Escape" && inFront("shortcuts-overlay")) {

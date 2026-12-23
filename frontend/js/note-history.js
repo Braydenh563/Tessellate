@@ -5,6 +5,14 @@
 // and boot code reaches it through LAZY_ENTRY_POINTS. The words and the actor
 // label it uses stay in menus.js, which the dashboard's feed shares.
 
+//: The focus goes back to the note's button when the dialog shuts (Escape and Back press Close too).
+openEntryHistory.giveBack = (id) => {
+  const opener = document.activeElement;
+  $("history-close").addEventListener("click", () => {
+    (opener?.isConnected && opener !== document.body ? opener : noteRowFor(id))?.focus({ preventScroll: true });
+  }, { once: true });
+};
+
 async function openEntryHistory(entry) {
   const overlay = $("history-overlay");
   const list = $("history-list");
@@ -12,6 +20,7 @@ async function openEntryHistory(entry) {
   $("history-status").classList.remove("error");
   list.replaceChildren();
   overlay.classList.remove("hidden");
+  openEntryHistory.giveBack(entry.id);
   $("history-close").focus();
   //: Put-this-back writes the whole text, so the sheet holds the whole note, not a list preview (INBOX 1525).
   if (entry.content_truncated) {

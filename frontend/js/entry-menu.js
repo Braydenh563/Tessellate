@@ -28,10 +28,11 @@
   ];
 
   //: **Edit, where the card's own Edit button is not drawn** (L-general-621): a phone's card keeps only ⋯, so editing
-  //: took opening the note first and nothing said so. It leads Manage, so the top stays under nine rows (decision 64).
+  //: took opening the note first and nothing said so. It leads the menu: it is what a phone
+  //: opens it for most.
   function cardlessEdit(menu, entry) {
     const cardEdit = menu.closest("li")?.querySelector('.entry-actions > button[title="Edit this note"]');
-    return cardEdit && !cardEdit.offsetParent ? { label: "ph:pencil-simple Edit", title: "Edit this note", run: () => openNoteEditor(entry.id) } : null;
+    if (cardEdit && !cardEdit.offsetParent) menu.prepend(buildMenuItemButton({ label: "ph:pencil-simple Edit", title: "Edit this note", run: () => openNoteEditor(entry.id) }));
   }
 
   //: L-chat-2054: the note's question and answer cards join the review queue (`POST /review/notes`, due now); Undo drops them.
@@ -305,12 +306,6 @@
       ...(noteIsMeeting(entry)
         ? [{ label: "ph:users-three Meeting", run: () => openMeetingSheet(entry.id) }]
         : []),
-      //: KG4: the note's properties and type, as a table.
-      {
-        label: "ph:list-bullets Properties",
-        title: "Fields at the top of this note", description: "Fields at the top of this note (status, due, a type's fields), kept in its text",
-        run: () => openNotePropertiesSheet(entry),
-      },
       //: Section 17 row 1: settle a filing from the note itself.
       ...(entryNeedsReview(entry)
         ? [{
@@ -413,10 +408,17 @@
     }
     //: A row found by its label may be missing (renamed, or not offered for this note): it is skipped
     //: rather than throwing, which left the whole menu empty (review 5907752577).
+    cardlessEdit(menu, entry);
     if (move) menu.appendChild(buildMenuItemButton(move));
     menu.appendChild(buildMenuGroupButton("ph:link Connect", [connections, headings, ...connect].filter(Boolean)));
     menu.appendChild(buildMenuGroupButton("ph:plus Add", addItems));
-    menu.appendChild(buildMenuGroupButton("ph:sliders-horizontal Manage", [cardlessEdit(menu, entry), select, ...manage].filter(Boolean)));
+    //: KG4: the note's properties and type, as a table.
+    const properties = {
+      label: "ph:list-bullets Properties",
+      title: "Fields at the top of this note", description: "Fields at the top of this note (status, due, a type's fields), kept in its text",
+      run: () => openNotePropertiesSheet(entry),
+    };
+    menu.appendChild(buildMenuGroupButton("ph:sliders-horizontal Manage", [select, properties, ...manage].filter(Boolean)));
     menu.appendChild(rule());
     menu.appendChild(buildMenuGroupButton("ph:export Share and export", [...share, ...shareLinks]));
     menu.appendChild(rule());

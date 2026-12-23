@@ -1625,7 +1625,7 @@ input.md-task-inline:disabled,
 .entry-list.is-rows li:not(:has(textarea)) {
   display: grid;
   /* The facts' track is one width on every row, so categories and times line up down the list as columns. */
-  grid-template-columns: auto minmax(0, 1fr) clamp(19rem, 38%, 28rem);
+  grid-template-columns: auto minmax(0, 1fr) clamp(19rem, 48%, 28rem);
   align-items: center;
   column-gap: var(--space-4);
   padding: var(--space-2) var(--space-4);

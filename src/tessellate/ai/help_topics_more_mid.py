@@ -444,7 +444,7 @@ MID_TOPICS.extend(
                 "## Sort and open\n- Sort by Newest first, Oldest first, Recently edited, A to Z, Most used or Forgotten first. It is remembered.\n"
                 "- A note's menu has Copy wiki link (into another note) and Copy app link (opens it in the app).\n"
                 "- On a focused note, F2 edits it, Delete deletes it, and Home and End jump to the ends of the list.\n"
-                "## Edit a note\n- Press the pencil on its row (F2; phones: menu, Manage, Edit), change it in place, then Save.\n"
+                "## Edit a note\n- Press the pencil on its row (F2; phones: menu, Edit), change it in place, then Save.\n"
                 "- One box holds the title, properties and text. The category chip has a menu, and tags are chips.\n"
                 "- Add tag takes Enter or a comma, and pressing a tag removes it. Formatting icons sit above, the rest behind More.\n"
                 "- Related notes fold into one \"suggested links\" line.\n"

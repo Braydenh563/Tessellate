@@ -9,6 +9,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Notes as rows: every category starts at the same place, and a closed row shows its category, state, tags and date only. Suggestions, dates it mentions and "+ Tag" are on the open row.
 - Notes: sort and the view switch stay in the bar when Connections is open; Select and Tidy go into the ⋯ first. The bar is one row down to 600 wide, not two.
+- Notes as rows: a row shows a tag by name where it had room only for "+2".
+- Notes on a phone: Edit is first in a note's ⋯ (it was inside Manage), and an open row shows all its tags.
+- Notes: Properties is under Manage in a note's ⋯, beside History.
+- Notes: while selecting, Space and Enter tick the focused note; Enter opened the editor.
+- Closing History, Properties or any dialog opened from a ⋯ puts the keyboard back on that ⋯.
+- On a phone, a sidebar opened over the page is a dialog: the focus goes into it and comes back to its button.
 - Capture: Enter in the title goes on to the note. (L-general-4672)
 - Capture no longer opens with the voice package notice; pressing Dictate shows it there.
 - Notes on a phone: the floating New note waits until "Add a note" has scrolled away, so it no longer covers dates.

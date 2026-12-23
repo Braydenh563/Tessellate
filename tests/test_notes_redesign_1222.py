@@ -35,10 +35,10 @@ def test_a_closed_row_shows_facts_not_offers():
         ":is(.untagged, .untagged-ai, .suggested-tag, .refs, .when, [data-offer])"
     )
     assert "display: none" in rule
-    cards = (JS_DIR / "note-cards.js").read_text(encoding="utf-8")
+    cards = (JS_DIR / "note-cards-late.js").read_text(encoding="utf-8")
     # The "+N" counts what the row would show: tags alone while it is closed.
     assert re.search(
-        r'noteMetaFit\.folds = .*is-rows > li:not\(\.row-expanded\).*":scope > \[data-tag\]"', cards
+        r'noteMetaFit\.folds = .*is-rows > li:not\(\.row-expanded\).*":scope > \[data-tag\]:not\(\.suggested-tag\)"', cards
     )
 
 
@@ -125,3 +125,50 @@ def test_the_sidebar_folds_once_a_drawing():
     assert body.index("if (!drawn || drawn.dataset.folded) return;") < body.index(
         "sidebarTags.nest();"
     )
+
+
+# The rest is what the audit of the redesign found.
+
+
+def test_a_rows_real_tags_come_before_the_offer_of_one():
+    """At 1440, 27 of 33 tagged rows showed "+2" and no tag; an open row on a phone hid them beside "+ Tag"."""
+    cards = (JS_DIR / "note-cards-late.js").read_text(encoding="utf-8")
+    body = cards[cards.index("noteMetaFit.decide = ") :]
+    assert body.index('matches(".tag-add"))') < body.index("line.fold.push(line.folds[i])")
+    assert 'if (phone && line.meta.closest(".is-rows > li.row-expanded")) return line;' in body
+    assert "flex: 0 0 6.5rem" in CSS
+    # A pointed-at row keeps room for its strip, so the "+N" is fitted to what is left.
+    assert "noteMetaFit.room(meta, kept)" in cards
+
+
+def test_a_phones_note_menu_starts_with_edit_and_manage_has_properties():
+    menu = (JS_DIR / "entry-menu.js").read_text(encoding="utf-8")
+    assert "menu.prepend(buildMenuItemButton({ label: \"ph:pencil-simple Edit\"" in menu
+    manage = menu[menu.index('"ph:sliders-horizontal Manage", [') :][:90]
+    assert "properties" in manage and "cardlessEdit" not in manage
+
+
+def test_a_menu_row_gives_its_dialog_somewhere_to_return_the_focus():
+    """History and Properties closed onto <body>: the menu had shut before they asked what had the focus."""
+    menus = (JS_DIR / "menus.js").read_text(encoding="utf-8")
+    run = menus[menus.index("buildMenuItemButton.run = ") :][:900]
+    assert run.index("keep.opener?.focus(") < run.index("await run();")
+    history = (JS_DIR / "note-history.js").read_text(encoding="utf-8")
+    assert "noteRowFor(id))?.focus(" in history
+
+
+def test_a_menu_goes_home_when_its_neighbour_has_left():
+    """insertBefore threw once the list had been redrawn under an open menu."""
+    menus = (JS_DIR / "menus.js").read_text(encoding="utf-8")
+    assert "home.next?.parentNode === home.parent ? home.next : null" in menus
+
+
+def test_space_and_enter_tick_a_row_while_selecting():
+    body = WIRE[WIRE.index("initEntryListKeyboardNav.ticks = ") :][:520]
+    assert '[" ", "Enter"]' in body and "check.click()" in body and body.rstrip().count("}, true);") == 1
+
+
+def test_a_phones_sidebar_sheet_is_a_dialog():
+    side = (JS_DIR / "sidebar-resize.js").read_text(encoding="utf-8")
+    body = side[side.index("function setSidebarSheet(") : side.index("function applySidebarSheetMode(")]
+    assert '"aria-modal": "true"' in body and "under.inert = dialog" in body and ".focus(" in body

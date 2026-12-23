@@ -20,6 +20,15 @@ function selectNoteRange(list, fromId, toId, on) {
   updateBatchCount();
 }
 
+//: While notes are being picked, Space and Enter on a row tick it: Space scrolled the list and Enter opened the editor.
+initEntryListKeyboardNav.ticks = () => $("entry-list").addEventListener("keydown", (event) => {
+  const check = [" ", "Enter"].includes(event.key) && event.target.matches("#entry-list > li") && event.target.querySelector(":scope > .select-check");
+  if (!check) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!event.repeat) check.click();
+}, true);
+
 //: The two ways a note is begun here: the floating button's turn, and the title's Enter.
 initEntryListKeyboardNav.adding = () => {
   //: Notes says "Add a note" at the top of its list, so its floating New note waits until that bar has scrolled away:
@@ -129,6 +138,7 @@ function initEntryListKeyboardNav() {
 
 window.wireNotesRail = function wireNotesRail() {
     initEntryListKeyboardNav.adding();
+    initEntryListKeyboardNav.ticks();
     const rail = $("notes-rail");
     const list = $("entry-list");
     if (!rail || !list) return;

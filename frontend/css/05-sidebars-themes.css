@@ -5019,7 +5019,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
      sharing the chip row, it shrank to whatever the chips left. */
   flex: 1 0 100%;
   width: 100%;
-  height: 1.625rem;
+  height: var(--target-min);
   margin: 0;
   padding: 0 var(--space-1);
   border: 0;

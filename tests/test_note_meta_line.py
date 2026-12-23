@@ -35,7 +35,7 @@ def _css(name: str) -> str:
 
 def _fit_text() -> str:
     """The fit and the helpers it measures and decides with (`noteMetaFit.measure`, `.decide`, L-general-1114)."""
-    cards = _read("note-cards.js")
+    cards = _read("note-cards.js") + _read("note-cards-late.js")
     body = cards[cards.index("noteMetaFit.key = ") :]
     return body[: body.index("\n}\n", body.index("function fitNoteMetas("))]
 
@@ -50,11 +50,12 @@ def test_the_line_never_wraps():
 
 
 def test_what_does_not_fit_folds_into_one_more_chip():
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
     assert "const noteMetaFit = new ResizeObserver(" in cards
     assert "noteMetaFit.observe(meta);" in cards
     assert "meta.appendChild(noteMetaMore(entry));" in cards
-    fit = cards[cards.index("function fitNoteMetas("):cards.index("async function showNoteInGraph(")]
+    fit = cards[cards.index("function fitNoteMetas("):]
+    fit = fit[: fit.index("\n}\n")]
     # Reset, read and fold in three passes over every line, so a long list
     # costs two layouts rather than one per card.
     assert fit.count("for (const") >= 3 and 'classList.add("is-measuring")' in fit
@@ -73,7 +74,7 @@ def test_what_does_not_fit_folds_into_one_more_chip():
 
 
 def test_the_time_is_the_lines_last_fact_everywhere():
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
     block = cards[cards.index('date.className = "entry-date";'):]
     assert "meta.appendChild(date);" in block[:2000]
     # The imported file's chip goes before it, not after (since L-general-13
@@ -107,7 +108,7 @@ def test_the_time_and_the_menu_wrap_together_on_every_pointer():
 
 
 def test_the_low_score_sits_with_the_category():
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
     #: The score is gone (the owner, 2026-12-22, L-general-3201); the doubt that took its place sits there.
     assert "categoryChip ? categoryChip.after(checkChip) : meta.appendChild(checkChip)" in cards
 
@@ -115,7 +116,7 @@ def test_the_low_score_sits_with_the_category():
 def test_the_match_reason_folds_last_like_the_low_score():
     # INBOX 728: an icon-only "70% similar" beside a worded one read as two
     # different facts, so the reason chip gives up its words after the rest.
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
     # The Atlas tag offer joined the last group (a gallery card folded it to
     # a lone icon, tagoffer sweep), so the match is read as a prefix.
     assert 'text.parentElement.matches(".review, .result-reason-chip' in cards
@@ -125,7 +126,7 @@ def test_the_match_reason_folds_last_like_the_low_score():
 def test_the_atlas_tag_offer_keeps_its_words_longest():
     # INBOX 292: the offer is an action named by its words; on a 398px gallery
     # card it folded to a 24px sparkle while "Untagged" kept its words.
-    cards = _read("note-cards.js")
+    cards = _read("note-cards.js") + _read("note-cards-late.js")
     assert '.review, .result-reason-chip, .untagged-ai")' in cards
 
 
