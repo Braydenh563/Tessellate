@@ -423,6 +423,8 @@ def record_revision(
 
     Never raises: a history that fails to record must not fail the save.
     """
+    if not (document.content or "").strip():
+        return  # nothing to lose, and a Restore of it would blank the page
     try:
         latest = session.scalars(
             select(DocumentRevision).where(DocumentRevision.document_id == document.id)
