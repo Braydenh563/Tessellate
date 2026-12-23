@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
-| world-class | 0 | 43 | 0 | 0 | 9 | 43 |
+| world-class | 0 | 42 | 0 | 0 | 9 | 42 |
 | general | 0 | 181 | 1 | 5 | 17 | 182 |
-| all | 0 | 354 | 7 | 8 | 66 | 361 |
+| all | 0 | 353 | 7 | 8 | 66 | 360 |
 
 ## Dispatch
 
@@ -354,7 +354,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-world-class-984** `world-class` open, M: World-class row 26: needs real phones. From BACKLOG audit 2026-12-19, BL-world-class-plan-26, area tests-ci, impact 2. Evidence: row text names real phones; L-id not in LEDGER Can be done on this machine: Bind the sweep server to the LAN address and check the notice; NVDA wording joins the J3 job.
 - [ ] **L-world-class-985** `world-class` blocked-hardware, M: World-class row 27: needs real phones. From BACKLOG audit 2026-12-19, BL-world-class-plan-27, area tests-ci, impact 2. Evidence: row text names real phones; L-id not in LEDGER
 - [ ] **L-world-class-986** `world-class` open, M: World-class row 28: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-28, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Run core/pinstore.py paths on both.
-- [ ] **L-world-class-987** `world-class` open, M: World-class row 29: needs a real model. From BACKLOG audit 2026-12-19, BL-world-class-plan-29, area tests-ci, impact 2. Evidence: row text names a real model; L-id not in LEDGER Measured 2026-12-20 (Qwen2.5-1.5B Q4_K_M, CPU; tests/test_chat_model_evals.py tag grounding, eval import repaired in 400dd891b): 0 of 3 unrelated notes were offered study or university. Left: the dark theme look. Can be done on this machine: Grounded tag eval measured; the dark theme look is left and runs here.
 - [ ] **L-world-class-988** `world-class` open, M: World-class row 30: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-30, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (apple simulator): Drag from the Library by touch in the simulator.
 - [ ] **L-world-class-989** `world-class` open, M: World-class row 31: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-31, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on this machine: Zoom dock, ctrl-wheel pinch and touch here; webview repeat on Windows.
 - [ ] **L-world-class-991** `world-class` open, M: World-class row 33: needs real captions hardware. From BACKLOG audit 2026-12-19, BL-world-class-plan-33, area tests-ci, impact 2. Evidence: row text names real captions hardware; L-id not in LEDGER Can be done on this machine: Capture with a WAV; Safari repeat on the macOS job. Run 2026-12-23 (w-modelrows): Chromium with a two-voice WAV as its microphone, the meeting recorder took 25 s (audio/wav) and faster-whisper base read all 6 lines word for word, no page errors. Left: the same capture in Safari (and Firefox), which this machine does not have.
