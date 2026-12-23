@@ -228,3 +228,11 @@ def test_no_file_name_drops_the_letters_of_another_script():
     cut = [f"{path.name}: {line.strip()[:120]}" for path in JS.glob("*.js") for line in path.read_text(encoding="utf-8").splitlines() if "saveFile(" in line and "[^\\w" in line]
     assert cut == []
     assert 'saveFile.picture.name(title, chosen.suffix, "Mind map")' in (JS / "whiteboard-export.js").read_text(encoding="utf-8")
+
+
+def test_a_board_picture_is_drawn_before_anything_was_pressed():
+    """The kept picture of a board (whiteboard-thumbs.js) is drawn as the board opens, with the frame's file not in yet."""
+    text = (JS / "whiteboard-export.js").read_text(encoding="utf-8")
+    body = text[text.index("async function wbRasterizeSvg(") :]
+    body = body[: body.index("\n  }\n")]
+    assert body.index("await wbInlineSvgImages(") < body.index("saveFile.picture")

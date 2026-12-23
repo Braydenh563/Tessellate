@@ -826,7 +826,8 @@
 
   //: `quality` (0 to 1) only means something to the lossy types; PNG ignores it.
   async function wbRasterizeSvg(svgInput, width, height, mime, quality) {
-    return saveFile.picture.raster(await wbInlineSvgImages(svgInput), width, height, { scale: 1, mime, quality });
+    const svg = await wbInlineSvgImages(svgInput); // it brings `saveFile.picture` in: a kept board picture is drawn before any press
+    return saveFile.picture.raster(svg, width, height, { scale: 1, mime, quality });
   }
 
   //: Markdown outline / OPML, straight from `GET /boards/{id}/export` (§9.3).

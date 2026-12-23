@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 297 | 7 | 8 | 66 | 304 |
+| general | 0 | 120 | 1 | 5 | 17 | 121 |
+| all | 0 | 296 | 7 | 8 | 66 | 303 |
 
 ## Dispatch
 
@@ -209,7 +209,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5510** `general` open, S: The screensaver changes scene as it runs, on an interval the person sets (shuffle only picks at each start). With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5511** `general` open, M: A way to view the animated background without any of the interface, back with any key or press. With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5515** `general` open, L: Blocks from the / menu (math first, then chart, table, callout) as cards worked on in place in the note editor, not raw markdown. Built 2026-12-23: maths (field in place, /maths opens it, Remove) and charts (drawn live, pencil opens the maker, Remove); columns (their lines are headings with a menu while written in); toggles, tables, callouts, contents, footnotes already were. Left: check each at 390 with touch; inline maths opening its field in place. From owner-1223.
-- [ ] **L-general-5521** `general` open, L: Saved charts and diagrams sometimes come without their title or labels: every picture and file the app exports carries its title, axis names, legend and labels, is sized for its content and reads well (owner, 2026-12-23). From owner-1223.
 
 ## Owner calls
 
