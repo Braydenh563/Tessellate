@@ -718,7 +718,7 @@
         }),
       });
       window.wbLastCreatedBoard = board;
-      toast(`Made “${board.title}”: ${nounCount(board.object_count, "node")}.`);
+      toast(`Made “${board.title}”: ${nounCount(board.object_count, "topic")}.`);
       // Straight into the map, for the same reason the import opens what it
       // imported: landing back on an unchanged-looking list is how a thing that
       // worked reads as a thing that did not.
@@ -771,7 +771,7 @@
       outline.value = proposal.outline || "";
       outline.rows = 12;
       outline.spellcheck = false;
-      outline.setAttribute("aria-label", "The proposed outline, one node per line");
+      outline.setAttribute("aria-label", "The proposed outline, one topic per line");
 
       const { close, open } = dialogLife(overlay, resolve, { leave: null });
       // Escape only. Enter is a newline in a textarea, which is the whole point

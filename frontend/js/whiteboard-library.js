@@ -62,6 +62,7 @@
     }
     panel.classList.remove("hidden");
     side.classList.add("is-open");
+    wbQueueReveal.opened(showing);
     for (const section of panel.querySelectorAll("[data-side-panel]")) {
       section.hidden = section.dataset.sidePanel !== want;
     }
@@ -94,12 +95,11 @@
 
   //: **This map** (INBOX 596): what the map is made of, the stats dialog's own
   //: list, kept current while the tab is open (`wbSideRefreshSoon` redraws the
-  //: open tab after a change), and the three map-wide actions beside it.
+  //: open tab after a change).
   function wbRenderSideMap() {
     const host = document.getElementById("wb-side-map-facts");
     if (!host || !wbIsMap()) return;
     host.replaceChildren(wbMapStatsList(wbMapStats(wbMapIndex()), { brief: true }));
-    wbMapFoldToLevel.sync();
   }
 
   // --- loading -------------------------------------------------------------------
@@ -1580,13 +1580,6 @@
         //: A menu that `place()` opened upward (no room below) is hung 4px over the button, not under it: forcing it back down ran it off a short window.
         menu.style.top = `${parseFloat(menu.style.top) + (got.top < r.top ? r.top - 4 - got.bottom : r.bottom + 4 - got.top)}px`;
       });
-    });
-    document.getElementById("wb-side-map-look")?.addEventListener("click", () => wbMapThemeDialog());
-    document.getElementById("wb-side-map-expand")?.addEventListener("click", () => wbMapExpandAll());
-    document.getElementById("wb-side-map-fold")?.addEventListener("click", () => wbMapFoldToLevel(1));
-    document.getElementById("wb-side-map-tidy")?.addEventListener("click", async () => {
-      const moved = await wbMapTidy({ quiet: true });
-      toast(moved ? `Tidied ${nounCount(moved, "node")}.` : "Everything is already where this layout puts it.");
     });
     //: The tiles are drawn in the pen's ink (`wbLibThumb`), so a new ink draws
     //: them again, once the picker has settled, where the list was scrolled to.

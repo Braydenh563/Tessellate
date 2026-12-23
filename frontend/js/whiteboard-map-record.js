@@ -39,7 +39,7 @@
       if ("palette" in patch) await wbRefreshMapState();
       wbApplyMapFont();
       renderWhiteboardNow();
-      wbSyncMapLinkStyle();
+      window.wbFormatSyncSoon?.();
       //: New gaps mean new places: the whole map, laid out again.
       if ("spacing" in patch && wbMapLayout() !== "free") await wbMapTidy({ quiet: true });
       const selected = wbSelectedMapNode();
@@ -274,13 +274,9 @@
     const index = wbMapIndex();
     const open = wbMapFoldToLevel.open(index);
     const folded = index.nodes.filter((n) => n.data?.collapsed).length;
-    for (const id of ["wb-map-fold-all", "wb-side-map-fold"]) {
+    for (const [id, any] of [["wb-map-fold-all", open], ["wb-map-expand-all", folded]]) {
       const el = document.getElementById(id);
-      if (el) el.disabled = !open;
-    }
-    for (const id of ["wb-map-expand-all", "wb-side-map-expand"]) {
-      const el = document.getElementById(id);
-      if (el) el.disabled = !folded;
+      if (el) el.disabled = !any;
     }
   };
 
@@ -505,7 +501,7 @@
       wbState.objects = (wbState.objects || []).filter((o) => o !== row);
       const step = wbStacks.undo.find((e) => e.action === "create" && e.id === tempId);
       if (step) wbDropUndoEntry(step);
-      toast(err.message || voiceLine("failed", "add that node"), true);
+      toast(err.message || voiceLine("failed", "add that topic"), true);
       wbScheduleRender();
       return false;
     }
@@ -587,7 +583,7 @@
   const wbMapAddReference = wbRecorded("wbMapAddReference",
   async function wbMapAddReference(parentId) {
     if (typeof pickLibraryItemDialog !== "function") return null;
-    const chosen = await pickLibraryItemDialog("Point a new node at…", { noUploads: true });
+    const chosen = await pickLibraryItemDialog("Point a new topic at…", { noUploads: true });
     if (!chosen) return null;
     const created = await wbMapCreateNode({
       parentId,
@@ -677,7 +673,7 @@
       wbPushUndo(history.length === 1 ? history[0] : { action: "batch", entries: history });
       renderWhiteboardNow();
     } catch (err) {
-      toast(err.message || voiceLine("failed", "move that node"), true);
+      toast(err.message || voiceLine("failed", "move that topic"), true);
     }
   });
 
@@ -1158,7 +1154,7 @@
       if (quiet) return;
       toast(layout === "free"
         ? "Layout set to Free, nodes stay where you put them."
-        : `Laid out ${nounCount(moved, "node")}.`);
+        : `Laid out ${nounCount(moved, "topic")}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "change the layout"), true);
     }

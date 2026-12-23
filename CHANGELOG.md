@@ -7,6 +7,17 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind maps: Format, in the top bar, now holds how the map looks (hierarchy, colours, font, spacing, topics by level, lines, background). It was a window that covered the map it changed; the panel stands beside it and follows Undo.
+- Mind maps: a topic wears one thin outline. The coloured bar down its side is a choice, under Shape and in Format; a map that chose it keeps it.
+- Mind maps: the bar at the foot is shorter: the line shape moved to Format, under Lines, and the second help button went.
+- Mind maps: a topic's right-click menu is sorted by job: Add holds every way to add, Look every look, Export every way out.
+- Mind maps: the sidebar's This map tab says what the map holds in plain words and no longer repeats the View menu.
+- Mind maps: opening the sidebar slides the centre topic, or the one you chose, out from under it; on a phone a chosen topic's own buttons are no longer cut off at the edge.
+- Mind maps: naming a new map shows one bar over the topic, not two.
+- Mind maps: the colour on a centre topic's bar is the colour it is drawn in (it said black).
+- Mind maps: the thumbnail's centre topic is coloured as on the map, and a one-topic map no longer prints its name beside its box.
+- Mind maps: the messages and menus say topic everywhere, never node.
+- Mind maps: the Guide names the right places for Study the map (the arrow beside Present) and Write map as a document, which a phone's Board menu now has too.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

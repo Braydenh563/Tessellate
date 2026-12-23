@@ -718,15 +718,12 @@
     const map = wbIsMap() || kinds.has("topic");
     const boardStyle = document.getElementById("wb-board-style");
     if (boardStyle) wbFmtState.board.show(boardStyle, !entries.length && !map);
+    wbMapThemeDialog.sync();
     const boardOptions = document.getElementById("wb-board-options");
-    if (boardOptions) boardOptions.hidden = entries.length > 0;
+    if (boardOptions) boardOptions.hidden = entries.length > 0 && !map;
     //: **With nothing selected the panel is the board's own settings, and says so**; with something, it formats that.
-    wbFmtTitle(entries.length > 0);
-    const empty = document.getElementById("wb-format-empty");
-    if (empty) {
-      empty.hidden = !entries.length || !map;
-      empty.textContent = "A topic is styled from its ring: right-click it, or press Shift+F10.";
-    }
+    //: On a map it is always the map's: a topic's own look is on the strip over it (MINDMAP_PLAN 12.6).
+    wbFmtTitle(entries.length > 0 && !map);
     wbFmtShowTabs(panel, fields, entries.length > 0 && !map);
     for (const row of panel.querySelectorAll("[data-fmt]")) row.hidden = map || !fields.has(row.dataset.fmt);
     const arrange = document.getElementById("wb-format-commands");

@@ -299,14 +299,6 @@ button.wb-export-format:disabled {
 .wb-map-templates-title {
   font-weight: 600;
 }
-.wb-map-templates-sub {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .wb-map-templates-row {
   display: flex;
   gap: var(--space-1);
@@ -359,8 +351,7 @@ button.wb-export-format:disabled {
   .wb-map-templates-head {
     display: contents;
   }
-  .wb-map-templates-title,
-  .wb-map-templates-sub {
+  .wb-map-templates-title {
     display: none;
   }
   .wb-map-templates-row {

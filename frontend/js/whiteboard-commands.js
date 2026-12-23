@@ -424,6 +424,7 @@
     { id: "duplicate-board", group: "Board", icon: "ph:copy", label: "Duplicate this board", menu: "Duplicate", keys: "", surface: "both", run: () => wbFmtState.look.duplicate() },
     { id: "suggest-name", group: "Board", icon: "ph:sparkle", label: "Suggest a name for this board from what is on it", menu: "Suggest a name", keys: "", surface: "both", run: wbClickId("wb-suggest-board-name") },
     { id: "board-to-doc", group: "Board", icon: "ph:file-text", label: "Write this board as a document: a heading for each frame", menu: "Write as a document", keys: "", surface: "board", run: wbClickId("wb-board-to-doc") },
+    { id: "map-to-doc", group: "Board", icon: "ph:file-text", label: "Write this map as a document: a heading for each branch", menu: "Write map as a document", keys: "", surface: "map", run: wbClickId("wb-map-to-doc") },
     { id: "new-board", group: "Board", icon: "ph:plus", label: "New board", keys: "", surface: "both", run: wbClickId("wb-new-board") },
     { id: "switch-kind", group: "Board", icon: "ph:tree-structure", label: "Switch between a whiteboard and a mind map", keys: "", surface: "both", run: wbClickId("wb-board-kind") },
     { id: "clear", group: "Board", icon: "ph:eraser", label: "Clear this board", menu: "Clear everything on it", keys: "", surface: "both", run: wbClickId("wb-clear-board") },

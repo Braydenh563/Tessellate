@@ -66,8 +66,8 @@ def test_canvas_background_picker_has_a_clear_tooltip_naming_export() -> None:
 
 
 def test_the_maps_own_help_mentions_both_wells() -> None:
-    #: The '?' beside the map opens this topic (`data-guide`), which holds what the popover used to list.
-    assert 'data-guide="mind-map-ring"' in INDEX_HTML.split('id="wb-map-places-help"', 1)[1][:200]
+    #: The '?' of the This map tab opens this topic (`data-guide`), which holds what the popover used to list.
+    assert 'data-guide="mind-map-ring"' in INDEX_HTML.split('id="wb-side-map-help"', 1)[1][:200]
     help_text = guide("mind-map-ring")
     assert "Topic colour" in help_text
     assert "background colour" in help_text

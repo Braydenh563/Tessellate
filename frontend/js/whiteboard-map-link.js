@@ -295,7 +295,7 @@ function wbMapOpenReference(d) {
       .catch(() => toast("That bookmark could not be opened.", "info"));
     return;
   }
-  toast(`This node points at a ${d.kind}, which has nothing to open here.`, "info");
+  toast(`This topic points at a ${d.kind}, which has nothing to open here.`, "info");
 }
 
 function wbMapNodeSize(d) {
@@ -726,7 +726,7 @@ async function wbMapCreateNode({ parentId = null, kind = "topic", text = WB_MAP_
     wbPushUndo({ action: "create", kind: "object", id: created.id });
     return created;
   } catch (err) {
-    toast(err.message || voiceLine("failed", "add that node"), true);
+    toast(err.message || voiceLine("failed", "add that topic"), true);
     return null;
   }
 }

@@ -22,7 +22,7 @@
     font_size: 0,
     align: "auto",
     shape: "rounded",
-    spine: "solid",
+    spine: "none",
     edge_width: "normal",
     edge_style: "curve",
   });
@@ -172,9 +172,9 @@
   //: other three answer a question about the notebook instead.
   const WB_MAP_PERSPECTIVES = [
     { key: "branch", label: "Branch", hint: "Coggle's own rule: one colour per first-level branch" },
-    { key: "category", label: "Category", hint: "The category each note behind a node is filed under" },
-    { key: "age", label: "Age", hint: "When the note behind each node was last edited" },
-    { key: "notes", label: "Behind a note", hint: "Which nodes stand for a real note and which are just topics" },
+    { key: "category", label: "Category", hint: "The category each note behind a topic is filed under" },
+    { key: "age", label: "Age", hint: "When the note behind each topic was last edited" },
+    { key: "notes", label: "Behind a note", hint: "Which topics stand for a real note" },
   ];
 
   //: Kept in the browser, not on the board: a perspective is how *you* are

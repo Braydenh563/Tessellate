@@ -1672,21 +1672,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   margin-bottom: 0;
 }
 
-/* The first head sits under the lead line rather than against it; every
-   later one opens a group, so it gets the space above that says so. */
-.wb-map-theme .setting-subhead:where(:not(.activity-running .pop-card-body > *, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
-  margin-top: var(--space-3);
-  margin-bottom: var(--space-1);
-}
-
-.wb-map-theme .setting-subhead:where(:not(.lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
-  margin-right: 0;
-}
-
-.wb-map-theme .setting-subhead:where(:not(.dialog-head > .graph-help-toggle, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
-  margin-left: 0;
-}
-
 /* The map proposal dialog (`wbReviewMapProposal`, whiteboard.js: "make a map
    of these notes"). `.confirm-card`'s min(30rem, 92vw) is sized for a question
    and two buttons; what this holds is a twenty-line outline, and at that width
@@ -1737,9 +1722,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   box-shadow: none;
 }
 
-/* A map that grows downward reads top-to-bottom, so the spine belongs on the
-   top edge: a left bar on a node whose parent is directly above it points at
-   nothing. */
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* **A core idea, told apart three ways at once** (INBOX 201: "I want more and
@@ -1770,18 +1752,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   background: var(--wb-branch);
   color: var(--wb-core-ink);
   border-width: 2px;
-  border-left-width: 6px;
   box-shadow: var(--glass-shadow), 0 0 0 1px color-mix(in srgb, var(--wb-branch-edge) 45%, transparent);
-}
-
-.wb-map-down .wb-map-node {
-  border-left-width: 1.5px;
-  border-top: 4px solid var(--wb-branch);
-}
-
-.wb-map-node.wb-map-node-mirrored {
-  border-left-width: 1.5px;
-  border-right: 4px solid var(--wb-branch);
 }
 
 .wb-map-text .wb-map-inline-link {
@@ -4070,15 +4041,11 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
      at full glass this is the same 0.55 pane it always was, and at zero it
      becomes the solid surface instead of disappearing. */
   background: color-mix(in srgb, var(--card) calc(var(--glass-opacity) * 100%), var(--modal-bg-opaque));
-  border: 1.5px solid color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
-  /* The branch's colour as a spine down the leading edge. A whole node filled
-     with the branch colour makes the text fight its own background at every
-     palette entry; a bar states the same grouping and leaves the label alone.
-     The spine is the node's real boundary against the canvas, the 1.5px
-     border above is a soft edge at 55% alpha and cannot carry that on its own
-     - so it takes the readable form of the branch colour (see
-     `--wb-branch-edge`) rather than the raw palette entry. */
-  border-left: 4px solid var(--wb-branch-edge);
+  /* **The branch's colour is the whole outline** (MINDMAP_PLAN 12.6; it was a
+     bar down one side, on every topic). In its readable form (see
+     `--wb-branch-edge`), since this line is the topic's real boundary against
+     the canvas. A bar is still there to choose: `[data-spine]` below. */
+  border: 1.5px solid var(--wb-branch-edge);
 }
 
 .wb-map-node:where(:not(.wb-map-resize-grip, :is(.doc-sidebar-section, .library-view-section, .doc-list))) {
@@ -4246,18 +4213,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 @media (min-width: 600px) and (height > 520px) {
 .help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
-}
-}
-
-@media (width <= 1399.98px) {
-.wb-map-theme .setting-subhead:first-of-type:where(:not([data-dock-name="notes"] .ph-lead:has(~ .dock-word))) {
-  margin-top: 0;
-}
-}
-
-@media (width > 1399.98px) {
-.wb-map-theme .setting-subhead:first-of-type {
-  margin-top: 0;
 }
 }
 
@@ -5895,28 +5850,21 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   color: inherit;
 }
 
-/* A map that grows downward carries the spine on the top edge (see below), so
-   a core node thickens that one instead. */
-.wb-map-down .wb-map-node.wb-map-core {
-  border-left-width: 2px;
-  border-top-width: 6px;
+/* **The edge bar, where a map, a level or a topic asks for one** (item 177):
+   on the edge the parent is on, so the top of a map that grows down and the
+   right of a topic whose parent is to its right (`wb-map-node-mirrored`).
+   `:not([data-shape="none"])` because a plain topic has no box at all, and
+   the width would move its label. */
+.wb-map-node:is([data-spine="solid"], [data-spine="dashed"]):not([data-shape="none"]) {
+  border-left-width: 4px;
 }
-
-/* **The bar itself, per topic** (MINDMAP_PLAN.md item 177, "per-node left
-   edge: solid, dashed or none"). The spine is the strongest thing a node
-   wears, and on a dense map of one colour it is also the loudest: a person
-   who wants the boxes to recede needs to be able to quiet it on the topic
-   rather than only on the whole board.
-   Placed after the core and the downward rules on purpose. All three write
-   the same edge at the same specificity, so source order decides, and the
-   explicit choice must win over the weight a mark gave it: a core node whose
-   bar is set to none is still core, in its type, its outline and its ring.
-   `:not([data-shape="none"])` because a plain topic has no box at all
-   (`border-color: transparent` above): a colour written here would paint an
-   edge back on the one shape whose whole point is not having one, and the
-   width would move its label by the 2.5px that rule keeps still. */
-.wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
-  border-left-style: dashed;
+.wb-map-down .wb-map-node:is([data-spine="solid"], [data-spine="dashed"]):not([data-shape="none"]) {
+  border-left-width: 1.5px;
+  border-top-width: 4px;
+}
+.wb-map-node-mirrored.wb-map-node:is([data-spine="solid"], [data-spine="dashed"]):not([data-shape="none"]) {
+  border-left-width: 1.5px;
+  border-right-width: 4px;
 }
 
 /* **A dash's gaps show what is behind the topic, not the topic's ground**
@@ -5924,49 +5872,21 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    mind map nodes"). A border's gaps show the element's own background, which
    runs under the border by default; a core topic's ground is its branch
    colour (`.wb-map-core`), the bar's colour, so its dashed bar was a solid
-   one: measured, 0% of the lines across the bar were gaps on a core ellipse
-   or pill, Dashed or Solid. Clipped to the padding box, the gaps show the
-   board. A filled topic's tint is the same colour weaker, and is covered by
-   the same rule. Every side of the box, since the bar moves to the top on a
-   downward map and to the right on a mirrored topic. */
+   one. Clipped to the padding box, the gaps show the board. */
 .wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
   background-clip: padding-box;
 }
 
-.wb-map-node[data-spine="none"]:not([data-shape="none"]) {
-  /* Not `border-left: none`: the node's own comment says the layout, the edge
-     anchors and the ring's centring all measure this box, so the bar becomes
-     the same hairline the other three sides are rather than disappearing. */
-  border-left-width: 1.5px;
-  border-left-color: color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
+.wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
+  border-left-style: dashed;
 }
-
-/* Downward, where the bar is the top edge (see above), the choice has to move
-   with it: the left edge goes back to the hairline it is in that layout and
-   the top carries the dash or the quiet. */
 .wb-map-down .wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
   border-left-style: solid;
   border-top-style: dashed;
 }
-
-.wb-map-down .wb-map-node[data-spine="none"]:not([data-shape="none"]) {
-  border-top-width: 1.5px;
-  border-top-color: color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
-}
-
-.wb-map-node.wb-map-core.wb-map-node-mirrored {
-  border-left-width: 2px;
-  border-right-width: 6px;
-}
-
 .wb-map-node-mirrored[data-spine="dashed"]:not([data-shape="none"]) {
   border-left-style: solid;
   border-right-style: dashed;
-}
-
-.wb-map-node-mirrored[data-spine="none"]:not([data-shape="none"]) {
-  border-right-width: 1.5px;
-  border-right-color: color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
 }
 
 .wb-map-node[data-body="picture"] .wb-map-node-body {
@@ -6123,15 +6043,17 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 /* **The pin dashes the box, never the bar** (INBOX 569, the owner: "it says
-   the edge bar is solid even though it is dashed"). The rule above, one class
-   and later in the file, beat the bar's own `border-left: 4px solid`, so a
-   dragged topic's Solid bar was drawn dashed while the Shape menu said Solid
-   (measured: 44% of the bar's pixels were gaps). The bar's side keeps what
-   the Edge bar chooses; the hairline sides carry the pin's dash, including
-   the left edge on a downward map and on a mirrored topic, which the bar's
-   own rules set solid. `mmdoc1005-spinebar.js` checks every combination. */
-.wb-map-node.wb-map-pinned:not([data-spine]):not(.wb-map-node-mirrored) {
+   the edge bar is solid even though it is dashed"). The rule above is later in
+   the file than the bar's; the bar's side keeps what the Edge bar chooses, and
+   the other sides carry the pin's dash. */
+.wb-map-node.wb-map-pinned[data-spine="solid"]:not(.wb-map-node-mirrored) {
   border-left-style: solid;
+}
+.wb-map-node.wb-map-pinned.wb-map-node-mirrored[data-spine="solid"] {
+  border-right-style: solid;
+}
+.wb-map-down .wb-map-node.wb-map-pinned[data-spine="solid"] {
+  border-top-style: solid;
 }
 
 .wb-map-down .wb-map-node.wb-map-pinned:not([data-shape="none"]),
@@ -9218,102 +9140,11 @@ Every other embed in this editor draws an *object* through the renderer
   margin: 0;
 }
 
-/* How this map draws topics (MINDMAP_PLAN.md §13e), inside the app's own
-   `.card.modal-card`: a column of the recipe index's two rows, a plain
-   `<select>` for a dropdown of values and a `label.setting-check` for an
-   on/off, under `h4.setting-subhead` group heads. Nothing here sets a look
-   of its own; it is spacing, because the controls are the app's. */
-.wb-map-theme {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: min(22rem, 78vw);
-}
-
-.wb-map-theme-lead {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-sm);
-}
-
-.wb-map-theme-check {
-  min-height: var(--control-h-lg);
-}
-
-/* The rows the scope select swaps in are their own column: without its own
-   gap they sat flush, select on select (the owner, 2026-10-26: "there's no
-   spacing or gaps between any of these rows"). One width for every select,
-   so the column of values ends on one edge, and the switches' words at the
-   rows' size rather than a size larger than the labels beside them. */
-.wb-map-theme-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-/* The whole map's four groups, each a block (L-ui-modernisation-61): two columns
-   once the window is wide, so the dialog fits a 900px window unscrolled. */
-.wb-map-theme-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-/* Each head is its block's first, so the space above a later group is here. */
-.wb-map-theme-group + .wb-map-theme-group {
-  margin-top: var(--space-3);
-}
-@media (min-width: 1100px) {
-  .wb-map-theme-group + .wb-map-theme-group {
-    margin-top: 0;
-  }
-  .wb-info-card:has(> .wb-map-theme .wb-map-theme-group) {
-    width: min(52rem, calc(100vw - var(--space-8) * 2));
-  }
-  .wb-map-theme-rows:has(> .wb-map-theme-group) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3) var(--space-6);
-    align-items: start;
-  }
-}
-.wb-map-theme-row > select {
-  width: min(11rem, 45vw);
-}
-
-/* L-general-82: thirteen selects and five switches ran 1002px in one column
-   and scrolled inside the card at a 900px window. Wide enough, the group rows
-   flow in two balanced columns; a head stays with the row under it. */
-@media (min-width: 820px) {
-  .wb-info-card:has(.wb-map-theme) {
-    width: min(44rem, calc(100vw - var(--space-8) * 2));
-  }
-  .wb-map-theme-rows {
-    display: block;
-    column-count: 2;
-    column-gap: var(--space-6);
-  }
-  .wb-map-theme-rows > * {
-    break-inside: avoid;
-    margin-bottom: var(--space-2);
-  }
-  .wb-map-theme-rows > .setting-subhead {
-    break-after: avoid;
-  }
-}
-.wb-map-theme-looks {
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.wb-map-theme-check > span {
-  font-size: var(--text-sm);
-}
-
-/* The bulk action, on its own line under a hairline: it is about every topic
-   on the map rather than about the field above it, and a button that reaches
-   two hundred topics does not sit in the run of controls that reach one. */
-.wb-map-theme-foot {
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--divider);
-  justify-content: flex-start;
+/* The bulk action reaches every topic, so it stands under the rows that reach
+   the map's own look, on the control track's full width. */
+.wb-map-look-reset {
+  align-self: flex-start;
+  margin-top: var(--space-1);
 }
 
 /* The outline itself. Monospace because indentation *is* the structure here:
@@ -12285,19 +12116,6 @@ sheet-host.doc-history-dialog {
 .wb-map-stats.is-brief dd {
   text-align: end;
   font-variant-numeric: tabular-nums;
-}
-
-.wb-side-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.wb-side-actions > button {
-  justify-content: flex-start;
-  width: 100%;
-  padding-inline: var(--space-3);
-  color: var(--ink);
 }
 
 /* **Each line end drawn in its own row** (INBOX 792, the owner: "improve these
@@ -15531,6 +15349,12 @@ input[type="color"].wb-mixed {
 }
 .wb-fmt-buttons:has(> .wb-snap-label, > input[type="color"], > select) {
   gap: var(--space-2);
+}
+.wb-fmt-buttons:has(> .wb-snap-label) {
+  flex-wrap: wrap;
+}
+.wb-fmt-buttons > button {
+  white-space: nowrap;
 }
 /* An end's mark takes the room, its size what "Medium" needs. */
 .wb-fmt-caps {

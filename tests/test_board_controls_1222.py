@@ -128,7 +128,8 @@ def test_the_canvas_menus_are_grouped_and_show_their_keys():
         runs = [g for i, g in enumerate(groups) if i == 0 or groups[i - 1] != g]
         assert len(set(groups)) >= 3, groups
         assert name != "openBoardCanvasMenu" or [r for r in runs if not r.startswith("lock")] == ["paste", "add", "view", "look"]
-        assert "wbFmtState.look.settings()" in body
+        #: A map's settings open at its own look (MINDMAP_PLAN 12.6), a board's at its background and page.
+        assert ("wbMapThemeDialog()" if name == "openMapCanvasMenu" else "wbFmtState.look.settings()") in body
 
 
 def test_a_board_style_swatch_keeps_its_colours_under_the_pointer():

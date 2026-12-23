@@ -653,11 +653,11 @@ PAGE_TOPICS: list[dict] = [
             "- Its corner square resizes it, and Shift scales the words. The chevron collapses or expands the branch.\n"
             "## Lines and branches\n- Right-click a line to reverse, label or cut it. Double-click it to label it, and its grip straightens it.\n"
             "- More, Branch draws a boundary or summarises a topic; select several side by side to summarise them together.\n"
-            "- More, Topic, Comment… starts a thread. Present, in the top bar, shows one branch at a time, and Esc ends.\n"
+            "- On this topic, Comment… starts a thread. Present, in the top bar, shows one branch at a time, and Esc ends.\n"
             "## The canvas\n- Double-click the canvas for a new trunk, and right-click it for the map's menu.\n"
             "- Escape takes back a drag you have not let go of. Ctrl+0 or Shift+1 fits the map; Ctrl+1 is 100%.\n"
-            "- The canvas's background colour is in View, Background, grid and page, and PNG or SVG export keeps it.\n"
-            "- The rail adds a new trunk, focuses one branch, sets the layout and tidies."
+            "- The canvas's background colour is in Format, in the top bar, and PNG or SVG export keeps it.\n"
+            "- The bar at the foot adds a new trunk, focuses one branch, sets the layout and tidies."
         ),
     },
     {

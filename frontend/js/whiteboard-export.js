@@ -457,12 +457,12 @@
           //: the border wider than the rim, on the left, or on top in a map that
           //: grows down; none on a root or a "None" spine. Every topic used to
           //: export a 4px left bar, so a pill-shaped root came out with a stray
-          //: stripe across its rounded end. An undrawn topic keeps the old bar.
+          //: stripe across its rounded end. An undrawn topic has none.
           spine: el ? (({ borderLeftWidth: l, borderTopWidth: t, borderLeftStyle: ls, borderTopStyle: ts }) => {
             const left = parseFloat(l) || 0, top = parseFloat(t) || 0;
             if (Math.abs(left - top) < 1) return null;
             return left > top ? { side: "left", width: left, dashed: ls === "dashed" } : { side: "top", width: top, dashed: ts === "dashed" };
-          })(getComputedStyle(el)) : { side: "left", width: 4, dashed: false },
+          })(getComputedStyle(el)) : null,
           glyph: wbExportTopicGlyph(el),
           ...topicExtras(el, size),
         };
@@ -995,7 +995,7 @@
       window.wbLastCreatedBoard = board;
       renderLibraryBoardsGallery();
       toast(
-        `Imported “${board.title}”: ${nounCount(board.object_count, "node")}.`
+        `Imported “${board.title}”: ${nounCount(board.object_count, "topic")}.`
       );
       await openWhiteboardBoard(board.id);
       await wbMapTidyFresh();

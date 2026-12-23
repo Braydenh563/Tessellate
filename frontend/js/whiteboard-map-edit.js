@@ -228,7 +228,7 @@ function mapPaletteCommands() {
   if (wbMapFocusState) {
     row("This map", "ph:x-circle Show the whole map again", () => wbMapClearFocus());
   }
-  row("This map", "ph:palette How this map looks", () => wbMapThemeDialog());
+  row("This map", "ph:palette How this map looks", () => wbMapThemeDialog(), "", "Hierarchy, branch colours, font, spacing, topic boxes and lines, in the Format panel. Also found by theme, map settings or line style.");
   const numbered = Boolean(window.wbMapState?.numbered);
   row("This map", numbered ? "ph:list-bullets Stop numbering the topics" : "ph:list-numbers Number the topics", () => wbMapSetNumbered(!numbered));
   row("This map", "ph:chart-bar What this map is made of", () => wbShowMapStats());
@@ -544,7 +544,7 @@ function wbMapEditNode(id, { now = false } = {}) {
 async function wbMapEditCaption(node) {
   const resolved = window.wbMapState?.labels?.get(node.id) || "";
   const current = node.data?.caption || resolved;
-  const answer = String((await promptDialog("What should this node say?", current, { confirmLabel: "Rename the node" })) ?? "").trim();
+  const answer = String((await promptDialog("What should this topic say?", current, { confirmLabel: "Rename the topic" })) ?? "").trim();
   if (!answer || answer === current) return;
   await wbMapSetNodeStyle(node, { caption: answer === resolved ? null : answer.slice(0, 120) });
   renderWhiteboardNow();
@@ -623,12 +623,12 @@ async function wbMapDeleteSubtree(id) {
   //: Inside a recorded gesture the gesture pushes the one step for the whole
   //: act; the toast's Undo is then the board's own.
   if (wbStacks.depth > 0) {
-    toastAction(`Deleted ${nounCount(count, "node")}.`, "Undo", () => wbUndo());
+    toastAction(`Deleted ${nounCount(count, "topic")}.`, "Undo", () => wbUndo());
     return;
   }
   wbPushUndo(entry);
   toastAction(
-    `Deleted ${nounCount(count, "node")}.`,
+    `Deleted ${nounCount(count, "topic")}.`,
     "Undo",
     async () => {
       const at = wbStacks.undo.lastIndexOf(entry);

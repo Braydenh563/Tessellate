@@ -8,12 +8,9 @@
     for (const section of document.querySelectorAll("#wb-tool-group [data-wb-surface], .wb-board-menu [data-wb-surface]")) {
       section.hidden = section.dataset.wbSurface === (isMap ? "board" : "map");
     }
-    //: The Format button too (the owner, 2026-10-19: "useless and empty" on a
-    //: map): a topic's look lives on its own toolbar, so the panel had nothing
-    //: to show. Its command is already board-only (`surface: "board"`).
-    const format = $("wb-format-btn");
-    if (format) format.hidden = isMap;
-    if (isMap && !$("wb-format")?.classList.contains("hidden")) window.wbFormatClose?.({ restoreFocus: false });
+    //: The Format button is on both (MINDMAP_PLAN 12.6): on a map the panel
+    //: holds the map's look, where it was "useless and empty" (the owner, 2026-10-19).
+    window.wbFormatSyncSoon?.();
     wbSyncConnectWords(isMap);
     // A tool stays selected across a board switch, so opening a map while the
     // pen was active would leave the pen drawing on a surface whose own button
@@ -95,7 +92,7 @@
     "wb-map-align": { "": "ph:magic-wand", auto: "ph:magic-wand", left: "ph:text-align-left", center: "ph:text-align-center", right: "ph:text-align-right" },
     "wb-map-strip-icon": { "": "ph:prohibit" },
     "wb-map-shape": { "": "svg:rounded", rounded: "svg:rounded", pill: "svg:pill", rect: "svg:rect", ellipse: "svg:ellipse", circle: "svg:circle", hexagon: "svg:hexagon", diamond: "svg:diamond", cloud: "svg:cloud", chevron: "svg:chevron", underline: "svg:underline", none: "svg:plain" },
-    "wb-map-spine": { "": "svg:bar", solid: "svg:bar", dashed: "svg:bar-dashed", none: "svg:bar-none" },
+    "wb-map-spine": { "": "svg:bar-none", solid: "svg:bar", dashed: "svg:bar-dashed", none: "svg:bar-none" },
     "wb-map-fill": { "": "svg:fill-none", none: "svg:fill-none", self: "svg:fill-tint", branch: "svg:fill-branch", solid: "svg:fill-solid" },
     "wb-map-effect": { "": "svg:fill-none", none: "svg:fill-none", shadow: "svg:effect-shadow", glow: "svg:effect-glow" },
     "wb-map-edge-width": { thin: "svg:line-thin", "": "svg:line", normal: "svg:line", thick: "svg:line-thick" },
@@ -658,8 +655,11 @@
       colour.title = isRoot
         ? "Topic colour: this card only"
         : "Branch colour: carries down";
-      const effective = wbMapColors(index).get(node.id);
-      if (effective && /^#[0-9a-f]{6}$/i.test(effective)) colour.value = effective;
+      //: A root has no branch colour of its own, so it says the one its card is painted in.
+      const card = wbInstances.query(`.wb-object[data-id="${node.id}"]`);
+      const drawn = card ? getComputedStyle(card).getPropertyValue("--wb-branch").trim() : "";
+      const effective = [wbMapColors(index).get(node.id), drawn].find((c) => /^#[0-9a-f]{6}$/i.test(c || ""));
+      if (effective) colour.value = effective;
     }
   }
 

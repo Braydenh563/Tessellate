@@ -1,85 +1,124 @@
 // whiteboard-map-dialogs.js: the theme dialog rows, the stats list, map views, templates and first hint, the topic index, order keys, colours, fills and labels.
 // Split out of whiteboard-map.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
-//: The dialog, from the recipe index's own two rows: a `.card.modal-card`
-//: through the app's helper (`wbInfoDialog`), a plain `<select>` for a
-//: dropdown of values and a `label.setting-check` for an on/off. Nothing new
-//: is drawn on the canvas for it: §13b took the topic strip from fourteen
-//: controls to five and §13's decision 5 says nothing is added, so this is
-//: one row beside the map's Colour by.
-//:
-//: Every control saves as it is changed, the way the View menu's own
-//: background and grid do; there is no OK, because a dialog of looks with an
-//: OK asks what you are agreeing to when what you want is to watch the map
-//: change behind it.
+//: **The map's look, in the Format panel** (MINDMAP_PLAN 12.6; it was a window over the map it changed). Every door that
+//: says "How this map looks" opens the panel here; `wbMapThemeDialog.sync` is the panel's own read (`wbFormatSync`).
+//: Every control saves as it is changed; there is no OK, since what you want is to watch the map change beside it.
 function wbMapThemeDialog() {
   if (!wbIsMap()) {
     toast("A theme is a map's: this board is a free canvas.");
     return;
   }
-  const body = document.createElement("div");
-  body.className = "wb-map-theme";
-  const lead = document.createElement("p");
-  lead.className = "muted wb-map-theme-lead";
-  lead.textContent = "Every topic that was never given one of these follows the map.";
-  body.appendChild(lead);
+  wbFormatOpen(null, { focus: false });
+  const host = document.getElementById("wb-map-look");
+  host?.scrollIntoView({ block: "start" });
+  [...(host?.querySelectorAll(".select-opener, select") || [])].find((el) => el.getClientRects().length)?.focus({ preventScroll: true });
+}
 
-  //: **The hierarchy, and which level the rows below set** (MINDMAP_PLAN.md
-  //: decisions 39 and 40). XMind's theme has a tab per level; here one row
-  //: says whose look the Text, box and line rows are writing: the whole
-  //: map's (the ten fields of decision 8) or one level's own. A select, not
-  //: the `.seg` of four it was (INBOX 665: four worded choices, "Main
-  //: branches" the longest, are a list of values, and a well of them is the
-  //: multi-pill the owner asked to be rid of), in the same label column as
-  //: every row under it.
-  body.appendChild(wbMapThemeSelect({ key: "hierarchy", label: "Hierarchy", kind: "select", options: [
-    ["", "Classic"], ["outline", "Outline"], ["boxed", "Boxed"], ["flat", "Flat"],
-  ] }));
-  const scope = document.createElement("div");
-  scope.className = "wb-menu-row wb-map-theme-row wb-map-theme-scope";
-  const scopeName = document.createElement("span");
-  scopeName.textContent = "Setting";
-  const scopeSelect = document.createElement("select");
-  scopeSelect.className = "ghost small";
-  scopeSelect.setAttribute("aria-label", "Whose look the rows below set");
-  for (const [level, words] of [["map", "The whole map"], ["0", "The centre"], ["1", "Main branches"], ["2", "Sub-topics"]]) {
+//: Whose look the Topics rows write: the whole map's, or one level's (decision 40). Kept while the panel is.
+wbMapThemeDialog.scope = "map";
+
+//: Drawn again only when the theme said something new (an Undo, a saved look, another map), with the focus put back on
+//: the same control.
+wbMapThemeDialog.sync = function () {
+  const host = document.getElementById("wb-map-look");
+  if (!host) return;
+  host.hidden = !wbIsMap();
+  if (host.hidden) return;
+  const now = JSON.stringify([window.currentBoardId, wbMapTheme(), wbMapLayout(), wbMapThemeDialog.scope]);
+  if (host.dataset.drawn === now) return;
+  host.dataset.drawn = now;
+  const controls = () => [...host.querySelectorAll("button, input, .select-opener")];
+  const at = controls().indexOf(document.activeElement);
+  wbMapThemeDialog.fill(host);
+  if (at >= 0) wbMapCache.defer(() => controls()[at]?.focus({ preventScroll: true }));
+};
+
+//: A group of the panel: its head, then its rows.
+wbMapThemeDialog.group = function (icon, label, rows) {
+  const block = document.createElement("div");
+  block.className = "wb-fmt-group";
+  const head = document.createElement("h4");
+  head.className = "wb-fmt-head";
+  const mark = document.createElement("i");
+  mark.className = `ph ph-${icon}`;
+  mark.setAttribute("aria-hidden", "true");
+  const words = document.createElement("span");
+  words.textContent = label;
+  head.append(mark, words);
+  block.append(head, ...rows);
+  return block;
+};
+
+//: A row of the panel: a name, and its control in the control track. A `div`, not a `label`: `enhanceSelect` leaves the
+//: real `<select>` at 1px beside its own opener, so a label would send the click to the half nobody can see.
+wbMapThemeDialog.row = function (label, ...controls) {
+  const row = document.createElement("div");
+  row.className = "wb-fmt-row";
+  const name = document.createElement("span");
+  name.className = "wb-fmt-label";
+  name.textContent = label;
+  row.append(name, ...controls);
+  return row;
+};
+
+wbMapThemeDialog.select = function (label, options, value, onChange) {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", label);
+  for (const [key, words] of options) {
     const option = document.createElement("option");
-    option.value = level;
+    option.value = key;
     option.textContent = words;
-    scopeSelect.appendChild(option);
+    select.appendChild(option);
   }
-  scope.append(scopeName, scopeSelect);
-  const rows = document.createElement("div");
-  rows.className = "wb-map-theme-rows";
-  const show = (level) => {
-    rows.replaceChildren(...(level === "map" ? wbMapThemeMapRows() : wbMapThemeLevelRows(Number(level))));
-  };
-  scopeSelect.addEventListener("change", () => show(scopeSelect.value));
-  body.append(scope, rows);
-  show("map");
+  select.value = value;
+  select.addEventListener("change", () => onChange(select.value));
+  return select;
+};
 
+wbMapThemeDialog.fill = function (host) {
+  const { group, row, select, scope } = wbMapThemeDialog;
+  const whole = (fields) => fields.map(wbMapThemeRow);
+  const [look, topics, lines] = WB_MAP_THEME_GROUPS;
+  const forWhom = row("For", select("Which topics these set",
+    [["map", "Every topic"], ["0", "The centre"], ["1", "Main branches"], ["2", "Sub-topics"]], scope, (value) => {
+      wbMapThemeDialog.scope = value;
+      wbMapThemeDialog.sync();
+    }));
+  const reset = smallButton(
+    "ph:arrow-counter-clockwise Bring every topic back to the map",
+    "Drop the look set on each topic one at a time, so they all follow this map",
+    () => wbMapClearEveryTopic()
+  );
+  reset.classList.add("ghost", "wb-map-look-reset");
+  host.replaceChildren(
+    group(look.icon, look.label, [...wbMapThemeDialog.saved(), ...whole(look.fields)]),
+    group(topics.icon, topics.label, [forWhom, ...(scope === "map" ? whole(topics.fields) : wbMapThemeLevelRows(Number(scope))), reset]),
+    group(lines.icon, lines.label, whole(lines.fields)),
+  );
+};
+
+wbMapThemeDialog.saved = function () {
   //: **Saved looks** (L-mindmap-1): the whole theme under a name, kept in `prefs` like the rest of what the board remembers about looking (a look is a preference, not a map's content, so it needs no migration and follows the device). Applying one is a single theme patch, so it is one Undo step; keys the saved look never set are cleared so the map ends up exactly as saved. The server drops anything it does not know, so a look from a newer build degrades instead of failing.
   const looksKey = "wb-map-saved-looks";
   const readLooks = () => prefs.json(looksKey, {});
-  const looks = document.createElement("div");
-  looks.className = "wb-menu-row wb-map-theme-row wb-map-theme-looks";
-  const looksName = document.createElement("span");
-  looksName.textContent = "Saved looks";
   const looksSelect = document.createElement("select");
-  looksSelect.className = "ghost small";
   looksSelect.setAttribute("aria-label", "Apply a saved look to this map");
   const fillLooks = (picked = "") => {
     const saved = Object.keys(readLooks());
-    looksSelect.replaceChildren(...[["", saved.length ? "Choose one to apply" : "None saved yet"], ...saved.map((n) => [n, n])].map(([value, label]) => {
+    looksSelect.replaceChildren(...[["", "Choose one to apply"], ...saved.map((n) => [n, n])].map(([value, label]) => {
       const option = document.createElement("option");
       option.value = value;
       option.textContent = label;
       return option;
     }));
     looksSelect.value = saved.includes(picked) ? picked : "";
-    forgetLook.disabled = !looksSelect.value;
+    //: Nothing saved: one button, and no empty list beside it.
+    chooseRow.hidden = !saved.length;
+    keepRow.firstElementChild.textContent = saved.length ? "" : "Saved looks";
+    forgetLook.hidden = !looksSelect.value;
   };
-  const saveLook = smallButton("ph:floppy-disk Save this look", "Keep this map's look under a name, to apply to another map", async () => {
+  const saveLook = smallButton("ph:floppy-disk Save look", "Keep this map's look under a name, to apply to another map", async () => {
     const name = String((await promptDialog("What should this look be called?", "", { confirmLabel: "Save the look" })) ?? "").trim().slice(0, 40);
     if (!name) return;
     const saved = readLooks();
@@ -101,46 +140,24 @@ function wbMapThemeDialog() {
     fillLooks();
   });
   looksSelect.addEventListener("change", async () => {
-    forgetLook.disabled = !looksSelect.value;
+    forgetLook.hidden = !looksSelect.value;
     const look = readLooks()[looksSelect.value];
     if (!look) return;
     const patch = Object.fromEntries(Object.keys(wbMapTheme()).map((key) => [key, null]));
     if (await wbMapSetTheme({ ...patch, ...look })) {
-      scopeSelect.value = "map";
-      show("map");
+      wbMapThemeDialog.scope = "map";
+      wbMapThemeDialog.sync();
       toast(`Applied the look "${looksSelect.value}".`);
     }
   });
+  const keep = document.createElement("span");
+  keep.className = "wb-fmt-buttons";
+  keep.append(saveLook, forgetLook);
+  const chooseRow = wbMapThemeDialog.row("Saved looks", looksSelect);
+  const keepRow = wbMapThemeDialog.row("", keep);
   fillLooks();
-  looks.append(looksName, looksSelect, saveLook, forgetLook);
-  body.insertBefore(looks, body.children[1]);
-
-  const foot = document.createElement("div");
-  foot.className = "row wb-map-theme-foot";
-  const reset = smallButton(
-    "ph:arrow-counter-clockwise Bring every topic back to the map",
-    "Drop the look set on each topic one at a time, so they all follow this map",
-    () => { close(); wbMapClearEveryTopic(); }
-  );
-  foot.appendChild(reset);
-  body.appendChild(foot);
-  const close = wbInfoDialog("How this map looks", body);
-}
-
-//: The whole map's rows: decision 8's ten fields and the map's own two.
-function wbMapThemeMapRows() {
-  //: One block per group, so a wide window can set them in two columns
-  //: (L-ui-modernisation-61: one column was 1002px in a 900px window and scrolled).
-  return WB_MAP_THEME_GROUPS.map((group) => {
-    const block = document.createElement("div");
-    block.className = "wb-map-theme-group";
-    const head = document.createElement("h4");
-    head.className = "setting-subhead";
-    head.textContent = group.label;
-    block.append(head, ...group.fields.map((field) => (field.kind === "check" ? wbMapThemeCheck(field) : wbMapThemeSelect(field))));
-    return block;
-  });
-}
+  return [chooseRow, keepRow];
+};
 
 //: **One level's own look** (decision 40): the seven fields a level can set,
 //: each a select whose blank row is what the hierarchy draws there, so a
@@ -163,41 +180,23 @@ function wbMapThemeLevelRows(level) {
   const preset = (WB_MAP_HIERARCHIES[theme.hierarchy] || WB_MAP_HIERARCHIES.classic)[level];
   const presetName = { outline: "Outline", boxed: "Boxed", flat: "Flat" }[theme.hierarchy] || "Classic";
   const own = theme.levels?.[String(level)] || {};
-  const head = document.createElement("h4");
-  head.className = "setting-subhead";
-  head.textContent = `How ${WB_MAP_LEVEL_NAMES[level]} look`;
-  const out = [head];
+  const out = [];
   for (const field of WB_MAP_LEVEL_ROWS) {
     //: The centre has no line into it, so nothing to thicken.
     if (level === 0 && field.key === "edge_width") continue;
     const options = field.bool ? [["on", "On"], ["off", "Off"]] : field.options;
     const said = preset[field.key];
-    const shown = said === undefined ? "the app's own"
+    const shown = said === undefined ? "default"
       : field.bool ? (said ? "on" : "off")
         : field.number ? wbMapSizeStepper.say(said)
           : (options.find(([v]) => v === String(said))?.[1] || String(said)).toLowerCase();
-    const row = document.createElement("div");
-    row.className = "wb-menu-row wb-map-theme-row";
-    const name = document.createElement("span");
-    name.textContent = field.label;
-    const select = document.createElement("select");
-    select.className = "ghost small";
-    select.setAttribute("aria-label", `${field.label}, for ${WB_MAP_LEVEL_NAMES[level]}`);
-    for (const [value, label] of [["", `As ${presetName} draws (${shown})`], ...options]) {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      select.appendChild(option);
-    }
     const value = own[field.key];
-    select.value = value === undefined ? "" : field.bool ? (value ? "on" : "off") : String(value);
-    select.addEventListener("change", () => {
-      const raw = select.value;
-      const next = raw === "" ? null : field.bool ? raw === "on" : field.number ? Number(raw) : raw;
-      wbMapSetLevelField(level, field.key, next);
-    });
-    row.append(name, select);
-    out.push(row);
+    out.push(wbMapThemeDialog.row(field.label, wbMapThemeDialog.select(
+      `${field.label}, for ${WB_MAP_LEVEL_NAMES[level]}`,
+      [["", `${presetName}: ${shown}`], ...options],
+      value === undefined ? "" : field.bool ? (value ? "on" : "off") : String(value),
+      (raw) => wbMapSetLevelField(level, field.key, raw === "" ? null : field.bool ? raw === "on" : field.number ? Number(raw) : raw),
+    )));
   }
   return out;
 }
@@ -214,52 +213,36 @@ function wbMapSetLevelField(level, field, value) {
   return wbMapSetTheme({ levels: Object.keys(levels).length ? levels : null });
 }
 
-function wbMapThemeSelect(field) {
-  //: A `div`, not a `label`, deliberately: `enhanceSelect` leaves the real
-  //: `<select>` in the DOM aria-hidden at 1px and draws its own opener beside
-  //: it, so a label wrapping one sends the click to the half nobody can see.
-  //: The name is on the select itself instead (`aria-label`).
-  const row = document.createElement("div");
-  row.className = "wb-menu-row wb-map-theme-row";
-  const name = document.createElement("span");
-  name.textContent = field.label;
-  const select = document.createElement("select");
-  select.className = "ghost small";
-  select.setAttribute("aria-label", `${field.label}, for every topic on this map`);
-  for (const [value, label] of field.options) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    select.appendChild(option);
-  }
-  select.value = String(wbMapTheme()[field.key] ?? "");
-  select.addEventListener("change", () => {
-    const raw = select.value;
+//: One field of the whole map's look: a list of values, or its switches side by side.
+function wbMapThemeRow(field) {
+  const theme = wbMapTheme();
+  if (field.kind === "select") {
+    let options = field.options;
+    //: What the lines draw when the map says nothing is the layout's (a logic chart's are elbows; K31).
+    const drawn = field.key === "edge_style" && WB_MAP_LAYOUT_EDGE[wbMapLayout()];
+    if (drawn) options = options.map(([value, words]) => [value === "" ? "curve" : value === drawn ? "" : value, words]);
     //: `null`, not `""`: the empty option is "this map says nothing", and the
     //: endpoint reads a null as the field being dropped from the theme.
-    const value = raw === "" ? null : (field.number ? Number(raw) : raw);
-    wbMapSetTheme({ [field.key]: value });
-  });
-  row.append(name, select);
-  return row;
-}
-
-function wbMapThemeCheck(field) {
-  const row = document.createElement("label");
-  row.className = "setting-check wb-map-theme-check";
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.checked = Boolean(wbMapTheme()[field.key]);
-  const name = document.createElement("span");
-  name.textContent = field.label;
-  //: `null` rather than `false` when it is turned off, for the reason the
-  //: whole theme is a sparse blob: a map that says nothing about a field
-  //: draws exactly the map that was drawn before any of this existed.
-  box.addEventListener("change", () => {
-    wbMapSetTheme({ [field.key]: box.checked ? true : null });
-  });
-  row.append(box, name);
-  return row;
+    return wbMapThemeDialog.row(field.label, wbMapThemeDialog.select(`${field.label}, for every topic on this map`, options,
+      String(theme[field.key] ?? ""), (raw) => wbMapSetTheme({ [field.key]: raw === "" ? null : field.number ? Number(raw) : raw })));
+  }
+  const checks = document.createElement("span");
+  checks.className = "wb-fmt-buttons";
+  for (const { key, label } of field.checks) {
+    const said = document.createElement("label");
+    said.className = "wb-snap-label";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = Boolean(theme[key]);
+    //: `null` rather than `false`: the theme is a sparse blob, and a map that
+    //: says nothing about a field draws exactly as it did before any of this.
+    box.addEventListener("change", () => wbMapSetTheme({ [key]: box.checked ? true : null }));
+    const words = document.createElement("span");
+    words.textContent = label;
+    said.append(box, words);
+    checks.appendChild(said);
+  }
+  return wbMapThemeDialog.row(field.label, checks);
 }
 
 function wbShowMapStats() {
@@ -282,18 +265,20 @@ function wbMapStatsList(stats, { brief = false } = {}) {
   const rows = [
     ["Topics", `${stats.nodes} (${stats.references} from the library, ${stats.topics} of their own)`, stats.nodes],
     ["Levels", `${plural(stats.depth, "level", "levels")} deep`, stats.depth],
-    ["Ends", `${plural(stats.leaves, "topic", "topics")} with nothing under them`, stats.leaves],
-    ["Widest branch", stats.widest ? `${stats.widest.label} (${stats.widest.kids} children)` : "None yet", stats.widest?.label || "None yet"],
+    ["Biggest branch", stats.widest ? `${stats.widest.label} (${plural(stats.widest.kids, "topic", "topics")} under it)` : "None yet", stats.widest?.label || "None yet"],
     ["Cross-links", `${stats.crossLinks}`, stats.crossLinks],
     ["Categories", `${stats.categories}`, stats.categories],
     ["Folded", `${plural(stats.collapsed, "branch", "branches")}`, stats.collapsed],
   ];
+  if (!brief) rows.splice(2, 0, ["Last topics", `${plural(stats.leaves, "topic", "topics")} with nothing under them`, stats.leaves]);
   if (stats.orphans) {
-    rows.push(["Loose roots", `${plural(stats.orphans, "branch", "branches")} not hanging off the first one`, stats.orphans]);
+    rows.push(["Separate trees", `${plural(stats.orphans, "branch", "branches")} not hanging off the first one`, stats.orphans]);
   }
   const body = document.createElement("dl");
   body.className = `wb-map-stats${brief ? " is-brief" : ""}`;
   for (const [term, value, count] of rows) {
+    //: The sidebar leaves out what the map has none of.
+    if (brief && !count) continue;
     const name = document.createElement("dt");
     name.textContent = term;
     const said = document.createElement("dd");
