@@ -1263,7 +1263,7 @@ TAIL_TOPICS.extend(
                 "who wrote a comment",
             ),
             "body": (
-                "Select words and choose Style, Comment: they are highlighted and a remark follows them.\n"
+                "Select words and choose Style, Comment, and type the remark: the words are highlighted and it follows them.\n"
                 "## Comment and reply\n- The remark is kept in the text as ==words== %%the remark%%, so it opens anywhere else the same.\n"
                 "- The sidebar's Outline lists every remark with its words, who wrote it (your name from Settings, Profile) and when.\n"
                 "- Reply on a row adds a line under it; Enter posts, Esc cancels.\n"
@@ -1777,7 +1777,7 @@ TAIL_TOPICS.extend(
                 "## Check an answer\n- The numbered marks in an answer are its sources. Hover or focus one to preview its note.\n"
                 "- A press keeps the preview open, and Open note goes there.\n"
                 "- The preview shows the passage, full or partial support, and bars: Words it shares, Meaning, Links.\n"
-                "- The button after Grounded in says how many sentences came from your notes (\"9 of 11 from your notes\").\n"
+                "- The Evidence button says how many sentences came from your notes (\"9 of 11 from your notes\").\n"
                 "- It shows each sentence beside its passage; No note says this marks the unbacked ones.\n"
                 "- When an agent answer takes more than one step, a line above counts them; press it for details.\n"
                 "- A number or name found in nothing it read gets a heads-up, so check it."

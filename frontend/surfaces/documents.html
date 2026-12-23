@@ -967,6 +967,11 @@
             aria-label="About this panel">
             <i class="ph ph-question" aria-hidden="true"></i>
           </button>
+          <button type="button" class="icon-only ghost small dialog-head-btn hidden"
+            data-help-for="doc-ai-mode-help" aria-controls="doc-ai-mode-help"
+            aria-expanded="false" title="About Edit and Ask" aria-label="About Edit and Ask">
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
           <span class="dialog-head-actions">
             <button id="doc-ai-history" class="icon-only ghost small dialog-head-btn" type="button"
               title="AI edit history"
@@ -978,16 +983,9 @@
         <!-- **Edit or Ask** (L-documents-300): Edit is the panel below as it was; Ask answers a question about the
   document in a thread kept per document and never proposes a change. The same `.segmented-control`
   radio group as the verbs; its '?' is the help recipe. -->
-        <div class="doc-ai-mode-row">
-          <div id="doc-ai-mode" class="segmented-control seg-fill" role="radiogroup" aria-label="Edit the document or ask about it">
-            <label><input type="radio" name="doc-ai-mode" value="edit" checked><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</label>
-            <label><input type="radio" name="doc-ai-mode" value="ask"><i class="ph ph-chat-circle ph-lead" aria-hidden="true"></i> Ask</label>
-          </div>
-          <button type="button" class="icon-only ghost small dialog-head-btn"
-            data-help-for="doc-ai-mode-help" aria-controls="doc-ai-mode-help"
-            aria-expanded="false" title="About Edit and Ask" aria-label="About Edit and Ask">
-            <i class="ph ph-question" aria-hidden="true"></i>
-          </button>
+        <div id="doc-ai-mode" class="segmented-control seg-fill" role="radiogroup" aria-label="Edit the document or ask about it">
+          <label><input type="radio" name="doc-ai-mode" value="edit" checked><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</label>
+          <label><input type="radio" name="doc-ai-mode" value="ask"><i class="ph ph-chat-circle ph-lead" aria-hidden="true"></i> Ask</label>
         </div>
         <div class="help-body hidden" id="doc-ai-mode-help" role="dialog" aria-label="About Edit and Ask" data-guide="document-ai-ask#Ask">
           <p>Choose what Atlas does with this document.</p>

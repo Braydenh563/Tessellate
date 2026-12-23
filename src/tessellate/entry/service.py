@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
+from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki, named_in_text
 from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
@@ -397,12 +397,14 @@ def connections(session: Session, entry: Entry, references: list[dict]) -> dict:
     documents = _attached_documents(session, entry)
     _add_referenced(session, references, documents, incoming)
     _add_wiki_outgoing(session, entry, outgoing)
+    files = connected_files(session, manager_text.readable_content(entry))
+    named_in_text.add(session, entry, documents, files)
     return {
         "outgoing": outgoing,
         "incoming": incoming,
         "documents": documents,
         "boards": _boards_of(session, entry, references),
-        "files": connected_files(session, manager_text.readable_content(entry)),
+        "files": files,
     }
 
 

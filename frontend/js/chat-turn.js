@@ -1403,8 +1403,7 @@
         label: "ph:speaker-high",
         title: "Read aloud",
         speak: true,
-        //: Turns to Stop reading for as long as it speaks, the icon button and the same
-        //: item in the ⋯ menu alike (both carry `data-speak`, chatMessageActions).
+        //: Turns to Stop reading while it speaks, icon button and ⋯ menu item alike (`data-speak`, chatMessageActions).
         onClick: () => {
           const said = speakText(fullText());
           const paint = (on) => {
@@ -1424,6 +1423,7 @@
         onClick: () => saveChatAnswerAsNote(question, fullText()),
       },
       { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", fullText())) },
+      { label: "ph:printer", title: "Print this answer, or save it as a PDF", onClick: () => ensureModule("skills").then(() => downloadBlob.printText(question ? noteNamePlain(question, 60) : "Answer", fullText())) },
       //: Under a sentence there is no outline to draw (the server says 422).
       String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", fullText()) },
       { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(fullText()) },

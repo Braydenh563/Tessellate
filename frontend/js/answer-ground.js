@@ -71,6 +71,7 @@
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip result-reason-chip result-reason-connected answer-grounding-chip";
+      chip.dataset.cite = key;
       setNoteLabel(chip, `ph:file-text ${n}`, noteNamePlain(entry?.content) || labelFor.get(key) || "", 40);
       // A tooltip prints characters: `plainText` (chat-attach.js, run at render).
       chip.title = plainText(forSentences.join(" "));

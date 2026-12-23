@@ -2,13 +2,6 @@
    Fetched with documents-ai.js (documents-ai-edit.js `docAiLazy`) the first time the panel is used, so the boot sheets
    do not carry rules for a panel that is hidden until then. */
 
-/* Edit or Ask (L-documents-300): the shared mode strip, its '?' at the row's end. */
-.doc-ai-mode-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .doc-ai-ask-block {
   display: flex;
   flex-direction: column;

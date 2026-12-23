@@ -77,6 +77,13 @@
   const DOC_LIVE_MARKS = new Set(["EmphasisMark", "StrikethroughMark", "CodeMark", "CodeInfo"]);
   //: A callout's first line is its title, set as one; its last closes the box.
   const docCalloutEdges = (line, first, node) => (line.from === first.from ? " cm-md-callout-head" : "") + (line.to >= node.to ? " cm-md-callout-end" : "");
+  //: A quote's lines: a plain line under one is Markdown's "lazy" continuation, which Print, Read and notes leave out.
+  function* docQuoteLines(doc, node) {
+    for (let line = doc.lineAt(node.from); line.from <= node.from || /^[ \t]*>/.test(line.text); line = doc.lineAt(line.to + 1)) {
+      yield line;
+      if (line.to >= node.to) return;
+    }
+  }
   const docLiveTreePass = (c, d, visible) => {
     const { state, doc, ranges, widgetRevealed, touched, lineTouched, rangeRevealed, blockRevealed, gutterOn, tree, calloutSpans, hide } = c;
     const { Decoration, hidden, DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget } = d;
@@ -347,13 +354,10 @@
           const lastLine = doc.lineAt(Math.max(node.from, node.to - 1));
           const cites =
             !kind && lastLine.from > first.from && /^\s*>\s*(?:--|\u2014|\u2013)\s*\S/.test(lastLine.text);
-          for (let at = node.from; at <= node.to; ) {
-            const line = doc.lineAt(at);
+          for (const line of docQuoteLines(doc, node)) {
             let lineCls = cites && line.from === lastLine.from ? `${cls} cm-md-quote-cite` : cls;
             if (kind) lineCls += docCalloutEdges(line, first, node);
             ranges.push(Decoration.line({ class: lineCls }).range(line.from));
-            if (line.to >= node.to) break;
-            at = line.to + 1;
           }
           //: The `[!kind]` marker, on the callout's first line only, swapped
           //: for the kind's own label while the caret is elsewhere. Offsets

@@ -3767,6 +3767,7 @@ i.category-mark:not([data-emoji=""])::before {
      min-height: 0 is what lets a flex child (#doc-panes) shrink to fit the
      space that's actually left, instead of overflowing it. */
   min-height: 0;
+  overflow-y: auto;
 }
 
 /* The editor/preview area is the one part of this card that should give up
@@ -3774,7 +3775,8 @@ i.category-mark:not([data-emoji=""])::before {
    toolbar, status, hint) is a fixed-height row. */
 #doc-panes {
   flex: 1 1 auto;
-  min-height: 0;
+  /* The page keeps a floor; at very large text the card scrolls instead (L-ui-modernisation-3101). */
+  min-height: min(9rem, 35vh);
   display: flex;
   flex-direction: column;
 }

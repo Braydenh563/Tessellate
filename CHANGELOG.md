@@ -6,6 +6,19 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Under a chat answer the sources are listed once, and an evidence passage no longer starts with its note's title.
+- A chat answer can be printed or saved as a PDF from its menu.
+
+- Boards: Copy, Paste and Reset style in a selection's menu say so in words.
+- Documents at very large text: the page keeps room to read and the column scrolls.
+- Documents: the assistant's Edit and Ask strip is as wide as the choices under it.
+- Chat on a phone: the offline notice's action starts under its sentence.
+- A note's Connections now counts the documents and files its [[links]] and ![[embeds]] name.
+- Documents: a missing picture is asked for once, not at every redraw while you scroll.
+- Comment on selected words asks for the comment in a box, and Cancel leaves the text as it was.
+- Documents: Quote on one of two plain lines no longer draws both as quoted while editing; the editor matches print.
+- Documents: Quote on one of two plain lines no longer draws both as quoted while editing; the editor matches print.
+- Documents: a new document's history no longer offers an empty version whose Restore blanked the page.
 
 - Keep the AI on this machine: a cloud model copied under a plain name is refused when Ollama answers at an OpenAI-style address on any port, not only 11434.
 - Chat: "make your answers shorter" is taken as asking for a style, not searched for, and the ask that makes short answers the default no longer also asks "just this chat, or always?".

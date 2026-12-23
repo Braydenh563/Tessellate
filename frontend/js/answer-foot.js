@@ -83,6 +83,24 @@
     return `${icon && icon !== "spin" ? `ph:${icon} ` : ""}${(from?.textContent || "").trim()}`;
   }
 
+  //: **One list of sources** (L-ui-modernisation-3106): "Grounded in" is put away where every note it names has a card
+  //: among the sources. It stays where it says more: a note with no card, or a picture's thumb.
+  function answerFootOneList(found) {
+    const panel = found.find(({ spec }) => spec.key === "sources");
+    const at = found.findIndex(({ spec }) => spec.key === "grounding");
+    if (!panel || at < 0) return;
+    const carded = new Set(panel.parts.flatMap((part) => [...part.querySelectorAll("[data-cite]")].map((card) => card.dataset.cite)));
+    const repeats = found[at].parts.every(
+      (part) => !part.querySelector(".answer-grounding-thumbs") && [...part.querySelectorAll(".answer-grounding-chip")].every((chip) => carded.has(chip.dataset.cite))
+    );
+    if (!repeats) return;
+    //: Written only when different: this runs from the observer that would hear it.
+    for (const part of found.splice(at, 1)[0].parts) {
+      if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
+      if (!part.hidden) part.hidden = true;
+    }
+  }
+
   function answerFootGather(scope) {
     //: A part whose holder is switched off (the evidence row with checks
     //: off, a cleared Ask) has no chip; a hidden tab around the scope is
@@ -96,6 +114,7 @@
       const parts = [...scope.querySelectorAll(spec.find)].filter((el) => !el.closest(".answer-foot-bar") && !off(el));
       if (parts.length) found.push({ spec, parts });
     }
+    answerFootOneList(found);
     let bar = scope.querySelector(":scope > .answer-foot-bar");
     const stats = [...scope.querySelectorAll(".msg-meta")].find((el) => !el.closest(".answer-foot-bar"));
     if (!found.length) {
