@@ -36,8 +36,8 @@ const { boot } = require("./lib.js");
         if (!panel) continue;
         if (first === null && panel.querySelector(".cm-run-row")) first = performance.now() - t0;
         const status = panel.querySelector(".cm-run-status").textContent;
-        const stop = panel.querySelector(".cm-run-head button[title='Stop the run']");
-        if (status && !/^(Preparing|Running|Starting|Checking|Loading)/.test(status) && stop && stop.disabled) break;
+        const stop = panel.querySelector(".cm-run-head button.cm-run-stop");
+        if (status && !/^(Preparing|Running|Starting|Checking|Loading)/.test(status) && stop && stop.classList.contains("hidden")) break;
       }
       const rows = [...document.querySelectorAll(".cm-run-panel .cm-run-text")].map((r) => r.textContent);
       return { first: first === null ? null : Math.round(first), end: Math.round(performance.now() - t0), rows };
