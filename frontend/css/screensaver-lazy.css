@@ -133,6 +133,19 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
 
 .screensaver-ember { position: absolute; inset: 0 auto auto 0; }
 
+/* The one leaf's further ones, and the light on the ground they come to (screensaver-quiet.js). */
+.screensaver-ember.is-far { filter: blur(1.5px); }
+
+.screensaver-pool {
+  position: absolute;
+  inset: auto 5% -16% 5%;
+  height: 40%;
+  background: radial-gradient(closest-side, var(--halo), color-mix(in srgb, var(--halo) 35%, transparent) 55%, transparent);
+}
+
+/* The moon's own light is inside its picture; the words stand up into it. */
+.screensaver-face { justify-self: center; margin-block: calc(-1 * var(--space-6)); }
+
 /* What a saver changes fades out, changes and fades in (`swap`, screensaver-savers.js). */
 .screensaver-fades,
 .screensaver-saver { transition: opacity calc(var(--ui-slow) * 5) var(--ease-out); }
@@ -158,6 +171,27 @@ div.screensaver-fades { position: absolute; inset: 0; }
 
 .screensaver-saver.is-small .screensaver-hours { font-size: clamp(var(--text-h2), 3cqw, var(--text-display)); }
 
+.screensaver-saver.is-clock .screensaver-hours { font-weight: 200; }
+
+/* The hour's light (`lit`, screensaver-savers.js, which sets `--halo`): behind the clock, and behind the app's mark. */
+.screensaver-saver.is-clock::before,
+.screensaver-halo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -75% -22%;
+  background: radial-gradient(closest-side, var(--halo), color-mix(in srgb, var(--halo) 40%, transparent) 52%, transparent);
+  pointer-events: none;
+}
+
+.screensaver-arc { display: block; width: 100%; overflow: visible; }
+
+.screensaver-halo { position: relative; justify-self: center; display: grid; margin-bottom: var(--space-6); }
+
+.screensaver-halo::before { inset: -85%; }
+
+.screensaver-lattice { position: absolute; z-index: -1; inset: -100%; width: 300%; height: 300%; pointer-events: none; }
+
 /* The size chosen for the time: the words alone, so the box they stand in is measured round them. */
 .screensaver[data-size="small"] :is(.screensaver-hours, .screensaver-date) { zoom: 0.75; }
 
@@ -167,6 +201,8 @@ div.screensaver-fades { position: absolute; inset: 0; }
 .screensaver-mark { justify-self: end; margin-bottom: var(--space-1); }
 
 .screensaver-saver .screensaver-mark { justify-self: center; opacity: 0.7; }
+
+.screensaver-halo > .screensaver-mark { margin: 0; opacity: 0.92; }
 
 .screensaver-hint {
   position: absolute;
@@ -275,7 +311,8 @@ div.screensaver-fades { position: absolute; inset: 0; }
 
 .screensaver-stand > .row { flex-wrap: wrap; gap: var(--space-2); }
 
-#screensaver-reset { margin-inline-start: auto; }
+/* The row's far end, on one line or wrapped under it: two ids, to stand over the rule that sets quiet buttons flush. */
+#screensaver-group #screensaver-reset { margin-inline-start: auto; }
 
 .screensaver-kinds { display: grid; gap: var(--space-4); }
 
@@ -323,6 +360,15 @@ div.screensaver-fades { position: absolute; inset: 0; }
   border-radius: var(--radius-sm);
   background: black;
 }
+
+/* Waiting for its picture (screensaver-settings.js marks it `data-done`): the skeleton's ground and sheen, not black. */
+.screensaver-pick-card canvas:not([data-done]) {
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
+  background-size: 200% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+[data-motion="reduced"] .screensaver-pick-card canvas { animation: none; background-position: 200% 0; }
 
 .screensaver-mix {
   display: grid;

@@ -17,6 +17,7 @@
   const picks = () => [...grid.querySelectorAll("[role=radio]")];
   let drawn = null;
   let inView = true;
+  let onScreen = true; // any of the group, not only the preview
   let powered = ""; // "", "plugged" or "battery" (screensaverDo("battery"))
 
   // --- the grid -----------------------------------------------------------------
@@ -65,23 +66,26 @@
   }
 
   // --- the pictures ---------------------------------------------------------------
-  //: One after another, once the preview is up, each at a good hour, from one start so they are the same each time.
+  //: One after another, once the preview is up, each at a good hour, from one start so they are the same each time. The savers'
+  //: drawings first: they cost nothing, and behind seventeen places they stayed black for a minute on a slow card. The
+  //: postcard last: it is a copy of the first place's.
   const LOOKS = { home: { hour: "dusk" }, lake: { hour: "dawn" }, night: { sky: "clear" }, tiles: { hour: "day" }, relief: { hour: "day" } };
   let drawing = false;
   async function pictures() {
     if (drawing) return;
     drawing = true;
     try {
-      let card = null;
-      for (const pick of picks()) {
-        if (!group.open || !inView || document.hidden) return;
+      const turnOf = ({ dataset }) => (dataset.scene === "still" ? 2 : sceneOf(dataset.scene).group === "saver" ? 0 : 1);
+      let card = picks().find((pick) => turnOf(pick) === 1 && pick.firstChild.dataset.done)?.firstChild || null;
+      for (const pick of [...picks()].sort((a, b) => turnOf(a) - turnOf(b))) {
+        if (!group.open || !onScreen || document.hidden) return;
         const canvas = pick.firstChild;
         if (canvas.dataset.done) continue;
         const { id, group: kind } = sceneOf(pick.dataset.scene);
         await screensaverDo("fetch", id);
         if (kind === "saver") screensaverPaint.savers.small[id](canvas.getContext("2d"), canvas.width, canvas.height, card);
         else await screensaverScene.picture(canvas, id, LOOKS[id]);
-        card ??= canvas;
+        if (kind !== "saver") card ??= canvas;
         canvas.dataset.done = "1";
         await new Promise((go) => setTimeout(go, 60));
       }
@@ -215,11 +219,16 @@
     toast("The screensaver is back to its defaults.", false, { action: ["Undo", () => screensaverDo("set", was)] });
   });
   group.addEventListener("toggle", draw);
-  //: Settings closed, or the group scrolled away: it rests, and the pictures wait.
+  //: The pictures are drawn while any of the group is in sight: waiting on the preview left the cards black for whoever had
+  //: scrolled down to them (at 390 the grid is read with the preview off the top).
+  new IntersectionObserver(([seen]) => {
+    onScreen = seen.isIntersecting;
+    if (onScreen && drawn) pictures();
+  }).observe(group);
+  //: Settings closed, or the preview scrolled away: it rests.
   new IntersectionObserver(([seen]) => {
     inView = seen.isIntersecting;
     drawn?.wake(inView && !document.hidden);
-    if (inView && drawn) pictures();
   }).observe(box);
   document.addEventListener("visibilitychange", () => drawn?.wake(inView && !document.hidden));
   document.addEventListener("screensaver-changed", draw);

@@ -1,9 +1,11 @@
-// screensaver-savers.js: the battery savers (L-general-4650): a clock, one line, a postcard, an ember. The screen is black
-// but for the one thing on it (six more are in screensaver-quiet.js), which moves each minute so that nothing is held in one place; at most one small thing is
-// drawn a second, there is no WebGL and no frame loop, and a hidden window does nothing at all.
+// screensaver-savers.js: the battery savers (L-general-4650): a clock in the light of its hour with the day's arc under
+// it, one line in slow colours, the app's mark in a lit tessellation, a postcard from one of the places, and a dark room
+// with a fire nearly out (six more are in screensaver-quiet.js). Each is mostly black and moves each minute so that nothing
+// is held in one place; at most one small thing is drawn a second, there is no WebGL and no frame loop, and a hidden
+// window does nothing at all.
 (() => {
   const P = screensaverPaint;
-  const { dice, cloth, css, disc, glow } = P;
+  const { dice, cloth, css, disc, glow, mix } = P;
   const still = () => AvatarKit.nameMarkMotionStill();
   const PALE = [186, 184, 176];
   const span = (name) => Object.assign(document.createElement("span"), { className: `screensaver-${name}` });
@@ -27,6 +29,64 @@
       for (const el of parts) el.style.opacity = "";
     });
   }
+  // --- the light of the hour ------------------------------------------------------
+  //: What colour the hour is, from night blue through dawn, noon and dusk: each hour between is a blend of its two.
+  const HOURS = [[0, [86, 108, 196]], [5, [112, 108, 200]], [7, [226, 134, 140]], [9, [240, 182, 112]], [13, [150, 186, 232]], [16, [238, 180, 104]], [18, [238, 128, 86]], [20, [164, 108, 196]], [24, [86, 108, 196]]];
+  function hourHue(now) {
+    const at = now.getHours() + now.getMinutes() / 60;
+    const i = HOURS.findIndex(([hour]) => hour > at);
+    const [[from, a], [to, b]] = [HOURS[i - 1], HOURS[i]];
+    return mix(a, b, (at - from) / (to - from));
+  }
+  const vector = (tag, attrs) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+    return el;
+  };
+  //: The day as an arc under the time, midnight to midnight, lit as far as now.
+  function dayArc(svg, now, hue) {
+    const u = (now.getHours() * 60 + now.getMinutes()) / 1440;
+    const [x, y] = [6 + 388 * u, 34 - 56 * u * (1 - u)];
+    const stroke = (d, colour, wide) => vector("path", { d, fill: "none", stroke: colour, "stroke-width": wide, "stroke-linecap": "round" });
+    svg.replaceChildren(
+      stroke("M6 34 Q200 6 394 34", css(hue, 0.22), 1),
+      stroke(`M6 34 Q${6 + 194 * u} ${34 - 28 * u} ${x} ${y}`, css(hue, 0.85), 1.6),
+      vector("circle", { cx: x, cy: y, r: 9, fill: css(hue, 0.18) }),
+      vector("circle", { cx: x, cy: y, r: 3.2, fill: css(mix(hue, [255, 255, 255], 0.5)) }),
+    );
+  }
+  //: Tiles of the same shape as the mark's, lit from it and lost a few rings out.
+  const HEX = 19;
+  function lattice(svg, hue) {
+    const tiles = [];
+    for (let q = -3; q <= 3; q += 1) for (let r = -3; r <= 3; r += 1) {
+      const ring = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
+      if (!ring || ring > 3) continue;
+      const [cx, cy] = [HEX * 1.5 * q, HEX * Math.sqrt(3) * (r + q / 2)];
+      const points = Array.from({ length: 6 }, (_, k) => `${(cx + HEX * 0.93 * Math.cos(k * Math.PI / 3)).toFixed(1)},${(cy + HEX * 0.93 * Math.sin(k * Math.PI / 3)).toFixed(1)}`).join(" ");
+      const lit = [0, 0.5, 0.28, 0.13][ring] * (0.7 + 0.3 * Math.sin(q * 2.1 + r * 1.3));
+      tiles.push(vector("polygon", { points, fill: css(hue, lit * 0.16), stroke: css(hue, lit), "stroke-width": 0.7 }));
+    }
+    svg.replaceChildren(...tiles);
+  }
+  //: What the clock and the mark stand in: the hour's glow, and the day's arc or the tiles. Painted with the minute.
+  function lit(box, kind) {
+    if (!kind) return () => {};
+    box.classList.add(`is-${kind}`);
+    const arc = kind === "clock";
+    const svg = vector("svg", { viewBox: arc ? "0 0 400 40" : "-120 -120 240 240", class: `screensaver-${arc ? "arc" : "lattice"}`, "aria-hidden": "true" });
+    return (kit, now) => {
+      const hue = kit.tint(hourHue(now));
+      box.style.setProperty("--halo", css(hue, arc ? 0.22 : 0.36));
+      if (arc) { dayArc(svg, now, hue); box.append(svg); return; }
+      lattice(svg, hue);
+      const nest = span("halo");
+      nest.append(svg, box.querySelector(".screensaver-mark"));
+      box.querySelector(".screensaver-halo")?.remove();
+      box.prepend(nest);
+    };
+  }
+
   //: The time and the mark, somewhere else each minute. `small` is the one beside another saver, `mark` how much of the
   //: height a mark takes that is the saver itself: it settles again wherever it is put.
   function clock(kit, { small = false, mark = 0, onminute } = {}) {
@@ -41,6 +101,7 @@
     if (marked && !mark) box.prepend(P.mark(kit, small ? 0.05 : 0.09, false));
     box.style.color = css(kit.tint(PALE));
     if (shown) view.append(box);
+    const shine = lit(box, mark ? "mark" : !small && "clock");
     const roll = dice(Date.now() & 0xffffff);
     const minute = work(kit, () => {
       const now = new Date();
@@ -50,6 +111,7 @@
         box.querySelector(".screensaver-mark")?.remove();
         box.prepend(P.mark(kit, mark));
       }
+      shine(kit, now);
       const [w, h] = [view.clientWidth, view.clientHeight];
       const [free, tall] = [Math.max(0, w - box.offsetWidth), Math.max(0, h - box.offsetHeight)];
       const [x, y] = kit.placed?.(roll, box) || [free * roll.of(0.06, 0.94), tall * roll.of(0.08, 0.9)];
@@ -73,11 +135,34 @@
     return el;
   }
 
-  //: A line that is always being drawn at one end and taken away at the other. The path is three slow turns that never
-  //: come back to where they were together, so it is nowhere twice and holds no pixel for more than its own length.
-  const TAIL = 300;
+  //: A line that is always being drawn at one end and fading away at the other, in three colours that pass slowly along it.
+  //: The path is three slow turns that never come back to where they were together, so it is nowhere twice.
+  const TAIL = 360;
+  const BITS = 12; // of the line drawn in one colour and strength
   const path = (n, seed) => [0.5 + 0.3 * Math.sin(n * 0.0212 + seed) + 0.15 * Math.sin(n * 0.0497 + seed * 2.3), 0.5 + 0.27 * Math.sin(n * 0.0171 + seed * 1.7) + 0.16 * Math.cos(n * 0.0413 + seed)];
+  const THREADS = [[236, 190, 132], [224, 126, 156], [116, 156, 236]];
+  const threadAt = (i) => {
+    const at = (i / 170) % THREADS.length;
+    return mix(THREADS[Math.floor(at)], THREADS[(Math.floor(at) + 1) % THREADS.length], at % 1);
+  };
   const ROOM = 0.3; // of the height, the time's own: the line never goes through it
+  //: The tail up to step `n`: a soft light under all of it, then the thread itself. "lighten", so where it crosses
+  //: itself the stronger of the two stands and no knot is left.
+  function ribbon(ctx, at, n, wide, tint) {
+    ctx.globalCompositeOperation = "lighten";
+    for (const [thick, strength] of [[9, 0.07], [3.6, 0.17], [1, 1]]) {
+      for (let from = n - TAIL; from < n; from += BITS) {
+        const age = (from - (n - TAIL) + BITS) / TAIL;
+        ctx.beginPath();
+        ctx.moveTo(...at(from));
+        for (let i = from + 1; i <= Math.min(n, from + BITS); i += 1) ctx.lineTo(...at(i));
+        ctx.lineWidth = wide * thick * (0.35 + 0.65 * age);
+        ctx.strokeStyle = css(tint(threadAt(from)).map((v) => v * strength * age ** 1.3));
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
   function line(kit) {
     const { view, run } = kit;
     const el = canvas(kit, "back");
@@ -85,50 +170,43 @@
     const share = Math.min(1.5, window.devicePixelRatio || 1);
     [el.width, el.height] = [Math.round(w * share), Math.round(h * share)];
     const ctx = el.getContext("2d", { alpha: false });
-    ctx.lineCap = "round";
+    ctx.lineCap = ctx.lineJoin = "round";
     const seed = (Date.now() % 100000) / 700;
-    const ink = kit.tint([214, 196, 160]);
-    const wide = Math.max(1.2, h * 0.0026) * share;
+    const wide = Math.max(1.3, Math.min(w, h) * 0.003) * share;
     const below = seed % 2 < 1; // the line under the time, or over it
     const own = kit.rec.time || kit.rec.logo ? ROOM : 0;
     const at = (i) => path(i, seed).map((v, k) => (k ? (v * (1 - own) + (below ? own : 0)) * el.height : v * el.width));
-    const stroke = (i, colour, thick) => {
-      ctx.beginPath();
-      ctx.moveTo(...at(i - 1));
-      ctx.quadraticCurveTo(...at(i - 0.5).map((v, k) => 2 * v - (at(i - 1)[k] + at(i)[k]) / 2), ...at(i));
-      ctx.lineWidth = thick;
-      ctx.strokeStyle = colour;
-      ctx.stroke();
-    };
     let n = TAIL;
-    //: Taking the oldest away nicks what crosses it, so the few that cross are put back.
-    const step = work(kit, () => {
-      const old = n - TAIL;
-      stroke(old + 1, "#000", wide * 3.4);
-      const [ox, oy] = at(old + 0.5);
-      const reach = Math.hypot(at(old)[0] - at(old + 1)[0], at(old)[1] - at(old + 1)[1]) + wide * 5;
-      for (let i = old + 3; i < n; i += 1) if (Math.hypot(at(i)[0] - ox, at(i)[1] - oy) < reach) stroke(i, css(ink), wide);
-      n += 1;
-      stroke(n, css(ink), wide);
-    });
-    const whole = () => {
+    let box = [0, 0, el.width, el.height]; // what the last picture covered, which is all the next one has to clear
+    const paint = work(kit, () => {
       ctx.fillStyle = "#000";
-      ctx.fillRect(0, 0, el.width, el.height);
-      for (let i = n - TAIL + 1; i <= n; i += 1) stroke(i, css(ink), wide);
-    };
-    whole();
+      ctx.fillRect(...box);
+      const edge = [el.width, el.height, 0, 0];
+      for (let i = n - TAIL; i <= n; i += BITS) {
+        const [x, y] = at(i);
+        [edge[0], edge[1], edge[2], edge[3]] = [Math.min(edge[0], x), Math.min(edge[1], y), Math.max(edge[2], x), Math.max(edge[3], y)];
+      }
+      const rim = wide * 24;
+      box = [edge[0] - rim, edge[1] - rim, edge[2] - edge[0] + rim * 2, edge[3] - edge[1] + rim * 2];
+      ribbon(ctx, at, n, wide, kit.tint);
+      const [x, y] = at(n);
+      glow(ctx, x, y, wide * 9, kit.tint(threadAt(n)), 0.55);
+      disc(ctx, x, y, wide * 1.3, css(mix(kit.tint(threadAt(n)), [255, 255, 255], 0.6)));
+    });
+    paint();
     const each = () => {
       if (run.quiet) return;
-      step();
+      n += 1;
+      paint();
       run.later("line", 1000, each);
     };
     if (!run.quiet) run.later("line", 1000, each);
     //: In its own part of the screen, somewhere else in it each minute.
     kit.placed = (dicing, box) => {
-      const [free, tall] = [w - box.offsetWidth, Math.max(0, h * (own - 0.05) - box.offsetHeight)];
+      const [free, tall] = [w - box.offsetWidth, Math.max(0, h * (own - 0.11) - box.offsetHeight)];
       return [free * dicing.of(0.05, 0.95), (below ? 0.02 : 1 - own + 0.05) * h + tall * dicing.of(0.1, 0.95)];
     };
-    clock(kit, { small: true, onminute: () => { if (run.quiet) { n += 60; whole(); } } });
+    clock(kit, { small: true, onminute: () => { if (run.quiet) { n += 60; paint(); } } });
   }
 
   // --- the dark room: a fire nearly out, and what it still lights ----------------
@@ -448,11 +526,8 @@
       ctx.fillText(new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() }), w * 0.46, h * 0.6, w * 0.84);
     },
     line(ctx, w, h) {
-      ctx.beginPath();
-      for (let i = 0; i < TAIL; i += 1) { const [x, y] = path(i, 40); ctx.lineTo(x * w, y * h); }
-      ctx.lineWidth = Math.max(1, h * 0.012);
-      ctx.strokeStyle = css([214, 196, 160]);
-      ctx.stroke();
+      ctx.lineCap = ctx.lineJoin = "round";
+      ribbon(ctx, (i) => path(i, 40).map((v, k) => v * (k ? h : w)), TAIL, Math.max(1, h * 0.012), (colour) => colour);
     },
     dim(ctx, w, h) {
       const u = h / 82;
@@ -470,7 +545,7 @@
       if (card) ctx.drawImage(card, w * 0.28, h * 0.12, w * 0.6, h * 0.6);
     },
   };
-  screensaverPaint.saverKit = { PALE, canvas, clock, still, work };
+  screensaverPaint.saverKit = { PALE, canvas, clock, hourHue, still, work };
   screensaverPaint.savers = {
     small, line, dim,
     logo: (kit) => void clock(kit, { small: true, mark: 0.2 }),
