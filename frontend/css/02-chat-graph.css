@@ -353,8 +353,26 @@
   line-height: 1.3;
   text-wrap: balance;
 }
-.chat-empty-fact {
+/* One line, as wide as the starters under it, a long title cut at its end: wrapped at the paragraph's 52ch it was two
+   centred lines with the note's icon out at their left (owner 2026-12-23). A phone has two, read from the icon. */
+.chat-empty > .chat-empty-fact {
   min-height: var(--target-min);
+  max-width: min(100%, 38rem);
+}
+.chat-empty-fact > button {
+  max-width: 100%;
+  text-align: start;
+}
+.chat-empty-fact > button > .ph-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+@media (max-width: 599.98px) {
+  .chat-empty-fact > button > .ph-text {
+    -webkit-line-clamp: 2;
+  }
 }
 /* The starters are the invitation: four cards of one size in the page's
    middle, two by two (a list on a phone). They were chips of four widths that
@@ -730,11 +748,10 @@ details.tool-chip[open] > .tool-chip-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  /* The rail's centre line, from the list's left edge. The rail and every
-     node are placed from this one number, so they cannot drift apart: they
+  /* The rail's centre line is `--space-2` from the list's left edge. The rail
+     and every node are placed from it, so they cannot drift apart: they
      did by 0.76px when each carried its own offset (INBOX 588: "these chat
      agent step circles and lines are [not] exactly aligned"). */
-  --rail-x: 0.4rem;
   --rail-node: 0.66rem;
 }
 /* The rail ties two or more pieces of work into one sequence. The answer is
@@ -753,7 +770,7 @@ details.tool-chip[open] > .tool-chip-body {
 .agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer)::before {
   content: "";
   position: absolute;
-  left: calc(var(--rail-x) - var(--space-7) - var(--rail-node) / 2);
+  left: calc(var(--space-2) - var(--space-7) - var(--rail-node) / 2);
   /* Centred on a step's first row: a fold's summary is 28px, or the touch floor on a finger. */
   top: calc((max(1.75rem, var(--target-min)) - var(--rail-node)) / 2);
   width: var(--rail-node);
@@ -769,7 +786,7 @@ details.tool-chip[open] > .tool-chip-body {
 .agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after {
   content: "";
   position: absolute;
-  left: calc(var(--rail-x) - var(--space-7) - 1px);
+  left: calc(var(--space-2) - var(--space-7) - 1px);
   top: calc((max(1.75rem, var(--target-min)) + var(--rail-node)) / 2);
   bottom: calc((var(--rail-node) - max(1.75rem, var(--target-min))) / 2 - var(--space-2));
   width: 2px;
@@ -2111,9 +2128,11 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 .empty-state.hidden {
   display: none;
 }
-/* The action under an empty state's words is centred with them (owner 2026-12-21: Contacts' New contact sat at the left). */
+/* The action under an empty state's words is centred with them (owner 2026-12-21: Contacts' New contact sat at the left; 2026-12-23: so did Tasks' two), whatever row holds it. */
+.empty-state > .row,
 .empty-state > .empty-actions {
   justify-content: center;
+  margin-top: var(--space-3);
 }
 /* The same empty state, saying the data did not arrive rather than that there
    is none of it (app.js, `surfaceFailed`). One token's difference, because it

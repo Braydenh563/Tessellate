@@ -147,6 +147,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     make() {
       const { gl } = this;
       this.programs = new Map();
+      this.aside = gl.getExtension("KHR_parallel_shader_compile");
       this.kept.clear();
       this.targets = {};
       this.quad = gl.createVertexArray();
@@ -176,10 +177,12 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     }
+    //: Null while the graphics driver is still making it (`pending`), and what draws with it draws nothing: asked whether it
+    //: had linked, the page stood still until it had (0.5 to 2.3 s a scene on Windows, the owner's log of 2026-12-23).
     program(name, vs, fs) {
       const { gl } = this;
       const have = this.programs.get(name);
-      if (have) return have;
+      if (have) return this.made(name, have);
       const program = gl.createProgram();
       for (const [type, source] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
         const shader = gl.createShader(type);
@@ -189,17 +192,37 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       }
       ["p", "box", "cut", "tint", "more"].forEach((attr, slot) => gl.bindAttribLocation(program, slot, attr));
       gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
-        throw new Error(`${name}: ${gl.getAttachedShaders(program).map((one) => gl.getShaderInfoLog(one)).join(" ")}`);
-      }
       const at = new Map();
       const made = { program, at: (uniform) => (at.has(uniform) ? at.get(uniform) : at.set(uniform, gl.getUniformLocation(program, uniform)).get(uniform)) };
       this.programs.set(name, made);
-      return made;
+      return this.made(name, made);
+    }
+    made(name, one) {
+      const { gl, aside } = this;
+      if (one.linked) return one;
+      if (aside && !gl.isContextLost() && !gl.getProgramParameter(one.program, aside.COMPLETION_STATUS_KHR)) return null;
+      if (!gl.getProgramParameter(one.program, gl.LINK_STATUS) && !gl.isContextLost()) {
+        throw new Error(`${name}: ${gl.getAttachedShaders(one.program).map((part) => gl.getShaderInfoLog(part)).join(" ")}`);
+      }
+      one.linked = true;
+      return one;
+    }
+    //: The driver has made every program asked for, and then drawn all it was given (Windows makes the last of a program at
+    //: its first draw): looked at now and then, never waited on. `again` draws once more with the programs made.
+    async caughtUp(again) {
+      const { gl } = this;
+      const until = async (done) => { while (!this.lost && !this.gone && !done()) await new Promise((go) => setTimeout(go, 16)); };
+      await until(() => ![...this.programs].filter(([name, one]) => !this.made(name, one)).length);
+      if (this.lost || this.gone) return;
+      again();
+      const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      await until(() => !mark || gl.clientWaitSync(mark, 0, 0) !== gl.TIMEOUT_EXPIRED);
     }
     //: Uniforms by name; a list of 3s and 4s by its own length, an int where the name says so.
     use(made, values) {
       const { gl } = this;
+      if (!made) return;
       gl.useProgram(made.program);
       for (const [name, value] of Object.entries(values)) {
         const at = made.at(name);
@@ -284,6 +307,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     end() { this.flush(); }
     fill(made, box, cut = [0, 0, 1, 1], flip = 0, skew = 0) {
       const { gl } = this;
+      if (!made) return;
       this.use(made, { box, cut, flip, skew, view: this.view, time: this.time });
       gl.bindVertexArray(this.quad);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -302,7 +326,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
         this.fill(made, [0, 0, ...this.view]);
         gl.enable(gl.BLEND);
         this.into(back);
-        small.drawn = true;
+        small.drawn = !!made;
       }
       this.copy(small, [0, 0, ...this.view], { flip: 1 });
     }
@@ -394,6 +418,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       const { gl, sprites } = this;
       if (!sprites.n) return;
       const made = this.program("sprites", SPRITE_VS, SPRITE_FS);
+      if (!made) return void (sprites.n = 0);
       this.use(made, { view: this.view });
       this.bind(0, sprites.of.picture.texture, made, "t");
       gl.bindVertexArray(this.batch);
@@ -404,6 +429,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     }
     stop() {
       this.onback = null;
+      this.gone = true;
       const lose = this.gl.getExtension("WEBGL_lose_context");
       if (!this.lost) lose?.loseContext();
     }

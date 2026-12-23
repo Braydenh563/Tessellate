@@ -173,6 +173,8 @@ def test_every_strip_glides_on_the_compositor_in_every_engine():
         "the glide asks reduced motion; Interface animations decides it"
     )
     strips = re.search(r'const GLIDE_STRIPS = "([^"]+)"', js).group(1)
-    for strip in ("#tab-bar", "#settings-nav", ".tabs-line", ".seg"):
+    for strip in ("#tab-bar", "#settings-nav", ".tabs-line", ".segmented-control", ".seg:not("):
         assert strip in strips, f"{strip} has no sliding indicator"
     assert 'glideStrip($("tab-bar"));' in js
+    #: A radio's choice is a property no attribute observer sees (Improve writing's strip jumped, owner 2026-12-23).
+    assert ":scope > :has(:checked)" in js and 'strip.addEventListener("change", slide)' in init

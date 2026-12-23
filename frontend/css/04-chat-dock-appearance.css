@@ -671,7 +671,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
 .chat-toolbar #chat-title {
   margin: 0;
-  max-width: 22rem;
+  /* It cuts its own words; its heading does not clip, which took 4px off the focus ring on every side. */
+  max-width: min(22rem, 100%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

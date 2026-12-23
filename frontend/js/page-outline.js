@@ -92,7 +92,7 @@
     const area = add({ display: "grid", gridTemplateColumns: two ? `${side} 1fr` : "1fr", gap: "var(--space-4)", overflow: "hidden", background: "none", border: "0", animation: "none" }, false);
     if (two) area.appendChild(tabSkeletonPiece({}));
     const list = document.createElement("div");
-    if (row !== "0") for (let i = 0; i < 9; i++) list.appendChild(tabSkeletonPiece({ height: row, marginBottom: "var(--space-2)" }));
+    if (row !== "0") for (let i = 0; i < Math.max(9, innerHeight / 60); i++) list.appendChild(tabSkeletonPiece({ height: row, marginBottom: "var(--space-2)" }));
     area.appendChild(list);
     return area;
   }
@@ -102,7 +102,8 @@
   //: window is put away. By space and width, the last few. A first visit ever has the shape above.
   const ONE_CANVAS = ["tab-graph", "wb-canvas-view"]; //: the same shape always, drawn above
   const BOXES_KEPT = 4;
-  const BOXES_MOST = 30;
+  const BOXES_MOST = 48;
+  const SCREENS = 3; //: how far down a page its boxes go: one scrolled while it comes was bare under the first screen
   const BOX_TALL = 300; //: a box taller than this is drawn with what stands in it
   const BOX_LEAST = 48;
   const boxesAt = () => `${activeSpaceId()}|${innerWidth}`;
@@ -115,11 +116,11 @@
   //: What is painted as a box of its own: a fill, a border or a shadow. Anything else is looked into, the outermost first,
   //: so a calendar's days never use up the count before the list beside it.
   function boxesIn(page, from, live) {
-    const found = [], rows = [page];
+    const found = [], rows = [page], end = from.top + SCREENS * innerHeight;
     for (const el of rows) {
       for (const part of el.children) {
         const box = part.getBoundingClientRect();
-        if (box.width < BOX_LEAST || box.height < BOX_LEAST / 2 || box.top > innerHeight || live?.some((name) => part.matches(name))) continue;
+        if (box.width < BOX_LEAST || box.height < BOX_LEAST / 2 || box.top > end || live?.some((name) => part.matches(name))) continue;
         const look = getComputedStyle(part);
         if (look.visibility !== "visible" || look.opacity === "0") continue;
         const boxed = look.backgroundColor !== "rgba(0, 0, 0, 0)" || look.boxShadow !== "none" || parseFloat(look.borderTopWidth) > 0;
@@ -140,14 +141,16 @@
     prefs.setJSON("pageBoxes", kept);
   }
   document.addEventListener("visibilitychange", () => {
-    const page = document.hidden && document.getElementById(`tab-${document.body.dataset.tab}`);
-    if (page?.dataset.arrived) rememberBoxes(page);
+    const page = document.getElementById(`tab-${document.body.dataset.tab}`);
+    if (document.hidden && page?.dataset.arrived) rememberBoxes(page);
   });
 
   //: The boxes, under the live part when there is one (at the height it will have with the lines still coming inside it);
   //: false when this width has none yet.
   function drawBoxes(ph, page, spec) {
-    const [heights = [], boxes = []] = prefs.json("pageBoxes", {})[boxesOf(page)]?.[boxesAt()] || [];
+    let [heights = [], boxes = []] = prefs.json("pageBoxes", {})[boxesOf(page)]?.[boxesAt()] || [];
+    //: A Settings section is in the page before what fills it: its first outline is its own boxes, not a guess of rows.
+    if (!boxes.length && page.matches(".settings-section")) boxes = boxesIn(page, page.getBoundingClientRect());
     if (spec.live) drawLive(ph, page, spec, heights);
     else if (boxes.length) (ph.replaceChildren(), Object.assign(ph.style, { inset: "0", maxWidth: "none", gridTemplateRows: "1fr" })); //: the page's own corner
     for (const [left, top, width, tall] of boxes) {
@@ -232,8 +235,7 @@
       page.setAttribute("aria-busy", "true");
       return;
     }
-    pageArrives.after(() => rememberBoxes(page));
-    if (!ph) return;
+    if (!ph) return pageArrives.after(() => rememberBoxes(page));
     page.removeAttribute("aria-busy");
     page.classList.replace("tab-loading", "tab-revealing");
     ph.classList.add("tab-placeholder-leaving");
@@ -242,6 +244,8 @@
       page.classList.remove("tab-revealing");
       page.querySelector(":scope > .tab-live")?.classList.remove("tab-live");
       for (const part of TAB_SKELETONS[page.id.replace(/^tab-/, "")]?.live || []) page.querySelector(part).style.minHeight = "";
+      //: Not before: with its outline still over it a page was never remembered, and drew a guess the next time too.
+      pageArrives.after(() => rememberBoxes(page));
     }, 260);
   }
 

@@ -573,7 +573,7 @@
     if (tasksView.show === "open" && !tasksView.find) {
       const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); });
       const bring = smallButton("ph:file-arrow-up Bring in a list", "From Todoist, or a CSV with a name, a date and a project", () => revealFeature("set-import-tasks"));
-      const row = part("div", "row");
+      const row = part("div", "row empty-actions");
       row.append(first, bring);
       li.append(row);
     }

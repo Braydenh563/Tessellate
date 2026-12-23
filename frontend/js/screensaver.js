@@ -187,7 +187,8 @@
       if (!run.on) return false;
       const stage = front ? kit.front : kit.back;
       kit.pictures[name] = Object.assign(stage.picture(at.canvas, kit.pictures[name]), { w: width, h: height });
-      if (!run.small) await new Promise((go) => afterFrames(go, 1));
+      //: A small one is a picture in Settings: a turn of the page's own between two, not a whole frame.
+      await new Promise((go) => (run.small ? setTimeout(go) : afterFrames(go, 1)));
       if (!run.on) return false;
     }
     return true;
@@ -288,6 +289,10 @@
       kit.go();
     };
     kit.back.onback = kit.front.onback = remake;
+    //: One pass asks the stages for all they draw with; the scene is ready when the driver has made it.
+    kit.once(0);
+    for (const stage of [kit.back, kit.front]) await stage.caughtUp?.(() => kit.once(0));
+    if (!run.on) return;
     layer.dataset.ready = "1";
     clock(kit);
     //: A still is the place a while in: things have had time to be somewhere.

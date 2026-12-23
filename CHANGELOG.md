@@ -7,6 +7,14 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
+- The buttons of an empty page stand centred under its words (Tasks had them at the left).
+- Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).
+- Settings sections show their own outline while they load, down the whole pane, and remember it; About had nine guessed rows over one screen.
+- The line under "Explore your notebook" is one line, lined up with its icon; a long title is cut at its end.
+- No script error when the window comes back from the taskbar.
+- Models in Search and index: in a wide Settings the description stood beside the name and squeezed it; each is on its own line again.
+- On a phone the graph's two dock icons no longer touch, a long choice in Your look stays in its column, and the chat's title shows its whole focus ring.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

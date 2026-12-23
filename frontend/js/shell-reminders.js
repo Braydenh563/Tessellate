@@ -337,12 +337,11 @@ $("tab-bar")?.addEventListener("scroll", () => syncTabOverflowFade());
 //: is wired the first time the pointer or the focus reaches it (the top bar
 //: at boot); a class, `aria-selected` or `aria-current` change moves it, and
 //: a resize or the webfont re-places it.
-const GLIDE_STRIPS = "#tab-bar, #settings-nav, .tabs-line, .seg:not(.seg-multi):not(.wb-export-seg)";
-const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active';
+const GLIDE_STRIPS = "#tab-bar, #settings-nav, .tabs-line, .segmented-control, .seg:not(.seg-multi):not(.wb-export-seg)";
+const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active, :scope > :has(:checked)';
 function glideStrip(strip) {
   if (!strip || strip.glide) return;
-  let at = null;
-  let glided = null;
+  let at, glided;
   //: Measured in the resize phase's reads, drawn in its writes (prefs.js `observeSize`, L-ui-modernisation-396).
   const measure = (move) => {
     const tab = strip.querySelector(GLIDE_CHOSEN);
@@ -359,7 +358,7 @@ function glideStrip(strip) {
     if (at && ["x", "y", "w", "h"].every((k) => at[k] === next[k])) return false;
     //: Where the indicator is drawn this frame, mid-glide included: its
     //: resting box plus the running transform (origin top left).
-    let from = null;
+    let from;
     if (move && at && at.tab !== tab) {
       const m = new DOMMatrix(getComputedStyle(strip, "::before").transform);
       from = { x: at.x + m.e, y: at.y + m.f, w: at.w * m.a, h: at.h * m.d };
@@ -373,17 +372,6 @@ function glideStrip(strip) {
     }
     return next;
   };
-  const draw = (seen) => {
-    if (seen === false) return;
-    if (!seen) {
-      if (strip.classList.contains("has-glide")) strip.classList.remove("has-glide");
-      at = null;
-      return;
-    }
-    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${seen[k]}px`);
-    if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
-    at = seen;
-  };
   strip.glide = true;
   //: `childList` too (the owner, 2026-10-10: "There's overlap on these
   //: settings tabs in the sidebar"): a block opening or closing above the
@@ -396,18 +384,29 @@ function glideStrip(strip) {
   //: pass dirtied by whatever the press had just shown, 93ms of the Library
   //: press at 4x: INBOX 1534). Observing the strip afresh reports it once,
   //: after layout, where the reads in `place` cost nothing.
-  let glide = false;
+  let glide;
   const sized = {
     read: () => measure(glide),
     write: (seen) => {
       glide = false;
-      draw(seen);
+      if (seen === false) return;
+      if (!seen) {
+        if (strip.classList.contains("has-glide")) strip.classList.remove("has-glide");
+        at = null;
+        return;
+      }
+      for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${seen[k]}px`);
+      if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
+      at = seen;
     },
   };
-  new MutationObserver(() => {
+  const slide = () => {
     glide = true;
     observeSize(strip, sized);
-  }).observe(strip, {
+  };
+  //: The radio form (a dialog's mode strip) marks its choice on the input, which no attribute shows.
+  strip.addEventListener("change", slide);
+  new MutationObserver(slide).observe(strip, {
     attributes: true,
     attributeFilter: ["class", "aria-selected", "aria-current"],
     childList: true,
@@ -421,10 +420,7 @@ function glideStrip(strip) {
 for (const type of ["pointerover", "focusin"]) {
   document.addEventListener(
     type,
-    (event) => {
-      const strip = event.target.closest?.(GLIDE_STRIPS);
-      glideStrip(strip);
-    },
+    (event) => glideStrip(event.target.closest?.(GLIDE_STRIPS)),
     { passive: true, capture: true }
   );
 }

@@ -7256,9 +7256,10 @@ input[type="file"] {
 .dock-identity,
 .dock-group,
 .dock-actions {
+  --dock-gap: var(--space-3);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--dock-gap);
   min-width: 0;
 }
 .dock-identity {
@@ -8809,11 +8810,12 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    that kept a hairline off the start of a wrapped line went with them. */
 /* Icon-only utilities are one cluster at the far end (refresh · help · more),
    not three separately-spaced buttons. The negative margin is written from
-   the two tokens it sits between so it tracks the density setting rather
-   than freezing at one multiplier's pixel value. */
+   the row's own `--dock-gap`, so the icons stand `--space-1` apart whatever
+   the row's gap is: a tight dock sets the property, never `gap` (at 390 the
+   graph's two icons sat at 0px). */
 .dock-actions > :is(.icon-only, .dock-more, [class*="help"])
   + :is(.icon-only, .dock-more, [class*="help"]) {
-  margin-left: calc(var(--space-1) - var(--space-3));
+  margin-left: calc(var(--space-1) - var(--dock-gap));
 }
 
 /* The chat head's kebab drew the summary.icon-only fill while its two
@@ -9111,6 +9113,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 /* The fill and the corner each family's chosen option was drawn with: the
    defaults at zero specificity, so each family below wins. */
 :where(.seg),
+:where(.segmented-control),
 :where(#settings-nav),
 :where(#tab-bar),
 :where(.tabs-line) {
@@ -9123,7 +9126,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 
 /* The control edge, as `.seg button.active` and the radio form's chosen
    option draw it (INBOX 464, 621). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg):is(.seg, #tab-bar),
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg, .segmented-control):is(.seg, .segmented-control, #tab-bar),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
   --glide-fill: var(--accent-soft);
   --glide-ring: var(--pick-ring);
@@ -10787,14 +10790,11 @@ body .chip.item-label,
   margin-inline-end: calc((max(var(--control-h), var(--target-min)) - 0.625rem) / -2);
 }
 @media (max-width: 599.98px) {
-  /* A token apart, so two edged buttons never touch; the icon cluster's pull-in is for the wider gap. */
+  /* A token apart, so two edged buttons never touch. */
   .dash-dock > .dock-actions {
-    gap: var(--space-1);
+    --dock-gap: var(--space-1);
     /* A finger's 44px button gives up less, or its ground stands past the banner's own edge. */
     margin-inline-end: calc(-1 * var(--space-3));
-  }
-  .dash-dock > .dock-actions > .dock-more {
-    margin-left: 0;
   }
 }
 /* **The Focused hero is a hero again** (INBOX 675, the owner, with a
@@ -11726,6 +11726,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .extras-row > :not(.entry-meta):not(.entry-actions) {
   flex: 1 1 100%;
 }
+/* A line of the row at any width: `p.muted`'s 72ch cap made it shorter than a wide Settings, so it stood beside the
+   name and squeezed it (owner 2026-12-23). The measure is the paragraph's padding here, not its box. */
+.extras-row > p {
+  max-inline-size: none;
+  padding-inline-end: max(0px, 100% - 72ch);
+}
 
 /* --- The chat header stays one line (INBOX 91) ---------------------------
    The identity zone of every dock is `flex: 0 0 auto` so a heading is never
@@ -11833,8 +11839,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      to its floor) and the chips share what is left, with an ellipsis each. */
   flex: 0 1000 auto;
   min-width: 4rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -13728,6 +13732,10 @@ body.settings-open .sheet-overlay.sheet-modeless {
   justify-items: start;
   gap: var(--space-1);
 }
+/* A long choice is cut inside its own column (at 390 it ran to 2px from the next picker). */
+.profile-look-part > .select-shell {
+  max-width: 100%;
+}
 
 /* --- the file picker, in the app's own clothes --------------------------------
    Fourteen `<input type="file">` in the app drew the browser's own grey
@@ -14004,7 +14012,8 @@ input[type="file"]:active::file-selector-button {
      that paints a chosen option (the flat looks' top tab is (1,3,1)). */
   :root .has-glide > .active:not(#glide):not(#glide),
   :root .has-glide > [aria-selected="true"]:not(#glide):not(#glide),
-  :root .has-glide > [role="group"] > .active:not(#glide):not(#glide) {
+  :root .has-glide > [role="group"] > .active:not(#glide):not(#glide),
+  :root .segmented-control.has-glide > label:has(input[type="radio"]:checked):not(#glide):not(#glide) {
     background: transparent;
     box-shadow: none;
   }
@@ -14017,6 +14026,7 @@ input[type="file"]:active::file-selector-button {
   /* The label changes colour as the fill arrives under it rather than
      before. The rest is `button`'s own list (the press, 01-forms-settings.css). */
   :root .has-glide > button,
+  :root .segmented-control.has-glide > label,
   :root .has-glide > [role="group"] > button {
     transition: color var(--ui-slow) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
       scale var(--ui-fast) var(--ease-out);

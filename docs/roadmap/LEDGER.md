@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 191 | 1 | 5 | 17 | 192 |
-| all | 0 | 369 | 7 | 8 | 66 | 376 |
+| general | 0 | 192 | 1 | 5 | 17 | 193 |
+| all | 0 | 370 | 7 | 8 | 66 | 377 |
 
 ## Dispatch
 
@@ -301,6 +301,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4815** `general` open, M: Dashboard hero: the wide empty middle between the greeting and the clock at 1440 and up: decide whether something useful belongs there. From owner 2026-12-23.
 - [ ] **L-general-4816** `general` open, M: Notebook constellation: another design pass, look, reading and use. From owner 2026-12-23.
 - [ ] **L-general-4817** `general` open, M: App font options: more choices, all offline, each shown in its own face. From owner 2026-12-23.
+- [ ] **L-general-5403** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
 
 ## Owner calls
 
