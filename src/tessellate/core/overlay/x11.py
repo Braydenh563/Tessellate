@@ -45,7 +45,7 @@ from typing import Any, Callable
 from tessellate.core import jobs
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.overlay import pacing, xlib
-from tessellate.core.overlay.win32 import WinInfo
+from tessellate.core.overlay.win32 import IDC_SIZENESW, IDC_SIZENWSE, WinInfo
 
 logger = logging.getLogger(__name__)
 
@@ -318,6 +318,11 @@ def windows(w: Any, own_pid: int, ignore: int | None, monitors_: list[tuple[int,
 EventHandler = Callable[[str, int, int], "int | None"]
 
 
+#: The runner names a cursor as Windows does; X's cursor font has the same two diagonals as its corner glyphs
+#: (XC_top_right_corner and XC_bottom_right_corner).
+CURSOR_SHAPES = {IDC_SIZENESW: 136, IDC_SIZENWSE: 14}
+
+
 class X11Host:
     """What `OverlayHost` is on Windows: one window on its own thread, driven by calls
     from any thread (`present`, `move`, `show`, `hide`, `wake`, `stop`) and answering the
@@ -415,6 +420,10 @@ class X11Host:
 
     def wake(self, ms: int) -> None:
         self._call("wake", int(ms))
+
+    def cursor(self, idc: int) -> None:
+        """The pointer over the size handle: one of the two diagonals, or 0 for the arrow."""
+        self._call("cursor", int(idc))
 
     def reassert(self) -> None:
         self._call("topmost")
@@ -582,6 +591,8 @@ class X11Host:
             self._set_timer(command[1])
         elif name == "topmost":
             self.reassert_now()
+        elif name == "cursor":
+            self.w.set_cursor(self.hwnd, CURSOR_SHAPES.get(command[1]))
 
     def reassert_now(self) -> None:
         if self.hwnd and self.visible:

@@ -402,6 +402,7 @@ FAULTS = {
     },
     'graph-canvas-select.js': {
         '"The pins were not saved."': 'the selection bar\'s Pin or Unpin write failed: the pins shown are not the pins kept',
+        '"Those notes could not be tagged."': 'every note refused the tag: none of the picked notes carries it',
         '"Those notes could not be linked."': 'every Link to one write failed: the map shows no new link and none was made',
     },
     'graph-canvas-regions.js': {

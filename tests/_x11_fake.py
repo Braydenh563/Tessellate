@@ -84,6 +84,9 @@ class FakeX:
     def ungrab_pointer(self) -> None:
         self.calls.append(("ungrab",))
 
+    def set_cursor(self, win: int, shape: int | None) -> None:
+        self.calls.append(("cursor", win, shape))
+
     def pointer(self) -> tuple[int, int]:
         return self.cursor
 

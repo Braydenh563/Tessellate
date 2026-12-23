@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On Linux, the desktop companion's size handle shows the diagonal resize pointer, as on Windows; hovering it no longer raises an error in the log.
 - At 200% text on a phone the header fits, so the page no longer widens and the New, Create and Add buttons stay
   whole on screen. Buttons stop at 44px instead of doubling, the skills panel in Chat has room for its list, and the
   picture viewer's Rotate is in reach

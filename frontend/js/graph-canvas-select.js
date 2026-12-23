@@ -226,6 +226,36 @@
     return [...s.selected].map((id) => s.byId.get(id)).filter(Boolean);
   }
 
+  //: One tag on the picked notes, as one step to undo; a try that saved nothing offers itself again.
+  async function gcTagNodes(nodes, tag) {
+    let done = 0;
+    const changes = [];
+    for (const node of nodes) {
+      const tags = Array.from(new Set([...(node.tags || []), tag]));
+      const wasTags = [...(node.tags || [])];
+      // PUT: the entries route has no PATCH, and EntryUpdate leaves every
+      // field it is not given alone.
+      //: `base_tags`: the tags this node was drawn with. Another window's change since is a 409 with the note as it
+      //: is; adding a tag commutes, so it is added to what is there and sent again, once.
+      const put = (list, base) => apiJson(`/entries/${node.id}`, { method: "PUT", body: JSON.stringify({ tags: list, base_tags: base }) });
+      const ok = await put(tags, wasTags).catch((error) => {
+        if (!isEditConflict(error)) return null;
+        const now = error.detail.current.tags || [];
+        return put(Array.from(new Set([...now, tag])), now).catch(() => null);
+      });
+      if (ok) {
+        node.tags = ok.tags || tags;
+        done += 1;
+        changes.push({ id: node.id, before: { tags: wasTags }, after: { tags } });
+      }
+    }
+    if (changes.length) pushEntriesPutUndo(`Tagged ${nounCount(changes.length, "note")} #${tag}`, changes, () => renderGraph());
+    const missed = nodes.length - done;
+    if (done) toast(`Tagged ${nounCount(done, "note")} #${tag}.${missed ? ` ${nounCount(missed, "note")} couldn't be tagged.` : ""}`);
+    else toast("Those notes could not be tagged.", true, { action: ["Try again", () => gcTagNodes(nodes, tag)] });
+    renderGraph();
+  }
+
   function gcWireSelectionDock(s = gcTab) {
     const on = (id, fn) => document.getElementById(id)?.addEventListener("click", fn);
     on("graph-selection-clear", () => gcClearSelection(s));
@@ -236,32 +266,7 @@
       if (!nodes.length) return;
       const tag = (await promptDialog("Tag these notes", "", { confirmLabel: "Add tag" })).trim().replace(/^#/, "");
       if (!tag) return;
-      let done = 0;
-      const changes = [];
-      for (const node of nodes) {
-        const tags = Array.from(new Set([...(node.tags || []), tag]));
-        const wasTags = [...(node.tags || [])];
-        // PUT: the entries route has no PATCH, and EntryUpdate leaves every
-        // field it is not given alone.
-        //: `base_tags`: the tags this node was drawn with. Another window's change since is a 409 with the note as it
-        //: is; adding a tag commutes, so it is added to what is there and sent again, once.
-        const put = (list, base) => apiJson(`/entries/${node.id}`, { method: "PUT", body: JSON.stringify({ tags: list, base_tags: base }) });
-        const ok = await put(tags, wasTags).catch((error) => {
-          if (!isEditConflict(error)) return null;
-          const now = error.detail.current.tags || [];
-          return put(Array.from(new Set([...now, tag])), now).catch(() => null);
-        });
-        if (ok) {
-          node.tags = ok.tags || tags;
-          done += 1;
-          changes.push({ id: node.id, before: { tags: wasTags }, after: { tags } });
-        }
-      }
-      if (changes.length) pushEntriesPutUndo(`Tagged ${nounCount(changes.length, "note")} #${tag}`, changes, () => renderGraph());
-      const missed = nodes.length - done;
-      if (done) toast(`Tagged ${nounCount(done, "note")} #${tag}.${missed ? ` ${nounCount(missed, "note")} couldn't be tagged.` : ""}`);
-      else toast("Those notes could not be tagged.", true);
-      renderGraph();
+      await gcTagNodes(nodes, tag);
     });
     on("graph-selection-link", async () => {
       const nodes = gcSelectedNodes(s);
@@ -290,7 +295,7 @@
         if (linkId != null) made.push({ from: a.id, to: b.id, linkId });
       }
       renderGraph();
-      if (!made.length) return toast("Those notes could not be linked.", true);
+      if (!made.length) return toast("Those notes could not be linked.", true, { action: ["Try again", () => document.getElementById("graph-selection-link")?.click()] });
       const words = nounCount(made.length, "pair");
       const missed = fresh.length - made.length;
       const short = missed ? ` ${nounCount(missed, "pair")} couldn't be linked.` : "";
