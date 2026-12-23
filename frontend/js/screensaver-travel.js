@@ -106,13 +106,14 @@
     }
 
     //: Ground, in painted pieces that run into each other: every piece starts and ends at the same height, and its last
-    //: `lap` units fade (`feather`) over the next one. `rise(kind, u)` is how high it stands at `u` along the picture.
-    function land(key, { far = 1, wide, lap = 160, kinds: pieces, pick, rise = () => 0 }) {
+    //: `lap` units fade (`feather`) over the next one. `rise(kind, u)` is how high it stands at `u` along the picture;
+    //: `turned: false` for pieces that may not be seen in a mirror.
+    function land(key, { far = 1, wide, lap = 160, kinds: pieces, pick, turned = true, rise = () => 0 }) {
       const step = wide - lap;
       const chosen = (i) => {
         const roll = rolls(key, i);
         const kind = pick?.(roll, country(i * step + wide / 2, far), i) || roll.pick(pieces);
-        return { i, kind, flip: roll() < 0.5, x: i * step };
+        return { i, kind, flip: turned && roll() < 0.5, x: i * step };
       };
       const piece = kept(chosen);
       return {
