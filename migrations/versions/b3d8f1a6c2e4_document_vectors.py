@@ -4,7 +4,7 @@ Additive only: a new table, filled in the background from the documents
 already there.
 
 Revision ID: b3d8f1a6c2e4
-Revises: e7a2c4f9b1d6
+Revises: a7c3e9f1b5d2
 Create Date: 2026-12-23
 
 """
@@ -18,7 +18,7 @@ import sqlalchemy as sa
 # __all__ names them.
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "b3d8f1a6c2e4"
-down_revision: Union[str, Sequence[str], None] = "e7a2c4f9b1d6"
+down_revision: Union[str, Sequence[str], None] = "a7c3e9f1b5d2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
