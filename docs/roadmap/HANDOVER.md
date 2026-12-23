@@ -1,9 +1,9 @@
 ## Morning summary
 
-- Done (hub 13, 2026-12-23): open rows 292 to 172 (167 open, 5 partly), and 8 owner calls and 66 that need a real device beside them. Every report of the day is fixed; what each was is in CHANGELOG.
+- Done (hub 13, 2026-12-23): open rows 292 to 155 (151 open, 4 partly), and 8 owner calls and 66 that need a real device beside them. Every report of the day is fixed; what each was is in CHANGELOG.
 - New: quick capture window, documents searched by meaning, a side panel on wide windows, Open beside, View background, Get preview on a link card, sync of files, recordings, contacts, goals and chats.
-- PR 391: the reds of CI's run on 8d4ed18bfb (47 tests, three sweeps) are fixed at the cause. The owner merges it once its four required checks are green.
-- Running: w-extraschat-1223 (chat forms), w-speedall-1223 (its last speed comparison). Merge them if they land before the merge of 391.
+- PR 391: the reds of CI's run on 266ac92621 are fixed at the cause (CodeQL, the frozen Windows build, gitleaks, two sweeps, nine tests, and the test leg cancelled at 90 minutes: one background thread that never ended cost every later test five seconds; it is now waited for once and named). The owner merges it once its four required checks are green.
+- Since then: the Guide places every button by its name, everything stays on screen on a phone with large text, the companion keeps off buttons, a refused change says so, and w-extraschat-1223 and w-speedall-1223 are merged.
 - For the owner: press Clear once more in Appearance, Glass, for the new clear glass; the iPhone and touch laptop lists; the Windows checklist once an installer from merged main exists.
 - Next PR (after 2026-12-26): the open rows first, then the second bug audit; L-general-3820 (updater signing) with one trial pre-release.
 
@@ -94,7 +94,7 @@
 
 # HANDOVER
 
-**Now (2026-12-23 ~09:30Z, hub 13, session_01NKjURvVMGTxbVP8n71yLRR, claude/hub-1219-ledger, PR 391 open; the owner merges it, at green, by 95% of the week's usage):** line hub13-32 is pushed next; then CI's reds only, small rows, and the two workers named above.
+**Now (2026-12-23 ~11:30Z, hub 13, session_01NKjURvVMGTxbVP8n71yLRR, claude/hub-1219-ledger, PR 391 open; the owner merges it, at green, by 95% of the week's usage):** line hub13-32 is pushed next, then CI's reds; hub13-33 holds L-general-3732 (one home for the page's small helpers).
 
 **Now (2026-12-22 ~15:30Z, hub 13, session_01NKjURvVMGTxbVP8n71yLRR, claude/hub-1219-ledger, PR 391 open; the hub merges it with a merge commit once its four required checks are green (owner, ~10:50Z), then one large batch at a time):** no usage stop until the owner says pause. Owner, ~14:05Z: every open item is in the LEDGER, no surprises later; ~14:40Z: the screensavers become true environments (`w-screensavertwo`). Pushed: the opening is neutral, not navy, and the splash draws at the screen's resolution (never run on Windows); Files with a file open; Library All and one start-up step, which a merge had broken (`tests/test_module_names_exist.py` now sees that kind); security, design system, sketch, code health, screensaver controls, reminder state. Next: merge `w-dsgn-home` and `w-rates` (finished, archived); the private-note write side once its nine review findings are fixed (branch `worktree-agent-acd095d45558bf66a`); start briefs as slots free, owner requests and data loss first (`w-keep`); six bug audits on the finished head; fix, repeat until a round finds nothing real. Dependabot 395, 396 and 397 are folded in: see them closed once 391 is merged. Check with the owner before a main tab moves or goes.
 
