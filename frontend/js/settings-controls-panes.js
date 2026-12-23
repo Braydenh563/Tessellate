@@ -385,7 +385,11 @@
     if (!info) {
       const li = document.createElement("li");
       li.className = "muted";
-      li.textContent = "Couldn't read the account state.";
+      //: One span, so the list's column does not stretch the button across the pane.
+      const said = document.createElement("span");
+      said.textContent = "Couldn't read the account state.";
+      said.append(" ", smallButton("ph:arrow-clockwise Try again", "Read the account again", () => renderAccount()));
+      li.append(said);
       facts.replaceChildren(li);
       return;
     }

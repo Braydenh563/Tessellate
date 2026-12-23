@@ -15,6 +15,7 @@
     empty.textContent = body
       ? `Nothing saved here yet. Saved files land in ${body.path}.`
       : "The exports folder could not be read.";
+    if (!body) empty.append(" ", smallButton("ph:arrow-clockwise Try again", "Read the exports folder again", () => renderExportsList()));
     for (const file of files) {
       const row = document.createElement("li");
       row.className = "exports-row";

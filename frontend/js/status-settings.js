@@ -20,6 +20,7 @@
           down: "Can't reach the Tessellate server.",
         }[modelStatusProblem] || "Checking the models…";
       ollamaLine.className = `status ${modelStatusProblem === "down" ? "off" : "is-checking"}`;
+      if (modelStatusProblem) ollamaLine.append(" ", smallButton("ph:arrow-clockwise Try again", "Check the models again", () => refreshModelStatus().then(() => settingsOpen() && renderSettings())));
       //: The pane's shape under the line while it waits, never the line alone
       //: (DESIGN.md's list recipe). Not when the answer is a fault: a skeleton
       //: says "on its way", and "can't reach" is not that.
