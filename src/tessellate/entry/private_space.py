@@ -210,6 +210,12 @@ def held_shut(session: Session, row: Entry | Document) -> bool:
     return bool(row.sealed_by_space) or (bool(row.is_private) and is_private_space(session, row.workspace_id))
 
 
+def stays_home(row: Entry | Document, private: set[str]) -> bool:
+    """In a private space (`private`: `private_space_ids`, read once for a list), however it was sealed: another
+    computer hears that it is shut away and nothing of what it says."""
+    return bool(row.sealed_by_space) or row.workspace_id in private
+
+
 def _log_shut_away(session: Session, row: Entry | Document) -> None:
     """Private already, and now in a private space: a closing of its own, so a copy opened on another computer since the
     first one is shut too. Said once a stay: the seal runs again over a space whose sealing was cut short."""

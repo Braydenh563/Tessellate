@@ -254,3 +254,30 @@ def test_an_edit_elsewhere_never_opens_a_private_document_or_board(shared, later
     sync(a)
     assert "A's later" not in lay(a), "made private later than it was readable: sealed on both"
     assert b.session.query(EntryRevision).filter(EntryRevision.content.contains("4417")).count() == 0
+
+
+def test_what_was_private_already_tells_nothing_more_once_in_a_private_space(keyed):  # noqa: F811
+    """Private of its own, it is not the space that sealed it: from then on its words stay home like the others'."""
+    a, b, sync, keys = keyed
+    rows = note(a, SECRET, 1), document(a, SECRET, 2), board(a, SECRET, 3)
+    for row in rows:
+        private_space.switch(a.session, row, True)
+    a.session.commit()
+    sync(b)
+    assert len(b.notes()) == 2 and b.session.query(Document).count() == 1
+    shut_away(a, *rows)
+    other = note(a, "made private, then moved in", 5)
+    private_space.switch(a.session, other, True)
+    a.session.commit()
+    shut_away(a, other)
+    for row in rows:
+        row.content = crypto.encrypt(vault.key(), "written in the vault")
+        manager.log_action(a.session, "edited", "document" if isinstance(row, Document) else "entry", row.id, "typed")
+    a.session.commit()
+    done = sync(b)
+    assert done["error"] == "" and done["waiting"] == 0
+    keys.at(b)
+    b.session.expire_all()
+    assert {manager.readable_content(e) for e in b.notes()} == {SECRET} and len(b.notes()) == 2
+    [copy] = b.session.query(Document)
+    assert copy.is_private and "vault" not in copy.content

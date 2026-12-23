@@ -153,7 +153,7 @@ def _sent(session: Session, entry: Entry | None, device: str, mark: sync_facts.M
     """The note as the reader `to` (its cursor, its name, what it reads) gets it, or None for one that stays home."""
     if entry is None or entry.is_board:
         return None
-    if not entry.sealed_by_space:
+    if not private_space.stays_home(entry, private_space.private_space_ids(session)):
         return note_state(session, entry, device, mark)
     since, peer, reads = to
     told = closed(session, entry, device, mark)

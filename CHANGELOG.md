@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Restoring a backup from a much older version no longer lets a new note take the number of one a paired computer knows.
 - Sync over the home network: moving a note, document or board into a private space takes it off the other computer; it was told nothing while the space was hidden, and kept its readable copy.
+- Sync: a note, document or board that was private before it moved into a private space sends no more of its words to the other computer.
 - Sync: a board that leaves the other computer takes its drawings, cards and text with it; they stayed on that computer's default board, readable.
 - Sync: what you drew, placed or commented on the other computer's board or document counts as changed here, so it is sealed here, not deleted, when that computer makes the item private.
 - Sync: an edit of yours that won over the other computer's is no longer deleted when that computer moves its copy into a private space; it is sealed.

@@ -43,7 +43,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.entry import (
-    export_folder, import_spaces, private_board, sync_facts, sync_kinds, sync_links, sync_rows, sync_spaces,
+    export_folder, import_spaces, private_board, private_space, sync_facts, sync_kinds, sync_links, sync_rows, sync_spaces,
 )
 from tessellate.entry.bin import including_binned
 from tessellate.entry.rows import _iso, _row
@@ -307,23 +307,24 @@ def file_state(att: Attachment, names: Names, uploads: Path) -> dict[str, Any]:
             "created_at": iso(att.created_at)}
 
 
-def _file_stays(att: Attachment, note: Entry | None, uploads: Path) -> bool:
+def _file_stays(att: Attachment, note: Entry | None, uploads: Path, private: set[str]) -> bool:
     """A file with no note, on a private space's note, or sealed with its private note (L-world-class-52)."""
-    if note is None or note.sealed_by_space:
+    if note is None or private_space.stays_home(note, private):
         return True
     return bool(note.is_private) and sealed_files.is_sealed(uploads / att.stored_name)
 
 
 def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict | None, str, str]]:
     """(state or None when a private space keeps it home, kind, sid) for every item."""
+    private = private_space.private_space_ids(session)
     for doc in session.scalars(select(Document).order_by(Document.id)):
-        yield (None if doc.sealed_by_space else document_state(session, doc, names)), "document", names.of("document", doc.id)
+        yield (None if private_space.stays_home(doc, private) else document_state(session, doc, names)), "document", names.of("document", doc.id)
     for board in session.scalars(select(Entry).where(Entry.is_board.is_(True)).order_by(Entry.id)):
-        yield (None if board.sealed_by_space else board_state(session, board, names)), "board", note_sid(board, names.device)
+        yield (None if private_space.stays_home(board, private) else board_state(session, board, names)), "board", note_sid(board, names.device)
     # One query for every file and its note; the notes land in the session, so `names.note` finds them there.
     for att, note in session.execute(select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id, isouter=True)
                                      .order_by(Attachment.id)).all():
-        yield (None if _file_stays(att, note, uploads) else file_state(att, names, uploads)), "file", names.of("file", att.id)
+        yield (None if _file_stays(att, note, uploads, private) else file_state(att, names, uploads)), "file", names.of("file", att.id)
 
 
 def names_for(session: Session, data_dir: Path, device: str) -> Names:
@@ -390,10 +391,11 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
 
 
 def _state(session: Session, names: Names, kind: str, row: Any, uploads: Path) -> dict | None:
+    private = private_space.private_space_ids(session)
     if kind == "file":
-        return None if _file_stays(row, session.get(Entry, row.entry_id), uploads) else file_state(row, names, uploads)
+        return None if _file_stays(row, session.get(Entry, row.entry_id), uploads, private) else file_state(row, names, uploads)
     switches = sync_facts.switches(row, sync_facts.marks(session, [row.id], "document" if kind == "document" else "entry")[row.id])
-    if row.sealed_by_space:
+    if private_space.stays_home(row, private):
         sid = names.of("document", row.id) if kind == "document" else note_sid(row, names.device)
         return withheld({"kind": kind, "sid": sid, "updated_at": iso(row.updated_at) or "", **switches})
     return {**state_of(session, row, names), **switches}
