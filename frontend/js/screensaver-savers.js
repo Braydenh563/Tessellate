@@ -484,8 +484,9 @@
     const { view, rec, run } = kit;
     const places = screensaverScenes.filter((scene) => scene.group === "full").map((scene) => scene.id);
     const roll = dice(Date.now() & 0xffffff);
-    let [now, last, count] = [null, "", 0];
-    kit.gone = () => now?.stop();
+    let [now, last, count, under] = [null, "", 0, null];
+    //: Both, when it ends in the middle of a change: the one going out had its own timers and contexts left running.
+    kit.gone = () => { now?.stop(); under?.stop(); };
     kit.woke = (on) => now?.wake(on);
     async function next() {
       last = roll.pick(places.filter((id) => id !== last));
@@ -493,6 +494,7 @@
       if (!run.on) return;
       const began = performance.now();
       const [was, old] = [now, view.querySelector(".screensaver-frame")];
+      under = was;
       const card = document.createElement("div");
       card.className = "screensaver-frame";
       view.prepend(card);
@@ -502,7 +504,8 @@
       if (old) {
         delete old.dataset.ready;
         await new Promise((go) => setTimeout(go, parseFloat(getComputedStyle(old.firstElementChild).transitionDuration) * 1000));
-        was.stop();
+        if (run.on) was.stop();
+        under = null;
         old.remove();
       }
       kit.pace.frames += 1;

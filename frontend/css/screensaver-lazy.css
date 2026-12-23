@@ -154,6 +154,14 @@ div.screensaver-fades { position: absolute; inset: 0; }
 
 .screensaver-frame[data-ready] .screensaver-view { opacity: 1; }
 
+/* One postcard into the next, as slowly as the first one came. */
+.screensaver-frame > .screensaver-view { transition-duration: calc(var(--ui-slow) * 7); }
+/* A card not ready, or on its way out, is dark whatever the layer over it says. The new one lies under and is there at
+   once, so the old one thinning out over it is the whole change, with no dip between. */
+.screensaver .screensaver-frame:not([data-ready]) > .screensaver-view { opacity: 0; }
+
+.screensaver-frame[data-ready]:first-child:not(:only-child) > .screensaver-view { transition: none; }
+
 /* The battery savers' own (screensaver-savers.js): black, one thing on it, moved each minute. */
 .screensaver-saver {
   position: absolute;
