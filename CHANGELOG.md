@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Meetings: saving the wrap-up while the note's own form is open saves and closes that form first. Its Save could erase the decisions and action items just written.
+- Reminders: Triage closes when nothing is left in it, so the Undo under it can be pressed.
+- The Clock opens at its top on a phone; it opened scrolled past the first timer.
 - Reminders: Escape on a changed edit form keeps what you typed, and Edit brings it back; it was lost. Cancel drops it.
 - Reminders: a row is two Tab stops instead of five, and its buttons and Triage's say which reminder they act on.
 - Reminders: a day with something late has a ring in the small month, not a dot in another colour, and says "overdue" to a screen reader.

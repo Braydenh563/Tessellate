@@ -144,3 +144,14 @@ def test_escape_keeps_what_was_typed_in_the_edit_form():
     edit = script_file_text("reminder-edit.js")
     assert "close(written() !== asOpened)" in edit
     assert re.search(r'smallButton\("Cancel", "", \(\) => close\(false\)\)', edit)
+
+
+def test_triage_closes_when_nothing_is_left():
+    """It stood empty over the toast, whose Undo was behind the scrim."""
+    triage = script_file_text("reminder-triage.js")
+    assert "if (remaining().length) paint(); else close?.();" in triage
+
+
+def test_the_clock_opens_at_its_top():
+    clock = script_file_text("clock-panel.js")
+    assert 'querySelector(".clock-main"))?.focus({ preventScroll: true });' in clock

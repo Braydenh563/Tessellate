@@ -91,6 +91,17 @@
     offerUndo("Wrapped up a meeting", said, () => turn(made.before, "", "DELETE"), () => turn(made.content, "/restore", "POST"));
   }
 
+  //: **The note's own form, open behind the sheet, is saved and closed first** (starting a meeting opens it): it held the
+  //: words from before the wrap-up, so its Save asked about "another window", and Keep mine erased what was just written.
+  async function meetingNoteFormDone(entryId) {
+    if (appState.get("note") !== entryId) return true;
+    if (noteFormDirty) {
+      noteRowFor(entryId)?.querySelector('.note-edit-actions button[title="Save your corrections"]')?.click();
+      await window.renderEditForm?.saving;
+    } else await window.renderEditForm?.saved(entryId, null);
+    return appState.get("note") !== entryId;
+  }
+
   //: The sheet's three parts to fill: `decisions` and `actions` go under their own lists, `next` after them, `save` in the bar.
   function meetingWrap(entryId, data, status, close) {
     const kept = drafts.get(entryId) || { decisions: [], actions: [], when: "", remind: true };
@@ -135,6 +146,7 @@
       }
       save.disabled = true;
       try {
+        if (!(await meetingNoteFormDone(entryId))) throw new Error("This note is open with changes that could not be saved. Save or cancel them first.");
         const made = await apiJson(`/entries/${entryId}/meeting/wrap`, {
           method: "POST",
           body: JSON.stringify({ decisions: typed.decisions, actions: typed.actions, remind: typed.remind, next_when: typed.when, tz_offset_minutes: -new Date().getTimezoneOffset() }),

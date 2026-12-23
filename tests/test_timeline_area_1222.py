@@ -107,5 +107,5 @@ def test_a_narrow_calendar_keeps_the_names():
     """Three side by side in a week left a title 6 to 27px of its 107, and a month cell at 1024 cut it for the hour."""
     assert "const LANES = { week: 2, day: 8 };" in BLOCKS
     assert re.search(r"\.timeline-cal-block\.is-short \{[^}]*flex-flow: row wrap;[^}]*gap: var\(--cal-hour\)", CAL_CSS)
-    assert re.search(r"@container \(max-width: 6rem\) \{\s*\.timeline-cal-blockname > \.ph", CAL_CSS)
+    assert re.search(r"\.is-beside > \.timeline-cal-blockname > \.ph \{\s*display: none", CAL_CSS)
     assert re.search(r"\.timeline-cal-monthcell \.timeline-cal-start \{\s*display: none", CAL_CSS)

@@ -59,6 +59,7 @@
     const item = timelineCal.parts.item(row, stop);
     item.classList.add("timeline-cal-block");
     item.classList.toggle("is-short", one.to - one.from < 45);
+    item.classList.toggle("is-beside", one.lanes > 1);
     const name = document.createElement("span");
     name.className = "timeline-cal-blockname";
     setLabel(name, `${timelineCal.parts.glyph(row)} ${row.title}`);

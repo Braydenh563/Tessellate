@@ -149,3 +149,15 @@ def test_the_sheet_holds_the_three_parts_and_its_doors_lead_to_it() -> None:
     assert "hasWork: () => kit.meetingWrapHasWork(entryId)" in sheet, "a press on the scrim keeps what was typed"
     assert 'reveal: "meeting-wrap"' in (JS / "app-features.js").read_text(encoding="utf-8")
     assert '"meeting-wrap": { open: () => ensureModule("meetings").then(() => openLastMeeting())' in (JS / "reveal-targets.js").read_text(encoding="utf-8")
+
+
+def test_the_notes_own_form_is_saved_before_the_wrap_up_writes():
+    """Left open behind the sheet it held the words from before, and its Save could erase the decisions just written."""
+    from tests._app_js import script_file_text
+
+    js = script_file_text("meetings-wrap.js")
+    done = js[js.index("async function meetingNoteFormDone(") :][:700]
+    assert "noteFormDirty" in done and "renderEditForm?.saving" in done and "renderEditForm?.saved(entryId, null)" in done
+    assert js.index("await meetingNoteFormDone(entryId)") < js.index("/meeting/wrap`")
+    assert 'button[title="Save your corrections"]' in done
+    assert '"Save your corrections"' in script_file_text("note-edit-panels.js")
