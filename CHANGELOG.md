@@ -27,6 +27,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind maps: the messages and menus say topic everywhere, never node.
 - Mind maps: the Guide names the right places for Study the map (the arrow beside Present) and Write map as a document, which a phone's Board menu now has too.
 - Boards and maps: the keyboard focus ring on the Format panel's fields is no longer cut at the panel's edges.
+- Documents: Suggestions opens beside the text where there is room, and the same finding in many places is one row with its count that one press changes everywhere. (DOCUMENTS_PLAN 29)
+- Documents: the ⋯ menu is 10 rows for 17, in the order of the work; Find is in the header, and Sections and an unset word goal moved into the menu.
+- Documents: the selection bar starts with Turn into and has Comment; the / menu lists the lists and Quote before the three small headings.
+- Documents: Move to bin acts at once, with Undo, as it does in the list.
+- Documents: the back-to-top arrow stands beside the text; on a phone it comes as you scroll back up or reach the end. (L-documents-3288)
+- Documents: on a phone, a suggestion's buttons are 44px.
+- Documents: a pressed suggestion stays in sight with no formatting bar over it, Escape closes the list, and closing History puts the focus back on ⋯.
+- Documents: Heading, List, Quote and indent leave the caret in the words; the next key typed replaced the line.
+- Documents: on a phone, the notice after Move to bin stands above the formatting bar, so Undo can be seen and pressed.
+- Documents: the selection bar no longer covers the find panel's steps on a phone.
+- Documents: an ignored suggestion stays ignored after a reload, and an ignored spelling does not come back as grammar.
+- Documents: a private comment is not shown in a card's or an older version's opening words.
+- Documents: a new document's row in Recent, and Back, say its whole title; its word count was written twice.
+- Documents: on a phone, the ⋯ menu's foot is shaded while there are more rows below.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

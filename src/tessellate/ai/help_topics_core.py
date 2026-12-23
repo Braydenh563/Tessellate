@@ -1060,7 +1060,7 @@ HELP_TOPICS: list[dict] = [
             "- A very long document is checked near the view only (the count says \"nearby\").\n"
             "- These checks read the text, not its meaning; Check with AI reads for meaning.\n"
             "## Fix a finding\n- In Live view a flagged word is underlined. Click it for corrections, \"Add to dictionary\" or \"Ignore this for now\".\n"
-            "- The Suggestions panel lists every finding. Press one to scroll to it; the arrow keys walk the rows.\n"
+            "- The Suggestions panel lists every finding, beside the text where there is room. Press one to scroll to it. The same finding in many places is one row with its count: its tick changes them all, Next goes to each.\n"
             "- A row's check accepts its one clear fix, and the crossed eye ignores it.\n"
             "- Fix applies every clear fix at once.\n"
             "- A sentence with no mechanical fix gets \"Ask the AI for wordings\": two or three choices, changing nothing until chosen.\n"

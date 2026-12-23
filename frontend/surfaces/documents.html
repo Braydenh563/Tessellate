@@ -339,6 +339,8 @@
               </div>
             </details>
           </span>
+            <!-- Find is in the bar, not the formatting strip: the strip is closed on a first visit, and the help card points here. -->
+            <button type="button" id="doc-find-toggle" data-shortcut="find" class="ghost small icon-only" title="Find and replace" aria-expanded="false" aria-label="Find and replace"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
             <!-- Export and delete, folded away. Same `<details>` disclosure
   the Library's image tiles use, for the same reason: the
   browser gives the open/close, the keyboard handling and the
@@ -697,7 +699,6 @@
           <button type="button" id="doc-toolbar-insert" data-md="insert" aria-haspopup="true"
             title="Insert (or press /)" aria-description="Insert a block, image, link, table, diagram, emoji or equation (or press /)"><span class="ui-pm ph-lead" aria-hidden="true"></span> Insert</button>
           <span class="doc-toolbar-sep" aria-hidden="true"></span>
-          <button type="button" id="doc-find-toggle" data-shortcut="find" class="icon-only" title="Find and replace" aria-expanded="false" aria-label="Find and replace"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
           <!-- **The reading width, as a control rather than a constant.**
   Reported: "idk why the document rendered views are so thin??", 
   and they were 736px in a 1132px pane, because a measure cap
@@ -980,7 +981,7 @@
         <div class="doc-ai-mode-row">
           <div id="doc-ai-mode" class="segmented-control seg-fill" role="radiogroup" aria-label="Edit the document or ask about it">
             <label><input type="radio" name="doc-ai-mode" value="edit" checked><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</label>
-            <label><input type="radio" name="doc-ai-mode" value="ask"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i> Ask</label>
+            <label><input type="radio" name="doc-ai-mode" value="ask"><i class="ph ph-chat-circle ph-lead" aria-hidden="true"></i> Ask</label>
           </div>
           <button type="button" class="icon-only ghost small dialog-head-btn"
             data-help-for="doc-ai-mode-help" aria-controls="doc-ai-mode-help"

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
 | chat | 0 | 41 | 5 | 1 | 15 | 46 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
-| documents | 0 | 19 | 0 | 0 | 2 | 19 |
+| documents | 0 | 17 | 0 | 0 | 2 | 17 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 59 | 0 | 0 | 10 | 59 |
+| ui-modernisation | 0 | 64 | 0 | 0 | 10 | 64 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 182 | 1 | 5 | 17 | 183 |
-| all | 0 | 364 | 7 | 8 | 66 | 371 |
+| all | 0 | 367 | 7 | 8 | 66 | 374 |
 
 ## Dispatch
 
@@ -91,10 +91,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-3282** `documents` open, M: Read mode: a code block that draws a page or asks for input has no Run. From w-readmode-1222. Evidence: read-acts.js offers Run for print-only js, ts, sql and python
 - [ ] **L-documents-3283** `documents` open, M: Documents, Edit (Live): a checkbox in a table cell is shown as text, not as a box. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
 - [ ] **L-documents-3284** `documents` open, S: Documents, Edit (Live): a checklist in a quote draws its box over the quote's bar. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
-- [ ] **L-documents-3285** `documents` open, S: Documents: Archive is in the list's row menu but not in the open document's own menu. From w-readmode-1222. Evidence: documents-surface.js:776 is the only caller; blind test 2026-12-22
 - [ ] **L-documents-3286** `documents` open, S: Read mode: Run on Python without its runner says so but has no button to Settings, Packages. From w-readmode-1222. Evidence: blind test 2026-12-22
 - [ ] **L-documents-3287** `documents` open, M: Read mode: only a date written like 2026-12-30 opens its menu, not "30 December". From w-readmode-1222. Evidence: blind test 2026-12-22, read-acts.js
-- [ ] **L-documents-3288** `documents` open, S: Phone, Read mode: the back to top arrow stands over the end of the lines under it, as in Edit. From w-readmode-1222. Evidence: ux audit and blind test 2026-12-22
 - [ ] **L-documents-3289** `documents` open, S: Notes: a nested checklist item on a note's card is drawn level with its parent. From w-readmode-1222. Evidence: `renderNoteText`, seen at 1440 and 390, 2026-12-22
 - [ ] **L-general-4516** `documents` open, L: Run, test and debug every supported kind of code file, not Python alone (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-4200** `documents` open, S: A note and a chat answer have no Print of their own; the documents' print dialog can take both. From w-print-1222, 2026-12-22 (item 8). Evidence: a note's menu and an answer's Word button are their only ways out as pages; no other print path exists (window.print is called in print-pages.js alone). `printDialog(source)` takes any rendered text: a source is `live`, `facts`, `formats`
@@ -144,6 +142,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
 - [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
+- [ ] **L-ui-modernisation-3080** `ui-modernisation` open, S: Documents: Comment on a selection writes ==words== %%%% into the sentence and shows no box to type the remark in. From blind test of the document editor, 2026-12-23. Evidence: 1440x900, selection bar, Comment: the caret stands between the two marks until the first word (docAnnotateSelection, documents-comments.js)
+- [ ] **L-ui-modernisation-3081** `ui-modernisation` open, S: Go to bin opens the Library with its Filter menu hanging open over the list. From blind test of the document editor, 2026-12-23. Evidence: 1440 and 390: library-filter-menu is [open] after the toast's Go to bin (reveal-targets.js library-bin, el is the details)
+- [ ] **L-ui-modernisation-3082** `ui-modernisation` open, S: Documents: a new document's history offers one empty version, Restore of which blanks the page. From blind test of the document editor, 2026-12-23. Evidence: history of a document typed in one sitting: one row, '+59 words · 0 words'; a real version needs Name this version first
+- [ ] **L-ui-modernisation-3083** `ui-modernisation` open, S: Documents: Quote on one of two plain lines draws both as quoted in the editor and only one in print. From blind test of the document editor, 2026-12-23. Evidence: 390: Turn into, Quote on 'Milk' over 'Eggs' (no blank line between): the live view follows Markdown's continuation, the print preview does not
+- [ ] **L-ui-modernisation-3084** `ui-modernisation` open, S: Documents: the console says an inline style was refused by the content policy as a document opens. From blind test of the document editor, 2026-12-23. Evidence: 'Applying inline style violates style-src self', twice on a first open at 1440; no visible effect, source not found
 - [ ] **L-ui-modernisation-3244** `ui-modernisation` open, S: helpaudit.js checks two help popovers (suggestions inbox, Manage tags) for sentences they no longer hold: read both against their panels and correct the claims. From w-dsgn-maps-1222, 2026-12-23.
 
 ## timeline

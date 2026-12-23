@@ -750,3 +750,13 @@ function docProseFillOn() {
   const ext = docFileType().ext;
   return ext === "md" || ext === "txt";
 }
+
+//: **Suggestions stand beside the text where there is room, until the writer picks a side** (DOCUMENTS_PLAN 29). Under
+//: the text at 1440x900 the panel was 144px: two findings of 28, their buttons 1,000px from the words. Read as the panel
+//: opens, from the editor's own box, so a split view, the code panel and a wide sidebar each count; 880 leaves a line
+//: of about 60 characters.
+function docProseRoomSide() {
+  const box = document.getElementById(docView === "rendered" ? "doc-panes" : "doc-editor");
+  docProseRoomSide.side = (box?.clientWidth || 0) >= 880 ? "right" : "bottom";
+}
+docProseRoomSide.side = "bottom";

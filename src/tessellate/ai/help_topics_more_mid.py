@@ -1181,7 +1181,7 @@ MID_TOPICS.extend(
                 "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"
                 "## Snippets\n- The Snippets tab holds ready-made code and your own; a row goes in at the caret, or drag a row into the text.\n"
                 "- Tab walks a built-in row's stops.\n"
-                "## Sections\n- In a text document the same panel is Sections (the dock's Sections button, or {keys:palette}).\n"
+                "## Sections\n- In a text document the same panel is Sections (the document's ⋯ menu, Sections, or {keys:palette}).\n"
                 "- It holds ready-made blocks: a meeting block, a risk table or a callout, with today's date filled in and prompts Tab walks.\n"
                 "- A row goes in at the caret or where you drop it, with blank lines round it. One Ctrl+Z takes it out.\n"
                 "- Save keeps the selected text as a section of your own."

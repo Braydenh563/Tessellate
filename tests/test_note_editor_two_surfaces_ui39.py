@@ -58,7 +58,8 @@ def test_every_action_the_note_selection_bar_had_is_on_the_note_bar() -> None:
     on_strip = set(re.findall(r'data-md="([a-z0-9]+)"', strip))
     turn_rows = frontend_text("documents-prose.js").split("const DOC_TURN_INTO = [", 1)[1].split("];", 1)[0]
     turned = set(re.findall(r'\["([a-z0-9]+)"', turn_rows))
-    missing = md - on_strip - turned
+    #: Comment is a document's act (selectionBarShow hides it elsewhere): a note has no remarks to list.
+    missing = md - on_strip - turned - {"annotate"}
     assert not missing, f"note selection bar actions with no home on the bar: {sorted(missing)}"
     assert re.search(r'<button[^>]*data-turn[^>]*title="Turn into', strip)
     assert re.search(r'<button[^>]*data-ask[^>]*title="Ask Atlas about this selection"', strip)

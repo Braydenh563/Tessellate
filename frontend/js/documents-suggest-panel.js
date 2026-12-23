@@ -173,10 +173,28 @@
     await add();
     offerUndo(`Added “${clean}” to the dictionary`, `“${clean}” added to your dictionary.`, without, add);
   }
-  //: Findings dismissed for this sitting only. Not persisted, deliberately:
+  //: Findings dismissed for this sitting only. Not kept past it, deliberately:
   //: "not this time" is a statement about one sentence, and remembering it
   //: forever would quietly turn a check off with no way to see that it is off.
+  //: The sitting is the tab's, so a reload keeps them: the row says "in this document" (blind test 2026-12-23).
+  const DOC_IGNORED_KEY = "doc-prose-ignored";
   const docProseIgnored = new Set();
+  try {
+    for (const key of JSON.parse(sessionStorage.getItem(DOC_IGNORED_KEY)) || []) docProseIgnored.add(key);
+  } catch {
+    //: No storage, or not ours: nothing is ignored yet.
+  }
+  for (const act of ["add", "delete"]) {
+    docProseIgnored[act] = function (key) {
+      const done = Set.prototype[act].call(this, key);
+      try {
+        sessionStorage.setItem(DOC_IGNORED_KEY, JSON.stringify([...this]));
+      } catch {
+        //: No storage: it holds until the page is loaded again.
+      }
+      return done;
+    };
+  }
   function docProseKey(finding) {
     //: Scoped to the document, because the row says "in this document" and a
     //: dismissal that silently applied to the next document you opened would be

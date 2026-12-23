@@ -27,7 +27,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from tessellate.api.library_found import PER_KIND_LIMIT
-from tessellate.core import cjk, filetypes, question_seal
+from tessellate.core import cjk, docexport, filetypes, question_seal
 from tessellate.core.database import (
     UNCATEGORISED,
     Conversation,
@@ -113,7 +113,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else doc.content),
+                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else docexport.without_comments(doc.content)),
                 "updated_at": doc.updated_at.isoformat(),
                 "detail": study_sets.detail(studied) if studied else _code_detail(doc) if code else f"{words:,} word{'' if words == 1 else 's'}",
                 "file_type": filetypes.normalise(doc.file_type),
@@ -446,7 +446,7 @@ def _shelved(session: Session) -> list[dict]:
             "subtype": "document",
             "id": doc.id,
             "title": doc.title or "Untitled",
-            "preview": _clip(doc.content),
+            "preview": _clip(docexport.without_comments(doc.content)),
             "updated_at": doc.archived_at.isoformat(),
             "detail": "archived",
             "size": cjk.prose_word_count(doc.content),

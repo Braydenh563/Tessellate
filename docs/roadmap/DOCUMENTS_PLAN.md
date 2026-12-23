@@ -1520,3 +1520,18 @@ Driven on a JavaScript document in Chromium at 1440 (`node` probe, port 8797): "
 ### Brief: the home scene's activity set (L-general-562, 2026-12-21)
 
 The companion uses the room's props from the existing walk-and-rest loop (`screensaver.js` `screensaverStep`): two steps in three go to a prop other than the one it is at (x from the prop's own box, kept in the walk's bounds), then it does the app's own act there for the rest: rug `lie`, lamp `read`, window `look`. No new loop or timer; reduced motion and the still kind never start the loop, so no prop is used. Lazy bundle only.
+
+## 29. The document's controls, old and new (2026-12-23)
+
+Driven at 2000, 1440, 1024 and 390. The faults, worst first: suggestions opened under the text with 2 of 28 rows in sight; the ⋯ menu had 17 rows and hid Move to bin at 1024x720; Find had no control in sight; the slash menu opened on six headings; the selection bar had no Comment; the back-to-top arrow lay on the text in Read.
+
+| Place | Before | Now |
+| --- | --- | --- |
+| Header | Back, title, saved, Formatting, AI edit, Sections, Goal in the foot, Edit and Read, help, focus, ⋯: 14 controls | the same without Sections and an unset goal, with Find: 13, and the title has 299px for 221 at 1440 |
+| ⋯ menu | 17 rows, Copy app link twice | 10 rows in the order of the work: Sections, History, Suggest changes; Download or print, Copy app link, Organise; Page and toolbar, While you write, Text tools; Move to bin (no question, Undo on the notice) |
+| Suggestions | at the foot, one row a place ("very very" 28 times) | beside the text from 880px of editor, else at the foot, and a side once chosen stays; one row a finding with its count, one press changes all, Next walks them |
+| Selection bar | twelve icons in a pill | Turn into in words, the looks, then Comment and Selection to a note, then Atlas; Heading and Quote are Turn into rows |
+| Slash menu | Heading 1 to 6 first | Heading 1 to 3, the lists, to-do, quote; Heading 4 to 6 after Divider |
+| Back to top | over the line ends | in the margin beside the text; on a phone as you head back up, or at the end |
+
+Presses: Find 2 to 1, comment on words 3 to 1, a finding met 28 times 28 to 1, move to bin 3 to 2. Kept as decided before: the phone's two header rows, the saved time, History and Templates as sheets.

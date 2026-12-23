@@ -4488,6 +4488,14 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   font-size: var(--text-sm);
 }
 
+/* How many places one finding stands for, at the end of its row; under the words where the row stacks. */
+.doc-prose-times {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 /* A narrow panel (the right dock, focus mode, a phone) stacks the row the
    same way, the words over the reason, rather than ellipsising both. Here and
    not in the boot sheet: `.doc-finding-line` below is this strong and loads
@@ -4502,7 +4510,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   .doc-finding-line-row > .doc-finding-dot {
     grid-row: 1;
   }
-  .doc-finding-line-row > .doc-finding-why {
+  .doc-finding-line-row > :is(.doc-finding-why, .doc-prose-times) {
     grid-column: 2;
   }
   /* The stacked line takes the button's width (a flex item with min-width 0 shrank
@@ -6274,7 +6282,15 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 button.outline-twist {
+  position: relative;
   cursor: pointer;
+}
+
+/* The arrow keeps its 16px in the row; the press is the full target. */
+button.outline-twist::before {
+  content: "";
+  position: absolute;
+  inset: calc((1rem - var(--target-min)) / 2);
 }
 
 /* **Docked on the right** (INBOX 410, `applyDocProseDock`): the panel is a
@@ -6313,6 +6329,10 @@ button.outline-twist {
    *inside* the button as a background layer rather than as a child element, so
    the control stays one box with one hit area, a meter beside a button is two
    things to aim at for one idea. */
+/* A goal is set once for a document, from More; the strip shows it only while there is one to follow. */
+#doc-word-goal[aria-pressed="false"] {
+  display: none;
+}
 #doc-word-goal.has-goal {
   --doc-goal-pct: 0%;
   background-image: linear-gradient(
@@ -6986,19 +7006,9 @@ input.doc-title-input::placeholder {
     flex-shrink: 1;
   }
   /* A phone drops facts rather than cutting every item short: the words
-     alone, and an unset goal as its flag (its title names it). At 390 the
-     strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
-  #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
-    display: none;
-  }
-  /* The words left are short, so they keep them; the flag alone is still a
-     whole target (it measured 29px wide). */
+     alone. At 390 the strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
   #doc-counts {
     flex-shrink: 0;
-  }
-  #doc-word-goal[aria-pressed="false"] {
-    min-width: var(--target-min);
-    justify-content: center;
   }
   /* The runner notice is the thing to act on: the line count gave way to it
      (at 360 it was cut to 73 of its 92px), and the indent does, which cut it and the problem count at 390. */
@@ -12592,14 +12602,18 @@ sheet-host.doc-history-dialog {
 
 /* On a phone the panel is moved into a sheet, outside `#tab-documents`, so
    its own Assistant tab follows the panel's class (`docKitSyncLabels`). */
-/* A code file's snippets are a tab of the panel Assistant opens, and a row of More: one door in the bar, not two. */
-#tab-documents.doc-is-code #doc-code-snippets-open {
+/* Snippets (a code file's) and Sections (prose's) are a row of More, not a button of the bar: put in now and then,
+   and beside the slash menu's own blocks. The button stays as what the row, the palette and the panel's state press. */
+#tab-documents #doc-code-snippets-open {
   display: none;
 }
-#tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
+#tab-documents .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
   display: flex;
 }
-/* The bar of a code file has no Find (prose has one in its strip), so More has it at every width. */
+/* The bar of a code file is full (Format, Run, Assistant), so its Find is More's row at every width. */
+#tab-documents.doc-is-code .doc-actions > #doc-find-toggle {
+  display: none;
+}
 #tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-find-toggle"] {
   display: flex;
 }
@@ -15600,7 +15614,7 @@ input[type="color"].wb-mixed {
    dock's own width decides, not the window's. A code document's tools were 476px of
    44px targets in 544px; the extras are the kebab's rows and the row stays one line. */
 @container docdock (max-width: 599.98px) {
-  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-focus-toggle, .graph-help-toggle),
+  #tab-documents .doc-actions > :is(#doc-ai, #doc-find-toggle, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-focus-toggle, .graph-help-toggle),
   #tab-documents .doc-view-menu {
     display: none;
   }
@@ -15638,7 +15652,7 @@ input[type="color"].wb-mixed {
     flex: 0 0 auto;
     flex-wrap: nowrap;
   }
-  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-csv-grid, #doc-focus-toggle, .graph-help-toggle),
+  #tab-documents .doc-actions > :is(#doc-ai, #doc-find-toggle, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-csv-grid, #doc-focus-toggle, .graph-help-toggle),
   #tab-documents .doc-view-menu,
   #tab-documents #doc-crumbs {
     display: none;
@@ -15976,7 +15990,7 @@ input[type="color"].wb-mixed {
 }
 
 /* A diagram's page is its own (INBOX 1679): the prose editor's Format, Assistant, Snippets, How to edit and Focus mode, and the phone menu's rows that press them, are not there. */
-#tab-documents.doc-is-diagram .doc-actions > :is(#doc-code-format, #doc-code-assist-open, #doc-code-snippets-open, #doc-focus-toggle),
+#tab-documents.doc-is-diagram .doc-actions > :is(#doc-find-toggle, #doc-code-format, #doc-code-assist-open, #doc-code-snippets-open, #doc-focus-toggle),
 #tab-documents.doc-is-diagram .doc-view-cluster > .doc-view-menu,
 #tab-documents.doc-is-diagram .doc-dock-menu-item:is([data-click-proxy="doc-code-format"], [data-click-proxy="doc-code-assist-open"], [data-click-proxy="doc-code-snippets-open"], [data-click-proxy="doc-focus-toggle"], [data-click-proxy^="#doc-view-menu"]),
 #tab-documents.doc-is-diagram .doc-edit-views {
@@ -16691,6 +16705,17 @@ input[type="color"].wb-mixed {
   .doc-prose-panel:not(.doc-prose-right),
   .doc-prose-panel:not(.doc-prose-right):has(.doc-prose-row[aria-current]) {
     max-height: min(30vh, 15rem);
+  }
+  .doc-prose-rowhead .doc-prose-act.ghost.small {
+    width: var(--target-min);
+    height: var(--target-min);
+  }
+  .doc-prose-answers button {
+    min-height: var(--target-min);
+  }
+  /* Room under the last line for the back-to-top arrow, which comes at the end. */
+  #doc-preview {
+    padding-bottom: var(--scroll-top-clearance);
   }
 }
 

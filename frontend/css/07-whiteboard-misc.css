@@ -5027,7 +5027,7 @@ rect.board-minimap-card,
   gap: var(--space-1);
   padding: var(--space-1);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--modal-bg);
   box-shadow: var(--shadow-lg);
   /* Backdrop blur, because `--modal-bg` is deliberately 4% see-through (see
@@ -5042,17 +5042,7 @@ rect.board-minimap-card,
   flex-wrap: wrap;
   justify-content: center;
 }
-/* Two rows of round buttons do not fit a pill's ends, so a wrapped bar takes
-   the card's corner (editor.js sets the class, from the buttons' own rows). */
-.selection-bar.is-wrapped {
-  border-radius: var(--radius-lg);
-}
-.selection-bar button {
-  /* Round, so the row reads as one connected control rather than eight
-     rectangles: and matching the pill the bar itself is. */
-  border-radius: var(--radius-pill);
-}
-/* The hairline between the eight formatting buttons and "ask about this".
+/* The hairline between formatting, what you say about the words, and Atlas.
    It is not a ninth way to change the text, and a gap alone did not say so, 
    the bar's own `gap: var(--space-1)` is the same distance between every
    pair, so an extra one reads as a slightly wider gap rather than as a
@@ -5063,6 +5053,13 @@ rect.board-minimap-card,
   align-self: stretch;
   margin-inline: var(--space-1);
   background: var(--border);
+}
+/* The bar's one control in words, as quiet as the icons beside it. */
+.selection-bar > [data-turn]:not(:hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
 }
 /* A note that is a favourite. The star is the same glyph in both states, 
    see `favouriteButton` in note-cards.js for why the "off" version used to be a
@@ -6519,9 +6516,10 @@ header#top-bar > #tab-bar {
   overscroll-behavior: contain;
 }
 /* More below the cut: a shade at the foot, covered by the panel's own ground at the end of its scroll. */
-:where(.action-menu):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
-:where(.help-body.help-popover):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
-:where(.dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
+:where(.action-menu):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.help-body.help-popover):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.doc-dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden) {
   background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
   background-size: 100% 2rem, 100% 0.75rem;
   background-position: bottom;

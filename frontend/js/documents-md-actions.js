@@ -294,6 +294,14 @@
     finishMarkdownEdit(box, boxId);
   }
 
+  //: After a whole-line edit: lines that were selected stay selected; a bare caret keeps its place in the words. It used to
+  //: take the line with it, so the next key typed replaced the heading just made (blind test 2026-12-23).
+  function mdKeepCaret(box, { start, end }, lineStart, length, lineEnd) {
+    const caret = lineStart + Math.max(0, length - (lineEnd - end));
+    if (start === end) box.setSelectionRange(caret, caret);
+    else box.setSelectionRange(lineStart, lineStart + length);
+  }
+
   //: The line, link, block and plain-insert actions: one edit, caret placed for the next keystroke.
   function mdApplyPlain(box, kind, action, selection) {
     const { start, end, value, selected } = selection;
@@ -304,7 +312,7 @@
       const to = Math.max(lineEnd, end);
       const prefixed = mdLinePrefixEdit(value.slice(lineStart, to), kind);
       box.value = value.slice(0, lineStart) + prefixed + value.slice(to);
-      box.setSelectionRange(lineStart, lineStart + prefixed.length);
+      mdKeepCaret(box, selection, lineStart, prefixed.length, to);
     } else if (action.custom === "link") {
       const label = selected || "link text";
       const inserted = `[${label}](https://)`;
@@ -493,7 +501,7 @@
       )
       .join("\n");
     box.value = value.slice(0, lineStart) + shifted + value.slice(lineEnd);
-    box.setSelectionRange(lineStart, lineStart + shifted.length);
+    mdKeepCaret(box, { start, end }, lineStart, shifted.length, lineEnd);
   }
 
   // The bookkeeping every toolbar edit ends with. The document editor has a

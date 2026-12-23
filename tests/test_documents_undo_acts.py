@@ -74,7 +74,8 @@ def test_a_restore_is_one_step_not_a_confirm():
 
 
 def test_a_fix_is_its_own_step_in_the_editor():
-    for name in ("docProseFix", "docProseFixAll"):
+    #: Fix all and a repeated finding's Change all share one body, docProseFixEach (DOCUMENTS_PLAN 29).
+    for name in ("docProseFix", "docProseFixEach"):
         body = _body(name)
         assert body.index("docUndoBreak()") < body.index("box.value =")
 
