@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
-| chat | 0 | 38 | 5 | 1 | 15 | 43 |
+| chat | 0 | 37 | 5 | 1 | 15 | 42 |
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 177 | 1 | 7 | 17 | 178 |
-| all | 0 | 354 | 7 | 10 | 66 | 361 |
+| all | 0 | 353 | 7 | 10 | 66 | 360 |
 
 ## Dispatch
 
@@ -621,7 +621,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2540** `general` partly, S: Bring the desk Mind's stretch to within 4 hours of the table. From L-general-685 remainder. Evidence: stretch shows in 12 of 12 seeded hours against the table's 7 (a chain follower, rest_head then stretch); RARITY in behaviour.py does not reach it. Worker w-l2540-1222 2026-12-22, not landed (no code change): an own weight 0.12 to 0.22 on stretch before RARITY, with the rest_head chain ending rest_head, yawn (or removed), gives 9 to 11 hours of 12 at 0.16 to 0.18, but every value breaks a seed-bound bar (nearest: test_overlay_life_1670 float, seed 1 away 0.283 against 0.25). Needs a hub call on re-drawing that bar's seeds
 - [ ] **L-graph-2601** `graph` partly, M: Graph first 10 s at 2,000 notes, 4x CPU: 21 to 39 long tasks (1.9 to 3.8 s, max 218 to 402 ms) run to run; no single function owns them: the long animation frames are style, layout and raster after 10 to 70 ms of script (the light settle frames, the reveal's whole frame at about 4 s, the surface's first paint at 0.1 to 0.9 s). Lines and dots in the light frame are not the cost (a line budget of 1 changed nothing). Needs a trace-based fix per frame class, with a quieter rig than this one (the spread is the same size as any change). From w-graph3-1221 (L-graph-2138 split). Evidence: scratchpad/ui-sweeps/graphfirst10.js, graphfirst10loaf.js, graphfirst10style.js Partly (w-graphboard-1222, 1440x900, 4x CPU): baseline 31 to 44 long tasks, 2.6 to 4.8 s, max 263 to 513 ms. Trace: the classes are the scene warm's 16 bands (about 110 to 135 ms each, half `drawImage` raster flush), lag-watch-wrapped draw frames followed by a 90 to 215 ms Commit, and one 420 ms first task. Culling lines outside a band was tried and reverted: a warm alone was 153 to 585 ms of long tasks without it, 259 to 610 with it. Next: cut raster per band (not script), on a rig whose spread is under 20%.
 - [ ] **L-general-2783** `general` open, S: Take .ui-settle off without restyling the whole list. From L-general-780, w-l2442-1222. Evidence: notes-list-load.js clearSkeletons takes .ui-settle off the list 600 ms after its rows land; '.ui-settle > *' (07-whiteboard-misc.css) has no class to narrow by, so the whole list restyles once: 455 elements, 14 ms at 4x on Library (1440, 500 notes). Naming the rows needs their arrival (Library and the chat list draw them after the call's microtask), which is a MutationObserver over the wake-source seed, or a call from each drawer
-- [ ] **L-chat-2881** `chat` open, S: A bare item name is not offered as the item. From agent report 2026-12-22 (L-chat-2880). Evidence: model off, seeded items: a bare item name or contact name answers 'Not sure what you mean'; no real-model run
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
 - [ ] **L-general-3090** `general` open, S: An answer from an attached map or board quotes the line meant for a model. From w-chatsafe-1222. Evidence: ai_client and client, 2026-12-22: a map attached, "how much is the apartment?" answers "(4 nodes, laid out as a map)."; chat_attach._attached_boards writes that head for a model and only _board_rows takes it off

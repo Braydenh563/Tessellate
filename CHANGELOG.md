@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A bare item or contact name in Chat is answered with the item, not "Not sure what you mean".
 - Asking again after a skill run, or with text selected, sends the skill and the selection, not only the words shown.
 - "Phone question" or "phone charger" in Chat is no longer taken as a call reminder.
 - "Remind me a month before", said after an answer with a date, takes that date.
