@@ -59,6 +59,7 @@ ALLOWED = {
     "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,
     "quickadd-lines.js:keepUndated": "the undo bodies are the whole before and after texts POST /note-tasks answered, or the note it made",
+    "meetings-wrap.js:turn": "Undo and Redo send the whole before and after texts POST /wrap answered, never a row's cut text",
     "tasks-acts.js:moveInto": _NEW,  # the Inbox note, made empty
     "ask-compose.js:digestOffer": _NEW,
     "capture-save.js:saveEntry": _NEW,

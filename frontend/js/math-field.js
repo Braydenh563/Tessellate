@@ -528,7 +528,7 @@
     const palette = smallButton("ph:math-operations", "All symbols and structures", () => {
       finish(true, false);
       view.dispatch({ selection: { anchor: from + delim.length } });
-      openMathEditor({ target: cmSurface(view) });
+      openMathEditor({ target: window.cmSurface(view) });
     });
     const remove = smallButton("ph:trash", "Remove the equation", () => {
       pane.set("");
@@ -551,7 +551,7 @@
   openMathInPlace.block = (surface) => {
     const { view } = surface;
     const picked = mathFieldStored(String(surface.value).slice(surface.selectionStart, surface.selectionEnd));
-    editorBlock(surface, "$$", picked || "{}", "$$");
+    window.editorBlock(surface, "$$", picked || "{}", "$$");
     const from = surface.selectionStart - 2;
     const to = surface.selectionEnd + 2;
     const past = Math.min(to + 1, view.state.doc.length);

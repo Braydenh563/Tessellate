@@ -154,8 +154,8 @@
 :root[data-phone-side] #doc-toolbar,
 :root[data-phone-side] #tab-documents .doc-trail-row:not(:has(> .doc-tabs-row:not(.hidden))),
 :root[data-phone-side] .doc-trail-row > .doc-crumbs,
-:root[data-phone-side].keyboard-open:has(#tab-documents .cm-focused) #top-bar,
-:root[data-phone-side].keyboard-open:has(#tab-documents .cm-focused) .doc-dock {
+:root[data-phone-side].keyboard-open body[data-tab="documents"] #top-bar,
+:root[data-phone-side].keyboard-open #tab-documents:has(.cm-focused) .doc-dock {
   display: none;
 }
 :root[data-phone-side] .doc-phone-bar {

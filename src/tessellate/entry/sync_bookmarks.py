@@ -68,11 +68,18 @@ class Bookmarks(Kind):
         return {"favicon": "", "page_text": "", "picture": ""} if values["url"] != row.url else {}
 
     def remove(self, session: Session, row: Bookmark) -> None:
+        """For good: one made private on the other computer keeps no readable copy here, the bin included."""
+        if row.deleted_at is None:
+            bookmarks.delete(session, row.id)
+        bookmarks.purge(session, row)
+
+    def end(self, session: Session, row: Bookmark) -> bool:
         """To the bin here; one already there goes for good, as it did on the other computer."""
         if row.deleted_at is None:
             bookmarks.delete(session, row.id)
         else:
             bookmarks.purge(session, row)
+        return True
 
     def attached(self, session: Session, names: Any) -> dict[int, list[str]]:
         out: dict[int, list[str]] = {}

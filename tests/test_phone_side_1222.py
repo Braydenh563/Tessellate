@@ -75,7 +75,7 @@ def test_the_strip_over_a_document_does_not_pay_for_the_keyboard():
             assert "doc-toolbar" not in selectors or "keyboard" not in body and "dock-bottom-inset" not in body, selectors
     assert "var(--dock-bottom-inset)" in rule("10-responsive.css", "html.keyboard-open #tab-documents")
     for part in ("#doc-toolbar", ".doc-statusbar"):
-        assert "display: none" in rule("library-lazy.css", f"html.keyboard-open:has(#tab-documents .cm-focused) {part}")
+        assert "display: none" in rule("library-lazy.css", f"html.keyboard-open #tab-documents:has(.cm-focused) {part}")
 
 
 def test_focus_mode_keeps_clear_of_the_notch_and_the_indicator():

@@ -14615,8 +14615,8 @@ input[type="color"].wb-mixed {
 @media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
   /* The counts and the strip, whose place the bar on the keys has taken, step
      aside while you type: at 360 they left the text 24px. */
-  html.keyboard-open:has(#tab-documents .cm-focused) #doc-toolbar,
-  html.keyboard-open:has(#tab-documents .cm-focused) .doc-statusbar {
+  html.keyboard-open #tab-documents:has(.cm-focused) #doc-toolbar,
+  html.keyboard-open #tab-documents:has(.cm-focused) .doc-statusbar {
     display: none;
   }
   /* A code file's bar: the markdown buttons give way to Tab, undo and the

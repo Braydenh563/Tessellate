@@ -14,6 +14,72 @@
     }
   };
 
+  //: Two that only draw, made out here so the list of widgets stays readable.
+  const docDrawnWidgets = (CM) => {
+    const { WidgetType, Decoration } = CM.view;
+
+    //: **A web link alone on its line is the card a reader sees** (`linkCard`, markdown.js; the owner, 2026-12-23): a press opens
+    //: the page, the pencil puts the caret in its address. `draw` adds it when
+    //: the link is all there is on its line and in its paragraph, and says whether it did.
+    class DocLinkCardWidget extends WidgetType {
+      constructor(url, text) {
+        super();
+        Object.assign(this, { url, text });
+      }
+      static draw({ doc, ranges, lineTouched }, node) {
+        if (!/^(?:Link|URL|Autolink)$/.test(node.name) || lineTouched(node.from)) return false;
+        const line = doc.lineAt(node.from);
+        const link = LONE_LINK.exec(line.text);
+        const bare = (n) => n < 1 || n > doc.lines || !doc.line(n).text.trim();
+        if (!link || !bare(line.number - 1) || !bare(line.number + 1) || !isRenderableUrl(link[2] || link[3])) return false;
+        ranges.push(Decoration.replace({ widget: new DocLinkCardWidget(link[2] || link[3], link[1] || "") }).range(line.from, line.to));
+        return true;
+      }
+      eq(other) {
+        return other.url === this.url && other.text === this.text;
+      }
+      get estimatedHeight() {
+        return 72;
+      }
+      ignoreEvent() {
+        return true;
+      }
+      toDOM(view) {
+        const host = document.createElement("span");
+        host.className = "cm-md-link-card";
+        const edit = smallButton("ph:pencil-simple", "Edit this link", () => {
+          view.focus();
+          view.dispatch({ selection: { anchor: view.state.doc.lineAt(view.posAtDOM(host)).to } });
+        });
+        edit.classList.add("quiet", "icon-only");
+        host.append(linkCard(this.url, this.text), edit);
+        //: What the notebook knows of the page arrives after the card is drawn, and the lines under it move down for it.
+        host.watch = new ResizeObserver(() => view.requestMeasure());
+        host.watch.observe(host);
+        return host;
+      }
+      destroy(host) {
+        host.watch.disconnect();
+      }
+    }
+
+    //: An icon in a line, drawn by the renderer every other reader uses.
+    class DocIconWidget extends WidgetType {
+      constructor(name) {
+        super();
+        this.name = name;
+      }
+      eq(other) {
+        return other.name === this.name;
+      }
+      toDOM() {
+        return appendPlainText.icon(this.name) || document.createElement("span");
+      }
+    }
+
+    return { DocLinkCardWidget, DocIconWidget };
+  };
+
   //: The widget classes, one function so `docLivePlugin` is left with the build, the patch and the plugin.
   //: Nothing here reads the plugin's closure: only `CM`.
   const docLiveWidgets = (CM) => {
@@ -573,65 +639,6 @@
       }
     }
 
-    //: **A web link alone on its line is the card a reader sees** (`linkCard`, markdown.js; the owner, 2026-12-23): a press opens
-    //: the page, the pencil puts the caret in its address. `draw` adds it when
-    //: the link is all there is on its line and in its paragraph, and says whether it did.
-    class DocLinkCardWidget extends WidgetType {
-      constructor(url, text) {
-        super();
-        Object.assign(this, { url, text });
-      }
-      static draw({ doc, ranges, lineTouched }, node) {
-        if (!/^(?:Link|URL|Autolink)$/.test(node.name) || lineTouched(node.from)) return false;
-        const line = doc.lineAt(node.from);
-        const link = LONE_LINK.exec(line.text);
-        const bare = (n) => n < 1 || n > doc.lines || !doc.line(n).text.trim();
-        if (!link || !bare(line.number - 1) || !bare(line.number + 1) || !isRenderableUrl(link[2] || link[3])) return false;
-        ranges.push(CM.view.Decoration.replace({ widget: new DocLinkCardWidget(link[2] || link[3], link[1] || "") }).range(line.from, line.to));
-        return true;
-      }
-      eq(other) {
-        return other.url === this.url && other.text === this.text;
-      }
-      get estimatedHeight() {
-        return 72;
-      }
-      ignoreEvent() {
-        return true;
-      }
-      toDOM(view) {
-        const host = document.createElement("span");
-        host.className = "cm-md-link-card";
-        const edit = smallButton("ph:pencil-simple", "Edit this link", () => {
-          view.focus();
-          view.dispatch({ selection: { anchor: view.state.doc.lineAt(view.posAtDOM(host)).to } });
-        });
-        edit.classList.add("quiet", "icon-only");
-        host.append(linkCard(this.url, this.text), edit);
-        //: What the notebook knows of the page arrives after the card is drawn, and the lines under it move down for it.
-        host.watch = new ResizeObserver(() => view.requestMeasure());
-        host.watch.observe(host);
-        return host;
-      }
-      destroy(host) {
-        host.watch.disconnect();
-      }
-    }
-
-    //: An icon in a line, drawn by the renderer every other reader uses.
-    class DocIconWidget extends WidgetType {
-      constructor(name) {
-        super();
-        this.name = name;
-      }
-      eq(other) {
-        return other.name === this.name;
-      }
-      toDOM() {
-        return appendPlainText.icon(this.name) || document.createElement("span");
-      }
-    }
-
     //: **`[TOC]` as the contents it stands for** (INBOX 421 b). The headings
     //: come from the document's own text (`mdTocEntries`, app.js), the same
     //: list the Read view draws, and an entry moves the caret to its heading
@@ -763,7 +770,7 @@
         return host;
       }
     }
-    return { docCellWords: docCellWordsFor(CM, DocTaskWidget), DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocCommentWidget, DocMathWidget, DocLinkCardWidget, DocIconWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget };
+    return { ...docDrawnWidgets(CM), docCellWords: docCellWordsFor(CM, DocTaskWidget), DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocCommentWidget, DocMathWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget };
   };
   Object.assign(Kit, { docLiveWidgets });
 })();
