@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Starting the tour again goes on from the step you left it at.
+- Starting the tour again goes on from the step you left it at.
 - On a phone the floating New note button shows on your notes only; over Ask it lay on the answer.
 - A note box says how to leave it (Esc, then Tab, moves on), and the two keys work however long you take between them; they let go after two seconds.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
