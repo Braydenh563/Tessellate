@@ -37,6 +37,15 @@ below). Versioning is `0.x` while the app stabilises.
 - After a choice in a menu's flyout the keyboard is back on the menu's button.
 - The empty graph shows its picture, as every other empty page does.
 - Suggestions: the Links menu stands on the pane's own line, not on an empty row.
+- - Notes: a nested checklist item on a note's card stands under its parent.
+- - Phone: in a document the back to top arrow stands in the foot line, no longer over the words; the foot line keeps its full height on long pages.
+- - Read view: a date written in words, such as 30 December, opens its day or sets a reminder.
+- - Read view: running a Python block without the Python runner offers to get it.
+- Live view draws a tick box in a table cell, and a checklist in a quote or callout sits inside its bar.
+- Read view runs blocks that draw a page (HTML, CSS, SVG) and answers input() in the output.
+- A section folded in a document's Read view stays folded after a reload.
+- Ctrl+Z after restoring a version, or undoing an agent's edit, still reaches the typing before it.
+- Back after binning a document or deleting a chat goes to the place before it, with no error.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

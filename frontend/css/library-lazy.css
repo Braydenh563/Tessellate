@@ -7384,6 +7384,15 @@ input.doc-title-input::placeholder {
   }
 #tab-documents .doc-statusbar {
     overflow: hidden;
+    /* A long page squeezed this line to half its buttons (measured: 24px of 49). */
+    flex-shrink: 0;
+  }
+#tab-documents .doc-statusbar > .scroll-top {
+    position: static;
+    flex: none;
+    height: var(--target-min);
+    box-shadow: none;
+    transform: none;
   }
   /* A phone's formatting is the bar at the thumb (below), always there in
      Edit, so the dock's way back to the desktop strip (INBOX 574) would be a

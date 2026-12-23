@@ -53,6 +53,38 @@ function mdBlockEnd(lines, i) {
   return j;
 }
 
+//: One task line of a card: the box, its words, and its depth under the list lines above it.
+function noteTaskItem(task, lines, i, terms) {
+  const item = document.createElement("span");
+  item.className = "entry-task";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.disabled = true;
+  box.checked = task[1].toLowerCase() === "x";
+  //: axe `label` (critical, 20 boxes): the box sat beside its words with
+  //: no name of its own. The state comes first so a screen reader says it
+  //: before the sentence, and the words are the task with its markdown
+  //: marks taken off, as the card draws them.
+  box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ${task[2].replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`);
+  //: A disabled control says why (vibecheck, "muted disabled"): a clamped card is
+  //: a preview, and a note's tasks are ticked where it is drawn whole (`noteRowGlance`). The words
+  //: carry it, not the box: a disabled box swallows the tap (no click, an
+  //: 18px dead spot in a card that opens on tap), so the box lets it fall
+  //: through (`pointer-events: none`) and the tooltip cannot live on it.
+  item.title = "Open the note to tick this off";
+  item.append(/^\s*(\d+[.)] )?/.exec(lines[i])[1] || "", box);
+  renderNoteInline(item, task[2], terms);
+  //: Its depth among the list lines above it: each shallower one on the way up is a level (L-documents-3289).
+  let at = lines[i].search(/\S/);
+  let depth = 0;
+  for (let k = i - 1; at > 0 && /^\s*([-*+]|\d+[.)])\s/.test(lines[k] || ""); k--) {
+    const above = lines[k].search(/\S/);
+    if (above < at) (at = above), depth++;
+  }
+  if (depth) item.style.marginInlineStart = `${Math.min(depth, 4) * 1.5}em`;
+  return item;
+}
+
 // A note card's text: block constructs first, then the inline pass.
 // Not renderMarkdown: this pass keeps search-term highlighting. Block
 // constructs are handled here; the rest is inline, appended to `element`.
@@ -172,25 +204,7 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     if (task) {
       flush();
       if (element.childNodes.length) element.append("\n");
-      const item = document.createElement("span");
-      item.className = "entry-task";
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.disabled = true;
-      box.checked = task[1].toLowerCase() === "x";
-      //: axe `label` (critical, 20 boxes): the box sat beside its words with
-      //: no name of its own. The state comes first so a screen reader says it
-      //: before the sentence, and the words are the task with its markdown
-      //: marks taken off, as the card draws them.
-      box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ${task[2].replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`);
-      //: A disabled control says why (vibecheck, "muted disabled"): a clamped card is
-      //: a preview, and a note's tasks are ticked where it is drawn whole (`noteRowGlance`). The words
-      //: carry it, not the box: a disabled box swallows the tap (no click, an
-      //: 18px dead spot in a card that opens on tap), so the box lets it fall
-      //: through (`pointer-events: none`) and the tooltip cannot live on it.
-      item.title = "Open the note to tick this off";
-      item.append(/^\s*(\d+[.)] )?/.exec(line)[1] || "", box);
-      renderNoteInline(item, task[2], terms);
+      const item = noteTaskItem(task, lines, i, terms);
       notePiece(element, item, i, i + 1);
       buffer.push("");
       i++;

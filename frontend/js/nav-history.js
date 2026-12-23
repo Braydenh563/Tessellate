@@ -213,6 +213,27 @@
     announce("Removed from the list.");
   }
 
+  //: The entry at `gone` names something no longer there: out it comes, with
+  //: any neighbour that is the place already on screen (a press that moved
+  //: nowhere), and the walk carries on the way it was going.
+  function navHistorySkip(gone, from) {
+    const back = gone < from;
+    const here = tabHistory.stack[from];
+    tabHistory.stack.splice(gone, 1);
+    tabHistory.index = back ? from - 1 : from;
+    let next = back ? gone - 1 : gone;
+    while (tabHistory.stack[next]?.tab === here.tab && tabHistory.stack[next].section === here.section) {
+      tabHistory.stack.splice(next, 1);
+      if (back) {
+        tabHistory.index -= 1;
+        next -= 1;
+      }
+    }
+    tabHistory.edited = true;
+    paintTabHistory();
+    return goToTabHistory(next);
+  }
+
   function navHistoryClear(event) {
     event?.stopPropagation();
     const here = tabHistory.stack[tabHistory.index];
@@ -310,5 +331,5 @@
     openNavHistoryMenu.focusFirst(anchorEl, menu);
   };
 
-  Object.assign(window, { renderNavHistoryMenu });
+  Object.assign(window, { renderNavHistoryMenu, navHistorySkip });
 })();

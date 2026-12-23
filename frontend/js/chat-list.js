@@ -411,7 +411,10 @@ openConversation.read = async (id) => {
   const wanted = (row) => (releaseChatComposer.opening === mine ? row : null);
   const saving = () => [...chatQueue.finishing].some((c) => c.id === id);
   const streaming = [...chatQueue.live.keys()].some((c) => c.id === id); // answer-kit.js may not be in yet
-  const full = await apiJson(`/conversations/${id}`).catch(() => null);
+  const full = await apiJson(`/conversations/${id}`).catch((error) => {
+    if (error.status === 404 && tabHistory.navigating) openHistoryEntry.gone = true;
+    return null;
+  });
   if (!full) return null;
   //: The replayed run is drawn by `agentTimeline`, in the chat turn's lazy file.
   if (!(await ensureModule("chatTurn"))) return lazyLoadFailed(), null;

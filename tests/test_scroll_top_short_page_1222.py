@@ -23,6 +23,7 @@ const page = { name: "page", scrollTop: 0, clientHeight: 900, closest: () => nul
 let target = scroller;
 const scrollTopTargetEl = () => target;
 const prefs = { get: () => "documents" };
+const innerWidth = 1440;
 const NO_SCROLL_TOP_TABS = new Set();
 const setLabel = () => {}, positionScrollTopForNested = () => {}, coversAFormPrimary = () => false;
 const observeSize = () => {}; observeSize.stop = () => {};

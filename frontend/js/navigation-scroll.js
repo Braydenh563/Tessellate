@@ -151,7 +151,7 @@ function positionScrollTopForNested(button, tab) {
   // container's CSS positions it: inline right/bottom would fight that.
   // Anchored to the scrolling panel, not the window, on every tab: a flat offset from the window's edge put the button
   // on the panel's own scrollbar and the line of text beside it (Notes' "Your notes" and "Ask", reported).
-  const panel = tab === "chat" ? null : scrollTopTargetEl();
+  const panel = tab === "chat" || button.parentElement?.id === "doc-statusbar" ? null : scrollTopTargetEl();
   const rect = panel?.getBoundingClientRect();
   if (!rect) {
     button.style.right = button.style.bottom = "";
@@ -323,6 +323,10 @@ function initScrollTopButton() {
     const after = tab === "documents" ? target?.clientHeight / 2 : tab === "dashboard" ? 200 : 400;
     const visible = scrollTop > after && !window.docReadingOn?.(target) && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
+    //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288).
+    const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar");
+    if (foot && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
+    else if (button.parentElement?.id === "doc-statusbar") document.body.append(button);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty
     //: Ask sub-tab, three notes on a fresh space) scrolled a hundred-odd
