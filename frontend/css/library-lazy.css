@@ -18770,6 +18770,13 @@ button.library-image-text:is(:hover, :focus-visible) {
   gap: var(--space-2);
   min-width: 0;
 }
+/* One long group alone: its rows run across in columns and then down, read without going back up to the top. */
+.contents-column:only-child > .contents-section:only-child > .contents-list:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  column-gap: var(--space-5);
+  align-items: start;
+}
 .contents-section {
   scroll-margin-top: calc(var(--space-9) + var(--space-6));
 }

@@ -27,3 +27,10 @@ def test_the_tour_is_taken_up_where_it_was_left():
     tour = read("js/tour.js")
     assert "index: tourResumeAt(steps, sectionId)" in tour
     assert "tourRemember(run, finished)" in tour
+
+
+def test_one_long_contents_group_runs_in_columns():
+    """L-ui-modernisation-2952: thirty notes in one category made one column 1,770px wide."""
+    css = read("css/library-lazy.css")
+    rule = css[css.index(".contents-column:only-child > .contents-section:only-child > .contents-list") :][:400]
+    assert "repeat(auto-fill, minmax(min(22rem, 100%), 1fr))" in rule
