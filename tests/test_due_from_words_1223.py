@@ -18,7 +18,7 @@ NODE = shutil.which("node")
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_when_follows_the_words_until_it_is_set_by_hand():
     js = frontend_text("js/quickadd.js")
-    fn = re.search(r"  function reminderDueFromWords\(slots\) \{.*?\n  \}\n", js, re.S).group(0)
+    fn = re.search(r"^ *function reminderDueFromWords\(slots\) \{.*?^ *\}\n", js, re.S | re.M).group(0)
     script = (
         "const form={dataset:{}}; let due='now';"
         "const $=()=>form, presetDate={time:()=>'09:00'}, defaultDueValue=()=>'now',"
