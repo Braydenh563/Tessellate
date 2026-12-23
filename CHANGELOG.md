@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: Suggestions opens beside the text where there is room, and the same finding in many places is one row with its count that one press changes everywhere. (DOCUMENTS_PLAN 29)
+- Documents: the ⋯ menu is 10 rows for 17, in the order of the work; Find is in the header, and Sections and an unset word goal moved into the menu.
+- Documents: the selection bar starts with Turn into and has Comment; the / menu lists the lists and Quote before the three small headings.
+- Documents: Move to bin acts at once, with Undo, as it does in the list.
+- Documents: the back-to-top arrow stands beside the text; on a phone it comes as you scroll back up or reach the end. (L-documents-3288)
+- Documents: on a phone, a suggestion's buttons are 44px.
+- Documents: a pressed suggestion stays in sight with no formatting bar over it, Escape closes the list, and closing History puts the focus back on ⋯.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

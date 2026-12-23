@@ -438,7 +438,6 @@ function inlineAiOpen(textarea, instruction = "") {
   //: One box: the bar keeps its place and swaps its row for this one.
   selectionBarState.textarea = textarea;
   bar.classList.add("is-ai");
-  bar.classList.remove("is-wrapped");
   bar.setAttribute("role", "dialog");
   bar.setAttribute("aria-label", "Ask Atlas to write here");
   bar.classList.remove("hidden");

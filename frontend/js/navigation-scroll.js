@@ -149,17 +149,8 @@ function aboveDockFab() {
 function positionScrollTopForNested(button, tab) {
   // Chat reparents it into .chat-dock (the MutationObserver below), where that
   // container's CSS positions it: inline right/bottom would fight that.
-  // Anchoring to the actual scrolling content panel, not the viewport,
-  // for every tab: not just Library and Notes. A flat `right`/`bottom`
-  // offset from the *window* edge is correct only when the panel happens to
-  // reach that edge; the moment a real (non-overlay) scrollbar reserves
-  // layout width the panel's own `getBoundingClientRect()` doesn't subtract
-  // for, that flat offset lands the button sitting on top of the scrollbar
-  // and the content beside it (reported, screenshotted: an up-arrow button
-  // overlapping the scrollbar's own down-arrow and a line of note text on
-  // Notes' "Your notes" and "Ask" sub-tabs): and every tab shares the same
-  // scroll container shape (`scrollTopTargetEl()`), so the fix has to be
-  // general rather than three more special cases in `NESTED_SCROLL_TABS`.
+  // Anchored to the scrolling panel, not the window, on every tab: a flat offset from the window's edge put the button
+  // on the panel's own scrollbar and the line of text beside it (Notes' "Your notes" and "Ask", reported).
   const panel = tab === "chat" ? null : scrollTopTargetEl();
   const rect = panel?.getBoundingClientRect();
   if (!rect) {
@@ -168,11 +159,7 @@ function positionScrollTopForNested(button, tab) {
   }
   const margin = 24; // 1.5rem
 
-  // Real (non-overlay) scrollbars reserve layout width that
-  // getBoundingClientRect() doesn't subtract for; measuring it live
-  // (0 on this project's own sandbox and macOS, 15-17px on most
-  // Windows/Linux setups) replaces what used to be a flat guessed
-  // constant, wrong in both directions depending on platform.
+  // Measured live: 0 for an overlay scrollbar, 15 to 17px for one that takes room (getBoundingClientRect leaves it in).
   const scrollbarClearance = panel.offsetWidth - panel.clientWidth;
 
   // A right-side element the panel's own edge doesn't already account for, 
@@ -181,7 +168,8 @@ function positionScrollTopForNested(button, tab) {
   // needs this branch; most panels don't have one at all.
   const rightPanel = document.querySelector("#library-view-skills:not(.hidden) #skills-sidebar");
   const edge = rightPanel ? rightPanel.getBoundingClientRect().left : rect.right;
-  const right = `${Math.max(margin, innerWidth - edge + margin + scrollbarClearance)}px`;
+  //: A document's arrow stands in the margin beside its text (`docArrowRight`, documents-scroll-status.js).
+  const right = `${window.docArrowRight?.(edge) || Math.max(margin, innerWidth - edge + margin + scrollbarClearance)}px`;
   if (button.style.right !== right) button.style.right = right;
 
   const bottom = `${Math.max(margin, innerHeight - Math.min(rect.bottom, innerHeight) + margin, aboveDockFab())}px`;
@@ -333,7 +321,7 @@ function initScrollTopButton() {
     //: A document shows it after half a screen: Read has no empty room at its foot as the editor has, so a list of under two
     //: screens could never be scrolled a whole one and the arrow never came (the owner, 2026-12-22).
     const after = tab === "documents" ? target?.clientHeight / 2 : tab === "dashboard" ? 200 : 400;
-    const visible = scrollTop > after && !coversAFormPrimary(button);
+    const visible = scrollTop > after && !window.docReadingOn?.(target) && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty

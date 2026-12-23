@@ -1292,7 +1292,7 @@ TAIL_TOPICS.extend(
                 "Turn into changes the block at the caret, or every line you have selected.\n"
                 "## Change a block\n- It makes a paragraph, heading 1 to 3, bulleted, numbered or to-do list, quote, callout or code block.\n"
                 "- The old marker comes off first.\n"
-                "- Select text and press the swap button on a document's selection bar or a note's formatting bar.\n"
+                "- Select text and press Turn into, first on a document's selection bar and a button on a note's formatting bar.\n"
                 "- Or press Turn into on a phone's formatting bar, or choose it in the palette ({keys:palette}).\n"
                 "## Undo and limits\n- One Ctrl+Z puts the block back.\n"
                 "- A caret inside a code block is left alone.\n"
@@ -1313,7 +1313,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Select text in a document or a code file and choose New note from selection, or Add to note to append it to an existing note.\n"
-                "- Both are on the selection bar (the note button) and in the right-click menu.\n"
+                "- Both are on the selection bar (the note button, beside Comment) and in the right-click menu.\n"
                 "- The text lands as a quote, or as a code block in a code file, with a From [[Title]] line under it that links back to the document.\n"
                 "- Undo on the notice, or {keys:undo}, takes it back."
             ),
@@ -1377,7 +1377,7 @@ TAIL_TOPICS.extend(
                 "- The command palette (F1) changes the selection's case, sorts its lines, drops duplicates, or numbers headings (1, 1.1).\n"
                 "- It also inserts the date or time, and copies the page or selection as formatted text for Word or email.\n"
                 "- Text size (Ctrl+wheel or +/-/0) and spacing: document menu; drag the page edge for width.\n"
-                "## The document menus\n- The menus hold History, Connections, Extract notes, AI edit, a word goal and typewriter scrolling.\n"
+                "## The document menus\n- The menus hold History, Connections, Extract notes, AI edit, a word goal (While you write) and typewriter scrolling.\n"
                 "- They also hold dim all but this paragraph, serif for reading and full width.\n"
                 "- With no model connected, AI edit says why when pressed and offers Set up a model.\n"
                 "- Footnotes show as numbered notes at the foot in Read view, print and the HTML download.\n"
@@ -1405,7 +1405,7 @@ TAIL_TOPICS.extend(
                 "- A day that reaches the goal adds to your streak; a missed day starts it again from one.\n"
                 "## Streak\n- The menu's first row says today's words and the streak.\n"
                 "- It is counted on this device only.\n"
-                "- The per-document word goal beside the counts is separate."
+                "- One document's own word goal is separate: its ⋯ menu, While you write, Word goal. Once set, it shows beside the counts."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

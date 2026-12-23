@@ -499,10 +499,9 @@
 
   async function deleteCurrentDocument() {
     if (!currentDoc) return;
-    if (await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`)) {
-      await deleteDocumentWithUndo(currentDoc);
-      await loadDocuments(currentDoc?.id);
-    }
+    //: No question first, as the list's own Move to bin asks none: the bin keeps it and the toast's Undo puts it back.
+    await deleteDocumentWithUndo(currentDoc);
+    await loadDocuments(currentDoc?.id);
     document.dispatchEvent(new Event("doc-menu-done"));
   }
 

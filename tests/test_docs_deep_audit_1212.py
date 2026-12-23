@@ -86,7 +86,8 @@ def test_a_phone_gives_the_title_its_own_row_and_drops_status_facts():
     #: f3521c9b2 split the :is() list into one selector per line to stay under the CSS bucket caps; the rule is the same.
     #: Below 820 now, not 600 (the design pass, 2026-12-22): a tablet's strip was cut the same way.
     assert "@media (max-width: 819.98px) {\n  #doc-counts > .doc-count-chars,\n  #doc-counts > .doc-count-more {" in lazy
-    assert '#doc-word-goal[aria-pressed="false"] > #doc-goal-label' in lazy
+    #: An unset goal leaves the strip altogether, at every width (w-dsgn-editor-1222): More's Word goal sets one.
+    assert '#doc-word-goal[aria-pressed="false"] {\n  display: none;' in lazy
 
 
 def test_a_phone_has_a_touch_route_to_find_in_the_document():

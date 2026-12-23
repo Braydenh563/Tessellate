@@ -610,8 +610,28 @@
   //: A getter, because an exported `let` would be copied at load and never change after it.
   const docFactsPending = () => docFactsStale;
 
+  //: **The back-to-top arrow and the text** (navigation-scroll.js asks both as the page scrolls). The text runs to its
+  //: column's edge, so the arrow stands in the page's margin beside it, 8px off, or beside the docked Suggestions panel.
+  function docArrowRight(edge) {
+    const page = document.getElementById("doc-panes").getBoundingClientRect();
+    if (!page.width) return 0;
+    const grip = document.querySelector("#doc-panes.doc-prose-right > .doc-prose-resize")?.getBoundingClientRect();
+    return innerWidth - Math.max(edge, Math.min(page.right, grip?.left || page.right)) + 8;
+  }
+  //: A phone has no margin to stand in: there the arrow comes as you head back up or reach the end, never over lines
+  //: being read.
+  let docArrowTop = 0;
+  let docArrowRising = false;
+  function docReadingOn(target) {
+    if (!target?.closest("#tab-documents") || target.clientWidth >= 600) return false;
+    const top = target.scrollTop;
+    if (top !== docArrowTop) docArrowRising = top < docArrowTop || top + target.clientHeight > target.scrollHeight - 4;
+    docArrowTop = top;
+    return !docArrowRising;
+  }
+
   //: The file's surface: what other files call.
   //: The sweep doctoolbarstate asks what the caret is inside for marks with no button (Heading, Quote).
   renderDocStatusBar.marksAt = docToolbarMarksAt;
-  Object.assign(window, { syncDocScroll, wireDocSurfaceScroll, wireDocScrollSync, docFactsPending, docSetStatusText, docStampSaved, renderDocCaret, DOC_COUNTS_TITLE_PROSE, renderDocCounts, renderDocStatusBar, runDocFacts, scheduleDocFacts });
+  Object.assign(window, { docArrowRight, docReadingOn, syncDocScroll, wireDocSurfaceScroll, wireDocScrollSync, docFactsPending, docSetStatusText, docStampSaved, renderDocCaret, DOC_COUNTS_TITLE_PROSE, renderDocCounts, renderDocStatusBar, runDocFacts, scheduleDocFacts });
 })();

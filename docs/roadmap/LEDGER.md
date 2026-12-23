@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
 | chat | 0 | 41 | 5 | 1 | 15 | 46 |
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
-| documents | 0 | 20 | 0 | 0 | 2 | 20 |
+| documents | 0 | 18 | 0 | 0 | 2 | 18 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 367 | 7 | 10 | 66 | 374 |
+| all | 0 | 365 | 7 | 10 | 66 | 372 |
 
 ## Dispatch
 
@@ -92,10 +92,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-3282** `documents` open, M: Read mode: a code block that draws a page or asks for input has no Run. From w-readmode-1222. Evidence: read-acts.js offers Run for print-only js, ts, sql and python
 - [ ] **L-documents-3283** `documents` open, M: Documents, Edit (Live): a checkbox in a table cell is shown as text, not as a box. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
 - [ ] **L-documents-3284** `documents` open, S: Documents, Edit (Live): a checklist in a quote draws its box over the quote's bar. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
-- [ ] **L-documents-3285** `documents` open, S: Documents: Archive is in the list's row menu but not in the open document's own menu. From w-readmode-1222. Evidence: documents-surface.js:776 is the only caller; blind test 2026-12-22
 - [ ] **L-documents-3286** `documents` open, S: Read mode: Run on Python without its runner says so but has no button to Settings, Packages. From w-readmode-1222. Evidence: blind test 2026-12-22
 - [ ] **L-documents-3287** `documents` open, M: Read mode: only a date written like 2026-12-30 opens its menu, not "30 December". From w-readmode-1222. Evidence: blind test 2026-12-22, read-acts.js
-- [ ] **L-documents-3288** `documents` open, S: Phone, Read mode: the back to top arrow stands over the end of the lines under it, as in Edit. From w-readmode-1222. Evidence: ux audit and blind test 2026-12-22
 - [ ] **L-documents-3289** `documents` open, S: Notes: a nested checklist item on a note's card is drawn level with its parent. From w-readmode-1222. Evidence: `renderNoteText`, seen at 1440 and 390, 2026-12-22
 - [ ] **L-general-4516** `documents` open, L: Run, test and debug every supported kind of code file, not Python alone (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-4200** `documents` open, S: A note and a chat answer have no Print of their own; the documents' print dialog can take both. From w-print-1222, 2026-12-22 (item 8). Evidence: a note's menu and an answer's Word button are their only ways out as pages; no other print path exists (window.print is called in print-pages.js alone). `printDialog(source)` takes any rendered text: a source is `live`, `facts`, `formats`
