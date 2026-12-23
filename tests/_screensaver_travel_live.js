@@ -97,7 +97,7 @@ async function measure([id, flat]) {
     for (const call of at(x)) if (call.kind === 'sprite' && call.whole && call.name !== 'moon' && Math.abs(call.turn) < 1) {
       const [cx, cy] = [call.x + call.w / 2, call.y + call.h / 2];
       const top = [cx + Math.sin(call.turn) * call.h / 2, cy - Math.cos(call.turn) * call.h / 2];
-      const one = (out.hangs[`${call.name} ${x} ${Math.round(top[0] / 8)}`] ||= { name: call.name, x: [], y: [], turn: [], tall: [] });
+      const one = (out.hangs[`${call.name} ${x} ${Math.round(top[0] / 8)} ${Math.round(call.h / 40)}`] ||= { name: call.name, x: [], y: [], turn: [], tall: [] });
       one.x.push(top[0]); one.y.push(top[1]); one.turn.push(call.turn); one.tall.push(call.h);
     }
   };
