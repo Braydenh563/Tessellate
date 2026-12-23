@@ -41,7 +41,7 @@
     return page;
   }
 
-  function wordsOf(image, open) {
+  function wordsOf(image) {
     const box = document.createElement("div");
     box.className = "file-pane-words";
     if (image.caption) box.append(part("About it", line(image.caption, "")));
@@ -57,7 +57,7 @@
     box.append(
       words
         ? part("Text", line(words, "file-pane-text"))
-        : part("Text", line("Not read yet."), act("ph:scan Read this", "Open the reader and transcribe it", open))
+        : part("Text", line("Not read yet.")) //: the row offers the read, once (L-ui-modernisation-3255)
     );
     return box;
   }
@@ -77,7 +77,7 @@
       const open = () => openOcrWorkspace(image, files);
       const body = document.createElement("div");
       body.className = "file-pane-body";
-      body.append(...[pageOf(image, open), wordsOf(image, open)].filter(Boolean));
+      body.append(...[pageOf(image, open), wordsOf(image)].filter(Boolean));
       return [headOf(image, open), body];
     },
   });

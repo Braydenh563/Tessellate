@@ -947,7 +947,7 @@ filterLibraryImagesGallery.steps = {
     const menuActions = [
       {
         button: openBtn,
-        label: image._isImage ? "ph:arrows-out Open full size" : "ph:book-open-text Open reader",
+        label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
       },
       ...(image._isAttachment
         ? []

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library Files: Read this stands once, on the row, and the row's menu calls it the same.
 - Library Activity: pressing a row opens the document, reminder, bookmark or other thing it is about.
 - Library: Tags and Activity offer only the sorts that change them.
 - Library: a search with no match reads the same on All and Documents as on the other lists.
