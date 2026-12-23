@@ -169,6 +169,7 @@
     //: The settings search reads the body as the Appearance section (settings-find.js), afresh each time.
     APPEARANCE_PANEL.body.dataset.rowsAs = "appearance";
     window.settingRowsDrop?.(APPEARANCE_PANEL.body);
+    appearanceNoteGone();
     const note = document.createElement("div");
     note.className = "appearance-popped";
     const line = document.createElement("p");
@@ -178,16 +179,25 @@
     back.type = "button";
     back.className = "small";
     back.textContent = "Bring it back here";
-    back.addEventListener("click", () => closeAppearancePanel());
+    back.addEventListener("click", () => {
+      closeAppearancePanel();
+      appearanceNoteGone();
+    });
     note.append(line, back);
     pane.appendChild(note);
     pane.classList.add("appearance-popped-out");
   }
 
+  //: The line belongs to an open panel only: every one there is goes, wherever it stands. One was left over the page's own
+  //: controls, saying they were elsewhere, and its button did nothing (the owner, 2026-12-23).
+  function appearanceNoteGone() {
+    for (const note of document.querySelectorAll(".appearance-popped")) note.remove();
+    $("settings-appearance").classList.remove("appearance-popped-out");
+  }
+
   function appearanceUnhost() {
     const pane = $("settings-appearance");
-    pane.querySelector(":scope > .appearance-popped")?.remove();
-    pane.classList.remove("appearance-popped-out");
+    appearanceNoteGone();
     pane.append(APPEARANCE_PANEL.strip, ...APPEARANCE_PANEL.body.children);
     window.settingRowsDrop?.(APPEARANCE_PANEL.body);
   }
