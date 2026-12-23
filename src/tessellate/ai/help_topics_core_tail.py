@@ -1768,7 +1768,7 @@ TAIL_TOPICS.extend(
                 "- {keys:askAgent} opens the same agent over any tab; its menu's Open in chat brings it here.\n"
                 "- {keys:editorMenu} away from any writing opens it with the command list.\n"
                 "## Attach and commands\n- Type / for the chat menu: attach or upload, Web search, Plan first, Skills, Commands, Agent or Ask mode.\n"
-                "- Attach under the box opens Upload a file and a searchable tab per kind (mind maps too).\n"
+                "- Attach under the box opens Upload a file and a searchable tab per kind (mind maps too). More holds goals, reminders, contacts, recordings and bookmarks.\n"
                 "- Arrows move, Space or Enter ticks, and Enter in the search box is Done.\n"
                 "- Text over 20,000 characters stays in the box.\n"
                 "## Messages and header\n- Each message's menu can copy it, edit your question, regenerate from here, save as note or read aloud.\n"

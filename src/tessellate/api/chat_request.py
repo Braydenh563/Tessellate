@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
 from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, presets, question_noise, skills, study_say, tools, vocative
-from tessellate.api import bounds, chat_held
+from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
@@ -219,6 +219,9 @@ class ChatRequest(BaseModel):
     # small model to act on. Capped at 4, matching `document_ids`/`file_ids`
     # and the composer's own ceiling.
     board_ids: list[int] = Field(default_factory=list, max_length=4)
+    # A goal, a reminder, a bookmark, a recording or a contact attached by hand, each as "kind:id" (L-general-5504): one
+    # field for them all, since the search index already holds the words of every one (`chat_items.attached`).
+    thing_refs: list[Annotated[str, Field(pattern=chat_items.THING_REF)]] = Field(default_factory=list, max_length=4)
     # Vision-capable models (ROADMAP.md's largest open item): ids from the
     # existing `/media/upload` (the same endpoint the document/note editors
     # already use for drag-and-drop images), not a second upload path. Small
@@ -554,7 +557,7 @@ def _apply_open_this(session: Session, body: ChatRequest) -> bool:
 def _nothing_open(body: ChatRequest) -> bool:
     """"Summarise this" with nothing open: said plainly, not answered with
     the newest notes."""
-    return composer_digest_sentences.about_this(body.question) and not (body.note_ids or body.document_ids or body.board_ids)
+    return composer_digest_sentences.about_this(body.question) and not (body.note_ids or body.document_ids or body.board_ids or body.file_ids or body.media_file_ids or body.thing_refs)
 
 
 def _resolve_mode(requested: str | None) -> str:

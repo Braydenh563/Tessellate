@@ -208,7 +208,7 @@ def _composes_offline(body: ChatRequest) -> bool:
     pictures, or with a model running, goes the model's way."""
     if body.image_media_ids or (model_may_run() and not body.composer_only):
         return False
-    kind = _detect_intent(body.question, False, body.note_ids, body.document_ids, body.file_ids, body.media_file_ids, body.board_ids)
+    kind = _detect_intent(body.question, False, body.note_ids, body.document_ids, body.file_ids, body.media_file_ids, body.board_ids, body.thing_refs)
     return kind not in (intent.SMALLTALK, intent.ABOUT_APP)
 
 

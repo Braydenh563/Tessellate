@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 113 | 1 | 5 | 17 | 114 |
-| all | 0 | 289 | 7 | 8 | 66 | 296 |
+| general | 0 | 112 | 1 | 5 | 17 | 113 |
+| all | 0 | 288 | 7 | 8 | 66 | 295 |
 
 ## Dispatch
 
@@ -568,7 +568,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-4808** `general` open, M: Graph: the first map of a big notebook takes 0.6 s longer to show, whole, than it took to show in pieces. From page arrival, 2026-12-22. Evidence: pagearrive.js graph cold, 2,200 notes, 1440: whole map at 2285 ms (base 1651, in 8 pieces); it waits for the layout to settle
 - [ ] **L-general-4809** `general` open, M: Page arrival: six pages still come in three steps on a first visit with a slow computer or server. From page arrival, 2026-12-22. Evidence: pagearrive.js at CPU 4 or API 400: Notes, Chat, Timeline, Documents, Skills and Boards show 3 (previous page, outline, late part)
 - [ ] **L-general-4810** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0
-- [ ] **L-general-5504** `general` open, M: Attach in Chat offers notes, documents, files, pictures and maps; a goal, a reminder, a bookmark, a recording or a contact cannot be attached, since the chat request has a field for each kind and none for these. From w-togethertwo-1222 2026-12-22. Evidence: chat_request.py:196, chat_attach.py:138, chat_service.py:65; attach-to.js, chat-picker.js
 - [ ] **L-general-5404** `general` open, M: A goal or a step links to notes only; a document, a board or a bookmark it is about cannot be linked from it. From w-togethertwo-1222 2026-12-22. Evidence: goals-view.js:290, repo/goal_notes.py
 - [ ] **L-general-5406** `general` open, L: Goals, reminders, bookmarks and recordings are not on the Graph (the second half of L-general-3332). From w-togethertwo-1222 2026-12-23. Evidence: api/routes_graph.py reads notes, documents, boards and maps only; entry/by_address.py now finds the links
 - [ ] **L-general-3740** `general` open, M: A composer test run may write the repo's data/tessellate.db. From L-general-2902. Evidence: a data/tessellate.db appeared at 03:40Z during a 613-file composer run; llama_server's exit hook was the uploads writer, the db writer is not identified

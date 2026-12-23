@@ -365,7 +365,7 @@ def test_a_retrieved_note_with_words_of_its_own_does_not(ai_client, fake_ollama,
 
 
 def test_the_page_saves_the_maps_with_both_turn_paths():
-    assert app_js_text().count("board_ids: sentBoards") == 2
+    assert app_js_text().count("...streamChatEvents.heldBody(sentBoards)") == 2
 
 
 def test_a_reloaded_turn_brings_its_mind_map_back_as_a_card(client):

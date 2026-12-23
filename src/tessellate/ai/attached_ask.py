@@ -21,6 +21,12 @@ _WIDER = lazy_compile(
 _IT = lazy_compile(r"\b(?:it|its|this|that|these|those|they|them|here|attached)\b", re.I)
 
 
+def points(question: str) -> bool:
+    """"When is it due": the question is about the thing in hand, not the notebook's calendar or its counts."""
+    text = " ".join((question or "").split())
+    return bool(_IT.search(text)) and not _WIDER.search(text)
+
+
 def only(question: str, terms: list[str], texts: list[str]) -> bool:
     """True when the attached notes are where the answer is read: the question points at them, names nothing, or
     names something they hold. `terms` are its subject's words. A question past them, or about a thing none of them names, searches too."""

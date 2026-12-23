@@ -26,7 +26,7 @@ def _run(body: str) -> object:
     script = f"""const drawn = [], said = [], wrote = [];
 const $ = () => ({{ appendChild: (n) => drawn.push(n) }}), toast = (m) => said.push(m), savedPersona = () => null, loadConversationList = () => {{}};
 const apiJson = async (path) => (wrote.push(path), {{}});
-const chatQueue = {{ live: new Map() }};
+const chatQueue = {{ live: new Map() }}, streamChatEvents = {{ heldBody: () => ({{}}) }};
 const stage = {{ {_stage("empty")}, {_stage("writeCheckpoint")} }};
 (async () => {{ {body} }})();"""
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)

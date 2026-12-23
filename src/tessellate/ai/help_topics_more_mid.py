@@ -197,7 +197,7 @@ MID_TOPICS.extend(
                 "notebook card", "attachment card in chat", "preview an attachment", "chat attachment",
             ),
             "body": (
-                "What you attach from the notebook (note, document, mind map or library file) is one card. It has a glyph for what it is, its name, and a line: a note's age, or its next words once sent.\n"
+                "What you attach from the notebook (note, document, mind map, library file, goal, reminder, contact, recording or bookmark) is one card. It has a glyph for what it is, its name, and a line: a note's age, or its next words once sent.\n"
                 "## Before and after sending\n- In the box it is a small pill: glyph, name, kind in brackets and an x to remove it.\n"
                 "- Hover a pill for the full name. A quoted passage or cited web page is the same pill.\n"
                 "- Once sent, the cards sit above your message, on its side, and a reopened chat draws the same.\n"

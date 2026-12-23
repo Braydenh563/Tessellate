@@ -288,6 +288,13 @@
       idleMessage: "The model stopped responding. It may still be loading a large model, or Ollama may have stalled, try again, or check Settings, Models.",
     });
   }
+  //: The held list as the server takes it: a map by its number, any other thing as "goal:3" (`chat_items.THINGS`).
+  streamChatEvents.heldBody = (held) => {
+    const maps = (held || []).filter((id) => typeof id === "number");
+    const things = (held || []).filter((id) => typeof id === "string");
+    return { ...(maps.length && { board_ids: maps }), ...(things.length && { thing_refs: things }) };
+  };
+
   //: What the person attached, by id (split out of `streamChatEvents` by job): each field only when something is attached.
   streamChatEvents.attachmentsBody = (body, { noteIds, imageMediaIds, documentIds, fileIds, mediaFileIds, boardIds, guides }) => {
     if (noteIds?.length) body.note_ids = noteIds;
@@ -304,7 +311,7 @@
     //: into `note_ids`, because a board's `content` is the single line `# My map`, sent as
     //: a note the model would get a heading and be told it was a map.
     //: `_attached_boards` (routes_chat.py) turns the id into the outline instead.
-    if (boardIds?.length) body.board_ids = boardIds;
+    Object.assign(body, streamChatEvents.heldBody(boardIds));
     if (guides?.length) body.guides = guides; // L-chat-842: by name; the server owns what each says.
   };
 

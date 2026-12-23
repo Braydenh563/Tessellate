@@ -20,13 +20,16 @@ from __future__ import annotations
 import logging
 import re
 import zlib
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
 from tessellate.api.schemas import EntryOut
-from tessellate.core import clock, docmeta
+from tessellate.core import calendar_words, clock, config, docmeta
 from tessellate.core.database_base import utcnow
+from tessellate.core.lazyre import lazy_compile
+from tessellate.repo import contacts as contacts_repo
+from tessellate.repo import goals as goals_repo
 from tessellate.repo import reminders as reminders_repo
 from tessellate.search import engine
 from tessellate.search.index_read import indexed, newest
@@ -280,6 +283,70 @@ def notes_of(items: Matched) -> list[dict]:
             "from_outside": kind in OUTSIDE_KINDS, "attached": False, "named": True, "connected": False, "match_info": None,
         })
     return out
+
+
+#: What Chat's Attach offers beside notes, documents, files and boards, each with its index source, and how one is named.
+THINGS = {"goal": "goals", "reminder": "reminders", "bookmark": "bookmarks", "recording": "recordings", "contact": "contacts"}
+THING_REF = rf"^({'|'.join(THINGS)}):[1-9]\d{{0,17}}$"
+
+
+def _thing_facts(session: Session, kind: str, ref_id: int) -> str:
+    """What a goal, a reminder or a contact says of itself, which the index keeps in part: how far it is, when it is due, when they were born."""
+    if kind == "reminder" and (rem := reminders_repo.by_ids(session, [ref_id]).get(ref_id)) is not None:
+        due = clock.aware_utc(rem.due_at).astimezone(config.loaded_user_now().tzinfo)
+        return f"{'Done' if rem.done else 'Not done'}. Due {calendar_words.day_said(due.date(), config.loaded_user_now().date())} at {due.strftime('%H:%M')}." + "".join(f"\n{more}" for more in (rem.location, rem.description) if more)
+    if kind == "goal" and (goal := goals_repo.find(session, ref_id)) is not None:
+        own = goals_repo.shape(goal, goals_repo.items_of(session, ref_id))
+        day = date.fromisoformat(own["target_date"]) if own["target_date"] else None
+        target = f" Due {calendar_words.day_said(day, config.loaded_user_now().date())}." if day else ""
+        steps = [f"- [{'x' if item['done'] else ' '}] {item['text']}" for item in own["items"]]
+        state = "Achieved" if own["done_at"] else f"{own['progress']['done']} of {own['progress']['total']} steps done" if steps else "Not done"
+        return "\n".join([f"{state}.{target}", *steps])
+    if kind == "contact" and (contact := contacts_repo.find(session, ref_id)) is not None:
+        return f"Birthday: {contact.birthday}" if contact.birthday else ""
+    return ""
+
+
+def _things(session: Session, refs: list[str]) -> Matched:
+    """What "kind:id" refs name, in order, each once. One that is gone, binned or private is not in the index, so never here."""
+    pairs = [ref.split(":", 1) for ref in dict.fromkeys(refs)]
+    keys = [(kind, THINGS[kind], int(ref_id)) for kind, ref_id in pairs if kind in THINGS]
+    found = indexed(session, [key for key in keys if key[0] != "contact"])
+    found.update(_contacts_found(session, [ref_id for kind, _, ref_id in keys if kind == "contact"]))
+    return [(key, found[key]) for key in keys if key in found]
+
+
+def attached(session: Session, refs: list[str]) -> list[dict]:
+    """The goals, reminders, bookmarks, recordings and contacts a person attached, as rows of the answer's pool."""
+    out = []
+    for key, found in _things(session, refs):
+        facts = _thing_facts(session, key[0], key[2])
+        #: Everything the index has of a goal or a reminder is in its facts.
+        words = facts if key[0] in ("goal", "reminder") else "\n".join(part for part in (facts, (found.get("body") or "").strip()) if part)
+        out += [{**row, "attached": True, "named": False} for row in notes_of([(key, {**found, "body": words})])]
+    return out
+
+
+#: "How far is it", "what is left": how an attached goal or reminder stands, which no sentence of its own says.
+_HOW_IT_STANDS = lazy_compile(r"\b(?:how far|how(?:'s| is) (?:it|this|that) (?:going|coming)|left|remain(?:s|ing)?|progress|next step|what(?:'s| is) next|finished|done|complete[d]?)\b", re.I)
+
+
+def standing(session: Session, refs: list[str], question: str) -> list[dict] | None:
+    """The answer, with no model, to how the attached goals and reminders stand; None for any other question."""
+    if not refs or not _HOW_IT_STANDS.search(question or ""):
+        return None
+    said = []
+    for (kind, _, ref_id), found in _things(session, refs):
+        if kind in ("goal", "reminder"):
+            state, _, rest = _thing_facts(session, kind, ref_id).partition("\n")
+            said.append(f"**{(found.get('title') or '').strip()}**: {state[:1].lower()}{state[1:]}" + (f"\n\n{rest}" if rest else ""))
+    return [{"type": "answer", "delta": "\n\n".join(said)}] if said else None
+
+
+def thing_cards(session: Session, refs: set[str]) -> dict[str, dict]:
+    """The cards of a saved message's attached things, by ref, as they are called now."""
+    return {f"{kind}:{ref_id}": {"id": ref_id, "kind": kind, "name": (found.get("title") or "").strip() or LABELS[kind]}
+            for (kind, _, ref_id), found in _things(session, sorted(refs))}
 
 
 def sourced(rows: list[dict], notes: list[dict]) -> None:
