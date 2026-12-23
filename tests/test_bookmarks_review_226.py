@@ -35,7 +35,7 @@ def test_the_list_of_300_links_carries_no_icon_bytes_or_page_text(client):
     #: 300 links with a 40 KB icon and 20 KB of text each was about 18 MB; the list now carries an address.
     assert len(response.content) < 150_000, len(response.content)
     first = rows[0]
-    assert first["has_text"] is True and first["favicon"].startswith(f"/bookmarks/{first['id']}/icon")
+    assert first["has_text"] is True and first["favicon"].startswith(f"/media/bookmark/{first['id']}/icon")
 
 
 def test_the_icon_is_served_on_its_own_with_caching_headers(client):
@@ -47,18 +47,18 @@ def test_the_icon_is_served_on_its_own_with_caching_headers(client):
         bid = row.id
     finally:
         session.close()
-    response = client.get(f"/bookmarks/{bid}/icon")
+    response = client.get(f"/media/bookmark/{bid}/icon")
     assert response.status_code == 200 and response.headers["content-type"] == "image/png"
     assert response.content.startswith(b"\x89PNG")
     assert "max-age" in response.headers["cache-control"] and response.headers["etag"]
     assert response.headers["x-content-type-options"] == "nosniff"
-    again = client.get(f"/bookmarks/{bid}/icon", headers={"If-None-Match": response.headers["etag"]})
+    again = client.get(f"/media/bookmark/{bid}/icon", headers={"If-None-Match": response.headers["etag"]})
     assert again.status_code == 304
 
 
 def test_a_link_with_no_icon_has_none_to_serve(client):
     bid = client.post("/bookmarks", json={"url": "https://bread.example/"}).json()["id"]
-    assert client.get(f"/bookmarks/{bid}/icon").status_code == 404
+    assert client.get(f"/media/bookmark/{bid}/icon").status_code == 404
     assert client.get("/bookmarks").json()[0]["favicon"] == ""
 
 

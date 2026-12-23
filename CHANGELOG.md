@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A web link's card has Get preview beside it: one press reads the page once and keeps its title and picture here, shown without the web from then on. A link in private words asks you first, and Remove preview is in the card's menu. (L-general-5702)
+- A saved link's icon and picture show on a notebook with a password, where they never had. Redo after saving a link from its card works too.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.
