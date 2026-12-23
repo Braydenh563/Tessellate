@@ -202,7 +202,7 @@ const LIBRARY_IMAGE_ORIGINS = [
 //: week apparently missing half its pictures.
 let libraryImageOriginsOn = new Set(LIBRARY_IMAGE_ORIGINS.map((o) => o.key));
 
-//: The menu's rows, and the caption the closed button carries. The Timeline's
+//: The Filter menu's rows for them. The Timeline's
 //: `renderTimelineKinds` shape: a checkbox in its own label per row, the last
 //: one on cannot be turned off (an empty gallery is not a filter), and the
 //: count of each kind beside its name.
@@ -216,6 +216,9 @@ function renderLibraryImageOrigins() {
     counts.set(key, (counts.get(key) || 0) + 1);
   }
   box.replaceChildren();
+  //: No question to ask of one kind: an Images tab with no sketch showed "Sketches 0" and a switch that could not turn.
+  const oneKind = libraryImageOriginsOn.size === LIBRARY_IMAGE_ORIGINS.length && counts.size < 2;
+  box.classList.toggle("hidden", libraryMediaKind === "files" || oneKind);
   for (const origin of LIBRARY_IMAGE_ORIGINS) {
     const on = libraryImageOriginsOn.has(origin.key);
     const row = document.createElement("label");
@@ -241,18 +244,6 @@ function renderLibraryImageOrigins() {
     row.append(icon, label, check);
     box.appendChild(row);
   }
-  const all = libraryImageOriginsOn.size === LIBRARY_IMAGE_ORIGINS.length;
-  const words = LIBRARY_IMAGE_ORIGINS.filter((o) => libraryImageOriginsOn.has(o.key)).map((o) =>
-    o.label.toLowerCase()
-  );
-  const caption = $("library-media-origin-label");
-  if (caption) caption.textContent = `Kinds: ${all ? "all" : words.join(", ")}`;
-  const button = $("library-media-origin-btn");
-  if (button) {
-    button.title = all
-      ? "Which kinds of picture to show"
-      : `Showing ${words.join(", ")}. Press to change`;
-  }
 }
 
 //: Opening a reading grows its row; one near the foot of the view would leave the row below off screen,
@@ -275,19 +266,19 @@ function filterLibraryImagesGallery() {
   const noMatch = $("library-images-no-match");
   if (!grid) return;
   const query = ($("library-images-search")?.value || "").trim().toLowerCase();
-  // Kind first, then the search box. Both the "nothing here" and the "nothing
-  // matches" states below are about *this* sub-tab, so the count they test
-  // has to be the kind-filtered one, otherwise a notebook holding only PDFs
-  // would show the Images tab as "no match for your search" with an empty
-  // search box.
+  // Kind first, then the filter, then the search box. "Nothing here" is about the sub-tab's own rows and "nothing
+  // matches" about what was asked of them: a filter that let nothing through read as "No images yet", with Upload gone.
   const ofKind = filterLibraryImagesGallery.ofKind();
+  const filtered = ofKind.filter(filterLibraryImagesGallery.passes(ofKind));
   renderLibraryImageOrigins();
+  const filterMenu = $("library-media-filter-menu");
+  const filters = libraryFilter.sync(filterMenu);
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
-    ? ofKind.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedLine.filter.has(i, query))
-    : ofKind;
-  //: Sorted last, on a copy. A copy because `ofKind` can *be*
+    ? filtered.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedLine.filter.has(i, query))
+    : filtered;
+  //: Sorted last, on a copy. A copy because `matched` can *be*
   //: `libraryImagesCache` when nothing is filtered, and sorting in place would
   //: silently reorder the cache every other reader shares, including the
   //: lightbox's own "N of M" and its prev/next, which index into the array
@@ -306,7 +297,14 @@ function filterLibraryImagesGallery() {
   }
   empty?.classList.add("hidden");
   noMatch?.classList.toggle("hidden", images.length > 0);
-  if (noMatch && !images.length) nounCount.noMatch(noMatch, `No ${noun}s match \u201C${query}\u201D`, "library-images-search");
+  if (noMatch && !images.length) {
+    const asked = [query && `\u201C${query}\u201D`, filters && "the filter"].filter(Boolean).join(" and ");
+    nounCount.noMatch(noMatch, `No ${noun}s match ${asked}`, "library-images-search", filters ? {
+      line: "Loosen the filter, or clear it to see everything.",
+      action: query ? "Clear the search and filter" : "Clear the filter",
+      reset: () => libraryFilter.clear(filterMenu),
+    } : undefined);
+  }
   for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
 }
 
@@ -1307,26 +1305,18 @@ filterLibraryImagesGallery.steps = {
   },
 };
 
-//: The files or images this sub-tab shows, before the search box; split from `filterLibraryImagesGallery`.
-filterLibraryImagesGallery.ofKind = () => {
-  const readState = libraryMediaKind === "files" ? $("library-media-read")?.value || "all" : "all";
-  const ofKind = libraryImagesCache
-    .filter((i) => (libraryMediaKind === "files" ? !i._isImage : i._isImage))
-    //: Applied with the kind rather than with the search box, deliberately:
-    //: the empty-state copy below distinguishes "nothing in this sub-tab" from
-    //: "nothing matches your search", and a read filter is part of *which
-    //: files this sub-tab is showing*, not part of the query.
-    .filter((i) => {
-      if (readState === "read") return mediaHasBeenRead(i);
-      if (readState === "unread") return !mediaHasBeenRead(i);
-      return true;
-    })
-    //: The Images half of the same idea: which kind of picture is part of
-    //: which pictures this sub-tab shows, so it is applied with the kind and
-    //: the sort still runs over what is left.
-    .filter((i) => libraryMediaKind === "files" || libraryImageOriginsOn.has(pictureName.origin(i)))
-    .filter(filterLibraryImagesGallery.marked);
-  return ofKind.filter(filedLine.filter($("library-media-filed"), libraryImagesCache.filter((i) => Boolean(i._isImage) === (libraryMediaKind !== "files"))));
+//: The files or images this sub-tab holds, whatever the filter or the search box says.
+filterLibraryImagesGallery.ofKind = () => libraryImagesCache.filter((i) => Boolean(i._isImage) === (libraryMediaKind !== "files"));
+//: What the Filter menu lets through: read or not is Files' own, the kind of picture is Images' own.
+filterLibraryImagesGallery.passes = (ofKind) => {
+  const files = libraryMediaKind === "files";
+  const readState = (files && $("library-media-read")?.value) || "all";
+  const filed = filedLine.filter($("library-media-filed"), ofKind);
+  return (i) =>
+    (readState === "all" || mediaHasBeenRead(i) === (readState === "read")) &&
+    (files || libraryImageOriginsOn.has(pictureName.origin(i))) &&
+    filterLibraryImagesGallery.marked(i) &&
+    filed(i);
 };
 
 //: **Rating (0 to 5) and a flag** on a picture or file (L-general-727), kept on its row and shown on its card.

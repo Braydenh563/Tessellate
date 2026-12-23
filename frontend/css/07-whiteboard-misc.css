@@ -7740,8 +7740,9 @@ summary > .ph-lead,
   max-width: none;
 }
 /* The Filter button says a filter is on the way an on-toggle does elsewhere
-   in the app: accent text and a tint, not a badge. */
-.dock-menu > summary.is-on {
+   in the app: accent text and a tint, not a badge. As strong as the dock's
+   quiet rule for a worded opener, which had taken both away. */
+.dock > * > .dock-menu > summary.is-on:not(.icon-only):not(.icon-button) {
   color: var(--accent-surface);
   background: var(--accent-soft);
 }

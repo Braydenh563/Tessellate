@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library: All, Documents, Images and Files have one Filter button, with its count when on and Clear inside; Files showed four separate controls for it. Reload the list, and Files' preview or icon, are in each list's ⋯.
+- Library, Images: a filter that matches nothing says so and offers Clear; it said "No images yet" and hid Upload.
+- A list's Filter button shows when it is on, in the Library and in Notes; its colour never appeared.
 - Library, Bookmarks: a bookmark's page shows the picture the website offers, kept on this computer with its icon and text. Press Refresh for one saved before. (L-library-4300)
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).

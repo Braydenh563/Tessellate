@@ -876,14 +876,6 @@ body.scroll-top-visible #library-view-skills {
   line-clamp: 4;
 }
 
-/* 16. The Files and Images dock at a phone's width (finding 14): three rows,
-       166px, where every other Library dock is two. It has an overflow menu
-       now, for `foldDockArrange` to move sort and view into, and that menu
-       holds nothing else, so it is not drawn while it is empty. */
-#library-media-more-menu:not(:has(.dock-menu-list > *)) {
-  display: none;
-}
-
 @media (max-width: 599.98px) {
 #library-boards-filter {
     gap: var(--space-1);
@@ -18529,14 +18521,19 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin-inline-end: var(--space-2);
 }
 
-/* The kinds shown can run to five names: cut on a phone, where the whole line sent the menu to a row of its own. */
-@media (max-width: 599.98px) {
-  #library-media-origin-label {
-    max-inline-size: 6rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+/* The kinds are rows of the menu itself, so a section's own inset is not added to theirs. */
+#library-media-origins {
+  padding-inline: 0;
+}
+#library-media-origins.hidden + .dock-menu-section {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+/* How many filters are on, in the Filter button's own ink. */
+.dock-filter-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 /* An empty list takes no room, so the empty state sits where every other tab's does. */

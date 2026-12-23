@@ -675,7 +675,6 @@ async function runLibrarySearch() {
 }
 onSurface("library", () => {
   $("library-semantic-toggle").addEventListener("change", () => {
-    syncLibraryFilterButton();
     runLibrarySearch();
   });
 });
@@ -708,18 +707,9 @@ onSurface("library", () => {
     renderLibrary();
   });
 });
-//: The Filter menu's button says when a filter is on (Phase 8): a menu that
-//: hides "Include bin" must not also hide that the bin is being shown.
-function syncLibraryFilterButton() {
-  const on = Boolean($("library-semantic-toggle")?.checked || $("library-show-binned")?.checked);
-  const summary = document.querySelector("#library-filter-menu > summary");
-  summary?.classList.toggle("is-on", on);
-  summary?.setAttribute("aria-pressed", String(on));
-}
 onSurface("library", () => {
   $("library-show-binned").addEventListener("change", () => {
     libraryCurrentPage = 1;
-    syncLibraryFilterButton();
     renderLibraryFilters();
     renderLibrary();
   });

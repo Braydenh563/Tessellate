@@ -79,13 +79,12 @@ def test_the_new_caret_lists_both_kinds_and_the_templates_with_a_hint_each():
     assert "split-button-caret" in body
 
 
-def test_documents_refresh_folds_on_a_phone_so_the_help_does_not_cost_a_row():
+def test_documents_refresh_is_in_the_more_menu_so_the_help_does_not_cost_a_row():
     # Measured at 390 with the new '?': New document, refresh, '?' and the more
-    # menu did not fit one row and the dock went from 114px to 198px. Refresh
-    # is the control that folds into the more menu there (`foldDockActions`),
-    # as it does on Boards and maps.
-    tag = re.search(r'<button[^>]*id="library-docs-refresh"[^>]*>', HTML).group(0)
-    assert "data-fold-narrow" in tag
+    # menu did not fit one row and the dock went from 114px to 198px. Reload is a
+    # row of the ⋯ at every width (design pass 2026-12-23), as on All, Images and Files.
+    menu = HTML[HTML.index('id="library-docs-more-menu"') :]
+    assert 'id="library-docs-refresh"' in menu[: menu.index("</details>")]
 
 
 def test_graph_view_menu_is_folded_into_the_gears_panel():

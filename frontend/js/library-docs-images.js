@@ -535,16 +535,11 @@ function setLibraryMediaKind(kind) {
   //: them would be a control that answers a question nobody asked.
   const readFilter = $("library-media-read");
   if (readFilter) {
-    readFilter.classList.toggle("hidden", libraryMediaKind !== "files");
+    $("library-media-read-section").classList.toggle("hidden", libraryMediaKind !== "files");
     if (libraryMediaKind !== "files") readFilter.value = "all";
   }
   //: And the kind-of-picture filter is an Images idea: a PDF is neither a
   //: sketch nor an uploaded image in the sense that menu means.
-  const originMenu = $("library-media-origin-menu");
-  if (originMenu) {
-    originMenu.classList.toggle("hidden", libraryMediaKind === "files");
-    if (libraryMediaKind === "files") originMenu.open = false;
-  }
   const input = $("library-images-upload-input");
   if (input) {
     input.accept =

@@ -271,7 +271,7 @@ def bookmark_icon(
     bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
 ) -> Response:
     """The site's icon the last fetch kept, as an image of its own (the list carries only this address)."""
-    return _kept_image(bookmarks.get(session, bookmark_id).favicon, if_none_match, "This link has no icon.")
+    return _kept_image(bookmarks.get(session, bookmark_id).favicon, if_none_match)
 
 
 @router.get("/{bookmark_id}/picture")
@@ -279,10 +279,10 @@ def bookmark_picture(
     bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
 ) -> Response:
     """The picture the page offered at the last fetch, as the icon is served."""
-    return _kept_image(bookmarks.get(session, bookmark_id).picture, if_none_match, "This link has no picture.")
+    return _kept_image(bookmarks.get(session, bookmark_id).picture, if_none_match)
 
 
-def _kept_image(data: str | None, if_none_match: str | None, missing: str) -> Response:
+def _kept_image(data: str | None, if_none_match: str | None) -> Response:
     """A kept `data:` address as an image.
 
     An ETag over the bytes, so a card asks again cheaply and a changed icon shows; `nosniff` and a
@@ -295,7 +295,7 @@ def _kept_image(data: str | None, if_none_match: str | None, missing: str) -> Re
     except (binascii.Error, ValueError):
         body = b""
     if not body or not kind.startswith("image/"):
-        raise HTTPException(status_code=404, detail=missing)
+        raise HTTPException(status_code=404, detail="This link has no such image.")
     etag = '"' + hashlib.sha256(body).hexdigest()[:16] + '"'
     headers = {
         "ETag": etag,

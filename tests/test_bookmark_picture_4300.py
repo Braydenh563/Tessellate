@@ -57,10 +57,11 @@ def test_refresh_keeps_the_picture_and_a_new_address_drops_it(client, app_state,
     monkeypatch.setattr(webimage, "fetch_cover", lambda url: asked.append(url) or "data:image/png;base64,AAAA")
     made = client.post("/bookmarks", json={"url": "https://bread.example/loaf"}).json()
     assert made["picture"] == ""
-    assert client.get(f"/bookmarks/{made['id']}/picture").status_code == 404
+    bookmark_id = made["id"]
+    assert client.get(f"/bookmarks/{bookmark_id}/picture").status_code == 404
     kept = client.post(f"/bookmarks/{made['id']}/refresh").json()
     assert asked == ["https://bread.example/hero.png?a=1&b=2"]
-    assert kept["picture"] == f"/bookmarks/{made['id']}/picture", "an address, never the bytes"
+    assert kept["picture"] == f"/bookmarks/{bookmark_id}/picture", "an address, never the bytes"
     shown = client.get(kept["picture"])
     assert (shown.status_code, shown.content, shown.headers["x-content-type-options"]) == (200, b"\x00\x00\x00", "nosniff")
     assert client.get(kept["picture"], headers={"If-None-Match": shown.headers["etag"]}).status_code == 304
