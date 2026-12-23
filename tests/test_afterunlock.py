@@ -11,6 +11,8 @@ import pytest
 
 from tessellate.core import afterunlock
 
+SHIPPED_QUIET = afterunlock.QUIET_SECONDS
+
 
 @pytest.fixture(autouse=True)
 def _clean(monkeypatch):
@@ -104,3 +106,15 @@ def test_a_page_that_never_goes_quiet_does_not_hold_the_work_for_ever(monkeypatc
     afterunlock.defer("a", done.set)
     afterunlock.fire()
     assert done.wait(2)
+
+
+def test_the_pause_between_the_boots_two_waves_is_not_the_end_of_it(monkeypatch):
+    """L-general-5706: measured from the unlock, the boot's requests come in two waves, the second at 2.6 to 3.6 s, and
+    a gate of one quiet second opened at 2.5: the search model, the warm-ups and the housekeeping met the second."""
+    clock = [1.5]
+    monkeypatch.setattr(afterunlock, "QUIET_SECONDS", SHIPPED_QUIET)
+    monkeypatch.setattr(afterunlock.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(afterunlock.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(afterunlock, "_busy", lambda: int(2.6 <= clock[0] <= 2.75 or 3.5 <= clock[0] <= 3.65))
+    afterunlock._wait_for_quiet()
+    assert 3.65 < clock[0] < 1.5 + afterunlock.QUIET_CAP_SECONDS

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Signing in: the search model and the housekeeping start once the first page has finished loading, not in the middle of it.
 - The companion looks for a place to sit in short pieces, so a press or a key no longer waits on it (190 ms to 60 on a slow computer).
 - Graph: a notebook's first map shows sooner, 0.6 s instead of 1.4 at 500 notes, and settles the same way after.
 - The board's sidebar, tools and Format, a document's Find, writing panel and Read view answer their press sooner; the board's list of notes draws as you scroll it.
