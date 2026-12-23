@@ -2412,7 +2412,7 @@ button.chat-trail-link {
   }
 
   /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
-  #chat-main:has(.msg.assistant) #chat-offline > button:not(.icon-only),
+  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect,
   #chat-main:has(.msg.assistant) #chat-offline > .split-button {
     grid-area: 1 / 2;
     align-self: center;

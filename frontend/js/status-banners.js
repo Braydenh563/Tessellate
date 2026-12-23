@@ -223,7 +223,7 @@ function renderAiOfflineNotice(container, what, { dismissible = false, detail = 
   text.textContent = what;
   const link = document.createElement("button");
   link.type = "button";
-  link.className = "ghost small";
+  link.className = "ghost small ai-offline-connect";
   link.textContent = AI_OFFLINE_HINT;
   link.title = "Open Settings at Models";
   if (detail) link.setAttribute("aria-description", detail);

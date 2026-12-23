@@ -4,6 +4,16 @@
 
 
   // The stream stage: the request goes out and the answer streams in (its handlers are one per event the server sends).
+  //: A skill run's own settings, kept on its question so asking again runs the skill (L-chat-3243).
+  Kit.skillRunOf = ({ skill, skillInputs, skillCleanSig, skillFromStep, skillOnlyStep, skillStepText }) =>
+    skill ? { skill, skillInputs, skillCleanSig, skillFromStep, skillOnlyStep, skillStepText, skipPlanMode: true } : {};
+  //: What was added to the words this time, else what was added last time, added again.
+  Kit.withAppended = (question, base, opts, typed) => {
+    if (question !== base) return { question, opts: { ...opts, appended: question.slice(base.length) } };
+    if (!opts.appended) return { question, opts };
+    return { question: question + opts.appended, opts: { ...opts, displayText: opts.displayText || typed } };
+  };
+
   Object.assign(Kit.chatSendTurn.stage, {
     // The request goes out and the answer streams in, one handler per event the server sends.
     async stream(t) {

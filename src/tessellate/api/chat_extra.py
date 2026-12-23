@@ -115,7 +115,7 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
         return None
     if (figures := _figures_first(session, question, now=now, bare=bare)) is not None:
         return figures
-    if composer_extra.more_asks(question) or composer_mermaid.asks(question) or composer_extra.composer_forms.asked(question):
+    if composer_extra.drawn_asks(question) or composer_mermaid.asks(question):
         return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
     pool = None

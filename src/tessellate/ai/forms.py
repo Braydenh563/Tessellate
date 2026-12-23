@@ -169,22 +169,31 @@ def _cell(value) -> str:  # noqa: ANN001
     return ("yes" if value else "") if isinstance(value, bool) else " ".join(str(value).split()).replace("|", "\\|")
 
 
+def _board_lines(fields: list[dict], clean: dict) -> list[str]:
+    body = []
+    for f in fields:
+        body += [f"## {f['label']}", "", *[f"- {c.strip()}" for c in clean[f["name"]].splitlines() if c.strip()], ""]
+    return body
+
+
+def _table_lines(fields: list[dict], clean: dict) -> list[str]:
+    rows: dict[str, list] = {}
+    for f in fields:
+        rows.setdefault(f["group"], []).append(f)
+    heads = [f["label"] for f in next(iter(rows.values()))]
+    filled = [row for row in rows.values() if any(clean[f["name"]] for f in row)]
+    return [f"| {' | '.join(heads)} |", f"|{' --- |' * len(heads)}", *[f"| {' | '.join(_cell(clean[f['name']]) for f in row)} |" for row in filled]]
+
+
 def _note_of(spec: dict, clean: dict) -> str:
     """A written form as its note's text; `Refused` when nothing was filled in."""
     kind, fields = spec["kind"], spec["fields"]
     if not any(clean[f["name"]] for f in fields):
         raise Refused("Fill in at least one field.")
     if kind == "board":
-        body = []
-        for f in fields:
-            body += [f"## {f['label']}", "", *[f"- {c.strip()}" for c in clean[f["name"]].splitlines() if c.strip()], ""]
+        body = _board_lines(fields, clean)
     elif kind == "table":
-        rows: dict[str, list] = {}
-        for f in fields:
-            rows.setdefault(f["group"], []).append(f)
-        heads = [f["label"] for f in next(iter(rows.values()))]
-        body = [f"| {' | '.join(heads)} |", f"|{' --- |' * len(heads)}"]
-        body += [f"| {' | '.join(_cell(clean[f['name']]) for f in row)} |" for row in rows.values() if any(clean[f["name"]] for f in row)]
+        body = _table_lines(fields, clean)
     else:
         body = [f"- {f['label']}: {_cell(clean[f['name']])}" for f in fields if clean[f["name"]]]
     return "\n".join([f"# {spec['title']}", "", *body]).strip()
@@ -206,11 +215,11 @@ def from_model(arguments: dict) -> dict:
 
 def event(card: dict) -> dict:
     """A form card as an act card (`renderActCard`): parked whole, its values the only thing sent back."""
-    from tessellate.ai import commands, consent_store
+    from tessellate.ai import consent_store
 
     label = card["form"]["title"]
     key = consent_store.park({"label": label, "steps": [], "skipped": [], **card})
-    return {"type": "act", "label": label, "steps": [], "skipped": [], "items": [], "notice": commands.CONFIRM_NOTICE, "form": card["form"], "consent_id": key}
+    return {"type": "act", "label": label, "steps": [], "skipped": [], "items": [], "notice": consent_store.CONFIRM_NOTICE, "form": card["form"], "consent_id": key}
 
 
 def build(asked: tuple | None) -> dict | None:

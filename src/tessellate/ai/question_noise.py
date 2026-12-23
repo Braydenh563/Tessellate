@@ -667,22 +667,15 @@ def put_right(text: str, known=frozenset(), fixed: list | None = None) -> str:  
     return repair(tidy(text), known=frozenset(known) | spoken, fixed=fixed)
 
 
-_DICTATED = lazy_compile(r"^([^:\n]{0,20}\bnote) ?:(.*)$", re.I | re.S)
-
-
 def repair(text: str, report: list | None = None, known=frozenset(), fixed: list | None = None) -> str:  # noqa: ANN001
-    """Slang spelled out, asking words put right, run-together words split
-    and split words joined, then every other misspelt word read as the word it
-    is near (`spelling`, Brief 90). `known` are words that are the person's
-    own (their notes' words), never changed; so are names, capitals and
-    anything with a digit. An unsure repair is added to `report` as
-    {"typed", "chosen", "alternative"}; every misspelling put right (not slang
-    spelled out) is added to `fixed` as (typed, chosen), which is what lets an
-    answer say how it read the question."""
+    """Slang spelled out, asking words put right, run-together words split and split words joined, then every other
+    misspelt word read as the word it is near (`spelling`, Brief 90). `known` are words that are the person's own (their
+    notes' words), never changed; so are names, capitals and anything with a digit. An unsure repair is added to `report`
+    as {"typed", "chosen", "alternative"}; every misspelling put right (not slang spelled out) is added to `fixed` as
+    (typed, chosen), which is what lets an answer say how it read the question."""
     #: What is dictated after "make a note:" is the note: "floa valce" was saved as "flow value" (L-chat-3400).
-    if dictated := _DICTATED.match(text):
-        head = repair(dictated.group(1), report, known, fixed)
-        return f"{head}:{dictated.group(2)}"
+    if dictated := re.match(r"^([^:\n]{0,20}\bnote) ?:(.*)$", text, re.I | re.S):
+        return f"{repair(dictated[1], report, known, fixed)}:{dictated[2]}"
     minded = typo_context.CTX.get()
     known = frozenset(known) | (minded.kept if minded else frozenset()) | typo_context.GIVEN.get()
     put, unsure, slips = _repaired(text, _Same((known, minded, own_words.current(), spelling._topic_source)))

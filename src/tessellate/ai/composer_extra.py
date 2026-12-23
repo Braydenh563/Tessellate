@@ -102,6 +102,11 @@ def _plain(ctx: Ctx) -> str:
     return re.sub(r"\s+in detail\W*$", "", text, flags=re.I) if ctx.follow_kind == "length" else text
 
 
+def drawn_asks(question: str) -> bool:
+    """A diagram or a form card asked for, so not rows to list."""
+    return bool(more_asks(question) or composer_forms.asked(question))
+
+
 def more_asks(question: str) -> str | None:
     """The kanban, XY chart, quadrant or sequence a question asks for, or None
     (`composer_mermaid_more`, L-chat-414). The chat and the writing room reach

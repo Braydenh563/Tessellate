@@ -253,7 +253,9 @@
 #appearance-panel .settings-section .settings-fold summary {
   white-space: normal;
 }
-#appearance-panel .modal-content .row > :is(input, select, textarea) {
+#appearance-panel .modal-content .row > input,
+#appearance-panel .modal-content .row > select,
+#appearance-panel .modal-content .row > textarea {
   max-width: 100%;
   min-width: 0;
 }

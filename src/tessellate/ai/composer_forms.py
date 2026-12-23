@@ -26,6 +26,18 @@ def _type_of(label: str) -> str:
     return next((kind for kind, pattern in _KIND_OF if re.search(pattern, label, re.I)), "text")
 
 
+def _names(listed: str) -> list[str]:
+    parts = re.split(r"[,;]| and " if re.search(r"[,;]", listed) else r" and ", listed)
+    return [p[0].upper() + p[1:] for p in (" ".join(x.split())[:120].removeprefix("and ") for x in parts) if p]
+
+
+def _fields(what: str, names: list[str]) -> list[dict]:
+    if what == "board":
+        return [{"type": "long_text", "label": n, "help": "One card a line"} for n in names]
+    rows = [{"group": f"Row {row + 1}"} for row in range(TABLE_ROWS)] if what == "table" else [{}]
+    return [{"type": _type_of(n), "label": n, **row} for row in rows for n in names]
+
+
 def asked(question: str) -> dict | None:
     """The spec "make me a form for ..." names, or None. A form may name only its
     subject; the others need their items or columns, or they stay an ordinary ask."""
@@ -33,21 +45,15 @@ def asked(question: str) -> dict | None:
     if not found:
         return None
     what, topic, listed = found["kind"].lower(), re.sub(r"^(?:a|an|the|my) ", "", found["topic"] or "", flags=re.I), found["list"] or ""
-    parts = re.split(r"[,;]| and " if re.search(r"[,;]", listed) else r" and ", listed)
     #: "a table of my reminders" is the reminders', so a table or board says its columns; a list is the checklist act's.
     if what != "form" and "column" not in question.lower():
         return None
-    names = [p[0].upper() + p[1:] for p in (" ".join(x.split())[:120].removeprefix("and ") for x in parts) if p]
+    names = _names(listed)
     if not names and what == "form" and topic:
         names = ["What", "Date", "Notes"]
     if not names:
         return None
-    if what == "board":
-        fields = [{"type": "long_text", "label": n, "help": "One card a line"} for n in names]
-    elif what == "table":
-        fields = [{"type": _type_of(n), "label": n, "group": f"Row {row + 1}"} for row in range(TABLE_ROWS) for n in names]
-    else:
-        fields = [{"type": _type_of(n), "label": n} for n in names]
+    fields = _fields(what, names)
     title = topic[0].upper() + topic[1:] if topic else what.title()
     fields = [{**f, "name": f"f{i}"} for i, f in enumerate(fields[:MAX_FIELDS])]
     return {"kind": "record" if what == "form" else what, "title": title, "submit": "Save as a note", "fields": fields}
