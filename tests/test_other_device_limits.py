@@ -260,7 +260,8 @@ def test_the_update_question_cannot_be_answered_yes_from_a_phone(phone):
     ],
 )
 def test_no_file_route_reaches_outside_its_folder(here, app_state, method, path):
-    before = sorted(p.name for p in app_state.data_dir.iterdir())
+    #: Not the half-written copies a save renames into place: one is gone a moment later by itself.
+    before = sorted(p.name for p in app_state.data_dir.iterdir() if p.suffix != ".tmp")
     answer = getattr(here, method)(path)
     # 405: a decoded "/" leaves no route that matches, which is also no file.
     assert answer.status_code in (400, 404, 405, 422), (path, answer.status_code)

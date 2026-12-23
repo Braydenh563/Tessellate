@@ -14,7 +14,7 @@ SAID = [
     ("Rose", "Lunch at noon with Rose"), ("Rose", "Rose's flight lands at six"), ("Rose", "# Rose"),
     ("Buddy", "Buddy came round with the van"), ("Buddy", "- Buddy, Tom and I are going"),
     ("Mum", "called mum about the roof"), ("Mum", "Mum said yes"), ("Mum", "my mum is here"),
-    ("May", "May said she would drive"), ("May", "I rang May"),
+    ("May", "May said she would drive"), ("May", "I rang May"), ("Rose", "I told rose "),
 ]
 NOT_SAID = [
     ("Gen", "a gen z trend"), ("Gen", "Gen Z spending"), ("Gen", "the Generator"), ("Gen", "Gen-set repairs"),

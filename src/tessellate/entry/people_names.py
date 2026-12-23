@@ -122,7 +122,7 @@ def _opens(before: str) -> bool:
 def _ends_thing(after: str) -> bool:
     """Whether a verb's object ends here: a mark, the end of the line, or a word that goes on to something else."""
     rest = _one_spaced(after)
-    return "\n" in after[:len(after) - len(after.lstrip())] or _ENDS_THING.match(rest) is not None or rest[:1] == " " and rest[1:2] in _MARKS
+    return not after.strip() or "\n" in after[:len(after) - len(after.lstrip())] or _ENDS_THING.match(rest) is not None or rest[:1] == " " and rest[1:2] in _MARKS
 
 
 def _word_counts(text: str, start: int, end: int, said: str) -> bool:
@@ -147,7 +147,7 @@ def _counts(rule: str, text: str, start: int, end: int) -> bool:
         return said[0].isupper() and re.match(r"\s(?:[A-Z]|\d+)\b(?!['’])", text[end:end + 6]) is None
     if rule == "month":
         before = text[max(0, start - _NEAR):start]
-        return said[0].isupper() and bool(_AFTER_SURE.match(text[end:end + _NEAR]) or _BEFORE_SURE.search(before) or re.search(r"\bwith\s+$", before))
+        return said[0].isupper() and bool(_AFTER_SURE.match(text[end:end + _NEAR]) or _after_verb(before) or re.search(r"\bwith\s+$", before))
     return _word_counts(text, start, end, said)
 
 

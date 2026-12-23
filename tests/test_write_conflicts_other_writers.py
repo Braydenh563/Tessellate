@@ -71,8 +71,8 @@ def test_the_three_writers_send_their_base():
     lightbox = lightbox[: lightbox.index("saveFileBtn.classList.add")]
     assert "base_hash" in lightbox and "isEditConflict" in lightbox
     js = canvas_text()
-    graph = js[js.index('on("graph-selection-tag"') :]
-    graph = graph[: graph.index('on("graph-selection-link"')]
+    graph = js[js.index("async function gcTagNodes(") :]
+    graph = graph[: graph.index("pushEntriesPutUndo(")]
     assert "base_tags" in graph and "isEditConflict" in graph
     js = frontend_text("entry-card.js")
     remove = js[js.index('"remove-inline-image"') :]

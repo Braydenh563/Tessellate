@@ -121,7 +121,8 @@ def test_r6_9_the_connect_picker_draws_each_blocks_shape_and_does_not_raise_a_ph
 
 def test_r6_10_the_phone_controls_are_44_px_and_a_row_names_its_connect_button():
     coarse = CSS[CSS.index("(pointer: coarse)", CSS.index("@container (max-width: 599.98px)")) :]
-    assert re.search(r"\.dgm-dirs,[^{]*\{[^}]*min-inline-size: 2\.75rem", coarse)  # 1661 D2: Direction is one button, Add is a split
+    #: The token, which test_target_min_small_1111 holds at 44px under a finger.
+    assert re.search(r"\.dgm-dirs,[^{]*\{[^}]*min-inline-size: var\(--target-min\)", coarse)  # 1661 D2: Direction is one button, Add is a split
     assert 'connect.setAttribute("aria-label", `Connect to…, from ${text}`)' in BUILDER
     assert "Draw an arrow from this block to another" in BUILDER
 

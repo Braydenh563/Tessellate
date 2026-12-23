@@ -3743,7 +3743,6 @@ button.is-on {
 @media (max-width: 599.98px) {
   header#top-bar {
     --header-pad-y: var(--space-2);
-    --header-pad-x: var(--space-5);
     /* The header's own controls wrap rather than push the window sideways;
        the tab strip is not in it below 600 (`dockTabBar`). */
   }

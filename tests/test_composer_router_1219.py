@@ -91,7 +91,8 @@ THANKED = [
 
 def _kinds(events) -> list:
     #: The closing chips ("offer") follow the turn's own words and may differ; what was done does not.
-    return [e.get("type") for e in events if e.get("type") not in ("meta", "done", "offer")]
+    #: "waiting" is said once a slow second passes, so a busy machine says it and a quick one does not.
+    return [e.get("type") for e in events if e.get("type") not in ("meta", "done", "offer", "waiting")]
 
 
 @pytest.mark.parametrize(("thanked", "plain"), THANKED)
