@@ -51,7 +51,7 @@ def _ago(day, today) -> str:  # noqa: ANN001
         return "yesterday"
     if gap < 7:
         return f"on {day:%A}"
-    return f"on {day.day} {day:%B}"
+    return f"on {realise.day_and_month(day)}"
 
 
 def _clock(moment: datetime) -> str:

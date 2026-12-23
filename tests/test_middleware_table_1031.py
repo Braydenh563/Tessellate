@@ -21,6 +21,7 @@ EXPECTED_ORDER = [
     "OriginCheckMiddleware",
     "VaultScope",
     "ShortcutScope",
+    "LocaleScope",
     "HostCheckMiddleware",
     "SpaceGuard",
     "RequestPulse",

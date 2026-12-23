@@ -16,7 +16,7 @@ from datetime import date, datetime
 
 from tessellate.core import clock
 from tessellate.ai import composer_frame, realise, study
-from tessellate.core.calendar_words import MONTHS, day_said
+from tessellate.core.calendar_words import day_said
 
 #: A question about the note itself, not a subject in it: the asking words,
 #: then "this", "it" or "this note" ("when did I make this note", "when was
@@ -141,7 +141,7 @@ def how_soon(day_iso: str, today: date) -> str | None:
         day = date.fromisoformat(day_iso[:10])
     except ValueError:
         return None
-    gap, said = (day - today).days, f"{day.day} {MONTHS[day.month - 1]}"
+    gap, said = (day - today).days, realise.day_and_month(day)
     if gap < 0:
         return f"That has passed: {said} was {realise.count_noun(-gap, 'day')} ago."
     if gap == 0:

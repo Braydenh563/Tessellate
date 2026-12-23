@@ -17,7 +17,7 @@ from typing import Callable
 from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
 
 _SHORT = "mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
 _NAMES = f"{WEEKDAY_ALT_LOWER}|{_SHORT}"
@@ -118,7 +118,7 @@ def rule_words(rule: str) -> str:
     if ";UNTIL=" in rule:
         head, last = rule.split(";UNTIL=")
         day = date(int(last[:4]), int(last[4:6]), int(last[6:8]))
-        return f"{rule_words(head)} until {day.day} {day:%B %Y}"
+        return f"{rule_words(head)} until {localised_days(f'{day.day} {day:%B %Y}')}"
     if rule in ("daily", "weekly", "monthly"):
         return {"daily": "every day", "weekly": "every week", "monthly": "every month"}[rule]
     parts = dict(item.split("=", 1) for item in rule.split(";") if "=" in item)

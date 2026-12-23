@@ -343,7 +343,7 @@
     return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
   }
 
-  const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 
   //: "Yours: EUR, GBP from 22 December 2026. The other 17 are the European Central Bank's rates from 21 December 2026."
   function currencyRatesSaid(body) {

@@ -25,6 +25,7 @@ from tessellate.core.database import Recording
 from tessellate.core.deps import get_session
 from tessellate.entry.manager import log_action
 from tessellate.repo import recordings as recordings_repo
+from tessellate.core.calendar_words import localised_days
 
 router = APIRouter(prefix="/voice/captions", tags=["voice"])
 log = logging.getLogger("tessellate.captions")
@@ -41,7 +42,7 @@ def _save(session: captions.Session, db: DbSession) -> dict:
         if not text:
             return {"entry_id": None, "text": ""}
         now = clock.wall()
-        stamp = f"{now.day} {now:%b %Y, %H:%M}"
+        stamp = localised_days(f"{now.day} {now:%b %Y, %H:%M}")
         entry = routes_entries.create_entry(
             EntryCreate(content=f"Live captions, {stamp}\n\n{text}", tags=[TAG], defer_filing=True), db
         )

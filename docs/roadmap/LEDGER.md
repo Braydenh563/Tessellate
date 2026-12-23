@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 114 | 1 | 5 | 17 | 115 |
-| all | 0 | 290 | 7 | 8 | 66 | 297 |
+| general | 0 | 113 | 1 | 5 | 17 | 114 |
+| all | 0 | 289 | 7 | 8 | 66 | 296 |
 
 ## Dispatch
 
@@ -202,7 +202,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4881** `general` open, S: A search with a year in it can ask for a card because a note's date holds the year. From w-askwords-1223. Evidence: tests/test_search_words_from_notes_1222.py '2026/27' case failed once in a parallel run, passed three times alone; a tool result's created date makes a typed year look taken from the notes
 - [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
 - [ ] **L-general-4818** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
-- [ ] **L-general-5503** `general` open, M: Dates in sentences the server writes are day first ('since 21 May 2024') while the page beside them follows the person's locale ('December 21'): DESIGN.md asks for the person's locale everywhere. Seen on the Dashboard hero with an en-US browser. From hub 13, 2026-12-23.
 - [ ] **L-general-5510** `general` open, S: The screensaver changes scene as it runs, on an interval the person sets (shuffle only picks at each start). With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5511** `general` open, M: A way to view the animated background without any of the interface, back with any key or press. With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5515** `general` open, L: Blocks from the / menu (math first, then chart, table, callout) as cards worked on in place in the note editor, not raw markdown. Built 2026-12-23: maths (field in place, /maths opens it, Remove) and charts (drawn live, pencil opens the maker, Remove); columns (their lines are headings with a menu while written in); toggles, tables, callouts, contents, footnotes already were. Left: check each at 390 with touch; inline maths opening its field in place. From owner-1223.

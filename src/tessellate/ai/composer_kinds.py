@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
 from tessellate.core import shortcut_keys, clock
-from tessellate.core.calendar_words import day_said
+from tessellate.core.calendar_words import day_said, localised_days
 
 log = logging.getLogger(__name__)
 
@@ -479,7 +479,7 @@ def _edited_at(row: dict) -> datetime | None:
 
 def _edited_on(row: dict) -> str:
     day = row.get("edited") or row["made"]
-    return f" ({day.day} {day:%B})" if day else ""
+    return localised_days(f" ({day.day} {day:%B})") if day else ""
 
 
 def _last_edited(session: Session, kind: str, word: str, rows: list[dict]) -> str:

@@ -11,6 +11,7 @@ from tessellate.ai import composer_plan as plan
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_study import Ctx
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import localised_days
 
 _NOISE = lazy_compile(r"^(?:remind me|set a reminder|a reminder)\s*(?:to |about |for |of )?|['’]s\b|[^\w\s]", re.I)
 _ENDS_ON_ITS_VERB = lazy_compile(r"\b(?:expires?|ends?|starts?|begins?|opens?|closes?|leaves?|arrives?|lands?|finish(?:es)?|runs? out)$", re.I)
@@ -36,4 +37,4 @@ def ask_line(notes: list[dict], question: str, subject: str, now: datetime) -> s
     said = plan._long(day)  # noqa: SLF001
     name = subject.strip().rstrip(".") or "It"
     on = "on" if _ENDS_ON_ITS_VERB.search(name) else "is"  # "My passport expires on Sunday", "The exam is Tuesday"
-    return f"{name[:1].upper()}{name[1:]} {on} {plan._long(event.day)}{where}. What time on {said}, for example “{day.day} {day:%B} at 9am”?"  # noqa: SLF001
+    return f"{name[:1].upper()}{name[1:]} {on} {plan._long(event.day)}{where}. What time on {said}, for example “{localised_days(f'{day.day} {day:%B}')} at 9am”?"  # noqa: SLF001

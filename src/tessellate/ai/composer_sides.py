@@ -158,7 +158,7 @@ def _shared_words(first, second) -> list[str]:  # noqa: ANN001  (two NoteViews)
 
 
 def _day(view) -> str:  # noqa: ANN001
-    return f"{view.written.day} {view.written.strftime('%B')}" if view.written else ""
+    return realise.day_and_month(view.written) if view.written else ""
 
 
 def two_notes(out, own: list[list], sides: tuple[str, ...], question: str) -> bool:  # noqa: ANN001  (the composer's answer)

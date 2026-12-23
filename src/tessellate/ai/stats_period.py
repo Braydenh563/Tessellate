@@ -12,6 +12,8 @@ import calendar
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from tessellate.core.calendar_words import localised_days
+
 #: The recogniser's "before June" starts here; a period with no first day is what it means.
 _OPEN_START = date(1971, 1, 1)
 KEYS = ("week", "month", "year", "all", "range")
@@ -159,7 +161,7 @@ def _is_unit(first: date, last: date, grain: str) -> bool:
 
 
 def day_words(day: date, year: bool = True) -> str:
-    return f"{day.day} {day:%B}" + (f" {day.year}" if year else "")
+    return localised_days(f"{day.day} {day:%B}" + (f" {day.year}" if year else ""))
 
 
 def _unit_words(period: Period, today: date, first_day: int) -> str:
@@ -203,7 +205,7 @@ def span_words(period: Period, today: date) -> str:
     if first == last:
         return f"{first:%a} {day_words(first, year)}"
     if (first.year, first.month) == (last.year, last.month):
-        return f"{first:%a} {first.day} to {last:%a} {day_words(last, year)}"
+        return localised_days(f"{first:%a} {first.day} to {last:%a} {last.day} {last:%B}" + (f" {last.year}" if year else ""))
     return f"{day_words(first, year)} to {day_words(last, year)}"
 
 

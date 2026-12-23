@@ -94,7 +94,7 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
-from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock
+from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [
@@ -822,7 +822,7 @@ def _lower(text: str) -> str:
 
 
 def _day_words(day: date) -> str:
-    return f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}"
+    return localised_days(f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}")
 
 
 def _clock_words(at: time) -> str:
@@ -1000,6 +1000,10 @@ def _reads_month_first(locale: str | None) -> bool:
     if _DATE_ORDER["setting"] != "auto":
         return _DATE_ORDER["setting"] == "month"
     return (locale or _CALL_LOCALE.get() or _HEMISPHERE["reported"] or "").lower() in _MONTH_FIRST
+
+
+#: Every sentence that says a day asks here for its order (L-general-5503).
+reads_month_first[0] = lambda: _reads_month_first(None)
 
 
 def _numeric_readings(a: int, b: int, year: int | None, month_first: bool, today: date, tense: str | None) -> list:

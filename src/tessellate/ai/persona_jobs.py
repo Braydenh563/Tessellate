@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Reminder
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import localised_days
 
 _WORD = re.compile(r"[a-z]{4,}")
 _DIGIT = re.compile(r"\d")
@@ -39,7 +40,7 @@ def next_step(session: Session, text: str, titles: Iterable[str], now: datetime)
     )
     for row in rows:
         if _words(row.text) & mine:
-            return f"Next step: {row.text.strip().rstrip('.')}, due {row.due_at:%a} {row.due_at.day} {row.due_at:%b}."
+            return f"Next step: {row.text.strip().rstrip('.')}, due {localised_days(f'{row.due_at:%a} {row.due_at.day} {row.due_at:%b}')}."
     return None
 
 

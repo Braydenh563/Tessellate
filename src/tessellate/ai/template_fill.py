@@ -7,6 +7,8 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
+from tessellate.core.calendar_words import localised_days
+
 _SLOT = re.compile(r"\{(\w+)\}")
 _KNOWN = ("date", "weekday", "week", "title", "n", "time", "cursor", "clipboard")
 
@@ -14,7 +16,7 @@ _KNOWN = ("date", "weekday", "week", "title", "n", "time", "cursor", "clipboard"
 def fill(template: str, now: datetime, title: str = "", n: int = 1) -> str:
     """The template with its known variables written out; unknown ones stay as they are."""
     values = {
-        "date": f"{now.day} {now.strftime('%B %Y')}",
+        "date": localised_days(f"{now.day} {now.strftime('%B %Y')}"),
         "weekday": now.strftime("%A"),
         "week": str(now.isocalendar()[1]),
         "title": title,

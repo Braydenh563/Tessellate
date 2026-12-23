@@ -24,6 +24,7 @@ from sqlalchemy import select
 
 from tessellate.core import deps
 from tessellate.core.database import Conversation, Entry, Reminder, utcnow
+from tessellate.core.calendar_words import localised_days
 
 logger = logging.getLogger("tessellate.briefing")
 
@@ -98,7 +99,7 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
     if today:
         out += ["**Due today**"] + [f"- {r.text} ({at:%H:%M})" for r, at in today]
     if overdue:
-        out += ["**Overdue**"] + [f"- {r.text} ({at.day} {at:%B})" for r, at in overdue[:10]]
+        out += ["**Overdue**"] + [f"- {r.text} ({localised_days(f'{at.day} {at:%B}')})" for r, at in overdue[:10]]
     if changed:
         #: The one name for a note, through the activity answers' reader (the composer boundary only shrinks).
         from tessellate.ai import activity
@@ -133,7 +134,7 @@ def on_request(session, now: datetime) -> str:  # noqa: ANN001
 def compose(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> tuple[str, str]:  # noqa: ANN001
     """(title, markdown body) of the briefing for `slot`."""
     #: The day by hand: `%-d` is not a strftime code on Windows. No "Good morning": the time is the person's choice.
-    day = f"{slot:%A} {slot.day} {slot:%B}"
+    day = localised_days(f"{slot:%A} {slot.day} {slot:%B}")
     return f"Briefing, {day}", "\n".join([f"Here is {day}.", ""] + _lines(session, slot, since, changed_label))
 
 

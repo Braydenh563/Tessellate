@@ -145,7 +145,7 @@ _STRIP_MOST, _STRIP_DAYS, _STRIP_WEEKS = 60, 31, 182
 
 
 def _strip_day(d: date, today: date) -> str:
-    return "Today" if d == today else f"{d.day} {d:%b}" + (f" {d.year}" if d.year != today.year else "")
+    return "Today" if d == today else realise.localised_days(f"{d.day} {d:%b}" + (f" {d.year}" if d.year != today.year else ""))
 
 
 def _month(d: date) -> int:

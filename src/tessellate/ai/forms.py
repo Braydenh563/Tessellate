@@ -12,6 +12,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from tessellate.core import ring_times
+from tessellate.core.calendar_words import localised_days
 
 TYPES = ("text", "long_text", "date", "time", "choice", "multi_choice", "checkbox", "number")
 KINDS = ("ask", "plan_week", "due")
@@ -135,7 +136,7 @@ def _text(field: dict, text: str, bad: Refused) -> str:
 
 
 def _day(day: date) -> str:
-    return f"{day:%a} {day.day} {day:%b}"
+    return localised_days(f"{day:%a} {day.day} {day:%b}")
 
 
 def plan_week(tasks: list[tuple[str, int | None]], days: list[date], span: str) -> dict:

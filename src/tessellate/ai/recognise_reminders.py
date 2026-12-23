@@ -23,7 +23,7 @@ from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, un
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end  # noqa: F401
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES
-from tessellate.core.calendar_words import usual_clock
+from tessellate.core.calendar_words import usual_clock, localised_days
 from tessellate.core.lazyre import lazy_compile
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
@@ -556,7 +556,7 @@ def _gone(at: datetime, timed: list, now: datetime) -> str:
     """What to ask of a time that has passed."""
     if at.date() == now.date() and timed and not any(s.kind in ("time", "datetime") for s in timed):
         #: "today", or a month that ends today: the nine o'clock a day alone gives has gone, not the day.
-        return f"What time on {at:%A} {at.day} {at:%B}?"
+        return localised_days(f"What time on {at:%A} {at.day} {at:%B}?")
     said = next((s.text for s in timed), "That time")
     return f"{said[:1].upper()}{said[1:]} has passed. When should it remind you?"
 
@@ -631,10 +631,10 @@ def _on_one_day(one: dict, two: dict, first: set[str], second: set[str]) -> list
 
 def two_said(both: list[dict]) -> str:
     """Two reminders named with their times, for a surface that shows them before it saves."""
+    days = (localised_days(f"{one['due_at']:%A} {one['due_at'].day} {one['due_at']:%B}") for one in both)
     first, second = (
-        f"\u201c{one['text']}\u201d on {one['due_at']:%A} {one['due_at'].day} {one['due_at']:%B} at {one['due_at']:%H:%M}"
-        + (f", then {rule_words(one['recurring'])}" if one.get("recurring") else "")
-        for one in both
+        f"\u201c{one['text']}\u201d on {day} at {one['due_at']:%H:%M}" + (f", then {rule_words(one['recurring'])}" if one.get("recurring") else "")
+        for one, day in zip(both, days, strict=True)
     )
     return f"That is two reminders: {first}, and {second}."
 

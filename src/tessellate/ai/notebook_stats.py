@@ -51,7 +51,7 @@ from tessellate.core.database import Category, Entry, EntryLink, UNCATEGORISED, 
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
-from tessellate.core.calendar_words import MONTHS, WEEKDAYS
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of
@@ -220,7 +220,7 @@ def _coverage_as_of(message: str, session: Session, day: date) -> StatAnswer | N
     if not _COVERAGE.match(text.rstrip("?!. ")) or note_recency.is_recency_ask(text):
         return None
     made = sorted(value for value in session.scalars(_visible(select(Entry.created_at)).where(Entry.created_at <= datetime.combine(day, time.max))).all() if value)
-    when = f"{day.day} {day:%B %Y}"
+    when = localised_days(f"{day.day} {day:%B %Y}")
     if not made:
         return StatAnswer("coverage-as-of", f"You had no notes on {when}.")
     return StatAnswer("coverage-as-of", f"On {when} you had {_plural(len(made), 'note')}{_span_words(made)}.", [{"label": "notes", "count": len(made)}])
@@ -1185,9 +1185,9 @@ def _span_words(made: list[datetime]) -> str:
         return ""
     first, last = made[0], made[-1]
     if first.date() == last.date():
-        return f", all from {first.day} {MONTHS[first.month - 1]}"
+        return localised_days(f", all from {first.day} {MONTHS[first.month - 1]}")
     year = first.year != last.year
-    said = [f"{d.day} {MONTHS[d.month - 1]}{f' {d.year}' if year else ''}" for d in (first, last)]
+    said = [localised_days(f"{d.day} {MONTHS[d.month - 1]}{f' {d.year}' if year else ''}") for d in (first, last)]
     return f", {said[0]} to {said[1]}"
 
 

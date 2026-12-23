@@ -300,7 +300,7 @@ def older_dates(question: str, text: str, notes: list[dict], today: date) -> lis
     if not older:
         return []
     day, note, written = max(older, key=lambda h: h[2])
-    return [Replaced(note, newest[1], f"{day.day} {MONTHS[day.month - 1]}", written)]
+    return [Replaced(note, newest[1], realise.day_and_month(day), written)]
 
 
 #: "has the launch date changed", "did the meeting move": the subject is what comes between the verb and the change.

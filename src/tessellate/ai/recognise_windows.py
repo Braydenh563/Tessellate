@@ -1072,6 +1072,8 @@ def note_locale(locale: str | None) -> None:
     place (kept in memory only; Settings holds the saved one)."""
     if locale:
         _HEMISPHERE["reported"] = str(locale)
+        if _CALL_LOCALE.get():
+            _CALL_LOCALE.set(str(locale))  # what the page says of itself, over the browser's header
 
 
 def _hemisphere() -> str:
