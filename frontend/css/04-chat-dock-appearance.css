@@ -1074,6 +1074,14 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow-y: auto;
   scrollbar-width: thin;
 }
+.chat-skill-group {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline: var(--ring-room); /* the list clips what scrolls, and a row's focus ring with it */
+}
+.chat-skill-group:last-child {
+  padding-block-end: var(--ring-room);
+}
 .chat-skill-group:not(:has(.chat-skill:not([hidden]))) {
   display: none;
 }

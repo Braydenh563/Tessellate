@@ -764,15 +764,19 @@ async function clickSwitch(env, sw) {
   //: CI only (L-general-788, 1440 dark): the click met #settings-modal itself, the switch's middle not yet
   //: the hit target (the pane still settling after a section change). Wait for what the click needs, the
   //: label under its own middle, not for a timeout; a miss names what is there.
+  //: The words' middle, as a person presses a row; where a label's own '?' stands there, the switch itself. What
+  //: covers the row covers both.
   const reach = () => el.evaluate((n) => {
     n.scrollIntoView({ block: 'center' });
     const r = n.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2);
-    //: A label's own '?' is not the switch: the words before it can end at the label's middle (the
-    //: "No model connected" row at 1440), where a plain click opened the help and nothing changed.
-    return Boolean(hit && n.contains(hit) && !hit.closest('button, a'));
+    const b = (n.querySelector('input') || n).getBoundingClientRect();
+    const spots = [[Math.min(r.width / 2, 120), r.height / 2], [b.x + b.width / 2 - r.x, b.y + b.height / 2 - r.y]];
+    return spots.find(([x, y]) => {
+      const hit = document.elementFromPoint(r.x + x, r.y + y);
+      return hit && n.contains(hit) && !hit.closest('button, a');
+    }) || null;
   });
-  let reached = false;
+  let reached = null;
   for (let tries = 0; tries < 30 && !reached; tries++) {
     reached = await reach();
     if (!reached) await env.wait(100);
@@ -782,8 +786,7 @@ async function clickSwitch(env, sw) {
     throw new Error(`"${sw.label.slice(0, 40)}" is covered by ${at} for 3 s`);
   }
   //: Press the very point that was checked, not the box's middle.
-  const box = await el.boundingBox();
-  await el.click({ timeout: 4000, position: { x: Math.min(box.width / 2, 120), y: box.height / 2 } });
+  await el.click({ timeout: 4000, position: { x: reached[0], y: reached[1] } });
 }
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).

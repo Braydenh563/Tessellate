@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 187 | 1 | 5 | 17 | 188 |
-| all | 0 | 365 | 7 | 8 | 66 | 372 |
+| general | 0 | 191 | 1 | 5 | 17 | 192 |
+| all | 0 | 369 | 7 | 8 | 66 | 376 |
 
 ## Dispatch
 
@@ -297,6 +297,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5402** `general` open, S: UI sweeps: OVERRIDE_JS does nothing for a file that is served in a bundle. From w-calm-1222, 2026-12-22. Evidence: scratchpad/ui-sweeps/lib.js routes the file's own address, but the page asks /bundle.js?f=... and a service worker answers: the override is never served and nothing says so
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
+- [ ] **L-general-4814** `general` open, M: Dashboard hero: 'Is this right?' stands against the Pattern line with no gap once focused, and reads as a stray button; place, weight and wording judged again. From owner 2026-12-23.
+- [ ] **L-general-4815** `general` open, M: Dashboard hero: the wide empty middle between the greeting and the clock at 1440 and up: decide whether something useful belongs there. From owner 2026-12-23.
+- [ ] **L-general-4816** `general` open, M: Notebook constellation: another design pass, look, reading and use. From owner 2026-12-23.
+- [ ] **L-general-4817** `general` open, M: App font options: more choices, all offline, each shown in its own face. From owner 2026-12-23.
 
 ## Owner calls
 

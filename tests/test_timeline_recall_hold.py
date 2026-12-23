@@ -38,6 +38,6 @@ def test_the_row_stands_clear_of_the_list_below_it():
     """The ring-room rule's `:is()` takes an id's weight, so only an id rule after it gives the row its gap (0px at 390 before)."""
     late = (ROOT / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     room = late.index(":where(.library-filters):is(.library-filters, #chat-suggest)")
-    group = late.index("#library-boards-filter,\n#timeline-recall,")
+    group = late.index("#timeline-recall, /*")
     assert room < group
     assert "margin-bottom: calc(var(--space-6) - var(--ring-room));" in late[group:][:300]
