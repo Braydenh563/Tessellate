@@ -71,7 +71,8 @@ def answer(ctx: Ctx) -> Reply | None:
             return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):
         return composer_study.answer(ctx)
-    return composer_ages.answer(ctx) or composer_feeling.answer(ctx) or composer_limits.answer(ctx) or composer_amounts.answer(ctx) or composer_measures.answer(ctx) or composer_follow.answer(ctx) or composer_notes.answer(ctx) or composer_reminders.answer(ctx) or composer_plan.answer(ctx) or composer_quick.answer(ctx) or composer_calc.answer(ctx) or composer_study.answer(ctx)
+    readers = (composer_ages, composer_feeling, composer_limits, composer_amounts, composer_measures, composer_follow, composer_notes, composer_reminders, composer_plan, composer_quick, composer_calc, composer_study)
+    return next((said for reader in readers if (said := reader.answer(ctx))), None)
 
 
 def asks_worked(question: str) -> bool:

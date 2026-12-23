@@ -15,9 +15,9 @@ import re
 import sys
 from datetime import date, datetime, time, timedelta
 
-from tessellate.core import clock
+from tessellate.core import calendar_words, clock
 
-DEFAULT_TIME = "09:00"
+DEFAULT_TIME = calendar_words.DAY_CLOCK.strftime("%H:%M")
 DEFAULT_SNOOZE = 10
 #: The lengths Settings offers, in minutes. An hour and tomorrow are always beside it.
 SNOOZE_CHOICES = (5, 10, 15, 20, 30, 45)
@@ -49,6 +49,9 @@ def default_clock() -> str:
 
 def default_time() -> time:
     return time.fromisoformat(default_clock())
+
+
+calendar_words.usual_clock[0] = default_time
 
 
 def snooze_minutes() -> int:

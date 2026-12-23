@@ -9,11 +9,16 @@ list). Imports nothing, so any layer may use it.
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, time
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 #: Monday first, as `date.weekday()` counts.
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+#: The time a day said with no clock means. Nine, until the running app puts the person's own reader here
+#: (`ring_times`), so the readers of plain words ask for it without importing the app.
+DAY_CLOCK = time(9)
+usual_clock = [lambda: DAY_CLOCK]
 
 MONTHS_LOWER = tuple(name.lower() for name in MONTHS)
 WEEKDAYS_LOWER = tuple(name.lower() for name in WEEKDAYS)

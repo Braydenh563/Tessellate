@@ -608,7 +608,7 @@
       rows.sort((a, b) => a.time.localeCompare(b.time));
       if (JSON.stringify(rows) !== JSON.stringify(stored)) prefs.set("utility-alarms", JSON.stringify(rows));
       for (const a of mine) if (a.roll) await dismiss(a);
-      //: One made before alarms were marked: the mark is what rings it through quiet hours.
+      //: One made before alarms were marked: the mark is what rings it through quiet hours. Its time stays as it is.
       for (const a of mine) if (a.on && byId.get(a.id)?.kind === "reminder") await apiJson(`/reminders/${a.id}`, { method: "PUT", body: JSON.stringify({ kind: "alarm" }) }).catch(gone);
       return mine.filter((a) => !a.roll).sort((a, b) => a.time.localeCompare(b.time));
     }

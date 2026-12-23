@@ -28,7 +28,7 @@ _LAST = lazy_compile(rf"^{_LABEL}\s*[:=-]?\s+(?P<n>{_NUMBER})\s*(?P<unit>{_UNIT}
 _SPLIT = lazy_compile(r"[;,]\s+|\s+and\s+(?=\d)")
 
 _ASKED = lazy_compile(
-    r"^(?:(?:so|and|ok|okay)[, ]+)?how (?:much|many) (?:of (?:the )?)?(?P<thing>[^\W\d_][^\d?]{1,40}?)"
+    r"^(?:(?:so|and|ok|okay)[, ]+)?how (?:much|many) (?:of (?:the )?)?(?!(?:can|could|do|does|did|should|will|would|must|have|has|am|is|are|was|were)\b)(?P<thing>[^\W\d_][^\d?]{1,40}?)"
     r"(?:\s+(?:do|does|did|should|will|would|can|must)\s+(?:i|we|you|it|the|my|our|that|this)\b(?P<a>[^?]*)|\s+(?:goes|go|is|are|was|were)\b(?P<b>[^?]*)"
     r"|\s+(?:for|in|to)\b(?P<c>[^?]*))?\W*$", re.I)
 #: Words of the asking, not of the dish: "do I need to use", "goes into the recipe".
@@ -63,6 +63,16 @@ def _said(label: str, amount: str) -> str:
     return f"**{amount}** of {label[:1].lower() + label[1:]}" if " " in amount else f"**{amount}** {label}"
 
 
+def _rows(notes: list[dict], thing: set[str], place: set[str]) -> list[tuple[dict, tuple[str, str]]]:
+    """Each note that lists one amount of `thing` and holds every word of the dish asked about."""
+    rows = []
+    for note in notes:
+        content = str(note.get("content") or "")
+        if (hit := _of(content, thing)) and place <= set(study.content_stems(content)):
+            rows.append((note, hit))
+    return rows
+
+
 def answer(ctx: Ctx) -> Reply | None:
     asked = _ASKED.match(" ".join((ctx.question or "").split()))
     if not asked:
@@ -71,12 +81,7 @@ def answer(ctx: Ctx) -> Reply | None:
     thing = set(study.content_stems(asked.group("thing")))
     if not thing or re.search(r"\d", rest):
         return None
-    place = set(study.content_stems(rest)) - _ASKING - thing
-    rows = []
-    for note in ctx.notes:
-        content = str(note.get("content") or "")
-        if (hit := _of(content, thing)) and place <= set(study.content_stems(content)):
-            rows.append((note, hit))
+    rows = _rows(ctx.notes, thing, set(study.content_stems(rest)) - _ASKING - thing)
     if not rows:
         return None
     if len(rows) == 1:

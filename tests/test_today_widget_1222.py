@@ -1,4 +1,4 @@
-"""The Dashboard's Today widget (L-general-4727): what is due today, reminders and tasks in time order, each with its tick."""
+"""Source text: the page is not run under pytest, so the wiring is read; the ticks were driven in a browser. The Dashboard's Today widget (L-general-4727): what is due today, reminders and tasks in time order, each with its tick."""
 
 import re
 import shutil

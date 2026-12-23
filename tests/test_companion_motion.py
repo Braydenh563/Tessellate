@@ -1865,7 +1865,7 @@ def test_atlas_changes_face_on_its_own_and_on_more_events() -> None:
     assert 'event === "done"' in on and 'event === "found" || event === "nothing"' in on
     js = ROOT / "frontend" / "js"
     assert 'atlasOn(hits.length ? "found" : "nothing")' in (js / "search.js").read_text(encoding="utf-8")
-    assert 'atlasOn("done")' in (js / "shell-reminders.js").read_text(encoding="utf-8")
+    assert 'atlasOn("done")' in (js / "reminder-edit.js").read_text(encoding="utf-8")
 
 
 def test_the_companion_steps_off_a_dock_more_menu():

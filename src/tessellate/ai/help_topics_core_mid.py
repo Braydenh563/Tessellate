@@ -394,7 +394,7 @@ MID_TOPICS: list[dict] = [
             "organise",
         ),
         "body": (
-            "Atlas files each note into a category and suggests tags. Type #word in a note to tag it yourself.\n"
+            "Atlas files each note into a category and suggests tags; type #word in a note to tag it yourself.\n"
             "## Tag a note\n- #word works anywhere in the note. The tags field completes from your tags (arrows, then Enter or Tab).\n"
             "- Change tags from the note's own row (press Add tags), or press the category there.\n"
             "- Press a tag chip to show the notes with that tag. Right-click it (or the menu key) to rename or remove it.\n"

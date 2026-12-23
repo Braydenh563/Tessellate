@@ -12,6 +12,7 @@ import pytest
 
 from tessellate.core import deps, reminder_notifier as rn, ring_times
 from tests._app_js import frontend_text
+from tests._clock import SUITE_NOW, pin_clock
 from tests.test_clock_panel_1551 import NODE, needs_node
 
 NIGHT = "22:00-07:00"
@@ -71,7 +72,8 @@ def test_the_settings_are_kept_and_a_bad_one_is_refused(client):
     got = client.put("/preferences", json={"reminder_time": "08:30", "snooze_minutes": 20, "quiet_hours": NIGHT}).json()
     assert (got["reminder_time"], got["snooze_minutes"], got["quiet_hours"]) == ("08:30", 20, NIGHT)
     for bad in ({"reminder_time": "25:00"}, {"snooze_minutes": 7}, {"quiet_hours": "22:00"}):
-        assert client.put("/preferences", json=bad).status_code == 422, bad
+        refused = client.put("/preferences", json=bad)
+        assert refused.status_code == 422, bad
 
 
 def test_every_reader_of_a_day_with_no_time_uses_the_one_setting(client):
@@ -90,20 +92,23 @@ def test_every_reader_of_a_day_with_no_time_uses_the_one_setting(client):
     assert next(f for f in week["form"]["fields"] if f["type"] == "time")["default"] == "08:30"
 
 
-def test_snooze_on_a_notification_is_the_length_chosen(client):
+def test_snooze_on_a_notification_is_the_length_chosen(client, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     client.put("/preferences", json={"snooze_minutes": 30})
     assert ("snooze", "Snooze 30 minutes") in rn.actions()
     from tessellate.core.database import utcnow
 
     made = client.post("/reminders", json={"text": "Dentist", "due_at": (utcnow() + timedelta(hours=1)).isoformat()}).json()
     token = client.post(f"/reminders/{made['id']}/notification-token").json()["token"]
-    assert client.post(f"/reminders/{made['id']}/notification-act", json={"token": token, "action": "snooze"}).json()["ok"]
+    acted = client.post(f"/reminders/{made['id']}/notification-act", json={"token": token, "action": "snooze"}).json()
+    assert acted["ok"]
     due = next(r for r in client.get("/reminders").json() if r["id"] == made["id"])["due_at"]
     left = datetime.fromisoformat(due.replace("Z", "+00:00")).replace(tzinfo=None) - utcnow().replace(tzinfo=None)
     assert timedelta(minutes=29) < left <= timedelta(minutes=30)
 
 
-def test_an_alarm_is_kept_as_one(client):
+def test_an_alarm_is_kept_as_one(client, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     from tessellate.core.database import utcnow
 
     body = {"text": "Up", "due_at": (utcnow() + timedelta(hours=1)).isoformat(), "kind": "alarm"}

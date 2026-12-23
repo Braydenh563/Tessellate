@@ -120,7 +120,7 @@ def test_who_is_mentioned_most_counts_every_name(client):
         _note(client, text)
     _person(client, "Genevieve", "Gen")
     said = _ask(client, "who do I mention most?")
-    assert "Genevieve comes up most, in four notes" in said and "Gen," not in said
+    assert "Genevieve is in the most notes: 4," in said and "Gen," not in said
 
 
 def test_a_model_is_told_the_names_are_one_person(client, session):

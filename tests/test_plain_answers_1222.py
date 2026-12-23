@@ -15,7 +15,8 @@ def _ask(client, question):
 
 
 def _note(client, content):
-    assert client.post("/entries", json={"content": content}).status_code in (200, 201)
+    kept = client.post("/entries", json={"content": content})
+    assert kept.status_code in (200, 201)
 
 
 @pytest.mark.parametrize(("raw", "said"), [
@@ -79,3 +80,12 @@ def test_an_amount_two_notes_give_is_told_for_each(client):
 ])
 def test_the_amounts_a_note_lists(line, found):
     assert composer_measures.amounts(line) == found
+
+
+def test_a_lift_is_not_an_ingredient(client):
+    """"how much can I squat" names no thing on a list: the reader of the person's own figures answers it."""
+    from tessellate.ai import composer_measures
+
+    assert composer_measures._ASKED.match("how much can I squat") is None  # noqa: SLF001
+    assert composer_measures._ASKED.match("how much did I deadlift") is None  # noqa: SLF001
+    assert composer_measures._ASKED.match("how much flour do I need")["thing"] == "flour"  # noqa: SLF001
