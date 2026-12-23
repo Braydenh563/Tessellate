@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Keep the AI on this machine: a cloud model copied under a plain name is refused when Ollama answers at an OpenAI-style address on any port, not only 11434.
 - Chat: "make your answers shorter" is taken as asking for a style, not searched for, and the ask that makes short answers the default no longer also asks "just this chat, or always?".
 - Clear glass is clear: no blur and 5% opacity over the background at full strength (it was 4px, 10% and 85%), the floating panels let twice as much through, and quiet words darken so they read better than before (light aurora: the faintest went from 3.7 to 4.3:1). Pressing a glass kind no longer redraws the dashboard's picture (about 230 ms to 30 ms at a quarter of the speed).
 - A notice sits beside an open floating panel instead of being ghosted over it.

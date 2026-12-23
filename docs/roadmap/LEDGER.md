@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 113 | 1 | 5 | 17 | 114 |
-| all | 0 | 283 | 5 | 8 | 66 | 288 |
+| general | 0 | 112 | 1 | 5 | 17 | 113 |
+| all | 0 | 282 | 5 | 8 | 66 | 287 |
 
 ## Dispatch
 
@@ -160,7 +160,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3736** `general` open, S: Eleven dialogs still end their own way, and two of them do not give the focus back. From w-codehealth-1222. Evidence: `ENDS_ITS_OWN_WAY` in tests/test_dialog_life.py; lightbox-actions.js:109 and whiteboard-map-stamps.js:306 remove the overlay and leave the focus on the page
 - [ ] **L-general-3737** `general` open, M: 258 page requests drop their failure with an empty catch, most rightly, not all checked. From w-codehealth-1222. Evidence: two that claimed success were fixed (tests/test_settings_say_failure.py); read the rest that write (POST, PUT, PATCH, DELETE) first
 - [ ] **L-general-3738** `general` open, S: About 45 Python names are read only by their own tests. From w-codehealth-1222. Evidence: tests/test_dead_names.py counts a test as a reader; either the app should call them or both go
-- [ ] **L-general-3840** `general` open, S: A cloud model copied under a plain name is not recognised when Ollama is reached through its /v1 address on another port. From audit w-security-1222. Evidence: ai/cloud_models.py: over the OpenAI dialect remote_host is asked for on port 11434 only; read in code, not driven
 - [ ] **L-general-3720** `general` open, M: A private file's words are kept unsealed once a page of it is read in the OCR workspace: its page readings, captions and binned readings are plain columns, where ocr_text is sealed; seal them with their file, with the rows already there. From Pictures worker w-pictures-1222, 2026-12-22. Evidence: src/tessellate/core/database_models_more.py PageRead.text, caption, regions and BinnedReading.text are Text, not SealedText; read raw in search/index.py:562 and core/readings.py:88
 
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows

@@ -12,12 +12,18 @@ import re
 from collections.abc import Callable
 from urllib.parse import urlsplit
 
+import requests
+
 from tessellate.ai.provider import ProviderError
 from tessellate.core import deps
 
-#: Ollama's own port. Its `/v1` address takes the same models as its `/api` one, and any other server
-#: speaking that dialect has none of them.
+#: Ollama's own port: a server there is one without asking. On any other port a `/v1` address may be Ollama too
+#: (`OLLAMA_HOST`, a tunnel, a container), and its models are the same as at its `/api` one.
 _OLLAMA_PORT = 11434
+#: root address -> whether it is an Ollama, once it has answered (L-general-3840).
+_ollama: dict[str, bool] = {}
+#: Connect, then read: it is on this machine or this network, and a chat waits on it.
+_ASK_SECONDS = (2, 3)
 _NAMED = re.compile(r"[-:]cloud$", re.IGNORECASE)
 #: (server, model) seen with a `remote_host`: known when `/api/show` later does not answer.
 _seen: set[tuple[str, str]] = set()
@@ -62,7 +68,25 @@ def warning(base_url: str, model: str, local_only: bool) -> tuple[str, bool] | N
 
 def forget() -> None:
     _seen.clear()
+    _ollama.clear()
     _clients.clear()
+
+
+def _is_ollama(root: str) -> bool:
+    """Whether the server at `root` is an Ollama, asked once: only Ollama's `/api/version` holds a version, and other
+    servers of the `/v1` dialect answer 404 or an error body there. No answer at all is not remembered."""
+    if urlsplit(root).port == _OLLAMA_PORT:
+        return True
+    if root not in _ollama:
+        try:
+            said = requests.get(f"{root}/api/version", timeout=_ASK_SECONDS, allow_redirects=False)
+            body = said.json() if said.ok else {}
+        except requests.JSONDecodeError:
+            body = {}
+        except requests.RequestException:
+            return False
+        _ollama[root] = isinstance(body, dict) and bool(body.get("version"))
+    return _ollama[root]
 
 
 def runs_elsewhere(base_url: str, model: str, show: Callable[[str], dict] | None = None) -> bool:
@@ -71,9 +95,9 @@ def runs_elsewhere(base_url: str, model: str, show: Callable[[str], dict] | None
     if _NAMED.search(model.strip()):
         return True
     if show is None:
-        if urlsplit(base_url).port != _OLLAMA_PORT or make_client is None:
+        root = base_url.rstrip("/").removesuffix("/v1")
+        if make_client is None or not _is_ollama(root):
             return False
-        root = base_url.removesuffix("/v1")
         show = _clients.setdefault(root, make_client(root)).show
     known = (_server(base_url), _bare(model))
     if known not in _seen and show(model).get("remote_host"):
