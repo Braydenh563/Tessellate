@@ -6878,7 +6878,7 @@ select {
   inset: calc((100% - 1.25rem) / 2);
   box-sizing: border-box;
   border: 1px solid var(--muted);
-  border-radius: calc(var(--radius) * 0.4);
+  border-radius: var(--radius-sm);
   background: var(--modal-bg-opaque);
 }
 .dash-list li > .dash-check:is(:hover, :focus-visible)::before {

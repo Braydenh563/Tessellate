@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 46 | 0 | 0 | 10 | 46 |
+| ui-modernisation | 0 | 45 | 0 | 0 | 10 | 45 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 120 | 1 | 5 | 17 | 121 |
-| all | 0 | 280 | 7 | 8 | 66 | 287 |
+| all | 0 | 279 | 7 | 8 | 66 | 286 |
 
 ## Dispatch
 
@@ -95,7 +95,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
 - [ ] **L-ui-modernisation-3061** `ui-modernisation` open, M: Shorten the :where(:not()) chains in the Library's sheet until each rule is plain. From design system pass 2026-12-22. Evidence: frontend/css/library-lazy.css, 360 lines with :where(:not(; 124 names that could never apply went in the same pass
-- [ ] **L-ui-modernisation-3063** `ui-modernisation` open, S: Bring the last odd radii, gaps and heights onto the scale, page by page. From design system pass 2026-12-22. Evidence: computed on seven tabs at 1440 light: 12 radii (five in use on more than 20 elements), 20 gaps, 12 control heights (52.9, 61.3 and 70.9 px are card rows)
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-3100** `ui-modernisation` open, M: Large text on a phone: cap the touch floor in px so heads and tool strips fit at 200%. From spacing pass 2026-12-22. Evidence: gaps.js W=390 TEXT=200: 47 places (34 cut rings, 11 at an edge, 2 touching), the Settings head, agent monitor, dock labels, map and board strips, document status bar; the touch floor is in rem, so a 44px target is 88px there
 - [ ] **L-ui-modernisation-3101** `ui-modernisation` open, S: An open document at 200% text leaves its page 65px: the dock and heads give way first. From spacing pass 2026-12-22. Evidence: TEXT=200 on a 900px tall window: #doc-panes is 65px tall under the dock and the side panel's head

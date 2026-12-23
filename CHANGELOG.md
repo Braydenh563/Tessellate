@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tick boxes and the top tab bar use the app's own radius and spacing steps
 - Mind map: a topic's icon is darker (lighter in dark theme), so it reads at 3:1
 - Charts: a category pie's legend shows each category's icon
 - Phones: VoiceOver reads a page's top bar in the order it is drawn
