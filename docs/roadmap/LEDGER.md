@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
-| chat | 0 | 37 | 5 | 1 | 15 | 42 |
+| chat | 0 | 36 | 5 | 1 | 15 | 41 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 19 | 0 | 0 | 2 | 19 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 181 | 1 | 5 | 17 | 182 |
-| all | 0 | 358 | 7 | 8 | 66 | 365 |
+| all | 0 | 357 | 7 | 8 | 66 | 364 |
 
 ## Dispatch
 
@@ -69,7 +69,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3246** `chat` open, S: "who is Priya?" is led by a project note's line, not by the note titled with their name. From hub 13, 2026-12-22 (follow-up tests). Evidence: ask_sentence._who; tests/_seed_follow_1222.py: 'who is Priya?' says 'Priya is the PM' from Harbor project
 - [ ] **L-chat-3249** `chat` open, S: "How much is left in the Harbor budget" adds the wrong lines and answers a large negative figure. From hub 13, 2026-12-22, follow-up tests.
 - [ ] **L-chat-3250** `chat` open, S: "Who is on it?" after a project answers that the project comes up once, not who is on it. From hub 13, 2026-12-22, follow-up tests.
-- [ ] **L-chat-3400** `chat` open, M: The mistyped lines still answered differently from the clean one: 34 of 180. From w-typos-1222. Evidence: python -m tests._typo_lines -v: held-out acts 4 of 9, calculations 5 of 9, summaries 5 of 9. Open half still misses "whe id I plant the tomatoes", "whatt dis I write last week", two slips in "covert 5 milesto km"
 - [ ] **L-chat-3403** `chat` open, S: Proofread writes "I had went" for "i has went": a wrong verb after has or had (went, saw, did, came, took) is not put right, so the suggestion is still wrong English. From hub13.
 
 ## whiteboard

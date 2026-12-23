@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- More mistyped questions are read as meant ("whe id I", "did I male", "mind nap"), and the words of a dictated note are kept as you typed them.
 - On a phone, the chat's "no model" banner folds to its button once an answer is on screen.
 - First names typed without a capital (greyson, maeve, jace and eleven more) are no longer read as other words.
 - A follow-on "how much does it cost" finds a price the note writes without a currency sign.

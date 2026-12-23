@@ -5,7 +5,10 @@ The last pass of `question_noise.repair`; what the notebook and the sentence say
 
 from __future__ import annotations
 
+import re
+
 from tessellate.ai import typo_context
+from tessellate.core.lazyre import lazy_compile
 
 #: Real-word slips (Brief 104): a word that is a word, read as another only
 #: where its neighbour says so. After an intensifier comes an adjective
@@ -43,6 +46,41 @@ def _context_slip(out: list[str], i: int, fixed: list | None, report: list | Non
             fixed.append((word, chosen))
 
 
+#: Frames where the word typed is another word and only one reading fits (L-chat-3400): (the line, what it is).
+_FRAMES: tuple[tuple[re.Pattern, str], ...] = tuple((lazy_compile(a, re.I), b) for a, b in (
+    (r"\b(what|when|notes|boards) (?:dis|this|id) I\b", r"\1 did I"),
+    (r"^then (is|does|do) (?=my\b|the\b|[\w]+'s\b)", r"when \1 "),
+    (r"\bdid I male\b", "did I make"),
+    (r"^male (an? )", r"make \1"),
+    (r"\b(should|do) I brig\b", r"\1 I bring"),
+    (r"\bwhat (?:at|aout)\b(?= \w)", "what about"),
+    (r"\bhow many reminds\b", "how many reminders"),
+    (r"^wh is (it|that)\b", r"who is \1"),
+    (r"^(what (?:does|dose) [\w']+) lik(?=[?.!]*$)", r"\1 like"),
+    (r"(\d% )(?:to|ti|tio|ip)(?= on \d)", r"\1tip"),
+    (r"(\d) divide by(?= \d)", r"\1 divided by"),
+    (r"\bmind nap\b", "mind map"),
+    (r"\b(call|ring|text) um\b", r"\1 mum"),
+    (r"\battach a fill\b", "attach a file"),
+    (r"\bto a nore\b", "to a note"),
+    (r"^((?:delete|open|rename) the [\w ]+?) (?:nite|nore)(?=[?.!]*$)", r"\1 note"),
+    (r"^(what(?:'s| is)) dye\b", r"\1 due"),
+    (r"\bnotes aay about\b", "notes say about"),
+    (r"^summaries (?=my |the )", "summarise "),
+))
+
+
+def _framed(out: list[str], fixed: list | None) -> list[str]:
+    line = made = " ".join(w for w in out if w)
+    for frame, stands in _FRAMES:
+        made = frame.sub(stands, made)
+    if made == line:
+        return out
+    if fixed is not None:
+        fixed.extend((a, b) for a, b in zip(line.split(), made.split(), strict=False) if a != b)
+    return made.split(" ")
+
+
 def read(tokens: list[str], fixed: list | None, report: list | None = None) -> list[str]:
     out = list(tokens)
     #: Counted once and kept up to date, so a long question is read in one pass.
@@ -52,7 +90,7 @@ def read(tokens: list[str], fixed: list | None, report: list | None = None) -> l
     for i in range(1, len(out)):
         if _pair_slip(out, i) and fixed is not None:
             fixed.append((f"{tokens[i - 1]} {tokens[i]}", f"{out[i - 1]} {out[i]}"))
-    return out
+    return _framed(out, fixed)
 
 
 def _pair_slip(out: list[str], i: int) -> bool:
