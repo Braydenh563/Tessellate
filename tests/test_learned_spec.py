@@ -220,10 +220,13 @@ def test_each_switch_off_yields_no_rows_and_a_paused_reply(ai_client, fake_ollam
 
 
 def test_the_master_switch_pauses_every_runner(ai_client, fake_ollama):
+    from tessellate.ai import facts
+
     ai_client.put("/learned/switches", json={"paused": True})
     switches = ai_client.get("/learned/switches").json()
     assert switches["paused"] is True
-    assert all(v is False for k, v in switches.items() if k != "paused")
+    #: The model test's switch is not learning: the master does not hold it (facts.NOT_LEARNING).
+    assert all(v is False for k, v in switches.items() if k not in {"paused", *facts.NOT_LEARNING})
 
 
 def test_forget_everything_leaves_notes_and_revisions_byte_identical(ai_client, fake_ollama, session):
