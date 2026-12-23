@@ -128,3 +128,10 @@ def test_research_caps_are_three_searches_and_five_pages():
     assert spend.refusal("count_notes") == ""
     shipped = next(s for s in skills.builtins() if s["name"] == "Research a question")
     assert shipped["budget"] == {"searches": 3, "pages": 5}
+
+
+def test_pointing_at_a_skill_says_what_it_does_and_not_its_whole_prompt():
+    """The tooltip was the skill's steps and tool names, a dozen lines (the owner: tooltips are walls of text)."""
+    skill = {"name": "Archive", "description": "Lists old notes.", "changes": True, "steps": ["Call find_stale_notes"], "tools": ["archive_note"], "inputs": [{"name": "span"}]}
+    out = subprocess.run([shutil.which("node") or "node", "-e", f"{_fn('skillSummary')}; console.log(skillSummary({json.dumps(skill)}))"], capture_output=True, text=True, check=True)
+    assert out.stdout.strip().split("\n") == ["Lists old notes.", "Changes your notes; a delete still asks first.", "Asks you for: span."]

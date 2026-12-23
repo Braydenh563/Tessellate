@@ -70,7 +70,8 @@
   /* `.notice` too: without it the rule above won and the button sat centred
      under words that start at the left. */
   .ai-offline-note.notice > .ai-offline-split {
-    grid-area: 2 / 2 / 3 / 3;
+    /* To the end of the notice, under the close: at 200% text the label was a word a line. */
+    grid-area: 2 / 2 / 3 / 4;
     justify-self: start;
     margin-inline-start: 0;
   }

@@ -374,15 +374,10 @@ function resetChatNudge() {
 }
 
 function skillSummary(skill) {
-  const lines = [skill.description || skill.prompt];
-  if (skill.changes) lines.push("(This one changes your notes, deletes still ask first.)");
-  if ((skill.steps || []).length) {
-    lines.push("", ...skill.steps.map((step, i) => `${i + 1}. ${step}`));
-  }
-  if ((skill.tools || []).length) lines.push("", `Tools: ${skill.tools.join(", ")}`);
-  if ((skill.inputs || []).length) {
-    lines.push("", `Asks you for: ${skill.inputs.map((i) => i.name).join(", ")}`);
-  }
+  //: What a press does, not how: the steps and tools (a dozen lines) are in Settings, Skills, where they are edited.
+  const lines = [skill.description || skill.name];
+  if (skill.changes) lines.push("Changes your notes; a delete still asks first.");
+  if ((skill.inputs || []).length) lines.push(`Asks you for: ${skill.inputs.map((i) => i.name).join(", ")}.`);
   return lines.join("\n");
 }
 

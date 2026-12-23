@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Pointing at a skill in Chat says what it does in a line or two, not its whole list of steps and tools.
+- An arrow at the end of a row of tabs no longer sits on top of a tab's name.
+- With large text on a phone, Connect a model in Settings has the notice's full width instead of a word a line.
 - A note that says you rang, told or asked May (or April, or June) links to that person again.
 - The web panel's resize handle tells a screen reader how wide the panel can really go beside the chat.
 - The firefly meadow and the lake no longer hold the page while they are drawn as a background: a wood's trees are painted
