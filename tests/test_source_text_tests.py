@@ -42,3 +42,14 @@ def test_the_gate_prints_the_counts_and_refuses_new_bare_ones():
     gate = (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
     assert '"$PY" scripts/source_text_tests.py\n' in gate
     assert 'step source-text "$PY" scripts/source_text_tests.py --new' in gate
+
+
+def test_a_reworded_source_text_test_is_refused_until_it_says_why():
+    """Runs the comparison on samples (L-general-3702)."""
+    reworded = source_text_tests.reworded_in
+    edited = SAMPLE.replace('"a" in CSS', '"b" in CSS')
+    assert reworded("test_x.py", SAMPLE, edited) == ["test_x.py::test_reads_through_a_constant"]
+    said = edited.replace('through_a_constant():\n', 'through_a_constant():\n    """Source text: a print rule."""\n')
+    assert reworded("test_x.py", SAMPLE, said) == []
+    assert reworded("test_x.py", SAMPLE, SAMPLE.replace("1 + 1 == 2", "2 + 2 == 4")) == [], "a behaviour test is edited freely"
+    assert reworded("test_x.py", "", SAMPLE) == [], "a new test is the other check's"

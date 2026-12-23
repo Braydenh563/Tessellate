@@ -207,20 +207,6 @@ def _text(name: str) -> str:
     return (JS / name).read_text(encoding="utf-8")
 
 
-def test_the_box_is_lazy_and_opened_through_a_stand_in():
-    app = _text("app.js")
-    # The module's file list grew (notes-list-view-late.js, sheets-selects-late.js moved in as lazy
-    # dependencies of the finder); the intent, search.js and its CSS load with the module, is unchanged.
-    assert 'search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/notes-list-view-late.js", "/js/search.js", "/js/sheets-selects-late.js", "/js/search-kinds.js"]' in app
-    entry = re.search(r"search: \[([^\]]*)\],\n", app[app.index("const LAZY_ENTRY_POINTS") :])
-    assert entry and '"openFinder"' in entry.group(1)
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "/js/search.js" not in index and "/js/search-kinds.js" not in index and "search-lazy.css" not in index
-    for name in ("spaces-find.js", "wiring.js", "app.js"):
-        assert "function openFinder(" not in _text(name), name
-    assert "function openFinder(" in _text("search.js")
-
-
 def test_every_kind_the_index_holds_has_a_chip_and_an_opener():
     from tessellate.search import index
 

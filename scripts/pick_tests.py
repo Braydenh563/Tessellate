@@ -12,18 +12,23 @@ of time before it reached the ones that mattered. What says a test can break her
 - it names a function, id, class or file the change touches.
 
 Each counts for more the fewer tests share it, so a helper every test runs says little and a name two tests know says
-a lot. The best are taken until their recorded seconds fill the limit on this machine's cores.
+a lot. They are taken by score for each second they cost until the limit is full on this machine's cores: two thirds of
+the suite's files take under a second, and one slow browser test costs as much as a thousand of them. On the twenty
+newest red CI runs of 2026-12-22 (whole pushes, up to 480 files changed) this finds what HISTORY.md says under L-general-3701.
+A changed test, and one that names a changed function or file, is never dropped for a low score, only for time.
 """
 
 from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import gzip
 import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -42,6 +47,12 @@ QUOTED = re.compile(r"\"((?:[^\"\\\n]|\\.){6,})\"|'((?:[^'\\\n]|\\.){6,})'")
 FUNCTION_LINE = re.compile(r"(?:function\s*\*?\s+|^\s*(?:async\s+)?def\s+|(?:const|let|var)\s+)([\w$]{4,})")
 #: Seconds of a file no run has timed yet.
 UNTIMED = 3.0
+#: A test that shares less than this with the change is left to CI.
+FLOOR = 0.1
+#: What starting any file costs, so a test of no seconds does not beat every other.
+START = 0.3
+#: A name more test files than this hold is a word, not a name.
+A_NAME = 60
 
 
 def _git(*args: str) -> str:
@@ -134,6 +145,12 @@ def scores(change: Change, tests: dict[str, str], ran: dict[str, list[str]], rea
     stems = {Path(f).stem for f in change.files if not f.startswith("tests/")} | {Path(f).name for f in change.files}
     interesting = change.words_old | change.words_new | change.around | stems
     holds: dict[str, list[str]] = defaultdict(list)
+
+    @functools.lru_cache(maxsize=None)
+    def taken_out(said: str) -> bool:
+        whole = WORD.findall(said)
+        # The words between its first and last are whole ones, looked up in a set: a push of 60,000 lines is slow to search.
+        return change.words_old.issuperset(whole[1:-1]) and said in change.old and said not in change.new
     for t, text in tests.items():
         words = set(WORD.findall(text))
         for w in words & interesting:
@@ -142,26 +159,31 @@ def scores(change: Change, tests: dict[str, str], ran: dict[str, list[str]], rea
         if words & change.words_old:
             for m in QUOTED.finditer(text):
                 said = (m.group(1) or m.group(2)).replace('\\"', '"').replace("\\'", "'").split("\\n")[0]
-                if len(said) >= 6 and said in change.old and said not in change.new:
+                if len(said) >= 6 and taken_out(said):
                     score[t] += 1.0
                     break
+    named = stems | change.around | set(FUNCTION_LINE.findall(change.old + "\n" + change.new))
     for w, who in holds.items():
-        weight = 2.0 if w in gone or w in stems else 1.0
+        weight = (2.0 if w in gone or w in stems else 1.0) / len(who)
+        if w in named and len(who) <= A_NAME:
+            weight = max(weight, FLOOR)
         for t in who:
-            score[t] += weight / len(who)
+            score[t] += weight
     for t in change.files & set(tests):
         score[t] += 1000.0
     return score
 
 
 def pick(score: dict[str, float], secs: dict[str, float], limit: float) -> tuple[list[str], list[str]]:
-    """The best files whose seconds fit in `limit`, and those left out. A changed test file is always in."""
+    """The files worth most for their seconds that fit in `limit`, and those left out. A changed test file is always in."""
+    def cost(t: str) -> float:
+        return secs.get(t, UNTIMED)
+
     taken, left, used = [], [], 0.0
-    for t in sorted(score, key=lambda t: (-score[t], t)):
-        cost = secs.get(t, UNTIMED)
-        if score[t] >= 1000 or used + cost <= limit:
+    for t in sorted(score, key=lambda t: (score[t] < 1000, -score[t] / (cost(t) + START), t)):
+        if score[t] >= 1000 or (score[t] >= FLOOR and used + cost(t) <= limit):
             taken.append(t)
-            used += cost
+            used += cost(t)
         else:
             left.append(t)
     return taken, left
@@ -197,11 +219,14 @@ def fetch() -> bool:
     try:
         parts = json.loads(api("artifacts?per_page=100"))["artifacts"]
         parts = [a for a in parts if a["name"].startswith("test-map-") and not a["expired"]]
-        newest = parts[0]["workflow_run"]["id"]
-        folder = MAP.parent / "test-map"
+        runs: dict[int, list[dict]] = defaultdict(list)
         for a in parts:
-            if a["workflow_run"]["id"] == newest:
-                zipfile.ZipFile(io.BytesIO(api(f"artifacts/{a['id']}/zip"))).extractall(folder / a["name"])
+            runs[a["workflow_run"]["id"]].append(a)
+        whole = max(len(r) for r in runs.values())  # a run still going has sent some of its parts
+        folder = MAP.parent / "test-map"
+        shutil.rmtree(folder, ignore_errors=True)
+        for a in next(r for r in runs.values() if len(r) == whole):
+            zipfile.ZipFile(io.BytesIO(api(f"artifacts/{a['id']}/zip"))).extractall(folder / a["name"])
         save(build(folder))
     except (OSError, ValueError, KeyError, IndexError, subprocess.TimeoutExpired, zipfile.BadZipFile) as why:
         print(f"pick_tests: no map from CI ({type(why).__name__}); picking by words alone", file=sys.stderr)
@@ -242,8 +267,10 @@ def main() -> int:
     score = scores(change, tests, known["ran"], read)
     taken, left = pick(score, known["secs"], a.minutes * 60 * (os.cpu_count() or 1))
     print("\n".join(sorted(taken)))
+    MAP.parent.mkdir(exist_ok=True)
+    (MAP.parent / "left_to_ci.txt").write_text("\n".join(left) + "\n", encoding="utf-8")
     print(f"pick_tests: {len(taken)} files, about {sum(known['secs'].get(t, UNTIMED) for t in taken) / 60 / (os.cpu_count() or 1):.1f} min;"
-          f" {len(left)} less likely left to CI", file=sys.stderr)
+          f" {len(left)} less likely left to CI (.gate/left_to_ci.txt)", file=sys.stderr)
     return 0
 
 

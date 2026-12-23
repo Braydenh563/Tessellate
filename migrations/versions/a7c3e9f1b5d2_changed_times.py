@@ -42,6 +42,8 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
+    # The app's `readings` view (core/readings.py, remade on every start) reads media_uploads, which the rebuild renames.
+    op.execute("DROP VIEW IF EXISTS readings")
     for table in _TABLES:
         if "updated_at" in _existing_columns(table):
             # The rebuild copies the table alone: a table it points at may not be here yet (the app makes those itself).

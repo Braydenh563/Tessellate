@@ -15,6 +15,7 @@ from pathlib import Path
 
 from tests import _js_scope
 from tests._app_js import with_pieces
+from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -25,14 +26,13 @@ def _function(source: str, head: str) -> str:
 
 
 def test_dictation_without_the_add_on_says_where_to_get_it_not_report_this():
-    # The hint is the server's (ai/voice.py): it names Settings, Packages.
-    #: gesture-kit.js wraps its functions in one closure now, so the function ends at an indented brace.
-    source = (JS / "gesture-kit.js").read_text(encoding="utf-8")
-    start = source.index("async function toggleDictation(")
-    body = source[start : source.index("\n  }\n", start)]
-    branch = body[body.index("if (!voiceStatus.available) {") :]
-    branch = branch[: branch.index("return;")]
-    assert "toast(voiceStatus.hint || \"Voice capture isn't available.\");" in branch
+    """The hint is the server's (ai/voice.py): it names Settings, Packages. A toast with no error flag offers no report."""
+    stands = """let recorder = null, voiceStatus = null; const said = []; const $ = () => null, toast = (...given) => said.push(given);
+      let hint = "Get it in Settings, Packages."; const apiJson = async () => ({ available: false, hint });"""
+    said = run(function("gesture-kit.js", "toggleDictation"), stands, """await toggleDictation({ id: "mic" }, {}); hint = "";
+      await toggleDictation({ id: "mic" }, {}); return said;""")
+    assert said[0] == ["Get it in Settings, Packages."], "asked again at the next press, as the package may be there by then"
+    assert len(said) == 2 and len(said[1]) == 1 and said[1][0]
 
 
 def test_nothing_to_compress_is_not_an_error():

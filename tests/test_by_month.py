@@ -50,6 +50,7 @@ def _kind(tmp_path, text):
 
 
 def test_each_older_release_goes_to_its_month_and_the_whole_reads_the_same(tmp_path):
+    """Runs the split on a sample; the files read are the ones it wrote."""
     kind = _kind(tmp_path, LOG)
     assert [f.name for f in by_month.cut(kind)] == ["2026-11.md"]
     assert "0.8.0" in kind[0].read_text(encoding="utf-8") and "0.7.0" not in kind[0].read_text(encoding="utf-8")
@@ -58,6 +59,7 @@ def test_each_older_release_goes_to_its_month_and_the_whole_reads_the_same(tmp_p
 
 
 def test_closed_rows_go_one_by_one_and_a_row_with_no_date_follows_the_one_before(tmp_path):
+    """Runs the split on a sample; the files read are the ones it wrote."""
     kind = _kind(tmp_path, BUILT)
     by_month.cut(kind)
     kept = kind[0].read_text(encoding="utf-8")

@@ -9,6 +9,7 @@ a repeat at best and untrue at worst."""
 
 import re
 from pathlib import Path
+from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -24,11 +25,14 @@ def test_no_caller_repeats_the_save_with_an_exported_toast():
 
 
 def test_save_file_itself_confirms_on_both_paths():
-    body = (JS / "skills.js").read_text(encoding="utf-8")
-    start = body.index("async function saveFile(")
-    body = body[start : body.index("\n}\n", start)]
-    #: The desktop's toast is `saveFile.tell`, shared with the print dialog, just above.
-    assert "saveFile.tell(saved);" in body
-    tell = (JS / "skills.js").read_text(encoding="utf-8").split("saveFile.tell = (saved) => {", 1)[1].split("\n};", 1)[0]
-    assert "toastAction(`Saved to ${saved.path}`" in tell
-    assert "Downloaded ${filename} to your browser's downloads" in body
+    """One toast and one record each: the folder on the desktop, the browser's downloads elsewhere, the reason on a failure."""
+    stands = """let desktop = true, fails = false; const toasts = [], records = [], fetched = [];
+      const desktopShell = async () => desktop, blobToBase64 = async () => "", downloadBlob = (b, name) => fetched.push(name);
+      const apiJson = async () => { if (fails) throw new Error("disk full"); return { path: "/out/a.png", filename: "a.png" }; };
+      const toast = (words) => toasts.push(words), toastAction = (words) => toasts.push(words), voiceLine = (kind, words, why) => [kind, words, why].filter(Boolean).join(": ");
+      const recordNotification = (n) => records.push(n.title), renderExportsList = () => {};"""
+    source = function("skills.js", "saveFile") + "\n" + function("skills.js", "saveFile.tell")
+    toasts, records, fetched, failed = run(source, stands, """await saveFile("a.png", 1); desktop = false; await saveFile("b.png", 1);
+      desktop = fails = true; const failed = await saveFile("c.png", 1); return [toasts, records, fetched, failed];""")
+    assert len(toasts) == 3 and "/out/a.png" in toasts[0] and "b.png" in toasts[1] and toasts[2].startswith("failed") and "disk full" in toasts[2]
+    assert len(records) == 2 and fetched == ["b.png"] and failed is None

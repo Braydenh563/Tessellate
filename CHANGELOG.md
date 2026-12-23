@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Dictate outside Capture says where to get the voice package when it is missing; the press did nothing.
+- What's new: older versions load from their month as you go on.
 - Sync between computers brings the pictures too: a note no longer arrives with an empty frame, and the Library's own files come with their tags, dates and stars. Words come first, files after them in pieces, and one cut off carries on with the next sync. (L-general-4797)
 - Sync brings recordings with their transcripts and marks, contacts with their log and other names, goals and lists with their steps, and saved chats. Changed on both computers, the later stands and what only the other said is kept beside it. Private ones stay home. (L-general-3191)
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.

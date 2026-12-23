@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,12 +66,14 @@ def test_the_phone_lane_is_reserved_from_the_first_paint_286():
 
 
 def test_a_clean_document_reloads_when_another_window_saved_164():
-    """A clean document reloads when another window saved 164: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
-    js = (ROOT / "frontend" / "js" / "documents-save.js").read_text(encoding="utf-8")
-    body = js.split("async function docRefreshIfMoved(", 1)[1].split("\n  }\n", 1)[0]
-    assert "docDirty" in body and "fresh.content_hash === currentDoc.content_hash" in body
-    assert 'document.addEventListener("visibilitychange", docRefreshIfMoved)' in js
-    assert "docTakeTheirs(fresh)" in body
+    """Coming back to the window: a moved copy is taken and said once; an unsaved edit, or an unmoved copy, is left."""
+    stands = """const document = { hidden: false }, docSaveQueue = {}; let currentDoc = { id: 1, content_hash: "a" }, docDirty = false, docConflictOpen = false, docConflictPending = false;
+      let now = { content_hash: "a" }; const took = [], said = [], apiJson = async () => now, docTakeTheirs = (d) => took.push(d.content_hash), toast = (w) => said.push(w), voiceLine = (k, w) => w;"""
+    took, said = run(function("documents-save.js", "docRefreshIfMoved"), stands, """await docRefreshIfMoved(); now = { content_hash: "b" };
+      docDirty = true; await docRefreshIfMoved(); docDirty = false; await docRefreshIfMoved(); await docRefreshIfMoved(true); return [took, said];""")
+    assert took == ["b", "b"] and len(said) == 1, "a rename's own reload says nothing"
+    source = (ROOT / "frontend" / "js" / "documents-save.js").read_text(encoding="utf-8")
+    assert 'document.addEventListener("visibilitychange", docRefreshIfMoved)' in source
 
 
 def test_a_big_file_waits_longer_for_its_facts_173():

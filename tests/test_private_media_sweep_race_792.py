@@ -29,6 +29,10 @@ def test_a_seal_landing_between_the_sweeps_read_and_write_is_not_undone(signed_i
     upload_id, name = _upload(client)
     _note(client, name, private=True)
     assert _sealed(name)
+    conn = sqlite3.connect(deps.get_config().db_path)
+    conn.execute("DELETE FROM entries")  # no private note shows it, or the sweep would only put the flag back
+    conn.commit()
+    conn.close()
     _flag(upload_id, 0)  # the crash the sweep repairs: a sealed file under an ordinary row
 
     real_unseal = sealed_files.unseal

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 178 | 1 | 5 | 17 | 179 |
-| all | 0 | 359 | 7 | 8 | 66 | 366 |
+| general | 0 | 176 | 1 | 5 | 17 | 177 |
+| all | 0 | 357 | 7 | 8 | 66 | 364 |
 
 ## Dispatch
 
@@ -219,8 +219,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
 - [ ] **L-general-3392** `general` open, L: Second full set of audits by two models: every control pressed and its result checked, then fixed, repeated until a round finds nothing real. From owner 2026-12-22, brief audit2-full in .claude/briefs-1222.json.
 - [ ] **L-general-3700** `general` open, M: The red tests at the shared base are fixed before any more work is handed out. From w-process-1222, the process review. Evidence: aa33d0ed: 77 red cases in 60 tests (scripts/ci_red.py claude/hub-1219-ledger --list). Of 56 traced, 30 arrived red in one worker's branch, 20 were already on the base, 6 failed only once merged
-- [ ] **L-general-3701** `general` open, M: The gate picks the tests a change can break from recorded coverage, not from file names. From w-process-1222, the process review. Evidence: scripts/gate.sh --changed picks up to 1,827 files and times out; 613 of the 628 tests red in CI on 2026-12-19 to 12-22 are outside the lint set. First step: one CI leg with coverage contexts, saved as a file-to-tests map
-- [ ] **L-general-3702** `general` open, L: Tests that read the source's wording are replaced by tests of behaviour, or deleted, whenever one goes red for a rewording. From w-process-1222, the process review. Evidence: scripts/source_text_tests.py: 7,502 of 34,142; 81 were edited to turn green in three days. First step: those 81
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3000** `general` open, S: A note made private leaves the people and places read from it in entities.name. From private-leak audit 2026-12-22. Evidence: src/tessellate/entry/manager_private.py:500 deletes EntityMention only; the Entity row keeps the name in plain text
