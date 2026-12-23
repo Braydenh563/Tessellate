@@ -171,7 +171,7 @@ rebind({}); out.reset = look();
 
 def test_the_chip_goes_to_its_row_and_a_row_can_lose_its_keys():
     click = WIRING[WIRING.index("//: The chip goes to its own row") :][:500]
-    assert "openShortcutRow(chip.dataset.keys)" in click
+    assert "openShortcutRow(chip.dataset.keys, chip)" in click
     assert '"openShortcutRow"' in (JS / "app.js").read_text(encoding="utf-8"), "the stand-in that loads the sheet"
     assert 'none.textContent = "Remove keys"' in SHEET and 'setShortcutKeys(id, "")' in SHEET
 

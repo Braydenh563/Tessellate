@@ -1,4 +1,6 @@
-"""L-timeline-3165: on a phone a press on a reminder's title did nothing, and a
+"""Source text: a touch tap and hit testing need a real browser, so the wiring and CSS are held.
+
+L-timeline-3165: on a phone a press on a reminder's title did nothing, and a
 fact nothing presses laid its 44px press over the words."""
 
 from __future__ import annotations
