@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text, with_pieces
+from tests._app_js import index_html_text, with_pieces, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -48,7 +48,7 @@ def _run(body: str) -> object:
             body,
         ]
     )
-    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    result = subprocess.run(["node", "-e", shared_js() + script], capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
     return json.loads(result.stdout)
 

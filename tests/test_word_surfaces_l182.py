@@ -23,6 +23,8 @@ import pytest
 from tessellate.ai import filters, meaning
 from tests._clock import SUITE_NOW, pin_clock
 
+from tests._app_js import shared_js
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 NOW = datetime(2026, 8, 1, 12, 0)
 
@@ -86,6 +88,7 @@ const vm = require("vm");
 const table = {json.dumps(meaning.table())};
 const ctx = {{ apiJson: () => Promise.resolve(table), document: {{ dispatchEvent() {{}} }}, Event, console }};
 ctx.window = ctx;
+ctx.escapeForFind = escapeForFind;
 vm.createContext(ctx);
 vm.runInContext(require("fs").readFileSync({json.dumps(str(JS / "meaning.js"))}, "utf8"), ctx);
 (async () => {{
@@ -96,7 +99,7 @@ vm.runInContext(require("fs").readFileSync({json.dumps(str(JS / "meaning.js"))},
   process.stdout.write(JSON.stringify(out));
 }})();
 """
-    done = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60, check=False)
+    done = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
 

@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -140,8 +140,11 @@ def test_a_wheel_up_inside_a_nested_scroller_does_not_release_following():
     itself; only a wheel the pane would scroll lets go."""
     source = with_pieces("chat-agent.js")
     code = _between(source, "const SCROLL_STICK_SLACK", "//: **The \"still writing\" pill")
+    scrolls = _between(frontend_text("menus.js"), "nearestScrollParent.scrolls =", "\n")
     script = (
         code
+        + "const nearestScrollParent = {};\n"
+        + scrolls
         + """
 let chatController = null;
 const markAppScroll = () => {}; // shell-reminders.js owns it
