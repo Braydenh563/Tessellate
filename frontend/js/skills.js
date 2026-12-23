@@ -532,11 +532,13 @@ downloadBlob.notes = async (ids) => {
   const title = notes.length === 1 ? notes[0].title || noteNamePlain(notes[0].content, 80) : nounCount(notes.length, "note");
   return [title, parts.join("\n\n---\n\n")];
 };
-//: **Print or save notes as PDF** (L-general-4601): the document print sheet. Callers `ensureModule("skills")` first.
-downloadBlob.print = async (ids) => {
-  if (!(await ensureModule("library")) || !(await lazyScript("/js/documents-export.js"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => downloadBlob.print(ids)] });
-  return docExportHtmlRun.markdown(...(await downloadBlob.notes(ids)));
+//: **Print or save notes or a chat answer as PDF** (L-general-4601, L-documents-4200): the document print sheet.
+//: Callers `ensureModule("skills")` first.
+downloadBlob.printText = async (title, markdown) => {
+  if (!(await ensureModule("library")) || !(await lazyScript("/js/documents-export.js"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => downloadBlob.printText(title, markdown)] });
+  return docExportHtmlRun.markdown(title, markdown);
 };
+downloadBlob.print = async (ids) => downloadBlob.printText(...(await downloadBlob.notes(ids)));
 
 //: One category, tag or search taken out, as files or on paper (L-general-4635).
 downloadBlob.rows = (how, rows) => {

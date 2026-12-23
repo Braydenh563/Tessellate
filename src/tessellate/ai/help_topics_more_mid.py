@@ -749,6 +749,7 @@ MID_TOPICS.extend(
                 "- Editing your question clears the replies after it.\n"
                 "- In a saved chat, Keep the earlier version as a copy (on by default) saves \"before the edit\".\n"
                 "## Keep or rate\n- In Ask the menu keeps the answer as a note, document, mind map or flashcards, with Undo.\n"
+                "- Print this answer opens the print dialog, to print it or save it as a PDF.\n"
                 "- It can set a reminder to come back, or rate it good or not good.\n"
                 "- Ratings stay in answer_gold.jsonl in your data folder, never sent anywhere.\n"
                 "- On a phone a Chat answer shows only Copy and the dots."

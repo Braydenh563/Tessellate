@@ -1424,6 +1424,7 @@
         onClick: () => saveChatAnswerAsNote(question, fullText()),
       },
       { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", fullText())) },
+      { label: "ph:printer", title: "Print this answer, or save it as a PDF", onClick: () => ensureModule("skills").then(() => downloadBlob.printText(question ? noteNamePlain(question, 60) : "Answer", fullText())) },
       //: Under a sentence there is no outline to draw (the server says 422).
       String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", fullText()) },
       { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(fullText()) },

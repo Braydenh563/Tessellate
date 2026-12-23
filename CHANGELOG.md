@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
+- Under a chat answer the sources are listed once, and an evidence passage no longer starts with its note's title.
+- A chat answer can be printed or saved as a PDF from its menu.
 
 - Boards: Copy, Paste and Reset style in a selection's menu say so in words.
 - Documents at very large text: the page keeps room to read and the column scrolls.

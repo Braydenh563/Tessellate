@@ -116,3 +116,12 @@ def test_the_style_buttons_in_the_selections_menu_say_what_they_do(ident, word):
     html = (ROOT / "frontend/surfaces/library.html").read_text(encoding="utf-8")
     button = html.split(f'id="{ident}"')[1].split("</button>")[0]
     assert "icon-only" not in button and button.endswith(f"</i> {word}")
+
+
+def test_4200_a_chat_answer_prints_and_shares_the_notes_loader():
+    """A note already printed (6610750e); the answer had only Word. Source test: the menu and dialog need a DOM."""
+    turn = (ROOT / "frontend/js/chat-turn.js").read_text(encoding="utf-8")
+    skills = (ROOT / "frontend/js/skills.js").read_text(encoding="utf-8")
+    assert "Print this answer, or save it as a PDF" in turn and "downloadBlob.printText(" in turn
+    assert "downloadBlob.printText = async (title, markdown)" in skills
+    assert "downloadBlob.printText(...(await downloadBlob.notes(ids)))" in skills
