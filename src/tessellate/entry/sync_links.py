@@ -116,13 +116,15 @@ def _checked(answer: object) -> dict | None:
     """The other computer's list; None from an older version, which sends none."""
     if answer is None:
         return None
-    body = {k: answer.get(k) for k in ("links", "gone", "replies", "kinds")} if isinstance(answer, dict) else {}
-    if not body or answer.get("format") != FORMAT or not _whole(body) or answer.get("digest") != digest([body]):
+    if not isinstance(answer, dict) or answer.get("format") != FORMAT:
+        raise SegmentError(DAMAGED)
+    body = {k: answer.get(k) for k in ("links", "gone", "replies", "kinds")}
+    if not _whole(body) or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
     #: One not in order in a list that came whole is left out and said (L-general-5502): a link taken off is named in
     #: `gone`, so one missing here takes nothing away.
-    kept = {k: [*filter(_line, body[k])] for k in ("links", "gone")}
-    kept["kinds"] = [*filter(storable, body["kinds"])]
+    kept = {k: [x for x in body[k] if _line(x)] for k in ("links", "gone")}
+    kept["kinds"] = [x for x in body["kinds"] if storable(x)]
     kept["replies"] = {k: v for k, v in body["replies"].items() if isinstance(v, str) and storable([k, v])}
     return {**kept, "damaged": sum(len(body[k]) - len(kept[k]) for k in body)}
 

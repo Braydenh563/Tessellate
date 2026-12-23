@@ -225,42 +225,23 @@ def _named(line: object) -> bool:
             and isinstance(line.get("had"), list) and all(isinstance(v, str) for v in line["had"]))
 
 
-def _dated(line: object) -> bool:
-    """A row's own line, in order: named, with its two times, and nothing in it the notebook cannot keep."""
-    return _named(line) and bool(when(line.get("at")) and when(line.get("created_at"))) and storable(line)
-
-
-def _places(sid: str, spots: object) -> bool:
-    return isinstance(spots, list) and all(isinstance(x, str) for x in spots) and storable([sid, spots])
-
-
-def _sid_of(line: object) -> str | None:
-    sid = line.get("sid") if isinstance(line, dict) else None
-    return sid if isinstance(sid, str) else None
-
-
-def _lists(answer: object) -> tuple[list, list]:
-    """(rows, gone) of an answer that came whole; anything else is damaged."""
+def _checked(answer: object) -> _Told | None:
+    """The other computer's rows and the ones it deleted or shut away; None from an older version, which sends none."""
+    if answer is None:
+        return None
     if not isinstance(answer, dict) or answer.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     rows, gone = answer.get("rows"), answer.get("gone")
     if not isinstance(rows, list) or not isinstance(gone, list) or answer.get("digest") != digest([rows, gone]):
         raise SegmentError(DAMAGED)
-    return rows, gone
-
-
-def _checked(answer: object) -> _Told | None:
-    """The other computer's rows and the ones it deleted or shut away; None from an older version, which sends none."""
-    if answer is None:
-        return None
-    rows, gone = _lists(answer)
     purged, home, on = _more(answer)
     gone = [*gone, *purged]
-    good = [[*filter(_dated, rows)], [*filter(_named, gone)], [*filter(_named, home)]]
-    placed = {sid: v for sid, v in on.items() if _places(sid, v)}
+    good = [[x for x in rows if _named(x) and when(x.get("at")) and when(x.get("created_at")) and storable(x)],
+            [x for x in gone if _named(x)], [x for x in home if _named(x)]]
+    placed = {sid: v for sid, v in on.items() if isinstance(v, list) and all(isinstance(x, str) for x in v) and storable([sid, v])}
     kept = {id(x) for told in good for x in told}
     bad = [x for x in [*rows, *gone, *home] if id(x) not in kept]
-    unknown = {_sid_of(x) for x in bad}
+    unknown = {x["sid"] if isinstance(x, dict) and isinstance(x.get("sid"), str) else None for x in bad}
     return _Told(*good, placed, len(bad) + len(on) - len(placed), unknown | (set(on) - set(placed)))
 
 

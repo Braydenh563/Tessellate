@@ -66,20 +66,6 @@ def _plural(count: int) -> str:
     return f"{count} note{'' if count == 1 else 's'}"
 
 
-def _back_to_categories(session: Session, rows: list[dict]) -> int:
-    groups: dict[tuple[str, bool], list[int]] = {}
-    for row in rows:
-        groups.setdefault((str(row.get("category") or manager.UNCATEGORISED), bool(row.get("user_filed"))), []).append(int(row["id"]))
-    return sum(len(moving.to_category(session, _live_notes(session, note_ids), name, filed)) for (name, filed), note_ids in groups.items())
-
-
-def _back_to_spaces(session: Session, spaces: dict) -> int:
-    by_space: dict[str, list[int]] = {}
-    for note_id, space_id in spaces.items():
-        by_space.setdefault(str(space_id), []).append(int(note_id))
-    return sum(moving.to_space(session, space_id, note_ids)["moved"] for space_id, note_ids in by_space.items())
-
-
 def _put_back(session: Session, args: dict) -> dict | None:
     """An undo's own call: the arguments the move returned, applied in reverse."""
     if isinstance(library := args.get("restore_library"), dict):
@@ -94,8 +80,20 @@ def _put_back(session: Session, args: dict) -> dict | None:
     spaces = args.get("restore_spaces")
     if not categories and not spaces:
         return None
-    count = _back_to_categories(session, categories) if isinstance(categories, list) else 0
-    count += _back_to_spaces(session, spaces) if isinstance(spaces, dict) else 0
+    count = 0
+    if isinstance(categories, list):
+        groups: dict[tuple[str, bool], list[int]] = {}
+        for row in categories:
+            groups.setdefault((str(row.get("category") or manager.UNCATEGORISED), bool(row.get("user_filed"))), []).append(int(row["id"]))
+        for (name, filed), note_ids in groups.items():
+            entries = _live_notes(session, note_ids)
+            count += len(moving.to_category(session, entries, name, filed))
+    if isinstance(spaces, dict):
+        by_space: dict[str, list[int]] = {}
+        for note_id, space_id in spaces.items():
+            by_space.setdefault(str(space_id), []).append(int(note_id))
+        for space_id, note_ids in by_space.items():
+            count += moving.to_space(session, space_id, note_ids)["moved"]
     return {"restored": count, "label": f"ph:arrow-u-up-left Put {_plural(count)} back"}
 
 

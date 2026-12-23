@@ -20,6 +20,7 @@
  "atlas-motion.js::atlasRigLook#0": 31,
  "atlas-toss.js::atlasTossState#0": 35,
  "atlas.js::atlasDrawFigure#0": 40,
+ "attachment-peek.js::attachmentPeek#0": 26,
  "avatars-act.js::nameMarkBuddyAct#0": 84,
  "avatars-build.js::release#0": 33,
  "avatars-draw-body.js::drawCharacterBack#0": 82,

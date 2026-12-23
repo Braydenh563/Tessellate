@@ -290,21 +290,18 @@ THINGS = {"goal": "goals", "reminder": "reminders", "bookmark": "bookmarks", "re
 THING_REF = rf"^({'|'.join(THINGS)}):[1-9]\d{{0,17}}$"
 
 
-def _goal_facts(own: dict) -> str:
-    day = date.fromisoformat(own["target_date"]) if own["target_date"] else None
-    target = f" Due {calendar_words.day_said(day, config.loaded_user_now().date())}." if day else ""
-    steps = [f"- [{'x' if item['done'] else ' '}] {item['text']}" for item in own["items"]]
-    state = "Achieved" if own["done_at"] else f"{own['progress']['done']} of {own['progress']['total']} steps done" if steps else "Not done"
-    return "\n".join([f"{state}.{target}", *steps])
-
-
 def _thing_facts(session: Session, kind: str, ref_id: int) -> str:
     """What a goal, a reminder or a contact says of itself, which the index keeps in part: how far it is, when it is due, when they were born."""
     if kind == "reminder" and (rem := reminders_repo.by_ids(session, [ref_id]).get(ref_id)) is not None:
         due = clock.aware_utc(rem.due_at).astimezone(config.loaded_user_now().tzinfo)
         return f"{'Done' if rem.done else 'Not done'}. Due {calendar_words.day_said(due.date(), config.loaded_user_now().date())} at {due.strftime('%H:%M')}." + "".join(f"\n{more}" for more in (rem.location, rem.description) if more)
     if kind == "goal" and (goal := goals_repo.find(session, ref_id)) is not None:
-        return _goal_facts(goals_repo.shape(goal, goals_repo.items_of(session, ref_id)))
+        own = goals_repo.shape(goal, goals_repo.items_of(session, ref_id))
+        day = date.fromisoformat(own["target_date"]) if own["target_date"] else None
+        target = f" Due {calendar_words.day_said(day, config.loaded_user_now().date())}." if day else ""
+        steps = [f"- [{'x' if item['done'] else ' '}] {item['text']}" for item in own["items"]]
+        state = "Achieved" if own["done_at"] else f"{own['progress']['done']} of {own['progress']['total']} steps done" if steps else "Not done"
+        return "\n".join([f"{state}.{target}", *steps])
     if kind == "contact" and (contact := contacts_repo.find(session, ref_id)) is not None:
         return f"Birthday: {contact.birthday}" if contact.birthday else ""
     return ""
