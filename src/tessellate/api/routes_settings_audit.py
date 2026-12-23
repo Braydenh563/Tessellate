@@ -31,7 +31,8 @@ from tessellate.entry import manager_purge
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import diagnostics as diagnostics_repo
-from tessellate.repo import kept_bin, relations
+from tessellate.entry import kept_bin
+from tessellate.repo import relations
 from tessellate.search import searxng_manager
 
 router = APIRouter(tags=["settings"])

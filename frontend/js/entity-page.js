@@ -75,6 +75,7 @@
       return null;
     });
     if (!page) return;
+    await ensureModule("things"); // `referencedBy.row`
     entityPageClose?.();
     const facts = [ENTITY_KIND_WORDS[page.kind] || "No kind yet", `named in ${nounCount(page.notes, "note")}`];
     const [first, last] = [entityWhen(page.first_seen), entityWhen(page.last_seen)];
@@ -119,7 +120,7 @@
         body.append(entitySection("Claims", (page.claims || []).map(entityClaimRow), "No sentence in its notes names it."));
         body.append(entitySection("What changed", (page.changes || []).map(entityChangeRow), "No edit has changed what its notes say about it."));
         body.append(entitySection("Timeline",(page.timeline || []).map(entityMonthRow), "Its notes have no dates."));
-        body.append(entitySection("Mentioned in", [...page.mentions.map(entityMentionRow), ...page.mentioned_in.map((row) => mentionedInRow(row, () => entityPageClose?.()))], "No visible note names it."));
+        body.append(entitySection("Mentioned in", [...page.mentions.map(entityMentionRow), ...page.mentioned_in.map((row) => referencedBy.row(row, () => entityPageClose?.()))], "No visible note names it."));
         const linked = (page.links || []).map((n) => entityNoteButton(n.id, n.title, n.links > 1 ? `Linked to ${n.links} of its notes` : "Linked to one of its notes"));
         body.append(entitySection("Linked notes", linked, "No other note is linked to its notes."));
         const related = document.createElement("div");

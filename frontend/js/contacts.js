@@ -175,6 +175,7 @@
       return null;
     });
     if (!page) return;
+    await ensureModule("things"); // `referencedBy.row`
     if (page.birthday) await lazyScript("/js/birthdays.js");
     contactClose?.();
     if (contactPane.showing()) return contactPane.put(page);
@@ -254,6 +255,7 @@
       clearTimeout(resting);
       resting = setTimeout(async () => {
         const page = await apiJson(`/contacts/${row.id}`, { silent: true }).catch(() => null);
+        await ensureModule("things");
         if (page?.birthday) await lazyScript("/js/birthdays.js");
         if (!page || pane.root.dataset.shows !== String(row.id) || JSON.stringify(page) === JSON.stringify(held)) return;
         held = page;

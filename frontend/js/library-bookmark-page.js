@@ -117,18 +117,12 @@
     setTimeout(async () => {
       if (!named.isConnected) return;
       const body = await apiJson(`/bookmarks/${bookmark.id}/named-in`, { silent: true }).catch(() => null);
+      await ensureModule("things"); // `referencedBy.row`
       if (!named.isConnected) return;
       named.querySelector("p").remove();
       if (!body) return named.append(line("Your notes could not be looked through just now."));
-      if (!body.items.length) return named.append(line("No note, document or chat names it."));
-      for (const item of body.items) {
-        const row = act(`${thingIcon(item.kind)} ${item.title}`, `Open this ${item.kind}`, () => {
-          sheet?.close();
-          openThing(item.kind, item.id);
-        });
-        row.className = "linklike bookmark-page-named";
-        named.append(row);
-      }
+      if (!body.items.length) return named.append(line("Nothing in your notebook names it."));
+      named.append(...body.items.map((item) => referencedBy.row(item, () => sheet?.close())));
     }, 200);
     return named;
   }

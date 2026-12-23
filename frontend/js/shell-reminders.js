@@ -1225,7 +1225,7 @@ function reminderItem(reminder, label) {
   checkbox.type = "checkbox";
   checkbox.checked = reminder.done;
   checkbox.title = reminder.done ? "Reopen" : "Mark done";
-  checkbox.setAttribute("aria-label", `${reminder.done ? "Reopen" : "Mark done"}: ${reminder.text || "this reminder"}`);
+  checkbox.setAttribute("aria-label", `${checkbox.title}: ${reminder.text || "this reminder"}`);
   checkbox.addEventListener("change", () => loadReminders.tick(reminder, checkbox));
   row.appendChild(checkbox);
 
@@ -1279,13 +1279,8 @@ function reminderItem(reminder, label) {
     { label: "ph:copy-simple Duplicate", run: () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.duplicate(reminder)), group: "edit" },
     { label: "ph:stack Move to space…", run: () => moveThingsToSpace("reminder", [reminder.id], loadReminders), group: "edit" },
     { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text), group: "go" },
-    {
-      label: "ph:copy Copy text",
-      run: async () => {
-        if (await copyToClipboard(reminder.text)) toast(voiceLine("done", "Copied"));
-      },
-      group: "go",
-    },
+    { label: "ph:arrow-u-up-left Referenced by", run: () => referencedBy("reminder", reminder.id, reminder.text), group: "go" },
+    { label: "ph:copy Copy text", run: async () => (await copyToClipboard(reminder.text)) && toast(voiceLine("done", "Copied")), group: "go" },
     //: One reminder as a calendar event (`GET /reminders/{id}/export.ics`,
     //: WORLD_CLASS_PLAN section 17 row 7): the way it reaches a phone's
     //: calendar without a server in the middle. Imported twice, it updates
@@ -1299,16 +1294,8 @@ function reminderItem(reminder, label) {
     //: server only builds the address (`GET /reminders/{id}/calendar-links`);
     //: nothing is sent anywhere until this press opens the page, and a
     //: private note's words are never in it.
-    {
-      label: "ph:google-logo Add to Google Calendar",
-      run: () => openCalendarPage(reminder.id, "google"),
-      group: "go",
-    },
-    {
-      label: "ph:microsoft-outlook-logo Add to Outlook",
-      run: () => openCalendarPage(reminder.id, "outlook"),
-      group: "go",
-    },
+    { label: "ph:google-logo Add to Google Calendar", run: () => openCalendarPage(reminder.id, "google"), group: "go" },
+    { label: "ph:microsoft-outlook-logo Add to Outlook", run: () => openCalendarPage(reminder.id, "outlook"), group: "go" },
     { label: "ph:trash Move to bin", run: deleteReminder, group: "remove", danger: true }
   );
   actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`, { vertical: true }));

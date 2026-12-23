@@ -377,3 +377,19 @@ def test_nothing_matched_offers_the_words_as_a_note():
     assert "finderState.kinds.makeOffer(box, query)" in (JS / "search.js").read_text(encoding="utf-8")
     kinds = (JS / "search-kinds.js").read_text(encoding="utf-8")
     assert 'offerToCreateWikiTarget.make("note", wanted)' in kinds
+
+
+def test_what_points_at_a_thing_is_one_list_from_every_menu():
+    """L-general-3332: one sheet and one row (things-open.js), not a drawing per page."""
+    for name, ask in {
+        "goals-view.js": 'referencedBy("goal", goal.id',
+        "shell-reminders.js": 'referencedBy("reminder", reminder.id',
+        "meetings-recordings-more.js": 'referencedBy("recording", rec.id',
+    }.items():
+        text = (JS / name).read_text(encoding="utf-8")
+        row = next(line for line in text.splitlines() if ask in line)
+        assert "ph:arrow-u-up-left Referenced by" in row, name
+    for name in ("library-bookmark-page.js", "contact-page.js", "entity-page.js"):
+        assert "referencedBy.row(" in (JS / name).read_text(encoding="utf-8"), name
+    panels = (JS / "note-panels.js").read_text(encoding="utf-8")
+    assert "openThing(item.kind, item.id)" in panels and "REFERENCE_KIND_LABELS" not in panels

@@ -57,12 +57,25 @@ def _private(session: Session, item) -> bool:  # noqa: ANN001
     return bool(note is not None and note.is_private) or bool(getattr(item, "is_private", False))
 
 
-def _plan(session: Session, old: str, item) -> dict:  # noqa: ANN001
-    new = name_of(item)
-    fresh = _spellings(item, new)
+def _meant(session: Session, old: str, item) -> tuple[list[str], dict[str, str]]:  # noqa: ANN001
+    """The ways to write its name now, and for each old way that meant it, the new one."""
+    fresh = _spellings(item, name_of(item))
     if len(fresh) > 1 and _claimed(session, item, fresh[1]):
         fresh = fresh[:1]  # the short form is another thing's name: the whole name is written for both
-    meant = {said.lower(): fresh[min(at, len(fresh) - 1)] for at, said in enumerate(_spellings(item, old)) if not _claimed(session, item, said)}
+    return fresh, {said.lower(): fresh[min(at, len(fresh) - 1)] for at, said in enumerate(_spellings(item, old)) if not _claimed(session, item, said)}
+
+
+def _blocked(session: Session, item, fresh: list[str]) -> str | None:  # noqa: ANN001
+    """Why the embeds may not be written as the name now, or None."""
+    if _private(session, item):
+        return "private"
+    if not all(map(wiki_names.writable_name, fresh)):
+        return "unwritable"
+    return "taken" if _claimed(session, item, name_of(item)) else None
+
+
+def _plan(session: Session, old: str, item) -> dict:  # noqa: ANN001
+    fresh, meant = _meant(session, old, item)
     words = "|".join(re.escape(said) for said in sorted(meant, key=len, reverse=True)) or r"(?!)"
     #: `[[Take]]` opens a recording too; a file is only shown (`![[ ]]`).
     mark = "" if isinstance(item, Recording) else "(?<=!)"
@@ -76,7 +89,6 @@ def _plan(session: Session, old: str, item) -> dict:  # noqa: ANN001
 
     like = f"%[[%{references_repo.like_part(_spellings(item, old)[-1])}%"
     private = wiki_names._private_holders(session, shows, SimpleNamespace(id=None)) if meant else 0
-    blocked = "private" if _private(session, item) else None if all(map(wiki_names.writable_name, fresh)) else "unwritable"
     return {
         "swap": swap,
         "notes": [row for row in references_repo.entries_holding(session, like) if shows(row.content)],
@@ -84,8 +96,23 @@ def _plan(session: Session, old: str, item) -> dict:  # noqa: ANN001
         "boxes": 0,  # a board draws its own pictures; a text box shows the words
         "private": private,
         "locked": False,
-        "blocked": blocked or ("taken" if _claimed(session, item, new) else None),
+        "blocked": _blocked(session, item, fresh),
     }
+
+
+def showing(session: Session, item) -> tuple[list, list]:  # noqa: ANN001
+    """The notes and documents whose `![[name]]` (`[[title]]` too, for a recording) is this thing."""
+    name = name_of(item)
+    if not name:
+        return [], []
+    said = [spelling.lower() for spelling in _spellings(item, name) if not _claimed(session, item, spelling)]
+    names = re.compile(wiki_names._CODE + rf"|{'' if isinstance(item, Recording) else '(?<=!)'}\[\[\s*(?P<name>[^\[\]|\n]+?)\s*(?=\||\]\])", re.MULTILINE)
+
+    def shows(row) -> bool:  # noqa: ANN001
+        return any((match["name"] or "").lower() in said for match in names.finditer(row.content or "") if match["name"])
+
+    like = f"%[[%{references_repo.like_part(_spellings(item, name)[-1])}%"
+    return [row for row in references_repo.entries_holding(session, like) if shows(row)], [row for row in documents_repo.writing(session, like) if shows(row)]
 
 
 def offer(session: Session, old: str, item) -> dict:  # noqa: ANN001

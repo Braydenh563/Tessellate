@@ -13,7 +13,8 @@ from datetime import datetime
 import pytest
 
 from tessellate.core.database import Document, Entry, EntryBookmark
-from tessellate.repo import Invalid, NotFound, bookmarks, kept_bin
+from tessellate.entry import kept_bin
+from tessellate.repo import Invalid, NotFound, bookmarks
 
 
 def test_create_cleans_fields_and_names_an_earlier_twin(session):

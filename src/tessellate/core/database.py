@@ -1391,7 +1391,7 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
     #: When it was last opened from the app; none until then. Not an edit, so a sync never carries it.
     opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`repo/kept_bin.py`)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -1411,7 +1411,7 @@ class Goal(Base, PermanentIds):
     repeat: Mapped[str] = mapped_column(String(8), default="")
     period_start: Mapped[str] = mapped_column(String(10), default="")
     history: Mapped[str] = mapped_column(Text, default="")
-    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`repo/kept_bin.py`)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

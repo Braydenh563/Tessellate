@@ -112,18 +112,26 @@ def follow(session: Session, kind: str, olds: Iterable[str], new: str) -> dict:
     return _answer(saved, documents)
 
 
+def _put_back(rows: list[dict], items: list[dict]) -> list[dict]:
+    """These queries as they were, each only while it says what the rename wrote. The opposite of each one put back."""
+    back = []
+    for item in items:
+        for row in rows:
+            if row["name"] == item["name"] and row["query"] == item["now"]:
+                row["query"] = item["was"]
+                back.append({**item, "was": item["now"], "now": item["was"]})
+    return back
+
+
 def restore(session: Session, saved: list[dict], documents: list[dict]) -> dict:
     """What `follow` (or this) did, put back: a query or document changed since is left. Answers its own opposite."""
     config, back = deps.get_config(), []
     for name in _WORDS:
-        rows, count = [dict(row) for row in config.get_preference(name, []) or []], len(back)
-        for item in saved:
-            for row in rows:
-                if item["list"] == name and row["name"] == item["name"] and row["query"] == item["now"]:
-                    row["query"] = item["was"]
-                    back.append({**item, "was": item["now"], "now": item["was"]})
-        if len(back) > count:
+        rows = [dict(row) for row in config.get_preference(name, []) or []]
+        put = _put_back(rows, [item for item in saved if item["list"] == name])
+        if put:
             config.set_preference(name, rows)
+        back += put
     editable = {row.id: row for row in documents_repo.writing(session, "%```query%")}
     wrote = []
     for item in documents:

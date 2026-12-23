@@ -44,7 +44,7 @@ from tessellate.api import library_found, study_sets
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import kept_bin
+from tessellate.entry import kept_bin
 from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
 

@@ -16,7 +16,7 @@ from tessellate.entry import manager_purge, sync_extras, sync_left
 from tessellate.entry.bin import purge_document
 from tessellate.entry.manager_private import set_private
 from tessellate.repo import bookmarks as repo
-from tessellate.repo import kept_bin
+from tessellate.entry import kept_bin
 from tests.test_folder_sync_q34 import settle, two  # noqa: F401
 from tests.test_sync_carries_1222 import keyed  # noqa: F401
 from tests.test_sync_segments import Link, Notebook, _at, pair  # noqa: F401

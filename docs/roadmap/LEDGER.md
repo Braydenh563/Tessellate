@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 212 | 1 | 7 | 17 | 213 |
-| all | 0 | 396 | 8 | 10 | 66 | 404 |
+| general | 0 | 213 | 1 | 7 | 17 | 214 |
+| all | 0 | 397 | 8 | 10 | 66 | 405 |
 
 ## Dispatch
 
@@ -200,7 +200,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3281** `general` open, S: A reminder's words are split by the speller when it does not know a joined word: "standup", "signup", "catchup" and "washup" become two words. From the reminder dates review (2026-12-22). Evidence: "standup tomorrow at 9" through POST /reminders/parse is titled "Stand up"
 - [ ] **L-general-3200** `general` open, S: Leaving a changed note: offer Save and open beside Discard. From audit b1 notes, w-filing-1222. Evidence: frontend/js/notes-list.js noteFormMayClose: two buttons, Cancel and Discard; confirmDialog has no third button, so it needs a recipe first
 - [ ] **L-general-3202** `general` open, M: Suggestions without a model: the last wrong ones. From audit b1 notes, w-filing-1222. Evidence: tests/test_suggestion_precision.py on the varied notebook: filing 21 of 24, tags 83 of 90, link pairs 6 of 7 right
-- [ ] **L-general-3332** `general` open, L: Goals, reminders, bookmarks and recordings have no Referenced by list, and are not on the Graph, though notes can now link to them; a link by address ([name](#/notes/12)) makes no backlink either. From w-together-1222 2026-12-22. Evidence: the map, scratchpad/audit-1222/together.md section 6
 - [ ] **L-general-3360** `general` open, S: Undo on a toast can't be pressed while the toast steps aside for the button just used: with Settings, Personas, Draft with Atlas at the foot of the window the toast is at is-yielding and a click on its Undo lands on the dialog (at 390 it works). Done when Undo can be pressed there without hiding the focused button. From Settings forms 2026-12-22. Evidence: frontend/js/status.js toastYield; measured at 1440 by 844
 - [ ] **L-general-3361** `general` open, S: Draft with Atlas for a persona has been read only with no model and with a stand-in: with a real local model, judge ten drafts for whether the voice follows the words, and time Stop. From Settings forms 2026-12-22. Evidence: src/tessellate/ai/persona_draft.py; tests/test_persona_draft_1222.py uses a stand-in model
 - [ ] **L-general-3380** `general` open, M: A note, document, board, reminder or saved link moved into a private space after it was shared stays readable on the other computer; one made private in place is withdrawn. From w-synctwo-1222. Evidence: tests/test_sync_spaces_1222.py pair, folder: B still reads it after two syncs; entry/sync_segments.py _shipped
@@ -329,6 +328,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5403** `general` open, M: Attach in Chat offers notes, documents, files, pictures and maps; a goal, a reminder, a bookmark, a recording or a contact cannot be attached, since the chat request has a field for each kind and none for these. From w-togethertwo-1222 2026-12-22. Evidence: chat_request.py:196, chat_attach.py:138, chat_service.py:65; attach-to.js, chat-picker.js
 - [ ] **L-general-5404** `general` open, M: A goal or a step links to notes only; a document, a board or a bookmark it is about cannot be linked from it. From w-togethertwo-1222 2026-12-22. Evidence: goals-view.js:290, repo/goal_notes.py
 - [ ] **L-general-5405** `general` open, S: Sync names a map node's document, file or bookmark as if its number were a note's, so on the other computer the node can point at the wrong thing. From w-togethertwo-1222 2026-12-22. Evidence: entry/sync_extras.py:163-168, 219: names.note(ref) for every kind
+- [ ] **L-general-5406** `general` open, L: Goals, reminders, bookmarks and recordings are not on the Graph (the second half of L-general-3332). From w-togethertwo-1222 2026-12-23. Evidence: api/routes_graph.py reads notes, documents, boards and maps only; entry/by_address.py now finds the links
+- [ ] **L-general-5407** `general` open, S: Undo of a category merge made by the assistant does not put saved searches back. From w-togethertwo-1222 2026-12-23. Evidence: the assistant's _filed_back restores the notes only; the Categories panel's Undo restores saved searches too (entry/saved_words.py)
 
 ## Owner calls
 

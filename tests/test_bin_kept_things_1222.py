@@ -13,7 +13,8 @@ from tessellate.core.database import (
 )
 from tessellate.entry import bin as other_bin
 from tessellate.entry import folder_files
-from tessellate.repo import goal_notes, kept_bin
+from tessellate.entry import kept_bin
+from tessellate.repo import goal_notes
 
 MADE = {
     "bookmark": ("/bookmarks", {"url": "https://example.org/seeds", "title": "Zinnia seeds", "note": "Order in March"}),

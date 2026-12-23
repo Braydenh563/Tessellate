@@ -166,6 +166,12 @@
 }
 .entity-section .inbox-row-title {
   align-self: flex-start;
+  min-block-size: var(--target-min);
+
+  & > i {
+    margin-inline-end: var(--space-1);
+  }
+
   text-align: start;
 }
 .entity-related {

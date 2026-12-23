@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import activity
 from tessellate.core import deps, jobs, webclip
 from tessellate.core.deps import get_session
-from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named, kept_bin
+from tessellate.entry import by_address, kept_bin
+from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named
 
 router = APIRouter(prefix="/bookmarks", tags=["bookmarks"])
 
@@ -309,8 +310,9 @@ def open_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> 
 
 @router.get("/{bookmark_id}/named-in")
 def bookmark_named_in(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
-    """The notes, documents and chats that name this link: `{items: [{kind, id, title, at}]}`."""
-    return {"items": bookmarks_named.naming(session, bookmarks.get(session, bookmark_id))}
+    """What in the notebook names this link or points at the bookmark: `{items: [{kind, id, title, at}]}`."""
+    named = bookmarks_named.naming(session, bookmarks.get(session, bookmark_id))
+    return {"items": by_address.added(session, "bookmark", bookmark_id, named)}
 
 
 @router.delete("/{bookmark_id}")

@@ -5,7 +5,7 @@ by `entry/manager.py`. A document and a reminder were deleted outright, and
 their Undo made a new copy with a new id: a document came back without its
 history, its notes and its reminders. Now each has `deleted_at`: set, it is
 in the bin; cleared, it is back with everything that pointed at it. Bookmarks, goals and contacts
-work the same way, in `repo/kept_bin.py`.
+work the same way, in `entry/kept_bin.py`.
 
 **Hidden everywhere by one rule, not thirty-six filters.** A binned document
 must not show in the Documents list, the Library, the timeline, the graph,

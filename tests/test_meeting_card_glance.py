@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 from tests._js_scope import unwrapped
+from tests._things import THINGS_JS
 
 import pytest
 
@@ -53,7 +54,9 @@ def _glance(content: str, types=("Meeting",), **props):
     if not node:  # pragma: no cover
         pytest.skip("node is not available")
     script = (
-        "const clockOptions = () => ({ hour12: false });\n"
+        THINGS_JS
+        + "thingKind.link = (kind, id, words) => words;\n"
+        + "const clockOptions = () => ({ hour12: false });\n"
         + _block(REMINDERS, "function stripFrontmatter(text) {", "\n}\n")
         + _block(CARDS, "const MEETING_GLANCE_SECTIONS = {", "};\n")
         + _block(CARDS, "const MEETING_EMPTY_ITEM =", ";\n")
@@ -63,7 +66,8 @@ def _glance(content: str, types=("Meeting",), **props):
     )
     out = subprocess.run([node, "-e", script, json.dumps([content, list(types), props])], capture_output=True, text=True, timeout=60, check=False)
     assert out.returncode == 0, out.stderr
-    return json.loads(out.stdout)
+    #: The people are presses among the words (L-general-3325): the line as it reads.
+    return [{**row, "text": "".join(row["text"]) if isinstance(row["text"], list) else row["text"]} for row in json.loads(out.stdout) or []] or None
 
 
 def test_the_four_sections_read_for_one_line_each():

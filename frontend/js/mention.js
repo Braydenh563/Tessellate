@@ -354,25 +354,6 @@
     return { title: page.name, what: "contact", glyph: "ph-address-book", entry: { content: says.join("\n") || "No details yet." } };
   }
 
-  /** A row of the contact's or the person's page: a document, board or reminder that mentions them. */
-  function mentionedInRow({ kind, id, title, at, done }, leave) {
-    const row = document.createElement("div");
-    row.className = "inbox-row";
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "linklike inbox-row-title";
-    const icon = Object.assign(document.createElement("i"), { className: `ph ${thingIcon.glyph(kind)} ph-lead` });
-    icon.setAttribute("aria-hidden", "true");
-    open.append(icon, title);
-    open.title = `Open this ${kind}`;
-    open.addEventListener("click", () => (leave(), openThing(kind, id)));
-    const when = document.createElement("span");
-    when.className = "muted entity-row-sub";
-    when.textContent = [kind[0].toUpperCase() + kind.slice(1), at && new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), done && "done"].filter(Boolean).join(", ");
-    row.append(open, when);
-    return row;
-  }
-
   const NOT_WORDS = "a, button, code, pre, kbd, textarea, input, select, svg, math, .katex, [contenteditable]:not([contenteditable='false'])";
 
   function mentionChip(words, person) {
@@ -412,6 +393,6 @@
   //: The file's surface: the menu (editor.js), the page's chips, the peek and the contacts sheet call it.
   Object.assign(window, {
     mentionToken: (fragment) => mentionToken(fragment, book.dir),
-    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, mentionedInRow, openMention,
+    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, openMention,
   });
 })();

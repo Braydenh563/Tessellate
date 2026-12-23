@@ -20,7 +20,8 @@ from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_private, people
 from tessellate.entry.people_names import NAME_MAX
-from tessellate.repo import address_book, contact_join, contacts, kept_bin, other_names
+from tessellate.entry import kept_bin
+from tessellate.repo import address_book, contact_join, contacts, other_names
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
 CONTACTS_PAGE_SIZE = 500

@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.repo import goal_repeat, goals, kept_bin
+from tessellate.entry import kept_bin
+from tessellate.repo import goal_repeat, goals
 
 router = APIRouter(prefix="/goals", tags=["goals"])
 
