@@ -1380,7 +1380,7 @@ TAIL_TOPICS.extend(
                 "- Text size (Ctrl+wheel or +/-/0) and spacing: document menu; drag the page edge for width.\n"
                 "## The document menus\n- The menus hold History, Connections, Extract notes, AI edit, a word goal (While you write) and typewriter scrolling.\n"
                 "- They also hold dim all but this paragraph, serif for reading and full width.\n"
-                "- With no model connected, AI edit says why when pressed and offers Set up a model.\n"
+                "- With no model connected, AI edit says why when pressed and offers Connect a model.\n"
                 "- Footnotes show as numbered notes at the foot in Read view, print and the HTML download.\n"
                 "- A page break starts a new printed or PDF page. Use the / menu's Page break, or \\newpage on its own line.\n"
                 "## Writing checks\n- Spelling uses your own dictionary, and grammar is checked on this machine.\n"

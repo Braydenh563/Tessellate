@@ -383,10 +383,10 @@
     const info = await apiJson("/auth/account").catch(() => null);
     clearSkeletons(facts);
     if (!info) {
-      const li = document.createElement("li");
-      li.className = "muted";
-      li.textContent = "Couldn't read the account state.";
-      facts.replaceChildren(li);
+      const li = Object.assign(document.createElement("li"), { className: "muted" });
+      const said = Object.assign(document.createElement("span"), { textContent: "Couldn't read the account state." }); //: One span, so the column does not stretch the button.
+      said.append(" ", smallButton("ph:arrow-clockwise Try again", "Read the account again", () => renderAccount()));
+      (li.append(said), facts.replaceChildren(li));
       return;
     }
     const rows = [

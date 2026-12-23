@@ -29,6 +29,7 @@
       for (const button of buttons) button.disabled = true;
       $("maintenance-reinstall-row").classList.add("hidden");
       maintenanceSay(error.message || "Couldn't read this computer's state.");
+      $("maintenance-status").append(" ", smallButton("ph:arrow-clockwise Try again", "Read this computer's state again", () => renderMaintenance()));
       return;
     }
     for (const button of buttons) button.disabled = false;

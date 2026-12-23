@@ -54,6 +54,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Ctrl+K no longer says to press Ctrl+K to start a timer without it.
 - New reminder: When in More options shows the day and time read from the words, not two minutes from now.
 - A one-off alarm can be set for a date, so tomorrow no longer needs a weekday, which repeats every week.
+- Tick boxes and the top tab bar use the app's own radius and spacing steps
+- Mind map: a topic's icon is darker (lighter in dark theme), so it reads at 3:1
+- Charts: a category pie's legend shows each category's icon
+- Phones: VoiceOver reads a page's top bar in the order it is drawn
+- Notes on a phone: a note's category chip keeps its full tap reach when the line under the note wraps
+- Notes: with favourites in the list the sort says "Favourites, then newest"
+- Library: opening Archived notes or the bin puts the keyboard on the list
+- Notes: the card under "Add a note" can file the note in a category
+- Library bookmarks: on a narrow screen a tap on a bookmark opens its page, the add form names its fields, and a page without a picture has no banner over it
+- Library Files: Read this stands once, on the row, and the row's menu calls it the same.
+- Library Activity: pressing a row opens the document, reminder, bookmark or other thing it is about.
+- Library: Tags and Activity offer only the sorts that change them.
+- Library: a search with no match reads the same on All and Documents as on the other lists.
+- Library: while choosing, an unticked box is empty.
+- With no model, every button and tooltip says Connect a model.
+- Toasts: a newer Undo replaces the older one, which no longer comes back up over the page.
+- Settings: Account, Import and export, Models and About offer Try again where a read failed.
+- Settings: the page list is one Tab stop; the arrows walk it.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

@@ -383,6 +383,7 @@ function renderEntries(appendOnly = false) {
   // Drafts stay out of All/category views entirely, user-reported: they
   // should only show up in the Drafts filter until saved as a real note.
   const visible = libraryVisibleRows();
+  renderEntries.sortName(visible);
   // Flat for a search or non-default sort, threaded for newest: one ordering
   // with `resolveNotePage`, so a jump's page is the page that renders.
   const ordered = paginateNotesForDisplay(orderedNotesForCurrentView(visible));
@@ -495,6 +496,16 @@ function renderEntries(appendOnly = false) {
   else restoreNoteControl(carried);
   typing = null; // a row built later, on scroll or once the form is closed, is a new one
 }
+
+//: Favourites lead under either date order, and the order's own name says so (L-ui-modernisation-3251).
+renderEntries.sortName = (visible) => {
+  const starred = visible.some((entry) => entry.pinned);
+  for (const option of $("note-sort").options) {
+    if (option.value !== "newest" && option.value !== "oldest") continue;
+    const plain = `${option.value[0].toUpperCase()}${option.value.slice(1)} first`;
+    option.textContent = starred ? `Favourites, then ${option.value}` : plain;
+  }
+};
 
 // --- note-list keyboard navigation (ROADMAP Tier 3 §30a / BACKLOG §16) ------------
 // Named directly as "the one interaction pattern used constantly enough that

@@ -711,6 +711,7 @@
       line.textContent = syncLine(s);
     } catch (error) {
       line.textContent = error.message;
+      line.append(" ", smallButton("ph:arrow-clockwise Try again", "Try the sync again", () => paintSync(request)));
       $("sync-now").disabled = false;
     }
   }

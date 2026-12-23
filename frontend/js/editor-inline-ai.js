@@ -390,7 +390,7 @@ function inlineAiIsCode() {
 //: **With no model the bar stays, disabled, with the reason** (DOCUMENTS_PLAN
 //: decision, 2026-10-11: never hidden). The field is read-only and says so,
 //: and Ask is the gate's offer: a press says why and what works now, with
-//: Set up a model. A model connecting gives both back (`mm-model-gate`).
+//: Connect a model. A model connecting gives both back (`mm-model-gate`).
 function inlineAiSyncModel() {
   const input = $("selection-bar-ai-input");
   const run = $("selection-bar-ai-run");

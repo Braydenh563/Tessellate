@@ -20,6 +20,7 @@
           down: "Can't reach the Tessellate server.",
         }[modelStatusProblem] || "Checking the models…";
       ollamaLine.className = `status ${modelStatusProblem === "down" ? "off" : "is-checking"}`;
+      renderSettings.retry(ollamaLine);
       //: The pane's shape under the line while it waits, never the line alone
       //: (DESIGN.md's list recipe). Not when the answer is a fault: a skeleton
       //: says "on its way", and "can't reach" is not that.
@@ -115,6 +116,11 @@
       if (status.supports_pull !== false) window.renderSuggested?.(status);
     }
   }
+
+  //: A status that could not be read offers to be read again (L-ui-modernisation-3121).
+  renderSettings.retry = (line) => {
+    if (modelStatusProblem) line.append(" ", smallButton("ph:arrow-clockwise Try again", "Check the models again", () => refreshModelStatus().then(() => settingsOpen() && renderSettings())));
+  };
 
   renderSettings.tasks = () => modelStatus?.ollama_running && renderAutonomousModelPicker(modelStatus);
 

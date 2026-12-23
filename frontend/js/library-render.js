@@ -219,8 +219,8 @@ renderLibrary.empty = (items, query) => {
   const bin = libraryKind === "archived" && !query;
   const fresh = !items.length && !query && !madeAnything && !bin;
   const freshText = $("library-empty-text");
-  setLabel(empty.querySelector(".empty-icon"), bin ? "ph:trash" : "ph:books");
-  freshText.textContent = bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  setLabel(empty.querySelector(".empty-icon"), query ? "ph:magnifying-glass" : bin ? "ph:trash" : "ph:books");
+  freshText.textContent = query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
   freshText.classList.toggle("hidden", !freshText.textContent);
   empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
   if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);

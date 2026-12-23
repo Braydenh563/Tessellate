@@ -188,6 +188,13 @@
     if (added) filterSettings(query);
   });
 
+  //: The list's one Tab stop stays on a button that shows: the open page, or the first match when it is filtered out.
+  function oneTabStop(buttons) {
+    const shown = buttons.filter((b) => !b.classList.contains("hidden"));
+    const stop = shown.find((b) => b.classList.contains("active")) || shown[0];
+    for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
+  }
+
   function filterSettings(term) {
     const query = term.trim().toLowerCase();
     const count = $("settings-search-count");
@@ -198,6 +205,7 @@
       for (const label of document.querySelectorAll("#settings-nav .nav-group-label")) {
         label.classList.remove("hidden");
       }
+      oneTabStop(buttons);
       count.classList.add("hidden");
       if (typeof renderSettingResults === "function") renderSettingResults("");
       return;
@@ -238,6 +246,7 @@
         group && [...group.querySelectorAll("button[data-section]")].some((b) => !b.classList.contains("hidden"));
       label.classList.toggle("hidden", !anyVisible);
     }
+    oneTabStop(buttons);
 
     count.classList.remove("hidden");
     //: The settings themselves, under the field (settings-find.js).

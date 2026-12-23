@@ -204,15 +204,24 @@
       const text = askChartSvgEl("text", { x: legendX + 18, y: y + 4, class: "ask-chart-axis ask-chart-legend" });
       text.textContent = askChartFit(`${row.label} ${pct}%`, room - 18);
       const label = `${askChartTipText(chart, row)}, ${pct}%`;
+      //: A category with an icon wears it here as everywhere (DESIGN.md "A category's mark", L-general-4100). The
+      //: swatch stays under it, hidden by the sheet: a saved picture has no icon font and shows the swatch.
+      const marks = [swatch];
+      if (chart.by === "category" && !row.other && categoryMeta.get(row.label)?.icon) {
+        swatch.classList.add("is-iconed");
+        const box = askChartSvgEl("foreignObject", { x: legendX - 1, y: y - 7, width: 14, height: 14 });
+        box.append(categoryMark(row.label, "ask-chart-mark"));
+        marks.push(box);
+      }
       if (!chart.interactive) {
         const tip = askChartSvgEl("title");
         tip.textContent = label;
         mark.appendChild(tip);
-        svg.append(mark, swatch, text);
+        svg.append(mark, ...marks, text);
         return;
       }
       const group = askChartSvgEl("g", { class: "ask-chart-pt", tabindex: i === 0 ? 0 : -1, role: chart.onPick ? "button" : "img", "aria-label": label, "data-i": i });
-      group.append(mark, swatch, text);
+      group.append(mark, ...marks, text);
       svg.appendChild(group);
     });
     return svg;

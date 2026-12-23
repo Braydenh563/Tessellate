@@ -2091,6 +2091,13 @@ button.chip::after,
   outline-offset: 2px;
 }
 
+/* Wrapped onto two rows under a finger, the second row sat on the first chips' overhang and took it: the rows
+   stand apart by what a 1.5rem chip lacks of a target (L-ui-modernisation-3257). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  #entry-list:not(.is-rows) .entry-meta.note-meta {
+    row-gap: max(var(--space-2), calc(var(--target-min) - 1.5rem));
+  }
+}
 /* A click on it opens its menu (INBOX 432, 447): a `.chip-interactive`,
    so it tones under the pointer (the veil over its own fill) and stays a
    pill at rest. */
@@ -2556,8 +2563,18 @@ button:not(.ghost) > .spinner {
   gap: var(--space-3);
   margin: var(--space-4) 0;
 }
-#bookmark-form input {
+.bookmark-add-field {
+  display: flex;
   flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+#bookmark-form input,
+#bookmark-form button {
+  flex: none;
+  block-size: max(var(--target-min), var(--button-min-h));
+  padding-block: 0;
 }
 /* **The links list is on the app's list-row tokens** (the owner, 2026-09-13:
    "is there a wya to redesign the links cards/rows in the links library subtab
@@ -4815,11 +4832,9 @@ html.modal-open body {
    inputs. Matching the row rather than the class, the same
    one-height-per-control-strip rule DESIGN.md applies elsewhere. */
 #bookmark-form {
-  align-items: stretch;
+  align-items: flex-end;
 }
 #bookmark-form button[type="submit"] {
-  align-self: stretch;
-  padding-block: 0;
   white-space: nowrap;
 }
 
@@ -6863,7 +6878,7 @@ select {
   inset: calc((100% - 1.25rem) / 2);
   box-sizing: border-box;
   border: 1px solid var(--muted);
-  border-radius: calc(var(--radius) * 0.4);
+  border-radius: var(--radius-sm);
   background: var(--modal-bg-opaque);
 }
 .dash-list li > .dash-check:is(:hover, :focus-visible)::before {

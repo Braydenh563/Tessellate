@@ -177,6 +177,8 @@ function showSettingsSection(name, settle = false) {
   ensureSettingsFoldAll($(`settings-${name}`));
   for (const button of document.querySelectorAll("#settings-nav button")) {
     button.classList.toggle("active", button.dataset.section === name);
+    //: One Tab stop for the list, on the open page; the arrows walk the rest (L-ui-modernisation-3122).
+    button.tabIndex = button.dataset.section === name ? 0 : -1;
     if (button.dataset.section) {
       if (button.dataset.section === name) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");

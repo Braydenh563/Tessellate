@@ -2578,7 +2578,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
 /* --- tab navigation (Wave A; pill style inside the top bar in Wave L) ------- */
 #tab-bar {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
   padding: 2px;
   border-radius: var(--radius-lg);
   /* A well, not a slab. Every raised surface in the app now carries a lit top

@@ -54,7 +54,8 @@
 }
 /* The tags field is a touch target too (L-ui-modernisation-326): 41px at 390. */
 @media (max-width: 819.98px), (pointer: coarse) {
-  .note-composer > .capture-card-tags {
+  .note-composer > .capture-card-tags,
+  .note-composer > .select-shell > .select-opener {
     min-height: var(--target-min);
   }
 }
@@ -206,4 +207,13 @@
   border-radius: var(--radius-md);
   background: var(--surface-2);
   box-shadow: var(--shadow-sm);
+}
+/* The category picker is drawn as the composer's next line: its opener, not a box of its own. */
+.note-composer > .select-shell > .select-opener {
+  inline-size: 100%;
+  padding-inline: var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
 }

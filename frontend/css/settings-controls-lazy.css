@@ -562,7 +562,7 @@
   inset: calc(50% - var(--space-4) + 1px);
   box-sizing: border-box;
   border: 1px solid var(--muted);
-  border-radius: calc(var(--radius) * 0.4);
+  border-radius: var(--radius-sm);
   background: var(--modal-bg-opaque);
 }
 #settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:hover, :focus-visible)::before {

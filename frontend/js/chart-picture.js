@@ -38,6 +38,8 @@
       for (const name of ["class", "style", "tabindex", "role", "aria-label", "data-i"]) el.removeAttribute(name);
       for (const name of ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "opacity", "font-size", "font-weight", "font-family"]) el.setAttribute(name, style.getPropertyValue(name));
     });
+    //: A category's icon is a font's glyph in page markup: a file shows the swatch under it.
+    clone.querySelectorAll("foreignObject").forEach((node) => node.remove());
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     return clone;
   }
