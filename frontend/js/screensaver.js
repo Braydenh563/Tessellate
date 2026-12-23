@@ -355,7 +355,10 @@
     kit.kind = rec.scene;
     const was = screensaverScene.now;
     const sized = new ResizeObserver(() => {
+      const before = String(kit.size);
       kit.measure();
+      //: Its first call only says the size it was made at: a still place would be drawn again for nothing.
+      if (kit.place && String(kit.size) === before) return;
       if (kit.place) kit.wide = Math.max(kit.place.wide || 0, kit.size[0]);
       if (run.quiet) kit.once?.();
       kit.read = kit.readClock;
