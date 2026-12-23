@@ -4,10 +4,13 @@
         --src "INBOX 1790" --evidence "graph-canvas.js:120 draws every label" "Gate labels by zoom"
     python scripts/ledger.py done L12 "built in abc1234, tests/test_x.py"
     python scripts/ledger.py counts
+    python scripts/ledger.py range BRANCH [START]     # hand BRANCH fifty numbers of its own (the hub, or the worker)
     python scripts/ledger.py merge BASE OURS THEIRS   # the git merge driver (.gitattributes, scripts/orient.sh)
 
-New rows get `L-<plan>-<n>` ids so parallel plan sessions never pick the same
-number (INBOX 1784). `done` moves the row to HISTORY.md, "Moved from the
+New rows get `L-<plan>-<n>` ids. A worker's branch (`claude/w-...`, `agent/...`)
+numbers its rows only inside the range it was given (scripts/ledger_ranges.txt):
+two branches that each took the highest number plus one met on one id in 88 of the
+617 merges of 2026-12-19 to 12-22 (L-general-3705). `done` moves the row to HISTORY.md, "Moved from the
 LEDGER", with its evidence, and recounts; `tests/test_ledger.py` checks the
 counts table against the rows.
 """
@@ -23,6 +26,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "docs" / "roadmap" / "LEDGER.md"
 HISTORY = ROOT / "docs" / "roadmap" / "HISTORY.md"
+#: `branch start` a line, fifty numbers from `start`. Tracked, so every branch cut later sees what is given; no two
+#: ranges may overlap (tests/test_ledger.py), which is what a merge of two hand-outs would show.
+RANGES = ROOT / "scripts" / "ledger_ranges.txt"
+RANGE = 50
+WORKER = re.compile(r"^(?:claude/w-|agent/)")
 PLANS = ("graph", "chat", "whiteboard", "documents", "mindmap", "ui-modernisation", "timeline", "world-class", "general")
 STATUSES = ("open", "partly", "owner-call", "blocked-hardware")
 ROW = re.compile(r"^- \[ \] \*\*(L[\w-]+)\*\* `([a-z-]+)` ([a-z-]+), ([SML]): ", re.M)
@@ -70,13 +78,57 @@ def taken_ids(plan: str, *texts: str) -> set[int]:
     return {int(m.group(1)) for text in texts for m in pat.finditer(text)}
 
 
-def next_id(plan: str, ledger_text: str, history_text: str) -> str:
-    return f"L-{plan}-{max(taken_ids(plan, ledger_text, history_text), default=0) + 1}"
+def next_id(plan: str, ledger_text: str, history_text: str, start: int | None = None) -> str:
+    """The next number: past every one used, or, from `start`, the first free one of a branch's own fifty."""
+    taken = taken_ids(plan, ledger_text, history_text)
+    if start is None:
+        return f"L-{plan}-{max(taken, default=0) + 1}"
+    free = next((n for n in range(start, start + RANGE) if n not in taken), None)
+    if free is None:
+        sys.exit(f"the range {start} to {start + RANGE - 1} is used up: python scripts/ledger.py range BRANCH")
+    return f"L-{plan}-{free}"
+
+
+def ranges(text: str) -> list[tuple[str, int]]:
+    return [(b, int(n)) for b, n in (ln.split() for ln in text.splitlines() if ln.strip() and not ln.startswith("#"))]
+
+
+def overlaps(given: list[tuple[str, int]]) -> list[tuple[str, str]]:
+    """The neighbours whose fifty numbers meet."""
+    in_order = sorted(given, key=lambda g: g[1])
+    return [(a[0], b[0]) for a, b in zip(in_order, in_order[1:]) if b[1] < a[1] + RANGE]
+
+
+def give_range(branch: str, start: int | None = None) -> int:
+    """Write down fifty numbers for `branch`: from `start`, or past every number used or given so far."""
+    given = ranges(RANGES.read_text(encoding="utf-8"))
+    if start is None:
+        texts = [f.read_text(encoding="utf-8") for f in (LEDGER, HISTORY) if f.exists()]
+        used = max((max(taken_ids(p, *texts), default=0) for p in PLANS), default=0)
+        start = (max([used, *(n + RANGE - 1 for _, n in given)]) // RANGE + 1) * RANGE
+    clash = overlaps([*given, (branch, start)])
+    if clash:
+        sys.exit(f"{start} to {start + RANGE - 1} meets a range already given: {clash[0][0]}, {clash[0][1]}")
+    with RANGES.open("a", encoding="utf-8") as f:
+        f.write(f"{branch} {start}\n")
+    return start
+
+
+def _branch() -> str:
+    return subprocess.run(["git", "branch", "--show-current"], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
+
+
+def start_for(branch: str) -> int | None:
+    """Where `branch` numbers from: its latest range; None (past the highest) for a branch only one session adds to."""
+    mine = [n for b, n in ranges(RANGES.read_text(encoding="utf-8")) if b == branch]
+    if not mine and WORKER.match(branch):
+        sys.exit(f"{branch} has no range of row numbers: python scripts/ledger.py range {branch} [the start your brief names]")
+    return mine[-1] if mine else None
 
 
 def add(a: argparse.Namespace) -> str:
     text = LEDGER.read_text(encoding="utf-8")
-    rid = next_id(a.plan, text, HISTORY.read_text(encoding="utf-8") if HISTORY.exists() else "")
+    rid = next_id(a.plan, text, HISTORY.read_text(encoding="utf-8") if HISTORY.exists() else "", start_for(_branch()))
     title = a.title.strip().rstrip(".")
     line = f"- [ ] **{rid}** `{a.plan}` {a.status}, {a.size}: {title}. From {a.src}." + (f" Evidence: {a.evidence}" if a.evidence else "")
     head = {"owner-call": "## Owner calls", "blocked-hardware": "## Needs hardware"}.get(a.status, f"## {a.plan}")
@@ -174,6 +226,9 @@ def main() -> None:
     d.add_argument("id")
     d.add_argument("evidence")
     sub.add_parser("counts")
+    r = sub.add_parser("range")
+    r.add_argument("branch")
+    r.add_argument("start", type=int, nargs="?")
     g = sub.add_parser("merge")
     for side in ("base", "ours", "theirs"):
         g.add_argument(side)
@@ -182,6 +237,8 @@ def main() -> None:
         print(add(args))
     elif args.cmd == "done":
         done(args.id, args.evidence)
+    elif args.cmd == "range":
+        print(give_range(args.branch, args.start))
     elif args.cmd == "merge":
         sys.exit(merge(args.base, args.ours, args.theirs))
     else:

@@ -116,6 +116,7 @@ def test_add_numbers_past_the_ids_in_history(tmp_path, monkeypatch):
     history.write_text("## Moved from the LEDGER\n- [x] **L-timeline-4** `timeline` open, S: old.\n", encoding="utf-8")
     monkeypatch.setattr(cli, "LEDGER", ledger)
     monkeypatch.setattr(cli, "HISTORY", history)
+    monkeypatch.setattr(cli, "_branch", lambda: "main")
     args = argparse.Namespace(plan="timeline", status="open", size="S", src="a test", evidence=None, title="New row")
     assert cli.add(args) == "L-timeline-5"
 
@@ -143,3 +144,42 @@ def test_a_plan_with_nothing_open_counts_zero_in_its_plan_file():
         if counts[plan][0]:
             stale[plan] = counts[plan][0]
     assert not stale, stale
+
+
+def _ranges(monkeypatch, tmp_path, text=""):
+    given = tmp_path / "ranges.txt"
+    given.write_text(text, encoding="utf-8")
+    monkeypatch.setattr(ledger, "RANGES", given)
+    monkeypatch.setattr(ledger, "LEDGER", tmp_path / "LEDGER.md")
+    monkeypatch.setattr(ledger, "HISTORY", tmp_path / "HISTORY.md")
+    (tmp_path / "LEDGER.md").write_text("## general\n- [ ] **L-general-7** `general` open, S: old. From x.\n", encoding="utf-8")
+    (tmp_path / "HISTORY.md").write_text("- [x] **L-chat-120** `chat` open, S: old. From x.\n", encoding="utf-8")
+
+
+def test_two_branches_never_give_a_new_row_one_id(tmp_path, monkeypatch):
+    """88 of the 617 merges of 2026-12-19 to 12-22 met one id on two rows: both sides took the highest plus one."""
+    _ranges(monkeypatch, tmp_path)
+    a, b = ledger.give_range("claude/w-one"), ledger.give_range("claude/w-two")
+    assert (a, b) == (150, 200)
+    old = (tmp_path / "LEDGER.md").read_text(encoding="utf-8")
+    ids = {ledger.next_id("general", old, "", ledger.start_for(x)) for x in ("claude/w-one", "claude/w-two")}
+    assert ids == {"L-general-150", "L-general-200"}
+    assert ledger.next_id("general", "**L-general-150**", "**L-general-151**", 150) == "L-general-152"
+
+
+def test_a_worker_without_a_range_and_a_range_that_meets_another_are_refused(tmp_path, monkeypatch):
+    import pytest
+
+    _ranges(monkeypatch, tmp_path, "claude/w-one 300\n")
+    with pytest.raises(SystemExit, match="no range"):
+        ledger.start_for("claude/w-two")
+    assert ledger.start_for("claude/hub-1219-ledger") is None
+    with pytest.raises(SystemExit, match="meets a range"):
+        ledger.give_range("claude/w-two", 349)
+    with pytest.raises(SystemExit, match="used up"):
+        ledger.next_id("general", " ".join(f"**L-general-{n}**" for n in range(300, 350)), "", 300)
+
+
+def test_no_two_ranges_given_overlap():
+    """Two hand-outs on two branches meet here after the merge, before either has numbered a row in the other's fifty."""
+    assert not ledger.overlaps(ledger.ranges(ledger.RANGES.read_text(encoding="utf-8")))
