@@ -12,6 +12,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Several notices take the room of one, with "+2 more" on the card.
 - A notice about something new opens it: "Open it" or "Show it", also after making a note from a selection, an attachment, a copied board, a reminder and a drawn picture.
 - A name in a notice, a question or a list no longer shows a picture's own words ("Name|360|left"), and stands in curly quotes everywhere.
+- In a phone's sheet of actions, rows that open a further list line up with the rest.
 - On a computer or a tablet a sheet opens in the middle of the window, as every other dialog does; it hung from the bottom edge.
 - A menu that picks one of several marks the choice one way and says it aloud. (L-ui-modernisation-2933)
 - After a choice in a menu's flyout the keyboard is back on the menu's button.
