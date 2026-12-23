@@ -362,6 +362,7 @@ def _result(out: _Out, kind: str, question: str) -> dict:
         "next_parts": [[("template", n)] for n in out.next],
         "insights": list(out.insights),
         "broad": kind == "overview",
+        **({"held": True} if getattr(out, "held", False) else {}),
         "digest": True,
         "offer": out.offer,
     }

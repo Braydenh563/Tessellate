@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ask and Chat no longer offer a note that only shares a name as the nearest one ("Jo's passport" is not Jo's swimming lessons).
+
 - A web search with a year or time you typed no longer asks first because a note's timestamp holds those digits.
 
 - Guide: asking how to tag, move or delete several notes now starts with Select.
