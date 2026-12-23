@@ -17,11 +17,14 @@ def test_settings_card_dock_and_panel_floor():
     """The ground scales with the slider but never below 8%, behind the blur slider, 6px at least (the owner, 2026-12-23: the clearest
     setting hid the background)."""
     css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    ground = re.search(r"\{\n  --glass-filter-clear: blur\(max\(var\(--glass-blur\), 6px\)\);\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-clear\);", css)
+    ground = re.search(r"\{\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-clear\);\n\}\n([^{}]*)\{\n  --glass-filter-clear: blur\(max\(var\(--glass-blur\), 6px\)\);\n\}", css)
     assert ground and "max(var(--glass-opacity), 0.08)" in ground.group(1)
     head = css[: ground.start()]
     for name in (LAYER, STUCK[0], STUCK[1], ".appearance-panel:not(.peeking)"):
         assert GUARD + name in head[head.rindex("/* Glass on:"):]
+    # The window and the panel take the 6px floor; the two bars have their own, harder one (the next test).
+    for name in (LAYER, ".appearance-panel:not(.peeking)"):
+        assert GUARD + name in ground.group(2)
 
 
 def test_what_scrolls_under_settings_heading_and_tabs_is_smeared():
