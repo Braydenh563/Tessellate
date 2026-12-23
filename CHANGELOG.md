@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A figure logged "on my running goal" now says goals keep steps, not numbers, before offering a counter.
 - Find anything finds "$18,500" when you type 18500, and a reminder keeps "catchup", "washup" and "standup" as one word.
 - "In twenty five minutes" is 25 minutes, not five, and "tonight at 1" is 1am, not 1pm.
 - The week's opening line names the note each part came from.
