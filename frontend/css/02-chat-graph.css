@@ -54,6 +54,14 @@
 #chat-messages > .msg.assistant + .msg.user {
   margin-top: var(--space-6);
 }
+/* A long chat's older messages, in the page and undrawn until asked for (`openConversation.earlier`, L-general-3101). */
+#chat-messages > [data-earlier] {
+  display: none;
+}
+.chat-earlier {
+  align-self: center;
+  margin-block: var(--space-2);
+}
 /* The step timeline is the bubble's real content column. */
 .agent-steps {
   min-width: 0;

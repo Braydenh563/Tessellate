@@ -422,6 +422,49 @@ openConversation.read = async (id) => {
   while (saving()) await new Promise((go) => setTimeout(go, 60));
   return wanted(await apiJson(`/conversations/${id}`).catch(() => full));
 };
+//: **A long chat draws its last 20 turns** (L-general-3101): 40 turns took 0.5s more than 8 to appear at 4x, all of it
+//: their style and layout. The older ones are in the page, undrawn (`data-earlier`, 02-chat-graph.css), so a count of
+//: messages (an edit, a rating, a stamp) still holds. Show earlier draws the next 20 where the reader is; a jump to one
+//: (`show(message)`) draws down from it.
+openConversation.earlier = {
+  KEEP: 40, // messages: 20 turns
+  //: Where a run of `KEEP` messages ending before `end` starts: at a question, so no answer stands without its own.
+  from(rows, end = rows.length) {
+    let at = Math.max(0, end - this.KEEP);
+    while (at > 0 && !(rows[at].matches(".msg.user"))) at -= 1;
+    return at;
+  },
+  fold(pane) {
+    const rows = [...pane.querySelectorAll(":scope > .msg")], at = this.from(rows);
+    if (at < this.KEEP / 4) return; // two or three turns are not worth a press
+    for (let el = rows[at].previousElementSibling; el; el = el.previousElementSibling) el.dataset.earlier = "";
+    this.row(pane);
+  },
+  row(pane) {
+    pane.querySelector(":scope > .chat-earlier")?.remove();
+    const left = pane.querySelectorAll(":scope > .msg.user[data-earlier]").length;
+    if (!left) return;
+    const row = document.createElement("div");
+    row.className = "chat-earlier";
+    row.append(smallButton("ph:clock-counter-clockwise Show earlier", `Draw older messages above these: ${left} more question${left === 1 ? "" : "s"} and their answers`, () => this.show()));
+    pane.prepend(row);
+  },
+  show(message = null) {
+    const pane = $("chat-messages"), rows = [...pane.querySelectorAll(":scope > .msg[data-earlier]")];
+    const asked = document.activeElement?.closest(".chat-earlier"), fromEnd = pane.scrollHeight - pane.scrollTop;
+    const first = message ? rows.find((row) => row === message) : rows[this.from(rows)];
+    if (!first) return; // drawn already
+    const all = first === rows[0];
+    for (const el of [...pane.querySelectorAll(":scope > [data-earlier]")]) {
+      if (all || el === first || first.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) delete el.dataset.earlier;
+    }
+    this.row(pane);
+    pane.scrollTop = pane.scrollHeight - fromEnd;
+    if (!asked) return;
+    first.tabIndex = -1; //: the press's own button is gone: on to the first message it drew
+    first.focus({ preventScroll: true });
+  },
+};
 async function openConversation(id, turn = null) {
   //: A leave held for a reply is resumed on the same turn the call named.
   if (turn !== null && chatLeaveHeld(() => openConversation(id, turn))) return;
@@ -493,6 +536,7 @@ async function openConversation(id, turn = null) {
       replaySavedAssistantMessage(message, lastQuestionText);
     }
   }
+  openConversation.earlier.fold($("chat-messages"));
   if (live) {
     chatConv.turns = held;
     reattachStreamingTurn(live);
@@ -507,6 +551,7 @@ async function openConversation(id, turn = null) {
   if (live) chatScrollToEnd();
   else if (Number.isInteger(turn) && $("chat-messages").querySelectorAll(".msg")[turn]) {
     //: A Library hit inside the chat opens at the message that has the words (L78).
+    openConversation.earlier.show($("chat-messages").querySelectorAll(".msg")[turn]);
     flashRevealed($("chat-messages").querySelectorAll(".msg")[turn]);
   } else restoreChatPosition(full.id);
 }

@@ -43,6 +43,7 @@ def _open(before: str, reads: list[dict]) -> dict:
     parts = [re.search(rf"^  function {n}\(.*?^  \}}", kit, re.S | re.M).group(0) for n in ("isStreamingConversation", "reattachStreamingTurn")]
     chat_list = (JS_DIR / "chat-list.js").read_text(encoding="utf-8")
     parts.append(re.search(r"^openConversation\.read = .*?^\};", chat_list, re.S | re.M).group(0))
+    parts.append(re.search(r"^openConversation\.earlier = .*?^\};", chat_list, re.S | re.M).group(0))
     parts.append(re.search(r"^async function openConversation\(.*?^\}", chat_list, re.S | re.M).group(0))
     script = (
         f"const READS = {json.dumps(reads)};\n"

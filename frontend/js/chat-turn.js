@@ -1670,12 +1670,8 @@
     const trail = followupTrail(chain.map((b) => b.dataset.sent), (i) => {
       const target = chain[i];
       if (!target.isConnected) return;
-      target.scrollIntoView({ behavior: reducedMotionWanted() ? "auto" : "smooth", block: "center" });
-      target.classList.remove("flash");
-      void target.offsetWidth; // restart the highlight on a second press
-      target.classList.add("flash-target", "flash");
-      clearTimeout(target.flashTimer);
-      target.flashTimer = setTimeout(() => target.classList.remove("flash"), 2700);
+      openConversation.earlier.show(target); // drawn again, when it is one of a long chat's older turns
+      flashRevealed(target); // lit as a search hit in the chat is
     });
     userBubble.querySelector(":scope > .msg-body")?.before(trail);
   }

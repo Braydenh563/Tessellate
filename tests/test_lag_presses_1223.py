@@ -101,3 +101,30 @@ const loadEntries = async () => {{ asked.push("all"); entriesComplete = true; }}
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert json.loads(done.stdout or "null") == ["moved", "moved,all", "all", "all", "all"], done.stderr
     assert "    renderContents.notes(),\n" in more
+
+
+def test_a_long_chat_draws_its_last_twenty_turns_and_the_rest_on_a_press() -> None:
+    """40 turns took half a second more than 8 to appear at 4x (L-general-3101). The older ones stay in the page, so a
+    count of messages holds; a jump to one draws down from it."""
+    chat = _read("chat-list.js")
+    earlier = chat[chat.index("openConversation.earlier = {") : chat.index("async function openConversation(id")]
+    script = f"""const openConversation = {{}}, Node = {{ DOCUMENT_POSITION_FOLLOWING: 4 }}, document = {{ activeElement: null, createElement: () => row("chat-earlier") }};
+const smallButton = (label, title) => title, pane = {{ kids: [], scrollHeight: 0, scrollTop: 0,
+  prepend(el) {{ this.kids.unshift(el); }}, querySelector(s) {{ return s.includes("chat-earlier") ? this.kids.find((k) => k.className === "chat-earlier") : null; }},
+  querySelectorAll(s) {{ return this.kids.filter((k) => (!s.includes(".msg") || k.role) && (!s.includes(".user") || k.role === "user") && (!s.includes("[data-earlier]") || "earlier" in k.dataset)); }} }};
+const row = (className, role) => ({{ className, role, dataset: {{}}, append(t) {{ this.title = t; }}, matches() {{ return role === "user"; }},
+  remove() {{ pane.kids = pane.kids.filter((k) => k !== this); }}, get previousElementSibling() {{ return pane.kids[pane.kids.indexOf(this) - 1]; }},
+  compareDocumentPosition(o) {{ return pane.kids.indexOf(o) > pane.kids.indexOf(this) ? 4 : 2; }} }});
+const $ = () => pane;
+{earlier}
+const e = openConversation.earlier, fill = (turns) => {{ pane.kids = []; for (let i = 0; i < turns; i++) pane.kids.push(row("msg", "user"), row("msg", "assistant")); }};
+const drawn = () => [pane.kids.filter((k) => k.role && !("earlier" in k.dataset)).length, pane.kids.find((k) => k.title)?.title.match(/\\d+/)?.[0] ?? null];
+const out = []; fill(22); e.fold(pane); out.push(drawn()); fill(50); e.fold(pane); out.push(drawn()); e.show(); out.push(drawn());
+e.show(pane.kids.filter((k) => k.role)[13]); out.push(drawn()); e.show(); out.push(drawn()); e.show(); out.push(drawn());
+process.stdout.write(JSON.stringify(out));"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout or "null") == [[44, None], [40, "30"], [80, "10"], [87, "7"], [100, None], [100, None]], done.stderr
+    css = (JS.parent / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    assert re.search(r"#chat-messages > \[data-earlier\] \{\s*display: none;", css)
+    for name in ("search-kinds.js", "chat-turn.js", "answer-kit.js"):
+        assert "openConversation.earlier.show(" in _read(name), name
