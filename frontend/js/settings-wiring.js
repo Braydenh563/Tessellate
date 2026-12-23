@@ -1047,7 +1047,7 @@ document.addEventListener("click", (event) => {
   const chip = event.target.closest?.(".setting-keys[data-keys]");
   if (!chip) return;
   event.preventDefault();
-  openShortcutRow(chip.dataset.keys);
+  openShortcutRow(chip.dataset.keys, chip);
 });
 
 //: Words that name a *fixed* chord (Bold, Italic, the board's own keys), not
