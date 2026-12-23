@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On a phone, the chat's "no model" banner folds to its button once an answer is on screen.
 - First names typed without a capital (greyson, maeve, jace and eleven more) are no longer read as other words.
 - A follow-on "how much does it cost" finds a price the note writes without a currency sign.
 - Try again on a skill run runs the skill again, and on a message about selected words sends the selection again; both used to send only the words shown.
