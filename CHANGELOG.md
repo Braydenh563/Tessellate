@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On a phone the chat's no-model notice goes once an answer is on screen.
 - On a phone, Skills sits in the chat composer; it was behind the gear.
 - On a phone, Atlas with no clear place along its edge hides until there is one, rather than sit over a button.
 - Contents with one long group runs its rows in columns; they were one column as wide as the window.

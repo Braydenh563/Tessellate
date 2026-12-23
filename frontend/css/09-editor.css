@@ -1093,6 +1093,13 @@ sheet-host[hidden] {
   justify-content: center;
 }
 /* Its button is no box of its own here, so the Skills panel hung from the page's top edge, 185px out of sight. */
+/* A phone's no-model notice is 91px of the composer: it says its piece over the empty chat and goes once an
+   answer is on screen (L-general-3102). */
+@media (max-width: 599.98px) {
+  #tab-chat:has(#chat-messages > .msg.assistant) #chat-offline {
+    display: none;
+  }
+}
 /* Skills stays in the composer on a phone (L-ui-modernisation-3105); its list takes the composer's width, as at
    its own button's left edge it ran 49px off a 390 screen. */
 @media (max-width: 599.98px) {

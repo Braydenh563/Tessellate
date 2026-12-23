@@ -42,3 +42,9 @@ def test_atlas_tucks_away_on_a_phone_with_no_clear_place():
     assert 'buddy.toggleAttribute("data-crowded", aside.x === spot.x && aside.y === spot.y)' in place
     assert "#nm-buddy[data-crowded] { visibility: hidden; }" in read("css/characters-lazy.css")
     assert 'buddy.removeAttribute("data-crowded")' in read("js/avatars-travel.js")
+
+
+def test_the_phone_chat_notice_folds_once_an_answer_is_on_screen():
+    """L-general-3102: at 390 the no-model banner stayed after the first answer."""
+    css = read("css/09-editor.css")
+    assert "#tab-chat:has(#chat-messages > .msg.assistant) #chat-offline {\n    display: none;" in css
