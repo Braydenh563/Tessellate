@@ -81,7 +81,7 @@ WORKED_OUT = {
     "jobs": "this install's queue", "audit_log": "a log", "stays_home": "this install's sync",
     "board_libraries": "counted as its items", "board_library_marks": "favourites of built-in items",
     "contact_interactions": "counted as its contact", "contact_notes": "counted as its contact",
-    "goal_items": "counted as its goal", "goal_notes": "counted as its goal",
+    "goal_items": "counted as its goal", "goal_notes": "counted as its goal", "goal_links": "counted as its goal",
 }
 
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,139}")

@@ -39,7 +39,7 @@ from tessellate.entry import by_address, link_offers, manager_text, private_spac
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
-from tessellate.repo import visible_notes
+from tessellate.repo import goal_links, visible_notes
 from tessellate.repo import documents as document_repo, library_meta
 from tessellate.repo.documents import Document
 from tessellate.entry.mentions import (
@@ -993,6 +993,9 @@ def _backlinks(session: Session, document: Document) -> dict:
         linked, unlinked = _backlink_spans(content, title, by_address.spans("document", document.id, content))
         links.extend(_backlink_rows(kind, source_id, label, content, linked))
         mentions.extend(_backlink_rows(kind, source_id, label, content, unlinked))
+    #: A goal links to it with no sentence of its own: the step the link is on, or nothing (L-general-5404).
+    for goal, step in goal_links.pointing_at(session, "document", [document.id]).get(document.id, []):
+        links.append({"kind": "goal", "id": goal.id, "title": goal.title, "context": step, "hit_start": 0, "hit_end": 0, "start": 0, "end": 0})
     return {"title": title, "links": links[:BACKLINK_ROWS_MAX], "mentions": mentions[:BACKLINK_ROWS_MAX]}
 
 

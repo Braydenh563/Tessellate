@@ -287,7 +287,7 @@ _ACTS = (
         "rename the reminder Call Sam to Ring Sam", ("old", "new"), "rename_reminder"),
     Act("doc_rename", "rename", "rename a document", "Names a document and its new title; it is renamed after you confirm, and Undo puts the old title back.",
         "rename the document Trip plan to Rome trip", ("old", "new"), "rename_document"),
-    Act("goal_link", "link", "link a note to a goal", "Names a note and a goal, or one of its steps (unlink takes it off); it is linked after you confirm, and Undo reverses it.",
+    Act("goal_link", "link", "link a note to a goal", "Names a note (or a document, board or bookmark) and a goal, or one of its steps (unlink takes it off); it is linked after you confirm, and Undo reverses it.",
         "link the Harbor report note to the Learn Spanish goal", ("note", "goal"), "edit_goals"),
     Act("goal_set", "change", "repeat a list or set a goal's term", "Names a list and how often it repeats (daily, weekly, monthly), or a goal and its term (short, medium, long, someday); it changes after you confirm, and Undo reverses it.",
         "make the Learn Spanish goal long term", ("goal",), "edit_goals"),

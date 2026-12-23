@@ -69,22 +69,27 @@ def _remind(session: Session, goal, item, action: str, args: dict) -> dict:  # n
     return {**made, "goal": goal.id, "label": f"ph:bell Set a reminder for “{item.text[:50]}” on “{goal.title[:50]}”: {made['due']}", "undo": _undo(action="unremind", goal=str(goal.id), item=item.text)}
 
 
-def _note_link(session: Session, goal, action: str, args: dict) -> dict:  # noqa: ANN001
-    """Link a note to the goal, or to one step (`item`), or take it off (L-chat-279); a private note is refused."""
-    from tessellate.core.database import Entry
-    from tessellate.repo import goal_notes
+def _thing_link(session: Session, goal, action: str, args: dict) -> dict:  # noqa: ANN001
+    """Link a note, or the thing of `kind` whose id `note_id` is, to the goal or to one step (`item`), or take it off
+    (L-chat-279, L-general-5404); a private one is refused."""
+    from tessellate.repo import NotFound, goal_links
 
-    note = session.get(Entry, int(args.get("note_id") or 0))
-    if note is None or note.is_private:
-        raise ToolError("No such note to link")
+    kind = str(args.get("kind") or "note").strip().lower()
+    if kind not in goal_links.KINDS:
+        raise ToolError("kind is one of: " + ", ".join(goal_links.KINDS))
+    ref = int(args.get("note_id") or 0)
     item = _item_by_words(session, goal, args["item"]) if args.get("item") else None
-    on = action == "link_note"
-    at_item = item.id if item else None
-    changed = goal_notes.link(session, goal.id, note.id, at_item) is not None if on else goal_notes.unlink(session, goal.id, note.id, at_item)
+    on, at_item = action == "link_note", item.id if item else None
+    try:
+        changed = (goal_links.link if on else goal_links.unlink)(session, goal.id, kind, ref, at_item)
+    except NotFound as exc:
+        raise ToolError(f"No such {kind} to link") from exc
     session.commit()
+    word = "mind map" if kind == "map" else kind
     at = f"“{item.text[:50]}” on “{goal.title[:50]}”" if item else f"“{goal.title[:50]}”"
-    label = f"ph:link {'Linked' if on else 'Unlinked'} the note to {at}" if changed else f"The note was {'already' if on else 'not'} linked to {at}"
-    return {"id": goal.id, "changed": changed, "label": label, "undo": _undo(action="unlink_note" if on else "link_note", goal=str(goal.id), note_id=note.id, **({"item": item.text} if item else {}))}
+    label = f"ph:link {'Linked' if on else 'Unlinked'} the {word} {'to' if on else 'from'} {at}" if changed else f"The {word} was {'already' if on else 'not'} linked to {at}"
+    undo = {"goal": str(goal.id), "note_id": ref, **({} if kind == "note" else {"kind": kind}), **({"item": item.text} if item else {})}
+    return {"id": goal.id, "changed": changed, "label": label, "undo": _undo(action="unlink_note" if on else "link_note", **undo)}
 
 
 def _setting(session: Session, goal, action: str, args: dict) -> dict:  # noqa: ANN001
@@ -144,7 +149,7 @@ def _edit_goals(session: Session, args: dict) -> dict:
         if action in ("set_term", "set_repeat"):
             return _setting(session, goal, action, args)
         if action in ("link_note", "unlink_note"):
-            return _note_link(session, goal, action, args)
+            return _thing_link(session, goal, action, args)
         return _item_change(session, goal, action, args)
     except Invalid as exc:
         raise ToolError(str(exc.detail)) from exc
@@ -173,6 +178,7 @@ EDIT_GOALS = ToolSpec(
             "history": {"type": "array", "items": {"type": "object"}},
             "when": {"type": "string"},
             "note_id": {"type": "integer"},
+            "kind": {"type": "string", "description": "note_id's kind, if not a note"},
             "value": {"type": "string"},
         },
         "required": ["action", "goal"],

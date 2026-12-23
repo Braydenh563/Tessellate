@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
 from tessellate.entry.manager import log_action
-from tessellate.repo import Conflict, Invalid, NotFound, content, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
+from tessellate.repo import Conflict, Invalid, NotFound, content, goal_links, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
 
 # Imported for its side effect (the Reminder.done listener), so it is named here as kept.
 __all__ = ["goal_reminders"]
@@ -167,7 +167,8 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
     for k, n in session.execute(select(Goal.kind, func.count(Goal.id)).where(Goal.done_at.is_(None)).group_by(Goal.kind)):
         counts[k] = n
     noted = goal_notes.by_goal(session, list(by_goal))
-    return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, [])} for row in rows], "counts": counts}
+    linked = goal_links.by_goal(session, list(by_goal), noted)
+    return {"goals": [{**shape(row, by_goal[row.id]), "notes": noted.get(row.id, []), "linked": linked.get(row.id, [])} for row in rows], "counts": counts}
 
 
 def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "",
@@ -194,7 +195,7 @@ def create(session: Session, title: str, kind: str = "goal", target_date: str = 
         item.done_at = _when(row.get("done_at")) or item.done_at
         item.reminder_id = row.get("reminder_id")
         item_ids[row.get("id")] = item.id
-    goal_notes.relink(session, goal.id, back.get("links") or [], item_ids)
+    goal_links.relink(session, goal.id, back.get("links") or [], item_ids)
     session.flush()
     return goal
 
@@ -224,7 +225,7 @@ def whole(session: Session, goal: Goal) -> dict:
     """All of it, for `create` to make it again: a delete's Undo, and one taken out of a backup."""
     items = items_of(session, goal.id)
     steps = [{"id": i.id, "text": i.text, "done": i.done_at is not None, "done_at": i.done_at.isoformat() if i.done_at else None, "reminder_id": i.reminder_id} for i in items]
-    return {**shape(goal, items), "items": steps, "history": goal_repeat.history_of(goal), "links": goal_notes.links_of(session, goal.id)}
+    return {**shape(goal, items), "items": steps, "history": goal_repeat.history_of(goal), "links": goal_links.links_of(session, goal.id)}
 
 
 def delete(session: Session, goal_id: int) -> dict:
@@ -247,12 +248,12 @@ content.GOALS.own_restore = restore
 
 
 def purge(session: Session, goal: Goal) -> None:
-    """A binned goal or list for good, with its steps and its links to notes (the notes stay)."""
+    """A binned goal or list for good, with its steps and its links (what they point to stays)."""
     if goal.deleted_at is None:
         raise Conflict(f"Only a {goal.kind} in the bin can be deleted for good.")
     log_action(session, "purged", "goal", goal.id)
     session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal.id))
-    goal_notes.drop_goal(session, goal.id)
+    goal_links.drop_goal(session, goal.id)
     session.delete(goal)
     session.flush()
 
@@ -282,8 +283,9 @@ def update_item(session: Session, goal_id: int, item_id: int, text: str | None =
 
 def delete_item(session: Session, goal_id: int, item_id: int) -> dict:
     item = get_item(session, goal_id, item_id)
-    gone = {"id": item.id, "text": item.text, "done": item.done_at is not None}
-    goal_notes.drop_item(session, goal_id, item_id)
+    links = [row for row in goal_links.links_of(session, goal_id) if row["item_id"] == item_id]
+    gone = {"id": item.id, "text": item.text, "done": item.done_at is not None, "links": links}
+    goal_links.drop_item(session, goal_id, item_id)
     session.delete(item)
     session.flush()
     return gone

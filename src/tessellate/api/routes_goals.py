@@ -17,7 +17,7 @@ from tessellate.api import bounds
 from tessellate.core import clock, config, deps
 from tessellate.core.deps import get_session
 from tessellate.entry import kept_bin
-from tessellate.repo import NotFound, goal_reminders, goal_repeat, goals
+from tessellate.repo import NotFound, goal_links, goal_reminders, goal_repeat, goals
 from tessellate.repo import reminders as reminder_repo
 
 router = APIRouter(prefix="/goals", tags=["goals"])
@@ -28,19 +28,24 @@ class ItemIn(BaseModel):
     done: bool = False
 
 
+class LinkIn(BaseModel):
+    """One of `goal_links.links_of`'s rows: an entry by `entry_id`, anything else by `kind` and `ref_id`."""
+
+    entry_id: int | None = Field(default=None, ge=1)
+    kind: str = Field(default="", max_length=12)
+    ref_id: int | None = Field(default=None, ge=1)
+    item_id: int | None = Field(default=None, ge=1)
+
+
 class ItemCreate(ItemIn):
-    #: Undo's door: the id of the step just deleted, so it comes back in its place.
+    #: Undo's door: the id of the step just deleted, so it comes back in its place, and what it linked to.
     id: int | None = Field(default=None, ge=1)
+    links: list[LinkIn] = Field(default_factory=list, max_length=1000)
 
 
 class ItemRestore(ItemCreate):
     done_at: str | None = Field(default=None, max_length=40)
     reminder_id: int | None = Field(default=None, ge=1)
-
-
-class LinkIn(BaseModel):
-    entry_id: int = Field(ge=1)
-    item_id: int | None = Field(default=None, ge=1)
 
 
 class GoalCreate(BaseModel):
@@ -52,7 +57,7 @@ class GoalCreate(BaseModel):
     repeat: str = Field(default="", max_length=8)
     period_start: str = Field(default="", max_length=10)
     history: list[dict] = Field(default_factory=list, max_length=goal_repeat.MAX_HISTORY)
-    #: With `history` and the items' ids, Undo's door: a deleted goal's answer posted back, its place and note links kept.
+    #: With `history` and the items' ids, Undo's door: a deleted goal's answer posted back, its place and links kept.
     id: int | None = Field(default=None, ge=1)
     done_at: str | None = Field(default=None, max_length=40)
     created_at: str | None = Field(default=None, max_length=40)
@@ -130,6 +135,35 @@ def remind_step(goal_id: int, item_id: int, body: RemindIn, session: Session = D
     return {"id": made.id}
 
 
+def _on(session: Session, goal_id: int, item_id: int | None) -> int:
+    """The goal's id, once it and the step are known to be there."""
+    if item_id is not None and all(item.id != item_id for item in goals.items_of(session, goals.get(session, goal_id).id)):
+        raise NotFound("That step could not be found.")
+    return goals.get(session, goal_id).id
+
+
+class LinkTo(BaseModel):
+    kind: Literal[goal_links.KINDS]
+    id: int = Field(ge=1)
+    #: The step it goes on, or null for the goal itself.
+    item_id: int | None = Field(default=None, ge=1)
+
+
+@router.post("/{goal_id}/links", status_code=201)
+def link_thing(goal_id: int, body: LinkTo, session: Session = Depends(get_session)) -> dict:
+    """Link a note, a document, a board, a bookmark or any other kept thing to a goal or a step (L-general-5404)."""
+    made = goal_links.link(session, _on(session, goal_id, body.item_id), body.kind, body.id, body.item_id)
+    session.commit()
+    return {"linked": made}
+
+
+@router.delete("/{goal_id}/links/{kind}/{ref_id}")
+def unlink_thing(goal_id: int, kind: Literal[goal_links.KINDS], ref_id: int, item_id: int | None = Query(default=None, ge=1), session: Session = Depends(get_session)) -> dict:
+    gone = goal_links.unlink(session, _on(session, goal_id, item_id), kind, ref_id, item_id)
+    session.commit()
+    return {"unlinked": gone}
+
+
 @router.get("/{goal_id}/history")
 def goal_history(goal_id: int, session: Session = Depends(get_session)) -> dict:
     """A repeating list's past periods, newest first: `{id, title, repeat, periods: [{start, done, total, items}]}`."""
@@ -169,7 +203,8 @@ def purge_goal(goal_id: int, session: Session = Depends(get_session)) -> dict:
 @router.post("/{goal_id}/items", status_code=201)
 def add_item(goal_id: int, body: ItemCreate, session: Session = Depends(get_session)) -> dict:
     goal = goals.get(session, goal_id)
-    goals.add_item(session, goal, body.text, body.done, body.id)
+    item = goals.add_item(session, goal, body.text, body.done, body.id)
+    goal_links.relink(session, goal.id, [link.model_dump() for link in body.links], {body.id: item.id})
     session.commit()
     return _out(session, goal)
 
