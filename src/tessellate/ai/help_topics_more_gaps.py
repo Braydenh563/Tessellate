@@ -473,7 +473,7 @@ GAPS_TOPICS.extend([
             "## The top bar\n- From the left: Boards (back to the list), which board or map to show, Insert, Edit, Arrange, View and Board.\n"
             "- Then Sidebar (shapes, icons, frames, your notes and layers), the Format panel and Present.\n"
             "- Edit has undo, select, duplicate and delete. Board has duplicate, export, clear and help.\n"
-            "- View switches the grid (Ctrl+'), rulers and panels. Only the board (Ctrl+\\) hides every control until you press Show the controls.\n"
+            "- View switches the grid (Ctrl+'), rulers and panels. Only the board (Ctrl+\\) hides every control until you press Show the controls.\n- Look only, in View or as Open to look at in a board's menu in the list, stops anything being moved or deleted. It stays so until you press Edit on the top bar.\n"
             "- On a phone, More board commands holds the rest.\n"
             "- Right-click anything (hold on a touch screen) for its menu. Ctrl+K finds any board action by name."
         ),

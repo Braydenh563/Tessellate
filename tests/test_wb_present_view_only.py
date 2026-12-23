@@ -16,7 +16,7 @@ from tests._help_text import help_chat_text, help_more_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend/js/whiteboard-present.js").read_text(encoding="utf-8")
-CSS = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8").replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")  # a board open to look at shares the slide's rules
 HTML = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
 
 

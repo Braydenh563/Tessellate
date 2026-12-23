@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
+| ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 297 | 7 | 8 | 66 | 304 |
+| general | 0 | 120 | 1 | 5 | 17 | 121 |
+| all | 0 | 295 | 7 | 8 | 66 | 302 |
 
 ## Dispatch
 
@@ -113,7 +113,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3160** `ui-modernisation` open, M: A board can be opened to look at only: no accidental drag or delete, said on the top bar, with one press to edit. From board controls pass, 2026-12-22. Evidence: Board settings and the Board menu have no such state; Lock everything (Ctrl+A, Ctrl+Shift+L) is the nearest
 - [ ] **L-ui-modernisation-3161** `ui-modernisation` open, M: A link to one card or frame on a board, to paste in a note or on another board. From board controls pass, 2026-12-22. Evidence: Miro's Copy link to item; [[Board]] links open the whole board only
 - [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both.
-- [ ] **L-ui-modernisation-3104** `ui-modernisation` open, M: Opening a source from an answer shows that note itself, and Back returns to the answer. From w-dsgn-chat blind test 2026-12-22. Evidence: a source's Open note lands in the 75-note list with a faint outline; Back returns to the chat's end, not the answer
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3080** `ui-modernisation` open, S: Documents: Comment on a selection writes ==words== %%%% into the sentence and shows no box to type the remark in. From blind test of the document editor, 2026-12-23. Evidence: 1440x900, selection bar, Comment: the caret stands between the two marks until the first word (docAnnotateSelection, documents-comments.js)
 - [ ] **L-ui-modernisation-3081** `ui-modernisation` open, S: Go to bin opens the Library with its Filter menu hanging open over the list. From blind test of the document editor, 2026-12-23. Evidence: 1440 and 390: library-filter-menu is [open] after the toast's Go to bin (reveal-targets.js library-bin, el is the details)
@@ -564,7 +563,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-3050** `general` open, S: With only a reminder on a subject (no note), "tell me about the boiler" and "what do I know about the boiler" say nothing was found; name the reminder and its day. From worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_reminder_rank.py:1
 - [ ] **L-general-3061** `general` open, S: A list item asked about by its name is answered with the other items of its list. From w-composer-follow-1222 (audit b1, second one). Evidence: "what is on my reading list" then "the second one" is read as "The Second Sleep" (right) and answered "Piranesi ... Also: Middlemarch"; "tell me about The Second Sleep" alone does the same
-- [ ] **L-general-4801** `general` open, M: Open beside in the note and document menus, in the pane Connections uses (two things side by side in one window). From w-docways-1222. Evidence: scratchpad/audit2-1222/a-gap1.md:97; frontend/js/notes-list.js follow() opens a window only
 - [ ] **L-general-4761** `general` open, S: With motion off, a space switch can show 50 ms of empty page before its outline. From page arrival, 2026-12-22. Evidence: scratchpad/ui-sweeps/pagearrive.js REDUCED=1: library space-back 50 ms under 8% detail before the outline in two full runs (reminders in one), none in 9 runs alone, API 0 and 400; frontend/js/space-swap.js spaceHeld
 - [ ] **L-general-4806** `general` open, M: Library Contents reads every note, a page at a time, before it draws: read the outline's own rows in one request. From page arrival, 2026-12-22. Evidence: frontend/js/library-contents-more.js:renderContents awaits loadEntries: at 2,200 notes the first Contents shows at 1332 ms, in two pieces (plain, 1440)
 - [ ] **L-general-4807** `general` open, S: Board library: on a slow server a board's thumbnail comes after its card. From page arrival, 2026-12-22. Evidence: ux audit finding 8, pagearrive.js lib-boards at API 400: card at one frame, its picture up to 300 ms later

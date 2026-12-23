@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1] / "frontend"
 
 
 def test_present_hides_handles_with_a_rule_that_outranks_the_select_hover():
-    css = (ROOT / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (ROOT / "css" / "library-lazy.css").read_text(encoding="utf-8").replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")
     rule = "#library-view-whiteboard.wb-presenting #whiteboard-container .wb-object .wb-resize-handle"
     assert rule in css
     body = css[css.index(rule) :].split("}", 1)[0]

@@ -4536,7 +4536,7 @@ def test_presenting_is_one_mode_with_one_bar() -> None:
     phase so no board key acts; the bar's text is a polite live region."""
     wb = frontend_text("whiteboard.js")
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css"))
+    css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css")).replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")
     present = index[index.index('id="wb-present-menu"') :][:3000]
     assert 'data-wb-cmd="present"' in present and 'data-wb-cmd="present-start"' in present
     assert 'data-wb-cmd="present-map"' in present, "a map presents by branch (MINDMAP_PLAN 21)"

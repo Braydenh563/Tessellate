@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A board or map can be opened to look at only: nothing on it can be moved or deleted, the top bar says so, and one press on Edit lets you change it again. (L-ui-modernisation-3160)
 - Open beside: a note's or a document's menu reads it in a panel beside the page you are on, so two things are in view at once. (L-general-4801)
 - A source opened from an answer is shown beside it, at the words the answer used, and Back leaves you at the answer; it used to land in the notes list. (L-ui-modernisation-3104)
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.

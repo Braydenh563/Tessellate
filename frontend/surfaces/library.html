@@ -704,6 +704,8 @@
         <!-- How much is on it, a fact beside the name (`.dock-chip`, as the Graph's count): "topics" on a map, "items" on a
   board, kept by `wbSyncBoardCount`. The kind is the icon on the picker, so the Map chip that stood here is gone. -->
         <span id="wb-board-count" class="dock-chip"></span>
+        <span id="wb-look-chip" class="dock-chip hidden" title="Nothing here can be moved or deleted">Look only</span>
+        <button id="wb-look-edit" class="small hidden" type="button" title="Change this board again"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</button>
       </div>
       <div class="wb-topbar-right">
         <!-- Three grouped menus, Insert, View, Board, see whiteboard.js
@@ -891,6 +893,7 @@
               <label class="wb-menu-row wb-snap-label" title="Stand the tools at the side" aria-description="Stand the tools down the left side instead of along the bottom"><span><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i>Tools at the side</span><input type="checkbox" id="wb-dock-toggle"></label>
               <div id="wb-workspaces" role="none"></div>
               <button type="button" class="wb-menu-item" data-wb-cmd="only-board" title="Hide every bar and panel" aria-description="Hide every bar and panel; the same key, or the button that stays in the corner, brings them back"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Only the board</span><kbd>Ctrl+\</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="look-only" title="Nothing can be moved or deleted" aria-description="Look at this board without moving or deleting anything by accident; Edit on the top bar goes back"><i class="ph ph-eye ph-lead" aria-hidden="true"></i><span>Look only</span></button>
             </div>
             <div class="wb-menu-section" data-wb-surface="board" role="group" aria-label="Settings">
               <button type="button" class="wb-menu-item" data-wb-cmd="board-settings" title="This board's settings" aria-description="The Format panel with nothing selected: the background, the grid, the style and the page"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Background, grid and page…</span></button>

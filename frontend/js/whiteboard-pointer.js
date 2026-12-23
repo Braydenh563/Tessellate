@@ -727,9 +727,9 @@
     const wbCanvasMenuWanted = (target) =>
       wbIsEmptyCanvasTarget(target) && !wbIsEditingTarget(target)
       && !target.closest?.(".wb-map-edge-group, .sketch-group");
-    const openCanvasMenu = (clientX, clientY) => (wbIsMap()
-      ? openMapCanvasMenu(clientX, clientY)
-      : openBoardCanvasMenu(clientX, clientY));
+    const openCanvasMenu = (clientX, clientY) => {
+      if (!wbFmtState.look?.looking()) (wbIsMap() ? openMapCanvasMenu : openBoardCanvasMenu)(clientX, clientY);
+    };
 
     //: **Right-drag pans, a plain right-click opens the menu** (C03, the owner:
     //: "hard to move around the whiteboard with a mouse, copy draw.io and have

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend/js/whiteboard-present.js").read_text(encoding="utf-8")
 # The present rules moved to the lazy board sheet (library-lazy.css) with the board styles.
-CSS = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8") + (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8") + (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8").replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")
 HTML = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
 
 
@@ -31,7 +31,7 @@ def test_the_slide_hides_the_cursor_at_rest_and_never_shows_an_items_hover_curso
     assert "cursor: none;" in rest and ".wb-laser-on" in rest
     # No item's hover cursor: both layers take no pointer events while presenting,
     # so the container is all the pointer is ever over (no universal `*` needed).
-    lazy = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
+    lazy = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8").replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")
     assert re.search(r"\.wb-presenting #wb-html-layer,\s*#library-view-whiteboard\.wb-presenting #wb-svg-layer \{\s*pointer-events: none;", lazy)
     assert "wb-present-bar" not in plain + rest  # the bar keeps its own cursor
     assert 'container.style.cursor = "";' in JS and "board.style.cursor = cursor" in JS  # the tool's inline one, lifted
