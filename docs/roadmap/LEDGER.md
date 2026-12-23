@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 30 | 0 | 0 | 10 | 30 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 81 | 1 | 5 | 17 | 82 |
-| all | 0 | 192 | 5 | 8 | 66 | 197 |
+| general | 0 | 79 | 1 | 5 | 17 | 80 |
+| all | 0 | 190 | 5 | 8 | 66 | 195 |
 
 ## Dispatch
 
@@ -150,8 +150,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
 - [ ] **L-general-4818** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
 - [ ] **L-general-5515** `general` open, L: Blocks from the / menu (math first, then chart, table, callout) as cards worked on in place in the note editor, not raw markdown. Built 2026-12-23: maths (field in place, /maths opens it, Remove) and charts (drawn live, pencil opens the maker, Remove); columns (their lines are headings with a menu while written in); toggles, tables, callouts, contents, footnotes already were. Left: check each at 390 with touch; inline maths opening its field in place. From owner-1223.
-- [ ] **L-general-5701** `general` open, L: On a wide window a side panel beside the centred page: sources and related notes beside a chat, the open note beside a short Notes list, the day's details beside the Timeline; it can be closed and stays closed. Evidence: 72 to 81% bare at 2000px. From the owner, 2026-12-23, asked what the empty sides should hold: a useful side panel.
-- [ ] **L-general-5702** `general` open, M: A link card has a Get preview button: the page's title and picture are read once, kept in the notebook, shown offline after; nothing is fetched without the press. Evidence: frontend/js/link-cards.js draws the name and site only. From the owner, 2026-12-23: only when I press a button.
 - [ ] **L-general-5703** `general` open, M: Picking a background or a kind of glass holds the page: 150 to 330 ms of forced layout a press on the owner's PC (settings-prefs.js card onclick, settings-controls-maintenance.js #glass-looks onclick), 2,590 ms with a scene up. The glass half is built (the dashboard's picture was redrawn on every press); the background cards are with scenetravel. From owner-log-2026-12-23.
 - [ ] **L-general-5704** `general` open, M: A scene as the background freezes the page while it builds: animation frames of 1,225, 3,489, 1,090 and 1,163 ms and timers of 944 ms in the first seconds after a pick (owner's PC). From owner-log-2026-12-23.
 - [ ] **L-general-5705** `general` open, M: Idle work: the main thread spends 386 to 402 ms a second with no input on Library and Dashboard, the only animation named being #ai-mark's two (owner's PC, glass and companion on). From owner-log-2026-12-23.

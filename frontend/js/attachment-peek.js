@@ -27,6 +27,14 @@
     return lines.length ? { content: lines.join("\n"), category: thingKind(item.kind).one.replace(/^./, (c) => c.toUpperCase()) } : null;
   }
 
+  //: What the kind is called, and its tile, as a reply link's peek has (citation-peek.js `KIND_PEEK`).
+  function kindSaid(kind) {
+    if (THINGS.includes(kind)) return { what: thingKind(kind).one, glyph: thingIcon.glyph(kind) };
+    const kinds = openCitationPeek.kinds;
+    const [glyph] = kinds[kind] || kinds[{ quiz: "document", deck: "document" }[kind]] || kinds.note;
+    return { what: { note: "note", document: "document", map: "mind map", file: "file" }[kind] || "item", glyph };
+  }
+
   async function attachmentPeek(item, door, open, keyboard) {
     let entry = item.entry;
     if (["document", "diagram", "quiz", "deck"].includes(item.kind)) {
@@ -45,11 +53,8 @@
       if (file?.text) entry = { content: file.text.slice(0, 1200), category: "File" };
     }
     if (THINGS.includes(item.kind)) entry = (await thingEntry(item)) || entry;
-    const what = THINGS.includes(item.kind) ? thingKind(item.kind).one : { note: "note", document: "document", map: "mind map", file: "file" }[item.kind] || "item";
+    const { what, glyph } = kindSaid(item.kind);
     closeCitationPeek();
-    //: Its kind's tile, as a reply link's peek has (citation-peek.js `KIND_PEEK`).
-    const kinds = openCitationPeek.kinds;
-    const glyph = THINGS.includes(item.kind) ? thingIcon.glyph(item.kind) : (kinds[item.kind] || kinds[{ quiz: "document", deck: "document" }[item.kind]] || kinds.note)[0];
     openCitationPeek(door, { noteId: item.id, number: "", glyph, entry, title: item.name, label: item.facts || item.name, what, open }, { pinned: true });
     const panel = citationPeekState.panel;
     panel?.setAttribute("aria-label", `Preview of ${item.name}`);
