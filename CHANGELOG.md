@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents at very large text: the page keeps room to read and the column scrolls.
 - Documents: the assistant's Edit and Ask strip is as wide as the choices under it.
 - Chat on a phone: the offline notice's action starts under its sentence.
 - A note's Connections now counts the documents and files its [[links]] and ![[embeds]] name.

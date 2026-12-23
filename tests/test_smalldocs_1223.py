@@ -101,3 +101,10 @@ def test_the_assistants_mode_strip_shares_its_row_with_nothing():
     assert "doc-ai-mode-row" not in html
     head = html[html.index('id="doc-ai-title"'):html.index('id="doc-ai-history"')]
     assert 'data-help-for="doc-ai-mode-help"' in head
+
+
+def test_the_open_page_keeps_a_floor_at_very_large_text():
+    """L-ui-modernisation-3101: at 200% text the page under the dock was 65px, or nothing at 600 wide."""
+    css = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    assert "min-height: min(9rem, 35vh);" in css.split("\n#doc-panes {")[1].split("\n}")[0]
+    assert "overflow-y: auto;" in css.split("\n.doc-main {")[1].split("\n}")[0]
