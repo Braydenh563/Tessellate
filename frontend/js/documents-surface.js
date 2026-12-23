@@ -853,7 +853,9 @@
     //: A fetch that failed says so (audit 1028 D35): the editor stays on the
     //: document it had, and the list goes back to marking that one.
     if (!doc || doc === "gone") {
-      docOpenFailed(doc, id);
+      //: Binned since, and reached by Back: no toast, the walk steps over it (`goToTabHistory`).
+      if (doc === "gone" && tabHistory.navigating) openHistoryEntry.gone = true;
+      else docOpenFailed(doc, id);
       renderDocList();
       return;
     }
