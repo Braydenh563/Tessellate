@@ -347,6 +347,7 @@
         ...CM.commands.defaultKeymap,
       ]),
       CM.view.EditorView.updateListener.of((update) => noteSurfaceUpdate(host, update)),
+      CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave, press Escape, then Tab." }),
       CM.view.EditorView.contentAttributes.of({ "aria-label": noteSurfaceName(host) }),
     ];
   }

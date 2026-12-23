@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.noteGroups in app.js): the sheets for groups of
+// Lazily loaded (LAZY_MODULES.noteGroups in lazy-entries.js): the sheets for groups of
 // notes gathered by hand (L-world-class-172) and for a note's further
 // categories (L-world-class-173), so they stay off the boot scripts' gzip
 // budget (tests/test_static_compression.py).

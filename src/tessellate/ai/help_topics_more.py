@@ -1158,7 +1158,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
-    "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
+    "properties": {"title": "Note properties and types", "path": "a note's ⋯, Manage, Properties; or the command palette, Note types"},
     "entities": {"title": "People and things", "path": "Graph tab, an entity; or the command palette, People and things"},
     "kept-numbers": {"title": "Numbers you keep", "path": "The command palette, Numbers you keep; or a note's Connections"}, "chat-controls": {"title": "Chat keys and controls", "path": "Chat tab"},
     "context-window": {"title": "How much the chat model reads at once", "path": "Settings, Models"},

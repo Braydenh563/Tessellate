@@ -75,5 +75,6 @@ def test_a_library_or_board_card_is_named_by_its_visible_words_first():
 def test_skip_to_the_list_passes_the_notes_sidebar():
     """Audit 1222 (a3): on Notes it landed on the sidebar's "All" row, the first `li[tabindex]` in the page."""
     js = frontend_text("phone-shell.js")
-    handler = js[js.index('$("skip-to-list").addEventListener("click"') :][:700]
+    handler = js[js.index("function focusPageList(") :][:1100]
     assert '!el.closest("#sidebar")' in handler
+    assert "focusPageList();" in js[js.index('$("skip-to-list").addEventListener("click"') :][:120]

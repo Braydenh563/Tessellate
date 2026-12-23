@@ -163,14 +163,15 @@
   position: sticky;
   width: var(--saved-width);
 }
-/* `right: 1rem`, the pinned-open position, not the 1.25rem it had: the head's
-   reserve (--sidebar-toggle-lane) is measured from the pinned spot, and the
-   4px further in left the head's last button 2px from the toggle (INBOX 495,
-   Skill logs' Clear measured at -5.6px with the shift in 07-whiteboard-misc.css). */
+/* The peek keeps the toggle where the rail had it, at the left: it used to
+   jump to the far edge, so a press on the rail's button landed on whatever the
+   flyout put there (Notes: "Hide categories", and the sidebar never opened
+   again; blind test, w-dsgn-notes-1222). The head's reserve moves with it. */
 .layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-collapse-toggle,
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-collapse-toggle {
-  right: 1rem;
-  left: auto;
+  right: auto;
+  left: var(--space-2);
+  margin-inline: 0;
   /* Above the sticky head (--layer-stuck), as the pinned-open toggle is (05-sidebars-themes.css):
      at the base rule's raised + 1 the head covered the pin and it took no hover or press
      (L-ui-modernisation-412, elementFromPoint at its centre returned `.sidebar-head`). */
@@ -198,17 +199,20 @@
 .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > .sidebar-collapse-toggle, .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > .sidebar-rail-name {
   pointer-events: none;
 }
-/* The toggle moves back to the right edge on hover-peek (above): the same
-   spot §88.0's `--sidebar-toggle-lane` reserve already exists to clear, but
-   `.sidebar-collapsed .sidebar-head` (05-sidebars-themes.css) still zeroes
-   that reserve, because the element carries the `.sidebar-collapsed` class
-   throughout the hover, not just while genuinely 48px wide. Reported
-   directly: "New chat" clashes with the collapse toggle specifically while
-   collapsed-but-hover-expanded, which a session that only tested the
-   always-expanded and always-collapsed states would not have caught. */
-.layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-head,
-.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-head {
-  padding-right: var(--sidebar-toggle-lane);
+/* The head clears the toggle at its left while peeked (above); the class
+   stays on throughout the hover, so `.sidebar-collapsed .sidebar-head`
+   (05-sidebars-themes.css) has already zeroed the pinned reserve at the right. */
+.layout-sidebar-collapsed>.sidebar-collapsed:hover > :is(.sidebar-head, .doc-sidebar-tabs),
+.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > :is(.sidebar-head, .doc-sidebar-tabs) {
+  padding-inline: var(--sidebar-toggle-lane) 0;
+}
+/* Skill logs' rail is on the right of its page, so there the toggle and the reserve stay at the right. */
+.layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-collapse-toggle {
+  right: 1rem;
+  left: auto;
+}
+.layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-head {
+  padding-inline: 0 var(--sidebar-toggle-lane);
 }
 /* The folded sidebar as a rail, not an empty panel (INBOX 425, the owner:
    the collapsed sidebars were "white plain"). A faint wash of the accent at
@@ -8030,17 +8034,14 @@ summary > .ph-lead,
     column-gap: var(--space-4);
     overflow: visible;
   }
-  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .untagged {
-    display: none;
-  }
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .entry-date {
     margin-inline-end: 0;
   }
-  /* Four facts beside a tick box at 360: the category's name shortens before the time is cut. */
+  /* Beside a tick box at 360 the category's name shortens before the time is cut, and keeps most of a word. */
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category,
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category > .ph-text {
     flex-shrink: 1;
-    min-width: 0;
+    min-width: calc-size(max-content, min(size, 5em));
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -8381,6 +8382,13 @@ header#top-bar {
      row now wraps there instead, as the note above says a basis this small
      risks. */
   min-width: min-content;
+}
+/* From 600 to 640 that floor was the one thing over (119 title, 188 search and Filter, 162 actions in 498px) and the
+   dock stood two rows, 114px; the field takes the slack back wherever there is any. */
+@media (max-width: 819.98px) {
+  [data-dock-name="notes"] .dock-find > .dock-search {
+    min-width: 6rem;
+  }
 }
 /* --- band 3: 600-820, iPad portrait, and the sheet that band 4 inherits ---
    One column, and the sidebar stops being a row of the page.
@@ -9171,6 +9179,9 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-lg);
     padding-inline: var(--space-6);
+  }
+  .dock-fab.bar-in-sight {
+    visibility: hidden;
   }
   /* **The button never hides what the keyboard is on** (WCAG 2.4.11, INBOX
      433: zoom.js at 320, Tab reached a filter and a row's button sitting
@@ -11128,6 +11139,7 @@ summary,
 .entry-list input.note-edit-title {
   width: 100%;
   height: auto;
+  min-height: var(--target-min);
   /* Top: the card's own gap, not a second band inside the frame (INBOX 1619). */
   padding: var(--space-2) var(--space-4) var(--space-1);
   font-size: var(--text-h3);
@@ -14832,6 +14844,31 @@ input[type="file"]:active::file-selector-button {
       pushed the chips and the time 9.6px down; the row grew to fit it. */
 #entry-list.is-rows > li:not(.row-expanded):not(.list-window-sentinel) > .entry-meta.entry-meta {
   margin-top: 0;
+}
+/* A closed row is a line of a table: where the note is filed, its state, its tags, when. What asks for something or
+   counts something (suggestions, "Add tags", links, dates it mentions) waits for the open row and the cards: six
+   glyphs with no words on every row named nothing. */
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > :is(.untagged, .untagged-ai, .suggested-tag, .refs, .when, [data-offer]) {
+  display: none;
+}
+@media (min-width: 600px) {
+  #entry-list.is-rows > li:not(.row-expanded) > .entry-meta.note-meta > .chip.category {
+    flex: 0 0 6.5rem;
+    justify-content: flex-start;
+  }
+}
+/* The star is the word on every surface that lists notes; its name stays for a screen reader and on its title. */
+.entry-meta.note-meta > .chip.favourite > .ph-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+/* "+ Tag" is an offer, not a fact of the note, so a mouse sees it on the card it points at. Under a finger it stays. */
+@media (hover: hover) and (pointer: fine) {
+  #entry-list > li:not(:hover, :focus-within) > .entry-meta > .tag-add:not([aria-expanded="true"]) {
+    opacity: 0;
+  }
 }
 @media (max-width: 819.98px), (pointer: coarse) {
   /* A 44px suggested tag's box hangs out of the line both ways (01-forms-settings.css): without the top

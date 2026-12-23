@@ -299,10 +299,11 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     section.appendChild(holder);
     list.appendChild(section);
   }
-  //: The tally as chips at the top, when there is more than one kind of thing
-  //: to tell apart: each is the group's glyph and its count, and its name is
-  //: the group's heading (so a screen reader hears "3 Files it uses").
-  if (counts.length > 1) {
+  //: The tally as chips at the top, from three kinds of thing up: each is the
+  //: group's glyph and its count, and its name is the group's heading (so a
+  //: screen reader hears "3 Files it uses"). Under three, "8 out, 1 in" sat
+  //: right over two headings that end in 8 and 1.
+  if (counts.length > 2) {
     list.prepend(buildConnectionGroups.stats(counts));
   }
   return shown;

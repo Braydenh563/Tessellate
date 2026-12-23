@@ -219,7 +219,8 @@
         renderLibrary();
         recordTabVisit("library", "library-bin");
       },
-      el: "library-filter-menu",
+      sel: '#library-filters [aria-pressed="true"]', // the chip that is on, not the Filter menu it opened
+      built: "renderLibraryFilters",
     },
     //: Archived notes: the Library's Archived chip (the notes list leaves them out), L-general-474.
     "library-archived": {
@@ -231,7 +232,8 @@
         renderLibrary();
         recordTabVisit("library", "library-archived");
       },
-      el: "library-filter-menu",
+      sel: '#library-filters [aria-pressed="true"]', // the chip that is on, not the Filter menu it opened
+      built: "renderLibraryFilters",
     },
     "notes-thread": {
       open: async () => {

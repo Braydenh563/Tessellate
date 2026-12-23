@@ -171,6 +171,7 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "notes-list-load.js:fitNoteMetas": "called with the lines of cards on the page, which entry-card.js drew, and every bundle with it loads note-cards-late.js, the file it is in, first",
     "notes-list.js:swapNoteRows": "guarded by `globalThis.entryItem`, which entry-card.js sets, and the entryCard bundle loads notes-list-late.js, the file it is in, before it (2026-12-22)",
     "settings-wiring.js:captureShortcutKey": "asked only while `capturingShortcut` is set, which only a key row drawn by shortcut-sheet.js, the file it is in, sets",
     "phone-shell.js:ocrArrangeActions": "ocrPhonePage is called by the open workspace, or by a band change while it is open (initOcrPhonePage's check), and only the libraryOcr bundle opens it",

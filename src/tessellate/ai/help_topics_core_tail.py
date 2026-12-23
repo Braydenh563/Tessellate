@@ -1664,7 +1664,7 @@ TAIL_TOPICS.extend(
                 "A note can carry properties (status: open, owner: Priya) at the top of its text. They sit between two --- lines as Obsidian writes them, so imports and exports keep them.\n"
                 "## See and edit\n- They show as a small table under the title, where pressing a value finds every note with it.\n"
                 "- A note's panel on the graph shows them too, with Add property under them. Pressing a value there lights those notes on the map.\n"
-                "- A note's ⋯ has Properties: add, change or remove one, or pick a Type. Save rewrites only those lines.\n"
+                "- A note's ⋯, Manage has Properties: add, change or remove one, or pick a Type. Save rewrites only those lines.\n"
                 "## Note types\n- Note types in the command palette makes a kind of note, such as Meeting with attendees and date.\n"
                 "- Fields are text, a number, a date, a list, yes/no or Another note (the magnifier searches for it).\n"
                 "- A type's New note starts with its fields.\n"

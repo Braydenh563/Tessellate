@@ -228,6 +228,20 @@
   function setSidebarSheet(aside, open) {
     aside.classList.toggle("sidebar-sheet-open", open);
     syncSidebarInert();
+    //: Over a phone's page it is a dialog: it says so, and the focus goes in, not left on the button it covers.
+    const dialog = open && window.matchMedia(SIDEBAR_PHONE).matches;
+    if (!dialog && aside.getAttribute("role") !== "dialog") return open;
+    const say = { role: "dialog", "aria-modal": "true", "aria-label": SIDEBAR_RAIL_NAMES[aside.id] };
+    for (const [name, value] of Object.entries(say)) dialog ? aside.setAttribute(name, value) : aside.removeAttribute(name);
+    //: What it covers cannot be tabbed to; a tap there still closes it (the press lands on the layout).
+    for (const under of aside.parentElement.children) {
+      if (under === aside || under.inert === dialog) continue;
+      if (dialog) under.dataset.underSheet = "";
+      else if (!("underSheet" in under.dataset)) continue;
+      else delete under.dataset.underSheet;
+      under.inert = dialog;
+    }
+    if (dialog) aside.querySelector(".sidebar-collapse-toggle")?.focus({ preventScroll: true });
     return open;
   }
 
@@ -319,16 +333,13 @@
         const opener = open.querySelector(".sidebar-collapse-toggle");
         opener?.setAttribute("aria-expanded", "false");
         opener?.focus();
-        //: Below 600 that toggle is not on the page once the sheet is shut
-        //: (the head's `.phone-sidebar-opener` stands for it), so the focus
-        //: went nowhere, measured by `sheetdismiss.js` at 390: activeElement
-        //: was the body. The phone's own opener takes it there.
+        //: Below 600 that toggle is off the page with the shut sheet, and the head's `.phone-sidebar-opener` stands for it.
         const phoneOpener = open.id
           ? document.querySelector(`.phone-sidebar-opener[aria-controls="${CSS.escape(open.id)}"]`)
           : null;
         if (phoneOpener) {
           phoneOpener.setAttribute("aria-expanded", "false");
-          if (document.activeElement !== opener) phoneOpener.focus();
+          phoneOpener.focus(); // off the page above 600, where this does nothing
         }
       },
     });

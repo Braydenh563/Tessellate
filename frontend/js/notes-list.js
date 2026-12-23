@@ -91,7 +91,7 @@ function heldNoteControl() {
   const li = el?.closest?.("#entry-list > li[data-id]");
   //: A word half typed in a row's field (a tag not yet entered) goes with it: the rebuilt field was empty (L-general-746).
   const typed = el.matches("input[type=text]") ? el.value : "";
-  return li && { id: li.dataset.id, cls: [...el.classList].filter((t) => !t.startsWith("is-")).join("."), typed };
+  return li && { id: li.dataset.id, cls: [...el.classList].filter((t) => !t.startsWith("is-")).join("."), typed, name: el.ariaLabel };
 }
 
 function restoreNoteControl(held) {
@@ -100,7 +100,9 @@ function restoreNoteControl(held) {
     const li = noteRowFor(held.id);
     //: Else the row itself (Save changes closed its form), which a script may focus.
     if (li && !li.hasAttribute("tabindex")) li.tabIndex = -1;
-    const control = held.cls && li?.querySelector(`.${held.cls}`);
+    //: The one with the same name first: a file just attached brought a button of the same classes ahead of "More actions".
+    const same = held.cls && li ? [...li.querySelectorAll(`.${held.cls}`)] : [];
+    const control = same.find((el) => el.ariaLabel === held.name) || same[0];
     if (held.typed && control?.matches("input[type=text]") && !control.value) control.value = held.typed;
     return control || li;
   });

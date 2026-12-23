@@ -20,6 +20,28 @@ function selectNoteRange(list, fromId, toId, on) {
   updateBatchCount();
 }
 
+//: While notes are being picked, Space and Enter on a row tick it: Space scrolled the list and Enter opened the editor.
+initEntryListKeyboardNav.ticks = () => $("entry-list").addEventListener("keydown", (event) => {
+  const check = [" ", "Enter"].includes(event.key) && event.target.matches("#entry-list > li") && event.target.querySelector(":scope > .select-check");
+  if (!check) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!event.repeat) check.click();
+}, true);
+
+//: The two ways a note is begun here: the floating button's turn, and the title's Enter.
+initEntryListKeyboardNav.adding = () => {
+  //: Notes says "Add a note" at the top of its list, so its floating New note waits until that bar has scrolled away:
+  //: both in sight were two buttons for one job, and this one lay over a row's date.
+  new IntersectionObserver(([seen]) => $("notes-new-note").classList.toggle("bar-in-sight", seen.isIntersecting)).observe($("capture-bar"));
+  //: Enter in the title goes on to the note, as in every editor; Ctrl+Enter still saves (L-general-4672).
+  $("entry-title").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    focusCaptureBox();
+  });
+};
+
 function initEntryListKeyboardNav() {
   const list = $("entry-list");
   //: The card a Tab or an arrow moved the focus onto in the same task, else null: a click, or the focus put back
@@ -115,6 +137,8 @@ function initEntryListKeyboardNav() {
 }
 
 window.wireNotesRail = function wireNotesRail() {
+    initEntryListKeyboardNav.adding();
+    initEntryListKeyboardNav.ticks();
     const rail = $("notes-rail");
     const list = $("entry-list");
     if (!rail || !list) return;

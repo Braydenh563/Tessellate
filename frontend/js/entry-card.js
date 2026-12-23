@@ -309,6 +309,58 @@
     meta.insertBefore(provenance, before);
   }
 
+  //: **The category leads every note's line, its state follows** (draft, meeting, favourite, private): a state in
+  //: front pushed the category along, so no two rows' categories lined up.
+  function entryStateChips(entry, options, meta, after) {
+    let stateSpot = after?.nextSibling || meta.firstChild;
+    const addState = (mark) => (stateSpot = meta.insertBefore(mark, stateSpot));
+    if (entry.is_private) {
+      // With the vault known to be locked (sign-in off, INBOX 426 aa), the
+      // chip is the way in: it asks for the password and redraws the list.
+      const lockedChip = vaultOpen === false
+        ? chip("ph:lock-key unlock to read", "", () => unlockPrivateNotes())
+        : chip("ph:lock private");
+      addState(lockedChip);
+    }
+    if (entry.pinned) addState(chip("ph:star favourite", "favourite")).title = "A favourite";
+    //: **A meeting says so, and the chip is its way in** (INBOX 644): the
+    //: meeting sheet, with its action items as reminders, its decisions,
+    //: Summarise and Record. The draft chip's shape: a fact you press.
+    if (options.actions && !entry.is_board && noteIsMeeting(entry)) {
+      const meetingChip = chip("ph:users-three meeting", "meeting", (event) => {
+        event.stopPropagation();
+        openMeetingSheet(entry.id);
+      });
+      meetingChip.title = "Open the meeting";
+      addState(meetingChip);
+    }
+    // A draft (the selection popup's "Save as draft note", the Writing Room's
+    // "Save as note"): the Drafts filter finds them, and **the chip publishes**,
+    // said on it, since "click to clear the label" read as no way to publish.
+    if (entry.is_draft) {
+      const draftChip = chip("ph:pencil-simple-line draft", "draft", (event) => {
+        event.stopPropagation();
+        publishDraft(entry);
+      });
+      draftChip.title =
+        "A draft: click to publish it";
+      addState(draftChip);
+    }
+  }
+
+  //: Last of the facts: a mouse sees it on the card it points at, and an unseen chip mid-line would be a gap.
+  function entryTagAddChip(entry, options, meta, date) {
+    if (tagAddChipKind(entry, options) !== "more") return;
+    const more = chip("ph:plus Tag", "untagged tag-add", (event) => {
+      event.stopPropagation();
+      ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
+    });
+    more.title = "Add or pick a tag";
+    more.setAttribute("aria-haspopup", "dialog");
+    more.setAttribute("aria-expanded", "false");
+    meta.insertBefore(more, date);
+  }
+
   //: L-general-615: a held note (nothing could file it) read only "Uncategorised". The category chip itself says it
   //: waits on you: "Uncategorised" and "Needs a category" side by side was one fact twice, with one menu behind both.
   function heldCategoryMark(entry, categoryChip) {
@@ -848,16 +900,6 @@
     //: owner: "should add tags show for notes with 0-2/3 tags on them??"). It
     //: opens a small popover with up to three suggested tags, the field, and a
     //: menu that turns suggestions off for this note (tag-suggest.js).
-    if (tagAddChipKind(entry, options) === "more") {
-      const more = chip("ph:plus Tag", "untagged tag-add", (event) => {
-        event.stopPropagation();
-        ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
-      });
-      more.title = "Add or pick a tag";
-      more.setAttribute("aria-haspopup", "dialog");
-      more.setAttribute("aria-expanded", "false");
-      meta.appendChild(more);
-    }
     if (tagAddChipKind(entry, options) === "add"
         || (!options.actions && options.facts && !entry.tags.length && !entry.is_board && !entry.is_draft)) {
       //: On a read-only row it is a fact only (INBOX 297).
@@ -1044,39 +1086,9 @@
       //: (01-forms-settings.css, "The strip's own width, kept clear").
       li.classList.toggle("has-wide-strip", actions.childElementCount > 4);
     }
-    if (entry.is_private) {
-      // With the vault known to be locked (sign-in off, INBOX 426 aa), the
-      // chip is the way in: it asks for the password and redraws the list.
-      const lockedChip = vaultOpen === false
-        ? chip("ph:lock-key unlock to read", "", () => unlockPrivateNotes())
-        : chip("ph:lock private");
-      meta.insertBefore(lockedChip, meta.firstChild);
-    }
-    if (entry.pinned) meta.insertBefore(chip("ph:star favourite"), meta.firstChild);
-    //: **A meeting says so, and the chip is its way in** (INBOX 644): the
-    //: meeting sheet, with its action items as reminders, its decisions,
-    //: Summarise and Record. The draft chip's shape: a fact you press.
-    if (options.actions && !entry.is_board && noteIsMeeting(entry)) {
-      const meetingChip = chip("ph:users-three meeting", "meeting", (event) => {
-        event.stopPropagation();
-        openMeetingSheet(entry.id);
-      });
-      meetingChip.title = "Open the meeting";
-      meta.insertBefore(meetingChip, meta.firstChild);
-    }
-    // A draft (the selection popup's "Save as draft note", the Writing Room's
-    // "Save as note"): the Drafts filter finds them, and **the chip publishes**,
-    // said on it, since "click to clear the label" read as no way to publish.
-    if (entry.is_draft) {
-      const draftChip = chip("ph:pencil-simple-line draft", "draft", (event) => {
-        event.stopPropagation();
-        publishDraft(entry);
-      });
-      draftChip.title =
-        "A draft: click to publish it";
-      meta.insertBefore(draftChip, meta.firstChild);
-    }
+    entryStateChips(entry, options, meta, checkChip || categoryChip);
     sourceProvenanceChip(entry, meta, date);
+    entryTagAddChip(entry, options, meta, date);
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
