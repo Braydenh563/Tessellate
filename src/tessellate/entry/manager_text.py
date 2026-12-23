@@ -7,10 +7,14 @@ from __future__ import annotations
 
 import re
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 from tessellate.core import first_line
-from tessellate.core.database import Entry
 from tessellate.core.lookahead import Ahead
+
+#: A type only: the composer reads `wiki_plain` here and must not bring the database layer in with it.
+if TYPE_CHECKING:
+    from tessellate.core.database import Entry
 
 #: A `/media/<filename>` in text. Here, not in `core/media_gc.py` (which
 #: reads it from here): that module imports this one, and the old lazy import
