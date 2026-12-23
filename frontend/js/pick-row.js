@@ -26,7 +26,7 @@
       } else {
         shape.remove(row);
       }
-      updateNotePickerCount();
+      notePickerRow.count();
     });
     const name = document.createElement("span");
     name.className = "note-picker-text";
@@ -78,7 +78,7 @@
     return thumb;
   }
 
-  function updateNotePickerCount() {
+  notePickerRow.count = () => {
     // Every store, not just notes: a count that only ever mentioned notes would
     // say "Nothing attached yet" with three files ticked in front of you.
     const counts = {
@@ -115,7 +115,7 @@
       badge.textContent = String(n);
       button.setAttribute("aria-label", `${button.firstChild.textContent.trim()}, ${n} attached`);
     }
-  }
+  };
 
   //: Asked by `pageArrives` (navigation-tabs.js): a picture in view that is still on its way comes with
   //: its page while the hold lasts, never past it.
@@ -142,5 +142,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { notePickerRow, updateNotePickerCount, noteFieldPickButton });
+  Object.assign(window, { notePickerRow, noteFieldPickButton });
 })();

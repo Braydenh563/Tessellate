@@ -302,7 +302,7 @@
         label: "ph:arrow-clockwise Try again",
         run: () => renderNotePickerList(),
       });
-      updateNotePickerCount();
+      notePickerRow.count();
       return;
     }
     // Attached rows stay on top even when the search would not match them, so
@@ -348,7 +348,7 @@
       list.appendChild(line);
     }
     openNotePicker.roving(list, 0);
-    updateNotePickerCount();
+    notePickerRow.count();
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
