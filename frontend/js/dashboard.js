@@ -210,12 +210,12 @@ async function saveDashLayout(layout) {
   const turn = (saveDashLayout.turn = (saveDashLayout.turn || 0) + 1);
   //: Held at once and sent in turn: two quick presses each started from the layout before both, so the first was lost.
   dashLayout.home?.saved();
-  prefsCache = { ...prefsCache, dashboard_layout: layout };
+  prefsCache &&= { ...prefsCache, dashboard_layout: layout };
   const put = { method: "PUT", noHistory: true, body: JSON.stringify({ dashboard_layout: layout }) };
   const sent = (saveDashLayout.last || Promise.resolve()).then(() => apiJson("/preferences", put));
   saveDashLayout.last = sent.catch(() => {});
   const saved = await sent.catch((error) => void toast(voiceLine("failed", "save the layout", error.message), true));
-  if (turn === saveDashLayout.turn) prefsCache = saved || { ...prefsCache, dashboard_layout: before };
+  if (turn === saveDashLayout.turn) prefsCache = saved || (prefsCache && { ...prefsCache, dashboard_layout: before });
   //: The dashboard's layout is a step on the stack (L696): Ctrl+Z puts it back.
   if (saved && JSON.stringify(before) !== JSON.stringify(layout)) {
     pushRequestUndo("Dashboard layout", "/preferences", "PUT", { dashboard_layout: before }, { dashboard_layout: layout }, async () => {

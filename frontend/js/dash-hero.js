@@ -350,7 +350,7 @@
   function save(look) {
     looks.begin();
     const show = (next) => {
-      prefsCache = { ...prefsCache, dashboard_hero: next };
+      prefsCache &&= { ...prefsCache, dashboard_hero: next };
       dress();
       syncPanel();
     };
@@ -411,7 +411,7 @@
     select.setAttribute("aria-label", "Hours");
     for (const [value, words] of [["auto", "From my region"], ["12", "12 hour"], ["24", "24 hour"]]) select.add(new Option(words, value));
     select.addEventListener("change", async () => {
-      prefsCache = { ...prefsCache, time_format: select.value };
+      prefsCache &&= { ...prefsCache, time_format: select.value };
       paintDashClock();
       //: Behind any look still being written: `setPreference` takes its answer as
       //: the whole of the preferences, and an earlier one lacks that look.

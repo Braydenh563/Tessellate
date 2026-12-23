@@ -71,7 +71,7 @@ def test_a_list_setting_is_never_saved_over_settings_that_were_not_read():
 const said = [{ saved_finds: [] }, { model_context_windows: {} }, { display_name: "x" }, { goal: null }].map((body) => {
   try { loadPreferences.known(JSON.stringify(body)); return "sent"; } catch (error) { return "refused"; }
 });
-prefsCache = {};
+prefsCache = { saved_finds: [], dashboard_layout: null };
 loadPreferences.known(JSON.stringify({ saved_finds: [] }));
 console.log(JSON.stringify([said, reads]));
 """

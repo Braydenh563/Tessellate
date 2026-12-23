@@ -30,7 +30,7 @@ def test_edit_mode_waits_for_the_grid_before_it_gives_the_focus_back():
 def test_quick_presses_each_start_from_the_one_before():
     """Three adds in a row kept only the last: each read the layout before the others were saved."""
     body = _fn(DASH, "async function saveDashLayout(")
-    assert body.index("prefsCache = { ...prefsCache, dashboard_layout: layout }") < body.index("await sent.")
+    assert body.index("prefsCache &&= { ...prefsCache, dashboard_layout: layout }") < body.index("await sent.")
     assert "saveDashLayout.last" in body
 
 

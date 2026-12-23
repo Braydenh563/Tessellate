@@ -634,7 +634,7 @@ function loadPreferences({ refresh = false } = {}) {
 //: A setting that is a list or a map is saved whole, from the copy `prefsCache` holds. Before the settings were ever read
 //: that copy is empty, and one new persona, theme or saved search would be written over all the others: refused, and read.
 loadPreferences.known = (body) => {
-  if (prefsCache || !Object.values(JSON.parse(body)).some((value) => value && typeof value === "object")) return;
+  if (!Object.entries(JSON.parse(body)).some(([key, value]) => value && typeof value === "object" && !(key in (prefsCache || {})))) return;
   loadPreferences().catch(() => {});
   throw new Error("Your saved settings have not been read yet, so nothing was changed. Try again in a moment.");
 };
