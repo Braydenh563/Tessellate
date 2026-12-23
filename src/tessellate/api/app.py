@@ -1512,8 +1512,6 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # dict would be encoded on the event loop, and this one is 750 KB
             # (audit 2026-10-05, ARCH-25: 132 ms p50 a call).
             text = path.read_text(encoding="utf-8")
-            # The releases before this month's, newest first, each under a title of its own that is not shown
-            # (scripts/by_month.py): opened only when the window reaches them.
             older = sorted((BUNDLE_ROOT / "docs" / "changelog").glob("20??-??.md"), reverse=True)
             #: A default window of 60 lines (the About panel's own), `limit=0` for the whole file (2.9 MB: L-general-514).
             if not limit:
@@ -1523,9 +1521,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # starts, null at the end (L-general-120: the whole file is 2.8 MB).
             offset = paging.start(cursor, offset)
             lines = text.split("\n")
-            while older and len(lines) <= offset + limit:
-                # The last line is what follows the final line break, so the next month starts on it.
-                lines[-1:] = (lines[-1] + _changelog_month(older.pop(0))).split("\n")
+            _changelog_reach(lines, older, offset + limit)
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
@@ -1538,7 +1534,15 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             return {"markdown": ""}
 
 
+def _changelog_reach(lines: list[str], older: list[Path], end: int) -> None:
+    """Read the months before this one (scripts/by_month.py), newest first, only as far as line `end` needs."""
+    while older and len(lines) <= end:
+        # The last line is what follows the final line break, so the next month starts on it.
+        lines[-1:] = (lines[-1] + _changelog_month(older.pop(0))).split("\n")
+
+
 def _changelog_month(path: Path) -> str:
+    """A month's releases, without the file's own title."""
     text = path.read_text(encoding="utf-8")
     return text[text.index("\n## ") + 1:]
 
