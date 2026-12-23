@@ -432,3 +432,19 @@ never in the accent. (31) The clock in the head opens the Clock. (32) The due no
 offers Show elsewhere. (33) The Timeline's filled button is Add, in all three views, and a phone's floating one;
 Today is a quiet button. (34) A phone's calendar is a month of dots over the picked day and what follows, open on
 today. (35) Wrap up, in a meeting: decisions, tasks and the next date on one screen, saved in one press.
+
+**The map, before and after** (presses from the open tab; controls in sight on the ordinary notebook).
+
+| Job | Before | After |
+| --- | --- | --- |
+| Add to a day, from the feed or the table | 2 | 1 |
+| Open the Clock from Reminders | by name only (Ctrl+K) | 1 |
+| Alert ahead, on a new reminder | save it, then 4 (Edit, Alert, its choice, Save) | 3 (More options, Alert, its choice) |
+| See a phone's month | not there | 1 |
+| End a meeting with 2 decisions, 2 tasks, a reminder and the next date | 3 screens | 1 screen, 1 Save |
+
+| Controls in sight | 1440 | 1024 | 390 |
+| --- | --- | --- | --- |
+| Reminders | 66, 69 | 31, 29 | 22, 22 |
+| Timeline, Feed | 37, 38 | 33, 34 | 21, 22 |
+| Timeline, Calendar | 43, 43 | 41, 41 | 22, 47 (31 of them the month's days) |

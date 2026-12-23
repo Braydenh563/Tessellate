@@ -55,7 +55,8 @@
     timelineCal.focus = key;
     const bar = document.activeElement?.closest?.("#timeline-add");
     openSheet({
-      label: `Add to ${TIMELINE_CAL_LONG.format(timelineCalDate(key))}`,
+      //: The Day field says the day, and can change it: a date up here was cut on a phone and then untrue.
+      label: "Add to the calendar",
       sub: "A reminder, or an event with an end, a place and people.",
       name: "calendar-add",
       //: Back to the day cell the add came from, not BODY (L-general-658): the sheet's default is the element focused at open, which a repaint may have replaced. The bar's Add is not.

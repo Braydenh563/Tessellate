@@ -202,6 +202,8 @@ const AUDIT = () => {
     if (pos === 'absolute' || pos === 'fixed') continue;
     let row = el.parentElement;
     while (row && row !== document.body) {
+      //: A dissolved zone lays nothing out: its button stands in the bar around it (the Timeline's on a phone).
+      if (getComputedStyle(row).display === 'contents') { row = row.parentElement; continue; }
       const others = [...row.children].filter((k) => k !== el && !k.contains(el) && shown(k));
       if (others.length || (row.innerText || '').trim() !== (el.innerText || '').trim()) break;
       row = row.parentElement;

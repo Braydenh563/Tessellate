@@ -13,6 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline: the calendar's rows are ink instead of accent blue, and Feed, Table and Calendar all say their names where the bar has room.
 - The Clock's window is 30rem tall instead of 40; half of it was empty.
 - The calendar's Day view says its date once, and Start today's note no longer sits against the list's top edge.
+- The calendar's Add sheet is titled Add to the calendar; the date in its title was cut on a phone and stayed the old one when you changed the day.
 - Reminders: the list is grouped Overdue, Today, Tomorrow, Next 7 days and Later, so a row under Today or Tomorrow says only its time.
 - Reminders: Open, All and Done sit in the bar beside the search instead of on a row of their own; the first reminder starts 48px higher.
 - Reminders: the time at the top opens the Clock (timer, stopwatch, alarm).

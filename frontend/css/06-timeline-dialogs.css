@@ -75,11 +75,9 @@
 /* Today's note button sits at the day head's end, like the other days' counts. */
 .timeline-bucket-head > .timeline-today-action {
   margin-inline-start: auto;
-  /* Into the head's own padding, so today's head is as tall as every other
-     day's (INBOX 437 (4): 47px against 35, the one head in the list a row
-     taller because a 32px button sat inside 8px of padding each side). */
-  margin-block: calc(-1 * var(--space-2));
-  /* Its focus ring clears the scroll's top edge: at 32px it stood 0.6px from it (L-general-4812). */
+  /* Into half of the head's own padding: today's head is 3px taller than another day's, not a row (INBOX 437 (4)), and
+     the button and its focus ring stand 4px off the scroll's edge and the rule (L-general-4812: 0.6px at 32px tall). */
+  margin-block: calc(-0.5 * var(--space-1));
   height: var(--target-min);
   min-height: 0;
 }

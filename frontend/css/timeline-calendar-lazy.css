@@ -76,6 +76,10 @@
 .timeline-cal-adder > .status:empty {
   display: none;
 }
+/* Its labels are one word each: at the usual 9rem a phone's fields had 191px of 358. */
+.timeline-cal-adder .prop-row > .prop-key {
+  flex-basis: 5.5rem;
+}
 .timeline-cal-adder .prop-row input {
   min-height: var(--target-min);
 }

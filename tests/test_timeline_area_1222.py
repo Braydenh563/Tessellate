@@ -94,3 +94,10 @@ def test_the_day_view_says_its_date_once() -> None:
     grid = _fn(BLOCKS, "weekGrid")
     assert re.search(r'if \(span !== "day"\) \{[^}]*weekHead', grid, re.S)
     assert grid.count("weekHead(") == 1
+
+
+def test_the_add_sheets_title_stays_true_when_its_day_changes() -> None:
+    """It read "Add to Wednesday, December 23, 2..." on a phone, and kept that day after the Day field moved."""
+    adder = (JS_DIR / "timeline-cal-add.js").read_text(encoding="utf-8")
+    assert 'label: "Add to the calendar"' in adder
+    assert "flex-basis: 5.5rem" in CAL_CSS.split(".timeline-cal-adder .prop-row > .prop-key {")[1].split("}")[0]
