@@ -383,6 +383,13 @@ function renderEntries(appendOnly = false) {
   // Drafts stay out of All/category views entirely, user-reported: they
   // should only show up in the Drafts filter until saved as a real note.
   const visible = libraryVisibleRows();
+  //: Favourites lead under either date order, and the order's own name says so (L-ui-modernisation-3251).
+  const starred = visible.some((entry) => entry.pinned);
+  for (const option of $("note-sort").options) {
+    if (option.value === "newest" || option.value === "oldest") {
+      option.textContent = `${starred ? "Favourites, then " : ""}${option.value}${starred ? "" : " first"}`.replace(/^[no]/, (c) => c.toUpperCase());
+    }
+  }
   // Flat for a search or non-default sort, threaded for newest: one ordering
   // with `resolveNotePage`, so a jump's page is the page that renders.
   const ordered = paginateNotesForDisplay(orderedNotesForCurrentView(visible));

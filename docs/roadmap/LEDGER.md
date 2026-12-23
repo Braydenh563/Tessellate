@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 50 | 0 | 0 | 10 | 50 |
+| ui-modernisation | 0 | 49 | 0 | 0 | 10 | 49 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 285 | 7 | 8 | 66 | 292 |
+| all | 0 | 284 | 7 | 8 | 66 | 291 |
 
 ## Dispatch
 
@@ -406,7 +406,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2031** `general` open, S: Run the capture hotkey on real Windows and a real Wayland session. From w-hw-rest 2026-12-21. Evidence: Left from L-general-1100: Windows RegisterHotKey registration and clash on real Windows; a real Wayland session (row says not available) and macOS (no backend). The X11 half ran on Xvfb with XTest (tests/test_hotkey_x11_1100.py). Can be done on GitHub runner (windows-desktop): Register and clash the hotkey on a Windows runner; Wayland session stays open.
 - [ ] **L-general-2040** `general` open, S: Run compose on a machine with a Docker daemon and click the Offline lock inside the container. From L-general-1895. Evidence: docker CLI present but no daemon here (docker info refused, 2026-12-21): run docker compose up from the repo root, open Settings, Privacy, click Offline lock, press a locked web search; the lock itself was driven in the browser on :8797 (toggle, then 403 offline_lock) Can be done on GitHub runner (linux-extras): Compose up, turn on Offline lock, confirm 403.
 - [ ] **L-ui-modernisation-2860** `ui-modernisation` open, S: Run the W34 sweep list on a real touch device (tap targets, Put it back, resize handles). From w-sweep-1221 (from L-ui-modernisation-643). Evidence: emulated viewport 390x844 only; coarse-pointer targets were measured with matchMedia emulation in w-ui642 Can be done on GitHub runner (apple simulator): W34 sweep list by simulator; finger comfort is left.
-- [ ] **L-ui-modernisation-3251** `ui-modernisation` open, M: Notes: under Newest first the favourites come first with nothing that says so. From w-dsgn-notes-1222. Evidence: blind test 2026-12-22, 1440: three starred notes from weeks ago above a note made just now
 - [ ] **L-ui-modernisation-3245** `ui-modernisation` open, S: The Notes tour loses its fifth card. From w-dsgn-time-1222. Evidence: toursteps at 1440 and 390 walks 4 cards of 5, on cbb49972 too
 - [ ] **L-ui-modernisation-3246** `ui-modernisation` open, S: Compact choice buttons and dock search boxes are under the 28px floor. From w-dsgn-time-1222. Evidence: measured at 1440 and 1024: compact .seg buttons 24px, dock search 26px, against --target-min 28 in DESIGN.md; every tab's dock shares the recipe
 - [ ] **L-ui-modernisation-3256** `ui-modernisation` open, S: Library redesign of 2026-12-23: a tester who has not seen it tries it cold. From Library design audit 2026-12-23. Evidence: the audit agent ran; the fresh tester did not (usage limit)
