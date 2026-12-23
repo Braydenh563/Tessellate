@@ -20,6 +20,15 @@ PUT_RIGHT = [
     ("We dont know, and it isnt here.", "We don't know, and it isn't here."),
     ("Im sure thats fine.", "I'm sure that's fine."),
     ("I cant go.", "I can't go."),
+    #: A past form after has, have or had (L-chat-3403).
+    ("i has went to the shop.", "I have gone to the shop."),
+    ("I had went home.", "I had gone home."),
+    ("She has already came back.", "She has already come back."),
+    ("I've did the forms.", "I've done the forms."),
+    ("We should have took the train.", "We should have taken the train."),
+    ("Have you ever saw it?", "Have you ever seen it?"),
+    ("The team has wrote the plan, and they has sent it.", "The team has written the plan, and they have sent it."),
+    ("They hadn't ate.", "They hadn't eaten."),
 ]
 
 
@@ -36,6 +45,13 @@ def test_proofreading_puts_it_right(typed, read):
         "Run `teh the the. ok` first.",
         "She had had enough, and that that was so is plain.",
         "It was very very cold.",
+        "The car I had broke down.",
+        "What I had went well.",
+        "The lunch we had came with a drink.",
+        "One of you has the key.",
+        "I have rose bushes and I have got a saw.",
+        "I have saw blades in the shed.",
+        "I went, she came and we took the train.",
         "We could of course go by train.",
         "The band The The played.",
         "Its colour is odd, and the well is ill placed.",

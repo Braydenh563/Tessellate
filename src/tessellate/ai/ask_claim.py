@@ -27,7 +27,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import ask_focus, realise, recognise
+from tessellate.ai import ask_focus, recognise
 
 _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<aux>is|are|was|were|am|do|does|will)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
 #: Another reader's question: a comparison, the diary, a count, a thing named only by a pronoun, the app itself.
@@ -77,6 +77,14 @@ def _day(value) -> date | None:  # noqa: ANN001
 
 def _days(text: str, now: datetime) -> tuple[date, ...]:
     return tuple(d for s in recognise.recognise(text, now=now) if s.rank == 0 and (d := _day(s.value)))
+
+
+def untimed(text: str, now: datetime) -> str:
+    """The words with the days and times they name taken out: "the filter tomorrow" is the filter."""
+    for span in reversed(recognise.recognise(text, now=now)):
+        if span.rank == 0 and span.kind in ("date", "time", "datetime", "range"):
+            text = text[:span.start].rstrip() + " " + text[span.end:].lstrip()
+    return text.strip()
 
 
 def _stems(words: Words, text: str, days: bool) -> tuple[str, ...]:
@@ -263,6 +271,5 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     if best is None:
         return None
     _, verdict, sentence, note_id, content = best
-    quote = ask_focus.opening(realise.shift_person(sentence).rstrip("."))
-    text = f"{'Yes' if verdict else 'No'}. “{quote}”, {ask_focus._cited(note_id, content)}."
+    text = f"{'Yes' if verdict else 'No'}. {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}."
     return text, note_id, " ".join(claim.about or claim.slot)

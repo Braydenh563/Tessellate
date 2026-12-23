@@ -6,6 +6,8 @@ from collections.abc import Callable
 
 from tessellate.ai import ask_nearest, grounding, personal
 from tessellate.api.chat_request import _StreamRequest
+from tessellate.core import deps
+from tessellate.core.config import user_now
 
 #: `composer._words`, handed in (`tests/test_composer_boundary.py`).
 Words = Callable[[str], list[str]]
@@ -30,11 +32,18 @@ def instead_of_a_miss(req: _StreamRequest, result: dict, follow, missed: bool, w
         return None
     question = req.question or ""
     if missed or result.get("steps_unsaid"):
-        found = ask_nearest.said(req.session, question, words, everything=personal.general(question)) or ask_nearest.priced(req.session, question, words)
+        found = ask_nearest.said(req.session, question, words, everything=personal.general(question)) or ask_nearest.priced(req.session, question, words) or _another(req, question, words)
     else:
         #: A comparison is built from each side's notes: one note naming both sides does not answer it better.
         found = None if "compare" in str(result.get("shape")) else _better(req, question, result, words)
     return _events(found, result.get("next") or ()) if found else None
+
+
+def _another(req: _StreamRequest, question: str, words: Words) -> tuple | None:
+    """"What colour is the bathroom paint" over the hall's: what is not said, then the line on another of the same."""
+    thing = personal.the_thing(question)
+    found = ask_nearest.sibling(req.session, thing[1], words) if thing else None
+    return (f"Your notes do not say {thing[0]}. {found[0]}", *found[1:]) if thing and found else None
 
 
 def _better(req: _StreamRequest, question: str, result: dict, words: Words) -> tuple | None:
@@ -50,7 +59,7 @@ def off_subject(req: _StreamRequest, result: dict, follow, words: Words) -> dict
     if follow or not result.get("grounding") or not _asks_the_notebook(req):
         return result
     cited = [row["note_id"] for row in result["grounding"] if row.get("note_id")]
-    missing = ask_nearest.unsaid(req.session, req.question or "", str(result.get("text") or ""), cited, words)
+    missing = ask_nearest.unsaid(req.session, req.question or "", str(result.get("text") or ""), cited, words, user_now(deps.get_config()))
     if not missing:
         return result
     named = " or ".join(f"“{w}”" for w in missing[:3])

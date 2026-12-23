@@ -222,14 +222,46 @@ def under_the_side_named(only: list[list], stems: list[set[str]]) -> list[list]:
     return only
 
 
-def lead_counts(out, sides: tuple[str, ...], views: list, stems: list[set[str]], holds, say) -> None:  # noqa: ANN001
-    """Each side's note count (a two-word side where a note holds both), and why the counts can exceed
-    the notes: one naming two sides is counted for each (L-chat-2421)."""
-    held = [[all(holds(t, v.words | v.title_words) for t in st) for st in stems] for v in views]
-    counts = [sum(row[i] for row in held) for i in range(len(sides))]
+def of_several(picks: list[list], others: list[set[str]], said: set[int]) -> list:
+    """Sentences, under three or more sides, that mention another side than
+    the one they were picked for."""
+    seen: list = []
+    for i, side in enumerate(picks):
+        seen += [s for s in side if others[i] & set(s.words) and id(s) not in said and s not in seen]
+    return seen[:2]
+
+
+_LEADING_ARTICLE = lazy_compile(r"^(?:the|a|an|my|our|your)\s+(?=\S)", re.I)
+
+
+def heading_name(label: str) -> str:
+    """A side's name where a sentence or a heading starts with it: "the Lisbon
+    trip" is "Lisbon trip" there (mid-sentence it keeps its "the")."""
+    return _LEADING_ARTICLE.sub("", label.strip(), count=1)
+
+
+def held_by(views: list, stems: list[set[str]], holds) -> list[list]:  # noqa: ANN001
+    """The notes that name each side (a two-word side where a note holds both words)."""
+    return [[v for v in views if all(holds(t, v.words | v.title_words) for t in st)] for st in stems]
+
+
+def lead_counts(out, sides: tuple[str, ...], held: list[list], say) -> None:  # noqa: ANN001
+    """Each side's note count, and why the counts can exceed the notes: one naming two sides is counted for each (L-chat-2421)."""
+    counts = [len(side) for side in held]
     say(out, sides, counts)
-    shared = sum(1 for row in held if sum(row) > 1)
+    ids = [v.id for side in held for v in side]
+    shared = len({i for i in ids if ids.count(i) > 1})
     if shared and all(counts):
         word = out.count(shared)
         out.t("stop", "gap").m(word[:1].upper() + word[1:]).t("side_note" if shared == 1 else "side_notes")
         out.t(("overlap_one_" if shared == 1 else "overlap_many_") + ("two" if len(sides) == 2 else "more"))
+
+
+def told_away(sides: tuple[str, ...], only: list[list], held: list[list]) -> list[list[tuple]]:
+    """For each side, (a note the lead counted for it, the other side its line is told under): with these each
+    heading holds as many notes as the lead says, however few lines there are (L-chat-2421)."""
+    told: dict[int, str] = {}
+    for label, side in zip(sides, only):
+        for s in side:
+            told.setdefault(s.note_id, label)
+    return [[(v, told[v.id]) for v in mine if v.id in told and v.id not in {s.note_id for s in side}] for side, mine in zip(only, held)]

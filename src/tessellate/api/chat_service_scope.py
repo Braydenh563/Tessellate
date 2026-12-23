@@ -11,7 +11,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_focus, composer_dialogue, composer_slots, intent, questions
+from tessellate.ai import ask_focus, ask_item, composer_dialogue, composer_slots, intent, questions
 from tessellate.api.chat_extra import _turn_label
 from tessellate.api.chat_request import OPEN_CATEGORY_NOTES, ChatRequest, _StreamRequest
 from tessellate.core import deps
@@ -144,7 +144,8 @@ def no_such_note(req: _StreamRequest) -> str | None:
     frame, notes = _framed_notes(req)
     if not notes or index < len(notes) or frame.get("items") or composer_dialogue.follow_on(req.question, req.history) is not None:
         return None
-    return composer_dialogue.composer_carry.no_such(index, len(notes))
+    #: One note's own list was shown: the second of its lines is meant (L-general-3061).
+    return None if ask_item.followed(req.session, req.question, req.history) else composer_dialogue.composer_carry.no_such(index, len(notes))
 
 
 def _said_plainly_instead(req: _StreamRequest, follow, bound: str) -> bool:  # noqa: ANN001

@@ -651,3 +651,10 @@ def facts(note: dict) -> list[Fact]:
 
 def of_kind(note: dict, kind: str) -> list[Fact]:
     return [f for f in facts(note) if f.kind == kind]
+
+
+def is_a(kind: str, text: str) -> bool:
+    """Whether the words name a thing of the kind, by the filing taxonomy's own lists: Postgres is a database."""
+    from tessellate.ai import taxonomy
+
+    return bool(set(taxonomy.name_topics(kind)) & set(taxonomy.topic_hits(text)))

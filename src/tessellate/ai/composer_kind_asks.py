@@ -117,29 +117,6 @@ def listing(session: Session, typed: str) -> str | None:
     return f"You have {_counted(kind, len(rows))}:\n\n" + _lines(rows)
 
 
-def named(session: Session, typed: str) -> str | None:
-    """A message that is only an item's or a contact's name (L-chat-2881): the item, linked."""
-    from tessellate.ai import composer_items
-    from tessellate.core import deps
-    from tessellate.search import extras
-
-    wanted = " ".join(typed.lower().split()).strip(" ?.!")
-    if not wanted:
-        return None
-    kinds = tuple(sorted({kind for _, _, index in _KINDS for kind in index}))
-    rows = [
-        f"the {said} {_link(composer_items.hit_address(said, hit), hit.ref_id, hit.title)}"
-        for hit in _hits(session, wanted, kinds)
-        if hit.title.lower() == wanted and (said := composer_items.hit_kind(session, hit))
-    ]
-    rows += [
-        f"the contact {_link('contact', int(hit['id']), hit['title'])}"
-        for hit in extras.find(session, deps.get_config(), wanted, ["contact"])
-        if hit["title"].lower() == wanted
-    ]
-    return "You have this by that name:\n\n" + _lines(rows) if rows else None
-
-
 def events(session: Session, typed: str, now: datetime) -> list[dict] | None:
     """The items of the kind asked about the subject asked, or None when the question is not one."""
     try:

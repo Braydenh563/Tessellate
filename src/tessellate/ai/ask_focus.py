@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, recognise, recognise_units, study
+from tessellate.ai import quote_marks, realise, recognise, recognise_units, study
 from tessellate.core.request_words import ASK_LEAD, IT
 from tessellate.core.sentence_end import SENTENCE_GAP
 
@@ -114,6 +114,11 @@ def opening(text: str) -> str:
     return text if re.match(r"[a-z][A-Z]", text) else text[:1].upper() + text[1:]
 
 
+def quoted(sentence: str) -> str:
+    """A note's sentence quoted back: said to the person, opening as a sentence does, its own marks inside ours."""
+    return quote_marks.quoted(opening(realise.shift_person(sentence).rstrip(".")))
+
+
 def _cited(note_id: int, content: str) -> str:
     #: The one reader of a note's name (study.note_title, F13), not a ninth.
     return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
@@ -174,7 +179,7 @@ def _where(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) 
     for note_id, content, sentence in _ordered(notes, subject):
         if place := _place(sentence, now):
             lead = place[0].upper() + place[1:]
-            return f"{lead}: “{realise.shift_person(sentence)}”, {_cited(note_id, content)}."
+            return f"{lead}: {quote_marks.quoted(realise.shift_person(sentence))}, {_cited(note_id, content)}."
     return None
 
 

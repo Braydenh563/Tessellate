@@ -114,6 +114,15 @@ def _about(rest: str) -> tuple[str, str]:
     return "" if subject.lower() in _PRONOUNS else subject, words[at:]
 
 
+def _gone(at: datetime, target: datetime, now: datetime) -> str:
+    """The day counted back to is past: both days said, and the nearer one there is still time for."""
+    if at.date() <= now.date():
+        return "That day has already come, so there is nothing to remind you of before it."
+    when = "today" if target.date() == now.date() else "a day that has already come"
+    nearer = " Say “remind me the day before” instead." if (at.date() - now.date()).days > 1 else ""
+    return f"That is {_day(target, now)}, counting back from {_day(at, now)}: {when}.{nearer}"
+
+
 def _relative(question: str, history: list[dict], last, now: datetime) -> Reading:  # noqa: ANN001
     """"remind me the day before", "and a week before that"."""
     said = " ".join(question.split())
@@ -131,7 +140,7 @@ def _relative(question: str, history: list[dict], last, now: datetime) -> Readin
     if is_reminder:
         return f"remind me to {what} on {_day(target, now)} at {_clock(target)}", None
     if target.date() <= now.date():
-        return None, "That day has already come, so there is nothing to remind you of before it."
+        return None, _gone(at, target, now)
     if named := subject or (not title and _framed_subject(history)):
         return f"remind me about {named} on {_day(target, now)} at {_clock(datetime.combine(target.date(), ring_times.default_time()))}", None
     if not title:

@@ -14,6 +14,7 @@ import contextvars
 import re
 from datetime import date
 
+from tessellate.ai.composer_sides import heading_name
 from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph, composer_versus, question_noise, utilities, when as when_words
 from tessellate.ai.composer_named_days import _days_named
 from tessellate.ai.composer_answer import _RETRY, _Answer
@@ -618,7 +619,7 @@ def _compare_shares(stems, own, picks) -> tuple[list, list]:  # noqa: ANN001
     only = composer_sides.under_the_side_named(_said_once(only, stems), stems)
     #: What speaks of two sides is not a line already said under a side.
     said = {id(s) for side in only for s in side}
-    both = [s for s in picks[0] if others[0] & set(s.words) and id(s) not in said][:2] if n == 2 else _shared(picks, others, said)
+    both = [s for s in picks[0] if others[0] & set(s.words) and id(s) not in said][:2] if n == 2 else composer_sides.of_several(picks, others, said)
     return only, both
 
 
@@ -629,11 +630,14 @@ def _compare_grid(out: _Answer, sides: tuple[str, ...], own: list[list[NoteView]
         out.parts.append(("template", grid))
 
 
-def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sides: tuple[str, ...], views: list[NoteView], stems: list[set[str]]) -> None:
-    """The lead: both lengths, figures or days; two named notes compared; else how many found notes name each side (L-chat-337)."""
+def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sides: tuple[str, ...], held: list[list[NoteView]]) -> bool:
+    """The lead: both lengths, figures or days; two named notes compared; else how many found notes name each side (L-chat-337).
+    True when it is the counts."""
     #: A side of two words ("Deep Work") is counted where a note holds both, not either (L-chat-487).
-    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_versus.priced_compare(out, question, own, sides, list(out.views.values())) or composer_sides.two_notes(out, own, sides, question) or composer_sides.amounts(out, own)):
-        composer_sides.lead_counts(out, sides, views, stems, _holds, _compare_lead)
+    counted = not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_versus.priced_compare(out, question, own, sides, list(out.views.values())) or composer_sides.two_notes(out, own, sides, question) or composer_sides.amounts(out, own))
+    if counted:
+        composer_sides.lead_counts(out, sides, held, _compare_lead)
+    return counted
 
 
 def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meaning_for, question: str = "") -> bool:  # noqa: ANN001
@@ -643,37 +647,23 @@ def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meanin
     only, both = _compare_shares(stems, own, picks)
     if not any(only):
         return False
-    _compare_opening(out, question, own, sides, views, stems)
+    held = composer_sides.held_by(views, stems, _holds)
+    counted = _compare_opening(out, question, own, sides, held)
     #: The lead names only what follows (probe P15): no "Here is what
     #: each says." before the headings that say it.
     out.t(*(("stop",) if out.parts else ()))
-    for label, side, side_terms in zip(sides, only, terms):
-        if side or not any(only):
+    away = composer_sides.told_away(sides, only, held) if counted else [[] for _ in sides]
+    for label, side, side_terms, others in zip(sides, only, terms, away):
+        if side or others:
             _compare_side(out, label, side, side_terms)
+        for view, where in others:
+            out.t("line", "bullet").name(view).t("told_under").asked(heading_name(where)[:1].upper() + heading_name(where)[1:])
     _compare_grid(out, sides, own)
     if both:
         out.t("para", "bold", "both", "bold")
         for s in both:
             out.t("line").item(s, [t for ts in terms for t in ts]).cite(out.views[s.note_id], again=True)
     return True
-
-
-def _shared(picks: list[list], others: list[set[str]], said: set[int]) -> list:
-    """Sentences, under three or more sides, that mention another side than
-    the one they were picked for."""
-    seen: list = []
-    for i, side in enumerate(picks):
-        seen += [s for s in side if others[i] & set(s.words) and id(s) not in said and s not in seen]
-    return seen[:2]
-
-
-_LEADING_ARTICLE = lazy_compile(r"^(?:the|a|an|my|our|your)\s+(?=\S)", re.I)
-
-
-def heading_name(label: str) -> str:
-    """A side's name where a sentence or a heading starts with it: "the Lisbon
-    trip" is "Lisbon trip" there (mid-sentence it keeps its "the")."""
-    return _LEADING_ARTICLE.sub("", label.strip(), count=1)
 
 
 def _compare_side(out: _Answer, label: str, side: list, side_terms) -> None:  # noqa: ANN001
@@ -683,9 +673,6 @@ def _compare_side(out: _Answer, label: str, side: list, side_terms) -> None:  # 
     out.t("para", "bold").asked(name[:1].upper() + name[1:]).t("bold")
     #: The lead said each side's count ("one mentions Lisbon and two
     #: mention Porto"); the heading does not say it again (decision 52).
-    if not side:
-        out.t("line").t("side_none")
-        return
     previous = None
     for s in side:
         out.t("line").item(s, side_terms)

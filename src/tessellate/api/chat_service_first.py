@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_extra, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -192,6 +192,13 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
         yield from said
         return
     planned = acts.preview(req.session, parsed, req.body.note_ids)
+    #: "Do I have anything on the boiler": a reminder of that name (L-general-3050).
+    by_name = chat_by_name.events(req, None, composer._words, composer_unplaced.unplaced) if planned.get("missed") else None
+    yield from by_name or _planned_events(req, parsed, planned)
+
+
+def _planned_events(req: _StreamRequest, parsed: dict, planned: dict) -> Iterator[dict]:
+    """The planned act's steps, its line and what follows it."""
     card = planned.get("card")
     #: The steps come first and fold up as the answer starts, the order a
     #: model's run shows (owner, 2026-10-12: the steps sat under the result).

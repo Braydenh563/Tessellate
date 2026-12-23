@@ -12,8 +12,9 @@ from typing import TYPE_CHECKING
 from tessellate.core import first_line
 from tessellate.core.lookahead import Ahead
 
-#: A type only: the composer reads `wiki_plain` here and must not bring the database layer in with it.
 if TYPE_CHECKING:
+    # An annotation only: the composer reads a note's words through this file, and
+    # importing the models here cost its first answer 0.4 s of SQLAlchemy.
     from tessellate.core.database import Entry
 
 #: A `/media/<filename>` in text. Here, not in `core/media_gc.py` (which

@@ -21,7 +21,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import arithmetic, ask_claim, ask_focus, realise, recognise
+from tessellate.ai import arithmetic, ask_claim, ask_focus, recognise
 
 _ASKS = re.compile(
     r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<ask>how much|where|who)\s+(?P<aux>is|are|was|were|am|do|does|did|will|would)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -162,6 +162,5 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     if best is None:
         return None
     _, span, sentence, note_id, content = best
-    quote = realise.shift_person(sentence).rstrip(".")
-    text = f"{ask_focus.opening(span)}: “{ask_focus.opening(quote)}”, {ask_focus._cited(note_id, content)}."
+    text = f"{ask_focus.opening(span)}: {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}."
     return text, note_id, " ".join(slot.about)

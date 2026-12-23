@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -246,6 +246,12 @@ def _with_left_out(text: str, prepared: dict, missed: bool) -> str:
     return text
 
 
+def _instead_of_a_miss(req: _StreamRequest, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
+    """The nearest note, else the reminder, contact or file of that name, when no note answers."""
+    nearest = chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)
+    return nearest if nearest is not None or follow else chat_by_name.events(req, None if missed else result, composer._words, composer_unplaced.unplaced)
+
+
 def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:
     """**A composed answer** (INBOX 688): the notes' own sentences, chosen
     by the question's shape and laid out as an answer, every clause a
@@ -263,8 +269,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         return howto
     result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
-    if (nearest := chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)) is not None:
-        return nearest
+    if (instead := _instead_of_a_miss(req, result, follow, missed)) is not None:
+        return instead
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
@@ -458,7 +464,14 @@ def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> 
     #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
     framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
     world = missed and not follow and not framed and result.get("shape") != "help" and _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
-    return personal.general_reply(_web_allowed(req), web_pref=_web_pref_on(), by_choice=req.body.answer_from == "notes" and req.ollama.is_running()) if world else ""
+    return _of_the_world(req) if world else ""
+
+
+def _of_the_world(req: _StreamRequest) -> str:
+    """What the notes lack, when the thing asked of is one's own ("when is the dentist"); else that it is general knowledge."""
+    allowed, pref = _web_allowed(req), _web_pref_on()
+    return personal.unsaid_reply(req.question or "", allowed, web_pref=pref) or personal.general_reply(
+        allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
 
 
 def _once_per_chat(footer: str, history: list | None) -> str:

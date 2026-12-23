@@ -14,11 +14,13 @@ before and after the sheet shows are honest about who did it.
 
 from __future__ import annotations
 
+import functools
 import re
 
 from tessellate.ai import recognise_questions
 from tessellate.ai.chat_directives_render import WORD
 from tessellate.core.listing import listed
+from tessellate.core.sentence_end import SENTENCE_END
 
 
 _SENTENCE_START = re.compile(r"(^|[.!?]\s+|\n\s*)([a-z])")
@@ -58,6 +60,46 @@ _COULD_OF = re.compile(
     r"heard|built|bought|caught|taught|become|forgotten|stolen|thrown|worn|slept|[a-z]{2,15}ed)\b)",
     re.I,
 )
+
+
+
+@functools.lru_cache(maxsize=1)
+def _participles() -> dict[str, str]:
+    """"went" to "gone": each irregular past that has/have never takes, from the one table of them (`factgraph`). A past that
+    is a participle too ("got"), or a word in its own right after "have" ("rose bushes", "bit parts"), is left."""
+    from tessellate.ai import factgraph
+
+    return {past: participle for lemma, pasts, participle in factgraph._IRREGULAR for past in pasts.split()  # noqa: SLF001
+            if past not in (participle, lemma) and lemma not in ("get", "rise", "bite")}
+
+
+#: Where a clause starts: "The car I had broke down" is right as it stands, so "I had" counts only at a clause's own start.
+_CLAUSE = rf"(?:^|{SENTENCE_END}|(?<=[,;:(\n])|\b(?:and|but|so|or|because|if|when|since|think|hope|sure|before|after|although|though|says?|said))[ \t]*"
+_WHO_HAS = r"(?:i|you|we|they|he|she|it|(?:(?:the|my|our|his|her|their|your) )?(?!(?:what|who|that|which|all|everything|have|has|had)\b)[a-z]+)"
+_BETWEEN = r"(?:(?:not|never|already|just|also|always|only|finally|since|ever|recently) )?"
+_HAS = r"(?:has|have|had|hasn['’]t|haven['’]t|hadn['’]t)"
+
+
+@functools.lru_cache(maxsize=1)
+def _went_after_have() -> re.Pattern:
+    """"I had went", "has already came", "I've did", "should have went", "have you ever saw"."""
+    lead = (rf"{_CLAUSE}(?:{_WHO_HAS} {_HAS}|{_HAS} (?:i|you|we|they|he|she|it))|\b(?:i|you|we|they)['’]ve|\bhas|\b(?:hasn|haven|hadn)['’]t"
+            r"|\b(?:could|would|should|might|must|may|will)(?:n['’]t| not)? have")
+    return re.compile(rf"(?P<lead>(?:{lead}) {_BETWEEN})(?P<past>{'|'.join(_participles())})\b(?! (?:blades?|horses?|mills?)\b)", re.I)
+
+
+#: "I has", "we has": have. "One of you has" is right, so only "I" counts away from a clause's start.
+_I_HAS = re.compile(rf"(?P<lead>\bi |{_CLAUSE}(?:you|we|they) )has(?P<not>n['’]t)?\b", re.I)
+
+
+def _verbs(text: str, changes: list) -> str:
+    """The verb after have or has, and the has after "I", put right (L-chat-3403)."""
+    def put(m: re.Match, right: str, typed: str) -> str:
+        changes.append((typed, right))
+        return m["lead"] + right
+
+    text = _I_HAS.sub(lambda m: put(m, "have" + (m["not"] or ""), "has" + (m["not"] or "")), text)
+    return _went_after_have().sub(lambda m: put(m, _participles()[m["past"].lower()], m["past"]), text)
 
 
 def around(kept: re.Pattern, text: str, change) -> str:  # noqa: ANN001
@@ -144,7 +186,8 @@ def _proofread_plain(text: str, known, changes: list) -> str:  # noqa: ANN001
     text = _swapped(_COULD_OF, lambda m: f"{m.group(1)} have", text, changes)
     once = undoubled(text)
     changes.extend([DOUBLED] * (len(text.split()) - len(once.split())))
-    text = once
+    #: Before the speller, which reads "i has" as "i had".
+    text = _verbs(once, changes)
     for line in text.split("\n"):
         fixed: list[tuple[str, str]] = []
         question_noise.repair(line, fixed=fixed, known=known)

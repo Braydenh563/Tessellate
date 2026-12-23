@@ -42,6 +42,8 @@ _RATE = re.compile(r"\b(?:a|per|each|every)\s+month\b|\bmonthly\b", re.I)
 #: Words before a figure that are verbs and fillers, not what it was for.
 _FILLER = frozenset("i we my our the a an is are was were be been paid pay spent spend bought cost costs costing goes went going will go up down to rises rose increased decreased now about around roughly approximately came come comes total of at on for in and it this that".split())
 _SPLIT = re.compile(r"(?<!\d)[.;!?\n](?!\d)|(?<=\d)\.(?=\s|$)")
+#: The parts of a list: the comma inside "$31,200" ends none ("Spent $31" was read out of it).
+_CLAUSES = re.compile(r",(?!\d{3}(?!\d))|;|\band\b")
 _CLAUSE_END = re.compile(r"(?:[,;]|\band)\s*$", re.I)
 _AFTER = re.compile(r"^\s*(?:for|on)\s+(?:the\s+|my\s+|some\s+)?(?P<what>[A-Za-z][A-Za-z' -]{0,30}?)(?=\s+(?:in|on|at|with|by|to|for|from|because|so)\b|[,.;]|$)", re.I)
 
@@ -144,7 +146,7 @@ def _priced(note: dict, sentence: str, written: date, month: date) -> list[Amoun
 def _labelled(note: dict, sentence: str, month: date, kind: str) -> list[Amount]:
     """The "Label number" clauses of one sentence of a money note."""
     found: list[Amount] = []
-    for clause in re.split(r",|\band\b", sentence):
+    for clause in _CLAUSES.split(sentence):
         hit = _LABELLED.match(clause)
         if not hit or _NOT_SPENDING.search(clause) or hit.group("label").strip().lower() in recognise.MONTH_NAMES:
             continue
@@ -161,7 +163,7 @@ def _spent_list(note: dict, sentence: str, month: date, money: bool) -> list[Amo
     if _NOT_SPENDING.search(sentence):
         return found
     running = money
-    for clause in re.split(r",|;|\band\b", sentence):
+    for clause in _CLAUSES.split(sentence):
         hit = _SPENT_CLAUSE.match(clause)
         if _SPEND_VERB.search(clause):
             running = bool(hit)

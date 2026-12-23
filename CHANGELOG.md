@@ -55,6 +55,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Screensaver: choices for the weather, the season, the clock face and the size of the time, and Use as background. (L-general-5606)
 - Six more battery savers: Turning sky, Real moon, Clock faces, One leaf, City windows and Year ring. (L-general-5604)
 - Animated backgrounds are another picture each time the app opens (hills, meadow, rain, water, bubbles, waves and more were the same for ever). (L-general-5603)
+- "Who is on it?" and "who else is on the Harbor project?" name the people your notes put on it, or say that none are named; "who is Maya" says what your notes say of Maya.
+- "Is the export fix done?" is a yes when a note says it was shipped or finished, never when it only plans to.
+- "What did I decide about the database?" finds the decision that names Postgres without saying "database".
+- "Tell me about The Second Sleep", or "the second one" after a list, answers with that item, its place and its list, not the items beside it.
+- Proofread puts the verb after has, have or had right: "i has went" is "I have gone", where it was "I had went".
+- A title or a line with its own quote marks is quoted once in answers and on act cards.
+- With no model, a question your notes do not answer says what they lack ("Your notes do not say when the dentist is") and shows the closest note, where it was called general knowledge or answered from an unrelated one.
+- A thing you have only a reminder, contact, file or goal for is found by its name in Chat ("boiler", "do I have anything on the boiler?").
+- "Remind me a month before" says which day that was when it has already gone, and a first "test" is answered with what to do next.
+- "How much have we spent on Harbor" reads $31,200 whole; "what is left of the budget" answers from the note that has one.
+- "Tell me about harbor" counts every note that names harbor; a summary of a topic opens with its plan; a question on several subjects lists under each heading as many notes as it counts.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

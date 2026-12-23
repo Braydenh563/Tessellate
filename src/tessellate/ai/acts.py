@@ -24,7 +24,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, commands, consent_store, recognise, task_acts, validate
+from tessellate.ai import act_registry, commands, consent_store, quote_marks, recognise, task_acts, validate
 from tessellate.ai.act_registry import (
     ACTS,
     CONFIRM_INTENTS,
@@ -65,8 +65,12 @@ def missing(parsed: dict) -> list[str]:
 
 def preview(session: Session, parsed: dict, note_ids: list[int] | None = None) -> dict:
     """What the act would do, written nowhere: the line and, for a write, the
-    card with the exact steps (`commands.plan`)."""
-    return commands.plan(session, parsed, note_ids)
+    card with the exact steps (`commands.plan`). Every act's line passes here, so a name that holds its own quote
+    marks is quoted once, whichever act named it."""
+    planned = commands.plan(session, parsed, note_ids)
+    card = planned.get("card")
+    return {**planned, **({"line": quote_marks.nested(planned["line"])} if planned.get("line") else {}),
+            **({"card": {**card, "label": quote_marks.nested(card["label"])}} if card and card.get("label") else {})}
 
 
 def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, say=None) -> dict:  # noqa: ANN001

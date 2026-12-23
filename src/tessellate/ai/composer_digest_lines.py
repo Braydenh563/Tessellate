@@ -11,7 +11,7 @@ from tessellate.ai import (
     composer_aliases,
     composer_ask, composer_digest_cues,
     composer_frame, composer_naming, composer_note_time,
-    composer_overview, composer_quote,
+    composer_overview, composer_quote, composer_rank,
     composer_read, composer_stale,
     composer_story,
     composer_threads,
@@ -1318,9 +1318,7 @@ def _overview_opening(out: _Out, question: str, members, facts, today: date, kin
 def _with_loose(opening: str, question: str, members, counted) -> str:  # noqa: ANN001
     """"You have three notes about bread, and one more only loosely related.": the notes the lead does not count but the
     answer tells under "The rest are only loosely related to" are counted beside it, so the lead and the list agree (L-chat-424).
-    A loose note that holds no word of the question is padding the answer leaves out (`_below_the_floor`), so it is not said.
-    Only a title or a tag counts: a word in the text alone can be another sense ("PaaS runs your code" is not a note
-    about running), so that note is told below but not counted as one about the subject."""
+    One with no word of the question is padding (`_below_the_floor`); a word in the text alone can be another sense."""
     stems = {composer._stem(w) for w in composer.subject_terms(clean(question))}  # noqa: SLF001
     kept = {v.id for v in counted or ()}
     loose = [v for v in members if counted and v.id not in kept and any(composer._holds(st, v.title_words | v.filed_words) for st in stems)]  # noqa: SLF001
@@ -1390,12 +1388,12 @@ def _counted_groups(question: str, members, kind: str) -> tuple[list, list | Non
     """The frame's groups, and the members the count is of: notes the frame
     calls "more loosely related" are listed as that and not counted, so the
     count and the list share one set (audit 1030 Z9). A note the question's
-    own category holds is never loose: it is in the pool, so it is counted
-    and told like the rest (INBOX 1665 a: "seven notes" over eleven)."""
+    own category holds is never loose (INBOX 1665 a: "seven notes" over eleven), nor one that names the subject
+    itself ("The harbor wall walk ...", asked about harbor; L-general-3263)."""
+    names = composer_rank.named_for(clean(question), members)
     held = _in_named_category(question, members) | _not_notes(members)
     groups = composer_frame.groups([v.note for v in members], composer_frame.skip_words(clean(question), [v.note for v in members if v.id in held])) if kind == "overview" and not _GOING.search(question) else []
-    for g in groups:
-        g.in_topic = g.band == "loose" and set(g.ids) <= held
+    groups = composer_rank.split_loose(groups, held, names)
     loose = {i for g in groups if g.band == "loose" and not g.in_topic for i in g.ids}
     return groups, ([v for v in members if v.id not in loose] if loose else None)
 

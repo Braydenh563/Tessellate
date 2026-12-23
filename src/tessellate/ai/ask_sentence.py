@@ -59,7 +59,9 @@ def _did(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
 
 def _who(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
     name = m["name"]
-    for note_id, content, _title_stems, sentences in notes:
+    #: The person's own note ("# Priya Shah") says who they are before a project's line on them does (L-chat-3246).
+    own = [n for n in notes if re.fullmatch(rf"(?i:{re.escape(name)})(?: [A-Z][\w'’-]+){{0,2}}", study.note_title(n[1]))]
+    for note_id, content, _title_stems, sentences in own or notes:
         #: A note that opens on who they are is already led by its opening.
         for sentence in sentences[1:]:
             if re.match(rf"{re.escape(name)} is (?:my|our|a|an|the)\b", sentence, re.I):

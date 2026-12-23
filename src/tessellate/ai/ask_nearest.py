@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -20,7 +21,7 @@ from tessellate.core.note_marks import FENCE
 _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?:what|which|who|whose|whom|when|where|why|how|is|are|was|were|do|does|did|has|have|had|can|could|should|will|would|any)\b|\?\s*$", re.I)
 _POLAR = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?:is|are|was|were|does|did|has|have|had|should|will|would)\b", re.I)
 #: Words of the asking, not of the thing asked about: a note is never the nearest for holding one of these.
-_ASKING = frozenset("deal call look like work go going get thing things stuff mean kind sort say said tell know much many need want use happen come made make do doing best way ever still again next last right now today good bad new time long".split())
+_ASKING = frozenset("deal call look like work go going get thing things stuff mean kind sort say said tell know much many need want use happen come made make do doing best way ever still again next last often should could would must ought right now today good bad new time long".split())
 #: The kind of answer wanted, which the note that gives it need not name: "the number for the dentist" is a number.
 _KINDS = frozenset("number phone email address date day time name place price cost decide choose plan agree happen".split())
 _LONG = 600
@@ -94,10 +95,11 @@ _SETTLED = re.compile(r"^(?:yes|no|not|nothing|none|your notes do not|there)\b",
 _DONE = frozenset("done finished finish complete completed ready shipped live".split())
 
 
-def _said_by_note(session: Session, words: ask_claim.Words) -> dict[int, set[str]]:
+def _said_by_note(session: Session, words: ask_claim.Words, only: list[int] | None = None) -> dict[int, set[str]]:
     from tessellate.repo import visible_notes
 
-    return {row.id: set(words(row.content or "")) | set(words(row.tags or "")) for row in visible_notes.all_rows(session, boards=False)}
+    return {row.id: set(words(row.content or "")) | set(words(row.tags or "")) for row in visible_notes.all_rows(session, boards=False)
+            if only is None or row.id in only}
 
 
 def _all_held(terms: list[str], said: set[str]) -> bool:
@@ -136,15 +138,43 @@ def _missed(owed: list[str], held: set[str], said: dict[int, set[str]], words: a
     return None
 
 
-def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words) -> list[str]:
+_DOING = re.compile(r"\b(?:do|does|did|should|can|could|must|will|would|to|have) (?:i|we|you|they|he|she) (?:ever |last |always |next )?(?P<verb>[a-z]+)\b(?P<rest>[^?.!]*)", re.I)
+#: The thing done to is a thing named as one ("the filter", "my oil"): "spend last year", "mention most" and "bake at" name none.
+_THING = re.compile(r"^ (?:up |out |off )?(?:the|my|our|an?|this|that|these|those) (?P<thing>.+?)(?= (?:last|next|this|every|each|per|in|at|on|for|to|from|with|by|of|before|after|since|until|during|when|while|if|and|or|so)\b|$)", re.I)
+
+
+def _done_to(question: str, words: ask_claim.Words, now: datetime) -> tuple[set[str], set[str]]:
+    """What is done, and the thing it is done to: "how often should I change the filter" is change, and filter."""
+    found = _DOING.search(ask_claim.untimed(question or "", now))
+    thing = _THING.match(found["rest"]) if found else None
+    return (set(words(found["verb"])), set(words(thing["thing"]))) if thing else (set(), set())
+
+
+def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words, now: datetime) -> list[str]:
     """The words asked about, as typed, when the answer itself says no note it read mentions any of them: what it
     quoted is about something else."""
     terms = _terms(question, words)
+    #: The thing, not only what is done to it: "how often should I change the filter" is not answered by "make the change easy".
+    doing, thing = _done_to(question, words, now)
+    terms = [t for t in terms if t not in doing] or terms
+    held = set().union(*_said_by_note(session, words, cited).values())
+    thing &= set(terms)
+    #: An answer that opens by saying the notes do not have it needs no correcting.
+    if thing and not text.startswith("None of your notes") and _any_held(doing, held) and not _any_held(terms, held):
+        return [w for w in re.findall(r"[\w'’-]+", question) if set(words(w)) & thing]
+    return _missed_words(text, terms, held, words)
+
+
+def _any_held(terms, held: set[str]) -> bool:  # noqa: ANN001
+    return any(ask_claim.same(t, held) for t in terms)
+
+
+def _missed_words(text: str, terms: list[str], held: set[str], words: ask_claim.Words) -> list[str]:
+    """The words the answer's last line says are not in the notes, when they are what was asked and no cited note holds any."""
     missing = [q for q in re.findall(r"“([^”]+)”", text.rsplit("\n\n", 1)[-1])] if "\n\n" in text else []
     if not terms or not missing or not _all_held(terms, {s for q in missing for s in words(q)}):
         return []
-    said = _said_by_note(session, words)
-    return [] if any(ask_claim.same(t, said.get(i, set())) for t in terms for i in cited) else missing
+    return [] if _any_held(terms, held) else missing
 
 
 _MONEY = re.compile(r"\b(?:costs?|price[sd]?|budget|spen[dt]|total|pay|paid|how much)\b", re.I)
@@ -159,6 +189,25 @@ def priced(session: Session, question: str, words: Callable) -> tuple[str, list[
         return None
     found = said(session, question, words, must=" ".join(names))
     return found if found and _FIGURE.search(found[0].split("):", 1)[-1]) else None
+
+
+def sibling(session: Session, thing: str, words: Callable) -> tuple[str, list[dict], str] | None:
+    """The line on another of the same thing ("Hall paint is ..." for "the bathroom paint"), for a thing the notes lack:
+    its last word with another word before it, said of ("is", ":", the end of a line), never a word in passing."""
+    from tessellate.repo import visible_notes
+
+    *whose, head = re.findall(r"[a-z'’-]+", thing.lower())
+    if not whose or whose == ["the"]:
+        return None
+    #: The word before may be any but the thing's own article or a word that names nothing ("the paint", "of paint").
+    line_of = re.compile(rf"(?<![\w'’-])(?!(?:the|a|an|my|our|your|this|that|of|some|any|no|and|or|to|in|on|for|with)\s)[a-z][\w'’-]{{1,30}}\s+{re.escape(head)}(?=\s+(?:is|was|are|were|in|code|from)\b|\s*[:=,.]|\s*$)", re.I | re.M)
+    for row in sorted(visible_notes.all_rows(session, boards=False), key=lambda r: -r.id):
+        content = row.content or ""
+        held = [s for block in _blocks(content) if not _is_code(block) for s in ask_focus._sentences(block) if line_of.search(s)]  # noqa: SLF001
+        if held:
+            shown = held[:3]
+            return f"The closest note is {_link(content, row.id)}:\n\n" + "\n\n".join(map(_quoted, shown)), _cites(row.id, shown), thing
+    return None
 
 
 def _owed(asked: str) -> list[str]:
