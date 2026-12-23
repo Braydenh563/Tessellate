@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_records, realise, taxonomy
+from tessellate.ai import composer_frame, composer_records, factgraph, realise
 from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.search import query as query_understanding
 
@@ -322,10 +322,9 @@ def _of_kind(q: composer_records.Query, notes: list[dict], today: date) -> str |
     """The decisions whose choice is the kind of thing asked about, for a word no note says: "Postgres over Mongo" is about
     the database (L-general-3261). The kinds are the filing taxonomy's own lists, the one place that knows them."""
     asked = _terms(q.subject)
-    kinds = set(taxonomy.name_topics(q.subject)) if asked else set()
-    if not kinds or any(asked & _terms(str(n.get("content") or "")) for n in notes):
+    if not asked or any(asked & _terms(str(n.get("content") or "")) for n in notes):
         return None
-    rows = [d for d in sum(threads(notes), []) if _kept(d, q) and not d.by and kinds & set(taxonomy.topic_hits(d.choice))]
+    rows = [d for d in sum(threads(notes), []) if _kept(d, q) and not d.by and factgraph.is_a(q.subject, d.choice)]
     q = replace(q, subject=f"the {q.subject}" if _WHICH.match(q.text) else q.subject)
     if len(rows) == 1:
         return f"Your decision about {q.subject} was on {_when(rows[0], today)}: {rows[0].said} {_link(rows[0])}."

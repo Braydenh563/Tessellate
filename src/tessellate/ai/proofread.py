@@ -20,6 +20,7 @@ import re
 from tessellate.ai import recognise_questions
 from tessellate.ai.chat_directives_render import WORD
 from tessellate.core.listing import listed
+from tessellate.core.sentence_end import SENTENCE_END
 
 
 _SENTENCE_START = re.compile(r"(^|[.!?]\s+|\n\s*)([a-z])")
@@ -73,7 +74,7 @@ def _participles() -> dict[str, str]:
 
 
 #: Where a clause starts: "The car I had broke down" is right as it stands, so "I had" counts only at a clause's own start.
-_CLAUSE = r"(?:^|(?<=[.!?,;:(\n])|\b(?:and|but|so|or|because|if|when|since|think|hope|sure|before|after|although|though|says?|said))[ \t]*"
+_CLAUSE = rf"(?:^|{SENTENCE_END}|(?<=[,;:(\n])|\b(?:and|but|so|or|because|if|when|since|think|hope|sure|before|after|although|though|says?|said))[ \t]*"
 _WHO_HAS = r"(?:i|you|we|they|he|she|it|(?:(?:the|my|our|his|her|their|your) )?(?!(?:what|who|that|which|all|everything|have|has|had)\b)[a-z]+)"
 _BETWEEN = r"(?:(?:not|never|already|just|also|always|only|finally|since|ever|recently) )?"
 _HAS = r"(?:has|have|had|hasn['’]t|haven['’]t|hadn['’]t)"
