@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sync: a map that points at a document, a file, a bookmark or another map points at the same thing on the other computer. One that has not come across yet is found as soon as it does. (L-general-5405)
+- Sync: one record this version cannot read no longer stops every link, space, reminder or saved link that came with it. The rest come in, and the sync says that something was left out. (L-general-5502)
 - Undoing a category or tag the assistant merged or renamed puts your saved searches back as they were too. Before, the notes went back and the searches went on asking for the new name. (L-general-5407)
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.

@@ -119,17 +119,23 @@ def _checked(answer: object) -> dict | None:
     if not isinstance(answer, dict) or answer.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     body = {k: answer.get(k) for k in ("links", "gone", "replies", "kinds")}
-    if not _whole(body) or not storable(body) or answer.get("digest") != digest([body]):
+    if not _whole(body) or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
-    return body
+    #: One not in order in a list that came whole is left out and said (L-general-5502): a link taken off is named in
+    #: `gone`, so one missing here takes nothing away.
+    kept = {k: [x for x in body[k] if _line(x)] for k in ("links", "gone")}
+    kept["kinds"] = [x for x in body["kinds"] if storable(x)]
+    kept["replies"] = {k: v for k, v in body["replies"].items() if isinstance(v, str) and storable([k, v])}
+    return {**kept, "damaged": sum(len(body[k]) - len(kept[k]) for k in body)}
 
 
 def _whole(body: dict) -> bool:
-    lists = [body[k] for k in ("links", "gone", "kinds")]
-    if not all(isinstance(found, list) for found in lists) or not isinstance(body["replies"], dict):
-        return False
-    return all(isinstance(x, dict) and isinstance(x.get("from"), str) and isinstance(x.get("to"), str)
-               and when(x.get("at")) is not None for x in [*body["links"], *body["gone"]])
+    return all(isinstance(body[k], list) for k in ("links", "gone", "kinds")) and isinstance(body["replies"], dict)
+
+
+def _line(x: object) -> bool:
+    return (isinstance(x, dict) and isinstance(x.get("from"), str) and isinstance(x.get("to"), str)
+            and when(x.get("at")) is not None and storable(x))
 
 
 class _Sealed(Exception):
@@ -262,9 +268,10 @@ class _Apply:
 def pull(session: Session, me: str, answer: object, both: Keys | None) -> dict[str, int]:
     """The other computer's list into this notebook, as `sync_extras_apply.pull_extras` left it; counts."""
     body = _checked(answer)
-    report = {"links": 0, "waiting": 0}
+    report = {"links": 0, "waiting": 0, "damaged": 0}
     if body is None:
         return report
+    report["damaged"] = body["damaged"]
     apply = _Apply(session, me, body, both)
     work = [(apply.link, x) for x in body["links"]] + [(apply.take_away, x) for x in body["gone"]] + [
         (apply.reply, x) for x in body["replies"].items()]

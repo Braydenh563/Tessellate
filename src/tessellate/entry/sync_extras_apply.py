@@ -41,7 +41,7 @@ from tessellate.core.database import (
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import (
     export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_facts, sync_here, sync_keys,
-    sync_kinds, sync_links, sync_rows, sync_segments, sync_spaces,
+    sync_kinds, sync_links, sync_refs, sync_rows, sync_segments, sync_spaces,
 )
 from tessellate.entry.bin import including_binned, purge_document
 from tessellate.repo import documents as document_repo
@@ -150,6 +150,11 @@ class Apply:
             if parent is not None and not document_repo.would_cycle(self.session, doc.id, parent.id):
                 doc.parent_id = parent.id
         self.session.commit()
+
+    def link_nodes(self, base: Base) -> None:
+        """The map nodes that stand for something this pull brought after the map (`sync_refs`)."""
+        self.names = sync_extras.names_for(self.session, self.data_dir, self.me)
+        sync_refs.find_waiting(self.session, sync_refs.finder(self.session, self.names, self._note_id), base.unmoved)
 
     def flush(self) -> None:
         marks, self.marks = self.marks, []
@@ -465,7 +470,8 @@ class Apply:
     def _face(words: tuple, item: dict) -> dict:
         """What the board shows, by note sid and in the clear, to tell two versions apart."""
         key = vault.key() or b""
-        shown = sync_extras._portable_board({"canvas": words[0], "refs": item.get("refs") or {}})  # noqa: SLF001
+        shown = sync_extras._portable_board({"canvas": words[0], "refs": item.get("refs") or {},
+                                              "things": item.get("things")})  # noqa: SLF001
         return {**shown, "words": [_plain(words[1], key), _plain(words[2] or "", key) or None]}
 
     def _write_board(self, board: Entry, item: dict, canvas: dict, content: str, settings: str | None) -> None:
@@ -479,8 +485,10 @@ class Apply:
             self.session.execute(delete(model).where(model.board_id == board.id))
         refs = item.get("refs") if isinstance(item.get("refs"), dict) else {}
         idmap = {int(k): self._note_id(v) for k, v in refs.items() if k.isascii() and k.isdigit()}
-        export_folder._hang_canvas(self.session, board, sync_extras.folder_canvas(canvas),  # noqa: SLF001
-                                   {k: v for k, v in idmap.items() if v is not None}, [])
+        rows = sync_extras.folder_canvas(canvas)
+        rows["objects"] = sync_refs.put(rows["objects"], item, self.peer, sync_refs.finder(self.session, self.names, self._note_id))
+        export_folder._hang_canvas(self.session, board, rows,  # noqa: SLF001
+                                   {k: v for k, v in idmap.items() if v is not None}, [], pointed=True)
         self.session.flush()
         board.updated_at = _when(item["updated_at"])
         self.session.flush()
@@ -641,11 +649,14 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
             links = sync_links.pull(session, me, answer.get("links"), both)
             places = sync_state.peer(data_dir, peer).get("spaces")
             places = dict(places) if isinstance(places, dict) else {}
-            report["applied"] += sync_spaces.pull(session, apply.names, answer.get("spaces"), places)
+            moved, not_read = sync_spaces.pull(session, apply.names, answer.get("spaces"), places)
+            report["applied"] += moved
+            report["damaged"] += links["damaged"] + not_read
             sync_state.save_peer(data_dir, peer, spaces=places)
             for kind in sync_kinds.KINDS:
                 for outcome, count in sync_rows.pull(session, data_dir, apply.names, peer, answer.get(kind.name), kind).items():
                     report[outcome] += count
+            apply.link_nodes(base)
     finally:
         apply.flush()
     sync_segments.scrub_sealed(session)
