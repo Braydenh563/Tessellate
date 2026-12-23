@@ -95,6 +95,15 @@
     return (at < 0 ? said : said.slice(at + 2)).slice(0, 40);
   }
 
+  wbLinkData.spokenName = wbLinkSpokenName;
+  function wbLinkSpokenName(data) {
+    if (!data) return "Connector";
+    const label = String(data.label || "").slice(0, 60);
+    const from = wbLinkEndWords(data.sourceKind, data.sourceId);
+    const to = wbLinkEndWords(data.targetKind, data.targetId);
+    return `Connector${from ? ` from ${from}` : ""}${to ? ` to ${to}` : ""}${label ? `: ${label}` : ""}`;
+  }
+
   //: A card that points at something is named for what it points at: a file's was read out as "Topic: shot-list.csv".
   function wbCardWord(item, isTopic) {
     const points = { note: "Linked note", document: "Document", file: "File", link: "Link" }[item.kind];
@@ -746,8 +755,6 @@
   }
 
   function wbStampMenuRoles(menu) {
-    //: The View menu's two column wrappers hold the groups; a wrapper is `none`, not a generic child of a menu.
-    for (const column of menu.querySelectorAll(":scope > .wb-menu-col")) column.setAttribute("role", "none");
     for (const section of menu.querySelectorAll(".wb-menu-section")) {
       section.setAttribute("role", "group");
     }
@@ -758,7 +765,7 @@
     //: group label, a file input. `role="none"` is what makes the container a
     //: valid menu, and it is the honest answer for each of them: none of them
     //: is a command.
-    for (const row of menu.querySelectorAll(".wb-menu-col, .wb-menu-row, .wb-panel-group-label, input[type=\"file\"]")) {
+    for (const row of menu.querySelectorAll(".wb-menu-row, .wb-panel-group-label, input[type=\"file\"]")) {
       if (!row.hasAttribute("role")) row.setAttribute("role", "none");
     }
     //: A switch row's box is the row's control, so the arrows walk it like a
@@ -770,5 +777,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbLinkData, wbLinkEndWords, wbPictureWords, wbDiagramWords, wbCardWord, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbLinkData, wbPictureWords, wbDiagramWords, wbCardWord, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

@@ -28,6 +28,8 @@ INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 # browser has refused both clipboard mechanisms, so there is nothing to
 # declare in index.html.
 RUNTIME_IDS = {
+    # The setting search's results, made at the first search (settings-find.js).
+    "settings-results",
     # The Reminders page's birthday line, made only when there is one (birthdays.js).
     "reminder-birthdays",
     "user-css",
@@ -498,3 +500,11 @@ def test_the_phone_top_bar_names_what_its_icons_hide():
     assert not re.search(r"\.dash-find-text\s*\{\s*display: none", css)
     assert re.search(r"\.dash-find-keys\s*\{\s*display: none", css)
     assert 'Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at' in all_js_text()
+
+
+def test_the_home_search_keys_are_not_muted_ink_on_a_chip():
+    """The hint sits inside the field, so the global kbd chip ground under its
+    muted ink measured 4.36:1 in the light theme: the ground is dropped."""
+    rule = re.search(r"\n\.dash-find-keys\s*\{([^}]*)\}", css_text()).group(1)
+    assert "color: var(--muted)" in rule
+    assert "background: none" in rule

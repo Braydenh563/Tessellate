@@ -313,7 +313,11 @@
    median of 25 rows at 1440), too far to read across; the title's column stops at a reading measure instead. */
 @media (min-width: 600px) {
   .timeline-feed .timeline-row {
-    grid-template-columns: auto 4.25rem minmax(0, 40rem) minmax(max-content, 1fr);
+    grid-template-columns: auto 5rem minmax(0, 40rem) minmax(max-content, 1fr);
+  }
+  /* An event's times take two lines here ("9:00 AM to" over "11:00 AM"): on one they ran under its title. */
+  .timeline-feed:not([data-density="compact"]) .timeline-row-when {
+    white-space: normal;
   }
   .timeline-feed[data-density="compact"] .timeline-row {
     grid-template-columns: auto 6rem minmax(0, 40rem) minmax(max-content, 1fr);
@@ -3620,18 +3624,28 @@ aside[data-resizable="1"] {
 /* The Timeline's dock on a phone is two rows, search and then what narrows and
    shows it: Kinds sat on a third row of its own (165px of dock before the
    first day), since the find zone is the full width and Options is the
-   arrange zone's. The zone dissolves, so its menu shares Options' row. */
+   arrange zone's. The zone dissolves: Kinds sits beside the search, and the
+   feed, table and calendar switch has the second row with Options, its icon
+   alone there, and the ? (L-general-4722: Calendar was inside Options). */
 @media (max-width: 599.98px) {
   .dock[data-dock-name="timeline"] .dock-find {
     display: contents;
   }
   .dock[data-dock-name="timeline"] .dock-find > .dock-search {
-    order: -1;
-    flex: 1 1 100%;
+    order: -2;
+    flex: 1 1 9rem;
     max-width: none;
   }
   .dock[data-dock-name="timeline"] #timeline-kinds-menu {
+    order: -1;
     max-width: 55%;
+  }
+  .dock[data-dock-name="timeline"] :is(.timeline-options-word, #timeline-options-menu .dock-menu-caret) {
+    display: none;
+  }
+  .dock[data-dock-name="timeline"] #timeline-options-menu > summary {
+    min-width: var(--target-min);
+    justify-content: center;
   }
 }
 /* On a phone the arrows take the row's two ends and the month the middle. And

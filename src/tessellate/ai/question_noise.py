@@ -712,8 +712,10 @@ def _repaired(text: str, against: _Same) -> tuple[str, list, list]:
     tokens = _whole_line([spelling.drop_stray(t, known, fixed) for t in tokens], report, known, fixed)
     out: list[str] = []
     i = 0
+    #: Asked once: of every word, a long line cost its length squared (test_redos_r3_1107).
+    shouted = text.isupper()
     while i < len(tokens):
-        i += _repair_token(tokens, i, out, text, report, known, fixed)
+        i += _repair_token(tokens, i, out, text, shouted, report, known, fixed)
     return " ".join(w for w in real_word_slips.read(out, fixed, report) if w), report, fixed
 
 
@@ -741,7 +743,7 @@ def _join_asking(low: str, nxt: str, out: list[str]) -> bool:
     return False
 
 
-def _repair_token(tokens: list[str], i: int, out: list[str], text: str, report, known, fixed) -> int:  # noqa: ANN001
+def _repair_token(tokens: list[str], i: int, out: list[str], text: str, shouted: bool, report, known, fixed) -> int:  # noqa: ANN001
     """Puts the repaired reading of `tokens[i]` on `out`; returns how many
     tokens it used (two when the pieces of one asking word were joined)."""
     token = tokens[i]
@@ -764,7 +766,7 @@ def _repair_token(tokens: list[str], i: int, out: list[str], text: str, report, 
         if fixed is not None:
             fixed.append((word, _split(low)))
     else:
-        _repair_misspelt(token, word, tail, nxt, text, out, report, known, fixed)
+        _repair_misspelt(token, word, tail, nxt, text, shouted, out, report, known, fixed)
     return 1
 
 
@@ -819,21 +821,21 @@ def _speller_may_read(word: str, out: list[str]) -> bool:
     return word.isalpha() and not word.isupper() and (word.islower() or not out)
 
 
-def _is_spelt(low: str, word: str, text: str, known) -> bool:  # noqa: ANN001
+def _is_spelt(low: str, word: str, shouted: bool, known) -> bool:  # noqa: ANN001
     """Already a word or an acronym, so not a typo: the speller knows "weird"
     (it is not "were"), "wax" is not "was", and "API" in a sentence is not shouting."""
-    return (len(low) >= 4 and spelling.is_word(low, known, strict=True)) or (len(low) == 3 and line_reading.written(low)) or (len(word) > 1 and word.isupper() and not text.isupper())
+    return (len(low) >= 4 and spelling.is_word(low, known, strict=True)) or (len(low) == 3 and line_reading.written(low)) or (len(word) > 1 and word.isupper() and not shouted)
 
 
-def _named_inside(word: str, text: str, out: list[str]) -> bool:
+def _named_inside(word: str, shouted: bool, out: list[str]) -> bool:
     """A capital inside the line is a name: "ring Jace" is not "ring have"."""
-    return bool(out) and word[:1].isupper() and not text.isupper()
+    return bool(out) and word[:1].isupper() and not shouted
 
 
-def _repair_misspelt(token: str, word: str, tail: str, nxt: str, text: str, out: list[str], report, known, fixed) -> None:  # noqa: ANN001
+def _repair_misspelt(token: str, word: str, tail: str, nxt: str, text: str, shouted: bool, out: list[str], report, known, fixed) -> None:  # noqa: ANN001
     low = word.lower()
     after = _word_core(nxt)
-    spelt = _is_spelt(low, word, text, known) or _named_inside(word, text, out)
+    spelt = _is_spelt(low, word, shouted, known) or _named_inside(word, shouted, out)
     chosen = nearest(low, ASKING, after) if _at_asking_place(out) and not spelt else None
     pool = ASKING
     if not chosen and _speller_may_read(word, out) and _repair_by_speller(word, tail, after, out, report, known, fixed, text):

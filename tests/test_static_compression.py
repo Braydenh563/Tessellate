@@ -186,6 +186,8 @@ PIECE_CAP = 32_000
 #: to the lazy notes-list-late.js, and the sketch test to library.js, the one file that asks it. The cap did not move.
 #: 2026-12-22, one tag set for every kind and the Library pages: 251,967, 1,517 over. `pictureName` went to its own file
 #: (picture-name.js), which its bundles load: 249,768.
+#: 2026-12-22, an event's span, end and whole day (`reminderDueText`, status.js): 250,678, 228 over. The insight verdicts
+#: (`insightVerdictItems`, `insightSend`) moved from status.js to the lazy status-late.js, which their callers load. The cap did not move.
 TOTAL_CAP = 250_450
 
 

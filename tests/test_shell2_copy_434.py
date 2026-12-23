@@ -19,10 +19,11 @@ def test_export_job_result_does_not_repeat_the_label():
     assert 'run.result = f"exported' not in _read("src/tessellate/api/routes_import.py")
 
 
-def test_settings_count_counts_the_sections_of_the_settings_found():
+def test_settings_count_counts_the_settings_found_not_the_pages_that_name_them():
+    """Reworded with w-dsgn-settings-1222: the line gives the matches themselves ("First 8 of 36 matches"), no sections."""
     src = _read("frontend/js/settings-pane-tools.js")
     assert 'nounCount(matches, "section")}`' not in src
-    assert "renderSettingResults.found.map((row) => row.section)" in src
+    assert "renderSettingResults.words(settingsFound)" in src
 
 
 def test_onboarding_does_not_claim_fully_offline():

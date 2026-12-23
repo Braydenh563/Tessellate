@@ -66,7 +66,7 @@ def test_running_a_skill_is_walked_through_with_buttons_that_run_one(client, ses
     events = _ask(client, question, **({"use_tools": True} if agent else {}))
     text = events["text"]
     assert "notes about run skill" not in text and "Open its Help topic" not in text, text
-    assert "above the chat box" in text, text
+    assert "under the chat box" in text, text
     cited = [row for g in events.get("grounding", []) for row in g.get("sentences", [])]
     assert not cited, f"an app answer cites no note: {cited}"
     surfaces = [b["surface"] for b in events["buttons"]]

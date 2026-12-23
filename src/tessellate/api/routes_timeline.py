@@ -37,7 +37,7 @@ from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
-from tessellate.api import timeline_photos
+from tessellate.api import timeline_photos, timeline_repeats
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo.documents import Document
@@ -364,6 +364,11 @@ def _place_reminders(session: Session, reminders_found: list, placed: list[dict]
     )
 
 
+def _coming(session: Session, scale: str, kinds: tuple, also: bool, window: tuple) -> list[dict]:
+    """The coming days of what repeats, as rows (`timeline_repeats`); the calendar's alone (`also`), and none when reminders are not asked for."""
+    return timeline_repeats.rows(session, scale, _place_reminders, *window) if also and "reminder" in kinds else []
+
+
 def _place_goals(goals_found: list, placed: list[dict], scale: str) -> None:
     """One feed row per open goal that has a target day, placed on that day (L-timeline-15). All day,
     like a meeting with no time: the row says `due`, as a reminder does, because it is here for the
@@ -416,17 +421,15 @@ def _goal_days_in(session: Session, since, until, on, today_here: str) -> list[t
     return kept
 
 
-def _goal_page(session: Session, marks: dict, limit: int, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
+def _goal_page(kept: list[tuple], marks: dict, limit: int) -> list[tuple]:
     """The goals source's next `limit + 1` rows, latest target day first, past its mark."""
     mark = marks.get("goal")
-    kept = _goal_days_in(session, since, until, on, today_here)
     if mark is not None:
         kept = [
             row for row in kept
             if (datetime.combine(row[2], time.min), row[0].id) < mark
         ]
-    kept.sort(key=lambda row: (row[2], row[0].id), reverse=True)
-    return kept[: limit + 1]
+    return sorted(kept, key=lambda row: (row[2], row[0].id), reverse=True)[: limit + 1]
 
 
 def _marks_from(cursor: str | None) -> dict[str, tuple[datetime, int]]:
@@ -439,9 +442,9 @@ def _marks_from(cursor: str | None) -> dict[str, tuple[datetime, int]]:
         raise HTTPException(status_code=422, detail="That page marker is not valid. Reload the timeline and try again.")
 
 
-def _add_goal_density(session: Session, window: tuple, density: dict) -> None:
-    """One tick on each day an open goal is due in the window (since, until, on, today_here)."""
-    for _goal, _progress, day in _goal_days_in(session, *window):
+def _add_goal_density(goal_days: list[tuple], density: dict) -> None:
+    """One tick on each day an open goal is due in the window (`_goal_days_in`)."""
+    for _goal, _progress, day in goal_days:
         density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
 
 
@@ -533,15 +536,18 @@ def timeline(
     found = _source_pages(session, kinds, query, in_range, marks, limit)
     goals_found: list = []
     if "goal" in kinds:
-        goals_found = _goal_page(session, marks, limit, since, until, on, today_here)
+        goal_days = _goal_days_in(session, since, until, on, today_here)
+        goals_found = _goal_page(goal_days, marks, limit)
         found = (*found, goals_found)
     photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here))
     found = (*found, photos_found)
     entries_found, documents_found, reminders_found = found[:3]
+    coming: list = []
     if not cursor:
+        coming = _coming(session, scale, kinds, also, (since, until, tz))
         _add_source_density(session, kinds, in_range, density)
         if "goal" in kinds:
-            _add_goal_density(session, (since, until, on, today_here), density)
+            _add_goal_density(goal_days, density)
         timeline_photos.density(session, kinds, (since, until, on, today_here), density)
 
     placed = _placed_rows(session, entries_found, documents_found, reminders_found, scale)
@@ -573,6 +579,8 @@ def timeline(
         #: (a note, document or reminder on its day), so the sum is the total;
         #: only the first page has the strip, and a later page leaves it out.
         "total": None if cursor else sum(density.values()),
+        #: The calendar's own rows, with the first page (`timeline_repeats`).
+        "coming": coming,
         "next_cursor": next_cursor,
         "has_more": has_more,
     }

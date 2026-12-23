@@ -58,7 +58,7 @@ _RUN_FIRST = ("Daily review", "Summarise my week", "Find loose ends")
 #: Running a skill, step by step. Here, not in the Guide's `TOPIC_META`: there the steps would
 #: answer every how-to on the topic, "how do I make my own skill" among them.
 RUN_STEPS = (
-    "Press a skill above the chat box, or type “run the Daily review skill” in Chat.",
+    "Press Skills under the chat box, then a skill; or type “run the Daily review skill” in Chat.",
     "Read what it will do on its card, then press Run the skill.",
     "Undo any change from the run's What changed list.",
 )

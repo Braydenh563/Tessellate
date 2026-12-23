@@ -33,6 +33,7 @@
     reminder: ["date", "time", "datetime", "duration", "recurrence", "alert"],
     note: ["date", "time", "datetime", "duration", "recurrence", "tag"],
     meeting: ["date", "time", "datetime", "person"],
+    event: ["date", "time", "datetime", "range", "duration", "recurrence", "alert", "person"],
     timeline: ["date", "range"],
     palette: ["date", "time", "datetime", "duration", "recurrence", "alert", "tag", "person", "place"],
   };
@@ -300,8 +301,9 @@
 
   //: Whether the words have a clock: a chip says it, or a span of two hours does ("from 3pm to 5pm").
   const qaClocked = (state, slots) => !!(slots.time || slots.seconds) || state.reading.spans.some((span) => span.kind === "range" && /\d:\d/.test(JSON.stringify(span.value)));
-  //: The values the chips say, for a save. `null` when there is no reading
-  //: (the caller then does what it did before quick add existed).
+  //: Whether the reading's own title is the name: a reminder's, or an event's on the calendar's sheet.
+  const qaNamed = (state) => state.surface === "event" || qaIntent(state.reading, "remind");
+  //: The values the chips say, for a save; `null` when there is no reading (the caller then does as it did before).
   function qaSlotsOf(state) {
     if (!state.reading) return null;
     const slots = { title: "", date: null, time: null, seconds: null, recurring: null, alert: null, range: null, tags: [], people: [], places: [], reading: state.reading };
@@ -331,6 +333,7 @@
     //: no chip is pressed off, since an off chip's words are words again.
     const own = state.reading.slots || {};
     const allOn = !qaSpans(state).some((span) => !qaIsOn(state, span));
+    slots.all = allOn; // the reading whole: a sheet with an end of its own takes `reading.slots`
     if (allOn && own.due_at && qaIntent(state.reading, "remind") && qaClocked(state, slots)) {
       const dt = qaDateTime(own.due_at);
       slots.date = dt.date;
@@ -353,7 +356,7 @@
       const before = rest.slice(0, run.start).replace(QA_JOINT_BEFORE, "");
       rest = `${before} ${rest.slice(run.end)}`;
     }
-    const given = allOn && qaIntent(state.reading, "remind") ? own.text : null;
+    const given = allOn && qaNamed(state) ? own.text : null;
     slots.title = typeof given === "string" && given.trim() ? given.trim() : rest.replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "");
     slots.due = qaDue(slots);
     return slots;
@@ -369,7 +372,8 @@
   //: The one question a surface asks when what it needs is missing.
   function qaMissing(state) {
     const slots = qaSlotsOf(state);
-    if (!slots || state.surface !== "reminder") return "";
+    //: Many lines are read one by one when added, so no question is put to the whole box.
+    if (!slots || state.surface !== "reminder" || state.text.includes("\n")) return "";
     if (slots.ask) return !slots.both || !state.pair ? slots.ask : state.answered ? "" : slots.both;
     //: Unsure (two readings of the same words): asked once, then Enter takes the chips as shown.
     if (slots.due) return state.reading.band === "unsure" && state.reading.question && !state.answered && state.reading.slots?.due_at !== null ? state.reading.question : "";
@@ -448,10 +452,12 @@
     }
     status.classList.remove("error");
     quickAddAttach(input, "reminder", { after: input });
+    if (/\n\s*\S/.test(text) && (await quickLines.add(input, status, reminderFormClear))) return;
     const slots = await qaAssume(await quickAddSlots(input));
     if (slots && quickAddAsk(input, true)) {
       //: The question is said once, in the chips' own status line (W28).
       status.textContent = "";
+      if (!slots.date && !slots.time && !slots.first && !slots.both) quickLines.offer(input, status, slots.title || text);
       return;
     }
     setLabel(status, "ph:spin Adding…");

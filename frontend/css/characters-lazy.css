@@ -2349,7 +2349,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    (`--nmb-hx`), the eyes shifted that way. Eased in and out over 400ms;
    a moving act (a sloth sway, a peek, a toss) animates `rotate` itself
    and takes over while it runs. */
-#nm-buddy .nm-buddy-char { rotate: calc(var(--nmb-tilt) * 4deg); }
+#nm-buddy .nm-buddy-char {
+  rotate: calc(var(--nmb-tilt) * 4deg);
+  /* Down behind the bar and up again alike: eased only while tucked, coming up was a 38px jump in one frame. */
+  transition: translate var(--motion-slow) var(--ease-out);
+}
 
 #nm-buddy :is(.nm-buddy-face, .nm-buddy-char) { --nmb-tilt: inherit; --nmb-lean: inherit; }
 
@@ -2369,7 +2373,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy[data-legs="peek"] .nm-buddy-char {
   translate: 0 calc(var(--nmb-edge) - 34px);
-  transition: translate var(--motion-slow) var(--ease-out);
 }
 
 /* Hanging by one hand (or scratching its head while it hangs): the other

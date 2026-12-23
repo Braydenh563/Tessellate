@@ -79,7 +79,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     await open("Snippet probe", "py", "def main():\n    total = 0\n    for n in range(3):\n        total += n\n    return total\n");
     const showTab = async () => {
       const open = await page.evaluate(() => !document.getElementById("doc-code-side").classList.contains("hidden"));
-      if (!open) await page.click("#doc-code-snippets-open");
+      if (!open) await page.evaluate(() => document.getElementById("doc-code-snippets-open").click()); // a row of More for a code file
       await page.waitForTimeout(900);
     };
     await showTab();
@@ -110,7 +110,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     console.log("panel", J(tab));
     if (phone) ok("on a phone the panel is a bottom sheet inside the window", tab.shown && tab.sheet && tab.inView && !tab.pageScroll, J(tab));
     else ok("the panel sits beside the editor without covering it", tab.shown && !tab.sheet && !tab.overlap && !tab.pageScroll && tab.editor[2] >= 600, J(tab));
-    ok("Snippets tab lists this file's language first", tab.shown && tab.heads[0] === "Python, this file" && tab.rows >= 5, J(tab));
+    ok("Snippets tab lists this file's language first", tab.shown && tab.heads.filter((h) => h !== "Yours")[0] === "Python, this file" && tab.rows >= 5, J(tab));
     ok("snippet rows inside the panel, none past its edge", tab.inView && tab.clipped === 0 && tab.rowH >= 36 && tab.expanded === "true", J(tab));
     await page.fill("#doc-snippet-search", "loop");
     await page.waitForTimeout(200);
@@ -164,7 +164,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
       editor: Math.round(document.querySelector(".cm-editor").getBoundingClientRect().width),
     }));
     // INBOX 904 B18: a prose document keeps the tab, as Sections; only the panel stays shut until asked.
-    ok("a prose document keeps the Sections tab and shuts the panel", prose.button !== "none" && prose.panel === "none", J(prose));
+    ok("a prose document keeps the Sections tab and shuts the panel", (phone || prose.button !== "none") && prose.panel === "none", J(prose));
     await open("Back to code", "py", "x = 1\n");
     const reopened = await page.evaluate(() => getComputedStyle(document.getElementById("doc-code-side")).display);
     //: A phone never has a sheet arrive unasked.
@@ -177,7 +177,8 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
   if (want("assist")) {
     await page.evaluate(() => localStorage.setItem("docCodeSide", ""));
     await open("Assist probe", "py", "def add(a, b):\n    return a - b\n\n\nprint(add(1, 2))\n");
-    await page.click("#doc-code-assist-open");
+    if (phone) await page.evaluate(() => document.querySelector("[data-click-proxy=doc-code-assist-open]").click()); // A phone has it in More.
+    else await page.click("#doc-code-assist-open");
     await page.waitForTimeout(900);
     const shape = await page.evaluate(() => {
       const sec = document.getElementById("doc-code-assist");
@@ -202,19 +203,19 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     await page.click("#doc-assist-send");
     await page.waitForTimeout(1500);
     const said = await page.evaluate(() => document.getElementById("doc-assist-answer").textContent);
-    ok("with no model a question says plainly what needs one", shape.modelLine && /need a model/.test(said), J({ said, line: shape.modelLine }));
-    // Find usages, a tool with no model.
+    ok("with no model a question says plainly what needs one", shape.modelLine && /needs a model/.test(said), J({ said, line: shape.modelLine }));
+    // Find uses, a tool with no model.
     await page.evaluate(() => { const v = docCmView; v.dispatch({ selection: { anchor: 5 } }); });
     await page.evaluate(() => document.querySelector('[data-assist-tool="find_usages"]').click());
     await page.waitForTimeout(800);
     const refs = await page.evaluate(() => [...document.querySelectorAll(".action-menu")].filter((m) => !m.classList.contains("hidden") && m.getBoundingClientRect().width > 0).map((m) => m.getAttribute("aria-label") || m.textContent.slice(0, 60)).join(" | "));
-    ok("Find usages runs with no model", /uses of add|Line 1/.test(refs), refs);
+    ok("Find uses runs with no model", /uses of add|Line 1/.test(refs), refs);
     await page.keyboard.press("Escape");
     // A model's change, faked at the network: the diff, Apply, one Ctrl+Z.
     await page.route("**/code-assist", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "change", text: "Add now adds.", code: "def add(a, b):\n    return a + b\n", answered_by: "test-model" }) }));
     await page.evaluate(() => { const v = docCmView; v.dispatch({ selection: { anchor: 0, head: v.state.doc.line(2).to } }); });
     if (phone) { await page.evaluate(() => document.getElementById("doc-code-assist-open").click()); await page.waitForTimeout(700); }
-    await page.evaluate(() => { modelStatus = { ...(modelStatus || {}), ollama_running: true, ai_off: false }; syncModelGatedControls(); });
+    await page.evaluate(() => { modelStatus = { ...(modelStatus || {}), ollama_running: true, model_ready: true, ai_off: false }; syncModelGatedControls(); });
     await page.evaluate(() => document.querySelector('#doc-code-assist [data-assist="refactor"]').click());
     await page.waitForTimeout(1200);
     const diff = await page.evaluate(() => {
@@ -242,7 +243,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
   if (want("contrast")) {
     await page.evaluate(() => localStorage.setItem("docCodeSide", ""));
     await open("Contrast probe", "py", "x = 1\n");
-    await page.click("#doc-code-snippets-open");
+    await page.evaluate(() => document.getElementById("doc-code-snippets-open").click()); // a row of More for a code file
     await page.waitForTimeout(900);
     const measure = () => page.evaluate(() => {
       const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);

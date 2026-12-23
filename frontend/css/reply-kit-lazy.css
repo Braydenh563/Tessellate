@@ -906,7 +906,7 @@ button.reply-by.chip.item-label {
 
 .answer-grounding-chip,
 .answer-grounding-item {
-  border: 1px solid var(--divider);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--card);
 }
@@ -922,13 +922,12 @@ button.reply-by.chip.item-label {
 }
 
 .answer-grounding-item > .answer-grounding-chip {
-  border: 0;
   background: none;
 }
 
 .answer-grounding-chip:is(:hover, :focus-visible),
 .answer-grounding-item:has(> .answer-grounding-chip:is(:hover, :focus-visible)) {
-  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .answer-grounding-chip .note-label-prefix {

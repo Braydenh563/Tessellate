@@ -659,8 +659,9 @@ def test_run_is_on_a_free_chord_and_in_the_dock_for_code():
     app = app_js_text()
     assert '"Ctrl+Shift+Enter"' not in app
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert '<button id="doc-code-run" class="small hidden" type="button"' in html
-    assert '$("doc-code-run")?.classList.toggle("hidden", !docRunnable(type));' in _function("syncDocFileType")
+    #: Run is the main half of a split button; the pair is what a prose document hides.
+    assert re.search(r'<div class="split-button hidden" id="doc-run-split">\s*<button id="doc-code-run" class="split-button-main small" type="button"', html)
+    assert '$("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));' in _function("syncDocFileType")
     source = _source()
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
     assert 'keys: "Ctrl+Shift+Enter",\n    code: true, runs: true, run: () => docRunCode() }' in table
@@ -751,11 +752,11 @@ def test_definition_keys_and_find_in_documents():
 def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_kind():
     # L-documents-168 (rename symbol) and L-documents-124 (the kind change says the new kind)
     editing = _function("docCodeEditing")
-    assert '{ key: "F2", run: () => { docRenameSymbol(); return true; } }' in editing
+    assert '{ key: "F2", run: () => { docShowReferences.rename(); return true; } }' in editing
     app = app_js_text()
     assert 'keys: "F2"' not in app.split("rename-symbol")[0].split("{ id:")[-1]
-    body = _function("docRenameSymbol")
-    assert "docReferencesOf(CM, view.state, word.name)" in body and "changes: refs.map" in body
+    names = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-names.js").read_text(encoding="utf-8")
+    assert "changes: changes(refs, next)" in names  # one transaction, so one undo; which uses: test_code_names_1222.py
     kb = (Path(__file__).resolve().parents[1] / "frontend/js/diagram-kindbar.js").read_text(encoding="utf-8")
     assert kb.index("A new ${NOUN[to]}") < kb.index("S.io.set(fresh(S.source, to))")
 

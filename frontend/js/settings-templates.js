@@ -66,9 +66,7 @@
     //: The persona row's two words: a shipped template that has been edited
     //: says so, and the word is what tells the reader the Reset beside it
     //: has something to restore.
-    if (template.builtin) {
-      row.appendChild(chip(template.overridden ? "Edited" : "Built-in", "item-label"));
-    }
+    if (!template.builtin || template.overridden) row.appendChild(chip(template.builtin ? "Edited" : "Yours", "item-label"));
     const note = document.createElement("span");
     note.className = "muted skill-blurb";
     note.textContent = template.description || template.content;

@@ -1171,6 +1171,17 @@ def _place_item_rows(db: Session, target: int | None, entry_data: dict, body: Pl
     raise _fail("A style or a palette is applied to what is selected, not placed.")
 
 
+def _name_lone_shape(made: dict, name: str | None) -> None:
+    """A shape placed from the library keeps the name it had there (`shapeName`): the board called a cylinder "Drawing"
+    in Layers and to a screen reader, since only its outline came across. Several pieces stay as they are."""
+    if not name or made["objects"] or len(made["sketches"]) != 1:
+        return
+    sketch = made["sketches"][0]
+    data = json.loads(sketch.data)
+    if data.get("shape") == "custom":
+        sketch.data = json.dumps({**data, "shapeName": name[:80]}, separators=(",", ":"))
+
+
 @router.post("/whiteboard/boards/{board_id}/place", status_code=201)
 def place_library_item(board_id: int, body: PlaceBody, db: Session = Depends(get_session)) -> dict:
     """Make a library item's rows on a board, in one transaction: one board
@@ -1189,6 +1200,7 @@ def place_library_item(board_id: int, body: PlaceBody, db: Session = Depends(get
         entry.is_board = True
     entry_data, ref = _resolve(db, body)
     made = _place_item_rows(db, target, entry_data, body, ref)
+    _name_lone_shape(made, entry_data.get("name"))
     _stack_on_top(db, target, made)
     _onto_current_layer(db, target, made)
     events.record(

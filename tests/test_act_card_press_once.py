@@ -24,7 +24,11 @@ def test_confirm_and_undo_pass_their_row_so_both_buttons_lock():
     assert BODY.count("}, row)") == 2
 
 
-def test_focus_goes_to_what_is_left_after_confirm_and_cancel():
-    assert 'document.getElementById("chat-input")?.focus()' in BODY
-    #: The confirm path focuses what is left on the card inline (ask-compose.js line budget), else the composer.
-    assert "(card.querySelector(\"button\") || document.getElementById(\"chat-input\"))?.focus()" in BODY
+def test_focus_goes_to_the_box_after_confirm_and_cancel_never_to_undo():
+    """It went to the card's first button, which after Confirm is Undo: the next Space took the change back (blind test 1222)."""
+    assert 'card.querySelector("button") ||' not in BODY
+    assert "toolChip.settled(holder, card))) // a settled card never drops focus to BODY" in BODY
+    assert 'toolChip.settled(holder, toolChip("ph:x Cancelled: nothing was changed."), card);' in BODY
+    settled = frontend_text("answer-tools.js").split("function settledFocus(", 1)[1].split("\n  }\n", 1)[0]
+    assert '"command-palette-input"' in settled and '"question"' in settled and '"chat-input"' in settled
+    assert "pointer: coarse" in settled, "a finger's press opens no keyboard"

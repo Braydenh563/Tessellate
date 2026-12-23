@@ -46,14 +46,18 @@ def test_a_check_leaves_an_undo_step_with_a_redo_and_the_boxs_undo_leaves_one_to
 def test_the_flag_mark_is_added_once_per_row_and_follows_every_redraw():
     mark = CONTROLS[CONTROLS.index("function learnedCheckMark()") : CONTROLS.index("async function learnedCheckRefresh(")]
     assert 'querySelector(".learned-flag")' in mark and "factId" in mark
-    assert "renderLearnedList = async function" in CONTROLS and "await learnedListDrawn()" in CONTROLS
-    assert "MutationObserver" not in CONTROLS[CONTROLS.index("// ---- Check what it learned") :].replace("A wrapper and not a MutationObserver", "")
+    # The check moved beside the rest of the page's learning (settings-controls-adapt.js, the size cap): every draw calls it.
+    js = ROOT / "frontend" / "js"
+    draws = (js / "settings-controls-learned.js").read_text(encoding="utf-8").split("async function renderLearnedList()", 1)[1].split("\n  }\n", 1)[0]
+    assert draws.rstrip().endswith("await SC.learnedCheckDrawn?.();")
+    assert "SC.learnedCheckDrawn = async () => {" in (js / "settings-controls-adapt.js").read_text(encoding="utf-8")
+    assert "MutationObserver" not in CONTROLS[CONTROLS.index("// ---- Check what it learned") :].replace("A call and not a MutationObserver", "")
 
 
 def test_the_copy_is_house_style():
     """Reads the section's script because copy lives in string literals (no em-dashes, no exclamation marks), which only the source shows."""
     # The section's own file: the joined pieces carry the next file (About's facts) after it.
-    learned = (ROOT / "frontend" / "js" / "settings-controls-learned.js").read_text(encoding="utf-8")
+    learned = (ROOT / "frontend" / "js" / "settings-controls-adapt.js").read_text(encoding="utf-8")
     block = learned[learned.index("// ---- Check what it learned") :]
     strings = re.findall(r'`([^`]*)`|"([^"\n]{12,})"', block)
     for first, second in strings:

@@ -76,6 +76,7 @@
     toggleWhiteboardFullscreen(true);
     wbPresentLaserButton();
     host.classList.add("wb-presenting");
+    wbPresentAlone(host);
     wbFmtState.hints?.dropToolHints();
     wbStartPresenting.notes.start();
     const folded = wbPresentFolded();
@@ -85,8 +86,23 @@
     //: After the chrome has gone, so the frame is fitted to the room it has.
     requestAnimationFrame(() => {
       wbPresentShow(startAt);
-      document.getElementById(folded ? "wb-present-handle" : "wb-present-next")?.focus({ preventScroll: true });
+      //: On one frame Next has nowhere to go and cannot take the focus, which then stayed on the page behind.
+      const next = document.getElementById("wb-present-next");
+      document.getElementById(folded ? "wb-present-handle" : next?.disabled ? "wb-present-end" : "wb-present-next")?.focus({ preventScroll: true });
     });
+  }
+
+  //: The page behind the slide takes no focus while presenting: Tab from the bar walked the app's hidden tabs and
+  //: buttons. Everything beside the board, all the way up, but what speaks (a toast, a live region) or is a menu.
+  function wbPresentAlone(host) {
+    wbPresent.asleep = [];
+    for (let at = host; at && at !== document.body; at = at.parentElement) {
+      for (const el of at.parentElement.children) {
+        if (el === at || el.inert || el.matches("script, style, template, [aria-live], [role=status], .action-menu") || el.querySelector("[aria-live]")) continue;
+        el.inert = true;
+        wbPresent.asleep.push(el);
+      }
+    }
   }
 
   //: **The cursor and the bar while presenting** (the owner, 2026-11-22). Over the slide the cursor is
@@ -414,7 +430,8 @@
 
   function wbStopPresenting() {
     if (!wbPresent) return;
-    const { wasFull, camera, fitted, focus, cursor } = wbPresent;
+    const { wasFull, camera, fitted, focus, cursor, asleep } = wbPresent;
+    for (const el of asleep || []) el.inert = false;
     wbStartPresenting.notes.end();
     wbPresentRingAt(null);
     wbStartPresenting.stage(null);

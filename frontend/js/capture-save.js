@@ -159,7 +159,7 @@ function filingChoices(status) {
       icon: "ph:folders",
       label: `File ${topic} notes into ${rule} from now on`,
       title: `Files ${topic} notes into ${rule}`,
-      detail: `Notes that read as ${topic} file themselves into ${rule}. Settings, Background tasks lists this rule and can stop it.`,
+      detail: `Notes that read as ${topic} file themselves into ${rule}. Settings, Filing and pictures lists this rule and can stop it.`,
       done: `Filed under “${rule}”. ${topic} notes go there from now on.`,
       run: async () => {
         await setPreference("sensitive_filing", { ...(prefsCache.sensitive_filing || {}), [topic]: rule });
@@ -310,7 +310,8 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
   captureStagedFiles = [];
   renderCaptureFiles();
   focusCaptureBox();
-  status.textContent = "Saved on this device. It goes into your notebook as soon as the server answers.";
+  //: Said once, by the notice above the box, which has the way to try again (L-general-4800).
+  status.textContent = "";
   return true;
 }
 

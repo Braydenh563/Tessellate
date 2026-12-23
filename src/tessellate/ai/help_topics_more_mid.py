@@ -99,8 +99,9 @@ MID_TOPICS.extend(
                 "save while offline", "saved offline", "connection lost", "try now", "board offline",
             ),
             "body": (
-                "A note saved while the Tessellate server is not answering is kept on this device, and sent when it is back.\n## Notes waiting\n- This covers Capture, Save as draft, Quick note and the dashboard's Quick capture.\n"
-                "- It waits at the top of the list as Waiting to save. A notice above Capture counts them, with Try now.\n"
+                "A note saved while the Tessellate server is not answering is kept on this device, and sent when it is back.\n"
+                "## Notes waiting\n- This covers Capture, Save as draft, Quick note and the dashboard's Quick capture.\n"
+                "- It waits at the top of the list as Waiting to save. A notice above Capture counts them, with Try again.\n"
                 "- A note sent twice is still saved once.\n"
                 "- A private note waits encrypted, and so does what is typed for one before it is saved. While private notes are locked, it shows as Private note.\n"
                 "## Unfinished edits\n- An edit left unsaved in a note's form is kept on this device too. After a reload, Open them carries on.\n"
@@ -209,7 +210,7 @@ MID_TOPICS.extend(
                 "- A picture pasted or dropped into the box stays private to that chat; the model still sees it.\n"
                 "- It is not in the Library, searched or read for text. Add to library files it, with Undo.\n"
                 "- Pictures pasted into a document are private the same way.\n"
-                "- In Settings, Background tasks, File pictures pasted into documents and chats in the Library files them."
+                "- In Settings, Filing and pictures, File pictures pasted into documents and chats in the Library files them."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -254,14 +255,14 @@ MID_TOPICS.extend(
                 "filing settings",
             ),
             "body": (
-                "Filing's switches, in Settings, Background tasks.\n"
+                "Filing's switches, in Settings, Filing and pictures.\n"
                 "## Choosing yourself\n- There is no switch that turns filing off. You can choose a note's category yourself in the Filing box on the Capture tab.\n"
                 "- File two by hand into one category and the saved line offers that as a rule. Stop is under the switch.\n"
                 "- Filings Atlas was unsure of wait in is:review, with Accept the filing on the note's menu.\n"
                 "## When unsure\n- Ask me when filing is not sure is off by default, also in Capture's Filing options menu beside Filing.\n"
                 "- It holds any filing under 70%: the note waits in Uncategorised and offers two or three choices.\n"
                 "- A note about health, money, family, law or identity is offered as a choice instead, without this next switch.\n"
-                "- In Settings, Background tasks: File health, money and family notes by their words too files them.\n"
+                "- In Settings, Filing and pictures: File health, money and family notes by their words too files them.\n"
                 "## Search model and style\n- Load the search model when the app starts readies filing by meaning at launch, else on the first note.\n"
                 "- Off, that first note waits a few seconds.\n"
                 "- Let the search model go after an idle hour frees its memory. The next search loads it again.\n"
@@ -401,7 +402,7 @@ MID_TOPICS.extend(
         "- It gives one of twelve swatches, or Automatic, and a mark, shown wherever the category is named.\n"
         "- An icon is chosen from its name and notes when one fits. Pick another, Choose and Use colour dot change it.\n"
         "- Your own choice is never replaced. Several can be coloured, merged or deleted at once.\n"
-        "- To turn automatic icons off, use Settings, Background tasks, Automatic category icons.\n"
+        "- To turn automatic icons off, use Settings, Filing and pictures, Automatic category icons.\n"
                 "## Sort and suggestions\n- Sort by name, notes or recent use. Empty lists those with no notes, and counts open the notes.\n"
                 "- Tidy suggestions merge alike names and remove categories empty for thirty days. Not these stops asking.\n"
                 "## Move notes\n- A note's category chip has Show notes in the category, Move to another category and Manage categories.\n"
@@ -870,7 +871,7 @@ MID_TOPICS.extend(
                 "- Pop out closes Settings and leaves the panel.\n"
                 "- Drag its head to move it, to a screen edge to dock it, or drag the corner to resize.\n"
                 "- Back to Settings or Bring it back here returns the page.\n- Esc closes the panel.\n"
-                "## Inside it\n- The tabs jump to Theme, Colour, Text, Layout, Background art or Motion, and it reopens on the last.\n"
+                "## Inside it\n- The tabs jump to Themes, Colour, Text, Layout, Animated background or Motion, and it reopens on the last.\n"
                 "- Peek, in the head, fades the panel so you can judge a colour on the app behind it.\n"
                 "- A changed setting shows a small arrow that puts it back to its default."
             ),
@@ -1016,7 +1017,7 @@ MID_TOPICS.extend(
                 "- A text box (T) is words on the board, with no fill and no edge; a dashed one shows while it is empty, pointed at or selected.\n"
                 "## Colour and shape\n- Select a sticky; its bar starts with Paper, seven colours (yellow, orange, pink, purple, blue, green, grey).\n"
                 "- Other colours, and a text box's fill or edge, are under the bar's ... menu, Box.\n"
-                "- The folded corner can be switched off for one note (Format panel, Folded corner) or as the board's default (View, Folded sticky corners).\n"
+                "- The folded corner can be switched off for one note (Format panel, Folded corner) or as the board's default (View, Background, grid and page, Stickies).\n"
                 "- Opacity under Fill in the Format panel (0 to 100) makes a sticky's or text box's fill solid or see-through.\n"
                 "- Each change is one Undo step.\n"
                 "## Writing and formatting\n- Typing in either, / offers lists, a to-do, headings, links and an emoji, and [[ links a note.\n"
@@ -1088,17 +1089,18 @@ MID_TOPICS.extend(
                 "run code", "run a file", "run python", "run javascript", "run typescript",
                 "typescript", "sql", "sqlite", "query", "p5", "p5.js", "sketch", "preview css",
                 "preview svg", "svg", "unit test", "unit tests", "run tests", "unittest",
-                "input()", "csv table", "query a csv", "run selection", "run cell", "output panel", "pyodide",
+                "input()", "notebook data", "read my notes from code", "csv table", "query a csv", "run selection", "run cell", "output panel", "pyodide",
             ),
             "body": (
-                "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes.\n"
+                "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"
                 "- SQL runs on a SQLite database made for the run, and each statement's result is a table.\n"
                 "- A CSV the query names is a table (Sales 2026.csv is sales_2026). Its panel's Query as SQL selects its first 50 rows.\n"
                 "- Python runs once installed in Settings, Packages. input() and prompt() read lines from the panel's Input box.\n"
-                "- The palette runs the selected lines and the cell at the caret (between # %% markers).\n"
+                "- The arrow beside Run runs the selected lines and the cell at the caret (between # %% markers).\n"
                 "- Stop ends a run; one still going after two seconds is listed in Activity, whose Stop ends it too.\n"
+                "## Notebook data\n- Notebook data is behind the arrow beside Run. The next run can read a CSV file (notebook.csv) or a tag's notes (notebook.notes).\n- It is read-only and leaves private notes out. Add an example writes the lines that read it.\n"
                 "## Preview and tests\n- HTML, CSS (over a sample page), SVG and p5.js sketches show as a page; Live refreshes it as you type.\n"
                 "- A CSV or TSV shows as a read-only table (first 500 rows). Grid edits a CSV or TSV as cells.\n"
                 "- Add and Delete row and column, and Ctrl+Z undoes (see the CSV grid topic).\n"
@@ -1143,9 +1145,9 @@ MID_TOPICS.extend(
                 "Debug runs a JavaScript, TypeScript or Python document to its first breakpoint and stops there.\n"
                 "## Breakpoints\n- Click beside a line number (or press F9 on the line) for a breakpoint; right-click it to add a condition, and it stops only when that is true.\n"
                 "- A document keeps its breakpoints on this device after a reload.\n"
-                "## Start and step\n- Press F5, or Start debugging in the run panel's Debug tab. The stopped line is lit.\n"
+                "## Start and step\n- Press F5, Debug under the arrow beside Run, or Start debugging in the panel's Debug tab. The stopped line is lit.\n"
                 "- F10 steps over a line, F11 while debugging goes into a call, Shift+F11 out of the function.\n"
-                "- F5 continues and Shift+F5 stops. The same five are buttons at the top of the tab.\n"
+                "- F5 continues and Shift+F5 stops, a plain run too. While it runs, the same five are buttons at the top of the tab.\n"
                 "## What the tab shows\n- Variables shows the frame's names, then Globals. Lists, dicts and objects open three levels down, as does a Watch.\n"
                 "- Watch evaluates what you type at each stop. The Call stack rows go to their line, and Breakpoints lists them.\n"
                 "- An error nothing catches stops on the line that raised it, with its traceback and the frame's variables.\n"
@@ -1153,8 +1155,7 @@ MID_TOPICS.extend(
                 "- A breakpoint inside a test stops there, and the Tests tab lists each result.\n"
                 "- Python's input() asks in the panel mid-run.\n"
                 "- Python debugging needs a window with SharedArrayBuffer, which the app's own has.\n"
-                "- JavaScript is stepped by an ES5 interpreter, so newer syntax is rewritten for it.\n"
-                "- That covers let, const, arrows, classes, destructuring, spread, getters, async, await and generators.\n"
+                "- JavaScript is stepped by an ES5 interpreter, so newer syntax (classes, async, generators) is rewritten for it, and what it lacks (Map, Set) is added.\n"
                 "- A script that uses the page debugs against a stand-in document, so nothing is drawn."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1171,11 +1172,11 @@ MID_TOPICS.extend(
                 "meeting notes block", "insert a section", "save a section",
             ),
             "body": (
-                "Assistant and Snippets (beside Run, on a code document) open the code panel beside the editor, a sheet on a phone.\n"
+                "Assistant (beside Run, on a code document) and Snippets (in the ⋯ menu) open the code panel beside the editor, a sheet on a phone.\n"
                 "## Assistant\n- The Assistant tab works on the selected lines, or the whole file: Explain, Fix (the problem at the caret), Write tests, Refactor.\n"
                 "- Or type a question below them. Sent empty, it flags the field.\n"
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
-                "- With no model, Fix applies the quick fix, and Quick fix, Format, Run tests and Find usages work as they are.\n"
+                "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the caret and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
                 "- Any other goes to the needle extra when installed; otherwise a Needs a model line links to Settings.\n"
                 "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"

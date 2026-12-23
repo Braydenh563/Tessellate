@@ -8,11 +8,11 @@ Object.assign(LAZY_MODULES, {
   //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).
   libraryAdd: ["/js/library-add-files.js"],
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.
-  settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
+  settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/status-late.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first. Listed here, not in app.js (its gzip cap), with graph.js's split-out pieces (L-world-class-914).
   //: graph-tessellate.js before graph.js: it only defines `gcTess` at load, and the bundle's files run one by one with
   //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
-  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/graph-tessellate.js", "/js/graph-matrix.js", "/js/graph-timeline.js", "/js/graph-subway.js", "/js/graph-tree-wrap.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-search.js", "/js/graph-popup.js", "/js/shell-reminders-late.js", "/js/graph-popup-more.js", "/js/graph-popup-mentions.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-key.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-row-names.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js"],
+  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/graph-tessellate.js", "/js/graph-matrix.js", "/js/graph-timeline.js", "/js/graph-subway.js", "/js/graph-tree-wrap.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-search.js", "/js/graph-popup.js", "/js/shell-reminders-late.js", "/js/graph-popup-more.js", "/js/graph-popup-mentions.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-lines.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-key.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-row-names.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js", "/js/graph-canvas-bubbles.js"],
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
   libraryOcr: [...LAZY_MODULES.libraryList, "/js/picture-name.js", "/js/library-ocr-live.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
@@ -192,7 +192,7 @@ Object.assign(LAZY_MODULES, {
   //: Back to top rests beside a small control (navigation-scroll.js calls it as the page scrolls).
   navLate: ["/js/navigation-late.js"],
   //: The dashboard's Loose ends, While you were away and day digest widgets.
-  dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/navigation-late.js", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
+  dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/status-late.js", "/js/navigation-late.js", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
   //: What the app draws into a reply beside its words (reply-kit.js's header).
   replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/status-bar-late.js", "/js/capture-ask-late.js", "/js/chat-attach-late.js", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/css/reply-items-lazy.css", "/js/reply-items.js", "/js/reply-ranking.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js", "/js/reply-layout.js"],
   //: The Settings section jump list, shown below 820 px only (phone-settings-jump.js; L-general-516: loaded at every boot before).
@@ -205,7 +205,7 @@ Object.assign(LAZY_MODULES, {
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
-  dashBoards: ["/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
+  dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
   dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
@@ -258,6 +258,9 @@ Object.assign(LAZY_MODULES, {
   //: Settings, Packages, with the package steps it shares with Settings, Tasks
   //: (task-steps.js); named here, not in app.js, whose gzip cap is tight.
   packages: ["/js/task-steps.js", "/js/settings-packages.js"],
+  //: Settings, Data, "What this browser keeps" (browser-kept.js), and Settings, Privacy, "Check my private notes".
+  browserKept: ["/js/undo-store.js", "/js/browser-kept.js"],
+  privateCheck: ["/js/private-check.js"],
   //: The failed-load state (load-failed.js's header).
   loadFailed: ["/js/load-failed.js"],
   //: Atlas's blink and arm rig (atlas-motion.js's header): the drawing is boot's, the motion arrives with the first figure that mounts.
@@ -637,7 +640,9 @@ warmOnFirst("pointerover", ".attachment-thumb, .entry-inline-image, .dash-list-t
 //: The gallery and the miniature drawer are fetched when the pointer or focus first reaches the Boards & maps sub-tab, so the press finds them in (INBOX 1772). Not the board code: running 2.3 MB just before the press would delay the first card.
 for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGallery", "mapPreview"]) warmOnFirst(type, '#library-subtabs [data-target="library-view-whiteboard"]', bundle);
 //: Fetched when it is likely wanted, so the first chord, drop, paste or Save finds it in.
+//: The phone's ⋯ sheet too, before the server can go away (L-ui-modernisation-2931).
 setTimeout(() => ensureModule("shortcutRun"), 3000);
+setTimeout(() => innerWidth < 600 && ensureModule("gestureKit"), 3000);
 warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpload");
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
 //: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).
@@ -655,7 +660,7 @@ installStandIns({
 LAZY_MODULES.printLists = ["/js/print-lists.js"];
 installStandIns({ printLists: ["printList"] });
 //: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
-LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
+LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
 //: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
 LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];

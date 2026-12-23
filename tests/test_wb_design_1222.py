@@ -87,7 +87,7 @@ def test_an_empty_board_says_so_with_the_recipe_and_one_filled_action():
     filled = re.findall(r'<button id="([\w-]+)" class="small"', card)
     assert filled == ["wb-empty-hint-sticky"]
     assert re.search(r'id="wb-map-empty-add" class="small"', html)
-    assert 'getElementById("wb-present-btn")?.classList.toggle("ghost", wbBoardHolds === 0)' in _js(
+    assert '["wb-present-btn", "wb-present-more"]) document.getElementById(id)?.classList.toggle("ghost", wbBoardHolds === 0)' in _js(
         "whiteboard-render-more.js"
     )
 
@@ -125,13 +125,14 @@ def test_a_layer_row_shows_the_name_and_leaves_the_kind_to_its_icon():
 
 
 def test_the_sidebars_help_is_behind_a_question_mark_in_its_head():
-    """Three lines of keys sat over the foot of the Library, Layers and Pages lists for good."""
+    """Three lines of keys sat over the foot of the Library, Layers, Pages and Outline lists for good."""
     html = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
     head = html[html.index('<div class="wb-sidebar-head">') : html.index('id="wb-sidebar-close"')]
     for tab, body in (
         ("library", "wb-lib-keys"),
         ("layers", "wb-layers-keys"),
         ("pages", "wb-pages-keys"),
+        ("outline", "wb-outline-keys"),
     ):
         assert f'data-side-only="{tab}" data-help-for="{body}"' in head
         assert f'<div class="help-body hidden" id="{body}" role="dialog"' in html
@@ -201,7 +202,7 @@ def test_an_empty_board_opens_at_its_own_zoom_with_a_readable_present():
     assert restore.rstrip().endswith("wbFrameBoardOnOpen();")
     assert "if (bounds) wbFrameBoardOnOpen" not in restore
     css = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
-    filled = css[css.index(".wb-topbar button#wb-present-btn:not(.ghost) {") :][:160]
+    filled = css[css.index(".wb-topbar :is(button#wb-present-btn, button#wb-present-more):not(.ghost) {") :][:160]
     assert "background: var(--button-ground)" in filled
     assert "color: var(--on-accent)" in filled
 
@@ -246,11 +247,13 @@ def test_a_presentation_is_not_refitted_under_itself_and_hands_the_fit_back():
     assert "if ((wbFit.on = fitted)) wbRefitIfFitted();" in _js("whiteboard-present.js")
 
 
-def test_the_edit_menus_item_rows_are_one_door():
-    """697px of rows in the 659px a 768px window leaves: the last five open beside the menu."""
+def test_the_edit_menus_style_rows_are_one_door():
+    """697px of rows in the 659px a 768px window leaves. Label and Comment are the two of the five used often, so
+    they are rows; what moves a look from one item to another opens beside the menu."""
     edit = SURFACE[SURFACE.index('id="wb-edit-menu"') : SURFACE.index('id="wb-arrange-menu"')]
-    door = edit[edit.index("Label, comment and style") :]
-    assert 'data-wb-cmd="comment"' in door and 'data-wb-cmd="reset-style"' in door
+    door = edit[edit.index('data-wb-submenu="ph:paint-bucket Style"') :]
+    assert 'data-wb-cmd="comment"' in edit and 'data-wb-cmd="comment"' not in door
+    assert 'data-wb-cmd="copy-style"' in door and 'data-wb-cmd="reset-style"' in door
 
 
 def test_a_picked_tool_is_announced_with_or_without_an_aria_label():

@@ -75,7 +75,7 @@ def test_the_drag_carries_the_drawn_members_held_by_the_core(run):
 
 
 def test_the_gesture_is_wired_end_to_end():
-    zoom_filter = CANVAS[CANVAS.index(".filter((event) => {") : CANVAS.index('.on("start", () => {')]
+    zoom_filter = CANVAS[CANVAS.index(".filter((event) => {") : CANVAS.index('.on("start", (event) => {')]
     assert 'gcPlateAtWorld(x, y, s)' in zoom_filter, "the zoom must let a press on a plate through"
     assert "const topic = node ? null : gcPlateAtWorld(x, y, s);" in CANVAS
     assert "if (s.dragTopic) node._dragShift = true;" in CANVAS, "a topic is pinned as a group"

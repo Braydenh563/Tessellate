@@ -75,14 +75,14 @@ def test_link_tool_draws_an_end_arrow_and_shows_its_ends():
     assert "...(crossLink ? {} : wbToolCaps())," in WB
 
 
-def test_zoom_to_the_selection_is_a_key_a_command_and_a_view_row():
+def test_zoom_to_the_selection_is_a_key_a_command_and_a_zoom_strip_row():
     cmds = frontend_text("whiteboard-commands.js")
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     zoom = _function(WB, "wbZoomToSelection")
     assert "wbSelectionBounds()" in zoom and "refit: false" in zoom and "maxScale: 2" in zoom
     assert 'e.code === "Digit2"' in WB
     assert 'id: "zoom-selection"' in cmds and 'needs: "selection"' in cmds.split('id: "zoom-selection"')[1].split("\n")[0]
-    assert 'data-wb-cmd="zoom-selection"' in html
+    #: Its row is in the zoom strip's list with every other zoom (2026-12-22), under the command's own name.
+    assert '{ label: "Zoom to the selection", title: "Shift+2", run: () => wbRunCommand("zoom-selection")' in frontend_text("whiteboard-view.js")
     # Fit everything keeps its refit; the selection zoom must not inherit it.
     assert "wbFit.on = refit;" in _function(WB, "wbZoomToFit")
 

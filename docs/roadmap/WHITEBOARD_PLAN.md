@@ -1428,3 +1428,19 @@ Call-site grep in `frontend/js`, then a `ux-auditor` and a `blind-tester` pass o
 | Resizable and dockable panels | missing | Format panel fixed, L-whiteboard-1583; tools dock from View |
 | Target sizes | partial | Format switches 32x18, L-whiteboard-1585 |
 | Toolbar learnability | partial | shapes button opens line styles, L-whiteboard-1586; toasts over dialogs L-whiteboard-1587 |
+
+## One place for each board control (design pass, 2026-12-22)
+
+**Before** (1440, measured): View was an 864px sheet of 24 controls in three columns, holding panels, half the board's settings, zoom, shapes and presenting. The other half of the settings (grid size and colour, guides, units, page) stood in the Format panel with nothing selected. Present was in View twice, in Board twice on a map, and in the top bar. Zoom was in View and on the zoom strip. Icon matching sat under Insert.
+**After**, one job to one place:
+1. **View**: one column of switches for what is drawn round and on the canvas (grid, rulers, overview, status line, toolbar on the selection, copy arrows, joining dots), the tool dock, saved layouts, Only the board, and one row to the board's settings. A map adds its colours, numbers, dimming and branch tools.
+2. **Board settings**: the Format panel with nothing selected, on a board and a map: background, grid, style (board only), page. The panel says whose settings they are.
+3. **Zoom strip**: every zoom, in the preset list on the percentage, and full screen. **Top bar**: Sidebar, Format, and Present with its other ways to start behind a caret.
+4. **Insert** adds and never edits. **Edit** holds the clipboard, selecting by kind, labels, icons in use and the copied style. **Arrange** shows Group and Lock at once, then five submenus named for what they do.
+5. **Board** is about the whole board: name, copy, share, history, workshop, chat, kind, help, clear, delete.
+6. **Right-click on empty canvas** pastes, adds here, turns the grid on or off and opens the board's settings.
+   **On an item** Group, Ungroup and Lock are rows of their own; a held item on a phone also has Select more.
+Nothing was removed: a control that moved keeps its id, its stored setting, its key and its Find anything words.
+7. **The phone's More sheet** is the same map: what is done most first, then a group for each menu above. A row that cannot run now is left out until it is searched for.
+
+**Measured after** (1440, controls in sight): View 24 to 11 (864px wide to 304), Insert 14 to 16, Edit 12 to 15, Arrange 6 to 9, Board 13 to 14, board settings 27 to 35 on a board and 0 to 20 on a map. Phone More sheet: 6,270px to 600 on a board, 830 on a map. With the sidebar open no menu is covered at 1024, 1440 or 2000.

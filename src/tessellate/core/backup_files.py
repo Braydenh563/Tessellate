@@ -46,7 +46,7 @@ _COPIED = ("skills",)
 SETTLED_SECONDS = 3600
 #: Where a restore puts files before the notebook is swapped, and the list of what it has left to do.
 STAGING_PREFIX = ".restoring-"
-TODO = "todo.json"
+PENDING = "todo.json"
 #: The notebook copies a restore works on, beside the live one (`backup.restore_file`, `backup_bundle`).
 _HALF_COPIES = (".restore-tmp", ".import-tmp")
 _CHUNK = 1024 * 1024
@@ -414,14 +414,14 @@ def staging(data_dir: Path, db_path: Path) -> Iterator[Path]:
 def _drop(folder: Path) -> None:
     #: The list first: a folder half removed must never read as one to finish.
     with contextlib.suppress(OSError):
-        (folder / TODO).unlink(missing_ok=True)
+        (folder / PENDING).unlink(missing_ok=True)
     shutil.rmtree(folder, ignore_errors=True)
 
 
 def _promised(folder: Path, db_path: Path) -> list | None:
     """The rows of the folder's list when the live notebook is the one it was written for, else None."""
     try:
-        todo = json.loads((folder / TODO).read_text(encoding="utf-8"))
+        todo = json.loads((folder / PENDING).read_text(encoding="utf-8"))
         return list(todo["files"]) if todo["db"] == _identity(db_path) else None
     except (OSError, ValueError, KeyError, TypeError):
         return None  # no list: it was killed while unpacking, with the notebook untouched
@@ -494,7 +494,7 @@ def promise(staged: list[tuple[Path, Path]], into: Path, data_dir: Path, new_db:
     """Written just before the notebook is swapped: which file goes where, once `new_db` is the
     notebook. A process killed between the two is finished by `finish_interrupted`."""
     rows = [[held.name, _rel(target, data_dir)] for held, target in staged]
-    (into / TODO).write_text(json.dumps({"db": _identity(new_db), "files": rows}), encoding="utf-8")
+    (into / PENDING).write_text(json.dumps({"db": _identity(new_db), "files": rows}), encoding="utf-8")
 
 
 def move_in(held: Path, target: Path) -> None:

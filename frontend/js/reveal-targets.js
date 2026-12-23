@@ -485,6 +485,8 @@
       flash: false,
       fallback: "graph-add-node",
     },
+    "graph-layout": { tab: "graph", el: "graph-layout" },
+    "graph-lines": { tab: "graph", open: revealGraphOptions, el: "graph-lines" },
     "graph-physics": { tab: "graph", open: revealGraphOptions, el: "graph-physics" },
     //: KG4: note types and their fields.
     "note-types": { open: () => openNoteTypesSheet(), sel: '[data-sheet="note-types"] .sheet-card', built: "openNoteTypesSheet", flash: false },

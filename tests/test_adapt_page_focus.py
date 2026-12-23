@@ -61,7 +61,7 @@ const data = () => ({ on: true, sources: [
   { id: "style", label: "Answer style", group: "writing", can_add: true, choices: [{ value: "pirate", label: "Pirate talk" }], items: [] },
   { id: "filing", label: "Filing corrections", group: "", can_remove: true, choices: [], items: [] },
 ] });
-const win = { SettingsControlsKit: { renderLearnedFromYou: async () => {} } };
+const win = { SettingsControlsKit: { wire: () => ({ addEventListener() {} }), renderLearnedFromYou: async () => {} } };
 require("vm").runInNewContext(require("fs").readFileSync(process.argv[1], "utf8"), {
   //: The real one (row-edit.js) also names the row; here it only draws the list.
   rowEdit: { row: (li) => li, fill: (list, rows) => list.replaceChildren(...rows) },

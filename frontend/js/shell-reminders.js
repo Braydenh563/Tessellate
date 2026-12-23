@@ -1043,10 +1043,10 @@ loadReminders.group = function groupReminders(reminders) {
   endOfToday.setHours(23, 59, 59, 999);
   const groups = { Overdue: [], Today: [], Upcoming: [], Done: [] };
   for (const reminder of reminders) {
-    const due = new Date(reminder.due_at);
+    const due = reminderDueText.over(reminder); // an event once it has ended, not while it is on
     if (reminder.done) groups.Done.push(reminder);
     else if (due < now) groups.Overdue.push(reminder);
-    else if (due <= endOfToday) groups.Today.push(reminder);
+    else if (new Date(reminder.due_at) <= endOfToday) groups.Today.push(reminder);
     else groups.Upcoming.push(reminder);
   }
   return groups;
@@ -1155,7 +1155,7 @@ function updateReminderBadge(reminders) {
   if (!button) return;
   const now = new Date();
   const open = (reminders || []).filter((r) => !r.done);
-  const due = open.filter((r) => new Date(r.due_at) <= now).length;
+  const due = open.filter((r) => reminderDueText.rings(r) <= now).length;
   // The status bar's reminder slot is fed from here rather than from its own
   // fetch: this function is the one place both callers of /reminders land, so
   // the bar and the tab badge cannot disagree and no second timer exists to
@@ -1301,12 +1301,12 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it.
     {
       label: "ph:google-logo Add to Google Calendar",
-      run: () => openCalendarPage(reminder.id, "google"),
+      run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
     {
       label: "ph:microsoft-outlook-logo Add to Outlook",
-      run: () => openCalendarPage(reminder.id, "outlook"),
+      run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "outlook")),
       group: "go",
     },
     { label: "ph:trash Move to bin", run: deleteReminder, group: "remove", danger: true }
@@ -1325,8 +1325,12 @@ reminderItem.facts = (reminder, text, target, edit) => {
   facts.className = "entry-links reminder-facts";
   const due = document.createElement("span");
   due.className = "entry-date";
-  //: The day and clock, then how far off (dog2 item 8).
-  due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
+  //: The day and clock, then how far off (dog2 item 8); an event's start and end, under a calendar's icon (L-general-4725).
+  if (reminder.kind === "event") {
+    const on = new Date(reminder.due_at) <= Date.now() && reminderDueText.over(reminder) >= Date.now() ? "on now" : relativeWhen(reminder.due_at);
+    setLabel(due, `ph:calendar-check ${reminderDueText.span(reminder.due_at, reminder.end_at)} · ${on}`);
+    due.title = "An event";
+  } else due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
   facts.appendChild(due);
   //: A flag before the words says "high" to the eye, and the words go to a screen reader in the
   //: row (uisweep-1011: a state shown only by colour). Low is a quieter text, so it is said.
@@ -1359,24 +1363,6 @@ reminderItem.facts = (reminder, text, target, edit) => {
   if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
   return facts;
 };
-
-//: Opens a reminder in Google Calendar's or Outlook's add-event page, in a new
-//: tab that cannot reach back. The tab is opened on the press, before the
-//: address is fetched, or a pop-up blocker refuses it; `noopener` in the
-//: features would return no handle to point at the address, so the link back
-//: is cut by hand.
-async function openCalendarPage(id, provider) {
-  const tab = window.open("about:blank", "_blank");
-  if (tab) tab.opener = null;
-  try {
-    const links = await apiJson(`/reminders/${id}/calendar-links`);
-    if (tab) tab.location.href = links[provider];
-    else window.open(links[provider], "_blank", "noopener,noreferrer");
-  } catch (error) {
-    tab?.close();
-    toast(error.message || voiceLine("failed", "open the calendar page"), true);
-  }
-}
 
 //: **What a reminder is about, and the way to it** (WORLD_CLASS_PLAN 1.3,
 //: row 15). A reminder used to point at a note only, so a board's said "Open

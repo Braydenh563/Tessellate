@@ -669,14 +669,10 @@ body.scroll-top-visible #library-view-skills {
    board's ghost is not lifted either. Pointer and keyboard name the same
    marks by class, in one rule: a `:has(:focus-visible)` before a bare `rect`
    or `path` is an unkeyed rule (tests/test_has_invalidation.py). */
-.library-board-card:hover rect.board-minimap-card,
-.library-board-card:hover .board-minimap-object,
 .library-board-card:hover .board-minimap-image,
 .library-board-card:hover .board-minimap-image-mark,
 .library-board-card:hover .board-minimap-edge,
 .library-board-card:hover .board-minimap-sketch,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) rect.board-minimap-card,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-object,
 .library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image,
 .library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image-mark,
 .library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-edge,
@@ -7073,8 +7069,8 @@ input.doc-title-input::placeholder {
     justify-content: center;
   }
   /* The runner notice is the thing to act on: the line count gave way to it
-     (at 360 it was cut to 73 of its 92px). */
-  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > #doc-counts {
+     (at 360 it was cut to 73 of its 92px), and the indent does, which cut it and the problem count at 390. */
+  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > :is(#doc-counts, #doc-indent-slot) {
     display: none;
   }
 }
@@ -10629,8 +10625,7 @@ Every other embed in this editor draws an *object* through the renderer
   box-shadow: none;
 }
 
-/* The outline's and the markers popover's one line of help. */
-.wb-outline-hint,
+/* The markers popover's one line of help. */
 .wb-map-markers-hint {
   margin: 0;
   font-size: var(--text-sm);
@@ -10790,9 +10785,10 @@ Every other embed in this editor draws an *object* through the renderer
   line-height: 1;
 }
 
-/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125. */
+/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125.
+   In a selection of many the group's own box does it: Ctrl+A on 300 items faded in 300 grips (L-general-3290). */
 @media (hover: hover) and (pointer: fine) {
-  .wb-object:not(:hover, :focus-within, .wb-selected) > .wb-object-grip {
+  .wb-object:not(:hover, :focus-within, .wb-selected:not(.wb-in-group)) > .wb-object-grip {
     opacity: 0;
   }
   .wb-object > .wb-object-grip {
@@ -11536,13 +11532,13 @@ i.wb-library-item-thumb {
    is the line), the run's status beside them, then the actions. Each tab's
    pane fills the panel under the head; one shows at a time. */
 .cm-run-panel > .cm-run-head.dock {
-  /* Two rows wherever the tabs and the actions do not fit on one, whatever made the panel narrow. */
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0 var(--space-3);
   margin: 0;
   padding-block: 0;
   padding-inline: var(--space-2);
 }
+/* One row at every width: the tabs scroll before the actions wrap under them. */
 .cm-run-identity {
   display: flex;
   align-items: center;
@@ -11550,7 +11546,7 @@ i.wb-library-item-thumb {
   min-width: 0;
 }
 .cm-run-panel .cm-panel-tabs {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -11577,8 +11573,8 @@ i.wb-library-item-thumb {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
   justify-content: flex-end;
 }
 .cm-run-pane {
@@ -11675,29 +11671,47 @@ i.wb-library-item-thumb {
   min-height: var(--target-min);
 }
 
-/* The panel on a phone: the tabs take the head's first line, the status and
-   the actions, edge to edge at the target floor, the second. */
+/* The panel on a phone: the five tabs and Close on one row, all in sight at 360; what happened and what the tab can do
+   share the line under it, there only when it has something. The question mark goes: each empty tab says what fills it. */
 @media (max-width: 599.98px) {
+  .cm-run-panel > .cm-run-head.dock {
+    flex-wrap: wrap;
+    column-gap: 0;
+    padding-inline: 0;
+  }
   .cm-run-panel > .cm-run-head > .cm-run-identity {
-    flex: 1 1 100%;
+    flex: 1 0 calc(100% - var(--target-min));
+  }
+  .cm-run-panel .cm-panel-tabs {
+    flex: 1 1 auto;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .cm-run-panel .cm-panel-tabs > button {
+    padding-inline: var(--space-1);
   }
   .cm-run-panel > .cm-run-head > .cm-run-actions {
-    flex-wrap: nowrap;
-    gap: 0;
-    padding-inline: 0;
+    display: contents;
   }
-  /* Beside six buttons the status has 73px: two lines, not "Stopped…". */
-  .cm-run-panel > .cm-run-head .cm-run-status:not(:empty) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+  .cm-run-panel > .cm-run-head > .cm-run-actions > button {
+    order: 2;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-actions > .cm-run-close {
+    order: 0;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-status {
+    flex: 1 1 0;
+    order: 1;
+    padding-inline: var(--space-2);
     white-space: normal;
-    line-height: 1.3;
-    padding-inline: 0;
-    background: none;
   }
-  /* Stop with nothing running is a dead 44px the status needs. */
-  .cm-run-panel > .cm-run-head > .cm-run-actions > button:disabled {
+  .cm-run-panel > .cm-run-head > .cm-run-status:not(:empty) {
+    padding-block-end: var(--space-1);
+  }
+  .cm-run-panel > .cm-run-head .cm-run-help {
+    display: none;
+  }
+  .cm-run-stop > .toolbar-word {
     display: none;
   }
   /* The icon run's pull-together (a 4px overlap) is for a pointer; under a
@@ -11776,11 +11790,6 @@ i.wb-library-item-thumb {
 /* On a phone the lane keeps its 44px from the first paint (L-documents-286):
    it used to collapse until a breakpoint or the run panel appeared, so the
    first Run moved the code from x=85 to x=129 and cut its width by 44px. */
-
-/* The muted link over the error tint was 4.46:1; the row's own ink is not. */
-.cm-run-row.is-error .cm-run-line {
-  color: inherit;
-}
 
 /* A row's "Line N" link at the target floor, as every other control. */
 .cm-run-line {
@@ -11991,20 +12000,12 @@ sheet-host.doc-history-dialog {
 }
 
 /* --- the code panel, one compact header and a padded body (the owner,
-   2026-10-10: "the code ide and its panels need a design fix"). The status is
-   a chip (a fact: no edge, no hover) after the tabs; the actions are the
-   app's icon buttons at the row's right end; an empty pane says what fills it
+   2026-10-10: "the code ide and its panels need a design fix"). An empty pane says what fills it
    rather than standing blank. --- */
-.cm-run-panel .cm-run-status:not(:empty) {
-  flex: 0 1 auto;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--chip-bg);
-  line-height: 1.6;
-}
 .cm-run-log:empty::before {
   content: attr(data-empty);
   display: block;
+  white-space: pre-wrap;
   padding: var(--space-3) var(--space-3);
   color: var(--muted);
   font-family: var(--ui-font);
@@ -12480,8 +12481,30 @@ sheet-host.doc-history-dialog {
 }
 
 .wb-board-menu .wb-menu-item > kbd,
-.wb-ctx-menu .menu-item > kbd {
+.wb-ctx-menu .menu-item > kbd,
+.action-menu .menu-item > .menu-keys {
   margin-inline-start: auto;
+}
+/* A shared menu's key (kebabMenu `keys`: the canvas's own right-click menu) reads as the board menus' keys do. */
+.action-menu .menu-item > .menu-keys {
+  padding-inline-start: var(--space-4);
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+/* A switch row's key sits before its switch, in the line the keys of the rows below stand in. */
+.wb-board-menu label.wb-menu-row:has(> kbd) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+/* No key to press on a touch screen, so a menu there is its words. */
+@media (hover: none) and (pointer: coarse) {
+  :is(.wb-board-menu, .wb-ctx-menu, .action-menu) kbd {
+    display: none;
+  }
+  .wb-board-menu label.wb-menu-row:has(> kbd) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
 .wb-board-menu .wb-menu-item.wb-menu-danger,
@@ -12741,6 +12764,26 @@ sheet-host.doc-history-dialog {
 
 /* On a phone the panel is moved into a sheet, outside `#tab-documents`, so
    its own Assistant tab follows the panel's class (`docKitSyncLabels`). */
+/* A code file's snippets are a tab of the panel Assistant opens, and a row of More: one door in the bar, not two. */
+#tab-documents.doc-is-code #doc-code-snippets-open {
+  display: none;
+}
+#tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
+  display: flex;
+}
+/* The bar of a code file has no Find (prose has one in its strip), so More has it at every width. */
+#tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-find-toggle"] {
+  display: flex;
+}
+#tab-documents.doc-is-code .menu-sep.doc-phone-only {
+  display: block;
+}
+#doc-problems-chip[data-tone="error"] > .ph {
+  color: var(--error);
+}
+#doc-problems-chip[data-tone="warn"] > .ph {
+  color: var(--warn);
+}
 .doc-code-side.is-prose .doc-code-only {
   display: none;
 }
@@ -15299,14 +15342,15 @@ input[type="color"].wb-mixed {
   position: absolute;
   right: 0.5rem;
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
-  bottom: calc(var(--space-2) + var(--wb-h-tools) + var(--space-3));
+  /* As tall as what it holds, down to the tools: stretched between the two, a map's few settings left 200px of
+     empty card above the grip. */
+  max-height: calc(100% - 0.5rem - var(--wb-h-topbar) - 2 * var(--space-3) - var(--space-2) - var(--wb-h-tools));
   z-index: calc(var(--layer-raised) + 1);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   width: 18.5rem;
   max-width: calc(100% - 1rem);
-  max-height: none;
   margin: 0;
   padding: var(--space-2);
 }
@@ -15329,15 +15373,26 @@ input[type="color"].wb-mixed {
 @media (min-width: 600px) and (max-width: 819.98px) {
   .wb-format {
     /* The cluster's height is one target, its padding and its border. */
-    bottom: calc(0.5rem + var(--wb-h-tools) + var(--space-3) + var(--target-min) + 2 * var(--space-1) + 2px + var(--space-3));
+    max-height: calc(100% - 1rem - var(--wb-h-topbar) - var(--wb-h-tools) - var(--target-min) - 2 * var(--space-1) - 2px - 3 * var(--space-3));
   }
 }
 /* A window as short as 200% zoom makes one (720x450): kept clear of the tools the panel's body was 0px tall, so
    it goes over them to the board's foot, as the sidebar does (07-whiteboard-misc.css). */
 @media (min-width: 600px) and (max-height: 520px) {
   .wb-format {
-    bottom: var(--space-2);
+    max-height: calc(100% - 0.5rem - var(--wb-h-topbar) - var(--space-3) - var(--space-2));
   }
+}
+/* A size of its own (the grip, a dock) is that size. */
+.wb-format.panel-sized-h {
+  max-height: none;
+}
+/* The grip lies over the body's foot, so no empty strip stands between the settings and the card's edge. */
+#wb-format > button.panel-grip {
+  margin-top: calc(-1 * (var(--target-min) + var(--space-2)));
+}
+.wb-format:has(> .panel-grip) > .wb-format-body {
+  padding-bottom: var(--space-3);
 }
 .wb-format-body {
   flex: 1 1 auto;
@@ -15368,7 +15423,7 @@ input[type="color"].wb-mixed {
 }
 /* A rule between groups, not above the first one shown. */
 .wb-fmt-group:not([hidden]) ~ .wb-fmt-group:not([hidden]),
-#wb-board-options > .wb-fmt-group:first-child {
+#wb-board-style:not([hidden]) + #wb-board-options > .wb-fmt-group:first-child {
   padding-top: var(--space-2);
   border-top: 1px solid var(--divider);
 }
@@ -15645,6 +15700,7 @@ input[type="color"].wb-mixed {
     left: var(--space-2);
     right: var(--space-2);
     top: 50%;
+    max-height: calc(50% - var(--space-2) - var(--wb-h-tools) - var(--space-3));
     width: auto;
   }
   .wb-fmt-buttons:not(:has(> .select-shell)) {
@@ -15845,7 +15901,7 @@ input[type="color"].wb-mixed {
    120px in 341); More carries "Present frames" and "Present branches". */
 @media (max-width: 599.98px) {
   .wb-topbar #wb-format-btn,
-  .wb-topbar #wb-present-btn,
+  .wb-topbar .wb-present-split,
   .wb-topbar .wb-menu-toggle .wb-menu-caret {
     display: none;
   }
@@ -15867,8 +15923,20 @@ input[type="color"].wb-mixed {
   right: auto;
   left: calc(100% + var(--space-1));
   transform-origin: 0 50%;
-  /* Solid: the ghost tint let the branch's line run through the chevron. */
-  background-image: linear-gradient(var(--card), var(--card));
+}
+/* A solid plate under the chevron: every tint a ghost button takes is see-through, and the branch's line ran through
+   it. The surface's own `--modal-bg`, since `--card` is see-through too. The scale above makes the button a stacking
+   context, so the plate stays behind the glyph. */
+.wb-map-collapse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent) 8%, var(--modal-bg));
+}
+.wb-map-collapse:is(:hover, :focus-visible)::before {
+  background: color-mix(in srgb, var(--accent) 18%, var(--modal-bg));
 }
 .wb-map-down .wb-map-collapse {
   right: auto;
@@ -16181,6 +16249,11 @@ input[type="color"].wb-mixed {
   background: var(--swatch);
   font-size: var(--text-sm);
 }
+/* It is its own colours: a ghost button's hover ground made "Blue" a grey box with grey words. */
+.wb-board-style-list .wb-board-style-btn:is(:hover, :active, :focus-visible) {
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
 
 /* Edit style as text (Format panel, Data tab): the JSON box fills the panel's width, in the code face. */
 .wb-fmt-raw {
@@ -16415,22 +16488,12 @@ input[type="color"].wb-mixed {
   border-radius: var(--radius-md);
   color: var(--muted);
   font-size: var(--text-sm);
-  opacity: 0.6;
-  transition: opacity var(--ui-base) var(--ease-out), background-color var(--ui-base) var(--ease-out);
-}
-.doc-tab:is([aria-selected="true"], :hover, :focus-visible) .doc-tab-x {
-  opacity: 1;
+  transition: background-color var(--ui-base) var(--ease-out);
 }
 .doc-tab-x:hover,
 .doc-tab-x:is(:focus-visible, :has(:focus-visible)) {
   background: var(--hover-veil);
   color: var(--ink);
-}
-/* No pointer to rest on it, so it is not faint: 0.6 is 2.55:1 on the light card. */
-@media (hover: none) {
-  .doc-tab .doc-tab-x {
-    opacity: 1;
-  }
 }
 /* At 600 to 819.98 Skill logs is a rail on the left (07-whiteboard-misc.css)
    and its opener rode over the "All" sub-tab at 768 (x 7 to 51 against
@@ -16840,11 +16903,6 @@ input[type="color"].wb-mixed {
   }
 }
 
-/* Rows are 36px with their own inset, so the 4px between them was 40px a row:
-   eleven rows came to 452px, two over the 450px ceiling. */
-.wb-menu-cols .wb-menu-section {
-  gap: 0;
-}
 
 /* A synced block reads as a copy: the text is the way in (documents-embeds.js), and the marker in the block's own document (documents-cm.js). */
 .doc-embed-synced .doc-embed-block-body {

@@ -148,9 +148,10 @@
       button.title = items.map(({ parts }) => (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim()).join(" · ");
       const on = open === key;
       button.setAttribute("aria-expanded", String(on));
-      const many = items.length > 1;
       const ids = [];
       for (const { spec, parts } of items) {
+        //: The Sources chip already says the sources' own head: drawn again under it, it was one line twice.
+        const many = items.length > 1 && spec.key !== "sources";
         parts.forEach((part, index) => {
           if (!part.id) part.id = `answer-foot-${spec.key}-${++answerFootCount}-${index}`;
           ids.push(part.id);

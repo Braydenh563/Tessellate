@@ -37,6 +37,14 @@
     return (clone.textContent || "").replace(/\s+/g, " ").trim();
   }
 
+  //: What a row says beside its label: its small line, and each choice of its list. Capped: a list of
+  //: installed models or fonts can be long, and this is read for every row.
+  function settingRowChoices(el) {
+    const row = el.matches("label, .setting-label") && el.closest(".setting-row");
+    if (!row) return "";
+    return [...row.querySelectorAll(".setting-label small, option")].slice(0, 40).map((part) => part.textContent).join(" ").replace(/\s+/g, " ").slice(0, 900);
+  }
+
   //: Every findable setting in the Settings panes, read live from the DOM (the
   //: panes are filled by JS after their first paint) and skipping what a person
   //: cannot see: a pane's own hidden state does not count, a hidden group inside it does.
@@ -109,7 +117,9 @@
       //: the words a person types, not only by its title.
       //: The row's whole text too, its helper copy included: a setting is
       //: found by what it does ("battery"), not only by its label.
-      const haystack = `${text} ${(el.closest(".setting-row") || el).textContent} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""}`.toLowerCase();
+      //: Then its row's small line and the choices of its list, below its own words: "24 hour" is a choice of Clock (L-general-4739).
+      const beside = settingRowChoices(el);
+      const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
       rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", find: (el.dataset.find || "").toLowerCase(), synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
     settingRowsScan.partial.delete(pane);
@@ -269,6 +279,7 @@
     //: **Settings first, then help topics** (INBOX 448): "password" is a question
     //: about the password settings before the help entry on passwords, so a topic
     //: never outranks a setting. Two places are kept for topics when both match.
+    findSettings.total = settings.length + topics.length;
     const room = topics.length ? Math.max(limit - 2, limit - topics.length) : limit;
     const out = settings.slice(0, room);
     return out.concat(topics.slice(0, limit - out.length));
@@ -326,18 +337,36 @@
     return item;
   }
 
+  //: The settings the typed words match, one line each with its section and group: made at
+  //: the first search, so no boot parses it.
+  function settingResultsList() {
+    const made = $("settings-results");
+    if (made) return made;
+    const list = document.createElement("ul");
+    list.id = "settings-results";
+    list.className = "settings-results hidden";
+    list.setAttribute("aria-label", "Matching settings");
+    list.addEventListener("keydown", (event) => settingResultsKey(event) && event.preventDefault());
+    $("settings-search-count").after(list);
+    return list;
+  }
+
   function renderSettingResults(query) {
-    const list = $("settings-results");
-    if (!list) return 0;
+    const list = settingResultsList();
     list.replaceChildren();
     const found = query.trim().length >= 2 ? findSettings(query) : [];
     //: filterSettings opens the first one's pane from this list rather than searching again.
     renderSettingResults.found = found;
+    renderSettingResults.total = found.length && findSettings.total;
     for (const row of found) list.appendChild(settingResultItem(row));
     list.classList.toggle("hidden", !found.length);
     settingNearAdd(query, found);
     return found.length;
   }
+
+  //: How many match, not how many are listed: the list stops at eight, and its count read as the total.
+  renderSettingResults.words = (found) =>
+    renderSettingResults.total > found ? `First ${found} of ${renderSettingResults.total} matches` : nounCount(found, "match", "matches");
 
   //: **Close in meaning** (Brief 94): with an embedding model on, up to three settings
   //: nearest the words by meaning that the words did not reach, under their own head,
@@ -660,59 +689,6 @@
     });
   }
 
-  //: **Settings, Help, Credits**: every library the app is built on, from
-  //: frontend/credits.json (scripts/build_credits.py writes it from docs/THIRD_PARTY.md;
-  //: tests/test_credits.py holds the two equal). Drawn the first time the fold opens:
-  //: a group head per part, then a row per library with its licence and source link.
-  let creditsLoad = null;
-  function renderCredits() {
-    const fold = $("credits-fold");
-    const box = $("credits-list");
-    if (!fold || !box || fold.dataset.wired) return;
-    fold.dataset.wired = "1";
-    const draw = () => {
-      if (!fold.open || creditsLoad) return;
-      creditsLoad = api("/credits.json", { silent: true })
-        .then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error(String(answer.status)))))
-        .then((data) => {
-          const parts = [];
-          for (const group of data.groups || []) {
-            const head = document.createElement("h4");
-            head.className = "setting-subhead";
-            head.textContent = group.title;
-            const list = document.createElement("ul");
-            list.className = "credits-rows";
-            for (const row of group.rows) {
-              const item = document.createElement("li");
-              const name = document.createElement("a");
-              name.href = row.source;
-              name.target = "_blank";
-              name.rel = "noopener noreferrer";
-              name.textContent = row.name;
-              const licence = document.createElement("span");
-              licence.className = "muted";
-              licence.textContent = row.licence;
-              item.append(name, licence);
-              list.append(item);
-            }
-            parts.push(head, list);
-          }
-          box.replaceChildren(...parts);
-          box.removeAttribute("aria-busy");
-        })
-        .catch(() => {
-          creditsLoad = null;
-          const line = document.createElement("p");
-          line.className = "muted";
-          line.textContent = "The credits did not load. The full list is in docs/THIRD_PARTY.md.";
-          box.replaceChildren(line);
-          box.removeAttribute("aria-busy");
-        });
-    };
-    fold.addEventListener("toggle", draw);
-    draw();
-  }
-
   function renderHelpTopics(full = false) {
     helpSearchBind();
     const box = $("help-topics");
@@ -757,5 +733,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
-  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsSectionOpened });
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsSectionOpened });
 })();

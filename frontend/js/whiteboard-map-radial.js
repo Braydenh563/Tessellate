@@ -61,8 +61,8 @@ const WB_CONNECT_WORDS = {
   },
   board: {
     section: ["Shapes and links", "Lines, boxes and links between things"],
-    "link-straight": ["Straight link (C)", "Straight link (C): drag from one card to another"],
-    "link-curved": ["Curved link (Shift+C)", "Curved link (Shift+C): drag from one card to another"],
+    "link-straight": ["Straight connector (C)", "Straight connector (C): drag from one card to another"],
+    "link-curved": ["Curved connector (Shift+C)", "Curved connector (Shift+C): drag from one card to another"],
   },
 };
 

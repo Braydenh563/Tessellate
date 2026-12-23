@@ -18,7 +18,7 @@ INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 def _js_groups() -> list[tuple[str, list[str]]]:
     start = COMMANDS.index("const WB_MORE_ARRANGE_GROUPS = [")
-    block = COMMANDS[start : COMMANDS.index("\n  ];\n", start)]
+    block = COMMANDS[start : COMMANDS.index("\n];\n", start)]
     return [
         (m.group(1), re.findall(r'"([\w-]+)"', m.group(2)))
         for m in re.finditer(r'label: "([^"]+)", ids: \[([^\]]*)\]', block)
@@ -50,6 +50,8 @@ def test_every_grouped_id_is_a_board_command() -> None:
 
 
 def test_the_sheet_folds_them_and_hides_empty_groups() -> None:
-    assert "foldArrange(menu);" in COMMANDS
-    assert "buildMenuGroupButton" in COMMANDS[COMMANDS.index("function foldArrange") :]
+    # The Arrange fold became the whole sheet's (`wbMoreFolder`, 2026-12-22): the submenus are among its sections.
+    assert "wbMoreFolder(menu)" in COMMANDS
+    folder = COMMANDS[COMMANDS.index("function wbMoreFolder") :]
+    assert "buildMenuGroupButton" in folder
     assert ".menu-group" in COMMANDS[COMMANDS.index("function wbSyncMoreMenu") :]

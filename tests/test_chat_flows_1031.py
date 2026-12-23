@@ -33,9 +33,11 @@ def test_an_archived_chat_leaves_the_list_before_the_toast():
         assert block.index("await loadConversationList()") < block.index('chatWriteRecord("chatArchiveUndo"'), name
 
 
-def test_run_waits_for_a_chosen_skill():
+def test_a_press_on_a_skill_is_the_run():
+    """Run stood dead until a skill was chosen; the list has no Run, so nothing waits for one."""
     js = frontend_text("skills.js")
-    assert "run.disabled = true;" in js and "run.disabled = !select.value;" in js
+    assert 'new CustomEvent("skillrun", { detail: skill })' in js and "runSkill(event.detail)" in js
+    assert "run.disabled" not in js
 
 
 def _sentences(path: Path):

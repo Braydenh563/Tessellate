@@ -30,12 +30,13 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 from xml.sax.saxutils import escape as xml_escape
 
-from tessellate.core import clock
+from tessellate.ai import event_times
+from tessellate.core import clock, config
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.repo.reminders import PRIVATE_REMINDER
 
@@ -86,6 +87,12 @@ def said(due: Due) -> str:
 
 def _times(reminder) -> list[tuple[str, datetime, bool]]:  # noqa: ANN001  # a Reminder row
     due = clock.naive_utc(reminder.due_at)
+    end_at = getattr(reminder, "end_at", None)
+    if end_at is not None:
+        #: A whole-day event starts at midnight and is said in the morning.
+        zone = config.loaded_user_now().tzinfo or timezone.utc
+        start, end = (event_times.wall(clock.naive_utc(at), zone) for at in (due, end_at))
+        due = event_times.stored(event_times.rings(start, end), zone)
     stamp = due.isoformat(timespec="minutes")
     out = [(f"{reminder.id}@{stamp}", due, False)]
     if reminder.alert_minutes:

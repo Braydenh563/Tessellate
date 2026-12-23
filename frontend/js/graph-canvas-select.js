@@ -19,18 +19,19 @@
 
   //: **The lasso on a phone** (Phase 11 item 4). Its desktop gesture is Shift
   //: and drag, and a finger has no Shift, so the hold `gcWireNodeMenu` wires
-  //: arms it instead: hold on empty map, then drag the shape you want. Called
+  //: arms it instead: hold on empty map, then drag a box. Called
   //: from there rather than wiring a second hold here, so there is one hold on
   //: this canvas and one place that decides what is under it.
   //:
   //: The hint is said once a session, because the first hold on empty map is
-  //: the only one that needs telling: after that the shape drawing under the
+  //: the only one that needs telling: after that the box drawing under the
   //: finger says it.
   let gcLassoHintSaid = false;
 
   function gcArmTouchLasso(event, x, y, s = gcTab) {
     if (s.lasso || s.size !== "full") return;
-    s.lasso = { points: [[x, y]] };
+    //: A box from the hold to the finger, as Shift and drag draws: a straight drag as a free shape holds nothing.
+    s.lasso = { points: [[x, y]], box: true, from: [x, y] };
     try {
       s.canvas.setPointerCapture(event.pointerId);
     } catch {
@@ -78,7 +79,7 @@
         // A second Shift-lasso adds to the first, so two sweeps build one selection.
         for (const id of caught) s.selected.add(id);
       }
-      gcSelectionChanged(s, event.shiftKey);
+      gcSelectionChanged(s);
       gcRequestDraw(s);
     };
     s.canvas.addEventListener("pointerup", finish);
@@ -164,32 +165,15 @@
   }
 
   // --- Phase 4: the selection dock ---------------------------------------------------
-  //: **The bar is a panel the fit clears** (L-graph-113): it is a `.dock`, so the size job read it
-  //: as a menu (`GC_FIT_MENUS`) and a fitted map kept 4 of 60 notes under it. With Shift still down
-  //: the refit waits for the key to come up: it moved the map between two Shift-clicks, and the
-  //: second one missed its note.
-  function gcRefitForSelection(s, held) {
-    if (!held) return GC.gcRefitForPanels(s);
-    if (s.shiftWait) return;
-    s.shiftWait = (event) => {
-      if (event.key !== "Shift") return;
-      window.removeEventListener("keyup", s.shiftWait);
-      s.shiftWait = null;
-      GC.gcRefitForPanels(s);
-    };
-    window.addEventListener("keyup", s.shiftWait);
-  }
-
-  function gcSelectionChanged(s = gcTab, held = false) {
+  function gcSelectionChanged(s = gcTab) {
     const dock = document.getElementById("graph-selection-dock");
     const count = document.getElementById("graph-selection-count");
     if (!dock || !count) return;
     const live = [...s.selected].filter((id) => s.byId.has(id));
     s.selected = new Set(live);
-    const was = dock.classList.contains("hidden");
     dock.classList.toggle("hidden", !live.length);
+    dock.parentElement.classList.toggle("graph-selecting", live.length > 0);
     count.textContent = `${live.length} selected`;
-    if (was !== !live.length && s === gcTab) gcRefitForSelection(s, held);
     //: Pins hold in the force layout only: the others compute every position.
     const force = s.layoutKind === "force";
     for (const id of ["graph-selection-pin", "graph-selection-unpin"]) {
@@ -387,6 +371,7 @@
   }
 
   function gcWireNodeMenu(s = gcTab) {
+    gcWireSelectKeys(document.getElementById("graph-box"), s);
     s.canvas.addEventListener("contextmenu", (event) => {
       const [x, y] = gcWorldPoint(event, s);
       const node = gcNodeAtWorld(x, y, s);
@@ -445,6 +430,35 @@
     s.canvas.addEventListener("wheel", gcCloseNodeMenu, { passive: true });
   }
 
+  //: **The keyboard has the right button and the Shift-click too** (audit 2026-12-22: neither had a key).
+  //: The Menu key or Shift+F10 opens the note's menu at the note, Shift+Space puts the note in the selection
+  //: or takes it out. On the way down, so the map's own Space (open the note) does not run as well.
+  function gcWireSelectKeys(box, s = gcTab) {
+    box.addEventListener("keydown", (event) => {
+      if (event.target !== box) return;
+      const menu = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
+      if (!menu && !(event.key === " " && event.shiftKey)) return;
+      const node = graphNodeById(graphKeyboardId);
+      event.preventDefault();
+      event.stopPropagation();
+      const at = node && graphNodeScreenPoint(node);
+      if (!menu) {
+        if (!node || node.isGroup) return;
+        GC.gcClickNode({ ...at, shiftKey: true }, node, s);
+        announce(`${s.selected.has(node.id) ? "Selected" : "Not selected"}. ${nounCount(s.selected.size, "note")} selected.`);
+      } else if (node && !node.isGroup) gcShowNodeMenu(node, at.clientX, at.clientY, s);
+      else {
+        const r = box.getBoundingClientRect();
+        gcShowGroundMenu({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }, s);
+      }
+    }, true);
+    //: Escape lets a selection go wherever the focus is not on something of its own: a drag leaves it on the page.
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.body.dataset.tab !== "graph") return;
+      if (event.target === document.body || event.target?.closest?.("#graph-selection-dock")) gcClearSelection(s);
+    });
+  }
+
   //: **The empty map has a menu of its own** (L-graph-63: right-click gave the
   //: browser's, and New note here, Fit, Select all and Paste were elsewhere).
   //: The same recipe as a note's, on the same one-pixel anchor.
@@ -454,7 +468,7 @@
     const items = [
       { label: "ph:plus New note here", title: "Add a note on the map at this spot", run: () => openGraphNewNote(at) },
       {
-        label: "ph:arrows-in Fit to view",
+        label: "ph:frame-corners Fit to screen",
         title: "Frame every note on the map",
         run: () => document.getElementById("graph-zoom-fit")?.click(),
       },
@@ -511,7 +525,9 @@
         run: () => gcTogglePin(node, s),
       });
     }
-    items.push({
+    const placing = [];
+    placing.push({
+      group: "map",
       label: selected ? "ph:selection-slash Remove from selection" : "ph:selection-plus Add to selection",
       title: "Selection acts on all its notes", description: "The selection bar acts on every note in it at once",
       run: () => {
@@ -521,7 +537,8 @@
         gcRequestDraw(s);
       },
     });
-    items.push({
+    placing.push({
+      group: "map",
       label: "ph:eye-slash Hide on this map",
       title: "Hide this note on the map", description: "Take this note off the map for this visit",
       run: () => {
@@ -531,8 +548,12 @@
         renderGraph();
       },
     });
-    openMenuAtPoint(items, "Note actions", clientX, clientY, document.getElementById("graph-box"));
-    document.querySelector(".action-menu:not(.hidden)")?.classList.add("graph-node-menu");
+    //: The map's own rows stand with Focus and Pin; Remind, Favourites and the bin stay last.
+    const keep = items.findIndex((item) => item.group === "keep");
+    items.splice(keep < 0 ? items.length : keep, 0, ...placing);
+    //: Kept so no hover card opens beside its own note's menu (`gcHoverCardFrame`).
+    s.noteMenu = openMenuAtPoint(items, "Note actions", clientX, clientY, document.getElementById("graph-box"));
+    s.noteMenu?.classList.add("graph-node-menu");
   }
 
   //: **Link the selection to one note** (L-graph-29): choose the note, say how

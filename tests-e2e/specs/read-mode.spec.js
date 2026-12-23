@@ -98,6 +98,17 @@ test("Read: where you left off is offered once, and never moves the page by itse
   await expect(page.locator("#scroll-top")).toHaveClass(/visible/);
 });
 
+test("Read: a page scrolled before its acts file has loaded keeps its place too", async ({ page }) => {
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route("**/js/read-acts.js*", async (route) => { await held; await route.continue(); });
+  const id = await openRead(page, TEXT);
+  await page.evaluate(() => renderDocCrumbs.read.go(docSurface().text.split("\n").indexOf("## Part 6")));
+  await page.waitForTimeout(700); // the scroll event is over before the file arrives
+  release();
+  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem("doc-positions") || "{}")[key]?.read || 0, id)).toBeGreaterThan(20);
+});
+
 test("Read: back to top comes in a document under two screens, in full screen too", async ({ page }) => {
   await openRead(page, Array.from({ length: 55 }, (_, k) => `- [ ] item ${k}`).join("\n"));
   const pages = await page.evaluate(() => {
@@ -147,12 +158,12 @@ test("Notes: a card drawn whole ticks its own line, and Undo takes it back", asy
   await card.locator(".entry-more").click();
   const boxes = card.locator(".entry-content input");
   await expect(boxes).toHaveCount(4);
-  for (const [n, line, done] of [[1, 3, "- [x] same"], [2, 6, "> - [x] inside"], [3, 10, "| x | [x] |"]]) {
+  for (const [n, line, done, words] of [[1, 3, "- [x] same", "same"], [2, 6, "> - [x] inside", "inside"], [3, 10, "| x | [x] |", "x"]]) {
     await expect(boxes.nth(n)).toBeEnabled();
     await boxes.nth(n).press("Space");
     await expect.poll(async () => (await lines())[line]).toBe(done);
     await expect(boxes.nth(n)).toBeFocused();
-    await expect.poll(() => page.evaluate(() => undoStack.at(-1)?.label)).toBe("Ticked a task");
+    await expect.poll(() => page.evaluate(() => undoStack.at(-1)?.label)).toBe(`Ticked “${words}”`);
     await page.evaluate(() => performUndoNow());
     await expect.poll(async () => (await lines()).join("\n")).toBe(content);
   }

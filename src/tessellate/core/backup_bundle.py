@@ -137,6 +137,8 @@ KEPT_ON_RESTORE = frozenset(
         "power_last_on_battery",
         "semantic_choice_made",
         "update_choice_made",
+        #: Which version ran here last: about this program, not the notes.
+        "last_version_run",
     }
 )
 #: Settings outside the Settings form that a restore does bring back. The list

@@ -4901,7 +4901,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   min-height: 8rem;
   resize: vertical;
 }
-/* The outbox line above Capture: its words, then Try now at the end. */
+/* The outbox line above Capture: its words, then Try again at the end. */
 #note-outbox-notice {
   display: flex;
   align-items: center;
@@ -5622,11 +5622,12 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   background: #000;
 }
 /* A board minimap's label inside a filled shape: white or near-black ink by
-   the shape's own fill, not the theme. */
-.board-minimap-label-light {
+   the shape's own fill, not the theme. Both classes: `.board-minimap-label` (07) comes later and declares the
+   theme's ink, which drew white words on a yellow sticky in dark mode. */
+.board-minimap-label.board-minimap-label-light {
   fill: #ffffff;
 }
-.board-minimap-label-dark {
+.board-minimap-label.board-minimap-label-dark {
   fill: #12151c;
 }
 /* A danger menu row's red wash and the graph popup thumbnail's white ground. */

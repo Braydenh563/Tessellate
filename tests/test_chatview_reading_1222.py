@@ -205,3 +205,18 @@ def test_an_off_screen_head_costs_no_style_recalculation():
     rule = rule[: rule.index("\n}")]
     assert "content-visibility: auto;" in rule
     assert "contain-intrinsic-size: auto 1.25rem;" in rule
+
+
+def test_the_hold_starts_at_the_attached_cards_above_the_question():
+    """The cards sit above the bubble, so holding at the bubble hid what was sent with it (blind test 1222)."""
+    out = _run("""
+const p = pane(500), out = {};
+p.add("msg assistant", 600);
+const cards = p.add("msg-attachments", 70);
+const asked = p.add("msg user", 60);
+asked.cards = cards;
+p.add("msg assistant", 1200);
+keepAtBottom(p); out.top = p.scrollTop;
+console.log(JSON.stringify(out));
+""")
+    assert out["top"] == 592

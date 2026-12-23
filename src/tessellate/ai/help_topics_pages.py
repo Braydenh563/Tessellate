@@ -191,7 +191,7 @@ PAGE_TOPICS: list[dict] = [
         "keywords": ("add a step", "use again", "task notes",),
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
-            "The smaller things the cards on Notes, Goals and Notes, Tasks can do.\n"
+            "The smaller things the cards on Notes, Goals and lists and Notes, Tasks can do.\n"
             "## On a card\n- Press + Add a step or Add a line at a card's foot to type one. Escape closes it.\n"
             "## Change and clear\n- Click a line's words to rename it. Pasted lines become one line each.\n"
             "- Ctrl+click or Shift+click picks several lines: Done, Move or Delete.\n"
@@ -475,12 +475,12 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The panel under the editor holds a run's output and the tools beside it.\n"
-            "## Tabs\n- Problems lists every underline and Tests each test.\n"
+            "## Tabs\n- Problems lists every underline: press a row to go to its line. The status line keeps the count, and pressing it opens the list.\n"
             "- Each test is listed with its time, and a failure is underlined on its line.\n"
             "- The Console (Ctrl+Shift+Y) evaluates a line in what the run left: Python for a .py file, JavaScript for the rest.\n"
             "- It runs in its own worker, apart from any page the file shows. Up recalls the last line.\n"
             "- Debug (F5, or the Debug tab's first button) runs to the first breakpoint. See Debugging code.\n"
-            "## Open and size it\n- The head's buttons are icons; point at one for its name.\n"
+            "## Open and size it\n- The head shows what its tab can do: Run tests on Tests, Live on a preview, Stop while a run is on.\n"
             "- Ctrl+J shows or hides the panel. Ctrl+Shift+M opens Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug.\n"
             "- Drag the top edge to set its height, which is kept for each tab."
         ),
@@ -531,7 +531,7 @@ PAGE_TOPICS: list[dict] = [
             "- Edit can show Live, Source, Split or Plain, which is just the text.\n"
             "- AI edit asks Atlas to rewrite the document or selection. Press the pill beside it to pick another model.\n"
             "- In Live, drag the grip beside the block under the pointer to move it, or press Alt+Up or Alt+Down.\n"
-            "- A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter), Go to line (Ctrl+G), Assistant and Snippets.\n"
+            "- A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter) with its menu, and Assistant. The ⋯ menu holds Go to line (Ctrl+G) and Snippets.\n"
             "- F1 opens the command list, each with its key.\n"
             "## On a phone\n- The bar at the foot holds Tab, Undo and the brackets instead of the writing buttons.\n"
             "- Snippets, Format and Assistant are the first rows of the ⋯ menu. Beside prose, Snippets reads Sections.\n"
@@ -658,17 +658,20 @@ PAGE_TOPICS: list[dict] = [
             "- More, Topic, Comment… starts a thread. Present, in the top bar, shows one branch at a time, and Esc ends.\n"
             "## The canvas\n- Double-click the canvas for a new trunk, and right-click it for the map's menu.\n"
             "- Escape takes back a drag you have not let go of. Ctrl+0 or Shift+1 fits the map; Ctrl+1 is 100%.\n"
-            "- The canvas's background colour is in View, in the top bar, and PNG or SVG export keeps it.\n"
+            "- The canvas's background colour is in View, Background, grid and page, and PNG or SVG export keeps it.\n"
             "- The rail adds a new trunk, focuses one branch, sets the layout and tidies."
         ),
     },
     {
         "id": "graph-lines",
-        "keywords": ("matrix", "treemap",),
+        "keywords": ("matrix", "treemap", "main lines", "all lines", "too many lines", "busy graph", "category bubbles", "bubbles"),
         "badge": {"label": "Graph", "tab": "graph"},
         "body": (
             "What you are looking at on the graph.\n"
             "## Lines and dots\n- Solid lines are links you or Atlas made. Dashed ones are trains of thought, and coloured dashed ones join similar notes.\n"
+            "- Main lines, the first setting, draws only the lines that keep notes joined, and every link with a reason. All lines (Options, View) draws the rest.\n"
+            "- Point at a note to see all its links. Search and Ask always use every one.\n"
+            "- Zoom a Force map far out and each category becomes one bubble. Press a bubble to go to its notes.\n"
             "- A bigger dot has more links, and a small dark spot on it means the note has references.\n"
             "## Layouts\n- Force lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note a cell of a tiled plane.\n"

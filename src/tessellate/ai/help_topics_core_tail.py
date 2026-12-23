@@ -101,6 +101,7 @@ TAIL_TOPICS.extend(
                 "bring forward",
                 "send backward",
                 "group",
+                "group things on a board",
                 "ungroup",
                 "copy style",
                 "paste style",
@@ -138,7 +139,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Keys and clicks for selections, menus and presenting on a board.\n"
-                "## Select and move\n- Drag inside a selection's box to move it all. Shift+click adds, Ctrl+A selects all, Ctrl+D duplicates, Alt-drag copies.\n"
+                "## Select and move\n- Drag inside a selection's box to move it all. Shift+click adds (on a phone: hold, Select more), Ctrl+A selects all, Ctrl+D duplicates, Alt-drag copies.\n"
                 "- Ctrl+V pastes a step along (Ctrl+Shift+V in place). Arrows nudge (Shift further, Ctrl+Shift resizes).\n"
                 "- Shift+H and Shift+V flip. Shift and drag keeps to one axis, Shift and a corner keeps proportions, Alt resizes from centre.\n"
                 "- [ and ] step back or forward, Ctrl+[ and Ctrl+] send to back or front. Alt turns off guides.\n"
@@ -150,10 +151,9 @@ TAIL_TOPICS.extend(
                 "- Drag a frame's title drags it and what is inside it; its top handle turns both.\n"
                 "- Click a panel's body or a frame's edge to select it. Its menu exports or fits it; double-click a resize handle to fit that edge.\n"
                 "- Right-click an item, Comment…, starts a thread.\n"
-                "## Present and menus\n- View, Present frames: one frame at a time from the selected one, and the bar lists pages. ? shows every key.\n"
-                "- {keys:palette} finds a board action.\n"
-                "- The menus are Insert, Edit, Arrange opens as submenus (Order, Align, Distribute, Tidy, Group), View and Board.\n"
-                "- Rename a board: Board, Rename or Suggest a name."
+                "## Present and menus\n- Present, in the top bar: one frame at a time from the selected one, and the bar lists pages. ? shows every key.\n"
+                "- The menus are Insert, Edit, Arrange, View and Board; Arrange opens as submenus. Present's arrow has other ways to start. {keys:palette} finds a board action.\n"
+                "- Rename a board: Board, Rename; or Board, Suggest a name."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -468,7 +468,7 @@ TAIL_TOPICS.extend(
                 "hop over",
             ),
             "body": (
-                "The top bar's Format button, Ctrl+Shift+P or View > Format panel opens the Format panel on the right.\n"
+                "The top bar's Format button or Ctrl+Shift+P opens the Format panel on the right.\n"
                 "## Panel basics\n- It has the tabs and rows the selection needs, and More at a group's foot holds the rest.\n"
                 "- The ? says what each control on show does.\n"
                 "- With several items selected, a value they differ on reads Mixed.\n"
@@ -551,10 +551,10 @@ TAIL_TOPICS.extend(
                 "- Drag a connector's end square onto a shape to re-point it, or onto another connector's line to hang on it.\n"
                 "## Connect\n- With Select, pointing at a shape, card or text box shows its connection points.\n"
                 "- Drag from one to draw an elbow connector to what you let go on, or to a free end.\n"
-                "- Arrange, Edit connection points gives a shape points of its own (press the outline to add, a point to remove); Reset connection points undoes it.\n"
+                "- A selection's More, Edit connection points, gives a shape its own (press the outline to add, a point to remove); Reset connection points undoes it.\n"
                 "- With one shape or text box selected, its four arrows (or Alt+Shift and an arrow key) copy it that way, joined.\n"
-                "- View, Connection arrows and Connection points hide them. A note card's arrows make a new note there instead.\n"
-                "- With two or more selected, Arrange, Tidy and connect joins them in a line or to the first picked.\n"
+                "- View, Copy arrows and View, Joining dots hide them. A note card's arrows make a new note there instead.\n"
+                "- With two or more selected, Arrange, Connect and measure joins them in a line or to the first picked.\n"
                 "- Measure with a dimension line gives its length.\n"
                 "## Import\n- Insert, Diagram, Mermaid, draw.io or board SVG brings in Mermaid flowchart, state, class or sequence diagrams.\n"
                 "- It also takes .drawio files (pages and swimlanes as frames) and SVG a board here exported.\n"
@@ -637,14 +637,14 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Tools for zooming, tidying, reshaping and linking shapes on a board.\n"
-                "## Zoom and tidy\n- Shift+2 (or View, Zoom to the selection) frames what is selected, up to twice its size.\n"
+                "## Zoom and tidy\n- Shift+2 (or the zoom strip's percentage, Zoom to the selection) frames what is selected, up to twice its size.\n"
                 "- Home goes back to the top left of what is drawn at the zoom you have, and Shift+Home resets the view to 100% there.\n"
-                "- Tidy as a tree (Arrange, Tidy and connect, a selection's More, right-click Arrange) follows the selected connectors.\n"
+                "- Tidy as a tree (Arrange, Lay out, or a selection's More) follows the selected connectors.\n"
                 "- A shape with no connector into it is a root, and siblings keep their order. One Undo takes it back.\n"
                 "- It is offered once the selection holds a connector.\n"
                 "- Layout also lays them out as a flow, a radial tree, an org chart, an organic network or a circle, one Undo step.\n"
                 "- Arrange, Space parallel connectors fans those joining the same two shapes (not ones with their own bends).\n"
-                "- Arrange, Layout, flip left to right or top to bottom, swaps the shapes' places, bends and all, turning none.\n"
+                "- Arrange, Turn and flip, Flip the layout, swaps the shapes' places, bends and all, turning none.\n"
                 "## Change and link\n- Change the shape… (More, right-click Arrange, {keys:palette}) turns a closed shape into another kind.\n"
                 "- It keeps the text, colours, line and connectors.\n"
                 "- Link… (More or right-click) links a shape, text box or picture to one of your notes, a page or a web page.\n"
@@ -725,7 +725,7 @@ TAIL_TOPICS.extend(
                 "## Keys kept by the app\n- {keys:askAgent}, E, R and Y stay the app's, so select none and select all connectors are in the command palette.\n"
                 "- So are grow to fit and clear the default style. Ctrl+R still reloads when nothing is selected.\n"
                 "- {keys:palette} stays the command palette.\n"
-                "- On a phone the Arrange groups (Order, Align, Distribute, Layout, Tidy, Group) are in the top bar's More sheet, each opening as its own level with a back row."
+                "- On a phone, More in the top bar has every command in groups, each its own level with a back row; type to find one."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -996,13 +996,13 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Layouts, markers, tasks and notes on a mind map.\n"
-                "## Layout and views\n- The layout picker: tree, radial, logic chart, timeline, fishbone, tree table or free; Tidy lays every unpinned topic out again.\n"
-                "- View sets Colour by (branch, category, age, note). View, Present branches shows it branch by branch.\n"
+                "## Layout and views\n- The layout picker: tree, radial, logic chart, timeline, fishbone, tree table or free; Tidy lays unpinned topics out again.\n"
+                "- View sets Colour by (branch, category, age, note). Present goes branch by branch; its arrow builds up or studies.\n"
                 "- View, Branches and reports opens every folded branch (Alt+1: fold every branch).\n"
-                "- The sidebar's Outline tab (View, Outline) lists the map with each topic's markers.\n"
+                "- The sidebar's Outline tab (the list at the board's left) lists the map with each topic's markers.\n"
                 "- F2 renames, Shift+Enter adds a topic, and Tab and Shift+Tab move it in and out a level.\n"
                 "## Markers and tasks\n- A topic's menu, Content, Markers sets priority (1 to 5), progress, a flag, start and due days and up to six icons.\n"
-                "- Its Gantt chart draws a bar for each topic with both days. Audio note attaches a recording; its mic mark plays it.\n"
+                "- Its Gantt chart draws a bar per topic with both days. Audio note attaches a recording; its mic mark plays it.\n"
                 "- Filter by marker dims topics without the chosen markers, and Dim all but the selected branch keeps its path.\n"
                 "- A topic's menu makes it a task. Tick its box, and every topic above counts the done ones (1/2).\n"
                 "- Markdown exports write tasks as checkboxes: [ ] and [x].\n"
@@ -1463,9 +1463,9 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Keys, dragging, selecting and the gear's Options on the graph.\n"
-                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter or Space opens one.\n"
+                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
-                "## Mouse\n- Drag a note to move it; double-click to pin it, again to free.\n"
+                "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
                 "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
                 "- Private on that form seals the note, and ? says more.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it, or Esc hides it.\n"
@@ -1473,13 +1473,13 @@ TAIL_TOPICS.extend(
                 "- A link there also has Edit reason, Two-way (no arrow) and Remove. Click a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
                 "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links, with Open on the notice.\n"
-                "## Options (the gear)\n- View has Layout: Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway).\n"
-                "- It has Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
-                "- Legend hides the key, and N more on it opens the rest.\n"
+                "## Layout and Options\n- Layout, in the bar: Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway.\n"
+                "- View, in Options, has Lines (Main lines or All lines), Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
+                "- Legend hides the key; N more opens the rest.\n"
                 "## The other sections\n- Show has Similarity, Entities, Documents, Boards, Tags, Attachments, Unwritten links and Hide unlinked.\n"
                 "- Filter has a time slider you can play, and Groups paint notes matching some words one colour.\n"
                 "- Display has Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change and the minimap.\n"
-                "- Physics has Reshuffle layout, Gravity, Spread and Tidy spacing. More graph controls has Link force, Length by similarity and Group by category.\n"
+                "- Physics has Reshuffle layout, Gravity, Spread, Tidy spacing, Link force, Length by similarity and Group by category.\n"
                 "- Reset restores layout, colours, physics, switches, time filter and minimap, keeping groups and saved views.\n"
                 "- Saved views keep the layout, filters and position under a name."
             ),
@@ -1600,7 +1600,7 @@ TAIL_TOPICS.extend(
                 "## Views and Reset\n- Reset to defaults puts the Shape back too.\n"
                 "- A saved view keeps every option in the panel, the groups, the pan and zoom and where each note sits.\n"
                 "- That includes layout, Shape, colour, size, physics, the switches, the time filter and the minimap.\n"
-                "## Menu and search\n- Right-click empty map for New note here, Fit to view, Select all and Paste as a note.\n"
+                "## Menu and search\n- Right-click empty map for New note here, Fit to screen, Select all and Paste as a note.\n"
                 "- Search beside the map shows which match Enter is on (2 of 4) and says when the legend, a group or the time slider hid some."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
@@ -1625,7 +1625,7 @@ TAIL_TOPICS.extend(
                 "## Draft from notes\n- Select notes, open the selection bar's ⋯ menu on the Graph and choose Compose into a draft.\n"
                 "- One document opens with a section per note, oldest first, and a line naming the notes it came from.\n"
                 "- The notes stay as they are, private notes are left out, and no AI is needed.\n"
-                "## Map of meaning\n- Options, View, Layout, Map of meaning places notes by meaning: closer is more alike.\n"
+                "## Map of meaning\n- Layout, Map of meaning places notes by meaning: closer is more alike.\n"
                 "- Groups are named, and faint lines join near notes.\n"
                 "- With no search model it uses shared words.\n"
                 "- In Similar notes, hover a note to see why it is offered: a shared tag, name or week, else similar in meaning."
@@ -1837,7 +1837,7 @@ TAIL_TOPICS.extend(
                 "## Filter the list\n- The filter box takes an exact \"quoted phrase\" and operators such as tag:work, with no AI.\n"
                 "- is:review lists filings to check: those marked Check this, and notes left in Uncategorised.\n"
                 "- Each has Accept, Refile and Split, and the dashboard's Categories widget counts them.\n"
-                "- before: leaves its own day out unless Settings, General, Search counts it.\n"
+                "- before: leaves its own day out unless Settings, Search and index, Search boxes counts it.\n"
                 "## Select several\n- Select ticks notes to move, tag or delete together, and Select all ticks the whole page.\n"
                 "- The selection bar's Tags adds or removes tags on all of them.\n"
                 "- Its ... menu adds to Favourites, archives, publishes drafts, sets properties, moves space or exports Markdown, undoably.\n"
@@ -1880,7 +1880,6 @@ TAIL_TOPICS.extend(
                 "jump to today",
                 "density strip",
                 "group by",
-                "add an event",
             ),
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
@@ -1888,22 +1887,17 @@ TAIL_TOPICS.extend(
                 "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n"
                 "- A day's page is at the top of its day, and each note is a chip with its title.\n"
                 "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
-                "- Below a tablet's width the calendar is the month's rows as a list.\n- Contacts' birthdays show on their day each year; press one to open the person. Find anything has a Calendar row.\n"
-                "## Calendar actions\n- Drag a reminder to another day or hour, or press Alt and an arrow on it. Undo puts it back.\n"
-                "- Arrows walk the days, Page Up and Page Down the months, T is today and Enter or Space opens the day.\n"
-                "- Double-click a day or hour, or press Add or N, to add a reminder or an event there.\n"
-                "- An event is a reminder with an end, a place and people.\n"
-                "- Your country's public holidays, read from your browser's region, are named in each day.\n"
+                "- Below a tablet's width the calendar is the month's rows as a list, opened at today.\n- Contacts' birthdays show each year; press one for the person.\n"
+                "- Public holidays for your browser's region are named in each day.\n"
                 "## Filter and group\n- Pick the bucket: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
                 "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date shows an arrow chip.\n"
-                "- Public holidays are named.\n"
                 "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much was written when: click or drag it.\n"
-                "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page.\n"
-                "- Press a day to open or start its page. Arrows move a week, and the month opens a calendar."
+                "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page. It runs on while something is ahead.\n"
+                "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),
             "badge": {"label": "Timeline", "tab": "timeline"},
         },
@@ -1927,7 +1921,7 @@ TAIL_TOPICS.extend(
                 "- They show as chips before Enter. Press one to leave it as words. With no day or time it asks.\n"
                 "- More options has a priority, a repeat (once, daily, weekly or monthly) and Quick set.\n"
                 "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow 9am or 2pm, this weekend, next week.\n"
-                "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past.\n"
+                "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
                 "- Events show as a span on the Timeline, and the people link to their pages. Chat adds one too.\n"
                 "- In a wide window, the month under the form marks days with a reminder. Press a day to see or add.\n"
                 "- With five or fewer open, the last five done are listed under them.\n"

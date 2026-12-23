@@ -26,7 +26,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import act_registry
+from tessellate.ai import act_registry, event_span
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders, screensaver_asks
 from tessellate.core.request_words import PLACES
@@ -69,7 +69,7 @@ _CLOCKED = frozenset({"datetime", "time", "recurrence"})
 #: Fields where the whole input is one dated thing (quick add, decision 50):
 #: read as the item's words and its time, and the one question each asks
 #: when no time was said. Other surfaces ("note", "palette") read as chat does.
-DATED_SURFACES = {"reminder": "Remind you when?", "meeting": "When is it?", "timeline": "When was it?"}
+DATED_SURFACES = {"reminder": "Remind you when?", "meeting": "When is it?", "timeline": "When was it?", "event": "When is it?"}
 
 
 def band_of(confidence: float) -> str:
@@ -294,6 +294,11 @@ def read(text: str, *, now: datetime, context: dict | None = None) -> Reading:
 
 def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str, known, tense: str, context: dict) -> Reading:
     """A line on a surface that dates what it holds (quick add, the timeline): one reminder-shaped reading."""
+    if surface == "event":
+        #: The calendar's sheet has a day and a time of its own, so only a doubt is asked (`event_span`).
+        slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)
+        ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
+        return Reading(surface, slots, spans, SCORES["ambiguous" if ask or confirm else "act"], "reminder", question=ask or confirm or None)
     slots, used = _reminder_slots(raw, spans, now, locale, known, tense)
     _repeat_slots(slots, spans)
     ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")

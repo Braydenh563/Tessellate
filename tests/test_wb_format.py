@@ -68,11 +68,12 @@ def test_ctrl_shift_p_is_the_boards_on_a_board() -> None:
     assert re.search(r'id: "format-panel"[^}]*keys: "Ctrl\+Shift\+P"', COMMANDS)
 
 
-def test_the_panel_opens_from_the_bar_and_the_view_menu() -> None:
+def test_the_panel_opens_from_the_bars() -> None:
     more = INDEX[INDEX.index('id="wb-context-menu"') :]
     assert 'data-wb-cmd="format-panel"' in more[: more.index("</div>")]
-    view = INDEX[INDEX.index('id="wb-view-menu"') :]
-    assert 'data-wb-cmd="format-panel"' in view[: 3000]
+    #: Out of the View menu (2026-12-22): the top bar has had its own Format button, with its state, beside it.
+    top = INDEX[INDEX.index('id="wb-format-btn"') :][:260]
+    assert 'aria-pressed="false"' in top and "Ctrl+Shift+P" in top
 
 
 def test_the_arrange_buttons_come_from_the_command_table() -> None:

@@ -219,7 +219,7 @@
     const all = await openReminders().catch(() => null);
     for (const reminder of all || []) {
       if (reminder.done) continue;
-      if (new Date(reminder.due_at).getTime() > Date.now()) continue;
+      if (reminderDueText.rings(reminder) > Date.now()) continue;
       recordNotification({
         kind: "reminder",
         title: reminder.text,

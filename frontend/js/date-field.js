@@ -225,7 +225,7 @@
       const now = new Date();
       //: A day field's Today is a preset above; a time's Now is here.
       if (isTime || both) row.append(dateFieldButton("Now", "", () => commit(both ? stamp(dateFieldKey(now), hhmm(now)) : hhmm(now))));
-      row.append(dateFieldButton("Clear", "", () => commit("")));
+      if (!input.required) row.append(dateFieldButton("Clear", "", () => commit("")));
       return row;
     };
     panel.classList.add("date-pop");

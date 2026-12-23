@@ -39,10 +39,11 @@
     row.dataset.reminder = reminder.id;
     row.title = "Show in the list";
     const due = new Date(reminder.due_at);
-    row.classList.toggle("is-late", due < new Date());
+    row.classList.toggle("is-late", reminderDueText.over(reminder) < new Date());
     const time = document.createElement("span");
     time.className = "reminder-day-time";
-    time.textContent = due.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+    const whole = reminder.kind === "event" && reminder.end_at && reminderDueText.whole(due, new Date(reminder.end_at));
+    time.textContent = whole ? "All day" : due.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
     const words = document.createElement("span");
     words.className = "reminder-day-words";
     words.textContent = reminder.text;

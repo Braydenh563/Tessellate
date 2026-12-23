@@ -64,12 +64,6 @@ def test_stopped_stays_in_the_phone_foot():
     assert 'metaItem("Stopped", { kind: "stopped" })' in frontend_text("answer-kit.js")
 
 
-def test_an_answer_takes_the_whole_column():
-    """At 1440 the answer ended at x 1153 and the question and composer at 1312 and 1322."""
-    rule = _css("03-dashboard-widgets.css").split("#chat-messages > .msg.assistant {")[1].split("}")[0]
-    assert "width: 100%" in rule and "max-width: 100%" in rule
-
-
 def test_the_attach_row_is_the_note_name():
     js = frontend_text("chat-attach.js")
     assert "label: (entry) => noteNamePlain(entry.content, 70)" in js

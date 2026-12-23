@@ -382,6 +382,27 @@
   //: so a short drag grows the box away from the press, in the direction the
   //: drag went, rather than refusing it.
 
+  //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
+  //: card dropped inside sets that property on its note to the frame's title.
+  wbCreateFrame.bindRow = wbFrameBindRow;
+  function wbFrameBindRow(frame, item) {
+    item(frame.data?.binds ? `ph:tag Unbind from ${frame.data.binds.property}` : "ph:tag Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {
+      const title = String(frame.data?.content || "").trim();
+      let binds = null;
+      if (!frame.data?.binds) {
+        if (!title) return toast("Name the frame first: its title is the value cards take.", "info");
+        const prop = (await promptDialog("Bind to which note property?", "status"))?.trim();
+        if (!prop) return;
+        if (prop.includes(":")) return toast("A property's name can't hold a colon.", "info");
+        binds = { property: prop, value: title };
+      }
+      wbPushUndo({ action: "move", kind: "object", id: frame.id, before: WB_KIND_INFO.object.payload(frame) });
+      frame.data = { ...frame.data, binds };
+      await wbSaveObject(frame);
+      toast(binds ? `Cards dropped here get ${binds.property}: ${binds.value}.` : "Unbound. Cards dropped here leave their notes alone.");
+    });
+  }
+
   //: The file's surface: what other files call (L286).
   Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbPresentStartIndex, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
 })();

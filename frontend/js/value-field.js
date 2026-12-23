@@ -109,6 +109,7 @@ function valueField(host, opts = {}) {
       label: p.label || format(p.value),
       //: The values are one group and a command (the board's Fit) another, parted by the recipe's hairline.
       group: p.run ? "act" : "value",
+      title: p.title,
       run: () => {
         if (p.run) return p.run();
         value = clamp(p.value);

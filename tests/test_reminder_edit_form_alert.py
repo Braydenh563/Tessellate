@@ -16,15 +16,24 @@ from tests._app_js import JS_DIR
 
 def _form() -> str:
     source = (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8")
-    match = re.search(r"^  function reminderEditForm\(reminder\) \{.*?^  \}", source, re.S | re.M)
+    match = re.search(r"^  function reminderEditForm\(reminder, leave = null\) \{.*?^  \}", source, re.S | re.M)
     assert match, "reminderEditForm is gone"
+    return match.group(0)
+
+
+def _choice() -> str:
+    """The alert select, one function for the edit form and the calendar's add sheet (L-general-4718)."""
+    source = (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8")
+    match = re.search(r"^  function alertChoice\(now = 0, words = \"\"\) \{.*?^  \}", source, re.S | re.M)
+    assert match, "alertChoice is gone"
     return match.group(0)
 
 
 def test_the_form_has_an_alert_select_with_a_no_alert_choice():
     form = _form()
-    assert 'alertSelect.title = "Alert"' in form
-    assert '[0, "No alert"]' in form
+    assert "alertSelect = alertChoice(alertNow, reminder.alert_words)" in form
+    assert 'select.title = "Alert"' in _choice()
+    assert '[0, "No alert"]' in _choice()
     #: Every field stands under its own word (2026-12-22), the buttons last.
     for field in ('editField("When", dueInput', 'editField("Repeat", recurringSelect)', 'editField("Alert", alertSelect)', 'editField("Priority", prioritySelect)', 'editField("Importance", importanceSelect)'):
         assert field in form, field
@@ -38,7 +47,7 @@ def test_save_sends_the_alert_and_undo_puts_the_old_one_back():
 
 
 def test_an_alert_the_menu_has_no_word_for_is_kept():
-    assert "alertPresets.push([alertNow" in _form()
+    assert "presets.push([now" in _choice()
 
 
 def test_every_field_in_the_edit_row_takes_one_height_and_no_margin():

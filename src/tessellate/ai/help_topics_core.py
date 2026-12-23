@@ -114,7 +114,7 @@ HELP_TOPICS: list[dict] = [
         "id": "skills",
         "keywords": ("skill",),
         "body": (
-            "Skills are one-click requests shown above the chat box (e.g. \"Summarise my week\").\n"
+            "Skills are saved requests (e.g. \"Summarise my week\"), in the Skills list under the chat box: find one and press it to run it.\n"
             "## Run one\n- Built-in skills ship with the app; add your own in Settings, Skills (New skill).\n"
             "- A skill uses the AI's tools, so it does the work, not just describes it.\n"
             "- Start a Chat message with dry run: and Agent says what it would change.\n"
@@ -182,18 +182,17 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Reminders groups items into Overdue / Today / Upcoming / Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
-            "- Hedges like “probably around 7pm” read as the time, and “when I get home” is left out of the title.\n"
-            "- Press a chip's pencil to edit it, or a dashed chip to add one. More options has each field.\n"
+            "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- A chip's pencil edits it; a dashed chip adds one. More options has each field.\n"
             "- Quick set adds your usual times.\n- A time unclear or gone, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
-            "- Date and time read \"next friday\".\n"
-            "- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
+            "## Several, or no date\n- Date and time read \"next friday\".\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
+            "- Pasted lines are listed first, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"
             "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note.\n"
             "- Tell the chat \"I need to call the dentist on Friday\" and press the chip that offers to set it.\n"
             "- Select words in a note, then Set a reminder in the selection menu.\n"
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in a document's / menu.\n"
-            "- A reminder's row opens what it is about. Right-click it, or hold it on a phone, for its ⋯ menu.\n"
+            "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- A reminder you snooze comes back in ten minutes, an hour, or tomorrow at 9am.\n- Set a priority, edit inline or repeat one, with an early alert like \"1 day before\".\n"
+            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Snooze brings one back in ten minutes, an hour, or tomorrow at 9am.\n- Set a priority, edit inline or repeat one, with an early alert like \"1 day before\".\n"
             "- Repeats include \"every weekday\", \"every Monday and Thursday\", \"the 15th of every month\" and \"the last Friday\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies with its window closed.\n"
@@ -466,7 +465,7 @@ HELP_TOPICS: list[dict] = [
             "- They play even with Motion off, except a menu's spring and arriving rows. Turned off, all are instant.\n"
             "- The app's logo stops moving if either one is off.\n"
             "- Reveal replies lets a no-model reply rise a block at a time. Motion off fades it, and off shows it at once.\n"
-            "## Type and density\n- Font and Density (Typography & layout) are lists you pick from.\n"
+            "## Type and density\n- Font and Density (Text & layout) are lists you pick from.\n"
             "- Font's Readable is Atkinson Hyperlegible, which keeps l, I and 1, or O and 0, apart. It works offline.\n"
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
             "- The sliders' numbers (Zoom, Corner rounding, Glass blur) type in too.\n"
@@ -711,10 +710,11 @@ HELP_TOPICS: list[dict] = [
             "telemetry",
             "tracking",
             "local chip",
+            "sealed",
         ),
         "body": (
             "Yes, it works offline: Tessellate runs on this computer and needs no account or internet. With no model connected it still answers from your notes.\n"
-            "## What stays private\n- Private notes and their attached files are encrypted at rest with a key derived from your unlock password.\n"
+            "## What stays private\n- Private notes and their attached files are encrypted at rest with a key derived from your unlock password.\n- Settings, Privacy, Check my private notes says whether each one is sealed, and seals what is not.\n"
             "- The app binds to localhost, has no telemetry, and nothing leaves your machine unless you ask.\n"
             "- That means web search, a download or a hosted model.\n"
             "- Nobody else can open the notebook over your network until you turn on Other devices.\n"

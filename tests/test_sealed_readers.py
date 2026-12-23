@@ -71,6 +71,8 @@ THROUGH = {
 #: Hands the folder or a path in it to a function above (or to one that
 #: refuses a sealed file with a 409), and reads nothing itself.
 HANDS_ON = {
+    "entry/folder_files.py::take_note_files": "copy_plain reads each file through sealed_files",
+    "entry/import_files.py::beside": "write_files seals a private space's file",
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",
     "api/chat_request.py::_image_caption_context": "_caption_of unseals or skips",
     "entry/export_folder.py::write": "import_files.write_files seals a private space's file",

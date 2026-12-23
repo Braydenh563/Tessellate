@@ -505,12 +505,6 @@ textarea.drag-over {
   background: transparent;
   flex: 1;
 }
-.chat-skill-select {
-  max-width: 15rem;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-}
 /* The command palette: a dialog pinned near the top rather than centred, so a
    growing result list doesn't shift the input under the cursor. */
 .command-palette-overlay,
@@ -699,6 +693,12 @@ textarea.drag-over {
   .command-palette-examples {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Five kinds in a phone's width: they share it, so the last is never past the edge. */
+  .command-palette-examples > .starter-kinds > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: var(--space-1);
+  }
 }
 /* The verb a group of starters belongs to (CHAT_PLAN.md decision 9's
    grouping), across both columns of the grid above so the chips under it read
@@ -717,6 +717,15 @@ textarea.drag-over {
 }
 .starter-verb:first-child {
   margin-top: 0;
+}
+.starter-kinds {
+  grid-column: 1 / -1;
+  margin-top: var(--space-3);
+}
+.starter-list,
+.command-palette-examples > .list-filter,
+.starter-list > .list-filter-empty {
+  grid-column: 1 / -1;
 }
 /* **A starter is a row, not a caption**, and since INBOX 231 not a pill
    either: "these suggested questions in the popup agent are really ugly and
@@ -1029,7 +1038,7 @@ textarea.drag-over {
    positioning root for .scroll-top when this tab is active, see
    04-chat-dock-appearance.css: so the button sits in the corner of this
    content panel instead of the viewport corner. */
-#tab-library:not(.hidden) {
+#tab-library:not(.hidden, .page-staying) {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -2554,9 +2563,6 @@ dialog[data-panel-moved]::backdrop {
   margin-top: 0;
 }
 
-.chat-source-card > .chat-source-foot {
-  margin-top: auto;
-}
 .ask-idle.hidden {
   display: none;
 }
@@ -4174,10 +4180,13 @@ img.board-minimap {
 /* `rect.`: a stored thumbnail is an <img> carrying the size class
    `board-minimap-card` (pick-row.js `mapRaster`), and this rule faded the
    whole picture to 0.55, grey on the light theme (the owner, 2026-10-27). */
+/* White paper with an edge, as the board draws them. In the accent they were blue boxes nobody had made. */
 rect.board-minimap-card,
 .board-minimap-object {
-  fill: var(--accent);
-  opacity: 0.55;
+  fill: var(--modal-bg-opaque);
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 /* A map node in its branch colour (`_map_branch_colors`, server-side). The
    fill arrives as a `fill` *attribute* per node, so this rule deliberately
@@ -4187,11 +4196,6 @@ rect.board-minimap-card,
    while a coloured node is carrying which branch it belongs to. */
 .board-minimap-branch {
   opacity: 0.9;
-}
-/* An object (an image, a shape, a text box) is on the board but is not a
-   note, so it reads as a quieter block rather than as a card. */
-.board-minimap-object {
-  opacity: 0.3;
 }
 /* A map's parent→child edges, drawn under the blocks so the card reads as a
    tree rather than a scatter (MINDMAP_PLAN.md §5 item 10). Thinner and fainter
@@ -5533,13 +5537,6 @@ rect.board-minimap-card,
   padding-top: var(--space-2);
   border-top: 1px solid var(--divider);
 }
-/* The View menu's columns moved to board-lazy.css. Full screen is a row only where the
-   top bar's own button is hidden (below 820); beside that button it was a second copy. */
-@media (min-width: 820px) {
-  .wb-board-menu .wb-menu-item[data-wb-click="wb-fullscreen"] {
-    display: none;
-  }
-}
 .wb-board-menu .wb-panel-group-label {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -5863,6 +5860,7 @@ rect.board-minimap-card,
   background: transparent;
 }
 .wb-menu-item kbd,
+.wb-menu-row > kbd,
 .wb-ctx-menu .menu-item > kbd,
 .wb-help-row-keys kbd {
   font-family: var(--mono, ui-monospace, monospace);
@@ -7645,11 +7643,6 @@ input[type="file"] {
   .dock-identity .dock-link,
   .dock-identity .dock-chip {
     display: none;
-  }
-  /* ...except the map's layout chip: a fixed layout that is not named looks
-     like a broken map, and a phone has no other place that says so. */
-  .dock-identity > #graph-layout-chip:not(.hidden) {
-    display: inline-flex;
   }
 
   /* Search on its own row; arrange and actions share the next one, the
@@ -9704,7 +9697,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar .icon-button {
+  #wb-topbar :is(.icon-button, .wb-panel-primary) {
     min-width: var(--target-min);
   }
 }
@@ -10448,6 +10441,7 @@ body .chip.item-label,
   flex: none;
   font-size: var(--text-sm);
   color: var(--muted);
+  background: none;
   border: 1px solid var(--divider);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-2);
@@ -10647,6 +10641,8 @@ body .chip.item-label,
     flex: 0 0 var(--target-min);
     justify-content: center;
     padding-inline: 0;
+    /* Its box is wider than its arrow already: at 360 the name needs the room. */
+    margin-inline-end: 0;
   }
 }
 
@@ -12827,7 +12823,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   pointer-events: none;
 }
 /* Settings opened after it goes on top of it (L-general-4730). */
-body:has(#settings-modal:not(.hidden)) .sheet-overlay.sheet-modeless {
+body.settings-open .sheet-overlay.sheet-modeless {
   z-index: var(--layer-sheet);
 }
 
@@ -13715,7 +13711,7 @@ body:has(#settings-modal:not(.hidden)) .sheet-overlay.sheet-modeless {
    on a phone. */
 .profile-look-parts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, calc(50% - var(--space-2))), 1fr));
   gap: var(--space-2) var(--space-4);
   padding-top: var(--space-2);
 }
@@ -14392,7 +14388,7 @@ input[type="file"]:active::file-selector-button {
 /* The page that scrolls holds the grid's loading outline (`dashFillingSkeleton`):
    placed against `body`, it stayed put while the page scrolled under it
    (L-ui-modernisation-402). */
-#tab-dashboard {
+#tab-dashboard:not(.page-staying) {
   position: relative;
 }
 

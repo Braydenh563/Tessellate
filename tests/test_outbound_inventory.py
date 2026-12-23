@@ -78,6 +78,7 @@ INVENTORY = {
         "an Install click, or a Check for a newer version click, in Settings, Packages; an Update rates press in Settings or Ctrl+K, or Confirm on Chat's card for it",
     ),
     "core/privacy_http.py": ("whatever its caller names; records each destination on the privacy receipt", "its callers' triggers"),
+    "core/fetch_deadline.py": ("nothing itself: it shuts the connections a fetch below opened when its time is up", "only inside one of the fetches listed here"),
     "core/webclip.py": ("the page the person clipped, or the agent's read_url", "web_search_enabled (off by default)"),
     "search/websearch.py": ("the search engine the person chose", "web_search_enabled (off by default)"),
     "search/searxng_install.py": ("github.com (SearXNG's source) and pypi.org", "an Install click for local SearXNG"),

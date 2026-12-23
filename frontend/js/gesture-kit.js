@@ -426,7 +426,7 @@
     travel?.setAttribute("aria-pressed", on ? "true" : "false");
     //: The glyph says the state too (L457): a calendar while a day is picked.
     const glyph = travel?.querySelector("i");
-    if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
+    if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-calendar-blank";
     if (on) {
       const slider = $("ask-as-of-slider");
       box.max = new Date().toLocaleDateString("sv");

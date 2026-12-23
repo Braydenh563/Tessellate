@@ -276,4 +276,5 @@ def test_select_all_and_the_tab_walk_take_connectors():
     walk = _function_body(WB, "wbWalkItems")
     assert "wbItemBBox(kind, item) || (kind === \"sketch\" ? wbLinkSelectionBox(item) : null)" in walk
     spoken = _function_body(WB, "wbItemSpokenName")
-    assert "wbIsLinkSketch(item)" in spoken and "\"Connector\"" in spoken
+    assert "wbIsLinkSketch(item)" in spoken and "wbLinkData.spokenName(" in spoken
+    assert '"Connector"' in _function_body(frontend_text("whiteboard-clipboard.js"), "wbLinkSpokenName")

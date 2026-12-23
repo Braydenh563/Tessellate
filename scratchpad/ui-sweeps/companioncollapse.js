@@ -16,7 +16,9 @@ const ASIDE = { chat: 'chat-sidebar', documents: 'doc-sidebar', skills: 'skills-
   await page.evaluate((kind) => { localStorage.removeItem('nm-buddy-spots'); const b = $('avatar-buddy'); b.value = kind; b.dispatchEvent(new Event('change', { bubbles: true })); }, KIND);
   let bad = 0;
   for (const tab of TABS) {
-    await page.evaluate((t) => switchTab(t), tab);
+    //: Skills is a section of the Library, not a tab of its own.
+    await page.evaluate((t) => switchTab(t === 'skills' ? 'library' : t), tab);
+    if (tab === 'skills') await page.click('#library-subtab-skills');
     await page.waitForTimeout(3500);
     const put = await page.evaluate((id) => {
       const aside = document.getElementById(id);
@@ -27,7 +29,11 @@ const ASIDE = { chat: 'chat-sidebar', documents: 'doc-sidebar', skills: 'skills-
       const inside = nmb.sweep.nameMarkBuddyPerches(tab).filter((p) => p.edge?.el && aside.contains(p.edge.el) && p.x >= 0);
       const spot = inside.find((p) => !nmb.sweep.nameMarkBuddyHits(p.x, p.y, p.pose, nmb.sweep.nameMarkBuddyObstacles(tab), p.legs)) || inside[0];
       if (!spot) return { skipped: 'no perch inside' };
-      nameMarkBuddyMoveTo(document.getElementById('nm-buddy'), spot, true);
+      const buddy = document.getElementById('nm-buddy');
+      //: Calm, it stays away a while after a change of page, and one away is not re-placed: here already, as if it had come.
+      nmb.away = nmb.absent = false;
+      buddy.classList.remove('nmb-away');
+      nameMarkBuddyMoveTo(buddy, spot, true);
       const el = spot.edge.el;
       return { x: nmb.x, y: nmb.y, on: `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')}` };
     }, ASIDE[tab]);

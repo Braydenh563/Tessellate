@@ -57,42 +57,51 @@ def test_the_delegated_listener_closes_the_menu_for_those_rows():
 
 def _menu(html: str, menu_id: str) -> str:
     start = html.index(f'<div id="{menu_id}"')
-    return html[start : html.index('<input type="file" id="wb-bg-image-input"', start) if menu_id == "wb-view-menu" else html.index('<span class="wb-topbar-divider"', start)]
+    ends = [html.find(end, start) for end in ('<div class="wb-board-menu-wrap', '<span class="wb-topbar-divider"')]
+    return html[start : min(end for end in ends if end > 0)]
 
 
-def test_the_board_menu_is_section_heads_and_plain_icon_rows_with_delete_last_and_red():
-    """INBOX 793: no "label ... action" rows ("This board itself ... Delete")."""
+def test_the_board_menu_is_plain_icon_rows_with_delete_last_and_red():
+    """INBOX 793: no "label ... action" rows ("This board itself ... Delete"). The four heads went on 2026-12-22:
+    a hairline says a group ends, and "This board" over rows of a menu called Board said its name twice."""
     html = index_html_text()
     menu = _menu(html, "wb-board-menu")
     assert "wb-menu-row" not in menu and "wb-panel-danger" not in menu
-    heads = re.findall(r'wb-panel-group-label">([^<]+)<', menu)
-    assert heads == ["Boards", "This board", "Help", "Remove"]
+    assert "wb-panel-group-label" not in menu
     for button_id in ("wb-export", "wb-board-kind", "wb-add-to-note", "wb-map-to-doc",
-    "wb-board-to-doc", "wb-map-study", "wb-copy-link", "wb-clear-board", "wb-delete-board"):
+    "wb-board-to-doc", "wb-copy-link", "wb-clear-board", "wb-delete-board"):
         assert re.search(rf'<button id="{button_id}"[^>]*class="wb-menu-item', menu), button_id
     rows = re.findall(r'<button[^>]*id="(wb-[a-z-]+)"[^>]*>', menu)
     assert rows[-1] == "wb-delete-board", "what destroys is last"
     assert menu.count("wb-menu-danger") == 2
 
 
-def test_the_view_menu_is_three_columns_of_named_groups():
-    """Design pass 2026-12-22 moved the intent: with no heads and Zoom starting 10px
-    below its neighbours the menu read as three unaligned lists (a board and a map even
-    swapped Canvas and Map). Each column is now a real one and every group is named;
-    `mapviewmenu.js` still holds the height to 450."""
-    menu = _menu(index_html_text(), "wb-view-menu")
-    assert 'class="wb-board-menu wb-menu-cols hidden"' in menu
-    columns = menu.split('<div class="wb-menu-col">')[1:]
-    named = [re.findall(r'role="group" aria-label="([^"]+)"', column) for column in columns]
-    assert named == [["Panels"], ["Canvas", "Zoom"], ["Shapes", "Present", "Map"]]
-    assert re.findall(r'wb-panel-group-label">([^<]+)<', menu) == [name for column in named for name in column]
-    for name in ("Shapes", "Present"):
-        assert f'aria-label="{name}" data-wb-surface="board"' in menu, "a map never shows a head over no rows"
-    board = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
-    assert ".wb-board-menu.wb-menu-cols {\n  display: grid;\n  grid-template-columns: repeat(3," in board
+def test_the_view_menu_is_one_column_of_what_is_drawn_and_what_stands_round_it():
+    """The owner, 2026-12-22, with a picture of the three-column menu: "the view menu on the boards needs a bit of
+    redesign". 24 controls in 864px were a settings page: what is set once per board (background, grid, hand-drawn,
+    folds) is in the board's settings, zoom is on the zoom strip, Present has its own button, and what is left is
+    switches in one column. `mapviewmenu.js` holds the height."""
+    html = index_html_text()
+    menu = _menu(html, "wb-view-menu")
+    assert "wb-menu-col" not in menu and "wb-panel-group-label" not in menu
+    switches = re.findall(r'<input type="checkbox" id="([^"]+)"', menu)
+    assert switches == [
+        "wb-view-grid", "wb-view-rulers", "wb-panel-overview", "wb-view-status", "wb-panel-props", "wb-view-grips",
+        "wb-view-ports", "wb-map-numbered", "wb-map-dim", "wb-dock-toggle",
+    ]
+    for gone in ("wb-bg-color-picker", "wb-grid-select", "wb-rough-toggle", "wb-sticky-fold", "zoom-fit", "present"):
+        assert f'"{gone}"' not in menu, gone
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-board-menu .wb-menu-item,\n.wb-board-menu .wb-menu-row {\n  min-height: max(2.25rem, var(--target-min));" in lazy
     assert ".wb-board-menu .wb-menu-item.wb-menu-danger" in lazy
+
+
+def test_what_left_the_view_menu_is_in_the_boards_settings():
+    html = index_html_text()
+    settings = html[html.index('id="wb-board-style"') : html.index('data-fmt-group="picture"')]
+    for ident in ("wb-bg-color-picker", "wb-grid-select", "wb-snap-toggle", "wb-rough-toggle", "wb-sticky-fold"):
+        assert html.count(f'id="{ident}"') == 1 and f'id="{ident}"' in settings, ident
+    assert 'data-wb-cmd="board-settings"' in _menu(html, "wb-view-menu")
 
 
 def test_every_board_export_is_in_one_place():

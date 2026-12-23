@@ -913,9 +913,12 @@
         //: with the cut row visible rather than sliced, which is the
         //: affordance. `--space-*` is not reachable from here, so the eight
         //: pixels are the same `margin` the placement already uses.
+        //: A menu at a point has no button to hang from or to cover, so it slides until it fits (audit
+        //: 2026-12-22: a note held at 390 showed 474 px of its 688 px menu on an 844 px screen).
         const takeBelow = roomBelow >= roomAbove;
-        const room = Math.max(120, takeBelow ? roomBelow : roomAbove);
-        top = takeBelow ? anchor.bottom + 4 : margin;
+        const span = opener.classList.contains("pointer-menu-anchor") && menuFoot() - 2 * margin;
+        const room = span || Math.max(120, takeBelow ? roomBelow : roomAbove);
+        top = span ? margin + Math.max(0, span - box.height) : takeBelow ? anchor.bottom + 4 : margin;
         menu.style.maxHeight = `${Math.round(room)}px`;
         menu.style.overflowY = "auto";
       }
@@ -1127,11 +1130,9 @@
     //: which leaves a menu wired here alone.
     menu.dataset.menuKeys = "1";
     menu.addEventListener("keydown", (event) => {
-      //: The board's two-column View menu holds its groups in columns and its rows are switches,
-      //: selects and a ⋯ as well as menuitems: the list below found none, so ArrowDown stuck on
-      //: the first row and Escape returned before closing it (menus.js at 1440). It walks every
-      //: control it shows, as the delegated walker does for markup menus.
-      const menuItems = menu.querySelector(":scope > .wb-menu-col") ? menuRowsOf(menu) : [
+      //: A board menu with switch rows (View) holds a select and a ⋯ as well as menuitems: it walks
+      //: every control it shows, as the delegated walker does for markup menus.
+      const menuItems = menu.querySelector(":scope > [role=group] > .wb-menu-row") ? menuRowsOf(menu) : [
         ...menu.querySelectorAll(
           //: `role="option"` too: an enhanced select's listbox is wired here, and
           //: with menuitems alone its arrow keys found nothing and returned,
@@ -1151,9 +1152,7 @@
           ':scope > [role="group"] > [role="menuitem"], ' +
           //: and a group inside a layout column (the board's View menu).
           ':scope > [role="none"] > [role="group"] > [role="menuitem"], ' +
-          //: The board's two-column View menu holds its groups in columns, and
-          //: its switch rows' boxes are `menuitemcheckbox` (`wbStampMenuRoles`).
-          ':scope > .wb-menu-col > [role="group"] > [role="menuitem"], ' +
+          //: A board menu's switch rows' boxes are `menuitemcheckbox` (`wbStampMenuRoles`).
           ':scope [role="group"] > .wb-menu-row > [role="menuitemcheckbox"]'
         ),
       ]

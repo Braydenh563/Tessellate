@@ -97,6 +97,9 @@ SWITCHES: dict[str, bool] = {
 #: this now" and has to be readable without knowing what the seven are.
 MASTER = "paused"
 
+#: A switch the master does not hold: its row is on the Models page, beside the test it allows.
+NOT_LEARNING = frozenset({"model_bench"})
+
 #: Where a switch is stored. One preference per switch rather than one JSON
 #: blob, so a switch added later cannot be lost by a writer that read the blob
 #: before it existed.
@@ -114,6 +117,8 @@ def _pref_key(name: str) -> str:
 JUDGED_KINDS = ("claim", "question", "tension", "answered")
 KINDS = JUDGED_KINDS + ("date", "entity", "duplicate")
 PAIR_KINDS = ("tension", "answered")
+#: The kinds that are a sentence of the note, so a person can say it is right or wrong.
+VERDICT_KINDS = ("claim", "date")
 
 #: A sentence, and everything that is not one. Deliberately not
 #: `grounding.split_sentences`: that one splits an *answer* into strings and
@@ -215,7 +220,8 @@ def switches(config) -> dict[str, bool]:  # noqa: ANN001  # config is duck-typed
     paused = bool(config.get_preference(_pref_key(MASTER), False))
     values = stored_switches(config)
     if paused:
-        values = dict.fromkeys(values, False)
+        #: The model bench learns nothing about the person (it compares models), so stopping learning leaves it.
+        values = {name: on and name in NOT_LEARNING for name, on in values.items()}
     return {**values, MASTER: paused}
 
 

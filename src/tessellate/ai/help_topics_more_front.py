@@ -352,7 +352,7 @@ FRONT_TOPICS: list[dict] = [
             "- Every row says which note it came from, which model decided it and how sure it was.\n"
             "- Learned: manage, on Atlas's own cards, opens this list.\n"
             "## Change or stop it\n- Edit a row and no later run overwrites it; forget one and it is never worked out again.\n"
-            "- Stop learning switches each kind off; Read my notes now runs it.\n"
+            "- Learn about me, under Stop learning, stops all of it; the switches under it stop one kind. Read my notes now runs it.\n"
             "- Clear answers marked not right forgets those marks from Chat; they are kept only on this device.\n"
             "- Export what it learned and Forget what it learned act on it all, never on your notes.\n"
             "- Forget everything takes what it remembers too.\n"
@@ -422,15 +422,16 @@ FRONT_TOPICS: list[dict] = [
             "new list", "tick off", "cross off", "how far am i", "finish a goal",
         ),
         "body": (
-            "Notes, Goals holds your goals and lists.\n"
+            "Notes, Goals and lists holds them.\n"
             "## Make and tick\n- A goal has steps, a progress bar and an optional target day; a list holds things to cross off.\n"
             "- New goal takes a name, term, target day and steps; New list takes a name.\n"
             "- The add line on a card adds a step, the box ticks it and the cross removes it.\n"
             "- A card's menu renames, dates, finishes or deletes it.\n"
-            "- The bar filters goals and lists.\n"
+            "## Across the app\n- The bar filters goals and lists.\n"
             "- Goals and lists belong to no space: every space shows them, also while a private space is locked.\n"
             "- A step with a day, like remind me about Fix the graph friday, becomes a reminder.\n"
             "- Ticking the reminder ticks the step.\n"
+            "- A date written in a goal or step shows as a chip that sets the target day or a reminder.\n"
             "## In Chat\n- With no model, say make a goal called Learn Spanish with steps vocab and verbs.\n"
             "- Say add grammar to the Learn Spanish goal, or tick vocab on the Learn Spanish goal.\n"
             "- Say finish the Learn Spanish goal, delete the Learn Spanish goal or delete the list \"Groceries\".\n"

@@ -270,10 +270,10 @@
       code: true, run: () => docSetRunTimeout() },
     { id: "definition", icon: "ph:arrow-square-in", label: "Go to where the name at the caret is defined", keys: "F12",
       code: true, run: () => docGoToDefinition() },
-    { id: "references", icon: "ph:list-magnifying-glass", label: "List every use of the name at the caret", keys: "Shift+F12",
+    { id: "references", icon: "ph:list-magnifying-glass", label: "Find uses of the name at the caret", words: "references usages list every use", keys: "Shift+F12",
       code: true, run: () => docShowReferences() },
-    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", keys: "F2",
-      code: true, run: () => docRenameSymbol() },
+    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", words: "symbol variable function refactor", keys: "F2",
+      code: true, run: () => docShowReferences.rename() },
     //: Every find chord named in one list, since Ctrl+G reads by file type
     //: (VS Code's Go to line in code, find next in prose, where F3 does it
     //: too and is the key listed; audit 1028 D32).
@@ -310,6 +310,8 @@
       code: true, runs: true, run: () => docRunCode({ mode: "test" }) },
     { id: "run-selection", icon: "ph:text-indent", label: "Run the selected lines", keys: "Shift+Enter",
       code: true, runs: true, run: () => docRunSelection() },
+    { id: "run-data", icon: "ph:notebook", label: "Pick the CSV file or tagged notes the next run may read", keys: "none",
+      code: true, runs: true, run: () => docRunBits.data((data) => data.choose()) },
     //: The code panel (INBOX 788, documents-codekit.js).
     { id: "assistant", icon: "ph:sparkle", label: "Assistant: explain, fix, write tests or refactor", keys: "none",
       code: true, run: () => docCodeSideFrom("assist") },
@@ -332,7 +334,7 @@
       code: true, run: () => docDebugAct("in") },
     { id: "debug-out", icon: "ph:arrow-elbow-left-up", label: "Step out of the function (while debugging)", keys: "Shift+F11",
       code: true, run: () => docDebugAct("out") },
-    { id: "debug-stop", icon: "ph:stop", label: "Stop debugging", keys: "Shift+F5",
+    { id: "debug-stop", icon: "ph:stop", label: "Stop the run, or debugging", keys: "Shift+F5",
       code: true, run: () => docDebugAct("stop") },
     { id: "code-wrap", icon: "ph:text-align-left", label: "Wrap long lines in a code file", keys: "Alt+Z",
       code: true, run: () => docToggleCodeDraw("codeWrap") },
@@ -407,6 +409,7 @@
     return DOC_COMMANDS.filter((command) => command.run && docCommandFits(command, docFileType())).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,
+      keywords: command.words || "",
       keys: command.keys === "none" ? "" : (command.alt || command.keys),
       run: command.run,
     }));

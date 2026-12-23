@@ -368,9 +368,10 @@
     if (chatStreaming) pane.heldQuestion = asked;
     if (!asked || asked !== pane.heldQuestion || asked === pane.liftedQuestion) return Infinity;
     const at = (node) => node.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
-    //: A question taller than the view shows its end, with the answer under it.
+    //: What was attached sits above the question (`cards`), so the view starts there. A question taller than the
+    //: view shows its end, with the answer under it.
     const reply = asked.nextElementSibling;
-    return Math.max(at(asked) - 8, reply ? at(reply) - pane.clientHeight * 0.4 : 0);
+    return Math.max(at(asked.cards || asked) - 8, reply ? at(reply) - pane.clientHeight * 0.4 : 0);
   };
 
   //: The reader asked for the end (the pill, or scrolled there): follow it for the rest of this answer.

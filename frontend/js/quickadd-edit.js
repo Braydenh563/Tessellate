@@ -292,5 +292,5 @@
     });
   });
 
-  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks, addBoth: qaFormAddBoth };
+  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks, addBoth: qaFormAddBoth, nothingSaid: QA_NOTHING_SAID };
 })();

@@ -3259,63 +3259,39 @@ button.answer-figure-open {
   opacity: 1;
 }
 
-.msg.assistant {
+/* **An answer's box**, one for Chat, the agent, Ask and the Guide (the owner, 2026-12-22): a tone and no line, a
+   little narrower than the column, its corner toward the speaker as the question's is. Its words then run 46rem. */
+.msg.assistant,
+.help-chat-msg.is-assistant,
+.answer-half {
   border-radius: var(--radius) var(--radius) var(--radius) var(--radius-sm);
-  background: var(--card);
-}
-
-/* **In the transcript an answer is the page, not a card on it.** A bordered,
-   tinted box with an accent edge held every table, code card and step fold in
-   a second box, and its text started 30px in from the composer under it. The
-   question keeps its bubble, so the two voices still differ at a glance. */
-#chat-messages > .msg.assistant {
-  /* The whole column, so its cards end where the question and the composer do (82% stopped 169px short at 1440). */
-  width: 100%;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
+  background: var(--surface-2);
   box-shadow: none;
 }
 
-#chat-messages > .msg.assistant .bubble-answer,
-#chat-messages > .msg.assistant .step-answer {
+.msg.assistant :is(.bubble-answer, .step-answer) {
   padding-inline: 0;
 }
 
-/* The column is the page's, the words keep a line a person reads: 930px of it held 115 characters (the owner,
-   2026-12-22: "at full width??"). Tables, code, cards and the foot still take the column. */
-#chat-messages > .msg.assistant .bubble-answer > p,
-#chat-messages > .msg.assistant .bubble-answer > ul,
-#chat-messages > .msg.assistant .bubble-answer > ol,
-#chat-messages > .msg.assistant .bubble-answer > blockquote,
-#chat-messages > .msg.assistant .bubble-answer > h3,
-#chat-messages > .msg.assistant .bubble-answer > h4,
-#chat-messages > .msg.assistant .bubble-answer > h5,
-#chat-messages > .msg.assistant .bubble-answer > h6 {
-  max-width: 46rem;
-}
-
-#chat-messages > .msg.is-generating::before {
-  left: calc(var(--space-2) * -1);
-  top: 0;
-  bottom: 0;
-}
-
-/* The card's bar and its table or code meet its edges: the plain snippet's
-   padding (01-forms-settings.css) reached these too and boxed them twice. */
-#chat-messages .code-block:has(> .code-bar) {
+/* Nothing in the box draws a second frame: a table or code is a ground of its own, the box's full width, and
+   scrolls inside itself; only the lines between a table's rows are drawn. */
+:is(.msg.assistant, .help-chat-msg, .answer-half) .code-block:where(:not(.is-full)) {
   padding: 0;
-  background: none;
+  border-color: transparent;
+  background: var(--card);
 }
 
-#chat-messages .md-table-block > .md-table-wrap {
+:is(.msg.assistant, .help-chat-msg, .answer-half) :is(.code-bar, .md-table tr:last-child > td) {
+  border-bottom-color: transparent;
+}
+
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table :is(th, td) {
+  border-inline: 0;
+  border-top: 0;
+}
+
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table-block > .md-table-wrap {
   border-radius: 0;
-}
-
-#chat-messages .md-table-block .md-table {
-  border: 0;
 }
 
 .msg.assistant .msg-role {
@@ -3546,6 +3522,7 @@ button.answer-figure-open {
 /* The zoom strip is a row now (L-world-class-351) and takes most of a
      phone's width, so the legend stands on a line of its own above it, the
      strip's height (a target, two `--space-1` and its edge) and a step up. */
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
   #tab-graph:has(.dock-fab) .graph-legend-row {
     max-width: calc(100% - var(--space-3) * 2);
   }
@@ -3560,6 +3537,7 @@ button.answer-figure-open {
     left: var(--space-3);
     bottom: clamp(var(--space-1), calc((343px - 100vw) * 1000), calc(var(--target-min) + var(--space-5)));
   }
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
   #tab-graph:has(.dock-fab) .graph-legend-row {
     bottom: clamp(
       calc(var(--target-min) + var(--space-1) * 3 + 2px + var(--space-2)),
@@ -3777,7 +3755,7 @@ button.answer-figure-open {
    this it would fall back to the page (same reasoning as #graph-card's own
    comment, and #writing-room's in 04-chat-dock-appearance.css). */
 #tab-timeline > .card,
-#library-skills-section,
+#library-skills-section:not(.page-staying),
 #wb-boards-landing .card,
 #library-view-media .card,
 #capture {
@@ -3909,16 +3887,14 @@ button.answer-figure-open {
   flex: 0 0 auto;
 }
 
-/* A row's name with its '?' beside it (Layout): the pair stays left, the
-   picker keeps the one control column, and the '?' ring is not clipped. */
-.graph-option-row > span.graph-option-lead {
-  display: inline-flex;
+/* The first section's name with its '?' at the right edge, where the folds' own stand. */
+.graph-section-head {
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  overflow: visible;
+  justify-content: space-between;
 }
 
-/* Legend, Unpin all, Suggest links and Reset: the panel's actions
+/* Legend, Reshuffle and Reset: the panel's actions
    are menu rows (`.doc-dock-menu-item`), the popover recipe's row, icon and
    words at the row's left edge. They were bordered tonal buttons, two to a
    row, one at each end, which is a dialog's footer inside a list. A mode
@@ -4159,7 +4135,7 @@ button.answer-figure-open {
 .msg.is-generating {
   position: relative;
   animation: none;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .msg.is-generating::before {

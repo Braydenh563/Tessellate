@@ -1098,6 +1098,7 @@ sheet-host[hidden] {
   order: 1;
   grid-column: 1 / -1;
   width: auto;
+  max-height: none;
   min-width: 0;
   max-width: none;
   box-shadow: none;
@@ -1426,7 +1427,8 @@ sheet-host[hidden] {
 }
 
 @media (max-width: 599.98px) {
-  #wb-dock-toggle {
+  /* The whole row: the switch alone went and left its name behind. */
+  .wb-menu-row:has(> #wb-dock-toggle) {
     display: none;
   }
   #wb-tools-opener {

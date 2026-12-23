@@ -275,6 +275,8 @@ under `tests/test_documents_*.py`, `scratchpad/ui-sweeps/editor.js`.
 
 Built (found by audit 2026-11-14), moved to HISTORY.md ("Moved from the plans, 2026-11-14 (documents-plan audit: found built)"). PHP stays out (its size, section 9 decision).
 
+The code editor's arrangement (2026-12-22): built, HISTORY.md "Moved from the plans, 2026-12-22 (the code editor's arrangement)".
+
 ## Built, Phases 0 to 2 (the chrome, the engine, the editor), 2026-09-09
 Moved to HISTORY.md ("Moved from the plans, 2026-09-09", DOCUMENTS_PLAN.md): a plan holds open work only.
 

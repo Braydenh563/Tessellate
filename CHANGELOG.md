@@ -28,6 +28,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Clearing old copies of text from an older notebook no longer makes saves wait: the work is done on a copy, and only putting it back holds the file (0.33 s for 188 MB, was 3.0 s).
 - Privacy: a private note's old words are cleared at the next start when the app was stopped, or the disk was full, before that was done; a full disk no longer fails the switch.
 - Guide: says that older reminders on private notes are sealed at the first unlock after an update.
+- Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
+- Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
+- A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.
@@ -46,6 +49,115 @@ below). Versioning is `0.x` while the app stabilises.
 - On a phone, a new dashboard shows Reminders first. (L-general-4743)
 - A day's or week's review counts boards and maps apart from notes. (L-general-4734)
 - A Markdown export carries the pictures and files its notes point at. (L-general-4798)
+- Chat: Skills opens a list you can search, each with what it does, and a press runs one; the row under the message is words, with only Ask or Agent and Send filled.
+- Chat: under an answer only its time shows; how long it took and how full the window got arrive with the pointer or Tab, and stay up when the window is nearly full.
+- A message at the corner steps aside for a panel you opened under it, such as Chat's options.
+- Ask and the Writing room: the model picker names the model and a choice there takes effect at once; a heading in an answer is as large as its text; "Answer as of a date" has a calendar, not History's clock.
+- A screen reader hears the passage and verdict on an evidence card, and the chat's name as a button that renames it; Plan and Agent show a dashed edge while no model is connected.
+- An empty notebook's answer no longer says it cites notes, or suggests questions about notes there are none of.
+- A tag or category you name is made exactly as you typed it; "blindtest" became "blindest".
+- After Confirm, focus goes to the message box, not to Undo, so the next Space no longer takes the change back.
+- A skill step that is tried again keeps its own name with no tool id in it, and the refused tries' words leave the answer, live and saved.
+- What you attached stays in view above your question instead of scrolling out as the answer starts.
+- A message in the corner steps aside for the Attach panel too.
+- The Agent panel names the tab you are on, and shows one kind of request at a time (Capture, Find, Summarise, Remind, Do) with a find over the long one.
+- Chat, Ask and the Guide: every answer sits in one soft box, with no box inside it; tables and code use its full width and scroll there.
+- Chat: an answer's sources are rows with their date and a line of their words; the drag grip no longer lies on them.
+- Tasks: ticking a repeating task keeps it open and moves it to its next date.
+- Tasks: a task moves to another project by dragging it or with Move to; its priority now reaches its reminder.
+- Tasks: a project's menu marks all done, renames, reorders, copies, prints or deletes it; New project asks one question.
+- Tasks: Due today, Next 7 days and Overdue views; ticking says which task, with Undo.
+- Goals and lists: a date written in a goal or step is offered as a target day or a reminder; an emptied list leaves no card in Tasks.
+- Reminders: pasted lines are added together after a check, and words with no date can be kept as a task.
+- Chat: a task's !high mark is no longer read back as words.
+- Fixed: Undo after Set a reminder from a task, a goal step or a promise now removes the reminder.
+- Calendar: a timed event is one block from its start to its end, side by side with what it overlaps. Drag its foot, or press Alt+Shift with up or down, to change when it ends.
+- Calendar: pressing a reminder or event opens a small card there, with Edit, Done and Move to bin; the month's name opens a date picker; adding something no longer throws the Day view to midnight.
+- Calendar: a repeating reminder shows on every day it falls, faint until its turn; only the next one moves or is finished.
+- Adding on the calendar: "Conference from 9am to 11am" sets both times and keeps them out of the name, "all day" ticks All day, a name alone uses the day and time shown, and More options has Repeat and Alert.
+- Events: the edit form has Ends and All day; moving or snoozing an event keeps its length; the Reminders list says when an event ends and where it is.
+- Chat: "what is on my calendar next week?" counts every day a repeat falls on, and tells an event with its end.
+- Timeline: on a phone, Calendar is on the bar and its list opens at today; the strip of days goes on while something is ahead.
+- Boards: the View menu is one short column of switches. The background, grid, hand-drawn style and page of a board are together under "Background, grid and page…", zoom is on the zoom strip, and Present has its own button with the other ways to present beside it.
+- Boards: "Only the board" (Ctrl+\) hides every bar and panel, and the same key brings them back; Ctrl+' shows or hides the grid; Duplicate board is in the Board menu.
+- Boards: Arrange has Group and Lock as rows, and its flyouts are one job each: Order, Align, Space and match size, Turn and flip, Lay out, Connect and measure.
+- Boards: a card that points at a note or a file is a plain card, with no blue outline or stripe; the Format panel is as tall as what it holds.
+- Library: a board's picture shows every item whole, in its own colours, with words you can read in dark mode. Undoing a copied board takes the copy away.
+- Boards: right-click on empty canvas is grouped, shows its keys and opens the board's settings; a frame has one icon everywhere; a board style keeps its colours under the pointer.
+- Maps: the Outline's keys are behind its "?", as every other sidebar tab's are.
+- Boards: Select all on a full board shows a third sooner. (L-general-3290)
+- Board History: moments after a Tidy or a map-wide style reset show the topics where they went and as they looked. (L-general-3180)
+- Boards on a phone: More opens on a dozen rows (present, format, and groups by job) in place of a list of 110; what cannot be done now shows only when you search for it. A shape's Fill and Border both stay on its bar.
+- Boards: right-click can be worked from the keyboard. Its first row takes the focus, the arrows walk it without moving the shape, Escape returns to the canvas, and Lock is in the same place for every item.
+- Boards: each connector tool has one name everywhere, Straight connector and Curved connector; its two lists say Arrowhead at and Style.
+- Boards: Undo and Redo in the Edit menu are grey when there is nothing to undo; a sticky's colour button says Note colour.
+- Boards: a shape placed from the library keeps its name in Layers and for a screen reader.
+- Boards on a phone: "Select more", on a held item's menu, lets you tap several items to pick them.
+- Boards: locking what a drag picked locks the connectors between them too; Group and Ungroup are beside Lock on right-click.
+- Boards: a connector stays on its shape when you go to another board and back; a map's outline no longer stays open beside a board; a reference card on a board has no add-a-topic buttons.
+- Library: "Show" after saving a shape goes to that shape, and one shape is offered its own name in place of "1 item".
+- Presenting: Tab stays in the presentation, and the page behind takes no key.
+- Maps: the arrow that folds a branch is solid, so the branch's line does not run through it.
+- Settings: every switch ends its row, on the same edge as the menus, fields and buttons beside it.
+- Settings: a change made while Tessellate can't be reached is kept and saved when it is back; it used to stay on screen and be lost at the next reload.
+- Settings: a number of days outside its range, or not a whole number, is said and the saved one kept, instead of being changed without a word.
+- Settings search says how many settings match, stays in sight while you type, and names what it could not find; "military time" and "stop spying" lead to their rows.
+- Settings, What it knows about you: a list that could not be read offers Try again. The undo notice for a list says the choice in words ("Clock: default to 24 hour").
+- Settings, Appearance and its Pop out panel use the same section names; closing the panel puts the keys back on the Settings button; unchanged zoom and accent are no longer counted as yours.
+- Settings, Packages says when it could not be read and offers Try again; "On this device" sits beside a one-line switch's name; an empty date field under its own label reads "Pick a date".
+- Settings, Learned from your notes: a row is one line at every width (190px a row on a phone before, about 60 to 130 now), its box is the size of a box, what it is leads the small line, and 20 are shown at a time.
+- Settings: skills, writing guides, templates and personas mark the ones that are yours, instead of "Built-in" on every other row; on a phone "On this device" stands under a setting's name and Profile's parts are two to a row.
+- Phones: with the server gone, a row's ⋯ still opens its menu, and the notice that an act was not done moves to the top of the window instead of being hidden (L-ui-modernisation-2931).
+- Settings search finds a setting by the choices in its list and by its small line: "24 hour", "monday", "date format" and "startup" now lead to their rows (L-general-4739).
+- Changing Clock to 12 or 24 hour redraws the open page's times at once; the Reminders list kept the old form (L-general-4738).
+- Settings opens on the everyday pages first; filing and pictures have their own page, and the search boxes' switches are with Search and index.
+- Settings: 23 more rows (offline notice, read aloud, status bar, companion, search engine, dashboard persona and others) have Reset to default, which says what the default is and can be undone.
+- Settings, Screen saver: the preview stays in sight while its tiles fill the row; Packages names its bundles' parts; a skill's tools have plain names and a search.
+- Settings, What it knows about you: one switch, Learn about me, stops all learning, with Undo. The model test has its own switch where the test is.
+- Learned from your notes: a row can be confirmed or marked Not right, with Undo.
+- Settings, Privacy: Check my private notes says every private note, its files and its backups are sealed, or names what is not and seals it.
+- Settings, Import & export, Clear and forget lists what this browser keeps, with a Clear for each.
+- Code: Rename (F2) and Find uses (Shift+F12) take only the name the caret is on: a parameter, a loop's variable, a method and a property spelled alike are told apart in JavaScript, TypeScript and Python. Both are in a phone's More menu, and Ctrl+K finds them by "references" or "usages".
+- Code: going to an error's line on a phone no longer lands behind the output panel, or under the pinned lines.
+- Code: a JavaScript function with no body is a problem before the run, and an error past the last line names the last line.
+- Code: if the app was out of reach when a file first ran, the next run loads the runner again instead of failing until a reload.
+- Code: a run with a promise nobody caught ends "Stopped by an error."
+- Code: the lines pinned at the top show their own line numbers and their own indent.
+- Code: Notebook data can write the lines that read it, part of a file that misses a name offers to run the whole file, and an empty Tests tab shows what a test looks like.
+- Code: a new file without a name is called by its kind (`untitled.js`), and New code file starts on JavaScript, which runs with nothing to install.
+- Code: every way to run is behind the arrow beside Run: selected lines, a cell, tests, Debug, input lines and the time limit. The panel's own Run again is gone.
+- Code: the status line counts the problems, and pressing the count opens the list, with the panel open or closed.
+- Code: the panel's head shows only what its tab can do, in words, on one row on a phone; a problem or an error is a line with an icon, and pressing it goes there.
+- Code: Debug opens on one Start debugging button instead of five that do nothing.
+- Code: Notebook data, behind the arrow beside Run, lets the next run read one CSV file or the notes with a tag as `notebook`; private notes are left out and nothing can be changed. A console line that names something from a file not run yet offers to run it first.
+- Code: the Assistant panel no longer repeats Format, Run tests and Quick fix; Rename joins Find usages there.
+- Code: Debug has the built-ins a run has (`includes`, `find`, `Object.entries`, `padStart`, Map, Set and the rest), debugs a file with `export`, and stops on the line that raised the error inside a `for...of`.
+- Code: with nothing selected, Run this statement (the arrow beside Run) runs the whole statement the caret is in; whole lines selected no longer take the next one along, in a run or an ask.
+- Code: Shift+F5 stops any run, not only debugging, and Debug shows one Stop.
+- Code: on a phone all five panel tabs and Close are in sight at once; the status and the tab's buttons share the line under them.
+- Code: the focus stays where you were: on the tabs with the arrow keys, on the next file when a tab closes, in the editor after a menu.
+- Code: Find is in the ⋯ menu of a code file at every width.
+- Code: the Assistant panel's "About ..." line follows a selection made with the keyboard.
+- Documents on a phone: the ⋯ menu opens on the tools (Find, Format, Assistant, Go to line), not on filing, and a code file no longer lists AI edit beside Assistant.
+- Code: a JavaScript file with `export` or `import` runs, instead of "Unexpected token 'export'"; `url(x)` in CSS is no longer an error.
+- Graph: a map past 60 links draws its main lines, the fewest that keep linked notes joined; point at a note for all of its links, or pick All lines under Options.
+- Graph: zoomed far out, the Force map becomes one bubble per category with its name and count; press one to go to its notes. Bubbles when zoomed out, under Options, turns it off.
+- Graph: Layout is in the bar, one press away; Suggest links and Go to mind maps are in the ⋯ menu, and on a phone the bar is one row.
+- Graph: the minimap stays away while the whole map is in view, and an empty notebook shows only New note, help and the menu.
+- Graph: a note's right-click menu goes read, link, place, keep, with the bin last; "Link" there is now "Link on the map", beside "Link to…".
+- Graph: the card on hover stands where it hides the fewest of the notes it lights, clear of the legend, and stays away while a menu is open.
+- Graph: a link with a reason is a heavier line in its own colour; the blue it had looked like a category.
+- Graph: Fit to screen brings in every note on a phone too, and any map zooms out as far as its bubbles.
+- Graph: Shift+F10 or the Menu key opens a note's menu, Shift+Space selects notes, and Escape clears a selection wherever the focus is.
+- Graph on a phone: the bar for selected notes is one row, with the rarer actions in its ⋯ menu.
+- The map no longer slides off its middle when you tag, link, hide or reload: the first page opened from the dashboard was laid out in a strip a quarter of its height, and the next redraw put up to 20 of 48 notes off screen.
+- Selecting notes on the map: the bar for them stands at the map's foot, so the map holds still between two clicks. On a phone a tap adds the next note, and hold and drag draws a box.
+- Link on a note's card waits for the note you press; it no longer opens a list over the map as well.
+- On a phone the map's search takes the whole row while you type.
+- On a touch screen the tick boxes in a note stand further apart, 32 px a line instead of 24.
+- Menus opened by right-click or a hold show whole wherever there is room on the screen, instead of scrolling on one side of the finger.
+- Graph: a saved view keeps its shape when you drag a note, and a note's card on a small window shows more of the note.
+- Ctrl+K finds Map layouts and Lines on the map.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

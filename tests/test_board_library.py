@@ -502,3 +502,17 @@ def test_a_pdf_page_saves_to_the_library_and_imports_with_its_file(ai_client):
     imported = {i["name"]: i for i in ai_client.get(f"/board-library?library_id={result['library']['id']}").json()["items"]}
     assert imported["A PDF page"]["payload"]["items"][0]["data"]["url"] == f"/media/pdf-page/{name}/2"
     assert [it["key"] for it in imported["Stranger page"]["payload"]["items"]] == ["t"]
+
+
+def test_a_lone_library_shape_keeps_its_name(ai_client):
+    """The outline came across without its name, so Layers and a screen reader called a cylinder "Drawing". A set of
+    several pieces is not renamed."""
+    board = _board(ai_client)
+    data = {"d": "M 0 0 H 100 V 60 H 0 Z", "color": "#000000", "width": 2, "shape": "custom"}
+    one = {"box": {"w": 100, "h": 60}, "items": [{"key": "s", "kind": "sketch", "data": data, "z": 5}], "links": []}
+    item = _save(ai_client, payload=one, name="Tank")
+    placed = ai_client.post(f"/whiteboard/boards/{board['id']}/place", json={"item_id": item["id"], "x": 0, "y": 0}).json()
+    assert json.loads(placed["sketches"][0]["data"])["shapeName"] == "Tank"
+    several = _save(ai_client, name="Three")
+    placed = ai_client.post(f"/whiteboard/boards/{board['id']}/place", json={"item_id": several["id"], "x": 0, "y": 0}).json()
+    assert all("shapeName" not in json.loads(s["data"]) for s in placed["sketches"])

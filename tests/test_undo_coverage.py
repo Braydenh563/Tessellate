@@ -715,7 +715,7 @@ EXEMPT: dict[str, str] = {
     "settings-data.js:onclick": "job: deletes media files no note, document, board or chat points at, after a confirm that says it cannot be undone (the bin and older versions are counted as users)",
     "print-dialog.js:toWindow": "job: a PDF the person asked for in the exports folder, or a print sent to a printer; paper cannot be taken back",
     "skills.js:saveFile": "job: writes an export the person asked for to the exports folder, as a download does; it deletes nothing",
-    "status.js:insightSend": "settings: a verdict on an insight, either way reversible by the other verdict",
+    "status-late.js:insightSend": "settings: a verdict on an insight, either way reversible by the other verdict",
     "suggestions-inbox.js:fillReasons": "read: reads or asks the model; shows a result, writes nothing",
     "suggestions-inbox.js:run": "read: reads or asks the model; shows a result, writes nothing",
     "tag-manager.js:drawTurnedDown": "settings: turned-down tag suggestions list, a preference",

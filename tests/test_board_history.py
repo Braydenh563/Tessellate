@@ -357,3 +357,38 @@ def test_a_group_move_is_replayed_item_by_item(client):
     out = client.put("/whiteboard/items/save-many", json={"objects": bodies})
     assert out.status_code == 200, out.text
     assert [o["x"] for o in _at(client, bid, _last_event(client))["objects"]] == [400, 400]
+
+
+def _map_of(client, words):
+    bid = _board(client, kind="map")["id"]
+    made = []
+    for i, word in enumerate(words):
+        out = client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": made[0]["id"] if made else None, "text": word, "x": i * 10, "y": i * 10})
+        assert out.status_code == 201, out.text
+        made.append(out.json())
+    return bid, made
+
+
+def test_a_tidy_is_replayed_topic_by_topic(client):
+    """L-general-3180: Tidy is one event for the whole map, and every later moment kept the old places."""
+    bid, made = _map_of(client, ("Root", "One", "Two"))
+    before = _last_event(client)
+    moves = [{"id": o["id"], "x": 500 + i, "y": 600 + i} for i, o in enumerate(made)]
+    out = client.put(f"/whiteboard/boards/{bid}/nodes/move-many", json={"moves": moves})
+    assert out.status_code == 200, out.text
+    assert [(o["x"], o["y"]) for o in sorted(_at(client, bid, _last_event(client))["objects"], key=lambda o: o["id"])] == [(500, 600), (501, 601), (502, 602)]
+    assert [o["x"] for o in sorted(_at(client, bid, before)["objects"], key=lambda o: o["id"])] == [0, 10, 20]
+
+
+def test_a_map_wide_style_reset_is_replayed_topic_by_topic(client):
+    bid, made = _map_of(client, ("Root", "One", "Two"))
+    for o in made[1:]:
+        body = {**{k: o[k] for k in ("kind", "board_id", "x", "y", "width", "height", "parent_id")}, "data": {**o["data"], "color": "#cc0000"}}
+        out = client.put(f"/whiteboard/objects/{o['id']}", json=body)
+        assert out.status_code == 200, out.text
+    painted = _last_event(client)
+    out = client.post(f"/whiteboard/boards/{bid}/nodes/clear-style")
+    assert out.json() == {"cleared": 2}
+    colours = lambda moment: [o["data"].get("color") for o in sorted(_at(client, bid, moment)["objects"], key=lambda o: o["id"])]  # noqa: E731
+    assert colours(painted) == [None, "#cc0000", "#cc0000"]
+    assert colours(_last_event(client)) == [None, None, None]

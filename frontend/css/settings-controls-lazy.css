@@ -226,34 +226,22 @@
 /* An Extras skeleton is about a package row's height (K21). */
 .extras-list > .skeleton { height: calc(var(--control-h-lg) * 5.5); }
 
-/* A switch with its "?" on one row (the desktop companion). The switch's
-   label does not shrink by default, so its text made the row 524.7px wide in
-   a 263.6px one at 390 and pushed the "?" onto its own line; it gives way
-   to the "?" instead and its words wrap. As wide as its words, never the row,
-   so the "?" sits right after them (DESIGN.md "A help '?'"). */
-/* A switch's head does not wrap: `.row` wraps, and a label as wide as the row
-   ("Re-rank search results with the helper model" at 390) left the "?" alone
-   on the next line. The words give way and wrap instead. */
-#settings-modal .row.help-head:has(> .setting-check) {
-  flex-wrap: nowrap;
-  padding-block: var(--space-1); /* the '?' keeps a full step from the row's line */
+/* An on/off setting ends in its switch, on the edge every dropdown, field and button of the page stands on (the owner,
+   2026-12-22): the words, their "?" right after them, then the switch. The markup keeps the switch first, so the label
+   names it. A pick-list (a skill's tools, the status bar's parts) keeps the box beside its word. */
+#settings-modal .setting-check:not(.tool-picker > *) {
+  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
 }
-#settings-modal .help-head > .setting-check {
-  flex: 0 1 auto;
-  min-width: 0;
+#settings-modal .setting-check:not(.tool-picker > *) > span,
+#settings-modal .tool-row.setting-check > span > * {
+  grid-column: 1;
 }
-
-#settings-modal .help-head > .setting-check > span {
-  overflow: visible;
-  text-overflow: clip;
+#settings-modal .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+  grid-area: 1 / 2;
 }
-
-/* The hint of a switch that has its own "?": the line under both, on the switch's words. */
-#settings-modal .switch-hint {
-  display: block;
-  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
-  padding-inline-start: calc(2rem + var(--space-4));
-  font-size: var(--text-base);
+#settings-modal .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
+  grid-column: 4;
 }
 /* A folded hint keeps its height of nothing, and now its width too: the label's track is as wide as its widest
    line, and a hidden sentence sent every folded "?" to the row's far end (the owner, 2026-12-13: after the words). */
@@ -302,6 +290,13 @@
 #settings-modal #llm-base-url {
   flex: 0 1 24rem; /* and gives way at large text, where the row is narrower than the two */
   min-width: 0;
+}
+/* Its button stays on its line: Connect fell under the address at every width over the phone's. */
+@media (min-width: 600px) {
+  #settings-modal .setting-control:has(> #llm-base-url) {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+  }
 }
 
 /* The web search engine picker (Settings, Web search): moved out of the boot
@@ -485,18 +480,16 @@
    token. */
 .learned-row {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr) auto;
-  grid-template-areas: "head text acts" "head meta acts";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "pick text acts" "pick meta acts";
   column-gap: var(--space-3);
   align-items: center;
 }
+.learned-row > .learned-select {
+  grid-area: pick;
+}
 .learned-row > .learned-acts {
   grid-area: acts;
-}
-.learned-row-head {
-  grid-area: head;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 .learned-text {
   grid-area: text;
@@ -516,26 +509,40 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+/* A row with nothing to pick (the confirmed patterns): text and meta at the left, the actions at the right
+   (L-ui-modernisation-306: an empty column pushed the text right). */
+.learned-row-solo {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text acts" "meta acts";
+}
 @media (max-width: 599.98px) {
-  .learned-row {
+  .learned-row-solo {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "text" "meta" "acts";
-    row-gap: var(--space-2);
-  }
-}
-/* A row with no kind chip (the confirmed patterns) has no head column: text and
-   meta at the left, the actions at the right (L-ui-modernisation-306: a ~160px
-   empty column pushed the text right and left Edit at the card's top left). */
-@media (min-width: 600px) {
-  .learned-row-solo {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "text acts" "meta acts";
-  }
-}
-@media (max-width: 599.98px) {
-  .learned-row-solo {
     grid-template-areas: "text" "meta" "acts";
   }
+}
+/* The tick keeps its whole target and is drawn as the box a tick is, for a mouse as for a finger: at the size of the
+   target it was the heaviest thing on every row. The phone's Library ticks are drawn this way (07-whiteboard-misc.css). */
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:checked, :not(:checked)) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--space-4) + 1px);
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius) * 0.4);
+  background: var(--modal-bg-opaque);
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:hover, :focus-visible)::before {
+  border-color: var(--accent);
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:checked::before {
+  border-color: var(--accent);
+  background: var(--accent);
 }
 /* The pager sits under the list, not beside it: the count belongs between
    its two buttons, which is where a reader looks for "where am I". */
@@ -1427,4 +1434,24 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
+}
+
+/* A skill's tools: a hundred names, so the field that finds one stands over the grid, the full width of it. */
+.tool-picker > .tool-picker-find {
+  grid-column: 1 / -1;
+  max-width: 24rem;
+  margin-block-end: var(--space-2);
+}
+
+@media (max-width: 599.98px) {
+  /* "On this device" under the setting's name, not beside it: it took a third of the row, and a name went to four lines. */
+  #settings-modal .setting-hint-row:has(> .setting-scope) {
+    flex-wrap: wrap;
+  }
+  #settings-modal .setting-hint-row > .setting-scope {
+    flex: 1 0 100%;
+    margin: 0;
+    justify-content: flex-start;
+    text-align: start;
+  }
 }

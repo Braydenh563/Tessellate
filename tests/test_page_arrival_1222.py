@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from pathlib import Path
 
 from tests._app_js import JS_DIR, frontend_text
 
@@ -339,3 +340,19 @@ def test_a_space_switch_draws_the_page_on_screen_and_makes_the_others_arrive_aga
     assert "pageArrives.anew();" in swap
     assert "return new Promise((seen) => done(flip(seen)));" in frontend_text("js/space-swap.js"), "held until the page is shown, not only read"
     assert "pageArrives($(`tab-${active}`), null, { shown: seen })" in swap, "the page on screen arrives as any other"
+
+
+def test_no_page_outranks_the_rule_that_takes_it_out_of_the_flow_as_it_is_left():
+    """`#tab-dashboard { position: relative }` beat `.page-staying`: the page left stayed in the column, and
+    the graph was measured 192 px tall of its 801 and laid out for that strip."""
+    loud = []
+    for path in sorted((Path(__file__).resolve().parents[1] / "frontend" / "css").glob("*.css")):
+        css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for selectors, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css):
+            if not re.search(r"(?<![-\w])position:\s*(relative|absolute|sticky|static)", body):
+                continue
+            for one in re.split(r",(?![^(]*\))", selectors):
+                last = re.split(r"[\s>+~]+(?![^(]*\))", one.strip())[-1]
+                if re.match(r"(#tab-(?!bar\b)[a-z]+|#[a-z-]+-section)\b", last) and ".page-staying" not in last:
+                    loud.append(f"{path.name}: {one.strip()}")
+    assert loud == []

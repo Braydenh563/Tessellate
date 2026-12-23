@@ -90,7 +90,7 @@
         <!-- Sub-tabs. The Notes tab was four full-height cards stacked on one
   page, so reaching your notes meant scrolling past three forms you
   weren't using. One at a time, remembered. -->
-        <div class="notes-subtabs tabs-line edge-fade" id="notes-subtabs" role="tablist"
+        <div class="notes-subtabs tabs-line edge-fade scroll-row" id="notes-subtabs" role="tablist"
           aria-label="Notes sections">
           <button role="tab" data-section="browse" aria-selected="true"
             aria-controls="browse">Your notes</button>
@@ -103,7 +103,7 @@
           <button role="tab" data-section="questions" aria-selected="false"
             aria-controls="questions" tabindex="-1">Questions</button>
           <button role="tab" data-section="goals" aria-selected="false"
-            aria-controls="goals" tabindex="-1">Goals</button>
+            aria-controls="goals" tabindex="-1">Goals and lists</button>
           <button role="tab" data-section="tasks" aria-selected="false"
             aria-controls="tasks" tabindex="-1">Tasks</button>
           <button role="tab" data-section="promises" aria-selected="false"
@@ -157,7 +157,7 @@
   device until it does (quick-note.js, INBOX 434). -->
           <p id="note-outbox-notice" class="notice hidden" role="status">
             <span class="note-outbox-text"></span>
-            <button type="button" class="ghost small" id="note-outbox-retry">Try now</button>
+            <button type="button" class="ghost small" id="note-outbox-retry">Try again</button>
           </p>
           <div class="note-composer">
             <!-- Optional: asked for directly. Not a second stored field: it
@@ -340,7 +340,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 title="Writing room model" aria-description="The model the Writing room runs on, click to change it"></button>
               <select id="draft-feature-model" class="small-select feature-model-select"
                 aria-label="Model for the Writing room"
-                title="Model that writes here" aria-description="The model that writes here, the same choice as the Writing room row in Settings, Models"><option value="">Inherited</option></select>
+                title="Model that writes here" aria-description="The model that writes here, the same choice as the Writing room row in Settings, Models"><option value="">As in Settings</option></select>
               <button id="draft-undo" class="ghost small" type="button" disabled
                 title="Nothing to undo yet"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
               <details class="doc-dock-menu dock-menu dock-more" id="draft-more-menu">
@@ -605,7 +605,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
   question (the same move Writing room made). -->
               <select id="ask-feature-model" class="small-select feature-model-select"
                 aria-label="Model for the Ask tab"
-                title="Model that answers here" aria-description="The model that answers here, the same choice as the Ask tab row in Settings, Models"><option value="">Inherited</option></select>
+                title="Model that answers here" aria-description="The model that answers here, the same choice as the Ask tab row in Settings, Models"><option value="">As in Settings</option></select>
               <button id="ask-history-toggle" class="ghost small" type="button"
                 aria-expanded="false" aria-controls="ask-history-panel"
                 title="Browse past questions" aria-description="Browse every question you've asked and its answer">
@@ -682,7 +682,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
   running one. -->
             <button type="button" id="ask-time-travel" class="ghost small icon-only"
               title="Answer as of a past day" aria-description="Answer from your notes as they were on a day you pick"
-              aria-label="Answer as of a date" aria-pressed="false" data-glyph-off="ph-clock-counter-clockwise" data-glyph-on="ph-x-circle" aria-controls="ask-as-of-row"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i></button>
+              aria-label="Answer as of a date" aria-pressed="false" data-glyph-off="ph-calendar-blank" data-glyph-on="ph-x-circle" aria-controls="ask-as-of-row"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
             <button type="button" id="ask-search-tune" class="ghost small icon-only"
               title="Tune search strictness" aria-description="Tune how strict semantic search is (Settings, Search and index)"
               aria-label="Tune search sensitivity"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
@@ -746,7 +746,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               With a model on this machine, nothing leaves it.</p>
           </div>
           <div id="chat-results" class="chat-grid hidden">
-            <div class="chat-half">
+            <div class="chat-half answer-half">
               <h3 class="panel-head answer-head">
                 <!-- Three zones, and only the middle one may shrink (reported: the Ask head wrapped): identity, one fact, the
   actions, on one row (DESIGN.md's dock grammar). The model badge is the one width not ours, so it alone
@@ -959,6 +959,9 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               </select>
               <select id="tasks-show" aria-label="Which tasks to show" title="Which tasks to show">
                 <option value="open" data-label="Open">Open</option>
+                <option value="today" data-label="Due today">Due today</option>
+                <option value="week" data-label="Next 7 days">Next 7 days</option>
+                <option value="overdue" data-label="Overdue">Overdue</option>
                 <option value="someday" data-label="Someday">Someday</option>
                 <option value="done" data-label="Done">Done</option>
               </select>

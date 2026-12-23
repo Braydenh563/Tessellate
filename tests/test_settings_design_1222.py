@@ -194,4 +194,6 @@ def test_a_switchs_question_mark_stands_beside_its_name():
     """Loose in a column flex it took a line of its own on a phone (Offline lock)."""
     for label in re.findall(r'<label class="setting-check"[^>]*>.*?</label>', HTML, re.S):
         if "data-help-for" in label and "<small" in label:
-            assert "setting-hint-row" in label, label[:200]
+            #: Beside it by the label's own grid (settings-controls-lazy.css: the '?' is
+            #: column 2 of the words' row), or, for one a script moves in, by its hint row.
+            assert "setting-hint-row" in label or "graph-help-toggle" in label, label[:200]

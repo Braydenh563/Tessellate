@@ -81,7 +81,7 @@ def test_a_selection_bar_keeps_a_gap_to_its_list_and_takes_the_pane_heads_box():
 
 def test_the_drag_grip_steps_off_a_cards_own_tick():
     js = (CSS.parent / "js" / "obj-drag.js").read_text(encoding="utf-8")
-    assert 'next.querySelectorAll(\'input[type="checkbox"]\')' in js
+    assert 'next.querySelectorAll(\'input[type="checkbox"], .chat-source-index\')' in js
 
 
 def test_the_log_view_shows_what_a_filter_hid_and_loads_older_records_on_scroll():

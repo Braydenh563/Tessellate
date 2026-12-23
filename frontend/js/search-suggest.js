@@ -250,7 +250,7 @@
   }
 
   const SEARCH_SUGGEST_ICONS = { recent: "ph:clock-counter-clockwise", item: "ph:list-magnifying-glass", title: "ph:note", tag: "ph:hash", category: "ph:folder-simple" };
-  const SEARCH_SUGGEST_GROUPS = { recent: "Recent searches", item: "In this list", title: "Notes", tag: "Tags", category: "Categories" };
+  const SEARCH_SUGGEST_GROUPS = { recent: "Recent searches", item: "In this list", title: "Note titles", tag: "Tags", category: "Categories" };
 
   function closeSearchSuggest() {
     if (!searchSuggest) return;

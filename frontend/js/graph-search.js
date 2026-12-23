@@ -203,7 +203,7 @@ $("graph-search").addEventListener("input", graphSearchTyped);
 (() => {
   const graphSearchNarrow = window.matchMedia("(max-width: 600px)");
   function graphSearchPlaceholder() {
-    $("graph-search").placeholder = graphSearchNarrow.matches ? "Highlight" : "Highlight notes";
+    $("graph-search").placeholder = graphSearchNarrow.matches ? "Find" : "Highlight notes";
   }
   graphSearchNarrow.addEventListener("change", graphSearchPlaceholder);
   graphSearchPlaceholder();

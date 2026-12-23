@@ -80,6 +80,17 @@
     }
   }
 
+  //: The connectors joined only to `keys` (a loose end is joined to nothing), not named there themselves: a sweep picks shapes and leaves the lines
+  //: between them, so a locked diagram's lines could still be bent, moved or deleted.
+  function wbLinksWithin(keys) {
+    const held = new Set(keys);
+    return (wbState.sketches || []).filter((sketch) => {
+      const data = wbIsLinkSketch(sketch) && !held.has(wbMultiKey("sketch", sketch.id)) ? wbLinkData(sketch) : null;
+      const ends = data ? [[data.sourceKind, data.sourceId], [data.targetKind, data.targetId]].filter(([, id]) => id != null) : [];
+      return ends.length > 0 && ends.every(([kind, id]) => held.has(wbMultiKey(kind || "node", id)));
+    }).map((sketch) => ["sketch", sketch]);
+  }
+
   async function wbLockSelection() {
     const keys = wbMultiSelection.size
       ? [...wbMultiSelection]
@@ -91,7 +102,7 @@
       return item ? [kind, item] : null;
     }).filter(Boolean);
     if (!entries.length) return;
-    const count = await wbSetLocked(entries, true);
+    const count = await wbSetLocked([...entries, ...wbLinksWithin(keys)], true);
     clearWbSelection();
     wbScheduleRender();
     if (count) toast(`Locked ${count === 1 ? "it" : `${count} items`}. Right-click the board to unlock.`);

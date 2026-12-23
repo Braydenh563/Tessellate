@@ -131,13 +131,11 @@ NO_ROW = {
     "status_bar_hidden": "the status bar's own menu",
     # Chosen where the work is, not in Settings.
     "active_persona": "the chat's persona picker",
-    "dashboard_persona": "the dashboard's persona picker",
     "spelling_variant": "the document editor's writing panel",
     "grammar_check": "the document editor's writing panel",
     "prose_kinds_off": "the document editor's writing panel",
     "agent_activity_notices": "the agent activity panel",
     "tools_enabled": "the chat's agent switch",
-    "search_provider": "radio rows drawn from the server's engine list",
     # Bookkeeping, never a choice.
     "timezone": "detected from the browser",
     "console_view_intro_seen": "a one-time intro",
@@ -172,7 +170,12 @@ def _settings_modal() -> str:
 
 def test_every_row_names_a_control_inside_settings():
     modal = _settings_modal()
+    # The search engines are drawn from the server's list; `loadSearchProviders` gives each radio this id.
+    prefs = (ROOT / "frontend" / "js" / "settings-prefs.js").read_text(encoding="utf-8")
+    assert "radio.id = `search-provider-${provider.id}`" in prefs and 'id="search-provider-picker"' in modal
     for key, control in _registry_keys().items():
+        if control.startswith("search-provider-"):
+            continue
         assert f'id="{control}"' in modal, f"{key}: #{control} is not in the Settings window"
 
 

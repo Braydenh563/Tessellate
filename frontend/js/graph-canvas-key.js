@@ -150,7 +150,7 @@
     const key = gcKeyFact();
     key.title = "What the lines mean";
     key.setAttribute("aria-description",
-      "Solid lines are links, thicker where the app is surer of a reason it found. Dashed accent lines join each note to its closest matches in meaning: darker is closer. " +
+      "Solid lines are links, heavier with a reason, and heavier still where the app is surer of one it found. Dashed accent lines join each note to its closest matches in meaning: darker is closer. " +
       "Faint lines run between two categories. Point at a note to see the scores.");
     const swatch = (kind, word) => {
       const line = document.createElement("span");
@@ -161,8 +161,8 @@
       key.append(pair, " "); // the space parts them for a screen reader
       return line;
     };
-    //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a plain one in --muted: each is
-    //: keyed when the map has it, so a map of both never leaves one colour unexplained.
+    //: A link with a reason is the heavier line (`GC_EDGE_REASONED`): each is keyed when the map has it, so a map
+    //: of both never leaves one weight unexplained.
     const links = edges.filter((e) => e.kind === "link");
     const reasoned = links.filter((e) => e.reason).length;
     if (reasoned < links.length || !links.length) {

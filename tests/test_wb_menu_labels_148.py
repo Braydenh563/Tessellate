@@ -16,5 +16,5 @@ def test_the_two_write_as_document_rows_have_distinct_labels():
 
 
 def test_a_disabled_snap_switch_names_the_way_out():
-    assert 'row.title = off ? "Turn a grid on first"' in PAN
+    assert 'row.title = off ? "Choose a grid pattern first"' in PAN
     assert PAN.count("wbSyncSnapReason()") >= 2

@@ -137,7 +137,7 @@
     const ids = read();
     const hadFocus = $("doc-tabs").contains(document.activeElement);
     const refocus = (done) => {
-      if (hadFocus) Promise.resolve(done).then(() => $("doc-tabs").querySelector('.doc-tab[aria-selected="true"]')?.focus());
+      if (hadFocus) Promise.resolve(done).then(() => $("doc-tabs").querySelector('.doc-tab[aria-selected="true"]')).then((tab) => (tab?.getBoundingClientRect().height ? tab : docCmView)?.focus());
     };
     if (!id) return ids.length ? refocus(openDocument(ids[ids.length - 1])) : undefined;
     const at = ids.indexOf(id);

@@ -28,7 +28,7 @@ def test_the_map_line_toggles_swap_their_glyph():
 
 def test_ask_time_travel_swaps_to_a_calendar_while_open():
     body = _near("gesture-kit.js", "function showAskAsOf(on)")  # moved from capture-ask.js
-    assert re.search(r'on \? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise"', body)
+    assert re.search(r'on \? "ph ph-calendar-check" : "ph ph-calendar-blank"', body)
 
 
 def test_ocr_fit_swaps_between_in_and_out():

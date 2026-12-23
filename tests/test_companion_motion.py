@@ -809,7 +809,10 @@ def test_it_leans_its_body_a_little_while_still_facing_you() -> None:
     # about its feet, eased; used glancing at a close pointer (measured 0.4,
     # 1.2 and 2 degrees at 20, 60 and 150px, companiongaze.js), before
     # setting off, and now and then at rest.
-    assert "#nm-buddy .nm-buddy-char { rotate: calc(var(--nmb-tilt) * 4deg); }" in CSS08
+    figure = re.search(r"(?:(?<=[{}])|\A)\s*(?:/\*(?:(?!\*/).)*\*/\s*)*#nm-buddy \.nm-buddy-char \{([^}]*)\}", CSS08, re.S).group(1)
+    assert "rotate: calc(var(--nmb-tilt) * 4deg);" in figure
+    # Coming up from behind the bar was a 38px jump in one frame (companioncollapse.js: 4px now).
+    assert "transition: translate var(--motion-slow)" in figure
     assert "nameMarkBuddyLean(nmb.ex, now, speed);" in _fn("nameMarkBuddyNotice")
     assert "nameMarkBuddyTilt(dx > 0 ? -0.8 : 0.8," in _fn("nameMarkBuddyGo")
     assert 'if (act === "tilt") nameMarkBuddyTilt(' in _fn("nameMarkBuddyAct")

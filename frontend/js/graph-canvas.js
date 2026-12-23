@@ -584,6 +584,11 @@
     //: is, and the plate it is drawn on (`gcDrawLabels`) hides any line left
     //: beneath it.
     let fewest = Infinity;
+    //: A plate that must stand on dots stands on as few as it can (L-graph-2752: four of a phone's five names hid one).
+    const fewestDots = (spots) => {
+      const hides = (spot) => discs.reduce((sum, d) => sum + (d.id !== spot.id && d.x + d.r > spot.left && d.x - d.r < spot.right && d.y + d.r > spot.top && d.y - d.r < spot.bottom ? 1 : 0), 0);
+      return spots.map((spot) => ({ spot, n: hides(spot) })).sort((a, b) => a.n - b.n)[0]?.spot || null;
+    };
     const best = (spots, ok) => {
       let pick = null;
       fewest = Infinity;
@@ -641,7 +646,7 @@
       }
       //: On a phone's overview, while still under half are named, a landmark with none stands on its plate over the
       //: dots, clear of names (L-graph-68: 500 notes named none).
-      const over = again && box.plated && best(spots, (spot) => !clashes(spot));
+      const over = again && box.plated && fewestDots(spots.filter((spot) => !clashes(spot)));
       if (over) at.plated += 1;
       return over ? { ...over, over: true } : null;
     };
@@ -884,7 +889,9 @@
     return Math.max(GC_SIM_FLOOR, Math.min(0.95, value / 100));
   }
 
-  const GC_EDGE_REASONED = { width: 1.4, alpha: 0.62, dash: null, colour: "accent" };
+  //: **A reason is weight, not a hue** (L-graph-2751): in the accent it read as a line of a blue category (1.45:1 from
+  //: its dots). It wears what any link wears, its category's colour or the ink, at twice the width.
+  const GC_EDGE_REASONED = { width: 2, alpha: 1, dash: null, colour: "ink" };
 
   const GC_EDGE_CONTRADICTS = { width: 2.2, alpha: 0.85, dash: [6, 4], colour: "error" };
 

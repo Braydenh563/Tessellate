@@ -179,6 +179,32 @@
   const focusCard = (id) => listRefocus($("goals-list").querySelector(`[data-goal="${id}"] button`));
 
   //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
+  //: **A day the words name is offered, never taken** (L-general-4705): one press makes it the target or the reminder.
+  function dayOffer(iso, verb, run) {
+    const day = new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    const chip = smallButton(`ph:calendar-plus ${day}`, `${verb} on ${day}`, run);
+    chip.classList.add("goal-day-offer");
+    return chip;
+  }
+
+  //: At nine that day, as Remind me on a task offers it.
+  async function remindStep(goal, item) {
+    await change(async () => {
+      const { id } = await send(`/${goal.id}/items/${item.id}/remind`, "POST", { due_at: new Date(`${item.day}T09:00`).toISOString() });
+      const action = await pushBinPairUndo("Set a reminder", `/reminders/${id}`, `/reminders/${id}/restore`, true, loadGoals);
+      offerUndo.shown(action, "The reminder is set.");
+    }, "set that reminder");
+  }
+
+  async function takeTarget(goal) {
+    const put = (target_date) => send(`/${goal.id}`, "PATCH", { target_date });
+    await change(async () => {
+      await put(goal.title_day);
+      const action = await pushUndo("Set a target day", () => put("").then(loadGoals), () => put(goal.title_day).then(loadGoals));
+      offerUndo.shown(action, `The target day is ${targetWords(goal.title_day)}.`);
+    }, "set that day");
+  }
+
   function itemRow(goal, item) {
     const li = document.createElement("li");
     li.className = `task-row${item.done ? " is-done" : ""}`;
@@ -195,7 +221,7 @@
     drop.classList.add("quiet");
     const actions = evidenceSpan("task-actions");
     actions.append(drop);
-    line.append(check, text, actions);
+    line.append(check, text, ...(item.day ? [dayOffer(item.day, "Remind me", () => remindStep(goal, item))] : []), actions);
     li.append(line);
     return li;
   }
@@ -306,7 +332,7 @@
       link.textContent = note.title || "Untitled";
       notes.append(...(at ? [", "] : []), link);
     });
-    li.append(head, ...(goal.notes?.length ? [notes] : []), list, addLine(goal), ...(goalsView.history.has(goal.id) ? [historyBlock(goalsView.history.get(goal.id))] : []));
+    li.append(head, ...(goal.title_day ? [dayOffer(goal.title_day, "Set the target day", () => takeTarget(goal))] : []), ...(goal.notes?.length ? [notes] : []), list, addLine(goal), ...(goalsView.history.has(goal.id) ? [historyBlock(goalsView.history.get(goal.id))] : []));
     return li;
   }
 

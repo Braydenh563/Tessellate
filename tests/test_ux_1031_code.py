@@ -62,7 +62,9 @@ def test_shift_tab_stays_in_a_code_file_with_nothing_to_outdent():
 def test_the_same_line_again_is_one_row_with_a_count():
     js = _text("frontend", "js", "documents-code.js")
     fold = js.split("The same line again is a count, not another row", 1)[1].split("const row = document.createElement", 1)[0]
-    assert "cm-run-times" in fold and "dataset.times" in fold
+    assert "return docRunRow.again(last);" in fold
+    count = js.split("docRunRow.again = ", 1)[1].split("\n};\n", 1)[0]
+    assert "cm-run-times" in count and "dataset.times" in count
     # Input and result rows are never folded: a typed line is its own event.
     assert 'level !== "input" && level !== "result"' in fold
 

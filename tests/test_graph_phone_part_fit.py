@@ -12,7 +12,7 @@ MOTION = Path("frontend/js/graph-canvas-motion.js").read_text()
 def test_the_crowd_fit_is_coarse_pointer_only_and_whole_map_only():
     block = JS[JS.index("const crowd = "):JS.index("if (part) fit =")]
     assert "(pointer: coarse)" in block
-    assert "nodes.length === gcTab.nodes.length" in block
+    assert "const all = tab && nodes.length === gcTab.nodes.length;" in JS and "crowd = all" in block
     assert "GRAPH_PART_MIN" in block
 
 

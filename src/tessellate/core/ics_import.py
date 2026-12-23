@@ -53,6 +53,8 @@ class IcsReminder:
     people: list[str] = field(default_factory=list)
     #: DTEND as naive UTC; `kind` is this app's own export naming the row ("event" or "reminder").
     end_at: datetime | None = None
+    #: Midnight of the first day when the file gave days, not times: an event of whole days starts there; a lone day is a reminder at `ALL_DAY_HOUR`.
+    whole_from: datetime | None = None
     kind: str = ""
 
     @property
@@ -109,12 +111,20 @@ def _unescape(value: str) -> str:
     return "".join(out)
 
 
+def _is_day(value: str, params: dict[str, str]) -> bool:
+    return params.get("VALUE") == "DATE" or len(value.strip()) == 8
+
+
+def _day(value: str, local: timezone) -> datetime:
+    """A date's midnight, as naive UTC."""
+    return _to_utc(datetime.strptime(value.strip(), "%Y%m%d"), local)
+
+
 def _when(value: str, params: dict[str, str], local: timezone) -> datetime:
     """A DTSTART as naive UTC; ValueError for a value that is not one."""
+    if _is_day(value, params):
+        return _to_utc(datetime.strptime(value.strip(), "%Y%m%d").replace(hour=ALL_DAY_HOUR), local)
     value = value.strip()
-    if params.get("VALUE") == "DATE" or len(value) == 8:
-        day = datetime.strptime(value, "%Y%m%d")
-        return _to_utc(day.replace(hour=ALL_DAY_HOUR), local)
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ")
     moment = datetime.strptime(value, "%Y%m%dT%H%M%S")
@@ -179,10 +189,11 @@ def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: st
     """The event's time, its end, its repeat and its kind; False for any other property."""
     if name == "DTSTART":
         event.due_at = _when(value, params, local)
+        if _is_day(value, params):
+            event.whole_from = _day(value, local)
     elif name == "DTEND":
-        end = _when(value, params, local)
-        # A date-only end is exclusive (RFC 5545 3.6.1): the event's last day is the one before.
-        event.end_at = end - timedelta(days=1) if params.get("VALUE") == "DATE" or len(value.strip()) == 8 else end
+        # A date-only end is exclusive (RFC 5545 3.6.1): the event runs to the last minute of the day before.
+        event.end_at = _day(value, local) - timedelta(minutes=1) if _is_day(value, params) else _when(value, params, local)
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.strip().lower()
     elif name == "RRULE":
@@ -252,4 +263,9 @@ def _close(event: IcsReminder, reading: IcsReading) -> None:
     if problem:
         reading.skipped.append({"line": event.line, "text": event.text, "reason": problem})
     else:
+        if event.whole_from and event.end_at:
+            if event.kind == "event" or event.end_at - event.whole_from > timedelta(days=1):
+                event.due_at = event.whole_from
+            else:
+                event.end_at = None
         reading.events.append(event)

@@ -15,7 +15,8 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import adapt_answers_use, reminder_detail
+from tessellate.core.config import loaded_users_clock
+from tessellate.ai import event_times, adapt_answers_use, reminder_detail
 from tessellate.entry.manager import log_action
 from tessellate.repo import reminders as reminder_repo
 
@@ -57,10 +58,12 @@ def feed_fields(session: Session, reminder) -> dict:  # noqa: ANN001
     names (found now from the name, never stored)."""
     event = (reminder.kind or "reminder") == "event"
     end = reminder.end_at if event else None
+    first, till = loaded_users_clock(reminder.due_at).replace(tzinfo=None), loaded_users_clock(end).replace(tzinfo=None) if end else None
+    last = event_times.last_day(first, till)
     return {
         "event": event,
         "end_at": end.isoformat() if end else None,
-        "until": end.date().isoformat() if end and end.date() > reminder.due_at.date() else None,
+        "until": last.isoformat() if last > first.date() else None,
         "location": reminder.location or None,
         "people": reminder_repo.people_links(session, reminder_detail.people_out(reminder.people)) if event else [],
     }

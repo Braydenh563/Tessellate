@@ -154,7 +154,8 @@
     //: badges"). The recipe is `.item-title`, `.item-label` and `.item-fact`
     //: in 07-whiteboard-misc.css, shared with the personas.
     row.appendChild(chip(skill.name, "item-title"));
-    if (skill.builtin) row.appendChild(chip("Built-in", "item-label"));
+    //: Yours is marked, the shipped ones are not: "Built-in" was a pill on every row of a list that is nearly all built in.
+    if (!skill.builtin && !skill.folder) row.appendChild(chip("Yours", "item-label"));
     if (skill.folder) {
       const from = chip("From the skills folder", "item-label");
       from.title = `The file ${skill.file}; edit or delete it there`;
@@ -437,7 +438,7 @@
     const row = document.createElement("div");
     row.className = "entry-meta skill-row"; // the skills list's anatomy
     row.appendChild(chip(guide.name, "item-title"));
-    if (guide.builtin) row.appendChild(chip("Built-in", "item-label"));
+    if (!guide.builtin) row.appendChild(chip("Yours", "item-label"));
     if (guide.use_examples && guide.examples) row.appendChild(chip("With examples", "item-fact"));
     const when = document.createElement("span");
     when.className = "muted skill-blurb";

@@ -88,7 +88,7 @@
     },
     //: **An empty code file** (audit b3: New code file offered templates only). Its language is the picker under the
     //: list, the last one used; the title carries the extension (`docChosenTemplate`).
-    { id: "code-blank", group: "code", title: "Blank file", hint: "An empty file in the language you pick.", fileType: "py", content: "" },
+    { id: "code-blank", group: "code", title: "Blank file", hint: "An empty file in the language you pick.", fileType: "js", content: "" },
     //: **A p5.js sketch** (INBOX 735, the owner: "since p5.js is vendored, can
     //: it be a document option in the text editor??"). A JavaScript document
     //: whose Run shows the canvas beside the code, through the vendored p5
@@ -365,7 +365,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
   const docCodeLanguages = () => docFileTypes.filter((t) => !["md", "txt", "csv"].includes(t.ext));
   function docChosenTemplate() {
     if (docTemplateChoice.id !== "code-blank") return docTemplateChoice;
-    const ext = $("doc-template-lang").value || "py";
+    const ext = $("doc-template-lang").value || "js";
     prefs.set(DOC_CODE_EXT_KEY, ext);
     return { ...docTemplateChoice, fileType: ext, docTitle: docCodeTitle(ext, docs.map((d) => d.title)) };
   }
@@ -384,14 +384,18 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       const select = document.createElement("select");
       select.id = "doc-template-lang";
       row.append(label, select);
+      row.classList.toggle("hidden", docTemplateChoice?.id !== "code-blank");
       $("doc-template-dialog").querySelector(".doc-template-body").after(row);
     }
     const select = $("doc-template-lang");
     select.replaceChildren(...docCodeLanguages().map((t) => new Option(t.label, t.ext)));
     const last = prefs.get(DOC_CODE_EXT_KEY);
-    select.value = docCodeLanguages().some((t) => t.ext === last) ? last : "py";
+    //: JavaScript runs with nothing installed; Python, offered first, needs its runner.
+    select.value = docCodeLanguages().some((t) => t.ext === last) ? last : "js";
   }
-  const docNextName = () => docUntitledName(docs.map((d) => d.title));
+  //: A code file with no name yet is `untitled.js`, as one from the templates is: "Untitled document" said nothing of its kind.
+  const docNextName = (ext = "md") => (docCodeLanguages().some((t) => t.ext === ext) ? docCodeTitle : (_, titles) => docUntitledName(titles))(ext, docs.map((d) => d.title));
+  docNextName.unnamed = (title) => docIsUntouched(title, "");
   //: Leaving a document that was made and never written in (a keystroke in the
   //: title, then undone; New, then another document) bins it, so the list does
   //: not fill with "Untitled document N". Anything with a word in it stays.
@@ -488,7 +492,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       if (on && focus) row.focus();
     }
     showDocTemplatePreview(template);
-    $("doc-template-lang-row").classList.toggle("hidden", template.id !== "code-blank");
+    $("doc-template-lang-row")?.classList.toggle("hidden", template.id !== "code-blank"); //: made once the file types are in.
   }
   async function useDocTemplate() {
     //: A double click is a click and then a dblclick, and Enter can follow
@@ -612,7 +616,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       const named = typed.includes(".") && docFileTypes.find((t) => t.ext !== "md" && typed.toLowerCase().endsWith(`.${t.ext}`));
       const doc = await apiJson("/documents", {
         method: "POST",
-        body: JSON.stringify({ title: typed || docNextName(), content: "", file_type: docTypeState.pending || named?.ext || "md" }),
+        body: JSON.stringify({ title: typed || docNextName(docTypeState.pending || "md"), content: "", file_type: docTypeState.pending || named?.ext || "md" }),
       });
       await ensureModule("library"); // the list redraw below reaches the files later in the bundle (INBOX 1530 f)
       docTypeState.pending = null;

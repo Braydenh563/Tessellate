@@ -1242,20 +1242,10 @@ progress:indeterminate::-moz-progress-bar {
   max-height: 12rem;
   overflow-y: auto;
 }
-/* **An open fold is one panel** (INBOX 489: "it looks wiers with text just
-   appearing in thagt blank space. make it consistent across the app"). The
-   summary was a bordered pill and the reasoning hung beside a hairline rail
-   in the bubble's own ground, so an open fold read as a button with loose
-   text under it. Open, the summary and the reasoning share one quiet
-   surface (the inset tier, a hairline, the card radius); closed, it is the
-   summary alone, as every fold is. The reasoning is Markdown now
-   (`thinkingPaint`), so its paragraphs and lists keep their own spacing. */
+/* **An open fold is one panel** (INBOX 489): open, the summary and the reasoning share one ground; closed, it is the
+   summary alone, as every fold is. A tone and no line, since it stands in an answer's box. */
 .thinking-fold[open] {
-  background: var(--surface-2);
-  /* A ring, not a border, and the summary keeps its closed padding: a 1px
-     border plus wider padding moved the chevron 1px up and 2.4px left on
-     opening (measured, thinkingchev.js). */
-  box-shadow: inset 0 0 0 1px var(--border);
+  background: var(--card);
   border-radius: var(--radius-md);
 }
 /* Open, the summary is the panel's head, not a second box inside it: the
@@ -1282,13 +1272,12 @@ progress:indeterminate::-moz-progress-bar {
   margin-block: 0 var(--space-2);
 }
 .answer {
-  background: var(--accent-soft);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5) var(--space-6);
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  backdrop-filter: blur(8px);
+}
+.answer-half {
+  align-self: start;
+  padding: var(--space-4) var(--space-5);
 }
 /* Stopped before its first word: no blank card. */
 .answer:empty {
@@ -1306,6 +1295,7 @@ progress:indeterminate::-moz-progress-bar {
 .answer h4,
 .answer h5 {
   margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-lg); /* the browser draws an h5 at 0.83em, under the words it heads */
 }
 .answer ul,
 .answer ol {
@@ -3154,6 +3144,15 @@ body.notebook-locked #toast-box {
 @media (hover: none) {
   #toast-box.is-yielding > .toast.toast {
     opacity: 0;
+  }
+  /* Never an error (L-ui-modernisation-2931): it goes to the top, where the focus is not. */
+  #toast-box.is-yielding:has(> .error) {
+    top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+    bottom: auto;
+  }
+  #toast-box.is-yielding:has(> .error) > .toast.toast {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 /* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
@@ -6572,8 +6571,14 @@ select {
   margin-block: calc(-1 * var(--space-2));
   align-self: center;
 }
+/* Said in the quiet voice of a hint, not as a badge: a page of these was a pill on every second label (1222). */
 #settings-modal .setting-scope {
   margin-block: calc(-1 * var(--space-1));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
 }
 /* Beside the setting's name, in the line of its words. */
 #settings-modal .setting-label > span > .setting-scope,

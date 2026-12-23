@@ -150,7 +150,7 @@ def test_stop_is_disabled_once_a_script_has_nothing_left_to_run() -> None:
     code = with_pieces("documents-code.js")
     #: The listener is a table keyed by `t` since L-documents-232: `done` and `idle` are two of its rows.
     listener = code[code.index("  done(data) {") : code.index("  test(data) {")]
-    assert 'docRunSetStatus("Finished.", false)' in listener
+    assert "docRunSetStatus(docRunSelectFrame.ended(), false)" in listener
     assert "  idle() {" in listener
 
 

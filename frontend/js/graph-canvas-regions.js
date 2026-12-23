@@ -632,17 +632,15 @@
   //: The topic whose name plate is under a world point (plates are drawn under
   //: the Topic colour rule, `gcDrawTopicHulls`), or null.
   function gcPlateAtWorld(x, y, s = gcTab) {
-    if (s.size !== "full" || !s.topicPlates?.length || !graphStructure?.topics) return null;
+    if (s.size !== "full" || s.bubbles || !s.topicPlates?.length || !graphStructure?.topics) return null;
     const slop = 3 / ((s.transform && s.transform.k) || 1);
     const plate = s.topicPlates.find((p) => x >= p.left - slop && x <= p.right + slop && y >= p.top - slop && y <= p.bottom + slop);
     return plate ? graphStructure.topics.find((topic) => topic.id === plate.topic) || null : null;
   }
 
-  //: **A category's region is a target** (INBOX 1744, the owner: "on the other
-  //: graph views that show categories, I should be able to select and interact
-  //: with them as well"). In the Map and Tessellation it is the header band of
-  //: its rectangle (the cells below it keep their own meaning); in Tree and
-  //: Radial the category is its group node (`gcClickNode`, `gcWireNodeMenu`).
+  //: **A category's region is a target** (INBOX 1744, the owner: "on the other graph views that show
+  //: categories, I should be able to select and interact with them as well"): in the Map and Tessellation the header
+  //: band of its rectangle, in Tree and Radial its group node, on a map zoomed far out its bubble (`gcBubbleAt`).
   //: Click selects its notes, double-click frames it, right-click or a hold
   //: opens the category's own menu, and C then Enter does the first from the
   //: keyboard (graph.js). Tab only: a pane has no selection dock.
@@ -657,7 +655,7 @@
     //: band's (Map, Tessellation) when no note is under it; undefined otherwise.
     function of(node, x, y, s = gcTab) {
       if (node) return node.isGroup && node.id !== "root" ? node.category : undefined;
-      const band = at(x, y, s);
+      const band = GC.gcBubbleAt(x, y, s) || at(x, y, s);
       return band ? band.category : undefined;
     }
 
@@ -679,7 +677,9 @@
 
     function frame(rect, s = gcTab) {
       s.userZoomed = true;
+      const reach = s.zoom.scaleExtent();
       frameTree(s.svg, s.zoom, [{ x: rect.x0, y: rect.y0, corner: true }, { x: rect.x1, y: rect.y1, corner: true }], s.dims.w, s.dims.h, false);
+      s.zoom.scaleExtent(reach); //: How far out the map goes is the whole map's, not one category's.
     }
 
     //: The category's menu: the rows every other place offers one (`categoryMenuItems`,

@@ -1670,9 +1670,9 @@ self.onmessage = (event) => {
       //: map opens settled). Alpha 0 with every note placed is a saved or held
       //: map that was untangled before it was kept: owing the passes again ran
       //: them and their relax over it, every note moved (500 notes: RMS 99 px).
-      //: Nothing is stepped (the collision ignores alpha); it is posted as it
-      //: came and is at rest. Any later message that heats it runs as before.
+      //: Nothing is stepped: it is posted as it came, at rest. A later message that heats it runs as before.
       if (message.alpha === 0 && nodes.every((n) => n.x !== undefined)) {
+        frameRecall();
         untangle.done = true;
         untangle.passes = UNTANGLE_PASSES;
         untangle.cleaned = true;

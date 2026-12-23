@@ -15,6 +15,7 @@
     ["A to Z", "On Chat or Ask, start typing and the box takes it, unless you are in a field or something is open"],
     ["Tab", "Move focus; cycles inside an open dialog"],
     ["Alt Up / Down", "Move the focused card one place up or down in its list"],
+    ["Alt Shift Up / Down", "On the calendar, make the focused event end a quarter of an hour earlier or later"],
     ["Up / Down / Home / End", "Move through an open menu or list, the command palette and wiki-link suggestions"],
     ["Ctrl A", "Select every row of a list that has ticks (Library, Notes)"],
     ["Esc / Delete", "Clear the selection, or delete what is selected, with the same confirm or Undo as the button"],

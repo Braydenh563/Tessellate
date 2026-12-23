@@ -67,10 +67,11 @@ const AGENT_STARTER_ICONS = {
 
 //: The tab's own name, taken from the tab strip rather than written out a
 //: second time here: the strip is what the reader is looking at, and two
-//: copies of a name are two names as soon as one is renamed.
+//: copies of a name are two names as soon as one is renamed. From the strip: the page body carries `data-tab` too, so
+//: every tab's group was headed "On Dashboard", the strip's first.
 function agentTabLabel(tab) {
   if (tab === "documents") return "Documents";
-  const label = document.querySelector(`[data-tab="${tab}"] .tab-label`);
+  const label = document.querySelector(`#tab-bar [data-tab="${tab}"] .tab-label`);
   return (label?.textContent || tab).trim();
 }
 
@@ -145,47 +146,72 @@ function renderAgentStarters() {
   if (here) groups.push([`On ${agentTabLabel(tab)}`, here.slice(), "map-pin"]);
   const recent = agentStarterRecents();
   if (recent.length) groups.push(["Recent", recent, "clock-counter-clockwise"]);
-  for (const starter of [...AGENT_STARTERS, ...agentActStarters()]) {
-    const last = groups[groups.length - 1];
-    if (last && last[0] === starter.group) last[1].push(starter);
-    else groups.push([starter.group, [starter], AGENT_STARTER_ICONS[starter.group]]);
-  }
   for (const [name, items, icon] of groups) {
     const label = document.createElement("p");
-    //: `.eyebrow` is the app's one small-label recipe (01-forms-settings.css,
-    //: DESIGN.md's recipe index); `.starter-verb` only makes it span the two
-    //: columns of the starter grid and rule a hairline under itself.
+    //: `.eyebrow` is the app's one small-label recipe; `.starter-verb` makes it span the grid's two columns.
     label.className = "starter-verb eyebrow";
     label.textContent = name;
-    box.appendChild(label);
-    for (const item of items) {
-      const button = document.createElement("button");
-      button.type = "button";
-      //: **A row, not a pill** (INBOX 231, the owner: "these suggested
-      //: questions in the popup agent are really ugly and that area needs a
-      //: better modern and more professional redesign"). `ghost small` drew
-      //: fourteen bordered pills in two columns, which is fourteen outlines
-      //: competing with each other and with the box above them. `.starter`
-      //: alone is DESIGN.md's row recipe instead: no edge at rest, the ground
-      //: arriving with the pointer. The class stays on the button, so the
-      //: table above, the click handler and the recents are untouched.
-      button.className = "starter";
-      //: **The family's icon, on every one of its members** (INBOX 205, the
-      //: owner: "I want you to improve and redesign the suggestions and quick
-      //: prompts in the popup agent"). Fourteen identical text pills in a
-      //: two-column grid is a wall: the eye has to read every label to find
-      //: the one it wants, and the five verbs the set is built around were
-      //: carried only by a heading three rows up. One glyph per family makes
-      //: the group legible from the chip itself, which is what lets the set be
-      //: scanned by shape rather than read in full.
-      setLabel(button, `ph:${icon} ${item.label}`);
-      button.dataset.example = item.text;
-      button.title = item.help || (/\s$/.test(item.text)
-        ? `Start a message: ${item.text.trim()}…`
-        : `Ask: ${item.text}`);
-      box.appendChild(button);
-    }
+    box.append(label, ...items.map((item) => agentStarterRow(item, icon)));
   }
+  //: **One kind at a time** (the owner's round of 2026-12-22): the acts brought "Do" to 99 rows, so the five kinds in
+  //: one list ran 60 rows past the card. The strip names them all; its list holds the chosen one, with a find past twelve.
+  const kinds = {};
+  for (const starter of [...AGENT_STARTERS, ...agentActStarters()]) (kinds[starter.group] ||= []).push(starter);
+  const strip = document.createElement("div");
+  strip.className = "tabs-line popup-kinds starter-kinds";
+  strip.setAttribute("role", "tablist");
+  strip.setAttribute("aria-label", "What to ask for");
+  const panel = document.createElement("div");
+  panel.id = "agent-starter-list";
+  panel.className = "command-palette-examples starter-list";
+  panel.setAttribute("role", "tabpanel");
+  const show = (kind) => {
+    renderAgentStarters.kind = kind;
+    for (const tab of strip.children) {
+      const on = tab.dataset.kind === kind;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    panel.setAttribute("aria-label", kind);
+    panel._listFilter?.field.remove();
+    delete panel._listFilter;
+    panel.replaceChildren(...kinds[kind].map((item) => agentStarterRow(item, AGENT_STARTER_ICONS[kind])));
+    listFilter(panel, { label: "Find something it can do", rows: ".starter" });
+  };
+  for (const kind of Object.keys(kinds)) {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel.id);
+    tab.dataset.kind = kind;
+    tab.textContent = kind;
+    tab.addEventListener("click", () => show(kind));
+    strip.appendChild(tab);
+  }
+  strip.addEventListener("keydown", (event) => {
+    const tabs = [...strip.children];
+    const at = tabs.indexOf(event.target);
+    const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    if (at < 0 || to === undefined) return;
+    event.preventDefault();
+    tabs[to].click();
+    tabs[to].focus();
+  });
+  box.append(strip, panel);
+  show(kinds[renderAgentStarters.kind] ? renderAgentStarters.kind : "Capture");
+}
+
+//: **A row, not a pill** (INBOX 231): no edge at rest, the ground arriving with the pointer, and its family's glyph
+//: first (INBOX 205), so the set is scanned by shape.
+function agentStarterRow(item, icon) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "starter";
+  setLabel(button, `ph:${icon} ${item.label}`);
+  button.dataset.example = item.text;
+  button.title = item.help || (/\s$/.test(item.text) ? `Start a message: ${item.text.trim()}…` : `Ask: ${item.text}`);
+  return button;
 }
 
 //: What each kind is called in the toggle's label and its tooltip. A table

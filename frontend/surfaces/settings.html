@@ -1,7 +1,7 @@
 
 
           <!-- Models -->
-          <section class="settings-section" id="settings-models">
+          <section class="settings-section hidden" id="settings-models">
           <template data-surface="settings-models">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, the row wrapping; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="models-tabs" aria-label="Models sections">
@@ -198,24 +198,22 @@
                    the picker shows the stored choice, which is not the model
                    in use while smart model routing is off. -->
               <p id="utility-model-note" class="muted" aria-live="polite"></p>
-              <div class="stack-top-gap">
-                <label class="checkbox-label row align-center">
-                  <input type="checkbox" id="pref-smart-model-routing">
-                  <span>Use smart model routing for background jobs</span>
-                </label>
-              </div>
-              <p class="muted">On: filing, the weekly digest, tidy suggestions and writing fixes run on the utility model. Off: they run on the chat model.</p>
-              <div class="row help-head stack-top-gap">
-                <label class="checkbox-label row align-center">
-                  <input type="checkbox" id="pref-pick-model-by-task">
-                  <span>Pick the model by task</span>
-                </label>
+              <label class="setting-check" data-synonyms="smart model routing">
+                <input type="checkbox" id="pref-smart-model-routing">
+                <span>
+                  Use the utility model for background jobs
+                  <small class="muted">Filing, the weekly digest, tidy suggestions and writing fixes. Off, they use the chat model.</small>
+                </span>
+              </label>
+              <label class="setting-check" for="pref-pick-model-by-task">
+                <input type="checkbox" id="pref-pick-model-by-task">
+                <span>Pick the model by task</span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="pick-model-by-task-help" aria-controls="pick-model-by-task-help" aria-expanded="false"
                   title="About picking the model by task" aria-label="About picking the model by task">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+              </label>
               <div class="help-body hidden" id="pick-model-by-task-help" role="dialog" aria-label="About picking the model by task" data-guide="models#Choose and tune">
                 <p>Use a small model for quick questions and your chat model for long ones.</p>
                 <ul>
@@ -410,6 +408,13 @@
                   <li><b>Private</b> It all runs on this computer.</li>
                 </ul>
               </div>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-model-bench" checked>
+                <span data-synonyms="model bench benchmark">Allow the test
+                  <small class="muted">Off, no test runs and no model is recommended from one.</small>
+                </span>
+              </label>
+              <div id="bench-body" class="stack">
               <div id="bench-models" class="bench-models" role="group" aria-label="Models to test"></div>
               <div class="row gap">
                 <button id="bench-run" class="ghost small" type="button">
@@ -421,6 +426,7 @@
               <p class="status job-line" role="status" data-job-line="model-bench"></p>
               <p id="bench-status" class="status" role="status" aria-live="polite"></p>
               <ul id="bench-results" class="bench-results"></ul>
+              </div>
             </details>
             </div>
             <!-- Suggested downloads as model cards (INBOX 444): grouped by what
@@ -520,6 +526,7 @@
               <button type="button" data-target='[data-fold-key="searchindex-embedding-models"]'><i class="ph ph-cube pop-tab-glyph ph-lead" aria-hidden="true"></i>Embedding models</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Search index</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Search relevance</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-boxes"]'><i class="ph ph-textbox pop-tab-glyph ph-lead" aria-hidden="true"></i>Search boxes</button>
               <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency rates</button>
             </nav>
             <p id="search-engine-health" class="status"></p>
@@ -599,18 +606,18 @@
                    question is asked once, in a notice; this row turns
                    the download on later, or off again. Off, search stays on
                    keywords and Settings, Packages keeps its manual Install. -->
-              <div class="row help-head">
-                <label class="setting-check">
-                  <input type="checkbox" id="pref-semantic-auto-install" aria-describedby="semantic-auto-install-hint">
-                  <span><span id="semantic-auto-install-label">Download search by meaning</span></span>
-                </label>
+              <label class="setting-check" for="pref-semantic-auto-install">
+                <input type="checkbox" id="pref-semantic-auto-install">
+                <span>
+                  <span id="semantic-auto-install-label">Download search by meaning</span>
+                  <small class="muted" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
+                </span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="semantic-auto-install-help" aria-controls="semantic-auto-install-help" aria-expanded="false"
                   title="About downloading search by meaning" aria-label="About downloading search by meaning">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
-              <small class="muted switch-hint" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
+              </label>
               <div class="help-body hidden" id="semantic-auto-install-help" role="dialog" aria-label="About downloading search by meaning" data-guide="search-models#Install and rebuild">
                 <p>Search by meaning finds notes that say the same in other words.</p>
                 <ul>
@@ -620,17 +627,15 @@
                 </ul>
               </div>
               <!-- L-chat-824: the helper model orders the top 20 hits; off by default. -->
-              <div class="row help-head">
-                <label class="setting-check">
-                  <input type="checkbox" id="pref-search-rerank">
-                  <span>Re-rank search results with the helper model</span>
-                </label>
+              <label class="setting-check" for="pref-search-rerank">
+                <input type="checkbox" id="pref-search-rerank">
+                <span>Re-rank search results with the helper model</span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="search-rerank-help" aria-controls="search-rerank-help" aria-expanded="false"
                   title="About re-ranking search results" aria-label="About re-ranking search results">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+              </label>
               <div class="help-body hidden" id="search-rerank-help" role="dialog" aria-label="About re-ranking search results" data-guide="search-wording-rerank">
                 <p>A small model gives search results a second look and moves the best up.</p>
                 <ul>
@@ -794,6 +799,41 @@
                   <span>Both numbers</span>
                 </div>
                 <button id="pref-search-reset" class="ghost small setting-control" type="button">Reset to default</button>
+              </div>
+            </details>
+            </div>
+            <!-- Search (Brief 86, CHAT_PLAN decision 69): the one switch for
+                 every box's suggestions; kept on this device like simple mode. -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="search-suggest-help" aria-controls="search-suggest-help" aria-expanded="false"
+                  title="About search suggestions" aria-label="About search suggestions">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="search-suggest-box" data-fold-key="searchindex-search-boxes">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3" data-synonyms="suggestions suggest as you type autocomplete before">Search boxes</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-search-suggest">
+                <span>Suggest as you type in search, chat and note boxes
+                  <small class="muted">Recent searches, then your note titles, tags and categories.</small>
+                </span>
+              </label>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-before-includes-day">
+                <span>Count the day itself in before: searches
+                  <small class="muted">Off, before:2026-03-10 stops at the 9th. until: always includes its day.</small>
+                </span>
+              </label>
+              <div class="help-body hidden" id="search-suggest-help" role="dialog" aria-label="About search suggestions" data-guide="search-operators#Suggestions">
+                <p>Search boxes suggest your past searches and your own titles as you type.</p>
+                <ul>
+                  <li><b>Take it</b> Tab, or Down and Enter to choose from the list.</li>
+                  <li><b>Remove one</b> Shift+Delete on a past search.</li>
+                  <li><b>Private</b> Nothing is sent anywhere.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -1325,7 +1365,7 @@
               <p>Everything Atlas remembers about you, in one place.</p>
               <ul>
                 <li><b>Wrong</b> Correct or forget any line.</li>
-                <li><b>Stop</b> Two switches below stop it learning.</li>
+                <li><b>Stop</b> Learn about me, under Stop learning, stops all of it.</li>
                 <li><b>Your notes</b> None of this changes them.</li>
               </ul>
             </div>
@@ -1455,8 +1495,13 @@
             </details>
             </div>
             <details id="learned-switches-group" class="settings-group settings-fold" data-fold-key="learned-what-may-run">
-              <summary><h3 class="inline-h3" data-synonyms="pause learning from your notes what may run">Stop learning</h3></summary>
-              <p class="muted">Two switches: what you do, and what you write. With both off nothing new is learned, and what it already learned is kept.</p>
+              <summary><h3 class="inline-h3" data-synonyms="pause learning from your notes what may run spying tracking watching me">Stop learning</h3></summary>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-learn-all" checked>
+                <span>Learn about me
+                  <small class="muted">One switch for everything below. Off, nothing new is learned; what it already learned is kept.</small>
+                </span>
+              </label>
               <label class="setting-check">
                 <input type="checkbox" id="pref-adapt-on" checked>
                 <span>Learn from what I do
@@ -1465,7 +1510,6 @@
               </label>
               <p class="status hidden" id="adapt-off-note" role="status">Off now: what it learned from you is kept and not used.</p>
               <h4 class="setting-subhead">Learning from your notes</h4>
-              <p class="muted">Each can be switched off by itself. Off, it computes nothing and shows nothing.</p>
               <p class="status hidden" id="learned-paused-banner" role="status"></p>
               <div id="learned-switches"></div>
               <label class="setting-check">
@@ -1816,8 +1860,8 @@
             <!-- Section buttons, as Skills has (L771): a press opens the fold and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="appearance-tabs" aria-label="Appearance sections">
               <button type="button" data-target='[data-fold-key="appearance-themes"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Themes</button>
-              <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Theme &amp; colour</button>
-              <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Typography &amp; layout</button>
+              <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Colour</button>
+              <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Text &amp; layout</button>
               <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects &amp; accessibility</button>
               <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Atlas and faces</button>
               <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Animated background</button>
@@ -1906,9 +1950,9 @@
             </details>
             </div>
 
-            <!-- ---------- Theme & colour ---------- -->
+            <!-- ---------- Colour ---------- -->
             <details class="settings-group settings-fold" data-fold-key="appearance-colour">
-              <summary><h3 class="inline-h3">Theme &amp; colour</h3></summary>
+              <summary><h3 class="inline-h3">Colour</h3></summary>
 
               <!-- Curated palettes. Each ships both a light and a dark set,
                    so choosing one is independent of the Mode buttons below. -->
@@ -2015,9 +2059,9 @@
               </div>
             </details>
 
-            <!-- ---------- Typography & layout ---------- -->
+            <!-- ---------- Text & layout ---------- -->
             <details class="settings-group settings-fold" data-fold-key="appearance-type">
-              <summary><h3 class="inline-h3">Typography &amp; layout</h3></summary>
+              <summary><h3 class="inline-h3">Text &amp; layout</h3></summary>
 
               <div class="setting-row">
                 <div class="setting-label"><span>Text size <span class="chip setting-scope" title="Kept on this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span></div>
@@ -2840,7 +2884,7 @@
               <summary><h3 class="inline-h3">Bundles</h3></summary>
               <ul id="extras-bundles" class="extras-list extras-bundles"></ul>
             </details>
-            <details class="settings-group settings-fold" data-fold-key="extras-packages" open>
+            <details class="settings-group settings-fold" data-fold-key="extras-packages">
               <summary><h3 class="inline-h3">Each package</h3></summary>
               <div id="extras-selectbar" class="row library-contextbar selectbar hidden" role="group" aria-label="Selected packages">
                 <span id="extras-selected-count" class="library-selected-count" role="status">0 selected</span>
@@ -3013,8 +3057,11 @@
                 </ul>
               </div>
               <div class="setting-row" id="capture-hotkey-row">
-                <label class="check"><input type="checkbox" id="pref-capture-hotkey-on"> Capture hotkey</label>
-                <input type="text" id="pref-capture-hotkey" class="setting-control small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+                <div class="setting-label"><span><label for="pref-capture-hotkey-on">Capture hotkey</label></span></div>
+                <div class="row setting-control">
+                  <input type="text" id="pref-capture-hotkey" class="small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+                  <input type="checkbox" id="pref-capture-hotkey-on">
+                </div>
               </div>
               <p class="muted small" id="capture-hotkey-status" role="status"></p>
               <div class="row gap">
@@ -3128,13 +3175,12 @@
                under Your notebook. Same fields, same ids, same autosave
                (PREFS_FIELD_IDS in app.js); the pointer heading that only
                linked to Web search is gone, since Web search is in the nav. -->
-          <section class="settings-section hidden" id="settings-general">
+          <section class="settings-section" id="settings-general">
           <template data-surface="settings-general">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="general-tabs" aria-label="General sections">
               <button type="button" data-target='[data-fold-key="general-dates"]'><i class="ph ph-calendar pop-tab-glyph ph-lead" aria-hidden="true"></i>Calendar and dates</button>
               <button type="button" data-target='[data-fold-key="general-writing"]'><i class="ph ph-pencil-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Writing</button>
-              <button type="button" data-target='[data-fold-key="general-search"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search</button>
               <button type="button" data-target='[data-fold-key="general-notifications"]'><i class="ph ph-bell pop-tab-glyph ph-lead" aria-hidden="true"></i>Notifications and briefing</button>
               <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin and chat history</button>
               <button type="button" data-target='[data-fold-key="general-microphone"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Microphone</button>
@@ -3156,7 +3202,7 @@
                 </select>
               </div>
               <div class="setting-row">
-                <div class="setting-label" data-synonyms="format date">
+                <div class="setting-label" data-synonyms="date format day month order">
                   <span><label for="pref-date-order">Dates like 3/4 mean</label></span>
                   <small class="muted">In searches, questions and answers.</small>
                 </div>
@@ -3167,7 +3213,7 @@
                 </select>
               </div>
               <div class="setting-row">
-                <div class="setting-label">
+                <div class="setting-label" data-synonyms="clock time format am pm hours military">
                   <span><label for="pref-time-format">Clock</label></span>
                 </div>
                 <select id="pref-time-format" class="small-select setting-control" title="12 or 24 hour times" aria-description="Whether times show as 3:05 PM or 15:05, everywhere in the app">
@@ -3273,41 +3319,6 @@
                 </ul>
               </div>
             </details>
-            <!-- Search (Brief 86, CHAT_PLAN decision 69): the one switch for
-                 every box's suggestions; kept on this device like simple mode. -->
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
-                  data-help-for="search-suggest-help" aria-controls="search-suggest-help" aria-expanded="false"
-                  title="About search suggestions" aria-label="About search suggestions">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-            <details class="settings-group settings-fold" id="search-suggest-box" data-fold-key="general-search">
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Search</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-search-suggest">
-                <span>Suggest as you type in search, chat and note boxes
-                  <small class="muted">Recent searches, then your note titles, tags and categories.</small>
-                </span>
-              </label>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-before-includes-day">
-                <span>Count the day itself in before: searches
-                  <small class="muted">Off, before:2026-03-10 stops at the 9th. until: always includes its day.</small>
-                </span>
-              </label>
-              <div class="help-body hidden" id="search-suggest-help" role="dialog" aria-label="About search suggestions" data-guide="search-operators#Suggestions">
-                <p>Search boxes suggest your past searches and your own titles as you type.</p>
-                <ul>
-                  <li><b>Take it</b> Tab, or Down and Enter to choose from the list.</li>
-                  <li><b>Remove one</b> Shift+Delete on a past search.</li>
-                  <li><b>Private</b> Nothing is sent anywhere.</li>
-                </ul>
-              </div>
-            </details>
-            </div>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="notifications-help" aria-controls="notifications-help" aria-expanded="false"
@@ -3383,7 +3394,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="pref-bin-days">Auto-clear the bin after</label></span>
-                  <small class="muted">Binned notes, documents, reminders and OCR readings.</small>
+                  <small class="muted">Binned notes, documents, reminders and OCR readings. 1 to 365 days.</small>
                 </div>
                 <div class="row setting-control">
                   <input id="pref-bin-days" type="number" min="1" max="365">
@@ -3700,14 +3711,135 @@
           </template>
           </section>
 
+          <!-- Filing and pictures: what happens to a note or a picture when it is saved. They were two groups inside Background tasks. -->
+          <section class="settings-section hidden" id="settings-filing">
+          <template data-surface="settings-filing">
+            <div class="settings-group">
+              <div class="row help-head">
+                <h3 data-synonyms="background tasks filing">Filing notes</h3>
+              <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="filing-help" aria-controls="filing-help" aria-expanded="false"
+                  title="About filing notes" aria-label="About filing notes">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p class="muted">How a new note gets its category and tags.</p>
+              <div class="help-body hidden" id="filing-help" role="dialog" aria-label="About filing notes" data-guide="filing#Without a model">
+                <p>How a note gets its category when you save it.</p>
+                <ul>
+                  <li><b>With a model</b> Atlas reads the note and picks.</li>
+                  <li><b>Without one</b> Your other notes decide, and the note says why.</li>
+                  <li><b>Not sure</b> Ask me waits for you instead of guessing.</li>
+                </ul>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Categories</span>
+                  <small class="muted">Rename, merge, split or delete categories, and move notes between them.</small>
+                </div>
+                <div class="row setting-control"><button type="button" id="settings-manage-categories" class="ghost small">Manage categories</button></div>
+              </div>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-category-icons">
+                <span>Automatic category icons
+                  <small class="muted">Pick an icon that fits each category's name and notes. Your own picks stay either way.</small>
+                </span>
+              </label>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Tags</span>
+                  <small class="muted">Rename, merge or remove tags across every note.</small>
+                </div>
+                <div class="row setting-control"><button type="button" id="settings-manage-tags" class="ghost small">Manage tags</button></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span id="pref-filing-style-name">Filing style</span>
+                  <small class="muted">How Atlas names and picks categories for new notes.</small>
+                </div>
+                <select id="pref-filing-style" class="setting-control" aria-labelledby="pref-filing-style-name">
+                  <option value="topic">By topic</option>
+                  <option value="project">By project</option>
+                  <option value="time">By time</option>
+                </select>
+              </div>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-ai-first-filing">
+                <span>Ask Atlas where each note belongs
+                  <small class="muted">More accurate, slower to save.</small>
+                </span>
+              </label>
+              <!-- WORLD_CLASS_PLAN 23, decision 6: off by default, so a note about health,
+                   money, family, the law or identity is a one-tap choice, not filed by its words. -->
+              <label class="setting-check">
+                <input type="checkbox" id="pref-auto-file-sensitive">
+                <span>File health, money and family notes by their words too
+                  <small class="muted">Off: they wait for you to choose.</small>
+                </span>
+              </label>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-ask-when-unsure">
+                <span>Ask me when filing is not sure
+                  <small class="muted">A filing under 70% waits for you to choose.</small>
+                </span>
+              </label>
+              <!-- On by default: off, Save waits for the model with the composer disabled. -->
+              <label class="setting-check">
+                <input type="checkbox" id="pref-background-filing">
+                <span>File notes in the background
+                  <small class="muted">Save is instant; a notification says where it landed.</small>
+                </span>
+              </label>
+              <label class="setting-check" data-synonyms="startup start up launch boot">
+                <input type="checkbox" id="pref-warm-search-model">
+                <span>Load the search model when the app starts
+                  <small class="muted">Off: a lighter start, but the first note waits a few seconds to be filed.</small>
+                </span>
+              </label>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="pref-filing-wait">Wait for Atlas to file a note</label></span>
+                  <small class="muted">Past this it is filed by meaning; 5 to 60 seconds.</small>
+                </div>
+                <div class="row setting-control">
+                  <input type="number" id="pref-filing-wait" min="5" max="60" placeholder="15"
+                    title="Wait before filing by meaning" aria-description="Past this, the note is filed by meaning at once, and Atlas's answer replaces that when it arrives. Raise it on a slower computer.">
+                  <span class="muted">seconds</span>
+                  <button id="pref-filing-wait-reset" class="ghost small" type="button">Reset to default</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Their own group, not under the autonomous switch: they run on what you save, not on an interval. -->
+            <div class="settings-group">
+              <h3>Pictures</h3>
+              <p class="muted">What happens to a picture when you save it.</p>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-auto-caption-images">
+                <span>Describe images automatically
+                  <small class="muted">Atlas writes a caption when you save one.</small>
+                </span>
+              </label>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-auto-read-image-text">
+                <span>Read text in images automatically
+                  <small class="muted">So search finds the words in a picture.</small>
+                </span>
+              </label>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-file-pasted-pictures">
+                <span>File pictures pasted into documents and chats in the Library</span>
+              </label>
+            </div>
+          </template>
+          </section>
+
           <!-- Tasks: see and quit background jobs -->
           <section class="settings-section hidden" id="settings-tasks">
           <template data-surface="settings-tasks">
             <nav class="tabs-line popup-kinds pane-tabs" id="tasks-tabs" aria-label="Tasks sections">
               <button type="button" data-target='[data-fold-key="tasks-running-now"]'><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running now<span class="pop-count" id="tasks-count">0</span></button>
               <button type="button" data-target='[data-fold-key="tasks-background-jobs"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Background jobs</button>
-              <button type="button" data-target='[data-fold-key="tasks-filing"]'><i class="ph ph-folder-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Filing notes</button>
-              <button type="button" data-target='[data-fold-key="tasks-pictures"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Pictures</button>
               <button type="button" data-target='[data-fold-key="tasks-autonomous-background-ai"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Autonomous background AI</button>
               <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery and power</button>
               <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit Tessellate</button>
@@ -3781,127 +3913,6 @@
               <ul id="job-runs-list" class="entry-list"></ul>
             </details>
             </div>
-
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
-                  data-help-for="filing-help" aria-controls="filing-help" aria-expanded="false"
-                  title="About filing notes" aria-label="About filing notes">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-            <details class="settings-group settings-fold" data-fold-key="tasks-filing">
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Filing notes</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
-              <p class="muted">How a new note gets its category and tags.</p>
-              <div class="help-body hidden" id="filing-help" role="dialog" aria-label="About filing notes" data-guide="filing#Without a model">
-                <p>How a note gets its category when you save it.</p>
-                <ul>
-                  <li><b>With a model</b> Atlas reads the note and picks.</li>
-                  <li><b>Without one</b> Your other notes decide, and the note says why.</li>
-                  <li><b>Not sure</b> Ask me waits for you instead of guessing.</li>
-                </ul>
-              </div>
-              <div class="setting-row is-act">
-                <div class="setting-label">
-                  <span>Categories</span>
-                  <small class="muted">Rename, merge, split or delete categories, and move notes between them.</small>
-                </div>
-                <div class="row setting-control"><button type="button" id="settings-manage-categories" class="ghost small">Manage categories</button></div>
-              </div>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-category-icons">
-                <span>Automatic category icons
-                  <small class="muted">Pick an icon that fits each category's name and notes. Your own picks stay either way.</small>
-                </span>
-              </label>
-              <div class="setting-row is-act">
-                <div class="setting-label">
-                  <span>Tags</span>
-                  <small class="muted">Rename, merge or remove tags across every note.</small>
-                </div>
-                <div class="row setting-control"><button type="button" id="settings-manage-tags" class="ghost small">Manage tags</button></div>
-              </div>
-              <div class="setting-row">
-                <div class="setting-label">
-                  <span id="pref-filing-style-name">Filing style</span>
-                  <small class="muted">How Atlas names and picks categories for new notes.</small>
-                </div>
-                <select id="pref-filing-style" class="setting-control" aria-labelledby="pref-filing-style-name">
-                  <option value="topic">By topic</option>
-                  <option value="project">By project</option>
-                  <option value="time">By time</option>
-                </select>
-              </div>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-ai-first-filing">
-                <span>Ask Atlas where each note belongs
-                  <small class="muted">More accurate, slower to save.</small>
-                </span>
-              </label>
-              <!-- WORLD_CLASS_PLAN 23, decision 6: off by default, so a note about health,
-                   money, family, the law or identity is a one-tap choice, not filed by its words. -->
-              <label class="setting-check">
-                <input type="checkbox" id="pref-auto-file-sensitive">
-                <span>File health, money and family notes by their words too
-                  <small class="muted">Off: they wait for you to choose.</small>
-                </span>
-              </label>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-ask-when-unsure">
-                <span>Ask me when filing is not sure
-                  <small class="muted">A filing under 70% waits for you to choose.</small>
-                </span>
-              </label>
-              <!-- On by default: off, Save waits for the model with the composer disabled. -->
-              <label class="setting-check">
-                <input type="checkbox" id="pref-background-filing">
-                <span>File notes in the background
-                  <small class="muted">Save is instant; a notification says where it landed.</small>
-                </span>
-              </label>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-warm-search-model">
-                <span>Load the search model when the app starts
-                  <small class="muted">Off: a lighter start, but the first note waits a few seconds to be filed.</small>
-                </span>
-              </label>
-              <div class="setting-row">
-                <div class="setting-label">
-                  <span><label for="pref-filing-wait">Wait for Atlas to file a note</label></span>
-                  <small class="muted">Past this it is filed by meaning; 5 to 60 seconds.</small>
-                </div>
-                <div class="row setting-control">
-                  <input type="number" id="pref-filing-wait" min="5" max="60" placeholder="15"
-                    title="Wait before filing by meaning" aria-description="Past this, the note is filed by meaning at once, and Atlas's answer replaces that when it arrives. Raise it on a slower computer.">
-                  <span class="muted">seconds</span>
-                  <button id="pref-filing-wait-reset" class="ghost small" type="button">Reset to default</button>
-                </div>
-              </div>
-            </details>
-            </div>
-
-            <!-- Their own group, not under the autonomous switch: they run on what you save, not on an interval. -->
-            <details class="settings-group settings-fold" data-fold-key="tasks-pictures">
-              <summary><h3 class="inline-h3">Pictures</h3></summary>
-              <p class="muted">What happens to a picture when you save it.</p>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-auto-caption-images">
-                <span>Describe images automatically
-                  <small class="muted">Atlas writes a caption when you save one.</small>
-                </span>
-              </label>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-auto-read-image-text">
-                <span>Read text in images automatically
-                  <small class="muted">So search finds the words in a picture.</small>
-                </span>
-              </label>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-file-pasted-pictures">
-                <span>File pictures pasted into documents and chats in the Library</span>
-              </label>
-            </details>
 
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -4700,15 +4711,17 @@
                 <h3 class="inline-h3">Clear and forget</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">None of these touch your notes. What you clear can be undone for ten seconds, and from Recent changes below.</p>
+              <p class="muted">None of these touch your notes. What does not come back by itself can be undone.</p>
               <div class="help-body hidden" id="clear-help" role="dialog" aria-label="About clearing" data-guide="troubleshooting#Clear and undo">
                 <p>Clear small things the app remembers, never your notes.</p>
                 <ul>
                   <li><b>Recent searches</b> What the search boxes offer you again.</li>
                   <li><b>Previews</b> Small pictures. They come back by themselves.</li>
+                  <li><b>Drafts</b> Not cleared here. Save or empty them where you wrote them.</li>
                   <li><b>Suggestions</b> Lets the app offer ones you said no to.</li>
                 </ul>
               </div>
+              <h4 class="setting-subhead">What this browser keeps</h4>
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Recent searches, everywhere</span>
@@ -4732,13 +4745,25 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
-                  <span>Dismissed suggestions</span>
-                  <small class="muted" id="clear-dismissed-what">Suggestions you said no to.</small>
+                  <span>Drawn diagrams</span>
+                  <small class="muted" id="clear-diagrams-what">Diagrams in your notes, kept so they open at once.</small>
                 </div>
-                <div class="row setting-control"><button id="clear-dismissed" class="ghost small" type="button"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Clear dismissed suggestions</button></div>
+                <div class="row setting-control"><button id="clear-diagrams" class="ghost small" type="button"><i class="ph ph-graph ph-lead" aria-hidden="true"></i> Clear diagrams</button></div>
               </div>
-              <div class="row"><button id="dismissed-toggle" class="ghost small disclosure-row hidden" type="button" aria-expanded="false" aria-controls="dismissed-list">Review them one by one</button></div>
-              <ul class="entry-list recent-changes hidden" id="dismissed-list" aria-label="Dismissed suggestions"></ul>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Undo after a reload</span>
+                  <small class="muted" id="clear-steps-what">The last steps on each board and document.</small>
+                </div>
+                <div class="row setting-control"><button id="clear-steps" class="ghost small" type="button"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Clear undo steps</button></div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>How you left each page</span>
+                  <small class="muted" id="clear-places-what">The open tab, sorting, widths and folded groups.</small>
+                </div>
+                <div class="row setting-control"><button id="clear-places" class="ghost small" type="button"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Clear page choices</button></div>
+              </div>
               <!-- INBOX 487 ("should there be a way to clear the cache??"): only the app's own cached files, so no confirm. -->
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -4760,6 +4785,22 @@
                   <li><b>What happens</b> The app fetches its own pages again and reloads.</li>
                 </ul>
               </div>
+              <div class="setting-row is-fact">
+                <div class="setting-label">
+                  <span>Words not saved yet</span>
+                  <small class="muted" id="kept-drafts-what">Kept so a reload cannot lose them.</small>
+                </div>
+              </div>
+              <h4 class="setting-subhead">What your notebook remembers</h4>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Dismissed suggestions</span>
+                  <small class="muted" id="clear-dismissed-what">Suggestions you said no to.</small>
+                </div>
+                <div class="row setting-control"><button id="clear-dismissed" class="ghost small" type="button"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Clear dismissed suggestions</button></div>
+              </div>
+              <div class="row"><button id="dismissed-toggle" class="ghost small disclosure-row hidden" type="button" aria-expanded="false" aria-controls="dismissed-list">Review them one by one</button></div>
+              <ul class="entry-list recent-changes hidden" id="dismissed-list" aria-label="Dismissed suggestions"></ul>
             </details>
             </div>
 
@@ -5510,15 +5551,16 @@
           <template data-surface="settings-privacy">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <div class="dock settings-pane-title" data-dock-name="settings-privacy">
-              <div class="dock-identity"><h3>Where your data went</h3>
+              <div class="dock-identity"><h3>Privacy</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="privacy-help" aria-controls="privacy-help" aria-expanded="false"
                   title="How this is recorded" aria-label="How this is recorded">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them; <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> removes them.</p>
+            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them; <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> clears this browser.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
+              <button type="button" data-target='[data-fold-key="privacy-your-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Your private notes</button>
               <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Your model</button>
               <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Who can open this app</button>
               <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>What can reach out</button>
@@ -5536,7 +5578,7 @@
 
             <div class="settings-group" data-fold-exempt="a segmented control sits in the head">
               <div class="row align-center privacy-range-row">
-                <h3 class="flush">Destinations</h3>
+                <h3 class="flush">Where your data went</h3>
                 <button type="button" id="privacy-refresh" class="ghost small"> <i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Read it again</button>
                 <div class="seg" id="privacy-range" role="group" aria-label="Which record to show">
                   <button type="button" class="active" data-range="launch" aria-pressed="true">Since launch</button>
@@ -5548,7 +5590,21 @@
               <p id="privacy-empty" class="muted empty-line hidden"></p>
             </div>
 
-            <details class="settings-group settings-fold" data-fold-key="privacy-your-model" open>
+            <details class="settings-group settings-fold" data-fold-key="privacy-your-private-notes" open>
+              <summary><h3 class="inline-h3">Your private notes</h3></summary>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Check my private notes</span>
+                  <small class="muted">Reads how each one is stored, with its files and backups. Changes nothing.</small>
+                </div>
+                <div class="row setting-control"><button id="private-check" class="ghost small" type="button"><i class="ph ph-shield-check ph-lead" aria-hidden="true"></i> Check now</button></div>
+              </div>
+              <p id="private-check-said" class="notice hidden" role="status"></p>
+              <ul id="private-check-list" class="entry-list recent-changes hidden" aria-label="Private notes that are not sealed"></ul>
+              <div id="private-check-acts" class="row hidden"></div>
+            </details>
+
+            <details class="settings-group settings-fold" data-fold-key="privacy-your-model">
               <summary><h3 class="inline-h3">Your model</h3></summary>
               <p id="privacy-model"></p>
               <p class="muted library-file-meta" id="privacy-model-meta"></p>
@@ -6133,15 +6189,11 @@
                     <button id="maintenance-shortcut" class="ghost small" type="button">Make a desktop shortcut</button>
                   </div>
                 </div>
-                <div class="setting-row is-act" id="start-with-row">
-                  <div class="setting-label" data-synonyms="startup autostart boot login">
-                    <span id="start-with-name">Start with this computer</span>
-                    <small class="muted">In the background when you sign in, with no window, so reminders still ring.</small>
-                  </div>
-                  <div class="row setting-control setting-check">
-                    <input type="checkbox" id="start-with-computer" role="switch" aria-labelledby="start-with-name">
-                  </div>
-                </div>
+                <label class="setting-check" id="start-with-row" data-synonyms="startup autostart boot login" for="start-with-computer">
+                  <input type="checkbox" id="start-with-computer" role="switch">
+                  <span><span id="start-with-name">Start with this computer</span>
+                    <small class="muted">In the background when you sign in, with no window, so reminders still ring.</small></span>
+                </label>
                 <div class="setting-row is-act">
                   <div class="setting-label">
                     <span>Uninstall</span>

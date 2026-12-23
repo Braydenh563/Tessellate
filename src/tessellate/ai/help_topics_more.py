@@ -182,7 +182,7 @@ MORE_TOPICS: list[dict] = [
             "- Its '?' lists the operators.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
             "- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
-            "- Settings, General, Search turns that off.\n"
+            "- Settings, Search and index, Search boxes turns that off.\n"
             "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
             "- So does how many images do I have. Each find has an Open button, and a picture or file shows as a card.\n"
@@ -203,7 +203,7 @@ MORE_TOPICS: list[dict] = [
             "## Choose and tune\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
             "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Places from the screensaver, such as the lake, come last: they use the most power, and stay faint enough to read over.\n"
             "- Movement sets how much it moves and Intensity how strong it is.\n"
-            "- Page background in Theme & colour sets the colour under it.\n"
+            "- Page background in Colour sets the colour under it.\n"
             "- A background that has been paused for 20 seconds (hidden window, idle, covered) becomes a picture of itself and carries on when you come back.\n"
             "- Performance mode and Battery-efficient mode both stop it, and so does Motion off.\n"
             "## Constellation\n- The dashboard's constellation is separate: a star is a note, sized by length, and a line is a link.\n"
@@ -231,12 +231,12 @@ MORE_TOPICS: list[dict] = [
             "- Leaving Appearance or Settings cancels a preview.\n"
             "- Press Random theme for a whole theme at random, or save and switch your own.\n"
             "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
-            "## Colour\n- Theme & colour has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
+            "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
             "- It also has Page background and Build a scheme from one colour.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"
-            "## Type and layout\n- The app's text size: Settings, Appearance, Typography & layout, Text size. A document has its own.\n- Font (System, Serif, Mono, Arial or Readable), Note text and Code (Courier New).\n"
+            "## Type and layout\n- The app's text size: Settings, Appearance, Text & layout, Text size. A document has its own.\n- Font (System, Serif, Mono, Arial or Readable), Note text and Code (Courier New).\n"
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
             "- Note text can be Serif, Readable or Mono.\n"
             "- Text size, Density and Zoom are marked On this device. Colours and fonts follow you.\n"
@@ -301,8 +301,8 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings opens from the gear in the top bar or {keys:settings}.\n"
-            "## What is where\n- AI: Models, Search and index, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
-            "- Notebook: Profile, General, Templates, and Import & export. Look and feel: Appearance and Keyboard shortcuts.\n"
+            "## What is where\n- Everyday: General, Appearance, Keyboard shortcuts and Profile.\n"
+            "- Notebook: Filing and pictures, Search and index, Templates, and Import & export. AI: Models, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
             "- Then Privacy and security (Account & security, Privacy), System (Packages, Background tasks, Logs), and Help and About.\n"
             "## Find a setting\n- The search box at the top finds a setting by any word in it or what it does, and lists matches to open.\n"
             "- Words that mean the same work (\"night\" finds the theme, \"battery\" the battery-efficient mode), and typos like \"chnage pasword\".\n"
@@ -362,7 +362,7 @@ MORE_TOPICS: list[dict] = [
             "- It needs at least six filed notes and runs entirely on this computer.\n"
             "- Forty notes over two models takes a few minutes to half an hour.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
-            "- Turn it off in Settings, What it knows about you, Stop learning, Model bench.\n"
+            "- Allow the test, at the top of Test my models, turns it off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
             "- It also shows how long an answer took and how many tokens it used.\n"
             "- It lists the first few misses, so you can check the recommendation.\n"
@@ -952,7 +952,7 @@ MORE_TOPICS.extend(MID_TOPICS)
 #: when there is something to do in order. An entry with no meta is laid out from its id and body alone.
 TOPIC_META: dict[str, dict] = {
     "open-questions": {"title": "Open questions", "path": "Notes tab, Questions"},
-    "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals"},
+    "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals and lists"},
     "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
     "promises": {"title": "Promises", "path": "Notes tab, Promises"},
     "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},
@@ -1085,7 +1085,7 @@ TOPIC_META: dict[str, dict] = {
         ("note-menu", "", "A note's menu, Link to another, then Link on the other note."),
         ("library", "library", "In the Library, a note's menu, Link to…, then pick the other note."),
         ("mentions", "", "A note's Connections, Mentioned, not linked: Link turns those words into a link."),
-        ("suggestions", "dashboard", "Suggestions lists pairs worth linking: Find links to add on the Dashboard, Suggest links in the Graph's options, or the palette."),
+        ("suggestions", "dashboard", "Suggestions lists pairs worth linking: Find links to add on the Dashboard, Suggest links in the Graph's ⋯ menu, or the palette."),
         ("chat", "chat", "In Chat, say \"link the gym note to the running note\"."),
     ), "tab_badges": {"graph": {"label": "Start a link", "tab": "graph", "start": "link"}}},
     "performance": {"title": "When the app feels slow", "path": "Settings, Appearance"},
@@ -1099,10 +1099,10 @@ TOPIC_META: dict[str, dict] = {
     "vim-keys": {"title": "Vim keys in the editor", "path": "A document, the ... menu, Vim keys"},
     "code-run": {"title": "Running, previewing and testing code", "path": "A code document, Run", "steps": (
         "Open a code document (.js, .ts, .sql, .py, .html, .css, .svg).",
-        "Press Run, or Ctrl+Shift+Enter.",
+        "Press Run, or Ctrl+Shift+Enter. The arrow beside it runs the selected lines or the tests, debugs, and sets input lines and the time limit.",
         "Read the Output panel under the editor; Line N goes to the line.",
         "Ctrl+Shift+Y opens the Console tab: type a line and press Enter. It runs in its own worker, apart from any page the file shows. A line still running after the run time limit (10 seconds unless the palette sets another) is stopped, and the console says so; the output above stays. A script with top-level await runs as one async body, so the console sees only what it put on self.", "On a CSV document, Query as SQL opens a new SQL document that selects its first 50 rows as a table, and runs it.")},
-    "code-panel": {"title": "The code panel: assistant, snippets and text sections", "path": "A code document, Assistant or Snippets (beside Run; on a phone, rows of the ⋯ menu); a text document, Sections"},
+    "code-panel": {"title": "The code panel: assistant, snippets and text sections", "path": "A code document, Assistant (beside Run) or ⋯, Snippets (on a phone, rows of the ⋯ menu); a text document, Sections"},
     "debugger": {"title": "Debugging code", "path": "A code document, the gutter beside a line number, F5", "steps": (
         "Open a JavaScript, TypeScript or Python document.",
         "Click beside a line number, or press F9 on it, for a breakpoint.",
@@ -1111,7 +1111,7 @@ TOPIC_META: dict[str, dict] = {
     "mind-maps": {"title": "Mind maps", "path": "Library tab, Boards & maps"},
     "whiteboard-controls": {"title": "Whiteboard keys: tools and moving around", "path": "Library tab, Boards & maps"},
     "whiteboard-selection": {"title": "Whiteboard keys: selection, menus and presenting", "path": "Library tab, Boards & maps"},
-    "board-laser": {"title": "The laser pointer while presenting", "path": "A board or map, View, Present, then the pointer button or L"},
+    "board-laser": {"title": "The laser pointer while presenting", "path": "A board or map, Present, then the pointer button or L"},
     "board-history": {"title": "A board's history, and putting it back", "path": "A board, Board, History…"},
     "board-library": {"title": "The board's library, layers and pages", "path": "A board, the Sidebar button in its top bar"},
     "board-library-saving": {"title": "Saving to the board's library", "path": "A board, Ctrl+Shift+S or right-click, Library"},
@@ -1120,7 +1120,7 @@ TOPIC_META: dict[str, dict] = {
     "board-files": {"title": "Files on boards and maps", "path": "A board or map, a note card's file or an item's right-click menu, Open"},
     "board-connectors": {"title": "Connector bends, connection points and importing diagrams", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG"},
     "board-drawio": {"title": "draw.io files, CSV and libraries, and draw.io templates", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG; the Library panel menu"},
-    "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the board configuration", "path": "A board, Arrange, Layout; Import"},
+    "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the board configuration", "path": "A board, Arrange, Lay out; Insert, Diagram"},
     "board-draw-io-keys": {"title": "Board keys from draw.io: edit data, select none, turn, resize, copy size and data", "path": "A board, Help, Keyboard shortcuts"},
     "board-workshop": {"title": "Voting dots and a workshop timer", "path": "A board, Board menu, Workshop"},
     "board-diagram-tools": {"title": "Diagram tools: zoom to the selection, Home, tidy as a tree, change a shape, link a shape, shrink text to fit, clear labels", "path": "A board, Arrange, View, or a selection's More"},
@@ -1155,7 +1155,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-categories": {"title": "Categories on the graph", "path": "Graph tab, Map, Tessellation, Tree, Radial"},
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
-    "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Options, View, Layout"},
+    "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
@@ -1184,7 +1184,7 @@ TOPIC_META: dict[str, dict] = {
     "chat-list": {"title": "Finding and sorting your saved chats", "path": "Chat tab, the Chats list"},
     "queued-messages": {"title": "Messages that wait their turn", "path": "Chat, the popup agent or the Guide, the box while a reply is written"},
     "filing": {"title": "How a note is filed", "path": "A note's card, beside its category"},
-    "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Background tasks; Capture, the Filing options menu"},
+    "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Filing and pictures; Capture, the Filing options menu"},
     "suggested-tags": {"title": "Suggested tags, titles and links", "path": "A note's card"},
     "tag-manager": {"title": "Managing tags", "path": "Notes tab, the ... menu, Manage tags"},
     "note-groups": {"title": "Groups, and a note in more than one category", "path": "A note's category chip, then Add to a group or Also file under"},
@@ -1249,7 +1249,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
         "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (

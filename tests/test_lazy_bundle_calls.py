@@ -416,7 +416,6 @@ REACHED_AFTER_LOAD = {
     #: drawn, which is the intended degradation.
     "settingsSectionOpened": "settingsUi, awaited by openSettingsModal before a section is shown",
     "renderHelpTopics": "settingsUi, called when Help is shown or Settings is first searched, both inside the open dialog that awaited the bundle",
-    "renderCredits": "settingsUi, awaited by openSettingsModal two lines before the call",
     "openSettingRow": "settingsUi, awaited on the line of the call in openSettingsModal's popped-out Appearance branch",
     "renderSettingResults": "settingsUi, called from the search field inside the open dialog",
     "settingQueryAlts": "settingsUi, called from filterSettings, the search field inside the open dialog (an empty query returns before it)",
@@ -518,7 +517,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-math.js:docText": "the Section links stand-in (`docMathRender.sections.links`) is called only by documents-commands.js `renderDocOutline`, an open document's facts pass, so documents.js is in",
     "documents-csvgrid.js:docSurface": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "documents-csvgrid.js:docCmView": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
-    "documents-csvgrid.js:docFileType": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "documents-csvgrid.js:docViewState": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "reveal-targets.js:wbToggleNavigator": "the `board-overview` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
     "reveal-targets.js:wbOpenBoardSearch": "the `board-find` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
@@ -558,7 +556,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "doc-agent-review.js:docStr": "documents.js defines it; tool-consent.js fetches doc-agent-review.js only when an edit_document card names currentDoc, the document documents.js has open, so documents.js has run",
     "doc-agent-review.js:setDocView": "documents.js defines it; tool-consent.js fetches doc-agent-review.js only when an edit_document card names currentDoc, the document documents.js has open, so documents.js has run",
     "documents-history.js:docCmView": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
-    "documents-history.js:docFileType": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:docIdeCall": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:docSurface": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:restoreDocVersionWithUndo": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",

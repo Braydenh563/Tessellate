@@ -80,6 +80,7 @@ def test_the_scene_layers_are_warmed_in_bands_once_the_map_rests():
 
 def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
     fn = _between(JS, "function gcOverEdges(s) {", "function gcDrawEdges(f) {")
+    fn += "\nconst gcAllLines = (s) => s.edges;"
     out = _node(
         fn
         + "\nconst n = (id) => ({ id });\n"

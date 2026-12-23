@@ -271,7 +271,6 @@ async function docRunCode(options = {}) {
   //: lines it reads have somewhere to be typed (the run still goes ahead).
   if (docRunReads() && docRun.stdinWrap.classList.contains("hidden") && new RegExp(`\\b${docRunReads().replace("()", "").replace("prompt", "(?:prompt|confirm)")}\\s*\\(`).test(doc.toString())) {
     docRun.stdinWrap.classList.remove("hidden");
-    docRun.stdinButton.setAttribute("aria-expanded", "true");
   }
   let source = range ? doc.sliceString(range.from, range.to) : doc.toString();
   if (range && options.dedent) {
@@ -291,7 +290,7 @@ async function docRunCode(options = {}) {
     try {
       request.tables = await docSqlCsvTables(source);
       for (const t of request.tables) {
-        if (t.cut) docRunRow("info", `${t.name}: only the first ${DOC_SQL_CSV_ROWS.toLocaleString("en")} rows were loaded.`, null);
+        if (t.cut) docRunRow("info", `${t.name}: only the first ${t.rows.length.toLocaleString("en")} rows were loaded.`, null);
       }
     } catch {
       request.tables = [];
@@ -325,8 +324,7 @@ async function docRunCode(options = {}) {
     if (!prepared.debug) docRunShowTab("tests");
   }
   docRun.options = { mode: options.mode, range: options.range };
-  docRun.live.classList.toggle("hidden", !prepared.preview);
-  const note = docDebugBreaks.notice(prepared, type); if (note) docRunRow("info", note, null);
+  docRunHeadSync();
   if (prepared.page === "python") {
     docRunSetStatus("Checking for Python", true);
     const ready = await docRunPythonReady();
@@ -336,6 +334,8 @@ async function docRunCode(options = {}) {
       return false;
     }
   }
+  //: The runner's notice, then what was picked for this run (Run's Notebook data): read once nothing else can stop the run.
+  if ((await docDebugBreaks.before(prepared, type, id)) === false) return false;
   //: One frame, two pages: Python's for .py, the other for the rest. A
   //: switch reloads the frame, and the run waits for its `ready`.
   const runner = prepared.page === "python" ? DOC_RUN_SANDBOX_PY_URL : DOC_RUN_SANDBOX_URL;
@@ -346,7 +346,8 @@ async function docRunCode(options = {}) {
   if (prepared.page === "python") {
     docRun.timer = setTimeout(() => {
       if (docRun && docRun.id === id && docRun.running) {
-        docRunStop("Stopped: Python did not start within a minute.");
+        if (docRun.frame.mmReady) docRunStop("Stopped: Python did not start within a minute.");
+        else docRunSelectFrame.lost();
       }
     }, DOC_RUN_START_MS);
   } else {
@@ -355,15 +356,14 @@ async function docRunCode(options = {}) {
   return true;
 }
 
-//: Run the selected lines (D9), or the caret's line: whole lines, their
+//: Run the selected lines (D9; one that ends at the start of a line leaves that line out), or the caret's statement: whole lines, their
 //: shared indent taken off so a block's body runs on its own, its line
 //: numbers the document's (the protocol's `lineOffset`).
 function docRunSelection() {
   if (!docCmView || !DOC_RUN_KINDS[docFileType().ext]) return false;
   const { doc, selection } = docCmView.state;
-  const from = doc.lineAt(selection.main.from);
-  const to = doc.lineAt(selection.main.to);
-  return docRunCode({ range: { from: from.from, to: to.to }, dedent: true });
+  const { from, to } = selection.main.empty ? docWordAt.statement(docCmView.state) : selection.main;
+  return docRunCode({ range: { from: doc.lineAt(from).from, to: doc.lineAt(Math.max(from, to - 1)).to }, dedent: true });
 }
 
 //: The cell at the caret (D9): from the `# %%` (or `// %%`, `-- %%`) line
@@ -451,12 +451,12 @@ docRunCode.messages = {
     if (["css", "svg"].includes(docFileType().ext)) docRunSetStatus("Preview shown.", false);
     else if (docRun.dom.classList.contains("is-page")) docRunSetStatus("Page loaded.", true);
     else if (data.pending > 0) docRunSetStatus("Waiting on timers", true);
-    else docRunSetStatus("Finished.", false);
+    else docRunSetStatus(docRunSelectFrame.ended(), false);
   },
 
   idle() {
     clearTimeout(docRun.timer);
-    if (docRun.running) docRunSetStatus("Finished.", false);
+    if (docRun.running) docRunSetStatus(docRunSelectFrame.ended(), false);
   },
   test(data) {
     docRunTestRow(String(data.name || "test"), String(data.state || "fail"), Number(data.ms) || 0, String(data.text || ""), Number(data.line) || null);
@@ -477,7 +477,7 @@ docRunCode.messages = {
     if (data.uncaught && docRun.running && (!docRun.dom.classList.contains("is-page") || ["css", "svg"].includes(docFileType().ext))) {
       clearTimeout(docRun.timer);
       docRunSetStatus("Stopped by an error.", false);
-    }
+    } else if (data.rejected) docRunSelectFrame.rejected();
     docRunFloodCheck();
   },
 };
@@ -525,7 +525,7 @@ function docOpenSymbols() {
     }))
     : [{ label: "ph:info No symbols in this file", disabled: true, run: () => {} }];
   const at = view.coordsAtPos(view.state.selection.main.head) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, "Symbols in this file", at.left, at.bottom);
+  openMenuAtPoint(items, "Symbols in this file", at.left, at.bottom, docCmView.contentDOM);
   return true;
 }
 
@@ -1506,7 +1506,7 @@ function docCodeEditing(CM, type) {
       //: VS Code's own keys for these two (INBOX 404), free in the registry.
       { key: "F12", run: () => docGoToDefinition() },
       { key: "Shift-F12", run: () => docShowReferences() },
-      { key: "F2", run: () => { docRenameSymbol(); return true; } },
+      { key: "F2", run: () => { docShowReferences.rename(); return true; } },
       //: Go to symbol (L-documents-168): VS Code's Ctrl+Shift+O is a new chat here, so Ctrl+Alt+O.
       { key: "Mod-Alt-o", run: () => docOpenSymbols() },
       { key: "Mod-Shift-o", run: () => docOpenSymbols() }, //: VS Code's own chord; the app's new chat chord stands aside (L-documents-299)
@@ -1694,7 +1694,7 @@ function docOpenCodeFixes() {
     });
   }
   const at = view.coordsAtPos(pos) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, "Quick fixes", at.left, at.bottom);
+  openMenuAtPoint(items, "Quick fixes", at.left, at.bottom, docCmView.contentDOM);
   return true;
 }
 

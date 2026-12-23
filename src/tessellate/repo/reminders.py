@@ -10,11 +10,11 @@ import hashlib
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
-from sqlalchemy import func, select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise_reminders, reminder_detail
-from tessellate.core import config
+from tessellate.ai import event_times, recognise_reminders, reminder_detail
+from tessellate.core import clock, config
 from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
@@ -194,6 +194,23 @@ def due_in(in_range: Callable):  # noqa: ANN201
     return in_range(select(Reminder), Reminder.due_at)
 
 
+def repeats_before(reminder: Reminder, until: datetime) -> bool:
+    """An open repeating reminder whose next time is before `until`: its rule may fall in the window."""
+    return not reminder.done and reminder.recurring != "none" and clock.naive_utc(reminder.due_at) < until
+
+
+def runs_into(reminder: Reminder, since: datetime) -> bool:
+    """An event that began before `since` and was still on then."""
+    return reminder.kind == "event" and bool(reminder.end_at) and clock.naive_utc(reminder.due_at) < since <= clock.naive_utc(reminder.end_at)
+
+
+def beyond_window(session: Session, since: datetime, until: datetime) -> list[Reminder]:
+    """What `repeats_before` or `runs_into` the window, in one read: the calendar asks for both on every page."""
+    repeats = and_(Reminder.done.is_(False), Reminder.recurring != "none", Reminder.due_at < until)
+    runs = and_(Reminder.kind == "event", Reminder.due_at < since, Reminder.end_at >= since)
+    return list(session.scalars(select(Reminder).where(or_(repeats, runs)).order_by(*ORDER)))
+
+
 def due_days(session: Session, in_range: Callable) -> list[date]:
     """The day each reminder in the window is due, for the timeline's density."""
     return [due.date() for (due,) in session.execute(in_range(select(Reminder.due_at), Reminder.due_at)).all()]
@@ -273,7 +290,7 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     return verb, reminder
 
 
-def _their_zone(tz_offset_minutes: int):  # noqa: ANN202
+def their_zone(tz_offset_minutes: int):  # noqa: ANN202
     """The person's own zone, which knows when their clocks change, when it is where they are now; else the offset
     alone. "Daily at 9" rolled on by an offset came an hour out across a daylight saving change."""
     zone = config.loaded_user_now().tzinfo
@@ -283,12 +300,22 @@ def _their_zone(tz_offset_minutes: int):  # noqa: ANN202
     return timezone(offset)
 
 
+def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
+    """A new start for a reminder; an event keeps its length (L-general-4724), so every way of moving one is right."""
+    to = clock.naive_utc(to)
+    if reminder.end_at is not None:
+        zone = zone or config.loaded_user_now().tzinfo or timezone.utc
+        reminder.end_at = clock.aware_utc(event_times.moved_end(clock.naive_utc(reminder.due_at), clock.naive_utc(reminder.end_at), to, zone))
+    #: With its zone, as every read of the row gives it: the answer to a move is read by the page as it is.
+    reminder.due_at = clock.aware_utc(to)
+
+
 def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:
     """Done, or for a repeating reminder its next time: the rule is rolled on
     from the due time (`recognise.next_occurrence`) until it is ahead of now,
     in the person's days (`tz_offset_minutes`, minutes east of UTC)."""
     if reminder.recurring and reminder.recurring != "none":
-        zone = _their_zone(tz_offset_minutes)
+        zone = their_zone(tz_offset_minutes)
         due = reminder.due_at.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         # A 31st clamped to the 28th remembers it was a 31st (Brief 101b).
@@ -298,7 +325,7 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
             if due > now:
                 break
         reminder.repeat_day = anchor if anchor > 28 else None
-        reminder.due_at = due.replace(tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None)
+        move(reminder, event_times.stored(due, zone), zone)
         reminder.done = False
         log_action(session, "edited", "reminder", reminder.id, "rolled on")
     else:
@@ -311,7 +338,7 @@ def snooze(session: Session, reminder: Reminder, by: timedelta) -> None:
     must not open it again (INBOX 1747, row 5)."""
     if reminder.done:
         return
-    reminder.due_at = utcnow() + by
+    move(reminder, utcnow() + by)
     reminder.done = False
     log_action(session, "edited", "reminder", reminder.id, "snoozed")
 

@@ -438,6 +438,8 @@
       row(id, sig, make) {
         const old = seen.get(id);
         used.add(id);
+        //: A row says its times by the 12 or 24 hour setting, so a kept row is good for that choice only (L-general-4738).
+        sig += ` ${clockOptions.choice()}`;
         if (enterOnly) {
           const node = make();
           if (live && (!old || fresh.has(id))) node.classList.add("row-enter");

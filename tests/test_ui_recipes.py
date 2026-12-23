@@ -3152,7 +3152,7 @@ def test_an_icon_picker_keeps_its_name_and_hides_its_word_by_clipping() -> None:
 SEG_TRACK_RADII = {
     "var(--radius-choice)": None,  # a choice control
     "var(--radius-strip)": None,  # a sub-tab strip
-    "var(--radius-pill)": ".chat-dock-controls",  # the chat dock, a row of pills
+    "var(--radius-pill)": ".chat-dock-controls",  # the chat dock's Ask or Agent track
     "var(--radius-md)": ".dock",  # in a bar the control takes the bar's corner
     "0": ".doc-sidebar-tabs",  # a full-bleed strip
 }
@@ -3349,14 +3349,8 @@ PILL_CONTROLS = {
     ".lightbox-nav": "a round button over a photo",
     ".chat-jump-latest": "floats over the thread, the floating-action shape",
     ".dock-fab": "the floating action button",
-    ".chat-dock-controls select": "the chat composer's row is pills (the radius table)",
-    ".chat-dock-controls>.chat-tool-group>button": "the chat composer's row is pills",
-    ".chat-dock-bar>.note-picker>button": "Attach, the first control of the chat composer's row (L441)",
-    ".chat-dock-controls .chat-dock-more>button": "the chat composer's row is pills",
-    ".chat-dock-controls .chat-voice-pill": "the chat composer's row is pills (L-ui-modernisation-537)",
-    ".chat-dock-controls .seg": "the chat composer's row is pills",
-    ".chat-dock-controls .seg button": "the chat composer's row is pills",
-    ".chat-dock-controls .seg>button": "the same segments in the strip's family rule (L-world-class-250)",
+    ".chat-dock-controls .seg": "Ask or Agent, one track with one sliding pill (the owner, 2026-12-22)",
+    ".chat-dock-controls .seg>button": "the halves of that track",
     ".chat-context-pill": "the context meter in the chat composer's row",
     ".minimised-pill": "a minimised panel's pill (INBOX 1475, the owner's reference: a rounded pill with the glyph, the name and an x)",
     ".minimised-pill-x": "the round x inside that pill",
@@ -4536,19 +4530,19 @@ def test_sidebar_drags_reach_the_delete_target() -> None:
 
 
 def test_presenting_is_one_mode_with_one_bar() -> None:
-    """WHITEBOARD_PLAN decision 16 (DESIGN.md's presentation row): the View
-    menu's row starts it, board only; one host class hides the chrome and
+    """WHITEBOARD_PLAN decision 16 (DESIGN.md's presentation row): the
+    Present button starts it and its arrow holds the other ways; one host class hides the chrome and
     makes the board a view; the keys are taken on the window in the capture
     phase so no board key acts; the bar's text is a polite live region."""
     wb = frontend_text("whiteboard.js")
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css"))
-    assert 'data-wb-fn="present" data-wb-surface="board"' in index
-    assert 'data-wb-fn="present" data-wb-surface="map"' in index, "a map presents by branch (MINDMAP_PLAN 21)"
+    present = index[index.index('id="wb-present-menu"') :][:3000]
+    assert 'data-wb-cmd="present"' in present and 'data-wb-cmd="present-start"' in present
+    assert 'data-wb-cmd="present-map"' in present, "a map presents by branch (MINDMAP_PLAN 21)"
     #: Studying a map (MINDMAP_PLAN decision 36) is the same mode and bar.
     assert "return wbStudy.on ? wbMapStudySteps() : wbMapPresentSteps();" in wb
     assert 'id="wb-study-show"' in index and "wbMapEndStudy();" in wb
-    assert 'if (item.dataset.wbFn === "present") { wbStartPresenting(); return; }' in wb
     #: INBOX 1425: the caption cell holds the page picker (a kebabMenu), no longer bare text.
     #: L-whiteboard-2132: the slot is not a live region (it also holds the page list); the page is said through `wbAnnounce`.
     assert 'id="wb-present-count" class="wb-present-count wb-present-pick-slot"></span>' in index
@@ -4559,7 +4553,7 @@ def test_presenting_is_one_mode_with_one_bar() -> None:
     assert "event.stopImmediatePropagation();" in keys and "}, true);" in keys
     assert ".wb-board-menu [data-wb-surface]" in frontend_text("whiteboard-map.js")
     guide = help_chat_text()
-    assert "Present frames: one frame" in guide
+    assert "Present, in the top bar: one frame" in guide
 
 
 def test_the_text_box_grip_stands_on_an_opaque_ground() -> None:
@@ -5893,17 +5887,17 @@ def test_an_insights_verdicts_are_one_compact_pair_on_the_sentences_row() -> Non
     """INBOX 782, the owner: "redesign the confirm and not right buttons ... and
     any other similar instances of them across the app". Chat's pattern lines
     and Tidy's Patterns draw them with `insightLine` (status.js); the
-    dashboard's ⋯ takes the same two items from `INSIGHT_VERDICT_ITEMS`. No
+    dashboard's ⋯ takes the same two items from `insightVerdictItems` (status-late.js). No
     other file words the pair, and the pair is quiet (no edge, no fill at
     rest), not two full-size bordered buttons under the sentence."""
     status = with_pieces("status.js")
     assert "function insightLine(" in status and "function insightVerdicts(" in with_pieces("status-late.js")
-    assert "const INSIGHT_VERDICT_ITEMS" in status
+    assert "function insightVerdictItems" in with_pieces("status-late.js")
     copies = []
     for path in JS:
         text = path.read_text(encoding="utf-8")
         code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("//"))
-        if path.name != "status.js" and re.search(r"""["'](?:ph:x )?Not right["']""", code):
+        if path.name != "status-late.js" and re.search(r"""["'](?:ph:x )?Not right["']""", code):
             copies.append(path.name)
         if path.name not in ("status.js", "status-late.js") and "insightVerdicts(" in code:
             copies.append(f"{path.name} calls the pair directly: use insightLine")
@@ -6162,31 +6156,25 @@ def test_a_bar_has_one_select_one_filter_trigger_and_one_view_order() -> None:
             assert seg.index("ph-rows") < seg.index("ph-squares-four"), "a view switch is list, then grid"
 
 
-def test_the_chat_strip_is_one_pill_family() -> None:
-    """DESIGN.md, Bar controls (L-world-class-250): Chat, the busiest screen,
-    counted 12 control recipes, three of them pills in one row (the chips,
-    the chosen Ask | Agent segment on a fill with no edge, the other on
-    none) and the Ask Atlas offer on a hairline with no ground. The Ask |
-    Agent pair is one chip: the track carries the ground and the unchosen
-    half none (a chip each read as two buttons, the owner, 2026-12-22, "could
-    be better"), and the offer rests on the chip's ground and lifts to the
-    chip's accent."""
+def test_the_chat_strip_is_words_round_one_track() -> None:
+    """DESIGN.md, Bar controls: Chat's strip was eight capsules of one weight
+    (three recipes once, L-world-class-250). The owner's round of 2026-12-22:
+    its controls are words with no ground at rest and one corner, round the
+    Ask | Agent track, the one pill: the track carries the ground and the
+    unchosen half none ("could be better"). The Ask Atlas offer rests on the
+    chip's ground and lifts to the chip's accent."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
         rules[key] = rules.get(key, "") + body
     family = next(
-        (body for sel, body in rules.items()
-         if ".chat-dock-controls>.chat-tool-group>button" in sel and ".chat-dock-controls .seg>button" in sel
-         and "border-radius" in body),
-        None,
+        (sel for sel, body in rules.items() if ".chat-dock-controls>.chat-tool-group>button" in sel and "border-radius" in body), None
     )
-    assert family, "the strip's family rule must name the mode segments beside the chips"
-    assert ".chat-dock-controls .chat-voice-pill" in next(sel for sel in rules if ".chat-dock-controls .seg>button" in sel and "border-radius" in rules[sel]), (
-        "the persona and length pill is one of the strip's pills (L-ui-modernisation-537: it drew radius-md beside pills)"
-    )
-    for decl in ("border-radius: var(--radius-pill)", "border: 1px solid transparent", "background: var(--chip-bg)"):
-        assert decl in family, decl
+    assert family, "one rule gives the strip's words their corner"
+    for member in (".chat-dock-bar>.note-picker>button", ".chat-dock-controls .chat-dock-more>button", ".chat-dock-controls .chat-voice-pill"):
+        assert member in family, member
+    for decl in ("border-radius: var(--radius-md)", "border: 1px solid transparent", "background: transparent"):
+        assert decl in rules[family], decl
     track = rules.get(".chat-dock-controls .seg", "")
     for decl in ("background: var(--chip-bg)", "border-radius: var(--radius-pill)", "overflow: hidden"):
         assert decl in track, f"the pair is one track: {decl}"
@@ -6263,7 +6251,7 @@ def test_note_card_show_more_hugs_its_label():
 
 
 def test_assistant_tools_are_an_even_grid():
-    """The owner: the code assistant's four tool buttons wrapped 3+1."""
+    """The owner: the code assistant's tool buttons wrapped 3+1."""
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text()
     assert re.search(r"\.doc-assist-tools \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)", css)
     assert not re.search(r"\.doc-assist-tools,\s*\.doc-assist-apply", css)
@@ -6834,6 +6822,7 @@ PANEL_FIXED_JS = {
     "settings-controls-maintenance.js": "an anchored control overlay",
     "whiteboard-map-more.js": "a topic's audio player, an anchored popover",
     "whiteboard-map-stamps.js": "the affinity sort's confirm card (head from `dialogHead`), fixed like every confirm",
+    "timeline-cal-blocks.js": "the calendar's card for a reminder or event (head from `popoverHead`), an anchored popover",
     "menus-help.js": "the help card every script's '?' is built by (`helpCard`), an anchored popover",
     "sheets-selects.js": "the select popup",
     "skills.js": "an anchored panel",

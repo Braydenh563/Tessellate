@@ -741,6 +741,7 @@
 
   async function renderSettingsClear() {
     await ensureModule("searchSuggest");
+    ensureModule("browserKept").then(() => renderBrowserKept()).catch(() => {});
     const recents = searchRecentAll();
     const total = Object.values(recents).reduce((sum, list) => sum + list.length, 0);
     paintClearRow(
@@ -1020,6 +1021,14 @@
     return said && said.length <= 48 ? said : "";
   }
 
+  //: A list's choice in its own words ("24 hour"), not the value it stores ("24").
+  function settingChoiceShown(key, value) {
+    const list = typeof document === "undefined" ? null : document.getElementById(`pref-${String(key).replace(/_/g, "-")}`);
+    const choice = value != null && [...(list?.options || [])].find((option) => option.value === String(value));
+    if (!choice) return settingShown(value);
+    return choice.textContent.includes("(default)") ? "default" : settingShown(choice.textContent.replace(/\s*\(.*/, "").trim());
+  }
+
   function settingChangeWords(change) {
     if (change.words) return change.words;
     const [first] = change.changes;
@@ -1027,7 +1036,7 @@
     if (said) return said;
     const more = change.changes.length > 1 ? ` and ${change.changes.length - 1} more` : "";
     const label = change.kind === "prefs" ? settingLabelFor(first.key) : "";
-    const moved = `${settingShown(first.old)} to ${settingShown(first.new)}${more}`;
+    const moved = `${settingChoiceShown(first.key, first.old)} to ${settingChoiceShown(first.key, first.new)}${more}`;
     //: A label with its own colon ("Count the day itself in before: searches") cannot take a second one.
     if (label) return label.includes(":") ? `${label} changed from ${moved}` : `${label}: ${moved}`;
     return `${settingName(first.key)}: ${moved}`;

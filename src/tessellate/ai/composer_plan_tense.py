@@ -4,7 +4,7 @@ size cap, L624): whether "14 November" is the day gone or the one to come."""
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from tessellate.ai import when as when_words
 from tessellate.core.lazyre import lazy_compile
@@ -37,3 +37,11 @@ def dated_phrase(phrase: str, low: str, today: date) -> tuple[date, date] | None
     if AHEAD_SAID.search(low) and not named_month:
         return ahead[:2]
     return gone[:2] if (today - gone[1]).days < (ahead[0] - today).days else ahead[:2]
+
+
+def add_months(day: date, n: int) -> date:
+    """The same day `n` months on, or that month's last day."""
+    month = day.month - 1 + n
+    year, month = day.year + month // 12, month % 12 + 1
+    last = (date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)).day
+    return date(year, month, min(day.day, last))

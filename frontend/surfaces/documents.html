@@ -365,7 +365,7 @@
                 <li><b>Everything else</b> The ... menu: download, print, page width, history.</li>
               </ul>
               <ul class="doc-help-code">
-                <li><b>Run it</b> Press Run. What it prints shows in the panel below.</li>
+                <li><b>Run it</b> Press Run. Its arrow holds tests and Debug.</li>
                 <li><b>Get help</b> Assistant explains or fixes the lines you select.</li>
                 <li><b>Tidy it</b> Format lines the code up.</li>
                 <li><b>Everything else</b> The ... menu: history, downloads and switches.</li>
@@ -390,7 +390,7 @@
   Focus, the other editing views) is a row here that presses the real
   button (`data-click-proxy`, documents.js), so no handler is duplicated.
   Hidden from 600 up, where the buttons are in the dock. -->
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-ai"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> AI edit</button>
+                <button class="menu-item doc-dock-menu-item doc-phone-only doc-prose-only" type="button" data-click-proxy="doc-ai"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> AI edit</button>
                 <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-code-snippets-open"><i class="ph ph-puzzle-piece ph-lead" aria-hidden="true"></i> <span class="doc-code-only">Snippets</span><span class="doc-prose-only">Sections</span></button>
                 <button class="menu-item doc-dock-menu-item doc-phone-only doc-code-only" type="button" data-click-proxy="doc-code-format"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i> Format</button>
                 <button class="menu-item doc-dock-menu-item doc-phone-only doc-code-only" type="button" data-click-proxy="doc-code-assist-open"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Assistant</button>
@@ -587,9 +587,12 @@
   panel under the editor. Shown for the types that run or
   preview (DOC_RUN_KINDS, syncDocFileType). The bar's one
   filled action (INBOX 803): a code file is for running. It
-  closes the row, after the more menu (L-world-class-358). -->
-            <button id="doc-code-run" class="small hidden" type="button"
+  closes the row, after the more menu (L-world-class-358). Its caret
+  holds the other ways to run (docRunMenuRows, documents-file-kind.js). -->
+            <div class="split-button hidden" id="doc-run-split">
+            <button id="doc-code-run" class="split-button-main small" type="button"
               title="Run in a sandbox (Ctrl+Shift+Enter)" aria-description="Run this file in a sandbox and show its output (Ctrl+Shift+Enter)" aria-label="Run"><i class="ph ph-play ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Run</span></button>
+            <span class="split-button-slot" id="doc-run-more-slot"></span></div>
           </span>
         </div>
         <!-- Where the caret is, in the document's own structure. Filled by
@@ -704,51 +707,6 @@
             title="Use the full width of the pane" aria-pressed="false"
             aria-label="Use the full width of the pane"><i class="ph ph-arrows-out-line-horizontal" aria-hidden="true"></i></button>
         </div>
-        <!-- **The phone's formatting, where a thumb is** (DOCUMENTS_PLAN Phase 6 item 1). The strip above wraps twice at 390px and sits where a thumb cannot reach;
-  below 600 this bar takes the six usual actions plus the "/" and rides above the keyboard on `--keyboard-inset` (app.js already writes it from `visualViewport`).
-  `data-md-target` is all the wiring it needs (`initMarkdownToolbars`, `applyMarkdown`); `data-md-extras="1"` is `mountEditorToolbarExtras`'s idempotence flag, set so the mount adds nothing. -->
-        <div class="thumb-bar doc-phone-bar" id="doc-phone-bar" role="toolbar"
-          aria-label="Formatting and code keys" data-md-target="doc-content" data-md-extras="1">
-          <button type="button" class="icon-only" data-md="bold" title="Bold"
-            aria-label="Bold"><i class="ph ph-text-b" aria-hidden="true"></i></button>
-          <button type="button" class="icon-only" data-md="italic" title="Italic"
-            aria-label="Italic"><i class="ph ph-text-italic" aria-hidden="true"></i></button>
-          <button type="button" class="icon-only" data-md="h2" title="Heading"
-            aria-label="Heading"><i class="ph ph-text-h-two" aria-hidden="true"></i></button>
-          <button type="button" class="icon-only" data-md="ul" title="Bulleted list"
-            aria-label="Bulleted list"><i class="ph ph-list-bullets" aria-hidden="true"></i></button>
-          <button type="button" class="icon-only" data-md="task" title="Task list"
-            aria-label="Task list"><i class="ph ph-check-square" aria-hidden="true"></i></button>
-          <button type="button" class="icon-only" data-md="link" title="Link"
-            aria-label="Link"><i class="ph ph-link" aria-hidden="true"></i></button>
-          <button type="button" class="icon-only" id="doc-phone-turn"
-            title="Turn this block into" aria-description="Turn this block into a heading, list, quote or code" aria-label="Turn into"><i class="ph ph-swap" aria-hidden="true"></i></button>
-          <button type="button" class="icon-only" id="doc-phone-insert"
-            title="Insert something (the / menu)" aria-label="Insert something">
-            <i class="ph ph-plus" aria-hidden="true"></i>
-          </button>
-          <!-- A code file's keys on the phone: the same bar, the markdown
-  buttons swapped for what a phone keyboard has no key for (Tab,
-  the brackets, undo). `.doc-is-code` on the tab picks which
-  half shows (10-responsive.css); wired in documents-code.js. -->
-          <button type="button" class="doc-code-key icon-only" data-code-key="tab" title="Indent" aria-label="Indent"><i class="ph ph-arrow-line-right" aria-hidden="true"></i></button>
-          <button type="button" class="doc-code-key icon-only" data-code-key="outdent" title="Outdent" aria-label="Outdent"><i class="ph ph-arrow-line-left" aria-hidden="true"></i></button>
-          <button type="button" class="doc-code-key icon-only" data-code-key="undo" title="Undo" aria-label="Undo"><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i></button>
-          <button type="button" class="doc-code-key icon-only" data-code-key="redo" title="Redo" aria-label="Redo"><i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button>
-          <button type="button" class="doc-code-key ghost" data-code-key="{}" title="Curly braces" aria-label="{ } curly braces">{ }</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="()" title="Brackets" aria-label="( ) brackets">( )</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="[]" title="Square brackets" aria-label="[ ] square brackets">[ ]</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="&quot;&quot;" title="Double quotes" aria-label="&quot; &quot; double quotes">&quot; &quot;</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="'" title="Single quote" aria-label="Single quote">'</button>
-          <button type="button" class="doc-code-key ghost" data-code-key=";" title="Semicolon" aria-label="Semicolon">;</button>
-          <button type="button" class="doc-code-key ghost" data-code-key=":" title="Colon" aria-label="Colon">:</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="=" title="Equals" aria-label="Equals">=</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="<" title="Less than" aria-label="&lt; less than">&lt;</button>
-          <button type="button" class="doc-code-key ghost" data-code-key=">" title="Greater than" aria-label="&gt; greater than">&gt;</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="/" title="Slash" aria-label="Slash">/</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="#" title="Hash" aria-label="Hash">#</button>
-          <button type="button" class="doc-code-key ghost" data-code-key="_" title="Underscore" aria-label="Underscore">_</button>
-        </div>
         <div class="doc-panes" id="doc-panes">
           <!-- One editor, in every mode but Read. Live and Source are the
   same CodeMirror view with the markdown decorations on or off
@@ -813,15 +771,15 @@
                 <p id="doc-assist-scope" class="muted text-sm doc-assist-scope"></p>
                 <div class="doc-assist-asks" role="group" aria-label="Ask the model">
                   <button type="button" class="ghost small" data-assist="explain"
-                    data-needs-model="Explaining code needs a model" data-model-offer="Quick fix, Format, Run tests and Find usages below work without one."
+                    data-needs-model="Explaining code needs a model" data-model-offer="Fix, Find uses and Rename below work without one."
                     title="Explain the selected lines, or the file">Explain</button>
                   <button type="button" class="ghost small" data-assist="fix"
                     title="Fix the problem here" aria-description="Fix the problem at the caret: the model's fix, or the quick fix with no model">Fix</button>
                   <button type="button" class="ghost small" data-assist="tests"
-                    data-needs-model="Writing tests needs a model" data-model-offer="Run tests below works without one."
+                    data-needs-model="Writing tests needs a model" data-model-offer="Run tests, behind the arrow beside Run, works without one."
                     title="Write tests" aria-description="Write tests for the selected lines, or the file">Write tests</button>
                   <button type="button" class="ghost small" data-assist="refactor"
-                    data-needs-model="Refactoring needs a model" data-model-offer="Format below works without one."
+                    data-needs-model="Refactoring needs a model" data-model-offer="Format, in the document’s bar, works without one."
                     title="Make it clearer" aria-description="Make the selected lines, or the file, clearer">Refactor</button>
                 </div>
                 <!-- One composer row (INBOX 804): the field's well holds the
@@ -836,10 +794,8 @@
   answer area is at the foot of the panel, below the fold. -->
                 <p id="doc-assist-hint" class="status error text-sm doc-assist-hint hidden" role="status">Type a question first.</p>
                 <div class="doc-assist-tools" role="group" aria-label="Tools that need no model">
-                  <button type="button" class="ghost small" data-assist-tool="quick_fix" title="Quick fixes (Alt+Enter)" aria-description="The quick fixes for the problem at the caret (Alt+Enter)"><i class="ph ph-magic-wand ph-lead" aria-hidden="true"></i> Quick fix</button>
-                  <button type="button" class="ghost small" data-assist-tool="format_code" title="Format (Shift+Alt+F)" aria-description="Format the selected lines, or the file (Shift+Alt+F)"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i> Format</button>
-                  <button type="button" class="ghost small" data-assist-tool="run_tests" title="Run the tests in this file"><i class="ph ph-flask ph-lead" aria-hidden="true"></i> Run tests</button>
-                  <button type="button" class="ghost small" data-assist-tool="find_usages" title="Find uses (Shift+F12)" aria-description="List every use of the name at the caret (Shift+F12)"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Find usages</button>
+                  <button type="button" class="ghost small" data-assist-tool="find_usages" title="Find uses (Shift+F12)" aria-description="List every use of the name at the caret (Shift+F12)"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Find uses</button>
+                  <button type="button" class="ghost small" data-assist-tool="rename_symbol" title="Rename this name (F2)" aria-description="Rename the name at the caret everywhere in this file (F2)"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Rename</button>
                 </div>
                 <div id="doc-assist-model-line" class="ai-offline-note notice hidden"
                   data-offline-line="Needs a model: Explain, Write tests, Refactor and open questions. The rest works now."></div>
@@ -861,6 +817,51 @@
             </aside>
           </div>
           <div id="doc-preview" data-holds-notebook class="doc-preview markdown-body hidden" aria-live="off" tabindex="0" aria-label="Preview"></div>
+        </div>
+        <!-- **The phone's formatting, where a thumb is** (DOCUMENTS_PLAN Phase 6 item 1). The strip above wraps twice at 390px and sits where a thumb cannot reach;
+  below 600 this bar takes the six usual actions plus the "/" and rides above the keyboard on `--keyboard-inset` (app.js already writes it from `visualViewport`).
+  `data-md-target` is all the wiring it needs (`initMarkdownToolbars`, `applyMarkdown`); `data-md-extras="1"` is `mountEditorToolbarExtras`'s idempotence flag, set so the mount adds nothing. -->
+        <div class="thumb-bar doc-phone-bar" id="doc-phone-bar" role="toolbar"
+          aria-label="Formatting and code keys" data-md-target="doc-content" data-md-extras="1">
+          <button type="button" class="icon-only" data-md="bold" title="Bold"
+            aria-label="Bold"><i class="ph ph-text-b" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" data-md="italic" title="Italic"
+            aria-label="Italic"><i class="ph ph-text-italic" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" data-md="h2" title="Heading"
+            aria-label="Heading"><i class="ph ph-text-h-two" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" data-md="ul" title="Bulleted list"
+            aria-label="Bulleted list"><i class="ph ph-list-bullets" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" data-md="task" title="Task list"
+            aria-label="Task list"><i class="ph ph-check-square" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" data-md="link" title="Link"
+            aria-label="Link"><i class="ph ph-link" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" id="doc-phone-turn"
+            title="Turn this block into" aria-description="Turn this block into a heading, list, quote or code" aria-label="Turn into"><i class="ph ph-swap" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" id="doc-phone-insert"
+            title="Insert something (the / menu)" aria-label="Insert something">
+            <i class="ph ph-plus" aria-hidden="true"></i>
+          </button>
+          <!-- A code file's keys on the phone: the same bar, the markdown
+  buttons swapped for what a phone keyboard has no key for (Tab,
+  the brackets, undo). `.doc-is-code` on the tab picks which
+  half shows (10-responsive.css); wired in documents-code.js. -->
+          <button type="button" class="doc-code-key icon-only" data-code-key="tab" title="Indent" aria-label="Indent"><i class="ph ph-arrow-line-right" aria-hidden="true"></i></button>
+          <button type="button" class="doc-code-key icon-only" data-code-key="outdent" title="Outdent" aria-label="Outdent"><i class="ph ph-arrow-line-left" aria-hidden="true"></i></button>
+          <button type="button" class="doc-code-key icon-only" data-code-key="undo" title="Undo" aria-label="Undo"><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i></button>
+          <button type="button" class="doc-code-key icon-only" data-code-key="redo" title="Redo" aria-label="Redo"><i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button>
+          <button type="button" class="doc-code-key ghost" data-code-key="{}" title="Curly braces" aria-label="{ } curly braces">{ }</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="()" title="Brackets" aria-label="( ) brackets">( )</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="[]" title="Square brackets" aria-label="[ ] square brackets">[ ]</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="&quot;&quot;" title="Double quotes" aria-label="&quot; &quot; double quotes">&quot; &quot;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="'" title="Single quote" aria-label="Single quote">'</button>
+          <button type="button" class="doc-code-key ghost" data-code-key=";" title="Semicolon" aria-label="Semicolon">;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key=":" title="Colon" aria-label="Colon">:</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="=" title="Equals" aria-label="Equals">=</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="<" title="Less than" aria-label="&lt; less than">&lt;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key=">" title="Greater than" aria-label="&gt; greater than">&gt;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="/" title="Slash" aria-label="Slash">/</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="#" title="Hash" aria-label="Hash">#</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="_" title="Underscore" aria-label="Underscore">_</button>
         </div>
         <p id="doc-status" class="status doc-status" role="status"></p>
         <!-- **The strip VS Code and Word both have and this editor did not.**
