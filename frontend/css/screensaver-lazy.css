@@ -398,5 +398,6 @@ div.screensaver-fades { position: absolute; inset: 0; }
 .screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
 
 [data-motion="reduced"] :is(.screensaver-view, .screensaver-fades, .screensaver-saver),
+[data-motion="reduced"] :is(.screensaver, .screensaver-frame)::after,
 [data-motion="reduced"] .screensaver-hint,
 [data-motion="reduced"] .screensaver-exit { transition: none; }

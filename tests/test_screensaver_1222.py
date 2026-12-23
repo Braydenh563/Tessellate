@@ -139,8 +139,8 @@ def test_the_lock_screen_waits_its_three_minutes(live):
 
 
 def test_reduced_motion_draws_every_scene_still_and_a_phone_fits(live):
-    """[its scene, animations running, frames drawn in half a second, everything on the screen]"""
-    assert live["quiet"]["reduced"] == {name: [name, 0, 0, True] for name in SCENES}
+    """[its scene, what runs in it, frames drawn in half a second, everything on the screen]"""
+    assert live["quiet"]["reduced"] == {name: [name, "", 0, True] for name in SCENES}
 
 
 def test_the_settings_group_shows_the_scene_and_goes_back_with_undo(live):

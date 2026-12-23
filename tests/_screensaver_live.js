@@ -219,7 +219,8 @@ async function quiet(out) {
       if (left < 900) await new Promise((go) => setTimeout(go, left + 300));
       const from = screensaverScene.now.pace.frames;
       await new Promise((go) => setTimeout(go, 500));
-      const running = document.getAnimations().filter((a) => a.playState === 'running' && l.contains(a.effect?.target)).length;
+      const running = document.getAnimations().filter((a) => a.playState === 'running' && l.contains(a.effect?.target))
+        .map((a) => `${a.effect.target.className} ${a.transitionProperty || a.animationName || ''}`).join();
       const fits = [l, ...l.querySelectorAll('.screensaver-hint, .screensaver-hours, .screensaver-mark')].every((n) => { const b = n.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; });
       return [l.dataset.kind, running, screensaverScene.now.pace.frames - from, document.documentElement.scrollWidth <= innerWidth && fits];
     });
@@ -265,7 +266,9 @@ async function read(out, third) {
     await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 20000 });
     await page.evaluate(() => document.querySelectorAll('.screensaver-view').forEach((v) => v.style.setProperty('transition', 'none')));
     const name = `${scene} ${hour}`;
-    await wait(page, 250);
+    //: A saver's time fades out and in as the minute turns (3 s in all): both readings are taken between two turns.
+    const into = await page.evaluate(() => Date.now() % 60000);
+    await wait(page, into > 54000 ? 64000 - into : Math.max(250, 4000 - into));
     out.read[name] = await both();
     await page.evaluate(() => { const l = document.querySelector('.screensaver'); l.style.setProperty('--ui-slow', '0s'); l.classList.add('is-quiet', 'is-dim'); });
     await wait(page, 200);
@@ -540,7 +543,8 @@ async function found(out) {
   //: How much of each picture's side edges is painted, over a few starts: a shape that runs out of its picture is cut there.
   out.edges = await page.evaluate(async (named) => {
     const cut = {};
-    for (const [id, names] of Object.entries(named)) {
+    //: A home has some of its rooms at each start, so it is started until every picture named has been in one.
+    for (const [id, names] of Object.entries(named)) for (let go = 0; go < 12 && !names.every((name) => `${id} ${name}` in cut); go += 1) {
       await screensaverDo('fetch', id);
       const layer = Object.assign(document.createElement('div'), { className: 'screensaver' });
       document.body.append(layer);
