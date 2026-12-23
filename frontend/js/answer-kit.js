@@ -1231,6 +1231,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     const row = input.row;
     const details = document.createElement("details");
     details.className = "chat-sources";
+    details.again = () => chatSourcesPanel(input); // the same cards, for the panel beside the chat (chat-aside.js)
     const summary = document.createElement("summary");
     summary.className = "chat-sources-summary";
     //: The heading counts by kind, "4 notes · 2 files", rather than saying

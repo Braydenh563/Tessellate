@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On a wide window the empty side of Chat, the Timeline and Notes is put to use: an answer's sources and the notes linked to them beside the chat, the whole day beside the Timeline, and the open note over its connections beside the list. Close it and it stays closed; each page's menu brings it back, and its edge drags. (L-general-5701)
 - A web link's card has Get preview beside it: one press reads the page once and keeps its title and picture here, shown without the web from then on. A link in private words asks you first, and Remove preview is in the card's menu. (L-general-5702)
 - A saved link's icon and picture show on a notebook with a password, where they never had. Redo after saving a link from its card works too.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.

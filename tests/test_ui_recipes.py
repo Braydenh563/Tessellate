@@ -6918,8 +6918,9 @@ def test_the_notes_rail_resize_recipe_is_in_the_index() -> None:
     """INBOX 1443: a width property the grid reads, a sibling separator, keys and Home."""
     design = design_text()
     assert "`notesRailResize`" in design and "`grid-auto-columns`" in design
-    js = (ROOT / "frontend" / "js" / "notes-rail-spy.js").read_text(encoding="utf-8")
-    assert "NOTES_RAIL_STEP = 16" in js and '"Home"' in js and "(pointer: fine) and (min-width: 600px)" in js
+    # The grip moved into the side panel the three pages share (L-general-5701).
+    js = (ROOT / "frontend" / "js" / "page-aside.js").read_text(encoding="utf-8")
+    assert "ASIDE_STEP = 16" in js and '"Home"' in js and "(pointer: fine) and (min-width: 600px)" in js
 
 
 def test_the_shared_picture_control_is_in_the_index_and_the_guide() -> None:

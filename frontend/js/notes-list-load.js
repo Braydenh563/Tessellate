@@ -697,7 +697,7 @@ function scheduleNotesRail(browse) {
     delete rail.dataset.section;
     rail.hidden = false;
   }
-  const handle = rail && window.notesRail?.handle;
+  const handle = rail && renderNotesRail.handle;
   if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
   //: 120 ms only for a walk down the list. Coming beside a list just drawn, or leaving an empty one, it moves in the list's

@@ -11,8 +11,8 @@
 //: of chips above them, each chip opening its part below on demand, one at a
 //: time, with the stats line at the row's end. An observer rather than a
 //: call per renderer: half the parts arrive in an `ensureModule().then`, and
-//: a call site missed is a row back in the pile. A closure: nothing here is
-//: called from another file.
+//: a call site missed is a row back in the pile. A closure: chat-aside.js alone
+//: asks for a gather again, when its panel comes or goes.
 (() => {
   const ANSWER_FOOT_PARTS = [
     //: The count, not how it searched: that is the chip's title.
@@ -91,10 +91,14 @@
       const shut = el.parentElement.closest(".hidden");
       return shut !== scope && scope.contains(shut);
     };
+    //: On a wide window the chat's side panel shows the sources and the notes linked to them (chat-aside.js): not twice.
+    const beside = window.pageAside?.chat;
+    const held = Boolean(beside?.holds(scope));
     const found = [];
     for (const spec of ANSWER_FOOT_PARTS) {
       const parts = [...scope.querySelectorAll(spec.find)].filter((el) => !el.closest(".answer-foot-bar") && !off(el));
-      if (parts.length) found.push({ spec, parts });
+      if (held && spec.key === "related") parts.forEach((part) => (part.hidden = true));
+      else if (parts.length) found.push({ spec, parts });
     }
     let bar = scope.querySelector(":scope > .answer-foot-bar");
     const stats = [...scope.querySelectorAll(".msg-meta")].find((el) => !el.closest(".answer-foot-bar"));
@@ -146,7 +150,8 @@
       //: The parts' own heads, hidden while the chip stands for one part,
       //: are the title: their words and the search mode the chip leaves out.
       button.title = items.map(({ parts }) => (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim()).join(" · ");
-      const on = open === key;
+      const there = held && key === "sources";
+      const on = there ? beside.shows(scope) : open === key;
       button.setAttribute("aria-expanded", String(on));
       const ids = [];
       for (const { spec, parts } of items) {
@@ -160,13 +165,13 @@
           if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
           if (part.classList.contains("answer-foot-many") !== many) part.classList.toggle("answer-foot-many", many);
           if (spec.press) return;
-          part.hidden = !on;
+          part.hidden = there || !on;
           //: Alone, the part is the chip's whole content; among several it
           //: keeps its own head and its own open or shut.
-          if (on && !many && part.tagName === "DETAILS") part.open = true;
+          if (on && !there && !many && part.tagName === "DETAILS") part.open = true;
         });
       }
-      button.setAttribute("aria-controls", ids.join(" "));
+      button.setAttribute("aria-controls", there ? "chat-aside" : ids.join(" "));
       return button;
     });
     const kept = stats || bar.querySelector(":scope > .msg-meta");
@@ -181,6 +186,7 @@
 
   //: One part open at a time; the chip that is open shuts it.
   function answerFootToggle(scope, key) {
+    if (key === "sources" && window.pageAside?.chat?.take(scope)) return;
     const was = scope.dataset.footOpen || "";
     if (was === key) delete scope.dataset.footOpen;
     else scope.dataset.footOpen = key;
@@ -217,9 +223,11 @@
         else if (node.closest(scopes)) dirty.add(node.closest(scopes));
       }
       dirty.forEach(answerFootGather);
+      if (root.id === "chat-messages") window.pageAside?.chat?.sync();
     }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-expanded"] });
   }
 
+  ensureModule.answerFoot = answerFootGather; // a property, not a shared name of its own
   //: Its own sheet, so every bundle that brings an answer brings the row's
   //: look, and the boot scripts' gzip budget carries no path for it.
   lazyScript("/css/answer-foot-lazy.css");
