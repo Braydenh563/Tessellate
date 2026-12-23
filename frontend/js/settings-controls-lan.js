@@ -531,7 +531,7 @@
       pushRequestUndo(`Moved a memory to ${name}`, `/memory/${pref.id}`, "PATCH", { tier: pref.tier }, { tier }, redraw);
       redraw();
     };
-    return MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) }));
+    return MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, radio: true, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) }));
   }
   //: Where a line came from, on every row (L-chat-847), and when it is used if that is not always: the date stays in the tooltip.
   function memoryOrigin(pref) {

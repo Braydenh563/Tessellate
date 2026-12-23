@@ -285,6 +285,7 @@
         //: Kinds with nothing found sit after the others, set off by a hairline, and are muted (`run` still answers "No x hold ...").
         group: none ? "none" : "found",
         disabled: none,
+        radio: true,
         current: finderKind === key,
         index,
       };

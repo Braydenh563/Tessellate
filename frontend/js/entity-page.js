@@ -268,7 +268,9 @@
       {
         label: "ph:tag Kind",
         items: [...Object.entries(ENTITY_KIND_WORDS), ["", "No kind"]].map(([key, word]) => ({
-          label: `${page.kind === key || (!key && !page.kind) ? "ph:check" : "ph:circle"} ${word}`,
+          label: word,
+          radio: true,
+          current: page.kind === key || (!key && !page.kind),
           title: `Mark it as ${word.toLowerCase()}`,
           run: () => entitySave(page, { kind: key || null }, key ? `Marked as ${word.toLowerCase()}.` : "Kind cleared."),
         })),

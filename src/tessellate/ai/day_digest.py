@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate.ai import due_summary, kept_numbers_store, questions, realise
 from tessellate.core.database import Category, Entry, Reminder
+from tessellate.entry.manager_text import PICTURE, unpictured
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ def _first_line(text: str) -> str:
     """The first line with words in it, after any frontmatter: a rule (`---`, `***`)
     or a bare mark is not something to quote (audit 1031 Z16), and a table's row
     reads as its cells, as it does in every other list."""
-    for line in _after_frontmatter((text or "").splitlines()):
+    for line in _after_frontmatter(unpictured(text or "", PICTURE).splitlines()):
         line = _LIST_MARK.sub("", line.strip().lstrip("#").strip(), count=1)
         if line.startswith("|"):
             line = " · ".join(cell.strip() for cell in line.split("|") if cell.strip())

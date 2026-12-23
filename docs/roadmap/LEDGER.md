@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
+| ui-modernisation | 0 | 54 | 0 | 0 | 10 | 54 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 367 | 7 | 10 | 66 | 374 |
+| general | 0 | 185 | 1 | 7 | 17 | 186 |
+| all | 0 | 364 | 7 | 10 | 66 | 371 |
 
 ## Dispatch
 
@@ -115,7 +115,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3061** `ui-modernisation` open, M: Shorten the :where(:not()) chains in the Library's sheet until each rule is plain. From design system pass 2026-12-22. Evidence: frontend/css/library-lazy.css, 360 lines with :where(:not(; 124 names that could never apply went in the same pass
 - [ ] **L-ui-modernisation-3063** `ui-modernisation` open, S: Bring the last odd radii, gaps and heights onto the scale, page by page. From design system pass 2026-12-22. Evidence: computed on seven tabs at 1440 light: 12 radii (five in use on more than 20 elements), 20 gaps, 12 control heights (52.9, 61.3 and 70.9 px are card rows)
 - [ ] **L-ui-modernisation-3064** `ui-modernisation` open, S: Map node icons and the active board tool's caret and focus ring reach 3:1. From design system pass 2026-12-22. Evidence: contrastui.js: 26 map node icons at 1.63 to 2.35:1, the active board tool's caret at 2.89:1, its focus ring 1.00:1 on the accent
-- [ ] **L-ui-modernisation-2933** `ui-modernisation` open, S: Menus with one choice of several say which is chosen: menuitemradio in the shared kebab recipe. From ux audit 2026-12-22 (L-ui-modernisation-2868). Evidence: settings-controls-lan.js memory row menu: Always in the prompt, Recalled when it applies, Keep never send are plain menuitems with a tick
 - [ ] **L-ui-modernisation-2950** `ui-modernisation` open, S: Library Recordings and Contacts with one to three things leave most of a wide window bare: a preview pane as Files has, once the owner has used that one. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050 with 1 and 3 items: Recordings 82 and 71%, Contacts 81 and 70%, Images 87 and 83%, Boards 83 and 85%
 - [ ] **L-ui-modernisation-2951** `ui-modernisation` open, M: Chat, a short Timeline and short Notes keep a reading measure in a wide window; what their sides could hold is the owner's choice. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050: Chat 72 to 75%, Timeline 81, 72, 59, 45% and Notes 77, 68, 57, 43% with 0, 1, 3, 30 items; a Library tab with nothing in it 83 to 89%
 - [ ] **L-ui-modernisation-2952** `ui-modernisation` open, S: Contents with one long group is still one wide column: its rows need to run down in columns without a scroll back up. From empty-space sweep, 2026-12-22. Evidence: frontend/css/library-lazy.css, .contents-outline:has(...): 30 notes in one category and 30 documents make two columns, a single group makes one 1,770px wide
@@ -207,7 +206,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3331** `general` open, S: Purging a note leaves a map's reference node pointing at nothing. From w-together-1222 2026-12-22. Evidence: manager_purge.py:190
 - [ ] **L-general-3332** `general` open, L: Goals, reminders, bookmarks and recordings have no Referenced by list, and are not on the Graph, though notes can now link to them; a link by address ([name](#/notes/12)) makes no backlink either. From w-together-1222 2026-12-22. Evidence: the map, scratchpad/audit-1222/together.md section 6
 - [ ] **L-general-3334** `general` open, S: The same thing has different icons: a note is ph:note or ph:note-pencil, a reminder ph:alarm, ph:bell or ph:bell-simple, a sketch ph:palette or ph:scribble-loop; pictures are Images or Photos. From w-together-1222 2026-12-22. Evidence: search.js:40; palette-objects.js:21; reply-kit.js:78; quickadd.js:604, 720; dashboard.js:1012; library.js:199; timeline.js:299
-- [ ] **L-general-3360** `general` open, S: Undo on a toast can't be pressed while the toast steps aside for the button just used: with Settings, Personas, Draft with Atlas at the foot of the window the toast is at is-yielding and a click on its Undo lands on the dialog (at 390 it works). Done when Undo can be pressed there without hiding the focused button. From Settings forms 2026-12-22. Evidence: frontend/js/status.js toastYield; measured at 1440 by 844
 - [ ] **L-general-3361** `general` open, S: Draft with Atlas for a persona has been read only with no model and with a stand-in: with a real local model, judge ten drafts for whether the voice follows the words, and time Stop. From Settings forms 2026-12-22. Evidence: src/tessellate/ai/persona_draft.py; tests/test_persona_draft_1222.py uses a stand-in model
 - [ ] **L-general-3380** `general` open, M: A note, document, board, reminder or saved link moved into a private space after it was shared stays readable on the other computer; one made private in place is withdrawn. From w-synctwo-1222. Evidence: tests/test_sync_spaces_1222.py pair, folder: B still reads it after two syncs; entry/sync_segments.py _shipped
 - [ ] **L-general-3381** `general` open, M: A document or board made private here is made readable here again by a later edit on the computer where it was not private. From w-synctwo-1222. Evidence: entry/sync_extras_apply.py _write_document and _write_board take the later copy whole; notes compare the switch's time (sync_facts.privacy)
@@ -215,7 +213,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3383** `general` open, S: A reminder binned and then deleted for good before the other computer syncs stays live there: a reminder's delete is told by its bin alone. From w-synctwo-1222 review. Evidence: src/tessellate/entry/sync_rows.py _gone returns nothing for a kind with a bin
 - [ ] **L-general-3384** `general` open, S: A move to another space goes by the two clocks: moved back on a computer whose clock is behind, the next pull moves it away again. From w-synctwo-1222 review. Evidence: src/tessellate/entry/sync_spaces.py pull compares `at` only; `sync_rows._version` has the rule to copy
 - [ ] **L-general-3385** `general` open, M: After a backup is put back, notes and edits newer than it do not come again from the paired computer: the cursor into its log is kept (documents, reminders and saved links do). By reading, not run. Evidence: src/tessellate/core/sync_state.py restored() leaves `cursor`
-- [ ] **L-general-3300** `general` open, S: A toast's buttons cannot be reached by Tab from a writing box (Tab indents there); give the newest toast a key. From ux audit of the @ menu, 2026-12-22. Evidence: frontend/js/status.js:1357: eight Tab presses in the note box never left the editor, and the toast lasts 8 s
 - [ ] **L-general-3270** `general` open, S: Find anything does not find a number typed without its comma ("18500" misses "$18,500"). From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/search/literal.py:1; GET /search?q=18500 returned [] on 2026-12-22
 - [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.

@@ -326,22 +326,22 @@
     if (run.task === "voices") {
       if (run.state === "done" && run.speakers) {
         recordNotification({ kind: "task", title: `Speakers labelled: “${name}”`, detail: nounCount(run.speakers, "speaker"), key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Speakers labelled: “${name}”.`, "Open", () => openRecordings(rec.id));
+        toastAction(`Speakers labelled: “${name}”.`, "Open it", () => openRecordings(rec.id));
       } else if (run.state === "done") toast(`“${name}” sounds like one voice, so nothing was labelled.`, "info");
       else {
         recordNotification({ kind: "error", title: `Couldn't label the speakers in “${name}”`, detail: run.error, key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(voiceLine("failed", `label the speakers in “${name}”`, run.error), "Open", () => openRecordings(rec.id));
+        toastAction(voiceLine("failed", `label the speakers in “${name}”`, run.error), "Open it", () => openRecordings(rec.id));
       }
     } else if (run.state === "done") {
       await hooks.done?.(run);
       if (!here) {
         recordNotification({ kind: "task", title: `Transcript ready: “${name}”`, detail: nounCount(run.words, "word"), key: `transcription:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Transcript ready: “${name}”.`, "Open", () => openRecordings(rec.id));
+        toastAction(`Transcript ready: “${name}”.`, "Open it", () => openRecordings(rec.id));
       }
     } else if (run.state === "failed") {
       hooks.ended?.(run);
       recordNotification({ kind: "error", title: `Couldn't transcribe “${name}”`, detail: run.error, key: `transcription:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-      if (!here) toastAction(voiceLine("failed", `transcribe “${name}”`, run.error), "Open", () => openRecordings(rec.id));
+      if (!here) toastAction(voiceLine("failed", `transcribe “${name}”`, run.error), "Open it", () => openRecordings(rec.id));
     } else {
       hooks.ended?.(run);
       if (!here) toast(`Stopped transcribing “${name}”.`, "info");
@@ -427,7 +427,7 @@
             const made = await trimRecording(rec, recordingTrimAt(start), recordingTrimAt(end));
             close();
             await renderRecordings();
-            toastAction(`Saved “${made.title}”. The original is kept.`, "Show", () => openRecordings(made.id));
+            toastAction(`Saved “${made.title}”. The original is kept.`, "Show it", () => openRecordings(made.id));
           } catch (error) {
             say(error.message || "Couldn't trim that recording.", true);
             save.disabled = false;

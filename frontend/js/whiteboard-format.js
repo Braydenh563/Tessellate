@@ -939,7 +939,7 @@
       }
       props[name] = row.querySelector(".wb-fmt-prop-value").value.slice(0, 200);
     }
-    if (refused) toast(`"${refused}" cannot be a name: start with a letter, then letters, digits, spaces, dots, dashes or underscores.`, "info");
+    if (refused) toast(`“${refused}” cannot be a name: start with a letter, then letters, digits, spaces, dots, dashes or underscores.`, "info");
     const keys = Object.keys(props).slice(0, 30);
     const value = keys.length ? Object.fromEntries(keys.map((k) => [k, props[k]])) : undefined;
     return wbFmtApply("props", () => ({ props: value }), "Data saved.");
@@ -1096,7 +1096,8 @@
       } catch (err) {
         return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => wbFmtState.saveImagesToLibrary()] });
       }
-      toast(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.");
+      const show = () => revealFeature("library-images");
+      toastAction(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.", "Show it", show, { go: { tab: "library", media: "images" } });
     };
     on("wb-fmt-tolibrary", "click", () => wbFmtState.saveImagesToLibrary());
     on("wb-fmt-showcaption", "change", (e) => {

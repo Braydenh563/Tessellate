@@ -196,7 +196,7 @@ async function remindFromSelection(text, entryId = null) {
   try {
     await lazyScript("/js/shell-reminders-late.js");
     const reminder = await reminderMadeUndo.make(text, entryId);
-    toast(`${reminder.also ? "Two reminders" : "Reminder"} set. ${reminderMadeUndo.says(reminder)}.`);
+    toastAction(`${reminder.also ? "Two reminders" : "Reminder"} set. ${reminderMadeUndo.says(reminder)}.`, "Open it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });
     askNotificationPermission();
     // Same fix as saveChatAnswerAsNote()/saveSelectionAsNote(): unconditional,
     // so a reminder created from wherever this popup was invoked doesn't sit
@@ -310,7 +310,7 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
     await refreshEntries([created.id]);
     progress.done(
       draft ? "Saved as a draft." : "Saved as a note, filing it now.",
-      { actionLabel: "Open", onAction: () => flashEntry(created.id), go: { open: "entry", id: created.id } }
+      { actionLabel: "Open it", onAction: () => flashEntry(created.id), go: { open: "entry", id: created.id } }
     );
   } catch (error) {
     progress.done(error.message || "Couldn't save that note.", { isError: true });

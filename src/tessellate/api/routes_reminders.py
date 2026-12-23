@@ -28,7 +28,7 @@ from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
 from tessellate.entry.manager import log_action
-from tessellate.entry.manager_text import extract_title, plain_label, readable_content
+from tessellate.entry.manager_text import extract_title, plain_label, readable_content, unpictured
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
@@ -180,7 +180,7 @@ def _to_out(session: Session, reminder) -> dict:
             # locked-vault placeholder every other preview surface uses), 
             # the same class of bug as the digest's, just local to this UI
             # rather than sent to a model.
-            content = strip_properties(readable_content(entry)).lstrip()
+            content = unpictured(strip_properties(readable_content(entry)).lstrip())
             entry_preview = content if len(content) <= 60 else content[:59] + "…"
     return {
         "id": reminder.id,

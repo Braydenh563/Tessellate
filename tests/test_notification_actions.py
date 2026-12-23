@@ -119,7 +119,7 @@ def test_an_opener_resolves_its_target_by_id_when_pressed():
 
 
 def test_already_recorded_notices_do_not_record_twice():
-    assert 'toastAction(message, "Open", onOpen, { record: false })' in _body(STATUS, "function agentActivityNotice(")
+    assert 'toastAction(message, "Open it", onOpen, { record: false })' in _body(STATUS, "function agentActivityNotice(")
     assert '"Fix it", () => openSettingsModal("searchindex", "embedding-model-select"), { record: false })' in STATUS
     skills = _read("skills.js")
     assert '"Open folder", async () => {' in skills

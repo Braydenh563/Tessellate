@@ -38,7 +38,7 @@
    */
   async function mediaDelete(row, repaint) {
     const shown = row.shown || pictureName(row);
-    const answer = await confirmDialog(`Delete "${shown}"?\n\n${GO_TO_BIN.promise()} Until then, any note or board still showing it has a "deleted" placeholder instead.`, {
+    const answer = await confirmDialog(`Delete “${shown}”?\n\n${GO_TO_BIN.promise()} Until then, any note or board still showing it has a "deleted" placeholder instead.`, {
       checkbox: {
         label: "Also remove it from the notes that show it",
         title: "Remove from notes that embed it",

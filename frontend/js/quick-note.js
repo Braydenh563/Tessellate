@@ -366,7 +366,7 @@
     const said = opts.message || (pending ? "Saved. Filing it now." : `Filed under “${saved.category}”.`);
     //: With no model the filing's own answer is moments away: one message, not two (L-general-4656).
     const unsaid = pending && !opts.message && aiIsOff();
-    if (!unsaid || reminded) toastAction((unsaid ? "Saved." : said) + reminded, "Open", () => flashEntry(saved.id), { go: { open: "entry", id: saved.id } });
+    if (!unsaid || reminded) toastAction((unsaid ? "Saved." : said) + reminded, "Open it", () => flashEntry(saved.id), { go: { open: "entry", id: saved.id } });
     //: In the list now, not when filing settles: measured, 2 to 4 s later
     //: on every tab but the dashboard when this waited on the watch.
     refreshEntries([saved.id]).then(() => flashSavedRow(saved.id)).catch(() => {});
@@ -491,7 +491,7 @@
       const note = await apiJson("/links/clip", { method: "POST", body: JSON.stringify({ url }) });
       pushEntryCreateUndo(note, "Clipped a page as a note");
       progress.done(`Saved “${note.source_title || url}” as a note, filing it now.`, {
-        actionLabel: "Open",
+        actionLabel: "Open it",
         onAction: () => flashEntry(note.id),
         go: { open: "entry", id: note.id },
       });
@@ -727,7 +727,7 @@
         body: JSON.stringify({ content, tags: ["chat"], is_draft: true, defer_filing: true }),
       });
       pushEntryCreateUndo(made, "Saved a chat answer as a note");
-      toast(voiceLine("done", "Saved as a draft note"));
+      toastAction(voiceLine("done", "Saved as a draft note"), "Open it", () => flashEntry(made.id), { go: { open: "entry", id: made.id } });
       // Unconditional, not gated on the Notes tab being the one currently
       // open. Reported: a note saved from Chat "didn't show up in the
       // drafts" - it *was* saved, but `entries` (the in-memory list Notes

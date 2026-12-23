@@ -1322,7 +1322,9 @@ const DASH_MARK_CHOICES = [
 function dashMarkMenu(x, y) {
   const now = appearancePref("dash-mark", "logo");
   const items = DASH_MARK_CHOICES.map(([value, label]) => ({
-    label: `${now === value ? "ph:check" : "ph:dot-outline"} ${label}`,
+    label,
+    radio: true,
+    current: now === value,
     title: `Show ${label.toLowerCase()} here`,
     run: () => {
       try {
@@ -1573,7 +1575,9 @@ function dashCustomiseItems() {
     items.push({
       label: "ph:layout View",
       items: DASH_DENSITIES.map((value) => ({
-        label: `${current === value ? "ph:check" : "ph:dot-outline"} ${DASH_VIEW_LABELS[value]}`,
+        label: DASH_VIEW_LABELS[value],
+        radio: true,
+        current: current === value,
         title: `Show the dashboard ${DASH_VIEW_LABELS[value].toLowerCase()}`,
         run: () => {
           applyDashDensity(value);

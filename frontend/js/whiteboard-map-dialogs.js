@@ -90,7 +90,7 @@ function wbMapThemeDialog() {
     saved[name] = JSON.parse(JSON.stringify(wbMapTheme()));
     if (!prefs.setJSON(looksKey, saved)) { toast("This browser would not keep the look.", "info"); return; }
     fillLooks(name);
-    toast(`Saved the look "${name}".`);
+    toast(`Saved the look “${name}”.`);
   });
   const forgetLook = smallButton("ph:trash Forget", "Remove the chosen saved look (maps that use it keep their look)", () => {
     const saved = readLooks();
@@ -108,7 +108,7 @@ function wbMapThemeDialog() {
     if (await wbMapSetTheme({ ...patch, ...look })) {
       scopeSelect.value = "map";
       show("map");
-      toast(`Applied the look "${looksSelect.value}".`);
+      toast(`Applied the look “${looksSelect.value}”.`);
     }
   });
   fillLooks();

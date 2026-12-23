@@ -315,7 +315,7 @@ function wbMapMoveUnder(id) {
   }
   const shell = pickerDialog({
     title: "Move under…",
-    about: `Pick the topic that "${wbMapLabel(node) || "this topic"}" and its branch go under.`,
+    about: `Pick the topic that “${wbMapLabel(node) || "this topic"}” and its branch go under.`,
     placeholder: "Search topics…",
   });
   const paint = () => {

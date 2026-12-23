@@ -5,7 +5,7 @@ Stacked notifications: one card at rest, the rest counted (INBOX 1300 C33).
 The owner: "stacking notifications need to be cleaned up and not as intrusive
 and obscuring". Four toasts stood 186x205 px. Now the newest shows, the ones
 behind it hide until a pointer or the keyboard is on the stack, and the
-"+N more" card counts everything not shown. Measured by
+"+N more" button counts everything not shown. Measured by
 `scratchpad/ui-sweeps/toast1300.js` (in git at d4dbd2f).
 """
 
@@ -30,7 +30,7 @@ def test_the_cards_behind_the_newest_are_marked():
     assert 'classList.toggle("is-behind"' in body
 
 
-def test_the_more_card_counts_both_ways():
+def test_the_more_button_counts_both_ways():
     body = _layout()
     assert "toast-more-rest" in body and "toast-more-folded" in body
     assert "folded.length + behind.length" in body

@@ -128,7 +128,7 @@
   function chatViewMount() {
     const slot = $("chat-sidebar-view");
     if (!slot) return;
-    const row = ([value, label, title], key, group) => ({ label, title, group, current: chatView[key] === value, run: () => chatViewChange({ [key]: value }) });
+    const row = ([value, label, title], key, group) => ({ label, title, group, radio: true, current: chatView[key] === value, run: () => chatViewChange({ [key]: value }) });
     const items = [
       ...CHAT_SORTS.map((s) => row(s, "sort", "sort")),
       ...CHAT_GROUPS.map((g) => row(g, "group", "group")),

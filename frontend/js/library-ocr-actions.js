@@ -184,7 +184,7 @@
       return;
     }
     if (failed) toast(words, true, { action: ["Open the page", () => openOcrWorkspace(image, [], ocrUi.lastOpened?.page || 0)] });
-    else toastAction(words, "Open", () => openOcrWorkspace(image, [], ocrUi.lastOpened?.page || 0));
+    else toastAction(words, "Open it", () => openOcrWorkspace(image, [], ocrUi.lastOpened?.page || 0));
   }
 
   //: A button that goes busy loses the focus to the page: this puts it back.
@@ -479,7 +479,7 @@
   const isKept = () => Boolean(kept) && kept.key === ocrRailKey(ocrWorkspaceCurrent) && kept.text === ocrAllText();
 
   //: A second press on text already saved opens the way to it, not a second copy.
-  const once = (what, save) => () => (isKept() && kept.what === what ? toastAction(`Already saved as a ${what}.`, "Open", kept.open) : save());
+  const once = (what, save) => () => (isKept() && kept.what === what ? toastAction(`Already saved as a ${what}.`, "Open it", kept.open) : save());
 
   function ocrSyncKept() {
     const shown = isKept();
@@ -497,7 +497,7 @@
     const open = () => (closeOcrWorkspace(), flashEntry(created.id));
     keptAs("note", pushEntryCreateUndo(created, "Saved a picture's text as a note"), open);
     refreshEntries([created.id]).catch(() => {});
-    toastAction("Saved as a note.", "Open", open, { go: { open: "entry", id: created.id } });
+    toastAction("Saved as a note.", "Open it", open, { go: { open: "entry", id: created.id } });
   }));
 
   const ocrSaveDocument = once("document", () => keep(async ({ title, content, from_file }) => {
@@ -508,7 +508,7 @@
       openDocument(doc.id);
     };
     keptAs("document", pushUndo("Saved a picture's text as a document", () => api(`/documents/${doc.id}`, { method: "DELETE" }), () => api(`/documents/${doc.id}/restore`, { method: "POST" })), open);
-    toastAction("Saved as a document.", "Open", open, { go: { open: "doc", id: doc.id } });
+    toastAction("Saved as a document.", "Open it", open, { go: { open: "doc", id: doc.id } });
   }));
 
   const ocrAppendToNote = () => keep(({ content, from_file }) => appendSelectionToNote(content, {

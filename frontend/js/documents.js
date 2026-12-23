@@ -473,13 +473,15 @@ docListen("input", (event) => {
 //: Live view, the block bar in the Read view), so the two cannot offer
 //: different kinds. `apply(kind, fold)` writes the change; the rows are the
 //: app's own menu rows (`kebabMenu` groups), with the current kind and fold
-//: marked by a check glyph rather than by colour alone.
+//: marked the menu recipe's way (`radio`), which says it aloud too.
 function calloutMenuItems(current, fold, apply) {
   const items = [];
   for (const [kind, meta] of Object.entries(CALLOUT_KINDS)) {
     items.push({
       group: "Kind",
-      label: `${kind === current ? "ph:check" : meta.icon} ${meta.label}`,
+      label: `${meta.icon} ${meta.label}`,
+      radio: true,
+      current: kind === current,
       title: meta.about,
       run: () => apply(kind, fold),
     });
@@ -492,7 +494,9 @@ function calloutMenuItems(current, fold, apply) {
   for (const [flag, icon, label] of folds) {
     items.push({
       group: "Folding",
-      label: `${flag === fold ? "ph:check" : icon} ${label}`,
+      label: `${icon} ${label}`,
+      radio: true,
+      current: flag === fold,
       title: label,
       run: () => apply(current, flag),
     });

@@ -39,12 +39,12 @@ function renderSavedSearches() {
     remove.type = "button";
     remove.className = "saved-search-remove";
     setLabel(remove, "ph:x");
-    remove.title = `Forget "${item.name}"`;
+    remove.title = `Forget “${item.name}”`;
     remove.setAttribute("aria-label", remove.title);
     remove.addEventListener("click", async () => {
       const next = savedSearches().filter((s) => s.name !== item.name);
       await persistSavedSearches(next);
-      toast(`Forgot "${item.name}".`);
+      toast(`Forgot “${item.name}”.`);
     });
     chipEl.append(apply, remove);
     box.appendChild(chipEl);
@@ -69,7 +69,7 @@ async function saveCurrentSearch() {
   const next = savedSearches().filter((s) => s.name !== name);
   next.push({ name, query });
   await persistSavedSearches(next);
-  toast(`Saved "${name}".`);
+  toast(`Saved “${name}”.`);
 }
 
 onSurface("notes", () => {
@@ -981,6 +981,8 @@ const DEFAULT_SHORTCUTS = {
   //: INBOX 896, the owner: "add a hotkey" for the status bar's Other devices
   //: panel. Alt+L was free here and in the browsers this runs in; L for LAN.
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
+  //: Tab types a tab in an editor, so Undo on a notice could not be reached from one (L-general-3300).
+  toast: { keys: "Alt+T", label: "Go to the newest notice's buttons, and back" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
   navigateForward: { keys: "Alt+ArrowRight", label: "Go forward again" },
   renameRow: { keys: "F2", label: "Rename the list item you are on" },

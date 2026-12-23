@@ -226,7 +226,7 @@ const ocrTileSteps = {
       const box = document.createElement("textarea");
       box.className = "library-image-ocr-input";
       box.value = image.ocr_text || "";
-      box.setAttribute("aria-label", `Extracted text for "${pictureName(image)}"`);
+      box.setAttribute("aria-label", `Extracted text for “${pictureName(image)}”`);
       box.maxLength = 10000;
       ocrText.replaceChildren(box);
       box.focus();

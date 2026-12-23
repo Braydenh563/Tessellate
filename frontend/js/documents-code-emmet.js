@@ -98,7 +98,7 @@
     const text = docEmmetWrapText(view.state.sliceDoc(from, to), indent, abbr);
     const expansion = docEmmetExpansion(window.EMMET, abbr, syntax, text);
     if (!expansion) {
-      toast(`Emmet cannot read "${abbr}" as an abbreviation.`, "info");
+      toast(`Emmet cannot read “${abbr}” as an abbreviation.`, "info");
       return false;
     }
     docEmmetLastWrap = abbr;

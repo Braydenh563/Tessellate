@@ -413,16 +413,22 @@
   margin: 0;
 }
 
-/* **Bottom edge at every width, but not every width of the window.** At 1440
-   a sheet of four choices was a 1440px slab with its rows' text centred in
-   the middle of it and the close button a screen's width from the title.
-   Above a phone the sheet keeps its direction (it still rises from the
-   bottom edge) and takes a reading width, centred, the way a tablet sheet
-   does. The corner sheet (Atlas) has its own geometry and is left alone. */
+/* **Above a phone a sheet is a dialog like any other** (2026-12-23): in the middle of the window at a reading width,
+   four corners, the dialog's own room round it. It rose from the bottom edge at every width, so at 1440x900 a
+   two-line question sat at y 766 to 900 while every other dialog was centred. A panel read beside the page
+   (`panel`) stays low, off the edge; the corner and page variants keep their own geometry. */
 @media (min-width: 600px) {
-  .sheet-card:not(.sheet-card-corner) {
+  .sheet-overlay:not(.sheet-corner, .sheet-page) {
+    align-items: center;
+    padding: var(--space-8);
+  }
+  .sheet-card:not(.sheet-card-corner, .sheet-card-page) {
     max-width: 34rem;
+    max-height: 80dvh;
     margin-inline: auto;
+    border-radius: var(--radius);
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: var(--card-pad-y);
   }
 }
 
@@ -455,11 +461,11 @@ sheet-host[hidden] {
   justify-content: center;
 }
 
-/* Above a phone the status bar is on screen: the sheet rests on it, not under it. */
+/* Above a phone a panel read beside the page stands low, clear of the status bar. */
 @media (min-width: 600px) {
-  .sheet-overlay.sheet-hosted,
   .sheet-overlay.sheet-panel {
-    padding-bottom: var(--status-bar-h);
+    align-items: flex-end;
+    padding-bottom: calc(var(--status-bar-h) + var(--space-4));
   }
 }
 

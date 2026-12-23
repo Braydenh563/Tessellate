@@ -754,7 +754,7 @@
       });
 
       //: Filled on its first press: eight full menus cost a redraw 20 to 34 ms (lag log 2026-12-13).
-      const label = `Actions for "${doc.title || "Untitled"}"`;
+      const label = `Actions for “${doc.title || "Untitled"}”`;
       const menu = kebabMenu(null, label, { vertical: true });
       menu.firstElementChild.addEventListener("click", () => kebabMenu.fill(menu, libraryNewDocument.actions(doc, () => loadDocuments(currentDoc?.id)), label).press(), { once: true });
       menu.classList.add("doc-item-menu");

@@ -458,7 +458,7 @@
 
   function docOpenResolvedWikiTarget(target, name) {
     if (!target) {
-      toast(`Nothing called "${name}" yet.`, "info");
+      toast(`Nothing called “${name}” yet.`, "info");
       return;
     }
     if (target.kind === "block") {

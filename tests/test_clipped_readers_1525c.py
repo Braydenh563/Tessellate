@@ -178,7 +178,7 @@ def test_copy_button_calls_the_one_copy_function():
 
 
 def test_the_choose_a_note_dialog_and_the_map_chips_read_what_the_server_says_of_the_whole_text():
-    dialog = _block(_text("selection.js"), "function pickEntryDialog(")
+    dialog = _block(_text("library-pick.js"), "function pickEntryDialog(")
     assert "noteEngine.literal(noteEngine.pick, needle, paint)" in dialog and "served?.has(e.id)" in dialog
     chips = _block(frontend_text("notes-list.js"), "function ensureMapChipsFor(")
     assert 'entry.wiki_linked ?? String(entry.content || "").includes("[[")' in chips

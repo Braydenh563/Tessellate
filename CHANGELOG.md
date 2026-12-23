@@ -7,6 +7,16 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A notice moves out of the way of what is under it: an open menu, the button in use, a phone's Options. Its Undo can always be pressed, also over Settings. (L-general-3360)
+- Alt+T goes to the newest notice's button from anywhere, a note's text too, and Escape or the press itself goes back to where you were. (L-general-3300)
+- Several notices take the room of one, with "+2 more" on the card.
+- A notice about something new opens it: "Open it" or "Show it", also after making a note from a selection, an attachment, a copied board, a reminder and a drawn picture.
+- A name in a notice, a question or a list no longer shows a picture's own words ("Name|360|left"), and stands in curly quotes everywhere.
+- On a computer or a tablet a sheet opens in the middle of the window, as every other dialog does; it hung from the bottom edge.
+- A menu that picks one of several marks the choice one way and says it aloud. (L-ui-modernisation-2933)
+- After a choice in a menu's flyout the keyboard is back on the menu's button.
+- The empty graph shows its picture, as every other empty page does.
+- Suggestions: the Links menu stands on the pane's own line, not on an empty row.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

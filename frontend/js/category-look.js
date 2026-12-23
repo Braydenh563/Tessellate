@@ -55,7 +55,7 @@
         await wearLooks(dressed);
       });
     }
-    toast(made.created ? `Made "${made.name}".` : `"${made.name}" already exists.`);
+    toast(made.created ? `Made “${made.name}”.` : `“${made.name}” already exists.`);
     await openManageCategories.refreshAfterCategoryChange();
     return made.name;
   }

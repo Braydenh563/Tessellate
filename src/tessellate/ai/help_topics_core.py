@@ -529,7 +529,7 @@ HELP_TOPICS: list[dict] = [
             "- Press t then a letter to jump to a tab (m works too).\n"
             "## Make something\n- {keys:newNote} new note, {keys:quickNote} Quick note, {keys:newDocument} new document (in code, Debug), {keys:todaysNote} today's note, {keys:save} save.\n"
             "- {keys:pasteNote} paste as a note, {keys:recordMeeting} record a meeting, {keys:lanPanel} other devices.\n"
-            "- {keys:quickSketch} sketch pad, {keys:whiteboard} whiteboard.\n"
+            "- {keys:quickSketch} sketch pad, {keys:whiteboard} whiteboard, {keys:toast} the newest notice.\n"
             "## AI\n- {keys:askAgent} popup agent ({keys:editorMenu} away from writing adds the command list; its menu has Open in chat).\n"
             "- {keys:askAtlas} Ask Atlas, {keys:newChat} new chat, {keys:agentMode} Agent mode.\n"
             "- {keys:stopAI} stop the answer, {keys:attachNote} clip a note to your next question.\n"
@@ -760,7 +760,8 @@ HELP_TOPICS: list[dict] = [
             "- But a board, a mind map and a document keep their last hundred steps.\n"
             "- Four things have no Undo: Delete for good, Empty bin, sending a chat message, and asking the model.\n"
             "- Sign-in, lock and background work are not undone either.\n"
-            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes."
+            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n"
+            "- {keys:toast} goes to the newest notice's button from anywhere, and back again."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },

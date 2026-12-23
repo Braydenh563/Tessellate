@@ -1235,6 +1235,8 @@
   buildMenuItemButton.run = async (button, run) => {
     const keep = menuFocusAnchor(button);
     closeActionMenus();
+    //: On the button before the row runs, so a dialog it opens knows where to give the focus back.
+    if (document.activeElement === document.body || button.closest(".action-menu")?.contains(document.activeElement)) keep.opener?.focus({ preventScroll: true });
     try {
       await run();
     } finally {

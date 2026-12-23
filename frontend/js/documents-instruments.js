@@ -609,9 +609,9 @@
       const set = (goal) => () => write({ ...state, goal });
       const items = [{ group: "Today", label: "ph:pencil-simple-line " + line(state), disabled: true, run: () => {} }];
       for (const goal of GOALS) {
-        items.push({ group: "Daily word goal", label: `${state.goal === goal ? "ph:check" : "ph:flag"} ${goal.toLocaleString()} words`, run: set(goal) });
+        items.push({ group: "Daily word goal", label: `ph:flag ${goal.toLocaleString()} words`, radio: true, current: state.goal === goal, run: set(goal) });
       }
-      items.push({ group: "Daily word goal", label: "ph:x No daily goal", run: set(0) });
+      items.push({ group: "Daily word goal", label: "ph:x No daily goal", radio: true, current: !state.goal, run: set(0) });
       openMenuAtPoint(items, "Daily word goal", x, y, counts);
       return true;
     };

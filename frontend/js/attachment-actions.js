@@ -340,7 +340,7 @@
           box.value = `${box.value.replace(/\s*$/, "")}\n\n[[${made.title}]]\n`;
           box.dispatchEvent(new Event("input", { bubbles: true }));
         }
-        toast(`Added “${made.title}” to your documents${box ? " and linked it here" : ""}.`);
+        toastAction(`Added “${made.title}” to your documents${box ? " and linked it here" : ""}.`, "Open it", () => openDocumentFromNote(made.id), { go: { open: "doc", id: made.id } });
       } catch (error) {
         toast(error.message || voiceLine("failed", `read “${attachmentLabel(spec)}” into a document`), true);
       }

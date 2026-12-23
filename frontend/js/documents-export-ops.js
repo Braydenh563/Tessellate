@@ -499,7 +499,7 @@
 
   async function deleteCurrentDocument() {
     if (!currentDoc) return;
-    if (await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`)) {
+    if (await confirmDialog(`Delete “${currentDoc.title}”? You can undo this straight after.`)) {
       await deleteDocumentWithUndo(currentDoc);
       await loadDocuments(currentDoc?.id);
     }

@@ -658,7 +658,7 @@
       loadReminders.assumed.mark(reminder, slots);
       loadReminders();
       reminderMadeUndo(reminder);
-      toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Go to it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });
+      toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Open it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });
     } catch (error) {
       toast(error.message || voiceLine("failed", "set the reminder"), true);
     }

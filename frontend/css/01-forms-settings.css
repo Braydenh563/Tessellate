@@ -3198,19 +3198,12 @@ body.notebook-locked #toast-box {
     scale: 0.96;
   }
 }
-/* Past three, the oldest fold into one "+N more" card (`toastLayout`). */
+/* Past three, the oldest fold away, counted on the newest card (`toastLayout`). */
 .toast.is-folded {
   display: none;
 }
-/* A pill at the stack's end, not a card holding a button. */
-.toast.toast-more {
-  display: flex;
-  align-self: flex-end;
-  padding: 0;
-  border-radius: var(--radius-pill);
-}
 /* One card at rest (`toastLayout`, INBOX 1300 C33): the others wait behind
-   the "+N more" card until a pointer or the keyboard is on the stack, which
+   its "+N more" until a pointer or the keyboard is on the stack, which
    opens it to three and the count to what is still folded. */
 :is(#toast-box, .toast-host):not(:hover, :focus-within) > .toast.is-behind {
   display: none;
@@ -3255,13 +3248,14 @@ body.notebook-locked #toast-box {
   }
 }
 
-.toast-more > .toast-more-open {
+/* How many wait behind this card, at the far end of its own buttons. */
+.toast .toast-more-open {
+  margin-inline-start: auto;
   border-color: transparent;
-  border-radius: inherit;
   background: none;
   color: var(--muted);
 }
-.toast-more > .toast-more-open:is(:hover, :focus-visible) {
+.toast .toast-more-open:is(:hover, :focus-visible) {
   background: var(--hover-veil);
   color: var(--ink);
 }
