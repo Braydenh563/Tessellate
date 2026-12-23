@@ -1,6 +1,6 @@
 """What the words filer decides and how it says why: the candidate, the proposal and the decision
 (`lexical_filing.decide` builds them), and the one line each reads as. Split out of
-`lexical_filing.py` to keep it under its size cap (tests/file_size_caps.json)."""
+`lexical_filing.py`."""
 
 from __future__ import annotations
 

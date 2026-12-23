@@ -116,10 +116,6 @@ LINTS=(tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signat
   # deletion that must lower a seed) broke them after push (2026-10-29, the
   # guard cap at 277 and the graph.js raf seed; the gzip cap on 2026-10-27b).
   tests/test_global_scope_ratchet.py tests/test_frontend_wake_sources.py
-  # The 800-line bar and per-file caps: a file's name selects it only via a
-  # test that names the file, so dashboard.js grew past its cap and only CI's
-  # full leg saw it (2026-12-07, 1911 > 1889).
-  tests/test_file_size_ratchet_l624.py
   # "Source text:" docstrings on new source-reading tests: it reads every test
   # file, so a new test's own name never selects it (2026-12-07, five tests).
   tests/test_source_text_docstrings.py
@@ -350,6 +346,9 @@ TIMEOUT=(); "$PY" -c "import pytest_timeout" 2>/dev/null && TIMEOUT=(--timeout=3
 # --changed a refusal of any test added since the base that reads file text
 # without a docstring saying why behaviour cannot be asserted instead.
 "$PY" scripts/source_text_tests.py
+# A new line of code over 160 characters (L-general-3707; the script says what is not counted).
+if [ "$CHANGED" = 1 ]; then step long-lines "$PY" scripts/long_lines.py "$(changed_base 2>/dev/null)"
+elif [ "$STAGED" = 1 ]; then step long-lines "$PY" scripts/long_lines.py --staged; fi
 if [ "$CHANGED" = 1 ]; then step source-text "$PY" scripts/source_text_tests.py --new "$(changed_base 2>/dev/null)"; fi
 if [ "$CHANGED" = 1 ]; then
   mapfile -t TARGETED < <(changed_tests)

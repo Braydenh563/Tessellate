@@ -1,6 +1,6 @@
 """The reading bin's routes: bin a file's or a recording's reading, restore it, purge it.
 
-Split out of routes_files_readings.py (its 800-line cap, tests/test_file_size_ratchet_l624.py);
+Split out of routes_files_readings.py (the 800-line bar of the time, L624);
 the code reaches the files module through `rf.<name>`, as the readings routes do, so a patch on it applies.
 """
 
