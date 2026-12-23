@@ -971,9 +971,9 @@
     const top = docTopOffset(box.view);
     if (top === null) return;
     const map = docPositionsRead();
-    const { read, hushed } = map[currentDoc.id] || {};
-    if (!head && !top && !read) delete map[currentDoc.id];
-    else map[currentDoc.id] = { head, top, read, hushed, at: Date.now() };
+    const { read, hushed, folds } = map[currentDoc.id] || {};
+    if (!head && !top && !read && !folds) delete map[currentDoc.id];
+    else map[currentDoc.id] = { head, top, read, hushed, folds, at: Date.now() };
     docPositionsWrite(map);
   }
 

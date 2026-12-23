@@ -181,7 +181,7 @@ def test_the_kept_reading_place_holds_no_words():
     kept = acts[acts.index("  function remember()") : acts.index("  function hush(")]
     assert "kept.read = renderDocCrumbs.read.line();" in kept and "textContent" not in kept
     surface = _js("documents-surface.js")
-    assert "{ head, top, read, hushed, at: Date.now() }" in surface, (
+    assert "{ head, top, read, hushed, folds, at: Date.now() }" in surface, (
         "a keystroke in the editor drops Read's place"
     )
 
@@ -204,3 +204,10 @@ def test_a_run_is_over_after_its_last_timer_has_run_not_before():
         process.on("exit", () => console.log(JSON.stringify(heard)));"""
     )
     assert out == ["done", "first", "second", "idle"]
+
+
+def test_a_folded_section_is_kept_with_the_place_past_a_reload():
+    """L-documents-3281: in the stored map, as numbers, and the editor's own write keeps them."""
+    acts = _js("read-acts.js")
+    assert "const folded = new Map()" not in acts and "kept.folds = set.size" in acts
+    assert "head, top, read, hushed, folds, at" in _js("documents-surface.js")

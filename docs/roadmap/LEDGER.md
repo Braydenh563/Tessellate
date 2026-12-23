@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
 | chat | 0 | 41 | 5 | 1 | 15 | 46 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
-| documents | 0 | 17 | 0 | 0 | 2 | 17 |
+| documents | 0 | 16 | 0 | 0 | 2 | 16 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 183 | 1 | 5 | 17 | 184 |
-| all | 0 | 362 | 7 | 8 | 66 | 369 |
+| all | 0 | 361 | 7 | 8 | 66 | 368 |
 
 ## Dispatch
 
@@ -82,10 +82,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
 - [ ] **L-documents-3250** `documents` open, M: A document that starts with a heading: typing after Enter in the title lands before the heading's mark. From bug hunt 2026-12-22. Evidence: new or existing document whose text starts '# One', Enter in the title, type a letter: the letter goes before the '#'
-- [ ] **L-documents-3255** `documents` open, M: Long documents: CodeMirror gives up measuring. From bug hunt 2026-12-22. Evidence: scroll a long document quickly: the console says 'Measure loop restarted more than 5 times'
+- [ ] **L-documents-3255** `documents` open, M: Long documents: CodeMirror gives up measuring. From bug hunt 2026-12-22. Evidence: scroll a long document quickly: the console says 'Measure loop restarted more than 5 times'. 2026-12-23: not reproduced (live, source and read at 1440, 1024 and 390; mixed markdown, tables, math, mermaid, images, a code file; 4x slow CPU; wheel and random jumps: 0 messages); needs the document it happened in
 - [ ] **L-documents-3257** `documents` open, M: Run, test and debug more languages, and say which work without a package (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-3280** `documents` open, M: Read mode: a `<details>` written as HTML is drawn as its own text; only a callout or toggle folds. From w-readmode-1222. Evidence: read-tasks/read-acts work; the renderer never passes raw HTML
-- [ ] **L-documents-3281** `documents` open, S: Read mode: a folded section is open again after a reload (kept in memory only). From w-readmode-1222. Evidence: blind test 2026-12-22, `folded` in read-acts.js
 - [ ] **L-documents-3282** `documents` open, M: Read mode: a code block that draws a page or asks for input has no Run. From w-readmode-1222. Evidence: read-acts.js offers Run for print-only js, ts, sql and python
 - [ ] **L-documents-3283** `documents` open, M: Documents, Edit (Live): a checkbox in a table cell is shown as text, not as a box. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
 - [ ] **L-documents-3284** `documents` open, S: Documents, Edit (Live): a checklist in a quote draws its box over the quote's bar. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker

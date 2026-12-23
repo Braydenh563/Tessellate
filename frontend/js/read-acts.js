@@ -8,10 +8,19 @@
   const isHeading = (el) => levelOf(el) > 0 && !el.classList.contains("doc-preview-title");
 
   // --- fold a section --------------------------------------------------------
-  //: Kept by the heading's level and words, as the outline's folds are, for as long as the app is open.
-  const folded = new Map();
-  const foldsOf = () => folded.get(currentDoc?.id) || folded.set(currentDoc?.id, new Set()).get(currentDoc?.id);
-  const foldKey = (heading) => `${levelOf(heading)} ${heading.textContent.trim()}`;
+  //: Kept with the document's place, past a reload, as numbers of the heading's level and words: never the words.
+  const folded = () => new Set(docRememberPosition.store.read()[currentDoc?.id]?.folds);
+  const foldKey = (heading) => [...`${levelOf(heading)} ${heading.textContent.trim()}`].reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)) | 0, 0);
+
+  function fold(keys, shut) {
+    const map = docRememberPosition.store.read();
+    const kept = (map[currentDoc.id] ||= {});
+    const set = new Set(kept.folds);
+    for (const key of keys) set[shut ? "add" : "delete"](key);
+    kept.folds = set.size ? [...set] : undefined;
+    kept.at = Date.now();
+    docRememberPosition.store.write(map);
+  }
 
   function sectionOf(heading) {
     const out = [];
@@ -20,7 +29,7 @@
   }
 
   function paintFolds(preview) {
-    const shut = foldsOf();
+    const shut = folded();
     for (const el of preview.querySelectorAll(":scope > .read-away")) el.classList.remove("read-away");
     for (const button of preview.querySelectorAll(":scope > * > .read-fold")) {
       const heading = button.parentElement;
@@ -37,7 +46,7 @@
       const name = heading.textContent.trim();
       const button = smallButton("ph:caret-down", "Fold or open this section", () => {
         const key = foldKey(heading);
-        if (!foldsOf().delete(key)) foldsOf().add(key);
+        fold([key], !folded().has(key));
         paintFolds(preview);
       });
       button.classList.add("read-fold");
@@ -50,7 +59,8 @@
   //: A place asked for by name (the outline, a search hit, "Continue at") opens the folds it is under.
   function show(block) {
     const preview = $("doc-preview");
-    for (const heading of preview.querySelectorAll(":scope > .read-shut")) if (sectionOf(heading).includes(block)) foldsOf().delete(foldKey(heading));
+    const over = [...preview.querySelectorAll(":scope > .read-shut")].filter((heading) => sectionOf(heading).includes(block));
+    if (over.length) fold(over.map(foldKey), false);
     paintFolds(preview);
   }
 
