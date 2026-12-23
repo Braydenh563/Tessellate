@@ -1,4 +1,6 @@
-"""L-general-3236: Attach from Library reads every page of /media, not the first.
+"""Source text: the picker is a browser dialog; only its file says which list call it reads.
+
+L-general-3236: Attach from Library reads every page of /media, not the first.
 
 Runs the page's own function in node with stubs; no browser runs in this suite."""
 

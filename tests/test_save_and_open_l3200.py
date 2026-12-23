@@ -1,4 +1,6 @@
-"""L-general-3200: leaving a changed note for another offers Save and open beside Discard.
+"""Source text: the button and its toast exist only in the browser.
+
+L-general-3200: leaving a changed note for another offers Save and open beside Discard.
 
 Runs the page's own function in node with stubs; no browser runs in this suite."""
 

@@ -446,6 +446,37 @@ function editorFuzzyMatch(label, query) {
   return hits;
 }
 
+//: Rank rows for a query, best first, stable within a tier: a label equal
+//: to it ("table" finds Table before Table of contents), a label that
+//: starts with it, a word in the label that does, a keyword that does, the
+//: label containing it, a keyword containing it, and last the letters in
+//: order anywhere in the label ("twc" finds Two columns; three letters at most). No query keeps the
+//: table's own order, which is the grouped menu.
+function editorFuzzyRank(rows, query) {
+  const needle = String(query || "").toLowerCase().trim();
+  if (!needle) return rows.slice();
+  const scored = [];
+  rows.forEach((row, index) => {
+    const label = String(row.label || "").toLowerCase();
+    const keywords = (row.keywords || []).map((k) => String(k).toLowerCase());
+    let score = -1;
+    if (label === needle) score = 0;
+    //: From three letters the closer label leads among prefixes: "/tab" took Table of contents, first in
+    //: menu order, over Table (L-documents-196, audit b2). Shorter keeps the menu order.
+    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 3 ? Math.min(label.length, 400) / 1000 : 0);
+    else if (label.split(/[\s-]+/).some((word) => word.startsWith(needle)) || ` ${label}`.includes(` ${needle}`)) score = 1;
+    else if (keywords.some((k) => k.startsWith(needle))) score = 2;
+    else if (label.includes(needle)) score = 3;
+    else if (keywords.some((k) => k.includes(needle))) score = 4;
+    //: Letters in order is for a short abbreviation ("tbc"). From four letters
+    //: a word that matched nothing else is a word, not an abbreviation: "/file"
+    //: ranked the Failure callout first and Enter inserted it (DX7, audit 1102).
+    else if (needle.length > 1 && needle.length < 4 && editorFuzzyMatch(label, needle)) score = 5;
+    if (score >= 0) scored.push({ row, score, index });
+  });
+  scored.sort((a, b) => a.score - b.score || a.index - b.index);
+  return scored.map((s) => s.row);
+}
 //: What an empty callout body says until something is written in it.
 function calloutHint(kind) {
   const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };

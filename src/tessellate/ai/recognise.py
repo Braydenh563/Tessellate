@@ -1197,17 +1197,18 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
     at = in_part(at, part, low[start:end]) if at else time(_PARTS[part]) if part else None
     if at is None:
         return (start, end, "date", day, said, rank)
-    words = low[start:end]
+    return (start, end, "datetime", _on_its_night(day, at, part, low[start:end], now), said, rank)
+
+
+def _on_its_night(day: date, at: time, part: str | None, words: str, now: datetime) -> datetime:
+    """The instant a clock said with a day, and maybe a part of it, falls on."""
     if part in ("night", "tonight") and at.hour == 12 and not re.search(r"noon|p\.?m\b|12:", words):
         at = time(0, at.minute)
     elif not (part in ("night", "tonight") and at.hour < 5 and "midnight" not in words):
         part = None
     #: The day named is the one the night starts on; said in the small hours, "tonight" is the hours now running.
-    if part and not (day == now.date() and now.hour < 5):
-        return (start, end, "datetime", datetime.combine(day + timedelta(days=1), at, now.tzinfo), said, rank)
-    if at.hour == 0 and "midnight" in words:
-        return (start, end, "datetime", datetime.combine(day + timedelta(days=1), at, now.tzinfo), said, rank)
-    return (start, end, "datetime", datetime.combine(day, at, now.tzinfo), said, rank)
+    later = bool(part) and not (day == now.date() and now.hour < 5) or at.hour == 0 and "midnight" in words
+    return datetime.combine(day + timedelta(days=1) if later else day, at, now.tzinfo)
 
 
 def _part_cand(low: str, said: tuple) -> tuple:

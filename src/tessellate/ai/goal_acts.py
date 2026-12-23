@@ -95,10 +95,7 @@ def read(text: str) -> dict | None:
     if linked := _read_link(said):
         return linked
     if found := _FIGURE.match(said):
-        from tessellate.ai import composer_counter
-
-        name = composer_counter.key(f"{found.group('g')} {found.group('u')}")
-        return {"intent": "counter", "name": name, "n": int(found.group("n")), "for_goal": True}
+        return {"intent": "counter", "name": f"{found.group('g')} {found.group('u')}", "n": int(found.group("n")), "for_goal": True}
     if asked := goal_asks.read_progress(said):
         return asked
     if setting := _read_set(said):

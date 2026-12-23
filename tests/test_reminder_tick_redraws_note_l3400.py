@@ -1,4 +1,6 @@
-"""L-general-3400: a reminder that ticks a task on a note (in-app Done, undo,
+"""Source text: the redraw is a browser step run here on the function alone.
+
+L-general-3400: a reminder that ticks a task on a note (in-app Done, undo,
 or the notification's Done) redraws that note's card on the open page."""
 
 from __future__ import annotations

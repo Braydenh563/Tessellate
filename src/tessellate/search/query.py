@@ -780,12 +780,9 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
     plain = without_contractions(_LEADING_COMMAND.sub("", (text or "").lower()))
-    #: "to-do list" is the note called Todo, not the stop words "to" and "do" (L103).
-    plain = _TODO_NAME.sub("todo", plain)
+    plain = _TODO_NAME.sub("todo", plain)  # "to-do list" is the note called Todo, not stop words (L103)
     #: "18,500" is one number to the search (`engine._spellings` finds it written either way).
-    if numbers:
-        plain = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", plain)
-    plain = _OWN_THOUGHT.sub(" ", plain)
+    plain = _OWN_THOUGHT.sub(" ", re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", plain) if numbers else plain)
     #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]

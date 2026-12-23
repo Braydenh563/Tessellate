@@ -1,4 +1,6 @@
-"""L-general-3130: forgotten notes are one daily card with Keep, Link and Not
+"""Source text: the card is drawn in the browser from a stored answer.
+
+L-general-3130: forgotten notes are one daily card with Keep, Link and Not
 again; a note opened or kept this month is not offered."""
 
 from __future__ import annotations

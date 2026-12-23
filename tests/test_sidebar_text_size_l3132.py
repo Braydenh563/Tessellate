@@ -1,4 +1,6 @@
-"""L-general-3132: a sidebar's width grows with larger text (260px cut category
+"""Source text: the width is computed by the browser from the style sheet and script.
+
+L-general-3132: a sidebar's width grows with larger text (260px cut category
 names at 200% text), still held to its share of the window."""
 
 from __future__ import annotations

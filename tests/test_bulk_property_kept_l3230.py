@@ -1,4 +1,6 @@
-"""L-general-3230: a refused property save asks again with what was typed still in the box.
+"""Source text: the prompt loop is a browser dialog with no server side.
+
+L-general-3230: a refused property save asks again with what was typed still in the box.
 
 Runs the page's own function in node with stubs; no browser runs in this suite."""
 
