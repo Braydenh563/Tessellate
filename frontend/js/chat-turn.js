@@ -19,7 +19,13 @@
 
   const CHAT_UNDO_WORDS = /^(undo|redo)( that| it| the (last |previous )?(change|delete|deletion|one))?( please| now)?[.!]*$/i;
 
-  const rerunOf = (opts, question) => ({ ...Object.fromEntries(Object.entries(opts).filter(([k]) => k.startsWith("skill"))), ...(opts.displayText && question !== opts.displayText && { modelText: question, displayText: opts.displayText, skipPlanMode: true }) });
+  //: What the same words asked again go out with (`questionForBubble.again`): a skill run's settings, and the whole text the
+  //: model read when more than the words shown went to it. That text has the added block in it already.
+  const rerunOf = (opts, question) => ({
+    ...Object.fromEntries(Object.entries(opts).filter(([key]) => key.startsWith("skill"))),
+    ...(opts.displayText && question !== opts.displayText && { modelText: question, displayText: opts.displayText, appended: undefined }),
+    ...((opts.skill || opts.displayText) && { skipPlanMode: true }),
+  });
   const followsAPage = (opts) => !opts.modelText && chatWeb.lastUrl;
   async function chatSendTurn(preset, opts = {}) {
     const input = $("chat-input");
@@ -176,8 +182,7 @@
         ? null
         : addBubble("user", opts.displayText || question, sentAttachmentCards);
       //: What asking it again carries (`questionForBubble.carried`); a reopened question has only its cards.
-      if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards };
-      if (userBubble) userBubble.sent.rerun = rerunOf(opts, question);
+      if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards, appended: opts.appended, rerun: rerunOf(opts, question) };
       //: A chip's question names the one it was offered under (INBOX 490); a regenerate keeps it.
       const followupOf = opts.followupOf || (opts.skipUserBubble ? [...$("chat-messages").querySelectorAll(".msg.user")].at(-1)?.dataset.followupOf : "") || null;
       markFollowup(userBubble, followupOf);

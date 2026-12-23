@@ -55,8 +55,9 @@ def _fn(name: str, file: str) -> str:
 
 
 def _run(unsaved: list[bool], call: str) -> dict:
+    kept = "questionForBubble.carried = () => ({}); questionForBubble.again = (sent, text) => [text, { ...sent }];"
     parts = [_fn("deleteChatTurn", "chat-turn.js")] + [_fn(n, "chat-edit.js") for n in ("regenerateFrom", "questionForBubble", "confirmRerun")]
-    script = STUBS.replace("KINDS", json.dumps(unsaved)) + "\n".join(parts) + f"\nquestionForBubble.carried = () => ({{}});\nPromise.resolve({call}).then(done);"
+    script = STUBS.replace("KINDS", json.dumps(unsaved)) + "\n".join(parts) + f"\n{kept}\nPromise.resolve({call}).then(done);"
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 

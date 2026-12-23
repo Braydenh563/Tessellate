@@ -35,6 +35,7 @@ def _run(turns: int, regen_index: int, ran_write: bool, confirm: bool = True) ->
         [
             _fn(agent_js, "dropChatBubble", False),
             _fn(edit, "questionForBubble", False),
+            "questionForBubble.again = (sent, text) => [text, { ...sent }];",
             "questionForBubble.carried = () => ({});",  # what the question carried: test_chat_ask_again_carries_1222.py
             _fn(edit, "regenerateFrom"),
             _fn(edit, "confirmRerun"),

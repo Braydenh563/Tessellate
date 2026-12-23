@@ -49,6 +49,7 @@ const regenerateLastAnswer = {{}}, assistantMessageActions = {{ versionsOf: () =
 const sendChatMessage = (q, o = {{}}) => sent.push([q, Boolean(o.replaceLast), Boolean(o.skipUserBubble)]);
 {_fn(edit, "questionForBubble")}
 questionForBubble.carried = () => ({{}});
+questionForBubble.again = (sent, text) => [text, {{ ...sent }}];
 {_fn(edit, "confirmRerun")}
 {_fn(edit, "regenerateLast")}
 regenerateLast(host.querySelectorAll()[{pressed}]).then(() => console.log(JSON.stringify({{ sent, left: host.children.map((n) => n.text) }})));

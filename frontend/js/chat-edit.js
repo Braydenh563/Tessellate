@@ -127,8 +127,8 @@ function editAndResend(bubble, text) {
     chatConv.turns = chatConv.turns.slice(0, turnIndex);
     close();
     loadConversationList();
-    //: New words are a new question: they keep what was attached, never an old skill run.
-    await sendChatMessage(edited, { priorVersions, again: true, ...questionForBubble.carried(bubble), ...(edited === bubble.dataset.sent ? {} : { skill: undefined }) });
+    const [words, carried] = questionForBubble.again(questionForBubble.carried(bubble), bubble.dataset.sent, edited);
+    await sendChatMessage(words, { priorVersions, again: true, ...carried });
     //: Once the new answer is in, so the step knows the chat it landed in.
     if (cut) chatWriteRecord("chatEditUndo", wasId, turnIndex, cut, chatConv.id);
   });
@@ -228,10 +228,11 @@ async function regenerateFrom(bubble, opts = {}) {
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
   //: Continue asks it no more often: the stopped answer grows, and comes back if nothing more is said.
   const { continueFrom } = opts;
-  if (continueFrom) return sendChatMessage(asked.sent?.rerun?.modelText || asked.text, { ...asked.sent, ...asked.sent?.rerun, skipUserBubble: true, replaceLast: !unsaved, again: true, restore: bubble, continueFrom, useTools: false });
+  const [words, carried] = questionForBubble.again(asked.sent, asked.text);
+  if (continueFrom) return sendChatMessage(words, { ...carried, skipUserBubble: true, replaceLast: !unsaved, again: true, restore: bubble, continueFrom, useTools: false });
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
-  sendChatMessage(asked.sent?.rerun?.modelText || asked.text, { ...asked.sent, ...asked.sent?.rerun, restore: bubble, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
+  sendChatMessage(words, { ...carried, restore: bubble, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
 }
 
 //: **An answer that changed the notebook is not re-run silently.** A composer
@@ -281,25 +282,24 @@ async function regenerateLast(from = null) {
     const asked = questionForBubble(from);
     if (!asked) return;
     if (from.dataset.unsaved) for (const node of [asked.bubble, from]) dropChatBubble(node);
-    return sendChatMessage(asked.sent?.rerun?.modelText || asked.text, { ...asked.sent, ...asked.sent?.rerun, again: true });
+    const [words, carried] = questionForBubble.again(asked.sent, asked.text);
+    return sendChatMessage(words, { ...carried, again: true });
   }
   if (!lastChatQuestion) return;
   if (lastAssistant?.dataset.wrote && !(await confirmRerun(lastAssistant))) return;
   regenerateLastAnswer.retries = (regenerateLastAnswer.retries || 0) + 1;
   //: Put back by `sendChatMessage` if no new answer comes (audit 1029 H7).
   const versions = assistantMessageActions.versionsOf(lastAssistant);
-  const again = questionForBubble(lastAssistant);
-  const sent = again?.sent;
+  const [words, carried] = questionForBubble.again(questionForBubble(lastAssistant)?.sent, lastChatQuestion);
   if (lastAssistant) lastAssistant.remove();
-  sendChatMessage(sent?.appended ? again.text : lastChatQuestion, {
+  sendChatMessage(words, {
     priorVersions: versions,
     skipUserBubble: true,
     //: A failed exchange was never saved, so there is no turn of its own to write over.
     replaceLast: !lastAssistant?.dataset.unsaved,
     again: true, // the composer's own draft files stay for the next message
     restore: lastAssistant,
-    ...sent, // files and maps ride along on a retry too (INBOX 1687)
-    ...sent?.rerun,
+    ...carried, // files and maps ride along on a retry too (INBOX 1687)
     attempt: regenerateLastAnswer.retries,
   });
 }
@@ -318,6 +318,13 @@ function questionForBubble(bubble) {
   }
   return null;
 }
+
+//: The words and options a question is asked again with. The same words go as they went, with their skill and all that
+//: the model read; new words keep what was attached and the block added to them, never an old skill run.
+questionForBubble.again = (sent, text, words = text) => {
+  const { rerun, ...carried } = sent || {};
+  return words === text ? [rerun?.modelText || text, { ...carried, ...rerun }] : [words, carried];
+};
 
 //: What a question carried, read off the cards on its bubble, as the send takes it: asked again or edited, it went out
 //: without its notes, pictures and files, and the saved question lost them too. An upload is told from an attachment
