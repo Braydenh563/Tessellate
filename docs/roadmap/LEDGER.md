@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 60 | 0 | 0 | 10 | 60 |
+| ui-modernisation | 0 | 59 | 0 | 0 | 10 | 59 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 120 | 1 | 5 | 17 | 121 |
-| all | 0 | 287 | 7 | 8 | 66 | 294 |
+| all | 0 | 286 | 7 | 8 | 66 | 293 |
 
 ## Dispatch
 
@@ -120,7 +120,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3082** `ui-modernisation` open, S: Documents: a new document's history offers one empty version, Restore of which blanks the page. From blind test of the document editor, 2026-12-23. Evidence: history of a document typed in one sitting: one row, '+59 words · 0 words'; a real version needs Name this version first
 - [ ] **L-ui-modernisation-3083** `ui-modernisation` open, S: Documents: Quote on one of two plain lines draws both as quoted in the editor and only one in print. From blind test of the document editor, 2026-12-23. Evidence: 390: Turn into, Quote on 'Milk' over 'Eggs' (no blank line between): the live view follows Markdown's continuation, the print preview does not
 - [ ] **L-ui-modernisation-3084** `ui-modernisation` open, S: Documents: the console says an inline style was refused by the content policy as a document opens. From blind test of the document editor, 2026-12-23. Evidence: 'Applying inline style violates style-src self', twice on a first open at 1440; no visible effect, source not found
-- [ ] **L-ui-modernisation-3244** `ui-modernisation` open, S: helpaudit.js checks two help popovers (suggestions inbox, Manage tags) for sentences they no longer hold: read both against their panels and correct the claims. From w-dsgn-maps-1222, 2026-12-23.
 
 ## timeline
 
