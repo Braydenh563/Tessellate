@@ -133,10 +133,10 @@ def _relative(question: str, history: list[dict], last, now: datetime) -> Readin
     if target.date() <= now.date():
         return None, "That day has already come, so there is nothing to remind you of before it."
     if named := subject or (not title and _framed_subject(history)):
-        return f"remind me about {named} on {_day(target, now)} at 9am", None
+        return f"remind me about {named} on {_day(target, now)} at {_clock(datetime.combine(target.date(), ring_times.default_time()))}", None
     if not title:
         return None, phrasing.choose(_DATED_UNTITLED, said, [str(t.get("answer") or "") for t in history], "span").format(day=_day(target, now))
-    return f"remind me about the {title} note on {_day(target, now)} at 9am", None
+    return f"remind me about the {title} note on {_day(target, now)} at {_clock(datetime.combine(target.date(), ring_times.default_time()))}", None
 
 
 def _moved(question: str, history: list[dict], last, now: datetime) -> Reading:  # noqa: ANN001

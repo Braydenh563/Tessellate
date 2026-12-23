@@ -336,7 +336,7 @@
       button.disabled = false;
       //: The line says no time: ask for one, read by the same rules.
       if (error.status === 422 && !when) {
-        const asked = await promptDialog(`When should “${item.text}” remind you?`, "tomorrow at 9am", { confirmLabel: "Remind me" });
+        const asked = await promptDialog(`When should “${item.text}” remind you?`, `tomorrow at ${presetDate.says()}`, { confirmLabel: "Remind me" });
         if (asked) return meetingRemind(entryId, item, button, redraw, asked);
         return;
       }
