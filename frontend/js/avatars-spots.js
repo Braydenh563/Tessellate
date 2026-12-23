@@ -27,8 +27,9 @@
     }
     kst.nmbCoverCache = new Map();
     //: Dropped when this call's stack unwinds, however it returns: the page can move after.
-    nmb.wordsCache = new Map();
-    nmb.cells = new Map();
+    //: A choice made in pieces (`nameMarkBuddyInPieces`) goes on from what its last piece read.
+    nmb.wordsCache = nmb.piece?.words || new Map();
+    nmb.cells = nmb.piece?.cells || new Map();
     queueMicrotask(() => {
       nmb.wordsCache = null;
       nmb.cells = null;

@@ -72,8 +72,8 @@ def test_the_search_has_a_budget_the_same_on_every_machine() -> None:
 def test_a_block_is_walked_once_a_placement() -> None:
     assert "nmb.wordsCache?.get(root)" in ROOT_WORDS and "nmb.wordsCache?.set(root, rects)" in ROOT_WORDS
     choose = _fn("nameMarkBuddyChoose")
-    assert "nmb.wordsCache = new Map();" in choose
-    assert choose.index("nmb.wordsCache = new Map();") < choose.index("queueMicrotask(() => {"), "dropped when the stack unwinds"
+    assert "nmb.wordsCache = nmb.piece?.words || new Map();" in choose, "one made in pieces goes on from its last piece's"
+    assert choose.index("nmb.wordsCache = nmb.piece?.words || new Map();") < choose.index("queueMicrotask(() => {"), "dropped when the stack unwinds"
     assert "nmb.wordsCache = null;" in choose[choose.index("queueMicrotask(() => {") :]
 
 
@@ -88,7 +88,7 @@ def test_the_words_walk_counts_elements_and_passes_drawings() -> None:
 def test_points_of_one_cell_share_a_hit_test_while_a_place_is_chosen() -> None:
     """L-general-4818: a choice asked 110 to 200 hit tests of points a few px apart."""
     code = (
-        "let hits = 0;\nconst nmb = { budget: { cell: 12 }, cells: null, under: (x, y) => { hits += 1; return x < 24 ? 'a' : null; },\n"
+        "let hits = 0;\nconst nmb = { budget: { cell: 12 }, cells: null, spent() {}, under: (x, y) => { hits += 1; return x < 24 ? 'a' : null; },\n"
         + _body(AV, "  underCell(px, py) {")
         + " };\nconst ask = () => [[1, 1], [11, 11], [13, 1], [40, 1], [45, 2]].map(([x, y]) => nmb.underCell(x, y));\n"
         "const plain = [ask(), hits];\nhits = 0;\nnmb.cells = new Map();\n"

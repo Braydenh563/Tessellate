@@ -13,6 +13,40 @@
     nameMarkBuddyMoveTo(buddy, nameMarkBuddySpotAtOwnSize(tab, near), instant);
   }
 
+  //: **A choice it makes on its own is made in pieces** (L-general-3600: one look was 140 to 190ms at 4x CPU, nearly all of it
+  //: the search for a place, with a press or a key waiting). `nmb.spent` throws `nmb.piece` once `NMB_PIECE_MS` of new page reads
+  //: are done; the choice is asked again after the next frame and takes what is already read (`cells`, `words`), so it goes
+  //: through the same perches to the same pick. A page written or scrolled in between is read afresh; after `NMB_PIECES` the
+  //: rest is done in one go, so a page that never holds still still gets its answer. What came up meanwhile (a menu, a
+  //: drag, another move) has the say: the choice is dropped, and its own beat looks again.
+  const NMB_PIECE_MS = 12;
+  const NMB_PIECES = 10;
+  function nameMarkBuddyInPieces(buddy, move, choice = { left: NMB_PIECES, at: -1, movedAt: nmb.movedAt }) {
+    if (nmb.pageAt > choice.at || nmbFollow.scrollAt > choice.at) Object.assign(choice, { at: performance.now(), cells: new Map(), words: new Map() });
+    choice.until = 0;
+    choice.ms = NMB_PIECE_MS;
+    nmb.choice = nmb.piece = choice;
+    try {
+      move();
+    } catch (stopped) {
+      if (stopped !== choice) throw stopped;
+      choice.left -= 1;
+      nameMarkBuddyNextPiece(buddy, move, choice);
+    } finally {
+      nmb.piece = null;
+    }
+  }
+  function nameMarkBuddyNextPiece(buddy, move, choice = { left: NMB_PIECES, at: -1, movedAt: nmb.movedAt }) {
+    nmb.choice = choice;
+    nmb.afterClean(() => {
+      if (nmb.choice !== choice || !buddy.isConnected) return;
+      const taken = nmb.movedAt !== choice.movedAt || nmb.pinned || nmb.away || nmb.visit || nmb.outOfSight || nameMarkBuddyMenuOpen()
+        || buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing, .nmb-think") || nameMarkBuddyBehindCover();
+      if (taken) nameMarkBuddyQueuePlace();
+      else nameMarkBuddyInPieces(buddy, move, choice);
+    });
+  }
+
   //: **Chosen at its own size, whatever size it stands at** (L-ui-modernisation-2029): the chooser tries the smaller size only from a
   //: larger one, so a beat that came while it stood fitted (0.75) chose at 0.75, found no `fit` to hand over, and the move took the
   //: spot at the saved size: over 768 px of words at 1093x614, then fitted again at the next beat, every 3 s. Standing fitted, the
@@ -371,7 +405,7 @@
       return true;
     }
     nameMarkBuddyIndexReset();
-    placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]);
+    nameMarkBuddyNextPiece(buddy, () => placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]));
     return true;
   }
 
@@ -554,7 +588,7 @@
       nameMarkBuddyMoveTo(buddy, dropped);
       return;
     }
-    nameMarkBuddyMoveTo(buddy, nameMarkBuddyChoose(tab, nameMarkBuddyObstacles(tab), [nmb.x, nmb.y], 3));
+    nameMarkBuddyInPieces(buddy, () => nameMarkBuddyMoveTo(buddy, nameMarkBuddyChoose(tab, nameMarkBuddyObstacles(tab), [nmb.x, nmb.y], 3)));
   }
 
   //: A timer past the frame, not the frame callback: its sweep reads a box per
@@ -681,12 +715,14 @@
       if (fresh) K.nameMarkBuddyGlanceAtPage();
       return;
     }
-    nmb.quiet = fresh;
-    try {
-      placeNameMarkBuddy(buddy, false, fresh ? null : [nmb.x, nmb.y]);
-    } finally {
-      nmb.quiet = false;
-    }
+    nameMarkBuddyInPieces(buddy, () => {
+      nmb.quiet = fresh;
+      try {
+        placeNameMarkBuddy(buddy, false, fresh ? null : [nmb.x, nmb.y]);
+      } finally {
+        nmb.quiet = false;
+      }
+    });
   }
   Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyWheel, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, placeNameMarkBuddy, queueNameMarkBuddyCheck });
   Object.assign(window, { nameMarkBuddyBehindCover, nameMarkBuddyMenuOpen, nameMarkBuddyQueuePlace, nmbTickArm, placeNameMarkBuddy, queueNameMarkBuddyCheck });
