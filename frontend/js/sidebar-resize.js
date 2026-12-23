@@ -96,7 +96,9 @@
   function sidebarFittedWidth(saved) {
     const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * SIDEBAR_VIEWPORT_SHARE));
     const banded = window.matchMedia(SIDEBAR_TABLET_BAND).matches ? Math.min(cap, SIDEBAR_TABLET_MAX) : cap;
-    return Math.min(saved, banded);
+    //: The saved width is at 16px text; larger text widens it with the names in it (L-general-3132).
+    const text = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+    return Math.min(Math.round(saved * Math.max(1, text)), banded);
   }
 
   //: The skill logs sidebar sits *after* `main` in `.skills-split`
