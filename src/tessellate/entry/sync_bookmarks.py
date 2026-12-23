@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Bookmark, Document, DocumentBookmark, Entry, EntryBookmark
 from tessellate.entry.sync_rows import Kind
+from tessellate.entry.sync_segments import _find
 from tessellate.repo import Invalid, bookmarks
 
 #: The words of a link and the longest each may be, as the app's own form has them (`routes_bookmarks`).
@@ -30,6 +31,7 @@ class Bookmarks(Kind):
     said = "saved link"
     model = Bookmark
     binned = False
+    attaches = True
 
     def owners(self, session: Session, names: Any) -> dict[int, dict[str, str] | None]:
         """One on a private note or document says what that is about."""
@@ -61,6 +63,29 @@ class Bookmarks(Kind):
 
     def remove(self, session: Session, row: Bookmark) -> None:
         bookmarks.delete(session, row.id)
+
+    def attached(self, session: Session, names: Any) -> dict[int, list[str]]:
+        out: dict[int, list[str]] = {}
+        for i, entry_id in session.execute(select(EntryBookmark.bookmark_id, EntryBookmark.entry_id).order_by(EntryBookmark.id)):
+            if sid := names.note(entry_id):
+                out.setdefault(i, []).append(f"note|{sid}")
+        for i, doc_id in session.execute(select(DocumentBookmark.bookmark_id, DocumentBookmark.document_id)):
+            out.setdefault(i, []).append(f"document|{names.of('document', doc_id)}")
+        return out
+
+    def attach(self, session: Session, names: Any, row_id: int, on: str, put: bool) -> bool:
+        kind, _, sid = on.partition("|")
+        if kind == "note":
+            owner = _find(session, names.device, sid)
+        else:
+            local = names.local("document", sid)
+            owner = session.get(Document, local) if local is not None else None
+        if owner is None or owner.is_private:
+            return False
+        change = {("note", True): bookmarks.attach_to_entry, ("note", False): bookmarks.detach_from_entry,
+                  ("document", True): bookmarks.attach_to_document, ("document", False): bookmarks.detach_from_document}
+        change["note" if kind == "note" else "document", put](session, owner.id, row_id)
+        return True
 
     def words(self, row: Bookmark) -> str:
         return (row.title or row.url)[:200]

@@ -93,6 +93,29 @@ below). Versioning is `0.x` while the app stabilises.
 - Look inside a backup lists boards that changed, links, contacts, goals, lists, reminders and lost chats too, searches every word, reads one whole, and Undo puts back what was there. (L-general-4799)
 - Answers no longer show "[[", "#" or a second date style, and call a list a list. (L-general-4735)
 - "How much flour do I need for the pizza?" gives the flour, not every ingredient. (L-general-4736)
+- Restoring a backup from a much older version no longer lets a new note take the number of one a paired computer knows.
+- Sync over the home network: moving a note, document or board into a private space takes it off the other computer; it was told nothing while the space was hidden, and kept its readable copy.
+- Sync: a note, document or board that was private before it moved into a private space sends no more of its words to the other computer.
+- Sync: a document or board that a full disk or a lock stopped on its way in comes at the next sync; it was marked as taken and never came.
+- Sync: a notebook that locks itself during a sync takes the waiting notes after the unlock; they were called damaged and passed over.
+- Sync: a note, board or document made private on each computer by itself opens on both only when it is opened by someone who had seen both closings; before that it is sealed once more, whichever computer syncs first.
+- Sync: a notebook that locks itself while a note is being made private seals it at the next sync; its copy stayed readable, or was marked private over readable words.
+- Sync: the web address and title a private note came from go to the other computer sealed, and are sealed there; both were in the clear.
+- Sync: an attached file whose removal was stopped by a lock is removed at the next sync.
+- Sync: one line not in order in the other computer's list of documents and boards no longer stops all of them.
+- Sync: a board that leaves the other computer takes its drawings, cards and text with it; they stayed on that computer's default board, readable.
+- Sync: what you drew, placed or commented on the other computer's board or document counts as changed here, so it is sealed here, not deleted, when that computer makes the item private.
+- Sync: an edit of yours that won over the other computer's is no longer deleted when that computer moves its copy into a private space; it is sealed.
+- Sync: whether an item is private goes by what each computer knew of the other's switch, no longer by their clocks, so a clock hours ahead cannot keep a private item readable.
+- Sync folder: a note, document or board made private on a computer that did not write it is sealed on the others too, and one that is locked says once that its copy is still readable until you unlock it and sync again.
+- Sync: an item from the other computer that is not in order is left out and said, and the rest of the sync goes on; it stopped every sync.
+- Sync: a board changed on both computers keeps this one's version as a copy beside it.
+- A contact left sealed by an older version, after its private space was gone, is marked private, so its next edit is not written in the clear.
+- Sync: after a backup is put back, the notes and pages it lost come again from the other computer, and new notes no longer take the place of them.
+- Sync: a note, document, board, reminder or saved link moved into a private space leaves the other computer too; a copy changed there is sealed there instead.
+- Sync: a document or board made private stays private when the other computer edits its readable copy, and its words from there go into History.
+- Sync: a reminder deleted for good goes to the bin on the other computer, and a saved link arrives on the notes and documents it is attached to.
+- Sync: a note moved back to its old space stays there when that computer's clock is behind.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

@@ -6,6 +6,7 @@ default space, and a move to another space never travelled. The pairs are `test_
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 from sqlalchemy import select, text
@@ -247,7 +248,7 @@ def test_a_space_that_is_private_here_seals_what_lands_and_waits_while_locked(ke
     a.stamp(talk, 8)
     assert pull(b)["error"] == ""
     on_disk = lay_plain(b) + str(b.session.execute(text("SELECT title, content FROM documents")).all())
-    assert "pay" not in on_disk.casefold()
+    assert "pay" not in re.sub(r"mmenc1:[\w+/=]+", "", on_disk).casefold()  # by chance in a ciphertext's letters
     b.session.expire_all()
     assert (doc.content, doc.is_private, doc.sealed_by_space) == ("the new pay plan", True, True)
     assert {"the pay talk in May", "the pay board in May"} < {manager.readable_content(e) for e in b.notes()}

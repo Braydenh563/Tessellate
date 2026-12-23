@@ -325,21 +325,62 @@ def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path |
     )
 
 
-def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | None = None) -> int:
-    """Permanently remove entries plus their vectors, links, and files."""
+#: Ids per statement: SQLite's bound-variable limit.
+_BATCH = 500
+
+
+def _take_board_contents(session: Session, ids: list[int]) -> None:
+    """These boards leave with all that is on them, and what the log kept of it: a computer that shut one in a private
+    space takes its copy back from here (`sync_segments._purge_copy`), and a drawing left on the default board would
+    stay readable. The notes on its cards stay, and its pictures' files: a Library upload may be on other boards."""
+    from tessellate.repo import whiteboard as whiteboard_repo
+
+    session.flush()
+    private_files = importlib.import_module("tessellate.entry.private_files")
+    private_files.queue_release(session, private_files.board_media(session, ids))
+    logged = [row for board_id in ids for row in whiteboard_repo.item_events(session, board_id)]
+    for entity_type, model in whiteboard_repo.ITEMS.items():
+        gone = set(session.scalars(select(model.id).where(model.board_id.in_(ids))))
+        named = {row.entity_id for row in logged if row.entity_type == entity_type and row.entity_id is not None}
+        session.execute(delete(model).where(model.board_id.in_(ids)))
+        # One that was taken off the board before is as gone; one that now lies on another board keeps its own history.
+        elsewhere = {i for start in range(0, len(named), _BATCH)
+                     for i in session.scalars(select(model.id).where(model.id.in_(sorted(named)[start:start + _BATCH])))}
+        doomed = sorted(gone | (named - elsewhere))
+        for start in range(0, len(doomed), _BATCH):
+            empty_events(session, (entity_type,), doomed[start:start + _BATCH])
+    for row in logged:
+        row.detail, row.payload = None, None
+
+
+def _forget_thumbs_showing(session: Session, ids: list[int], uploads_dir: Path | None) -> None:
+    """The picture of a board that is purged, or that one of these is on, was drawn with the purged words."""
+    shown_on = session.scalars(select(WhiteboardNode.board_id).where(WhiteboardNode.entry_id.in_(ids)))
+    _forget_board_thumbs(uploads_dir, [*ids, *{board_id or 0 for board_id in shown_on}])  # 0: the default board
+
+
+def _private_pictures(session: Session, entries: list[Entry]) -> set[str]:
+    """The pictures the private ones embed or show, which may be plain once these are gone (L-general-784, 789)."""
+    private_files = importlib.import_module("tessellate.entry.private_files")
+    private = [e for e in entries if e.is_private]
+    pictures = set().union(*(private_files.media_names(readable_content(e)) for e in private))
+    return pictures | private_files.board_media(session, [e.id for e in private if e.is_board])
+
+
+def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | None = None, whole: bool = False) -> int:
+    """Permanently remove entries plus their vectors, links, and files. `whole`: a board with all that is on it."""
     ids = [e.id for e in entries]
     if not ids:
         return 0
-    _forget_board_thumbs(uploads_dir, ids)
-    # L-general-784: the pictures a purged private note embedded, which may now be plain.
-    private_files = importlib.import_module("tessellate.entry.private_files")
-    pictures = set().union(*(private_files.media_names(readable_content(e)) for e in entries if e.is_private))
-    pictures |= private_files.board_media(session, [e.id for e in entries if e.is_private and e.is_board])  # L-general-789
+    _forget_thumbs_showing(session, ids, uploads_dir)
+    pictures = _private_pictures(session, entries)
     seal_private_events(session, [e.id for e in entries if e.is_private])
     importlib.import_module("tessellate.entry.stay_home").keep(session, Entry, ids)
     empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)
+    if whole:
+        _take_board_contents(session, [e.id for e in entries if e.is_board])
     _detach_board_contents(session, ids, uploads_dir)
     # A reminder's entry is optional, so it is detached rather than deleted:
     # "water the tomatoes" is still a thing you asked to be reminded of after
@@ -367,7 +408,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     tags = {tag for e in entries for tag in tags_from_json(e.tags)}
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
     move_lessons.untaught(tags - set(tag_repo.counts(session)) if tags else set())
-    private_files.release_media(session, pictures)
+    importlib.import_module("tessellate.entry.private_files").release_media(session, pictures)
     return len(ids)
 
 
@@ -389,7 +430,7 @@ def clear_dangling_filing_similar(session: Session) -> int:
 
 @events.writes("entry", "purged")
 def purge_entries(
-    session: Session, entries: list[Entry], uploads_dir: Path | None = None
+    session: Session, entries: list[Entry], uploads_dir: Path | None = None, whole: bool = False
 ) -> int:
     """Permanently delete specific notes. Commits.
 
@@ -401,7 +442,7 @@ def purge_entries(
     """
     ids = [entry.id for entry in entries]
     private_ids = [entry.id for entry in entries if entry.is_private]
-    count = _hard_delete(session, entries, uploads_dir=uploads_dir)
+    count = _hard_delete(session, entries, uploads_dir=uploads_dir, whole=whole)
     if count:
         # One event carrying the id list, never one per row: a purge is a
         # single thing the user did, and a bin emptied of two hundred notes

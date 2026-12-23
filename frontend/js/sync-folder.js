@@ -20,7 +20,7 @@
     const parts = [];
     if (done.applied) parts.push(`${nounCount(done.applied, "change")} brought in`);
     if (done.links) parts.push(`${nounCount(done.links, "link")} between notes`);
-    if (done.conflicts) parts.push(`${nounCount(done.conflicts, "change")} made on both, the other words kept in History`);
+    if (done.conflicts) parts.push(`${nounCount(done.conflicts, "change")} made on both, the other words kept in History, a board's in a copy beside it`);
     if (done.unreadable) parts.push(`${nounCount(done.unreadable, "file")} could not be opened (check the passphrase)`);
     const wrote = `Wrote ${nounCount(done.shared, "note")}.${done.left ? ` ${done.left}` : ""}`;
     const failed = done.error ? ` ${done.error}` : "";

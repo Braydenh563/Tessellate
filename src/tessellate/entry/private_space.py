@@ -15,10 +15,10 @@ from __future__ import annotations
 
 import importlib
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import chat_folders, database, deps, vault
+from tessellate.core import chat_folders, database, deps, event_words, vault
 from tessellate.core.database import (
     AskTurn,
     Conversation,
@@ -120,6 +120,8 @@ def seal_entry(session: Session, entry: Entry) -> bool:
             raise VaultLocked("unlock the private spaces first")
         entry.sealed_by_space = True
         sealed = True
+    elif not entry.sealed_by_space:
+        _log_shut_away(session, entry)
     _seal_files(_entry_files(session, entry), True)
     if entry.is_board:
         private_board.seal_board_items(session, entry, _key(), hide_log=True)
@@ -146,12 +148,14 @@ def _document_history(session: Session, document_id: int) -> list:
     return rows
 
 
-def seal_document(session: Session, document: Document) -> bool:
+def seal_document(session: Session, document: Document, at: str = "") -> bool:
     """A document joins a private space: its text, title, comments, history
     and AI edits are encrypted, its search row goes, its activity lines
     stop naming it."""
     _key()
     if document.is_private:
+        if not document.sealed_by_space:
+            _log_shut_away(session, document)
         return False
     document.is_private = True
     document.sealed_by_space = True
@@ -161,14 +165,16 @@ def seal_document(session: Session, document: Document) -> bool:
         seal_row(row, every_column=True)
     session.execute(
         update(AuditLog)
-        .where(AuditLog.entity_type == "document", AuditLog.entity_id == document.id)
+        .where(AuditLog.entity_type == "document", AuditLog.entity_id == document.id,
+               func.coalesce(AuditLog.detail, "").not_like(f"{event_words.SWITCH}%"))  # when it was private before: no words
         .values(detail=PRIVATE_DOCUMENT_LABEL)
     )
+    _log_document_switch(session, document, True, at)
     importlib.import_module("tessellate.search.index").touch(session, "documents", document.id)
     return True
 
 
-def unseal_document(session: Session, document: Document) -> bool:
+def unseal_document(session: Session, document: Document, at: str = "") -> bool:
     if not (document.is_private and document.sealed_by_space):
         return False
     _key()
@@ -178,8 +184,51 @@ def unseal_document(session: Session, document: Document) -> bool:
     session.flush()
     for row in _document_history(session, document.id):
         unseal_row(row)
+    _log_document_switch(session, document, False, at)
     importlib.import_module("tessellate.search.index").touch(session, "documents", document.id)
     return True
+
+
+def switch(session: Session, row: Entry | Document, private: bool, at: str = "") -> None:
+    """One note, board or document made private or readable by itself, in no private space, as `sync` settles it (`at`:
+    when that was done on the other computer). The log says it, for the next comparison (`sync_facts.marks`)."""
+    if isinstance(row, Entry):
+        manager_private = importlib.import_module("tessellate.entry.manager_private")
+        if not manager_private.set_private(session, row, private, at=at):
+            raise VaultLocked("unlock the private spaces first")
+        return
+    if private:
+        seal_document(session, row, at)
+    else:
+        row.sealed_by_space = True  # what `unseal_document` opens
+        unseal_document(session, row, at)
+    row.sealed_by_space = False
+
+
+def held_shut(session: Session, row: Entry | Document) -> bool:
+    """Private for as long as it is where it is: sealed by its private space, or private of its own inside one."""
+    return bool(row.sealed_by_space) or (bool(row.is_private) and is_private_space(session, row.workspace_id))
+
+
+def stays_home(row: Entry | Document, private: set[str]) -> bool:
+    """In a private space (`private`: `private_space_ids`, read once for a list), however it was sealed: another
+    computer hears that it is shut away and nothing of what it says."""
+    return bool(row.sealed_by_space) or row.workspace_id in private
+
+
+def _log_shut_away(session: Session, row: Entry | Document) -> None:
+    """Private already, and now in a private space: a closing of its own, so a copy opened on another computer since the
+    first one is shut too. Said once a stay: the seal runs again over a space whose sealing was cut short."""
+    facts = importlib.import_module("tessellate.entry.sync_facts")
+    kind = "document" if isinstance(row, Document) else "entry"
+    if facts.last_switch(session, kind, row.id) != facts.SHUT_AWAY:
+        importlib.import_module("tessellate.entry.manager").log_action(session, "edited", kind, row.id, facts.SHUT_AWAY)
+
+
+def _log_document_switch(session: Session, document: Document, private: bool, at: str) -> None:
+    manager = importlib.import_module("tessellate.entry.manager")
+    facts = importlib.import_module("tessellate.entry.sync_facts")
+    manager.log_action(session, "edited", "document", document.id, facts.switched(private, at))
 
 
 def _members(session: Session, space_id: str) -> tuple[list[Entry], list[Document]]:
@@ -307,6 +356,8 @@ def seal_space_members(session: Session, space_id: str) -> int:
         for entry in entries:
             if not entry.is_private:
                 count += int(seal_entry(session, entry))
+            elif not entry.sealed_by_space:
+                _log_shut_away(session, entry)
     for document in documents:
         count += int(seal_document(session, document))
     _seal_owned(session, _owned_rows(session, space_id))
