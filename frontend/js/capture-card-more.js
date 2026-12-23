@@ -46,7 +46,25 @@
       }),
     );
     paintCaptureBell();
+    paintCaptureCategory();
     captureCard.settle();
+  }
+
+  //: Where the note is filed (L-ui-modernisation-3250): the card had no way to say, so a quick line was always unfiled.
+  function paintCaptureCategory() {
+    let filing = captureCardField("category");
+    if (!filing) {
+      filing = captureCardEl("select", "capture-card-category", { "aria-label": "Category", "data-cc": "category" });
+      filing.addEventListener("change", () => {
+        captureCard.category = filing.value;
+        keepCaptureDraft();
+      });
+      captureCardField("tags").after(filing);
+    }
+    fillCategoryOptions(filing);
+    filing.lastElementChild.remove(); // "+ New category…" asks in a dialog of its own; the sidebar makes one
+    filing.prepend(new Option("Category", ""));
+    filing.value = captureCard.category;
   }
 
   function captureBell() {

@@ -10,7 +10,7 @@
   const CAPTURE_DRAFT_KEY = "captureCardDraft";
   const CAPTURE_TASK_LINE = /^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?)?/;
 
-  const captureCard = { root: null, host: null, returning: false, saving: false, mode: "note", colour: null, due: null, pictures: [], files: [], made: null, discardOnClose: false, suggestTimer: 0, suggestSeq: 0, sketchHost: null, buddyTimer: 0 };
+  const captureCard = { root: null, host: null, returning: false, saving: false, mode: "note", colour: null, category: "", due: null, pictures: [], files: [], made: null, discardOnClose: false, suggestTimer: 0, suggestSeq: 0, sketchHost: null, buddyTimer: 0 };
 
 
   //: **One card, two bars** (INBOX 1592): methods on the state, not more globals. `place` moves the card
@@ -351,6 +351,7 @@
       items: captureCardItems(),
       tags: captureCardField("tags").value,
       colour: captureCard.colour,
+      category: captureCard.category,
       due: captureCard.due,
     };
   }
@@ -398,6 +399,7 @@
     fillCaptureItems(Array.isArray(draft.items) ? draft.items.filter((item) => typeof item === "string") : []);
     captureCard.mode = draft.mode === "todo" ? "todo" : "note";
     captureCard.colour = typeof draft.colour === "string" ? draft.colour : null;
+    captureCard.category = typeof draft.category === "string" ? draft.category : "";
     captureCard.due = typeof draft.due === "string" ? draft.due : null;
     const restored = Boolean(draft.title || draft.body || draft.tags || draft.items?.some?.((item) => item));
     captureCardStatus(restored ? "Your unsaved words are back." : "");
@@ -463,6 +465,7 @@
     fillCaptureItems([]);
     captureCardField("tags").value = "";
     captureCard.colour = null;
+    captureCard.category = "";
     captureCard.due = null;
     prefs.remove("captureCardPrivate");
     captureCard.lockSync();
@@ -520,6 +523,7 @@
       if (draft.colour) body.colour = draft.colour;
       const view = (captureCard.host.closest("#tab-notes") && globalThis.drawSidebar?.viewTaken?.(captureCardField("status"))) || {};
       if (view.category) body.category = view.category;
+      if (draft.category) body.category = draft.category; // picked on the card, over the view's
       if (view.pinned) body.pinned = true;
       if (view.tag && !body.tags.includes(view.tag)) body.tags.push(view.tag);
       Object.assign(body, captureCard.lockAsk());

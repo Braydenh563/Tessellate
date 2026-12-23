@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 52 | 0 | 0 | 10 | 52 |
+| ui-modernisation | 0 | 51 | 0 | 0 | 10 | 51 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 287 | 7 | 8 | 66 | 294 |
+| all | 0 | 286 | 7 | 8 | 66 | 293 |
 
 ## Dispatch
 
@@ -406,7 +406,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2031** `general` open, S: Run the capture hotkey on real Windows and a real Wayland session. From w-hw-rest 2026-12-21. Evidence: Left from L-general-1100: Windows RegisterHotKey registration and clash on real Windows; a real Wayland session (row says not available) and macOS (no backend). The X11 half ran on Xvfb with XTest (tests/test_hotkey_x11_1100.py). Can be done on GitHub runner (windows-desktop): Register and clash the hotkey on a Windows runner; Wayland session stays open.
 - [ ] **L-general-2040** `general` open, S: Run compose on a machine with a Docker daemon and click the Offline lock inside the container. From L-general-1895. Evidence: docker CLI present but no daemon here (docker info refused, 2026-12-21): run docker compose up from the repo root, open Settings, Privacy, click Offline lock, press a locked web search; the lock itself was driven in the browser on :8797 (toggle, then 403 offline_lock) Can be done on GitHub runner (linux-extras): Compose up, turn on Offline lock, confirm 403.
 - [ ] **L-ui-modernisation-2860** `ui-modernisation` open, S: Run the W34 sweep list on a real touch device (tap targets, Put it back, resize handles). From w-sweep-1221 (from L-ui-modernisation-643). Evidence: emulated viewport 390x844 only; coarse-pointer targets were measured with matchMedia emulation in w-ui642 Can be done on GitHub runner (apple simulator): W34 sweep list by simulator; finger comfort is left.
-- [ ] **L-ui-modernisation-3250** `ui-modernisation` open, M: Notes: the quick line under the bar files a new note as Uncategorised; it has no way to pick a category. From w-dsgn-notes-1222. Evidence: blind test 2026-12-22, 390 and 1440: "Add a note" kept to one line by design; New note has the category
 - [ ] **L-ui-modernisation-3251** `ui-modernisation` open, M: Notes: under Newest first the favourites come first with nothing that says so. From w-dsgn-notes-1222. Evidence: blind test 2026-12-22, 1440: three starred notes from weeks ago above a note made just now
 - [ ] **L-ui-modernisation-3252** `ui-modernisation` open, M: Library: opening Archived notes or the bin leaves the keyboard on the page, not on the list. From w-dsgn-notes-1222. Evidence: m11.js 2026-12-22: document.activeElement is body after revealFeature('library-archived')
 - [ ] **L-ui-modernisation-3245** `ui-modernisation` open, S: The Notes tour loses its fifth card. From w-dsgn-time-1222. Evidence: toursteps at 1440 and 390 walks 4 cards of 5, on cbb49972 too

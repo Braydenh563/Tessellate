@@ -46,7 +46,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "The Notes tab's \"Add a note\" line, under the filter row and a divider, opens a card over the list.\n"
-            "## Write and save\n- Give it a title and words, or a to-do list, with Note and To-do. The line's To-do icon opens it as a list.\n"
+            "## Write and save\n- Give it a title and words, or a to-do list, with Note and To-do; Category says where it is filed. The line's To-do icon opens it as a list.\n"
             "- The list does not move. Close keeps your draft, Escape closes and Ctrl+Enter saves.\n"
             "- Or type into \"Capture a thought\" and Save.\n"
             "- Save as draft keeps it unfiled under Drafts. After saving, Write another takes you back to the box.\n"
