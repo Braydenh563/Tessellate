@@ -882,6 +882,13 @@ function agentRenderChips() {
     });
   };
   document.addEventListener("held-files-back", agentFilesBack); // after an unlock, too
+  //: A private space was left: its files wait there.
+  document.addEventListener("files-away", ({ detail }) => {
+    if (detail.slot !== "agent") return;
+    const left = agentStaged.filter((item) => !detail.goes(item) || void (item.objectUrl && URL.revokeObjectURL(item.objectUrl)));
+    agentStaged.splice(0, agentStaged.length, ...left);
+    agentRenderChips();
+  });
   if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);
 }
 

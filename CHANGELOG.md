@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Leaving a private space leaves nothing of it behind: files and pictures waiting in Capture, Quick note, the capture card, Chat and the command palette, and half-typed chat words, stay sealed in that space and are back when you return. (L-general-5505, L-general-5507)
 - Sync: a map that points at a document, a file, a bookmark or another map points at the same thing on the other computer. One that has not come across yet is found as soon as it does. (L-general-5405)
 - Sync: one record this version cannot read no longer stops every link, space, reminder or saved link that came with it. The rest come in, and the sync says that something was left out. (L-general-5502)
 - Undoing a category or tag the assistant merged or renamed puts your saved searches back as they were too. Before, the notes went back and the searches went on asking for the new name. (L-general-5407)

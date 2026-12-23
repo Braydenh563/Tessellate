@@ -49,7 +49,7 @@ function page({ key = "open", box = "", others = [] } = {}) {
     MutationObserver: class { observe() {} }, indexedDB: idb(() => state.full),
     navigator: { locks: { request: () => new Promise(() => {}), query: async () => ({ held: others.map((name) => ({ name })) }) } },
     prefs: { has: (k) => stored.has(k), get: (k, d) => stored.get(k) ?? d, set: (k, v) => stored.set(k, v), remove: (k) => stored.delete(k) },
-    captureStagedImages: [], captureStagedFiles: [], attachedImages: [], attachedDocuments: [],
+    spacesCache: [], activeSpaceId: () => "home", captureStagedImages: [], captureStagedFiles: [], attachedImages: [], attachedDocuments: [],
     isImageFile: (f) => f.type.startsWith("image/"), toast: (m) => state.said.push(m), toastAction: (m, label, run, more) => state.offered.push({ m, label, run, more }),
     onSurface: (name, run) => run(), noteSurfaceIfAny: () => null, mountNoteSurfaceNow: async () => null, renderCaptureFiles() {}, renderImageAttachments() {}, renderDocumentAttachments() {},
     apiJson: async () => { if (state.key === "gone") throw new TypeError("Failed to fetch"); if (state.key === "locked") throw Object.assign(new Error("Locked"), { status: 401 }); return answers[state.key]; },

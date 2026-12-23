@@ -23,6 +23,9 @@
   let chain = Promise.resolve();
   let order = 0;
   const stranded = new Map(); // "slot:key" -> [slot, key, file]: in this tab only, written once a key is to be had
+  const unwritten = new Map(); // the same, of every file whose turn to be written has not come
+  const locks = new Map(); // "slot:key" -> the lock it is under: a private space's own ("space"), or the vault's
+  const takers = new Map(); // slot -> what puts its files back in the box
 
   navigator.locks?.request?.(`held-files-${by}`, () => new Promise(() => {})).catch(() => {});
 
@@ -32,6 +35,9 @@
     const card = document.getElementById("lock-overlay")?.classList;
     return card ? !card.contains("hidden") && !card.contains("lock-prompt") : document.body.dataset.locked === "1";
   }
+  const isPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
+  //: The lock of the space open now, as kept-words.js has it; null while the spaces are not known.
+  const lockHere = () => (spacesCache.length ? (isPrivate(activeSpaceId()) ? "space" : "vault") : null);
   const inTurn = (job) => (chain = chain.then(job, job).catch(() => null));
 
   function run(mode, act) {
@@ -82,18 +88,19 @@
     return null; // shut, or another notebook's
   }
 
-  //: One file as it is stored. Null when it has to be sealed and cannot be.
-  async function pack(file, held) {
+  //: One file as it is stored. Null when it has to be sealed and cannot be. `lock`: the one of the space it was put in,
+  //: which the person may have left since.
+  async function pack(file, held, lock = null) {
     const about = { name: file.name, type: file.type, at: file.lastModified };
     if (!held) return null;
     if (!held.needed) return { about, data: new Blob([file], { type: file.type }) };
-    const key = held[held.use];
+    const use = lock || held.use, key = held[use];
     if (!key) return null;
     const seal = async (bytes) => {
       const iv = crypto.getRandomValues(new Uint8Array(12));
       return { iv, box: await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes) };
     };
-    return { scope: held.use, about: await seal(new TextEncoder().encode(JSON.stringify(about))), data: await seal(await file.arrayBuffer()) };
+    return { scope: use, about: await seal(new TextEncoder().encode(JSON.stringify(about))), data: await seal(await file.arrayBuffer()) };
   }
 
   //: The file back, or null while its key is not to be had.
@@ -155,35 +162,40 @@
     for (const key of [...held]) {
       if (now.has(key)) continue;
       held.delete(key);
-      stranded.delete(`${slot}:${key}`);
+      for (const map of [stranded, unwritten, locks]) map.delete(`${slot}:${key}`);
       inTurn(() => run("readwrite", (store) => store.delete(`${slot}:${key}`)));
     }
     for (const [key, file] of now) {
       if (held.has(key)) continue;
       held.add(key);
+      unwritten.set(`${slot}:${key}`, [slot, key, file]);
+      locks.set(`${slot}:${key}`, lockHere());
       inTurn(() => write(slot, key, file));
     }
     return chain;
   }
 
   async function write(slot, key, file) {
-    const held = had(slot);
-    if (!held.has(key)) return; // taken out again before its turn came
+    const id = `${slot}:${key}`;
+    if (!unwritten.has(id)) return; // taken out again before its turn came
     let why = "";
     try {
-      const packed = await pack(file, await sealing());
+      const lock = locks.get(id);
+      const packed = await pack(file, lock && ring?.[lock] ? ring : await sealing(), lock);
       if (packed) {
         prefs.set(WAITING, "1");
-        await run("readwrite", (store) => store.put({ id: `${slot}:${key}`, slot, key, by, order: (order += 1), when: Date.now(), ...packed }));
-        stranded.delete(`${slot}:${key}`);
+        await run("readwrite", (store) => store.put({ id, slot, key, by, order: (order += 1), when: Date.now(), ...packed }));
+        stranded.delete(id);
+        unwritten.delete(id);
+        locks.set(id, packed.scope || "");
         return;
       }
       why = crypto.subtle ? "the notebook is locked or not answering" : "this address is not a secure one";
     } catch {
       why = "this browser has no room for it";
     }
-    const told = stranded.has(`${slot}:${key}`);
-    stranded.set(`${slot}:${key}`, [slot, key, file]);
+    const told = stranded.has(id);
+    stranded.set(id, [slot, key, file]);
     if (!told && slot !== "uploads") toast(`“${file.name}” is only in this window for now: ${why}. Save before you close or reload.`, "info");
   }
 
@@ -196,21 +208,25 @@
   }
 
   //: A slot's files from the last page, `[{ key, file }]` in the order they were added. `shut` counts the ones whose
-  //: key is not here (the vault or the private spaces are shut): they stay where they are. `take` puts them in the box,
+  //: key is not here (the vault or the private spaces are shut) or that are a private space's, seen from an ordinary
+  //: one: they stay where they are. `take` puts them in the box,
   //: in the same breath as they become this window's: a redraw in between would remove them as dropped.
   function heldFilesBack(slot, take) {
+    takers.set(slot, take);
     return inTurn(async () => {
       const rows = ((await run("readonly", (store) => store.getAll())) || []).filter((row) => row.slot === slot && !had(slot).has(row.key));
       const back = Object.assign([], { shut: 0 });
-      if (!rows.length) return back;
+      const kept = [...unwritten.values()].filter(([of, key]) => of === slot && !had(slot).has(key)); // left before it was written
+      if (!rows.length && !kept.length) return back;
       const open = await keys();
       for (const row of rows.sort((a, b) => a.when - b.when || a.order - b.order)) {
-        const file = await unpack(row, open);
+        const file = row.scope === "space" && open?.use !== "space" ? null : await unpack(row, open);
         if (!file) {
           back.shut += 1;
           continue;
         }
         names.set(file, row.key);
+        locks.set(row.id, row.scope || "");
         back.push({ key: row.key, file, when: row.when, by: row.by });
         //: Kept before sign-in was turned on: sealed from here on.
         if (!row.scope && open?.needed) {
@@ -218,10 +234,36 @@
           if (sealed) await run("readwrite", (store) => store.put({ ...row, ...sealed }));
         }
       }
+      if (open?.use === "space") for (const [, key, file] of kept) back.push({ key, file, when: Date.now(), by });
       for (const { key } of back) had(slot).add(key);
       if (back.length) take(back);
       return back;
     });
+  }
+
+  //: Out of a private space: the files put in there leave the boxes with its words (kept-words.js) and wait where they
+  //: are sealed. They stayed in the tray, and the next space's note was saved with them (L-general-5505). Before the
+  //: boxes are emptied for the next space (space-swap.js), which would have thrown the chat's away.
+  function left() {
+    if (locked() || lockHere() !== "space" || ring?.needed === false) return;
+    for (const [slot, held] of mine) {
+      if (slot === "uploads") continue; // on its way to where it was put
+      const keysLeft = new Set([...held].filter((key) => locks.get(`${slot}:${key}`) === "space"));
+      if (!keysLeft.size) continue;
+      for (const key of keysLeft) held.delete(key);
+      const goes = (item) => keysLeft.has(keyOf(item));
+      const keep = (list) => list.filter((item) => !goes(item) || void (item.objectUrl && URL.revokeObjectURL(item.objectUrl)));
+      if (slot === "capture") {
+        captureStagedImages = keep(captureStagedImages);
+        captureStagedFiles = captureStagedFiles.filter((file) => !goes({ file }));
+        renderCaptureFiles();
+      } else if (slot === "chat") {
+        attachedImages = keep(attachedImages);
+        attachedDocuments = keep(attachedDocuments);
+        renderImageAttachments();
+        renderDocumentAttachments();
+      } else document.dispatchEvent(new CustomEvent("files-away", { detail: { slot, goes } }));
+    }
   }
 
   // --- a box that uploads at once --------------------------------------------------
@@ -326,9 +368,10 @@
     if (locked() || typeof captureStagedImages === "undefined") return Promise.resolve(); // the desk's window has none of these boxes
     if (restoring) return restoring.then(heldFilesRestore); // the words came back while the files did: settled after both
     return (restoring = (async () => {
-      if (prefs.has(WAITING)) {
+      if (prefs.has(WAITING) || unwritten.size) {
         shutLast = await captureBack();
         await chatBack();
+        for (const slot of ["card", "quick"]) if (takers.has(slot)) await heldFilesBack(slot, takers.get(slot));
         await offerUnfinished();
         document.dispatchEvent(new CustomEvent("held-files-back"));
         await sweep();
@@ -379,7 +422,13 @@
 
   //: Another space, or the private ones shut: the key to seal with is asked for again (a file put into a private space
   //: was sealed with the vault's key, the one the last space used).
-  document.addEventListener("spacechange", () => { stale = true; inTurn(keys); });
+  //: In a private one, what was put in there is back in its box.
+  document.addEventListener("spacechange", () => {
+    stale = true;
+    inTurn(keys);
+    if (lockHere() === "space") heldFilesRestore();
+  });
+  document.addEventListener("spaceleave", left);
   document.addEventListener("private-spaces-closed", () => {
     if (ring) ring.space = null;
     stale = true;

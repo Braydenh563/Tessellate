@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 119 | 1 | 5 | 17 | 120 |
-| all | 0 | 295 | 7 | 8 | 66 | 302 |
+| general | 0 | 117 | 1 | 5 | 17 | 118 |
+| all | 0 | 293 | 7 | 8 | 66 | 300 |
 
 ## Dispatch
 
@@ -574,8 +574,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-5504** `general` open, M: Attach in Chat offers notes, documents, files, pictures and maps; a goal, a reminder, a bookmark, a recording or a contact cannot be attached, since the chat request has a field for each kind and none for these. From w-togethertwo-1222 2026-12-22. Evidence: chat_request.py:196, chat_attach.py:138, chat_service.py:65; attach-to.js, chat-picker.js
 - [ ] **L-general-5404** `general` open, M: A goal or a step links to notes only; a document, a board or a bookmark it is about cannot be linked from it. From w-togethertwo-1222 2026-12-22. Evidence: goals-view.js:290, repo/goal_notes.py
 - [ ] **L-general-5406** `general` open, L: Goals, reminders, bookmarks and recordings are not on the Graph (the second half of L-general-3332). From w-togethertwo-1222 2026-12-23. Evidence: api/routes_graph.py reads notes, documents, boards and maps only; entry/by_address.py now finds the links
-- [ ] **L-general-5505** `general` open, S: Files and pictures waiting in Capture's tray stay there when a private space is left for an ordinary one: hold them back with the words. From w-privatedisk-1222, review of L-general-3722. Evidence: captureStagedFiles and captureStagedImages are not emptied on words-away (settings-wiring.js); they predate the sealed drafts
 - [ ] **L-general-5506** `general` open, M: A data folder with ? or % in its name: the notebook is opened under another name. From w-privatedisk-1222, review 2026-12-22. Evidence: DatabaseManager and _run_alembic build sqlite:///{db_path}: for a folder q?x the notebook is the file q beside it, 50%25 does not open, a%b skips migrations; sqlalchemy URL.create reads all of them, but notes already in the stray file have to be moved in first
-- [ ] **L-general-5507** `general` open, S: Half-typed chat words in an open private space are kept in plain text for the tab, and stay in the box when you leave the space. From private words in chat, 2026-12-23. Evidence: frontend/js/chat-list.js onSurface chat, pagehide: sessionStorage chat-box is skipped for a private chat only; space-swap.js chat() leaves the box as it is
 - [ ] **L-general-3740** `general` open, M: A composer test run may write the repo's data/tessellate.db. From L-general-2902. Evidence: a data/tessellate.db appeared at 03:40Z during a 613-file composer run; llama_server's exit hook was the uploads writer, the db writer is not identified
 - [ ] **L-general-5522** `general` open, M: Reds on the hub base: one test and six sweeps. From w-phonefive-1222 2026-12-23. Evidence: Each fails the same on the hub base before this branch: tests/test_companion_rests_3388.py (over 240s here; with 560s, 61 looks against 5); sweeps doctabs (x opacity 1,1,1), graphphone (layout picker not in the sheet), perchall (resize beat on #status-bar), companionsmooth, companionlife; phonecapture on an empty notebook (+ is hidden)
