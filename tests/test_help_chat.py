@@ -796,7 +796,7 @@ def test_a_plural_question_finds_what_the_singular_finds():
         assert one[0] in many, f"{plural!r} reached {many}, the singular reached {one}"
 
 
-#: What the foot of the help popovers used to ask Atlas, before that line became "More in the guide" (owner,
+#: What the foot of the help popovers used to ask Atlas, before that line became "More in the manual" (owner,
 #: 2026-12-22). People still ask these, so the Guide still has to answer them.
 POPOVER_QUESTIONS = (
     "What can the popup agent do that Chat cannot?",

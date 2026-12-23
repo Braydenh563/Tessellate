@@ -153,7 +153,7 @@
     parts.follow();
   }
 
-  //: Scrolled to one topic, at one heading of it when it is named (a '?' popover's "More in the guide", `data-guide`).
+  //: Scrolled to one topic, at one heading of it when it is named (a '?' popover's "More in the manual", `data-guide`).
   function manualShow(topics, topicId, heading) {
     const target = topicId && topics.querySelector(`#manual-${CSS.escape(topicId)}`);
     if (!target) return;

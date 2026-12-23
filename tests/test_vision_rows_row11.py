@@ -45,7 +45,7 @@ def test_the_review_queue_holds_unsure_and_uncategorised_filings(client, session
     assert settled["id"] not in queue["ids"]
     assert queue["count"] == len(queue["ids"])
 
-    accepted = client.post(f"/review-queue/{unsure['id']}/accept")
+    accepted = client.post(f"/entries/{unsure['id']}/filing", json={"accepted": True})
     assert accepted.status_code == 200
     assert unsure["id"] not in client.get("/review-queue").json()["ids"]
 

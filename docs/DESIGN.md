@@ -287,7 +287,7 @@ Every list, panel and dialog has all six before it is finished.
 - Say the thing, not the mechanism. An error says what to do next.
 - One line of help in place at most; the rest behind the `?` (`data-help-for`).
 - **The help card** (what a `?` opens) is read in ten seconds: one plain sentence that says what this is for, then at
-  most four rows, each a bold lead of two or three words and up to about twelve words, then "More in the guide", which
+  most four rows, each a bold lead of two or three words and up to about twelve words, then "More in the manual", which
   opens the topic at the right heading. Sixty words at most, no scrollbar at 390px. Rows go in the order a new person
   needs them. Leave out what the screen already says. A semicolon or a bracket means it is two rows, or the guide's.
 - A key in a card is `<kbd data-keys="action">`, filled from the shortcut registry, never typed.

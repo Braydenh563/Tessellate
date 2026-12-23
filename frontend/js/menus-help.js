@@ -214,7 +214,7 @@
     const more = document.createElement("button");
     more.type = "button";
     more.className = "linklike help-more";
-    more.textContent = "More in the guide";
+    more.textContent = "More in the manual";
     more.addEventListener("click", async () => {
       closeHelpPopovers();
       if (await lazyScript("/js/manual.js")) openManual(...guide.split("#"));

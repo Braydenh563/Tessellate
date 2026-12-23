@@ -29,7 +29,7 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from rapidfuzz import fuzz
 from sqlalchemy import and_, or_
@@ -42,7 +42,6 @@ from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import vision as vision_repo
 from tessellate.entry import manager
-from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["vision"])
 
@@ -89,21 +88,6 @@ def review_queue(
     """The notes to check, newest first, and how many there are."""
     total, ids = vision_repo.review_page(session, review_filter(), limit)
     return {"count": int(total), "ids": ids, "below": manager.REVIEW_CONFIDENCE}
-
-
-@router.post("/review-queue/{entry_id}/accept")
-def accept_filing(entry_id: int, session: Session = Depends(get_session)) -> dict:
-    """Keep the category it is in: the filing becomes the person's, so the
-    queue lets it go and a re-evaluation leaves it where it is."""
-    entry = notes_repo.find(session, entry_id)
-    if entry is None or entry.is_deleted:
-        raise HTTPException(status_code=404, detail="That note could not be found.")
-    entry.user_filed = True
-    manager.log_action(
-        session, "edited", "entry", entry.id, f"filing accepted: {manager.category_name_for(session, entry)}"
-    )
-    session.commit()
-    return {"id": entry.id, "category": manager.category_name_for(session, entry), "user_filed": True}
 
 
 # --- most opened this month -----------------------------------------------------------
