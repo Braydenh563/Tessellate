@@ -296,9 +296,11 @@
       },
     };
   }
+  //: A page with a colour chosen, or a picture from the person's own CSS, is a background too; the look's soft shades alone are not.
+  const pageOwn = () => Boolean(prefs.get("page-bg", null)) || [document.documentElement, document.body].some((el) => getComputedStyle(el).backgroundImage.includes("url("));
   async function view() {
     if (shown || lockMode()) return Boolean(shown);
-    if (bgArtOn()) {
+    if (bgArtOn() || pageOwn()) {
       raise("Background", alone, true);
       return true;
     }

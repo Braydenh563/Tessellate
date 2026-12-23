@@ -56,6 +56,11 @@ async function view(out) {
   const { browser, page } = await boot({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   const up = () => page.evaluate(() => Boolean(document.querySelector('body > .screensaver')));
   await page.evaluate(() => { for (const key of ['bg-turn', 'bg-mix']) prefs.remove(key); prefs.set('bgArt', 'off'); applyAppearance(); });
+  //: The page's own colour, with nothing animated over it, is a background too.
+  await page.evaluate(() => { prefs.set('page-bg', '#d8e6d0'); applyAppearance(); return screensaverDo('view'); }); await wait(page, 500);
+  out.pageOwn = [await up(), (await others(page))[0], await page.evaluate(() => document.querySelectorAll('.bg-art-canvas').length)];
+  await page.keyboard.press('Escape'); await wait(page, 300);
+  await page.evaluate(() => { prefs.remove('page-bg'); applyAppearance(); });
   await page.evaluate(() => screensaverDo('view'));
   await page.waitForFunction(() => /turn it on/i.test([...document.querySelectorAll('.toast')].map((t) => t.textContent).join()), null, { timeout: 8000 }).catch(() => {});
   out.off = [await up(), await page.evaluate(() => [...document.querySelectorAll('.toast')].some((t) => /background is off/i.test(t.textContent) && /turn it on/i.test(t.textContent)))];

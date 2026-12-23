@@ -97,6 +97,10 @@ def test_everything_comes_back_as_it_was(live):
 
 
 @node
+def test_a_page_colour_with_nothing_animated_is_shown_too(live):
+    assert live["view"]["pageOwn"] == [True, 0, 0]
+
+
 def test_a_background_that_is_off_is_offered_not_shown_empty(live):
     assert live["view"]["off"] == [False, True] and live["view"]["turnedOn"] == [True, True]
 
