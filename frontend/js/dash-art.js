@@ -13,7 +13,7 @@
   //: The canvas and its loop, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
   //: p5 did this for the moving sky, a megabyte that had to arrive before one star was drawn.
   const { dashArtStill: artStill } = window;
-  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artRing, CATEGORIES, ART_GREY } = artStill.sky;
+  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artNames, artInside, artRing, CATEGORIES, ART_GREY } = artStill.sky;
   let artInstance = null; // the one live sketch, if any
   let artNonce = 0; // bumped by "Regenerate" for a fresh arrangement
   //: The drift reads a page-lifetime clock, so a rebuilt sketch (theme change,
@@ -47,6 +47,7 @@
   let artHolder = null;
   //: What it is drawn from: `[{ name, count, hue, notes }]`, the biggest categories first.
   let artGroups = [];
+  let artSky = []; // the card's stars as laid out, for the line that reads them
   //: The categories past those, `[{ name, count }]`, and how many names the row under the sky holds.
   let artRest = [];
   const ART_UNSAID = 5;
@@ -301,24 +302,24 @@
     caption.setAttribute("aria-live", "polite");
     const controls = document.createElement("div");
     controls.className = "row art-controls";
-    controls.appendChild(
-      smallButton("ph:dice-five Regenerate", "A fresh arrangement of the same notes", () => {
-        artNonce += 1;
-        //: The live sketch glides to it (INBOX 686).
-        if (artInstance) artInstance.regenerate();
-        else startArt(holder);
-      })
-    );
-    controls.appendChild(
-      smallButton("ph:floppy-disk Save PNG", "Save this artwork as an image", () => {
-        if (artInstance) artInstance.saveSettled();
-      })
-    );
-    controls.appendChild(smallButton("ph:arrows-out Larger view", "The sky with room for names, and its months", artOpenView));
+    //: One way in and one menu, so the line and its controls share a row on a phone too (L-general-4816).
+    const pictureRows = [
+      {
+        label: "ph:dice-five Regenerate",
+        title: "A fresh arrangement of the same notes",
+        run() {
+          artNonce += 1;
+          //: The live sketch glides to it (INBOX 686).
+          if (artInstance) artInstance.regenerate();
+          else startArt(holder);
+        },
+      },
+      { label: "ph:floppy-disk Save PNG", title: "Save this artwork as an image", run: () => artInstance?.saveSettled() },
+    ];
+    controls.append(smallButton("ph:arrows-out Larger view", "The sky with room for names, and its months", artOpenView), kebabMenu(pictureRows, "This picture"));
     foot.append(caption, controls);
     body.append(holder, legend, foot);
     startArt(holder);
-    artSay(body, null);
   }
 
   //: The larger view (dash-art-view.js), fetched the first time it is asked for: the card does not pay for it.
@@ -379,7 +380,7 @@
         });
         caption.replaceChildren("The notes behind the stars didn't load.", retry);
       } else if (artGroups.every((g) => !g.notes.length)) caption.textContent = "Private notes stay unnamed here. Press a category to look closer.";
-      else caption.textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a star for its name, again to open it. Tap a category to look closer." : artReads(artInstance?.artStars() || []);
+      else caption.textContent = artReads();
       return;
     }
     const newest = group.notes.length < group.count ? `, the newest ${group.notes.length} here` : "";
@@ -387,12 +388,29 @@
     caption.replaceChildren(`${name}: ${nounCount(group.count, "note")}${group.notes.length ? newest : ""}`, show);
   }
 
-  //: How to read the sky that is up: only what is in it.
-  function artReads(stars) {
-    const lines = stars.some((star) => star.links.length || star.far.length);
-    const shine = stars.some((star) => star.fresh);
-    if (lines) return shine ? "A line is a link. This week's notes shine." : "A line is a link between two notes.";
-    return shine ? "This week's notes shine. Press one to open it." : "Press a star to open its note, or a category to look closer.";
+  //: What stands under a sky once it is laid out: the names it had no room for, and the line that reads it (said
+  //: before, it could only be the general one).
+  function artSaid(body, clusters, focused) {
+    if (!body) return;
+    artLegend(body, clusters);
+    artSay(body, focused);
+  }
+
+  //: The most stars a card's sky names all of: a notebook this new is read note by note.
+  const ART_NAMED = 12;
+  function artSkyNames(ctx, sky) {
+    const picks = sky.camera.focused ? artInside(sky.stars, sky.camera.focused) : sky.stars.length <= ART_NAMED ? sky.stars.filter((star) => star.note).map((star) => ({ star, part: 1 })) : [];
+    if (picks.length) artNames(ctx, sky, picks);
+  }
+
+  //: How to read the sky that is up: only what is in it, the least plain of it first (one thing on a phone), then what a press does.
+  function artReads() {
+    const reads = [];
+    if (artSky.some((star) => star.links.length || star.far.length)) reads.push("A line is a link.");
+    if (artGroups.some((group) => group.notes.length && group.count > group.notes.length)) reads.push("Dust is older notes.");
+    if (artSky.some((star) => star.fresh)) reads.push("This week's notes shine.");
+    const tap = window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Press";
+    return [...reads.slice(0, artLastWidth < 480 ? 1 : 2), reads.length ? `${tap} a category to look closer.` : `${tap} a star for its note, a category to look closer.`].join(" ");
   }
 
   const ART_HEIGHT = 280;
@@ -610,7 +628,8 @@
       const arrange = () => {
         const next = compose(pixels);
         ({ clusters, ground } = next);
-        view?.shine(next.stars);
+        if (view) view.shine(next.stars);
+        else artSky = next.stars;
         return next.stars;
       };
       //: `settled` draws the arrangement the glide is heading for, whatever
@@ -633,7 +652,9 @@
         ctx.restore();
         const ink = { washHue, dark, font, scale: onto.scale, plain: view?.growing() };
         artLabels(ctx, clusters, { view: camera, strength: lines, lit: view ? (name) => camera.lit(name) * view.named(name) : camera.lit, ...ink });
-        if (view && !settled) view.over(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
+        //: On the card every star is named where there are few of them, and so are those of a category looked at.
+        const over = settled ? null : view ? view.over : artSkyNames;
+        over?.(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
         if (held && !settled) artRing(ctx, camera.sx(held.x), camera.sy(held.y), (held.drawSize / 2) * camera.zoom() + 5, dark);
         if (fade && !settled) artOver(ctx, fade.snap, 1 - Math.min(1, (now - fade.start) / ART_FADE_MS), width, height);
       };
@@ -709,7 +730,7 @@
         particles = arrange();
         camera.look(looked, clusters, [width, height], true);
         paint();
-        if (!view) artLegend(holder.parentElement, clusters);
+        if (!view) artSaid(holder.parentElement, clusters, camera.focused);
       };
       //: Resting stops the loop and the drift clock with it (`artClock.skip`): the stars go on from
       //: where they stood. `p.rested` is the moment it began, 0 while it draws.
@@ -776,7 +797,7 @@
         //: a resting or hidden sketch draws nothing after it (INBOX
         //: 1620, measured: 0 star pixels after a window resize at rest).
         scene(drift());
-        if (!view) artLegend(holder.parentElement, clusters);
+        if (!view) artSaid(holder.parentElement, clusters, camera.focused);
       };
       const sizeJob = { read: (entries) => entries?.at(-1)?.contentRect, write: resync }; // a job on the shared observer: the repaint waits for every read
       observeSize(holder, sizeJob);

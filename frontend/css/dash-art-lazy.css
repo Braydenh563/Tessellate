@@ -11,7 +11,8 @@
 .art-holder:focus-visible {
   outline-offset: -2px;
 }
-.art-holder.is-on-star {
+.art-holder.is-on-star,
+.art-holder.is-on-cluster {
   cursor: pointer;
 }
 .art-holder canvas {
@@ -85,9 +86,12 @@
 .art-legend-item[aria-pressed="true"] {
   background: var(--accent-soft);
 }
+/* One line of two: what the sky says, which wraps in its own room, and the controls beside it. */
 .art-foot {
+  flex-wrap: nowrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-5);
+  gap: var(--space-5);
   line-height: 1.4;
 }
 .art-caption {
@@ -99,9 +103,9 @@
   font-size: var(--text-md);
 }
 .art-controls {
+  flex: none;
+  flex-wrap: nowrap;
   gap: var(--space-1);
-  /* Wrapped under the line, the first word starts where the line does. */
-  margin-inline-start: calc(-1 * var(--space-5));
 }
 /* The larger view (dash-art-view.js): a sheet that is mostly sky. */
 .sheet-card.sheet-card-panel.art-view {
@@ -137,6 +141,10 @@
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 599.98px) {
+  /* Under the words here, never beside them: its words start where theirs do. */
+  .art-caption > button {
+    margin-inline-start: calc(-1 * var(--space-5));
+  }
   .art-bar > .dock-group {
     flex: 1 1 100%;
   }

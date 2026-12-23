@@ -59,6 +59,7 @@
       const near = event.pointerType === "touch" ? REACH_TOUCH : REACH;
       return nearest(event, named(), (star) => Math.max(near, star.drawSize));
     };
+    const clusterAt = (event) => nearest(event, sky.clusters(), (c, i) => (i ? c.ry + 24 : c.rx + 12) * sky.zoom());
     const open = (star) => {
       sky.leave?.();
       flashEntry(star.note.id);
@@ -67,8 +68,17 @@
     let tapped = null;
 
     const on = {
-      pointermove: (event) => event.pointerType !== "touch" && hold(starAt(event)),
-      pointerleave: (event) => event.pointerType !== "touch" && hold(null),
+      pointermove(event) {
+        if (event.pointerType === "touch") return;
+        hold(starAt(event));
+        //: A category answers a press too, so the hand says so over it.
+        holder.classList.toggle("is-on-cluster", !sky.held() && Boolean(clusterAt(event)));
+      },
+      pointerleave(event) {
+        if (event.pointerType === "touch") return;
+        hold(null);
+        holder.classList.remove("is-on-cluster");
+      },
       click(event) {
         const star = starAt(event);
         if (star) {
@@ -78,7 +88,7 @@
         }
         tapped = null;
         hold(null);
-        const cluster = nearest(event, sky.clusters(), (c, i) => (i ? c.ry + 24 : c.rx + 12) * sky.zoom());
+        const cluster = clusterAt(event);
         sky.focus(cluster && cluster.name !== sky.focused() ? cluster.name : null);
       },
       blur: () => hold(null),
@@ -105,7 +115,7 @@
       clear: () => hold(null),
       stop() {
         for (const [type, run] of Object.entries(on)) holder.removeEventListener(type, run);
-        holder.classList.remove("is-on-star");
+        holder.classList.remove("is-on-star", "is-on-cluster");
         tip.remove();
       },
     };
