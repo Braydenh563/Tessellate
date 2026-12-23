@@ -303,7 +303,8 @@
     ring(20, 3.1, [140, 66, 52]);
     on.save();
     on.scale(side, 1);
-    shape(on, u, [[31, 13], [31, -3], [35, -7, 31, -7], [38, -7], [40, -28], [46, -34, 40, -34], [57, -33, 52, -36], [62, -24, 63, -32], [60, 13]], [116, 66, 50]);
+    shape(on, u, [[31, 13], [31, -3], [35, -7, 31, -7], [38, -7], [40, -28], [46, -34, 40, -34],
+      [57, -33, 52, -36], [62, -24, 63, -32], [60, 13]], [116, 66, 50]);
     shape(on, u, [[31, 1], [31, -3], [35, -7, 31, -7], [50, -6], [50, 1]], [142, 84, 62]);
     shape(on, u, [[38, -7], [40, -28], [46, -34, 40, -34], [45, -26, 43, -31], [44, -7]], [158, 94, 68]);
     for (const x of [32.5, 57]) shape(on, u, [[x, 13], [x + 2.4, 13], [x + 1.8, 17.5], [x + 0.8, 17.5]], [64, 40, 28]);
@@ -356,7 +357,8 @@
     mantel(on, u);
     company(on, u, side);
     const light = on.createRadialGradient(0, -3 * u, 0, 0, -3 * u, 112 * u);
-    for (const [far, colour] of [[0, [255, 164, 88]], [0.12, [222, 116, 56]], [0.28, [124, 56, 28]], [0.5, [54, 25, 16]], [0.8, [20, 11, 10]], [1, [11, 8, 9]]]) light.addColorStop(far, css(colour));
+    const glow = [[0, [255, 164, 88]], [0.12, [222, 116, 56]], [0.28, [124, 56, 28]], [0.5, [54, 25, 16]], [0.8, [20, 11, 10]], [1, [11, 8, 9]]];
+    for (const [far, colour] of glow) light.addColorStop(far, css(colour));
     on.globalCompositeOperation = "multiply";
     on.fillStyle = light;
     on.fillRect(-x0, -y0, w, h);
@@ -455,7 +457,10 @@
       }
       on.globalAlpha = 1;
       const rise = beat % 19 - 14;
-      if (rise > 0 && !still()) disc(on, fire.width * (0.42 + (beat % 3) * 0.08) + rise * u * 0.7, foot + (3 - rise * 2.6) * u, u * 0.16, css(EMBER, 1 - rise * 0.18));
+      if (rise > 0 && !still()) {
+        const over = fire.width * (0.42 + (beat % 3) * 0.08) + rise * u * 0.7;
+        disc(on, over, foot + (3 - rise * 2.6) * u, u * 0.16, css(EMBER, 1 - rise * 0.18));
+      }
       back.style.opacity = (0.8 + 0.2 * breath).toFixed(3);
       beat += 1;
     });
