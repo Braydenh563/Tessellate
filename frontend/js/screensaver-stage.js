@@ -19,21 +19,21 @@ uniform sampler2D t, noise; uniform vec2 px; uniform vec3 amb, key, air, rimC; u
 uniform vec4 sway; uniform vec4 season; uniform vec4 lp[4]; uniform vec3 lc[4]; uniform int lamps; uniform vec4 look; uniform vec3 ripple; uniform float time;
 void main(){
   vec2 q = uv; float up = 1.0 - uv.y;
-  if (sway.x != 0.0) { float h = pow(up, sway.w); q.x += sway.x * h * (sin(time * sway.z + at.x * sway.y) + 0.5 * sin(time * sway.z * 2.3 + at.x * sway.y * 2.7 + up * 5.0)); }
+  if (sway.x != 0.0) { float h = pow(sway.w < 0.0 ? uv.y : up, abs(sway.w)); q.x += sway.x * h * (sin(time * sway.z + at.x * sway.y) + 0.5 * sin(time * sway.z * 2.3 + at.x * sway.y * 2.7 + up * 5.0)); }
   if (ripple.x != 0.0) { float d = texture(noise, vec2(at.x * 0.0012, at.y * 0.012 - time * ripple.z)).r - 0.5; q.x += d * ripple.x * (0.3 + abs(uv.y - ripple.y)); }
   vec4 c = texture(t, q); if (c.a < 0.004) { discard; }
   vec3 a = c.rgb / c.a; float lum = dot(a, vec3(0.3, 0.55, 0.15));
+  if (season.x + season.y + season.z > 0.0) {
   float green = clamp((a.g - max(a.r * 0.96, a.b)) * 7.0, 0.0, 1.0);
   a = mix(a, vec3(lum * 1.75, lum * 1.02, lum * 0.34) * (0.85 + 0.3 * sin(at.x * 0.021 + at.y * 0.013)), green * season.x);
   a = mix(a, vec3(lum * 1.08, lum * 1.0, lum * 0.92), green * season.y);
-  float edge = c.a - texture(t, q - vec2(0.0, px.y * 5.0)).a;
-  if (season.z > 0.0) { float s = clamp(edge * 1.6 + green * 0.9 + smoothstep(0.45, 0.85, lum) * 0.35, 0.0, 1.0) * season.z; a = mix(a, vec3(0.93, 0.95, 1.0), s); lum = mix(lum, 0.9, s); }
+  if (season.z > 0.0) { float edge = c.a - texture(t, q - vec2(0.0, px.y * 5.0)).a; float s = clamp(edge * 1.6 + green * 0.9 + smoothstep(0.45, 0.85, lum) * 0.35, 0.0, 1.0) * season.z; a = mix(a, vec3(0.93, 0.95, 1.0), s); lum = mix(lum, 0.9, s); } }
   vec3 l = amb + key * (0.3 + 0.95 * smoothstep(0.12, 0.75, lum));
   for (int i = 0; i < 4; i++) { if (i >= lamps) break; vec2 d = (at - lp[i].xy) / lp[i].z; float f = 1.0 / (1.0 + 6.0 * dot(d, d)); l += lc[i] * (lp[i].w * f * f); }
   vec3 r = a * mix(l, vec3(1.0), look.x);
   if (rim.z > 0.0) { float b = clamp(c.a - texture(t, q - rim.xy * px * 3.0).a, 0.0, 1.0); r += rimC * (b * rim.z); }
-  float f = clamp(fog.x + fog.y * pow(uv.y, fog.z), 0.0, 1.0); r = mix(r, air, f);
-  r = mix(r, vec3(dot(r, vec3(0.3, 0.55, 0.15))), look.z);
+  if (fog.x + fog.y > 0.0) r = mix(r, air, clamp(fog.x + fog.y * pow(uv.y, fog.z), 0.0, 1.0));
+  if (look.z > 0.0) r = mix(r, vec3(dot(r, vec3(0.3, 0.55, 0.15))), look.z);
   o = vec4(r, 1.0) * (c.a * look.y); }`;
 
   //: A picture as it is: one that was already lit, or the scene drawn before; `tone` darkens or colours it.
@@ -66,10 +66,10 @@ void main(){
 
   //: Water under `line`: what stands over it upside down, broken by the wind, deeper towards the eye, the sun or moon in
   //: a path of glints. `rings` are drops, fish and feet.
-  const WATER_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D t, noise; uniform vec2 view; uniform float line, time, rough; uniform vec3 deep, near, glint; uniform vec4 sun; uniform vec4 rings[8]; uniform int ringN; uniform float ice;
+  const WATER_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D t, noise; uniform vec2 view; uniform float line, time, rough, go; uniform vec3 deep, near, glint; uniform vec4 sun; uniform vec4 rings[8]; uniform int ringN; uniform float ice;
 void main(){
-  float d = (at.y - line) / (view.y - line); float z = 1.0 / (d + 0.07); float x = (at.x - view.x * 0.5) / view.y;
-  vec2 a = texture(noise, vec2(x * z * 0.19 + time * 0.011, z * 0.33 + time * 0.019)).rg - 0.5; vec2 b = texture(noise, vec2(x * z * 0.71 - time * 0.017, z * 0.9 - time * 0.031)).gr - 0.5;
+  float d = (at.y - line) / (view.y - line); float z = 1.0 / (d + 0.1); float x = (at.x - view.x * 0.5) / view.y; float u = x * z + go;
+  vec2 a = texture(noise, vec2(u * 0.19 + time * 0.011, z * 0.33 + time * 0.019)).rg - 0.5; vec2 b = texture(noise, vec2(u * 0.71 - time * 0.017, z * 0.9 - time * 0.031)).gr - 0.5;
   vec2 n = (a + b * 0.6) * rough;
   for (int i = 0; i < 8; i++) { if (i >= ringN) break; vec2 q = (at - rings[i].xy) * vec2(1.0, 2.6 + 1.5 * (1.0 - d)); float r = length(q); float w = rings[i].z; float k = exp(-pow((r - w) / (7.0 + w * 0.08), 2.0)) * rings[i].w; n += (q / max(r, 1.0)) * k * sin((r - w) * 0.35) * 1.6; }
   n *= 1.0 - ice;
@@ -78,7 +78,7 @@ void main(){
   float f = mix(0.86, 0.34, smoothstep(0.0, 1.0, d)) + n.y * 0.35; vec3 c = mix(mix(deep, near, d), r, clamp(f, 0.0, 1.0));
   float path = exp(-pow((at.x - sun.x) / (26.0 + 170.0 * d), 2.0)) * smoothstep(0.1, 0.42, n.y + n.x * 0.5 + 0.06); c += glint * path * sun.z * 1.5;
   c += glint * 0.05 * smoothstep(0.27, 0.45, n.y) * (0.4 + sun.z);
-  c = mix(c, r * 0.35 + vec3(0.55, 0.62, 0.7) * dot(near + deep, vec3(0.9)), ice * (0.5 + 0.35 * texture(noise, vec2(x * z * 0.3, z * 0.35)).b));
+  c = mix(c, r * 0.35 + vec3(0.55, 0.62, 0.7) * dot(near + deep, vec3(0.9)), ice * (0.5 + 0.35 * texture(noise, vec2(u * 0.3, z * 0.35)).b));
   c *= 1.0 - 0.35 * exp(-(at.y - line) * 0.09); o = vec4(c, 1.0); }`;
 
   const SPRITE_VS = `${HEAD}in vec2 p; in vec4 box; in vec4 cut; in vec4 tint; in vec2 more; out vec2 uv; out vec4 c; out float add; uniform vec2 view;
@@ -351,9 +351,9 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.fill(made, box, cut, flip, skew);
     }
     //: One painted layer. `fog` is [all over, more towards its foot, how fast]; `sway` [how far, how close the waves, how
-    //: quick, how high up it begins]; `own` 1 keeps its own colours (a lit window), `ripple` breaks it as water does.
+    //: quick, how high up it begins: below 0 it hangs, and it is its foot that goes]; `own` 1 keeps its own colours (a lit window), `ripple` breaks it as water does.
     layer(picture, box, { fog = [0, 0, 1], sway = null, rim = 0, own = 0, alpha = 1, grey = 0, flip = 0, ripple = [0, 0, 0], cut, season = true, dim = 1 } = {}) {
-      if (!picture || box[0] > this.view[0] || box[0] + box[2] < 0) return;
+      if (!picture || Math.min(box[0], box[0] + box[2]) > this.view[0] || Math.max(box[0], box[0] + box[2]) < 0) return; // turned over, it is as wide the other way
       this.flush();
       const { light, lamps } = this;
       const made = this.program("layer", QUAD_VS, LAYER_FS);
@@ -368,6 +368,28 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.bind(1, this.noise, made, "noise");
       this.fill(made, box, cut, flip);
     }
+    //: The distance, which moves too little to be drawn at every frame: kept as one picture, and made again at every
+    //: `every`-th, or when the camera (`at`) has gone further than an eye would let pass.
+    held(name, at, draw, every = 4) {
+      const { canvas, gl } = this;
+      const own = this.target(name, canvas.width, canvas.height);
+      own.age = (own.age || 0) + 1;
+      if (!own.drawn || own.age >= every || Math.abs(at - own.from) > 1) {
+        const back = this.at;
+        this.into(own);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        draw();
+        this.into(back);
+        Object.assign(own, { drawn: true, age: 0, from: at });
+      }
+      this.flush();
+      if (this.at) return void this.copy(own, [0, 0, ...this.view], { flip: 1 });
+      gl.clear(gl.COLOR_BUFFER_BIT); // a browser clears a shown frame at the first thing drawn after it, and a copy is not one
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, own.frame);
+      gl.blitFramebuffer(0, 0, own.width, own.height, 0, 0, own.width, own.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    }
     //: What stands over the water is drawn into a picture first (`over`), the water then gives it back.
     over(draw) {
       const { canvas } = this;
@@ -381,7 +403,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     water({ line, foot = this.view[1], rings = [], ...look }) {
       this.flush();
       const made = this.program("water", QUAD_VS, WATER_FS);
-      this.use(made, { line, ice: 0, ...look, ringN: rings.length, ...(rings.length && { rings: rings.flat() }) });
+      this.use(made, { line, ice: 0, go: 0, ...look, ringN: rings.length, ...(rings.length && { rings: rings.flat() }) });
       this.bind(0, this.above.texture, made, "t");
       this.bind(1, this.noise, made, "noise");
       this.fill(made, [0, line, this.view[0], foot - line]);
@@ -397,7 +419,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     }
     //: One small picture out of a sheet: gathered, and drawn together when the sheet or the turn changes.
     sprite(sheet, cell, x, y, w, h, turn = 0, tint = [1, 1, 1], alpha = 1, add = 0) {
-      if (alpha <= 0.003 || x + w < 0 || x - w > this.view[0]) return;
+      if (alpha <= 0.003 || x + Math.abs(w) < 0 || x - Math.abs(w) > this.view[0]) return;
       const s = this.sprites;
       if (s.of !== sheet) this.flush();
       s.of = sheet;

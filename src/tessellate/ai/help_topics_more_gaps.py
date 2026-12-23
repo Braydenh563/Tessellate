@@ -633,9 +633,8 @@ GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "
 
 
 
-def _scenes_said() -> str:
-    """The scenes by group, a line each, from the page's one list of them."""
-    named = {"full": "Full scenes", "light": "Light scenes, for a bright room", "saver": "Battery savers"}
+def _scenes_said(**named: str) -> str:
+    """The scenes of these groups, a line each, from the page's one list of them."""
     return "".join(
         f"- {said}: {', '.join(scene['name'] for scene in screensaver_asks.SCENES.values() if scene['group'] == group)}.\n"
         for group, said in named.items()
@@ -647,7 +646,7 @@ GAPS_TOPICS.append(
         "id": "screensaver",
         "keywords": (
             "screensaver", "screen saver", "lock screen picture", "lock screen scene", "companion home on the lock screen",
-            "start the screensaver", "turn off the screensaver", "idle scene", "battery saver screensaver", "shuffle the screensavers", "logo on the screensaver", "screensaver settings", "screensaver minutes",
+            "start the screensaver", "turn off the screensaver", "idle scene", "shuffle the screensavers", "logo on the screensaver", "screensaver settings", "screensaver minutes",
         ),
         "body": (
             "A quiet scene over the whole window after the lock screen has stood for a while, three minutes unless you change it.\n"
@@ -658,19 +657,16 @@ GAPS_TOPICS.append(
             "- Any key, press, touch or move of the mouse ends it. The first one does nothing else, and you are back where you were.\n"
             "## Choose the scene\n"
             "- Settings, Account & security, Screensaver has a card for each scene, with a live preview.\n"
-            f"{_scenes_said()}"
+            f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
             "- The companion you chose lives in the full scenes and has a day of its own there.\n"
+            "- The full scenes go on: a wood, a road or a sea floor is another each time it starts, and goes back the way it came.\n"
             "- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
             "- Show or hide the time and the app's logo, or shuffle through the scenes you tick.\n"
-            "## Save power\n"
-            "- Battery savers are mostly black and draw once a second or less.\n"
-            "- On battery one of them is used unless you turn that off, where the browser says it is on battery.\n"
-            "- With reduced motion every scene is still, and once it dims nothing moves.\n"
+            "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"
             "## When it starts\n"
             "- Set how long it waits (1 to 60 minutes) and when it dims. Reset to default can be undone.\n"
             "- It may also start while the app is open and idle, and lock the app as it starts.\n"
-            "- In the open app it never starts by itself over words you have not saved, a recording or sound.\n"
-            "- Nor over a running timer, a presentation or an open dialog.\n"
+            "- In the open app it never starts by itself over words you have not saved, a recording or sound, a running timer, a presentation or an open dialog.\n"
             "- It shows no note, name or reminder."
         ),
         "badge": {"label": "Screensaver", "section": "account", "target": "screensaver-preview"},
@@ -685,6 +681,28 @@ GAPS_META["screensaver"] = {
         "Press Start now, or {keys:screensaver} from anywhere, the lock screen too.",
     ),
 }
+
+GAPS_TOPICS.append(
+    {
+        "id": "screensaver-savers",
+        "keywords": ("battery saver screensaver", "low power screensaver", "light screensaver", "cheap screensaver", "black screensaver", "moon phase", "clock screensaver", "word clock"),
+        "body": (
+            "The battery savers are mostly black and draw once a second or less, many only once a minute.\n"
+            "- Settings, Account & security, Screensaver has them under Battery savers; press a card to see it.\n"
+            f"{_scenes_said(saver='Battery savers')}"
+            "- In Chat, say start the real moon screensaver, or set the screensaver to clock faces.\n"
+            "## What they show\n"
+            "- Turning sky is the northern sky at this hour, and names one figure in it a minute.\n"
+            "- Real moon is tonight's moon, how much of it is lit and when it is next full or new.\n"
+            "- Clock faces is another face every ten minutes: hands, dots, words, leaves or the day. Year ring is a dot for each day.\n"
+            "- The time moves to another place each minute, so nothing is burned into the screen.\n"
+            "## On battery\n"
+            "- One of them is used in place of your scene unless you turn that off, where the browser says it is on battery."
+        ),
+        "badge": {"label": "Screensaver", "section": "account", "target": "screensaver-preview"},
+    }
+)
+GAPS_META["screensaver-savers"] = {"title": "Battery saver screensavers", "path": "Settings, Account & security, Screensaver"}
 
 #: L-documents-3256: what a person can do in Read without editing the words.
 GAPS_TOPICS.append(

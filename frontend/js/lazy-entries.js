@@ -203,7 +203,7 @@ Object.assign(LAZY_MODULES, {
   phoneMore: ["/js/phone-shell-late.js", "/js/phone-more.js"],
   //: The generative background's styles and runtime (bg-art.js, 20 KB gzipped):
   //: only a notebook with the art on, or an open Appearance grid, needs them.
-  bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-scenes.js"],
+  bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"],
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
@@ -685,7 +685,7 @@ installStandIns({ lockPrompt: ["askPasswordPrompt"] });
 //: while, or at once when a start locked the app first (`screensaver-now`). The wait and every setting are that file's.
 LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver-list.js", "/js/screensaver-control.js"];
 //: What draws a scene, and each scene's own file, fetched for the one that is to be seen (`screensaverFetch`, screensaver-control.js).
-LAZY_MODULES.screensaverDraw = ["paint", "stage-2d", "stage", "world", "life", "companion"].map((name) => `/js/screensaver-${name}.js`).concat("/js/screensaver.js");
+LAZY_MODULES.screensaverDraw = ["paint", "stage-2d", "stage", "world", "life", "travel", "land", "companion"].map((name) => `/js/screensaver-${name}.js`).concat("/js/screensaver.js");
 LAZY_MODULES.screensaverSettings = ["/js/screensaver-settings.js"];
 installStandIns({ screensaver: ["screensaverDo"] });
 //: The one shortcut a locked notebook answers (settings-wiring.js drops the rest): the scene shows nothing of it.

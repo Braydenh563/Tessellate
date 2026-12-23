@@ -49,7 +49,7 @@ def test_the_chart_maker_never_squeezes_its_values():
     css = css_text()
     body = re.search(r"\.chart-maker-body \{(.*?)\}", css, re.S).group(1)
     assert "grid-auto-rows: max-content" in body and "overflow-y: auto" in body
-    assert re.search(r"\.chart-maker-body > \.chart-maker-box \{[^}]*min-height: 9\.5rem", css)
+    assert re.search(r"\.chart-maker-body > \.chart-maker-box \{[^}]*min-height: 7lh", css)
     assert re.search(r"\.chart-maker-kinds \{\s*overflow-x: auto", css)
     text = frontend_text("ask-chart.js")
     assert "chart-maker-kinds edge-fade scroll-row" in text and "edgeFadeWire(kinds)" in text

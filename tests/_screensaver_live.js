@@ -242,6 +242,16 @@ async function read(out, third) {
       return [+((high + 0.05) / (low + 0.05)).toFixed(2), +high.toFixed(3)];
     }, shot);
   };
+  //: The time and the date; a clock face and a year ring draw their own, on their own ground.
+  const both = async () => {
+    const all = [];
+    for (const one of ['.screensaver-hours', '.screensaver-date']) {
+      let least = [21, 0]; // of several lines, the one that reads worst
+      for (let i = 0; i < await page.locator(one).count(); i += 1) if (await page.locator(one).nth(i).isVisible()) { const [ratio, high] = await contrast(`${one} >> nth=${i}`); least = [Math.min(least[0], ratio), Math.max(least[1], high)]; }
+      all.push(least);
+    }
+    return all;
+  };
   await start(page); await page.keyboard.press('k'); await wait(page, 300);
   out.dimmed = {};
   //: The time as it is read, and dimmed, over every scene by day and by night.
@@ -253,10 +263,10 @@ async function read(out, third) {
     await page.evaluate(() => document.querySelectorAll('.screensaver-view').forEach((v) => v.style.setProperty('transition', 'none')));
     const name = `${scene} ${hour}`;
     await wait(page, 250);
-    out.read[name] = [await contrast('.screensaver-hours'), await contrast('.screensaver-date')];
+    out.read[name] = await both();
     await page.evaluate(() => { const l = document.querySelector('.screensaver'); l.style.setProperty('--ui-slow', '0s'); l.classList.add('is-quiet', 'is-dim'); });
     await wait(page, 200);
-    out.dimmed[name] = [await contrast('.screensaver-hours'), await contrast('.screensaver-date')];
+    out.dimmed[name] = await both();
     await page.keyboard.press('k'); await wait(page, 200);
   }
   await browser.close();
@@ -462,14 +472,17 @@ async function phone(out) {
   for (const scene of ['home', 'lake', 'night', 'sky', 'deep', 'tiles', 'paper']) {
     await start(page, { scene, hour: 'night' });
     await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 20000 });
-    out[scene] = await page.evaluate(async () => {
-      const kit = screensaverScene.now, at = [], first = kit.guest.x;
+    out[scene] = await page.evaluate(async (scene) => {
+      const kit = screensaverScene.now, at = [];
+      kit.once(0); // the camera is where the companion is from the first picture
+      const fires = (scene === 'night' ? kit.place.lamps({ cam: kit.cam }) : []).filter((one) => one.reach === 480).map((one) => one.x + kit.cam.x);
+      const first = Math.min(9999, ...fires.map((x) => Math.abs(x - kit.guest.x)));
       for (let i = 0; i < 600; i += 1) { kit.once(0.1); at.push((kit.guest.x - kit.cam.x) / kit.size[0]); }
       const time = document.querySelector('body > .screensaver .screensaver-time');
       const { left } = time.getBoundingClientRect();
       const moon = Math.max(...Array.from({ length: 48 }, (_, i) => { const hour = kit.world.hour; kit.world.step(kit.world.time + i * 30, 30, kit.size, 560); return kit.world.moon.up > 0 && hour ? (kit.world.moon.x + 36) * kit.unit : 0; }));
       return { first, moon: Math.round(moon), left: Math.round(left), from: +Math.min(...at).toFixed(2), to: +Math.max(...at).toFixed(2), ink: time.dataset.ink, shade: Number(time.querySelector('.screensaver-shade').style.opacity) };
-    });
+    }, scene);
     await page.keyboard.press('k'); await wait(page, 200);
   }
   //: One line, and whether it goes through the time that stands over it.
@@ -540,7 +553,7 @@ async function found(out) {
       scene.stop(); layer.remove();
     }
     return cut;
-  }, { home: ['plant', 'young', 'fore'], night: ['oak', 'owl'], lake: ['tree', 'deer'], deep: ['coral', 'ruin'], dusk: ['tree'], pen: ['bough'] });
+  }, { home: ['plant', 'young', 'leafy', 'fore'], night: ['oak', 'owl', 'birches', 'fox0'], lake: ['oak0', 'birches0', 'ferns0', 'reeds0', 'deer'], deep: ['coral0', 'ruin', 'wreck'], dusk: ['apple0', 'sheep0', 'bales'], meadow: ['oak0', 'pines0'], paper: ['castle', 'fir0'], pen: ['bough'] });
   await browser.close();
 }
 

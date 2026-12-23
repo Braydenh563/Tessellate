@@ -84,7 +84,7 @@ def test_a_background_style_cards_facts_keep_one_line():
     assert 'facts.className = "bg-style-facts";' in js
     facts = js.split('facts.className = "bg-style-facts";', 1)[1].split("card.append(", 1)[0]
     assert "a frame" not in facts
-    assert "ms a frame.`" in js.split("card.title =", 2)[2].split("\n", 1)[0]
+    assert "ms a frame`" in js.split("const often =", 1)[1].split("\n", 1)[0] and "${often}." in js.split("card.title =", 2)[2].split("\n", 1)[0]
 
 
 def test_a_stacked_settings_select_lists_at_its_options_width():

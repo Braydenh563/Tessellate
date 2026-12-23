@@ -1558,3 +1558,34 @@
     text-align: start;
   }
 }
+
+/* The background styles in their three groups, and the ones it changes between (settings-appearance.js). */
+.bg-style-kinds,
+.bg-style-kind {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bg-style-kinds { gap: var(--space-5); }
+
+.bg-style-kind > p { margin: 0; }
+
+/* The whole of the picture: a theme card's strip is a third of one. */
+.bg-style-card > .bg-style-preview { height: auto; }
+
+.bg-mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.bg-mix.hidden { display: none; }
+
+.bg-mix label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

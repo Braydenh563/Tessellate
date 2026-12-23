@@ -323,6 +323,8 @@ console.log(JSON.stringify(out));
     assert "docTableParse.at(doc, head)" in DOCS, "the grips plugin reads the caret's table the same way"
 
 
+#: What a web link alone on its line is (link-cards.js draws it as a card).
+LONE_LINK = re.search(r"^const LONE_LINK =\n?.*?;$", (JS / "markdown.js").read_text(encoding="utf-8"), re.M | re.S).group(0)
 _STUBS = """
 function docFenceGutterOn() { return false; }
 function docStr(d) { return d.toString(); }
@@ -362,9 +364,7 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
     # The plugin reads the fence's language and title through docPairInput
     # (documents-prose.js, 5d37fc43e); the harness carries the real parser.
     fence = "function docPairInput() {}\n" + PROSE[PROSE.index("docPairInput.fenceParts = ") :].split("\n};\n")[0] + "\n};"
-    # What a web link alone on its line is (link-cards.js draws it as a card).
-    lone = re.search(r"^const LONE_LINK =\n?.*?;$", (JS / "markdown.js").read_text(encoding="utf-8"), re.M | re.S).group(0)
-    helpers = lone + "\n" + fence + "\n" + _function((JS / "markdown.js").read_text(encoding="utf-8"), "function mdMathBlockFrom(") + "\n" + helpers
+    helpers = LONE_LINK + "\n" + fence + "\n" + _function((JS / "markdown.js").read_text(encoding="utf-8"), "function mdMathBlockFrom(") + "\n" + helpers
     got = _node(
         _LOAD
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'

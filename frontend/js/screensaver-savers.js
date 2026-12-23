@@ -1,5 +1,5 @@
 // screensaver-savers.js: the battery savers (L-general-4650): a clock, one line, a postcard, an ember. The screen is black
-// but for the one thing on it, which moves each minute so that nothing is held in one place; at most one small thing is
+// but for the one thing on it (six more are in screensaver-quiet.js), which moves each minute so that nothing is held in one place; at most one small thing is
 // drawn a second, there is no WebGL and no frame loop, and a hidden window does nothing at all.
 (() => {
   const P = screensaverPaint;
@@ -9,9 +9,9 @@
   const span = (name) => Object.assign(document.createElement("span"), { className: `screensaver-${name}` });
 
   //: Every drawing goes through here, so what a saver costs can be counted.
-  const work = (kit, fn) => () => {
+  const work = (kit, fn) => (...given) => {
     const began = performance.now();
-    fn();
+    fn(...given);
     kit.pace.frames += 1;
     kit.pace.ms += performance.now() - began;
   };
@@ -274,6 +274,7 @@
       if (card) ctx.drawImage(card, w * 0.28, h * 0.12, w * 0.6, h * 0.6);
     },
   };
+  screensaverPaint.saverKit = { PALE, canvas, clock, still, work };
   screensaverPaint.savers = {
     small, line, dim,
     logo: (kit) => void clock(kit, { small: true, mark: 0.2 }),

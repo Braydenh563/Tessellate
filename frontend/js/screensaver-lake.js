@@ -4,22 +4,19 @@
   const P = screensaverPaint;
   const L = screensaverPaint.life;
   const { css, tone, clamp, ease, mix } = P;
-  const WIDE = 2900;
+  const box = P.box;
   const LINE = 545; // the far shore's waterline
-  const DECK = [1130, 1880, 772]; // the jetty: from, to, its height
-  const TREE = 470;
-
-  const bankAt = (x) => {
-    const left = 802 + Math.sin(x * 0.006) * 9 + Math.sin(x * 0.017 + 1) * 4;
-    const away = ease(1080, 1420, x) * 270;
-    const back = ease(2280, 2760, x) * 250;
-    return left + away - back;
-  };
+  const [BANK, DECK] = [802, 772]; // where the near bank runs before it rises or falls, and the height of a boardwalk
+  const PIECE = 1700; // one painted piece of the bank
+  const WALK = [200, 1500]; // where in its piece a cove is crossed
+  //: The water is one flat plane, so what is on it goes by the more the nearer it is: as much as the bank by the bank.
+  const afloat = (y) => (y - LINE + 37) / 322;
+  const SHARE = { peaks: 0.03, ridge: 0.06, hills: 0.1, shore: 0.14, isle: 0.26 };
 
   // --- what is painted ----------------------------------------------------------
   function mountains(ctx, roll, w, h, { colour, high, jag, snow = 0.4 }) {
     const line = P.wave(roll, 0.0011, 7);
-    const top = (x) => h - high * (0.55 + 0.45 * line(x)) - Math.abs(Math.sin(x * jag)) * high * 0.22;
+    const top = (x) => h - high * (0.34 + P.inner(x, w, 160, 500) * (0.21 + 0.45 * line(x) + Math.abs(Math.sin(x * jag)) * 0.22));
     P.land(ctx, w, h, top, { colour, foot: tone(colour, 0.88), roll, strokes: 0.8, grain: 0.7, step: 3 });
     ctx.globalCompositeOperation = "source-atop";
     //: Faces turned from the light, and the old snow in the gullies.
@@ -29,11 +26,11 @@
       if (slope > 1) P.line(ctx, [[x, y], [x + 26, y + 46 + roll() * 60]], 7, css(tone(colour, 0.5), 0.22));
       if (y < h - high * (1 - snow * 0.55) && roll() < 0.8) P.line(ctx, [[x, y + 1], [x + slope * 1.4 + roll.near(5), y + roll.of(8, 46)]], roll.of(1, 4), css([232, 236, 242], 0.5));
     }
-    ctx.globalCompositeOperation = "source-over";
+    P.feather(ctx, w, h);
   }
   function hills(ctx, roll, w, h, { colour, bumps, high, tall, gap }) {
     const line = P.wave(roll, bumps, 4);
-    const top = (x) => h - high * (0.62 + 0.38 * line(x));
+    const top = (x) => h - high * (0.5 + P.inner(x, w) * (0.12 + 0.38 * line(x)));
     P.wood(ctx, w, top, { colour: tone(colour, 0.9), roll, tall, gap });
     P.land(ctx, w, h, top, { colour, roll, foot: tone(colour, 0.7), strokes: 1.3 });
     for (let i = 0; i < w / 9; i += 1) {
@@ -41,20 +38,35 @@
       const y = top(x) + roll() ** 1.4 * (h - top(x));
       for (let k = 0; k < 4; k += 1) P.disc(ctx, x + roll.near(tall * 0.5), y + roll.near(4), tall * roll.of(0.12, 0.26), css(tone(colour, roll.of(0.66, 1.12)), 0.8), tall * roll.of(0.16, 0.34));
     }
+    P.feather(ctx, w, h);
   }
-  //: The far shore: a dark wood down to the water, a strip of stones, and a cabin with its landing.
-  function shore(ctx, roll, w, h) {
+  //: The far shore, three ways: a dark wood with a cabin and its landing, a village with its church, fields and a barn.
+  const LIT = { shore0: [[879, 33], [933, 33]], shore1: [[560, 40], [640, 36], [742, 44], [838, 38], [930, 36], [1012, 42]], shore2: [[1210, 34]] };
+  const shore = (kind) => (ctx, roll, w, h) => {
     const line = P.wave(roll, 0.0016, 4);
-    const top = (x) => h - 34 - 26 * (0.5 + 0.5 * line(x));
+    const top = (x) => h - 34 - 26 * P.inner(x, w, 160, 200) * (0.5 + 0.5 * line(x));
+    const [thick, open] = [[0.9, [[905, 84]]], [0.5, [[790, 330]]], [0.34, [[1210, 120], [560, 240]]]][kind];
     for (let x = 0; x < w; x += roll.of(9, 26)) {
-      if (Math.abs(x - 905) < 74) continue;
+      if (open.some(([at, room]) => Math.abs(x - at) < room) || roll() > thick) continue;
       const tall = roll.of(52, 128) * (0.8 + 0.4 * line(x * 1.7));
-      if (roll() < 0.62) P.pine(ctx, x, top(x) + 14, tall, { roll, colour: tone([58, 86, 66], roll.of(0.75, 1.1)) });
+      if (roll() < (kind ? 0.3 : 0.62)) P.pine(ctx, x, top(x) + 14, tall, { roll, colour: tone([58, 86, 66], roll.of(0.75, 1.1)) });
       else P.broadleaf(ctx, x, top(x) + 14, tall * 0.86, { roll, colour: roll.pick([[92, 122, 62], [112, 128, 60], [84, 110, 66]]) });
     }
-    P.land(ctx, w, h, (x) => top(x) + 10, { colour: [98, 112, 66], foot: [92, 88, 72], roll, strokes: 2 });
+    P.land(ctx, w, h, (x) => top(x) + 10, { colour: kind === 2 ? [142, 138, 78] : [98, 112, 66], foot: [92, 88, 72], roll, strokes: 2 });
     for (let x = 0; x < w; x += roll.of(8, 30)) P.stone(ctx, x, h - roll.of(0, 5), roll.of(6, 22), roll.of(3, 9), { roll, moss: 0.1 });
-    cabin(ctx, roll, 905, h - 22);
+    if (!kind) cabin(ctx, roll, 905, h - 22);
+    if (kind === 1) for (const [x, y] of LIT.shore1) house(ctx, roll, x, h - y + 17, roll.of(0.8, 1.05), x === 742);
+    if (kind === 2) house(ctx, roll, 1210, h - 17, 1.5, false);
+    P.feather(ctx, w, h);
+  };
+  function house(ctx, roll, x, y, s, church) {
+    const [wall, roof] = [roll.pick([[214, 204, 184], [186, 168, 142], [198, 184, 170]]), roll.pick([[132, 78, 62], [92, 84, 86], [118, 92, 74]])];
+    if (church) { ctx.fillStyle = css(tone(wall, 0.9)); ctx.fillRect(x - 34, y - 62, 17, 62); P.shape(ctx, css(roof), () => { ctx.moveTo(x - 37, y - 61); ctx.lineTo(x - 25.5, y - 100); ctx.lineTo(x - 14, y - 61); }); }
+    ctx.fillStyle = css(wall);
+    ctx.fillRect(x - 21 * s, y - 24 * s, 42 * s, 24 * s);
+    P.shape(ctx, css(roof), () => { ctx.moveTo(x - 25 * s, y - 23 * s); ctx.lineTo(x - 16 * s, y - 40 * s); ctx.lineTo(x + 16 * s, y - 40 * s); ctx.lineTo(x + 25 * s, y - 23 * s); });
+    ctx.fillStyle = css([62, 54, 56]);
+    for (const dx of [-13, -3, 7]) ctx.fillRect(x + dx * s, y - 20 * s, 6 * s, 7 * s);
   }
   function cabin(ctx, roll, x, y) {
     P.boards(ctx, x - 46, y - 42, 92, 42, { colour: [122, 92, 68], roll, wide: 6, across: true });
@@ -69,21 +81,52 @@
     }
     P.boards(ctx, x - 62, y - 1, 124, 5, { colour: [128, 108, 84], roll, wide: 9 });
   }
-  function bank(ctx, roll, w, h) {
-    const top = (x) => bankAt(x) - 560;
-    P.land(ctx, w, h, top, { colour: [118, 132, 74], foot: [74, 66, 50], roll, strokes: 2.4 });
-    //: The path, worn along the top, and the stones by the water.
-    for (let x = 0; x < 1240; x += 3) P.disc(ctx, x, top(x) + 17 + Math.sin(x * 0.02) * 3, roll.of(8, 17), css(tone([158, 140, 106], roll.of(0.82, 1.14)), 0.3), roll.of(2, 4));
-    P.blades(ctx, w, (x) => top(x) + 3, { colour: [104, 132, 62], roll, tall: 19, many: 1.7 });
-    P.blades(ctx, w, (x) => top(x) + roll.of(24, 130), { colour: [96, 118, 58], roll, tall: 26, many: 2.6, heads: 0.05, head: P.bloom([[236, 226, 196], [222, 176, 92], [196, 172, 214]], 3) });
-    for (const [x, s] of [[1048, 74], [1100, 46], [1170, 60], [1236, 40], [2390, 66], [2470, 104], [2590, 52], [180, 66]]) P.stone(ctx, x, top(x) + 20, s, s * 0.42, { roll });
-    bench(ctx, roll, 850, top(850) + 8);
-    P.stone(ctx, 245, top(245) + 12, 168, 34, { roll, colour: [138, 134, 126], moss: 0.8 });
+  //: The near bank: a path along it, stones by the water, flowers. A cove (`dips`) has its water where the bank falls away.
+  const bank = (rise, { heads, tint, path }) => (ctx, roll, w, h) => {
+    const top = (x) => 42 + rise(x);
+    P.land(ctx, w, h, top, { colour: tint, foot: [74, 66, 50], roll, strokes: 2.4 });
+    if (path) for (let x = 0; x < w; x += 3) P.disc(ctx, x, top(x) + 17 + Math.sin(x * 0.02) * 3, roll.of(8, 17), css(tone([158, 140, 106], roll.of(0.82, 1.14)), 0.3), roll.of(2, 4));
+    P.blades(ctx, w, (x) => top(x) + 3, { colour: tone(tint, 0.94), roll, tall: 19, many: 1.7 });
+    P.blades(ctx, w, (x) => top(x) + roll.of(24, 130), { colour: tone(tint, 0.86), roll, tall: 26, many: 2.6, heads: heads.length ? 0.07 : 0, head: P.bloom(heads, 3) });
+    for (let i = 0; i < 9; i += 1) { const x = roll.of(180, w - 180); const s = roll.of(22, 60); P.stone(ctx, x, top(x) + roll.of(16, 40), s, s * 0.42, { roll }); }
+    P.feather(ctx, w, h);
+  };
+  //: Broad stones across a shallow, each with the dark of itself under it.
+  function ford(ctx, roll, w) {
+    for (let x = 40; x < w - 30; x += roll.of(82, 104)) {
+      P.disc(ctx, x + 4, 48, 48, css([20, 28, 32], 0.4), 11);
+      P.stone(ctx, x, 50, roll.of(78, 92), roll.of(30, 36), { roll, colour: tone([142, 138, 130], roll.of(0.85, 1.08)), moss: 0.3 });
+    }
   }
-  function bench(ctx, roll, x, y) {
-    for (const dx of [-52, 44]) P.boards(ctx, x + dx, y - 30, 9, 32, { colour: [96, 76, 58], roll, wide: 9 });
-    P.boards(ctx, x - 66, y - 38, 132, 9, { colour: [150, 118, 84], roll, wide: 5, across: true });
+  function isle(ctx, roll, w, h) {
+    const kind = roll();
+    for (let i = 0; i < 7; i += 1) {
+      const x = w * roll.of(0.24, 0.76);
+      if (kind < 0.6) P.pine(ctx, x, h - 16, h * roll.of(0.42, 0.84), { roll, colour: tone([56, 86, 66], roll.of(0.8, 1.1)) });
+      else P.broadleaf(ctx, x, h - 14, h * roll.of(0.4, 0.72), { roll, colour: [104, 126, 64] });
+    }
+    P.shape(ctx, css([92, 104, 64]), () => { ctx.moveTo(20, h); ctx.quadraticCurveTo(w * 0.3, h - 30, w * 0.55, h - 24); ctx.quadraticCurveTo(w * 0.86, h - 20, w - 20, h); });
+    for (let x = 24; x < w - 22; x += roll.of(8, 20)) P.stone(ctx, x, h - 1, roll.of(10, 26), roll.of(5, 12), { roll, moss: 0.2 });
   }
+  function hut(ctx, roll, w, h) {
+    const y = h - 12;
+    P.boards(ctx, 46, y - 116, 190, 116, { colour: roll.pick([[126, 78, 64], [104, 118, 110], [142, 118, 86]]), roll, wide: 15 });
+    P.shape(ctx, css([74, 66, 66]), () => { ctx.moveTo(26, y - 110); ctx.lineTo(66, y - 176); ctx.lineTo(216, y - 176); ctx.lineTo(256, y - 110); });
+    for (let i = 0; i < 8; i += 1) P.line(ctx, [[29 + i * 5, y - 114 - i * 8], [253 - i * 5, y - 114 - i * 8]], 1.4, css([46, 40, 42], 0.7));
+    P.boards(ctx, 64, y - 86, 44, 86, { colour: [98, 74, 56], roll, wide: 11 });
+    P.disc(ctx, 100, y - 42, 3, css([206, 176, 108]));
+    P.boards(ctx, 138, y - 88, 68, 50, { colour: [222, 212, 190], roll, wide: 40 });
+    ctx.fillStyle = css([64, 74, 84]);
+    for (const x of [143, 174]) ctx.fillRect(x, y - 83, 27, 40);
+    P.boards(ctx, 34, y - 6, 214, 9, { colour: [146, 122, 94], roll, wide: 30 });
+    //: An oar and a net against its end.
+    P.line(ctx, [[226, y - 2], [246, y - 104]], 4, css([176, 146, 106]));
+    P.disc(ctx, 247, y - 112, 6, css([176, 146, 106]), 15, 0.18);
+  }
+  const OWN = {
+    reeds: [420, 170, 146, (c, r, w, h) => { c.translate(44, 0); P.blades(c, w - 88, () => h - 6, { colour: [112, 128, 66], roll: r, tall: 146, many: 0.8, lean: 0.12, wide: 2.2, heads: 0.13, head: P.mace }); c.translate(-44, 0); P.fade(c, w, h, 26); }, 2, true],
+    hut: [280, 200, 190, hut, 1, false], skiff: [144, 70, 60, boat, 1, false],
+  };
   function jetty(ctx, roll, w, h) {
     for (let x = 34; x < w - 60; x += 142) {
       for (const [dx, k] of [[0, 1], [26, 0.75]]) {
@@ -100,7 +143,7 @@
     P.boards(ctx, 0, 31, w - 22, 8, { colour: [122, 98, 74], roll, wide: 90 });
     ctx.fillStyle = css([24, 22, 24], 0.55);
     ctx.fillRect(0, 39, w - 24, 5);
-    //: The last post stands up, with a hook for the lantern.
+    //: The post the lantern hangs from.
     P.boards(ctx, w - 58, -0, 11, 40, { colour: [112, 90, 70], roll, wide: 11 });
   }
   function lantern(ctx) {
@@ -119,6 +162,12 @@
     P.line(ctx, [[70, 38], [70, 34]], 4, css([200, 176, 140]));
     void roll;
   }
+  const sail = (cloth) => (ctx) => {
+    P.line(ctx, [[38, 84], [38, 4]], 2.4, css([128, 104, 80]));
+    P.shape(ctx, css(cloth), () => { ctx.moveTo(41, 8); ctx.quadraticCurveTo(76, 48, 72, 74); ctx.lineTo(41, 76); });
+    P.shape(ctx, css(tone(cloth, 0.82)), () => { ctx.moveTo(35, 14); ctx.quadraticCurveTo(14, 50, 10, 74); ctx.lineTo(35, 75); });
+    P.shape(ctx, css([112, 74, 56]), () => { ctx.moveTo(4, 82); ctx.lineTo(78, 82); ctx.quadraticCurveTo(70, 98, 58, 99); ctx.lineTo(18, 99); ctx.quadraticCurveTo(8, 96, 4, 82); });
+  };
   function balloon(ctx) {
     const bands = [[186, 84, 62], [232, 214, 182], [206, 142, 74], [232, 214, 182], [96, 122, 132]];
     ctx.save();
@@ -138,16 +187,6 @@
     for (const [a, b] of [[50, 54], [60, 60], [70, 66]]) P.line(ctx, [[a, 116], [b, 136]], 0.9, css([70, 60, 54]));
     P.shape(ctx, css([132, 98, 66]), () => { ctx.moveTo(52, 136); ctx.lineTo(68, 136); ctx.lineTo(66, 149); ctx.lineTo(54, 149); });
   }
-  function deer(ctx) {
-    const c = css([126, 92, 66]);
-    P.disc(ctx, 40, 36, 20, c, 9.5, -0.04);
-    P.line(ctx, [[56, 32], [66, 12]], 7.5, c);
-    P.disc(ctx, 70, 9, 7.5, c, 4, 0.35);
-    P.line(ctx, [[65, 6], [60, 1]], 2.6, c);
-    for (const [x, b] of [[26, 24], [31, 32], [51, 50], [56, 58]]) P.line(ctx, [[x, 40], [b, 52], [b, 66]], 3, c);
-    P.line(ctx, [[21, 32], [18, 37]], 4, css([224, 212, 196]));
-    for (const [a, b] of [[62, -7], [72, -8]]) P.line(ctx, [[67, 4], [a, b + 4], [a + 3, b]], 1.4, css([108, 84, 62]));
-  }
   function heron(ctx) {
     const c = css([128, 138, 150]);
     P.disc(ctx, 26, 44, 17, c, 8, -0.35);
@@ -159,108 +198,179 @@
   }
 
   // --- the place ----------------------------------------------------------------
+  const TABLE = {
+    meadow: [["bush", 0.4], ["fence", 0.18], ["slab", 0.2]], birches: [["birches", 1.5], ["ferns", 0.5], ["log", 0.12]], oaks: [["oak", 0.75], ["bush", 0.5], ["stump", 0.2]],
+    pines: [["pines", 1.3], ["spruce", 0.7], ["ferns", 0.7]], reeds: [["reeds", 2.4], ["willow", 0.2]], rocks: [["rocks", 1.3], ["spruce", 0.25], ["bush", 0.3]], willows: [["willow", 0.7], ["reeds", 0.9]],
+  };
+  const LANDMARK = { meadow: "bench", birches: "log", oaks: "oak", pines: "hut", reeds: "skiff", rocks: "cairn", willows: "bench" };
+
+  //: The shore along the way, from its seed: stretches of bank, a cove in every third piece with a boardwalk or stones over.
+  function shoreline(kit) {
+    const T = P.travel(kit, { kinds: Object.keys(TABLE), long: [1300, 2300] });
+    const low = [0, 1, 2].map((i) => P.wave(T.rolls("bank", i), 0.004, 3));
+    const falls = (u) => P.inner(u, PIECE, 160, 380 + 60 * Math.sin(u * 0.004)) * (250 + 14 * Math.sin(u * 0.03) + 9 * Math.sin(u * 0.071));
+    const rise = (kind, u) => (kind === "cove" || kind === "ford" ? falls(u) : P.inner(u, PIECE) * 15 * low[+kind.slice(4)](u));
+    const pick = (roll, at, i) => { const g = Math.floor(i / 3); const own = T.rolls("coves", g); return i - g * 3 === Math.floor(own() * 3) ? (own() < 0.62 ? "cove" : "ford") : ""; };
+    const ground = T.land("bank", { wide: PIECE, rise, kinds: ["bank0", "bank1", "bank2"], pick });
+    const step = PIECE - 160;
+    const piece = (x) => ground.piece(Math.floor(x / step));
+    const crossed = (one) => one.kind === "cove" || one.kind === "ford";
+    const earth = (x) => BANK + ground.at(x);
+    const walkAt = (x) => {
+      const one = piece(x);
+      const u = x - one.x;
+      const on = crossed(one) ? ease(WALK[0] - 80, WALK[0], u) * ease(WALK[1] + 80, WALK[1], u) : 0;
+      return mix(earth(x) + 14, one.kind === "cove" ? DECK + 8 : BANK + 6, on);
+    };
+    const C = P.country(kit, T, { own: OWN, table: TABLE, high: earth, scale: 0.92, clear: (x, at, [w]) => earth(x) < BANK + 24 && earth(x + w / 2) < BANK + 60 && earth(x - w / 2) < BANK + 60 && Math.abs(x - at.mid) > 330 });
+    const spot = (id, x, more) => ({ id, x, ...more });
+    const marks = T.marks("mark", (roll, at) => {
+      let x = at.mid + roll.near(120);
+      while (earth(x) > BANK + 20 || earth(x + 300) > BANK + 20 || earth(x - 300) > BANK + 20) x += 160; // on firm ground
+      const name = LANDMARK[at.kind];
+      const main = C.thing(roll, name, x, 1, { flip: false, ...(!["oak"].includes(name) && { y: 26 }), ...(at.kind === "meadow" && { tuft: true }) });
+      const dry = { dry: true, secs: [24, 50], acts: (w) => (w.night > 0.7 ? ["nap"] : ["lounge", "rest", "knit", "sketch"]), when: (w) => 0.9 + w.rain * 6 };
+      main.spots = {
+        bench: () => [spot(`bench ${at.i}`, x, { y: () => earth(x) - 14, pose: "sit", secs: [30, 60], acts: (w) => (w.night > 0.5 ? ["journal", "read"] : ["read", "tea", "snack"]), when: () => 1.3 })],
+        log: () => [spot(`log ${at.i}`, x, { y: () => earth(x) + 2, pose: "sit", secs: [30, 60], acts: ["rest", "sketch", "tea"], when: () => 1.2 })],
+        oak: () => [spot(`tree ${at.i}`, x + 70, dry), spot(`under ${at.i}`, x - 80, { dry: true, secs: [14, 30], acts: ["look", "meditate", "stretch"], when: (w) => 0.5 + w.rain * 5 })],
+        hut: () => [spot(`hut ${at.i}`, x + 20, { ...dry, acts: ["look", "tea", "rest"] })],
+      }[name]?.() || [spot(`look ${at.i}`, x - 130, { face: 1, secs: [16, 34], acts: ["look", "stretch"], when: () => 1 })];
+      if (main.tuft) main.spots.push(spot(`water ${at.i}`, x - 250, { secs: [8, 12], face: 1, acts: ["plant", "crouch"], when: (w) => (w.night > 0.6 || w.rain > 0.1 ? 0.05 : 1.7 - kit.place.plant.grown), on: () => { kit.place.plant.wet = 1; } }));
+      return [main];
+    });
+    //: What there is to do on a boardwalk, and here and there along the bank.
+    const onDeck = (one) => {
+      const rings = (x, more) => kit.place.S.rings.add(x, 862, ...more);
+      const [mid, i] = [one.x + PIECE / 2, one.i];
+      return [
+        spot(`end ${i}`, mid + 240, { y: DECK + 11, pose: "sit", secs: [24, 60], acts: ["dangle", "kick"], when: (w) => (w.rain > 0.2 ? 0 : 1.6), on: () => rings(mid + 240, [0.7, 120]), live: (k, g, t) => { if (t - (g.dip || 0) > 5) { g.dip = t; rings(mid + 234 + kit.roll.near(20), [0.6, 110]); } } }),
+        spot(`fish ${i}`, mid - 60, { y: DECK + 11, pose: "sit", secs: [30, 60], fish: true, acts: ["fish", "dangle"], when: (w) => (w.rain > 0.5 ? 0 : 1.1) }),
+        spot(`stars ${i}`, mid - 330, { secs: [30, 70], acts: ["lie", "stars", "look"], when: (w) => w.stars * 2.4 }),
+        spot(`duck ${i}`, mid + 60, { secs: [10, 18], acts: ["crouch", "look"], when: (w) => (w.night > 0.6 ? 0.2 : 1.1) }),
+      ];
+    };
+    const rests = T.row("rests", { step: 760, reach: 0, make: (roll, x, at, i) => {
+      const own = x + roll.of(80, 680);
+      return [{ x: own, spots: [spot(`rest ${i}`, own, roll.pick([{ secs: [14, 30], acts: ["look", "stretch"], when: () => 0.8 }, { secs: [26, 60], acts: (w) => (w.night > 0.5 ? ["lie", "stars"] : ["meditate", "lie"]), when: (w) => 0.7 + w.stars }, { secs: [12, 24], acts: ["firefly", "look"], when: (w) => (w.night > 0.5 && w.season !== "winter" ? 1.8 : 0.2) }]))] }];
+    } });
+    const pads = [700, 762, 838].map((y) => T.row(`pads ${y}`, { far: afloat(y), step: 620, reach: 80, make: (roll, x) => (roll() < 0.4 ? L.list(Math.floor(roll.of(3, 9)), () => ({ x: x + roll() * 420, t: roll.of(-0.2, 0.2), f: roll() < 0.24 })) : []) }));
+    const shallows = T.row("shallows", { far: afloat(622), step: 1300, reach: 60, make: (roll, x) => [roll() < 0.5 && { x: x + roll() * 1300, flip: roll() < 0.5 }] });
+    const isles = T.row("isles", { far: SHARE.isle, step: 1500, reach: 400, make: (roll, x) => [roll() < 0.5 && { x: x + roll() * 900, pic: `isle${Math.floor(roll() * 2)}`, s: roll.of(0.7, 1.15), flip: roll() < 0.5 }] });
+    const boughs = T.row("boughs", { far: 1.42, step: 2600, reach: 700, make: (roll, x, at) => [["oaks", "birches", "willows"].includes(at.kind) && roll() < 0.8 && { x: x + roll() * 1700, flip: roll() < 0.5 }] });
+    return {
+      T, C, ground, earth, walkAt, crossed, marks, rests, onDeck, rise, pads, shallows, isles, boughs, step,
+      peaks: T.land("peaks", { far: SHARE.peaks, wide: 2000, kinds: ["peaks"] }), ridge: T.land("ridge", { far: SHARE.ridge, wide: 2100, kinds: ["ridge"] }),
+      hills: T.land("hills", { far: SHARE.hills, wide: 1900, kinds: ["hills0", "hills1"] }), shore: T.land("shore", { far: SHARE.shore, wide: 1900, kinds: ["shore0", "shore1", "shore2"], pick: (roll, at, i) => `shore${((i + Math.floor(T.rolls("shores").of(0, 3))) % 3 + 3) % 3}` }),
+      fore: T.land("fore", { far: 1.28, wide: 1700, kinds: ["fore0", "fore1"] }),
+    };
+  }
+
   //: What it keeps while it is up.
   function state(kit) {
-    const { roll, cells } = kit;
+    const { roll } = kit;
+    const way = shoreline(kit);
+    const { T } = way;
+    const flowers = () => way.rests.near(kit.cam.x - 200, kit.cam.x + kit.size[0] + 200).map((one) => [one.x, way.earth(one.x) + 40]).filter(([, y]) => y < 900);
+    const under = () => { const trees = way.C.row.near(kit.cam.x - 200, kit.cam.x + kit.size[0] + 200).filter((one) => ["oak", "birches", "willow"].includes(one.name)); const one = trees.length && roll.pick(trees); return one ? [one.x - 190, one.x + 190] : null; };
     const S = {
-      stars: L.stars(kit, 380, { line: LINE }), meteors: L.meteors(kit, { onstart: (one) => kit.guest?.look(one.x, one.y) }),
-      flock: null, rings: L.rings(kit), fall: L.fall(kit), mist: L.mist(kit, 9, { y: [LINE - 12, LINE + 90] }), near: L.mist(kit, 4, { y: [800, 960], tall: 200, far: 1.1 }),
-      flies: L.fireflies(kit, 34, { x: [0, WIDE], y: [650, 930] }),
-      leaves: L.falling(kit, 26, { x: [TREE - 260, TREE + 330], y: [330, 520], ground: 880, tints: [[0.82, 0.46, 0.18], [0.86, 0.62, 0.22], [0.68, 0.3, 0.16]] }),
-      petals: L.falling(kit, 22, { x: [TREE - 260, TREE + 330], y: [330, 520], ground: 880, cell: "petal", size: [5, 9], tints: [[1.1, 0.92, 0.95], [1.12, 1.04, 1.04]] }),
-      flutter: L.butterflies(kit, L.list(14, () => [roll.of(60, 1100), roll.of(790, 900)]), 5),
+      stars: L.stars(kit, 380, { line: LINE }), meteors: L.meteors(kit, { onstart: (one) => kit.guest?.look(one.x + kit.cam.x, one.y) }),
+      rings: L.rings(kit, afloat), fall: L.fall(kit), mist: L.mist(kit, 9, { y: [LINE - 12, LINE + 90], far: SHARE.shore }), near: L.mist(kit, 4, { y: [800, 960], tall: 200, far: 1.1 }),
+      flies: L.fireflies(kit, 26, { x: [0, 1900], y: [650, 930], wrap: true }),
+      leaves: L.falling(kit, 26, { x: under, y: [330, 520], ground: 880, tints: [[0.82, 0.46, 0.18], [0.86, 0.62, 0.22], [0.68, 0.3, 0.16]] }),
+      petals: L.falling(kit, 22, { x: under, y: [330, 520], ground: 880, cell: "petal", size: [5, 9], tints: [[1.1, 0.92, 0.95], [1.12, 1.04, 1.04]] }),
+      flutter: L.butterflies(kit, flowers, 5),
     };
     S.flock = L.flock(kit, { when: () => kit.world.night < 0.5 && kit.world.rain < 0.2 });
     S.skein = L.flock(kit, { n: 11, skein: true, size: 20, high: [90, 220], gap: [120, 380], when: () => kit.world.season === "autumn" || kit.world.season === "spring" });
-    const ducks = L.list(5, (i) => ({ lag: i ? 26 + i * 27 : 0, s: i ? 0.58 : 1, p: roll() * 9 }));
-    const pads = L.list(26, () => ({ x: roll.of(1880, 2640), y: roll.of(690, 960), t: roll.of(-0.2, 0.2), f: roll() < 0.24 })).sort((a, b) => a.y - b.y);
-    const jump = L.sometimes(kit, { gap: [9, 34], lasts: [0.9, 1.2], when: () => kit.world.lying < 0.3, start: () => ({ x: roll.of(1250, 2300), y: roll.of(640, 850), s: roll.of(0.7, 1.2), way: roll() < 0.5 ? 1 : -1 }) });
-    const float = L.sometimes(kit, { gap: [140, 420], lasts: [150, 210], when: () => kit.world.night < 0.35 && kit.world.cloud < 0.7, start: () => ({ y: roll.of(150, 250), way: roll() < 0.5 ? 1 : -1 }) });
-    const visitor = L.sometimes(kit, { gap: [90, 300], lasts: [60, 110], start: () => ({ x: roll.of(1200, 1900), kind: roll() < 0.6 ? "deer" : "heron", way: roll() < 0.5 ? 1 : -1 }) });
-    const plant = { grown: 0.25, wet: 0 };
-
-    //: Four tufts by the water that a watering can brings on: a flower more each time.
-    const tuft = (stage) => {
-      const x0 = 640 - kit.cam.x;
-      const y0 = bankAt(640) + 8;
-      const n = 3 + Math.round(plant.grown * 9);
-      for (let i = 0; i < n; i += 1) {
-        const tall = (22 + (i * 37) % 30) * (0.5 + plant.grown * 0.8);
-        const x = x0 + ((i * 53) % 84) - 42;
-        const lean = Math.sin(kit.t * 1.2 + i) * 0.06 * (0.5 + kit.world.gust);
-        stage.sprite(kit.sheet, cells.leaf, x, y0 - tall / 2, 6, tall, lean, kit.world.lit([0.42, 0.56, 0.26]));
-        if (i / 12 < plant.grown) {
-          const tint = kit.world.lit([[0.94, 0.62, 0.42], [0.96, 0.88, 0.6], [0.78, 0.6, 0.86]][i % 3]);
-          for (let k = 0; k < 5; k += 1) stage.sprite(kit.sheet, cells.petal, x + lean * 40 + Math.cos(k * 1.257) * 5, y0 - tall + Math.sin(k * 1.257) * 5, 7, 9, k * 1.257 + 1.57, tint);
-          stage.sprite(kit.sheet, cells.disc, x + lean * 40, y0 - tall, 4, 4, 0, kit.world.lit([0.96, 0.78, 0.3]));
-        }
-      }
+    const day = () => kit.world.night < 0.35 && kit.world.cloud < 0.7;
+    const goers = {
+      ducks: T.passer({ far: afloat(716), gap: [4, 60], speed: [12, 26], room: 220, when: () => kit.world.night < 0.8, start: () => ({ n: 2 + Math.floor(roll() * 5), p: roll() * 9 }) }),
+      rower: T.passer({ far: afloat(646), gap: [30, 160], speed: [9, 15], room: 160 }),
+      sail: T.passer({ far: SHARE.isle, gap: [20, 140], speed: [6, 12], room: 120, when: day, start: () => ({ tint: Math.floor(roll() * 2) }) }),
+      balloon: T.passer({ far: 0.08, gap: [100, 420], speed: [8, 13], room: 120, when: day, start: () => ({ y: roll.of(150, 250) }) }),
+      deer: T.passer({ far: SHARE.shore, gap: [60, 260], speed: [7, 11], room: 60, when: () => kit.world.dark > 0.1 }),
     };
+    const jump = L.sometimes(kit, { gap: [9, 34], lasts: [0.9, 1.2], when: () => kit.world.lying < 0.3, start: () => ({ x: roll.of(0.1, 0.9) * kit.size[0], cam: kit.cam.x, y: roll.of(640, 770), s: roll.of(0.7, 1.2), way: roll() < 0.5 ? 1 : -1 }) });
+    const plant = { grown: 0.25, wet: 0 };
     const lampLit = () => ease(0.2, 0.42, kit.world.dark);
-    return { S, ducks, pads, jump, float, visitor, plant, tuft, lampLit };
+    //: The lanterns of the boardwalks and the windows of the huts that are in the view, on the ground's measure.
+    const lights = () => {
+      const [from, to] = [kit.cam.x - 500, kit.cam.x + kit.size[0] + 500];
+      const out = way.marks.near(from, to).filter((one) => one.name === "hut").map((one) => ({ x: one.x + 30, y: way.earth(one.x) - 40, reach: 260 }));
+      way.ground.each((one, sx) => { if (one.kind === "cove") out.push({ x: sx + kit.cam.x + (one.flip ? PIECE - WALK[1] + 61 : WALK[1] - 61), y: DECK - 52, reach: 330, lantern: true }); });
+      return out.slice(0, 4);
+    };
+    return { S, way, goers, jump, plant, lampLit, lights };
+  }
+
+  //: Four tufts by the water that a watering can brings on: a flower more each time.
+  function tuft(kit, plant, stage, x0, y0) {
+    const { cells } = kit;
+    const n = 3 + Math.round(plant.grown * 9);
+    for (let i = 0; i < n; i += 1) {
+      const tall = (22 + (i * 37) % 30) * (0.5 + plant.grown * 0.8);
+      const x = x0 + ((i * 53) % 84) - 42;
+      const lean = Math.sin(kit.t * 1.2 + i) * 0.06 * (0.5 + kit.world.gust);
+      stage.sprite(kit.sheet, cells.leaf, x, y0 - tall / 2, 6, tall, lean, kit.world.lit([0.42, 0.56, 0.26]));
+      if (i / 12 >= plant.grown) continue;
+      const tint = kit.world.lit([[0.94, 0.62, 0.42], [0.96, 0.88, 0.6], [0.78, 0.6, 0.86]][i % 3]);
+      for (let k = 0; k < 5; k += 1) stage.sprite(kit.sheet, cells.petal, x + lean * 40 + Math.cos(k * 1.257) * 5, y0 - tall + Math.sin(k * 1.257) * 5, 7, 9, k * 1.257 + 1.57, tint);
+      stage.sprite(kit.sheet, cells.disc, x + lean * 40, y0 - tall, 4, 4, 0, kit.world.lit([0.96, 0.78, 0.3]));
+    }
   }
 
   //: Where the companion can go in it and what there is to do there, and the light.
   function ways(kit, me) {
     const { roll } = kit;
-    const { S, plant, lampLit } = me;
-    return {
-      wide: WIDE, line: LINE + 14, mirror: true, S, plant,
+    const { S, way, plant, lampLit, lights } = me;
+    const place = {
+      endless: true, line: LINE + 14, mirror: true, S, plant,
       world: { moonlit: 1.75 },
-      start: () => ({ x: roll.of(700, 1500) }),
-      ground: (x) => {
-        const on = x > DECK[0] - 60 && x < DECK[1];
-        const y = on ? mix(bankAt(DECK[0] - 60) + 12, DECK[2] + 8, ease(DECK[0] - 60, DECK[0] + 40, x)) : bankAt(x) + 14;
-        return { y, size: 0.74 };
-      },
-      spots: [
-        { id: "end", x: 1790, y: DECK[2] + 11, pose: "sit", secs: [24, 60], acts: ["dangle", "kick"], when: (w) => (w.rain > 0.2 ? 0 : 1.6), on: (k) => S.rings.add(1790, 850, 0.7, 120), live: (k, g, t) => { if (t - (g.dip || 0) > 5) { g.dip = t; S.rings.add(1784 + roll.near(20), 850, 0.6, 110); } } },
-        { id: "fish", x: 1720, y: DECK[2] + 11, pose: "sit", secs: [30, 60], acts: ["fish", "dangle"], when: (w) => (w.rain > 0.5 ? 0 : 1.1), on: (k) => { me.fish = k.t; } },
-        { id: "stars", x: 1500, secs: [30, 70], acts: ["lie", "stars", "look"], when: (w) => w.stars * 2.4 },
-        { id: "duck", x: 1290, secs: [10, 18], acts: ["crouch", "look"], when: (w) => (w.night > 0.6 ? 0.2 : 1.1) },
-        { id: "bench", x: 850, y: bankAt(850) - 26, pose: "sit", secs: [30, 60], acts: (w) => (w.night > 0.5 ? ["journal", "read"] : ["read", "tea", "snack"]), when: () => 1.3 },
-        { id: "water", x: 585, secs: [8, 12], face: 1, acts: ["plant", "crouch"], when: (w) => (w.night > 0.6 || w.rain > 0.1 ? 0.05 : 1.7 - plant.grown), on: () => { plant.wet = 1; } },
-        { id: "tree", x: TREE + 70, dry: true, secs: [24, 50], acts: (w) => (w.night > 0.7 ? ["nap"] : ["lounge", "rest", "knit", "sketch"]), when: (w) => 0.8 + w.rain * 6 },
-        { id: "under", x: TREE - 70, dry: true, secs: [14, 30], acts: ["look", "meditate", "stretch"], when: (w) => 0.5 + w.rain * 5 },
-        { id: "rock", x: 245, y: bankAt(245) - 14, secs: [26, 60], acts: (w) => (w.night > 0.5 ? ["lie", "nap"] : ["meditate", "stretch", "lie"]), when: () => 0.9 },
-        { id: "lights", x: 1010, secs: [12, 24], acts: ["firefly", "look"], when: (w) => (w.night > 0.5 && w.season !== "winter" ? 1.8 : 0) },
-      ],
+      start: () => ({ x: 800 + roll.near(300) }),
+      ground: (x) => ({ y: way.walkAt(x), size: 0.74 }),
       lamps: () => {
         const lit = lampLit();
-        return lit > 0.03 ? [{ x: DECK[1] - 48 - kit.cam.x, y: DECK[2] - 50, reach: 330, power: lit * (0.95 + 0.05 * Math.sin(kit.t * 7)), colour: [1.5, 0.95, 0.42] }] : [];
+        return lit > 0.03 ? lights().map((one) => ({ x: one.x - kit.cam.x, y: one.y, reach: one.reach, power: lit * (0.95 + 0.05 * Math.sin(kit.t * 7 + one.x)), colour: [1.5, 0.95, 0.42] })) : [];
       },
       lightOn: (guest) => {
-        const near = Math.max(0, 1 - Math.abs(guest.x - DECK[1] + 48) / 330) ** 1.5 * lampLit();
+        const near = Math.max(0, ...lights().map((one) => 1 - Math.abs(guest.x - one.x) / one.reach)) ** 1.5 * lampLit();
         return kit.world.lit([1, 1, 1], 0.72).map((v, i) => v + near * [0.62, 0.38, 0.12][i]);
       },
     };
+    return way.T.spots(place, (from, to) => {
+      const out = [...way.marks.near(from - 400, to + 400), ...way.rests.near(from, to)].flatMap((one) => one.spots);
+      for (let i = Math.floor(from / way.step) - 1; i <= Math.floor(to / way.step); i += 1) { const one = way.ground.piece(i); if (one.kind === "cove") out.push(...way.onDeck(one)); }
+      return out.filter((one) => one.x > from && one.x < to);
+    });
   }
 
   function pictures(kit, me) {
+    const { way } = me;
+    const rise = (kind) => (x) => way.rise(kind, x);
+    const looks = [
+      { tint: [118, 132, 74], heads: [[236, 226, 196], [222, 176, 92], [196, 172, 214]], path: true }, { tint: [126, 130, 78], heads: [[226, 120, 92], [240, 214, 120]], path: true }, { tint: [104, 122, 72], heads: [[176, 186, 226], [240, 236, 226]], path: false },
+    ];
+    const fore = [1700, 210, (c, r, w, h) => { P.blades(c, w, () => h, { colour: [84, 108, 52], roll: r, tall: 150, many: 0.85, lean: 0.3, wide: 2.8, heads: 0.09, head: (ctx, x, y, q) => (q() < 0.5 ? P.seeds(ctx, x, y, q) : P.bloom([[232, 214, 176], [206, 140, 92], [172, 150, 206]], 6)(ctx, x, y, q)) }); P.feather(c, w, h); }, { front: true }];
     return [
-      ["peaks", 2200, 300, (c, r, w, h) => mountains(c, r, w, h, { colour: [112, 122, 146], high: 280, jag: 0.0061 }), { share: 0.7 }],
-      ["ridge", 2300, 240, (c, r, w, h) => mountains(c, r, w, h, { colour: [104, 116, 116], high: 200, jag: 0.0043, snow: 0 }), { share: 0.8 }],
-      ["hills", 2500, 190, (c, r, w, h) => hills(c, r, w, h, { colour: [92, 114, 82], bumps: 0.0013, high: 150, tall: 17, gap: 5 })],
-      ["shore", 2700, 170, shore],
+      ["peaks", 2000, 300, (c, r, w, h) => mountains(c, r, w, h, { colour: [112, 122, 146], high: 280, jag: 0.0061 }), { share: 0.7 }],
+      ["ridge", 2100, 240, (c, r, w, h) => mountains(c, r, w, h, { colour: [104, 116, 116], high: 200, jag: 0.0043, snow: 0 }), { share: 0.8 }],
+      ...[0, 1].map((i) => [`hills${i}`, 1900, 190, (c, r, w, h) => hills(c, r, w, h, { colour: [[92, 114, 82], [104, 114, 76]][i], bumps: 0.0013, high: 150, tall: 17, gap: 5 })]),
+      ...[0, 1, 2].map((i) => [`shore${i}`, 1900, 170, shore(i)]), ["isle0", 420, 190, isle], ["isle1", 420, 190, isle],
       ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
-      ["bank", WIDE, 440, bank],
-      ["jetty", DECK[1] - DECK[0], 140, jetty],
-      ["lantern", 40, 100, lantern],
-      ["tree", 760, 640, (c, r) => P.broadleaf(c, 380, 632, 600, { roll: r, colour: [98, 128, 62], bark: [96, 80, 68], many: 0.9 })],
-      ["reeds", 900, 190, (c, r, w, h) => {
-        P.blades(c, w, () => h, { colour: [112, 128, 66], roll: r, tall: 150, many: 0.55, lean: 0.12, wide: 2.2, heads: 0.13, head: P.mace });
-        P.fade(c, w, h, 26);
-      }],
-      ["boat", 144, 70, boat], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 80, (c) => { c.translate(4, 12); deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
-      ["fore", 2000, 210, (c, r, w, h) => P.blades(c, w, () => h, { colour: [84, 108, 52], roll: r, tall: 150, many: 0.85, lean: 0.3, wide: 2.8, heads: 0.09, head: (ctx, x, y, q) => (q() < 0.5 ? P.seeds(ctx, x, y, q) : P.bloom([[232, 214, 176], [206, 140, 92], [172, 150, 206]], 6)(ctx, x, y, q)) }), { front: true }],
-      ["branch", 620, 260, (c, r) => { c.translate(620, 0); c.scale(-1, 1); const tips = [P.limb(c, 640, 20, Math.PI * 0.94, 420, 20, [84, 70, 62], r, 0.25), P.limb(c, 560, 30, Math.PI * 0.8, 260, 11, [84, 70, 62], r, 0.3)]; for (const [x, y] of [...tips, [470, 60], [360, 70], [560, 90], [290, 50]]) P.leaves(c, x, y + 14, 66, { colour: [88, 116, 58], roll: r, dab: 7, many: 0.5 }); }, { front: true }],
+      ...looks.map((look, i) => [`bank${i}`, PIECE, 250, bank(rise(`bank${i}`), look)]), ["cove", PIECE, 250, bank(rise("cove"), { ...looks[0], path: false })],
+      ["jetty", WALK[1] - WALK[0], 140, jetty], ["ford", WALK[1] - WALK[0], 70, ford], ["lantern", 40, 100, lantern],
+      ...way.C.pictures(["bench", "cairn"]),
+      ["boat", 144, 70, boat], ["sail0", 80, 100, sail([232, 222, 204])], ["sail1", 80, 100, sail([196, 92, 70])], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 80, (c) => { c.translate(4, 12); P.deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
+      ["fore0", ...fore], ["fore1", ...fore],
+      ["bough", 760, 280, (c, r) => { const tips = [P.limb(c, 380, -10, Math.PI * 0.86, 300, 18, [84, 70, 62], r, 0.25), P.limb(c, 390, -10, Math.PI * 0.16, 290, 16, [84, 70, 62], r, 0.25), P.limb(c, 384, -10, Math.PI * 0.6, 150, 10, [84, 70, 62], r, 0.3)]; for (const [x, y] of [...tips, [250, 50], [510, 56], [380, 60], [170, 70], [590, 60]]) P.leaves(c, x, y + 14, 62, { colour: [88, 116, 58], roll: r, dab: 7, many: 0.5 }); }, { front: true }],
     ];
   }
 
   //: The things in it that move by themselves.
   function living(kit, me) {
     const { cells } = kit;
-    const { ducks } = me;
+    const { S, goers, jump, way } = me;
     function rainbow(stage) {
       const k = kit.world.rainbow;
       if (k < 0.02) return;
@@ -273,118 +383,153 @@
         });
       }
     }
+    //: A thing on the water and itself upside down under it.
+    function floats(stage, pic, x, y, w, h, { flip = false, alpha = 0.35, season = false, look = {} } = {}) {
+      stage.layer(pic, box(flip, x - w / 2, y, w, h * 0.8), { flip: 1, alpha, ripple: [0.05, 0, 0.05], dim: 0.6, season });
+      stage.layer(pic, box(flip, x - w / 2, y - h, w, h), { rim: 0.6, season, ...look });
+    }
     function swim(stage, t) {
-      const asleep = ease(0.6, 0.9, kit.world.night);
-      const path = (s) => [1700 + Math.sin(s * 0.021) * 560 + Math.sin(s * 0.047) * 90, 700 + Math.sin(s * 0.034 + 1) * 52];
-      ducks.forEach((one, i) => {
-        const s = t * (1 - asleep * 0.8) * 1.6 - one.lag * 0.09;
-        const [[x, y], [x2]] = [path(s), path(s + 1)];
-        const way = x2 > x ? 1 : -1;
-        const px = x - kit.cam.x * 0.9 + i * -way * 12;
-        const big = 44 * one.s;
-        stage.sprite(kit.sheet, cells.duck, px, y + 15 * one.s, big * way, -big * 0.8, 0, kit.world.lit([0.55, 0.6, 0.62]), 0.34);
-        stage.sprite(kit.sheet, cells.duck, px, y + Math.sin(t * 1.4 + one.p) * 1.2, big * way, big, 0, kit.world.lit(i ? [1.12, 1, 0.8] : [1, 1, 1]), 1);
-        stage.sprite(kit.sheet, cells.streak, px - way * 26 * one.s, y + 8 * one.s, 4, 44 * one.s, way * 1.52, kit.world.lit([1, 1.05, 1.1]), 0.2 * (1 - asleep));
+      goers.ducks.draw((head, one) => {
+        for (let i = 0; i < one.n; i += 1) {
+          const s = i ? 0.58 : 1;
+          const x = head - one.way * (i ? 34 + i * 25 : 0);
+          const y = 716 + Math.sin((x + kit.cam.x * afloat(716)) * 0.006 + one.p) * 16;
+          const big = 44 * s;
+          stage.sprite(kit.sheet, cells.duck, x, y + 15 * s, big * one.way, -big * 0.8, 0, kit.world.lit([0.55, 0.6, 0.62]), 0.34);
+          stage.sprite(kit.sheet, cells.duck, x, y + Math.sin(t * 1.4 + i) * 1.2, big * one.way, big, 0, kit.world.lit(i ? [1.12, 1, 0.8] : [1, 1, 1]), 1);
+          stage.sprite(kit.sheet, cells.streak, x - one.way * 26 * s, y + 8 * s, 4, 44 * s, one.way * 1.52, kit.world.lit([1, 1.05, 1.1]), 0.2);
+        }
+      });
+      jump.draw((q, one) => {
+        const x = one.x - (kit.cam.x - one.cam) * afloat(one.y);
+        stage.sprite(kit.sheet, cells.fish, x + one.way * q * 70, one.y - Math.sin(q * Math.PI) * 54, 34 * one.s * one.way, 22 * one.s, one.way * (q - 0.5) * 2.1, kit.world.lit([0.62, 0.68, 0.72]));
+        if (!one.up) S.rings.add(x + kit.cam.x, one.y, 0.9, 140), (one.up = true);
+        if (q > 0.93 && !one.down) S.rings.add(x + kit.cam.x + one.way * 70, one.y, 1.2, 190), (one.down = true);
       });
     }
-    return { rainbow, swim };
+    //: What is out on the water, the furthest first.
+    function water(stage, k, t) {
+      const { pictures: pic, world } = k;
+      way.isles.each((one, sx) => floats(stage, pic[one.pic], sx, 594, 420 * one.s, 190 * one.s, { flip: one.flip, alpha: 0.45, season: true, look: { fog: [0.06 + world.fog * 0.3, 0, 1] } }));
+      goers.sail.draw((x, one) => floats(stage, pic[`sail${one.tint}`], x, 596 + Math.sin(t * 0.7) * 1.2, 62, 78, { flip: one.way < 0 }));
+      way.shallows.each((one, sx) => { stage.sprite(k.sheet, cells.disc, sx, 624, 46, 12, 0, world.lit([0.36, 0.38, 0.36]), 1); floats(stage, pic.heron, sx, 624, 42, 53, { flip: one.flip, alpha: 0.3 }); });
+      goers.rower.draw((x, one) => floats(stage, pic.boat, x, 650 + Math.sin(t * 0.8) * 1.5, 112, 54, { flip: one.way < 0 }));
+      swim(stage, t);
+      way.pads.forEach((row, n) => row.each((pad, sx) => {
+        const y = [700, 762, 838][n] + Math.sin(t * 0.7 + pad.x) * 1.4;
+        const s = 0.4 + (y - 640) / 420;
+        stage.sprite(k.sheet, cells.lily, sx, y, 96 * s, 96 * s, pad.t, world.lit([0.36, 0.5, 0.28]), 1 - world.lying);
+        if (pad.f && world.season !== "winter") stage.sprite(k.sheet, cells.lotus, sx + 8, y - 15 * s, 46 * s, 46 * s * (1 - world.night * 0.35), 0, world.lit([1, 1, 1]), 1);
+      }));
+    }
+    return { rainbow, water };
   }
 
   function moving(kit, me) {
     const { cells } = kit;
-    const { S, pads, jump, float, visitor, plant, tuft, lampLit } = me;
-    const { rainbow, swim } = living(kit, me);
+    const { S, way, goers, plant, lampLit, lights } = me;
+    const { rainbow, water } = living(kit, me);
+    //: All that stands over the far water, which the water then gives back.
+    function above(k, t) {
+      const { back: stage, world, pictures: pic } = k;
+      stage.sky(world.sky, LINE + 30, !(k.n = ((k.n || 0) + 1) % 2) || k.run.quiet);
+      S.stars(stage, world.stars);
+      S.meteors(stage);
+      for (const [one, name] of [[world.moon, "moon"], [world.sun, "sun"]]) {
+        if (one.up < -0.12) continue;
+        const veil = clamp(1 - world.cloud * 0.8);
+        if (name === "moon") stage.copy(pic.moon, [one.x - 36, one.y - 36, 72, 72], { tone: [1, 1, 1, world.night * veil] });
+        else if (world.night < 0.9) {
+          stage.sprite(k.sheet, cells.glow, one.x, one.y, 150, 150, 0, [1, 0.9, 0.7], 0.5 * veil * (1 - world.night), 1);
+          stage.sprite(k.sheet, cells.disc, one.x, one.y, 50, 50, 0, [1, 0.97, 0.88], veil * (1 - world.night));
+        }
+      }
+      rainbow(stage);
+      S.flock(stage);
+      S.skein(stage);
+      const air = 0.16 + world.fog * 0.6;
+      const range = (row, y, w, h, look) => row.each((one, sx) => stage.layer(pic[one.kind], box(one.flip, sx, y, w, h), look));
+      range(way.peaks, LINE - 286, 2000, 300, { fog: [air + 0.36, 0.34, 1.3], rim: 0.35 });
+      range(way.ridge, LINE - 224, 2100, 240, { fog: [air + 0.2, 0.36, 1.6], rim: 0.4 });
+      goers.balloon.draw((x, one) => stage.layer(pic.balloon, [x - 39, one.y + Math.sin(t * 0.13) * 16, 78, 99], { fog: [0.18, 0, 1], season: false }));
+      range(way.hills, LINE - 172, 1900, 190, { fog: [air * 0.75, 0.42, 1.8], rim: 0.5 });
+      range(way.shore, LINE - 158, 1900, 170, { fog: [air * 0.42, 0.14, 2], rim: 0.7 });
+      goers.deer.draw((x, one) => stage.layer(pic.deer, box(one.way < 0, x - 27, LINE - 52 + Math.abs(Math.sin(t * 2.4)) * -1.6, 54, 48), { fog: [air * 0.4, 0, 1], season: false }));
+      const lit = lampLit();
+      way.shore.each((one, sx) => {
+        const at = (x) => sx + (one.flip ? 1900 - x : x);
+        if (lit > 0.02) for (const [x, y] of LIT[one.kind]) {
+          stage.sprite(k.sheet, cells.disc, at(x), LINE + 12 - y, 12, 11, 0, [1, 0.78, 0.42], lit);
+          stage.sprite(k.sheet, cells.glow, at(x), LINE + 12 - y, 100, 76, 0, [1, 0.66, 0.3], lit * 0.4, 1);
+        }
+        if (one.kind === "shore0") L.smoke(k, stage, at(924), LINE - 112, { alpha: 0.24 + world.dark * 0.12, tall: 110, size: 26 });
+      });
+      S.mist(stage, world.mist * 0.9 + world.fog * 0.2 + (world.hour > 4.5 && world.hour < 8 ? 0.35 : 0.05));
+    }
+    //: Each lamp's light on what is by it, and a lantern's in the water too.
+    function lamps(k, t) {
+      const { back: stage, cam, pictures: pic } = k;
+      const lit = lampLit();
+      for (const one of lights()) {
+        const x = one.x - cam.x;
+        if (one.lantern) stage.layer(pic.lantern, [x - 9, DECK - 84, 40, 100], { own: lit * 0.7, season: false });
+        if (lit < 0.02) continue;
+        stage.sprite(k.sheet, cells.glow, x, one.y, one.reach * 0.9, one.reach * 0.9, 0, [1, 0.68, 0.3], 0.55 * lit * (0.94 + 0.06 * Math.sin(t * 6.3 + one.x)), 1);
+        //: And in the water beside it, drawn long.
+        if (one.lantern) for (const [dy, w, a] of [[70, 120, 0.4], [130, 80, 0.26], [180, 60, 0.16]]) stage.sprite(k.sheet, cells.glow, x + 21 + Math.sin(t * 1.3 + dy) * 5, DECK + dy, w, 26, 0, [1, 0.62, 0.26], a * lit, 1);
+      }
+    }
+    //: The bank, with what stands behind its crest first; then what crosses the coves; then what stands on this side.
+    function near(k, t, dt) {
+      const { back: stage, world, pictures: pic } = k;
+      const coves = [];
+      way.ground.each((one, sx) => { if (way.crossed(one)) coves.push([one, sx + (one.flip ? PIECE - WALK[1] : WALK[0])]); });
+      const lit = lampLit();
+      const wide = WALK[1] - WALK[0];
+      for (const [one, x] of coves) if (one.kind === "cove") stage.layer(pic.jetty, box(one.flip, x, DECK + 38, wide, 140), { flip: 1, alpha: 0.5, ripple: [0.012, 0, 0.05], dim: 0.5, season: false });
+      if (k.guest && way.walkAt(k.guest.x) < DECK + 10) k.guest.reflect(stage, { drop: 98, alpha: 0.55 });
+      const all = [];
+      for (const row of [way.marks, way.C.row]) row.each((one, sx) => all.push([one, sx]));
+      for (const [one, sx] of all) if (one.behind) way.C.stand(stage, k, one, sx);
+      way.ground.each((one, sx) => stage.layer(pic[one.kind === "ford" ? "cove" : one.kind], box(one.flip, sx, 760, PIECE, 250), { rim: 0.5 }));
+      for (const [one, x] of coves) {
+        if (one.kind === "ford") stage.layer(pic.ford, box(one.flip, x, BANK - 18, wide, 70), { rim: 0.8, season: false });
+        else stage.layer(pic.jetty, box(one.flip, x, DECK - 14, wide, 140), { rim: 0.8, season: false });
+      }
+      lamps(k, t);
+      plant.wet = Math.max(0, plant.wet - dt * 0.08);
+      plant.grown = clamp(plant.grown + plant.wet * dt * 0.012 + world.rain * dt * 0.0012 - (world.season === "winter" ? dt * 0.002 : 0), 0.12, 1);
+      for (const [one, sx] of all) if (!one.behind) {
+        way.C.stand(stage, k, one, sx, { look: one.name === "hut" ? { own: lit * 0.12, season: false } : {} });
+        if (one.name === "hut" && lit > 0.02) for (const dx of [3, 34]) stage.sprite(k.sheet, cells.disc, sx + (dx + 14 - 7) * 0.92, way.earth(one.x) + 26 - 74 * 0.92, 24, 34, 0, [1, 0.76, 0.4], lit * 0.8);
+        if (one.tuft) tuft(kit, plant, stage, sx - 200, way.earth(one.x - 200) + 8);
+      }
+      k.guest?.shadow(stage);
+      if (k.guest?.spot?.fish && t - (me.fish || 0) > 18) {
+        me.fish = t;
+        S.rings.add(k.guest.x - 70, 880, 0.8, 130);
+      }
+    }
     return {
       frame(k, t, dt) {
-        const { back: stage, world, cam, pictures: pic, size } = k;
-        const far = (d) => -cam.x * d;
-        const wind = world.gust;
-        stage.over(() => {
-          stage.sky(world.sky, LINE + 30, !(k.n = ((k.n || 0) + 1) % 2) || k.run.quiet);
-          S.stars(stage, world.stars);
-          S.meteors(stage);
-          for (const [one, name] of [[world.moon, "moon"], [world.sun, "sun"]]) {
-            if (one.up < -0.12) continue;
-            const veil = clamp(1 - world.cloud * 0.8);
-            if (name === "moon") stage.copy(pic.moon, [one.x - 36, one.y - 36, 72, 72], { tone: [1, 1, 1, world.night * veil] });
-            else if (world.night < 0.9) {
-              stage.sprite(k.sheet, cells.glow, one.x, one.y, 150, 150, 0, [1, 0.9, 0.7], 0.5 * veil * (1 - world.night), 1);
-              stage.sprite(k.sheet, cells.disc, one.x, one.y, 50, 50, 0, [1, 0.97, 0.88], veil * (1 - world.night));
-            }
-          }
-          rainbow(stage);
-          S.flock(stage);
-          S.skein(stage);
-          const air = 0.16 + world.fog * 0.6;
-          stage.layer(pic.peaks, [far(0.08) - 100, LINE - 286, 2200, 300], { fog: [air + 0.36, 0.34, 1.3], rim: 0.35 });
-          stage.layer(pic.ridge, [far(0.14) - 60, LINE - 224, 2300, 240], { fog: [air + 0.2, 0.36, 1.6], rim: 0.4 });
-          float.draw((q, one) => stage.layer(pic.balloon, [(one.way > 0 ? -160 + q * (size[0] + 320) : size[0] + 160 - q * (size[0] + 320)) - 45, one.y + Math.sin(t * 0.13) * 16, 78, 99], { fog: [0.18, 0, 1], season: false }));
-          stage.layer(pic.hills, [far(0.22) - 40, LINE - 172, 2500, 190], { fog: [air * 0.75, 0.42, 1.8], rim: 0.5 });
-          stage.layer(pic.shore, [far(0.34), LINE - 158, 2700, 170], { fog: [air * 0.42, 0.14, 2], rim: 0.7 });
-          visitor.draw((q, one) => {
-            const there = Math.min(1, q * 9, (1 - q) * 9);
-            stage.layer(pic[one.kind], [one.x + far(0.34), LINE - (one.kind === "deer" ? 52 : 38) + Math.sin(t * 0.6) * 0.6, one.kind === "deer" ? 54 : 30, one.kind === "deer" ? 48 : 38], { fog: [air * 0.4, 0, 1], alpha: there, season: false });
-          });
-          const lit = lampLit();
-          if (lit > 0.02) for (const wx of [879, 933]) {
-            stage.sprite(k.sheet, cells.disc, wx + far(0.34), LINE - 33, 15, 13, 0, [1, 0.78, 0.42], lit);
-            stage.sprite(k.sheet, cells.glow, wx + far(0.34), LINE - 33, 120, 90, 0, [1, 0.66, 0.3], lit * 0.4, 1);
-          }
-          L.smoke(k, stage, 924 + far(0.34), LINE - 112, { alpha: 0.24 + world.dark * 0.12, tall: 110, size: 26 });
-          S.mist(stage, world.mist * 0.9 + world.fog * 0.2 + (world.hour > 4.5 && world.hour < 8 ? 0.35 : 0.05));
-        });
+        const { back: stage, world, cam } = k;
+        stage.over(() => above(k, t));
         const { sky, light } = world;
         const lampAt = world.night > 0.6 ? world.moon : world.sun;
-        const rings = S.rings.now();
-        stage.water({ line: LINE + 8, deep: sky.top.map((v, i) => v * 0.45 + light.amb[i] * 0.07), near: mix([0.03, 0.07, 0.08], sky.mid.map((v) => v * 0.34), 0.55), glint: world.night > 0.6 ? [0.86, 0.94, 1.08] : mix(sky.glow, [1, 0.96, 0.88], 0.5), sun: [lampAt.x, lampAt.y, sky.sun[2] * ease(-0.05, 0.08, lampAt.up), 0], rough: 0.5 + wind * 0.55 + world.rain * 0.4, rings, ice: ease(0.55, 0.9, world.lying) * 0.8 });
+        stage.water({ line: LINE + 8, go: cam.x * 0.00139, deep: sky.top.map((v, i) => v * 0.45 + light.amb[i] * 0.07), near: mix([0.03, 0.07, 0.08], sky.mid.map((v) => v * 0.34), 0.55), glint: world.night > 0.6 ? [0.86, 0.94, 1.08] : mix(sky.glow, [1, 0.96, 0.88], 0.5), sun: [lampAt.x, lampAt.y, sky.sun[2] * ease(-0.05, 0.08, lampAt.up), 0], rough: 0.5 + world.gust * 0.55 + world.rain * 0.4, rings: S.rings.now(), ice: ease(0.55, 0.9, world.lying) * 0.8 });
         S.rings.rain(stage, world.rain, LINE + 40, 990);
-        const row = ((t * 5.2 + 300) % 3600) - 300;
-        stage.layer(pic.boat, [row + far(0.6), LINE + 62 + Math.sin(t * 0.8) * 1.5, 112, 54], { rim: 0.6, season: false });
-        stage.layer(pic.boat, [row + far(0.6), LINE + 106 + Math.sin(t * 0.8) * 1.5, 112, 44], { flip: 1, alpha: 0.35, ripple: [0.05, 0, 0.05], dim: 0.6, season: false });
-        swim(stage, t);
-        jump.draw((q, one) => {
-          const x = one.x - cam.x + one.way * q * 70;
-          stage.sprite(k.sheet, cells.fish, x, one.y - Math.sin(q * Math.PI) * 54, 34 * one.s * one.way, 22 * one.s, one.way * (q - 0.5) * 2.1, world.lit([0.62, 0.68, 0.72]));
-          if (!one.up) S.rings.add(one.x, one.y, 0.9, 140), (one.up = true);
-          if (q > 0.93 && !one.down) S.rings.add(one.x + one.way * 70, one.y, 1.2, 190), (one.down = true);
-        });
-        for (const pad of pads) {
-          const s = 0.4 + (pad.y - 640) / 420;
-          const y = pad.y + Math.sin(t * 0.7 + pad.x) * 1.4;
-          stage.sprite(k.sheet, cells.lily, pad.x - cam.x, y, 96 * s, 96 * s, pad.t, world.lit([0.36, 0.5, 0.28]), 1 - world.lying);
-          if (pad.f && world.season !== "winter") stage.sprite(k.sheet, cells.lotus, pad.x - cam.x + 8, y - 15 * s, 46 * s, 46 * s * (1 - world.night * 0.35), 0, world.lit([1, 1, 1]), 1);
-        }
-        const deck = [DECK[0] - cam.x, DECK[2] - 14, DECK[1] - DECK[0], 140];
-        stage.layer(pic.jetty, [deck[0], deck[1] + 52, deck[2], 140], { flip: 1, alpha: 0.5, ripple: [0.012, 0, 0.05], dim: 0.5, season: false });
-        if (k.guest && k.guest.x > DECK[0]) k.guest.reflect(stage, { drop: 98, alpha: 0.55 });
-        stage.layer(pic.reeds, [2310 - cam.x, 706, 700, 150], { sway: [5 + wind * 13, 0.011, 1.3, 1.6], rim: 0.6 });
-        stage.layer(pic.bank, [-cam.x, 560, WIDE, 440], { rim: 0.5 });
-        stage.layer(pic.jetty, deck, { rim: 0.8, season: false });
-        stage.layer(pic.lantern, [DECK[1] - 70 - cam.x, DECK[2] - 84, 40, 100], { own: lampLit() * 0.7, season: false });
-        if (lampLit() > 0.02) stage.sprite(k.sheet, cells.glow, DECK[1] - 61 - cam.x, DECK[2] - 52, 300, 300, 0, [1, 0.68, 0.3], 0.55 * lampLit() * (0.94 + 0.06 * Math.sin(t * 6.3)), 1);
-        //: And in the water beside it, drawn long.
-        if (lampLit() > 0.02) for (const [dy, wide, a] of [[70, 120, 0.4], [130, 80, 0.26], [180, 60, 0.16]]) stage.sprite(k.sheet, cells.glow, DECK[1] - 40 - cam.x + Math.sin(t * 1.3 + dy) * 5, DECK[2] + dy, wide, 26, 0, [1, 0.62, 0.26], a * lampLit(), 1);
-        stage.layer(pic.tree, [TREE - 380 - cam.x, bankAt(TREE) - 618, 760, 640], { sway: [3 + wind * 7, 0.006, 0.9, 2.2], rim: 0.7 });
-        plant.wet = Math.max(0, plant.wet - dt * 0.08);
-        plant.grown = clamp(plant.grown + plant.wet * dt * 0.012 + world.rain * dt * 0.0012 - (world.season === "winter" ? dt * 0.002 : 0), 0.12, 1);
-        tuft(stage);
-        k.guest?.shadow(stage);
-        if (me.fish && t - me.fish > 18 && k.guest?.spot?.id === "fish") {
-          me.fish = t;
-          S.rings.add(1650, 880, 0.8, 130);
-        }
+        water(stage, k, t);
+        near(k, t, dt);
       },
       fore(k, t, dt) {
-        const { front: stage, world, cam, pictures: pic, size, frontSheet: sheet } = k;
-        const day = (1 - world.night) * (1 - clamp(world.rain * 3)) * (world.season === "winter" ? 0 : 1);
-        S.flutter(stage, day, sheet);
+        const { front: stage, world, pictures: pic, frontSheet: sheet } = k;
+        S.flutter(stage, (1 - world.night) * (1 - clamp(world.rain * 3)) * (world.season === "winter" ? 0 : 1), sheet);
         S.leaves(stage, world.light.season[0], sheet, dt);
         S.petals(stage, world.season === "spring" ? 0.8 * (1 - world.rain) : 0, sheet, dt);
         S.flies.draw(stage, world.night * (world.season === "winter" ? 0 : 1) * (1 - world.rain), sheet);
         S.near(stage, world.fog * 0.55, sheet);
-        const w = Math.max(2000, size[0] * 1.2);
-        for (const x of [0, w - 30]) stage.layer(pic.fore, [x - cam.x * 1.28, 838, w, 210], { sway: [8 + world.gust * 20, 0.008, 1.1, 1.6], rim: 0.5, dim: 0.62 });
-        stage.layer(pic.branch, [Math.min(-90, size[0] * 0.3 - 530) - cam.x * 0.02, -36, 620, 260], { sway: [4 + world.gust * 9, 0.01, 0.8, 0.8], dim: 0.55, rim: 0.4 });
+        way.fore.each((one, sx) => stage.layer(pic[one.kind], box(one.flip, sx, 838, 1700, 210), { sway: [8 + world.gust * 20, 0.008, 1.1, 1.6], rim: 0.5, dim: 0.62 }));
+        way.boughs.each((one, sx) => stage.layer(pic.bough, box(one.flip, sx - 380, -30, 760, 280), { sway: [5 + world.gust * 10, 0.01, 0.8, -0.8], dim: 0.55, rim: 0.4 }));
         S.fall(stage, sheet);
       },
     };
@@ -392,6 +537,6 @@
 
   screensaverPlaces.lake = (kit) => {
     const me = state(kit);
-    return { ...ways(kit, me), paint: () => pictures(kit, me), ...moving(kit, me) };
+    return Object.assign(ways(kit, me), { paint: () => pictures(kit, me) }, moving(kit, me));
   };
 })();

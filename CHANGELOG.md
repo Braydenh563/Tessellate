@@ -49,6 +49,12 @@ below). Versioning is `0.x` while the app stabilises.
 - A section folded in a document's Read view stays folded after a reload.
 - Ctrl+Z after restoring a version, or undoing an agent's edit, still reaches the typing before it.
 - Back after binning a document or deleting a chat goes to the place before it, with no error.
+- Screensaver scenes go on and are another each time they start: the lake shore, night hill, sea floor, firefly wood, dusk road, paper book and tiled courts are made as you come to them, and are the same again on the way back. Every thing moves with the ground it stands on; kelp, the coffee table and the plants in front no longer stay in one place on the screen. (L-general-5600)
+- Companion home is four rooms: the fire burns inside its fireplace, behind the hearth, and the furniture stands on the floor. The clock's pendulum swings stiff from its top and its hands tell the time. (L-general-5601)
+- Animated backgrounds: ten more from the screensaver (Companion home, the sky, meadow, pond, and the six nearly still battery savers), in three groups, with choices for the hour, weather, season, clock face, colours and pace. Change it every hour or day from the ones you tick, draw another, use one as the screensaver, or reset it all. (L-general-5605)
+- Screensaver: choices for the weather, the season, the clock face and the size of the time, and Use as background. (L-general-5606)
+- Six more battery savers: Turning sky, Real moon, Clock faces, One leaf, City windows and Year ring. (L-general-5604)
+- Animated backgrounds are another picture each time the app opens (hills, meadow, rain, water, bubbles, waves and more were the same for ever). (L-general-5603)
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

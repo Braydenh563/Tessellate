@@ -367,7 +367,7 @@
       ensureModule("bgArt").then((ok) => ok && renderBgStyleHint());
       return;
     }
-    const style = bgArtStyle();
+    const style = styleNow();
     let text = "";
     if ((style === "microbes" || style === "mycelium")) {
       const seed = bgArtSeedText();
@@ -398,9 +398,73 @@
     drift: ["Drift", "Silk in slow air"],
   };
 
-  //: Built once, then only marked; the previews are drawn when the cards are
-  //: on screen and again only when what they show (mode, accent, intensity,
-  //: name) has changed.
+  //: The groups the cards stand in: what a style is made of says what it costs and what can be chosen in it.
+  const BG_KINDS = {
+    art: ["From your colour", "Drawn in the accent colour, always a little on the move."],
+    quiet: ["Nearly still", "Drawn once a minute or less, so they cost next to nothing."],
+    place: ["Places", "From the screensaver. They use the most power and stay faint enough to read over."],
+  };
+  const placeOf = (style) => screensaverScenes.find((scene) => scene.behind && scene.id === style);
+  const kindOf = (style) => (window.BgArtKit.quiet.has(style) ? "quiet" : placeOf(style) ? "place" : "art");
+  //: What is up now: with "Change it" on, not always the one picked.
+  const styleNow = () => (bgArtOn() && startBgArt.style) || bgArtStyle();
+  const bgLabel = (style) => (BG_ART_INFO[style] || [placeOf(style).name, placeOf(style).about.replace(/\.$/, "")]);
+  function bgCard(name) {
+    const [label, note] = bgLabel(name);
+    const tier = bgArtTier(name);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "theme-card bg-style-card";
+    card.dataset.bgStyle = name;
+    const often = kindOf(name) === "quiet" ? "about once a minute" : `about ${BG_ART_COST[name].toFixed(1)}ms a frame`;
+    card.title = `${label}: ${note.toLowerCase()}. ${tier}, ${often}.`;
+    const preview = document.createElement("canvas");
+    preview.className = "theme-preview bg-style-preview";
+    preview.width = 160;
+    preview.height = 90;
+    const title = document.createElement("span");
+    title.className = "theme-name";
+    title.textContent = label;
+    //: The cost is a facts row of its own, so a long name never pushes the
+    //: label onto a second line on some cards and not others.
+    const facts = document.createElement("span");
+    facts.className = "bg-style-facts"; // not a `.row`: a Settings row wraps, and this line never does
+    facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`));
+    const line = document.createElement("span");
+    line.className = "theme-note";
+    line.textContent = note;
+    card.append(preview, title, facts, line);
+    card.addEventListener("click", () => chooseBackground(name));
+    return card;
+  }
+  function buildBgGrid(grid) {
+    const order = [...BG_ART_STYLES].sort((a, b) => BG_ART_COST[a] - BG_ART_COST[b]);
+    for (const [kind, [name, about]] of Object.entries(BG_KINDS)) {
+      const part = Object.assign(document.createElement("div"), { className: "bg-style-kind" });
+      part.setAttribute("role", "group");
+      part.setAttribute("aria-label", name);
+      const says = Object.assign(document.createElement("p"), { className: "muted", textContent: ` ${about}` });
+      says.prepend(Object.assign(document.createElement("strong"), { textContent: name }));
+      const row = Object.assign(document.createElement("div"), { className: "theme-grid bg-style-grid" });
+      for (const style of order.filter((one) => kindOf(one) === kind)) {
+        row.append(bgCard(style));
+        const tick = document.createElement("label");
+        tick.append(Object.assign(document.createElement("input"), { type: "checkbox", value: style }), bgLabel(style)[0]);
+        $("bg-mix").append(tick);
+      }
+      part.append(says, row);
+      grid.append(part);
+    }
+    //: A card that comes into view is drawn then.
+    bgSeen = new IntersectionObserver((all) => all.some((one) => one.isIntersecting) && drawBgCards(), { rootMargin: "160px" });
+    for (const card of grid.querySelectorAll(".bg-style-card")) bgSeen.observe(card);
+  }
+
+  //: Built once, then only marked; a preview is drawn when its card is on
+  //: screen and again only when what it shows (mode, accent, intensity, name,
+  //: hour) has changed.
+  let bgSeen = null;
+  let bgDrawing = false;
   function renderBgStyleGrid() {
     const grid = $("bg-art-style");
     if (!grid) return;
@@ -408,71 +472,106 @@
       ensureModule("bgArt").then((ok) => ok && renderBgStyleGrid());
       return;
     }
-    if (!grid.childElementCount) {
-      const order = [...BG_ART_STYLES].sort((a, b) => BG_ART_COST[a] - BG_ART_COST[b]);
-      const places = Object.fromEntries(screensaverScenes.map((scene) => [scene.id, [scene.name, scene.about.replace(/\.$/, "")]]));
-      for (const name of order) {
-        const [label, note] = BG_ART_INFO[name] || places[name];
-        const tier = bgArtTier(name);
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "theme-card bg-style-card";
-        card.dataset.bgStyle = name;
-        card.title = `${label}: ${note.toLowerCase()}. ${tier}, about ${BG_ART_COST[name].toFixed(1)}ms a frame.`;
-        const preview = document.createElement("canvas");
-        preview.className = "theme-preview bg-style-preview";
-        preview.width = 160;
-        preview.height = 90;
-        const title = document.createElement("span");
-        title.className = "theme-name";
-        title.textContent = label;
-        //: The cost is a facts row of its own, so a long name never pushes the
-        //: label onto a second line on some cards and not others.
-        const facts = document.createElement("span");
-        facts.className = "bg-style-facts"; // not a `.row`: a Settings row wraps, and this line never does
-        facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`));
-        const line = document.createElement("span");
-        line.className = "theme-note";
-        line.textContent = note;
-        card.append(preview, title, facts, line);
-        card.addEventListener("click", () => {
-          prefs.set("bg-style", name);
-          if (!bgArtOn()) toggleBgArt(true);
-          else startBgArt();
-          renderAppearance();
-        });
-        grid.append(card);
-      }
+    if (!grid.childElementCount) buildBgGrid(grid);
+    const current = styleNow();
+    for (const card of grid.querySelectorAll(".bg-style-card")) {
+      const on = card.dataset.bgStyle === current && bgArtOn();
+      card.classList.toggle("active", on);
+      card.setAttribute("aria-pressed", String(on));
     }
-    const current = bgArtStyle();
-    for (const card of grid.children) {
-      const on = card.dataset.bgStyle === current;
-      card.classList.toggle("active", on && bgArtOn());
-      card.setAttribute("aria-pressed", String(on && bgArtOn()));
-    }
-    if (!grid.closest("details")?.open) return;
-    const o = {
+    renderBackground();
+    drawBgCards();
+  }
+  async function drawBgCards() {
+    const grid = $("bg-art-style");
+    if (bgDrawing || !grid.closest("details")?.open) return;
+    bgDrawing = true;
+    const near = (card) => { const { top, bottom, width } = card.getBoundingClientRect(); return width > 0 && bottom > -160 && top < window.innerHeight + 160; };
+    const looks = () => ({
       dark: document.documentElement.dataset.mode === "dark",
       accent: currentAccentHex(),
       density: Math.max(0.25, (Number(appearancePref("bg-intensity")) || 90) / 90),
       seedText: bgArtSeedText(),
-    };
-    const key = JSON.stringify(o);
-    if (grid.dataset.drawn === key) return;
-    grid.dataset.drawn = key;
-    //: One preview a frame, so opening the section never holds a frame for
-    //: all eleven at once.
-    const cards = [...grid.children];
-    const next = () => {
-      const card = cards.shift();
-      if (!card || grid.dataset.drawn !== key) return;
-      //: A place's picture is painted over some frames, so the next one waits for it.
-      Promise.resolve().then(() => bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas")))
-        .catch((err) => console.warn("Background preview failed:", err))
-        .then(() => requestAnimationFrame(next));
-    };
-    requestAnimationFrame(next);
+      how: { hour: appearancePref("bg-hour"), face: appearancePref("bg-face"), colours: appearancePref("bg-colours") },
+    });
+    try {
+      for (;;) {
+        const o = looks();
+        const key = JSON.stringify(o);
+        const card = [...grid.querySelectorAll(".bg-style-card")].find((one) => one.dataset.drawn !== key && near(one));
+        if (!card) return;
+        card.dataset.drawn = key;
+        //: One preview a frame, so opening the section never holds a frame for
+        //: all of them at once; a place's own picture is painted over some.
+        try {
+          await bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas"));
+        } catch (err) {
+          console.warn("Background preview failed:", err);
+        }
+        await new Promise((go) => afterFrames(go, 1));
+      }
+    } finally {
+      bgDrawing = false;
+    }
   }
+
+  // --- the rest of the fold --------------------------------------------------------
+  const BG_OWN = { "bg-hour": "hour", "bg-sky": "sky", "bg-year": "year", "bg-face": "face", "bg-colours": "colours", "bg-pace": "moves" };
+  const BG_KEYS = ["bg-style", "bg-motion", "bg-intensity", "bg-turn", "bg-mix", ...Object.keys(BG_OWN)];
+  function chooseBackground(style) {
+    prefs.set("bg-style", style);
+    prefs.remove("bg-turn"); // a style picked by hand stays
+    if (!bgArtOn()) toggleBgArt(true);
+    else startBgArt();
+    renderAppearance();
+  }
+  renderBgStyleGrid.choose = chooseBackground;
+  function renderBackground() {
+    const [on, style] = [bgArtOn(), styleNow()];
+    const turns = appearancePref("bg-turn") !== "never";
+    const ticked = window.BgArtKit.ticked(BG_ART_STYLES);
+    const live = (turns ? ticked : [style]).flatMap((one) => placeOf(one)?.own || []);
+    for (const [id, own] of Object.entries(BG_OWN)) {
+      $(id).value = appearancePref(id);
+      $(id).closest(".setting-row").classList.toggle("hidden", !on || !live.includes(own));
+    }
+    $("bg-turn").value = appearancePref("bg-turn");
+    $("bg-turn-row").classList.toggle("hidden", !on);
+    $("bg-mix").classList.toggle("hidden", !on || !turns);
+    for (const tick of $("bg-mix").querySelectorAll("input")) tick.checked = ticked.includes(tick.value);
+    //: The two grown from the display name are the same each time, by design.
+    $("bg-another").classList.toggle("hidden", !on || ["microbes", "mycelium"].includes(style));
+    $("bg-as-screensaver").classList.toggle("hidden", !on || !placeOf(style));
+    $("bg-reset").disabled = !BG_KEYS.some((key) => prefs.has(key));
+  }
+  const restartBackground = () => { if (bgArtOn()) startBgArt(); renderAppearance(); };
+  onSurface("settings-appearance", () => {
+    for (const id of ["bg-turn", ...Object.keys(BG_OWN)]) $(id).addEventListener("change", (e) => { prefs.set(id, e.target.value); restartBackground(); });
+    //: At least one stays ticked: none would be a change to nothing.
+    $("bg-mix").addEventListener("change", (e) => {
+      const on = [...$("bg-mix").querySelectorAll("input:checked")].map((one) => one.value);
+      if (!on.length) { e.target.checked = true; return void toast("It needs at least one background."); }
+      if (on.length === BG_ART_STYLES.length) prefs.remove("bg-mix");
+      else prefs.set("bg-mix", on.join(" "));
+      restartBackground();
+    });
+    $("bg-another").addEventListener("click", () => {
+      window.BgArtKit.another();
+      startBgArt.drawn = null;
+      startBgArt();
+    });
+    $("bg-as-screensaver").addEventListener("click", async () => {
+      const scene = placeOf(styleNow());
+      const { was } = await screensaverDo("set", { scene: scene.id });
+      toast(`The screensaver shows ${scene.name} now.`, false, { action: ["Undo", () => screensaverDo("set", { scene: was.scene })] });
+    });
+    $("bg-reset").addEventListener("click", () => {
+      const was = BG_KEYS.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+      for (const key of BG_KEYS) prefs.remove(key);
+      restartBackground();
+      toast("The background is back to its defaults.", false, { action: ["Undo", () => { for (const [key, value] of was) prefs.set(key, value); restartBackground(); }] });
+    });
+  });
 
   function toggleBgArt(on) {
     prefs.set("bgArt", on ? "on" : "off");

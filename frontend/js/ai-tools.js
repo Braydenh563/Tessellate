@@ -442,6 +442,8 @@ const DEVICE_ONLY_KEYS = [
 // visit.
 const MIRRORED_UI_EXTRAS = [
   "tabOrder",
+  "bg-turn",
+  "bg-mix",
   "themePreset",
   "opening-hue",
   "motion",
@@ -753,7 +755,7 @@ window.addEventListener("storage", lookFromOtherWindow);
 const OVERRIDABLE_KEYS = [
   "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
-  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "zoom",
+  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
   "read-leading", "read-measure", "note-font", "code-font",
 ];
 
