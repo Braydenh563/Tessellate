@@ -150,6 +150,9 @@
           notes: "browse",
           title: "Your notes",
           text: "Every note you have saved is listed here. Type to filter the list as you go.",
+          //: A new notebook has no search box, and the step was dropped (L-ui-modernisation-3245).
+          or: "#empty-message",
+          orText: "Every note you save is listed here, with a box to filter the list as you go.",
         },
         {
           target: "#draft-thoughts",

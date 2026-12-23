@@ -162,3 +162,17 @@ def test_the_list_offers_reset_with_every_widget_off_and_stays_still_while_filte
     rule = CSS[CSS.index(".dash-widgets-list {") :][:300]
     assert re.search(r"\n  height: min\(28rem, 60vh\);", rule), "a shorter list moved the centred dialog under the typing"
     assert "They appear once you have a note." in WIDGETS
+
+
+def test_an_all_day_event_is_said_as_all_day_not_midnight():
+    #: L-timeline-3166: "Today, 12:00 AM".
+    words = _function(WIDGETS, "dashDueWords").replace("(undefined,", '("en-US",')
+    stubs = (
+        'const parseServerTime = (t) => (t ? new Date(t) : null), clockOptions = () => ({}), reminderDueText = () => "in full";'
+        'reminderDueText.whole = (a, b) => b - a > 0 && !a.getUTCHours(); reminderDueText.span = () => "span";'
+    )
+    got = _node(
+        f'{stubs}{words}\nconst now = new Date("2026-06-10T12:00:00Z"); console.log(JSON.stringify('
+        '[dashDueWords("2026-06-10T00:00:00Z", now, "2026-06-10T23:59:00Z"), dashDueWords("2026-06-30T00:00:00Z", now, "2026-06-30T23:59:00Z")]))'
+    )
+    assert got == ["Today, all day", "span"]

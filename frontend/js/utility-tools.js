@@ -427,9 +427,14 @@
     const face = (at) => at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
 
     //: The next time after `from` that is `time` ("07:30") on one of `days` (0 is Sunday; none means any day); null for no time.
-    function next(time, days = [], from = Date.now()) {
+    //: `date` ("2023-11-20") is the one day of an alarm with no days (L-timeline-3161); null once it has passed.
+    function next(time, days = [], from = Date.now(), date = "") {
       const match = /^(\d{1,2}):(\d{2})$/.exec(String(time || "").trim());
       if (!match) return null;
+      if (date && !days.length) {
+        const on = new Date(`${date}T${match[1].padStart(2, "0")}:${match[2]}`);
+        return on.getTime() > from ? on : null;
+      }
       for (let add = 0; add <= 7; add++) {
         const at = new Date(from);
         at.setDate(at.getDate() + add);
@@ -466,7 +471,8 @@
     function when(at, now = Date.now(), short = false) {
       const midnight = (ms) => new Date(ms).setHours(0, 0, 0, 0);
       const gap = Math.round((midnight(at) - midnight(now)) / 86400000);
-      const day = gap === 0 ? "today" : gap === 1 ? "tomorrow" : new Date(at).toLocaleDateString([], { weekday: "long" });
+      const far = gap > 6 ? { day: "numeric", month: "short" } : {};
+      const day = gap === 0 ? "today" : gap === 1 ? "tomorrow" : new Date(at).toLocaleDateString([], { weekday: "long", ...far });
       const mins = Math.max(1, Math.ceil((new Date(at).getTime() - now) / 60000));
       const [d, h, m] = [Math.floor(mins / 1440), Math.floor((mins % 1440) / 60), mins % 60];
       const left = d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
@@ -514,8 +520,10 @@
     //: Redo, is this one write. False when the reminder is gone.
     async function match(row) {
       const until = row.snooze > Date.now() ? row.snooze : null;
+      //: A day already gone rings at the next time instead: an alarm that is on must have one to ring at.
+      const at = until ?? next(row.time, row.days, Date.now(), row.date) ?? next(row.time, row.days);
       const body = row.on
-        ? { text: row.label || "Alarm", due_at: new Date(until ?? next(row.time, row.days)).toISOString(), recurring: repeat(row.days), done: false, kind: "alarm" }
+        ? { text: row.label || "Alarm", due_at: new Date(at).toISOString(), recurring: repeat(row.days), done: false, kind: "alarm" }
         : { done: true, recurring: "none" };
       const there = await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify(body) }).then(() => true, gone);
       loadReminders();
@@ -530,10 +538,11 @@
     }
 
     //: Set an alarm, or change `old`: the reminder first (it is what rings), then the row.
-    async function set(time, label, days = [], old = null) {
-      const at = next(time, days);
+    async function set(time, label, days = [], old = null, date = "") {
+      const dated = date && !days.length ? next(time, days, Date.now(), date) : null;
+      const at = dated ?? next(time, days);
       if (!at) return null;
-      const row = { time: hhmm(at), days, label, on: true, snooze: undefined };
+      const row = { time: hhmm(at), days, label, on: true, snooze: undefined, date: dated ? date : undefined };
       if (old && (await match({ ...old, ...row }))) {
         offerUndo("Change alarm", old.on ? "Alarm saved." : "Alarm on.", () => match(old), () => match({ ...old, ...row }));
         return at;
@@ -547,7 +556,7 @@
 
     //: Off ticks the reminder off and stops its repeat (so it is not rolled on); on sets it again.
     async function turn(alarm, on) {
-      if (on) return set(alarm.time, alarm.label, alarm.days, alarm);
+      if (on) return set(alarm.time, alarm.label, alarm.days, alarm, alarm.date);
       await step("Turn alarm off", "Alarm off.", () => alarm, { ...alarm, on: false, snooze: undefined });
     }
 
@@ -587,7 +596,8 @@
         row.snooze = undefined;
         if (alarm.days.length && due > Date.now()) return { ...row, roll: true };
       }
-      return { ...row, time: hhmm(due), days: daysOf(r.recurring, due) ?? alarm.days };
+      const days = daysOf(r.recurring, due) ?? alarm.days;
+      return { ...row, time: hhmm(due), days, date: alarm.date && !days.length ? local(due).slice(0, 10) : undefined };
     }
 
     //: The rows of this space, squared with the open reminders; a reminder called "Alarm" made before this list is taken in.

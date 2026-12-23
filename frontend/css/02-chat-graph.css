@@ -2694,7 +2694,8 @@ html {
   textarea,
   input,
   select {
-    font-size: 16px;
+    /* Never under iOS's 16px, and up with the reader's text size (L-ui-modernisation-3041). */
+    font-size: max(16px, var(--text-body));
   }
   /* **The padding is gone from here, not moved.** This block and the one in
      05-sidebars-themes.css are two copies of the same phone header rule, and

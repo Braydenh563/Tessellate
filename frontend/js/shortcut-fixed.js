@@ -123,7 +123,7 @@
   }
 
   //: From a setting's key chip to the row that changes those keys, in Settings, Keyboard shortcuts.
-  async function openShortcutRow(id) {
+  async function openShortcutRow(id, from) {
     //: A chip in the Appearance panel: Settings opens over the page first.
     if (settingsModalOpen()) showSettingsSection("shortcuts");
     else await openSettingsModal("shortcuts");
@@ -137,6 +137,22 @@
     if (fold) fold.open = true;
     flashRevealed(row);
     row.querySelector(".shortcut-key").focus({ preventScroll: true });
+    if (from) returnToChip(from);
+  }
+
+  //: Back to the chip's own pane puts the focus on the chip, where it went to the dialog's Close (L-ui-modernisation-3040).
+  function returnToChip(chip) {
+    const back = () => {
+      //: After the dialog's own focus on arriving has had its turn.
+      setTimeout(() => {
+        if (!chip.getClientRects().length) return;
+        document.removeEventListener("settings-section-shown", back);
+        //: The pane may come back with the chip's fold shut, and nothing in a shut fold takes focus.
+        for (let fold = chip.closest("details:not([open])"); fold; fold = fold.parentElement.closest("details:not([open])")) fold.open = true;
+        chip.focus();
+      }, 120);
+    };
+    document.addEventListener("settings-section-shown", back);
   }
 
   //: Closed, the sheet's lists were 240 idle nodes; `openShortcuts` draws them again (L676). `closeShortcuts`

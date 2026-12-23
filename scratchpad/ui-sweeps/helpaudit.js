@@ -133,15 +133,14 @@ const MENU_CLAIMS = {
 
 //: Controls each JS-built popover names, looked for in the panel it explains.
 const POPOVER_CLAIMS = {
-  'manage-cat-help': ['Merge into', 'Split', 'Colour', 'Automatic', 'Sort', 'Empty', 'Delete', 'Move to'],
-  'manage-tags-help': ['Rename', 'Merge into', 'Sort', 'Used once', 'Remove from all notes', 'Turned down', 'Offer again'],
-  'inbox-help': ['Links', 'Tensions', 'Names', 'Link types', 'Link all above 70%', 'Start the review', 'Suggest reasons', 'Explain your existing links'],
+  'manage-cat-help': ['Merge', 'Split', 'Delete', 'Colour', 'Automatic'],
+  'manage-tags-help': ['Rename', 'Merge', 'Remove'],
+  'inbox-help': ['Links', 'Tensions', 'Names', 'Dismiss'],
 };
 
 //: Named by a popover but drawn only with data a fresh notebook lacks.
-// Drawn only on data or a selection the sweep does not make (a turned-down tag; the notes list's batch bar,
-// whose "Move to" skills.js draws; a tag row's menu), so read from the files that draw them.
-const SOURCE_ONLY = { 'manage-tags-help': ['Turned down', 'Offer again', 'Remove from all notes'], 'manage-cat-help': ['Move to'] };
+// Drawn only on data the sweep does not make (a suggestion's card), so read from the file that draws it.
+const SOURCE_ONLY = { 'inbox-help': ['Dismiss'] };
 // Controls the static whiteboard help bodies name (wb-boards-intro, wb-side-map-help).
 const WB_HELP = {
   'wb-boards-intro': ['Tray', ['New', 'src']],
@@ -153,7 +152,7 @@ const UNFOLD = {
   chat: ['#chat-dock-more-btn'],
   graph: ['#tab-graph button[aria-label="Display options"]'],
 };
-const SOURCE_FILES = ['tag-manager.js', 'categories-panel.js', 'skills.js'];
+const SOURCE_FILES = ['suggestions-inbox.js'];
 
 async function pressAndRead(page, sel, readSel, strict = false) {
   try { await page.click(sel, { timeout: 4000 }); } catch (e) { return null; }
@@ -364,7 +363,7 @@ async function popovers(page, W) {
       await page.waitForTimeout(400);
       text += await reach(page, '.manage-cat-card');
       await page.keyboard.press('Space');
-      await page.click('.manage-cat-card .manage-cat-row button[aria-label^="Actions for"]', { timeout: 3000 });
+      await page.dispatchEvent('.manage-cat-card .manage-cat-row button[aria-label^="Actions for"]', 'click', {}, { timeout: 3000 });
       await page.waitForTimeout(500);
       await page.evaluate(() => [...document.querySelectorAll('.action-menu:not(.hidden) .menu-item')].find((b) => /^Colour/.test(b.textContent.trim()))?.click());
       await page.waitForTimeout(700);

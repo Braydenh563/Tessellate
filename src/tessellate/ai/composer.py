@@ -573,6 +573,7 @@ def _answer_dict(out: "_Answer", shape: str, question: str, terms: list, views_l
         for i, v in enumerate(out.readings, 1)
     ]
     return {
+        **({"held": True} if getattr(out, "held", False) else {}),
         "readings": readings,
         "text": out.text,
         "grounding": out.rows,

@@ -531,7 +531,14 @@
       else picked.delete(day);
       for (const [d, button] of buttons) button.setAttribute("aria-pressed", String(picked.has(d)));
       repeats.textContent = picked.size ? `Repeats: ${utilityOps.alarm.daysWords([...picked])}.` : "Rings once. Pick days to repeat.";
+      once.classList.toggle("hidden", picked.size > 0);
     };
+    //: One day of its own, for "tomorrow" or a date: a weekday picked above repeats every week (L-timeline-3161).
+    const date = clockEl("input");
+    date.type = "date";
+    date.setAttribute("aria-label", "Date (optional)");
+    const once = clockEl("label", "clock-once");
+    once.append(clockEl("span", "muted", "Date (optional)"), date);
     const note = clockEl("p", "muted clock-note");
     note.setAttribute("role", "status");
     const set = smallButton("ph:alarm Set alarm", "Set the alarm", () => {}, false);
@@ -553,6 +560,7 @@
       if (alarm) time.value = alarm.time;
       else suggest();
       label.value = alarm?.label || "";
+      date.value = alarm?.date || "";
       for (const [day] of buttons) pick(day, Boolean(alarm?.days.includes(day)));
       note.textContent = "";
       if (open) time.focus();
@@ -561,7 +569,12 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       try {
-        const at = await utilityOps.alarm.set(time.value, label.value.trim(), [...picked], editing);
+        const day = picked.size ? "" : date.value;
+        if (day && time.value && !utilityOps.alarm.next(time.value, [], Date.now(), day)) {
+          note.textContent = "That time has passed. Pick a later date or time.";
+          return;
+        }
+        const at = await utilityOps.alarm.set(time.value, label.value.trim(), [...picked], editing, day);
         if (!at) {
           note.textContent = "Pick a time for the alarm.";
           return;
@@ -572,7 +585,7 @@
         note.textContent = error.message || "Couldn't set that alarm.";
       }
     });
-    form.append(heading, fields, days, repeats, clockActions(cancel, set), note);
+    form.append(heading, fields, days, repeats, once, clockActions(cancel, set), note);
     suggest();
     return { form, edit };
   }

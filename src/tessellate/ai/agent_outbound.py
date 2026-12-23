@@ -119,6 +119,10 @@ def carried(state: "_TurnState", text: str) -> list[str]:
     return rare + plain if rare or len(plain) > 1 else []
 
 
+#: When the app filed a thing is not a word of it: a minute past in a note's stamp held a typed "27" (L-general-4881).
+_STAMPS = frozenset({"created_at", "updated_at", "made", "edited"})
+
+
 def _said_in(content: str) -> str:
     """A message's own words, one string a line: a tool's result is JSON, where a line break is a
     backslash and an "n" and "ë" is six characters, so its words matched nothing (audit w-security-1222)."""
@@ -130,7 +134,7 @@ def _said_in(content: str) -> str:
     while left:
         value = left.pop()
         if isinstance(value, dict):
-            left.extend(value.values())
+            left.extend(v for key, v in value.items() if key not in _STAMPS)
         elif isinstance(value, list):
             left.extend(value)
         elif value is not None and not isinstance(value, bool):

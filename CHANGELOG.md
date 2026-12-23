@@ -34,6 +34,26 @@ below). Versioning is `0.x` while the app stabilises.
 - Save as a picture on Statistics holds the charts as the page draws them, the days counted and the year's grid with its months, with nothing cut at the edge. (L-general-5521)
 - The saved graph says what it shows, with its counts and its colour key beside it and no longer over the notes; a downloaded sketch has its caption. (L-general-5521)
 - Saved files are named after the thing in any language: a table by the heading over it, a chat or a map by its own title. A Word file opens with its title. (L-general-5521)
+- Tour: on a short window the step card is narrow and no longer covers the control it points at.
+
+- Ask and Chat no longer offer a note that only shares a name as the nearest one ("Jo's passport" is not Jo's swimming lessons).
+
+- A web search with a year or time you typed no longer asks first because a note's timestamp holds those digits.
+
+- Guide: asking how to tag, move or delete several notes now starts with Select.
+
+- On a phone, the text you type grows with 200% text size.
+
+- Settings: going back from a shortcut's row puts the focus on the key chip you pressed.
+
+- View toggles and the toolbar search box take a press over the full 28px.
+- The dashboard's search box and its key hint are easier to read in the light theme.
+- A new notebook's Notes tour shows all five cards.
+- On a phone, a tap on a reminder's title opens Edit, and its alert or repeat line no longer lies over the words.
+- An all-day event on the dashboard says "all day", not 12:00 AM, and is not marked late while its day lasts.
+- Ctrl+K no longer says to press Ctrl+K to start a timer without it.
+- New reminder: When in More options shows the day and time read from the words, not two minutes from now.
+- A one-off alarm can be set for a date, so tomorrow no longer needs a weekday, which repeats every week.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

@@ -18,12 +18,6 @@ def tokens(q: str) -> list[str]:
     return _IS_SHORT.sub(r"\1 is ", q.lower().replace("’", "'")).split()
 
 
-def owned(flat: str) -> str:
-    """What is asked about, where the question says whose ("jo's passport": "passport"); "" where it names no owner."""
-    _, owner, rest = flat.replace("’", "'").rpartition("'s ")
-    return _TAIL.sub("", rest).strip() if owner else ""
-
-
 def thing(flat: str, note: str) -> str:
     """The thing asked about, as a line says it: without the verbs around it,
     and an owner's name with the capital the note gives it."""

@@ -7395,6 +7395,9 @@ input[type="file"] {
    search uses: a placeholder smaller than the buttons beside it. */
 .dock .dock-search > .search-field-input {
   font-size: var(--text-md);
+  /* The bar's 28 less the well's two borders was 26: the input takes the borders too (L-ui-modernisation-3246). */
+  min-height: var(--target-min);
+  margin-block: -1px;
 }
 
 /* And its segments are inset by the well's own padding rather than each
@@ -7422,6 +7425,18 @@ input[type="file"] {
   .dock .seg,
   .dock .segmented-control {
     padding: max(2px, calc((var(--control-h) - var(--target-min)) / 2));
+  }
+  /* The press reaches the floor where the drawing is the well's (L-ui-modernisation-3246). */
+  .dock .seg > button,
+  .seg-compact > button {
+    position: relative;
+  }
+  .dock .seg > button::after,
+  .seg-compact > button::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--target-min)) / 2));
+    inset-inline: 0;
   }
 }
 /* A kebab built by `kebabMenu` arrives wrapped in its own `.menu-wrap`, so it
@@ -9753,7 +9768,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock > * > button.ghost.dash-find {
   border: 1px solid var(--border);
   background: var(--field-inset);
-  color: var(--muted);
+  /* Muted alone read 4.35 to 1 on the inset in light (L-general-5400). */
+  color: color-mix(in srgb, var(--muted) 80%, var(--ink));
   font-weight: 400;
 }
 
@@ -10487,7 +10503,7 @@ body .chip.item-label,
 .dash-find-keys {
   flex: none;
   font-size: var(--text-sm);
-  color: var(--muted);
+  color: inherit;
   background: none;
   border: 1px solid var(--divider);
   border-radius: var(--radius-sm);

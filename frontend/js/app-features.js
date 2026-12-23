@@ -789,6 +789,7 @@ function paletteRowParts(match, abouts) {
     face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : match.category ? categoryMark(match.category) : null,
     label: text,
     about: match.about || abouts.get(match.reveal) || chordLabel || "",
-    keys: paletteKeys(match),
+    //: A row whose only way in is the palette says nothing: "press Ctrl+K to do it without the palette" (L-timeline-3167).
+    keys: paletteKeys(match) === keysOr("palette", "the command palette") ? "" : paletteKeys(match),
   };
 }

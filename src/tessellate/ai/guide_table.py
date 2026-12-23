@@ -30,6 +30,8 @@ _IMPORT = "Settings, Import & export"
 #: Not a board's, a document's or a sketch's text, which have sizes of their own.
 _NOT_BOARD = r"^(?!.*\b(?:board|map|canvas|sticky|sketch)\b)"
 
+_SEVERAL = r"(?:several|multiple|many|a (?:few|lot of|bunch of)|lots of)"
+
 ROWS: tuple[Row, ...] = (
     _row(r"\b(?:turn|switch|shut)\b.{0,12}\boff\b.{0,8}\bai\b|\b(?:turn|switch|shut)\b.{0,6}\bai\b.{0,6}\boff\b|\bdisable\b.{0,8}\bai\b", "models", "There is no single switch", "To keep a model connected"),
     _row(r"\b(?:stop|prevent|block)\b.{0,30}\b(?:send\w*|connect\w*|talking|going)\b.{0,30}\b(?:internet|online|web)\b",
@@ -54,6 +56,11 @@ ROWS: tuple[Row, ...] = (
     _row(r"\b(?:export|download)\b.{0,8}\b(?:one|a|this|a single) note\b", "share-note", "Share a note"),
     _row(r"^\W*(?:(?:what|which) (?:are|is) (?:the |all the )?|show (?:me )?(?:the )?|list (?:the )?"
          r"|how do i (?:see|change|find) (?:the )?)?(?:keyboard )?(?:shortcuts|hot ?keys)\W*$", "shortcuts", "Press ? for the full list"),
+    #: Acting on several notes leads with Select (L-general-4813).
+    _row(rf"\btag\b.{{0,15}}\b{_SEVERAL} notes\b|\btags? (?:to|on) {_SEVERAL} notes\b", "notes-controls",
+         "Select ticks notes", "The selection bar", where="Notes tab"),
+    _row(rf"\b(?:move|delete|archive|bin|select|tick)\b.{{0,15}}\b{_SEVERAL} notes\b(?!.{{0,20}}\b(?:graph|board|map)\b)",
+         "notes-controls", "Select ticks notes", "Its ... menu", where="Notes tab"),
     _row(r"\brename\b.{0,12}\bcategor", "manage-categories", "To rename a category"),
     _row(r"\b(?:delete|remove)\b.{0,12}\bcategor", "manage-categories", "To delete a category"),
     _row(r"\b(?:delete|remove)\b.{0,12}\b(?:chat|conversation)s?\b(?! history)", "chat-list", "Each chat's menu"),

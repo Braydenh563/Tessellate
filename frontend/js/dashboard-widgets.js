@@ -738,12 +738,14 @@ function safeMdSlice(text, maxChars) {
 }
 
 //: "Today, 4:00 PM", "Tomorrow, 9:00 AM", "Friday, 9:00 AM" inside a week, then the day by its date.
-function dashDueWords(iso, now = new Date()) {
+function dashDueWords(iso, now = new Date(), end = null) {
   const due = parseServerTime(iso);
   if (!due) return "";
   const days = Math.round((new Date(due).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
-  const time = due.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  //: A whole day's midnight is not a time it happens at (L-timeline-3166).
+  const whole = end && reminderDueText.whole(due, parseServerTime(end));
+  const time = whole ? "all day" : due.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   const named = { "-1": "Yesterday", 0: "Today", 1: "Tomorrow" }[days];
   const day = named || (days > 1 && days < 7 ? due.toLocaleDateString(undefined, { weekday: "long" }) : "");
-  return day ? `${day}, ${time}` : reminderDueText(due);
+  return day ? `${day}, ${time}` : whole ? reminderDueText.span(due, parseServerTime(end)) : reminderDueText(due);
 }
