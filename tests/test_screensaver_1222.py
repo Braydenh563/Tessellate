@@ -96,7 +96,7 @@ def test_it_lies_over_an_open_dialog_and_leaves_it_open(live):
 def test_one_record_keeps_only_what_was_chosen(live):
     record = live["record"]
     assert record["usual"] == {"on": True, "scene": "home", "wait": 3, "where": "lock", "lock": False, "time": True, "logo": True, "dim": 10, "hour": "auto", "who": "current", "colours": "look", "moves": "usual",
-                               "saver": True, "saverScene": "clock", "shuffle": False, "mix": ""}
+                               "saver": True, "saverScene": "clock", "shuffle": False, "mix": "", "sky": "any", "year": "now", "face": "any", "size": "usual"}
     assert json.loads(record["kept"]) == {"scene": "clock", "wait": 12}
     assert record["refused"] == record["kept"], "a value that does not fit changes nothing"
     assert record["backToUsual"] is None
@@ -242,10 +242,10 @@ def test_on_a_phone_the_companion_stays_in_view_and_a_night_sky_stays_dark(live:
 
 def test_nothing_stands_behind_the_time_or_in_the_fire(live: dict) -> None:
     """On a phone the moon rose behind the date, the single line ran through the hours, and by night the companion began
-    in the middle of the campfire (at 1290)."""
+    in the middle of the campfire. `first`: how far from the nearest fire it begins."""
     got = live["phone"]
     assert {k: (v["moon"], v["left"]) for k, v in got.items() if k in ("lake", "night", "tiles") and v["moon"] > v["left"]} == {}
-    assert abs(got["night"]["first"] - 1290) > 150
+    assert 150 < got["night"]["first"] < 9999
     assert got["crossed"] == [0, True]
 
 

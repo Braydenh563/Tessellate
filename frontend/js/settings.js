@@ -810,6 +810,7 @@ const APPEARANCE_DEFAULTS = {
   // from whether it's on at all.
   "glass-sheen-strength": "100",
   zoom: "100", // §37E: interface-wide scale, percent: multiplies the root font-size
+  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any",
   "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift
   palette: "default", // which curated colour set; themes select one
   // No accent by default: the palette supplies the colour until you pick one
@@ -1601,7 +1602,7 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "lake", "night", "deep", "tiles", "paper", "wash", "relief"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1656,7 +1657,7 @@ function startBgArt() {
     ensureModule("bgArt").then((ok) => ok && startBgArt());
     return;
   }
-  const bgStyle = bgArtStyle();
+  const bgStyle = (startBgArt.style = window.BgArtKit.turn(bgArtStyle(), BG_ART_STYLES, startBgArt));
   //: No p5: the art draws on its own canvas (bg-art.js) and mounts at once. Intensity drives how much is on screen.
   const intensity = Number(appearancePref("bg-intensity")) || 90;
   const run = {
@@ -1669,6 +1670,7 @@ function startBgArt() {
     seedText: bgArtSeedText(),
     still: reduceMotion,
     requested: bgMotion === "moving",
+    how: Object.fromEntries(["hour", "pace", "colours", "sky", "year", "face"].map((one) => [one, appearancePref(`bg-${one}`)])),
     restart: () => { if (bgArtOn()) startBgArt(); },
   };
   //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider

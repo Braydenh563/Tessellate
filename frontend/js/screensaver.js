@@ -341,6 +341,7 @@
   function screensaverScene(layer, rec, how = {}) {
     const run = running(how);
     layer.dataset.kind = rec.scene;
+    if (rec.size) layer.dataset.size = rec.size;
     const view = piece("div", "view");
     view.setAttribute("aria-hidden", "true");
     layer.prepend(view);

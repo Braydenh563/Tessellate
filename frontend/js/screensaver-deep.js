@@ -360,7 +360,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
     const far = (c, r, w, h) => rocks(c, r, w, h, [116, 128, 132], 300);
     const mid = (c, r, w, h) => rocks(c, r, w, h, [122, 118, 112], 210);
     const [weed, brown] = [[96, 116, 74], [122, 122, 60]];
-    const reef = (c, r) => { c.translate(37, 0); c.scale(0.98, 1); coral(c, r); };
+    const reef = (c, r) => { c.translate(54, 0); c.scale(0.9, 1); coral(c, r); };
     return [
       ["rocksFar0", 1500, 330, far, { share: 0.7 }], ["rocksFar1", 1500, 330, far, { share: 0.7 }], ["rocksLow", 1500, 330, (c, r, w, h) => rocks(c, r, w, h, [116, 126, 128], 120), { share: 0.7 }],
       ["rocksMid0", 1500, 300, mid, { share: 0.8 }], ["rocksMid1", 1500, 300, mid, { share: 0.8 }],

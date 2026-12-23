@@ -203,7 +203,7 @@ Object.assign(LAZY_MODULES, {
   phoneMore: ["/js/phone-shell-late.js", "/js/phone-more.js"],
   //: The generative background's styles and runtime (bg-art.js, 20 KB gzipped):
   //: only a notebook with the art on, or an open Appearance grid, needs them.
-  bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-scenes.js"],
+  bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"],
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.

@@ -119,6 +119,8 @@
         "bg-style": oneOf(BG_ART_STYLES),
         "bg-motion": oneOf(["auto", "moving", "still"]),
         "bg-intensity": whole(20, 100),
+        "bg-hour": oneOf(["look", "now", "passing", "dawn", "day", "dusk", "night"]), "bg-pace": oneOf(["calm", "usual", "lively"]), "bg-colours": oneOf(["look", "theme"]),
+        "bg-sky": oneOf(["any", "clear", "grey", "wet", "mist", "windy"]), "bg-year": oneOf(["now", "spring", "summer", "autumn", "winter"]), "bg-face": oneOf(["any", "hands", "dots", "words", "leaves", "day"]),
         radius: whole(0, 22),
         bgArt: onOff,
         "read-leading": oneOf(["tight", "normal", "roomy"]), "read-measure": oneOf(["narrow", "standard", "wide"]),

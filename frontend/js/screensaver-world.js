@@ -42,12 +42,17 @@
     mist: { cloud: 0.35, rain: 0, mist: 0.85, wind: 0.12, odds: [1.5, 1.2, 0.4, 2.4] },
     windy: { cloud: 0.5, rain: 0, mist: 0, wind: 1.25, odds: [1.4, 1.4, 0.6, 2.6] },
   };
+  //: What a person may ask for, as the spells it is made of; a place that never has them keeps its own.
+  const ASKED = { clear: ["clear", "fair"], wet: ["wet", "shower"], grey: ["grey"], mist: ["mist"], windy: ["windy"] };
+  const SEASONS = { spring: 0.32, summer: 0.55, autumn: 0.83, winter: 0.03 };
   const SPELL_S = [200, 520];
   const TURN_S = 75; // from one weather to the next
 
   //: `rec.hour` and `rec.colours` are the person's choices, `seed` what makes this start its own.
-  function screensaverWorld(rec, seed, { sky: choose = Object.keys(SKIES), hour: held, moonlit = 1 } = {}) {
+  function screensaverWorld(rec, seed, { sky: own = Object.keys(SKIES), hour: held, moonlit = 1 } = {}) {
     const roll = dice(seed);
+    const asked = (ASKED[rec.sky] || []).filter((name) => own.includes(name));
+    const choose = asked.length ? asked : own;
     const now = new Date();
     const yearAt = (now.getMonth() + now.getDate() / 31) / 12;
     const quarter = (year) => Math.floor(((year + 1 / 12) % 1) * 4) % 4; // December begins the winter
@@ -58,7 +63,7 @@
     let until = 0;
     const next = () => {
       const q = quarter(world.year);
-      const odds = choose.map((name) => (name === spell ? 0 : SKIES[name].odds[q]));
+      const odds = choose.map((name) => (name === spell && choose.length > 1 ? 0 : SKIES[name].odds[q]));
       let left = roll() * odds.reduce((a, b) => a + b, 0);
       return choose[Math.max(0, odds.findIndex((one) => (left -= one) <= 0))];
     };
@@ -98,7 +103,7 @@
     //: Everything at `t` seconds; `dt` since the last. The view's own size in units says where the sun stands.
     world.step = (t, dt, view = [1600, 1000], line = 560) => {
       world.time = t;
-      world.year = (yearAt + t / YEAR_S) % 1;
+      world.year = SEASONS[rec.year] ?? (yearAt + t / YEAR_S) % 1; // a season asked for stays
       world.season = ["winter", "spring", "summer", "autumn"][quarter(world.year)];
       world.hour = hourAt(t);
       weather(t, dt);
@@ -142,6 +147,7 @@
     world.lit = (colour, key = 0.8) => colour.map((v, i) => Math.min(1.2, v * (world.light.amb[i] + world.light.key[i] * key)));
     world.moonPicture = () => moon(world.phase);
     world.roll = roll;
+    if (rec.year === "winter" && rec.sky !== "clear") world.lying = 0.5; // it has snowed already
     //: For the tests and the pictures: a weather held from now on.
     world.hold = (name, year) => {
       spell = name;

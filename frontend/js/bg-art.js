@@ -305,7 +305,7 @@
 
   //: This opening's own number: a style that lays out a place (hills, a meadow, a pane of rain) grows it from this and the
   //: accent, so each opening has another, and a change of theme or of the window's size draws the same one again (L-general-5603).
-  const bgArtStart = Math.floor(Math.random() * 1e6);
+  let bgArtStart = Math.floor(Math.random() * 1e6);
   const bgArtGrain = (ctx, by, add) => Math.round(ctx.baseHue * by) + add + (ctx.start || 0);
 
   // A seeded 0..1 generator for the CSS styles, which have no p5 to ask.
@@ -1240,7 +1240,7 @@
     };
   }
 
-  const bgArtContext = (o) => ({ dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, start: bgArtStart, still: !!o.still, requested: !!o.requested });
+  const bgArtContext = (o) => ({ dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, start: bgArtStart, still: !!o.still, requested: !!o.requested, how: o.how || {} });
   // Mount one style. `o`: { style, dark, accent, density, seedText, still,
   // requested (Movement is explicitly "Moving"), restart }.
   function bgArtRun(o) {
@@ -1493,6 +1493,6 @@
   // `__bgArtProbe` is a measurement hook (scratchpad/ui-sweeps/bgartcost.js, L-world-class-894): the sweep times the
   // running loop's draw, which lives in this scope. Read-only, and nothing in the app sets the flag.
   if (window.__bgArtProbe === true) Object.defineProperty(window, "__bgArtInstance", { get: () => bgArtInstance });
-  Object.assign(kit, { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGrain, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgRandom, bgSprite, bgTurnBack });
+  Object.assign(kit, { another() { bgArtStart = Math.floor(Math.random() * 1e6); }, BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGrain, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgRandom, bgSprite, bgTurnBack });
   Object.assign(window, { BG_ART_COST, bgArtHalt, bgArtPreview, bgArtRun, bgArtSeedStale, bgArtSeedText, bgArtTier });
 })();

@@ -215,6 +215,7 @@ void main(){ vec2 d = at - sun; float a = atan(d.y, d.x); float r = length(d) * 
   };
   function fir(ctx, roll, w, h) {
     cut(ctx, [150, 112, 88], box(ctx, w / 2 - 6, h - 34, 12, 34));
+    ctx.translate(w * 0.05, 0); ctx.scale(0.9, 1); // its lowest boughs stay on the sheet
     pine(ctx, w / 2, h - 18, h - 26, roll.pick([[116, 158, 132], [96, 142, 138], [148, 168, 112]]));
     fibre(ctx, roll, w, h);
   }

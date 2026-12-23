@@ -2709,7 +2709,7 @@
               <div class="setting-row setting-row-stack" id="bg-style-row">
                 <div class="setting-label">
                   <span>Style</span>
-                  <small class="muted">Lightest first, screensaver places last, each with its cost. Picking one turns the background on.</small>
+                  <small class="muted">Lightest first in each group. Picking one turns the background on.</small>
                   <!-- Filled by renderBgStyleHint (settings.js) for the two
                        styles seeded from the display name. -->
                   <small class="muted hint-inline hidden" id="bg-style-hint"></small>
@@ -2717,7 +2717,100 @@
                 <!-- The cards are built by renderBgStyleGrid (settings.js)
                      from BG_ART_STYLES, which must match BG_ART_BUILDERS in
                      bg-art.js (tests/test_bg_art_styles.py). -->
-                <div class="theme-grid bg-style-grid" id="bg-art-style" role="group" aria-label="Background artwork style"></div>
+                <div class="bg-style-kinds" id="bg-art-style" role="group" aria-label="Background artwork style"></div>
+              </div>
+
+              <!-- settings-appearance.js (`renderBackground`): the rest of this fold. A row with `data-own` is there for the styles that have it. -->
+              <div class="row" id="bg-does">
+                <button type="button" class="ghost" id="bg-another">Draw another</button>
+                <button type="button" class="ghost hidden" id="bg-as-screensaver">Use as screensaver</button>
+                <button type="button" class="ghost" id="bg-reset">Reset to default</button>
+              </div>
+              <div class="setting-row" id="bg-turn-row">
+                <div class="setting-label">
+                  <span><label for="bg-turn">Change it</label></span>
+                  <small class="muted">From the ones ticked. Picking a style above stops it.</small>
+                </div>
+                <select id="bg-turn" class="small-select setting-control">
+                  <option value="never">Never</option>
+                  <option value="open">Each time the app opens</option>
+                  <option value="hour">Every hour</option>
+                  <option value="day">Every day</option>
+                </select>
+              </div>
+              <fieldset class="bg-mix hidden" id="bg-mix">
+                <legend class="sr-only">Backgrounds to change between</legend>
+              </fieldset>
+              <div class="setting-row" data-own="hour">
+                <div class="setting-label">
+                  <span><label for="bg-hour">Time of day</label></span>
+                </div>
+                <select id="bg-hour" class="small-select setting-control">
+                  <option value="look">By the theme: day in light, night in dark</option>
+                  <option value="now">As it is now</option>
+                  <option value="passing">A whole day every half hour</option>
+                  <option value="dawn">Dawn</option>
+                  <option value="day">Day</option>
+                  <option value="dusk">Dusk</option>
+                  <option value="night">Night</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="sky">
+                <div class="setting-label">
+                  <span><label for="bg-sky">Weather</label></span>
+                </div>
+                <select id="bg-sky" class="small-select setting-control">
+                  <option value="any">As it comes</option>
+                  <option value="clear">Clear</option>
+                  <option value="grey">Cloudy</option>
+                  <option value="wet">Rain, or snow in winter</option>
+                  <option value="mist">Mist</option>
+                  <option value="windy">Windy</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="year">
+                <div class="setting-label">
+                  <span><label for="bg-year">Season</label></span>
+                </div>
+                <select id="bg-year" class="small-select setting-control">
+                  <option value="now">As it is now, and on through the year</option>
+                  <option value="spring">Spring</option>
+                  <option value="summer">Summer</option>
+                  <option value="autumn">Autumn</option>
+                  <option value="winter">Winter</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="face">
+                <div class="setting-label">
+                  <span><label for="bg-face">Clock face</label></span>
+                </div>
+                <select id="bg-face" class="small-select setting-control">
+                  <option value="any">A different one each time</option>
+                  <option value="hands">Hands</option>
+                  <option value="dots">Dots</option>
+                  <option value="words">Words</option>
+                  <option value="leaves">Flip clock</option>
+                  <option value="day">The whole day</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="colours">
+                <div class="setting-label">
+                  <span><label for="bg-colours">Colours</label></span>
+                </div>
+                <select id="bg-colours" class="small-select setting-control">
+                  <option value="look">The scene's own</option>
+                  <option value="theme">From your accent colour</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="moves">
+                <div class="setting-label">
+                  <span><label for="bg-pace">Pace</label></span>
+                </div>
+                <select id="bg-pace" class="small-select setting-control">
+                  <option value="calm">Calm</option>
+                  <option value="usual">Usual</option>
+                  <option value="lively">Lively</option>
+                </select>
               </div>
 
               <div class="setting-row" id="bg-motion-row">
@@ -5049,6 +5142,7 @@
                   <div class="row">
                     <button type="button" id="screensaver-start" class="ghost">Start now</button>
                     <button type="button" class="ghost edged setting-keys" data-keys="screensaver" aria-label="Shortcut, change it"></button>
+                    <button type="button" id="screensaver-behind" class="ghost hidden">Use as background</button>
                     <button type="button" id="screensaver-reset" class="ghost">Reset to default</button>
                   </div>
                 </div>
@@ -5067,6 +5161,44 @@
                   <option value="day">Day</option>
                   <option value="dusk">Dusk</option>
                   <option value="night">Night</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="sky">
+                <div class="setting-label">
+                  <span><label for="screensaver-sky">Weather</label></span>
+                </div>
+                <select id="screensaver-sky" class="small-select setting-control">
+                  <option value="any">As it comes</option>
+                  <option value="clear">Clear</option>
+                  <option value="grey">Cloudy</option>
+                  <option value="wet">Rain, or snow in winter</option>
+                  <option value="mist">Mist</option>
+                  <option value="windy">Windy</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="year">
+                <div class="setting-label">
+                  <span><label for="screensaver-year">Season</label></span>
+                </div>
+                <select id="screensaver-year" class="small-select setting-control">
+                  <option value="now">As it is now, and on through the year</option>
+                  <option value="spring">Spring</option>
+                  <option value="summer">Summer</option>
+                  <option value="autumn">Autumn</option>
+                  <option value="winter">Winter</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="face">
+                <div class="setting-label">
+                  <span><label for="screensaver-face">Clock face</label></span>
+                </div>
+                <select id="screensaver-face" class="small-select setting-control">
+                  <option value="any">Another every ten minutes</option>
+                  <option value="hands">Hands</option>
+                  <option value="dots">Dots</option>
+                  <option value="words">Words</option>
+                  <option value="leaves">Flip clock</option>
+                  <option value="day">The whole day</option>
                 </select>
               </div>
               <div class="setting-row" data-own="who">
@@ -5105,6 +5237,16 @@
                 <input type="checkbox" id="screensaver-time" checked>
                 <span>Show the time and date</span>
               </label>
+              <div class="setting-row" id="screensaver-size-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-size">Size of the time</label></span>
+                </div>
+                <select id="screensaver-size" class="small-select setting-control">
+                  <option value="small">Small</option>
+                  <option value="usual">Usual</option>
+                  <option value="large">Large</option>
+                </select>
+              </div>
               <label class="setting-check" id="screensaver-logo-row">
                 <input type="checkbox" id="screensaver-logo" checked>
                 <span>Show the Tessellate logo</span>

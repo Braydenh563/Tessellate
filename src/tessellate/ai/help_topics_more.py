@@ -199,9 +199,12 @@ MORE_TOPICS: list[dict] = [
             "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background",
         ),
         "body": (
-            "Settings, Appearance, Animated background: Style is a card per art, lightest first.\n"
+            "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
             "## Choose and tune\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Places from the screensaver, such as the lake, come last: they use the most power, and stay faint enough to read over.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones (Real moon, Clock faces, City windows) are drawn once a minute or less. Places, such as the lake, use the most power. Both stay faint enough to read over.\n"
+            "- Change it shows another each time the app opens, each hour or each day, from the ones you tick.\n"
+            "- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
+            "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
             "- Movement sets how much it moves and Intensity how strong it is.\n"
             "- Page background in Colour sets the colour under it.\n"
             "- A background that has been paused for 20 seconds (hidden window, idle, covered) becomes a picture of itself and carries on when you come back.\n"

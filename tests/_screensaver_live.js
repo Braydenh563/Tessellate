@@ -242,6 +242,16 @@ async function read(out, third) {
       return [+((high + 0.05) / (low + 0.05)).toFixed(2), +high.toFixed(3)];
     }, shot);
   };
+  //: The time and the date; a clock face and a year ring draw their own, on their own ground.
+  const both = async () => {
+    const all = [];
+    for (const one of ['.screensaver-hours', '.screensaver-date']) {
+      let least = [21, 0]; // of several lines, the one that reads worst
+      for (let i = 0; i < await page.locator(one).count(); i += 1) if (await page.locator(one).nth(i).isVisible()) { const [ratio, high] = await contrast(`${one} >> nth=${i}`); least = [Math.min(least[0], ratio), Math.max(least[1], high)]; }
+      all.push(least);
+    }
+    return all;
+  };
   await start(page); await page.keyboard.press('k'); await wait(page, 300);
   out.dimmed = {};
   //: The time as it is read, and dimmed, over every scene by day and by night.
@@ -253,10 +263,10 @@ async function read(out, third) {
     await page.evaluate(() => document.querySelectorAll('.screensaver-view').forEach((v) => v.style.setProperty('transition', 'none')));
     const name = `${scene} ${hour}`;
     await wait(page, 250);
-    out.read[name] = [await contrast('.screensaver-hours'), await contrast('.screensaver-date')];
+    out.read[name] = await both();
     await page.evaluate(() => { const l = document.querySelector('.screensaver'); l.style.setProperty('--ui-slow', '0s'); l.classList.add('is-quiet', 'is-dim'); });
     await wait(page, 200);
-    out.dimmed[name] = [await contrast('.screensaver-hours'), await contrast('.screensaver-date')];
+    out.dimmed[name] = await both();
     await page.keyboard.press('k'); await wait(page, 200);
   }
   await browser.close();
@@ -463,7 +473,8 @@ async function phone(out) {
     await start(page, { scene, hour: 'night' });
     await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 20000 });
     out[scene] = await page.evaluate(async () => {
-      const kit = screensaverScene.now, at = [], first = kit.guest.x;
+      const kit = screensaverScene.now, at = [], fires = (kit.place.lamps?.({ cam: kit.cam }) || []).filter((one) => one.reach === 480).map((one) => one.x + kit.cam.x);
+      const first = Math.min(9999, ...fires.map((x) => Math.abs(x - kit.guest.x)));
       for (let i = 0; i < 600; i += 1) { kit.once(0.1); at.push((kit.guest.x - kit.cam.x) / kit.size[0]); }
       const time = document.querySelector('body > .screensaver .screensaver-time');
       const { left } = time.getBoundingClientRect();
