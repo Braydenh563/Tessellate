@@ -36,6 +36,7 @@ CANCELLING = {
     "obj-drag.js": 1,
     "screensaver-control.js": 1,  # the press or scroll that ends the screensaver is taken, never passed to the page under it
     "settings-pane-tools.js": 1,  # a wheel over a pane's jump row scrolls the row, and the page once the row is at its end
+    "tab-order.js": 1,  # a held finger moving a main tab is a drag, not a scroll of the strip; it cancels only then
     "timeline-scrubber.js": 1,
     "whiteboard-export-more.js": 1,
     "whiteboard-pan.js": 2,

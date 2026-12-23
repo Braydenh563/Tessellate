@@ -654,18 +654,15 @@ def read_note(note: dict, rank: int) -> NoteView | None:
 
 def _named_view(note: dict, rank: int, content: str) -> tuple[NoteView, int, int]:
     """The view with its name read, where the note's words start, and where its text after the name starts."""
-    #: A note that opens with a properties block ("---", "tags: [meeting]",
-    #: "---") is read from after it: its name and every quote start at the
-    #: note's words, never at "---" (audit 1029 X19). Offsets stay the
-    #: content's own.
+    #: A note that opens with a properties block ("---", "tags: [meeting]", "---") is read from after it: its name and
+    #: every quote start at the note's words, never at "---" (audit 1029 X19). Offsets stay the content's own.
     front = block_end(content)
     #: And from its first line with words in it: the blank line people leave
     #: after the closing fence must not leave the note without a name.
     front += len(content[front:]) - len(content[front:].lstrip("\r\n"))
-    title, body_start = _title(content[front:])
-    titled = bool(title) and body_start > 0
-    body_start = front + body_start
-    view = NoteView(note=note, rank=rank, title=title, written=_written(note), titled=titled, kind=source_kind(note))
+    title, named = _title(content[front:])
+    body_start = front + named
+    view = NoteView(note=note, rank=rank, title=title, written=_written(note), titled=bool(title) and named > 0, kind=source_kind(note))
     if view.kind != "note" and not view.titled and title:
         #: A document or a map arrives as its title, a blank line, its text:
         #: its first line is its name, never a sentence of it.
@@ -682,12 +679,10 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     if not content.strip() or note.get("id") is None:
         return None
     view, front, body_start = _named_view(note, rank, content)
-    title = view.title
-    view.title_words = set(_words(title))
-    filed = [str(t) for t in (note.get("tags") or [])] + [str(note.get("category") or "")]
-    view.filed_words = set(_words(" ".join(filed)))
+    view.title_words = set(_words(view.title))
+    view.filed_words = set(_words(" ".join([*map(str, note.get("tags") or []), str(note.get("category") or "")])))
     view.words = set(_words(prose(content)))
-    _read_title(view, content, front, body_start, title)
+    _read_title(view, content, front, body_start, view.title)
     _read_lines(view, content, body_start)
     if view.titled and not view.sentences:
         #: "Garden", then "Plant garlic.": two words are all the note says, so they are what it is quoted by.

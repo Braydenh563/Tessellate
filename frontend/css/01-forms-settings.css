@@ -3826,7 +3826,7 @@ html.modal-open body {
      it and a traceback <summary>'s disclosure arrow, reading as the two
      visually colliding. The gap is kept for every row, not only bordered
      ones, so a row doesn't jump sideways the moment it turns into a warning. */
-  padding: 0.15rem 0 0.15rem var(--space-3);
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
   border-bottom: 1px dotted var(--border);
 }
 .log-list li:last-child {

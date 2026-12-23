@@ -8492,6 +8492,8 @@ header#top-bar {
     /* Open, nothing is clipped, so the sheet keeps its shadow. */
     clip-path: none;
     box-shadow: var(--glass-shadow);
+    /* The sheet scrolls, so Tab stops on it: its ring is drawn inside, as its left side is the screen's edge. */
+    outline-offset: -2px;
   }
   /* Closed, only the rail is on screen, so nothing inside the sheet may be
      reached by a stray tap or by Tab. `visibility`, not `display`: a

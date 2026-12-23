@@ -89,9 +89,9 @@ def test_dx4_the_tab_hatch_is_disarmed_before_any_keymap_can_swallow_the_key():
     # Before (p/dx4.js, 8791): Escape, ArrowLeft, Tab left the editor for the status bar and
     # indented nothing, because the arrow was handled by the keymap before the disarming
     # handler (default precedence) was asked. The handler is now Prec.highest.
-    # It moved to the hands both halves of a split code file share (`docCmHands`).
-    hands = DOCS[DOCS.index("function docCmHands(CM) {") :]
-    hands = hands[: hands.index("\n}\n")]
+    # It is one piece now (`docCmHands.disarm`), taken by both halves of a split code file and by a note box.
+    assert "docCmHands.disarm(CM)," in DOCS[DOCS.index("function docCmHands(CM) {") :].split("\n}\n", 1)[0]
+    hands = DOCS[DOCS.index("docCmHands.disarm = (CM) =>") :].split("\n  }));\n", 1)[0]
     body = hands[hands.index("CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({") :]
     assert 'if (!["Tab", "Shift", "Escape"].includes(event.key)) docTabEscapes = false;' in body
     assert "mousedown: () => (docTabEscapes = false)," in body
@@ -99,8 +99,8 @@ def test_dx4_the_tab_hatch_is_disarmed_before_any_keymap_can_swallow_the_key():
 
 
 def test_dx4_an_escape_that_closes_a_menu_does_not_arm_the_hatch():
-    start = DOCS.index('      key: "Escape",')
-    body = DOCS[start : DOCS.index('key: "Tab",', start)]
+    assert '{ key: "Escape", run: docCmKeymap.arm }' in DOCS
+    body = DOCS[DOCS.index("docCmKeymap.arm = () => {") :].split("\n};\n", 1)[0]
     assert "docTabEscapes = ![...document.querySelectorAll('[role=\"menu\"], .cm-tooltip')]" in body
 
 

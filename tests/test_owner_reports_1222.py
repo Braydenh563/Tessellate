@@ -109,7 +109,8 @@ def test_expand_all_does_not_choose_the_jump_rows_tab():
     the top": an opening section no longer marks its own tab, the scroll place does."""
     js = frontend_text("settings-controls-panes.js")
     follow = js.split("function paneTabsFollow(", 1)[1].split("\n  }\n", 1)[0]
-    assert 'box.addEventListener("toggle", later, true)' in follow
+    #: Asked on the document, because the sections leave the pane for the panel and come back.
+    assert 'document.addEventListener("toggle", (event) => { if (home().contains(event.target)) later();' in " ".join(follow.split())
     assert "event.target.open) mark(" not in js
 
 

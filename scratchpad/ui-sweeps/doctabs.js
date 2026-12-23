@@ -25,12 +25,13 @@ const ok = (n, c, d) => {
     localStorage.removeItem("doc-tabs");
     const make = async (title, file_type, content) =>
       (await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content, file_type }) })).id;
-    return {
-      a: await make("alpha.py", "py", "print('a')\n"),
-      b: await make("beta.js", "js", "console.log('b')\n"),
-      c: await make("a-very-long-file-name-that-should-be-cut-with-an-ellipsis.css", "css", "a { color: red }\n"),
-      p: await make("Prose note", "md", "# prose\n"),
-    };
+    //: The newest document opens by itself when the page loads its list, so alpha.py is made last: it is the one opened first.
+    const made = {};
+    made.p = await make("Prose note", "md", "# prose\n");
+    made.c = await make("a-very-long-file-name-that-should-be-cut-with-an-ellipsis.css", "css", "a { color: red }\n");
+    made.b = await make("beta.js", "js", "console.log('b')\n");
+    made.a = await make("alpha.py", "py", "print('a')\n");
+    return made;
   });
   await page.evaluate(() => loadDocuments());
   const open = async (id) => {

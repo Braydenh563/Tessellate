@@ -396,10 +396,12 @@ button.dash-pattern-ask {
     border-end-end-radius: 0;
   }
 }
-/* Under touch the 44px ⋯ hangs 4px past its line: the line below keeps clear of it. */
+/* Under touch the 44px ⋯ hangs 4px past its line: the line below keeps clear of it, whichever is drawn. */
 @media (max-width: 819.98px), (pointer: coarse) {
   .dash-hero-text.with-menu > .dash-fact:not([hidden]),
-  .dash-hero-text.with-menu > .dash-fact[hidden] + .dash-submessage {
+  .dash-hero-text.with-menu > .dash-fact[hidden] + .dash-submessage,
+  #tab-dashboard[data-density="full"] .dash-hero-text.with-menu > .dash-fact.is-next + .dash-submessage,
+  #tab-dashboard[data-density="compact"] .dash-hero-text.with-menu > .dash-submessage {
     margin-top: var(--space-3);
   }
 }

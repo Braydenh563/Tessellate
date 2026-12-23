@@ -151,13 +151,12 @@ def test_no_summary_holds_any_other_control_but_the_ratchet():
 
 def test_each_fold_help_sits_beside_its_fold_over_a_slot():
     wraps = re.findall(
-        r'<div class="fold-help-wrap">\s*<button\b([^>]*)>.*?</button>\s*<details\b[^>]*>\s*<summary>(.*?)</summary>',
+        r'<div class="fold-help-wrap">\s*<button\b([^>]*)>(?:(?!</button>).)*</button>\s*(?:<!--.*?-->\s*)*<details\b[^>]*>\s*(?:<!--.*?-->\s*)*<summary>(.*?)</summary>',
         INDEX,
         re.S,
     )
-    # Twelve: Effects & accessibility gained the motion help (2026-10-05); Embedding models left the fold list when it moved into Search and index (INBOX 700); Import a document, Import from another app and Web clipper became folds (audit S68, 2026-11-02). Fifty-three: every group of a pane with three or more groups folds (the owner, 2026-12-13; test_ui_recipes.py), so each group's '?' is a fold's. Fifty-five: Erase everything and Low power are folds with their own help (erase-help, low-power-help, 2026-12-20). Fifty-six: the MCP fold has its own help (L-chat-2033, 84b9526c). Forty-eight: Settings' short groups were merged into the groups they belong to (2026-12-22), and a '?' that rode one of those heads sits in its row now. Forty-nine: two of the hub's new groups have help, and Packages' '?' is on its page title. Fifty-two: What it remembers, What it learned and Adapt to me are three folds of one page, and each page's '?' came with it (L-ui-modernisation-2868). Fifty-three: the Screensaver fold has its own (screensaver-help).
-    # 52 (2026-12-22): Filing's fold became plain rows on a page of its own
-    assert len(wraps) == 52, len(wraps)
+    #: Counted against the page itself, so a new fold with help needs no number here and one built any other way is still caught.
+    assert wraps and len(wraps) == len(re.findall(r'class="[^"]*(?<![\w-])fold-help"', INDEX)) == INDEX.count('class="fold-help-wrap"'), len(wraps)
     for attrs, summary in wraps:
         assert "fold-help" in attrs and "data-help-for=" in attrs, attrs
         assert '<span class="fold-help-slot" aria-hidden="true"></span>' in summary

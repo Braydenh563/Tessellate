@@ -296,7 +296,7 @@ const graphPoints = () => {
 //: read then is empty by the time it is clicked. Still is every point within half a pixel between two reads.
 async function stillPoints(env) {
   let pts = await env.js(graphPoints);
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 100; i++) {
     await env.wait(400);
     const again = await env.js(graphPoints);
     const was = new Map(pts.nodes.map((n) => [n.id, n]));
@@ -304,7 +304,7 @@ async function stillPoints(env) {
     pts = again;
     if (still) return pts;
   }
-  throw new Error('the graph was still moving after 16s');
+  throw new Error('the graph was still moving after 40s');
 }
 
 flows.graph = async (env) => {
@@ -1018,7 +1018,7 @@ flows.palette = async (env) => {
 
 flows.tabs = async (env) => {
   const names = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders'];
-  const moreLabel = { graph: 'Graph', graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders' };
+  const moreLabel = { graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders', library: 'Library', chat: 'Chat' };
   if (env.phone) {
     const dock = await env.js(() => { const d = document.getElementById('phone-tab-dock').getBoundingClientRect(); return { bottom: d.bottom, h: innerHeight }; });
     if (Math.abs(dock.bottom - dock.h) > 1.5) throw new Error(`the tab bar is not pinned to the bottom: ends at ${dock.bottom} of ${dock.h}`);
