@@ -550,6 +550,10 @@
     height: var(--target-min);
     min-height: var(--target-min);
   }
+  /* No ground at rest, like every square beside it. */
+  #top-bar .ai-status-wrap > .ai-status:not(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: none;
+  }
   /* The AI message hung upward from the dot at the foot of the window; in the
      header it hangs from the bar's left gutter (L-ui-modernisation-440). */
   #top-bar .ai-status-wrap {
@@ -578,6 +582,20 @@
   .timeline-row > td {
     height: var(--target-min);
   }
+}
+
+/* **A dialog stands on the keyboard, not behind it.** iOS lays a fixed box out
+   against the whole window, so with a 336px keyboard up at 390x844 the new
+   reminder's sheet was drawn at 552 to 844 with 508 of it in view. The class
+   and the length are `initKeyboardInset`'s (phone-shell.js). */
+html.keyboard-open .modal-overlay {
+  padding-bottom: var(--keyboard-inset);
+}
+html.keyboard-open .modal-overlay > .modal-card {
+  max-height: calc(100dvh - var(--keyboard-inset) - var(--space-4) - env(safe-area-inset-top, 0px));
+}
+html.keyboard-open .sheet-overlay > .sheet-card {
+  padding-bottom: var(--space-4);
 }
 
 /* Ask below 600px (INBOX 1843, L228); its answer head and records row are in ask-compose-lazy.css. */

@@ -748,7 +748,16 @@ select optgroup {
      wrong. `env(safe-area-inset-bottom, 0px)` keeps its fallback because it
      is the platform's property, not a token this stylesheet declares, and
      `test_style_scale.py`'s no-fallback rule is about the latter. */
-  --dock-bottom-inset: calc(var(--keyboard-inset) + env(safe-area-inset-bottom, 0px));
+  /* Less what already lies under the card: the page's own
+     foot, the status bar, the phone's tab bar and the home indicator they
+     carry. Added on top of those, a 336px keyboard pushed the chat composer
+     449px up a 390x844 window, 113 of it an empty band over the keys. */
+  --dock-bottom-inset: max(
+    0px,
+    var(--keyboard-inset) - var(--page-bottom) - var(--status-bar-h) - var(--bottom-tabs-h) - env(safe-area-inset-bottom, 0px)
+  );
+  /* The phone's tab bar, which only the phone band has (07-whiteboard-misc.css). */
+  --bottom-tabs-h: 0px;
   --radius: 14px;
   /* --- the corner scale (§35L) ---------------------------------------------
      Three tiers derived from --radius, which is the slider in Settings →
