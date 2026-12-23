@@ -67,7 +67,7 @@
     row.className = "entry-links";
     const label = document.createElement("span");
     label.className = "muted";
-    label.textContent = related.length ? "Similar:" : answer ? "No similar notes found." : "Couldn't look for similar notes just now.";
+    label.textContent = related.length ? "Similar:" : answer ? "No similar notes found." : voiceLine("failed", "look for similar notes");
     row.appendChild(label);
     //: With no meaning engine the list is empty for a reason the person can fix.
     if (answer && !related.length && meaningEngineMissing()) {

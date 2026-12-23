@@ -735,7 +735,7 @@ window.matchMedia(PHONE_TABS).addEventListener("change", graphLate.wireSelection
 const graphPopupRuns = {
   async similar(entry) {
     const related = await apiJson(`/entries/${entry.id}/related`).catch(() => null);
-    if (!related) return toast("Couldn't look for similar notes just now.", "info");
+    if (!related) return toast(voiceLine("failed", "look for similar notes"), "info");
     if (!related.length) {
       toast(meaningEngineMissing() ? "No similar notes found: the meaning engine is not ready. Set it up in Settings, Models." : "No similar notes found.");
       return;
