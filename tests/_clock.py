@@ -84,6 +84,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.routes_meetings", "utcnow"),
     ("tessellate.api.routes_read", "utcnow"),
     ("tessellate.api.routes_recordings", "utcnow"),
+    ("tessellate.api.reminder_calendar", "utcnow"),
     ("tessellate.api.routes_reminders", "utcnow"),
     ("tessellate.api.routes_settings", "utcnow"),
     ("tessellate.api.routes_settings_transfer", "utcnow"),

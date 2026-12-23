@@ -41,7 +41,6 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -49,6 +48,7 @@ from tessellate.entry import private_board
 from tessellate.core import events
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog
+from tessellate.repo import audit as audit_repo
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core.deps import get_session
 
@@ -672,7 +672,7 @@ def restore_board(
 def put_canvas(db: Session, board_id: int, states: dict[str, dict]) -> int:
     """The board as `states` has it (`backup_rows.canvas`: one out of a backup). The event it was at before,
     which `restore_board` puts back."""
-    before = db.scalar(select(func.max(AuditLog.id))) or 0
+    before = audit_repo.newest_id(db)
     current = _current_rows(db, board_id)
     _put_to(db, board_id, set(states) | set(current), current, states, "board put back from a backup", {})
     return before

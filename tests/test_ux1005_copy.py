@@ -18,7 +18,7 @@ INDEX = index_html_text()
 
 
 def _settings_nav() -> dict[str, str]:
-    nav = INDEX[INDEX.index('data-section="models" class="active"') - 200 :]
+    nav = INDEX[INDEX.index('id="settings-search"') :]
     nav = nav[: nav.index('data-section="about"') + 200]
     return {
         section: html.unescape(label).strip()

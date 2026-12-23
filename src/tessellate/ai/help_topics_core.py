@@ -192,7 +192,7 @@ HELP_TOPICS: list[dict] = [
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in a document's / menu.\n"
             "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Snooze brings one back in ten minutes, an hour, or tomorrow.\n- Set a priority, edit inline or repeat one, with an early alert like \"1 day before\".\n"
+            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- A reminder you snooze comes back in ten minutes, an hour, or tomorrow.\n- Set a priority, edit inline or repeat one, with an early alert like \"1 day before\".\n"
             "- Repeats include \"every weekday\", \"every Monday and Thursday\", \"the 15th of every month\" and \"the last Friday\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies with its window closed.\n"
