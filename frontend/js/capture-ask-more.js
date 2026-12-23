@@ -164,8 +164,8 @@ function resetCaptureForm(contentBox, titleBox, left = {}) {
   renderEntryAttachmentChips();
   autoGrow(contentBox); // the box shrinks back with its content
   // It's saved for real now: the words, the title and the tags.
-  for (const key of ["captureDraft", "captureDraftTitle", "captureDraftTags"]) prefs.remove(key);
-  createNoteSafely.lock?.reset();
+  for (const [, key] of noteBoxPrivate.draft) prefs.words(key, "", false);
+  if (!left.content && !left.title) createNoteSafely.lock?.reset(); //: the next note, already begun under the lock, keeps it
   $("entry-count").textContent = "0 words";
   $("entry-tags").value = left.tags || "";
   $("entry-category").value = "";

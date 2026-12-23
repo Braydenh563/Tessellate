@@ -121,6 +121,35 @@ below). Versioning is `0.x` while the app stabilises.
 - A reminder's linked note is easier to press on a phone, and Tab follows a toolbar as it is drawn there.
 - Notes' Ask on a phone no longer has New note floating over it.
 
+- Drafts: opening a locked private space no longer clears an unsaved ordinary note. Its copy on this device goes only once a private one is written and read back, and words you bring into a private space stay ordinary until you type on them.
+- Check and repair keeps what it removes for 14 days, where a restored backup finds it, and leaves files older than the notebook alone: a new notebook beside an old folder no longer loses them.
+- Desktop companion: a private Quick note's draft is encrypted on this device, as in the app, and a private draft begun in the app is saved private.
+- An edit held while the server is away goes back to the space its note is in.
+- Settings counts private drafts and the capture card's among what is unsaved in this browser.
+- "Check my private notes" reads backups in a folder whose name holds `#`, `?` or `%`.
+- Privacy: words selected in a private note, document or picture, and its name, are no longer offered to chat or put into it; a chat inside an open private space still takes them. A passage or web page attached there is dropped when you leave.
+- Privacy: a person or place read only from a note you make private, or delete for good, goes with it; one another note, a contact or your own edit uses stays. Names left by an older version go at the next start.
+- Privacy: what a question's answer was built on, and the run history of a private chat, recording, overview, document or agent task, are encrypted in the notebook file. Older entries are cleaned once at the next start.
+- Links: a note made from the link list or the finder says when private notes are locked and were not looked through.
+- Library: closing a picture opened by its own address puts the list's address back, so a reload no longer opens it again.
+- Agent: files attached to a task that is not sent yet are still there after a reload.
+- Capture and Quick note: what is typed for a private note is kept encrypted on this device, and so is a private note waiting to save. It comes back after a reload with its lock on.
+- Backups: notes an older version saved after an update are kept as a backup of their own, and a notice says where; Look inside brings them in.
+- A private space's category and group names, and what a category is for, are encrypted in the notebook file.
+- A space can be deleted into one that has a group of the same name: both groups are kept.
+- Lock everywhere ends every session on a full disk too, and a lock ends old reminder buttons there as well.
+- A power cut takes at most the last second of saves; it could take the last half minute. An attached file is on the disk before its note names it.
+- Undo of a deleted chat turn or fact survives a day the computer's clock is wrong.
+- The start clears half-saved files a stopped app left; Check and repair also removes attached files no note names.
+- Check and repair keeps the attached files, pictures and recordings of a locked private space, of a space hidden from All spaces, and of an older notebook kept beside this one.
+- Private spaces: what was typed for a note stays in its private space when you leave, and is back when you return; a note waiting for the server goes into its own space with its files and its reminder.
+- Drafts and unsent private notes on this device still open after the vault is given a new key, and typing before an old draft is back no longer replaces it.
+- A space deleted into a private one is encrypted at once, names included, and Undo makes it ordinary again.
+- Private drafts: words typed after the last save on this device, or while leaving a private space, are kept in that space; a second window no longer removes what another typed on; a picture in a draft that is not open is kept.
+- Backups and Check and repair read a notebook in a folder whose name holds `#`, `?` or `%`.
+- Clearing old copies of text from an older notebook no longer makes saves wait: the work is done on a copy, and only putting it back holds the file (0.33 s for 188 MB, was 3.0 s).
+- Privacy: a private note's old words are cleared at the next start when the app was stopped, or the disk was full, before that was done; a full disk no longer fails the switch.
+- Guide: says that older reminders on private notes are sealed at the first unlock after an update.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

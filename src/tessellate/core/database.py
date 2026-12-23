@@ -56,7 +56,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     LinkReason,
     PackedText,
     SealedText,
-    SealedTitle,
+    SealedTitle, readable_name,
     PermanentIds, EventFields,
     WorkspaceMixin,
     _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, unopenable,
@@ -515,8 +515,8 @@ class Category(Base, WorkspaceMixin):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
-    description: Mapped[str | None] = mapped_column(Text, default=None)
+    name: Mapped[str] = readable_name(100)  # sealed in a private space, with the description (L-general-4760)
+    description: Mapped[str | None] = mapped_column(SealedText, default=None)
     #: The colour the person chose for this category (INBOX 441 (4)): a palette
     #: key the swatch picker offers ("teal") or a `#rrggbb` hex, validated in
     #: `routes_categories.py`. NULL is "automatic": every surface then draws
@@ -558,7 +558,7 @@ class NoteGroup(Base, WorkspaceMixin):
     __table_args__ = (UniqueConstraint("workspace_id", "name", name="uq_note_groups_workspace_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
+    name: Mapped[str] = readable_name(100)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -1308,12 +1308,12 @@ class AskTurn(Base, WorkspaceMixin):
     answer: Mapped[str] = mapped_column(SealedText())
     raw_result_ids: Mapped[str] = mapped_column(Text, default="[]")
     search_mode: Mapped[str] = mapped_column(String(40), default="")
-    when_phrase: Mapped[str] = mapped_column(String(120), default="")
+    when_phrase: Mapped[str] = mapped_column(SealedTitle(120), default="")
     # Same provenance the live Ask box shows as a badge on each result
     # (similarity score, matched keyword(s), or "linked to a match"), kept
     # so browsing back through history shows the same explanation the
     # answer originally had, not results with no reason attached.
-    match_info: Mapped[str] = mapped_column(Text, default="{}")
+    match_info: Mapped[str] = mapped_column(SealedText(locked="{}"), default="{}")
     connected_ids: Mapped[str] = mapped_column(Text, default="[]")
     # The sentence-level citations the answer was drawn with: the rows
     # `ground_answer_sentences` produced, each a sentence, a note id, the
@@ -1327,7 +1327,7 @@ class AskTurn(Base, WorkspaceMixin):
     # week later would silently get different numbers against the same
     # sentences. The sources list needs nothing here, it is built from
     # `raw_result_ids`, which this table has always kept.
-    grounding: Mapped[str] = mapped_column(Text, default="[]")
+    grounding: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     #: No model wrote the answer (the composer did), so a reopened turn counts
     #: its support as the live one did (`grounding.composed_support`), never
     #: with the model counter and its draft warning (chatfoot L6, W1 A5).
@@ -1844,8 +1844,8 @@ _SEALED_COLUMNS.update(
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         WhiteboardNode: ("comments",),  # L-whiteboard-204
-        Conversation: ("title", "messages", "folder"),
-        AskTurn: ("question", "answer"),
+        Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
+        AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),
         Reminder: ("text", "description", "location", "people"),
         Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
         PageRead: ("text", "caption", "regions"),
@@ -1857,4 +1857,4 @@ _SEALED_COLUMNS.update(
 )
 
 
-_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment))
+_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup))

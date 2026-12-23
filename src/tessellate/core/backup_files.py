@@ -31,7 +31,7 @@ from contextlib import closing
 from pathlib import Path
 
 from tessellate.core import clock, paths
-from tessellate.core.backup_read import _DAMAGED_READ, readable
+from tessellate.core.backup_read import _DAMAGED_READ, open_file, readable
 from tessellate.core.backup_records import make_private
 
 logger = logging.getLogger(__name__)
@@ -298,14 +298,17 @@ def space(backups: Path) -> dict[str, int]:
 _NAMED = (("media", "media_uploads", "filename"), ("uploads", "attachments", "stored_name"), ("recordings", "recordings", "filename"))
 
 
-def named_by(plain_db: Path) -> set[str]:
-    """The files a notebook's rows name, as paths in the data folder. A table an older notebook lacks names none."""
+def named_by(plain_db: Path, whole: bool = False) -> set[str]:
+    """The files a notebook's rows name, as paths in the data folder. A table an older notebook lacks names none.
+    `whole`: raises for a table that is there and cannot be read, instead of naming fewer."""
     found: set[str] = set()
-    with closing(sqlite3.connect(f"file:{plain_db}?mode=ro", uri=True)) as connection:
+    with closing(open_file(plain_db)) as connection:
         for folder, table, column in _NAMED:
             try:
                 rows = connection.execute(f"SELECT {column} FROM {table}").fetchall()  # noqa: S608  # fixed names
-            except sqlite3.Error:
+            except sqlite3.Error as exc:
+                if whole and "no such" not in str(exc):
+                    raise
                 continue
             found.update(f"{folder}/{name}" for (name,) in rows if isinstance(name, str) and name)
     return found
@@ -317,6 +320,9 @@ def _binned(data_dir: Path) -> dict[str, Path]:
     for record in (data_dir / "undo-bin").glob("*/stash.json"):
         try:
             data = json.loads(record.read_text(encoding="utf-8"))
+            if data["kind"] == "stray":  # one no row named (`selfcheck.stray_files`)
+                found[data["payload"]["path"]] = record.with_name("file-0")
+                continue
             row = data["payload"]["row"]
             folder, name = ("media", row["filename"]) if data["kind"] == "media" else ("uploads", row["stored_name"])
         except (OSError, ValueError, KeyError, TypeError):

@@ -79,7 +79,7 @@ MID_TOPICS: list[dict] = [
             "- Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
             "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
             "## Private notes\n- To make a note private, open its ... menu and press Make private; Make readable undoes it.\n"
-            "- Private notes are never sent to the AI, so their menu has no Tag and file or Improve writing.\n"
+            "- Private notes are never sent to the AI, so their menu has no Tag and file, Improve writing or Ask Atlas.\n"
             "- Private documents too; a chat inside an open private space reads it.\n"
             "## Forgot the password\n- Press Forgot your password? on the lock screen, on this computer.\n"
             "- With a recovery key you set a new one and keep private notes.\n"

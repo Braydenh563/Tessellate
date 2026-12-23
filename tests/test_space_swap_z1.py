@@ -262,7 +262,7 @@ const ctx = {
   document: {
     body: { dataset: { tab: "notes" } },
     querySelectorAll: () => ctx.__dialogs,
-    dispatchEvent: (event) => { events.push(event); log.push(["event", event.type, event.detail.id, event.detail.from]); },
+    dispatchEvent: (event) => { if (event.detail) events.push(event); log.push(["event", event.type, event.detail?.id, event.detail?.from]); },
   },
   __dialogs: [],
   window: null,
@@ -276,6 +276,7 @@ const ctx = {
   dashStatsInflight: {}, dashGraphInflight: {}, dashStatsAt: 5, dashGraphAt: 5,
   attachedNoteIds: [1], attachedImages: [1], attachedDocuments: [1], attachedBoards: [1], attachedFiles: [1],
   renderAttachments() {}, renderImageAttachments() {}, renderDocumentAttachments() {}, renderBoardAttachments() {}, renderFileAttachments() {},
+  attachedSelection: {}, clearSelectionAttachment() { ctx.attachedSelection = null; }, attachedWebPage: {}, renderWebPageAttachment() {},
   captureDocumentList: [1], captureDocumentTitles: new Map([[1, 1]]), captureDocuments: new Set([1]),
   chatConv: { id: 9, turns: [] }, conversation: [1],
   newChatConversation() { log.push("newChatConversation"); ctx.chatConv = { id: null, turns: [] }; },
@@ -329,7 +330,7 @@ def test_a_switch_forgets_every_cache_reloads_and_keeps_undo_and_tray() -> None:
     out = _run("""
     store.spaceId = "alpha";
     await swapSpace("beta");
-    const names = ["allEntries", "entriesEverLoaded", "activeCategory", "noteSearch", "attachedNoteIds", "timelineRows", "libraryItems",
+    const names = ["allEntries", "entriesEverLoaded", "activeCategory", "noteSearch", "attachedNoteIds", "attachedSelection", "attachedWebPage", "timelineRows", "libraryItems",
       "docs", "graphStructure", "finderHits", "mapBoardIndexCache", "captureDocumentList"];
     const left = names.filter((n) => { const v = globalThis[n]; return Array.isArray(v) ? v.length : v; });
     // The open reminders read moved from the dashboard into the store (F12): still a cache the switch forgets.

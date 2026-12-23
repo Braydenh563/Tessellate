@@ -17,7 +17,7 @@ from datetime import timedelta
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.entry import move_lessons, private_board
+from tessellate.entry import move_lessons, names_let_go, private_board
 
 from pathlib import Path
 
@@ -218,7 +218,9 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     # is not handled here, because remembering is what failed the first three
     # times.
     session.execute(delete(EntryBookmark).where(EntryBookmark.entry_id.in_(ids)))
+    said = names_let_go.named_in(session, ids)
     session.execute(delete(EntityMention).where(EntityMention.entry_id.in_(ids)))
+    names_let_go.let_go(session, said)
     session.execute(delete(NoteScore).where(NoteScore.entry_id.in_(ids)))
     # A review card and a promise's mark are each a hash of a sentence in the note.
     session.execute(delete(ReviewCard).where(ReviewCard.entry_id.in_(ids)))

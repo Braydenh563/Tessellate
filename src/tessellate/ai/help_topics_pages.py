@@ -426,7 +426,9 @@ PAGE_TOPICS: list[dict] = [
             "- An older backup holds notes and documents only, and its row says so.\n"
             "- Look inside lists what is gone, in the bin or different now: notes, boards, documents, pictures, recordings, links, contacts, goals, lists and reminders, and chats that are gone.\n"
             "- Its search reads every word, Read shows one whole, and Undo takes back what you bring.\n"
+            "- Notes an older version saved after an update are kept as a backup of their own; Look inside brings them in.\n"
             "## Safety\n- A backup made before a note was made private still has its text; Make private offers a fresh one.\n"
+            "- After an update, unlock once: until then the words of older reminders on private notes stay readable in the notebook file, and in backups until you replace them.\n"
             "- Each start the app quick-checks the notebook file; on failure, restore the newest backup.\n"
             "- Backups stay in your data folder and never leave this computer."
         ),

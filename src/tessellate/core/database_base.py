@@ -7,19 +7,25 @@ import re
 import zlib
 from datetime import datetime, timezone
 from sqlalchemy import (
+    Column,
     DateTime as SaDateTime,
     String,
     Text,
     TypeDecorator,
+    case,
     event,
+    func,
+    literal_column,
     select,
     type_coerce,
 )
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import (
+    ColumnProperty,
     DeclarativeBase,
     Mapped,
     Session,
+    column_property,
     mapped_column,
     object_session,
 )
@@ -288,6 +294,34 @@ class SealedTitle(SealedText):
     #: SQLAlchemy reads `cache_ok` from each class's own body, not the parent's: without it every
     #: query on a sealed title skipped the statement cache and warned (the E2E server log, 2026-11-11).
     cache_ok = True
+
+
+def opened(value: str | None) -> str | None:
+    """SQLite's `opened(...)`: a sealed name as it reads now, "" while locked."""
+    return _NAME.process_result_value(value, None)
+
+
+_NAME = SealedTitle(100)
+
+
+class ReadableName(ColumnProperty.Comparator):
+    """A name queries match, sort and group by, on a row a private space seals (L-general-4760).
+
+    A sealed value is different ciphertext every time, so `Category.name == "Work"` would find
+    nothing. Here every use of the name in a statement reads the opened one; a name that is not
+    sealed is told by its first letters and never leaves SQLite."""
+
+    def __clause_element__(self):
+        from tessellate.core import crypto
+
+        column = type_coerce(self.expressions[0], String)
+        sealed = func.substr(column, 1, literal_column(str(len(crypto.PREFIX)))) == literal_column(f"'{crypto.PREFIX}'")
+        return case((sealed, func.opened(column, type_=String)), else_=column)
+
+
+def readable_name(length: int) -> ColumnProperty:
+    """The column of a `ReadableName`."""
+    return column_property(Column("name", SealedTitle(length), nullable=False), comparator_factory=ReadableName)
 
 
 class EventFields:

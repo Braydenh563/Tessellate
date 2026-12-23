@@ -38,7 +38,7 @@ from tessellate.core.database import (
     seal_row,
     unseal_row,
 )
-from tessellate.core import birthday as dates, database
+from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
 from tessellate.entry import private_space
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
@@ -500,6 +500,8 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
         raise Conflict(private_space.MOVE_OUT_TO_SHARE)
     if bool(contact.is_private) == bool(private):
         return contact
+    if private:
+        backup_tidy.owe_scrub(session.connection())
     if private and not _space_private(session, contact.workspace_id):
         other_names.seal(session, contact)
     contact.is_private = bool(private)

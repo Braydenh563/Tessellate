@@ -402,7 +402,7 @@
               break;
             } catch (error) {
               //: The server is gone (audit 1031 N47): the edit is kept on this device like a new note and goes in by itself.
-              if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }))) return;
+              if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private))) return;
               if (!isEditConflict(error)) throw error;
               const current = error.detail.current;
               const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });
@@ -639,9 +639,9 @@ ${textarea.value}`));
   //: Hold an edit the server could not take and close the form on it. False
   //: when it cannot be held (storage full or blocked), so the form stays and
   //: says what failed.
-  async function holdNoteEdit(id, body) {
+  async function holdNoteEdit(id, body, shut) {
     await ensureModule("quickNote");
-    if (!noteEditOutboxAdd(id, body)) return false;
+    if (!(await noteEditOutboxAdd(id, body, shut))) return false;
     toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
     await closeNoteForm();
     focusNoteRow(id);

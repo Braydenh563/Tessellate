@@ -132,7 +132,6 @@ PATHS_ONLY = {
     "core/media_gc.py::delete_orphaned_media": "deletes",
     "core/recordings.py::directory": "the folder",
     "core/selfcheck.py::missing_files": "names only",
-    "core/selfcheck.py::stray_recordings": "names and ages; deletes files no recording names",
     "entry/manager_purge.py::_delete_attachments_and_vectors": "deletes",
     "entry/manager_purge.py::_detach_board_contents": "deletes",
     "entry/manager_purge.py::_forget_board_thumbs": "deletes",

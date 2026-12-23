@@ -28,21 +28,48 @@
   const QUICK_NOTE_DRAFT_KEY = "quickNoteDraft";
   const NOTE_OUTBOX_RETRY_MS = 15000;
 
+  //: **A private note waits sealed** (L-general-3172): its row is `{ client_key, sealed }` and what it says is held
+  //: here, by `client_key`, while the notebook is open; a lock lets it go. One not opened yet is `shut`.
+  const outboxOpen = new Map();
+
   function noteOutbox() {
     try {
       const list = prefs.json(NOTE_OUTBOX_KEY, []);
-      return Array.isArray(list) ? list : [];
+      return (Array.isArray(list) ? list : []).map((item) => (item.sealed ? { ...item, ...(outboxOpen.get(item.client_key) || { shut: true }) } : item));
     } catch {
       return [];
     }
+  }
+
+  //: One held row, sealed first when its note is private. Null when it has to be and cannot be.
+  async function outboxRow({ client_key, edit_id, queued_at, ...body }, shut) {
+    if (!shut) return { ...body, client_key, edit_id, queued_at };
+    const sealed = (await ensureModule("heldFiles")) ? await heldFilesKeep.seal(JSON.stringify(body)).catch(() => null) : null;
+    if (!sealed) return null;
+    outboxOpen.set(client_key, body);
+    return { client_key, edit_id, queued_at, sealed };
+  }
+
+  //: What waits sealed, opened after a load or an unlock; a private one an older version left readable is sealed.
+  async function openNoteOutbox() {
+    for (const item of prefs.json(NOTE_OUTBOX_KEY, [])) {
+      if (item.sealed ? outboxOpen.has(item.client_key) : !noteIsPrivate(item)) continue;
+      if (!(await ensureModule("heldFiles"))) return;
+      const words = item.sealed && (await heldFilesKeep.unseal(item.sealed));
+      const row = item.sealed ? null : await outboxRow(item, true);
+      if (words) outboxOpen.set(item.client_key, JSON.parse(words));
+      if (row) writeNoteOutbox(noteOutbox().map((one) => (one.client_key === item.client_key ? row : one)));
+    }
+    renderPendingNoteRows();
   }
 
   //: Answers whether the list was written: a full or blocked storage is the
   //: one case the outbox cannot help, and the caller then keeps the words on
   //: screen instead of clearing them.
   function writeNoteOutbox(list) {
-    if (list.length) {
-      if (!prefs.set(NOTE_OUTBOX_KEY, JSON.stringify(list))) return false;
+    const rows = list.map(({ client_key, edit_id, queued_at, sealed, ...body }) => (sealed ? { client_key, edit_id, queued_at, sealed } : { ...body, client_key, edit_id, queued_at }));
+    if (rows.length) {
+      if (!prefs.set(NOTE_OUTBOX_KEY, JSON.stringify(rows))) return false;
     } else prefs.remove(NOTE_OUTBOX_KEY);
     renderNoteOutbox();
     renderPendingNoteRows();
@@ -62,21 +89,25 @@
   //: A staged picture is `![name](staged:key)`; with its bytes gone it is only its name.
   const stripStagedUrls = (text) => String(text || "").replace(/!\[([^[\]\n]*)\]\(staged:[^()\n]*\)/g, "[$1]");
 
-  const noteIsPrivate = (body) => body.private ?? Boolean(prefsCache?.new_notes_private);
+  const spaceIsPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
+  //: A held note of a private space goes in from there alone; while the spaces are not known yet, any space may be one.
+  const waitsForItsSpace = (id) => id !== undefined && id !== activeSpaceId() && (!spacesCache.length || spaceIsPrivate(id));
+  const heldFor = (id) => (id === undefined ? {} : { "X-Workspace-ID": id });
+  const noteIsPrivate = (body) => (body.private ?? Boolean(prefsCache?.new_notes_private)) || spaceIsPrivate(body.held_space ?? activeSpaceId());
 
   //: Hold a note for later. Answers whether it is held; with `held` ({images, files}) a promise of that.
   function noteOutboxAdd(body, held) {
     const key = body.client_key || newNoteClientKey();
-    const push = (extra) => {
-      const list = noteOutbox();
-      list.push({ ...body, ...extra, client_key: key, queued_at: Date.now() });
-      const written = writeNoteOutbox(list);
+    //: `held_space`: it goes into the space it was written in, wherever the person is when the server answers.
+    const push = async (extra) => {
+      const row = await outboxRow({ ...body, ...extra, held_space: activeSpaceId(), client_key: key, queued_at: Date.now() }, noteIsPrivate(body));
+      const written = Boolean(row) && writeNoteOutbox([...noteOutbox(), row]);
       scheduleNoteOutboxFlush();
       return written;
     };
     if (!held || !(held.images.length || held.files.length)) return push({});
-    return quickNoteFiles.put(key, held).then((stored) => {
-      if (stored && push({ blobs: true })) return true;
+    return quickNoteFiles.put(key, held).then(async (stored) => {
+      if (stored && (await push({ blobs: true }))) return true;
       stored && quickNoteFiles.drop(key);
       return false;
     });
@@ -86,14 +117,15 @@
   //: same retry, the same notice. One held edit per note: the newest words go
   //: out with the `base_hash` of the text the form first opened on, so a change
   //: made elsewhere meanwhile is still refused, not overwritten.
-  function noteEditOutboxAdd(id, body) {
-    const list = noteOutbox();
-    const earlier = list.find((item) => item.edit_id === id);
-    const held = { ...body, edit_id: id, client_key: earlier?.client_key || `e-${newNoteClientKey()}`, queued_at: Date.now() };
+  async function noteEditOutboxAdd(id, body, shut = false) {
+    const earlier = noteOutbox().find((item) => item.edit_id === id);
+    //: The one that waits is sealed and not open here: its `base_hash` is not to be had, so the form keeps the words.
+    if (earlier?.shut) return false;
+    //: `held_space` as a new note's: from another space the server has no such note, and the words went into Capture's box there.
+    const held = { ...body, edit_id: id, held_space: activeSpaceId(), client_key: earlier?.client_key || `e-${newNoteClientKey()}`, queued_at: Date.now() };
     if (earlier) held.base_hash = earlier.base_hash;
-    const next = list.filter((item) => item !== earlier);
-    next.push(held);
-    const written = writeNoteOutbox(next);
+    const row = await outboxRow(held, shut || Boolean(earlier?.sealed));
+    const written = Boolean(row) && writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== held.client_key), row]);
     scheduleNoteOutboxFlush();
     return written;
   }
@@ -125,6 +157,11 @@
     if (noteOutbox().length) noteOutboxTimer = setTimeout(flushNoteOutbox, NOTE_OUTBOX_RETRY_MS);
   }
 
+  async function remindHeld(saved, reminder, headers) {
+    const said = reminder && (await quickNoteReminder(saved.id, { ...reminder, due: new Date(reminder.due) }, headers));
+    if (said) toast(said.trim());
+  }
+
   //: Send every held note, oldest first. Stops at the first sign the server is
   //: still gone (or the notebook is locked) and tries again later; one at a
   //: time, so a resend can never race itself.
@@ -133,14 +170,18 @@
     if (!noteOutbox().length || !authToken()) return Promise.resolve(0);
     noteOutboxFlushing = (async () => {
       let sent = 0;
+      await openNoteOutbox();
       for (const item of noteOutbox()) {
-        const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, ...payload } = item;
+        const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, held_space: space, sealed: _sealed, shut, ...payload } = item;
+        //: Sealed, and its lock is shut; or a private space's, which only goes in from there.
+        if (shut || waitsForItsSpace(space)) continue;
+        const headers = heldFor(space);
         let files = [];
         let bytes = null;
         try {
           if (editId) {
             const { client_key: _key, ...edit } = payload;
-            await apiJson(`/entries/${editId}`, { method: "PUT", body: JSON.stringify(edit), silent: true });
+            await apiJson(`/entries/${editId}`, { method: "PUT", body: JSON.stringify(edit), silent: true, headers });
             writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
             sent += 1;
             refreshEntries([editId]).catch(() => {});
@@ -151,28 +192,26 @@
             bytes = await quickNoteFiles.get(item.client_key);
             if (!bytes) break; // sealed, and the key is not here yet
             files = bytes.files;
-            const urls = await quickNoteFiles.upload(bytes.images, noteIsPrivate(payload));
+            const urls = await quickNoteFiles.upload(bytes.images, noteIsPrivate({ ...payload, held_space: space }), headers);
             payload.content = stripStagedUrls(rewriteStagedUrls(payload.content, urls));
           }
-          const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload), silent: true });
+          const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload), silent: true, headers });
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
           hasFiles && (await quickNoteFiles.drop(item.client_key));
-          if (files.length) await uploadStagedFiles(saved.id, files); // `/files`, each offered again if it fails
+          if (files.length) await uploadStagedFiles(saved.id, files, headers); // `/files`, each offered again if it fails
           sent += 1;
           pushEntryCreateUndo(saved, "Saved a note kept on this device");
-          if (heldReminder) {
-            const said = await quickNoteReminder(saved.id, { ...heldReminder, due: new Date(heldReminder.due) });
-            if (said) toast(said.trim());
-          }
+          await remindHeld(saved, heldReminder, headers);
           if (saved.filing_state === "pending") watchFiling(saved, { quiet: true });
         } catch (error) {
           if (noteServerGone(error) || error.isLockout || !error.status || error.status >= 500 || error.status === 429) break;
+          if (error.status === 423) continue; // its private space is shut
           //: Answered and refused (a note over the size cap, say): resending
           //: would be refused forever, so the words go back where they can be
           //: fixed, Capture's box, after anything already in it.
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
           hasFiles && quickNoteFiles.drop(item.client_key);
-          returnNoteToCapture(bytes ? item.content : stripStagedUrls(payload.content), error.message);
+          returnNoteToCapture(bytes ? item.content : stripStagedUrls(payload.content), error.message, Boolean(item.sealed));
           if (bytes) quickNoteFiles.toCaptureAgain(bytes);
         }
       }
@@ -188,9 +227,13 @@
     return noteOutboxFlushing;
   }
 
-  function returnNoteToCapture(content, reason) {
+  function returnNoteToCapture(content, reason, shut) {
     const box = $("entry-content");
     if (!box || !content) return;
+    if (shut) { // a private note's words stay one's
+      prefs.set("captureDraftPrivate", true);
+      createNoteSafely.lock.sync($("entry-private"), true);
+    }
     box.value = box.value.trim() ? `${box.value}\n\n${content}` : content;
     box.dispatchEvent(new Event("input", { bubbles: true }));
     toastAction(`A note kept on this device was refused (${reason}). It is back in Capture.`, "Open Capture", () => startNewNote(), { go: { open: "capture" } });
@@ -227,6 +270,7 @@
     const rows = document.createDocumentFragment();
     //: Newest first, as the list is.
     for (const item of held.slice().reverse()) {
+      if (item.shut) item.content = "Private note";
       const li = document.createElement("li");
       li.className = "pending-note";
       li.dataset.pendingKey = item.client_key;
@@ -292,6 +336,7 @@
       const on = button.getAttribute("aria-pressed") !== "true";
       this.sync(button, on);
       if (key) prefs.set(key, on);
+      button.dispatchEvent(new Event("lock-toggled")); // its draft goes into the seal, or out of it
     },
   };
 
@@ -313,7 +358,7 @@
     if (!dialog.open) {
       let draft = "";
       try {
-        draft = prefs.get(QUICK_NOTE_DRAFT_KEY, null) || "";
+        draft = window.keepWords?.read?.(QUICK_NOTE_DRAFT_KEY) || prefs.get(QUICK_NOTE_DRAFT_KEY, null) || "";
       } catch {
         draft = "";
       }
@@ -326,7 +371,7 @@
             ? "Your unsaved words are back."
             : "",
       );
-      createNoteSafely.lock.sync($("quick-note-private"));
+      createNoteSafely.lock.sync($("quick-note-private"), Boolean(window.keepWords?.read?.(QUICK_NOTE_DRAFT_KEY)) || undefined);
       dialog.showModal();
     }
     //: The chips under the box (quickadd.js): a #tag is saved as a tag; a day
@@ -339,9 +384,7 @@
 
   function keepQuickNoteDraft() {
     try {
-      const text = quickNoteBox().value;
-      if (text.trim()) prefs.set(QUICK_NOTE_DRAFT_KEY, text);
-      else prefs.remove(QUICK_NOTE_DRAFT_KEY);
+      prefs.words(QUICK_NOTE_DRAFT_KEY, quickNoteBox().value, noteBoxPrivate($("quick-note-private")));
     } catch {
       // Storage blocked: the words are still in the box while it is open.
     }
@@ -444,11 +487,12 @@
   }
 
   //: The reminder the note's chips said, on the note itself: answers the words the toast adds.
-  async function quickNoteReminder(entryId, slots) {
+  async function quickNoteReminder(entryId, slots, headers = {}) {
     try {
       const text = (slots.title.split("\n")[0] || "Quick note").slice(0, 100);
       const reminder = await apiJson("/reminders", {
         method: "POST",
+        headers,
         body: JSON.stringify({ text, due_at: slots.due.toISOString(), entry_id: entryId, priority: "normal", recurring: slots.recurring || "none" }),
       });
       loadReminders();
@@ -550,7 +594,20 @@
     $("quick-note-save").addEventListener("click", saveQuickNote);
     $("quick-note-more").addEventListener("click", quickNoteToCapture);
     $("quick-note-private").addEventListener("click", (event) => createNoteSafely.lock.flip(event.currentTarget));
+    $("quick-note-private").addEventListener("lock-toggled", keepQuickNoteDraft);
     $("quick-note-close").addEventListener("click", () => $("quick-note").close());
+    //: Its draft, opened after the dialog was: into the box if that is still empty.
+    document.addEventListener("words-back", (event) => {
+      const { detail } = event;
+      if (detail.key !== QUICK_NOTE_DRAFT_KEY || quickNoteBox().value === detail.text) return;
+      if (quickNoteBox().value.trim()) return event.preventDefault(); // other words are in it: the draft waits
+      if (!$("quick-note").open) return;
+      quickNoteBox().value = detail.text;
+      if (detail.scope === "vault") createNoteSafely.lock.sync($("quick-note-private"), true);
+    });
+    document.addEventListener("words-away", ({ detail }) => {
+      if (detail.key === QUICK_NOTE_DRAFT_KEY && quickNoteBox().value === detail.text) quickNoteBox().value = "";
+    });
   });
 
   (() => {
@@ -565,6 +622,7 @@
     //: Back on the network the browser knows about (a laptop's wifi), as well
     //: as the server answering again.
     window.addEventListener("online", () => flushNoteOutbox());
+    document.addEventListener("spacechange", () => flushNoteOutbox()); // a private space's go in from there
     //: A modal dialog is drawn in the top layer, above the lock screen, so a
     //: lock closes Quick note (its words wait in storage, as Capture's draft
     //: does) rather than leaving them readable over it; an unlock sends
@@ -572,8 +630,9 @@
     const lock = $("lock-overlay");
     if (lock) {
       new MutationObserver(() => {
-        if (lock.classList.contains("hidden")) flushNoteOutbox();
-        else $("quick-note").close();
+        if (lock.classList.contains("hidden")) return void flushNoteOutbox();
+        outboxOpen.clear();
+        $("quick-note").close();
       }).observe(lock, { attributes: true, attributeFilter: ["class"] });
     }
     renderNoteOutbox();
@@ -617,161 +676,6 @@
     });
   }
 
-  //: Moved from chat.js on 2026-10-07 (boot gzip budget): a press's work,
-  //: loaded on first use (`LAZY_ENTRY_POINTS.quickNote`).
-
-  // One-click capture from a chat answer. The text-selection popup's "Save as
-  // draft note" already reaches chat bubbles, but only for whatever's
-  // highlighted: this needs no selection at all, so the whole answer is one
-  // press away instead of a select-then-click.
-  //: **A conversation, kept as a document.**
-  //:
-  //: The transcript already exports as a file (the menu's Export row); this keeps it
-  //: *inside* the notebook, where it is searchable, linkable and editable like
-  //: everything else. Titled after the conversation so the Documents list reads
-  //: as a list of conversations rather than of dated blobs.
-  async function saveChatAsDocument() {
-    const text = chatTranscriptText();
-    if (!text) return toast("There is nothing to save yet.");
-    const title = ($("chat-title")?.textContent || "Chat").trim();
-    try {
-      const doc = await apiJson("/documents", {
-        method: "POST",
-        body: JSON.stringify({
-          title: `${title}: chat`,
-          content: `# ${title}\n\n${text}\n`,
-        }),
-      });
-      chatWriteRecord("chatDocumentUndo", doc);
-      toastAction("Saved to your documents.", "Open it", () => {
-        switchTab("documents");
-        openDocument(doc.id);
-      }, { go: { open: "doc", id: doc.id } });
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "save that document"), true);
-    }
-  }
-
-  //: **Chat's Make a mind map** (`chatKeep("map", text, name)`; "doc" is Save this chat as a document) (MINDMAP_PLAN.md §12.3 item 3): an answer, or
-  //: the whole conversation, outlined as a map by the same build a note's
-  //: Make a mind map uses (`/whiteboard/maps/from-text`), so no model is
-  //: needed. Lives here, not in chat.js, to stay out of the boot budget.
-  async function chatKeep(kind, text, name) {
-    if (kind === "doc") return saveChatAsDocument();
-    const body = (text || "").trim();
-    if (!body) return toast("There is nothing to map yet.");
-    try {
-      const board = await apiJson("/whiteboard/maps/from-text", {
-        method: "POST",
-        body: JSON.stringify({ name: name || "", text: body }),
-      });
-      pushBinPairUndo("Made a mind map from a chat", `/entries/${board.id}`, `/entries/${board.id}/restore`, true, () => refreshEntries([board.id]));
-      //: Opened in the map editor as a proposal (MINDMAP_PLAN 12.3 item 3):
-      //: the topics are the map's own, and the bar over them keeps or
-      //: discards the whole proposal (discard is the bin, so Undo still has it).
-      await openWhiteboardBoard(board.id);
-      chatProposalBar(board);
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "make a mind map from this chat"), true);
-    }
-  }
-
-  function chatProposalBar(board) {
-    document.querySelector(".wb-map-proposal")?.remove();
-    const host = document.getElementById("whiteboard-container");
-    if (!host) return;
-    const bar = document.createElement("div");
-    bar.className = "wb-map-proposal dock";
-    bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "A proposed map");
-    const words = document.createElement("span");
-    words.textContent = `A proposed map: ${board.title}`;
-    const keep = document.createElement("button");
-    keep.type = "button";
-    keep.className = "btn btn-primary btn-sm";
-    keep.textContent = "Keep the map";
-    keep.addEventListener("click", () => {
-      bar.remove();
-      toast(voiceLine("done", `Kept \u201c${board.title}\u201d`));
-    });
-    const drop = document.createElement("button");
-    drop.type = "button";
-    drop.className = "btn btn-ghost btn-sm";
-    drop.textContent = "Discard it";
-    drop.addEventListener("click", async () => {
-      try {
-        await apiJson(`/entries/${board.id}`, { method: "DELETE" });
-        bar.remove();
-        await refreshEntries([board.id]);
-        switchTab("chat");
-        offerUndo(
-          "Discarded a proposed map",
-          "Discarded the proposed map.",
-          () => apiJson(`/entries/${board.id}/restore`, { method: "POST" }).then(() => refreshEntries([board.id])),
-          () => apiJson(`/entries/${board.id}`, { method: "DELETE" }).then(() => refreshEntries([board.id])),
-        );
-      } catch (error) {
-        toast(error.message || "The proposed map could not be discarded.", true);
-      }
-    });
-    bar.append(words, keep, drop);
-    host.append(bar);
-    keep.focus({ preventScroll: true });
-  }
-
-  async function saveChatAnswerAsNote(question, answer) {
-    try {
-      const content = question ? `${question}\n\n${answer}` : answer;
-      const made = await apiJson("/entries", {
-        method: "POST",
-        body: JSON.stringify({ content, tags: ["chat"], is_draft: true, defer_filing: true }),
-      });
-      pushEntryCreateUndo(made, "Saved a chat answer as a note");
-      toastAction(voiceLine("done", "Saved as a draft note"), "Open it", () => flashEntry(made.id), { go: { open: "entry", id: made.id } });
-      // Unconditional, not gated on the Notes tab being the one currently
-      // open. Reported: a note saved from Chat "didn't show up in the
-      // drafts" - it *was* saved, but `entries` (the in-memory list Notes
-      // renders from) was never refetched, since switchTab("notes") doesn't
-      // reload it either. The stale list only caught up whenever something
-      // else happened to call loadEntries() next. refreshAfterToolChanges()
-      // already calls this with no such guard, for the same reason.
-      refreshEntries([made.id]);
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "save that note"), true);
-    }
-  }
-
-  // Same one-click idea for reminders. No AI parse and no due-date prompt, 
-  // either would need a round trip or a decision before anything is saved,
-  // which is exactly what "one click" was asked to avoid, so this picks a
-  // plain default (tomorrow, at the usual time) and creates the reminder right away; the
-  // toast's "Edit" action jumps straight to it in the Reminders tab for
-  // anyone who wants a different time.
-  async function reminderFromChatAnswer(answer) {
-    const text = answer.length > 100 ? answer.slice(0, 97).trim() + "…" : answer;
-    const due = presetDate("tomorrow");
-    try {
-      const reminder = await apiJson("/reminders", {
-        method: "POST",
-        body: JSON.stringify({
-          text: `Follow up: ${text}`,
-          due_at: due.toISOString(),
-          priority: "normal",
-          recurring: "none",
-        }),
-      });
-      askNotificationPermission();
-      loadReminders();
-      reminderMadeUndo(reminder);
-      toastAction(`Reminder set for tomorrow, ${presetDate.says()}.`, "Edit", () => {
-        editingReminderId = reminder.id;
-        return flashReminder(reminder.id);
-      }, { go: { open: "reminder", id: reminder.id } });
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "set a reminder"), true);
-    }
-  }
-
   //: A note saved in a stand-alone window (capture.html, clip.html) lands on this
   //: window's Undo stack and Redo list (INBOX 898); the reply tells that window
   //: it need not offer an Undo of its own (standalone-undo.js).
@@ -787,5 +691,5 @@
     // No BroadcastChannel: the stand-alone window offers its own Undo.
   }
 
-  Object.assign(window, { announceSavedNote, chatKeep, clipPastedLink, createNoteSafely, flushNoteOutbox, noteEditOutboxAdd, noteOutbox, noteOutboxAdd, openQuickNote, pasteClipboardAsNote, quickNoteReminder, reminderFromChatAnswer, renderPendingNoteRows, saveChatAnswerAsNote });
+  Object.assign(window, { announceSavedNote, clipPastedLink, createNoteSafely, flushNoteOutbox, noteEditOutboxAdd, noteOutbox, noteOutboxAdd, openQuickNote, pasteClipboardAsNote, quickNoteReminder, renderPendingNoteRows });
 })();

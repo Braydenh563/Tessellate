@@ -78,7 +78,7 @@ ALLOWED = {
     "meetings.js:saveVoiceNoteText": _NEW,
     "meetings-recordings-more.js:transcribeRecording": _NEW,
     "note-properties.js:openNoteTypesSheet": _NEW,
-    "quick-note.js:saveChatAnswerAsNote": _NEW,
+    "chat-keep.js:saveChatAnswerAsNote": _NEW,
     "selection-popup.js:saveSelectionAsNote": _NEW,
     "web-clip.js:saveWebPageAsNote": _NEW,
 }

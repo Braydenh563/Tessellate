@@ -59,10 +59,15 @@ def list_runs(limit: int = Query(KEEP_ROWS, ge=1, le=500), session: Session = De
 def keep_run(body: RunIn, run_id: str = RunId, session: Session = Depends(get_session)) -> dict:
     """Keep one ended run, then prune to the newest `KEEP_ROWS`."""
     # An agent run is named by the question: stored as a question is (L-general-960).
-    name = question_seal.seal(session, body.name, question_seal.TURN_HIDDEN) if body.kind == "agent" else body.name
+    # Its steps and what it came to quote the same words (L-general-3094): the ones a job has quote nothing.
+    name, detail, steps = body.name, body.detail, [step.model_dump() for step in body.steps]
+    if body.kind == "agent":
+        name = question_seal.seal(session, name, question_seal.TURN_HIDDEN)
+    if body.kind != "job":
+        detail, steps = question_seal.seal(session, detail, ""), question_seal.seal_rows(session, steps)
     activity_runs.keep(session, ActivityRun(
-        run_id=run_id, kind=body.kind, name=name, icon=body.icon, state=body.state, detail=body.detail,
-        started=body.started, ended=body.ended, steps=[step.model_dump() for step in body.steps],
+        run_id=run_id, kind=body.kind, name=name, icon=body.icon, state=body.state, detail=detail,
+        started=body.started, ended=body.ended, steps=steps,
     ), KEEP_ROWS)
     session.commit()
     return {"ok": True}

@@ -1569,14 +1569,18 @@ def forget_pin(
 @router.post("/lock-all", dependencies=[Depends(require_unlock)])
 def lock_all(request: Request, response: Response) -> dict:
     """End every session, including this one, and every tool token and OAuth grant (L-general-450)."""
-    ended, _ = len(_active_tokens), mcp_clients.revoke_all()
-    # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
-    reminder_token.rotate(get_config().data_dir)
+    #: What needs no disk first: a full one answered an error with every session still open.
+    ended = len(_active_tokens)
     _active_tokens.clear()
     _media_tickets.clear()
     _revoke_media(request, response)
     vault.close()
-    sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
+    # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
+    reminder_token.rotate(get_config().data_dir)
+    try:
+        mcp_clients.revoke_all()
+    finally:
+        sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
     return {"locked": True, "sessions_ended": ended}
 
 

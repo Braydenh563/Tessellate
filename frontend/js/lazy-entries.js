@@ -6,7 +6,7 @@ Object.assign(LAZY_MODULES, {
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
-  quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
+  quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/chat-keep.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).
   libraryAdd: ["/js/library-add-files.js"],
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.
@@ -150,7 +150,7 @@ Object.assign(LAZY_MODULES, {
   //: Dropping, pasting and picking files into a note box, and uploading what the composer staged (capture-upload.js, out of settings-wiring.js; L-world-class-914).
   captureUpload: ["/js/attach-accept.js", "/js/capture-upload.js"],
   //: Files put into something not saved yet, kept through a reload (held-files.js's header; L-general-3340).
-  heldFiles: ["/js/held-files.js"],
+  heldFiles: ["/js/held-files.js", "/js/kept-words.js"],
   //: The offline studio's sheet and the natural voice's reading (studio.js's header; WORLD_CLASS_PLAN rows 35 and 37).
   studio: ["/js/studio.js"],
   //: Sync between computers through a folder, no server (sync-folder.js's header; WORLD_CLASS_PLAN row 36).
@@ -360,7 +360,7 @@ installStandIns({
 });
 //: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
 installStandIns({
-  selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote"],
+  selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote", "mayAskAbout", "askAtlasAboutThing"],
 });
 installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
@@ -421,14 +421,14 @@ installStandIns({
   mathEditor: ["openMathEditor"],
   mathField: ["openMathInPlace"],
   gestureKit: ["openChatModelPanel", "editChatAnswer", "explainNote", "commitExtractPreview", "toggleDictation", "recordThought", "pasteHighlight", "showAskAsOf", "openKebabSheet", "clearNotifications"],
-  notesLazy: ["toggleRowExpanded", "fullEntry", "nudgeUntaggedNotes", "nudgeReviewQueue", "refreshNoteSearchWhy", "loadSemanticEntries", "noMatchHint", "liveQueryBar"],
+  notesLazy: ["toggleRowExpanded", "fullEntry", "nudgeUntaggedNotes", "nudgeReviewQueue", "refreshNoteSearchWhy", "loadSemanticEntries", "noMatchHint", "liveQueryBar", "saveCurrentSearch"],
   quickAdd: ["reminderComposeAdd"],
   featureRows: ["renderQuickLinks"],
   loadFailed: ["surfaceFailed"],
   appearancePanel: ["openAppearancePanel"],
   shortcutRun: ["runShortcut", "resetShortcuts", "setShortcutStatus", "setShortcutStatusError"],
   captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
-  heldFiles: ["heldFilesKeep"],
+  heldFiles: ["heldFilesKeep", "keepWords"],
   libraryAdd: ["addLibraryFiles"],
 });
 //: On their way before the first picture is pasted, as app.js's own list of these is.

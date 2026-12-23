@@ -36,10 +36,12 @@ import json
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+from tessellate.core.deps import get_session
 from tessellate.core.security import PYODIDE_PATH
 
 router = APIRouter(tags=["documents"])
@@ -360,13 +362,15 @@ def _run_job(job_id: str):
 
 
 @jobs_router.post("/documents/run-jobs")
-def start_run_job(body: RunJobBody) -> dict:
+def start_run_job(body: RunJobBody, session: Session = Depends(get_session)) -> dict:
     """List a long run in Activity, with Stop."""
-    from tessellate.core import activity
+    from tessellate.core import activity, event_words
 
     if activity.count(RUN_JOB_KIND) >= RUN_JOB_MAX:
         raise HTTPException(status_code=429, detail="Too many runs are listed already.")
     label = " ".join(body.label.split())[:120] or "Running a code document"
+    if event_words.in_private_space(session):  # the run history is an ordinary table (L-general-3094)
+        label = "Running a private document"
     job = activity.start(RUN_JOB_KIND, label, stoppable=True, lease=RUN_JOB_LEASE_S)
     if body.ran_ms:
         job.started -= body.ran_ms / 1000

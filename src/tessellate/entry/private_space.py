@@ -157,6 +157,7 @@ def seal_document(session: Session, document: Document, at: str = "") -> bool:
         if not document.sealed_by_space:
             _log_shut_away(session, document)
         return False
+    importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
     document.is_private = True
     document.sealed_by_space = True
     seal_row(document, every_column=True)
@@ -244,7 +245,7 @@ def _members(session: Session, space_id: str) -> tuple[list[Entry], list[Documen
 
 
 #: What a private space owns outright (`database._SPACE_SEALED`, L697).
-SPACE_OWNED = (Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, database.Contact)
+SPACE_OWNED = (Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, database.Contact, database.Category, database.NoteGroup)
 
 
 def file_of(row: object):  # noqa: ANN201  # Path | None
@@ -465,6 +466,22 @@ def _contacts_stay_private(session: Session, space_id: str) -> list[int]:
         row.is_private = True
     session.flush()
     return [row.id for row in kept]
+
+
+def open_filing(session: Session, space_id: str, moved: dict[str, list[int]] | None = None) -> None:
+    """The categories and groups an ordinary space was given by a private one (`moved`, by table), or has kept from
+    when it was one: written plain, for it lists and matches them with no key (L-general-4760)."""
+    from tessellate.core.database import impersonate_workspace
+
+    session.expire_all()  # moved by statement
+    with impersonate_workspace(session, ""):
+        for model in (database.Category, database.NoteGroup):
+            rows = select(model).where(model.workspace_id == space_id)
+            if moved is not None:
+                rows = rows.where(model.id.in_(moved.get(model.__tablename__, [])))
+            for row in session.scalars(rows):
+                unseal_row(row)
+    session.flush()
 
 
 def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int], list[int]]:

@@ -59,21 +59,8 @@ async function persistSavedSearches(next) {
   renderSavedSearches();
 }
 
-async function saveCurrentSearch() {
-  const query = $("note-search").value.trim();
-  if (!query) return;
-  const name = await promptDialog("Name this filter", query.slice(0, 40), { confirmLabel: "Save filter" });
-  if (!name) return;
-  // Re-saving an existing name updates it rather than adding a duplicate you
-  // then have to hunt down and remove.
-  const next = savedSearches().filter((s) => s.name !== name);
-  next.push({ name, query });
-  await persistSavedSearches(next);
-  toast(voiceLine("done", `Saved “${name}”`));
-}
-
 onSurface("notes", () => {
-  $("save-search").addEventListener("click", saveCurrentSearch);
+  $("save-search").addEventListener("click", () => saveCurrentSearch());
 });
 
 $("history-close").addEventListener("click", () => {
@@ -1491,6 +1478,22 @@ function captureCountText(text) {
 //: that cleared it in the pause writes nothing. A pending write also goes when the page is
 //: hidden or closed; nothing pending, nothing written, so a window with an empty box never
 //: removes another window's draft.
+//: **A private note's draft is sealed** (L-general-3722), the title and the tags with it: `prefs.words`.
+noteBoxPrivate.draft = [["entry-content", "captureDraft"], ["entry-title", "captureDraftTitle"], ["entry-tags", "captureDraftTags"]];
+
+//: Whether what is typed in a note's box will be a private note: its Private button says so (or will, once quick-note.js
+//: has wired it: `kept` is where a draft keeps the choice), or the space is a private one.
+function noteBoxPrivate(button, kept) {
+  if (spacesCache.find((space) => space.id === activeSpaceId())?.is_private) return true;
+  if (button && createNoteSafely.lock) return button.getAttribute("aria-pressed") === "true";
+  return prefs.has(kept) ? prefs.get(kept) === "true" : Boolean(prefsCache?.new_notes_private);
+}
+
+noteBoxPrivate.keep = function keepCaptureWords(...ids) {
+  const shut = noteBoxPrivate($("entry-private"), "captureDraftPrivate");
+  for (const [id, key] of noteBoxPrivate.draft) if (!ids.length || ids.includes(id)) prefs.words(key, $(id).value, shut);
+};
+
 onSurface("notes", () => {
   const box = $("entry-content");
   const flush = () => {
@@ -1501,14 +1504,14 @@ onSurface("notes", () => {
     //: back holding three blank lines after a reload, which hid the empty
     //: placeholder). Newlines left behind by a removed image or a stray Enter
     //: must not be kept and restored as if they were writing.
-    if (box.value.trim()) prefs.set("captureDraft", box.value);
-    else prefs.remove("captureDraft");
+    noteBoxPrivate.keep("entry-content");
   };
   box.addEventListener("input", () => {
     clearTimeout(box.draftTimer);
     box.draftTimer = setTimeout(flush, 400);
   });
   window.addEventListener("pagehide", flush);
+  document.addEventListener("spaceleave", flush);
   document.addEventListener("visibilitychange", () => document.hidden && flush());
 });
 
@@ -1572,13 +1575,15 @@ onSurface("notes", () => { for (const [id, key] of [["entry-title", "captureDraf
   try {
     field.value ||= prefs.get(key, null) || "";
   } catch {}
-  field.addEventListener("input", () => {
-    try {
-      if (field.value.trim()) prefs.set(key, field.value);
-      else prefs.remove(key);
-    } catch {}
+  field.addEventListener("input", () => noteBoxPrivate.keep(id));
+  }
+  //: Private pressed or let go: the draft moves into the seal, or out of it.
+  $("entry-private")?.addEventListener("lock-toggled", () => noteBoxPrivate.keep());
+  //: A lock leaves none of it readable: the words go in `purgeLockedContent`, these with them.
+  document.addEventListener("lockscreen", () => {
+    if ($("lock-overlay").matches(":not(.hidden, .lock-prompt)")) for (const [, key] of noteBoxPrivate.draft) prefs.remove(key);
   });
-  } });
+  });
 
 onSurface("notes", () => {
   $("sketch-btn").addEventListener("click", () => openSketch());
@@ -1623,34 +1628,18 @@ if ("serviceWorker" in navigator) {
 // Install as an app (WORLD_CLASS_PLAN 25d): Settings, About. Chromium offers
 // the install through `beforeinstallprompt`, which is held until the button is
 // pressed; it fires nothing once installed, and `appinstalled` hides the row.
-// iPhone has no such event, so the row says how instead of offering a button.
+// iPhone has no such event, so the row says how instead of offering a button
+// (`renderInstallRow`, settings-controls-about.js, painted when its pane is built).
 const installPrompt = { event: null };
-function renderInstallRow() {
-  const row = document.getElementById("about-install-row");
-  if (!row) return;
-  const installed =
-    window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
-  const iphone =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const canPrompt = Boolean(installPrompt.event);
-  row.classList.toggle("hidden", installed || !(canPrompt || iphone));
-  $("about-install").classList.toggle("hidden", !canPrompt);
-  $("about-install-note").textContent = canPrompt
-    ? "Opens in its own window, with its own icon."
-    : "On iPhone: tap Share, then Add to Home Screen.";
-}
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt.event = event;
-  renderInstallRow();
+  globalThis.renderInstallRow?.();
 });
 window.addEventListener("appinstalled", () => {
   installPrompt.event = null;
-  renderInstallRow();
+  globalThis.renderInstallRow?.();
 });
-//: The Install row paints when the body is built (the button is wired in settings-controls.js).
-onSurface("settings", renderInstallRow);
 
 // The generative brand emblem's initial draw (Wave O) moved to settings.js's
 // own tail (§88.3 item 4): renderBrandLogo() itself stays here (used far

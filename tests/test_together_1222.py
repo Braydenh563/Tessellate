@@ -170,7 +170,7 @@ def test_the_slash_menu_offers_the_things_the_app_keeps():
         assert f'thing("{kind}"' in editor
     for kind in ("board", "link", "file", "image", "view", "type"):
         assert f'editorInsertThing(t, "{kind}")' in editor, kind
-    assert "offerToCreateWikiTarget.make(choice, wanted)" in editor, "one way to make what a link names"
+    assert "offerToCreateWikiTarget.make(choice, wanted, true)" in editor, "one way to make what a link names"
 
 
 # --- a category or a tag changed: everything filed under it follows, not the notes alone ------------

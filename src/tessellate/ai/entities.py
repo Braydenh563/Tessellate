@@ -357,12 +357,17 @@ def extract_entities_pass(
     work = [(entry, (entry.content or "").strip()) for entry in candidates]
     session.commit()
     for entry, content in work:
+        hidden = False
         try:
             found: list[tuple[str, str | None]] = []
             if len(content) >= MIN_CONTENT_LENGTH:
                 # A chat turn in flight goes first (ARCH-09).
                 model_gate.yield_to_interactive()
                 found = suggest_entities_with_kinds(content, model_manager, ollama)
+            #: Made private while the model read it: nothing read out of it is kept (L-general-3000).
+            hidden = bool(session.scalar(select(Entry.is_private).where(Entry.id == entry.id)))
+            if hidden:
+                found = []
             for name, kind in found:
                 entity = _find_or_create_entity(session, name, cache, model_manager.utility_model())
                 if kind and not entity.kind:
@@ -382,7 +387,7 @@ def extract_entities_pass(
             session.rollback()
             cache.clear()
         finally:
-            entry.entities_extracted_at = utcnow()
+            entry.entities_extracted_at = None if hidden else utcnow()  # read again once readable
             processed += 1
             session.commit()
     return processed

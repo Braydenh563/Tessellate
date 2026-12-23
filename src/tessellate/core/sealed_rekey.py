@@ -36,7 +36,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from tessellate.core import crypto, sealed_files, vault
+from tessellate.core import browser_keys, crypto, sealed_files, vault
 from tessellate.core.sealed_files import _LEN, _NONCE, MAGIC
 
 _log = logging.getLogger(__name__)
@@ -180,6 +180,7 @@ def carry(data_dir: Path, old: bytes, new: bytes, swap: Callable[[], None] | Non
         left = sum(not _carry_one(path, old, new) for path in paths)
     seen = set(paths)
     left += sum(not _carry_one(p, old, new) for p in _sealed_paths(data_dir) if p not in seen)
+    left += not browser_keys.carry(data_dir, old, new)
     if not left:
         _drop_marker(data_dir)
     return left

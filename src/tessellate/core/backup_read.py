@@ -10,6 +10,7 @@ import sqlite3
 import tempfile
 import zlib
 from pathlib import Path
+from urllib.parse import quote
 
 #: A backup is written gzip-compressed (`.db.gz`, L-general-1562): a notebook's
 #: pages compress several times over. Backups from before that stay plain
@@ -66,9 +67,15 @@ def notebook_counts(path: Path) -> dict | None:
         return None
 
 
+def open_file(path: Path, mode: str = "ro", **options) -> sqlite3.Connection:
+    """A notebook file that has to be there: with a plain path SQLite makes a missing one. Its name is quoted, because
+    in the address form a `?` or `#` in a folder's name ends the path and another, empty file is opened."""
+    return sqlite3.connect(f"file:{quote(str(path), safe='/:' + os.sep)}?mode={mode}", uri=True, **options)
+
+
 def _counts(path: Path) -> dict | None:
     try:
-        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        connection = open_file(path)
     except sqlite3.Error:
         return None
     try:

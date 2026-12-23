@@ -429,6 +429,8 @@ def undo(session: Session, undo_id: int) -> dict:
         state["op"] = "remove"
     else:
         gone = session.get(Entity, state["gone"]) if state.get("gone") else None
+        if gone is not None and said.folded(gone.name) != said.folded(name):
+            gone = None  # let go since, and its number is another name's now
         if not has:
             _give(session, entity, name, gone=gone, at=state.get("at"), mentions=state.get("mentions"))
         state["op"] = "add"

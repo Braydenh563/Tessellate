@@ -527,7 +527,7 @@ function purgeLockedContent() {
     draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked, never localStorage (L-general-1119)
     draftBox.value = "";
   }
-  prefs.remove("captureDraft");
+  prefs.remove("captureDraft"); //: its title and tags in settings-wiring.js
   for (const id of LOCK_PURGE_IDS) $(id)?.replaceChildren();
   //: `data-holds-notebook` marks a panel of the notebook's words (1031 DC1).
   //: `.value` survives `replaceChildren`, so the editor's title and text are among them.
@@ -638,11 +638,10 @@ function startApp() {
   if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
   if (draftBox) draftBox.held = "";
   //: Files the last page held for something not saved yet go back at once, not with the 3 s list (held-files.js).
-  if (prefs.has("heldFilesWaiting")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
+  if (prefs.has("heldFilesWaiting") || prefs.has("sealedWords")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
   // Whatever the shell last said about not reaching the server is false now: uncleared, "check it's running, then
   // refresh" sat under the capture form for the whole session after one slow start, over an app that worked.
-  const shellStatus = document.getElementById("save-status");
-  if (shellStatus) shellStatus.textContent = "";
+  document.getElementById("save-status")?.replaceChildren();
   // Warm the filing model, retry stand-ins (routes_models.warm_filing).
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
@@ -670,7 +669,7 @@ function startApp() {
     if (!prefsCache) {
       await loadPreferences().catch(() => null);
     }
-    const restored = prefsCache ? seedUiStateFromServer(prefsCache.ui_state) : false;
+    const restored = prefsCache && seedUiStateFromServer(prefsCache.ui_state);
     //: The server has had its say, so mirrored writes may be saved from here on (A2);
     //: set before the repaint, so a throw there cannot stop backing up a setting.
     uiStateSeeded = true;

@@ -60,7 +60,11 @@
   //: Built with the extras (`mountCaptureExtras`), into the foot before Close.
   //: The two calls are quick-note.js's `createNoteSafely.lock` (`mountLock` loads that file; the desk shell has no toggle).
   captureCard.lockSync = (on) => captureCardField("private") && createNoteSafely.lock.sync(captureCardField("private"), on);
-  captureCard.lockAsk = () => (captureCardField("private") ? createNoteSafely.lock.ask(captureCardField("private")) : {});
+  //: With no toggle the draft's own choice, made in the app's window, still goes with it.
+  captureCard.lockAsk = () => {
+    if (captureCardField("private")) return createNoteSafely.lock.ask(captureCardField("private"));
+    return prefs.has("captureCardPrivate") ? { private: prefs.get("captureCardPrivate") === "true" } : {};
+  };
 
   captureCard.mountLock = async () => {
     if (captureCardField("private")) return;
@@ -68,6 +72,7 @@
     const button = captureCardEl("button", "ghost small lock-toggle", { type: "button", "data-cc": "private", "aria-pressed": "false" });
     button.append(captureCardEl("i", "ph ph-lock-open ph-lead", { "aria-hidden": "true" }), " ", captureCardEl("span", "lock-toggle-label"));
     button.addEventListener("click", () => createNoteSafely.lock.flip(button, "captureCardPrivate"));
+    button.addEventListener("lock-toggled", () => keepCaptureDraft());
     captureCardField("close").before(button);
     //: The card's draft keeps the lock too (a reload puts it back).
     captureCard.lockSync(prefs.has("captureCardPrivate") ? prefs.get("captureCardPrivate") === "true" : undefined);
@@ -354,21 +359,39 @@
     const draft = captureCardDraft();
     const words = draft.title.trim() || draft.body.trim() || draft.tags.trim() || draft.items.some((item) => item.trim());
     draft.files = captureCard.pictures.length + captureCard.files.length; // held beside it (held-files.js): the bar's line says a draft waits
-    if (words || draft.files) prefs.set(CAPTURE_DRAFT_KEY, JSON.stringify(draft));
-    else prefs.remove(CAPTURE_DRAFT_KEY);
+    prefs.words(CAPTURE_DRAFT_KEY, words || draft.files ? JSON.stringify(draft) : "", Boolean(globalThis.noteBoxPrivate?.(captureCardField("private"), "captureCardPrivate")));
     captureDraftCue();
   }
 
   captureCard.keepDraft = keepCaptureDraft; // capture-stage.js: a picture alone is a draft too
 
+  //: A private one is sealed at rest and read from memory (kept-words.js).
+  const heldCaptureDraft = () => globalThis.keepWords?.read?.(CAPTURE_DRAFT_KEY);
+  document.addEventListener("words-open", () => captureDraftCue());
+  //: An open card with words keeps them and the sealed ones wait; an open, empty one takes them.
+  document.addEventListener("words-back", (event) => {
+    if (event.detail.key !== CAPTURE_DRAFT_KEY || !captureCard.root || captureCard.root.hidden) return;
+    const { title, body, tags, items } = captureCardDraft();
+    if ([title, body, tags, ...items].some((words) => words.trim())) return event.preventDefault();
+    queueMicrotask(() => restoreCaptureDraft() && setCaptureMode(captureCard.mode));
+  });
+  //: Its private space was left: the words stay there, and the card is empty for the next space.
+  document.addEventListener("words-away", ({ detail }) => {
+    if (detail.key !== CAPTURE_DRAFT_KEY || !captureCard.root) return;
+    restoreCaptureDraft();
+    captureCardStatus("");
+    if (!captureCard.root.hidden) closeCaptureCard(false);
+  });
+
   //: A held draft is said where it will reopen: the bar's own line (L-general-487).
   function captureDraftCue() {
-    const held = Boolean(prefs.get(CAPTURE_DRAFT_KEY, ""));
+    const held = Boolean(heldCaptureDraft() || prefs.get(CAPTURE_DRAFT_KEY, ""));
     for (const input of document.querySelectorAll(".capture-bar-input")) input.placeholder = held ? "Draft kept: open to carry on" : "Add a note";
   }
 
   function restoreCaptureDraft() {
-    const draft = prefs.json(CAPTURE_DRAFT_KEY, {});
+    const shut = heldCaptureDraft();
+    const draft = (shut ? JSON.parse(shut) : prefs.json(CAPTURE_DRAFT_KEY, {})) || {};
     captureCardField("title").value = typeof draft.title === "string" ? draft.title : "";
     captureCardField("body").value = typeof draft.body === "string" ? draft.body : "";
     captureCardField("tags").value = typeof draft.tags === "string" ? draft.tags : "";
@@ -443,7 +466,7 @@
     captureCard.due = null;
     prefs.remove("captureCardPrivate");
     captureCard.lockSync();
-    prefs.remove(CAPTURE_DRAFT_KEY);
+    prefs.words(CAPTURE_DRAFT_KEY, "", false);
     captureDraftCue();
     captureCardStatus("");
   }

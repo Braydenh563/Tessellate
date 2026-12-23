@@ -598,7 +598,7 @@ MORE_TOPICS: list[dict] = [
             "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
             "- Turning it off asks the same.\n"
             "## Unlock and lock\n- Opening it asks for your vault password, or your PIN or Windows Hello on this computer.\n"
-            "- One password opens every private space.\n"
+            "- One password opens every private space.\n- Words you were typing for a note stay there, sealed, when you leave.\n"
             "- They lock after the idle minutes in Settings, Account & security, and always when the window closes.\n"
             "- The setting is Lock private spaces when idle, ten minutes by default.\n"
             "## While locked\n- A locked space shows only its name with a lock.\n"

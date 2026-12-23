@@ -398,6 +398,7 @@
     if (!text) return toast("There is nothing to ask about yet. Read the page first.", "info");
     const { image, page } = pageOnStage();
     const where = ocrIsPdf(image) ? `${nameOf(image)}, page ${page + 1}` : nameOf(image);
+    if (!(await mayAskAbout((image.url || image._src || "").split("?")[0]))) return;
     closeOcrWorkspace();
     const agentOn = await attachSelectionContext({
       quiet: true, kind: "reading", title: where, text: text.length > 8000 ? `${text.slice(0, 8000)}…` : text,

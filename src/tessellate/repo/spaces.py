@@ -14,7 +14,7 @@ from sqlalchemy import select as sa_select
 from sqlalchemy import update as sa_update
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Base, Category, Document, Entry, Space, workspace_scoped_models
+from tessellate.core.database import Base, Category, Document, Entry, NoteGroup, Space, workspace_scoped_models
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.filed import Filed
 
@@ -301,6 +301,7 @@ def move_contents(session: Session, source: str, target: str) -> dict:
             )
             detach_references(session, Category.__table__, [category.id])
             session.execute(sa_delete(Category.__table__).where(Category.__table__.c.id == category.id))
+    _tell_groups_apart(session, source, target)
     moved: dict[str, list[int]] = {}
     for model in workspace_scoped_models():
         table = model.__table__
@@ -311,6 +312,23 @@ def move_contents(session: Session, source: str, target: str) -> dict:
             sa_update(table).where(table.c.workspace_id == source).values(workspace_id=target)
         )
     return {"moved": moved, "merged": merged}
+
+
+def _tell_groups_apart(session: Session, source: str, target: str) -> None:
+    """A group the target has one of the same name as becomes "Name (2)": names are single in a space, so
+    the whole delete failed on it. Not merged: a group is a set gathered by hand."""
+    with impersonate_workspace(session, ""):
+        taken = set(session.scalars(sa_select(NoteGroup.name).where(NoteGroup.workspace_id.in_((source, target)))))
+        theirs = set(session.scalars(sa_select(NoteGroup.name).where(NoteGroup.workspace_id == target)))
+        for group in session.scalars(sa_select(NoteGroup).where(NoteGroup.workspace_id == source)):
+            if group.name not in theirs:
+                continue
+            count = 2
+            while (name := f"{group.name[:90]} ({count})") in taken:
+                count += 1
+            taken.add(name)
+            group.name = name
+    session.flush()
 
 
 def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]], move_to: str, sid: str) -> None:
