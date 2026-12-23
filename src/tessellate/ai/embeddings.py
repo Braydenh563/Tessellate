@@ -12,7 +12,6 @@ never as an error, capture and keyword search keep working (plan §4).
 from __future__ import annotations
 
 import hashlib
-import importlib
 import json
 import logging
 import os
@@ -31,7 +30,7 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import first_line, jobs, text_memo
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
-from tessellate.search import document_vectors, matrix_hooks
+from tessellate.search import document_rows, matrix_hooks
 
 # Read from here, not from embeddings_pairs: manager_links and the search engine reach this module through
 # importlib (to dodge an import cycle), routes_graph aliases `derived_pairs`, and
@@ -454,7 +453,7 @@ CHUNK_BACKFILL_MIN_CHARS = 400
 def _backfill_documents(service, session_factory, run) -> int:  # noqa: ANN001
     """The documents' sections, after the notes' (L-chat-837)."""
     run.say("Checking documents for section vectors.")
-    return importlib.import_module("tessellate.ai.embeddings_documents").embed_owed(service, session_factory, run)
+    return document_rows.embed_owed(service, session_factory, run)
 
 
 def _backfill_chunks(service, session: Session, limit: int, run=None) -> int:  # noqa: ANN001
@@ -552,7 +551,7 @@ def clean_orphaned_vectors(session_factory) -> int:  # noqa: ANN001
         stale_chunks = session.execute(
             sa_delete(ChunkVector).where(ChunkVector.embedding_id.notin_(select(EmbeddingRecord.id)))
         ).rowcount or 0
-        stale_chunks += document_vectors.drop_orphans(session)
+        stale_chunks += document_rows.drop_orphans(session)
         if orphans or stale_chunks:
             session.commit()
 

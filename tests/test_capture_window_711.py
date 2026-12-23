@@ -1,4 +1,6 @@
-"""The quick capture window (L-general-711): the tray's New note and the system-wide shortcut open a small always-on-top
+"""Source text: its keys, exits and draft lists are named in files that only a Windows desktop runs.
+
+The quick capture window (L-general-711): the tray's New note and the system-wide shortcut open a small always-on-top
 window that saves through the Quick note's own path. The window over a fake pywebview; its page, with the scripts it
 loads, in Node over a small fake DOM. What needs a real Windows desktop is on the owner's checklist (L-general-4525)."""
 

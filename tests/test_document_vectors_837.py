@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 from tessellate.ai import embeddings, embeddings_documents
 from tessellate.core import crypto, deps, vault
 from tessellate.core.database import Document, DocumentVector
-from tessellate.search import document_vectors
+from tessellate.search import document_rows, document_vectors
 from tests._clock import SUITE_NOW, pin_clock
 from tests._meaning_fake import MeaningEmbeddings
 
@@ -182,7 +182,7 @@ def test_another_model_makes_every_document_owed(fake, session, monkeypatch):
     document = _made(session)
     _pass(fake)
     monkeypatch.setattr(type(fake), "backend_id", lambda self: "fake:other")
-    assert document_vectors.counts(session, "fake:other") == {"documents": 1, "documents_ready": 0}
+    assert document_rows.counts(session, "fake:other") == {"documents": 1, "documents_ready": 0}
     assert _pass(fake) == 1
     assert {r.model_version for r in _rows(session, document.id)} == {"fake:other"}
 
@@ -270,7 +270,7 @@ def test_a_reindex_and_a_model_switch_read_the_documents_again(fake, session, mo
     model_manager._reindex_pass(deps.get_db(), fake, model_manager.Job(kind="reindex"), jobruns.Run("reindex", None))
     session.expire_all()
     assert asked and _rows(session, document.id) == []
-    assert document_vectors.owed(session, fake.backend_id()) == [document.id]
+    assert document_rows.owed(session, fake.backend_id()) == [document.id]
 
 
 def test_settings_says_how_many_documents_are_read():

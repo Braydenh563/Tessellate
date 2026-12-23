@@ -61,7 +61,7 @@ from tessellate.entry.highlights import has_highlight
 from tessellate.entry.task_lines import has_task
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.search import chunks as search_chunks, date_words, derived_is, document_vectors, filed_rows
+from tessellate.search import chunks as search_chunks, date_words, derived_is, document_rows, document_vectors, filed_rows
 from tessellate.search import matrix_hooks, name_terms
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
@@ -1818,7 +1818,7 @@ def stats(session: Session) -> dict:
         "index": index_counts(session),
         "vectors": (len(matrix.ids) - matrix.dead) if matrix else 0,
         "vectors_warm": matrix is not None,
-        **document_vectors.counts(session, _backend_id()),
+        **document_rows.counts(session, _backend_id()),
         "weights": dict(WEIGHTS),
         #: `{at, rows}` from the last full rebuild in this process, or None.
         #: Beside `index` so a drift is readable: rows now against rows then.

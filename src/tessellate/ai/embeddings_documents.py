@@ -2,7 +2,7 @@
 
 The notes' pipeline over another table: the split is `chunks.section_chunks`, the encode `embed_many`, the stored
 vector and its digest `embeddings`'. `embed_owed` does every document that has no current sections
-(`search/document_vectors.owed`), committing each, so a stop or a quit loses at most one document's work and the next
+(`search/document_rows.owed`), committing each, so a stop or a quit loses at most one document's work and the next
 pass goes on from there. It is run by `embeddings.backfill_missing` (each start, and a pass asked for in Settings) and,
 after a save, by one background thread that waits for the app to be quiet (`nudge`).
 """
@@ -20,7 +20,7 @@ from tessellate.ai import embeddings
 from tessellate.ai.chunks import _heading_marks, heading_over, section_chunks
 from tessellate.core import jobruns, jobs
 from tessellate.core.database import Document, DocumentVector
-from tessellate.search import document_vectors
+from tessellate.search import document_rows
 
 logger = logging.getLogger("tessellate.embeddings")
 
@@ -86,7 +86,7 @@ def store_document(service, session: Session, document_id: int) -> bool | None: 
     """Embed one document's sections and put them in place of its old ones. True when they are what it says now, False
     when it changed meanwhile (still owed), None when there is nothing to store or no vector could be made."""
     document = session.get(Document, document_id, populate_existing=True)
-    if document is None or not document_vectors.has_sections(document):
+    if document is None or not document_rows.has_sections(document):
         return None
     backend, title, content = service.backend_id(), (document.title or "").strip(), document.content or ""
     spans, texts = section_texts(title, content)
@@ -118,7 +118,7 @@ def embed_owed(service, session_factory, run=None, kind: str = "embeddings-backf
     tried: dict[int, int] = {}
     done = 0
     with _one, session_factory() as session:
-        while ids := [one for one in document_vectors.owed(session, service.backend_id()) if tried.get(one, 0) < TRIES]:
+        while ids := [one for one in document_rows.owed(session, service.backend_id()) if tried.get(one, 0) < TRIES]:
             for at, document_id in enumerate(ids):
                 if kind in jobruns.stop_asked or _stop.is_set():
                     return done
@@ -146,6 +146,7 @@ def nudge() -> None:
         if db is None or not deps.get_embeddings().is_ready():
             return  # the pass at the next start, or when the model has loaded, covers it
     except Exception:  # noqa: BLE001  # no app around the session (a script, a test): nothing to embed with
+        logger.debug("no embedder for a saved document", exc_info=True)
         return
     with _lock:
         _asked_at = time.monotonic()
@@ -187,3 +188,9 @@ def _retire() -> None:
     global _worker  # noqa: PLW0603
     if _worker is threading.current_thread():
         _worker = None
+
+
+def register() -> None:
+    """What `document_rows` asks of this module (`ai/wiring.py` calls it for every entry point)."""
+    #: Looked up when asked, so a stand-in for `nudge` is the one that runs.
+    document_rows.register(nudge=lambda: nudge(), embed_owed=embed_owed)

@@ -27,7 +27,7 @@ skipped, which is what lets ten delete sites stay ignorant of this table.
 
 **A document's sections are kept the same way** (L-chat-837): the same matrix over
 `document_vectors` (`DOCUMENTS`), whose rows name no note vector and are read only
-while not `stale` (`search/document_vectors.py` writes that and asks here).
+while not `stale` (`search/document_rows.py` writes that, `document_vectors.py` asks here).
 """
 
 from __future__ import annotations
