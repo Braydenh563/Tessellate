@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 44 | 0 | 0 | 10 | 44 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 184 | 1 | 7 | 17 | 185 |
-| all | 0 | 352 | 7 | 10 | 66 | 359 |
+| general | 0 | 185 | 1 | 7 | 17 | 186 |
+| all | 0 | 353 | 7 | 10 | 66 | 360 |
 
 ## Dispatch
 
@@ -287,6 +287,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5402** `general` open, S: UI sweeps: OVERRIDE_JS does nothing for a file that is served in a bundle. From w-calm-1222, 2026-12-22. Evidence: scratchpad/ui-sweeps/lib.js routes the file's own address, but the page asks /bundle.js?f=... and a service worker answers: the override is never served and nothing says so
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
+- [ ] **L-general-5403** `general` open, M: Reds on the hub base: one test and six sweeps. From w-phonefive-1222 2026-12-23. Evidence: Each fails the same on the hub base before this branch: tests/test_companion_rests_3388.py (over 240s here; with 560s, 61 looks against 5); sweeps doctabs (x opacity 1,1,1), graphphone (layout picker not in the sheet), perchall (resize beat on #status-bar), companionsmooth, companionlife; phonecapture on an empty notebook (+ is hidden)
 
 ## Owner calls
 
