@@ -146,10 +146,10 @@
     { key: "show-thinking-words", id: "pref-show-thinking-words", on: "on", off: "off" },
     { key: "perf", id: "perf-mode" },
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
-    { key: "glass-sheen", id: "glass-sheen-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },
-    { key: "glass-sheen-strength", id: "glass-sheen-strength" },
+    //: One dial over two keys: 0 is the sheen off, which is how it starts.
+    { key: "glass-sheen-strength", id: "glass-sheen-strength", ui: "0", by: "glass-sheen" },
     { key: "glass-blur", id: "glass-blur" },
     { key: "glass-opacity", id: "glass-opacity" },
     { key: "radius", id: "radius-slider" },
@@ -159,6 +159,7 @@
     { key: "bg-style", id: "bg-art-style", seg: "bgStyle" },
     { key: "bg-motion", id: "bg-motion" },
     { key: "bg-intensity", id: "bg-intensity" },
+    { key: "bg-intensity", id: "glass-bg" },
     { key: "avatar-motion", id: "avatar-motion" },
     { key: "avatar-follow", id: "avatar-follow", on: "on", off: "off" },
     { key: "avatar-buddy", id: "avatar-buddy" },
@@ -282,6 +283,7 @@
     }
     if (row.look) {
       //: A look setting with nothing stored is the theme's or the default.
+      if (row.by) return appearancePref(row.by) === "on";
       const stored = prefs.get(row.key, null);
       if (stored == null) return false;
       return row.ui !== undefined || !sameSettingValue(String(stored), String(lookBase(row)));

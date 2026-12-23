@@ -798,7 +798,7 @@ const APPEARANCE_DEFAULTS = {
   // stronger visual statement than the blur/opacity dials above, worth
   // opting into rather than imposing. Turning glass on from off auto-sets
   // this to "on" (see #glass-toggle's own listener), so the full look shows
-  // up without a second trip to Settings; unchecking #glass-sheen-toggle
+  // up without a second trip to Settings; the Shine dial at 0
   // afterward turns just the sheen back off without touching glass itself.
   "glass-sheen": "off",
   // Icon buttons in the same glass (css/glass-controls-lazy.css, fetched only
@@ -1351,6 +1351,8 @@ function applyAppearance() {
   root.style.setProperty("--radius", `${appearancePref("radius")}px`);
   root.style.setProperty("--glass-blur", `${appearancePref("glass-blur")}px`);
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
+  //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
+  root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily

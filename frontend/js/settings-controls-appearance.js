@@ -77,8 +77,8 @@
     const turningOn = e.target.checked && appearancePref("glass") !== "on";
     prefs.set("glass", e.target.checked ? "on" : "off");
     // Asked for directly: switching glassmorphism on from off also turns the
-    // sheen on, so the full look shows up in one action, the sheen's own
-    // checkbox can still turn it back off afterward without touching this.
+    // sheen on, so the full look shows up in one action; the Shine dial at 0
+    // turns it back off afterward without touching this.
     if (turningOn) prefs.set("glass-sheen", "on");
     applyAppearance();
     renderAppearance();
@@ -87,31 +87,64 @@
     prefs.set("page-wash", e.target.checked ? "on" : "off");
     applyAppearance();
   });
-  //: Using a glass setting while the glass is off turns the glass on (and the
-  //: sheen, for its strength): a dimmed row is a hint, not a wall
-  //: (`renderGlassRows`, settings.js). Repaints the rows only when it woke one.
-  function glassWake(sheen = false) {
-    const wake = [["glass", true], ["glass-sheen", sheen]].filter(([key, want]) => want && appearancePref(key) !== "on");
-    for (const [key] of wake) prefs.set(key, "on");
-    if (wake.length) renderAppearance();
+  //: Using a glass setting while the glass is off turns the glass on: a dimmed row is a hint, not a wall
+  //: (`renderGlassRows`, settings-appearance.js). Repaints the rows only when it woke it.
+  function glassWake() {
+    if (appearancePref("glass") === "on") return;
+    prefs.set("glass", "on");
+    renderAppearance();
   }
-  wire("glass-sheen-toggle").addEventListener("change", (e) => {
-    prefs.set("glass-sheen", e.target.checked ? "on" : "off");
-    if (e.target.checked) glassWake();
-    applyAppearance();
-    renderGlassRows();
-  });
   wire("glass-controls-toggle").addEventListener("change", (e) => {
     prefs.set("glass-controls", e.target.checked ? "on" : "off");
     if (e.target.checked) glassWake();
     applyAppearance();
   });
   wire("glass-sheen-strength").addEventListener("input", (e) => {
-    prefs.set("glass-sheen-strength", e.target.value);
-    $("glass-sheen-strength-value").textContent = `${e.target.value}%`;
-    glassWake(true);
+    const none = Number(e.target.value) === 0;
+    //: 0 is the shine off, which is where it starts, so the strength behind it goes back to its own default too.
+    if (none) prefs.remove("glass-sheen-strength");
+    else prefs.set("glass-sheen-strength", e.target.value);
+    prefs.set("glass-sheen", none ? "off" : "on");
+    if (!none) glassWake();
     applyAppearance();
+    renderGlassRows();
   });
+  //: A ready-made glass sets its two dials, and a clear one a background strong enough to see. It asks nothing back,
+  //: but a mix of the person's own, or a background it raised, comes with an Undo.
+  function glassLookSet(name) {
+    const { ground = 0, ...dials } = renderGlassRows.looks[name];
+    const next = { ...dials, glass: "on" };
+    if (bgArtOn() && Number(appearancePref("bg-intensity")) < ground) next["bg-intensity"] = String(ground);
+    const keys = Object.keys(next);
+    const was = Object.fromEntries(keys.map((key) => [key, prefs.get(key, null)]));
+    const own = appearancePref("glass") === "on" && !renderGlassRows.look();
+    const put = (values) => {
+      for (const key of keys) values[key] === null ? prefs.remove(key) : prefs.set(key, values[key]);
+      applyAppearance();
+      renderAppearance();
+    };
+    put(next);
+    if (own || "bg-intensity" in next) offerUndo("Kind of glass", "Glass changed.", () => put(was), () => put(next));
+  }
+  onSurface("settings-appearance", () => {
+    $("glass-look-seg").addEventListener("click", (event) => {
+      const name = event.target.closest("button")?.dataset.glassLook;
+      if (name) glassLookSet(name);
+    });
+    $("glass-perf-off").addEventListener("click", () => {
+      $("perf-mode").value = "off";
+      $("perf-mode").dispatchEvent(new Event("change", { bubbles: true }));
+      $("glass-toggle").focus();
+    });
+  });
+  //: The background's own strength, beside the glass it shows through: the same setting as Animated background's
+  //: Intensity, so it is that control that is moved and everything it does happens once.
+  for (const type of ["input", "change"]) {
+    wire("glass-bg").addEventListener(type, (e) => {
+      $("bg-intensity").value = e.target.value;
+      $("bg-intensity").dispatchEvent(new Event(type, { bubbles: true }));
+    });
+  }
   onSurface("settings-appearance", () => {
     for (const btn of document.querySelectorAll("#motion-seg button")) {
       btn.addEventListener("click", () => {
@@ -143,13 +176,13 @@
   });
   wire("bg-intensity").addEventListener("input", (e) => {
     prefs.set("bg-intensity", e.target.value);
-    $("bg-intensity-value").textContent = `${e.target.value}%`;
     // Using it while the art is off turns the art on (`.dependent-off`, settings.js).
     if (!bgArtOn()) {
       toggleBgArt(true);
       renderAppearance();
     }
     applyAppearance(); // the picture's opacity follows the thumb; its density waits for the release
+    renderGlassRows(); // its number here and beside the glass
   });
   //: Density is how many things are drawn, which only a rebuild changes: once, on release, not on every step of a drag.
   wire("bg-intensity").addEventListener("change", () => {
@@ -164,15 +197,15 @@
   });
   wire("glass-blur").addEventListener("input", (e) => {
     prefs.set("glass-blur", e.target.value);
-    $("glass-blur-value").textContent = `${e.target.value}px`;
     glassWake();
     applyAppearance();
+    renderGlassRows();
   });
   wire("glass-opacity").addEventListener("input", (e) => {
     prefs.set("glass-opacity", e.target.value);
-    $("glass-opacity-value").textContent = `${e.target.value}%`;
     glassWake();
     applyAppearance();
+    renderGlassRows();
   });
   // All four routes go through app.js's setZoom, so the slider, the buttons, the
   // Ctrl+/- shortcut and the command palette cannot disagree about the range,

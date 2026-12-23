@@ -5578,9 +5578,7 @@ select {
    line spans the whole head rather than stopping under the text and leaving
    the toggle floating past its end. */
 #settings-modal .settings-group > h3:not(.flush),
-#settings-modal .settings-group > h4:not(.flush),
-#settings-modal .settings-group > .help-head:has(> h3),
-#settings-modal .settings-group > .help-head:has(> h4) {
+#settings-modal .settings-group > .help-head:has(> h3) {
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--divider);
 }

@@ -3035,6 +3035,11 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
    and every such profile got the light theme's halved sheen. `data-mode` is
    the resolved value and is always present (theme-boot.js says so in its own
    comment), which is what this selector actually wants to ask. */
+/* **Words on glass this clear keep a soft edge** in the panel's own solid colour, so they stay readable on whatever the
+   picture does behind them (Opacity at 30% or less, `applyAppearance`). Inherited, and a button's own words reset it. */
+:root[data-glass-clear="on"] body {
+  text-shadow: 0 0 1px var(--modal-bg-opaque), 0 0 6px var(--modal-bg-opaque);
+}
 :root:not([data-mode="dark"])[data-glass-sheen="on"]:not([data-glass="off"]) .card {
   /* Nothing to halve any more: the catch token already carries a per-mode
      alpha (0.42 light, 0.10 dark), so both modes read the same rule. */

@@ -70,9 +70,7 @@
   letter-spacing: normal;
 }
 #appearance-panel .settings-group > h3:not(.flush),
-#appearance-panel .settings-group > h4:not(.flush),
-#appearance-panel .settings-group > .help-head:has(> h3),
-#appearance-panel .settings-group > .help-head:has(> h4) {
+#appearance-panel .settings-group > .help-head:has(> h3) {
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--divider);
 }
@@ -428,7 +426,17 @@
 #appearance-panel .settings-group > .help-head {
   margin: var(--space-6) 0 var(--space-3);
 }
-#appearance-panel .settings-group > .help-head:first-child {
+#appearance-panel .settings-group > .setting-subhead:not(.flush),
+#appearance-panel .settings-group > .help-head:has(> .setting-subhead) {
+  margin: var(--space-9) 0 var(--space-1);
+}
+#appearance-panel .settings-group > .help-head > .setting-subhead {
+  margin: 0;
+}
+#appearance-panel .settings-group > .help-head > .setting-subhead + .icon-only {
+  margin-block: calc(-1 * var(--space-2));
+}
+#appearance-panel .settings-group > :is(.help-head, .setting-subhead):first-child {
   margin-top: 0;
 }
 #appearance-panel .settings-group .help-head + p.muted:not(.empty-line) {
@@ -478,8 +486,7 @@
 #appearance-panel .settings-group > :is(h3, h4, .help-head) + .setting-check {
   background-image: none;
 }
-#appearance-panel .settings-group > .setting-check ~ .setting-row,
-#appearance-panel .settings-group > .setting-row ~ .row.help-head {
+#appearance-panel .settings-group > .setting-check ~ .setting-row {
   border-top: 1px solid var(--divider);
 }
 #appearance-panel .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
