@@ -1001,7 +1001,7 @@ def _observe_turn(run: _RunState, source) -> Iterator[dict]:  # noqa: ANN001
 
 
 _CLAIMED_REASON = "The model said it did this but ran no tool, so nothing changed."
-_OFFLINE_REASON = "The AI model could not be reached: check Settings, Models and try again."
+_OFFLINE_REASON = "The AI model (Ollama, or your model server) could not be reached: check Settings, Models and try again."
 _RAN_OUT_REASON = "ran out of rounds before finishing, Resume continues from here, or split this step into two smaller ones"
 #: **Say what to do about it, not only what happened.** Reported: *"skills are
 #: too hard for small ais and things go wrong often."* One empty turn from a

@@ -294,7 +294,8 @@ _PLAN_SENTENCE = re.compile(r"\s*\bPlan this before you do any of it\.\s+Call ma
 def without_plan_sentence(text: str) -> str:
     """The user's own words. Plan mode's sentence is for the model: read as part of the request, it was offered as the
     note's new text (L-chat-876)."""
-    return _PLAN_SENTENCE.sub("", text).strip() or text
+    cut = _PLAN_SENTENCE.sub("", text)
+    return text if cut == text else cut.strip() or text  # an untouched paste keeps its blanks
 
 
 def asks_for_plan(question: str) -> bool:
