@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entry, Space
-from tessellate.entry import manager, moving
+from tessellate.entry import manager, moving, saved_words
 from tessellate.repo import library_meta
 
 from ._common import ToolError
@@ -73,6 +73,9 @@ def _put_back(session: Session, args: dict) -> dict | None:
         count = library_meta.file_back(session, str(args.get("category") or ""), kinds)
         session.commit()
         return {"restored": count, "label": f"ph:arrow-u-up-left Filed {count} from the Library back"}
+    if isinstance(queries := args.get("restore_queries"), dict):
+        back = sum(len(rows) for rows in saved_words.put_back(session, queries).values())
+        return {"restored": back, "label": f"ph:arrow-u-up-left Put {back} saved search{'' if back == 1 else 'es'} or document{'' if back == 1 else 's'} back"}
     categories = args.get("restore_categories")
     spaces = args.get("restore_spaces")
     if not categories and not spaces:

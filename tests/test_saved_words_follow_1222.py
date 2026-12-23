@@ -130,6 +130,43 @@ def test_the_assistants_rename_and_the_way_back(client, session):
     assert _saved(client)[0] == ["tag:garden"]
 
 
+def _undone(session, answer: dict) -> None:  # noqa: ANN001
+    from tessellate.ai import tools  # noqa: PLC0415
+
+    step = answer["undo"]
+    for one in step["steps"] if step["tool"] == "batch" else [step]:
+        assert "error" not in tools.execute_tool(session, one["tool"], one["arguments"])
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_undoing_the_assistants_category_merge_puts_the_searches_back(client, session, held):
+    """L-general-5407: the notes went back and the searches stayed on the category merged into."""
+    from tessellate.ai import tools  # noqa: PLC0415
+
+    for name in ("wrok", "Work"):
+        _ok(client.post("/categories", json={"name": name}))
+    if held:
+        _note(client, category="wrok")
+    _save(client, ["cat:wrok beans", "cat:Work"])
+    document = _document(client, "```query\ncat:wrok\n```\n")
+    done = tools.execute_tool(session, "merge_categories", {"from": "wrok", "into": "Work"})
+    assert _saved(client)[0] == ["cat:Work beans", "cat:Work"] and "cat:Work" in _text(client, document)
+    _undone(session, done)
+    session.expire_all()
+    assert _saved(client)[0] == ["cat:wrok beans", "cat:Work"] and "cat:wrok" in _text(client, document)
+
+
+def test_undoing_the_assistants_tag_rename_leaves_a_search_that_always_said_the_new_name(client, session):
+    from tessellate.ai import tools  # noqa: PLC0415
+
+    _note(client, tags=["garden"]), _note(client, tags=["plot"])
+    _save(client, ["tag:garden", "tag:plot"])
+    done = tools.execute_tool(session, "rename_tag", {"old": "garden", "new": "plot"})
+    assert _saved(client)[0] == ["tag:plot", "tag:plot"]
+    _undone(session, done)
+    assert _saved(client)[0] == ["tag:garden", "tag:plot"]
+
+
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_the_message_says_what_followed():
     script = "const window = {}; const nounCount = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;\n" + (

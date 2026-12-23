@@ -237,12 +237,13 @@ def _tool(run, args: dict) -> dict:
 
 
 def _undo(answer: dict) -> None:
-    from tessellate.ai.tools import TOOLS
+    from tessellate.ai.tools import execute_tool
 
     step = answer["undo"]
     steps = step["steps"] if step["tool"] == "batch" else [step]
-    for one in steps:
-        _tool(TOOLS[one["tool"]].handler, one["arguments"])
+    with deps.get_db().session() as session:
+        for one in steps:  # as the app runs it, past the checks each tool's arguments meet
+            assert "error" not in execute_tool(session, one["tool"], one["arguments"])
 
 
 def _note_tags(client, note: int) -> list[str]:

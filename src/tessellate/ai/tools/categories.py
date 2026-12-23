@@ -166,7 +166,7 @@ def _merge_categories(session: Session, args: dict) -> dict:
         "into": target_name,
         "notes_moved": result["moved"],
         "queries": result.get("queries"),
-        "undo": _filed_back(source_name, ids, description, library),
+        "undo": _filed_back(source_name, ids, description, library, result.get("queries")),
         "label": (
             f"ph:folder Merged “{source_name}” into “{target_name}” "
             f"({result['moved']} notes moved)"
@@ -180,9 +180,12 @@ def _live_ids(session: Session, category_id: int) -> list[int]:
     return list(session.scalars(select(Entry.id).where(Entry.category_id == category_id).order_by(Entry.id)))
 
 
-def _filed_back(name: str, ids: list[int], description: str = "", library: dict[str, list[int]] | None = None) -> dict:
+def _filed_back(name: str, ids: list[int], description: str = "", library: dict[str, list[int]] | None = None, queries: dict | None = None) -> dict:
     """The Undo of a category that went away: file the same notes under its name (made when new, with its
-    description), or just make it; then its documents and files."""
+    description), or just make it; then its documents and files, and the saved searches that followed a merge."""
+    if queries:
+        again = {"tool": "move_notes", "arguments": {"restore_queries": queries}}
+        return {"tool": "batch", "steps": [_filed_back(name, ids, description, library), again]}
     if library:
         again = {"tool": "move_notes", "arguments": {"category": name, "restore_library": library}}
         return {"tool": "batch", "steps": [_filed_back(name, ids, description), again]}

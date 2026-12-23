@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 297 | 7 | 8 | 66 | 304 |
+| general | 0 | 120 | 1 | 5 | 17 | 121 |
+| all | 0 | 296 | 7 | 8 | 66 | 303 |
 
 ## Dispatch
 
@@ -575,7 +575,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-5404** `general` open, M: A goal or a step links to notes only; a document, a board or a bookmark it is about cannot be linked from it. From w-togethertwo-1222 2026-12-22. Evidence: goals-view.js:290, repo/goal_notes.py
 - [ ] **L-general-5405** `general` open, S: Sync names a map node's document, file or bookmark as if its number were a note's, so on the other computer the node can point at the wrong thing. From w-togethertwo-1222 2026-12-22. Evidence: entry/sync_extras.py:163-168, 219: names.note(ref) for every kind
 - [ ] **L-general-5406** `general` open, L: Goals, reminders, bookmarks and recordings are not on the Graph (the second half of L-general-3332). From w-togethertwo-1222 2026-12-23. Evidence: api/routes_graph.py reads notes, documents, boards and maps only; entry/by_address.py now finds the links
-- [ ] **L-general-5407** `general` open, S: Undo of a category merge made by the assistant does not put saved searches back. From w-togethertwo-1222 2026-12-23. Evidence: the assistant's _filed_back restores the notes only; the Categories panel's Undo restores saved searches too (entry/saved_words.py)
 - [ ] **L-general-5505** `general` open, S: Files and pictures waiting in Capture's tray stay there when a private space is left for an ordinary one: hold them back with the words. From w-privatedisk-1222, review of L-general-3722. Evidence: captureStagedFiles and captureStagedImages are not emptied on words-away (settings-wiring.js); they predate the sealed drafts
 - [ ] **L-general-5506** `general` open, M: A data folder with ? or % in its name: the notebook is opened under another name. From w-privatedisk-1222, review 2026-12-22. Evidence: DatabaseManager and _run_alembic build sqlite:///{db_path}: for a folder q?x the notebook is the file q beside it, 50%25 does not open, a%b skips migrations; sqlalchemy URL.create reads all of them, but notes already in the stray file have to be moved in first
 - [ ] **L-general-5507** `general` open, S: Half-typed chat words in an open private space are kept in plain text for the tab, and stay in the box when you leave the space. From private words in chat, 2026-12-23. Evidence: frontend/js/chat-list.js onSurface chat, pagehide: sessionStorage chat-box is skipped for a private chat only; space-swap.js chat() leaves the box as it is

@@ -32,7 +32,7 @@ def _put_on(session: Session, name: str, rows: dict[str, list[int]]) -> None:
     library_meta.add_tag(session, name, rows)
 
 
-def _undo_rename(old: str, new: str, held: dict[str, dict[int, list[str]]], beside: dict[str, list[int]]) -> dict:
+def _undo_rename(old: str, new: str, held: dict[str, dict[int, list[str]]], beside: dict[str, list[int]], queries: dict) -> dict:  # noqa: PLR0913
     """The way back, by row: the ones renamed get their name again, the ones that already had `new` keep it
     beside `old`, and whatever else has `new` is left alone. Ids only, so a private note's tags are not kept here."""
     only, both = {}, {}
@@ -41,7 +41,7 @@ def _undo_rename(old: str, new: str, held: dict[str, dict[int, list[str]]], besi
             (both if new in tags else only).setdefault(kind, []).append(row_id)
     for kind, ids in beside.items():
         only.setdefault(kind, []).extend(i for i in ids if i not in only[kind])
-    back: dict = {"old": new, "new": old, "only": only}
+    back: dict = {"old": new, "new": old, "only": only, **({"queries": queries} if queries else {})}
     return {"tool": "rename_tag", "arguments": {**back, "beside": both} if both else back}
 
 
@@ -54,7 +54,8 @@ def _rename_tag(session: Session, args: dict) -> dict:
         held = library_meta.retag_everywhere(session, [old], new, only)
         _put_on(session, new, beside)
         session.commit()
-        saved_words.follow(session, "tag", [old], new)
+        #: An Undo puts back the searches that followed; one that always said `old` stays (L-general-5407).
+        queries = saved_words.follow(session, "tag", [old], new) if only is None else saved_words.put_back(session, args.get("queries"))
     except ValueError as exc:
         # A blank new name: told to the model as a tool error it can fix,
         # not raised as a crash of the whole turn.
@@ -62,7 +63,7 @@ def _rename_tag(session: Session, args: dict) -> dict:
     return {
         "entries_changed": len(notes),
         "label": f"ph:tag Renamed tag “{old}” → “{wanted}” ({len(notes)} notes){_left(session)}",
-        "undo": _undo_rename(old, new, {"note": notes, **held} if notes else held, beside),
+        "undo": _undo_rename(old, new, {"note": notes, **held} if notes else held, beside, queries),
     }
 
 
