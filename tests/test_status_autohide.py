@@ -46,8 +46,12 @@ def test_tab_switch_and_reminders_are_announced():
 
 
 def test_status_list_redraw_keeps_the_hide_row():
-    """The row sits in `#status-bar-items`, which `renderStatusBarSettings` redraws: it is put back, or settings-rows.js throws at load."""
+    """`renderStatusBarSettings` redraws `#status-bar-items`: the hide row stands above that box, or settings-rows.js throws at load."""
+    page = Path("frontend/surfaces/settings.html").read_text()
+    box = page.index('<div id="status-bar-items"')
+    assert page.index('id="statusbar-help"') < page.index('id="status-autohide-toggle"') < box
     data = Path("frontend/js/settings-controls-data.js").read_text()
     body = data.split("function renderStatusBarSettings()")[1].split("\n  }\n")[0]
-    assert '"status-autohide-toggle"' in body.split("box.replaceChildren()")[0]
+    #: The clock's row is the one still inside it, so it is put back.
+    assert '"status-bar-clock-toggle"' in body.split("box.replaceChildren()")[0]
     assert "box.append(...fixedLabels)" in body
