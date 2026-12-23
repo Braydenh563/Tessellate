@@ -67,8 +67,8 @@ def test_a_picker_row_is_named_as_a_phrase():
 
 def test_the_phone_note_page_drops_the_title_its_head_already_says():
     shell = frontend_text("phone-shell.js") + frontend_text("phone-gestures.js")
-    assert "function dropRepeatedTitle(" in shell
-    assert shell.count("dropRepeatedTitle(") >= 3  # the definition, the open and the refresh
+    assert "function dropRepeatedTitle(" in frontend_text("entry-card.js")
+    assert shell.count("entryItem.dropRepeatedTitle(") >= 2  # the open and the refresh
 
 
 def test_a_link_menu_is_never_nameless():

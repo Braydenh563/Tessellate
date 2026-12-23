@@ -1522,6 +1522,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
         .catch(() => toast("The bound frames could not check their cards; they are checked again when the board opens.", "info"));
     }
     renderWbGestureHints();
+    wbFmtState.look?.sync();
     //: Rendered now rather than on the next frame, because the framing below
     //: measures the nodes it is about to fit (a map node is `height: auto`, so
     //: its real size only exists once it is in the document).

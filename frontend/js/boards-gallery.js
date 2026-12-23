@@ -365,11 +365,9 @@ function drawLibraryBoardsGallery(listed) {
             const got = await apiJson(`/whiteboard/boards/${board.id}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
             if (got?.title) await (got.title === board.title ? toast("No better name found, so it keeps this one.") : renameBoardWithUndo(got.title));
           }),
-          // ROADMAP.md item 8: creating, listing and renaming a map all
-          // worked; duplicating did not exist, and it is the one that makes a
-          // map reusable: a laid-out map is a template for the next one.
-          // The copy is deep server-side (its cards are new notes), so
-          // editing it cannot rewrite the original's.
+          drawLibraryBoardsGallery.lookItem(board),
+          // The copy is deep server-side (its cards are new notes), so editing it cannot rewrite the original's:
+          // a laid-out map is a template for the next one.
           makeMenuItem("ph:copy Duplicate", "Make a copy of this board", async () => {
             try {
               const copy = await apiJson(`/whiteboard/boards/${board.id}/duplicate`, {
@@ -404,6 +402,13 @@ function drawLibraryBoardsGallery(listed) {
     grid.appendChild(card);
   }
 }
+
+//: A board's "Open to look at" row: kept with the board in this browser (`wbFmtState.look`), so it opens this way until Edit is pressed.
+drawLibraryBoardsGallery.lookItem = (board) => makeMenuItem("ph:eye Open to look at", "Nothing on it can be moved or deleted until you press Edit", async () => {
+  await ensureModule("boards");
+  wbFmtState.look.setLook(board.id, true);
+  openWhiteboardBoard(board.id);
+});
 //: With none, the empty state's two buttons are the way in (as on Documents and Images).
 function boardsNewShown(shown) {
   $("wb-boards-new")?.closest(".split-button")?.classList.toggle("hidden", !shown);

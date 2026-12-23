@@ -214,9 +214,13 @@ button.wb-export-format:disabled {
 
 /* The count beside the board's name: a quiet fact, never squeezed, and the
    first thing to go where the name needs the room. */
-#wb-board-count {
+#wb-board-count,
+#wb-look-chip {
   flex: none;
   margin-inline-start: var(--space-1);
+}
+#wb-look-edit {
+  flex: none;
 }
 #wb-board-count:empty {
   display: none;
@@ -733,6 +737,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 /* **Only the board** (Ctrl+\): every bar and panel goes; what is selected keeps its toolbar,
    and one plain button in the corner brings the rest back. */
 #library-view-whiteboard.wb-only-board :is(#wb-topbar, #wb-sidebar, .whiteboard-floating-panel, .wb-navigator, .wb-tools-opener, .wb-status-bar, .wb-tool-hint) {
+  display: none;
+}
+/* Look only (whiteboard-hints.js): what adds or changes steps aside; moving, zooming, finding and presenting stay. */
+#library-view-whiteboard.wb-viewing :is(.wb-board-menu-wrap:has(> :is(#wb-insert-menu, #wb-edit-menu, #wb-arrange-menu)), #wb-tools-panel, .wb-tool-hint, .wb-comment-marks) {
   display: none;
 }
 .wb-only-board-exit {

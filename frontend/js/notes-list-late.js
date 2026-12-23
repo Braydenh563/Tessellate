@@ -114,11 +114,11 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     //: work "in documents and notes"), through the same builders the page
     //: renderer uses. A column is rendered by this function, so it keeps the
     //: card's search highlighting.
-    const columns = mdColumnsFrom(lines, i);
-    if (columns) {
+    const folds = mdColumnsElement.from(lines, i, 0, 0, (host, body) => renderNoteText(host, body, terms, prose));
+    if (folds) {
       flush();
-      notePiece(element, mdColumnsElement(columns.columns, (host, body) => renderNoteText(host, body, terms, prose)), i, columns.end);
-      i = columns.end;
+      notePiece(element, folds.el, i, folds.end);
+      i = folds.end;
       continue;
     }
     //: **A table or a code fence draws as it does everywhere else** (audit

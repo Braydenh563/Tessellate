@@ -277,6 +277,7 @@
           if (await copyToClipboard(`[[${name}]]`)) toast("Link copied. Paste it into any note.");
         },
       },
+      { label: "ph:columns Open beside", title: "Read it beside the page you are on", run: () => openBeside("note", entry.id) },
       appLinkMenuItem("note", entry.id),
       {
         label: "ph:arrow-u-up-left Referenced by",

@@ -648,7 +648,7 @@ TAIL_TOPICS.extend(
                 "## Change and link\n- Change the shape… (More, right-click Arrange, {keys:palette}) turns a closed shape into another kind.\n"
                 "- It keeps the text, colours, line and connectors.\n"
                 "- Link… (More or right-click) links a shape, text box or picture to one of your notes, a page or a web page.\n"
-                "- An app link from Copy app link works too. A mark at its bottom left opens it, unless the item is small; Link… changes or removes it.\n"
+                "- An app link from Copy app link works too. A mark at its bottom left opens it, unless the item is small; Link… changes or removes it.\n- Copy link to this item, in an item's own menu: paste it in a note or on another board. It opens this board at the item.\n"
                 "- Fit, in the Format panel's Text tab (or {keys:palette}, Shrink the text to fit), shrinks long words into a shape.\n"
                 "- It never goes past the size you gave them.\n"
                 "## Labels and loops\n- Shift+Delete clears the labels of the selected shapes and connectors; one Undo puts them back.\n"
@@ -1427,8 +1427,10 @@ TAIL_TOPICS.extend(
             "body": (
                 "Callouts: type / in a document or a note and pick Note, Tip, Warning or another kind.\n"
                 "## Edit a callout\n- The box is tinted by its kind and its icon names it; click the icon to change the kind or to make the box fold.\n"
+                "- A box or toggle that folds has an arrow by its title: press it to fold what is inside and to open it again.\n"
                 "- The first line, after the icon, is the title. The lines under it are the body, and an empty body says what goes there.\n"
-                "- Source view shows the markdown: > [!tip] Title."
+                "- Source view shows the markdown: > [!tip] Title.\n"
+                "## Folds written as HTML\n- A fold pasted as HTML, <details> with a <summary>, opens and closes as a toggle in Read, notes and Chat."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1777,6 +1779,7 @@ TAIL_TOPICS.extend(
                 "- On a wide window an answer's sources stand beside it. Hidden, Sources beside the chat in the more menu brings them back.\n"
                 "- Its ⋯ menu forks the chat, compresses earlier messages or exports Markdown.\n"
                 "## Check an answer\n- The numbered marks in an answer are its sources. Hover or focus one to preview its note.\n"
+                "- Open note reads it beside the answer, at the words it used. Back closes it and you are still at the answer.\n"
                 "- A press keeps the preview open, and Open note goes there.\n"
                 "- The preview shows the passage, full or partial support, and bars: Words it shares, Meaning, Links.\n"
                 "- The Evidence button says how many sentences came from your notes (\"9 of 11 from your notes\").\n"

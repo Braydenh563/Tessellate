@@ -84,8 +84,8 @@
 
   //: "Copy app link": the full address of one object, to paste into another
   //: app or a note. Origin and path, never the query. True when it was copied.
-  async function copyObjectAddress(kind, id) {
-    const hash = routeHashFor(kind, id);
+  async function copyObjectAddress(kind, id, at = "") {
+    const hash = routeHashFor(kind, id) + at;
     if (!hash) {
       toast("This has no address until it is saved.");
       return false;
@@ -121,7 +121,7 @@
     const entry = routeEntry(hash);
     const kind = entry && Object.keys(ROUTE_OBJECTS).find((key) => ROUTE_OBJECTS[key].tab === entry.tab && String(entry.section).startsWith(ROUTE_OBJECTS[key].prefix));
     if (!kind) return (entry && ROUTE_VIEW_NAMES[entry.tab]) || hash;
-    const title = historyTitles.get(entry.section);
+    const title = (entry.at && historyTitles.get(`${entry.section}/${entry.at}`)) || historyTitles.get(entry.section);
     return title || `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${entry.section.slice(ROUTE_OBJECTS[kind].prefix.length)}`;
   }
 
@@ -138,8 +138,10 @@
     const rest = match[2] || "";
     if (!rest) return { tab, section: null };
     //: One object's address (`reminders/7`, `notes/goals/7`, `graph/topic/3`): `routeHash` backwards, off the same table.
-    const [, path, id] = /^(.+)\/(\d+)$/.exec(hash.slice(2)) || [];
+    //: A board's may go on to one thing on it (`library/board/12/object/34`): `at`, which `openHistoryEntry` shows once the board is open.
+    const [, path, id, at] = /^(.+?)\/(\d+)(?:\/((?:node|object|sketch)\/\d+))?$/.exec(hash.slice(2)) || [];
     const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
+    if (row && at) return row === ROUTE_OBJECTS.board ? { tab: row.tab, section: row.prefix + id, at } : null;
     if (row) return { tab: row.tab, section: row.prefix + id };
     //: What is left names a list's section, not one object.
     const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;

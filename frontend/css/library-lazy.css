@@ -6734,8 +6734,8 @@ textarea.has-gutter {
   position: fixed;
   z-index: calc(var(--layer-sheet) - 1);
 }
-#library-view-whiteboard.wb-presenting #wb-html-layer,
-#library-view-whiteboard.wb-presenting #wb-svg-layer {
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-html-layer,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-svg-layer {
   pointer-events: none;
 }
 .wb-layer-row:hover .wb-layer-eye,
@@ -6883,10 +6883,10 @@ input.doc-title-input::placeholder {
 }
 
 @media (pointer: coarse) {
-.cm-md-callout-kindbtn {
+:is(.cm-md-callout-kindbtn, .cm-md-callout-fold) {
     position: relative;
   }
-.cm-md-callout-kindbtn::after {
+:is(.cm-md-callout-kindbtn, .cm-md-callout-fold)::after {
     content: "";
     position: absolute;
     inset: calc((var(--target-min) - 1.5em) / -2);
@@ -17091,40 +17091,40 @@ textarea.field-lines,
    (L-ui-modernisation-1369, 1440). A
    board's History (decision 33) is this mode with its own `.wb-present-bar`. */
 #library-view-whiteboard.wb-presenting .wb-topbar,
-#library-view-whiteboard.wb-presenting #wb-sidebar,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-sidebar,
 #library-view-whiteboard.wb-presenting .whiteboard-floating-panel:not(.wb-present-bar),
-#library-view-whiteboard.wb-presenting .wb-context,
-#library-view-whiteboard.wb-presenting .wb-map-strip,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-context,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-strip,
 #library-view-whiteboard.wb-presenting .wb-navigator,
-#library-view-whiteboard.wb-presenting .wb-tools-opener {
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-tools-opener {
   display: none;
 }
 /* The slide is a view (the owner, 2026-12-13): no editing affordance on any
    kind, whatever the pointer or a stray state put there. The presses that
    would make them are stopped by `wbViewOnlyGate` (whiteboard-present.js). */
-#library-view-whiteboard.wb-presenting #wb-overlay-layer,
-#library-view-whiteboard.wb-presenting #wb-clone-grips,
-#library-view-whiteboard.wb-presenting .wb-object-grip,
-#library-view-whiteboard.wb-presenting .wb-resize-handle,
-#library-view-whiteboard.wb-presenting .wb-rotate-handle,
-#library-view-whiteboard.wb-presenting .wb-map-resize-grip,
-#library-view-whiteboard.wb-presenting .wb-map-plus-layer,
-#library-view-whiteboard.wb-presenting .wb-map-edge-handle,
-#library-view-whiteboard.wb-presenting .wb-sketch-handle-group,
-#library-view-whiteboard.wb-presenting .wb-multi-handle-group,
-#library-view-whiteboard.wb-presenting .wb-sketch-selection-box,
-#library-view-whiteboard.wb-presenting .wb-marquee,
-#library-view-whiteboard.wb-presenting .wb-lasso,
-#library-view-whiteboard.wb-presenting .wb-table-grip,
-#library-view-whiteboard.wb-presenting .wb-crop-grip {
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-overlay-layer,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-clone-grips,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-object-grip,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-resize-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-rotate-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-resize-grip,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-plus-layer,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-edge-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-handle-group,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-multi-handle-group,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-selection-box,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-marquee,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-lasso,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-table-grip,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-crop-grip {
   display: none;
 }
 /* The select-tool hover and selected rules above carry one id and an attribute, so they beat the list
    above on a hovered frame (audit 2026-12-21: eight handles drew on slide 2). Two ids outrank them. */
-#library-view-whiteboard.wb-presenting #whiteboard-container .wb-object .wb-resize-handle,
-#library-view-whiteboard.wb-presenting #whiteboard-container .wb-object .wb-rotate-handle,
-#library-view-whiteboard.wb-presenting #whiteboard-container .node-card .wb-resize-handle,
-#library-view-whiteboard.wb-presenting #whiteboard-container .node-card .wb-rotate-handle {
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #whiteboard-container .wb-object .wb-resize-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #whiteboard-container .wb-object .wb-rotate-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #whiteboard-container .node-card .wb-resize-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) #whiteboard-container .node-card .wb-rotate-handle {
   display: none;
 }
 /* The slide's edge: what is outside the frame is under the canvas's own colour,

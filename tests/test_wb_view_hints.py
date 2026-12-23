@@ -30,6 +30,7 @@ const document = {{ getElementById: (id) => (id === "library-view-whiteboard" ? 
 const onSurface = (name, run) => run();
 const wbFmtState = {{}};
 const toast = () => {{}};
+const window = {{ addEventListener() {{}} }};
 const prefs = {{ get: (k, d) => saved[k] ?? d, set: (k, v) => (saved[k] = v) }};
 {frontend_text("whiteboard-hints.js")}
 {"boxes[" + json.dumps(click) + "].checked = false; boxes[" + json.dumps(click) + "].on.change();" if click else ""}

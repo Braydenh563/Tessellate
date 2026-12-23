@@ -103,4 +103,4 @@ def test_the_capture_card_is_underlined_and_the_desk_thoughts_by_their_own_edito
     assert "#capture-card-body" in boxes and "#draft-thoughts" not in boxes
     assert 'id: "capture-card-body"' in (JS / "capture-card.js").read_text(encoding="utf-8")
     wiring = (JS / "documents-wiring.js").read_text(encoding="utf-8")
-    assert "[docLiveExtensions(CM), noteGrammarPlugin(CM)] : [noteGrammarPlugin(CM)]" in wiring
+    assert "[docLiveExtensions(CM), CM.language.codeFolding(), noteGrammarPlugin(CM)] : [noteGrammarPlugin(CM)]" in wiring

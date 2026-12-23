@@ -15,7 +15,7 @@
     return node;
   };
   const figure = (value) => (typeof value === "number" ? value.toLocaleString() : String(value ?? ""));
-  const openNote = (id) => () => openNoteAtPassage(id, "");
+  const openNote = (id) => () => openBeside("note", id);
   //: A note named in a row or on a line: the link-style press (`button.linklike`) that opens it.
   const noteButton = (id, words) => {
     const b = el("button", "linklike reply-layout-open", words);

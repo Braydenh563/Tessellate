@@ -424,7 +424,11 @@ function calloutKindOf(raw) {
 //: written. `fold` is "" (always open), "-" (folded) or "+" (foldable, open).
 //: A line with no `[!kind]` marker comes back unchanged.
 function calloutRewriteHead(line, kind, fold = "") {
-  return String(line).replace(/\[![\w-]+\][-+]?/, `[!${kind}]${fold}`);
+  const next = String(line).replace(/\[![\w-]+\][-+]?/, `[!${kind}]${fold}`);
+  //: The "/" menu titles a callout with its kind's own name: that title goes with the kind, one that was typed stays.
+  const [, was, title] = /\[!([\w-]+)\][-+]?\s*(.*?)\s*$/.exec(String(line)) || [];
+  const own = was && CALLOUT_KINDS[calloutKindOf(was)]?.label;
+  return own && title === own && CALLOUT_KINDS[kind] ? next.replace(/\S.*$/, (rest) => rest.slice(0, rest.lastIndexOf(own)) + CALLOUT_KINDS[kind].label) : next;
 }
 
 //: **Letters in order, anywhere** (the "/" menu's search). Returns the
@@ -484,7 +488,47 @@ function calloutHint(kind) {
   return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
 }
 
+//: A fold written as HTML, the way GitHub and most exports write one, as the lines of the toggle it is (L-documents-3280):
+//: its summary is the toggle's title, `open` its flag, and every line keeps its place so a tick inside finds its source.
+//: Any other tag stays text. An unclosed one is half typed; one inside a code fence is an example; a nested one is the body's.
+mdColumnsFrom.details = (lines, start) => {
+  const opened = /^\s*<details\b([^>]*)>(.*)$/i.exec(lines[start] || "");
+  if (!opened) return null;
+  const body = [opened[2]];
+  let deep = 1, fenced = false, end = start;
+  for (let line = opened[2]; ; line = lines[end]) {
+    if (MD_CODE_FENCE.test(line)) fenced = !fenced;
+    if (!fenced) for (const tag of line.replace(/\x60[^\x60]*\x60/g, "").matchAll(/<(\/?)details\b[^>]*>/gi)) deep += tag[1] ? -1 : 1;
+    if (end > start) body.push(line);
+    end += 1;
+    if (deep <= 0) break;
+    if (end >= lines.length) return null;
+  }
+  body.push(body.pop().replace(/<\/details>(?!.*<\/details>).*$/i, ""));
+  let title = "";
+  const text = body.join("\n").replace(/^(\s*)<summary\b[^>]*>([\s\S]*?)<\/summary>[ \t]*/i, (all, before, words) => {
+    title = words;
+    return all.replace(/[^\n]/g, "");
+  });
+  const marks = { b: "**", strong: "**", i: "*", em: "*", code: "\x60" };
+  title = title.replace(/<\/?(\w+)[^>]*>/g, (tag, name) => marks[name.toLowerCase()] ?? (/^(u|su[bp])$/i.test(name) ? tag : "")).replace(/\s+/g, " ").trim();
+  const [first, ...rest] = text.split("\n");
+  return { quoted: [`[!toggle]${/\bopen\b/i.test(opened[1]) ? "+" : "-"} ${title || "Details"}`, ...(first.trim() ? [first] : []), ...rest], end };
+};
+
 // EDITOR-BLOCKS-END
+
+//: What ends a paragraph above it: a columns fence, or a fold written as HTML.
+mdColumnsFrom.opens = (line) => MD_COLS_OPEN.test(line) || /^\s*<details\b[^>]*>/i.test(line);
+
+//: The columns or the HTML fold that opens on `lines[i]`, drawn, and the line after it; null for any other line.
+mdColumnsElement.from = (lines, i, depth, line, renderInto) => {
+  const columns = depth < MD_MAX_DEPTH ? mdColumnsFrom(lines, i) : null;
+  if (columns) return { el: mdColumnsElement(columns.columns, renderInto), end: columns.end };
+  const fold = depth < MD_MAX_DEPTH ? mdColumnsFrom.details(lines, i) : null;
+  return fold && { el: mdCalloutElement(fold.quoted, depth, line), end: fold.end };
+};
+
 
 //: **The one icon and emoji picker, fetched on first use** (MINDMAP_PLAN.md
 //: decision 43): `LAZY_MODULES.iconPicker` names icon-picker.js and its

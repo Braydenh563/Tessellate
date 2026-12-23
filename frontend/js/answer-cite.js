@@ -117,8 +117,8 @@
     if (date) date.style.marginInlineStart = "auto";
     //: A board or a mind map opens as itself (INBOX 744: "clicking it takes me
     //: to the notes page"), through the Library's own opener.
-    const open = entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => flashEntry(entry.id);
-    li.title = entry.board_kind ? "Open it" : "Open this note in the Notes tab";
+    const open = entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => openBeside("note", entry.id);
+    li.title = entry.board_kind ? "Open it" : "Read this note beside the answer";
     return openable(li, open);
   }
 

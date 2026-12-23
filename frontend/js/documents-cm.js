@@ -1416,6 +1416,7 @@
           const other = update.docChanged || update.viewportChanged || update.focusChanged
             || gutterOn !== this.gutterOn
             || syntaxTree(update.startState) !== syntaxTree(update.state)
+            || CM.language.foldedRanges(update.startState) !== CM.language.foldedRanges(update.state) // a toggle's arrow
             || update.transactions?.some((tr) => tr.isUserEvent("redraw")); // a staged picture's bytes came back (held-files.js)
           if (!other && !update.selectionSet) return;
           //: **A caret move rebuilds only when it flips a reveal** (INBOX 1473

@@ -982,6 +982,7 @@ let notePageOpenId = null;
 let notePageClose = null;
 
 function closeNotePageIfGone() {
+  window.openBeside?.sync?.();
   if (notePageOpenId === null || !notePageClose) return;
   if (!allEntries.some((e) => e.id === notePageOpenId)) notePageClose();
 }

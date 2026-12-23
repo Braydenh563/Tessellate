@@ -93,6 +93,14 @@ def test_an_address_that_is_not_a_view_is_ignored_or_lands_on_its_tab(hash_):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_link_to_one_thing_on_a_board_names_the_board_and_the_thing():
+    """L-ui-modernisation-3161: only a board's address goes on, and only to a kind a board holds."""
+    assert _run('routeEntry("#/library/board/12/object/34")') == {"tab": "library", "section": "board:12", "at": "object/34"}
+    assert _run('routeHash(routeEntry("#/library/board/12/sketch/3"))') == "#/library/board/12"
+    for hash_ in ("#/notes/12/object/3", "#/library/board/12/frame/3", "#/library/board/12/object/x"):
+        assert _run(f'routeEntry("{hash_}")') is None
+
+
 def test_an_overlay_with_an_entry_shows_its_own_address():
     # B43: the manual and Statistics wrote `#/dashboard` while open (Playwright,
     # 2026-11-10). They were routes added by the lazy router-overlays.js, which

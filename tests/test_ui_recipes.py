@@ -2365,7 +2365,7 @@ def test_the_row_swipe_presses_the_rows_own_actions():
     see."""
     app = app_js_text()
     start = app.index("function initRowSwipe(list, actions)")
-    body = app[start : app.index("//: The sheet's head already says", start)]
+    body = app[start : app.index("function openNotePage(", start)]
     assert '".favourite-btn"' in body
     assert "binNoteWithUndo(" in body
     assert 'input[type="checkbox"]' in body, "the reminder swipe presses the row's own Done"
@@ -3589,7 +3589,7 @@ def test_a_citation_mark_previews_its_source_on_the_help_popover_recipe() -> Non
     assert '"help-popover citation-peek"' in peek, "the peek is not a help popover"
     assert "placeHelpPopover(panel, link)" in peek, "the peek places itself instead of through the popover's placement"
     assert "document.body.appendChild(panel)" in peek, "the peek must leave for <body>, or a card's filter clips it"
-    assert "openNoteAtPassage(source.noteId" in peek, "the peek has no way to the note"
+    assert 'openBeside("note", source.noteId' in peek, "the peek has no way to the note"
     for path in CSS:
         for selector, body in _rules(path.read_text(encoding="utf-8")):
             if "citation-peek" in selector:
@@ -4536,7 +4536,7 @@ def test_presenting_is_one_mode_with_one_bar() -> None:
     phase so no board key acts; the bar's text is a polite live region."""
     wb = frontend_text("whiteboard.js")
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css"))
+    css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css")).replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")
     present = index[index.index('id="wb-present-menu"') :][:3000]
     assert 'data-wb-cmd="present"' in present and 'data-wb-cmd="present-start"' in present
     assert 'data-wb-cmd="present-map"' in present, "a map presents by branch (MINDMAP_PLAN 21)"

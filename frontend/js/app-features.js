@@ -43,9 +43,6 @@ function paletteAbouts() {
 }
 
 
-//: A row whose action has keys (`chord`) says the ones it has now, in the tools' own words.
-const withKeys = (item) => (item.chord && shortcutHint(item.chord) ? { ...item, about: item.desc, desc: `${item.desc} Keys: ${shortcutHint(item.chord)}.` } : item);
-
 // --- the "everything this app does" browser ----------------------------------
 // Grouped, searchable, and every entry either jumps you there or explains
 // itself: the fastest way to discover features you didn't know existed.
@@ -255,7 +252,7 @@ function featureCatalog() {
   for (const tool of POPUP_TOOLS) {
     groups.find((group) => group.group === tool.group)?.items.push({ name: tool.name, desc: `${tool.about} Keys: ${tool.keys.split(" or ").map(chordLabel).join(" or ")}.`, act: tool.open });
   }
-  return groups.map((group) => ({ ...group, items: group.items.map((item) => catalogueRun(withKeys(item))) }));
+  return groups.map((group) => ({ ...group, items: group.items.map((item) => catalogueRun(item.chord && shortcutHint(item.chord) ? { ...item, about: item.desc, desc: `${item.desc} Keys: ${shortcutHint(item.chord)}.` } : item)) })); // a row with a chord says its keys as they are now
 }
 
 //: Lock and the screensaver, apart so the list above stays within its line seed.

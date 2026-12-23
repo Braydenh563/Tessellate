@@ -85,6 +85,34 @@
 
   wbItemLink.open = wbOpenItemLink;
 
+  //: **A link to one thing on a board** (L-ui-modernisation-3161): the board's address, then the kind and id. Pasted in a
+  //: note or on a board it reads as the thing's own name, kept with the titles the app link's label is read from.
+  wbItemLink.copy = () => {
+    const picked = wbSelectedItem || null;
+    const item = picked && wbFindItem(picked.kind, picked.id);
+    const board = window.currentBoardId ?? null;
+    if (!item) return toast("Select one item first.", "info");
+    if (board === null) return toast("The default board has no address. Make a board first.");
+    const at = `/${picked.kind}/${picked.id}`;
+    const called = item.kind === "frame" ? wbFrameTitle(item) : wbPaintCommentMarks.called(picked.kind, item);
+    historyTitles.set(`board:${board}${at}`, called.slice(0, 80));
+    return copyObjectAddress(wbIsMap() ? "map" : "board", board, at);
+  };
+
+  //: What such a link opens: the board is on screen, and this brings the thing to the middle and picks it.
+  wbItemLink.show = (at) => {
+    const [kind, id] = String(at).split("/");
+    const item = wbFindItem(kind, Number(id));
+    if (!item) return toast("What this links to is no longer on the board.", "info");
+    wbFit.on = false; // or the board, just opened and fitted, is fitted again as its panels land
+    if (item.kind === "frame") return wbPageGo(item.id);
+    if (!wbFmtState.look?.looking()) {
+      clearWbSelection();
+      selectWbItem(kind, item.id);
+    }
+    wbCenterOn(wbItemBBox(kind, item), { animate: !reducedMotionWanted() });
+  };
+
   //: Link…: anything the app keeps, from its one picker, or an address typed or
   //: pasted there; with a link already set, open it or take it off. A map's topic (`wbMapEditLink`) gets the same choices.
   function wbEditItemLink(topic = null) {

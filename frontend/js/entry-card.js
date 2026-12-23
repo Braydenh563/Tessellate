@@ -1507,5 +1507,20 @@
       toast(error.message || voiceLine("failed", "publish that draft"), true);
     }
   }
+  //: The sheet's head already says the note's name, so the card inside does
+  //: not say it again (audit 1031 N14): its own `.entry-title`, or the opening
+  //: heading of a note that has no stored title. Text compared with the
+  //: clipped head, so a long heading still matches.
+  function dropRepeatedTitle(root, title) {
+    root.querySelector(".entry-title")?.remove();
+    const shown = root.querySelector(".entry-content");
+    //: A clipped note's card fills in the whole text once it arrives (`fillWhole`, entry-card.js): its heading again.
+    if (shown && !shown.titled) shown.titled = shown.addEventListener("note-whole", () => dropRepeatedTitle(shown.parentNode, title)) || 1;
+    const first = shown?.firstElementChild;
+    const said = (first?.textContent || "").replace(/\s+/g, " ").trim();
+    if (first && /^H[1-6]$/.test(first.tagName) && said && title.startsWith(said.slice(0, 80))) first.remove();
+  }
+  entryItem.dropRepeatedTitle = dropRepeatedTitle;
+
   Object.assign(window, { entryItem });
 })();

@@ -175,11 +175,12 @@
   //: that equation (an edit elsewhere moved it) or nothing changed. An emptied
   //: equation is removed.
   function mathFieldChange(source, span, tex) {
-    const { from, to, delim } = span;
+    const { from, to, delim, tail = 0 } = span;
     const was = String(source).slice(from, to);
     if (was.length < delim.length * 2 + 1 || !was.startsWith(delim) || !was.endsWith(delim)) return null;
     const insert = tex ? `${delim}${tex}${delim}` : "";
-    return insert === was ? null : { from, to, insert };
+    //: `tail`: the space the "/" menu put after a new inline one, taken away with it.
+    return insert === was ? null : { from, to: tex ? to : to + tail, insert };
   }
 
   // MATH-FIELD-CORE-END
@@ -456,7 +457,7 @@
   function mathFieldPlace(pop, rect) {
     const margin = 8;
     const touch = mathFieldTouch();
-    const width = touch ? window.innerWidth - margin * 2 : Math.min(window.innerWidth - margin * 2, Math.max(rect.width, 288));
+    const width = touch ? window.innerWidth - margin * 2 : Math.min(window.innerWidth - margin * 2, Math.max(rect.width || 0, 288));
     pop.style.width = `${width}px`;
     const left = Math.min(Math.max(margin, rect.left), window.innerWidth - margin - width);
     pop.style.left = `${left}px`;
@@ -486,10 +487,10 @@
   //: writes the TeX back to that exact range in one transaction (one undo step),
   //: Escape and Cancel leave the text byte for byte as it was. `fresh`: the box was put there by the "/" menu a moment ago, so
   //: leaving it empty takes it away again.
-  function openMathInPlace({ view, host, from, to, delim, tex, fresh = false }) {
+  function openMathInPlace({ view, host, from, to, delim, tex, fresh = false, tail = 0 }) {
     closeMathInPlace(false);
     if (!mathFieldConfigure()) return null;
-    const span = { from, to, delim };
+    const span = { from, to, delim, tail };
     const pop = document.createElement("div");
     pop.className = "help-popover math-field-pop";
     pop.setAttribute("role", "group");
@@ -557,6 +558,20 @@
     const past = Math.min(to + 1, view.state.doc.length);
     view.dispatch({ selection: { anchor: past } });
     return openMathInPlace({ view, host: null, from, to, delim: "$$", tex: picked, fresh: !picked });
+  };
+
+  //: **"/", Inline maths**: the same in the sentence (L-general-5515). The caret waits past a space, where the next word goes:
+  //: touching the equation it would show its dollars.
+  openMathInPlace.inline = (surface) => {
+    const { view } = surface;
+    const { from, to: end } = view.state.selection.main;
+    const doc = view.state.doc;
+    const picked = mathFieldStored(doc.sliceString(from, end));
+    const mark = `$${picked || "{}"}$`;
+    const to = from + mark.length;
+    const tail = /^\s/.test(doc.sliceString(end, end + 1)) ? 0 : 1;
+    view.dispatch({ changes: { from, to: end, insert: mark + (tail ? " " : "") }, selection: { anchor: to + 1 }, userEvent: "input.math" });
+    return openMathInPlace({ view, host: null, from, to, delim: "$", tex: picked, fresh: !picked, tail });
   };
 
   //: Enter writes it, Escape drops it; both are taken before the field sees

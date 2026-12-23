@@ -229,7 +229,7 @@
  "whiteboard-connectors.js::wbLinkPathD#0": 55,
  "whiteboard-connectors.js::wbResolveLinkEndpoints#0": 41,
  "whiteboard-ctxmenu.js::<arrow>#17": 31,
- "whiteboard-ctxmenu.js::wbBuildContextMenu#0": 54,
+ "whiteboard-ctxmenu.js::wbBuildContextMenu#0": 53,
  "whiteboard-drag.js::dragEndNode#0": 35,
  "whiteboard-drag.js::wbUpdateLinkedSketches#0": 31,
  "whiteboard-draw-more.js::find#0": 37,

@@ -437,12 +437,12 @@ MID_TOPICS.extend(
                 "sort notes", "recently edited", "a to z", "copy link", "copy wiki link", "copy app link",
                 "connections column", "beside the list", "forgotten", "close to this",
                 "backlinks", "unlinked mentions", "mentioned, not linked", "linked mentions", "referenced by", "what points at this",
-                "most used", "note order", "f2", "edit a note", "edit note", "change a note", "open a note", "write in a note",
+                "most used", "note order", "open beside", "side by side", "two notes at once", "f2", "edit a note", "edit note", "change a note", "open a note", "write in a note",
             ),
             "body": (
                 "Sort, edit and follow the notes in your list.\n"
                 "## Sort and open\n- Sort by Newest first, Oldest first, Recently edited, A to Z, Most used or Forgotten first. It is remembered.\n"
-                "- A note's menu has Copy wiki link (into another note) and Copy app link (opens it in the app).\n"
+                "- A note's menu has Copy wiki link (into another note), Copy app link (opens it in the app) and Open beside.\n- Open beside, in a document's menu too, reads it in a panel beside the page you are on.\n"
                 "- On a focused note, F2 edits it, Delete deletes it, and Home and End jump to the ends of the list.\n"
                 "## Edit a note\n- Press the pencil on its row (F2; phones: menu, Edit), change it in place, then Save.\n"
                 "- One box holds the title, properties and text. The category chip has a menu, and tags are chips.\n"

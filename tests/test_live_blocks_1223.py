@@ -62,6 +62,26 @@ def test_the_equation_is_written_back_to_its_own_range_or_taken_out():
     assert got == [{"from": 2, "to": 9, "insert": "$$y$$"}, {"from": 2, "to": 9, "insert": ""}, None]
 
 
+def test_an_inline_equation_from_the_menu_opens_its_field_in_the_sentence():
+    """It wrote `$x^2$` with the TeX selected (L-general-5515). The caret waits past a space, so its dollars never show."""
+    inline = re.search(r"openMathInPlace\.inline = (\(surface\) => \{.*?\n\});", FIELD, re.S).group(1)
+    got = _node(
+        f"""const mathFieldStored = (s) => s; let sent, opened;
+        const openMathInPlace = (o) => {{ delete o.view; opened = o; }};
+        const run = (text, from, to) => {{
+          const view = {{ state: {{ selection: {{ main: {{ from, to }} }}, doc: {{ sliceString: (a, b) => text.slice(a, b) }} }}, dispatch: (t) => {{ sent = t; }} }};
+          ({inline})({{ view }});
+          return [sent.changes.insert, sent.selection.anchor, opened.from, opened.to, opened.fresh, opened.tail, opened.tex];
+        }};
+        console.log(JSON.stringify([run("a ", 2, 2), run("a b", 1, 1), run("see x^2 now", 4, 7)]));"""
+    )
+    assert got == [["${}$ ", 7, 2, 6, True, 1, ""], ["${}$", 6, 1, 5, True, 0, ""], ["$x^2$", 10, 4, 9, False, 0, "x^2"]]
+    assert "openMathInPlace.inline(t)" in frontend_text("editor.js")
+    change = re.search(r"function mathFieldChange\(.*?\n}\n", FIELD, re.S).group(0)
+    gone = _node(f"""{change} console.log(JSON.stringify(mathFieldChange("a ${{}}$ ", {{ from: 2, to: 6, delim: "$", tail: 1 }}, "")));""")
+    assert gone == {"from": 2, "to": 7, "insert": ""}, "left empty, it goes with the space it brought"
+
+
 def test_the_slash_row_opens_the_field_and_a_chart_opens_its_maker():
     assert "openMathInPlace.block(t)" in frontend_text("editor.js")
     assert "docMathRender.chartField(CM)" in frontend_text("documents-live-table.js")
@@ -75,3 +95,10 @@ def test_the_lines_of_a_columns_block_are_its_headings_while_it_is_written_in():
     assert "new DocColumnsEdge(i < block.columns.length ? i + 1 : 0)" in edges
     assert "if (sel.from <= line.to && sel.to >= line.from) return;" in edges, "the caret on a line shows the line"
     assert "edges(state, block, ranges);" in COLUMNS[COLUMNS.index("const build = (state, tr)") :]
+
+
+def test_a_toggle_in_a_note_folds_and_its_arrow_follows():
+    """The arrow was drawn in a note, but the box had no folding, and no fold redrew it, in a document either (L-general-5515)."""
+    wiring = frontend_text("documents-wiring.js")
+    assert "options.live ? [docLiveExtensions(CM), CM.language.codeFolding()," in wiring
+    assert "CM.language.foldedRanges(update.startState) !== CM.language.foldedRanges(update.state)" in CM

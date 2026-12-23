@@ -704,6 +704,8 @@
         <!-- How much is on it, a fact beside the name (`.dock-chip`, as the Graph's count): "topics" on a map, "items" on a
   board, kept by `wbSyncBoardCount`. The kind is the icon on the picker, so the Map chip that stood here is gone. -->
         <span id="wb-board-count" class="dock-chip"></span>
+        <span id="wb-look-chip" class="dock-chip hidden" title="Nothing here can be moved or deleted">Look only</span>
+        <button id="wb-look-edit" class="small hidden" type="button" title="Change this board again"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</button>
       </div>
       <div class="wb-topbar-right">
         <!-- Three grouped menus, Insert, View, Board, see whiteboard.js
@@ -907,6 +909,7 @@
               <button id="wb-rename-board" type="button" class="wb-menu-item" title="Rename this board"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i><span>Rename</span></button>
               <button id="wb-suggest-board-name" type="button" class="wb-menu-item" title="A name from what is on this board"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Suggest a name</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="duplicate-board" title="Make a copy of this board"><i class="ph ph-copy ph-lead" aria-hidden="true"></i><span>Duplicate</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="look-only" title="Nothing can be moved or deleted" aria-description="Look at this board without moving or deleting anything by accident; Edit on the top bar goes back"><i class="ph ph-eye ph-lead" aria-hidden="true"></i><span>Look only</span></button>
             </div>
             <div class="wb-menu-section" role="group" aria-label="Share and past versions">
               <div class="wb-menu-section" data-wb-submenu="ph:share-network Share and save" data-wb-submenu-title="Share and export" aria-description="Export, put in a note, copy a link or save as a template">

@@ -39,6 +39,7 @@ const wbAnnounce = () => {{}};
 const onSurface = () => {{}};
 const prefs = {{ get: (k, d) => saved[k] ?? d, set: (k, v) => (saved[k] = v) }};
 const wbFmtState = {{}};
+const window = {{ addEventListener() {{}} }};
 {frontend_text("whiteboard-hints.js")}
 const shown = {json.dumps(calls)}.map((t) => wbFmtState.hints.toolHint(t));
 console.log(JSON.stringify({{ shown, lines, saved, up: !hint.classList.contains("hidden"), style: hint.style }}));

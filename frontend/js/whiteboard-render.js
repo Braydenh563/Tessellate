@@ -459,6 +459,7 @@ async function initWhiteboard() {
   // The one place a tool switch happens, so the toolbar click and the
   // keyboard shortcuts below can never drift out of sync with each other.
   function selectWbTool(tool) {
+    if (tool !== "pan" && wbFmtState.look?.looking()) return; // a board open to look at has the Hand only
     wbPen.abandon?.();
     wbPen.dropLost?.();
     window.currentTool = tool; wbInkWarm(tool); //: the ink bundle, for the tools that draw with it

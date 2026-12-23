@@ -58,7 +58,7 @@ const docCmView = {
   setState(s) { this.state = s; log.push(["build", JSON.stringify(s.ext)]); },
   dispatch(tr) { log.push(["dispatch", JSON.stringify(tr.effects)]); },
 };
-const docFrontmatterParse = { bodyStart: () => 0 };
+const docFrontmatterParse = { bodyCaret: () => 0 };
 window = { CM6: { commands: {}, state: { EditorState: { create: (c) => ({ doc: c.doc, ext: c.extensions }) } } } };
 function docCmSyncFileType() { const e = docCmLanguageEffects(window.CM6); if (e.length) docCmView.dispatch({ effects: e }); }
 const out = {};

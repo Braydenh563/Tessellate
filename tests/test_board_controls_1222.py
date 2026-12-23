@@ -27,15 +27,16 @@ def _src(name: str) -> str:
 def _look(script: str) -> dict:
     """The kit's own functions, run against a board that is a class list and a prefs table."""
     src = _src("whiteboard-hints.js")
-    look = src[src.index("  function look() {") : src.index("  wbFmtState.look = look();")]
+    look = src[src.index("  function look() {") : src.index("  onSurface(\"board\", () => {\n    document.getElementById(\"wb-only-board-exit\")")]
     out = subprocess.run(
         ["node", "-e", f"""
 const classes = new Set(); const log = []; const saved = {{}}; let type = "none";
-const host = {{ classList: {{ contains: (c) => classes.has(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }} }};
+const host = {{ getClientRects: () => [1], classList: {{ contains: (c) => classes.has(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }} }};
 const exit = {{ hidden: true, classList: {{ toggle: (c, on) => {{ exit.hidden = on; }} }} }};
-const document = {{ getElementById: (id) => (id === "library-view-whiteboard" ? host : exit) }};
-const window = {{ currentBoardId: null }};
-const prefs = {{ get: (k, d) => saved[k] ?? d }};
+const document = {{ querySelector: () => null, getElementById: (id) => (id === "library-view-whiteboard" ? host : exit) }};
+const prefs = {{ get: (k, d) => saved[k] ?? d, json: (k, d) => saved[k] ?? d, setJSON: (k, v) => {{ saved[k] = v; }} }};
+const wbSelectToolRef = (t) => log.push("tool " + t); let wbPresent = null; const wbFmtState = {{}}, heard = {{}};
+const window = {{ currentBoardId: null, addEventListener: (t, f) => {{ heard[t] = f; }} }}, onSurface = () => {{}};
 const wbGridType = () => type, wbSetSelectValue = (id, v) => {{ type = v; }}, wbAnnounce = (t) => log.push(t);
 const wbFormatClose = () => log.push("format closed"), wbInstances = {{ container: () => null }};
 const toast = (t) => log.push(t), refreshBoardList = async () => log.push("list");
@@ -44,7 +45,7 @@ const apiJson = async () => ({{ id: 9, title: "Copy" }}); let undo, redo;
 const pushUndo = (label, back, again) => {{ undo = back; redo = again; }};
 const clearWbSelection = () => log.push("nothing selected"), wbFormatOpen = () => log.push("format open");
 {look}
-const kit = look();
+const kit = wbFmtState.look;
 (async () => {{ {script} }})();
 """],
         capture_output=True, text=True, timeout=30, check=False,
@@ -65,6 +66,61 @@ console.log(JSON.stringify({ on, off: [classes.has("wb-only-board"), exit.hidden
     assert got == {"on": [True, False], "off": [False, True], "closed": True}
     lazy = (CSS / "board-lazy.css").read_text(encoding="utf-8") + (CSS / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-only-board" in lazy
+
+
+def test_a_board_open_to_look_at_stays_so_until_edit():
+    got = _look("""window.currentBoardId = 4; kit.view(true); const on = [classes.has("wb-viewing"), exit.hidden, log.includes("tool pan"), log.includes("nothing selected")];
+window.currentBoardId = 5; const other = kit.sync(); window.currentBoardId = 4; const again = kit.sync(); kit.view(false);
+console.log(JSON.stringify({ on, other, again, off: [classes.has("wb-viewing"), exit.hidden, kit.sync()], kept: saved["wb-look-only"] }));""")
+    assert got == {"on": [True, False, True, True], "other": False, "again": True, "off": [False, True, False], "kept": {}}
+
+
+def test_a_board_open_to_look_at_hears_no_key_or_press_that_changes_it():
+    got = _look("""window.currentBoardId = 4;
+const try1 = (type, key, on = ".whiteboard-container", more = {}) => { let stopped = false; heard[type]({ type, key, ...more, preventDefault() {}, stopImmediatePropagation() { stopped = true; }, target: { closest: (s) => s.includes(on) } }); return stopped; };
+const before = try1("keydown", "Delete"); kit.view(true);
+const held = [["keydown", "Delete"], ["keydown", "Tab"], ["keydown", "n"], ["keydown", "a", ".whiteboard-container", { ctrlKey: true }], ["keydown", "Delete", "[role=menu]"], ["paste"], ["dblclick"], ["contextmenu"], ["drop"]].map((a) => try1(...a));
+const heard1 = [["keydown", "ArrowLeft"], ["keydown", "+"], ["keydown", "k", ".whiteboard-container", { ctrlKey: true }], ["keydown", "n", "input"], ["keydown", "Enter", "[role=menu]"], ["contextmenu", "", ".wb-topbar"]].map((a) => try1(...a));
+console.log(JSON.stringify({ before, held, heard1 }));""")
+    assert got == {"before": False, "held": [True] * 9, "heard1": [False] * 6}
+
+
+def test_a_board_open_to_look_at_runs_only_what_reads_it():
+    commands = _src("whiteboard-commands.js")
+    runs = commands[commands.index("const WB_LOOK_RUNS") : commands.index("const wbLookRefuses")]
+    ids = set(re.findall(r'"([a-z0-9-]+)"', runs))
+    assert ids <= set(re.findall(r'id: "([a-z0-9-]+)"', commands)), "a name in the list no command has"
+    assert not {i for i in ids if re.match(r"(delete|clear|paste|cut|group|lock|undo|redo|align|insert)", i)}
+
+
+def _item_link(script: str) -> list:
+    """`wbItemLink.copy` and `.show`, run against a board of a text box and a frame."""
+    src = _src("whiteboard-comments.js")
+    body = src[src.index("  wbItemLink.copy = ") : src.index("  //: Link…: anything the app keeps")]
+    out = subprocess.run(["node", "-e", f"""
+const log = [], say = (...a) => log.push(a.join(" ")), wbItemLink = {{}}, historyTitles = new Map(), window = {{ currentBoardId: 12 }};
+const items = {{ "object/3": {{ id: 3, kind: "text" }}, "object/4": {{ id: 4, kind: "frame" }} }}, wbFit = {{ on: true }}, wbFmtState = {{}};
+let wbSelectedItem = null; const wbFindItem = (k, id) => items[k + "/" + id], wbIsMap = () => false, reducedMotionWanted = () => true;
+const wbFrameTitle = () => "Phase two", wbPaintCommentMarks = {{ called: () => "Budget plan" }}, toast = (t) => say("toast", t);
+const copyObjectAddress = (...a) => say("copy", ...a), wbPageGo = (id) => say("page", id), clearWbSelection = () => {{}};
+const selectWbItem = (k, id) => say("pick", k, id), wbItemBBox = () => 0, wbCenterOn = () => say("centre", wbFit.on);
+{body}
+{script}
+console.log(JSON.stringify(log));"""], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+def test_a_link_to_one_item_carries_its_address_and_its_name():
+    got = _item_link("""wbItemLink.copy(); wbSelectedItem = { kind: "object", id: 4 }; wbItemLink.copy(); say(historyTitles.get("board:12/object/4"));""")
+    assert got == ["toast Select one item first.", "copy board 12 /object/4", "Phase two"]
+
+
+def test_a_link_to_one_item_opens_at_it_and_says_when_it_is_gone():
+    got = _item_link("""wbItemLink.show("object/3"); wbItemLink.show("object/4"); wbItemLink.show("object/9");
+wbFmtState.look = { looking: () => true }; wbItemLink.show("object/3");""")
+    #: The fit is off first, or the board just opened is fitted again over the view. A board open to look at picks nothing.
+    assert got == ["pick object 3", "centre false", "page 4", "toast What this links to is no longer on the board.", "centre false"]
 
 
 def test_a_copy_of_the_open_board_undoes_to_the_bin_and_redoes_out_of_it():

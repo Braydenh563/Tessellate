@@ -311,6 +311,7 @@
     { id: "clear-votes", group: "Edit", icon: "ph:eraser", label: "Clear every vote dot on this board", menu: "Clear all vote dots", keys: "", surface: "board", run: () => wbClearVotes() },
     { id: "timer", group: "Edit", icon: "ph:timer", label: "Start a workshop timer…", menu: "Workshop timer…", keys: "", surface: "board", run: () => wbOpenTimerMenu() },
     { id: "select-more", group: "Edit", icon: "ph:selection-plus", label: "Select more: each item you press joins the selection", menu: "Select more", keys: "", surface: "both", needs: "selection", run: () => wbAddGate.pickMore() },
+    { id: "copy-item-link", group: "Edit", icon: "ph:link", label: "Copy link to this item", keys: "", surface: "both", needs: "one", run: () => wbItemLink.copy() },
     { id: "item-link", group: "Edit", icon: "ph:link-simple", label: "Link to a note or a web page…", menu: "Link…", keys: "Alt+Shift+L", surface: "board", needs: "linkable", run: () => wbEditItemLink() },
     { id: "sticky-remind", group: "Edit", icon: "ph:alarm", label: "Remind me about the selected stickies", menu: "Remind me…", keys: "", surface: "board", needs: "sticky", run: () => wbRemindStickies() },
     { id: "sticky-note", group: "Edit", icon: "ph:note", label: "Make a note from the selected stickies", menu: "Make a note", keys: "", surface: "board", needs: "sticky", run: () => wbNoteFromStickies() },
@@ -391,6 +392,7 @@
     { id: "view-status", group: "View", icon: "ph:info", label: "Show or hide the status line (status bar)", menu: "Status line", keys: "", surface: "both", run: wbClickId("wb-view-status") },
     { id: "view-selection-bar", group: "View", icon: "ph:selection-plus", label: "Show or hide the toolbar on the selection (context bar)", menu: "Toolbar on the selection", keys: "", surface: "both", run: wbClickId("wb-panel-props") },
     { id: "only-board", group: "View", icon: "ph:frame-corners", label: "Only the board: hide every bar and panel, or bring them back", menu: "Only the board", keys: "Ctrl+\\", surface: "both", run: () => wbFmtState.look.only() },
+    { id: "look-only", group: "Board", icon: "ph:eye", label: "Look at this board only: nothing can be moved or deleted until Edit is pressed", menu: "Look only", keys: "", surface: "both", run: () => wbFmtState.look.view() },
     { id: "board-settings", group: "View", icon: "ph:sliders-horizontal", label: "This board's settings: background, grid, style and page", menu: "Background, grid and page…", keys: "", surface: "both", run: () => wbFmtState.look.settings() },
     { id: "outline", group: "View", icon: "ph:list-dashes", label: "Show or hide the map as an outline", menu: "Outline", keys: "", surface: "map", run: () => wbOutlineToggle() },
     { id: "dock-side", group: "View", icon: "ph:sidebar-simple", label: "Stand the tools at the side, or along the bottom (dock)", menu: "Tools at the side", keys: "", surface: "both", run: wbClickId("wb-dock-toggle") },
@@ -466,11 +468,18 @@
   }
 
   //: Whether a command applies on the board as it is now.
+  //: A board open to look at only (`wbFmtState.look`) runs what reads it: these, and nothing else in the table.
+  const WB_LOOK_RUNS = new Set(["find", "zoom-in", "zoom-out", "zoom-100", "zoom-fit", "view-home", "view-reset", "zoom-selection", "overview", "view-rulers", "view-status", "filter-tag",
+    "only-board", "look-only", "outline", "study-map", "fullscreen", "present", "present-start", "present-map", "present-build", "back-to-boards", "switch-board", "add-to-note", "copy-link", "keys", "tool-pan",
+    "export", "export-board-config", "copy-image", "copy-svg", "duplicate-board", "board-to-doc", "map-to-doc", "new-board"]);
+  const wbLookRefuses = (command) => Boolean(wbFmtState.look?.looking()) && !WB_LOOK_RUNS.has(command.id);
+
   function wbCommandApplies(command) {
     if (!command) return false;
     const map = wbIsMap();
     if (command.surface === "board" && map) return false;
     if (command.surface === "map" && !map) return false;
+    if (wbLookRefuses(command)) return false;
     return !command.needs || Boolean(wbCommandNeeds[command.needs]?.());
   }
 
@@ -480,6 +489,7 @@
     const command = WB_COMMAND_BY_ID.get(id);
     if (!command) return false;
     if (!wbCommandApplies(command)) {
+      if (wbLookRefuses(command)) return toast("This board is open to look at. Press Edit on its top bar to change it.", "info"), false;
       const why = {
         undoable: "Nothing to undo.",
         redoable: "Nothing to redo.",
@@ -1159,7 +1169,12 @@
     return { kind: "sketch", key, payload: { data: JSON.stringify(data), x: 0, y: 0, z: 1, group_id: null }, ...extra };
   }
 
+  //: An address of this app (`#/…`) as one, so the pasted link opens here and reads as the thing's name.
+  const wbPasteAppHash = (url) => globalThis.appAddressHash?.(url) || "";
+
   function wbPasteLinkLabel(url) {
+    const hash = wbPasteAppHash(url);
+    if (hash) return appAddressLabel(hash);
     try {
       const u = new URL(url);
       return (u.host + u.pathname).replace(/\/$/, "");
@@ -1273,7 +1288,7 @@
     const lines = wbPastedLines(text);
     if (!lines.length) return { items: [], said: "" };
     const make = {
-      link: () => [wbPasteTextBoxItem(`[${wbPasteLinkLabel(lines[0]).replace(/[[\]]/g, "")}](${lines[0]})`, cx, cy, { md: true })],
+      link: () => [wbPasteTextBoxItem(`[${wbPasteLinkLabel(lines[0]).replace(/[[\]]/g, "")}](${wbPasteAppHash(lines[0]) || lines[0]})`, cx, cy, { md: true })],
       url: () => [wbPasteTextBoxItem(lines[0], cx, cy)],
       textbox: () => [wbPasteTextBoxItem(lines.join("\n"), cx, cy)],
       plain: () => [wbPasteTextBoxItem(pasteClean(text), cx, cy)],

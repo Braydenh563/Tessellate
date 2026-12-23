@@ -1,5 +1,5 @@
 // phone-gestures.js: what only a phone does with a row: swipe it to star or bin (`initRowSwipe`), and open a note as a page
-// (`openNotePage`, `refreshNotePageNow`, `dropRepeatedTitle`, `initNotePage`). Moved out of phone-shell.js
+// (`openNotePage`, `refreshNotePageNow`, `initNotePage`). Moved out of phone-shell.js
 // (LEDGER L-world-class-810) to come off the boot file: lazy, the `phoneGestures` bundle, fetched by phone-shell.js
 // only when the window is in the phone band (at load, or when it narrows into it). The state the rest of the app
 // reads (`notePageOpenId`, `notePageClose`) and the checks that run on every list draw (`closeNotePageIfGone`) stay there.
@@ -117,20 +117,6 @@
     });
   });
 
-  //: The sheet's head already says the note's name, so the card inside does
-  //: not say it again (audit 1031 N14): its own `.entry-title`, or the opening
-  //: heading of a note that has no stored title. Text compared with the
-  //: clipped head, so a long heading still matches.
-  function dropRepeatedTitle(root, title) {
-    root.querySelector(".entry-title")?.remove();
-    const shown = root.querySelector(".entry-content");
-    //: A clipped note's card fills in the whole text once it arrives (`fillWhole`, entry-card.js): its heading again.
-    if (shown && !shown.titled) shown.titled = shown.addEventListener("note-whole", () => dropRepeatedTitle(shown.parentNode, title)) || 1;
-    const first = shown?.firstElementChild;
-    const said = (first?.textContent || "").replace(/\s+/g, " ").trim();
-    if (first && /^H[1-6]$/.test(first.tagName) && said && title.startsWith(said.slice(0, 80))) first.remove();
-  }
-
   function openNotePage(entry, returnFocus = null) {
     if (!entry || notePageOpenId === entry.id) return;
     //: The card is `entryItem` (entry-card.js, lazy): in by the time any list was drawn, fetched here if not.
@@ -154,7 +140,7 @@
         const item = entryItem(entry, { actions: true, host: card });
         item.querySelector(".entry-content")?.classList.remove("entry-clamped");
         item.querySelector(".entry-more")?.remove();
-        dropRepeatedTitle(item, title);
+        entryItem.dropRepeatedTitle(item, title);
         list.appendChild(item);
         card.appendChild(list);
         const actions = item.querySelector(".entry-actions");
@@ -186,7 +172,7 @@
     const fresh = entryItem(entry, { actions: true, host: old.closest(".note-page-list").parentElement }).querySelector(".entry-content");
     if (!fresh) return;
     fresh.classList.remove("entry-clamped");
-    dropRepeatedTitle(fresh.parentNode || fresh, entry.title || noteNamePlain(entry.content, 80) || "Note");
+    entryItem.dropRepeatedTitle(fresh.parentNode || fresh, entry.title || noteNamePlain(entry.content, 80) || "Note");
     old.replaceWith(fresh);
   }
 

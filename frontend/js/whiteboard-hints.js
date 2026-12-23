@@ -62,10 +62,67 @@
         toast(error.message || "That board could not be copied.", true);
       }
     }
-    return { grid, only, settings, duplicate };
+    //: **A board opened to look at only** (L-ui-modernisation-3160). Kept per board in this browser, so a plan or a
+    //: finished map stays as it was until Edit is pressed. One class on the host: the sheet takes the tools and every
+    //: edit handle away, the layers take no pointer (a drag moves the view, with the Hand), `gate`
+    //: stops the presses and keys that would write, and `wbCommandApplies` refuses the commands that change it.
+    const LOOK_KEY = "wb-look-only";
+    const lookKey = (id = window.currentBoardId) => String(id ?? 0);
+    const kept = () => prefs.json(LOOK_KEY, {}) || {};
+    const looking = () => Boolean(host()?.classList.contains("wb-viewing"));
+    function sync() {
+      const on = Boolean(kept()[lookKey()]);
+      const was = looking();
+      host()?.classList.toggle("wb-viewing", on);
+      for (const id of ["wb-look-chip", "wb-look-edit"]) document.getElementById(id)?.classList.toggle("hidden", !on);
+      if (on) {
+        wbFormatClose({ restoreFocus: false });
+        clearWbSelection();
+        wbSelectToolRef?.("pan");
+      } else if (was) wbSelectToolRef?.("select");
+      return on;
+    }
+    function setLook(id, on) {
+      const { [lookKey(id)]: _was, ...rest } = kept();
+      prefs.setJSON(LOOK_KEY, on ? { ...rest, [lookKey(id)]: 1 } : rest);
+    }
+    function view(on = !looking()) {
+      setLook(window.currentBoardId, on);
+      sync();
+      wbInstances.container()?.focus({ preventScroll: true });
+      wbAnnounce(on ? "Looking only: nothing on this board can be moved or deleted. Press Edit to change it." : "You can change this board again.");
+    }
+    //: The board has the keyboard whatever is focused beside it (`wbBoardShown`), so its keys are held off by that.
+    const holds = () => looking() && host().getClientRects().length > 0 && !document.querySelector("dialog[open]");
+    return { grid, only, settings, duplicate, view, sync, setLook, looking, holds };
   }
   wbFmtState.look = look();
-  onSurface("board", () => document.getElementById("wb-only-board-exit")?.addEventListener("click", () => wbFmtState.look.only(false)));
+  //: What a board open to look at does not hear. A double-click, a right-click or a drop on the canvas writes; a drag and
+  //: the wheel still move and zoom it. Of the keys, a bare letter or Tab's walk picks a tool or an item, Delete and Enter act
+  //: on one, and Ctrl selects all, undoes, cuts, pastes, duplicates or groups. The arrows, zoom, Space and "?" keep theirs,
+  //: and so do a field, a dialog and a focused button (only the board's own listeners are held off).
+  look.chords = new Set(["a", "z", "y", "x", "c", "v", "d", "g"]);
+  look.gate = (event) => {
+    if (wbPresent || !wbFmtState.look.holds()) return;
+    const inside = (selector) => event.target.closest?.(selector);
+    const { type, key } = event;
+    if (type === "keydown" || type === "paste") {
+      if (inside("input, textarea, select, [contenteditable=true], [role=dialog]")) return;
+      const chord = event.ctrlKey || event.metaKey;
+      const kills = ["Delete", "Backspace"].includes(key);
+      const bare = () => !event.altKey && (key.length === 1 ? !" +-=?".includes(key) && !(event.shiftKey && /^Digit/.test(event.code)) : ["Enter", "Tab", "F2"].includes(key));
+      const edits = type === "paste" || kills || (chord ? look.chords.has(key.toLowerCase()) : bare() && !inside("[role=menu]"));
+      if (!edits) return;
+      if (chord) event.preventDefault();
+    } else if (inside(".whiteboard-container")) event.preventDefault();
+    else return;
+    event.stopImmediatePropagation();
+  };
+  for (const type of ["keydown", "paste", "dblclick", "contextmenu", "dragover", "drop"]) window.addEventListener(type, look.gate, true);
+  onSurface("board", () => {
+    document.getElementById("wb-only-board-exit")?.addEventListener("click", () => wbFmtState.look.only(false));
+    document.getElementById("wb-look-edit")?.addEventListener("click", () => wbFmtState.look.view(false));
+  });
 
   // L-whiteboard-10: the first time a tool is held on this device, one line says what it does that its button
   // does not. Then remembered per tool (`wb-tool-hint-<tool>`), so it never repeats. Shape variants share one line.

@@ -152,7 +152,7 @@ def test_a_note_a_reply_gives_is_previewed_on_every_surface():
     #: The citation peek for every note link, and up to three cards in the
     #: document embed's recipe; a longer list keeps the peek only.
     assert "openCitationPeek(link, { noteId: id" in kit and "const REPLY_NOTE_CARDS = 3;" in kit
-    assert 'card.className = "embed-card reply-note-card";' in kit and "openNoteAtPassage(id" in kit
+    assert 'card.className = "embed-card reply-note-card";' in kit and 'openBeside("note", id)' in kit
     css = (ROOT / "frontend" / "css" / "reply-kit-lazy.css").read_text(encoding="utf-8")
     assert ".citation-peek-number:empty" in css
 

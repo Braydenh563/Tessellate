@@ -1240,7 +1240,7 @@
     //: A one-line note cut short in the title is read in full under it.
     const opening = (rest.length ? plainText(rest.join("\n")) : title.endsWith("…") ? plainText(content) : "").trim();
     return replyCard({
-      glyph: "ph-note", tip: "Open this note", title, opening, open: () => openNoteAtPassage(id, ""),
+      glyph: "ph-note", tip: "Open this note", title, opening, open: () => openBeside("note", id),
       category: entry?.category, facts: [entry?.category || "Note", entry?.created_at ? relativeTime(entry.created_at) : "", words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : ""],
     });
   }

@@ -95,6 +95,14 @@ below). Versioning is `0.x` while the app stabilises.
 - On a wide window the empty side of Chat, the Timeline and Notes is put to use: an answer's sources and the notes linked to them beside the chat, the whole day beside the Timeline, and the open note over its connections beside the list. Close it and it stays closed; each page's menu brings it back, and its edge drags. (L-general-5701)
 - A web link's card has Get preview beside it: one press reads the page once and keeps its title and picture here, shown without the web from then on. A link in private words asks you first, and Remove preview is in the card's menu. (L-general-5702)
 - A saved link's icon and picture show on a notebook with a password, where they never had. Redo after saving a link from its card works too.
+- Inline maths from the "/" menu opens its field in the sentence, in a note as in a document, and leaves nothing behind when you cancel. A toggle's arrow folds in a note too, with a finger-sized target, and a callout's own name follows when you change its kind. (L-general-5515)
+- Graph: Tab from a note's card passes the zoom and key buttons the card covers, in place of stopping on them unseen. (L-graph-2800)
+- Read, notes and Chat draw a fold written as HTML (`<details>` with a `<summary>`) as a toggle that opens and closes, not as its own tags. (L-documents-3280)
+- Documents: Enter in the title starts you after a first line's heading, list or quote mark, so typing no longer turns the heading into plain words. (L-documents-3250)
+- Copy link to this item, in the menu of anything on a board or map: pasted in a note or on another board it reads as the item's name and opens the board at it. (L-ui-modernisation-3161)
+- A board or map can be opened to look at only: nothing on it can be moved or deleted, the top bar says so, and one press on Edit lets you change it again. (L-ui-modernisation-3160)
+- Open beside: a note's or a document's menu reads it in a panel beside the page you are on, so two things are in view at once. (L-general-4801)
+- A source opened from an answer is shown beside it, at the words the answer used, and Back leaves you at the answer; it used to land in the notes list. (L-ui-modernisation-3104)
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.
