@@ -469,7 +469,7 @@ HELP_TOPICS: list[dict] = [
             "- Readable (Atkinson Hyperlegible) keeps l, I and 1 apart. Lexend is wide and even, Literata a book serif, OpenDyslexic for dyslexia.\n"
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
             "- The sliders' numbers (Zoom, Corner rounding, Blur) type in too.\n"
-            "## Glass and speed\n- Glass, in Settings, Appearance, has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
+            "## Glass and speed\n- Settings, Appearance, Glass has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
             "- Change Opacity or Blur for a kind of your own. To see more of the background, lower Opacity.\n"
             "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts icon buttons in the same glass.\n"
             "- Performance mode turns off blur, large animations and background, and slows graph physics.\n"
