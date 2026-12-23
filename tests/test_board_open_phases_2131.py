@@ -1,4 +1,7 @@
-"""L-whiteboard-2131: a 250-topic map opened in one 620 ms task at 4x CPU (objects, measure,
+"""Source text: that the hidden board's CSS names no inherited property is read from the
+stylesheet; the harm is time only, which the map budgets measure.
+
+L-whiteboard-2131: a 250-topic map opened in one 620 ms task at 4x CPU (objects, measure,
 edges and framing back to back). A large map's open now draws in steps with a break between
 them; a render that arrives meanwhile finishes the held steps first, so none is lost or run twice.
 """
@@ -65,7 +68,8 @@ def test_hiding_a_board_on_its_way_changes_no_inherited_property():
     """`visibility` and `pointer-events` are inherited: flipping either on the container restyled
     every element on the board again (a 500-topic open, about 590 ms to 430 ms at 4x)."""
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    rules = [body for sel, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css) if ".wb-drawing" in sel]
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    rules = [body for sel, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if ".wb-drawing" in sel]
     assert any("opacity: 0;" in body for body in rules), rules
     assert any("content:" in body for body in rules), "no cover takes the pointer while the board is hidden"
     for body in rules:
