@@ -174,7 +174,11 @@ function renderLibrary(options) {
   }
 }
 
+//: The server did not answer this search: that is not a search that found nothing.
+renderLibrary.failed = (query) => Boolean(query) && refreshLibraryServerSearch.failed === $("library-search").value.trim();
+
 renderLibrary.nothing = (query, bin, madeAnything) => {
+  if (renderLibrary.failed(query)) return "The search did not finish";
   if (query) return `Nothing matches “${$("library-search").value.trim()}”`;
   if (bin) return "The bin is empty";
   if (!madeAnything) return "Nothing here yet";
@@ -220,7 +224,7 @@ renderLibrary.empty = (items, query) => {
   const fresh = !items.length && !query && !madeAnything && !bin;
   const freshText = $("library-empty-text");
   setLabel(empty.querySelector(".empty-icon"), query ? "ph:magnifying-glass" : bin ? "ph:trash" : "ph:books");
-  freshText.textContent = query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  freshText.textContent = renderLibrary.failed(query) ? "The app could not read everything just now. Change the words to try again." : query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
   freshText.classList.toggle("hidden", !freshText.textContent);
   empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
   if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);

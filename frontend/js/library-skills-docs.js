@@ -280,8 +280,9 @@ async function renderSkillLogs() {
   //    things that happened *of any kind*, and this then filtered those in
   //    the browser: so on any notebook where the last twenty events were
   //    note edits, a real history of skill runs rendered as "none found".
-  const skillLogs =
-    (await apiJson("/audit?limit=50&entity_type=skill").catch(() => null)) || [];
+  const skillLogs = await apiJson("/audit?limit=50&entity_type=skill").catch(() => null);
+  if (!skillLogs) return surfaceFailed(logList, "your skill runs", renderSkillLogs);
+  surfaceRecovered(logList);
   logList.innerHTML = "";
   //: Clear with nothing to clear is a control that does nothing, so it says
   //: why it is resting (DESIGN.md: a disabled control says why in its title).

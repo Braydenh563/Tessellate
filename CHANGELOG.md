@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A search in Notes or the Library that the app could not finish says so, in place of saying that nothing matches. So do
+  the Activity panel's runs and the log of skill runs.
 - A contact's "Named in" list follows a note written since: coming back to Contacts no longer needs a reload.
 - A long passage pasted into a search box looks for its first 200 characters; it said nothing matched.
 - Renaming a bookmark folder says Renamed in Undo (it said Moved), and a field that stops a save is outlined in red.

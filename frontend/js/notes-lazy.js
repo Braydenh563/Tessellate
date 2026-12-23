@@ -266,16 +266,20 @@ function noMatchHint(box) {
   const place = !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
   const title = box.querySelector(".empty-title");
   title.dataset.was ??= title.textContent;
-  title.textContent = place ? `Nothing in ${place} yet` : title.dataset.was;
-  for (const button of box.querySelectorAll("button")) button.classList.toggle("hidden", (button.dataset.emptyAction === "capture") !== Boolean(place));
-  const bad = noteSearch && parseNoteQuery(noteSearch).flags.find((flag) => !NOTE_FLAGS.includes(flag));
-  line.dataset.was ??= line.textContent;
   const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
+  //: A search the server did not answer is not a search that found nothing.
+  const failed = parsed && [noteEngine.body, parsed.engine.length ? noteEngine : null].some((slot) => slot?.failed && slot.q);
+  title.textContent = place ? `Nothing in ${place} yet` : failed ? "The search did not finish" : title.dataset.was;
+  for (const button of box.querySelectorAll("button")) button.classList.toggle("hidden", (button.dataset.emptyAction === "capture") !== Boolean(place));
+  const bad = parsed?.flags.find((flag) => !NOTE_FLAGS.includes(flag));
+  line.dataset.was ??= line.textContent;
   //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
   const odd = parsed?.words.find((w) => /^[a-z][a-z-]{1,24}:[a-z0-9"]/.test(w) && !/^(https?|mailto|ftp|file|www|tel|sms|re|fwd):/.test(w));
   line.textContent = place
     ? "Add a note and it goes here."
+    : failed
+    ? "The app could not read every note just now. Change the words to try again."
     : odd
     ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
     : bad

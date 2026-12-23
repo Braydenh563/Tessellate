@@ -336,6 +336,10 @@
     if (agentRunsRestored) return;
     agentRunsRestored = true;
     const body = await apiJson("/activity/runs", { silent: true }).catch(() => null);
+    //: Asked again when the panel next opens. Runs of this page are a list of their own: only an empty one says it failed.
+    if (!body) agentRunsRestored = false;
+    if (body) surfaceRecovered($("agent-monitor-empty"));
+    else if (!agentRuns.length) surfaceFailed($("agent-monitor-empty"), "your earlier runs", restoreAgentRuns);
     const unseen = (body?.runs || []).filter((kept) => !agentRuns.some((run) => run.id === kept.id));
     for (const [index, kept] of unseen.slice(Math.max(0, unseen.length - Math.max(0, AGENT_RUN_LIMIT - agentRuns.length))).entries()) {
       const run = addAgentRun({ kind: kept.kind, name: kept.name, icon: kept.icon, detail: kept.detail });

@@ -544,6 +544,7 @@ async function refreshLibraryServerSearch() {
   }
   if (query === libraryServerQuery) return;
   const body = await apiJson(`/library?q=${encodeURIComponent(query)}`).catch(() => null);
+  refreshLibraryServerSearch.failed = body ? "" : query;
   // A later keystroke has already moved on; its own call will land.
   if (!body || ($("library-search")?.value || "").trim() !== query) return;
   const matches = (body.items || [])

@@ -241,8 +241,8 @@ const noteEngine = {
     if (slot.pending !== q) {
       slot.pending = q;
       load()
-        .then((got) => slot.pending === q && (Object.assign(slot, got, { q, pending: "" }), done()))
-        .catch(() => slot.pending === q && Object.assign(slot, { q, ids: fail, capped: false, pending: "" }));
+        .then((got) => slot.pending === q && (Object.assign(slot, got, { q, pending: "", failed: false }), done()))
+        .catch(() => slot.pending === q && (Object.assign(slot, { q, ids: fail, capped: false, pending: "", failed: true }), done()));
     }
     return null;
   },

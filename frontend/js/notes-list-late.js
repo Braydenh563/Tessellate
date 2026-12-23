@@ -237,6 +237,7 @@ noteEngine.bodyAnswered = () => {
   const rows = libraryVisibleRows();
   const same = shown?.length === rows.length && corrected === noteSearchCorrectionShown && rows.every((entry, i) => entry === shown[i]);
   if (!same || $("entry-list").dataset.stale) renderEntries.again();
+  else if (!rows.length) noMatchHint($("no-match-message")); // it may have failed
 };
 
 //: The board index is in. Every page of a load asks for it, so one index is looked at once: each look was a whole draw.

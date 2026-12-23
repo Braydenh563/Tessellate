@@ -1,0 +1,60 @@
+"""A search the server did not answer says so: Notes and the Library both read as "nothing matches" (2026-12-23)."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from tests._app_js import frontend_text
+
+
+def _run(script: str):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+
+
+def test_a_refused_note_search_is_marked_and_the_list_is_told():
+    source = frontend_text("notes-list.js")
+    start = source.index("const noteEngine = {")
+    engine = source[start : source.index("\n};\n", start) + 4]
+    got = _run(
+        "const renderEntries = { again() {} };\n"
+        + engine
+        + """
+const slot = { q: "", ids: null, pending: "" };
+const said = [];
+const done = () => said.push(slot.failed);
+(async () => {
+  noteEngine.ask(slot, "kelp", async () => { throw new Error("500"); }, undefined, done);
+  await new Promise((r) => setTimeout(r));
+  noteEngine.ask(slot, "kelp soup", async () => ({ ids: new Set([1]) }), undefined, done);
+  await new Promise((r) => setTimeout(r));
+  console.log(JSON.stringify(said));
+})();
+"""
+    )
+    assert got == [True, False]
+
+
+def test_the_library_tells_a_failed_search_from_an_empty_one():
+    source = frontend_text("library-render.js")
+    failed = source[source.index("renderLibrary.failed = ") :].split("\n", 1)[0]
+    start = source.index("renderLibrary.nothing = ")
+    nothing = source[start : source.index("\n};\n", start) + 4]
+    got = _run(
+        "const renderLibrary = {}, refreshLibraryServerSearch = {}, $ = () => ({ value: 'kelp ' });\n"
+        + failed
+        + "\n"
+        + nothing
+        + """
+const empty = renderLibrary.nothing("kelp", false, true);
+refreshLibraryServerSearch.failed = "kelp";
+console.log(JSON.stringify([empty, renderLibrary.nothing("kelp", false, true)]));
+"""
+    )
+    assert got == ["Nothing matches “kelp”", "The search did not finish"]
