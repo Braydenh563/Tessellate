@@ -31,7 +31,7 @@ from tessellate.entry import manager_purge
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import diagnostics as diagnostics_repo
-from tessellate.repo import relations
+from tessellate.repo import kept_bin, relations
 from tessellate.search import searxng_manager
 
 router = APIRouter(tags=["settings"])
@@ -323,7 +323,7 @@ def empty_recycle_bin(session: Session = Depends(get_session)) -> dict:
         session, uploads_dir=deps.get_config().uploads_dir
     )
     #: The bin's documents and reminders go with its notes (5 item 10).
-    removed += other_bin.empty(session)
+    removed += other_bin.empty(session) + kept_bin.empty(session)
     removed += file_bin.empty(session, deps.get_config().data_dir)
     return {"removed": removed}
 

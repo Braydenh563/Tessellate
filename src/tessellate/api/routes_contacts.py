@@ -20,7 +20,7 @@ from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_private, people
 from tessellate.entry.people_names import NAME_MAX
-from tessellate.repo import address_book, contact_join, contacts, other_names
+from tessellate.repo import address_book, contact_join, contacts, kept_bin, other_names
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
 CONTACTS_PAGE_SIZE = 500
@@ -292,11 +292,17 @@ def remove_name(contact_id: int, body: OtherNameIn, session: Session = Depends(g
 
 @router.delete("/{contact_id}")
 def delete_contact(contact_id: int, unmade: bool = False, session: Session = Depends(get_session)) -> dict:
-    """Deletes the contact and its log; the person entity and the notes stay. `unmade` (Undo of making one) takes the
-    person it made too, where no note names them."""
+    """To the recycle bin with its log; the person entity and the notes stay. `unmade` (Undo of making one) is for good,
+    with the person it made where no note names them."""
     contacts.delete(session, contacts.get(session, contact_id), unmade=unmade)
     session.commit()
     return {"deleted": contact_id}
+
+
+@router.delete("/{contact_id}/purge")
+def purge_contact(contact_id: int, session: Session = Depends(get_session)) -> dict:
+    """For good; only one in the bin."""
+    return kept_bin.purge_by_id(session, "contact", contact_id)
 
 
 @router.post("/{contact_id}/interactions", status_code=201)

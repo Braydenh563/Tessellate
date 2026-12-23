@@ -166,10 +166,9 @@ PLAIN = {
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text
         derived_facts.original_text derived_facts.payload tensions.reason entities.name""",
     _OPEN: """activity_runs.name activity_runs.detail ask_turns.when_phrase ask_turns.match_info ask_turns.grounding
-        audit_log.detail board_library_items.name conversations.folder job_run_log.title
+        audit_log.detail board_library_items.name job_run_log.title
         job_run_log.label job_run_log.why job_run_log.detail job_runs.result job_runs.error jobs.name jobs.payload
-        jobs.dedupe_key jobs.result jobs.error
-        documents.properties media_uploads.properties""",
+        jobs.dedupe_key jobs.result jobs.error""",
 }
 
 

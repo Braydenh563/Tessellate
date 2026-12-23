@@ -17,6 +17,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Ctrl+B, Ctrl+I and Ctrl+K work again while you type in a board's text box. (L-general-3321)
 - A box on a board, a map topic or the note card stays open while you choose something in a dialog, and what you choose goes into it. (L-general-3321)
 - New and Create name the thing with the words you searched for: in the Library, documents, boards, contacts, categories and spaces. (L-general-3327)
+- A deleted bookmark, goal, list or contact goes to the bin for thirty days, and Undo or Restore brings the same one back, with its notes, steps and log; they were deleted for good. (L-general-3330)
+- A note, document, file or bookmark deleted for good leaves its name on the mind maps that held it. The node used to stay as a link to nothing, and a private note's node showed the words it was made with.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

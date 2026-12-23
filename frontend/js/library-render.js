@@ -529,8 +529,8 @@ libraryActions.chat = (item, reload) => {
   ];
 };
 
-//: **The bin holds seven kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with
-//: boards and maps), documents, reminders, OCR readings, recordings, pictures and files, told apart by `subtype`
+//: **The bin holds ten kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with boards and maps), documents, reminders,
+//: OCR readings, recordings, pictures, files, bookmarks, goals and contacts (L-general-3330), told apart by `subtype`
 //: (`routes_library._archive`). Restore is one route for every kind with a
 //: bin mark (`POST /bin/{kind}/{id}/restore`, audit 1031 row 2a); `bin` is
 //: the kind's own DELETE (Undo of a restore), and purge stays per kind.
@@ -552,6 +552,9 @@ function binRoutes(item) {
   if (kind === "reminder") return { ...one, noun: "reminder", bin: `/reminders/${item.id}`, purge: `/reminders/${item.id}/purge`, reload: () => loadReminders() };
   //: A deleted recording (WORLD_CLASS_PLAN 28.5 row 6), its audio kept.
   if (kind === "recording") return { ...one, noun: "recording", bin: `/recordings/${item.id}`, purge: `/recordings/${item.id}/purge` };
+  //: What a person keeps: the list it left is drawn again when it is there to draw.
+  const kept = { bookmark: () => renderBookmarks(), goal: () => document.dispatchEvent(new CustomEvent("goals:show")), contact: () => window.renderContacts?.() }[kind];
+  if (kept) return { ...one, noun: kind, bin: `/${kind}s/${item.id}`, purge: `/${kind}s/${item.id}/purge`, reload: kept, redraw: kept };
   return { ...one, noun: "note", bin: `/entries/${item.id}`, purge: `/entries/${item.id}/purge`, reload: () => refreshEntries([item.id]) };
 }
 

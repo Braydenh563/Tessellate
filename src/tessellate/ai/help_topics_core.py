@@ -749,7 +749,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Undo and Redo cover everything you change in your notebook.\n"
             "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
-            "- It holds reminders, pictures, files, recordings and OCR readings too. A file comes back to its note.\n"
+            "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
             "- In the Library press Filter, then Include the bin. {keys:palette} has Open the bin too.\n"
             "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"

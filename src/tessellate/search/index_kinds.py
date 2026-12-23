@@ -189,7 +189,7 @@ def _snippet_row(item) -> Row | None:  # noqa: ANN001
 def _goal_row(goal) -> Row | None:  # noqa: ANN001
     """A goal or a list: its title and its items' lines. Raw SQL for the items, as
     `_board_words` does: this runs inside a flush."""
-    if goal is None:
+    if goal is None or getattr(goal, "deleted_at", None) is not None:
         return None
     session = object_session(goal)
     lines: list[str] = []

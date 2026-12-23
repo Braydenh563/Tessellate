@@ -4,7 +4,8 @@ Notes, boards and maps are `Entry` rows with `is_deleted`, binned and restored
 by `entry/manager.py`. A document and a reminder were deleted outright, and
 their Undo made a new copy with a new id: a document came back without its
 history, its notes and its reminders. Now each has `deleted_at`: set, it is
-in the bin; cleared, it is back with everything that pointed at it.
+in the bin; cleared, it is back with everything that pointed at it. Bookmarks, goals and contacts
+work the same way, in `repo/kept_bin.py`.
 
 **Hidden everywhere by one rule, not thirty-six filters.** A binned document
 must not show in the Documents list, the Library, the timeline, the graph,
@@ -39,6 +40,7 @@ from tessellate.core.database import (
 )
 from tessellate.core import events, reading_bin, recordings
 from tessellate.entry import manager_purge, stay_home
+from tessellate.repo import map_refs
 
 
 @contextmanager
@@ -77,6 +79,7 @@ def purge_document(session: Session, document: Document) -> None:
         session.query(model).filter(column == document.id).delete(synchronize_session=False)
     session.execute(update(Reminder).where(Reminder.document_id == document.id).values(document_id=None))
     manager_purge.empty_events(session, ("document",), [document.id])
+    map_refs.let_go(session, "document", {document.id: map_refs.PRIVATE["document"] if document.is_private else document.title})
     #: Its sub-pages are lifted to the top level, not taken with it (D14).
     session.execute(update(Document).where(Document.parent_id == document.id).values(parent_id=None))
     session.delete(document)

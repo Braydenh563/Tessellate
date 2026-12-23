@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 214 | 1 | 7 | 17 | 215 |
-| all | 0 | 398 | 8 | 10 | 66 | 406 |
+| general | 0 | 212 | 1 | 7 | 17 | 213 |
+| all | 0 | 396 | 8 | 10 | 66 | 404 |
 
 ## Dispatch
 
@@ -202,8 +202,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3202** `general` open, M: Suggestions without a model: the last wrong ones. From audit b1 notes, w-filing-1222. Evidence: tests/test_suggestion_precision.py on the varied notebook: filing 21 of 24, tags 83 of 90, link pairs 6 of 7 right
 - [ ] **L-general-3324** `general` open, M: Pickers other than the shared one list fewer kinds: a map's reference node, a board's Link..., chat attach, comment attach, cite, a contact's notes, a goal's links. From w-together-1222 2026-12-22. Evidence: whiteboard-map-record.js:590; whiteboard-comments.js:105; chat-attach.js:500; documents-comments.js:413; documents-prose-fill.js:388; selection.js:211; goals-view.js:45
 - [ ] **L-general-3329** `general` open, L: A renamed recording, picture or file breaks ![[name]], and a saved search or query block keeps a renamed category or tag's old word. From w-together-1222 2026-12-22. Evidence: documents-embeds.js:46; repo/library_meta.py retag_everywhere covers tags on things, not words inside text
-- [ ] **L-general-3330** `general` open, L: Bookmarks, goals and contacts are deleted for good: only the toast's Undo brings one back, the bin never holds it. From w-together-1222 2026-12-22. Evidence: repo/bookmarks.py:248; repo/goals.py:198; repo/contacts.py
-- [ ] **L-general-3331** `general` open, S: Purging a note leaves a map's reference node pointing at nothing. From w-together-1222 2026-12-22. Evidence: manager_purge.py:190
 - [ ] **L-general-3332** `general` open, L: Goals, reminders, bookmarks and recordings have no Referenced by list, and are not on the Graph, though notes can now link to them; a link by address ([name](#/notes/12)) makes no backlink either. From w-together-1222 2026-12-22. Evidence: the map, scratchpad/audit-1222/together.md section 6
 - [ ] **L-general-3360** `general` open, S: Undo on a toast can't be pressed while the toast steps aside for the button just used: with Settings, Personas, Draft with Atlas at the foot of the window the toast is at is-yielding and a click on its Undo lands on the dialog (at 390 it works). Done when Undo can be pressed there without hiding the focused button. From Settings forms 2026-12-22. Evidence: frontend/js/status.js toastYield; measured at 1440 by 844
 - [ ] **L-general-3361** `general` open, S: Draft with Atlas for a persona has been read only with no model and with a stand-in: with a real local model, judge ten drafts for whether the voice follows the words, and time Stop. From Settings forms 2026-12-22. Evidence: src/tessellate/ai/persona_draft.py; tests/test_persona_draft_1222.py uses a stand-in model

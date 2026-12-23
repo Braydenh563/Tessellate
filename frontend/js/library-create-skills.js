@@ -39,7 +39,7 @@ async function bringBack(items) {
       refused.push(error);
     }
   }
-  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : [])]);
+  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : []), ...[...new Map(back.map(({ bin }) => [bin.noun, bin.redraw])).values()].map((draw) => draw?.())]);
   const undoable = back.filter((step) => step.bin.bin || step.bin.token);
   if (undoable.length) {
     pushUndo(

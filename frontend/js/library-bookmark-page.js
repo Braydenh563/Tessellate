@@ -306,7 +306,7 @@
       const body = { url, title: title || "", group_name: "", tags: [], note: "" };
       //: Add is a Save: its icon and text come with it when the web is switched on.
       const created = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify({ ...body, fetch: true }) });
-      LinkShelf.pushAddedUndo(created, body);
+      LinkShelf.pushAddedUndo(created);
       toast(voiceLine("done", "Bookmark saved"));
       await renderBookmarks();
       LinkShelf.afterSave();

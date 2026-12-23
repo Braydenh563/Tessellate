@@ -15,7 +15,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
-from tessellate.repo import Invalid, NotFound, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
+from tessellate.entry.manager import log_action
+from tessellate.repo import Conflict, Invalid, NotFound, content, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
 
 # Imported for its side effect (the Reminder.done listener), so it is named here as kept.
 __all__ = ["goal_reminders"]
@@ -74,13 +75,15 @@ def _when(stamp) -> datetime | None:  # noqa: ANN001
 
 
 def find(session: Session, goal_id: int) -> Goal | None:
-    return session.get(Goal, goal_id)
+    row = session.get(Goal, goal_id)
+    #: One already read in this session is answered from memory, past the bin's filter.
+    return row if row is not None and row.deleted_at is None else None
 
 
 def get(session: Session, goal_id: int) -> Goal:
     goal = find(session, goal_id)
     if goal is None:
-        raise NotFound(MISSING)
+        raise NotFound(content.said_gone(session, "goal", goal_id, MISSING))
     return goal
 
 
@@ -174,6 +177,9 @@ def create(session: Session, title: str, kind: str = "goal", target_date: str = 
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
         raise Invalid("There are too many goals and lists; delete some first.")
     back = restore or {}
+    #: Still in the bin, it is there whole: taken out, never made a second time.
+    if back.get("id") and content.in_bin(session, "goal", back["id"]):
+        return content.restore(session, "goal", back["id"])[0]
     #: Goal ids are never handed out twice (`PermanentIds`), so the old one is free unless this Undo already ran.
     old = back.get("id") if back.get("id") and find(session, back["id"]) is None else None
     goal = Goal(id=old, title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term),
@@ -215,16 +221,35 @@ def update(session: Session, goal_id: int, title: str | None = None, kind: str |
 
 
 def delete(session: Session, goal_id: int) -> dict:
-    """Delete it and its items; the answer is the whole thing as it was, so Undo can create it again."""
+    """To the recycle bin with its steps and its links; the answer is the whole thing as it was."""
     goal = get(session, goal_id)
     items = items_of(session, goal_id)
     before = {**shape(goal, items), "history": goal_repeat.history_of(goal), "links": goal_notes.links_of(session, goal_id)}
     before["items"] = [{"id": i.id, "text": i.text, "done": i.done_at is not None, "done_at": i.done_at.isoformat() if i.done_at else None, "reminder_id": i.reminder_id} for i in items]
-    session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal_id))
-    goal_notes.drop_goal(session, goal_id)
-    session.delete(goal)
+    goal.deleted_at = utcnow()
+    log_action(session, "deleted", "goal", goal.id)
     session.flush()
     return before
+
+
+def restore(session: Session, goal: Goal) -> None:
+    goal.deleted_at = None
+    log_action(session, "restored", "goal", goal.id)
+    session.flush()
+
+
+content.GOALS.own_restore = restore
+
+
+def purge(session: Session, goal: Goal) -> None:
+    """A binned goal or list for good, with its steps and its links to notes (the notes stay)."""
+    if goal.deleted_at is None:
+        raise Conflict(f"Only a {goal.kind} in the bin can be deleted for good.")
+    log_action(session, "purged", "goal", goal.id)
+    session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal.id))
+    goal_notes.drop_goal(session, goal.id)
+    session.delete(goal)
+    session.flush()
 
 
 def add_item(session: Session, goal: Goal, text: str, done: bool = False, item_id: int | None = None) -> GoalItem:

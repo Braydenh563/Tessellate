@@ -156,44 +156,16 @@
         },
       },
       { label: "ph:stack Move to space…", title: "Move this contact to another space", run: () => moveThingsToSpace("contact", [page.id], () => (contactClose?.(), renderContacts())) },
-      { label: "ph:trash Delete", title: "Delete it and its log; notes stay", danger: true, run: () => deleteContact(page) },
+      { label: "ph:trash Delete", title: "To the bin with its log; notes stay", danger: true, run: () => deleteContact(page) },
     ].filter(Boolean);
   }
 
+  //: To the bin with its log and its person, so a locked one comes back too (L-general-3330).
   async function deleteContact(page) {
-    //: Locked, its words are not here to make it again from: an Undo would bring back only the placeholder, so none is offered.
-    const words = page.locked ? "Delete this locked contact and its log? It can’t be brought back. The notes stay." : `Delete “${page.name}” and its log? The notes stay.`;
-    if (!(await confirmDialog(words, { confirmLabel: "Delete" }))) return;
-    if (!(await contactCall(`/contacts/${page.id}`, "DELETE", null, null))) return;
+    const gone = () => contactCall(`/contacts/${page.id}`, "DELETE", null, null);
+    if (!(await gone())) return;
     contactClose?.();
-    if (page.locked) return toast("Contact deleted.");
-    //: Undo makes it again with its log: the same words, days and visible notes, on the same person.
-    let id = page.id;
-    const remake = async () => {
-      const made = await apiJson("/contacts", {
-        method: "POST",
-        body: JSON.stringify({ name: page.name, description: page.description, birthday: page.birthday, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
-      });
-      for (const item of [...page.log].reverse()) {
-        await apiJson(`/contacts/${made.id}/interactions`, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: item.notes.map((n) => n.id) }) });
-      }
-      id = made.id;
-      renderContacts();
-    };
-    const again = async () => {
-      await apiJson(`/contacts/${id}`, { method: "DELETE" });
-      renderContacts();
-    };
-    const action = pushUndo(`Deleted contact “${page.name}”`, remake, again);
-    toastAction(`Deleted “${page.name}”.`, "Undo", async () => {
-      settleUndoFromToast(action);
-      try {
-        await remake();
-        toast("Contact restored.");
-      } catch (error) {
-        toast(error.message, true);
-      }
-    });
+    offerUndo("Deleted a contact", `Moved ${page.locked ? "the locked contact" : toastName(page.name, "the contact")} to the bin.`, () => contactCall(`/bin/contact/${page.id}/restore`, "POST", null, null), gone, { also: GO_TO_BIN });
   }
 
   /** A contact's page: beside the list when that is what is on screen, else a sheet. */
@@ -321,11 +293,9 @@
       addTitle: `Keep ${name} as a contact`,
     }),
     async add({ name, entity_id }) {
-      const body = JSON.stringify({ name, entity_id });
-      const make = () => apiJson("/contacts", { method: "POST", body });
-      let id = (await make()).id;
+      const { id } = await apiJson("/contacts", { method: "POST", body: JSON.stringify({ name, entity_id }) });
       const drop = async () => (await apiJson(`/contacts/${id}`, { method: "DELETE" }), renderContacts());
-      pushUndo(`Kept ${name} as a contact`, drop, async () => ((id = (await make()).id), renderContacts()));
+      pushUndo(`Kept ${name} as a contact`, drop, async () => (await apiJson(`/bin/contact/${id}/restore`, { method: "POST" }), renderContacts()));
       toast("Contact kept.");
       window.mentionStale?.();
       await renderContacts();

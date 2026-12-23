@@ -3,7 +3,8 @@
 Redo found the links again by address, so with two copies of one address saved,
 delete one, Undo, Redo took both: "Keep one of each" followed by those two keys
 lost the copy that was kept. And Undo posted back every link asked for, so one
-the server had refused to delete came back as a second copy.
+the server had refused to delete came back as a second copy. Since L-general-3330
+Undo takes the same rows out of the bin, so the fake server keeps one.
 """
 
 from __future__ import annotations
@@ -25,17 +26,20 @@ def test_redo_takes_the_restored_rows_and_undo_only_what_went():
     script = (
         """
 let db = [[1, "https://a.example"], [2, "https://a.example"], [3, "https://b.example"]].map(([id, url]) => ({ id, url, title: `t${id}` }));
-let next = 10, stuck = 3, step = null, bookmarksCache = [];
+const bin = new Map(), GO_TO_BIN = {};
+let stuck = 3, step = null, bookmarksCache = [];
 const libraryLinksSelection = new Map();
-const apiJson = async (path, { method, body }) => {
-  if (method === "POST") { const row = { ...JSON.parse(body), id: next++ }; db.push(row); return row; }
-  const id = Number(path.split("/").pop());
+const apiJson = async (path, { method }) => {
+  const id = Number(path.match(/[0-9]+/)[0]);
+  if (path === `/bin/bookmark/${id}/restore` && method === "POST") { db.push(bin.get(id)); return {}; }
+  if (method !== "DELETE" || path !== `/bookmarks/${id}`) throw new Error(path);
   if (id === stuck) throw new Error("busy");
+  bin.set(id, db.find((b) => b.id === id));
   db = db.filter((b) => b.id !== id);
 };
 const renderBookmarks = async () => { bookmarksCache = [...db]; };
-const toast = () => {}, toastAction = () => {}, settleUndoFromToast = () => {}, nounCount = (n, w) => `${n} ${w}`;
-const pushUndo = (label, undo, redo) => (step = { undo, redo });
+const toast = () => {}, toastName = (t) => t, nounCount = (n, w) => `${n} ${w}`;
+const offerUndo = (label, message, undo, redo) => (step = { undo, redo });
 """
         + body
         + """

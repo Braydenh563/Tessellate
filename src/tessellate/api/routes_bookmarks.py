@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import activity
 from tessellate.core import deps, jobs, webclip
 from tessellate.core.deps import get_session
-from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named
+from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named, kept_bin
 
 router = APIRouter(prefix="/bookmarks", tags=["bookmarks"])
 
@@ -315,7 +315,13 @@ def bookmark_named_in(bookmark_id: int, session: Session = Depends(get_session))
 
 @router.delete("/{bookmark_id}")
 def delete_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
-    """Delete a saved link and what attaches it (`bookmarks.delete` says why)."""
+    """To the recycle bin, still attached to its notes and documents."""
     bookmarks.delete(session, bookmark_id)
     session.commit()
     return {"deleted": True}
+
+
+@router.delete("/{bookmark_id}/purge")
+def purge_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
+    """For good; only one in the bin."""
+    return kept_bin.purge_by_id(session, "bookmark", bookmark_id)

@@ -25,13 +25,13 @@ own route does.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import Protocol, runtime_checkable
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Attachment, Document, Entry, Recording, Reminder
+from tessellate.core.database import Attachment, Bookmark, Contact, Document, Entry, Goal, Recording, Reminder
 from tessellate.repo import Conflict, NotFound
 
 #: One sentence per noun, so the answer reads the same from every route.
@@ -182,16 +182,38 @@ class _Recordings(_Documents):
         session.flush()
 
 
+class _OwnVerbs(_Documents):
+    """A kind whose repository, which sits above this module, gives its own `restore(session, row)` (L-general-3330)."""
+
+    own_restore: Callable[[Session, object], None]
+
+    def __init__(self, kind: str, model: type) -> None:
+        self.kind = self.noun = kind
+        self.model = model
+
+    def find_any(self, session: Session, row_id: int) -> object | None:
+        from tessellate.entry.bin import including_binned
+
+        with including_binned(session):
+            return session.get(self.model, row_id)
+
+    def restore(self, session: Session, row: object) -> None:
+        self.own_restore(session, row)
+
+
 NOTES = _Notes()
 BOARDS = _Boards()
 DOCUMENTS = _Documents()
 FILES = _Files()
 REMINDERS = _Reminders()
 RECORDINGS = _Recordings()
+BOOKMARKS = _OwnVerbs("bookmark", Bookmark)
+GOALS = _OwnVerbs("goal", Goal)
+CONTACTS = _OwnVerbs("contact", Contact)
 
 #: Every content type by its kind name: the undo table, and the table any
 #: other verb across kinds reads.
-KINDS: dict[str, Content] = {a.kind: a for a in (NOTES, BOARDS, DOCUMENTS, FILES, REMINDERS, RECORDINGS)}
+KINDS: dict[str, Content] = {a.kind: a for a in (NOTES, BOARDS, DOCUMENTS, FILES, REMINDERS, RECORDINGS, BOOKMARKS, GOALS, CONTACTS)}
 
 #: The answer for a kind the table does not name.
 NO_KIND = "Nothing of that kind goes in the bin."
@@ -213,11 +235,22 @@ def restore(session: Session, kind: str, row_id: int) -> tuple[object, bool]:
     return row, binned
 
 
+def in_bin(session: Session, kind: str, row_id: int) -> bool:
+    row = KINDS[kind].find_any(session, row_id)
+    return row is not None and KINDS[kind].is_binned(session, row)
+
+
+def said_gone(session: Session, kind: str, row_id: int, missing: str) -> str:
+    """Why a thing is not there: only in the bin, said as such, or `missing`."""
+    return BINNED.format(noun=KINDS[kind].noun) if in_bin(session, kind, row_id) else missing
+
+
 #: The walk's order: notes and boards share one pass over their table, in id
 #: order, so an export writes them as it always has; then documents, files,
-#: reminders and recordings.
+#: reminders, recordings, bookmarks, goals and contacts.
 _TABLES = ((Entry, (NOTES, BOARDS)), (Document, (DOCUMENTS,)), (Attachment, (FILES,)),
-           (Reminder, (REMINDERS,)), (Recording, (RECORDINGS,)))
+           (Reminder, (REMINDERS,)), (Recording, (RECORDINGS,)), (Bookmark, (BOOKMARKS,)), (Goal, (GOALS,)),
+           (Contact, (CONTACTS,)))
 
 
 def walk(session: Session, kinds: Iterable[str] | None = None) -> Iterator[tuple[Content, object]]:
@@ -225,7 +258,7 @@ def walk(session: Session, kinds: Iterable[str] | None = None) -> Iterator[tuple
     order: **the one export walker** (audit 1031 row 2a). A binned note and
     a binned document are both walked (the exports keep the bin, under
     `_recycle-bin`; decided in content3-1101, so an export never drops what
-    the bin still holds); a binned reminder or recording stays under the bin
+    the bin still holds); a binned one of any other kind stays under the bin
     floor (`core/database._hide_binned`) as it always has."""
     from tessellate.entry.bin import including_binned
 

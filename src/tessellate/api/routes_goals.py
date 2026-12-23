@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.repo import goal_repeat, goals
+from tessellate.repo import goal_repeat, goals, kept_bin
 
 router = APIRouter(prefix="/goals", tags=["goals"])
 
@@ -109,10 +109,16 @@ def update_goal(goal_id: int, body: GoalUpdate, session: Session = Depends(get_s
 
 @router.delete("/{goal_id}")
 def delete_goal(goal_id: int, session: Session = Depends(get_session)) -> dict:
-    """The goal as it was, so the app's Undo can create it again."""
+    """To the recycle bin with its steps; the answer is the goal as it was."""
     gone = goals.delete(session, goal_id)
     session.commit()
     return gone
+
+
+@router.delete("/{goal_id}/purge")
+def purge_goal(goal_id: int, session: Session = Depends(get_session)) -> dict:
+    """For good; only one in the bin."""
+    return kept_bin.purge_by_id(session, "goal", goal_id)
 
 
 @router.post("/{goal_id}/items", status_code=201)

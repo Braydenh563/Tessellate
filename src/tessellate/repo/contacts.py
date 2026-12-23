@@ -41,7 +41,7 @@ from tessellate.core.database import (
 from tessellate.core import birthday as dates, database
 from tessellate.entry import people_names as said
 from tessellate.entry import private_space
-from tessellate.repo import Conflict, Invalid, NotFound, other_names
+from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
 from tessellate.repo.other_names import LOCKED
 
 #: The kinds of contact detail, each with the link it opens (the frontend's `CONTACT_DETAIL_KINDS`).
@@ -194,13 +194,15 @@ def for_entity_ids(session: Session, entity_ids: list[int]) -> dict[int, int]:
 
 
 def find(session: Session, contact_id: int) -> Contact | None:
-    return session.get(Contact, contact_id)
+    contact = session.get(Contact, contact_id)
+    #: One already read in this session is answered from memory, past the bin's filter.
+    return contact if contact is not None and contact.deleted_at is None else None
 
 
 def get(session: Session, contact_id: int) -> Contact:
     contact = find(session, contact_id)
     if contact is None:
-        raise NotFound(NOT_FOUND)
+        raise NotFound(content.said_gone(session, "contact", contact_id, NOT_FOUND))
     return contact
 
 
@@ -507,11 +509,42 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
 
 
 def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
+    """To the recycle bin with its log and its links. `unmade` (the Undo of making one) leaves nothing, in the bin either."""
+    if unmade:
+        return remove(session, contact, unmade=True)
+    contact.deleted_at = _now()
+    _log(session, "deleted", contact)
+    session.flush()
+
+
+def restore(session: Session, contact: Contact) -> None:
+    """Out of the bin, on the person it was the record of, unless another contact has been made for them since."""
+    if contact.entity_id is not None:
+        entity = said.survivor(session, session.get(Entity, contact.entity_id))
+        if entity is None or for_entity_ids(session, [entity.id]).get(entity.id) not in (None, contact.id):
+            contact.entity_id = contact.made_entity_id = None
+    contact.deleted_at = None
+    _log(session, "restored", contact)
+    session.flush()
+
+
+content.CONTACTS.own_restore = restore
+
+
+def purge(session: Session, contact: Contact) -> None:
+    """For good; only one in the bin. The person entity and the notes stay."""
+    if contact.deleted_at is None:
+        raise Conflict("Only a contact in the bin can be deleted for good.")
+    remove(session, contact, "purged")
+
+
+def remove(session: Session, contact: Contact, action: str = "deleted", unmade: bool = False) -> None:
+    """For good, with its log: what a purge, a join and the Undo of making one do."""
     ids = list(session.scalars(select(ContactInteraction.id).where(ContactInteraction.contact_id == contact.id)))
     if ids:
         session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id.in_(ids)))
         session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
-    _log(session, "deleted", contact)
+    _log(session, action, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
     session.delete(contact)
     session.flush()

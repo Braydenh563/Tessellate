@@ -57400,6 +57400,8 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-3331** `general` open, S: Purging a note leaves a map's reference node pointing at nothing. From w-together-1222 2026-12-22. Evidence: manager_purge.py:190 Built: tests/test_map_refs_let_go_1222.py
+- [x] **L-general-3330** `general` open, L: Bookmarks, goals and contacts are deleted for good: only the toast's Undo brings one back, the bin never holds it. From w-together-1222 2026-12-22. Evidence: repo/bookmarks.py:248; repo/goals.py:198; repo/contacts.py Built: tests/test_bin_kept_things_1222.py
 - [x] **L-general-3327** `general` open, S: Library's New, New category and New space drop the words typed in the search box above them. From w-together-1222 2026-12-22. Evidence: library-create-skills.js:148; categories-panel.js:895; spaces-find.js:365 Built: tests/test_new_keeps_words_1222.py
 - [x] **L-general-3323** `general` open, S: ![[ picks of a goal, reminder or recording leave a ! before the link; files keep it as a picture. From w-together-1222 2026-12-22. Evidence: editor.js editorLinkMatches rows insert a [Title](#/) link Built: already fixed: ![[ on a goal, reminder or recording writes a link with no mark (browser, 2026-12-22)
 - [x] **L-general-3322** `general` open, S: The / menu's Flowchart pastes a sample where Diagram opens the chooser. From w-together-1222 2026-12-22. Evidence: documents-mermaid.js:645 chooseDiagram Built: tests/test_link_anything_1222.py
