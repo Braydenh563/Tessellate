@@ -177,7 +177,7 @@ MORE_TOPICS: list[dict] = [
             "- Plain words (note: buy clay, new meeting with Sam) add a matching Do it row.\n"
             "- The Notes sidebar's \"Search everything\" field opens this box on Enter, with your words.\n"
             "## Keys and results\n- Enter opens the top result (a chat at the turn with your words), arrows move, Esc closes.\n"
-            "- The star keeps the search as a row under Saved searches in the Notes sidebar.\n"
+            "- The star keeps the search as a row under Saved searches in the Notes sidebar; rename a tag, category, space or group and it follows.\n"
             "- Sort has Best match, Group by category, Newest first and Oldest first.\n"
             "- Its '?' lists the operators.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"

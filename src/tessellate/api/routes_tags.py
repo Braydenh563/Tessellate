@@ -12,10 +12,12 @@ from collections import Counter
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
+from typing import Literal
 from sqlalchemy.orm import Session
 
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
+from tessellate.entry import saved_words
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
@@ -85,14 +87,16 @@ class RestoreBody(BaseModel):
     library: dict[str, dict[int, list[str]]] = Field(default_factory=dict, max_length=len(library_meta.MODELS) + 1)
 
 
-def _answer(before: dict[int, list[str]], library: dict[str, dict[int, list[str]]] | None = None, skipped: int = 0) -> dict:
+def _answer(before: dict[int, list[str]], library: dict[str, dict[int, list[str]]] | None = None, skipped: int = 0, queries: dict | None = None) -> dict:
     """`changed` counts notes, `also` the documents, files and bookmarks that followed, when any did, `skipped` the
-    private items left alone because private notes are locked."""
+    private items left alone because private notes are locked, `queries` the saved searches that followed a new name."""
     answer = {"changed": len(before), "before": {str(i): tags for i, tags in before.items()}}
     if library:
         answer |= {"also": sum(len(rows) for rows in library.values()), "library": library}
     if skipped:
         answer["skipped"] = skipped
+    if queries:
+        answer["queries"] = queries
     return answer
 
 
@@ -106,7 +110,7 @@ def rename_tag(body: RenameBody, session: Session = Depends(get_session)) -> dic
         # A blank new name: a plain 400, not a tag of "" on every note.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     session.commit()
-    return _answer(before, library, tags_repo.skipped(session))
+    return _answer(before, library, tags_repo.skipped(session), saved_words.follow(session, "tag", [body.old], normalise_tags([body.new])[0]))
 
 
 @router.post("/merge")
@@ -118,7 +122,7 @@ def merge_tags(body: MergeBody, session: Session = Depends(get_session)) -> dict
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     session.commit()
-    return _answer(before, library, tags_repo.skipped(session))
+    return _answer(before, library, tags_repo.skipped(session), saved_words.follow(session, "tag", body.names, normalise_tags([body.into])[0]))
 
 
 @router.post("/delete")
@@ -147,6 +151,33 @@ def restore_tags(body: RestoreBody, session: Session = Depends(get_session)) -> 
     before = tags_repo.restore(session, body.notes)
     session.commit()
     return _answer(before, skipped=tags_repo.skipped(session))
+
+
+class FollowedQuery(BaseModel):
+    list: Literal["saved_finds", "saved_searches"]
+    name: str = Field(max_length=40)
+    was: str = Field(max_length=saved_words.QUERY_CAP)
+    now: str = Field(max_length=saved_words.QUERY_CAP)
+
+
+class FollowedDocument(BaseModel):
+    id: int
+    revision_id: int
+    wrote: str = Field(max_length=64)
+
+
+class FollowedBody(BaseModel):
+    """`queries` as a rename or a merge of a tag or a category answered it."""
+
+    saved: list[FollowedQuery] = Field(default_factory=list, max_length=60)
+    documents: list[FollowedDocument] = Field(default_factory=list, max_length=5000)
+
+
+@router.post("/queries/restore")
+def restore_queries(body: FollowedBody, session: Session = Depends(get_session)) -> dict:
+    """The saved searches and query blocks that followed a rename, put back: its Undo. Answers its opposite, for Redo."""
+    said = body.model_dump()
+    return {"saved": [], "documents": []} | saved_words.restore(session, said["saved"], said["documents"])
 
 
 #: How many turned-down tags the tag manager lists.

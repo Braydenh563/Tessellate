@@ -231,8 +231,13 @@
     if (title === null || title === undefined || title.trim() === (rec.title || "")) return;
     const before = rec.title || "";
     const put = (value) => apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify({ title: value }) }).then(renderRecordings);
-    await put(title.trim()).catch((error) => toast(error.message, true));
+    try {
+      await put(title.trim());
+    } catch (error) {
+      return void toast(error.message, true);
+    }
     pushUndo("Renamed a recording", () => put(before), () => put(title.trim()));
+    if (before) offerWikiRename(null, { renamed_from: before }, `/recordings/${rec.id}`);
   }
 
   async function binRecording(rec) {

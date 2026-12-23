@@ -587,15 +587,14 @@
   const wbMapAddReference = wbRecorded("wbMapAddReference",
   async function wbMapAddReference(parentId) {
     if (typeof pickLibraryItemDialog !== "function") return null;
-    const chosen = await pickLibraryItemDialog("Point a new node at…", { noUploads: true });
+    const chosen = await pickLibraryItemDialog("Point a new node at…", { all: true });
     if (!chosen) return null;
-    const created = await wbMapCreateNode({
-      parentId,
-      kind: chosen.kind,
-      text: "",
-      refId: chosen.id,
-    });
+    //: The kinds the map has a node for; a goal, a contact and the rest are a topic of that name that links to it, as the
+    //: topic's own Link makes one (L-general-3324).
+    const pointer = WB_MAP_REFERENCE_KINDS.has(chosen.kind);
+    const created = await wbMapCreateNode(pointer ? { parentId, kind: chosen.kind, text: "", refId: chosen.id } : { parentId, text: chosen.label });
     if (!created) return null;
+    if (!pointer) await wbMapSetNodeStyle(created, { link: pickLibraryItemDialog.address(chosen) });
     const parent = (wbState.objects || []).find((o) => o.id === parentId);
     if (parent?.data?.collapsed) {
       parent.data = { ...parent.data, collapsed: false };

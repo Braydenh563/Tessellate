@@ -538,7 +538,7 @@ class TurnFrame(BaseModel):
 
 
 class WikiRenameIn(BaseModel):
-    old: str = Field(min_length=1, max_length=120)
+    old: str = Field(min_length=1, max_length=300)
     #: Count the links that would change, and change nothing.
     preview: bool = False
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError
+from tessellate.entry import saved_words
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
@@ -53,6 +54,7 @@ def _rename_tag(session: Session, args: dict) -> dict:
         held = library_meta.retag_everywhere(session, [old], new, only)
         _put_on(session, new, beside)
         session.commit()
+        saved_words.follow(session, "tag", [old], new)
     except ValueError as exc:
         # A blank new name: told to the model as a tool error it can fix,
         # not raised as a crash of the whole turn.

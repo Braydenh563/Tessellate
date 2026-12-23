@@ -154,7 +154,10 @@
     try {
       const now = { name, icon: $("space-edit-icon").value };
       await apiJson(`/spaces/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(now) });
-      pushRequestUndo(`Renamed the space to “${name}”`, `/spaces/${encodeURIComponent(id)}`, "PUT", { name: was.name, icon: was.icon }, now, loadSpaces);
+      await lazyScript("/js/saved-words.js");
+      if (name !== was.name) await savedWords.read(); // a saved `space:` followed the new name
+      const drawn = () => Promise.all([loadSpaces(), savedWords.read()]);
+      pushRequestUndo(`Renamed the space to “${name}”`, `/spaces/${encodeURIComponent(id)}`, "PUT", { name: was.name, icon: was.icon }, now, drawn);
       if (wantPrivate !== was.isPrivate) {
         if (!(await setPrivate({ id, name }, wantPrivate))) return ($("space-edit-private").checked = was.isPrivate);
         reread();

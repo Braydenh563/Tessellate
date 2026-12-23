@@ -117,6 +117,8 @@
               const rename = (from, to) => async () => {
                 const now = await apiJson(await groupPath(from), { method: "PATCH", body: JSON.stringify({ name: to }) });
                 followGroup(from, now.name);
+                await lazyScript("/js/saved-words.js");
+                await savedWords.read();
                 await afterChange();
               };
               const after = name.trim();

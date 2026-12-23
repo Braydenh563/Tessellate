@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import paging, reminder_events, typed_line
+from tessellate.api import bounds, paging, reminder_events, typed_line
 from tessellate.api.downloads import attachment_headers
 from tessellate.api.reminder_calendar import complete_or_refuse, ics_fold, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
@@ -246,13 +246,6 @@ REMINDERS_PAGE_SIZE_MAX = 1000
 REMINDER_COUNT_IDS_MAX = 60
 
 
-def _id_list(ids: str) -> list[int]:
-    """The ids in "3, 4,x,5", in their order, once each, up to the cap; an id past SQLite's range names nothing."""
-    parts = (part.strip() for part in ids.split(","))
-    wanted = dict.fromkeys(int(part) for part in parts if part.isascii() and part.isdigit() and len(part) <= 18)
-    return list(wanted)[:REMINDER_COUNT_IDS_MAX]
-
-
 @router.get("/counts")
 def reminder_counts(
     ids: str = Query(default="", description="Comma-separated note ids"),
@@ -277,7 +270,7 @@ def reminder_counts(
     A static path declared before `/{reminder_id}` routes so FastAPI, which
     matches in declaration order, does not try "counts" as an int and 422.
     """
-    wanted = _id_list(ids)
+    wanted = bounds.id_list(ids, REMINDER_COUNT_IDS_MAX)
     if not wanted:
         return {"counts": {}}
     found = reminder_repo.counts_for_notes(session, wanted, include_done=include_done)
@@ -297,7 +290,7 @@ def reminders_now(
 ) -> list[dict]:
     """Where these reminders stand: done, in the bin, or due at another time. What a card in Ask and a row in the
     bell read, so that one ticked, undone or moved anywhere says the same everywhere (reminder-follow.js)."""
-    return reminder_repo.states(session, _id_list(ids))
+    return reminder_repo.states(session, bounds.id_list(ids, REMINDER_COUNT_IDS_MAX))
 
 
 @router.get("/due")

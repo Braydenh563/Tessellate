@@ -80,14 +80,19 @@
       toast(`Nothing needed changing.${left}`);
       return result;
     }
-    let { before, library } = result;
+    let { before, library, queries } = result;
+    await lazyScript("/js/saved-words.js");
+    if (queries) await savedWords.read();
     const undo = async () => {
       await apiJson("/tags/restore", { method: "POST", body: JSON.stringify({ notes: before, library }) });
+      if (queries) await apiJson("/tags/queries/restore", { method: "POST", body: JSON.stringify(queries) });
+      if (queries) await savedWords.read();
       await refreshAfterTagEdit();
     };
     const redo = async () => {
       const again = await apiJson(path, { method: "POST", body: JSON.stringify(body) });
-      ({ before, library } = again);
+      ({ before, library, queries } = again);
+      if (queries) await savedWords.read();
       await refreshAfterTagEdit();
     };
     const action = pushUndo(message, undo, redo);
@@ -95,7 +100,7 @@
     if (moves) retargetTagFilter(moves);
     //: Documents, files and saved links wear the same tags and follow (`also`).
     const also = result.also ? ` and ${nounCount(result.also, "item")} in the Library` : "";
-    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).${left}`, "Undo", async () => {
+    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).${savedWords.line(queries)}${left}`, "Undo", async () => {
       settleUndoFromToast(action);
       await undo();
     });

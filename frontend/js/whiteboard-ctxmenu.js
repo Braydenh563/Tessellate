@@ -164,7 +164,7 @@
         sub("A child topic", "Tab", () => wbMapAddChild(mapNode.id));
         sub("A topic beside this one", "Enter", () => wbMapAddSibling(mapNode.id));
         if (!(rooted && wbMapLevels(index).get(mapNode.id) === 0)) sub("A parent topic", "Ctrl+Enter", () => wbMapInsertParent(mapNode.id));
-        sub("From the library…", "Point a new child at a note, document, file or link", () =>
+        sub("From the library…", "Point a new child at a note, a document, a goal or anything else you keep", () =>
           wbMapAddReference(mapNode.id)
         );
         //: FEAT-13 (decision 36): children found in the notebook, each saying

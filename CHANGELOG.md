@@ -17,6 +17,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Ctrl+B, Ctrl+I and Ctrl+K work again while you type in a board's text box. (L-general-3321)
 - A box on a board, a map topic or the note card stays open while you choose something in a dialog, and what you choose goes into it. (L-general-3321)
 - New and Create name the thing with the words you searched for: in the Library, documents, boards, contacts, categories and spaces. (L-general-3327)
+- A map's "Add a child from the library" offers boards, goals, reminders, recordings and contacts too, each as a topic that opens it. (L-general-3324)
+- A card in Ask for a pin, an archive or a tag says Undone once you take it back anywhere else, as a reminder's card does. (L-general-4505)
+- Undo of a tag the assistant added puts back the tags only; it also wrote the old text over anything you had written since. (L-general-4505)
+- Rename a picture, file or recording and you are offered to update the notes and documents that show it with `![[name]]`; they showed nothing after a rename. (L-general-3329)
+- Rename a tag, category, space or group and your saved searches, saved filters and the query blocks in documents follow it, with the same Undo; they kept the old word and found nothing. (L-general-3329)
 - A deleted bookmark, goal, list or contact goes to the bin for thirty days, and Undo or Restore brings the same one back, with its notes, steps and log; they were deleted for good. (L-general-3330)
 - A note, document, file or bookmark deleted for good leaves its name on the mind maps that held it. The node used to stay as a link to nothing, and a private note's node showed the words it was made with.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.

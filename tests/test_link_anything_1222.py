@@ -152,3 +152,32 @@ def test_the_note_card_stays_open_under_a_dialog_it_opened():
         "over(true); const kept = closed; over(null); console.log(JSON.stringify([kept, closed]));"
     )
     assert out == [0, 1]
+
+
+@needs_node
+@pytest.mark.parametrize(
+    ("chosen", "made"),
+    [
+        ({"kind": "note", "id": 4, "label": "Launch", "row": {}}, [{"parentId": 9, "kind": "note", "text": "", "refId": 4}, None]),
+        ({"kind": "goal", "id": 3, "label": "Learn to swim", "row": {}}, [{"parentId": 9, "text": "Learn to swim"}, "goal/3"]),
+        ({"kind": "contact", "id": 5, "label": "Sam", "row": {}}, [{"parentId": 9, "text": "Sam"}, "contact/5"]),
+    ],
+)
+def test_a_maps_child_from_the_library_can_be_anything(chosen, made):
+    """It listed notes, documents, files and bookmarks only. A kind the map has no node for is a topic that links to it."""
+    source = frontend_text("whiteboard-map-record.js")
+    start = source.index("async function wbMapAddReference(")
+    body = source[start : source.index("\n});", start)] + "\n}"
+    assert _node(
+        f"""{body}
+        let made = null, link = null, asked = null;
+        const chosen = {json.dumps(chosen)};
+        globalThis.WB_MAP_REFERENCE_KINDS = new Set(["note", "document", "file", "link"]);
+        globalThis.pickLibraryItemDialog = Object.assign(async (_, options) => ((asked = options), chosen), {{ address: (one) => `${{one.kind}}/${{one.id}}` }});
+        globalThis.wbMapCreateNode = async (body) => ((made = body), {{ id: 1 }});
+        globalThis.wbMapSetNodeStyle = async (_, patch) => {{ link = patch.link; }};
+        globalThis.wbState = {{ objects: [] }};
+        globalThis.wbRefreshMapState = globalThis.wbMapTidyBranch = async () => {{}};
+        globalThis.selectWbItem = globalThis.renderWhiteboardNow = globalThis.toast = globalThis.voiceLine = () => {{}};
+        wbMapAddReference(9).then(() => console.log(JSON.stringify([asked.all, made, link])));"""
+    ) == [True, *made]

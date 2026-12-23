@@ -9,10 +9,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from tessellate.api.schemas import WikiRenameIn, WikiUndoIn
-from tessellate.core.deps import get_session
-from tessellate.entry import manager_text, manager_wiki, wiki_names
+from tessellate.core.database import MediaUpload
+from tessellate.core.deps import get_or_404, get_session
+from tessellate.entry import manager_text, manager_wiki, media_names, wiki_names
 from tessellate.repo import notes as notes_repo
-from tessellate.repo.content import BOARDS, DOCUMENTS, NOTES
+from tessellate.repo.content import BOARDS, DOCUMENTS, FILES, NOTES, RECORDINGS
 
 router = APIRouter(tags=["links"])
 
@@ -45,6 +46,31 @@ def document_wiki_rename(document_id: int, body: WikiRenameIn, session: Session 
     document = DOCUMENTS.writable(session, document_id)
     new = (document.title or "").strip()
     return _answer(session, body, new, document)
+
+
+def _shown(session: Session, body: WikiRenameIn, kind: str, item) -> dict:  # noqa: ANN001
+    """The same for what is shown by name, `![[photo.png]]` (`media_names`, L-general-3329)."""
+    if body.preview:
+        return media_names.offer(session, body.old, item)
+    done = media_names.rewrite(session, kind, body.old, item)
+    if done is None:
+        raise HTTPException(status_code=422, detail="Those links can't be rewritten to that name.")
+    return done
+
+
+@router.post("/recordings/{recording_id}/wiki-rename")
+def recording_wiki_rename(recording_id: int, body: WikiRenameIn, session: Session = Depends(get_session)) -> dict:
+    return _shown(session, body, "recording", RECORDINGS.writable(session, recording_id))
+
+
+@router.post("/files/{attachment_id}/wiki-rename")
+def file_wiki_rename(attachment_id: int, body: WikiRenameIn, session: Session = Depends(get_session)) -> dict:
+    return _shown(session, body, "attachment", FILES.writable(session, attachment_id))
+
+
+@router.post("/media/{upload_id}/wiki-rename")
+def media_wiki_rename(upload_id: int, body: WikiRenameIn, session: Session = Depends(get_session)) -> dict:
+    return _shown(session, body, "media", get_or_404(session, MediaUpload, upload_id, "That upload could not be found."))
 
 
 @router.post("/entries/wiki/undo")
