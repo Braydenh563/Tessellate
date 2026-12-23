@@ -48,3 +48,12 @@ def test_the_phone_chat_notice_folds_once_an_answer_is_on_screen():
     """L-general-3102: at 390 the no-model banner stayed after the first answer."""
     css = read("css/09-editor.css")
     assert "#tab-chat:has(#chat-messages > .msg.assistant) #chat-offline {\n    display: none;" in css
+
+
+def test_a_phones_expand_all_shares_the_section_tabs_row():
+    """L-ui-modernisation-3120: it took 52px above the tabs for one button."""
+    css = read("css/settings-controls-lazy.css")
+    block = css[css.index("L-ui-modernisation-3120") :][:1200]
+    assert "max-width: 599.98px" in block
+    assert ".settings-fold-all:only-child" in block
+    assert "& + .pane-tabs-bar" in block and "padding-inline-end: var(--target-min)" in block

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 47 | 0 | 0 | 10 | 47 |
+| ui-modernisation | 0 | 46 | 0 | 0 | 10 | 46 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 186 | 1 | 7 | 17 | 187 |
-| all | 0 | 358 | 7 | 10 | 66 | 365 |
+| all | 0 | 357 | 7 | 10 | 66 | 364 |
 
 ## Dispatch
 
@@ -127,7 +127,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced
 - [ ] **L-ui-modernisation-3040** `ui-modernisation` open, S: Back from a shortcut's row (opened from a setting's key chip) puts the focus on the dialog's Close, not on the chip it was pressed from. From shortcut chips audit 2026-12-22. Evidence: frontend/js/shortcut-fixed.js openShortcutRow; measured at 1440, 1024 and 390
 - [ ] **L-ui-modernisation-3041** `ui-modernisation` open, S: Typed text in fields does not grow with 200% text on a phone (font-size is a flat 16px). From ux audit of Improve writing, 2026-12-22. Evidence: frontend/css/02-chat-graph.css:2679, 16px at a 32px root
-- [ ] **L-ui-modernisation-3120** `ui-modernisation` open, S: Settings on a phone: Expand all takes a row of its own above the section tabs. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: 390 wide: the page title band is 52px high and holds Expand all alone (the title is hidden there); the tab strip starts at y=232 of 844
 - [ ] **L-ui-modernisation-3121** `ui-modernisation` open, S: Settings: Account, Import and export, Models and About offer Try again when they could not be read. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: every read forced to 500 at 1440: Account, Import and export, Models and About have no Try again; About says Not available right now five times; Memory, Packages, Privacy and Skills have it
 - [ ] **L-ui-modernisation-3122** `ui-modernisation` open, S: Settings page list is one Tab stop. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: 1440, keyboard: 21 Tab stops between the search box and the first control; the arrows already walk the list (settings.js settings-nav keydown)
 - [ ] **L-ui-modernisation-3123** `ui-modernisation` open, S: Toasts: an undo that a later change replaced does not come up again. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: blind test 2026-12-22: older toasts with a live Undo surface after newer ones, and stand over controls such as Check now on a phone

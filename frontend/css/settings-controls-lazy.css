@@ -215,6 +215,29 @@
   }
 }
 
+/* A phone keeps no row for Expand all alone (L-ui-modernisation-3120): 52px above the section tabs for one button.
+   It sits at the end of that row, as its arrows; the words stay its name. */
+@media (max-width: 599.98px) {
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions > .settings-fold-all:only-child):has(+ .pane-tabs-bar) {
+    height: 0;
+    & > .dock-actions {
+      position: absolute;
+      padding-block: 0;
+      z-index: calc(var(--layer-stuck) + 1);
+    }
+    & + .pane-tabs-bar {
+      margin-top: var(--ring-room);
+      padding-inline-end: var(--target-min);
+    }
+    & .settings-fold-all {
+      min-width: var(--target-min);
+      padding-inline: 0;
+      font-size: 0;
+      & > .ph { font-size: var(--text-lg); margin: 0; }
+    }
+  }
+}
+
 /* Hover tints the chip's border, not a second box (K28); lazy with Settings for the boot CSS cap. */
 .shortcut-list button.shortcut-key:is(:hover, :focus-visible) {
   background: transparent;
