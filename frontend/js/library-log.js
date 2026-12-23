@@ -23,9 +23,8 @@ function libraryLog(items) {
 }
 //: What a record is about, by its own glyph (the kinds' own); anything else keeps the log's.
 libraryLog.icons = {
-  "a note": "ph:note-pencil", "a document": "ph:file-text", "a chat": "ph:chat-circle", "a tag": "ph:tag", "a file": "ph:paperclip",
-  "a bookmark": "ph:bookmark-simple", "a recording": "ph:microphone", "a board": "ph:squares-four", "a board item": "ph:squares-four",
-  "a drawing on a board": "ph:squares-four", "a reminder": "ph:bell", "your settings": "ph:gear-six", "the bin": "ph:trash", "the notebook": "ph:lock-open",
+  ...Object.fromEntries(["note", "document", "chat", "file", "bookmark", "recording", "board", "reminder", "goal", "contact"].map((kind) => [`a ${kind}`, thingIcon(kind)])),
+  "a board item": thingIcon("board"), "a drawing on a board": thingIcon("board"), "a list": thingIcon("goal"), "a tag": "ph:tag", "your settings": "ph:gear-six", "the bin": "ph:trash", "the notebook": "ph:lock-open",
 };
 libraryLog.heading = (item) => {
   const heading = document.createElement("h3");

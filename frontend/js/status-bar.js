@@ -712,10 +712,9 @@ let reminderCounts = { open: 0, due: 0 };
 const statusHideShort = window.matchMedia("(min-width: 600px) and (max-height: 649.98px)");
 const statusHideWide = window.matchMedia("(min-width: 600px)");
 //: A phone on its side keeps the phone's shell (phone-side-lazy.css).
-const PHONE_SIDE = "(min-width: 600px) and (max-height: 520px) and (pointer: coarse)";
-const phoneSide = window.matchMedia(PHONE_SIDE);
+const PHONE_SIDE = window.matchMedia("(min-width: 600px) and (max-height: 520px) and (pointer: coarse)");
 function syncStatusHide() {
-  const side = document.documentElement.toggleAttribute("data-phone-side", phoneSide.matches);
+  const side = document.documentElement.toggleAttribute("data-phone-side", PHONE_SIDE.matches);
   if (side) lazyScript("/css/phone-side-lazy.css");
   const on = !side && (statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on"));
   if (on) lazyScript("/css/status-hide.css");
@@ -724,5 +723,5 @@ function syncStatusHide() {
   if (on) $("status-bar").tabIndex = -1;
   else $("status-bar")?.removeAttribute("tabindex");
 }
-for (const query of [statusHideShort, statusHideWide, phoneSide]) query.addEventListener("change", syncStatusHide);
+for (const query of [statusHideShort, statusHideWide, PHONE_SIDE]) query.addEventListener("change", syncStatusHide);
 syncStatusHide();

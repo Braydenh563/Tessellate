@@ -834,7 +834,7 @@ watchStatusBarIdle();
 // the space switcher, where a phone keeps its back chevron (the HIG's
 // navigation-bar order); the AI dot sits before the bell, since both say
 // what the app is doing rather than go anywhere.
-const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE}`;
+const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE.media}`;
 
 function dockPhoneStatus(phone) {
   const bar = $("top-bar");

@@ -30,9 +30,9 @@ def rule(sheet: str, selector: str) -> str:
 
 def test_a_phone_on_its_side_is_asked_for_in_one_place():
     status = frontend_text("status-bar.js")
-    assert f'const PHONE_SIDE = "{SIDE}"' in status
+    assert f'const PHONE_SIDE = window.matchMedia("{SIDE}")' in status
     assert '"/css/phone-side-lazy.css"' in status and "data-phone-side" in status
-    assert "`${PHONE_TABS}, ${PHONE_SIDE}`" in frontend_text("phone-shell.js")
+    assert "`${PHONE_TABS}, ${PHONE_SIDE.media}`" in frontend_text("phone-shell.js")
     assert "matchMedia(PHONE_STATUS)" in frontend_text("whiteboard-bar.js")
     assert CSS_DIR / SIDE_CSS in CSS_FILES
 

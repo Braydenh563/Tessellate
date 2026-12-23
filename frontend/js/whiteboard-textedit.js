@@ -1008,8 +1008,6 @@
   window.wbCanUndo = () => (wbHistoryFor(), wbStacks.undo.length > 0);
   window.wbCanRedo = () => (wbHistoryFor(), wbStacks.redo.length > 0);
 
-
-
   //: A topic or box being typed in is finished first, as its own step, so an
   //: Undo never runs under an open editor that saves into the board afterwards.
   function wbCommitOpenEdit() {
