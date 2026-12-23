@@ -116,7 +116,7 @@
   //: itself (every 2 weeks, weekdays, the last Friday of the month,
   //: TIMELINE_PLAN 11 row 8) without its hour, which is the due time's.
   //: `null` for a shape the store does not take; its chip says so.
-  const QA_RULE = /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?$/;
+  const QA_RULE = /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?$/;
   function qaRecurring(value) {
     if (["daily", "weekly", "monthly"].includes(value)) return value;
     if (value && typeof value === "object") {

@@ -20,7 +20,7 @@ def _function(text: str, head: str) -> str:
 
 
 def _redrawn(path: str, method: str) -> list:
-    js = _function(app_js_text(), "async function apiJson(") + f"""
+    js = _function(app_js_text(), "async function apiJson(") + _function(app_js_text(), "function afterWrite(") + f"""
 const _apiCache = new Map(), drawn = [];
 async function api() {{ return {{ json: async () => ({{ entry_id: 7 }}) }}; }}
 function refreshEntries(ids) {{ drawn.push(ids); }}

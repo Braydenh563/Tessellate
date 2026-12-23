@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - A reminder that repeats can end: "until 1 March", "for 4 weeks", "5 times".
 - - Attach from Library offers every file, not only the first page.
 - - Setting a property on a Library selection keeps what you typed when the save is refused.
 - - A figure logged for a goal now says it is counted as a counter of its own.

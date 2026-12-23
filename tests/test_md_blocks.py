@@ -43,6 +43,13 @@ def region(path: Path, name: str) -> str:
     return text[start + len(begin) : stop]
 
 
+def _fuzzy_rank() -> str:
+    #: In the lazy editor.js, its one caller.
+    text = frontend_text("editor.js")
+    start = text.index("function editorFuzzyRank(")
+    return text[start : text.index("\n}\n", start) + 3]
+
+
 DRIVER = r"""
 const out = {};
 const lines = (s) => s.split("\n");
@@ -123,7 +130,7 @@ def result() -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + DRIVER
+    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + _fuzzy_rank() + "\n" + DRIVER
     proc = subprocess.run([node, "-e", source], capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)

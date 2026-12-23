@@ -375,15 +375,8 @@ async function apiJson(path, options = {}) {
     }
   }
   const data = await (await api(path, options)).json();
-  //: A new note is a small event worth a cheer from the companion, and a
-  //: proud look from Atlas (atlas.js).
-  if (path === "/entries" && options.method === "POST") {
-    if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("carry");
-    if (typeof atlasOn === "function") atlasOn("saved");
-  }
-  //: A reminder ticks or unticks the task it names: that note's card is drawn again.
-  if (data?.entry_id && path.startsWith("/reminders") && options.method && options.method !== "GET") refreshEntries([data.entry_id]);
-  return data;
+  //: What a write sets off elsewhere; the guard is for a read answered before that file ran.
+  return typeof afterWrite === "function" ? afterWrite(path, options, data) : data;
 }
 
 // --- auth gate (Phase 4) -----------------------------------------------------

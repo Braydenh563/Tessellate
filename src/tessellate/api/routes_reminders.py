@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
 from tessellate.api import paging, reminder_events, typed_line
-from tessellate.api.reminder_calendar import ICS_RRULE, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
+from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -349,7 +349,7 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
     elif reminder.recurring.startswith("FREQ="):
-        google["recur"] = f"RRULE:{reminder.recurring}"
+        google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",

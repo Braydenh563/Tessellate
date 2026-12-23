@@ -21,7 +21,7 @@ from tessellate.ai.recognise import (
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
-from tessellate.ai.recognise_repeats import limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
+from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES, _WEEKDAY_CODES, _nth_of_month, _valid_day
 from tessellate.core.lazyre import lazy_compile
 
@@ -42,7 +42,7 @@ _STORED_REPEATS = {"FREQ=DAILY": "daily", "FREQ=WEEKLY": "weekly", "FREQ=MONTHLY
 #: week, weekdays, the last Friday of the month. The hour is the due time's.
 STORED_RULE = lazy_compile(
     r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
-    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?"
+    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?"
 )
 
 
@@ -119,6 +119,45 @@ def next_occurrence(rule: str, after: datetime, day_of_month: int | None = None)
             day += timedelta(weeks=interval - 1)
         return datetime.combine(day, after.timetz())
     return after + timedelta(days=interval * (7 if freq == "WEEKLY" else 1))
+
+
+def past_end(rule: str, day: date) -> bool:
+    """Whether a day is after the last one a rule runs to (UNTIL, in the person's days)."""
+    last = _rule_parts(rule).get("UNTIL")
+    return bool(last) and day.strftime("%Y%m%d") > last
+
+
+def _last_day(limit: str, rule: str, first: datetime, now: datetime) -> date | None:
+    """The last day of a repeat first due at `first` that these words end, or None when they cannot be kept."""
+    if (end := end_said(limit)) is None:
+        return None
+    kind, said = end
+    if kind == "days":
+        return first.date() + timedelta(days=said - 1)
+    if kind == "months":
+        return _add_months(first, said, {}, first.day).date() - timedelta(days=1)
+    if kind == "times":
+        at = first
+        for _ in range(said - 1):
+            at = next_occurrence(rule, at, first.day)
+        return at.date()
+    day = next((s.value for s in recognise(said, now=now, tense="future") if s.kind == "date" and s.rank == 0), None)
+    if day is None:
+        return None
+    last = day - timedelta(days=1) if kind == "before" else day
+    return last if last >= first.date() else None
+
+
+def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  # noqa: ANN003
+    """The reading of a sentence whose repeat ends ("every friday for 4 weeks"): read without those words, then kept as
+    the rule's UNTIL. None when the end cannot be kept, and it is asked."""
+    parsed = parse_reminder_text(" ".join(text.replace(limit, " ", 1).split()), now, **how)
+    if not parsed or parsed.get("ask") or parsed.get("confirm") or not (rule := parsed.get("recurring")) or "UNTIL=" in rule:
+        return None
+    if (last := _last_day(limit, rule, parsed["due_at"], now)) is None:
+        return None
+    full = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
+    return {**parsed, "recurring": f"{full};UNTIL={last:%Y%m%d}"}
 
 
 def first_of(rule: str, now: datetime) -> datetime | None:
@@ -394,6 +433,9 @@ def parse_reminder_text(
     read = spans
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = _its_repeat(spans)
+    if tense == "future" and repeat is not None and (limit := limit_said(text, (repeat.start, repeat.end), repeat.value)):
+        if ended := _with_its_end(said, limit, now, locale=locale, known=known):
+            return ended
     at = _reminder_instant(due_text, now, locale, tense, spans, repeat)
     ask = (_not_understood(said, text, read, repeat, now) or _what_to_ask(text, spans, repeat, at, now)) if tense == "future" else ""
     if at is None and not ask:
@@ -540,7 +582,7 @@ def _not_understood(said: str, text: str, spans: list, repeat: Span | None, now:
     oddly, a day that could be one of two, a repeat with an end. Without it the reminder is saved for some other time."""
     timed = [s for s in spans if s.kind in _TIME_KINDS and s.kind != "alert"]
     if repeat is not None and (limit := limit_said(text, (repeat.start, repeat.end), repeat.value)):
-        return f"A reminder repeats until you turn it off, so \u201c{limit}\u201d would be lost. Say the repeat on its own, or give one day."
+        return f"\u201c{limit}\u201d would be lost: a repeat can end on a day, after a while or after a count, with no days left out. Say it that way, or give one day."
     if two := which_after_next(text.lower(), now.date()):
         return two
     left = _blanked(text.lower(), spans)
