@@ -126,10 +126,16 @@ def test_one_of_the_other_computers_own_is_sealed_where_it_was_written(keyed):  
 
 def test_a_note_opened_there_later_on_purpose_stays_open(shared):
     a, b, sync, keys, (first, *_) = shared
+    keys.at(b)
+    manager.log_action(b.session, "edited", "entry", next(e for e in b.notes() if not e.is_board).id, "looked over")
+    b.session.commit()
+    keys.at(a)
     shut_away(a, first)
+    sync(b)
+    # On purpose is after this computer heard of it: one opened before that, on a clock ahead, said nothing of it.
     keys.at(b)
     copy = next(e for e in b.notes() if not e.is_board)
-    service.set_privacy(b.session, copy, True)
+    assert copy.is_private
     service.set_privacy(b.session, copy, False)
     sync(b)
     copy = next(e for e in b.notes() if not e.is_board)

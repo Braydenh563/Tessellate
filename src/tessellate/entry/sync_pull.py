@@ -36,6 +36,7 @@ logger = logging.getLogger("tessellate.sync")
 NOT_PAIRED = "No other computer is paired for sync yet; this one is unchanged."
 OFFLINE = "The other computer did not answer; nothing changed here."
 STOPPED = "Sync stopped part way; Sync now picks up where it stopped."
+LEFT_OUT = "Something from the other computer arrived damaged and was left out; the rest was synced."
 WRONG_PEER = "The answer came from a different computer than the paired one; nothing was applied."
 BUSY = "A sync is already running; this one waits for it."
 #: One sync at a time, over the home network or through a folder: both write `sync-state.json` (decision 14).
@@ -128,9 +129,11 @@ def _drain(session: Session, data_dir: Path, link: Transport, totals: dict) -> s
         held = sync_state.peer(data_dir, link.name).get("held")
         totals["waiting"] = held["notes"] if held else 0  # from an earlier pull too: they still wait
         # Decision 13: documents, boards and files, by state, once the notes are in.
-        for key, count in pull_extras(session, data_dir, link, me, sync_keys.keys(data_dir)).items():
+        found = pull_extras(session, data_dir, link, me, sync_keys.keys(data_dir))
+        damaged = found.pop("damaged")
+        for key, count in found.items():
             totals[key] = totals.get(key, 0) + count
-        return ""
+        return LEFT_OUT if damaged else ""
     except SegmentError:
         return last_problem()
     except OSError:

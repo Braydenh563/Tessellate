@@ -22,8 +22,8 @@ from tessellate.core.database import Document, Entry, Space, impersonate_workspa
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import import_spaces, moving
 from tessellate.entry.import_spaces import HOME
-from tessellate.entry.sync_facts import iso, utc, when
-from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _hold_time, digest
+from tessellate.entry.sync_facts import iso, storable, utc, when
+from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SID, SegmentError, _hold_time, digest
 
 FORMAT = 1
 _MODELS = {"entry": Entry, "document": Document}
@@ -86,13 +86,15 @@ def _checked(answer: object) -> dict | None:
     if not isinstance(answer, dict) or answer.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     body = {k: answer.get(k) for k in ("items", "names")}
-    whole = isinstance(body["items"], list) and isinstance(body["names"], dict) and all(
-        isinstance(x, dict) and all(isinstance(x.get(k), str) for k in ("kind", "sid", "space")) and x["kind"] in _MODELS
-        and isinstance(x.get("at"), str | None) and isinstance(x.get("had", []), list)
-        for x in body["items"])
-    if not whole or answer.get("digest") != digest([body]):
+    whole = isinstance(body["items"], list) and isinstance(body["names"], dict)
+    if not whole or not all(isinstance(x, dict) and _line(x) for x in body["items"]) or not storable(body) or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
     return body
+
+
+def _line(x: dict) -> bool:
+    return (all(isinstance(x.get(k), str) for k in ("kind", "sid", "space")) and x["kind"] in _MODELS
+            and isinstance(x.get("at"), str | None) and isinstance(x.get("had", []), list) and bool(SID.fullmatch(x["sid"])))
 
 
 def pull(session: Session, names: Any, answer: object, base: dict[str, list[str]] | None = None) -> int:

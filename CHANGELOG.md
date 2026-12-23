@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sync: a board that leaves the other computer takes its drawings, cards and text with it; they stayed on that computer's default board, readable.
+- Sync: what you drew, placed or commented on the other computer's board or document counts as changed here, so it is sealed here, not deleted, when that computer makes the item private.
+- Sync: an edit of yours that won over the other computer's is no longer deleted when that computer moves its copy into a private space; it is sealed.
+- Sync: whether an item is private goes by what each computer knew of the other's switch, no longer by their clocks, so a clock hours ahead cannot keep a private item readable.
+- Sync folder: a note, document or board made private on a computer that did not write it is sealed on the others too, and one that is locked says once that its copy is still readable until you unlock it and sync again.
+- Sync: an item from the other computer that is not in order is left out and said, and the rest of the sync goes on; it stopped every sync.
 - Sync: a board changed on both computers keeps this one's version as a copy beside it.
 - A contact left sealed by an older version, after its private space was gone, is marked private, so its next edit is not written in the clear.
 - Sync: after a backup is put back, the notes and pages it lost come again from the other computer, and new notes no longer take the place of them.

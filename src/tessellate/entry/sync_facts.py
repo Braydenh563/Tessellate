@@ -12,14 +12,15 @@ earlier, and a flag that is off is sent only by the computer that wrote the note
 
 from __future__ import annotations
 
+import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, NamedTuple
 
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, events
+from tessellate.core import clock, event_words, events
 from tessellate.core.database import Entry, EntryLink
 from tessellate.core.database_models_more import AuditLog
 
@@ -27,7 +28,9 @@ from tessellate.core.database_models_more import AuditLog
 #: a private space now (`sync_segments.closed`). The reader says which it reads; one that says nothing reads 2 at most.
 CARRIES = 3
 #: `set_private`'s log line; a switch that came by sync adds " at <when it was made there>".
-_SWITCH = "private="
+_SWITCH = event_words.SWITCH
+#: The switch of a note or document that was private already when a private space took it.
+SHUT_AWAY = f"{_SWITCH}True in a private space"
 _SOURCES = {"source_url": 2000, "source_title": 300, "source_path": 500}
 _FLAGS = ("is_draft", "user_filed", "pinned_context")
 
@@ -43,15 +46,25 @@ def iso(value: datetime | None) -> str | None:
 def when(text: object) -> datetime | None:
     try:
         return utc(datetime.fromisoformat(text)) if isinstance(text, str) and text else None
-    except ValueError:
+    except (ValueError, OverflowError):  # the second: a year so far off that UTC has none
         return None
 
 
+#: How many closings of one item are named to the other computer: the newest, more than anyone makes by hand.
+_CLOSINGS = 50
+
+
 class Marks(NamedTuple):
-    """What the log says of one note: when its privacy last changed, and whether anyone here ever changed it."""
+    """What the log says of one note: when its privacy last changed, whether anyone here ever changed it, and each time
+    it was made private that this notebook knows of, here or on another computer."""
 
     privacy_at: datetime | None = None
     touched: bool = False
+    shut: tuple[datetime, ...] = ()
+    #: It was private from the start: the first line of all says it was made readable.
+    born_shut: bool = False
+    #: The last line of all says it was made private.
+    last_shut: bool = False
 
 
 def _switched_at(detail: str, logged: datetime) -> datetime:
@@ -66,10 +79,35 @@ def marks(session: Session, ids: list[int], kind: str = "entry") -> dict[int, Ma
                       & AuditLog.action.not_in(events.QUIET_ACTIONS), 1), else_=0)
     touched = dict(session.execute(select(AuditLog.entity_id, func.max(by_person)).where(*of_note)
                                    .group_by(AuditLog.entity_id)).all())
-    last = select(func.max(AuditLog.id)).where(*of_note, AuditLog.detail.startswith(_SWITCH, autoescape=True)).group_by(AuditLog.entity_id)
-    switched = {i: _switched_at(detail, at) for i, detail, at in session.execute(
-        select(AuditLog.entity_id, AuditLog.detail, AuditLog.created_at).where(AuditLog.id.in_(last)))}
-    return {i: Marks(switched.get(i), bool(touched.get(i))) for i in ids}
+    lines: dict[int, list[tuple[bool, datetime]]] = {}
+    for i, detail, at in session.execute(select(AuditLog.entity_id, AuditLog.detail, AuditLog.created_at).where(
+            *of_note, AuditLog.detail.startswith(_SWITCH, autoescape=True)).order_by(AuditLog.id)):
+        lines.setdefault(i, []).append((detail.startswith(f"{_SWITCH}True"), _switched_at(detail, at)))
+    return {i: _marks(lines.get(i, []), bool(touched.get(i))) for i in ids}
+
+
+def _marks(lines: list[tuple[bool, datetime]], touched: bool) -> Marks:
+    if not lines:
+        return Marks(None, touched)
+    return Marks(lines[-1][1], touched, tuple(at for private, at in lines if private), not lines[0][0], lines[-1][0])
+
+
+def last_switch(session: Session, kind: str, row_id: int) -> str:
+    """The item's newest line of being made private or readable, or ""."""
+    return session.scalar(select(AuditLog.detail).where(
+        AuditLog.entity_type == kind, AuditLog.entity_id == row_id, AuditLog.detail.startswith(_SWITCH, autoescape=True))
+        .order_by(AuditLog.id.desc()).limit(1)) or ""
+
+
+def switches(row: Any, mark: Marks) -> dict[str, Any]:
+    """When the item was last made private or readable; and of a readable one, each time it was made private that this
+    notebook knew of when it was opened, by which another copy's closing is told from one nobody here had heard of.
+    A private one with no such line goes by the day it was made; one the log last says was opened (a document made
+    private before the log kept that line) by its last change, which is no earlier."""
+    if row.is_private:
+        return {"privacy_at": iso(mark.privacy_at) if mark.last_shut else iso(row.updated_at if mark.privacy_at else row.created_at)}
+    known = [iso(at) for at in mark.shut[-_CLOSINGS:]] + ([iso(row.created_at)] if mark.born_shut else [])
+    return {"privacy_at": iso(mark.privacy_at), **({"opened_after": known} if known else {})}
 
 
 def state(entry: Entry, mark: Marks, own: bool) -> dict[str, Any]:
@@ -78,7 +116,7 @@ def state(entry: Entry, mark: Marks, own: bool) -> dict[str, Any]:
     return {
         "created_at": iso(entry.created_at),
         "edited_at": iso(entry.edited_at),
-        "privacy_at": iso(mark.privacy_at),
+        **switches(entry, mark),
         **{name: getattr(entry, name) or "" for name in _SOURCES},
         **{name: on for name, on in flags.items() if on or own or mark.touched},
     }
@@ -125,22 +163,57 @@ def gone_here(session: Session, kind: str) -> set[int]:
     return out
 
 
+def own_id(sid: str, device: str) -> int | None:
+    """The local id in a name this computer gave, or None: a sid comes from outside, and not every digit is a number
+    (`"\u00b2".isdigit()`), nor every number one the database can hold."""
+    maker, _, number = sid.partition(":")
+    return int(number) if maker == device and number.isascii() and number.isdigit() and len(number) < 19 else None
+
+
+def storable(value: object) -> bool:
+    """Whether what came from outside can be written at all: half a character (a lone surrogate) stops the database."""
+    try:
+        json.dumps(value, ensure_ascii=False).encode("utf-8")
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
 def switched(private: bool, at: str | None = None) -> str:
     """The log line `marks` reads: made private or readable, `at` when that was on another computer."""
     return f"{_SWITCH}{private}" + (f" at {at}" if at else "")
 
 
+def knew(opened: dict, closing: str | None) -> bool:
+    """The readable copy `opened` was made readable by someone who knew of this closing."""
+    at, known = when(closing), opened.get("opened_after")
+    return at is not None and isinstance(known, list) and at in {when(x) for x in known}
+
+
 def privacy(mine: dict, item: dict) -> tuple[bool, str | None]:
-    """(private, since when) for the two copies: the later switch wins, and with no time to tell them apart, private."""
+    """(private, since when) for the two copies. Made private stands, until it is made readable by someone who knew of
+    it: clocks are never compared, for one that is hours ahead would keep a copy readable for good (review, 2026-12-22).
+    What that costs is a note sealed that was meant to be open, which loses nothing and is undone by hand."""
     if mine["is_private"] == item["is_private"]:
         times = [t for t in (mine.get("privacy_at"), item.get("privacy_at")) if when(t)]
         return mine["is_private"], max(times, key=when) if times else None
-    here, there = when(mine.get("privacy_at")), when(item.get("privacy_at"))
-    oldest = datetime.min.replace(tzinfo=timezone.utc)
-    if (here or oldest) == (there or oldest):
-        return True, None
-    won = mine if (here or oldest) > (there or oldest) else item
-    return won["is_private"], won["privacy_at"]
+    shut, opened = (mine, item) if mine["is_private"] else (item, mine)
+    if knew(opened, shut.get("privacy_at")):
+        return False, opened.get("privacy_at")
+    return True, shut.get("privacy_at")
+
+
+def closing(item: dict) -> str:
+    """When an item that is private there now was made so; an older version's folder marker says its last change."""
+    return item["privacy_at"] if when(item.get("privacy_at")) else item.get("updated_at") or ""
+
+
+def learn(session: Session, kind: str, row_id: int, item: dict, mark: Marks) -> None:
+    """Private on both, each made so by itself: the other's closing is written down, so whoever opens this one later is
+    known to have known of both."""
+    at = when(closing(item))
+    if at is not None and at not in mark.shut:
+        events.record(session, "edited", kind, row_id, switched(True, iso(at)))
 
 
 # --- what the log says of links --------------------------------------------------

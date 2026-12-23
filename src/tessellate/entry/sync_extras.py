@@ -73,12 +73,6 @@ def withheld(state: dict) -> dict[str, Any]:
             "updated_at": state["updated_at"], "privacy_at": state.get("privacy_at")}
 
 
-def privacy_at(session: Session, row: Document | Entry) -> str | None:
-    """When the document or board was last made private or readable, as this notebook's log says."""
-    kind = "document" if isinstance(row, Document) else "entry"
-    return iso(sync_facts.marks(session, [row.id], kind)[row.id].privacy_at)
-
-
 def iso(value: Any) -> str | None:
     return _iso(value) if value is not None else None  # one date format for both
 
@@ -105,9 +99,8 @@ class Names:
 
     def local(self, kind: str, sid: str) -> int | None:
         """The local id of `sid`, if it is here."""
-        device, _, number = sid.partition(":")
         found = self.arrived.get(kind, {}).get(sid)  # one of this computer's own too, once it came back from another
-        return int(number) if found is None and device == self.device and number.isdigit() else found
+        return sync_facts.own_id(sid, self.device) if found is None else found
 
 
 def mark(row: Document | Attachment) -> str:
@@ -185,6 +178,12 @@ def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
             "created_at": iso(board.created_at)}
 
 
+def state_of(session: Session, row: Document | Entry, names: Names, sid: str = "") -> dict[str, Any]:
+    """The document's or board's state; `sid` for one that arrived just now, which `names` does not know yet."""
+    state = document_state(session, row, names) if isinstance(row, Document) else board_state(session, row, names)
+    return {**state, "sid": sid or state["sid"]}
+
+
 def _json(text: object) -> dict:
     try:
         found = json.loads(text) if isinstance(text, str) else None
@@ -216,7 +215,7 @@ def _line(row: dict, places: dict) -> dict:
 
 
 #: What rides in an item's state and is no part of its sameness: its times, what this notebook calls things.
-_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named", "privacy_at")
+_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named", "privacy_at", "opened_after")
 
 
 def _portable_board(state: dict) -> dict:
@@ -249,6 +248,28 @@ def item_hash(state: dict) -> str:
     if state["kind"] == "board":
         return digest(_portable_board(state))
     return digest({k: v for k, v in state.items() if k not in _NOT_HASHED})
+
+
+def core(state: dict) -> list[str]:
+    """What this notebook's copy says, in short hashes, to tell whether anything was added to it: a document by its
+    words and by each note it is on, a board by its text and by each thing on it. A sealed one is told by its
+    ciphertext, which changes only when someone here writes it. `<hash>@<sid>` leaves with the note it names."""
+    own = [state.get(k) or "" for k in ("title", "content", "threads", "file_type", "board_settings", "archived_at",
+                                       "deleted_at", "parent")]
+    parts = [digest([own])[:12], *(f"{digest([[sid]])[:12]}@{sid}" for sid in state.get("notes") or [])]
+    for key, rows in (state.get("canvas") or {}).items():
+        for row in rows:
+            sid = (state.get("refs") or {}).get(str(row.get("entry_id")), "")
+            parts += [f"{digest([part])[:12]}@{sid}" if sid else digest([part])[:12] for part in _said(key, row, state)]
+    return sorted(parts)
+
+
+def _said(key: str, row: dict, state: dict) -> list[list]:
+    """A thing on a board, and its comments by themselves: those of a readable board are left out while they are
+    ciphertext, for they were sealed with the note of the card and not written here."""
+    thing, said = {k: v for k, v in row.items() if k not in ("updated_at", "comments")}, row.get("comments")
+    told = said and (state.get("is_private") or isinstance(said, list))
+    return [[key, thing], *([[key, row.get("id"), said]] if told else [])]
 
 
 #: SHA-1 of an upload by (stored name, size, mtime_ns): a manifest is built for every sync, and the
@@ -345,7 +366,7 @@ def manifest(session: Session, data_dir: Path, device: str, folder: bool = False
             **{kind.name: sync_rows.export(session, data_dir, names, kind) for kind in sync_kinds.KINDS}}
 
 
-def _find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
+def find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
     if kind == "board":
         from tessellate.entry.sync_segments import _find  # noqa: PLC0415  # the note lookup, one place
 
@@ -361,7 +382,7 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
     out = []
     with including_binned(session), impersonate_workspace(session, ""):
         for sid in sids[:MAX_ITEMS]:
-            row = _find_row(session, names, kind, sid)
+            row = find_row(session, names, kind, sid)
             state = _state(session, names, kind, row, data_dir / "uploads") if row is not None else None
             if state is not None:
                 out.append(state)
@@ -371,18 +392,18 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
 def _state(session: Session, names: Names, kind: str, row: Any, uploads: Path) -> dict | None:
     if kind == "file":
         return None if _file_stays(row, session.get(Entry, row.entry_id), uploads) else file_state(row, names, uploads)
+    switches = sync_facts.switches(row, sync_facts.marks(session, [row.id], "document" if kind == "document" else "entry")[row.id])
     if row.sealed_by_space:
         sid = names.of("document", row.id) if kind == "document" else note_sid(row, names.device)
-        return withheld({"kind": kind, "sid": sid, "updated_at": iso(row.updated_at) or "", "privacy_at": privacy_at(session, row)})
-    state = document_state(session, row, names) if kind == "document" else board_state(session, row, names)
-    return {**state, "privacy_at": privacy_at(session, row)}
+        return withheld({"kind": kind, "sid": sid, "updated_at": iso(row.updated_at) or "", **switches})
+    return {**state_of(session, row, names), **switches}
 
 
 def file_bytes(session: Session, data_dir: Path, device: str, sid: str) -> tuple[bytes, str] | None:
     """An attached file's bytes and type, if it is here and may leave."""
     names = names_for(session, data_dir, device)
     with impersonate_workspace(session, ""):
-        att = _find_row(session, names, "file", sid)
+        att = find_row(session, names, "file", sid)
         if att is None or _state(session, names, "file", att, data_dir / "uploads") is None:
             return None
         path = data_dir / "uploads" / att.stored_name

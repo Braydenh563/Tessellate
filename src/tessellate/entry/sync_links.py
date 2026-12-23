@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import crypto, vault
 from tessellate.core.database import LINK_TYPES, Entry, EntryLink, RelationType, impersonate_workspace
 from tessellate.entry import manager, manager_links
-from tessellate.entry.sync_facts import Pair, iso, pair as _pair, said_of_links, utc, when
+from tessellate.entry.sync_facts import Pair, iso, pair as _pair, said_of_links, storable, utc, when
 from tessellate.entry.sync_keys import Keys
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, digest
 from tessellate.repo import Conflict, Invalid, relation_types
@@ -118,7 +118,7 @@ def _checked(answer: object) -> dict | None:
     if not isinstance(answer, dict) or answer.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     body = {k: answer.get(k) for k in ("links", "gone", "replies", "kinds")}
-    if not _whole(body) or answer.get("digest") != digest([body]):
+    if not _whole(body) or not storable(body) or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
     return body
 

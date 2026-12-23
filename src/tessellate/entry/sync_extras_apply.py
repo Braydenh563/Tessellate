@@ -18,13 +18,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
+import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.exc import DataError, IntegrityError, InterfaceError, ProgrammingError
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, events, file_drop, sealed_files, sync_state, vault, clock
@@ -39,13 +40,15 @@ from tessellate.core.database import (
 )
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import (
-    export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_keys, sync_kinds, sync_links,
-    sync_rows, sync_spaces,
+    export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_facts, sync_here, sync_keys,
+    sync_kinds, sync_links, sync_rows, sync_segments, sync_spaces,
 )
-from tessellate.entry import sync_facts, sync_segments
 from tessellate.entry.bin import including_binned, purge_document
 from tessellate.repo import documents as document_repo
-from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, _hold_time, withdraw, withdraw_verdict
+from tessellate.entry.sync_base import Base
+from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SID, SegmentError, _find, _hold_time
+
+logger = logging.getLogger("tessellate.sync")
 
 #: How many files one pull fetches at most; the rest come at the next.
 MAX_FILES = 200
@@ -53,16 +56,7 @@ MAX_FILES = 200
 
 def _when(text: object) -> datetime | None:
     """A stamp as naive UTC, the way the columns hold it."""
-    try:
-        found = datetime.fromisoformat(text) if isinstance(text, str) and text else None
-    except ValueError:
-        return None
-    return clock.naive_utc(found)
-
-
-#: `<device>:<local id>` (sync_extras.Names.of): letters, digits, `_` and `-` only. A sid becomes a file name in a
-#: sync folder (folder_sync._blob_name), so a peer's sid with a separator or `..` is refused with its manifest.
-_SID = re.compile(r"[A-Za-z0-9]{1,64}:[A-Za-z0-9_-]{1,64}")
+    return clock.naive_utc(sync_facts.when(text))
 
 
 def checked(answer: object, peer: str) -> list[dict]:
@@ -72,10 +66,16 @@ def checked(answer: object, peer: str) -> list[dict]:
     lines = answer.get("items")
     if not isinstance(lines, list) or answer.get("digest") != sync_extras.digest(lines):
         raise SegmentError(DAMAGED)
-    if not all(isinstance(x, dict) and x.get("kind") in sync_extras.KINDS and isinstance(x.get("sid"), str)
-               and _SID.fullmatch(x["sid"]) and isinstance(x.get("hash"), str) and isinstance(x.get("had", []), list) for x in lines):
+    if not all(isinstance(x, dict) and _line(x) for x in lines):
         raise SegmentError(DAMAGED)
     return lines
+
+
+def _line(x: dict) -> bool:
+    kind, sid, had = x.get("kind"), x.get("sid"), x.get("had", [])
+    return (isinstance(kind, str) and kind in sync_extras.KINDS and isinstance(sid, str) and bool(SID.fullmatch(sid))
+            and isinstance(x.get("hash"), str) and isinstance(x.get("at", ""), str)
+            and isinstance(had, list) and all(isinstance(v, str) for v in had))
 
 
 def _theirs_win(mine: datetime | None, item: dict, me: str, peer: str) -> bool:
@@ -105,13 +105,21 @@ def _plain(value: str, key: bytes) -> str | None:
         return None
 
 
+def _logged(row: Any) -> str:
+    """What the log calls it."""
+    return "document" if isinstance(row, Document) else "entry"
+
+
 class Apply:
     """One pull's items into this notebook."""
 
     def __init__(self, session: Session, data_dir: Path, me: str, peer: str, both: sync_keys.Keys | None) -> None:
         self.session, self.data_dir, self.me, self.peer, self.both = session, data_dir, me, peer, both
-        #: The folder's withheld markers are taken back by their author alone; the home network's are sealed here too.
+        #: Whether the items come from a sync folder, where the two computers may share nobody who knows (`sync_here.close`).
         self.folder = False
+        #: Of the item being applied: whether this copy was changed here since the last sync (`sync_base.changed`; unknown
+        #: counts), and the copy itself once it is applied, None when it is not here or left.
+        self.ours, self.row = True, None
         self.names = sync_extras.names_for(session, data_dir, me)
         #: Items changed only on the other computer since the last sync: theirs, whatever the times.
         self.force: set[str] = set()
@@ -182,15 +190,16 @@ class Apply:
 
     def _privacy(self, row: Any, item: dict) -> tuple[bool, str]:
         """(private, since when) for this copy once it is settled: the later switch wins, as for a note (L-general-3381).
-        In a private space here it stays private; so it does against an older version, which sends no time."""
+        In a private space here it stays private."""
         private, at = bool(item.get("is_private")), item.get("privacy_at") or ""
-        if row is None:
-            return private, at
-        if row.sealed_by_space or (private and "privacy_at" not in item):
-            return True, at
-        mine = {"is_private": bool(row.is_private), "privacy_at": sync_extras.privacy_at(self.session, row)}
-        won, since = sync_facts.privacy(mine, {"is_private": private, "privacy_at": at})
+        if row is None or private_space.held_shut(self.session, row):
+            return private or row is not None, at
+        won, since = sync_facts.privacy({"is_private": bool(row.is_private), **sync_facts.switches(row, self._mark(row))},
+                                        {**item, "is_private": private})
         return won, since or ""
+
+    def _mark(self, row: Any) -> sync_facts.Marks:
+        return sync_facts.marks(self.session, [row.id], _logged(row))[row.id]
 
     @staticmethod
     def _needs_key(row: Any, item: dict, private: bool) -> bool:
@@ -207,48 +216,40 @@ class Apply:
         _hold_time(self.session, row, was)
         return True
 
-    def _close_document(self, item: dict) -> str:
-        """A document in a private space on the other computer: `sync_segments.close_copy`, for a document."""
-        local = self.names.local("document", item["sid"])
-        doc = self.session.get(Document, local) if local is not None else None
-        if doc is None or doc.is_private or not (now := self._privacy(doc, item))[0]:
+    def _close_document(self, item: dict, doc: Document | None) -> str:
+        """A document made private or shut in a private space on the other computer after it came here in the clear
+        (INBOX 1783, L-general-3380): `sync_segments.close_copy`, for a document."""
+        if doc is None:
             return "same"
-        if item["sid"].partition(":")[0] == self.peer and not sync_segments._changed_here(self.session, "document", doc.id)[0]:  # noqa: SLF001
-            return self._purge_document(doc, item["sid"])
-        if vault.key() is None:
-            return "waiting"
-        self._settle(doc, *now)
-        return "applied"
 
-    def _withdraw_document(self, item: dict) -> str:
-        """A document made private on the other computer after it came here in the clear (INBOX 1783): gone with
-        its History and the words in its log, unless it was written or changed here, which stays and says so once."""
-        local = self.names.local("document", item["sid"])
-        doc = self.session.get(Document, local) if local is not None else None
-        if doc is None or doc.is_private:
-            return "same"
-        verdict = withdraw_verdict(self.session, self.me, item["sid"], ("document", doc.id))
-        return self._purge_document(doc, item["sid"]) if verdict == "purge" else verdict
+        def take_back() -> bool:
+            return item["sid"].partition(":")[0] == self.peer and not self.ours and not sync_here.changed(
+                self.session, "document", doc.id, self.data_dir / "uploads")
+
+        verdict = sync_here.close(self.session, doc, item, take_back, self.folder)
+        if verdict == "purge":
+            return self._purge_document(doc, item["sid"])
+        if verdict != "seal":
+            return verdict
+        self._settle(doc, True, sync_facts.closing(item))
+        return "applied"
 
     def _purge_document(self, doc: Document, sid: str) -> str:
         self.session.execute(update(AuditLog).where(AuditLog.entity_type == "document", AuditLog.entity_id == doc.id)
                              .values(detail=None, payload={"private": True}))
         purge_document(self.session, doc)
         self.marks.append(("document", sid, None, ""))
+        self.row = None
         return "applied"
 
     def _settled(self, row: Any, item: dict) -> tuple[bool, str] | None:
         """What `_privacy` says, or None while this notebook is locked and the item needs its key."""
         if self._shut(row, item):
             return None
+        if row is not None and row.is_private and item.get("is_private"):
+            sync_facts.learn(self.session, _logged(row), row.id, item, self._mark(row))
         private, at = self._privacy(row, item)
         return None if self._needs_key(row, item, private) else (private, at)
-
-    def _shut_document(self, item: dict) -> str:
-        if not self.folder:
-            return self._close_document(item)
-        # Only the author withdraws its own from a folder.
-        return self._withdraw_document(item) if item["sid"].partition(":")[0] == self.peer else "same"
 
     def _new_document(self, item: dict) -> Document:
         #: Made when it was made there; an older peer sends no created_at, so its first saved time stands in.
@@ -260,13 +261,13 @@ class Apply:
         return doc
 
     def document(self, item: dict) -> str:
+        local = self.names.local("document", item["sid"])
+        self.row = doc = self.session.get(Document, local) if local is not None else None
         if item.get("withheld") is True:
-            return self._shut_document(item)
+            return self._close_document(item, doc)
         words = self._words(item)
         if words is None:
             return "waiting"
-        local = self.names.local("document", item["sid"])
-        doc = self.session.get(Document, local) if local is not None else None
         settled = self._settled(doc, item)
         if settled is None:
             return "waiting"
@@ -280,10 +281,10 @@ class Apply:
             return "applied" if switched else "same"
         created = doc is None
         if created:
-            doc = self._new_document(item)
+            self.row = doc = self._new_document(item)
         else:
             self._settle(doc, private, at)
-            self._keep_mine(doc, words)
+            self._keep_mine(doc, words, item["sid"])
         self._write_document(doc, item, words)
         if created:
             sync_state.save_arrived(self.data_dir, "document", item["sid"], doc.id, sync_extras.mark(doc))
@@ -306,13 +307,14 @@ class Apply:
         doc.archived_at, doc.deleted_at = _when(item.get("archived_at")), _when(item.get("deleted_at"))
         self.session.flush()
         parent = item.get("parent")
-        self.parents.append((doc.id, parent if isinstance(parent, str) and _SID.fullmatch(parent) else None))
+        self.parents.append((doc.id, parent if isinstance(parent, str) and SID.fullmatch(parent) else None))
         self._links(doc, item.get("notes"))
         doc.updated_at = _when(item["updated_at"])
         self.session.flush()
 
-    def _keep_mine(self, doc: Document, theirs: dict) -> None:
-        """This notebook's words, kept in the document's History before different ones replace them.
+    def _keep_mine(self, doc: Document, theirs: dict, sid: str) -> None:
+        """This notebook's words, kept in the document's History before different ones replace them, and the log told
+        so when they were written here since the last sync: they are nowhere else then.
 
         A private document's are kept as stored, sealed with this key already."""
         own = sync_extras.document_state(self.session, doc, self.names)
@@ -321,7 +323,9 @@ class Apply:
             _plain(theirs[k], key) if key else theirs[k] for k in ("title", "content")]
         if not same:
             self.session.add(DocumentRevision(document_id=doc.id, title=own["title"] or "", content=own["content"] or "",
-                                              source="edit", name="Before the other computer's version"))
+                                              source="edit", name=sync_here.MINE_BEFORE))
+            if sid not in self.force:
+                manager.log_action(self.session, "edited", "document", doc.id, sync_here.CLASHED)
 
     def _keep_theirs(self, doc: Document, theirs: dict) -> bool:
         """Changed on both and this one is later: the other computer's words go in History, not lost. False when they
@@ -334,7 +338,7 @@ class Apply:
         if words in [[_plain(h[k], key) for k in ("title", "content")] for h in had]:
             return False
         self.session.add(DocumentRevision(document_id=doc.id, title=theirs["title"] or "", content=theirs["content"] or "",
-                                          source="edit", name="The other computer's version"))
+                                          source="edit", name=sync_here.THEIRS_KEPT))
         return True
 
     def _links(self, doc: Document, sids: object) -> None:
@@ -366,12 +370,10 @@ class Apply:
             canvas = self._opened_threads(canvas)
         return None if canvas is None or content is None else (canvas, content, settings)
 
-    def _shut_board(self, item: dict) -> str:
-        if not self.folder:
-            return sync_segments.close_copy(self.session, self.me, self.peer, item, self.data_dir / "uploads")
-        if item["sid"].partition(":")[0] != self.peer:
-            return "same"
-        return withdraw(self.session, self.me, item, self.data_dir / "uploads")
+    def _close_board(self, item: dict) -> str:
+        done = sync_segments.close_copy(self.session, self.me, self.peer, item, self.data_dir / "uploads", self.folder, self.ours)
+        self.row = _find(self.session, self.me, item["sid"])
+        return done
 
     def _new_board(self, item: dict) -> Entry:
         board = Entry(content="", client_key=KEY_PREFIX + item["sid"], is_board=True,
@@ -383,24 +385,25 @@ class Apply:
         return board
 
     def board(self, item: dict) -> str:
+        self.row = board = _find(self.session, self.me, item["sid"])
         if item.get("withheld") is True:
-            return self._shut_board(item)
+            return self._close_board(item)
         opened = self._board_words(item)
         if opened is None:
             return "waiting"
-        board = _find(self.session, self.me, item["sid"])
         settled = self._settled(board, item)
         if settled is None:
             return "waiting"
         private, at = settled
         if self._mine_stays(board, item):
-            switched = self._settle(board, private, at)
-            return "conflicts" if not self._only_elsewhere("board", board, item) else "applied" if switched else "same"
+            return self._stays("board", board, item, private, at)
         created = board is None
         if not created and item["sid"] not in self.force and not self._keep_my_board(board, item, opened, private, at):
             return "waiting"
         if created:
-            board = self._new_board(item)
+            self.row = board = self._new_board(item)
+        elif private and item.get("is_private"):  # sealed first, with its words in the log: written over, nothing switches
+            self._settle(board, private, at)
         self._write_board(board, item, *opened)  # as it is there, then private or readable as it is to be here
         self._seal_board(board, private, at)
         if created:
@@ -410,6 +413,11 @@ class Apply:
             _hold_time(self.session, board, _when(item["updated_at"]))
         manager.log_action(self.session, "created" if created else "edited", "entry", board.id, "from the other computer")
         return "applied"
+
+    def _stays(self, kind: str, row: Any, item: dict, private: bool, at: str) -> str:  # noqa: PLR0913
+        """This notebook's later version stays, private or readable as the two agree."""
+        switched = self._settle(row, private, at)
+        return "conflicts" if not self._only_elsewhere(kind, row, item) else "applied" if switched else "same"
 
     def _seal_board(self, board: Entry, private: bool, at: str) -> None:
         if board.sealed_by_space:
@@ -441,7 +449,7 @@ class Apply:
             private_space.seal_entry(self.session, copy)
         elif state["is_private"]:
             self._log_switch("entry", copy, at)
-        manager.log_action(self.session, "created", "entry", copy.id, "changed on both computers")
+        manager.log_action(self.session, "created", "entry", copy.id, sync_here.CLASHED)
         self.boards_kept += 1
         return True
 
@@ -462,7 +470,7 @@ class Apply:
         for _, model in reversed(sync_extras.CANVAS):
             self.session.execute(delete(model).where(model.board_id == board.id))
         refs = item.get("refs") if isinstance(item.get("refs"), dict) else {}
-        idmap = {int(k): self._note_id(v) for k, v in refs.items() if k.isdigit()}
+        idmap = {int(k): self._note_id(v) for k, v in refs.items() if k.isascii() and k.isdigit()}
         export_folder._hang_canvas(self.session, board, sync_extras.folder_canvas(canvas),  # noqa: SLF001
                                    {k: v for k, v in idmap.items() if v is not None}, [])
         self.session.flush()
@@ -550,76 +558,10 @@ class Apply:
             self.marks.append(("file", sid, None, ""))
 
 
-def _key(kind: str, sid: str) -> str:
-    return f"{kind}|{sid}"
-
-
-def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[dict]) -> tuple[dict, set, dict]:
-    """The sids to fetch by kind, those changed only there (taken whatever the times), and the
-    hashes both sides now agree on.
-
-    Three-way, against the hash both had at the last sync: a removed row (a
-    drawing rubbed out) changes no time, so the times alone would let the
-    other side's older copy bring it back."""
-    again = sync_state.behind(data_dir, peer)
-    here = {_key(x["kind"], x["sid"]): x for x in sync_extras.lines(session, data_dir, me)}
-    base = sync_state.agreed(data_dir, peer)
-    out: dict[str, list[str]] = {kind: [] for kind in sync_extras.KINDS}
-    force, agreed = set(), {}
-    for line in lines:
-        key = _key(line["kind"], line["sid"])
-        mine, was = here.get(key), base.get(key)
-        if line["hash"] and mine and mine["hash"] == line["hash"]:
-            agreed[key] = _agreed(line, mine.get("at"))
-        elif _nothing_to_take(line, mine):
-            continue
-        elif _only_here(line, mine, was):
-            agreed[key] = was  # kept, or the next sync would bring theirs back
-        elif mine is not None or _may_return(session, me, line, again):
-            out[line["kind"]].append(line["sid"])
-            if _only_there(line, mine, was):
-                force.add(line["sid"])
-    return out, force, agreed
-
-
-def _nothing_to_take(line: dict, mine: dict | None) -> bool:
-    """The other computer has nothing to send, this one has the file, or there is nothing here to give up."""
-    if not line["hash"] or (line["kind"] == "file" and mine is not None):
-        return True
-    return line["hash"] == sync_extras.WITHHELD and not (mine and mine["hash"])
-
-
-def _may_return(session: Session, me: str, line: dict, again: bool) -> bool:
-    """One of this notebook's own is not fetched back, but after a backup was put back, where the log does not say it
-    was deleted."""
-    device, _, number = line["sid"].partition(":")
-    if device != me:
-        return True
-    kind = "entry" if line["kind"] == "board" else line["kind"]
-    return again and number.isdigit() and int(number) not in sync_facts.gone_here(session, kind)
-
-
-def _agreed(line: dict, mine: str | None = None, taken: bool = True) -> dict:
-    return {"hash": line["hash"], "at": line.get("at"), "had": line.get("had", []), "mine": mine, "taken": taken}
-
-
-def _only_here(line: dict, mine: dict | None, was: dict | None) -> bool:
-    """Changed or removed here, and unchanged there since the last sync. One that reads as it did then may have been
-    changed and put back: its time moved, or it took this very one in between (the bin moves no time)."""
-    if was is None or was["hash"] != line["hash"]:
-        return False
-    if mine is None:
-        return True
-    ours = sync_extras.version(mine)
-    return line.get("at") == was.get("at") and (ours not in line.get("had", []) or ours in was.get("had", []))
-
-
-def _only_there(line: dict, mine: dict | None, was: dict | None) -> bool:
-    """Not here, or unchanged here since the last sync, or theirs is made from this very one."""
-    if mine is None:
-        return True
-    unchanged = was is not None and was["hash"] == mine["hash"] and was.get("mine") in (None, mine.get("at"))
-    return unchanged or sync_extras.version(mine) in line.get("had", [])
+#: What a malformed item raises on its way in, however it is shaped. A database that is locked or full is not here: that
+#: is no fault of the item's.
+_MALFORMED = (ValueError, TypeError, AttributeError, LookupError, OverflowError, DataError, IntegrityError, InterfaceError,
+              ProgrammingError)
 
 
 def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[str]:
@@ -630,18 +572,36 @@ def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[s
     return [s for s in came + [s for s in seen if isinstance(s, str)] if s not in listed]
 
 
-def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list[str],  # noqa: PLR0913
-                report: dict, agreed: dict, listed: dict) -> None:
+def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list[str], report: dict, base: Base) -> None:  # noqa: PLR0913
     for start in range(0, len(sids), sync_extras.MAX_ITEMS):
-        for item in link.items(kind, sids[start:start + sync_extras.MAX_ITEMS], apply.me):
-            if not (isinstance(item, dict) and item.get("kind") == kind and item.get("sid") in sids):
-                continue
-            outcome = getattr(apply, kind)(item)
-            report[outcome] += 1
-            session.commit()
-            if outcome == "applied" or (outcome == "same" and not item.get("withheld")):
-                agreed[_key(kind, item["sid"])] = _agreed(listed[_key(kind, item["sid"])], taken=outcome == "applied")
-        apply.flush()
+        try:
+            for item in link.items(kind, sids[start:start + sync_extras.MAX_ITEMS], apply.me):
+                if not (isinstance(item, dict) and item.get("kind") == kind and item.get("sid") in sids):
+                    continue
+                apply.ours = base.changed(kind, item["sid"])
+
+                def one(item: dict = item) -> str:
+                    outcome = getattr(apply, kind)(item)
+                    base.settle(kind, item, outcome, apply.ours, apply.row)
+                    return outcome
+
+                _one(session, one, report)
+        finally:
+            apply.flush()
+            base.save()
+
+
+def _one(session: Session, work: Callable[[], str], report: dict) -> None:
+    """One item, committed by itself. A malformed one is left out and counted: refusing the pull for it would stop
+    this computer syncing for as long as the other one has it."""
+    try:
+        outcome = work()
+        session.commit()
+    except _MALFORMED:
+        session.rollback()
+        logger.exception("sync: an item from the other computer could not be read")
+        outcome = "damaged"
+    report[outcome] += 1
 
 
 def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], report: dict) -> None:
@@ -649,13 +609,14 @@ def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], rep
         for item in link.items("file", sids[start:start + sync_extras.MAX_ITEMS], apply.me):
             if isinstance(item, dict) and item.get("sid") in sids:
                 known = apply._note_id(item.get("note")) is not None  # noqa: SLF001
-                report[apply.file(item, link.file(item["sid"], apply.me) if known else None)] += 1
-                session.commit()
+                data = link.file(item["sid"], apply.me) if known else None
+                _one(session, lambda item=item, data=data: apply.file(item, data), report)
         apply.flush()
 
 
 def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync_keys.Keys | None) -> dict[str, int]:
-    """Documents, boards, files and the links between notes from the paired computer; counts by outcome."""
+    """Documents, boards, files and the links between notes from the paired computer; counts by outcome, with
+    `damaged` for the ones that could not be read and were left out."""
     peer = link.name
     answer = link.manifest(me)
     lines = checked(answer, peer)
@@ -665,13 +626,13 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
         with impersonate_workspace(session, ""):
             for kind in sync_kinds.KINDS:
                 sync_rows.forget_lost(session, data_dir, apply.names, kind)
-    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
-    wanted, apply.force, agreed = _wanted(session, data_dir, me, peer, lines)
-    listed = {_key(x["kind"], x["sid"]): x for x in lines}
+    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "damaged": 0}
+    base = Base(session, data_dir, me, peer)
     try:
         with events.acting_as(f"sync:{peer}"), including_binned(session), impersonate_workspace(session, ""):
+            wanted, apply.force = base.wanted(lines)
             for kind in ("document", "board"):
-                _apply_kind(session, link, apply, kind, wanted[kind], report, agreed, listed)
+                _apply_kind(session, link, apply, kind, wanted[kind], report, base)
                 if kind == "document":
                     apply.link_parents()
             _apply_files(session, link, apply, wanted["file"][:MAX_FILES], report)
@@ -690,5 +651,6 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
         apply.flush()
     sync_segments.scrub_sealed(session)
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))
-    sync_state.save_peer(data_dir, peer, seen_files=own, synced=agreed)
+    sync_state.save_peer(data_dir, peer, seen_files=own)
+    base.done()
     return {**report, "conflicts": report["conflicts"] + apply.boards_kept, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}

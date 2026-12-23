@@ -27,14 +27,17 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock, sync_state
 from tessellate.core.database import Space, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import import_spaces, manager, stay_home
+from tessellate.entry import import_spaces, manager, stay_home, sync_here
 from tessellate.entry.bin import including_binned
-from tessellate.entry.sync_facts import gone_here, iso, utc, when
-from tessellate.entry.sync_segments import DAMAGED, WITHHELD_KEPT, SegmentError, _changed_here, digest
+from tessellate.entry.sync_facts import gone_here, iso, own_id, storable, utc, when
+from tessellate.entry.sync_segments import DAMAGED, SID, SegmentError, digest
 
 FORMAT = 1
 #: Rows per commit: a pull cut off part way keeps what it had.
 BATCH = 200
+#: Said once of a row changed here that is private on the other computer now: it has no seal of its own.
+KEPT_OPEN = ("Made private on the other computer; kept here because it was written or changed on this computer, "
+             "so it is still readable here.")
 
 
 class Kind:
@@ -130,9 +133,9 @@ class _Here:
         return self.sid.get(row_id) or f"{self.device}:{row_id}"
 
     def local(self, sid: str) -> int | None:
-        device, _, number = sid.partition(":")
-        if device == self.device and number.isdigit() and int(number) in self.ids and int(number) not in self.sid:
-            return int(number)
+        own = own_id(sid, self.device)
+        if own in self.ids and own not in self.sid:
+            return own
         return self.known.get(sid)  # one of this computer's own too, once it came back from another
 
 
@@ -213,6 +216,12 @@ def _more(answer: dict) -> tuple[list[dict], list[dict], dict[str, list[str]]]:
     return purged, home, on
 
 
+def _named(line: object) -> bool:
+    """A line naming its row, with the versions of it that computer took from another as words."""
+    return (isinstance(line, dict) and isinstance(line.get("sid"), str) and SID.fullmatch(line["sid"]) is not None
+            and isinstance(line.get("had"), list) and all(isinstance(v, str) for v in line["had"]))
+
+
 def _checked(answer: object) -> _Told | None:
     """The other computer's rows and the ones it deleted or shut away; None from an older version, which sends none."""
     if answer is None:
@@ -224,8 +233,7 @@ def _checked(answer: object) -> _Told | None:
         raise SegmentError(DAMAGED)
     purged, home, on = _more(answer)
     gone = [*gone, *purged]
-    if not all(isinstance(x, dict) and isinstance(x.get("sid"), str) and x["sid"].partition(":")[2]
-               and isinstance(x.get("had"), list) for x in [*rows, *gone, *home]):
+    if not storable([rows, on]) or not all(_named(x) for x in [*rows, *gone, *home]):
         raise SegmentError(DAMAGED)
     if not all(when(x.get("at")) and when(x.get("created_at")) for x in rows):
         raise SegmentError(DAMAGED)
@@ -308,12 +316,13 @@ class _Apply:
         held = self.here.held.get(local) if local is not None else None
         if held is None:
             return "same"
-        here, said = _changed_here(self.session, self.kind.name, local)
-        # By its time alone: its note may have gone just now, which changes the record and not the row.
-        known = {v.rpartition("@")[2] for v in [*(was or [])[1:2], *line["had"]]}
-        if here and iso(held.at) not in known:
+        # By its time alone: its note may have gone just now, which changes the record and not the row. A base with a
+        # third part names a version of ours they never took, so they do not know it (`_only_there`).
+        known = {v.rpartition("@")[2] for v in [*(was[1:] if was and len(was) == 2 else []), *line["had"]]}
+        if sync_here.changed(self.session, self.kind.name, local) and iso(held.at) not in known:
+            said = sync_here.said_kept(self.session, self.kind.name, local)
             if not said:
-                manager.log_action(self.session, "kept", self.kind.name, local, WITHHELD_KEPT)
+                manager.log_action(self.session, "kept", self.kind.name, local, KEPT_OPEN)
             return "same" if said else "conflicts"
         about = (AuditLog.entity_type == self.kind.name, AuditLog.entity_id == local)
         self.kind.remove(self.session, held.row)
@@ -354,7 +363,7 @@ class _Apply:
             return "same"  # its note is not here, or it would hang on something private: read again at the next sync
         try:
             values = {**self.kind.values(line), **owner}
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, AttributeError, KeyError, OverflowError):
             return "same"
         before = self.kind.words(held.row) if held else ""
         values["workspace_id"] = import_spaces.land(self.session, line)

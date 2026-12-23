@@ -13,17 +13,16 @@ the caller moves its cursor only after the last note (`sync_pull.pull`).
 Private notes travel as the ciphertext in their column and land as it:
 the key never leaves (decision 5). The folder, which carries no key, sends a
 note made private after it went out in the clear as a `withheld` marker
-instead (INBOX 1783): the receiver deletes its plain copy and History, unless
-the note was written or changed here, which it keeps and says so.
-
-A note moved into a private space after it was shared goes as a `closed` marker over the home network (L-general-3380):
-its name and when, no word of it and no space. The receiver deletes an untouched copy and seals any other where it is.
+instead (INBOX 1783), and one moved into a private space after it was shared goes as a `closed` marker over the home
+network (L-general-3380): its name and when, no word of it and no space. The receiver deletes an untouched copy when
+the note's author says so, and seals any other where it is (`sync_here.close`).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -33,36 +32,30 @@ from sqlalchemy import Text, func, select, type_coerce, update
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
-from tessellate.core import crypto, events, sync_state, vault
-from tessellate.core.database import (
-    Attachment,
-    Document,
-    DocumentLink,
-    Entry,
-    EntryRevision,
-    WhiteboardNode,
-    impersonate_workspace,
-)
+from tessellate.core import crypto, events, vault
+from tessellate.core.database import Document, Entry, EntryRevision, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import private_space  # noqa: F401  # its hook seals what lands in a private space here
-from tessellate.entry import import_spaces, manager, manager_private, manager_purge, sync_facts, sync_keys
+from tessellate.entry import private_space  # its hook seals what lands in a private space here
+from tessellate.entry import import_spaces, manager, manager_private, manager_purge, sync_facts, sync_here, sync_keys
 from tessellate.entry.sync_facts import iso as _iso, utc as _utc, when as _when
+from tessellate.entry.sync_here import KEY_PREFIX
 
 FORMAT = 1
 #: Notes per segment; a longer log answers `more` and is pulled in turns.
 MAX_NOTES = 200
-#: `client_key` prefix of a note that came from another computer.
-KEY_PREFIX = "sync:"
 DAMAGED = "A sync segment arrived damaged or cut off; nothing from it was applied."
 SAME_ID = ("This computer and the other one have the same sync id, so one notebook folder was copied from the other; "
            "nothing was synced. On one of them, press Make a new sync id in Settings, Import & export, "
            "Sync between computers, then sync again.")
 #: On the session while a segment sealed a note, so the file is scrubbed once after it.
 _SEALED_ANY = "sync_sealed_a_note"
-WITHHELD_KEPT = ("Made private on the other computer; kept here because it was written or changed on this computer, "
-                 "so it is still readable here.")
 _FIELDS = {"sid": str, "content": str, "tags": list, "category": str, "space": str,
            "is_private": bool, "is_deleted": bool, "updated_at": str}
+#: What a note may leave out, and is words when it does not.
+_WORDS = ("deleted_at", "archived_at", "created_at", "edited_at", "privacy_at", "tags_sealed", "colour")
+#: `<device>:<local id>` (`note_sid`, `sync_extras.Names.of`): letters, digits, `_` and `-` only. A sid becomes a file
+#: name in a sync folder (folder_sync._blob_name), so one with a separator or `..` is refused with its list.
+SID = re.compile(r"[A-Za-z0-9]{1,64}:[A-Za-z0-9_-]{1,64}")
 
 
 #: The last SegmentError sentence, per thread: what a pull reports, never text read off the exception
@@ -123,15 +116,15 @@ def note_state(session: Session, entry: Entry, device: str, mark: sync_facts.Mar
 
 
 def withheld(state: dict) -> dict[str, Any]:
-    """A note made private where the reader holds no key: its name and time only, nothing of what it says."""
+    """A note made private where the reader holds no key: its name and times only, nothing of what it says."""
     return {"sid": state["sid"], "content": "", "tags": [], "category": "", "space": "default", "is_private": True,
-            "is_deleted": False, "updated_at": state["updated_at"], "withheld": True}
+            "is_deleted": False, "updated_at": state["updated_at"], "privacy_at": state.get("privacy_at"), "withheld": True}
 
 
 def closed(session: Session, entry: Entry, device: str, mark: sync_facts.Marks) -> dict[str, Any]:
     """A note or board in a private space: its name and when it was shut away, nothing of what it says or where it is."""
-    at = _iso(mark.privacy_at) or _iso(entry.updated_at) or ""
-    return {**withheld({"sid": note_sid(entry, device), "updated_at": at}), "withheld": False, "closed": True, "privacy_at": at}
+    at = sync_facts.switches(entry, mark)["privacy_at"] or ""
+    return {**withheld({"sid": note_sid(entry, device), "updated_at": at, "privacy_at": at}), "withheld": False, "closed": True}
 
 
 #: A closed note for a version that knows no `closed`: made private at that time, with no words, and too old to win.
@@ -208,7 +201,10 @@ def export_segment(session: Session, device: str, since: int, peer: str, reads: 
 def _valid_note(item: object) -> bool:
     if not isinstance(item, dict) or not all(isinstance(item.get(k), t) for k, t in _FIELDS.items()):
         return False
-    return ":" in item["sid"] and _when(item["updated_at"]) is not None
+    if not all(isinstance(item.get(k), str | None) for k in _WORDS) or "plain" in item:  # `plain` is `sync_keys.opened`'s
+        return False
+    return (SID.fullmatch(item["sid"]) is not None and _when(item["updated_at"]) is not None
+            and all(isinstance(x, str) for x in item["tags"]) and isinstance(item.get("opened_after", []), list))
 
 
 def check(segment: object, me: str, folder: bool = False) -> list[dict]:
@@ -217,7 +213,7 @@ def check(segment: object, me: str, folder: bool = False) -> list[dict]:
     if not isinstance(segment, dict) or segment.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     notes, upto = segment.get("notes"), segment.get("upto")
-    if not isinstance(notes, list) or not isinstance(upto, int) or segment.get("digest") != digest(notes):
+    if not isinstance(notes, list) or type(upto) is not int or not sync_facts.storable(notes) or segment.get("digest") != digest(notes):
         raise SegmentError(DAMAGED)
     if segment.get("device") == me or not isinstance(segment.get("device"), str):
         raise SegmentError("That segment came from this computer; nothing was applied.")
@@ -229,9 +225,8 @@ def check(segment: object, me: str, folder: bool = False) -> list[dict]:
 
 
 def _find(session: Session, me: str, sid: str) -> Entry | None:
-    device, _, local = sid.partition(":")
-    if device == me:
-        own = session.get(Entry, int(local)) if local.isdigit() else None
+    if (local := sync_facts.own_id(sid, me)) is not None:
+        own = session.get(Entry, local)
         if own is not None and not (own.client_key or "").startswith(KEY_PREFIX):
             return own  # else one of this computer's own that came back from another after a backup was put back
     return session.scalars(select(Entry).where(Entry.client_key == KEY_PREFIX + sid)).first()
@@ -308,79 +303,30 @@ def _keep_theirs_as_version(session: Session, entry: Entry, item: dict, key: byt
     return True
 
 
-def _files_added_here(session: Session, entry_id: int, uploads: Path | None) -> bool:
-    """A file on the note that did not come by sync. With no uploads folder to read the arrivals from, any file
-    counts, so the copy is kept rather than purged."""
-    ids = session.scalars(select(Attachment.id).where(Attachment.entry_id == entry_id)).all()
-    came = {local for local, _ in sync_state.arrived(uploads.parent).get("file", {}).values()} if uploads else set()
-    return any(i not in came for i in ids)
-
-
-def _referenced_here(session: Session, entry_id: int, uploads: Path | None) -> bool:
-    """A link made here from or to the note, a card placing it on a board, a document or a file attached to it here:
-    work done here that a purge would break, though none of it is in the note's own log."""
-    return any(session.scalar(query.limit(1)) is not None for query in (
-        select(WhiteboardNode.id).where(WhiteboardNode.entry_id == entry_id, WhiteboardNode.board_id != entry_id),
-        select(DocumentLink.document_id).where(DocumentLink.entry_id == entry_id))) or sync_facts.made_here(
-        session, entry_id) or _files_added_here(session, entry_id, uploads)
-
-
-def _changed_here(session: Session, entity_type: str, entity_id: int,
-                  uploads: Path | None = None) -> tuple[bool, bool]:
-    """(a person or Atlas here ever changed the item, the keep was already said): only a sync or a system job did not.
-    A note something here points at counts as changed."""
-    rows = session.execute(select(AuditLog.actor, AuditLog.action, AuditLog.detail).where(
-        AuditLog.entity_type == entity_type, AuditLog.entity_id == entity_id)).all()
-    said = any(detail == WITHHELD_KEPT for _, _, detail in rows)
-    here = any(not (actor or "").startswith(("sync:", "system:")) and action not in events.QUIET_ACTIONS
-               for actor, action, _ in rows)
-    return here or (entity_type == "entry" and _referenced_here(session, entity_id, uploads)), said
-
-
-def withdraw_verdict(session: Session, me: str, sid: str, entity: tuple[str, int], uploads: Path | None = None) -> str:
-    """What a withheld marker does to the item (a note, document or board) it names, entity = (log type, id):
-    'same' when the keep was said already, 'conflicts' when it was written or changed here (kept, said now),
-    else 'purge'."""
-    here, said = _changed_here(session, *entity, uploads)
-    if said:
-        return "same"
-    if here or sid.partition(":")[0] == me:
-        manager.log_action(session, "kept", entity[0], entity[1], WITHHELD_KEPT)
-        return "conflicts"
-    return "purge"
-
-
-def withdraw(session: Session, me: str, item: dict, uploads: Path | None) -> str:
-    """A note or board made private on the other computer after it came here in the clear (INBOX 1783): the copy,
-    its History and its words in the log go, unless it was written or changed here, which stays and says so once."""
-    entry = _find(session, me, item["sid"])
-    if entry is None or entry.is_private:
-        return "same"
-    verdict = withdraw_verdict(session, me, item["sid"], ("entry", entry.id), uploads)
-    return _purge_copy(session, entry, uploads) if verdict == "purge" else verdict
-
-
 def _purge_copy(session: Session, entry: Entry, uploads: Path | None) -> str:
     manager_purge.seal_private_events(session, [entry.id])
-    manager_purge.purge_entries(session, [entry], uploads_dir=uploads)
+    manager_purge.purge_entries(session, [entry], uploads_dir=uploads, whole=True)
     return "applied"
 
 
-def close_copy(session: Session, me: str, peer: str, item: dict, uploads: Path | None) -> str:
-    """A note or board shut in a private space on the other computer (L-general-3380). Its author takes back a copy
-    nobody touched here; any other is sealed where it is, or waits for the key. One opened here later stays open."""
+def close_copy(session: Session, me: str, peer: str, item: dict, uploads: Path | None, folder: bool = False,  # noqa: PLR0913
+               changed: bool = False) -> str:
+    """A note or board made private, or shut in a private space, on the other computer after it came here in the clear
+    (INBOX 1783, L-general-3380), as `sync_here.close` has it. `changed`: it says something it did not at the last sync."""
     entry = _find(session, me, item["sid"])
-    if entry is None or entry.is_private:
+    if entry is None:
         return "same"
-    mark = sync_facts.marks(session, [entry.id])[entry.id]
-    private, _ = sync_facts.privacy({"is_private": False, "privacy_at": _iso(mark.privacy_at)}, {**item, "is_private": True})
-    if not private:
-        return "same"
-    if item["sid"].partition(":")[0] == peer and not _changed_here(session, "entry", entry.id, uploads)[0]:
+
+    def take_back() -> bool:
+        return item["sid"].partition(":")[0] == peer and not changed and not sync_here.changed(session, "entry", entry.id, uploads)
+
+    verdict = sync_here.close(session, entry, item, take_back, folder)
+    if verdict == "purge":
         return _purge_copy(session, entry, uploads)
+    if verdict != "seal":
+        return verdict
     was = entry.updated_at
-    if not manager_private.set_private(session, entry, True, at=item.get("privacy_at") or ""):
-        return "waiting"
+    manager_private.set_private(session, entry, True, at=sync_facts.closing(item))
     mark_sealed(session)
     _hold_time(session, entry, was)
     return "applied"
@@ -405,10 +351,10 @@ class _Match:
     def __init__(self, session: Session, entry: Entry, item: dict, who: tuple[str, str, bytes | None]) -> None:
         me, peer, self.key = who
         self.entry, self.item = entry, item
-        mark = sync_facts.marks(session, [entry.id])[entry.id]
+        self.mark = mark = sync_facts.marks(session, [entry.id])[entry.id]
         self.mine = note_state(session, entry, me, mark)
         self.untouched = item["sid"].partition(":")[0] != me and not mark.touched
-        self.private, self.since = (True, None) if entry.sealed_by_space else sync_facts.privacy(self.mine, item)
+        self.private, self.since = (True, None) if private_space.held_shut(session, entry) else sync_facts.privacy(self.mine, item)
         unread = crypto.is_encrypted(item["content"]) and "plain" not in item
         self.win = _theirs_win(entry, item, me, peer) and (self.private or not unread)  # never ciphertext as its words
         self.later = _when(item["updated_at"]) > _utc(entry.updated_at)
@@ -502,6 +448,8 @@ def _apply_one(session: Session, me: str, peer: str, item: dict, both: sync_keys
         _create(session, item)
         return "applied"
     match = _Match(session, entry, item, (me, peer, key))
+    if entry.is_private and item["is_private"]:
+        sync_facts.learn(session, "entry", entry.id, item, match.mark)
     if match.must_wait():
         return "waiting"
     match.fill(session)
@@ -522,8 +470,7 @@ def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys
 
     `both` (the other computer's data key and this one's) reseals its private notes here; `uploads` is where a
     withdrawn note's files are deleted from.
-    A withheld marker counts only from the folder and only for a note its sender wrote (the author withdraws
-    its own note; a computer that relayed it cannot)."""
+    A withheld marker counts only from the folder."""
     notes = check(segment, me, folder)
     peer = segment["device"]
     report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
@@ -535,7 +482,7 @@ def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys
             elif item.get("closed") is True:
                 report[close_copy(session, me, peer, item, uploads)] += 1
             elif item.get("withheld") is True:
-                report[withdraw(session, me, item, uploads) if item["sid"].partition(":")[0] == peer else "same"] += 1
+                report[close_copy(session, me, peer, item, uploads, folder=True)] += 1
             else:
                 report[_apply_one(session, me, peer, sync_keys.opened(item, both), both)] += 1
             session.commit()

@@ -1,0 +1,326 @@
+"""What an independent review of the sync between two computers proved wrong (2026-12-22), each as it was found.
+
+Two notebooks with a key each (`keyed`, `tests/test_sync_carries_1222.py`), over the fake home network link; the
+folder's own are at the end. Times are stamped, never read off the clock.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import timedelta
+
+import pytest
+from sqlalchemy import select
+
+from tests.test_sync_bookmarks_1222 import edit as edit_link, save, titles
+from tests.test_sync_carries_1222 import keyed  # noqa: F401
+from tests.test_sync_private_moves_1222 import board, lay, shut_away
+from tests.test_sync_segments import Notebook, _at, pair  # noqa: F401
+from tests.test_sync_spaces_1222 import document, note, space
+from tessellate.api import wb_items
+from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardSketchIn
+from tessellate.core.database import Document, DocumentLink, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import manager, moving_things, private_space, service
+
+ITEMS = (WhiteboardNode, WhiteboardSketch, WhiteboardObject)
+
+
+def draw(book: Notebook, on: Entry | None, words: str) -> None:
+    """A stroke with words on it, as the whiteboard's own route makes and logs one."""
+    data = json.dumps({"type": "text", "text": words, "x": 1, "y": 1, "points": [[0, 0], [9, 9]]})
+    wb_items._add_sketch(book.session, WhiteboardSketchIn(board_id=on.id if on else None, data=data))  # noqa: SLF001
+    book.session.commit()
+
+
+def place(book: Notebook, on: Entry | None, entry: Entry) -> None:
+    wb_items._add_node(book.session, WhiteboardNodeBase(board_id=on.id if on else None, entry_id=entry.id))  # noqa: SLF001
+    book.session.commit()
+
+
+def fill(book: Notebook, on: Entry, words: str) -> None:
+    """A sketch, a text box and a card with a comment on it."""
+    draw(book, on, words)
+    card = note(book, f"card {words}", 1)
+    book.session.add_all([
+        WhiteboardObject(board_id=on.id, kind="text", data=json.dumps({"text": words})),
+        WhiteboardNode(board_id=on.id, entry_id=card.id, comments=[{"id": "c1", "text": words, "replies": []}])])
+    book.stamp(on, 3)
+
+
+def there(book: Notebook) -> Entry:
+    return next(e for e in book.notes() if e.is_board)
+
+
+def loose(book: Notebook) -> int:
+    """What lies on the default board."""
+    return sum(len(list(book.session.scalars(select(m.id).where(m.board_id.is_(None))))) for m in ITEMS)
+
+
+# --- 1: a board leaves with what is on it --------------------------------------------------------------------------
+
+
+def test_a_board_shut_away_takes_its_drawings_cards_and_text_with_it(keyed):  # noqa: F811
+    a, b, sync, keys = keyed
+    plan = board(a, "the plan", 2)
+    fill(a, plan, "safe 4417")
+    sync(b)
+    assert lay(b).count("4417") >= 4
+    keys.at(a)
+    shut_away(a, plan, *(e for e in a.notes() if not e.is_board))
+    assert sync(b)["error"] == ""
+    assert loose(b) == 0 and "4417" not in lay(b)
+    assert not [e for e in b.notes() if e.is_board]
+    keys.at(a)
+    a.session.expire_all()
+    assert a.session.scalars(select(WhiteboardSketch).where(WhiteboardSketch.board_id == plan.id)).one()
+
+
+def test_a_board_picture_kept_here_of_a_note_that_left_goes_too(keyed):  # noqa: F811
+    from tessellate.core import board_thumbs
+
+    a, b, sync, keys = keyed
+    secret = note(a, "safe 4417", 1)
+    place(a, board(a, "the plan", 2), secret)
+    sync(b)
+    folder = board_thumbs.thumb_dir(b.dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    picture = folder / f"{there(b).id}-abc.png"
+    picture.write_bytes(b"the note's words")
+    keys.at(a)
+    shut_away(a, secret)
+    sync(b)
+    assert "4417" not in lay(b) and not picture.exists()
+
+
+# --- 2: what this computer did to the item -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("logged", [True, False])
+def test_a_drawing_made_here_on_their_board_is_sealed_with_it(keyed, logged):  # noqa: F811
+    a, b, sync, keys = keyed
+    plan = board(a, "the plan 4417", 2)
+    sync(b)
+    keys.at(b)
+    if logged:
+        draw(b, there(b), "B's own 4417")
+    else:  # by a door that writes no line, or one whose line was thinned
+        b.session.add(WhiteboardSketch(board_id=there(b).id, data=json.dumps({"text": "B's own 4417"})))
+        b.session.commit()
+    keys.at(a)
+    shut_away(a, plan)
+    sync(b)
+    keys.at(b)
+    kept = there(b)
+    assert kept.is_private and loose(b) == 0 and "4417" not in lay(b)
+    [stroke] = b.session.scalars(select(WhiteboardSketch).where(WhiteboardSketch.board_id == kept.id))
+    assert "B's own 4417" in stroke.data
+
+
+def test_a_drawing_whose_line_was_thinned_still_counts(keyed):  # noqa: F811
+    """The log's older lines lose their payload (`events.compact`) and keep their words: `drawing on board 3`."""
+    a, b, sync, keys = keyed
+    plan = board(a, "the plan", 2)
+    sync(b)
+    keys.at(b)
+    draw(b, there(b), "B's own")
+    for row in b.session.scalars(select(AuditLog).where(AuditLog.entity_type == "whiteboard_sketch")):
+        row.payload = None
+    b.session.commit()
+    sync(a), sync(b)  # A has it too now, so the two copies are the same
+    keys.at(a)
+    shut_away(a, plan)
+    sync(b)
+    assert there(b).is_private
+
+
+def test_a_note_placed_on_the_default_board_here_is_sealed_not_taken(keyed):  # noqa: F811
+    a, b, sync, keys = keyed
+    secret = note(a, "safe 4417", 1)
+    sync(b)
+    keys.at(b)
+    place(b, None, b.notes()[0])
+    keys.at(a)
+    shut_away(a, secret)
+    sync(b)
+    [copy] = b.notes()
+    assert copy.is_private and loose(b) == 1 and "4417" not in lay(b)
+
+
+def test_a_note_only_their_own_board_and_document_show_is_taken_back(keyed):  # noqa: F811
+    a, b, sync, keys = keyed
+    secret = note(a, "safe 4417", 1)
+    place(a, board(a, "the plan", 2), secret)
+    doc = document(a, "a paper", 3)
+    a.session.add(DocumentLink(document_id=doc.id, entry_id=secret.id))
+    a.session.commit()
+    sync(b)
+    keys.at(a)
+    shut_away(a, secret)
+    sync(b)
+    assert [e.content for e in b.notes()] == ["the plan"] and "4417" not in lay(b)
+
+
+@pytest.mark.parametrize("done", ["comment", "words"])
+def test_a_comment_or_an_edit_made_here_on_their_document_is_sealed_with_it(keyed, done):  # noqa: F811
+    """The document's own save writes no line in the log for either, so the log alone never knew."""
+    from tessellate.api.routes_documents import DocumentPatch, _save_document
+
+    a, b, sync, keys = keyed
+    doc = document(a, "a paper 4417", 1)
+    sync(b)
+    keys.at(b)
+    [mine] = b.session.scalars(select(Document))
+    said = {"threads": [{"id": "c1", "quote": "", "text": "B's remark 4417", "replies": []}]} if done == "comment" else {
+        "content": "B's line 4417"}
+    _save_document(mine.id, DocumentPatch(**said), b.session)
+    b.session.commit()
+    keys.at(a)
+    shut_away(a, doc)
+    keys.own[b.dir], held = None, keys.own[b.dir]
+    assert sync(b)["waiting"] == 1
+    keys.own[b.dir] = held
+    sync(b)
+    keys.at(b)
+    b.session.expire_all()
+    [mine] = b.session.scalars(select(Document))
+    assert mine.is_private and "4417" not in lay(b)
+    assert "4417" in (mine.threads if done == "comment" else mine.content)
+
+
+def test_a_reminder_or_a_saved_link_of_this_computers_own_keeps_the_note_sealed(keyed):  # noqa: F811
+    from tests.test_sync_reminders_1222 import remind
+
+    a, b, sync, keys = keyed
+    one, two = note(a, "one 4417", 1), note(a, "two 4417", 2)
+    remind(a, "came with it", entry_id=two.id)
+    sync(b)
+    keys.at(b)
+    [first, _] = b.notes()
+    mine = remind(b, "ring them", entry_id=first.id)
+    keys.at(a)
+    shut_away(a, one, two)
+    sync(b)
+    [kept] = b.notes()
+    b.session.expire_all()
+    assert kept.is_private and mine.entry_id == kept.id and "4417" not in lay(b)
+
+
+# --- 3: a later edit here that won a clash -------------------------------------------------------------------------
+
+
+def test_an_edit_here_that_won_is_not_deleted_when_the_other_copy_goes(keyed):  # noqa: F811
+    a, b, sync, keys = keyed
+    link = save(a, "https://example.org/x", title="One")
+    sync(b)
+    edit_link(a, "One", 5, title="A's title")
+    edit_link(b, "One", 9, title="B's later title")
+    assert sync(b)["conflicts"] == 1
+    keys.at(a)
+    space(a, "Vault", is_private=True)
+    moving_things.to_space(a.session, "vault", "bookmark", [link.id])
+    a.session.commit()
+    assert sync(b)["conflicts"] == 1
+    assert titles(b) == ["B's later title"]
+
+
+# --- 4: which came last is what each computer knew, not what its clock said ----------------------------------------
+
+
+def _toggled_ahead(book: Notebook, row: object) -> None:
+    """Made private and back on a clock hours ahead."""
+    for private in (True, False):
+        private_space.switch(book.session, row, private)
+    book.session.flush()
+    for line in book.session.scalars(select(AuditLog).where(AuditLog.detail.startswith("private="))):
+        line.created_at += timedelta(hours=9)
+    book.session.commit()
+
+
+@pytest.mark.parametrize("how", ["space", "switch"])
+def test_a_clock_hours_ahead_never_keeps_a_copy_readable(keyed, how):  # noqa: F811
+    a, b, sync, keys = keyed
+    rows = note(a, "safe 4417", 1), document(a, "paper 4417", 2), board(a, "plan 4417", 3)
+    sync(b)
+    keys.at(b)
+    for row in [*b.notes(), *b.session.scalars(select(Document))]:
+        _toggled_ahead(b, row)
+    keys.at(a)
+    if how == "space":
+        shut_away(a, *rows)
+    else:
+        for row in rows:
+            private_space.switch(a.session, row, True)
+        a.session.commit()
+    sync(b)
+    assert "4417" not in lay(b)
+    for _ in range(2):
+        sync(a), sync(b)
+    assert "4417" not in lay(a) + lay(b)
+
+
+def test_opened_there_after_it_was_known_to_be_private_is_open_on_both(keyed):  # noqa: F811
+    """On a clock hours behind: the times say it was opened before it was made private."""
+    a, b, sync, keys = keyed
+    first = note(a, "not so secret", 1)
+    sync(b)
+    keys.at(a)
+    service.set_privacy(a.session, first, True)
+    sync(b)
+    keys.at(b)
+    [copy] = b.notes()
+    assert copy.is_private
+    service.set_privacy(b.session, copy, False)
+    last = b.session.scalars(select(AuditLog).where(AuditLog.detail == "private=False")).one()
+    last.created_at -= timedelta(hours=9)
+    b.session.commit()
+    sync(b), sync(a)
+    assert [e.content for e in a.notes()] == [e.content for e in b.notes()] == ["not so secret"]
+
+
+def test_made_private_on_both_and_opened_on_one_is_open_on_both(keyed):  # noqa: F811
+    a, b, sync, keys = keyed
+    note(a, "not so secret", 1)
+    sync(b)
+    for book in (a, b):
+        keys.at(book)
+        service.set_privacy(book.session, book.notes()[0], True)
+    sync(b), sync(a)
+    keys.at(a)
+    service.set_privacy(a.session, a.notes()[0], False)
+    sync(b), sync(a), sync(b)
+    assert [e.content for e in a.notes()] == [e.content for e in b.notes()] == ["not so secret"]
+
+
+def test_shut_away_again_it_is_sealed_again(keyed):  # noqa: F811
+    a, b, sync, keys = keyed
+    from tessellate.entry import moving
+
+    rows = note(a, "safe 4417", 1), document(a, "paper 4417", 2), board(a, "plan 4417", 3)
+    sync(b)
+    keys.at(b)
+    for entry in b.notes():
+        manager.log_action(b.session, "edited", "entry", entry.id, "looked over")
+    manager.log_action(b.session, "edited", "document", b.session.scalars(select(Document)).one().id, "typed")
+    b.session.commit()
+    keys.at(a)
+    shut_away(a, *rows)
+    sync(b)
+    keys.at(b)
+    b.session.expire_all()
+    for row in [*b.notes(), *b.session.scalars(select(Document))]:
+        private_space.switch(b.session, row, False)
+    b.session.commit()
+    sync(b)
+    assert lay(b).count("4417") >= 3, "opened here on purpose, knowing it was shut away there"
+    keys.at(a)
+    a.session.expire_all()
+    ids = [r.id for r in rows if isinstance(r, Entry)]
+    moving.to_space(a.session, "default", ids)
+    private_space.after_leaving(a.session, ids, keep_private=False)
+    moving_things.to_space(a.session, "default", "document", [rows[1].id], keep_private=False)
+    a.session.commit()
+    shut_away(a, *rows)
+    sync(b)
+    assert "4417" not in lay(b)
+

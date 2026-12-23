@@ -24,6 +24,8 @@ PRIVATE_LABELS = {
     "bookmark": "a private bookmark", "recording": "a private recording",
 }
 PRIVATE_NOTE_LABEL = "a private note"
+#: How a line begins that says an item was made private or readable (`entry/sync_facts.switched`): when, and no words.
+SWITCH = "private="
 #: A note's log lines whose `detail` is words: a file's name, the address it was clipped from, its old title.
 WORDED_NOTE_ACTIONS = ("attached", "detached", "renamed", "web_clipped")
 WORDED_NOTE_LEADS = ("renamed [[", "a file from the other computer", "a file removed on the other computer")
@@ -37,6 +39,8 @@ def names_words(action: str, detail: str | None) -> bool:
 def kept(session: Session, action: str, entity_type: str, entity_id: int | None, detail, payload):  # noqa: ANN001, ANN202
     """`detail` and `payload` as the log may keep them for this row."""
     if entity_id is not None and entity_type in PRIVATE_LABELS and _owner_private(session, entity_type, entity_id):
+        if entity_type == "document" and (detail or "").startswith(SWITCH):  # sync compares when both copies were shut
+            return detail, None
         return PRIVATE_LABELS[entity_type], None
     if entity_id is not None and entity_type == "entry" and names_words(action, detail) and _owner_private(session, entity_type, entity_id):
         detail = PRIVATE_NOTE_LABEL
