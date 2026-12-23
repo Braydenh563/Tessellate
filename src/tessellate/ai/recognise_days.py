@@ -385,6 +385,21 @@ def in_part(at: time, part: str | None, words: str) -> time:
     return at
 
 
+_CLOCK_FIGURE = lazy_compile(r"(?<!\d)(?:0?[1-4]|12)(?!\d)|\b(?:one|two|three|four|twelve)\b")
+_LATE_SAID = lazy_compile(r"(?<![\d:.])1[3-6](?!\d)|\bp\.?m\b|\d\s?pm\b")
+
+
+def small_hours(at: datetime, part: str | None, words: str, day: date | None, now: datetime) -> datetime:
+    """"Tonight at 1" is 1am after this evening, "Friday night at 12" the
+    midnight that ends Friday, never one o'clock or noon gone by (L-general-3271)."""
+    if part not in ("night", "tonight") or at.hour not in (0, 1, 2, 3, 4, 12, 13, 14, 15, 16) or _LATE_SAID.search(words):
+        return at
+    if not _CLOCK_FIGURE.search(words):
+        return at
+    early = datetime.combine(day or now.date(), time(at.hour % 12, at.minute), at.tzinfo)
+    return early + timedelta(days=1) if early <= now or (day is not None and day != now.date()) else early
+
+
 _PART_ALONE = lazy_compile(r"\b(?:in the (morning|afternoon|evening)|at (night))\b")
 
 

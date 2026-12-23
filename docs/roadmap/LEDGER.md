@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 185 | 1 | 7 | 17 | 186 |
-| all | 0 | 365 | 7 | 10 | 66 | 372 |
+| general | 0 | 183 | 1 | 7 | 17 | 184 |
+| all | 0 | 363 | 7 | 10 | 66 | 370 |
 
 ## Dispatch
 
@@ -216,7 +216,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3385** `general` open, M: After a backup is put back, notes and edits newer than it do not come again from the paired computer: the cursor into its log is kept (documents, reminders and saved links do). By reading, not run. Evidence: src/tessellate/core/sync_state.py restored() leaves `cursor`
 - [ ] **L-general-3300** `general` open, S: A toast's buttons cannot be reached by Tab from a writing box (Tab indents there); give the newest toast a key. From ux audit of the @ menu, 2026-12-22. Evidence: frontend/js/status.js:1357: eight Tab presses in the note box never left the editor, and the toast lasts 8 s
 - [ ] **L-general-3270** `general` open, S: Find anything does not find a number typed without its comma ("18500" misses "$18,500"). From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/search/literal.py:1; GET /search?q=18500 returned [] on 2026-12-22
-- [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
 - [ ] **L-general-3392** `general` open, L: Second full set of audits by two models: every control pressed and its result checked, then fixed, repeated until a round finds nothing real. From owner 2026-12-22, brief audit2-full in .claude/briefs-1222.json.
@@ -244,7 +243,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3737** `general` open, M: 258 page requests drop their failure with an empty catch, most rightly, not all checked. From w-codehealth-1222. Evidence: two that claimed success were fixed (tests/test_settings_say_failure.py); read the rest that write (POST, PUT, PATCH, DELETE) first
 - [ ] **L-general-3738** `general` open, S: About 45 Python names are read only by their own tests. From w-codehealth-1222. Evidence: tests/test_dead_names.py counts a test as a reader; either the app should call them or both go
 - [ ] **L-general-3739** `general` open, S: The name Uncategorised is typed about 40 times, and the user's clock without its zone 26 times. From w-codehealth-1222. Evidence: grep `user_now(...).replace(tzinfo=None)`; core/clock.py is the home for the second
-- [ ] **L-general-3760** `general` open, S: A length of time in compound number words is read as its last word, so a reminder comes twenty minutes early. From hub 13 worker w-screensaver-1222. Evidence: recognise('remind me in twenty five minutes') gives the span 'five minutes', 0:05:00; 'twenty-five' and 'fifty-five' the same; 'a quarter of an hour' without 'in' gives 'an hour'
 - [ ] **L-general-3840** `general` open, S: A cloud model copied under a plain name is not recognised when Ollama is reached through its /v1 address on another port. From audit w-security-1222. Evidence: ai/cloud_models.py: over the OpenAI dialect remote_host is asked for on port 11434 only; read in code, not driven
 - [ ] **L-general-3720** `general` open, M: A private file's words are kept unsealed once a page of it is read in the OCR workspace: its page readings, captions and binned readings are plain columns, where ocr_text is sealed; seal them with their file, with the rows already there. From Pictures worker w-pictures-1222, 2026-12-22. Evidence: src/tessellate/core/database_models_more.py PageRead.text, caption, regions and BinnedReading.text are Text, not SealedText; read raw in search/index.py:562 and core/readings.py:88
 - [ ] **L-general-3721** `general` open, S: Files staged for the agent in the command palette are lost on a reload: every other box holds them on the device (held-files.js), this one only in memory. From Pictures worker w-pictures-1222, 2026-12-22. Evidence: frontend/js/palette.js:827 agentStaged
