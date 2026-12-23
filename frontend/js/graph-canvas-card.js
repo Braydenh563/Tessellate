@@ -624,5 +624,32 @@
     }
   }
 
+  //: **Tab passes what an open card covers** (WCAG 2.4.11, L-graph-2800): from a note's card it stopped on Zoom out and the
+  //: key's buttons, drawn under the card. A control whose middle is a card's is `inert` while the browser picks the next
+  //: stop and is itself again straight after, so nothing is left dead when the card moves or closes. A strip with one
+  //: stop (`graphZoomRoving`) lends it to the first button that shows.
+  function gcTabPastCovered(event) {
+    const cards = event.key === "Tab" ? [$("graph-popup"), $("graph-new")].filter((card) => card?.checkVisibility()) : [];
+    if (!cards.length) return;
+    const under = (el) => {
+      const r = el.getBoundingClientRect();
+      const top = r.width && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return Boolean(top) && cards.some((card) => card.contains(top) && !card.contains(el) && !el.contains(card));
+    };
+    const undo = [];
+    for (const el of $("graph-card").querySelectorAll('button, a[href], input, summary, [tabindex="0"]')) {
+      if (el.tabIndex < 0 || el === document.activeElement || el.closest("[inert]") || !under(el)) continue;
+      const lent = el.closest('[role="toolbar"]') && [...el.parentElement.children].find((other) => other.tabIndex === -1 && other.checkVisibility() && !under(other));
+      el.inert = true;
+      if (lent) lent.tabIndex = 0;
+      undo.push(() => {
+        el.inert = false;
+        if (lent && lent !== document.activeElement) lent.tabIndex = -1;
+      });
+    }
+    if (undo.length) setTimeout(() => undo.forEach((back) => back()));
+  }
+  document.addEventListener("keydown", gcTabPastCovered, true);
+
   Object.assign(GC, { GC_ENTITY_CATEGORY, GC_ENTITY_HELP, gcClickNode, gcDropTargetFor, gcHoverCardDismiss, gcHoverCardFrame, gcOpenNodeTarget, gcTooltip });
 })();

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph: Tab from a note's card passes the zoom and key buttons the card covers, in place of stopping on them unseen. (L-graph-2800)
 - Read, notes and Chat draw a fold written as HTML (`<details>` with a `<summary>`) as a toggle that opens and closes, not as its own tags. (L-documents-3280)
 - Documents: Enter in the title starts you after a first line's heading, list or quote mark, so typing no longer turns the heading into plain words. (L-documents-3250)
 - Copy link to this item, in the menu of anything on a board or map: pasted in a note or on another board it reads as the item's name and opens the board at it. (L-ui-modernisation-3161)
