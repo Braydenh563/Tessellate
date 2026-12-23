@@ -146,7 +146,6 @@ def close(session: Session, row: Entry | Document, item: dict, take_back: Callab
     kind = "document" if isinstance(row, Document) else "entry"
     mark = sync_facts.marks(session, [row.id], kind)[row.id]
     if row.is_private:
-        sync_facts.learn(session, kind, row.id, item, mark)
         return "same"
     if sync_facts.knew(sync_facts.switches(row, mark), sync_facts.closing(item)):
         return "same"

@@ -315,6 +315,7 @@ def _file_stays(att: Attachment, note: Entry | None, uploads: Path, private: set
 
 
 def _shut_since(session: Session, row: Document | Entry) -> dict[str, Any]:
+    """When a private one was made so, for the computer whose own copy is open: whether it had seen that."""
     kind = "document" if isinstance(row, Document) else "entry"
     return sync_facts.switches(row, sync_facts.marks(session, [row.id], kind)[row.id]) if row.is_private else {}
 
@@ -352,8 +353,7 @@ def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, Any]]
 
 
 def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]:
-    #: When it was made private: two sealed by themselves hash alike, and each has to hear of the other's closing.
-    shut = {"privacy_at": state["privacy_at"]} if state.get("privacy_at") else {}
+    shut = {"privacy_at": state["privacy_at"]} if state.get("is_private") and state.get("privacy_at") else {}
     return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had, **shut}
 
 

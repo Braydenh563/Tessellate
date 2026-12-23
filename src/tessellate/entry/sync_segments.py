@@ -214,7 +214,7 @@ def _valid_note(item: object) -> bool:
     if not all(isinstance(item.get(k), str | None) for k in _WORDS) or "plain" in item:  # `plain` is `sync_keys.opened`'s
         return False
     return (SID.fullmatch(item["sid"]) is not None and sync_facts.storable(item) and _when(item["updated_at"]) is not None
-            and all(isinstance(x, str) for x in item["tags"]) and isinstance(item.get("opened_after", []), list))
+            and isinstance(item.get("sources_sealed", {}), dict) and all(isinstance(x, str) for x in item["tags"]) and isinstance(item.get("opened_after", []), list))
 
 
 def check(segment: object, me: str, folder: bool = False) -> list[dict]:
@@ -286,7 +286,9 @@ def _set_state(session: Session, entry: Entry, item: dict) -> None:
 
 
 def _create(session: Session, item: dict) -> None:
-    entry = Entry(content="", client_key=KEY_PREFIX + item["sid"], workspace_id=import_spaces.land(session, item))
+    # Private from its first write: where it came from is sealed as it is set, never put down in the clear first.
+    entry = Entry(content="", client_key=KEY_PREFIX + item["sid"], workspace_id=import_spaces.land(session, item),
+                  is_private=item["is_private"])
     session.add(entry)
     sync_facts.fill(entry, item, theirs=True, untouched=True)
     session.flush()
@@ -423,6 +425,11 @@ class _Match:
             return False
         return self.mine["is_private"] != self.item["is_private"] or self.words
 
+    def refused(self) -> bool:
+        """Open there by someone who had not seen it made private here, so it stays private, and that computer, which
+        read of the closing while its own copy was private, has to hear of it again (`sync_facts.privacy`)."""
+        return bool(self.entry.is_private) and not self.item["is_private"] and not sync_facts.knew(self.item, self.mine.get("privacy_at"))
+
     def fill(self, session: Session) -> None:
         if sync_facts.fill(self.entry, self.item, self.win and self.later, self.untouched):
             _hold_time(session, self.entry, _when(self.mine["updated_at"]))
@@ -431,7 +438,7 @@ class _Match:
         """Private or readable as the later switch says, with everything `set_private` does for either."""
         if self.private == bool(self.entry.is_private):
             return False
-        manager_private.set_private(session, self.entry, self.private, at=self.since or "")
+        private_space.switch(session, self.entry, self.private, self.since or "")  # raises when locked since: it waits
         mark_sealed(session, self.private)
         _hold_time(session, self.entry, _when(self.mine["updated_at"]))
         return True
@@ -482,10 +489,11 @@ def _apply_one(session: Session, me: str, peer: str, item: dict, both: sync_keys
         _create(session, item)
         return "applied"
     match = _Match(session, entry, item, (me, peer, key))
-    if entry.is_private and item["is_private"]:
-        sync_facts.learn(session, "entry", entry.id, item, match.mark)
     if match.must_wait():
         return "waiting"
+    if match.refused():
+        with events.acting_as("system:sync"):  # said again, above what the other computer has read of this log
+            manager.log_action(session, "dated", "entry", entry.id)
     match.fill(session)
     if match.win and (match.words or match.filing_differs()):
         match.take(session)

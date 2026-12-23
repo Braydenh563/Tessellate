@@ -256,8 +256,6 @@ class Apply:
         """What `_privacy` says, or None while this notebook is locked and the item needs its key."""
         if self._shut(row, item):
             return None
-        if row is not None and row.is_private and item.get("is_private"):
-            sync_facts.learn(self.session, _logged(row), row.id, item, self._mark(row))
         private, at = self._privacy(row, item)
         return None if self._needs_key(row, item, private) else (private, at)
 
@@ -599,6 +597,11 @@ def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list
             base.save()
 
 
+def _remove_files(apply: Apply, gone: list[str], report: dict) -> list[str]:
+    """Those that could not be removed, to be named again at the next sync, or they would never go."""
+    return [sid for sid in gone if apply.commit(partial(apply.remove_file, sid), report) != "same"]
+
+
 def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], report: dict) -> None:
     for start in range(0, len(sids), sync_extras.MAX_ITEMS):
         for item in link.items("file", sids[start:start + sync_extras.MAX_ITEMS], apply.me):
@@ -633,8 +636,8 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
                     apply.link_parents()
             _apply_files(session, link, apply, wanted["file"][:MAX_FILES], report)
             # A line left out may name a file that is still there.
-            for sid in [] if answer.get("behind") is True or left_out else _gone_files(data_dir, me, peer, lines):
-                apply.commit(partial(apply.remove_file, sid), report)
+            gone = [] if answer.get("behind") is True or left_out else _gone_files(data_dir, me, peer, lines)
+            kept = _remove_files(apply, gone, report)
             links = sync_links.pull(session, me, answer.get("links"), both)
             places = sync_state.peer(data_dir, peer).get("spaces")
             places = dict(places) if isinstance(places, dict) else {}
@@ -646,7 +649,7 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
     finally:
         apply.flush()
     sync_segments.scrub_sealed(session)
-    own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))
+    own = sorted(sid for sid in [*kept, *(x["sid"] for x in lines if x["kind"] == "file")] if sid.startswith(f"{me}:"))
     sync_state.save_peer(data_dir, peer, seen_files=own)
     base.done()
     return {**report, "conflicts": report["conflicts"] + apply.boards_kept, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}

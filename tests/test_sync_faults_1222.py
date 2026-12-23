@@ -22,9 +22,9 @@ from tests.test_sync_spaces_1222 import document, note, space
 from tessellate.api import wb_items
 from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardSketchIn
 from tessellate.core import crypto, vault
-from tessellate.core.database import Document, DocumentLink, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import Attachment, Document, DocumentLink, Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import manager, moving_things, private_space, service, sync_extras, sync_here, sync_pull, sync_segments
+from tessellate.entry import folder_sync, manager, moving_things, private_space, service, sync_extras, sync_extras_apply, sync_here, sync_pull, sync_segments
 
 ITEMS = (WhiteboardNode, WhiteboardSketch, WhiteboardObject)
 
@@ -281,20 +281,6 @@ def test_opened_there_after_it_was_known_to_be_private_is_open_on_both(keyed):  
     assert [e.content for e in a.notes()] == [e.content for e in b.notes()] == ["not so secret"]
 
 
-def test_made_private_on_both_and_opened_on_one_is_open_on_both(keyed):  # noqa: F811
-    a, b, sync, keys = keyed
-    note(a, "not so secret", 1)
-    sync(b)
-    for book in (a, b):
-        keys.at(book)
-        service.set_privacy(book.session, book.notes()[0], True)
-    sync(b), sync(a)
-    keys.at(a)
-    service.set_privacy(a.session, a.notes()[0], False)
-    sync(b), sync(a), sync(b)
-    assert [e.content for e in a.notes()] == [e.content for e in b.notes()] == ["not so secret"]
-
-
 def test_shut_away_again_it_is_sealed_again(keyed):  # noqa: F811
     a, b, sync, keys = keyed
     from tessellate.entry import moving
@@ -326,7 +312,6 @@ def test_shut_away_again_it_is_sealed_again(keyed):  # noqa: F811
     shut_away(a, *rows)
     sync(b)
     assert "4417" not in lay(b)
-
 
 
 # --- 5: the folder, where the computer that shut it away is not the one that wrote it --------------------------------
@@ -500,30 +485,6 @@ def test_a_notebook_that_locks_half_way_takes_the_note_after_the_unlock(keyed, m
     assert copy.is_private and manager.readable_content(copy) == (SECRET if closes else f"{SECRET}, later")
 
 
-@pytest.mark.parametrize("kind", ["document", "board"])
-def test_two_that_were_made_private_by_themselves_know_of_each_other(keyed, kind):  # noqa: F811
-    """Sealed, both read alike and neither is fetched; opening one must still be known to follow the other's closing."""
-    a, b, sync, keys = keyed
-    own = document(a, SECRET, 1) if kind == "document" else board(a, SECRET, 1)
-    sync(b)
-    keys.at(b)
-    [copy] = list(b.session.query(Document)) if kind == "document" else b.notes()
-    private_space.switch(b.session, copy, True)
-    b.session.commit()
-    keys.at(a)
-    private_space.switch(a.session, own, True)
-    a.session.commit()
-    sync(a)
-    keys.at(a)
-    private_space.switch(a.session, own, False)
-    a.session.commit()
-    for _ in range(2):
-        sync(b)
-        sync(a)
-    a.session.expire_all(), b.session.expire_all()
-    assert not own.is_private and not copy.is_private
-
-
 def test_one_bad_line_in_the_list_of_documents_stops_only_itself(keyed, monkeypatch):  # noqa: F811
     a, b, sync, keys = keyed
     document(a, "words", 1)
@@ -537,3 +498,135 @@ def test_one_bad_line_in_the_list_of_documents_stops_only_itself(keyed, monkeypa
     monkeypatch.setattr(sync_extras, "manifest", bad)
     assert sync(b)["error"] == sync_pull.LEFT_OUT
     assert [d.title for d in b.session.query(Document)] == ["words"]
+
+
+# --- the third review (2026-12-23) ---------------------------------------------
+
+
+def _by_kind(book: Notebook, kind: str, words: str) -> object:
+    return {"document": document, "board": board, "note": note}[kind](book, words, 1)
+
+
+def _copy(book: Notebook, kind: str) -> object:
+    return book.session.scalars(select(Document)).one() if kind == "document" else book.notes()[0]
+
+
+def _turn(book: Notebook, keys, row: object, private: bool) -> None:  # noqa: ANN001
+    keys.at(book)
+    book.session.expire_all()
+    private_space.switch(book.session, row, private)
+    book.session.commit()
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+def test_a_lock_before_the_switch_seals_the_copy_at_the_next_sync(keyed, monkeypatch, pinned):  # noqa: F811
+    a, b, sync, keys = keyed
+    own = note(a, SECRET, 1)
+    sync(b)
+    keys.at(a)
+    service.set_privacy(a.session, own, True)
+    own.pinned = pinned
+    a.stamp(own, 9)
+    real = sync_segments._Match.fill  # noqa: SLF001
+
+    def locks(self, session):  # noqa: ANN001, ANN202
+        real(self, session)
+        vault.close()
+
+    monkeypatch.setattr(sync_segments._Match, "fill", locks)  # noqa: SLF001
+    done = sync(b)
+    assert (done["applied"], done["waiting"], done["error"]) == (0, 1, "")
+    b.session.expire_all()
+    assert not _copy(b, "note").is_private  # never marked private over words in the clear
+    monkeypatch.setattr(sync_segments._Match, "fill", real)  # noqa: SLF001
+    assert sync(b)["waiting"] == 0
+    b.session.expire_all()
+    assert _copy(b, "note").is_private and "4417" not in lay(b)
+
+
+@pytest.mark.parametrize("kind", ["document", "board", "note"])
+@pytest.mark.parametrize("first", ["here", "there"])
+def test_a_copy_closed_by_its_own_person_opens_only_for_one_who_saw_that(keyed, kind, first):  # noqa: F811
+    """Whichever side pulls first: opened without having seen the other's closing, both are private again; opened after
+    that closing sealed it, both are open."""
+    a, b, sync, keys = keyed
+    own = _by_kind(a, kind, SECRET)
+    sync(b)
+    copy = _copy(b, kind)
+    _turn(a, keys, own, True)
+    _turn(b, keys, copy, True)
+    for book in (b, a) if first == "here" else (a, b):
+        sync(book)
+    _turn(a, keys, own, False)
+    for _ in range(2):
+        sync(b)
+        sync(a)
+    a.session.expire_all(), b.session.expire_all()
+    assert (own.is_private, copy.is_private) == (True, True)
+    _turn(a, keys, own, False)
+    for _ in range(2):
+        sync(b)
+        sync(a)
+    a.session.expire_all(), b.session.expire_all()
+    assert (own.is_private, copy.is_private) == (False, False)
+
+
+def test_the_folder_never_shows_a_comment_on_a_private_notes_card(two):  # noqa: F811
+    a, _, _ = two
+    vault.set_key(crypto.new_dek())
+    try:
+        shown, card = board(a, "plan", 1), note(a, "card", 1)
+        a.session.add(WhiteboardNode(board_id=shown.id, entry_id=card.id, comments=[{"id": "c1", "text": SECRET, "replies": []}]))
+        a.session.commit()
+        service.set_privacy(a.session, card, True)
+        a.session.commit()
+        a.session.expire_all()
+        listed, found = folder_sync.extras(a.session, a.dir, "a" * 12)
+        assert found["board"] and "4417" not in json.dumps([listed, found])
+    finally:
+        vault.close()
+
+
+def test_a_private_note_says_where_it_came_from_only_sealed(keyed):  # noqa: F811
+    """`export_segment` with the key held, as the folder run and a second window have it."""
+    a, b, sync, keys = keyed
+    own = note(a, SECRET, 1)
+    own.source_url, own.source_title = "https://example.org/locker", "The locker page"
+    a.session.commit()
+    service.set_privacy(a.session, own, True)
+    a.session.commit()
+    a.session.expire_all()
+    assert "ocker" not in json.dumps(sync_segments.export_segment(a.session, "a" * 12, 0, "b" * 12, 3))
+    sync(b)
+    keys.at(b)
+    b.session.expire_all()
+    copy = _copy(b, "note")
+    assert (copy.source_url, copy.source_title) == ("https://example.org/locker", "The locker page")
+    assert "ocker" not in lay(b)
+
+
+@pytest.mark.parametrize("error", [OperationalError("DELETE", {}, Exception("disk is full")), private_space.VaultLocked("locked")])
+def test_a_file_whose_removal_failed_is_removed_at_the_next_sync(keyed, monkeypatch, error):  # noqa: F811
+    a, b, sync, keys = keyed
+    own = note(a, "with a file", 1)
+    (a.dir / "uploads").mkdir(exist_ok=True)
+    (a.dir / "uploads" / "x.txt").write_text("words")
+    a.session.add(Attachment(entry_id=own.id, filename="x.txt", stored_name="x.txt", mime="text/plain", size=5))
+    a.session.commit()
+    sync(b), sync(a)
+    b.session.delete(b.session.scalars(select(Attachment)).one())
+    b.session.commit()
+    real = sync_extras_apply.Apply.remove_file
+
+    def fails(self, sid):  # noqa: ANN001, ANN202
+        real(self, sid)
+        raise error
+
+    monkeypatch.setattr(sync_extras_apply.Apply, "remove_file", fails)
+    sync(a)
+    a.session.expire_all()
+    assert list(a.session.scalars(select(Attachment)))
+    monkeypatch.setattr(sync_extras_apply.Apply, "remove_file", real)
+    sync(a)
+    a.session.expire_all()
+    assert not list(a.session.scalars(select(Attachment)))

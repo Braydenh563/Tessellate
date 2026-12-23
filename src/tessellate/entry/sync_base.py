@@ -50,7 +50,7 @@ class Base:
                 self._same(key, line, mine, was)
             elif _nothing_to_take(line, mine):
                 continue
-            elif _only_here(line, mine, was):
+            elif _only_here(line, mine, was) and not self._closing_unseen(line):
                 self.now[key] = was  # kept, or the next sync would bring theirs back
             elif mine is not None or self._may_return(line, again):
                 out[line["kind"]].append(line["sid"])
@@ -59,8 +59,6 @@ class Base:
         return out, force
 
     def _same(self, key: str, line: dict, mine: dict, was: dict | None) -> None:
-        if line.get("privacy_at") and line["privacy_at"] != mine.get("privacy_at"):
-            self._learn(line)
         if line["kind"] == "file":
             self.now[key] = _agreed(line, mine.get("at"))
         elif was is not None and was["hash"] == line["hash"] and "held" in was:
@@ -71,12 +69,15 @@ class Base:
             ours = _ours(was, core) or (was is not None and "held" not in was and was["hash"] != line["hash"])
             self.now[key] = {**_agreed(line, mine.get("at")), "held": core, "ours": ours}
 
-    def _learn(self, line: dict) -> None:
-        row = sync_extras.find_row(self.session, self.names, line["kind"], line["sid"])
-        if row is not None and row.is_private:
-            kind = "document" if line["kind"] == "document" else "entry"
-            sync_facts.learn(self.session, kind, row.id, line, sync_facts.marks(self.session, [row.id], kind)[row.id])
-            self.session.commit()
+    def _closing_unseen(self, line: dict) -> bool:
+        """Private there since a closing nobody here had seen when this copy was opened: nothing changed there, and it
+        is read all the same (`sync_facts.privacy`)."""
+        row = sync_extras.find_row(self.session, self.names, line["kind"], line["sid"]) if line.get("privacy_at") else None
+        if row is None or row.is_private:
+            return False
+        kind = "document" if line["kind"] == "document" else "entry"
+        opened = sync_facts.switches(row, sync_facts.marks(self.session, [row.id], kind)[row.id])
+        return not sync_facts.knew(opened, line["privacy_at"])
 
     def _as_it_was(self, line: dict, mine: dict, was: dict | None) -> bool:
         """This copy differs from theirs of the last sync, and from its own of that time only by notes that are gone."""

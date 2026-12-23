@@ -17,10 +17,10 @@ import re
 from datetime import datetime
 from typing import Any, NamedTuple
 
-from sqlalchemy import case, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import Text, case, func, select, type_coerce
+from sqlalchemy.orm import Session, object_session
 
-from tessellate.core import clock, event_words, events
+from tessellate.core import clock, crypto, event_words, events
 from tessellate.core.database import Entry, EntryLink
 from tessellate.core.database_models_more import AuditLog
 
@@ -32,6 +32,8 @@ _SWITCH = event_words.SWITCH
 #: The switch of a note or document that was private already when a private space took it.
 SHUT_AWAY = f"{_SWITCH}True in a private space"
 _SOURCES = {"source_url": 2000, "source_title": 300, "source_path": 500}
+#: Sealed at rest with a private note.
+SEALED_SOURCES = ("source_url", "source_title")
 _FLAGS = ("is_draft", "user_filed", "pinned_context")
 
 
@@ -117,9 +119,21 @@ def state(entry: Entry, mark: Marks, own: bool) -> dict[str, Any]:
         "created_at": iso(entry.created_at),
         "edited_at": iso(entry.edited_at),
         **switches(entry, mark),
-        **{name: getattr(entry, name) or "" for name in _SOURCES},
+        **_sources(entry),
         **{name: on for name, on in flags.items() if on or own or mark.touched},
     }
+
+
+def _sources(entry: Entry) -> dict[str, Any]:
+    """Where the note came from. Of a private one the address and title go as stored, sealed, in a field of their own
+    (`sync_keys.opened` reads it): with the key held the columns answer in the clear, and without it they are empty."""
+    said = {name: getattr(entry, name) or "" for name in _SOURCES}
+    if not entry.is_private:
+        return said
+    raw = object_session(entry).execute(select(*(type_coerce(getattr(Entry, name), Text).label(name) for name in SEALED_SOURCES))
+                                        .where(Entry.id == entry.id)).one()
+    kept = {name: text for name, text in raw._mapping.items() if text and crypto.is_encrypted(text)}
+    return {**said, **dict.fromkeys(SEALED_SOURCES, ""), "sources_sealed": kept}
 
 
 def fill(entry: Entry, item: dict, theirs: bool, untouched: bool) -> bool:
@@ -193,6 +207,12 @@ def knew(opened: dict, closing: str | None) -> bool:
 def privacy(mine: dict, item: dict) -> tuple[bool, str | None]:
     """(private, since when) for the two copies. Made private stands, until it is made readable by someone who knew of
     it: clocks are never compared, for one that is hours ahead would keep a copy readable for good (review, 2026-12-22).
+
+    One rule for a note, a board and a document (2026-12-23): a copy its own person closed there is opened only by a
+    person who had seen that closing. Seen is a closing that was made here or that sealed the copy here; the log has a
+    line for those alone. A copy that was private already when the other's closing came shows its person nothing new,
+    so nothing is written down, or it would hang on who synced first. Opened then, it is sealed once more by the
+    closing nobody here had seen, and opened after that it is open on both.
     What that costs is a note sealed that was meant to be open, which loses nothing and is undone by hand."""
     if mine["is_private"] == item["is_private"]:
         times = [t for t in (mine.get("privacy_at"), item.get("privacy_at")) if when(t)]
@@ -206,14 +226,6 @@ def privacy(mine: dict, item: dict) -> tuple[bool, str | None]:
 def closing(item: dict) -> str:
     """When an item that is private there now was made so; an older version's folder marker says its last change."""
     return item["privacy_at"] if when(item.get("privacy_at")) else item.get("updated_at") or ""
-
-
-def learn(session: Session, kind: str, row_id: int, item: dict, mark: Marks) -> None:
-    """Private on both, each made so by itself: the other's closing is written down, so whoever opens this one later is
-    known to have known of both."""
-    at = when(closing(item))
-    if at is not None and at not in mark.shut:
-        events.record(session, "edited", kind, row_id, switched(True, iso(at)))
 
 
 # --- what the log says of links --------------------------------------------------
