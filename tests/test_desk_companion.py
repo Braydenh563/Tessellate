@@ -486,7 +486,7 @@ def test_the_settings_switch_with_a_question_mark_gives_way_to_it():
     #: in the column after it. What this guards, that the words wrap rather than
     #: push the "?" off, is that `minmax(0, max-content)`.
     rule = css[css.index("#settings-modal .setting-check:not(.tool-picker > *) {") :][:200]
-    assert "grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;" in rule
+    assert "grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto;" in rule
     assert ":is(.setting-hint-toggle, .graph-help-toggle) {\n  grid-area: 1 / 2;" in css
 
 

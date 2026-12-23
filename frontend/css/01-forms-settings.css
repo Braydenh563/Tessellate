@@ -4024,7 +4024,7 @@ html.modal-open body {
 .dash-clock-date {
   margin: 0;
   font-size: var(--text-md);
-  line-height: 1.5rem;
+  line-height: calc(var(--space-8) / var(--density));
   color: var(--muted);
 }
 /* The reminder the line above names is not counted again under it. */

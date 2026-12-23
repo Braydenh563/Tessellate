@@ -175,7 +175,8 @@ def test_the_size_controls_say_they_are_on_this_device(label):
 
 
 def test_the_scope_chip_says_the_same_wherever_it_is_made():
-    assert 'chip("On this device", "setting-scope")' in ROWS
+    #: A glyph since 2026-12-23, with the words for its tooltip and for a screen reader.
+    assert 'chip("", "setting-scope")' in ROWS and 'words.textContent = "On this device";' in ROWS
     assert "This browser" not in ROWS.replace("// ", "").replace("//:", "").split("function settingScopeChip")[1][:400]
 
 

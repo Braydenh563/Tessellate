@@ -449,11 +449,12 @@ def test_a_range_input_keeps_the_target_floor():
 # Settings, Appearance at 390: the zoom row (minus, slider, plus, value, Reset)
 # is 264 px wide with 44 px buttons, and the slider was squeezed to 24 px, a
 # slider nobody can land a finger on (scratchpad/ui-sweeps/a11ysurfaces.js,
-# measured 24x44). The row wraps and the slider keeps 8rem.
+# measured 24x44). The row wraps, and the slider keeps a floor of its own: 155 px at 390 and 125 at 360, with plus and the
+# value still on its line (a floor of 8rem sent them to the next one).
 def test_the_zoom_slider_keeps_a_usable_width_on_a_phone():
     lazy = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.setting-control:has\(> #zoom-slider\) \{\s*flex-wrap: wrap;", lazy)
-    assert re.search(r"#zoom-slider \{\s*flex: 1 1 8rem;\s*min-width: 8rem;", lazy)
+    assert re.search(r"#zoom-slider \{\s*flex: 1 1 6rem;\s*min-width: 4\.5rem;", lazy)
 
 
 # A scroll asked for as "smooth" is not slowed by the system's reduced-motion

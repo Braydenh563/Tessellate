@@ -58,7 +58,8 @@ def test_the_lines_beside_the_logo_share_one_step_and_one_style():
     title's baseline."""
     base = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
     support = _rule(base, ".dash-fact,\n.dash-submessage,\n.dash-clock-date")
-    assert "line-height: var(--space-8)" in support and "margin: 0" in support and "font-size: var(--text-md)" in support
+    #: The step without the palette's density: the hero changed height with the theme (the owner, 2026-12-23).
+    assert "line-height: calc(var(--space-8) / var(--density))" in support and "margin: 0" in support and "font-size: var(--text-md)" in support
     hero = _rule(base, ".dash-hero")
     assert "display: grid" in hero and "align-items: baseline" in hero
 
