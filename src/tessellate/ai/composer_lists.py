@@ -19,7 +19,7 @@ from datetime import date, timedelta
 from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
 from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.listing import numbered
+from tessellate.ai.realise import numbered
 
 #: At most this many lines under the opening; the rest are on the right.
 SHOWN = 8

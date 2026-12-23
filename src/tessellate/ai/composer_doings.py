@@ -20,7 +20,7 @@ from tessellate.ai import composer, composer_lists, factgraph, realise, recognis
 from tessellate.ai import recognise_questions
 from tessellate.ai import composer_named_days
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, MONTH_ALT_LOWER
-from tessellate.core.listing import numbered
+from tessellate.ai.realise import numbered
 
 _SELF = r"(?:do|did|have|has|does) i"
 _ASKS = (

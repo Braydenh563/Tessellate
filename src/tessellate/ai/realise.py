@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core.listing import listed
+from tessellate.core.listing import listed, numbered  # noqa: F401  # the composer takes both from here
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 

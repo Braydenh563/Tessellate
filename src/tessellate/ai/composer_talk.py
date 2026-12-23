@@ -31,7 +31,7 @@ from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
-from tessellate.core.listing import numbered
+from tessellate.ai.realise import numbered
 
 #: The charts the app can already draw from the notes, in the order offered.
 CHARTS = ("time", "tag", "category", "weekday")

@@ -29,7 +29,7 @@ from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     recorded_later,
 )
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS_LOWER
-from tessellate.core.listing import numbered
+from tessellate.ai.realise import numbered
 
 _DID = re.compile(r"^(?:did|have|has)\s+(?:i|we)\s+(?:already\s+|yet\s+|ever\s+)?(.+)$", re.I)
 #: "Do I need to renew my passport": a yes when a note says to (R9-7).
