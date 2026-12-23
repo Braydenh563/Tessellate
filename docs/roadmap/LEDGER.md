@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 123 | 1 | 5 | 17 | 124 |
-| all | 0 | 299 | 7 | 8 | 66 | 306 |
+| general | 0 | 121 | 1 | 5 | 17 | 122 |
+| all | 0 | 297 | 7 | 8 | 66 | 304 |
 
 ## Dispatch
 
@@ -185,7 +185,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4525** `general` open, M: Windows checklist for the owner, about 15 minutes, once an installer is built from merged main. From owner decision 2026-12-22.
 - [ ] **L-general-4526** `general` open, M: Rows that need a device, sorted again: 40 a Windows runner can check, 23 an Apple runner, 11 Linux extras, 10 packaging, 7 a screen reader or Android, 41 this machine. From owner 2026-12-22. Evidence: only what no runner can check stays with the owner
 - [ ] **L-general-4527** `general` open, S: CodeQL quality queries for Python never finish on pull requests: find the cause, or run them nightly only. From hub 13, 2026-12-22.
-- [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
 - [ ] **L-general-4100** `general` open, S: The Category mix pie and the Statistics charts name a category beside a colour swatch, not its icon: the chart's own legend is SVG text and has no place for the mark. From w-caticons-1222. Evidence: frontend/js/ask-chart.js
@@ -207,7 +206,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5502** `general` open, S: Sync: one record not in order in the list of links, spaces, reminders or saved links refuses that whole list, and those after it, at every sync, with the damaged sentence. A line missing from one can mean removed, so it needs a not known state, not a plain skip. From w-syncfix-1222. Evidence: src/tessellate/entry/sync_rows.py:_checked
 - [ ] **L-general-4818** `general` open, M: The owner's laptop (2560x1504 at 200%) still reports presses of 100 to 312 ms on Notes and in Settings (after the handlers: style, layout and paint), and nameMarkBuddyLook takes 97 to 114 ms a time on Dashboard (forced layout 79 ms): measure at 2x density with the companion on, and cut both. From owner log 2026-12-23 00:57-01:12Z.
 - [ ] **L-general-5503** `general` open, M: Dates in sentences the server writes are day first ('since 21 May 2024') while the page beside them follows the person's locale ('December 21'): DESIGN.md asks for the person's locale everywhere. Seen on the Dashboard hero with an en-US browser. From hub 13, 2026-12-23.
-- [ ] **L-general-5509** `general` open, L: Screensaver and background scenes: scenery pinned to the screen while the scene travels (kelp, coffee table, front plants), the fire in front of the fireplace, the grandfather clock's pendulum swinging wrongly at its top, and scenes that never make new ground (the forest and others). With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5510** `general` open, S: The screensaver changes scene as it runs, on an interval the person sets (shuffle only picks at each start). With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5511** `general` open, M: A way to view the animated background without any of the interface, back with any key or press. With w-scenetravel-1223. From owner, 2026-12-23.
 - [ ] **L-general-5515** `general` open, L: Blocks from the / menu (math first, then chart, table, callout) as cards worked on in place in the note editor, not raw markdown. Built 2026-12-23: maths (field in place, /maths opens it, Remove) and charts (drawn live, pencil opens the maker, Remove); columns (their lines are headings with a menu while written in); toggles, tables, callouts, contents, footnotes already were. Left: check each at 390 with touch; inline maths opening its field in place. From owner-1223.

@@ -193,22 +193,20 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "background-art",
         "keywords": (
-            "animated background", "background animation", "moving background",
-            "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
-            "rain background", "lightest background", "background cost",
-            "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background",
+            "animated background", "background animation", "moving background", "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
+            "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background",
         ),
         "body": (
             "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
-            "## Choose and tune\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones (Real moon, Clock faces, City windows) are drawn once a minute or less. Places, such as the lake, use the most power. Both stay faint enough to read over.\n"
+            "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n"
+            "- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
             "- Change it shows another each time the app opens, each hour or each day, from the ones you tick.\n"
-            "- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
             "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
-            "- Movement sets how much it moves and Intensity how strong it is.\n"
-            "- Page background in Colour sets the colour under it.\n"
-            "- A background that has been paused for 20 seconds (hidden window, idle, covered) becomes a picture of itself and carries on when you come back.\n"
-            "- Performance mode and Battery-efficient mode both stop it, and so does Motion off.\n"
+            "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
+            "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
+            "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
+            "- Performance mode, Battery-efficient mode and Motion off all stop it.\n"
             "## Constellation\n- The dashboard's constellation is separate: a star is a note, sized by length, a line is a link, and this week's notes shine.\n"
             "- Faint threads cross categories, and a dotted figure holds a category with few links.\n"
             "- Dust in a category is its older notes, past the 24 the card draws as stars.\n"
