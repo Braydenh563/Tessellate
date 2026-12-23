@@ -136,7 +136,8 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
   //: The swap (notes-list-late.js) comes with the cards it swaps.
   if (!globalThis.entryItem || !swapNoteRows(prevEditing, id)) await renderEntries();
   //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
-  if (!noteRowFor(id)?.offsetParent) {
+  //: Asked by class, not by `offsetParent`: that laid the redrawn list out at once (83 of a 285ms step at 4x, L-general-3212).
+  if (noteRowFor(id)?.closest(".hidden, details:not([open])") !== null) {
     await refreshEntries([id]);
     await flashEntry(id);
   }
