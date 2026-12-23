@@ -167,6 +167,9 @@ further out. The same hairline `kebabMenu` draws. -->
           <details class="doc-dock-menu dock-menu dock-more" id="reminders-more-menu">
             <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list">
+              <button type="button" class="doc-dock-menu-item" id="reminders-open-clock"
+                title="Alarms, timers and world clocks">
+                <i class="ph ph-timer ph-lead" aria-hidden="true"></i> Clock</button>
               <!-- Every open reminder as one .ics file (`GET /reminders/export.ics`),
   fetched with the auth header by `downloadFromApi`: a plain link
   cannot send it. -->

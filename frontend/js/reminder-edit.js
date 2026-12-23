@@ -121,8 +121,8 @@
 
   //: `leave`: called once the form is done with (saved or left), when it stands in a sheet and not in its own row (the calendar's card).
   function reminderEditForm(reminder, leave = null) {
-    if (forms.has(reminder.id)) return forms.get(reminder.id);
-    const wrap = document.createElement("div");
+    if (forms.has(reminder.id)) return Object.assign(forms.get(reminder.id), { leave });
+    const wrap = Object.assign(document.createElement("div"), { leave });
     wrap.className = "reminder-edit";
     forms.set(reminder.id, wrap);
     const textInput = document.createElement("input");
@@ -171,6 +171,7 @@
     importanceSelect.title = "Importance";
     importanceSelect.setAttribute("aria-label", "Importance");
     const peopleOf = (text) => text.split(",").map((name) => name.trim()).filter(Boolean);
+    const written = () => JSON.stringify([...wrap.querySelectorAll("input, select, textarea")].map((field) => (field.type === "checkbox" ? field.checked : field.value)));
     const row = document.createElement("div");
     row.className = "row";
     row.appendChild(
@@ -204,7 +205,7 @@
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
           forms.delete(reminder.id);
-          if (leave) leave(); else backToEdit(reminder.id);
+          if (wrap.leave) wrap.leave(); else backToEdit(reminder.id);
           //: The same Undo toast delete and snooze give (it was Ctrl+Z only).
           toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo", async () => {
             settleUndoFromToast(action);
@@ -213,7 +214,7 @@
           });
         } catch (error) {
           //: A refusal (a new time already gone) says why and keeps the form.
-          if (!leave) editingReminderId = reminder.id;
+          if (!wrap.leave) editingReminderId = reminder.id;
           if (error.isLockout) return;
           toast(error.message || voiceLine("failed", "save that reminder"), true);
           dueInput.setAttribute("aria-invalid", "true");
@@ -221,14 +222,17 @@
         }
       }, false)
     );
+    //: Escape on a changed form keeps what was typed for the next Edit, as the meeting's wrap-up does; Cancel drops it.
+    const close = async (keep) => {
+      if (keep) toast(`Not saved yet. Edit ${toastName(reminder.text, "the reminder")} again to go on.`, "info");
+      else forms.delete(reminder.id);
+      editingReminderId = null;
+      if (wrap.leave) return wrap.leave();
+      await loadReminders();
+      backToEdit(reminder.id);
+    };
     row.appendChild(
-      smallButton("Cancel", "", async () => {
-        forms.delete(reminder.id);
-        editingReminderId = null;
-        if (leave) return leave();
-        await loadReminders();
-        backToEdit(reminder.id);
-      })
+      smallButton("Cancel", "", () => close(false))
     );
     addAbout(wrap, reminder);
     wrap.append(
@@ -250,7 +254,7 @@
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        row.querySelectorAll("button")[1]?.click();
+        close(written() !== asOpened);
       } else if ((event.key === "Enter" && event.target.tagName === "INPUT") || (event.key.toLowerCase() === "s" && (event.ctrlKey || event.metaKey))) {
         //: Ctrl+S saves the form too (L-world-class-102), before the global chord says "nothing here".
         event.preventDefault();
@@ -258,6 +262,7 @@
         row.querySelector("button")?.click();
       }
     });
+    const asOpened = written();
     setTimeout(() => textInput.focus(), 0);
     return wrap;
   }

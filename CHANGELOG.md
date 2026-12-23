@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders: Escape on a changed edit form keeps what you typed, and Edit brings it back; it was lost. Cancel drops it.
+- Reminders: a row is two Tab stops instead of five, and its buttons and Triage's say which reminder they act on.
+- Reminders: a day with something late has a ring in the small month, not a dot in another colour, and says "overdue" to a screen reader.
+- Reminders under 1100px wide: More has Clock, for alarms and timers; the way to it was inside the New reminder sheet.
+- Calendar: names come first in a narrow week or month. At most two rows stand side by side in a week, and a time shows whole or not at all.
 - Meetings: a meeting's window has fields for its decisions, its action items and the next date, saved together in one press with one Undo. An item that says when gets a reminder, and the next meeting starts with the same people and the tasks still to do. Wrap up a meeting in the command palette opens the last one.
 - Timeline: Add stands in the bar in the feed, the table and the calendar, and floats on a phone; it was only inside the calendar. Today is a quiet button beside it.
 - Timeline on a phone: Calendar shows the month, a dot under each day that holds something, over the day you press and what follows. It opened at the month's start, as a list.

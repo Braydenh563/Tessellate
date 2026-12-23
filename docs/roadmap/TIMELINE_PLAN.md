@@ -438,7 +438,7 @@ today. (35) Wrap up, in a meeting: decisions, tasks and the next date on one scr
 | Job | Before | After |
 | --- | --- | --- |
 | Add to a day, from the feed or the table | 2 | 1 |
-| Open the Clock from Reminders | by name only (Ctrl+K) | 1 |
+| Open the Clock from Reminders | by name only (Ctrl+K) | 1 (under 1100px: 2, More then Clock) |
 | Alert ahead, on a new reminder | save it, then 4 (Edit, Alert, its choice, Save) | 3 (More options, Alert, its choice) |
 | See a phone's month | not there | 1 |
 | End a meeting with 2 decisions, 2 tasks, a reminder and the next date | 3 screens | 1 screen, 1 Save |

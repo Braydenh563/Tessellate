@@ -239,13 +239,15 @@
 
 /* --- the month under the add form -------------------------------------------
    date-field.js draws the grid; a day with an open reminder has its dot, in
-   the warning colour when one is late, and the day pressed is listed under it. */
+   a ring in the warning colour when one is late, and the day pressed is listed under it. */
 #reminder-month:not(.hidden) {
   display: grid;
   gap: var(--space-3);
 }
 .timeline-monthday.is-late::after {
-  background: var(--warn);
+  box-sizing: border-box;
+  border: 1.5px solid var(--warn);
+  background: none;
 }
 .reminder-day {
   display: grid;
@@ -457,6 +459,15 @@ li.priority-low .reminder-text {
 /* The floating New reminder sat over the form's own fields. */
 #tab-reminders:has(.reminder-edit) > .dock-fab {
   display: none;
+}
+.reminder-event-toggle {
+  min-height: var(--target-min);
+}
+/* The Clock is in the form's head, which a phone and a tablet keep in a sheet: the menu has it there. */
+@media (min-width: 1100px) {
+  #reminders-more-menu #reminders-open-clock {
+    display: none;
+  }
 }
 .reminder-form > .reminder-event-toggle {
   margin: 0;

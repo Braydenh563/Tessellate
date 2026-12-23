@@ -208,6 +208,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A month cell this narrow gives its line to the name; the tooltip and the card have the time. */
+@media (max-width: 1279.98px) {
+  .timeline-cal-monthcell .timeline-cal-start {
+    display: none;
+  }
+}
 .timeline-cal-item.is-reminder {
   background: var(--accent-soft);
 }
@@ -346,15 +352,24 @@
   text-align: left;
   white-space: nowrap;
   pointer-events: auto;
+  container-type: inline-size;
+}
+/* A one-line block says its time whole or not at all: with no room beside the name it wraps out of sight, and the hour
+   it stands on, its tooltip and its card say when. Under 6rem the name has the glyph's room too. */
+@container (max-width: 6rem) {
+  .timeline-cal-blockname > .ph {
+    display: none;
+  }
 }
 .timeline-calendar[data-dragging] .timeline-cal-layer .timeline-cal-block {
   pointer-events: none;
 }
 .timeline-cal-layer .ghost.small.timeline-cal-block.is-short {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
+  flex-flow: row wrap;
+  align-content: flex-start;
+  gap: var(--cal-hour) var(--space-2);
   padding-block: 0;
+  line-height: calc(var(--cal-row) - 2px);
 }
 .timeline-cal-layer .ghost.small.timeline-cal-block:is(:hover, :focus-visible) {
   z-index: 1;

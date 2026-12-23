@@ -159,6 +159,7 @@
       );
       move.dataset.triage = "move";
       move.disabled = !dateInput.value;
+      for (const button of [move, keep, drop]) button.setAttribute("aria-label", `${button.textContent} “${reminder.text}”`);
       acts.append(move, keep, drop);
       li.append(text, acts);
       return li;

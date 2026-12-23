@@ -8,8 +8,8 @@
 // One name, `timelineBlocks`; what it needs of the calendar comes on `timelineCal.parts`.
 
 (() => {
-  //: Side by side at most, in a week's narrow column and in the day's wide one; the last lane says "+n more".
-  const LANES = { week: 3, day: 8 };
+  //: Side by side at most, in a week's narrow column (three left a title 6 to 27px) and in the day's wide one; the last lane says "+n more".
+  const LANES = { week: 2, day: 8 };
   const HOUR = clockOptions.formatter({ hour: "numeric" });
   const QUARTER = 15;
   const MINUTE = 60000;

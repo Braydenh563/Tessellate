@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
+| ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 186 | 1 | 7 | 17 | 187 |
-| all | 0 | 366 | 7 | 10 | 66 | 373 |
+| all | 0 | 369 | 7 | 10 | 66 | 376 |
 
 ## Dispatch
 
@@ -146,6 +146,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
 - [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
+- [ ] **L-ui-modernisation-3244** `ui-modernisation` open, S: Settings, Personas: the Personas off switch cannot be pressed, a help button covers it. From w-dsgn-time-1222. Evidence: deepflows SHARD=1 at 1440 fails alike on cbb49972 and here: the switch is under .graph-help-toggle for 3 s
+- [ ] **L-ui-modernisation-3245** `ui-modernisation` open, S: The Notes tour loses its fifth card. From w-dsgn-time-1222. Evidence: toursteps at 1440 and 390 walks 4 cards of 5, on cbb49972 too
+- [ ] **L-ui-modernisation-3246** `ui-modernisation` open, S: Compact choice buttons and dock search boxes are under the 28px floor. From w-dsgn-time-1222. Evidence: measured at 1440 and 1024: compact .seg buttons 24px, dock search 26px, against --target-min 28 in DESIGN.md; every tab's dock shares the recipe
 
 ## timeline
 

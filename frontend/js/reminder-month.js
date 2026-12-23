@@ -117,8 +117,9 @@
         const mine = days.get(key);
         if (!mine) return;
         day.classList.add("is-written");
-        day.classList.toggle("is-late", mine.some((r) => new Date(r.due_at) < new Date()));
-        day.setAttribute("aria-label", `${day.getAttribute("aria-label")}, ${nounCount(mine.length, "reminder")}`);
+        const over = mine.filter((r) => new Date(r.due_at) < new Date()).length;
+        day.classList.toggle("is-late", over > 0);
+        day.setAttribute("aria-label", `${day.getAttribute("aria-label")}, ${nounCount(mine.length, "reminder")}${over ? `, ${over} overdue` : ""}`);
       },
     });
     box.replaceChildren(...parts, dayPanel(rows, days.get(state.picked) || []));
@@ -131,7 +132,8 @@
     dateFieldWire.keydown(event, box, null, false, (month, key) => { state.month = month; draw(key); });
   });
   //: The time in the form's head is the way to the Clock (TIMELINE_PLAN decision 31).
-  onSurface("reminders", () => $("reminder-clock").addEventListener("click", () => ensureModule("utilities").then((ok) => (ok === false ? lazyLoadFailed("The clock") : openClockPanel("timer")))));
+  const openClock = () => ensureModule("utilities").then((ok) => (ok === false ? lazyLoadFailed("The clock") : openClockPanel("timer")));
+  onSurface("reminders", () => ["reminder-clock", "reminders-open-clock"].forEach((id) => $(id).addEventListener("click", openClock)));
   appState.subscribe("reminders", () => draw());
   wide.addEventListener("change", () => draw());
   draw();

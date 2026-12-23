@@ -1251,13 +1251,18 @@ function reminderItem(reminder, label) {
     editingReminderId = reminder.id;
     loadReminders();
   };
+  //: The mouse's short ways: the menu beside them has all three, so a row is two Tab stops and not five.
+  const quick = (label, title, run) => {
+    const button = smallButton(label, title, run);
+    button.tabIndex = -1;
+    button.setAttribute("aria-label", `${button.textContent.trim()} “${reminder.text}”`);
+    actions.append(button);
+  };
   if (!reminder.done) {
-    actions.append(
-      smallButton("+1h", "Snooze one hour", () => snooze(inMinutes(60))),
-      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () => snooze(tomorrow))
-    );
+    quick("+1h", "Snooze one hour", () => snooze(inMinutes(60)));
+    quick("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () => snooze(tomorrow));
   }
-  actions.appendChild(smallButton("ph:pencil-simple Edit", "Edit this reminder", edit));
+  quick("ph:pencil-simple Edit", "Edit this reminder", edit);
   //: One menu holds every act (INBOX 393). The snoozes and Edit are on the row
   //: for a mouse and in here too: a finger's row has the ⋯ alone.
   //: A deleted reminder goes to the recycle bin (WORLD_CLASS_PLAN 5 item

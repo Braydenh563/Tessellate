@@ -115,3 +115,32 @@ def test_the_add_form_can_set_the_alert_the_edit_form_has():
 def test_the_clock_in_the_head_opens_the_clock():
     assert re.search(r'<button type="button" id="reminder-clock"', PAGE)
     assert 'openClockPanel("timer")' in script_file_text("reminder-month.js")
+
+
+def test_a_phone_has_the_clock_in_the_more_menu():
+    """Under 1100px the form, and the time in its head, is in a sheet: nothing on the page led to the Clock."""
+    menu = PAGE[PAGE.index('id="reminders-more-menu"') :][:900]
+    assert 'id="reminders-open-clock"' in menu
+    assert '"reminders-open-clock"' in script_file_text("reminder-month.js")
+
+
+def test_a_late_day_is_a_ring_and_says_so():
+    """Late and coming days were one dot in two colours, 1.10:1 apart."""
+    css = (CSS / "reminders-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.timeline-monthday\.is-late::after \{([^}]*)\}", css)[1]
+    assert "border" in rule and "background: none" in rule
+    assert "overdue`" in script_file_text("reminder-month.js")
+
+
+def test_a_row_is_two_tab_stops_and_its_buttons_say_which_reminder():
+    shell = script_file_text("shell-reminders.js")
+    quick = shell[shell.index("const quick = (") :][:700]
+    assert "tabIndex = -1" in quick and "aria-label" in quick and quick.count("  quick(") == 3
+    triage = script_file_text("reminder-triage.js")
+    assert re.search(r"for \(const button of \[move, keep, drop\]\) button\.setAttribute\(\"aria-label\"", triage)
+
+
+def test_escape_keeps_what_was_typed_in_the_edit_form():
+    edit = script_file_text("reminder-edit.js")
+    assert "close(written() !== asOpened)" in edit
+    assert re.search(r'smallButton\("Cancel", "", \(\) => close\(false\)\)', edit)
