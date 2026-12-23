@@ -1225,7 +1225,11 @@
         },
         here: () => meetingTake.id === saved.id && !$("meeting-overlay").classList.contains("hidden") && $("meeting-card").dataset.state === "transcribing",
         done: async (run) => {
-          const body = await apiJson(`/recordings/${saved.id}/transcript`).catch(() => ({ segments: [] }));
+          const body = await apiJson(`/recordings/${saved.id}/transcript`).catch(() => null);
+          if (!body) {
+            setMeetingState("saved");
+            return meetingSay(`Transcribed, but the text couldn't be read just now. It is kept with the ${length} of audio in Recordings.`, true);
+          }
           const text = (body.lines || body.segments.map((seg) => seg.text).join(" ")).trim(); //: timed lines, so the note keeps when each thing was said (L578)
           if (!text) {
             setMeetingState("saved");

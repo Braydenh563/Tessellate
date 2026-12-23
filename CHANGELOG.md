@@ -8,7 +8,9 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - A search in Notes or the Library that the app could not finish says so, in place of saying that nothing matches. So do
-  the Activity panel's runs and the log of skill runs.
+  the Activity panel's runs, the log of skill runs, a board's snapshots, Suggestions, similar notes and a transcript.
+- When your saved settings, skills or writing guides could not be read, adding or changing one no longer saves over the
+  rest of the list. Settings, Tools no longer shows every tool switched on when it could not read which are off.
 - A contact's "Named in" list follows a note written since: coming back to Contacts no longer needs a reload.
 - A long passage pasted into a search box looks for its first 200 characters; it said nothing matched.
 - Renaming a bookmark folder says Renamed in Undo (it said Moved), and a field that stops a save is outlined in red.

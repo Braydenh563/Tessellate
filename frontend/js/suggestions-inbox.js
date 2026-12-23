@@ -94,11 +94,18 @@
   //: The lists, read again: the first open, and an Undo or Redo of a decision.
   async function inboxLoad(state) {
     const [links, rest] = await Promise.all([
-      apiJson("/entries/link-suggestions", { silent: true }).catch(() => []),
-      apiJson("/suggestions", { silent: true }).catch(() => ({ merges: [], types: [] })),
+      apiJson("/entries/link-suggestions", { silent: true }).catch(() => null),
+      apiJson("/suggestions", { silent: true }).catch(() => null),
     ]);
     if (inboxState !== state) return;
-    inboxLinksPane(links || []);
+    const failed = (kind, what) => {
+      const box = inboxEl("div", "");
+      inboxState.lists[kind]?.replaceChildren(box);
+      surfaceFailed(box, what, () => inboxLoad(state));
+    };
+    if (links) inboxLinksPane(links);
+    else failed("links", "the links to suggest");
+    if (!rest) return failed("names", "the names to merge"), failed("types", "the links to type");
     inboxRows("names", rest.merges || [], inboxMergeRow, "No names to merge. Two names for one person or thing show up here.");
     inboxRows("types", rest.types || [], inboxTypeRow, "No links to type. A link whose sentence says \"for example\" or \"continues\" shows up here.");
   }

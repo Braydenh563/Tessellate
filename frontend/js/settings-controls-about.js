@@ -192,7 +192,7 @@
       actions.appendChild(
         smallButton("Delete", "Remove this skill", async () => {
           if (!(await confirmDialog(`Delete the “${skill.name}” skill?`))) return;
-          await saveSkillList(customSkills().filter((s) => s.name !== skill.name));
+          await saveSkillList(customSkills().filter((s) => s.name !== skill.name)).catch((error) => toast(error.message, true));
         })
       );
       li.append(row, actions);
@@ -395,6 +395,7 @@
   // PUT /preferences and Settings' history undoes it. A built-in's edit is saved as one of its name,
   // which replaces it; Reset deletes that copy and the built-in is back. Editing is in the row (row-edit.js).
   async function saveGuides(list) {
+    if (!guidesNow.read) throw new Error(voiceLine("failed", "read your writing guides, so nothing was changed"));
     prefsCache = await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ writing_guides: list }) });
     await renderGuideSettings();
   }
@@ -463,8 +464,15 @@
   async function renderGuideSettings() {
     const list = $("guide-list");
     if (!list) return;
-    const { guides = [], builtin_names: shipped = [] } = await apiJson("/guides").catch(() => ({}));
-    guidesNow = { guides, shipped: new Set(shipped.map((n) => n.toLowerCase())) };
+    const got = await apiJson("/guides").catch(() => null);
+    if (!got) {
+      guidesNow.read = false;
+      const failed = document.createElement("li");
+      list.replaceChildren(failed);
+      return surfaceFailed(failed, "your writing guides", renderGuideSettings);
+    }
+    const { guides = [], builtin_names: shipped = [] } = got;
+    guidesNow = { guides, shipped: new Set(shipped.map((n) => n.toLowerCase())), read: true };
     rowEdit.fill(list, guides.map(guideRow));
   }
 

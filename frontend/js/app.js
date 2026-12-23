@@ -166,7 +166,8 @@ function stagedImageByUrl(url) {
 //: is a link target this app wrote and never a sentence a person typed.
 const STAGED_IN_BODY = /]\((?:staged|blob):/;
 
-function refuseStagedUrls(body) {
+function refuseStagedUrls(body, path, method) {
+  if (path === "/preferences" && method === "PUT") loadPreferences.known(body);
   if (typeof body !== "string" || !STAGED_IN_BODY.test(body)) return;
   throw new Error(
     "That still holds an image that hasn't finished uploading: try saving again in a moment."
@@ -200,7 +201,7 @@ async function api(path, options = {}) {
   if (lockedByHand && !authToken() && !ownsAuthErrors && !path.startsWith("/auth/") && !path.startsWith("/health")) {
     throw Object.assign(new Error("Locked"), { isLockout: true });
   }
-  refuseStagedUrls(fetchOptions.body);
+  refuseStagedUrls(fetchOptions.body, path, fetchOptions.method);
   // Any write invalidates the read cache above, see clearApiCache().
   if (!readOnly && fetchOptions.method && fetchOptions.method !== "GET") clearApiCache();
   //: Which space switch this request started under (`api.epoch`, bumped by space-swap.js).

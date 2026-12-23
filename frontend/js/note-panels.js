@@ -59,17 +59,18 @@
 
   async function toggleRelated(entry) {
     if (!toggleNotePanel(entry, "related")) return;
-    const related = await apiJson(`/entries/${entry.id}/related`).catch(() => []);
+    const answer = await apiJson(`/entries/${entry.id}/related`).catch(() => null);
+    const related = answer || [];
     const card = noteRowFor(entry.id);
     if (!card || !notePanelStillOpen(entry, "related")) return;
     const row = document.createElement("div");
     row.className = "entry-links";
     const label = document.createElement("span");
     label.className = "muted";
-    label.textContent = related.length ? "Similar:" : "No similar notes found.";
+    label.textContent = related.length ? "Similar:" : answer ? "No similar notes found." : "Couldn't look for similar notes just now.";
     row.appendChild(label);
     //: With no meaning engine the list is empty for a reason the person can fix.
-    if (!related.length && meaningEngineMissing()) {
+    if (answer && !related.length && meaningEngineMissing()) {
       label.textContent = "No similar notes found: the meaning engine is not ready.";
       const setup = document.createElement("button");
       setup.type = "button";

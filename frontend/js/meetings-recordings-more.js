@@ -253,7 +253,8 @@
     try {
       await startRecordingTranscription(rec, {
         done: async () => {
-          const body = await apiJson(`/recordings/${rec.id}/transcript`).catch(() => ({ segments: [] }));
+          const body = await apiJson(`/recordings/${rec.id}/transcript`).catch(() => null);
+          if (!body) return toast(voiceLine("failed", "read that transcript"), true);
           const text = (body.lines || body.segments.map((seg) => seg.text).join(" ")).trim(); //: timed lines, so the note keeps when each thing was said (L578)
           if (!text) return toast(`Nothing was heard in “${rec.title || "Recording"}”.`, "info");
           const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `${rec.title || "Recording"}\n\n${text}`, defer_filing: true, from_note_id: rec.entry_id }) });

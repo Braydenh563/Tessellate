@@ -482,10 +482,17 @@
     const list = $("tool-list");
     showSkeletons(list, 4, "li");
     const [catalog, prefs] = await Promise.all([
-      apiJson("/chat/tools").catch(() => []),
-      apiJson("/preferences").catch(() => ({ disabled_tools: [] })),
+      apiJson("/chat/tools").catch(() => null),
+      apiJson("/preferences").catch(() => null),
     ]);
     clearSkeletons(list);
+    //: Never drawn from a guess: every switch read on, and the first press saved that over the real list.
+    if (!catalog || !prefs) {
+      const failed = document.createElement("li");
+      list.replaceChildren(failed);
+      delete list.dataset.drawn;
+      return surfaceFailed(failed, "the tools", renderToolSettings);
+    }
     prefsCache = prefs;
     //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
     //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).

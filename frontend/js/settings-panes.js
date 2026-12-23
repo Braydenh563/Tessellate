@@ -631,6 +631,14 @@ function loadPreferences({ refresh = false } = {}) {
   return prefsInflight;
 }
 
+//: A setting that is a list or a map is saved whole, from the copy `prefsCache` holds. Before the settings were ever read
+//: that copy is empty, and one new persona, theme or saved search would be written over all the others: refused, and read.
+loadPreferences.known = (body) => {
+  if (prefsCache || !Object.values(JSON.parse(body)).some((value) => value && typeof value === "object")) return;
+  loadPreferences().catch(() => {});
+  throw new Error("Your saved settings have not been read yet, so nothing was changed. Try again in a moment.");
+};
+
 // A source checkout (start.sh/start.bat) auto-updates via `git pull` before
 // the server even starts, asked for directly, the same "popup after
 // login, only if the app auto updates" the packaged-Windows dialog above

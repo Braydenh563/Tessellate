@@ -569,7 +569,9 @@
         const list = document.createElement("div");
         list.className = "sheet-list wb-snapshot-list";
         const redraw = async () => {
-          const out = await apiJson(`/whiteboard/history/snapshots?board_id=${boardId}`, { silent: true }).catch(() => ({ snapshots: [] }));
+          const out = await apiJson(`/whiteboard/history/snapshots?board_id=${boardId}`, { silent: true }).catch(() => null);
+          if (!out) return surfaceFailed(list, "this board's snapshots", redraw);
+          surfaceRecovered(list);
           const rows = (out.snapshots || []).map((snap) => wbSnapshotRow(snap, boardId, redraw, close));
           if (!rows.length) {
             const empty = document.createElement("p");

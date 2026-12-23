@@ -382,6 +382,8 @@ function skillSummary(skill) {
 }
 
 async function saveSkillList(skills) {
+  //: The built-ins are always in the list, so an empty one was never read: saving over it would drop the person's own.
+  if (!skillsCache.length && !(await loadSkills()).length) throw new Error(voiceLine("failed", "read your skills, so nothing was changed"));
   prefsCache = await apiJson("/preferences", {
     method: "PUT",
     body: JSON.stringify({ skills }),
