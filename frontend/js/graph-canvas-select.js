@@ -182,7 +182,7 @@
       button.disabled = !force;
       button.title = force
         ? (id.endsWith("unpin") ? "Let selected notes move again" : "Hold selected notes in place")
-        : "Pins only hold in the Force layout";
+        : "Pins only hold in the Web layout";
     }
   }
 

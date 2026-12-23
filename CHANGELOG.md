@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Plainer names:** the graph's Force layout is now Web, Entities is People and places, Similarity is Similar notes, and Triage beside Overdue is Sort out.
 - Undo on a goal brought back from a backup gives it the words and steps it had before.
 - A map brought in from a folder opens the same documents, files and bookmarks from its cards; a card whose item is not in the folder says so instead of opening something else.
 - More dialogs give the keyboard back to where it was when they close: Attach from Library, Group by theme, Shape libraries, Update and Export board.

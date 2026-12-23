@@ -800,7 +800,7 @@ $("graph-label-plates")?.addEventListener("change", (event) => {
 // beside the other Physics controls, so it can never be pressed before the
 // function it calls has loaded.
 $("graph-reshuffle")?.addEventListener("click", () => {
-  if (!gcReshuffle()) toast("Reshuffle works on the force layout: pick Force under Layout first.");
+  if (!gcReshuffle()) toast("Reshuffle works on the Web layout: pick Web under Layout first.");
 });
 
 //: Moved from wiring.js (2026-10-10, the boot script budget): see the note

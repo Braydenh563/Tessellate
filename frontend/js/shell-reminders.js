@@ -1067,7 +1067,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.textContent = label === "Done" ? doneTotal : items.length;
     heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Triage", "Keep, drop or reschedule each", () =>
+      const triage = smallButton("ph:funnel Sort out", "Keep, drop or reschedule each", () =>
         loadReminders.act("triage", items)
       );
       heading.appendChild(triage);

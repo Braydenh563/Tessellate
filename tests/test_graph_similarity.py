@@ -325,7 +325,7 @@ def test_the_cutoff_and_the_key_are_in_the_options_panel() -> None:
     assert "Match strength" in panel[slider : slider + 400]
     help_body = panel[panel.find('id="graph-show-help"') :]
     help_body = help_body[: help_body.find("</div>")]
-    assert "<b>Similarity</b> A dashed line" in help_body, "the Show section's '?' must say what the dashed line means"
+    assert "<b>Similar notes</b> A dashed line" in help_body, "the Show section's '?' must say what the dashed line means"
     assert "Solid lines are links you or Atlas made" in guide("graph-lines")
 
 

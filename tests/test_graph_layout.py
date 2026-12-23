@@ -372,12 +372,12 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
     start = graph.index("\nfunction setGraphPhysicsEnabled(")
     body = graph[start : graph.index("\n}\n", start)]
     assert "shape.disabled = !applies;" in body
-    assert "Force layout only: pick Force first" in body
+    assert "Web layout only: pick Web first" in body
     assert '$("graph-shape-row")?.classList.toggle("is-disabled", !applies);' in body
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'class="graph-option-row graph-physics" id="graph-shape-row"' in html
     help_text = help_chat_text()
-    assert "Force only, dimmed elsewhere" in help_text
+    assert "Web only, dimmed elsewhere" in help_text
 
 
 # The bar names the layout, and notes leaving the picture fade out.

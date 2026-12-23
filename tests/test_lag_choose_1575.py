@@ -69,12 +69,17 @@ def test_the_search_has_a_budget_the_same_on_every_machine() -> None:
     assert "nmb.budget.left -= 20;" in _fn("nameMarkBuddyWordsUnder")
 
 
+def _fresh() -> str:
+    body = AV[AV.index("nmb.freshCaches = () => {") :]
+    return body[: body.index("\n}")]
+
+
 def test_a_block_is_walked_once_a_placement() -> None:
     assert "nmb.wordsCache?.get(root)" in ROOT_WORDS and "nmb.wordsCache?.set(root, rects)" in ROOT_WORDS
-    choose = _fn("nameMarkBuddyChoose")
-    assert "nmb.wordsCache = new Map();" in choose
-    assert choose.index("nmb.wordsCache = new Map();") < choose.index("queueMicrotask(() => {"), "dropped when the stack unwinds"
-    assert "nmb.wordsCache = null;" in choose[choose.index("queueMicrotask(() => {") :]
+    assert "nmb.freshCaches();" in _fn("nameMarkBuddyChoose")
+    fresh = _fresh()
+    assert fresh.index("nmb.wordsCache = new Map();") < fresh.index("queueMicrotask(() => {"), "dropped when the stack unwinds"
+    assert "nmb.wordsCache = null;" in fresh[fresh.index("queueMicrotask(() => {") :]
 
 
 def test_the_words_walk_counts_elements_and_passes_drawings() -> None:
@@ -98,5 +103,4 @@ def test_points_of_one_cell_share_a_hit_test_while_a_place_is_chosen() -> None:
     assert run.returncode == 0, run.stderr[-800:]
     same = ["a", "a", "a", None, None]
     assert json.loads(run.stdout) == [[same, 5], [same, 3]]
-    choose = _fn("nameMarkBuddyChoose")
-    assert "nmb.cells = null;" in choose[choose.index("queueMicrotask(() => {") :], "let go with the stack, as the words are"
+    assert "nmb.cells = null;" in _fresh().split("queueMicrotask(() => {")[1], "let go with the stack, as the words are"

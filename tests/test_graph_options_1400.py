@@ -24,7 +24,7 @@ PANEL = HTML[HTML.index('id="graph-options"') : HTML.index("<!-- Trace: the one 
 #: section id -> (its '?' panel, the control names the panel must say)
 SECTIONS = {
     "graph-physics": ("graph-physics-help", ("Gravity", "Spread", "Link force", "Length by similarity", "Group by category", "Tidy spacing", "Reshuffle layout", "Unpin all in the ⋯ menu")),
-    "graph-toggle-group": ("graph-show-help", ("Similarity", "Documents", "Boards", "Tags", "Attachments", "Unwritten links")),
+    "graph-toggle-group": ("graph-show-help", ("Similar notes", "Documents", "Boards", "Tags", "Attachments", "Unwritten links")),
     "graph-display": ("graph-display-help", ("Labels", "Show details on hover", "Curved links", "Cluster glow", "Label backgrounds", "Arrows", "Fit on view change", "Text fade", "Link thickness", "Minimap", "corner", "Off")),
     "graph-filter-section": ("graph-filter-help", ("Show up to", "slider", "Play", "Kinds of link", "Properties")),
     "graph-groups-section": ("graph-groups-help", ("Add", "legend")),

@@ -4,6 +4,16 @@
   const K = window.AvatarKit;
   const kst = K.st;
   const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
+  //: Dropped when the choosing call's stack unwinds, however it returns: the page can move after.
+  nmb.freshCaches = () => {
+    kst.nmbCoverCache = new Map();
+    nmb.wordsCache = new Map();
+    nmb.cells = new Map();
+    queueMicrotask(() => {
+      nmb.wordsCache = null;
+      nmb.cells = null;
+    });
+  };
   //: The best free perch: never over a control, then the least text hidden,
   //: then the tab's preference, then the right-hand end. The perch it is on
   //: already wins a close call, so a page that shifts a little does not send
@@ -25,14 +35,7 @@
       nmb.budget.until = performance.now() + nmb.budget.ms;
       nmb.budget.left = nmb.budget.hits;
     }
-    kst.nmbCoverCache = new Map();
-    //: Dropped when this call's stack unwinds, however it returns: the page can move after.
-    nmb.wordsCache = new Map();
-    nmb.cells = new Map();
-    queueMicrotask(() => {
-      nmb.wordsCache = null;
-      nmb.cells = null;
-    });
+    nmb.freshCaches();
     for (const perch of nameMarkBuddyPerches(tab, near && per < 12 ? near[0] : null, visit)) {
       if (scored > 0 && (nmb.budget.left <= 0 || performance.now() > nmb.budget.until)) break;
       if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;

@@ -133,9 +133,10 @@ def test_the_keyboard_lands_somewhere_after_every_note_step():
     contract = _function(notes, "restoreFocusTo")
     assert "here !== document.body" in contract and "el.focus(" in contract
     assert "if (!many) focusNoteRow(noteIds[0]);" in _js_scope.unwrapped(_read("categories-panel.js"))
-    sheet = _function(frontend_text("phone-shell.js"), "openSheet")
+    shell = frontend_text("phone-shell.js")
+    sheet = _function(shell, "openSheet")
     assert "'.sheet-row[aria-current=\"true\"]'" in sheet
-    assert "ArrowDown: 1, ArrowUp: -1" in sheet
+    assert "if (openSheet.walkRows(event, card)) return;" in sheet and "openSheet.walkRows = (event, card) => {\n  const step = { ArrowDown: 1, ArrowUp: -1," in shell
 
 
 def test_focus_is_never_hidden_under_sticky_or_floating_furniture():

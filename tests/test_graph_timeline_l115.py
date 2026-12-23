@@ -49,9 +49,13 @@ def test_notes_run_left_to_right_by_created_at_and_never_overlap():
 const res = [];
 for (const [n, days] of [[40, 400], [500, 900], [2000, 40]]) {
   const nodes = build(n, days);
-  const t0 = Date.now();
-  const tree = T.layout(nodes.map((x) => ({ ...x })), 1000, 700, null);
-  const ms = Date.now() - t0;
+  // The best of three: what the layout costs, not what else the machine was doing (104 ms once on a busy CI runner).
+  let tree, ms = Infinity;
+  for (let go = 0; go < 3; go += 1) {
+    const t0 = Date.now();
+    tree = T.layout(nodes.map((x) => ({ ...x })), 1000, 700, null);
+    ms = Math.min(ms, Date.now() - t0);
+  }
   const pts = tree.nodes.slice().sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || a.id - b.id);
   let back = 0;
   for (let i = 1; i < pts.length; i++) if (pts[i].x < pts[i - 1].x - 0.001) back++;

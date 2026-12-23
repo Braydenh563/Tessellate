@@ -674,9 +674,9 @@ PAGE_TOPICS: list[dict] = [
             "## Lines and dots\n- Solid lines are links you or Atlas made. Dashed ones are trains of thought, and coloured dashed ones join similar notes.\n"
             "- Main lines, the first setting, draws only the lines that keep notes joined, and every link with a reason. All lines (Options, View) draws the rest.\n"
             "- Point at a note to see all its links. Search and Ask always use every one.\n"
-            "- Zoom a Force map far out and each category becomes one bubble. Press a bubble to go to its notes.\n"
+            "- Zoom a Web map far out and each category becomes one bubble. Press a bubble to go to its notes.\n"
             "- A bigger dot has more links, and a small dark spot on it means the note has references.\n"
-            "## Layouts\n- Force lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
+            "## Layouts\n- Web lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note a cell of a tiled plane.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
@@ -693,9 +693,9 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Graph", "tab": "graph", "target": "graph-options-toggle"},
         "body": (
             "Extra nodes, filters, groups and physics on the graph.\n"
-            "## Show\n- Entities draws people, places and things as nodes joined to the notes that mention them.\n"
+            "## Show\n- People and places draws who, where and what as nodes joined to the notes that mention them.\n"
             "- Documents and Boards add a node per attached document, mind map or whiteboard.\n"
-            "- Similarity joins each note to its two closest matches with a faint dashed line, darker when stronger.\n"
+            "- Similar notes joins each note to its two closest matches with a faint dashed line, darker when stronger.\n"
             "- Point at a note to see how close each match is, and raise Match strength to keep only the closest.\n"
             "## Filter and Groups\n- Show up to hides notes made after the slider's date, and Play replays them in order.\n"
             "- Kinds of link has a chip per kind of line. Press one to hide that kind, and again to bring it back.\n"
@@ -718,7 +718,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Reminders", "tab": "reminders"},
         "body": (
             "What happens after a reminder falls due, and how to use other calendars.\n"
-            "## Late and done\n- Overdue has Triage: keep, drop or reschedule each or all, and Undo restores.\n"
+            "## Late and done\n- Overdue has Sort out: keep, drop or reschedule each or all, and Undo restores.\n"
             "- Ticking off a reminder from a note asks how it went and adds that line. Skip adds nothing.\n"
             "- A reminder naming a person or topic your notes know offers Brief: promises, then their last notes.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"

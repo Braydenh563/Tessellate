@@ -62,7 +62,7 @@
           <div class="dock-group dock-arrange" data-keep-narrow>
             <select id="graph-layout" class="ghost small" aria-label="Layout"
               title="How the map is laid out">
-              <option value="force">Force</option>
+              <option value="force">Web</option>
               <option value="tree">Tree</option>
               <option value="timeline">Timeline</option>
               <!-- L-general-4733: three to choose from at first; Subway is also crowded at 500 notes (L-graph-1510). -->
@@ -188,8 +188,8 @@
               aria-label="What Layout, Shape, Colour, Size and Lines do" data-guide="graph-lines#Layouts">
               <p>Choose how the map places and colours your notes.</p>
               <ul>
-                <li><b>Layout</b> Force puts linked notes together. Timeline runs oldest to newest.</li>
-                <li><b>Shape</b> The outline a Force map takes.</li>
+                <li><b>Layout</b> Web puts linked notes together. Timeline runs oldest to newest.</li>
+                <li><b>Shape</b> The outline a Web map takes.</li>
                 <li><b>Colour, size</b> Each says something about a note.</li>
                 <li><b>Lines</b> Main lines are the fewest that keep notes joined.</li>
               </ul>
@@ -208,7 +208,7 @@
             <div class="graph-option-row graph-physics" id="graph-shape-row">
               <label for="graph-shape" id="graph-shape-label">Shape</label>
               <select id="graph-shape" class="ghost small" aria-labelledby="graph-shape-label"
-                title="How the force layout arranges itself">
+                title="The outline the Web layout takes">
                 <option value="organic">Organic</option>
                 <option value="clusters">Clusters</option>
                 <option value="galaxy">Galaxy</option>
@@ -328,9 +328,9 @@
               aria-label="What these add to the map" data-guide="graph-show#Show">
               <p>Turn on a switch to add more to the map, like the goals and reminders joined to your notes.</p>
               <ul>
-                <li><b>Entities</b> People, places and things your notes name.</li>
+                <li><b>People and places</b> Who, where and what your notes name.</li>
                 <li><b>Tags</b> A dot for each tag, joined to its notes.</li>
-                <li><b>Similarity</b> A dashed line to each note's closest matches.</li>
+                <li><b>Similar notes</b> A dashed line to each note's closest matches.</li>
                 <li><b>Unwritten links</b> Notes named in [[ ]] and not written yet.</li>
               </ul>
             </div>
@@ -345,11 +345,11 @@
  touching a single word of copy. -->
             <div class="graph-toggle-grid">
               <label class="graph-option-row tools-toggle" title="Meaning links" aria-description="Join each note to its two closest matches in meaning with a faint dashed line (needs semantic search)">
-                <span>Similarity</span>
+                <span>Similar notes</span>
                 <input type="checkbox" id="graph-similarity">
               </label>
               <label class="graph-option-row tools-toggle" title="Show mentioned things" aria-description="Show people, projects and things a local model has found mentioned across your notes, as their own nodes">
-                <span>Entities</span>
+                <span>People and places</span>
                 <input type="checkbox" id="graph-entities">
               </label>
               <label class="graph-option-row tools-toggle" title="Show documents" aria-description="Show documents linked to a note, as their own nodes">
@@ -522,7 +522,7 @@
                 <span>Cluster glow</span>
                 <input type="checkbox" id="graph-nebula" checked>
               </label>
-              <label class="graph-option-row tools-toggle" title="Category bubbles" aria-description="In the Force layout, zooming out until the dots are too small to read draws one bubble per category instead; press one to go to its notes">
+              <label class="graph-option-row tools-toggle" title="Category bubbles" aria-description="In the Web layout, zooming out until the dots are too small to read draws one bubble per category instead; press one to go to its notes">
                 <span>Bubbles when zoomed out</span>
                 <input type="checkbox" id="graph-bubbles" checked>
               </label>

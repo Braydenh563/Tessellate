@@ -134,7 +134,7 @@ function setGraphPhysicsEnabled(layoutKind) {
     radial: ["graph-gravity", "graph-spread"],
     arc: ["graph-spread"],
   }[layoutKind] || [];
-  const why = "Only applies to the Force (web) layout here: this layout's positions come from the filing hierarchy, not physics.";
+  const why = "Only applies to the Web layout: this layout's positions come from the filing hierarchy, not physics.";
   box.classList.toggle("is-disabled", !live.length);
   box.classList.toggle("is-partial", Boolean(live.length) && !applies);
   for (const id of ["graph-gravity", "graph-spread", "graph-link-force"]) {
@@ -169,7 +169,7 @@ function setGraphPhysicsEnabled(layoutKind) {
   const shape = $("graph-shape");
   if (shape) {
     shape.disabled = !applies;
-    shape.title = applies ? "How the force layout arranges itself" : "Force layout only: pick Force first";
+    shape.title = applies ? "The outline the Web layout takes" : "Web layout only: pick Web first";
     $("graph-shape-row")?.classList.toggle("is-disabled", !applies);
     const label = $("graph-shape-label");
     if (label) label.title = applies ? "" : shape.title;

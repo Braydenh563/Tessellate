@@ -196,7 +196,7 @@
 
     //: `close`: the last one gone closes the sheet: it stood empty over the toast, whose Undo could not be pressed.
     close = openSheet({
-      label: "Triage overdue reminders",
+      label: "Sort out overdue reminders",
       name: "reminder-triage",
       build: (card) => {
         note = document.createElement("p");

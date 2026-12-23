@@ -106,4 +106,4 @@ def test_the_picker_the_layout_list_and_the_drawing_know_the_treemap() -> None:
 
 def test_the_help_names_the_treemap() -> None:
     chat = help_chat_text()
-    assert "Force, Tree, Radial, Arc, Treemap, Tessellation" in chat
+    assert "Web, Tree, Radial, Arc, Treemap, Tessellation" in chat

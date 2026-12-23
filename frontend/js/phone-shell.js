@@ -1271,20 +1271,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   //: the Escape that is meant to close this. The same shape `confirmDialog`
   //: uses, for the same reason.
   const onKey = (event) => {
-    //: Arrows, Home and End walk a sheet's rows (WCAG 2.1.1).
-    const rowKeys = { ArrowDown: 1, ArrowUp: -1, Home: "first", End: "last" };
-    if (event.key in rowKeys && event.target?.closest?.(".sheet-row") && card.contains(event.target)) {
-      const rows = [...card.querySelectorAll(".sheet-row")].filter((r) => !r.disabled && r.offsetParent);
-      const at = rows.indexOf(event.target.closest(".sheet-row"));
-      const step = rowKeys[event.key];
-      const next = step === "first" ? 0 : step === "last" ? rows.length - 1 : Math.min(Math.max(at + step, 0), rows.length - 1);
-      if (rows[next]) {
-        event.preventDefault();
-        event.stopPropagation();
-        rows[next].focus();
-      }
-      return;
-    }
+    if (openSheet.walkRows(event, card)) return;
     if (event.key !== "Escape") return;
     //: A modeless sheet leaves an Escape pressed in the app to the app.
     if (modeless && !card.contains(document.activeElement)) return;
@@ -1382,6 +1369,20 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   toastRefit.observe(card);
   return close;
 }
+//: Arrows, Home and End walk a sheet's rows (WCAG 2.1.1). Says whether the key was one of them.
+openSheet.walkRows = (event, card) => {
+  const step = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[event.key];
+  const from = event.target?.closest?.(".sheet-row");
+  if (!step || !from || !card.contains(from)) return false;
+  const rows = [...card.querySelectorAll(".sheet-row")].filter((r) => !r.disabled && r.offsetParent);
+  const next = rows[Math.min(Math.max(rows.indexOf(from) + step, 0), rows.length - 1)];
+  if (next) {
+    event.preventDefault();
+    event.stopPropagation();
+    next.focus();
+  }
+  return true;
+};
 
 //: A form, picker or setting popup is a sheet (WORLD_CLASS_PLAN 27.2; L-world-class-131): its
 //: markup stays a `<sheet-host>` in the page, and `showModal()` lifts it into `openSheet`, so the
