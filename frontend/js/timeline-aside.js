@@ -1,27 +1,14 @@
 // timeline-aside.js: the day beside the Timeline's feed on a wide window (L-general-5701): every item of the day in view,
 // read in full by the feed's own `timelineRowDetail`. While it is open a row pressed in the feed opens here, not under itself.
 
-//: Waits for its page: the bundle it comes with can load before the page is built.
-onSurface("timeline", () => {
+(() => {
   const TIMELINE_ASIDE_KEY = "timeline-aside";
   //: Read at once; past these an item waits for its press, so a busy day is not thirty requests.
   const DAY_ITEMS_OPEN = 4;
-  const scroller = document.getElementById("timeline-scroll");
+  let scroller;
+  let aside;
   const state = { rows: [], day: null, drawn: "", pinned: null, timer: 0 };
   const dayOf = (row) => timelineBucketKey(row.when, "day");
-
-  const aside = pageAside({
-    host: scroller.parentElement,
-    id: "timeline-aside",
-    title: "This day",
-    key: TIMELINE_ASIDE_KEY,
-    page: () => scroller,
-    reading: 600,
-    most: 720,
-    back: () => focusTimelineRow(state.pinned || state.rows.find((row) => dayOf(row) === state.day)?.key),
-    said: "The day is hidden. Options shows it again.",
-    sync: () => sync(),
-  });
 
   //: Called by every paint with the rows on the page. The calendar is a day's page of its own.
   function sync(rows = state.rows) {
@@ -92,15 +79,7 @@ onSurface("timeline", () => {
   }
   const timelineOnScreenRow = (key) => scroller.querySelector(`.timeline-row[data-key="${CSS.escape(key)}"]`);
 
-  scroller.addEventListener("scroll", () => {
-    clearTimeout(state.timer);
-    if (aside.on) state.timer = setTimeout(pick, 200);
-  }, { passive: true });
-  document.getElementById("timeline-aside-toggle")?.addEventListener("click", () => {
-    aside.turn();
-    document.getElementById("timeline-options-menu")?.removeAttribute("open");
-  });
-  pageAside.timeline = {
+  const day = {
     sync,
     //: A row pressed in the feed: its day, with that item open. False when there is no panel, and the row opens in place.
     open(row) {
@@ -110,4 +89,30 @@ onSurface("timeline", () => {
       return true;
     },
   };
-});
+
+  //: Waits for its page: the bundle it comes with can load before the page is built.
+  onSurface("timeline", () => {
+    scroller = document.getElementById("timeline-scroll");
+    aside = pageAside({
+      host: scroller.parentElement,
+      id: "timeline-aside",
+      title: "This day",
+      key: TIMELINE_ASIDE_KEY,
+      page: () => scroller,
+      reading: 600,
+      most: 720,
+      back: () => focusTimelineRow(state.pinned || state.rows.find((row) => dayOf(row) === state.day)?.key),
+      said: "The day is hidden. Options shows it again.",
+      sync: () => sync(),
+    });
+    scroller.addEventListener("scroll", () => {
+      clearTimeout(state.timer);
+      if (aside.on) state.timer = setTimeout(pick, 200);
+    }, { passive: true });
+    document.getElementById("timeline-aside-toggle")?.addEventListener("click", () => {
+      aside.turn();
+      document.getElementById("timeline-options-menu")?.removeAttribute("open");
+    });
+    pageAside.timeline = day;
+  });
+})();

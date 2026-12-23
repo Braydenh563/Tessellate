@@ -92,8 +92,7 @@
       return shut !== scope && scope.contains(shut);
     };
     //: On a wide window the chat's side panel shows the sources and the notes linked to them (chat-aside.js): not twice.
-    const beside = ensureModule.chatAside;
-    const held = Boolean(beside?.holds(scope));
+    const held = ensureModule.chatAside?.holds(scope);
     const found = [];
     for (const spec of ANSWER_FOOT_PARTS) {
       const parts = [...scope.querySelectorAll(spec.find)].filter((el) => !el.closest(".answer-foot-bar") && !off(el));
@@ -172,7 +171,7 @@
         });
       }
       button.setAttribute("aria-controls", ids.join(" "));
-      if (there) for (const [name, value] of [["expanded", beside.shows(scope)], ["controls", "chat-aside"]]) button.setAttribute(`aria-${name}`, String(value));
+      if (there) for (const [name, value] of [["expanded", ensureModule.chatAside.shows(scope)], ["controls", "chat-aside"]]) button.setAttribute(`aria-${name}`, String(value));
       return button;
     });
     const kept = stats || bar.querySelector(":scope > .msg-meta");

@@ -2,28 +2,14 @@
 // view, drawn by the answer's own `chatSourcesPanel`, and the notes linked to them (`renderRelatedElsewhere`). While it is
 // open the Sources chip under an answer picks that answer here instead of unfolding the same cards in the bubble.
 
-//: Waits for its page: the bundle it comes with can load before the page is built.
-onSurface("chat", () => {
+(() => {
   const CHAT_ASIDE_KEY = "chat-aside";
   const PARTS = ".chat-sources, .answer-related";
-  const pane = document.getElementById("chat-messages");
+  let pane;
+  let aside;
   const state = { scope: null, drawn: null, pinned: false, timer: 0, related: new WeakMap() };
   const answers = () => [...pane.querySelectorAll(".msg.assistant")].filter((el) => el.querySelector(PARTS));
   const chipOf = (scope) => scope?.querySelector('.answer-foot-chip[data-foot="sources"]');
-
-  const aside = pageAside({
-    host: document.querySelector("#tab-chat > .layout"),
-    id: "chat-aside",
-    title: "Sources and related notes",
-    card: true,
-    key: CHAT_ASIDE_KEY,
-    page: () => document.getElementById("chat-main"),
-    reading: 600,
-    most: 720,
-    back: () => (chipOf(state.scope) || document.getElementById("chat-input"))?.focus(),
-    said: "Sources are back under each answer. The chat's ⋯ menu shows the panel again.",
-    sync: () => sync(),
-  });
 
   //: Whether there is anything to show is asked of the page, not of the answer in view, so scrolling never moves the column.
   function sync() {
@@ -108,8 +94,7 @@ onSurface("chat", () => {
     pageAside.toggle(row, CHAT_ASIDE_KEY, "Sources beside the chat");
   }
 
-  pane.addEventListener("scroll", () => aside.on && pickSoon(), { passive: true });
-  const chat = (ensureModule.chatAside = {
+  const chat = {
     sync,
     holds: (scope) => aside.on && pane.contains(scope),
     shows: (scope) => aside.on && state.scope === scope,
@@ -121,6 +106,26 @@ onSurface("chat", () => {
       draw(scope);
       return true;
     },
+  };
+
+  //: Waits for its page: the bundle it comes with can load before the page is built.
+  onSurface("chat", () => {
+    pane = document.getElementById("chat-messages");
+    aside = pageAside({
+      host: document.querySelector("#tab-chat > .layout"),
+      id: "chat-aside",
+      title: "Sources and related notes",
+      card: true,
+      key: CHAT_ASIDE_KEY,
+      page: () => document.getElementById("chat-main"),
+      reading: 600,
+      most: 720,
+      back: () => (chipOf(state.scope) || document.getElementById("chat-input"))?.focus(),
+      said: "Sources are back under each answer. The chat's ⋯ menu shows the panel again.",
+      sync: () => sync(),
+    });
+    pane.addEventListener("scroll", () => aside.on && pickSoon(), { passive: true });
+    ensureModule.chatAside = chat;
+    sync();
   });
-  sync();
-});
+})();

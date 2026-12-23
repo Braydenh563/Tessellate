@@ -66,3 +66,15 @@
 #timeline-aside.page-aside .page-aside-item > .timeline-row-detail {
   animation: none;
 }
+/* The page comes first: at every return to it the panel's contents are drawn after the page's own first frame, at the
+   size they had, so the panel costs a tab switch nothing and its scroll place is kept. */
+.page-aside > .notes-rail-body {
+  flex: none;
+  contain-intrinsic-block-size: auto 30rem;
+  animation: page-aside-after var(--motion-fast);
+}
+@keyframes page-aside-after {
+  from {
+    content-visibility: hidden;
+  }
+}
