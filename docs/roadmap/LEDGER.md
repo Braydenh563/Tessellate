@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
-| world-class | 0 | 47 | 0 | 0 | 9 | 47 |
+| world-class | 0 | 46 | 0 | 0 | 9 | 46 |
 | general | 0 | 182 | 1 | 5 | 17 | 183 |
-| all | 0 | 362 | 7 | 8 | 66 | 369 |
+| all | 0 | 361 | 7 | 8 | 66 | 368 |
 
 ## Dispatch
 
@@ -366,7 +366,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-world-class-995** `world-class` blocked-hardware, M: World-class row 37: needs the owner Windows machine. From BACKLOG audit 2026-12-19, BL-world-class-plan-37, area tests-ci, impact 2. Evidence: row text names the owner Windows machine; L-id not in LEDGER
 - [ ] **L-world-class-997** `world-class` blocked-hardware, M: World-class row 39: needs real captions hardware. From BACKLOG audit 2026-12-19, BL-world-class-plan-39, area tests-ci, impact 2. Evidence: row text names real captions hardware; L-id not in LEDGER
 - [ ] **L-world-class-998** `world-class` blocked-hardware, M: World-class row 40: needs real captions hardware. From BACKLOG audit 2026-12-19, BL-world-class-plan-40, area tests-ci, impact 2. Evidence: row text names real captions hardware; L-id not in LEDGER
-- [ ] **L-world-class-999** `world-class` open, M: World-class row 41: needs real captions hardware. From BACKLOG audit 2026-12-19, BL-world-class-plan-41, area tests-ci, impact 2. Evidence: row text names real captions hardware; L-id not in LEDGER Can be done on this machine: Transcribe a public sentence set at several audio_ctx values and read the output.
 - [ ] **L-world-class-1002** `world-class` open, M: World-class row 45: needs real captions hardware. From BACKLOG audit 2026-12-19, BL-world-class-plan-45, area tests-ci, impact 2. Evidence: row text names real captions hardware; L-id not in LEDGER Can be done on this machine: Drive translated captions with a real model.
 - [ ] **L-world-class-1004** `world-class` open, M: World-class row 47: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-47, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Sheet timing and real install on both.
 - [ ] **L-world-class-1005** `world-class` open, M: World-class row 48: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-48, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on this machine: Open exports in LibreOffice and run pip here; Word itself is optional.
