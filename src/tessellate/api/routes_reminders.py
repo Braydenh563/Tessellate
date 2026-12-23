@@ -774,7 +774,7 @@ def act_from_notification(
     if reminder.done:
         _tick_its_task(session, reminder)  # as Done in the app does
     #: The note's id and none of its words: an open page draws that card again.
-    return {"ok": True, "action": body.action, "entry_id": reminder.entry_id}
+    return {"ok": True, "action": body.action, **({"entry_id": reminder.entry_id} if reminder.entry_id else {})}
 
 
 @router.delete("/{reminder_id}")
