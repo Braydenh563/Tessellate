@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat draws a fill-in card for "make me a form for …", a table or a board with columns, and a model can ask several things at once.
 - Ticking a promise that is a checkbox in its note no longer fails.
 - Opening another document while one was being read aloud no longer breaks the editor on the next key.
 - Three more skills run with no model: Pin the chats I return to, Archive stale notes and Fix my links, each as one card with a tick per change.

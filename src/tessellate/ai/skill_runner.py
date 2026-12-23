@@ -981,7 +981,7 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
         #: rounds the run does not have on a call that would be refused.
         if event.get("reason") == "budget":
             run.out_of_budget = str(event.get("detail") or "the run's budget ran out")
-    elif kind in _HANDOVERS:
+    elif kind in _HANDOVERS or event.get("form"):
         # `ask_user` ends the turn by handing the question to the person. It
         # never reaches here as a tool event, so a contract check would see a
         # step that called nothing and re-prompt a model that is correctly

@@ -115,7 +115,7 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
         return None
     if (figures := _figures_first(session, question, now=now, bare=bare)) is not None:
         return figures
-    if composer_extra.more_asks(question) or composer_mermaid.asks(question):
+    if composer_extra.more_asks(question) or composer_mermaid.asks(question) or composer_extra.composer_forms.asked(question):
         return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
     pool = None
@@ -341,19 +341,12 @@ def _reply_events(reply: Reply) -> list[dict]:
     if reply.asks:  # a deck saves as a note and offers its study run (L-chat-287)
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
     if card := forms.build(getattr(reply, "form", None)):
-        out.append(_form_event(card))
+        out.append(forms.event(card))
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
     if getattr(reply, "cites", None):
         out.append(_cites_event(reply.cites))
     return out
-
-
-def _form_event(card: dict) -> dict:
-    """A form card as an act card (`renderActCard`): parked whole, its values the only thing sent back."""
-    label = card["form"]["title"]
-    key = consent_store.park({"label": label, "steps": [], "skipped": [], **card})
-    return {"type": "act", "label": label, "steps": [], "skipped": [], "items": [], "notice": commands.CONFIRM_NOTICE, "form": card["form"], "consent_id": key}
 
 
 def _cites_event(rows: list[dict]) -> dict:

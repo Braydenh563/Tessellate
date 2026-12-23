@@ -13,6 +13,7 @@ from tessellate.ai.tools._common import ToolError
 from tessellate.core import deps
 from tessellate.ai import skills
 from tessellate.ai.tools.tool_skill_args import _found_skill, _skill_values
+from tessellate.ai import forms
 from tessellate.ai.tools.tool_turn import validate_ask, validate_compress_chat, validate_make_plan, validate_propose_act
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.ai.tools.tool_sets import WRITE_TOOLS
@@ -61,6 +62,16 @@ def validate_run_skill(arguments: dict) -> dict:
     }
 
 
+def _ask(arguments: dict) -> dict:
+    """A question with options, or with `fields` a form card (L-chat-2239)."""
+    if not arguments.get("fields"):
+        return dict(zip(("question", "options"), validate_ask(arguments)), type="ask")
+    try:
+        return forms.event(forms.from_model(arguments))
+    except forms.Refused as exc:
+        raise ToolError(str(exc)) from exc
+
+
 #: The tools whose whole effect is to end the turn and hand over, mapped to the
 #: validator that turns the model's arguments into the event the UI receives.
 #: A dispatch table rather than a chain of name checks in the agent loop: the
@@ -69,9 +80,7 @@ def validate_run_skill(arguments: dict) -> dict:
 #: second one: one call shape in `handoff_event` below, rather than a
 #: special case for the one handoff that needs the conversation itself.
 HANDOFFS: dict[str, Callable[[dict, list[dict] | None], dict]] = {
-    "ask_user": lambda arguments, history: dict(
-        zip(("question", "options"), validate_ask(arguments)), type="ask"
-    ),
+    "ask_user": lambda arguments, history: _ask(arguments),
     "run_skill": lambda arguments, history: validate_run_skill(arguments),
     "make_plan": lambda arguments, history: validate_make_plan(arguments),
     "compress_chat": validate_compress_chat,

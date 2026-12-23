@@ -127,6 +127,7 @@ HELP_TOPICS: list[dict] = [
             "- Summarise my week, Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes.\n"
             "- Also Link related notes, Tidy suggestions, Notebook health check and Find notes worth combining.\n"
             "- Pin the chats I return to, Archive stale notes and Fix my links show a card: untick what to leave, then Confirm.\n"
+            "- \"Make me a form for …\", or a table or board with columns, gives a card that saves as a note.\n"
             "- The others are marked (needs a model) in the menu; Needs a model on the Library tab connects one.\n"
             "## Limits and help\n- Research a question searches the web at most three times and reads five pages a run.\n"
             "- It is hidden while Web search is off in Settings.\n"
