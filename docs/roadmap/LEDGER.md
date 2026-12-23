@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
-| timeline | 0 | 7 | 0 | 1 | 1 | 7 |
+| timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 293 | 7 | 8 | 66 | 300 |
+| all | 0 | 291 | 7 | 8 | 66 | 298 |
 
 ## Dispatch
 
@@ -323,8 +323,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-timeline-28** `timeline` open, S: Check how Windows and macOS draw the reminder notification and its Done and Snooze buttons. From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: Stubbed Notification only; needs both OSes; L913 Checked 2026-12-21 (w-hw-rest): not doable here; it needs real macOS, Firefox or Safari (only Chromium is in /opt/pw-browsers). Can be done on GitHub runner (windows-desktop): Fire a reminder and screenshot the notification with its buttons on both (trial; toasts on runners unproven).
 - [ ] **L-timeline-29** `timeline` open, S: Check Firefox and Safari notification permission help and the desktop webview denied state. From BACKLOG audit 2026-12-19, BL-timeline-parked--6, area timeline, impact 1. Evidence: Chromium measured; needs those browsers and the webview; L914 Checked 2026-12-21 (w-hw-rest): not doable here; it needs real macOS, Firefox or Safari (only Chromium is in /opt/pw-browsers). Can be done on GitHub runner (apple simulator): Read the permission help and denied state in Firefox, Safari and the webview.
 - [ ] **L-timeline-3165** `timeline` open, S: Reminders on a phone: a press on a row's title does nothing. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: the alert chip's tap area covers the title
-- [ ] **L-timeline-3166** `timeline` open, S: Dashboard: an all-day event reads Today, 12:00 AM. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23, 1440
-- [ ] **L-timeline-3167** `timeline` open, S: Ctrl+K's Start a timer hint says to press Ctrl+K to do it without the palette. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: Ctrl+K, timer
 - [ ] **L-general-756** `general` open, S: Press Install on the web search notice on a machine with github.com access and ask a web question. From BACKLOG audit 2026-12-19, BL-timeline-parked--7, area search, impact 2. Evidence: Needs github.com archive host (403 in sandbox) and a fresh data folder; L667 Checked 2026-12-21 (w-hw-rest): not doable here; it installs from github.com, which the sandbox proxy refuses (curl https://github.com/ gives 400 and /mozilla/geckodriver/releases 403); the session's GitHub scope is its own repository only. Can be done on GitHub runner (linux-extras): Press Install and ask a web question on a runner; the sandbox proxy blocks github.com.
 - [ ] **L-general-757** `general` open, M: Run Windows Setup with two packages ticked and watch the bell task and the filing model warm-up. From BACKLOG audit 2026-12-19, BL-timeline-parked--8, area desktop-packaging, impact 3. Evidence: installer.iss:391 and api/app.py:680 exist; fake transports only; needs real Windows and Ollama; L660 Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real Windows desktop (Win32 window, snap, job objects, notifications or the owner's own Windows trace); this Linux container has Chromium only, no Windows webview or OS shell. Can be done on GitHub runner (packaging): Silent setup with two packages ticked, then read the bell task and warm-up (needs Ollama on the runner).
 - [ ] **L-chat-879** `chat` blocked-hardware, S: Send a recording of the Atlas head pat lifting the figure 30 px, or close it. From BACKLOG audit 2026-12-19, BL-device-and-owner-8, area companions, impact 1. Evidence: Not reproduced at 1280, 1920, 2560 and 390; waits on the owner's recording; L745 Checked 2026-12-21 (w-hw-chat): Re-checked: no recording exists and the lift is not reproduced at 1280, 1920, 2560 and 390; only the owner's recording can reproduce or close it.
