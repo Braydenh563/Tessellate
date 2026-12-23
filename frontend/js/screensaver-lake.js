@@ -466,11 +466,25 @@
       });
       S.mist(stage, world.mist * 0.9 + world.fog * 0.2 + (world.hour > 4.5 && world.hour < 8 ? 0.35 : 0.05));
     }
+    //: Each lamp's light on what is by it, and a lantern's in the water too.
+    function lamps(k, t) {
+      const { back: stage, cam, pictures: pic } = k;
+      const lit = lampLit();
+      for (const one of lights()) {
+        const x = one.x - cam.x;
+        if (one.lantern) stage.layer(pic.lantern, [x - 9, DECK - 84, 40, 100], { own: lit * 0.7, season: false });
+        if (lit < 0.02) continue;
+        stage.sprite(k.sheet, cells.glow, x, one.y, one.reach * 0.9, one.reach * 0.9, 0, [1, 0.68, 0.3], 0.55 * lit * (0.94 + 0.06 * Math.sin(t * 6.3 + one.x)), 1);
+        //: And in the water beside it, drawn long.
+        if (one.lantern) for (const [dy, w, a] of [[70, 120, 0.4], [130, 80, 0.26], [180, 60, 0.16]]) stage.sprite(k.sheet, cells.glow, x + 21 + Math.sin(t * 1.3 + dy) * 5, DECK + dy, w, 26, 0, [1, 0.62, 0.26], a * lit, 1);
+      }
+    }
     //: The bank, with what stands behind its crest first; then what crosses the coves; then what stands on this side.
     function near(k, t, dt) {
-      const { back: stage, world, cam, pictures: pic } = k;
+      const { back: stage, world, pictures: pic } = k;
       const coves = [];
       way.ground.each((one, sx) => { if (way.crossed(one)) coves.push([one, sx + (one.flip ? PIECE - WALK[1] : WALK[0])]); });
+      const lit = lampLit();
       const wide = WALK[1] - WALK[0];
       for (const [one, x] of coves) if (one.kind === "cove") stage.layer(pic.jetty, box(one.flip, x, DECK + 38, wide, 140), { flip: 1, alpha: 0.5, ripple: [0.012, 0, 0.05], dim: 0.5, season: false });
       if (k.guest && way.walkAt(k.guest.x) < DECK + 10) k.guest.reflect(stage, { drop: 98, alpha: 0.55 });
@@ -482,15 +496,7 @@
         if (one.kind === "ford") stage.layer(pic.ford, box(one.flip, x, BANK - 18, wide, 70), { rim: 0.8, season: false });
         else stage.layer(pic.jetty, box(one.flip, x, DECK - 14, wide, 140), { rim: 0.8, season: false });
       }
-      const lit = lampLit();
-      for (const one of lights()) {
-        const x = one.x - cam.x;
-        if (one.lantern) stage.layer(pic.lantern, [x - 9, DECK - 84, 40, 100], { own: lit * 0.7, season: false });
-        if (lit < 0.02) continue;
-        stage.sprite(k.sheet, cells.glow, x, one.y, one.reach * 0.9, one.reach * 0.9, 0, [1, 0.68, 0.3], 0.55 * lit * (0.94 + 0.06 * Math.sin(t * 6.3 + one.x)), 1);
-        //: And in the water beside it, drawn long.
-        if (one.lantern) for (const [dy, w, a] of [[70, 120, 0.4], [130, 80, 0.26], [180, 60, 0.16]]) stage.sprite(k.sheet, cells.glow, x + 21 + Math.sin(t * 1.3 + dy) * 5, DECK + dy, w, 26, 0, [1, 0.62, 0.26], a * lit, 1);
-      }
+      lamps(k, t);
       plant.wet = Math.max(0, plant.wet - dt * 0.08);
       plant.grown = clamp(plant.grown + plant.wet * dt * 0.012 + world.rain * dt * 0.0012 - (world.season === "winter" ? dt * 0.002 : 0), 0.12, 1);
       for (const [one, sx] of all) if (!one.behind) {

@@ -1,4 +1,4 @@
-"""Everything here is run in the real app (tests/_screensaver_travel_live.js), scene by scene.
+"""Source text: only the one list of scenes is read; each is run in the real app (tests/_screensaver_travel_live.js).
 
 Scenes that travel (L-general-5600; the owner, 2026-12-23: "they dont procedurally generate and somethings are wrong, liek
 kelp staying in th asame place on the screen as the scene moves to the right, fire being infront of the fire place on the

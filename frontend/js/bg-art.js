@@ -1241,7 +1241,6 @@
   }
 
   const bgArtContext = (o) => ({ dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, start: bgArtStart, still: !!o.still, requested: !!o.requested });
-
   // Mount one style. `o`: { style, dark, accent, density, seedText, still,
   // requested (Movement is explicitly "Moving"), restart }.
   function bgArtRun(o) {
