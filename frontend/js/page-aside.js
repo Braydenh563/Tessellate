@@ -92,7 +92,7 @@
     actions.append(close);
     head.append(name, count, actions);
     const subject = Object.assign(document.createElement("p"), { className: "notes-rail-subject", hidden: true });
-    const body = Object.assign(document.createElement("div"), { className: "notes-rail-body page-aside-body" });
+    const body = Object.assign(document.createElement("div"), { className: "notes-rail-body" });
     el.append(head, subject, body);
     return { el, name, count, close, subject, body };
   }
@@ -134,12 +134,6 @@
       back();
     });
     wide.addEventListener("change", sync);
-    //: **The page comes first**: a hidden tab's panel rests, so the switch back draws the page and the panel's head, and what
-    //: is in it a frame later (its size and scroll are kept: `contain-intrinsic-size`).
-    new ResizeObserver(([{ contentRect }]) => {
-      if (contentRect.width) afterFrames(() => parts.body.classList.remove("is-resting"), 2);
-      else parts.body.classList.add("is-resting");
-    }).observe(parts.el);
     return aside;
   }
   //: A menu row that says whether the panel is on, the Notes column's own wording; none on a window it cannot show on.

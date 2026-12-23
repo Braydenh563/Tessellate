@@ -982,7 +982,7 @@ const LAZY_MODULES = {
   assistantAvatar: ["/js/assistant-avatar.js"],
   //: Arranging the dashboard's Quick access row (INBOX 461): quick-access.js.
   quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"],
-  notesRail: ["/css/page-aside-lazy.css", "/js/page-aside.js", "/js/notes-rail-spy.js"],
+  notesRail: ["/js/notes-list-late.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/notes-rail-spy.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
   inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/pick-row.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.

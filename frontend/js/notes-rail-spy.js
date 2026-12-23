@@ -117,38 +117,36 @@
   let railTextTimer = 0;
   function notesRailText(entry) {
     clearTimeout(railTextTimer);
+    $("notes-rail").parentElement.classList.toggle("has-aside", pageAside.wide.matches); // the wider column of the three pages
     //: After the frame that measures the list's clamps (`noteClampFit`): what they cut is known, and the reads are free.
     railTextTimer = setTimeout(() => afterFrames(() => drawRailText(entry), 1));
   }
-  function drawRailText(entry) {
+  //: `whole`: the note as read just now; whether the list shows it cut is asked again then, since Show more may have been pressed.
+  function drawRailText(entry, whole = null) {
     if (entry && entry.id !== notesRailId) return;
     const shown = noteRowFor(entry?.id)?.querySelector(".entry-content");
     const cut = Boolean(entry) && !entry.is_private && pageAside.wide.matches && !(shown?.offsetParent && !shown.classList.contains("entry-clamped"));
     let box = document.getElementById("notes-rail-text");
-    if (box) box.hidden = !cut;
-    if (!cut) return;
+    const said = cut && `${entry.id} ${entry.updated_at}`;
+    const drawn = cut && box?.dataset.said === said;
+    if (box) box.hidden = !drawn;
+    if (!cut || drawn) return;
+    if (!whole && entry.content_truncated) {
+      railTextTimer = setTimeout(async () => {
+        const note = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
+        if (note && notesSpyActive()) drawRailText(entry, note);
+      }, NOTES_SPY_SETTLE_MS);
+      return;
+    }
     if (!box) {
       box = Object.assign(document.createElement("div"), { id: "notes-rail-text", className: "notes-rail-text" });
       $("notes-rail-body").before(box);
     }
-    const said = `${entry.id} ${entry.updated_at}`;
-    if (box.dataset.said === said) return;
-    const fill = (note) => {
-      box.dataset.said = said;
-      renderNoteInline.files = note.attachments;
-      renderNoteText(box, note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
-      box.hidden = !box.childNodes.length;
-    };
-    if (!entry.content_truncated) return fill(entry);
-    box.replaceChildren();
-    delete box.dataset.said;
-    box.hidden = true;
-    railTextTimer = setTimeout(async () => {
-      const note = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
-      if (!note || notesRailId !== entry.id || !notesSpyActive()) return;
-      box.hidden = false;
-      fill(note);
-    }, NOTES_SPY_SETTLE_MS);
+    const note = whole || entry;
+    box.dataset.said = said;
+    renderNoteInline.files = note.attachments;
+    renderNoteText(box, note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
+    box.hidden = !box.childNodes.length;
   }
 
   (function wireNotesRailSpy() {

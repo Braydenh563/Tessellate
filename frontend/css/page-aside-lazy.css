@@ -1,7 +1,8 @@
 /* The side panel beside a page on a wide window (page-aside.js, L-general-5701): the third column of the page's grid,
    sized by `grid-auto-columns` as the Notes column is (04-chat-dock-appearance.css), whose head and body classes it wears.
    No width query: page-aside.js shows it from 1600px, and a hidden panel makes no track. */
-.has-aside {
+.has-aside,
+#tab-notes .has-aside {
   grid-auto-columns: clamp(20rem, 22vw, 30rem);
 }
 .page-aside {
@@ -21,13 +22,6 @@
 .page-aside > h3.notes-rail-head {
   margin: 0;
   flex-wrap: nowrap;
-}
-/* Rests while its page is away (page-aside.js): the switch back draws the page first. */
-.page-aside-body {
-  contain-intrinsic-height: auto 60rem;
-}
-.page-aside-body.is-resting {
-  content-visibility: hidden;
 }
 /* In the Timeline's card it is a part of that card: a line, not a second box. */
 #timeline-aside {
@@ -58,12 +52,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-/* The Notes list's open note, whole, over what it is joined to: a wider column where the window has the room. */
-@media (min-width: 1600px) {
-  #tab-notes .layout {
-    grid-auto-columns: clamp(20rem, 22vw, 30rem);
-  }
-}
+/* The Notes list's open note, whole, over what it is joined to. */
 .notes-rail-text[hidden] {
   display: none;
 }

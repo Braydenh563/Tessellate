@@ -1,4 +1,6 @@
-"""L-general-5701: on a wide window Chat, the Timeline and Notes show a side panel (sources and related notes; the day; the open note).
+"""Source text: the panel is drawn by a browser, which `scratchpad/ui-sweeps/pageaside.js` drives; what is read here is that there is one of it.
+
+L-general-5701: on a wide window Chat, the Timeline and Notes show a side panel (sources and related notes; the day; the open note).
 
 One component (`pageAside`, frontend/js/page-aside.js) carries the frame, the close, the way back and the resize for all three. The clamp
 and keys run in node, the route in the app; what a page draws is driven in a browser (scratchpad/ui-sweeps/pageaside.js)."""
@@ -65,12 +67,15 @@ def _note(client, text, **more):
 
 def test_a_reopened_chat_can_read_the_notes_linked_to_its_sources(client):
     bread, flour, oven = _note(client, "# Bread\nFlour and water."), _note(client, "# Rye flour\nKeep it dry."), _note(client, "# Oven\nHot.")
-    assert client.post(f"/entries/{bread}/links", json={"target_id": flour}).status_code < 300
+    made = client.post(f"/entries/{bread}/links", json={"target_id": flour})
+    assert made.status_code < 300
     got = client.get(f"/chat/related?ids={bread}&ids={oven}").json()["items"]
     assert [(row["kind"], row["id"], row["label"]) for row in got] == [("note", flour, "Rye flour")]
     assert got[0]["reason"]
-    assert client.get(f"/chat/related?ids={bread}&ids={flour}").json()["items"] == [], "a source is not said twice"
-    assert client.get("/chat/related").json()["items"] == []
+    none = client.get(f"/chat/related?ids={bread}&ids={flour}").json()["items"]
+    assert none == [], "a source is not said twice"
+    none = client.get("/chat/related").json()["items"]
+    assert none == []
 
 
 def test_a_private_note_is_not_offered_beside_a_chat(client, session):
@@ -78,9 +83,12 @@ def test_a_private_note_is_not_offered_beside_a_chat(client, session):
     vault.create(session, "test-passphrase")
     session.commit()
     bread, secret = _note(client, "# Bread\nFlour."), _note(client, "# Secret\nHidden.")
-    assert client.post(f"/entries/{bread}/links", json={"target_id": secret}).status_code < 300
-    assert client.post(f"/entries/{secret}/privacy", json={"private": True}).status_code < 300
-    assert client.get(f"/chat/related?ids={bread}").json()["items"] == []
+    made = client.post(f"/entries/{bread}/links", json={"target_id": secret})
+    assert made.status_code < 300
+    made = client.post(f"/entries/{secret}/privacy", json={"private": True})
+    assert made.status_code < 300
+    none = client.get(f"/chat/related?ids={bread}").json()["items"]
+    assert none == []
 
 
 def test_the_recipe_the_guide_and_the_ways_back_name_the_panel():
