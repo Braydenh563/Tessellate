@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.
 - Equations and charts are cards in the note as you write. Click an equation to change it where it stands, with every symbol and Remove under it; a chart's pencil opens the chart maker on its own values. Maths typed with spaces inside the dollar signs is drawn too.
 - Glass has a section of its own: Clear, Light, Frosted and Thick, then Opacity, Blur and Shine to make your own. At its clearest the background really shows through.
 - The Appearance panel can be resized, has the page's own row of sections with side arrows, and every section is in it. Settings no longer says a closed panel is open.

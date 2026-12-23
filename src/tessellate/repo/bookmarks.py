@@ -178,6 +178,19 @@ def create(session: Session, **fields) -> tuple[Bookmark, int | None]:
     return bookmark, twin
 
 
+def by_urls(session: Session, urls: list[str]) -> dict[str, Bookmark]:
+    """The saved link behind each address, for the addresses that have one (a note's link cards ask).
+
+    An address is matched with and without the slash a browser adds to its end. Of twins, the one that
+    kept the most (a picture, then an excerpt) answers."""
+    forms = {url: {url, url.rstrip("/"), f"{url.rstrip('/')}/"} for url in urls}
+    wanted = set().union(*forms.values()) if forms else set()
+    rows = session.scalars(select(Bookmark).where(Bookmark.url.in_(wanted)).order_by(Bookmark.id)).all()
+    rows = sorted(rows, key=lambda b: (bool(b.has_picture), bool(b.excerpt)))
+    found = {b.url: b for b in rows}
+    return {url: found[form] for url, spelled in forms.items() for form in spelled if form in found}
+
+
 def everything(session: Session) -> list[Bookmark]:
     """Every saved link, oldest first (an export keeps the order it was saved in)."""
     return list(session.scalars(select(Bookmark).order_by(Bookmark.created_at, Bookmark.id)))

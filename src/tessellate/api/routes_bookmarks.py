@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+from typing import Annotated
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
@@ -136,6 +137,19 @@ def bookmark_offers(session: Session = Depends(get_session)) -> dict:
 def bookmark_offer_not_now(body: library_offers.NotNow) -> dict:
     """"Not now": this address is not offered again; `undo` offers it again."""
     return library_offers.keep_back(body)
+
+
+class KnownUrls(BaseModel):
+    #: The addresses on one page of notes; more than this and the rest keep their plain card.
+    urls: list[Annotated[str, Field(max_length=2000)]] = Field(max_length=100)
+
+
+@router.post("/known")
+def known_bookmarks(body: KnownUrls, session: Session = Depends(get_session)) -> dict:
+    """What the notebook already holds of these addresses, for a note's link cards. Nothing is fetched.
+
+    A POST because addresses do not fit in one: it writes nothing."""
+    return {"saved": {url: _to_out(b) for url, b in bookmarks.by_urls(session, body.urls).items()}}
 
 
 @router.post("/import")

@@ -994,7 +994,7 @@ MID_TOPICS.extend(
                 "## Comment actions\n- The count moves when covered and is a dot when small. Too small to press, use the menu. Hover or focus outlines the item.\n- Reply answers one step in under a comment. Edit changes it in place; Enter keeps, Esc restores, and it says edited.\n"
                 "- Resolve folds it under N resolved, and the corner counts only open ones. Delete removes it with its replies.\n"
                 "## Write one\n- In the box, Attach adds a bookmark, note, document or board, / offers links, a bookmark, an emoji or the date, and [[ links a note.\n"
-                "- A link alone on its line shows as a link card.\n"
+                "- A link alone on its line is a card: what kind of page it is, and what your bookmark of it kept. The web is not asked.\n"
                 "- Enter posts, Shift+Enter breaks the line, and {keys:undo} takes back any change.\n"
                 "- Threads are not exported."
             ),

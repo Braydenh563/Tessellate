@@ -124,6 +124,7 @@
           if (!revealedBy(parent.from, parent.to)) hide(node.from, node.to);
           return false;
         }
+        if (/^(?:Link|URL|Autolink)$/.test(name) && !lineTouched(node.from) && d.DocLinkCardWidget.draw(doc, node.from, ranges)) return false;
         if (name === "Link") {
           const text = doc.sliceString(node.from, node.to);
           const close = text.lastIndexOf("](");

@@ -45,6 +45,8 @@ CSS_FILES = [
     #: The task box, listed before it in the same bundle.
     CSS_DIR / "read-tasks-lazy.css",
     CSS_DIR / "library-lazy.css",
+    #: A web link's card (`LAZY_MODULES.linkCards`).
+    CSS_DIR / "link-cards-lazy.css",
     #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
     CSS_DIR / "image-edit-lazy.css",
     #: The OCR workspace (`LAZY_MODULES.libraryOcr`), after the Library's.
