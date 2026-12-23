@@ -221,7 +221,7 @@
       g.edges = [g.scroller];
       if (OBJ_MODES[g.mode].ancestors) {
         for (let node = g.scroller.parentElement; node && node !== document.body; node = node.parentElement) {
-          if (/auto|scroll/.test(getComputedStyle(node).overflowY)) g.edges.push(node);
+          if (nearestScrollParent.scrolls(node)) g.edges.push(node);
         }
       }
     }

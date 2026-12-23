@@ -91,7 +91,7 @@
   function wbSearchPattern(query, { word = false, regex = false } = {}) {
     const q = String(query ?? "");
     if (!q.trim()) return { re: null, has: () => false, error: "" };
-    let source = regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let source = regex ? q : escapeForFind(q);
     if (word) source = `(?<!\\w)(?:${source})(?!\\w)`;
     let re = null;
     try {

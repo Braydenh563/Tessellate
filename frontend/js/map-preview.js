@@ -178,18 +178,16 @@
   //: paper and keeps `--ink` from the stylesheet, which is where the theme
   //: belongs.
   function mapPreviewOnColour(colour) {
-    const hex = String(colour || "").trim();
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-    if (!m) return null;
-    const value = parseInt(m[1], 16);
+    const rgb = hexRgb(colour);
+    if (!rgb) return null;
     const channel = (c) => {
       const v = c / 255;
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
     };
     const luminance =
-      0.2126 * channel((value >> 16) & 255) +
-      0.7152 * channel((value >> 8) & 255) +
-      0.0722 * channel(value & 255);
+      0.2126 * channel(rgb[0]) +
+      0.7152 * channel(rgb[1]) +
+      0.0722 * channel(rgb[2]);
     // 0.18 is where white and black are equally far in WCAG terms.
     return luminance > 0.18 ? "dark" : "light";
   }

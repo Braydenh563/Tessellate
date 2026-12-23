@@ -443,7 +443,7 @@ async function renderDigestWidget(outer) {
   };
   const toWeek = (head) => {
     for (let el = body.parentElement; el && el !== document.body; el = el.parentElement) {
-      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+      if (el.scrollHeight > el.clientHeight + 1 && nearestScrollParent.scrolls(el)) {
         el.scrollTop += head.getBoundingClientRect().top - el.getBoundingClientRect().top;
         return;
       }

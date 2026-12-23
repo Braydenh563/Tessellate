@@ -10,5 +10,5 @@ REGIONS = raw_with_pieces("graph-canvas-regions.js")
 def test_the_nebula_reads_dark_from_the_card_token_not_the_attribute_alone() -> None:
     body = REGIONS[REGIONS.index("function gcDrawNebulae(") :]
     head = body[: body.index("const groups")]
-    assert "gcTokens.card" in head and "gcHexToRgb" in head
+    assert "gcTokens.card" in head and "hexRgb" in head
     assert head.count('getAttribute("data-theme")') == 1 and "? " in head

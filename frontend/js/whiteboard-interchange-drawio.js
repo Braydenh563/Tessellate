@@ -50,7 +50,7 @@
   //: A vertex's look in the board's keys: stroke, fill, width (draw.io 1 is
   //: the board's 2), dash, label colour, size and weight.
   function wbDrawioLook(s) {
-    const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : null);
+    const hex = (v) => (hexRgb.six(v) ? v.toLowerCase() : null);
     const look = {};
     if (s.strokeColor === "none") look.noStroke = true;
     else if (hex(s.strokeColor)) look.color = hex(s.strokeColor);
@@ -156,7 +156,7 @@
       const label = wbDrawioText(c.value, s.html !== "0");
       if (ownPicture) {
         //: Only a picture already on this notebook comes back; an outside address would make the board call out.
-        const border = /^#[0-9a-f]{6}$/i.test(s.imageBorder || "") ? { border_color: s.imageBorder.toLowerCase(), border_width: Math.max(1, Math.min(40, Math.round(Number(s.strokeWidth) || 1))) } : {};
+        const border = hexRgb.six(s.imageBorder) ? { border_color: s.imageBorder.toLowerCase(), border_width: Math.max(1, Math.min(40, Math.round(Number(s.strokeWidth) || 1))) } : {};
         items.push({ id: c.id, kind: "image", ...box, url: s.image, look: border, ...(turn ? { rotation: turn } : {}) });
       } else if (inline) {
         items.push({ id: c.id, kind: "image", ...box, url: null, inline: { mime: inline[1], base64: inline[2] }, look: {}, ...(turn ? { rotation: turn } : {}) });
@@ -173,7 +173,7 @@
       if (!c.edge) continue;
       const s = wbDrawioStyle(c.style);
       const data = { width: Math.max(1, Math.round((Number(s.strokeWidth) || 1) * 2)) };
-      if (/^#[0-9a-f]{6}$/i.test(s.strokeColor || "")) data.color = s.strokeColor.toLowerCase();
+      if (hexRgb.six(s.strokeColor)) data.color = s.strokeColor.toLowerCase();
       if (s.edgeStyle === "orthogonalEdgeStyle" || s.edgeStyle === "elbowEdgeStyle") data.route = "elbow";
       if (s.edgeStyle === "entityRelationEdgeStyle") data.route = "er";
       if (s.edgeStyle === "isometricEdgeStyle") data.route = "iso";
@@ -213,7 +213,7 @@
   function wbBoardToDrawio(state, { title = "Board", box = null, hidden = null } = {}) {
     const bounds = box || (() => null);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\r?\n/g, "&#xa;");
-    const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : null);
+    const hex = (v) => (hexRgb.six(v) ? v.toLowerCase() : null);
     //: A fill or a line under 100% says so, as draw.io's own percentages.
     const opacityKeys = (d) => `${hex(d.fill) && d.fillOpacity != null && d.fillOpacity < 1 ? `fillOpacity=${Math.round(d.fillOpacity * 100)};` : ""}${d.opacity != null && d.opacity < 1 ? `strokeOpacity=${Math.round(d.opacity * 100)};` : ""}`;
     //: The board's gradient and shadow as draw.io's keys (the reader's table, turned round).

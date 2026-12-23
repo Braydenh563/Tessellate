@@ -291,7 +291,7 @@ function withDisplayName(phrase, punctuation = ".", appendName = true) {
   // text check is a belt-and-braces guard against a stale cache.
   const already =
     !appendName ||
-    (full && new RegExp(`\\b${full.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(opener));
+    (full && new RegExp(`\\b${escapeForFind(full)}\\b`, "i").test(opener));
   if (!name || already) return `${opener}${mark}`;
   return `${opener}, ${name}${mark}`.replace("….", "…"); // a cut name ends the line itself
 }

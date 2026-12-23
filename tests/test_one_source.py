@@ -12,6 +12,8 @@ import functools
 import re
 from pathlib import Path
 
+import pytest
+
 from tessellate.api import routes_files
 from tessellate.core import picture_kinds, webimage
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
@@ -193,3 +195,20 @@ def test_the_page_reads_a_note_link_one_way():
     assert again.pop("shell-reminders.js") == 4, "the pattern, the words shown, a written link and the embed line"
     assert again.pop("documents-mermaid.js") == 1, "a block's safe address, which its grammar gives out as `diagramModel.safeTarget`"
     assert not again, f"`wikiLinks` (shell-reminders.js) finds, names and checks a note link: {again}"
+
+
+#: What the page reads one way, the pattern a second copy would hold, and the files with a rule of their own: the diagram
+#: writer's colours are lower case in its own text, and the companion's pages have no menus.js (L-general-3732).
+_PAGE_HELPERS = {
+    "`hexRgb.six(colour)`": (r"/\^#\[0-9a-f\]\{6\}\$/i?\.test\(", {"prefs.js", "documents-mermaid.js"}),
+    "`escapeForFind(words)`": (re.escape(r"[.*+?^${}()|[\]\\]"), {"wiring.js"}),
+    "`nearestScrollParent.scrolls(box)`": (r"auto\|scroll\)?/\.test\((?!across\.overflowX)", {"menus.js", "avatars-place.js"}),
+    "`hexRgb(colour)`": (r">> 16\) & 255", {"prefs.js"}),
+}
+
+
+@pytest.mark.parametrize("helper", _PAGE_HELPERS)
+def test_a_small_page_helper_is_written_once(helper: str):
+    pattern, own = _PAGE_HELPERS[helper]
+    found = {p.name for p in JS.glob("*.js") if re.search(pattern, p.read_text(encoding="utf-8"))}
+    assert found and found <= own, f"use {helper} here: {sorted(found - own)}"

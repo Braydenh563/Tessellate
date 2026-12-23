@@ -130,7 +130,7 @@
 
   function objScrollerOf(el) {
     for (let node = el; node && node !== document.body; node = node.parentElement) {
-      if (/auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight) return node;
+      if (nearestScrollParent.scrolls(node) && node.scrollHeight > node.clientHeight) return node;
     }
     return document.scrollingElement;
   }

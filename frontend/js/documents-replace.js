@@ -30,7 +30,7 @@
     if (!find) return null;
     const flags = $("doc-replace-case").checked ? "g" : "gi";
     const regex = $("doc-replace-regex").checked;
-    const source = regex ? find : find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const source = regex ? find : escapeForFind(find);
     //: Whole word by letters in any script, not `\b`, which ends a word at "é" (D29).
     const word = $("doc-replace-word").checked;
     const wrapped = word ? `(?<![\\p{L}\\p{N}_])(?:${source})(?![\\p{L}\\p{N}_])` : source;

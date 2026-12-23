@@ -54,7 +54,7 @@
       const c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number);
       if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) ground = c.slice(0, 3);
     }
-    const ink = GC.gcHexToRgb(tokens.ink);
+    const ink = hexRgb(tokens.ink);
     tokens.ground = ground;
     tokens.inkFloor = ink && ground ? gcInkAlpha(ink, ground) : 0;
     return tokens.inkFloor;
@@ -82,7 +82,7 @@
     const memo = (tokens.lineInk ||= new Map());
     if (memo.has(colour)) return memo.get(colour);
     gcInkFloor(s);
-    const [ground, ink, rgb] = [tokens.ground, GC.gcHexToRgb(tokens.ink), GC.gcHexToRgb(colour)];
+    const [ground, ink, rgb] = [tokens.ground, hexRgb(tokens.ink), hexRgb(colour)];
     let line = { colour, floor: 0 };
     for (let t = 0; ground && ink && rgb && t <= 1.001; t += 0.1) {
       const mix = rgb.map((v, i) => Math.round(v + (ink[i] - v) * t));

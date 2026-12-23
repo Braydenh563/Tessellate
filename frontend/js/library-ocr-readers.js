@@ -436,7 +436,7 @@
     //: which walks every scroller up the page (DESIGN.md, a list that says
     //: where you are).
     let box = current.parentElement;
-    while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) {
+    while (box && !(box.scrollHeight > box.clientHeight && nearestScrollParent.scrolls(box))) {
       box = box.parentElement;
     }
     if (!box) return;

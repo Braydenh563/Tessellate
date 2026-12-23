@@ -90,7 +90,7 @@
     const have = wbBoardBackground();
     const patch = {};
     if (image && !have.image && /^\/media\/[A-Za-z0-9]/.test(image)) patch.image = image;
-    if (color && !have.color && /^#[0-9a-f]{6}$/i.test(color)) patch.color = color;
+    if (color && !have.color && hexRgb.six(color)) patch.color = color;
     if (Object.keys(patch).length && !(await wbSetBackground(patch, { undo: false }))) return;
     try {
       prefs.remove(`wb-bg-image-${id}`);

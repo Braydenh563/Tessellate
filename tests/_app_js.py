@@ -320,3 +320,9 @@ def raw_with_pieces(name: str) -> str:
 def picture_name_js() -> str:
     """The page's own `isPictureName` (att-chip.js), for a script run alone in node: the real rule, never a copy."""
     return re.search(r"^ *const isPictureName = .*\n", script_file_text("att-chip.js"), re.M)[0]
+
+
+def hex_rgb_js() -> str:
+    """`hexRgb` and its `.six` from prefs.js, for a test that runs another file's function in node (L-general-3732)."""
+    text = raw_with_pieces("prefs.js")
+    return text[text.index("function hexRgb(") : text.index("//: key -> {")]

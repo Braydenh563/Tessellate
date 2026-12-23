@@ -128,11 +128,11 @@ def test_b57_default_accent_sets_no_inline_colour():
     script = (
         accents
         + "\nconst store = { accent: 'indigo' };"
-        #: `prefs.json` and `hexToRgbParts`: a tab's own accent is read first since L-ui-modernisation-508; none is stored here.
+        #: `prefs.json` and `hexRgb`: a tab's own accent is read first since L-ui-modernisation-508; none is stored here.
         + "\nconst prefs = { get: (k, d) => (k in store ? store[k] : d), json: (k, d) => d };"
         + "\nconst calls = [];"
         + "\nfunction applyCustomAccent(hex) { calls.push(hex); }"
-        + "\nfunction hexToRgbParts() { return null; }"
+        + "\nfunction hexRgb() { return null; }"
         + "\nconst inline = {};"
         + "\nconst document = { documentElement: { dataset: {}, style: { setProperty: (k, v) => { inline[k] = v; } } } };\n"
         + _js_function("settings.js", "applyEffectiveAccent")
