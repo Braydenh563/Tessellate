@@ -82,8 +82,8 @@ const ok = (n, c, d) => {
   ok("every x is at least 24px square", s.xs.every((x) => x.w >= 24 && x.h >= 24));
   ok("no x overlaps its label", s.xs.every((x) => x.gap >= 0));
   ok("the long name is cut with an ellipsis", s.xs[2].cut && s.xs[2].ellipsis === "ellipsis");
-  // Every tab closes itself with its own x since the 2026-12-22 documents pass: always there, fainter off the open tab.
-  ok("every x shows at rest, fainter off the open tab", s.xs[2].op === "1" && s.xs[0].op === "0.6" && s.xs[1].op === "0.6", s.xs.map((x) => x.op).join());
+  // Every tab closes itself with its own x, always there; the off-tab fade went with the design audit (8056d2d3).
+  ok("every x shows at rest", s.xs.every((x) => x.op === "1"), s.xs.map((x) => x.op).join());
   await page.hover('#doc-tabs .doc-tab:has-text("beta.js")');
   await page.waitForTimeout(400);
   s = await state();
