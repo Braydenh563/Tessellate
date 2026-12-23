@@ -270,7 +270,8 @@
   height: min(20rem, 60vh);
   border: 0;
   border-top: 1px solid var(--divider);
-  background: #fff;
+  /* The white paper a bare page is drawn on, in either theme. */
+  background: white;
 }
 
 /* Where you were: one line at the pane's foot, over the page, taking no room from it, and clear of the back-to-top arrow. */

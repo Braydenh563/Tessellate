@@ -2,6 +2,7 @@
 and in a table cell as a box, where Read does (L-documents-3283, 3284)."""
 
 from tests._app_js import JS_DIR
+from tests._app_js import app_js_text
 
 
 def _js(name: str) -> str:
@@ -19,3 +20,8 @@ def test_a_cells_marker_is_a_box():
     live = _js("documents-cm.js")
     tables = live[live.index("const docLiveTablesPass") :]
     assert "new DocTaskWidget(" in tables and "inclusiveStart: true" in tables
+
+
+def test_a_nested_task_on_a_notes_card_stands_under_its_parent():
+    """L-documents-3289: the card draws a task inline, so its depth is set on the piece."""
+    assert "item.style.marginInlineStart = `${Math.min(depth, 4) * 1.5}em`" in app_js_text()
