@@ -457,7 +457,7 @@ HELP_TOPICS: list[dict] = [
             "peek",
         ),
         "body": (
-            "Settings, Appearance controls theme (light/dark/system), accent colour, fonts, density, glass and background. Its row of section buttons (Themes, Colour, Type, Effects, Faces) opens a section and goes to it.\n"
+            "Settings, Appearance controls theme (light/dark/system), accent colour, fonts, density, glass and background. Its row of section buttons (Themes, Colour, Text, Glass and more) opens a section and goes to it.\n"
             "## Motion and comfort\n- There are High-contrast and motion options for comfort and accessibility.\n"
             "- Motion is Follow the system (the default), Always on or Off.\n"
             "- Follow the system stills Atlas, background art, the Graph and whiteboard when your browser asks for less motion.\n"
@@ -468,10 +468,10 @@ HELP_TOPICS: list[dict] = [
             "## Type and density\n- Font and Density (Text & layout) are lists you pick from.\n"
             "- Readable (Atkinson Hyperlegible) keeps l, I and 1 apart. Lexend is wide and even, Literata a book serif, OpenDyslexic for dyslexia.\n"
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
-            "- The sliders' numbers (Zoom, Corner rounding, Glass blur) type in too.\n"
-            "## Glass and speed\n- Glass controls, beside the frosted-glass blur, puts icon buttons in the same glass while blur is on.\n"
-            "- Panel opacity runs from 100% (solid) to 5% (nearly clear), and Blur strength sets the frosting.\n"
-            "- Moving either slider turns the glass on.\n"
+            "- The sliders' numbers (Zoom, Corner rounding, Blur) type in too.\n"
+            "## Glass and speed\n- Glass, in Settings, Appearance, has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
+            "- Change Opacity or Blur for a kind of your own. To see more of the background, lower Opacity.\n"
+            "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts icon buttons in the same glass.\n"
             "- Performance mode turns off blur, large animations and background, and slows graph physics.\n"
             "- Auto switches it on at 2 cores or 4 GB or fewer, and On or Off overrides that.\n"
             "## Open it beside the app\n- The Appearance panel holds the same settings: Pop out, {keys:palette}, Appearance, or right-click the theme button.\n"

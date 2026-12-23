@@ -1,4 +1,6 @@
-"""The owner's reports of 2026-12-23: the "@" list, panels that closed under a selection, the chart maker, the bare gaps."""
+"""Source text: what is drawn needs a browser (the sweeps); held here is which code each report comes back to.
+
+The owner's reports of 2026-12-23: the "@" list, panels that closed under a selection, the chart maker, the bare gaps."""
 
 from __future__ import annotations
 

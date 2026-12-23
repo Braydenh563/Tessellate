@@ -260,8 +260,7 @@
 #settings-modal .tool-row.setting-check > span > * {
   grid-column: 1;
 }
-#settings-modal .setting-check:not(.tool-picker > *) > .setting-hint-toggle,
-#settings-modal .setting-check:not(.tool-picker > *) > .graph-help-toggle {
+#settings-modal .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
   grid-area: 1 / 2;
 }
 #settings-modal .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
@@ -758,6 +757,33 @@
 }
 /* A row a stated reason holds down: its controls dim, its words do not (453).
    Lazy with the settings code that sets it (settings-appearance.js, -learned.js). */
+/* The four kinds of glass as the pane each one makes (settings-appearance.js gives its numbers): a disc of the accent,
+   sharp where it is bare and softened by the blur behind the pane, which covers it as much as its opacity says. Two
+   gradients, no `backdrop-filter`: the preview costs nothing on a machine that has the glass off. */
+#glass-looks {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  width: 100%;
+  margin: 0;
+}
+.glass-preview {
+  --ground: color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)), var(--ground);
+}
+.glass-preview::before {
+  display: none;
+}
+.glass-preview::after {
+  inset: 0 40% 0 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-radius: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane, 80%) * 0.8), transparent)),
+    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur, 14px) / 2), transparent calc(1rem + var(--look-blur, 14px) / 2)),
+    var(--ground);
+}
 .disabled-row {
   pointer-events: none;
   color: var(--muted);

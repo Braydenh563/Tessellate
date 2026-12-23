@@ -71,7 +71,7 @@
         const blob = await new Promise((resolve) => item.pic.toBlob(resolve, "image/png"));
         item.object.data.url = await wbInstances.outbox.upload(new File([blob], "sketch-picture.png", { type: "image/png" }));
       }
-      const name = sketch.caption.split("\n")[0].slice(0, 100) || `Sketch: ${new Date().toLocaleDateString()}`;
+      const name = noteNamePlain(sketch.caption, 100) || `Sketch: ${new Date().toLocaleDateString()}`;
       return (await wbBoardWith(name, items)) && sketch.saved();
     } catch (error) {
       return toast(error.message || voiceLine("failed", "open the sketch on a board"), true);
@@ -98,13 +98,12 @@
     // whatever else was written stands below the picture (the owner,
     // 2026-12-23: "I want to write out a proper note below the sketch").
     // The picture's own words are one line, without the brackets that end them.
-    const [first, ...rest] = caption.split("\n");
-    const below = rest.join("\n").trim();
+    const [, first, below] = caption.trim().match(/^(.*)([^]*)$/);
     const alt = first.replace(/[[\]\\]/g, "").trim().slice(0, 200);
     const entry = await apiJson("/entries", {
       method: "POST",
       body: JSON.stringify({
-        content: `${first.trim()}\n\n![${alt}](${uploaded.url})${below ? `\n\n${below}` : ""}`,
+        content: `${first}\n\n![${alt}](${uploaded.url})${below && `\n\n${below.trim()}`}`,
         category: "Sketches",
       }),
     });

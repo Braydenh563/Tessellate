@@ -77,9 +77,7 @@
 :root[data-motion="reduced"] .action-menu > * {
   animation: none !important;
 }
-:root[data-motion="reduced"] .action-menu,
-:root[data-motion="reduced"] .dock-menu-list,
-:root[data-motion="reduced"] .help-popover {
+:root[data-motion="reduced"] :is(.action-menu, .dock-menu-list, .help-popover) {
   animation-timing-function: var(--ease-out) !important;
 }
 :root[data-motion="reduced"] .ui-pm,

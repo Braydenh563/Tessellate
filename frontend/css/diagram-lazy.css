@@ -1844,8 +1844,7 @@
 
 .dgm-dialog[data-view="source"] .dgm-dock,
 .dgm-dialog[data-view="source"] .dgm-split-handle,
-.dgm-dialog[data-view="source"] .dgm-pane,
-.dgm-dialog[data-view="source"] .dgm-listcol {
+.dgm-dialog[data-view="source"] :is(.dgm-pane, .dgm-listcol) {
   display: none;
 }
 

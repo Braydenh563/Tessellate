@@ -309,23 +309,21 @@ def _other_binned(session: Session) -> list[dict]:
         for reminder in reminders[:PER_KIND_LIMIT]
     )
     held = kept_bin.kinds_held(session)
-    #: A deleted OCR reading too (WORLD_CLASS_PLAN 28.4 row 2), restored to
-    #: the page or the file it was read from.
-    items.extend(
-        _bin_row("reading", reading, _reading_title(reading), _clip(reading.text or ""),
-                 "a reading", len(reading.text or ""))
-        for reading in (reading_bin.binned(session)[:PER_KIND_LIMIT] if "reading" in held else ())
-    )
-    #: A deleted recording (WORLD_CLASS_PLAN 28.5 row 6), its audio kept
-    #: until the bin is emptied.
-    items.extend(
-        _bin_row("recording", recording, recording.title or "Recording", "",
-                 "a recording", recording.size_bytes, recording.mime)
-        for recording in (recordings.binned(session)[:PER_KIND_LIMIT] if "recording" in held else ())
-    )
+    items.extend(_binned_read(session, held))
     items.extend(_binned_kept(session, held))
     items.extend(_binned_file(held) for held in file_bin.binned(session, deps.get_config().data_dir)[:PER_KIND_LIMIT])
     return items
+
+
+def _binned_read(session: Session, held: set[str]) -> list[dict]:
+    """Deleted OCR readings, restored to the page or the file they were read from (WORLD_CLASS_PLAN 28.4 row 2), and
+    recordings, their audio kept until the bin is emptied (28.5 row 6)."""
+    readings = reading_bin.binned(session)[:PER_KIND_LIMIT] if "reading" in held else []
+    heard = recordings.binned(session)[:PER_KIND_LIMIT] if "recording" in held else []
+    return [
+        *(_bin_row("reading", r, _reading_title(r), _clip(r.text or ""), "a reading", len(r.text or "")) for r in readings),
+        *(_bin_row("recording", r, r.title or "Recording", "", "a recording", r.size_bytes, r.mime) for r in heard),
+    ]
 
 
 def _binned_kept(session: Session, held: set[str]) -> list[dict]:

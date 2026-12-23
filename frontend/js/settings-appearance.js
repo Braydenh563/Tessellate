@@ -117,10 +117,12 @@
       $(id).classList.toggle("dependent-off", glassOff && !perf);
     }
     const look = glassOff ? "" : glassLookNow();
-    for (const button of $("glass-look-seg").querySelectorAll("button")) {
-      const on = button.dataset.glassLook === look;
-      button.classList.toggle("active", on);
-      button.setAttribute("aria-pressed", String(on));
+    for (const button of $("glass-looks").children) {
+      const { glassLook: name } = button.dataset;
+      button.setAttribute("aria-pressed", String(name === look));
+      //: Each preview is drawn from the numbers its press sets.
+      button.style.setProperty("--look-pane", `${GLASS_LOOKS[name]["glass-opacity"]}%`);
+      button.style.setProperty("--look-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
     }
     //: No shine is the strength at 0, one dial where there were a switch and a dial.
     const shown = {

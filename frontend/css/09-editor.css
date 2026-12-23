@@ -1560,9 +1560,7 @@ sheet-host[hidden] {
       body size on the field itself: a field that asks for more keeps it, and
       nothing that is not a field moves. */
 @media (pointer: coarse) {
-  input,
-  textarea,
-  select {
+  :is(input, textarea, select) {
     --text-sm: var(--text-body);
     --text-base: var(--text-body);
     --text-md: var(--text-body);

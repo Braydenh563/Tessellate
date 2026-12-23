@@ -1,4 +1,6 @@
-"""The position menu in a panel's head (owner, 2026-12-23: its rows were drawn over the Appearance panel, with no ground).
+"""Source text: what is drawn needs a browser (the sweeps); held here is which code each report comes back to.
+
+The position menu in a panel's head (owner, 2026-12-23: its rows were drawn over the Appearance panel, with no ground).
 
 An open menu stands in `body`, not in its wrap, so "the wrap's last child" read after the press was the button, and the
 next press wrote the menu's rows into it.

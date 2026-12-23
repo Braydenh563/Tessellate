@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Glass has a section of its own: Clear, Light, Frosted and Thick, then Opacity, Blur and Shine to make your own. At its clearest the background really shows through.
+- The Appearance panel can be resized, has the page's own row of sections with side arrows, and every section is in it. Settings no longer says a closed panel is open.
+- Find and Replace in a document take several lines: paste them, or press Ctrl+Enter for a new line.
+- Quick sketch: the tools stay on one row, the dot keeps up with the pointer, and the caption box grows into a proper note. (L-general-5512, L-general-5513)
+- Settings: one line between tools instead of two, a real heading over Import from another app, and one size for a panel's ? and close buttons.
+- The Library reads its bin with one question to the database where it asked five.
 - Board and map pictures: the whole board is in the picture, it is there when the page opens, and it is kept for light and for dark. (L-whiteboard-2503)
 - A map picked from a board's title opens in view, and a presentation ends when another board opens. (L-mindmap-2192)
 - Present: words are drawn sharp once a slide has settled. (L-whiteboard-2504)

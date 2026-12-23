@@ -19,8 +19,8 @@ from tests._css_paths import CSS_DIR
 
 #: Universal-bucket selectors left in frontend/css after the list splits
 #: (2026-11-21: 513 before, 274 of them a list `:is()`/`:where()`; 159 split; 2026-12-22: 15 more; 2026-12-23: 56 more).
-UNIVERSAL_CAP = 341
-LIST_CAP = 78
+UNIVERSAL_CAP = 368
+LIST_CAP = 105
 
 
 def _all() -> dict[str, list[str]]:

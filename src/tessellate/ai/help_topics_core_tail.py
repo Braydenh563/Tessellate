@@ -1151,6 +1151,7 @@ TAIL_TOPICS.extend(
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
                 "- Its ... menu turns Match case, Whole word and Regular expression on and off.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
+                "- Paste several lines to find them together. In either box Ctrl+Enter starts a new line.\n"
                 "- While Replace is open, the same menu has Keep case (found Cat or CAT is written as Dog or DOG).\n"
                 "- In selection, in that menu, makes Replace and Replace all touch only the text selected when you pressed it.\n"
                 "- Replace all is one undo step, and Esc closes the panel.\n"

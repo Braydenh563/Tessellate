@@ -2276,16 +2276,16 @@
                 </span>
               </label>
 
-              <div class="setting-row" id="glass-look-row">
+              <div class="setting-row setting-row-stack" id="glass-look-row">
                 <div class="setting-label">
                   <span>Kind of glass</span>
                   <small class="muted">Sets opacity and blur. Change either for your own.</small>
                 </div>
-                <div class="seg setting-control" id="glass-look-seg" role="group" aria-label="Kind of glass">
-                  <button type="button" data-glass-look="thick">Thick</button>
-                  <button type="button" data-glass-look="frosted">Frosted</button>
-                  <button type="button" data-glass-look="light">Light</button>
-                  <button type="button" data-glass-look="clear">Clear</button>
+                <div class="theme-grid" id="glass-looks" role="group" aria-label="Kind of glass">
+                  <button type="button" class="theme-card" data-glass-look="thick"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Thick</span></button>
+                  <button type="button" class="theme-card" data-glass-look="frosted"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Frosted</span></button>
+                  <button type="button" class="theme-card" data-glass-look="light"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Light</span></button>
+                  <button type="button" class="theme-card" data-glass-look="clear"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Clear</span></button>
                 </div>
               </div>
 
@@ -2389,12 +2389,6 @@
                 </span>
               </label>
 
-                <div class="row setting-control">
-                  <input id="glass-opacity" type="range" min="5" max="100" value="100"
-                    aria-label="Glass opacity">
-                  <span class="slider-value" id="glass-opacity-value">100%</span>
-                </div>
-              </div>
               <label class="setting-check">
                 <input type="checkbox" id="contrast-toggle">
                 <span>

@@ -28,8 +28,11 @@ def test_ring_is_tinted_on_every_move() -> None:
 def test_ring_border_takes_the_ink_and_halo_a_token() -> None:
     body = _fn("tintRing")
     assert "ring.style.borderColor" in body and "S.ink" in body
-    assert '"--ink"' in body and '"--modal-bg-opaque"' in body and "ring.style.boxShadow" in body
-    assert "getComputedStyle(ring).color" in body, "tokens are read resolved, never parsed as text"
+    #: The halo and what both are chosen by are shared with the mouse's own cursor (2026-12-23).
+    assert "ring.style.boxShadow" in body and "ringHalo()" in body and "ringLook()" in body
+    body += _fn("ringHalo") + _fn("ringLook")
+    assert '"--ink"' in body and '"--modal-bg-opaque"' in body
+    assert "= getComputedStyle(ring)" in body, "tokens are read resolved, never parsed as text"
     assert "S.doc.paper" in body, "the halo is chosen against the paper, not the theme"
     assert "#" not in body.replace("`#", "")
 

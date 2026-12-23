@@ -4,6 +4,9 @@
 #appearance-panel .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]) {
   min-width: min(100%, 15rem);
 }
+#appearance-panel :is(.status, .muted) {
+  overflow-wrap: anywhere;
+}
 #appearance-panel .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row, .doc-dock-menu-item):not([class*="swatch"]):not([class*="preview"]):not(.icon-only):not(.icon-button):not([class*="help"]):not([class*="hint"]):not(.linklike),
 #appearance-panel .settings-section select,
 #appearance-panel .settings-section .select-opener,
@@ -315,8 +318,7 @@
 #appearance-panel .tool-row.setting-check > span > * {
   grid-column: 1;
 }
-#appearance-panel .setting-check:not(.tool-picker > *) > .setting-hint-toggle,
-#appearance-panel .setting-check:not(.tool-picker > *) > .graph-help-toggle {
+#appearance-panel .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
   grid-area: 1 / 2;
 }
 #appearance-panel .setting-check:not(.tool-picker > *) > input[type="checkbox"] {

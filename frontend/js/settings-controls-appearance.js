@@ -147,7 +147,7 @@
     if (own || "bg-intensity" in next) offerUndo("Kind of glass", "Glass changed.", () => put(was), () => put(next));
   }
   onSurface("settings-appearance", () => {
-    $("glass-look-seg").addEventListener("click", (event) => {
+    $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;
       if (name) glassLookSet(name);
     });

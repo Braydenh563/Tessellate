@@ -1174,7 +1174,7 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
 .chart-maker-body > .chart-maker-box {
   width: 100%;
   height: auto;
-  min-height: 9.5rem;
+  min-height: 7lh;
   margin: 0;
   font-family: var(--mono, ui-monospace, monospace);
   font-size: var(--text-sm);
@@ -1188,7 +1188,7 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
   }
   /* A kind that draws less (Table) does not shrink the panel under the pointer. */
   .chart-maker-side {
-    min-height: 23rem;
+    min-height: min(23rem, 60dvh);
   }
 }
 

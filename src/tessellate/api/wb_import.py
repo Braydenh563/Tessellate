@@ -541,6 +541,20 @@ def _outline_title(content: str) -> str:
     return next(match[2] for match in found if match) if depths and depths[0] < min(depths[1:], default=7) else ""
 
 
+def _outline_keep_notes(roots: list[dict]) -> None:
+    """The note lines gathered under each topic become its note."""
+    for node in _flatten_parsed(roots):
+        note = "\n".join(node.pop("note_lines", None) or []).strip()
+        if note:
+            node["style"] = {**(node.get("style") or {}), "note": note[:MAX_TOPIC_NOTE_CHARS]}
+
+
+def _outline_indent(heading: re.Match | None, prefix: str) -> int:
+    """A heading stands above every bullet, shallower the fewer its marks. A tab counts as one level however wide it is
+    drawn, so a file indented with tabs nests the same way one indented with spaces does."""
+    return len(heading[1]) - 7 if heading else len(prefix) + prefix.count("\t")
+
+
 def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
     """An indented `- bullet` outline, or headings with bullets under them, in; `(title, nested nodes)` out.
 
@@ -587,18 +601,10 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
                 status_code=422,
                 detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
             )
-        # A tab counts as one level however wide it is drawn, so a file
-        # indented with tabs nests the same way one indented with spaces does.
-        prefix = line[: len(line) - len(stripped)]
-        #: A heading stands above every bullet, shallower the fewer its marks.
-        indent = len(heading[1]) - 7 if heading else len(prefix) + prefix.count("\t")
+        indent = _outline_indent(heading, line[: len(line) - len(stripped)])
         node = _outline_node(text)
         stack = _outline_attach(stack, roots, node, indent)
-    for node in _flatten_parsed(roots):
-        lines = node.pop("note_lines", None)
-        note = "\n".join(lines or []).strip()
-        if note:
-            node["style"] = {**(node.get("style") or {}), "note": note[:MAX_TOPIC_NOTE_CHARS]}
+    _outline_keep_notes(roots)
     return title, roots
 
 

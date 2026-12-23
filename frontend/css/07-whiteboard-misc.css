@@ -203,8 +203,7 @@
    stays on throughout the hover, so `.sidebar-collapsed .sidebar-head`
    (05-sidebars-themes.css) has already zeroed the pinned reserve at the right. */
 .layout-sidebar-collapsed>.sidebar-collapsed:hover > :is(.sidebar-head, .doc-sidebar-tabs),
-.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > .sidebar-head,
-.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > .doc-sidebar-tabs {
+.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > :is(.sidebar-head, .doc-sidebar-tabs) {
   padding-inline: var(--sidebar-toggle-lane) 0;
 }
 /* Skill logs' rail is on the right of its page, so there the toggle and the reserve stay at the right. */
@@ -7543,8 +7542,7 @@ input[type="file"] {
    edges against a menu padding of 6.4 (`menus.js`, inset). A leading label
    is the same case: the "Sort and view" label a phone folds in first put
    the Library's More 15.4px from its top. */
-.dock-menu-list > .dock-menu-section:first-child,
-.dock-menu-list > .dock-arrange-label:first-child {
+.dock-menu-list > :is(.dock-menu-section, .dock-arrange-label):first-child {
   padding-top: 0;
 }
 .dock-menu-list > .dock-menu-section:last-child {
@@ -14901,12 +14899,7 @@ input[type="file"]:active::file-selector-button {
 /* A closed row is a line of a table: where the note is filed, its state, its tags, when. What asks for something or
    counts something (suggestions, "Add tags", links, dates it mentions) waits for the open row and the cards: six
    glyphs with no words on every row named nothing. */
-#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .untagged,
-#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .untagged-ai,
-#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .suggested-tag,
-#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .refs,
-#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .when,
-#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > [data-offer] {
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > :is(.untagged, .untagged-ai, .suggested-tag, .refs, .when, [data-offer]) {
   display: none;
 }
 @media (min-width: 600px) {

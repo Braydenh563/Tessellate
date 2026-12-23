@@ -334,8 +334,7 @@
   cursor: pointer;
   visibility: hidden;
 }
-.sp-unpick > i,
-.sp-unpick > svg {
+.sp-unpick > :is(i, svg) {
   font-size: var(--text-sm);
 }
 .sp-root .sp-place:is(:hover, :focus-within) .sp-unpick {
@@ -847,24 +846,33 @@
 
 /* --- narrow windows ------------------------------------------------------------------------- */
 /* **The strip is one line at every width** (the owner, 2026-12-23: "the top
-   row went onto two lines"). Under 1440 the empty places and the group's name
-   go; under 1200 the colours stand closer and Add is its plus; kept colours
-   past the room left scroll in their own group, so nothing is ever wrapped. */
-@media (max-width: 1439.98px) {
-  .sp-root:not(.sp-fold) :is(.sp-place-empty, .sp-yours > .sp-group-name) {
-    display: none;
-  }
-  .sp-root:not(.sp-fold) .sp-places {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: var(--control-h);
-    justify-content: start;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+   row went onto two lines"). The places for kept colours give way first: the
+   empty ones stand last, so a narrower window cuts those off, and kept colours
+   past the room left scroll in their own group. Under 1200 the group's name
+   goes, the colours stand closer and Add is its plus. */
+.sp-root:not(.sp-fold) .sp-bar {
+  flex-wrap: nowrap;
+}
+.sp-root:not(.sp-fold) .sp-bar > .sp-group {
+  flex: none;
+}
+.sp-root:not(.sp-fold) .sp-bar > .sp-yours {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.sp-root:not(.sp-fold) .sp-places {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--control-h);
+  justify-content: start;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 @media (max-width: 1199.98px) {
+  .sp-root:not(.sp-fold) .sp-yours > .sp-group-name {
+    display: none;
+  }
   .sp-root:not(.sp-fold) .sp-bar {
     column-gap: var(--space-3);
   }
