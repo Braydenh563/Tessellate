@@ -225,7 +225,7 @@ def update(session: Session, bookmark_id: int, **fields) -> Bookmark:
             if name == "url" and value != bookmark.url:
                 # What was fetched belongs to the old address: a kept icon here was the "saved a website but the
                 # icon didn't change" bug. The next fetch (at save, or Refresh) fills it from the new page.
-                bookmark.favicon = bookmark.excerpt = bookmark.page_text = ""
+                bookmark.favicon = bookmark.excerpt = bookmark.page_text = bookmark.picture = ""
             setattr(bookmark, name, value)
     if edited:
         log_action(session, "edited", "bookmark", bookmark.id, (bookmark.title or bookmark.url)[:200])
@@ -245,14 +245,15 @@ def excerpt_of(text: str) -> str:
     return " ".join(plain.split())[:MAX_EXCERPT]
 
 
-def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str) -> None:
+def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str, picture: str = "") -> None:
     """Keep what a fetch found. The title is only filled in when the link has none (a name the person
-    typed is theirs); the icon, excerpt and text always replace the old ones, so a changed site shows."""
+    typed is theirs); the icon, picture, excerpt and text always replace the old ones, so a changed site shows."""
     if title and not bookmark.title:
         bookmark.title = title.strip()[:200]
     bookmark.excerpt = " ".join(excerpt.split())[:MAX_EXCERPT]
     bookmark.page_text = text.strip()[:MAX_PAGE_TEXT]
     bookmark.favicon = favicon if len(favicon) <= MAX_FAVICON else ""
+    bookmark.picture = picture
 
 
 def delete(session: Session, bookmark_id: int) -> None:

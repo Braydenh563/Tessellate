@@ -1389,7 +1389,10 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     favicon: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="favicon")
     excerpt: Mapped[str] = mapped_column(SealedTitle(400), default="")
     page_text: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="page_text")
+    #: The picture the page offers (`og:image`), made small, kept like the icon and read like it (L-library-4300).
+    picture: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="picture")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
+    has_picture: Mapped[bool] = column_property(func.length(func.coalesce(picture, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
     #: When it was last opened from the app; none until then. Not an edit, so a sync never carries it.
     opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
@@ -1847,7 +1850,7 @@ _SEALED_COLUMNS.update(
         Conversation: ("title", "messages", "folder"),
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),
-        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text"),
+        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
         PageRead: ("text", "caption", "regions"),
         BinnedReading: ("text", "caption", "regions", "label"),
         Recording: ("title", "segments", "markers", *FILED),

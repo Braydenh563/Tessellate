@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import activity
-from tessellate.core import deps, jobs, webclip
+from tessellate.core import deps, jobs, webclip, webimage
 from tessellate.core.deps import get_session
 from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named
 
@@ -69,6 +69,7 @@ def _to_out(bookmark, duplicate_of: int | None = None) -> dict:
         "color": bookmark.color or "",
         #: An address, not the bytes (PR 226 review): the list stays light and the icon is cached apart.
         "favicon": f"/bookmarks/{bookmark.id}/icon" if bookmark.has_icon else "",
+        "picture": f"/bookmarks/{bookmark.id}/picture" if bookmark.has_picture else "",
         "excerpt": bookmark.excerpt or "",
         "has_text": bool(bookmark.has_text),
         "opened_at": bookmark.opened_at.isoformat() if bookmark.opened_at else None,
@@ -154,7 +155,7 @@ def _web_on() -> bool:
 
 
 def _fetch(url: str) -> dict:
-    """Fetch the page and return what to keep: its title, excerpt, text and icon (raises `webclip.ClipRefused`)."""
+    """Fetch the page and return what to keep: its title, excerpt, text, icon and picture (raises `webclip.ClipRefused`)."""
     fetched = webclip.fetch_page(url)
     extracted = webclip.extract(fetched["html"], fetched["url"])
     text = extracted["markdown"]
@@ -165,7 +166,9 @@ def _fetch(url: str) -> dict:
             favicon = webclip.fetch_icon(href)
         except webclip.ClipRefused:
             favicon = ""
-    return {"title": extracted["title"], "excerpt": bookmarks.excerpt_of(text), "text": text, "favicon": favicon}
+    offered = webclip.page_picture_href(fetched["html"], fetched["url"])
+    picture = webimage.fetch_cover(offered) if offered else ""
+    return {"title": extracted["title"], "excerpt": bookmarks.excerpt_of(text), "text": text, "favicon": favicon, "picture": picture}
 
 
 def _fetch_for(session: Session, bookmark) -> bool:
@@ -267,20 +270,32 @@ def refresh_bookmark(bookmark_id: int, session: Session = Depends(get_session)) 
 def bookmark_icon(
     bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
 ) -> Response:
-    """The site's icon the last fetch kept, as an image of its own (the list carries only this address).
+    """The site's icon the last fetch kept, as an image of its own (the list carries only this address)."""
+    return _kept_image(bookmarks.get(session, bookmark_id).favicon, if_none_match, "This link has no icon.")
+
+
+@router.get("/{bookmark_id}/picture")
+def bookmark_picture(
+    bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
+) -> Response:
+    """The picture the page offered at the last fetch, as the icon is served."""
+    return _kept_image(bookmarks.get(session, bookmark_id).picture, if_none_match, "This link has no picture.")
+
+
+def _kept_image(data: str | None, if_none_match: str | None, missing: str) -> Response:
+    """A kept `data:` address as an image.
 
     An ETag over the bytes, so a card asks again cheaply and a changed icon shows; `nosniff` and a
     CSP that runs nothing, since an SVG opened from here would otherwise be a page of this origin.
     """
-    data = bookmarks.get(session, bookmark_id).favicon or ""
-    head, _, payload = data.partition(",")
+    head, _, payload = (data or "").partition(",")
     kind = head.removeprefix("data:").removesuffix(";base64")
     try:
         body = base64.b64decode(payload, validate=True) if head.endswith(";base64") else b""
     except (binascii.Error, ValueError):
         body = b""
     if not body or not kind.startswith("image/"):
-        raise HTTPException(status_code=404, detail="This link has no icon.")
+        raise HTTPException(status_code=404, detail=missing)
     etag = '"' + hashlib.sha256(body).hexdigest()[:16] + '"'
     headers = {
         "ETag": etag,

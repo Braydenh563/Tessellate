@@ -773,7 +773,7 @@ MORE_TOPICS: list[dict] = [
             "- Type the folder and a sync passphrase (at least 8 characters, the same everywhere, never saved), then Sync now.\n"
             "- Each computer writes its own encrypted file and reads the others', so press Sync now on each.\n"
             "## What travels\n- Notes, links, replies, documents, boards, reminders, saved links and files travel, each in its space (never a private one).\n"
-            "- Refresh fetches a saved link's icon and text. Recordings, chats, contacts, goals and the Library's pictures do not travel yet.\n"
+            "- Refresh fetches a saved link's icon, picture and text. Recordings, chats, contacts, goals and the Library's pictures do not travel yet.\n"
             "- A file or reminder on a private note stays where it is.\n"
             "- Private notes never go in. One made private later is withdrawn there, History too (kept, noted, if changed there).\n"
             "- Changed on both, the later wins and the other words stay in History.\n"

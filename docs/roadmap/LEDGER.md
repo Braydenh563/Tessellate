@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 367 | 7 | 10 | 66 | 374 |
+| general | 0 | 186 | 1 | 7 | 17 | 187 |
+| all | 0 | 366 | 7 | 10 | 66 | 373 |
 
 ## Dispatch
 
@@ -273,7 +273,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
-- [ ] **L-library-4300** `general` open, M: A bookmark's page draws the site from its icon, name and colour; keep the picture the page itself offers (og:image) when it is fetched, on this computer like the icon, and show it there. From w-libpages-1222, 2026-12-22. Evidence: frontend/js/library-bookmark-page.js coverOf; no og:image is read under src/tessellate
 - [ ] **L-general-4100** `general` open, S: The Category mix pie and the Statistics charts name a category beside a colour swatch, not its icon: the chart's own legend is SVG text and has no place for the mark. From w-caticons-1222. Evidence: frontend/js/ask-chart.js
 - [ ] **L-general-4672** `general` open, S: Capture: Enter in the title does not move to the body. Evidence: the design audit's Capture page, 2026-12-22. From design audit 2026-12-22.
 - [ ] **L-general-4673** `general` open, S: Row heights differ side by side: Dashboard goal rows 56 and 78.1px, Reminders month cells 40 and 42.8px. Evidence: measured in the design audit, 2026-12-22. From design audit 2026-12-22.

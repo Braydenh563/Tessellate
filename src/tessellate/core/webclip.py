@@ -200,8 +200,30 @@ def page_icon_href(page: str, url: str) -> str:
             break
         if "apple-touch-icon" in rel and attrs.get("href") and not found:
             found = attrs["href"].strip()
-    target = urljoin(url, found or "/favicon.ico")
+    return _absolute(url, found or "/favicon.ico")
+
+
+def _absolute(url: str, href: str) -> str:
+    """An address a page's head names, as a web address: "" for `data:`, `javascript:` and the like."""
+    target = urljoin(url, html.unescape(href))
     return target if urlparse(target).scheme in ("http", "https") else ""
+
+
+_META_TAG = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
+#: The picture a page offers whoever links to it, the best word first.
+_PICTURE_NAMES = ("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src")
+
+
+def page_picture_href(page: str, url: str) -> str:
+    """Where a page says its picture is (`og:image`, else Twitter's spelling), made absolute; "" when it offers none."""
+    found: dict[str, str] = {}
+    for tag in _META_TAG.findall(page[:200_000]):
+        attrs = {m.group(1).lower(): (m.group(2) or m.group(3) or m.group(4) or "") for m in _ATTR.finditer(tag)}
+        name = (attrs.get("property") or attrs.get("name") or "").strip().lower()
+        if name in _PICTURE_NAMES and attrs.get("content", "").strip():
+            found.setdefault(name, attrs["content"].strip())
+    best = next((found[name] for name in _PICTURE_NAMES if name in found), "")
+    return _absolute(url, best) if best else ""
 
 
 def _icon_data(response, limit: fetch_deadline.Limit) -> str:  # noqa: ANN001
