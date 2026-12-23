@@ -8,6 +8,7 @@ const first = async () => (await boot()).browser.close();
 
 async function turns(out) {
   const { browser, page } = await boot({ viewport: { width: 960, height: 600 }, serviceWorkers: 'block', clock: '2026-12-23T13:00:00' });
+  await page.waitForFunction(() => typeof screensaverDo === 'function' && typeof revealFeature === 'function', null, { timeout: 60000 });
   await page.evaluate(() => { navigator.getBattery = async () => ({ charging: window.plugged !== false }); });
   const kind = () => page.evaluate(() => document.querySelector('body > .screensaver')?.dataset.kind || '');
   const minutes = async (n, changes = true) => {
@@ -54,6 +55,7 @@ const others = (page) => page.evaluate(() => {
 
 async function view(out) {
   const { browser, page } = await boot({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+  await page.waitForFunction(() => typeof screensaverDo === 'function' && typeof revealFeature === 'function', null, { timeout: 60000 });
   const up = () => page.evaluate(() => Boolean(document.querySelector('body > .screensaver')));
   await page.evaluate(() => { for (const key of ['bg-turn', 'bg-mix']) prefs.remove(key); prefs.set('bgArt', 'off'); applyAppearance(); });
   //: The page's own colour, with nothing animated over it, is a background too.

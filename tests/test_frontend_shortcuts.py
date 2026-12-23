@@ -94,7 +94,7 @@ def test_every_shortcut_has_an_action():
     # Both spellings the object uses: `quickSketch: openSketch,` and the
     # ES6 shorthand `toggleTheme,`. Matching only the first is what made an
     # earlier draft of this test report a perfectly wired shortcut as dead.
-    region = source[start : start + 6000]
+    region = source[start : source.index("\n}\n", start)]
     actions = set(re.findall(r"^\s*(\w+)\s*[:,]", region, re.MULTILINE))
     missing = sorted(set(_default_shortcuts()) - actions)
     assert not missing, f"Shortcuts with no action: {missing}"

@@ -27,26 +27,34 @@ def _files(session, notes: list, idmap: dict) -> dict[int, int]:  # noqa: ANN001
     return new
 
 
-def point(landing, maps: list, notes: list, idmap: dict, same: bool) -> None:  # noqa: ANN001
-    """`maps`: each board made and its record. `same`: a copy of this notebook, so a number not in it may still be
-    the thing's own."""
-    session, files = landing.session, None
-    for board, record in maps:
-        shapes = [s for s in record["canvas"].get("objects") or [] if s.get("kind") in KINDS and isinstance(loads(s.get("data")).get("ref_id"), int)]
-        if not shapes:
-            continue
-        times = {(s["kind"], loads(s["data"])["ref_id"]): s for s in shapes}
+def _cards(record: dict) -> dict:
+    """`{(kind, old number): the card}` for each of a board's cards that stands for one of KINDS."""
+    cards = {}
+    for shape in (record.get("canvas") or {}).get("objects") or []:
+        ref = loads(shape.get("data")).get("ref_id") if shape.get("kind") in KINDS else None
+        if isinstance(ref, int):
+            cards[(shape["kind"], ref)] = shape
+    return cards
+
+
+def point(landing, made: list, notes: list, idmap: dict, same: bool) -> None:  # noqa: ANN001
+    """`made`: each entry made and its record. `same`: a copy of this notebook, so a number not in it may still be the
+    thing's own."""
+    boards = [(entry, cards) for entry, cards in ((entry, _cards(record)) for entry, record in made) if cards]
+    if not boards:
+        return
+    session = landing.session
+    new = {**landing.new, "file": _files(session, notes, idmap)}
+    for board, cards in boards:
         for row in session.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == board.id, WhiteboardObject.kind.in_(KINDS))):
             data = loads(row.data)
             old = data.pop("ref_id", None)
             if old is None:
                 continue
-            if row.kind == "file" and files is None:
-                files = _files(session, notes, idmap)
-            here = (files if row.kind == "file" else landing.new[row.kind]).get(old)
+            here = new[row.kind].get(old)
             if here is None and same and session.get(KINDS[row.kind][1], old) is not None:
                 here = old
             if here is None:
                 landing.said.append(f"board {board.id}: a map card for {row.kind} {old}, which is not in the folder")
             row.data = json.dumps(data if here is None else {**data, "ref_id": here})
-            _keep_updated(row, times.get((row.kind, old), {}))
+            _keep_updated(row, cards.get((row.kind, old), {}))

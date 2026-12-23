@@ -947,7 +947,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
             progress.step(done, len(result.notes))
     _second_pass(session, made, idmap, said)
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
-    folder_refs.point(landing, [(entry, record) for entry, record in made if record.get("canvas")], result.notes, idmap, same=known is not None)
+    folder_refs.point(landing, made, result.notes, idmap, same=known is not None)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
             "idmap": idmap, "said": said, "stopped": stopped, "documents": documents[0], "documents_already": documents[1],

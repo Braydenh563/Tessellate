@@ -19,7 +19,7 @@ BUILDER = (JS / "diagram-kindbar.js").read_text(encoding="utf-8")  # the narrow 
 
 
 def test_the_three_buttons_hide_at_480():
-    rule = re.search(r"\.dgm-narrow \.dgm-dock :is\(([^)]*)\) \{([^}]*)\}", CSS)
+    rule = re.search(r"((?:\.dgm-narrow \.dgm-dock \.[\w-]+,?\s+){3})\{([^}]*)\}", CSS)
     assert rule, "no dgm-narrow rule"
     assert all(name in rule.group(1) for name in (".dgm-dirs", ".dgm-askbtn", ".dgm-redo"))
     assert "display: none" in rule.group(2)

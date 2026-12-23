@@ -34,6 +34,8 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
 
     def run(part: str) -> dict:
         got = subprocess.run(["node", str(ROOT / "tests/_background_view_live.js")], env={**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad/ui-sweeps"), "PART": part}, capture_output=True, text=True, timeout=240)
+        if "Executable doesn't exist" in got.stderr or "Cannot find module" in got.stderr:
+            pytest.skip("needs playwright and its browser")
         assert got.returncode == 0, f"{part}: {got.stderr[-1500:]}"
         return json.loads(got.stdout.strip().splitlines()[-1])
     try:

@@ -47,7 +47,7 @@ const node = (tag) => {
 const wired = (el) => { const add = el.classList; add.add = (c) => { el.className = `${el.className || ""} ${c}`; }; return el; };
 globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t) => t, querySelector: () => null, body: {}, documentElement: { dataset: {} }, fonts: { status: "loaded" } };
 globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false }); globalThis.getComputedStyle = () => ({ fontFamily: "x" });
-Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", currentAccentHex: () => "#336699",
+Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", refreshArtForTheme: { faces: { changes: 0 } }, currentAccentHex: () => "#336699",
   categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")), observeSize: Object.assign((el, job) => { Promise.resolve().then(() => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]))); }, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
   smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }),
   //: The rows of the ⋯ are found by their labels, as a button is.
@@ -102,7 +102,7 @@ def test_a_theme_change_keeps_the_category_in_view_and_the_stars_where_they_are(
     out = _run(
         """
 await renderArtWidget(body); run(3000); art().focus("Work"); run(12000);
-const was = art().artStars().map((s) => s.x); const before = art(); clock += 5000; dashArtRefresh();
+const was = art().artStars().map((s) => s.x); const before = art(); clock += 5000; refreshArtForTheme.faces.changes += 1; dashArtRefresh();
 out.rebuilt = art() !== before; out.focused = art().focused(); out.same = art().artStars().every((s, i) => Math.abs(s.x - was[i]) < 0.05);
 await renderArtWidget(body); out.fresh = art().focused();
 """
@@ -116,7 +116,7 @@ def test_a_look_changed_from_another_page_draws_the_sky_once_when_the_dashboard_
         """
 await renderArtWidget(body); run(3000); const holder = one("art-holder"); let away = true;
 const near = holder.closest; holder.closest = (s) => (s === ".tab-page.hidden" ? (away ? holder : null) : near(s));
-const before = art(), had = watchers.length; dashArtRefresh(); dashArtRefresh(); dashArtRefresh();
+const before = art(), had = watchers.length; refreshArtForTheme.faces.changes += 1; dashArtRefresh(); dashArtRefresh(); dashArtRefresh();
 out.kept = art() === before; out.waits = watchers.length - had;
 const seen = watchers[had]; seen([{ isIntersecting: false }]); seen([{ isIntersecting: true }]); out.stillKept = art() === before;
 away = false; seen([{ isIntersecting: true }]); out.drawn = art() !== before;

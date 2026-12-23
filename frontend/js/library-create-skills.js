@@ -302,7 +302,7 @@ const LIBRARY_CREATE_BY_KIND = {
   file: {
     label: "ph:upload-simple Upload a file",
     //: Picked first, then the tab that holds it opens: Files took no picture, and a picture is never under it.
-    run: () => addLibraryFiles.pick(),
+    run: () => ensureModule("libraryAdd").then(() => addLibraryFiles.pick()),
   },
 };
 

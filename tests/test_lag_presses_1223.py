@@ -1,4 +1,6 @@
-"""L-general-4818: presses that read the layout of the page they had just changed (4x CPU, 1280x752 at 2x density).
+"""Source text: a forced layout has no result to assert, only its place in the press.
+
+L-general-4818: presses that read the layout of the page they had just changed (4x CPU, 1280x752 at 2x density).
 
 Each read settled the whole page inside the press, and the frame laid it out again: Capture 317 ms, the documents'
 Outline 78 ms, a sidebar's fold 86 ms, the Guide 127 to 148 ms.

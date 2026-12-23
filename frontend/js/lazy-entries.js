@@ -437,6 +437,8 @@ installStandIns({
 });
 //: On their way before the first picture is pasted, as app.js's own list of these is.
 whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles"].forEach(ensureModule), 3000));
+//: After the Library's page, not with it: it holds the page's paste and drop.
+["library", "libraryList"].forEach((page) => ensureModule.when(page).then(() => ensureModule("libraryAdd")));
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.
 document.addEventListener("keydown", (e) => { document.altAlone = e.key === "Alt"; }, true);

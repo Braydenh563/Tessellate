@@ -98,7 +98,7 @@ def test_a_paste_something_else_takes_is_left_alone():
 
 def test_every_door_uses_it():
     assert "await addLibraryFiles(files)" in script_file_text("library-selectbars.js")
-    assert "run: () => addLibraryFiles.pick()" in script_file_text("library-create-skills.js")
+    assert "addLibraryFiles.pick()" in script_file_text("library-create-skills.js")
     assert "await addLibraryFiles(" in script_file_text("file-drop.js")
     assert '"ph:upload-simple Upload a file"' in script_file_text("app-features.js")
     assert "/js/library-add-files.js" in app_js_text() or "/js/library-add-files.js" in script_file_text("lazy-entries.js")
