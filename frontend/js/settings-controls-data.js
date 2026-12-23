@@ -405,14 +405,23 @@
     renderMcpClients();
   }
 
+  //: An empty list here says nothing has access, so a list that was not read says that instead.
+  function mcpRows(rows, draw, what) {
+    if (rows) return rows.map(draw);
+    const said = document.createElement("li");
+    said.className = "muted";
+    said.textContent = voiceLine("failed", what);
+    return [said];
+  }
+
   //: The apps given a link (INBOX 1860, routes_mcp.py): one row each with when it was
   //: last used and Revoke (`rowActions`); Make a link shows the token once.
   async function renderMcpClients() {
     const list = $("mcp-client-list");
     if (!list) return;
     $("mcp-client-create").onclick = makeMcpLink;
-    const { clients = [] } = await apiJson("/mcp-clients").catch(() => ({}));
-    list.replaceChildren(...clients.map(mcpClientRow));
+    const { clients } = await apiJson("/mcp-clients").catch(() => ({}));
+    list.replaceChildren(...mcpRows(clients, mcpClientRow, "read which apps have a link"));
     renderMcpSignIns();
     renderMcpServers();
   }
@@ -422,9 +431,9 @@
     const list = $("mcp-use-list");
     if (!list) return;
     $("mcp-use-add").onclick = addMcpServer;
-    const { servers = [], offline_lock: locked = false } = await apiJson("/mcp-servers").catch(() => ({}));
+    const { servers, offline_lock: locked = false } = await apiJson("/mcp-servers").catch(() => ({}));
     $("mcp-use-lock").classList.toggle("hidden", !locked);
-    list.replaceChildren(...servers.map(mcpServerRow));
+    list.replaceChildren(...mcpRows(servers, mcpServerRow, "read your outside programs"));
   }
 
   async function addMcpServer() {

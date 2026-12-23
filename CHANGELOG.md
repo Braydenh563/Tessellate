@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings says it couldn't read which apps have a link rather than showing none, making a space private no longer says "0 items" when they could not be counted, and the picture picker no longer keeps half a list.
 - Categories stay in the sidebar when their list could not be read again, and Manage categories, Manage tags and Kinds of link say a read failed instead of "none yet".
 - A search in Notes or the Library that the app could not finish says so, in place of saying that nothing matches. So do
   the Activity panel's runs, the log of skill runs, a board's snapshots, Suggestions, similar notes and a transcript.

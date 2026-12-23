@@ -270,7 +270,8 @@
     //: and ticking one row lit every row in the other table with the same id.
     //: A note's picture now travels as the file it is (`file_ids`).
     if (source === "images") {
-      const attachments = await apiPagedList("/files/gallery", 200).catch(() => []);
+      const attachments = await apiPagedList("/files/gallery", 200).catch(() => null);
+      if (attachments == null) return null; //: half the pictures shown as all of them, and kept so
       list = [
         ...list
           .filter((row) => isPictureName(row.original_name || row.url))

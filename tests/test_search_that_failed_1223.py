@@ -101,3 +101,15 @@ const apiJson = async () => { if (fails) throw new Error("500"); return [{ id: 1
 """
     )
     assert got == [[["Garden"], True], [["Boats"], False]]
+
+
+def test_the_apps_with_a_link_are_not_said_to_be_none_when_unread():
+    source = frontend_text("settings-controls-data.js")
+    start = source.index("function mcpRows(")
+    got = _run(
+        "const document = { createElement: () => ({}) }, voiceLine = (key, what) => `Couldn't ${what}`;\n"
+        + source[start : source.index("\n}\n", start) + 3]
+        + "const said = (rows) => mcpRows(rows, (r) => r.name, 'read them').map((r) => r.textContent || r);\n"
+        + "console.log(JSON.stringify([said(undefined), said([]), said([{ name: 'Editor' }])]));"
+    )
+    assert got == [["Couldn't read them"], [], ["Editor"]]

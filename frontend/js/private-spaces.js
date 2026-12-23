@@ -121,10 +121,11 @@
   async function setPrivate(space, on) {
     let body = { private: on };
     if (on) {
-      const counts = await apiJson(`/spaces/${encodeURIComponent(space.id)}/counts`).catch(() => ({}));
-      const n = (counts.notes || 0) + (counts.documents || 0);
+      const counts = await apiJson(`/spaces/${encodeURIComponent(space.id)}/counts`).catch(() => null);
+      const n = (counts?.notes || 0) + (counts?.documents || 0);
+      const what = !counts ? "Everything in it is" : n === 1 ? "The 1 item in it is" : `The ${n} items in it are`;
       const ok = await confirmDialog(
-        `Make ${space.name} private?\n\n${n === 1 ? "The 1 item" : `The ${n} items`} in it ${n === 1 ? "is" : "are"} sealed with your vault password, and stay out of search, the graph, Atlas and exports while it is locked.`,
+        `Make ${space.name} private?\n\n${what} sealed with your vault password, and stay out of search, the graph, Atlas and exports while it is locked.`,
         { confirmLabel: "Make it private", danger: false }
       );
       if (!ok) return false;
