@@ -487,9 +487,9 @@
     //: The open document's row in the sidebar says these words now, not the count from its last save (L-documents-1354: 0 words until the autosave).
     const entry = currentDoc && docs.find((d) => d.id === currentDoc.id);
     const meta = entry && document.querySelector("#doc-list .doc-item.active .doc-item-meta");
-    if (entry && meta?.lastChild && entry.words !== words) {
+    if (entry && meta && entry.words !== words) {
       entry.words = words;
-      meta.lastChild.textContent = ` · ${docSizeText(entry)} · ${relativeTime(entry.updated_at)}`;
+      meta.replaceChildren(...docItemFacts(entry));
     }
     //: Focus mode's floating dock carries the count too, since the status bar
     //: is hidden while it is on; and the title, which is how a document opened

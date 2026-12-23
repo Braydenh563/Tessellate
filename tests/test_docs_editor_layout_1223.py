@@ -130,3 +130,64 @@ def test_a_dialog_opened_from_more_gives_the_focus_back():
 def test_escape_closes_suggestions_from_a_row():
     keys = _function(_js("documents-prose-check.js"), "docProseRowKeys")
     assert 'event.key === "Escape"' in keys and '$("doc-prose").focus()' in keys
+
+
+# --- the blind test (2026-12-23) ---------------------------------------------------------------------------------
+
+
+def test_a_whole_line_command_keeps_the_caret_in_the_words():
+    """Heading or List with a bare caret left the line selected, so the next key replaced it."""
+    out = _node(
+        _function(_js("documents-md-actions.js"), "mdKeepCaret")
+        + """
+const at = (start, end, lineStart, length, lineEnd) => {
+  let said; mdKeepCaret({ setSelectionRange: (...a) => (said = a) }, { start, end }, lineStart, length, lineEnd); return said;
+};
+// "Buy seeds" -> "## Buy seeds": caret at the end, in the middle, on an empty line; the marker taken off; a real selection.
+console.log(JSON.stringify([at(9, 9, 0, 12, 9), at(4, 4, 0, 12, 9), at(0, 0, 0, 3, 0), at(1, 1, 0, 9, 12), at(0, 9, 0, 12, 9)]));
+"""
+    )
+    assert out == [[12, 12], [7, 7], [3, 3], [0, 0], [0, 12]]
+
+
+def test_a_toast_stands_above_a_phones_formatting_bar_and_comes_back_when_the_focus_goes():
+    """At 390 the bin's Undo lay unseen on Heading and Bold: the menu row it had stepped aside for was gone, the class stayed."""
+    js = _js("toast-place.js")
+    assert 'rect(document.getElementById("doc-phone-bar"))' in js
+    out = js[js.index('addEventListener("focusout"') :]
+    assert "!event.relatedTarget" in out[:200] and "soon();" in out[:200]
+
+
+def test_the_selection_bar_waits_while_the_find_panel_has_the_focus():
+    assert 'document.activeElement?.closest(".cm-search")' in _js("editor-selection-bar.js").split("function selectionIsShown(")[1].split("\n}\n")[0]
+
+
+def test_an_ignored_word_stays_ignored():
+    """After a reload, and from the grammar checker's list once the spelling rule's finding was put away."""
+    panel = _js("documents-suggest-panel.js")
+    start = panel.index("  const DOC_IGNORED_KEY")
+    block = panel[start : panel.index("  function docProseKey", start)]
+    out = _node(
+        "const kept = {}; const sessionStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } };\n"
+        + "const load = () => { " + block + " return docProseIgnored; };\n"
+        + 'const one = load(); one.add("1:spelling:alot"); one.add("1:repeat:very"); one.delete("1:repeat:very");\n'
+        + "console.log(JSON.stringify([...load()]));"
+    )
+    assert out == ["1:spelling:alot"]
+    assert 'rule: "spelling" }' in _js("documents-prose-grammar.js").split("function docProseExtras(")[1].split("\n}\n")[0]
+    #: The keys hold words of the document, so a lock takes them: test_lock_loads_afresh.py's `HOLDS_WORDS`.
+
+
+def test_a_recent_rows_facts_are_drawn_whole():
+    """The live word count wrote over the row's last piece, the "ago" span: "0 words · just now · 2 words · just now"."""
+    assert "meta.replaceChildren(...docItemFacts(entry));" in _js("documents-scroll-status.js")
+    assert "meta.append(...docItemFacts(doc));" in _function(_js("documents-surface.js"), "renderDocList")
+
+
+def test_a_card_shows_no_comment():
+    from tessellate.api.routes_documents import _preview
+    from tessellate.core.docexport import without_comments
+
+    assert without_comments("A ==water butt== %%Check it%% by the shed. %%And this%%") == "A water butt by the shed. "
+    assert without_comments("`%%kept%%` in code") == "`%%kept%%` in code"
+    assert "%%" not in _preview("Fill the ==water butt== %%Check it still holds water%% first.")

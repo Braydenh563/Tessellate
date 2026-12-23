@@ -6508,9 +6508,10 @@ header#top-bar > #tab-bar {
   overscroll-behavior: contain;
 }
 /* More below the cut: a shade at the foot, covered by the panel's own ground at the end of its scroll. */
-:where(.action-menu):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
-:where(.help-body.help-popover):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
-:where(.dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
+:where(.action-menu):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.help-body.help-popover):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.doc-dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden) {
   background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
   background-size: 100% 2rem, 100% 0.75rem;
   background-position: bottom;

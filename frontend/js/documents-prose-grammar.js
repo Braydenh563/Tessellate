@@ -535,7 +535,8 @@ function docProseExtras(text, found) {
   for (const finding of extra) {
     if (skip[finding.start] === 1) continue;
     if (text.slice(finding.start, finding.end) !== finding.text) continue;
-    if (docProseIgnored.has(docProseKey(finding))) continue;
+    //: A word the spelling rule had and Ignore put away does not come back as grammar (blind test 2026-12-23: "alot").
+    if (docProseIgnored.has(docProseKey(finding)) || docProseIgnored.has(docProseKey({ ...finding, rule: "spelling" }))) continue;
     if (taken.some((rule) => rule.start < finding.end && finding.start < rule.end)) continue;
     merged.push(finding);
   }

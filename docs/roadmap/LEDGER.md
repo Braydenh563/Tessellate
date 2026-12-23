@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 18 | 0 | 0 | 2 | 18 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
+| ui-modernisation | 0 | 60 | 0 | 0 | 10 | 60 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 365 | 7 | 10 | 66 | 372 |
+| all | 0 | 370 | 7 | 10 | 66 | 377 |
 
 ## Dispatch
 
@@ -144,6 +144,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
 - [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
+- [ ] **L-ui-modernisation-3080** `ui-modernisation` open, S: Documents: Comment on a selection writes ==words== %%%% into the sentence and shows no box to type the remark in. From blind test of the document editor, 2026-12-23. Evidence: 1440x900, selection bar, Comment: the caret stands between the two marks until the first word (docAnnotateSelection, documents-comments.js)
+- [ ] **L-ui-modernisation-3081** `ui-modernisation` open, S: Go to bin opens the Library with its Filter menu hanging open over the list. From blind test of the document editor, 2026-12-23. Evidence: 1440 and 390: library-filter-menu is [open] after the toast's Go to bin (reveal-targets.js library-bin, el is the details)
+- [ ] **L-ui-modernisation-3082** `ui-modernisation` open, S: Documents: a new document's history offers one empty version, Restore of which blanks the page. From blind test of the document editor, 2026-12-23. Evidence: history of a document typed in one sitting: one row, '+59 words · 0 words'; a real version needs Name this version first
+- [ ] **L-ui-modernisation-3083** `ui-modernisation` open, S: Documents: Quote on one of two plain lines draws both as quoted in the editor and only one in print. From blind test of the document editor, 2026-12-23. Evidence: 390: Turn into, Quote on 'Milk' over 'Eggs' (no blank line between): the live view follows Markdown's continuation, the print preview does not
+- [ ] **L-ui-modernisation-3084** `ui-modernisation` open, S: Documents: the console says an inline style was refused by the content policy as a document opens. From blind test of the document editor, 2026-12-23. Evidence: 'Applying inline style violates style-src self', twice on a first open at 1440; no visible effect, source not found
 
 ## timeline
 

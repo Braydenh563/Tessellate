@@ -82,8 +82,9 @@ const ok = (n, c, d) => {
   ok("every x is at least 24px square", s.xs.every((x) => x.w >= 24 && x.h >= 24));
   ok("no x overlaps its label", s.xs.every((x) => x.gap >= 0));
   ok("the long name is cut with an ellipsis", s.xs[2].cut && s.xs[2].ellipsis === "ellipsis");
-  // Every tab closes itself with its own x since the 2026-12-22 documents pass: always there, fainter off the open tab.
-  ok("every x shows at rest, fainter off the open tab", s.xs[2].op === "1" && s.xs[0].op === "0.6" && s.xs[1].op === "0.6", s.xs.map((x) => x.op).join());
+  // Every tab closes itself with its own x since the 2026-12-22 documents pass. Moved on purpose the same day (8056d2d3): the
+  // x off the open tab was 60% and too faint to read, so every x is in full now, in the muted ink.
+  ok("every x shows at rest, in full", s.xs.every((x) => x.op === "1"), s.xs.map((x) => x.op).join());
   await page.hover('#doc-tabs .doc-tab:has-text("beta.js")');
   await page.waitForTimeout(400);
   s = await state();

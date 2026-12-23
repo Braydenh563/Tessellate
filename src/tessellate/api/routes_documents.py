@@ -206,7 +206,7 @@ def _preview(content: str) -> str:
     # Leading markdown syntax only, a `#` inside a sentence stays. The blocks
     # stay apart (`join_blocks`, INBOX 464): a heading is not the first word
     # of the sentence under it.
-    text = join_blocks(strip_properties(content), strip=_preview_line, limit=PREVIEW_CHARS)
+    text = join_blocks(docexport.without_comments(strip_properties(content)), strip=_preview_line, limit=PREVIEW_CHARS)
     if len(text) <= PREVIEW_CHARS:
         return text
     # Cut at a word boundary, not mid-word. A hard slice ended the first

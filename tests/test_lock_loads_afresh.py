@@ -101,7 +101,7 @@ def test_an_open_document_is_offered_its_sealed_copy_after_the_load():
 # --- this tab's own storage (L-general-3830) ----------------------------------------
 
 #: Keys that hold words, gone at a lock; anything else a file writes must be in `TAB_KEEPS`, which says it holds none.
-HOLDS_WORDS = {"obj-tray", "note-filter", "ask-open-question", "chat-box"}
+HOLDS_WORDS = {"obj-tray", "note-filter", "ask-open-question", "chat-box", "doc-prose-ignored"}
 
 
 def test_every_tab_storage_key_is_kept_on_purpose_or_goes():

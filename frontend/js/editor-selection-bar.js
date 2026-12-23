@@ -265,12 +265,13 @@ selectionBarState.below = function (textarea, top, lineHeight, height, margin) {
   return Math.min(end.top + (end.lineHeight || lineHeight || 20) + 6, Math.max(y, window.innerHeight - height - margin));
 };
 
-//: **A place the app shows is not a selection to format**: the match under the find panel (L-documents-1345), or the words
+//: **A place the app shows is not a selection to format**: the match under the find panel (L-documents-1345), anything while
+//: the find panel has the focus (after a replace no match is marked, and at 390 the bar lay on the panel's steps), or the words
 //: a suggestion's row has just marked (`docProseJump`); the bar lay over the row that was pressed.
 function selectionIsShown(textarea) {
   const shown = window.docShownRange === `${textarea.selectionStart}:${textarea.selectionEnd}`;
   if (!shown) window.docShownRange = "";
-  return shown || document.querySelector("#doc-editor .cm-searchMatch-selected");
+  return shown || document.querySelector("#doc-editor .cm-searchMatch-selected") || document.activeElement?.closest(".cm-search");
 }
 
 //: Which controls fit the text it stands over; true for code. **No prose formatting over code** (INBOX 409: every one of

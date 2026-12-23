@@ -1261,11 +1261,11 @@
     if (first) first.focus();
   }
   //: What Ignore says: a link offer is put away by name everywhere, anything else
-  //: for this document until a restart.
+  //: for this document until the tab is closed.
   function docIgnoreLabel(finding) {
     return finding.rule === "link-offer" ? "Never offer a link to this name" : "Ignore in this document";
   }
-  //: Stop flagging this wording in this document (until a restart).
+  //: Stop flagging this wording in this document (until the tab is closed).
   function docProseIgnore(finding) {
     //: A link offer is put away by its name, for every document (the switch and
     //: the list of kept names are in Settings, Writing).

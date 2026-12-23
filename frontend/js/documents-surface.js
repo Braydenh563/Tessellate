@@ -698,6 +698,21 @@
   //: would stop showing you where you are.
   const RECENT_DOCS_SHOWN = 8;
 
+  //: A Recent row's second line; the live word count (documents-scroll-status.js) redraws it whole. It used to write into the
+  //: line's last piece, which became the "ago" span, so a new document read "0 words · just now · 2 words · just now".
+  function docItemFacts(doc) {
+    //: **What kind of file this is.** The list showed a word count and a
+    //: time, so a .py and a .md were the same row: reported as part of the
+    //: sidebar redesign. `file_type` is already in `GET /documents`'s summary
+    //: (`_summary` in routes_documents.py), so this costs nothing, no second
+    //: request and no per-row fetch.
+    const type = document.createElement("span");
+    type.className = "doc-item-type";
+    type.textContent = `.${doc.file_type || "md"}`;
+    //: "ago" is its own span: a narrow list drops that word and keeps the time, which was cut off its end.
+    const said = relativeTime(doc.updated_at), ago = said.endsWith(" ago") ? " ago" : "";
+    return [type, ` · ${docSizeText(doc)} · ${said.slice(0, said.length - ago.length)}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago })];
+  }
   function renderDocList() {
     document.dispatchEvent(new Event("docs-listed")); //: the tab strip follows the list (documents-tabs.js)
     const list = $("doc-list");
@@ -734,17 +749,7 @@
       button.title = doc.title || "Untitled";
       const meta = document.createElement("span");
       meta.className = "muted doc-item-meta";
-      //: **What kind of file this is.** The list showed a word count and a
-      //: time, so a .py and a .md were the same row: reported as part of the
-      //: sidebar redesign. `file_type` is already in `GET /documents`'s summary
-      //: (`_summary` in routes_documents.py), so this costs nothing, no second
-      //: request and no per-row fetch.
-      const type = document.createElement("span");
-      type.className = "doc-item-type";
-      type.textContent = `.${doc.file_type || "md"}`;
-      //: "ago" is its own span: a narrow list drops that word and keeps the time, which was cut off its end.
-      const said = relativeTime(doc.updated_at), ago = said.endsWith(" ago") ? " ago" : "";
-      meta.append(type, ` · ${docSizeText(doc)} · ${said.slice(0, said.length - ago.length)}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago }));
+      meta.append(...docItemFacts(doc));
       button.append(title, meta);
       button.addEventListener("click", () => openDocument(doc.id));
       button.addEventListener("keydown", (event) => {
@@ -1008,7 +1013,7 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docIsOpen, docPreviewShowing, noteSurfaceMeta, noteSurfaceViews, noteSurfaceFor, docActiveBox, docBoxEl, docSetPlaceholder, docPlaceholderFor, textareaSurface, cmSurface, docSurfaceChanged, docSurface, docStr, docText, docSurfaceById, docEventFromCm, docListen, asSurface, setDocView, loadDocuments, renderDocList, showNoDocument, openDocument, docRememberPositionNow, docRememberPosition });
+  Object.assign(window, { docIsOpen, docPreviewShowing, noteSurfaceMeta, noteSurfaceViews, noteSurfaceFor, docActiveBox, docBoxEl, docSetPlaceholder, docPlaceholderFor, textareaSurface, cmSurface, docSurfaceChanged, docSurface, docStr, docText, docSurfaceById, docEventFromCm, docListen, asSurface, setDocView, loadDocuments, docItemFacts, renderDocList, showNoDocument, openDocument, docRememberPositionNow, docRememberPosition });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [
@@ -1038,6 +1043,13 @@
   // button and Escape both close it, Close via the generic [data-close-dialog]
   // delegation set up below, Escape for free from <dialog>.showModal().
   $("doc-storage-toggle").addEventListener("click", () => $("doc-storage-dialog").showModal());
+
+  //: The open document's Recent row says the title as it is typed, as its tab does; it kept the letter of the first save.
+  $("doc-title").addEventListener("input", (event) => {
+    const row = currentDoc && document.querySelector(`#doc-list [data-obj="document:${currentDoc.id}"] .doc-item-title`);
+    if (row && event.target.value.trim()) row.textContent = event.target.value;
+    if (currentDoc && event.target.value.trim()) historyTitles.set(`doc:${currentDoc.id}`, event.target.value.trim()); // Back too
+  });
 
   //: **Enter in the title starts the body** (audit 2026-10-05, UX-05), the way
   //: Notion, Apple Notes and Obsidian behave: "Trip plan", Enter, "Day one..."

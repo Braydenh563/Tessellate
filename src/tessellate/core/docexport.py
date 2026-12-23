@@ -96,6 +96,16 @@ def parse_comments(text: str) -> list[Comment]:
     return out
 
 
+def without_comments(text: str) -> str:
+    """The words as a reader has them: a remark is not part of a card's
+    preview, which showed "water butt %%Check it still holds water%%"."""
+    if "%%" not in text:
+        return text
+    for remark in reversed(parse_comments(text)):
+        text = text[: remark.target_start] + remark.target + text[remark.end :]
+    return text
+
+
 def with_title(content: str, title: str) -> str:
     """The first line is already the title as an H1 (the editor's habit), so
     an export does not put a second one above it."""
