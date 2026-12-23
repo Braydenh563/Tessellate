@@ -1885,22 +1885,29 @@ header#top-bar select,
 
 .heat-1 {
   background: var(--accent);
-  opacity: 0.30;
+  opacity: 0.45;
 }
 
 .heat-2 {
   background: var(--accent);
-  opacity: 0.52;
+  opacity: 0.62;
 }
 
 .heat-3 {
   background: var(--accent);
-  opacity: 0.76;
+  opacity: 0.8;
 }
 
 .heat-4 {
   background: var(--accent);
   opacity: 1;
+}
+
+/* A finger aims at a 20px day, not a 12px one; the year scrolls either way (L-general-4802). */
+@media (pointer: coarse) {
+  .heatmap {
+    --heat-cell-max: 1.25rem;
+  }
 }
 
 .heat-legend {

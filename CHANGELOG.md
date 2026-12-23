@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - Activity heat map: days are 20px to a finger, and a day with one note no longer looks like an empty one.
 - - Zoomed and large-text layouts: the sidebars' unsized width grows with the text, and a short window gives the chat's no-model notice back to the messages after an answer.
 - - Settings on a phone: the page picker shows long page names whole (it takes more of the row than search).
 - - Settings on a phone: Expand all sits at the end of the section tabs instead of on a row of its own.

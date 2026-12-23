@@ -71,3 +71,10 @@ def test_a_zoomed_layout_keeps_its_names_and_its_messages():
     js = read("js/sidebar-resize.js")
     assert "getComputedStyle(document.documentElement).fontSize) / 16" in js and "SIDEBAR_VIEWPORT_SHARE * textScale()" in js
     assert "@media (max-width: 599.98px), (max-height: 499.98px)" in read("css/09-editor.css")
+
+
+def test_heat_map_days_can_be_aimed_at_and_the_first_shade_shows():
+    """L-general-4802: 12px days on touch, and one note looked like none (1.42:1)."""
+    css = read("css/03-dashboard-widgets.css")
+    assert "--heat-cell-max: 1.25rem" in css[css.index("L-general-4802") :][:200]
+    assert "opacity: 0.45" in css[css.index(".heat-1 {") :][:80]
