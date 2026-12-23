@@ -16,13 +16,15 @@ def test_every_blank_line_after_the_title_goes():
 
 
 def test_a_clamped_card_collapses_its_blank_lines_and_an_open_one_does_not():
-    """The card's own drawing, run: the fold is on the clamp's class, read at each draw."""
+    """Source text: the drawing is two lines inside the card's builder, so they are cut out of it and run in node."""
     source = (JS / "entry-card.js").read_text(encoding="utf-8")
     fold = re.search(r"const foldBlankLines = .*;$", source, re.M).group(0)
     draw = source[source.index("const fillContent = () => {") :]
     draw = draw[: draw.index("noteRowGlance(content, li, entry); };") + len("noteRowGlance(content, li, entry); };")]
-    stands = """let clamped = true; const drawn = [], body = "a\\n\\n \\t\\n\\nb\\nc", entry = { id: 1 }, li = {}, content = { classList: { contains: () => clamped } };
-      const renderNoteInline = {}, renderNoteText = (box, text) => drawn.push(text), searchHighlightTerms = () => [], footnoteMarks = (t) => t, noteRowGlance = () => {};"""
+    stands = """let clamped = true; const drawn = [];
+      const body = "a\\n\\n \\t\\n\\nb\\nc", entry = { id: 1 }, li = {}, content = { classList: { contains: () => clamped } };
+      const renderNoteInline = {}, renderNoteText = (box, text) => drawn.push(text),
+        searchHighlightTerms = () => [], footnoteMarks = (t) => t, noteRowGlance = () => {};"""
     assert run(f"{fold}\n{draw}", stands, "fillContent(); clamped = false; fillContent(); return drawn;") == ["a\nb\nc", "a\n\n \t\n\nb\nc"]
 
 

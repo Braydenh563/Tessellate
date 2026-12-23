@@ -68,7 +68,8 @@ def test_the_phone_lane_is_reserved_from_the_first_paint_286():
 def test_a_clean_document_reloads_when_another_window_saved_164():
     """Coming back to the window: a moved copy is taken and said once; an unsaved edit, or an unmoved copy, is left."""
     stands = """const document = { hidden: false }, docSaveQueue = {}; let currentDoc = { id: 1, content_hash: "a" }, docDirty = false, docConflictOpen = false, docConflictPending = false;
-      let now = { content_hash: "a" }; const took = [], said = [], apiJson = async () => now, docTakeTheirs = (d) => took.push(d.content_hash), toast = (w) => said.push(w), voiceLine = (k, w) => w;"""
+      let now = { content_hash: "a" }; const took = [], said = [], apiJson = async () => now, docTakeTheirs = (d) => took.push(d.content_hash),
+        toast = (w) => said.push(w), voiceLine = (k, w) => w;"""
     took, said = run(function("documents-save.js", "docRefreshIfMoved"), stands, """await docRefreshIfMoved(); now = { content_hash: "b" };
       docDirty = true; await docRefreshIfMoved(); docDirty = false; await docRefreshIfMoved(); await docRefreshIfMoved(true); return [took, said];""")
     assert took == ["b", "b"] and len(said) == 1, "a rename's own reload says nothing"

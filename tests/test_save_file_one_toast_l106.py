@@ -29,7 +29,8 @@ def test_save_file_itself_confirms_on_both_paths():
     stands = """let desktop = true, fails = false; const toasts = [], records = [], fetched = [];
       const desktopShell = async () => desktop, blobToBase64 = async () => "", downloadBlob = (b, name) => fetched.push(name);
       const apiJson = async () => { if (fails) throw new Error("disk full"); return { path: "/out/a.png", filename: "a.png" }; };
-      const toast = (words) => toasts.push(words), toastAction = (words) => toasts.push(words), voiceLine = (kind, words, why) => [kind, words, why].filter(Boolean).join(": ");
+      const toast = (words) => toasts.push(words), toastAction = (words) => toasts.push(words), 
+        voiceLine = (kind, words, why) => [kind, words, why].filter(Boolean).join(": ");
       const recordNotification = (n) => records.push(n.title), renderExportsList = () => {};"""
     source = function("skills.js", "saveFile") + "\n" + function("skills.js", "saveFile.tell")
     toasts, records, fetched, failed = run(source, stands, """await saveFile("a.png", 1); desktop = false; await saveFile("b.png", 1);

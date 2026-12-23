@@ -1,4 +1,6 @@
-"""Every lazy bundle can be fetched and answers for its stand-ins (L-general-3702).
+"""Source text: the tables live in the page's first script, which no node test can start whole; they are cut out and run.
+
+Every lazy bundle can be fetched and answers for its stand-ins (L-general-3702).
 
 A dozen features each had a test quoting their own row of `LAZY_MODULES`, file for file, so adding a file to a bundle
 turned one red and it was reworded: none could see a wrong row. This runs both tables as the page builds them and asks
@@ -21,9 +23,13 @@ JS = FRONTEND / "js"
 
 HARNESS = """
 const vm = require("vm");
-const any = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? undefined : any()), apply: () => any(), construct: () => any() });
+const any = () => new Proxy(function () {}, {
+  get: (t, k) => (k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? undefined : any()),
+  apply: () => any(), construct: () => any() });
 const table = {}, stands = {};
-const scope = vm.createContext(new Proxy({ LAZY_MODULES: table, installStandIns: (more) => { for (const [k, v] of Object.entries(more)) (stands[k] ||= []).push(...v); } },
+const scope = vm.createContext(new Proxy({ LAZY_MODULES: table, installStandIns: (more) => {
+    for (const [k, v] of Object.entries(more)) (stands[k] ||= []).push(...v);
+  } },
   { has: () => true, get: (t, k) => (k in t ? t[k] : k in globalThis ? globalThis[k] : any()) }));
 const [app, late] = JSON.parse(require("fs").readFileSync(0, "utf8"));
 const run = (code) => vm.runInContext(code, scope);
@@ -61,6 +67,7 @@ def tables() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
 
 
 def test_the_tables_are_read_whole():
+    """Source text: the names asked for are found by reading every file; the page asks for one at a time."""
     modules, stands = tables()
     named = set(re.findall(r"ensureModule\(\"(\w+)\"\)", "\n".join(
         line for p in JS.glob("*.js") for line in p.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("//"))))
@@ -68,17 +75,20 @@ def test_the_tables_are_read_whole():
 
 
 def test_every_file_a_bundle_names_is_there():
+    """Source text: the table is run, and its files are looked for on disk."""
     gone = {f"{bundle}: {f}" for bundle, files in tables()[0].items() for f in files if not (FRONTEND / f.lstrip("/")).is_file()}
     assert gone == set()
 
 
 def test_no_file_of_a_bundle_is_a_boot_script_too():
+    """Source text: what the page loads first is only in its markup."""
     page = re.sub(r"<!--.*?-->", "", (FRONTEND / "index.html").read_text(encoding="utf-8"), flags=re.S)
     boot = {src.split("?")[0] for src in re.findall(r"<script[^>]+src=\"([^\"]+)\"", page)}
     assert boot and {f for files in tables()[0].values() for f in files} & boot == set()
 
 
 def test_each_stand_in_is_answered_by_its_own_bundle():
+    """Source text: opening all the bundles in a browser is what the errors sweep does, for the ones it presses."""
     modules, stands = tables()
 
     @functools.cache

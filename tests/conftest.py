@@ -104,6 +104,28 @@ _share_route_dependants()
 
 def pytest_addoption(parser):
     parser.addoption("--shard", default=None, help="i/n: run only the test files of leg i of n (tests/_shard.py), for parallel CI legs")
+    parser.addoption("--named-files", action="append", default=None, help="filled in by _one_scan: the test files the command line named")
+
+
+def _one_scan(config) -> None:
+    """Several test files named on the command line are found in one reading of their folder.
+
+    pytest lists the whole folder again for each file named (5,475 entries, 0.7 s): 200 files took 145 s to find, and
+    the gate's few thousand never started (L-general-3701). A test id (`::`) or a name that is not there is left to pytest."""
+    here = Path(__file__).parent
+    named = [Path(config.invocation_params.dir, arg).resolve() for arg in config.args]
+    if len(named) > 1 and all("::" not in str(path) and path.is_relative_to(here) and path.is_file() for path in named):
+        config.option.named_files = [path.relative_to(here).as_posix() for path in named]
+        config.args[:] = [str(here)]
+
+
+def pytest_ignore_collect(collection_path, config):
+    names = config.getoption("named_files")
+    if not names:
+        return None
+    if not hasattr(config, "_named_files"):
+        config._named_files = frozenset(str(Path(__file__).parent / name) for name in names)
+    return True if collection_path.suffix == ".py" and str(collection_path) not in config._named_files else None
 
 
 @pytest.hookimpl(wrapper=True)
@@ -137,6 +159,7 @@ _CI_RUN: list = []
 
 
 def pytest_configure(config):
+    _one_scan(config)
     if os.environ.get("CI") and not os.environ.get("PYTEST_XDIST_WORKER"):
         _CI_RUN[:] = [config]
     _test_map.register(config)
