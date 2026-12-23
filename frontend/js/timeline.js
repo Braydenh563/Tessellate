@@ -1759,7 +1759,7 @@ function closeTimelineRow(el) {
 //: A row's detail is a lazy file (timeline-detail.js): most reads of the
 //: feed open no row, and the boot scripts are at their budget.
 function openTimelineRowDetail(detail, row) {
-  return Promise.all(["notes-list-late", "timeline-detail"].map((name) => lazyScript(`/js/${name}.js`))).then((ok) => ok.every(Boolean) && timelineRowDetail(detail, row));
+  return Promise.all(["/js/notes-list-late.js", "/js/timeline-detail.js"].map((file) => lazyScript(file))).then((ok) => ok.every(Boolean) && timelineRowDetail(detail, row));
 }
 
 
