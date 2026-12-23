@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Toasts: a newer Undo replaces the older one, which no longer comes back up over the page.
 - Settings: Account, Import and export, Models and About offer Try again where a read failed.
 - Settings: the page list is one Tab stop; the arrows walk it.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.

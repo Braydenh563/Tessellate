@@ -1410,7 +1410,10 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   for (const more of [opts.also || []].flat()) buttons.push(toastActionButton(note, more.label, more.run, more.title, more.mark));
   note.append(text, toastActions(...buttons), toastCloseButton(note, note.toastTimer));
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
-  Object.assign(note, { toastKept: true, about: opts.about });
+  Object.assign(note, { toastKept: true, about: opts.about, toastUndo: /\b(undo|put it back)\b/i.test(actionLabel) });
+  //: A newer Undo replaces the older card, which surfaced again when this one left and stood over the page (L-ui-modernisation-3123).
+  //: The older change keeps its Undo in the bell and on Ctrl+Z. One under the pointer or the focus stays to be pressed.
+  if (note.toastUndo) for (const old of [...box.children]) if (old.toastUndo && !old.matches(":hover, :focus-within")) dismissToast(old);
   toastStack(box, () => box.appendChild(note));
   return note;
 }
