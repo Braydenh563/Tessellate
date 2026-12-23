@@ -1593,7 +1593,7 @@ const FAB_IDS = [
   "skills-add-new",
   "bookmark-add",
   "contacts-new",
-  "timeline-jump-today",
+  "timeline-add",
   "notes-new-note",
   "reminders-new",
 ];

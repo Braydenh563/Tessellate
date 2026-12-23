@@ -4,10 +4,10 @@
     <section class="card reminders-card" id="reminder-compose">
       <div class="row space-between reminders-head">
         <h2>Add a reminder</h2>
-        <div id="reminder-clock" class="live-clock" title="Your computer's current date and time">
+        <button type="button" id="reminder-clock" class="ghost small live-clock" title="Open the Clock">
           <span class="clock-time"></span>
           <span class="clock-date muted"></span>
-        </div>
+        </button>
       </div>
       <!-- Plain words: rules read the time (ai/when), the AI only what they cannot. A textarea that grows,
   so a long sentence is seen whole; Enter adds it (Shift+Enter for a line break). -->
@@ -76,6 +76,16 @@ further out. The same hairline `kebabMenu` draws. -->
             <option value="weekly">Weekly</option>
             <option value="monthly">Monthly</option>
           </select></label>
+        <!-- The same choices as a reminder's Edit form (`alertChoice`, reminder-edit.js). -->
+        <label class="field is-half"><span>Alert</span>
+          <select id="reminder-alert" class="small-select" title="Alert" aria-label="Alert">
+            <option value="0">No alert</option>
+            <option value="10">10 minutes before</option>
+            <option value="30">30 minutes before</option>
+            <option value="60">1 hour before</option>
+            <option value="1440">1 day before</option>
+            <option value="10080">1 week before</option>
+          </select></label>
         <label class="field is-half"><span>Priority</span>
           <select id="reminder-priority" class="small-select" title="Priority" aria-label="Priority">
             <option value="normal">Normal</option>
@@ -90,7 +100,7 @@ further out. The same hairline `kebabMenu` draws. -->
           </select></label>
         <label class="field is-half"><span>Place</span>
           <input id="reminder-location" type="text" maxlength="200" aria-label="Place"></label>
-        <label class="field"><span>People</span>
+        <label class="field is-half"><span>People</span>
           <input id="reminder-people" type="text" maxlength="500" placeholder="Names, separated by commas" aria-label="People"></label>
         <label class="field"><span>Details</span>
           <textarea id="reminder-description" data-autocorrect maxlength="2000" rows="2" class="autogrow" aria-label="Reminder details"></textarea></label>
@@ -115,9 +125,7 @@ further out. The same hairline `kebabMenu` draws. -->
       <!-- The Reminders list dock (Phase 8, surface 5). Before: a heading, a
   text filter segment, a text view segment, a page-size select and
   Clear done in one bar at 40px. Now the zones: identity (the
-  heading), find, actions (Calendar, Clear done, more, New reminder); the Open/All/Done filter is the
-  chip row under the dock, the same shape the Library gives its
-  filters. Ids are unchanged. -->
+  heading), find (the search, and Open, All or Done), actions (Calendar, Clear done, more, New reminder). Ids are unchanged. -->
       <div class="dock" data-dock-name="reminders" role="toolbar" aria-label="Reminder list controls">
         <div class="dock-identity">
           <h2>Your reminders</h2>
@@ -130,6 +138,13 @@ further out. The same hairline `kebabMenu` draws. -->
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input id="reminder-search" class="search-field-input" type="search" placeholder="Search reminders"
               aria-label="Search reminders: their words, details, place and people" autocomplete="off">
+          </div>
+          <!-- One of three lists, so a seg beside the search (TIMELINE_PLAN decision 28), not a chip row of its own under
+  the bar. In this zone, not the arrange one: a tight bar folds that away into the ⋯. -->
+          <div class="seg seg-compact" id="reminder-filter" role="group" aria-label="Which reminders to show">
+            <button type="button" class="active" aria-pressed="true" data-filter="open"><i class="ph ph-circle ph-lead" aria-hidden="true"></i> Open</button>
+            <button type="button" aria-pressed="false" data-filter="all"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> All</button>
+            <button type="button" aria-pressed="false" data-filter="done"><i class="ph ph-check-circle ph-lead" aria-hidden="true"></i> Done</button>
           </div>
         </div>
         <div class="dock-actions">
@@ -197,11 +212,6 @@ the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
           <li><b>Fix it</b> Follow the steps below for your browser.</li>
         </ul>
         <div class="notif-steps"></div>
-      </div>
-      <div class="library-filters" id="reminder-filter" role="group" aria-label="Filter reminders">
-        <button type="button" class="library-chip active" aria-pressed="true" data-filter="open"><i class="ph ph-circle ph-lead" aria-hidden="true"></i> Open</button>
-        <button type="button" class="library-chip" aria-pressed="false" data-filter="all"><i class="ph ph-list-checks ph-lead" aria-hidden="true"></i> All</button>
-        <button type="button" class="library-chip" aria-pressed="false" data-filter="done"><i class="ph ph-check-circle ph-lead" aria-hidden="true"></i> Done</button>
       </div>
       <div id="reminder-groups"></div>
       <div id="reminders-empty" class="empty-state hidden">

@@ -597,3 +597,34 @@
 button.captions-off {
   display: none;
 }
+
+/* The meeting sheet's wrap-up (meetings-wrap.js): each list ends in the fields its next lines are typed into, one under
+   another, and the next date is a property row whose two offers sit beside the field. */
+.meeting-wrap-lines {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.meeting-wrap-lines > input {
+  width: 100%;
+  min-height: var(--target-min);
+  margin: 0;
+}
+
+.meeting-view :is(.meeting-decisions, .meeting-actions-list):empty {
+  display: none;
+}
+
+.meeting-view .meeting-wrap-remind {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+}
+
+.meeting-wrap-next {
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.meeting-wrap-next > .prop-value {
+  flex: 1 1 12rem;
+}

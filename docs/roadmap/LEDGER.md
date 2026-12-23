@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 367 | 7 | 10 | 66 | 374 |
+| general | 0 | 186 | 1 | 7 | 17 | 187 |
+| all | 0 | 366 | 7 | 10 | 66 | 373 |
 
 ## Dispatch
 
@@ -276,7 +276,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-library-4300** `general` open, M: A bookmark's page draws the site from its icon, name and colour; keep the picture the page itself offers (og:image) when it is fetched, on this computer like the icon, and show it there. From w-libpages-1222, 2026-12-22. Evidence: frontend/js/library-bookmark-page.js coverOf; no og:image is read under src/tessellate
 - [ ] **L-general-4100** `general` open, S: The Category mix pie and the Statistics charts name a category beside a colour swatch, not its icon: the chart's own legend is SVG text and has no place for the mark. From w-caticons-1222. Evidence: frontend/js/ask-chart.js
 - [ ] **L-general-4672** `general` open, S: Capture: Enter in the title does not move to the body. Evidence: the design audit's Capture page, 2026-12-22. From design audit 2026-12-22.
-- [ ] **L-general-4673** `general` open, S: Row heights differ side by side: Dashboard goal rows 56 and 78.1px, Reminders month cells 40 and 42.8px. Evidence: measured in the design audit, 2026-12-22. From design audit 2026-12-22.
+- [ ] **L-general-4673** `general` open, S: Row heights differ side by side: Dashboard goal rows 56 and 78.1px, Reminders month cells 40 and 42.8px (that half gone: all 40px on 2026-12-23). Evidence: measured in the design audit, 2026-12-22. From design audit 2026-12-22.
 - [ ] **L-general-3600** `general` open, M: The companion's perch choice hit-tests the page in one task. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU, DSF 2: nameMarkBuddyLook up to 188 ms in one task (elementsFromPoint and checkVisibility over candidate seats), longest run 250 ms after the fixes (461 before); split it over frames
 - [ ] **L-general-3601** `general` open, S: A pose or mood change on the companion restyles its whole drawing. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU, DSF 2: a custom property on the figure's root restyles about 930 parts, 90 to 206 ms, a beat after a companion press
 - [ ] **L-general-3602** `general` open, M: Opening a Library card draws the Notes tab with the note open in one frame. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU: click on #library-grid 520 ms median, 71 to 75 ms of it the handler, the rest style, layout and paint of about 1,700 elements
@@ -299,7 +299,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3241** `ui-modernisation` open, S: [low] Two wordings for one way on with no model: "Set up a model" on buttons, "Connect a model in Settings" in tooltips. From w-dsgn-code-1222, design audit. Evidence: frontend/js/status-bar.js AI_OFFLINE_HINT, status-ai-pill.js, diagram-suggest.js against status-panels.js and index.html's setup buttons; app-wide, so not the code editor's to change alone
 - [ ] **L-general-5401** `general` open, M: Desktop companion: at rest it still draws about 7 times a second, and 4 times asleep. From w-calm-1222, 2026-12-22. Evidence: Engine on its fake clock, 8 seeds, ten minutes: 6.8 wakes a second at rest in Calm and Still, 3.7 asleep, nearly all for the drifting streams (engine.py _wake, FLOW_TICK_MS and FLOW_SLEEP_MS); the cost on Windows is not measured (L-chat-896)
 - [ ] **L-general-5402** `general` open, S: UI sweeps: OVERRIDE_JS does nothing for a file that is served in a bundle. From w-calm-1222, 2026-12-22. Evidence: scratchpad/ui-sweeps/lib.js routes the file's own address, but the page asks /bundle.js?f=... and a service worker answers: the override is never served and nothing says so
-- [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
 
 ## Owner calls

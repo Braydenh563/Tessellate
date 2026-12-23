@@ -418,3 +418,17 @@ reschedule, week view), Google Calendar's agenda on the phone.
 | 8 | expansion | People on events (L-timeline-23) | Built 2026-12-20: HISTORY.md, "Moved from the plans, 2026-12-20 (L-timeline-22 and 23, calendar events)" | |
 
 **Briefs.** Rows 1 to 8 are built.
+
+## 13. Rebuilt 2026-12-23: Reminders, the calendar and the clock
+
+**Old.** Reminders: a bar, a notice and a row of Open, All, Done chips before the first row (y 388 of 844 at
+390); one Upcoming group for everything after today; Edit in the accent on every row; the clock inert.
+Timeline: Today filled, adding only inside the calendar; a phone's calendar opened on the first of the month
+with no month to see. A meeting ended nowhere.
+
+**New.** (28) Open, All, Done is a `.seg` in the bar. (29) Groups are Overdue, Today, Tomorrow, Next 7 days and
+Later; under Today and Tomorrow a row says the clock alone, since the head says the day. (30) A row's action is
+never in the accent. (31) The clock in the head opens the Clock. (32) The due notice is quiet on Reminders and
+offers Show elsewhere. (33) The Timeline's filled button is Add, in all three views, and a phone's floating one;
+Today is a quiet button. (34) A phone's calendar is a month of dots over the picked day and what follows, open on
+today. (35) Wrap up, in a meeting: decisions, tasks and the next date on one screen, saved in one press.

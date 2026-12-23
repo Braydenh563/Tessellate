@@ -130,6 +130,8 @@
     if (event.key === "Escape") return;
     dateFieldWire.keydown(event, box, null, false, (month, key) => { state.month = month; draw(key); });
   });
+  //: The time in the form's head is the way to the Clock (TIMELINE_PLAN decision 31).
+  onSurface("reminders", () => $("reminder-clock").addEventListener("click", () => ensureModule("utilities").then((ok) => (ok === false ? lazyLoadFailed("The clock") : openClockPanel("timer")))));
   appState.subscribe("reminders", () => draw());
   wide.addEventListener("change", () => draw());
   draw();

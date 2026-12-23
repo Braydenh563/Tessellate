@@ -7,6 +7,19 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Meetings: a meeting's window has fields for its decisions, its action items and the next date, saved together in one press with one Undo. An item that says when gets a reminder, and the next meeting starts with the same people and the tasks still to do. Wrap up a meeting in the command palette opens the last one.
+- Timeline: Add stands in the bar in the feed, the table and the calendar, and floats on a phone; it was only inside the calendar. Today is a quiet button beside it.
+- Timeline on a phone: Calendar shows the month, a dot under each day that holds something, over the day you press and what follows. It opened at the month's start, as a list.
+- Timeline: the calendar's rows are ink instead of accent blue, and Feed, Table and Calendar all say their names where the bar has room.
+- The Clock's window is 30rem tall instead of 40; half of it was empty.
+- The calendar's Day view says its date once, and Start today's note no longer sits against the list's top edge.
+- Reminders: the list is grouped Overdue, Today, Tomorrow, Next 7 days and Later, so a row under Today or Tomorrow says only its time.
+- Reminders: Open, All and Done sit in the bar beside the search instead of on a row of their own; the first reminder starts 48px higher.
+- Reminders: the time at the top opens the Clock (timer, stopwatch, alarm).
+- Reminders: New reminder has an Alert choice under More options, as the Edit form does.
+- Reminders: a due reminder's notice has a Show button, and is no longer said over the list that already shows it.
+- Reminders: a row's buttons are grey until you point at them, and its Edit form no longer ends in an empty gap.
+- Between 600 and 1100px wide, a tab's count sits after its word instead of on top of it.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

@@ -7433,6 +7433,7 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "entry-view-seg"): "the new-note box's formatting strip, between its tools and the Insert menu",
     ("index.html", "chat-mode-seg"): "the chat tool row, beside the persona and skill pickers",
     ("index.html", "timeline-view-seg"): "the Timeline dock",
+    ("index.html", "reminder-filter"): "the Reminders bar, beside the search",
     ("index.html", "doc-view-seg"): "the Documents dock, beside the cluster's other controls",
     ("index.html", "doc-diagram-seg"): "the Documents dock, in place of Edit and Read for a diagram",
     ("index.html", "library-view"): "the Library dock",

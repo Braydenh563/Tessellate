@@ -53,12 +53,13 @@
   function timelineCalAddOpen(key, hour) {
     if (document.querySelector('[data-sheet="calendar-add"]')) return;
     timelineCal.focus = key;
+    const bar = document.activeElement?.closest?.("#timeline-add");
     openSheet({
       label: `Add to ${TIMELINE_CAL_LONG.format(timelineCalDate(key))}`,
       sub: "A reminder, or an event with an end, a place and people.",
       name: "calendar-add",
-      //: Back to the day cell the add came from, not BODY (L-general-658): the sheet's default is the element focused at open, which a repaint may have replaced.
-      returnFocus: { focus: () => document.querySelector(`#timeline-calendar .timeline-cal-stop[data-cal-day="${key}"]`)?.focus() },
+      //: Back to the day cell the add came from, not BODY (L-general-658): the sheet's default is the element focused at open, which a repaint may have replaced. The bar's Add is not.
+      returnFocus: { focus: () => (bar || document.querySelector(`#timeline-calendar .timeline-cal-stop[data-cal-day="${key}"]`))?.focus() },
       build: (card, close) => timelineCalAddBuild(card, close, key, timelineCalAddStart(key, hour, new Date())),
     });
   }

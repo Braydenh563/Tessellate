@@ -182,8 +182,12 @@ def test_the_files_the_add_sheet_uses_are_there_before_it_opens():
 
 
 def test_the_phones_calendar_list_runs_forward_and_opens_at_today_or_the_day_asked_for():
+    # Intent moved (TIMELINE_PLAN decision 34): the day asked for is the day picked in the month over the list, so the list
+    # begins with it and is not scrolled to it.
     body = _fn(BLOCKS, "agenda")
-    assert "a.when - b.when" in body and "timelineCal.at" in body
+    assert "a.when - b.when" in body and "const picked = timelineCal.focus;" in body
+    assert "rows.filter((row) => on(row) >= picked), picked)" in body
+    assert "timelineCal.focus = key;" in _fn(CALENDAR, "timelineCalendarOn"), "the day asked for is the day picked"
 
 
 def test_calendar_stays_on_the_phones_bar():

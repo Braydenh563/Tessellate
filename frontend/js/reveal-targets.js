@@ -497,6 +497,7 @@
     studio: { open: () => openStudio(), sel: '[data-sheet="studio"] .sheet-card', built: "openStudio", flash: false },
     "contact-new": { open: () => openContactEditor(), sel: '[data-sheet="contact-edit"] .sheet-card', built: "openContactEditor", flash: false },
     "meeting-new": { open: () => openNewMeeting(), sel: '[data-sheet="new-meeting"] .sheet-card', built: "openNewMeeting", flash: false },
+    "meeting-wrap": { open: () => ensureModule("meetings").then(() => openLastMeeting()), sel: '[data-sheet="meeting"] .sheet-card', built: "openLastMeeting", flash: false },
     //: KG3: the kinds of link, the built-ins and a person's own.
     "relation-types": { open: () => openRelationTypesSheet(), sel: '[data-sheet="relation-types"] .sheet-card', built: "openRelationTypesSheet", flash: false },
     //: KG5: every person, place and thing named in the notes.

@@ -112,7 +112,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by Today and Upcoming" width="850">
+  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by day" width="850">
   <br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
 </p>
 

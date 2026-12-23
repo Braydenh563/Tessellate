@@ -34,7 +34,7 @@ NOTIFY = re.search(r"^function notify\(.*?^\}", STATUS, re.S | re.M).group(0)
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
-def _run(permission: str, *, worker: bool, launcher: bool, fresh: list[dict], token: bool = True) -> dict:
+def _run(permission: str, *, worker: bool, launcher: bool, fresh: list[dict], token: bool = True, on_list: bool = False) -> dict:
     script = f"""
 const log = {{ notes: [], toasts: [] }};
 globalThis.window = globalThis;
@@ -51,6 +51,12 @@ const registration = {json.dumps(worker)} ? {{
 Object.defineProperty(globalThis, "navigator", {{ value: {{ serviceWorker: {{ getRegistration: async () => registration, addEventListener() {{}} }} }}, configurable: true }});
 globalThis.NOTIFICATION_AUTOCLOSE_MS = 20;
 globalThis.toast = (text) => log.toasts.push(text);
+//: The notice carries its way to the list (TIMELINE_PLAN decision 32).
+globalThis.toastAction = (text, label) => {{ log.toasts.push(text); log.action = label; return {{ text }}; }};
+globalThis.dismissToast = (note) => (log.taken = note.text);
+globalThis.appState = {{ subscribe: (_name, run) => (globalThis.redrawn = run) }};
+globalThis.onList = {json.dumps(on_list)};
+globalThis.document = {{ getElementById: () => ({{ classList: {{ contains: () => !globalThis.onList }} }}) }};
 globalThis.toastName = (name) => name;
 globalThis.loadReminders = async () => {{}};
 globalThis.switchTab = () => {{}};
@@ -58,7 +64,7 @@ globalThis.apiJson = async (url) => url === "/health" ? {{ os_notify: {json.dump
 {NOTIFY}
 globalThis.notify = notify;
 {LAZY}
-announceReminders({json.dumps(fresh)}).then(() => setTimeout(() => process.stdout.write(JSON.stringify(log)), 60));
+announceReminders({json.dumps(fresh)}).then(() => {{ globalThis.onList = true; globalThis.redrawn(); }}).then(() => setTimeout(() => process.stdout.write(JSON.stringify(log)), 60));
 """
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
@@ -101,3 +107,15 @@ def test_several_at_once_are_one_summary_and_a_reminder_about_a_note_says_so():
     assert log["notes"] == [{"via": "page", "title": "Tessellate", "body": "2 reminders are due"}]
     about = _run("granted", worker=False, launcher=False, fresh=[{"id": 3, "text": "Call back", "target_title": "Plan"}])
     assert about["notes"][0]["body"] == "Call back\nAbout Plan"
+
+
+def test_several_due_are_said_with_a_way_there_and_not_over_the_list_itself():
+    """At 390 the notice covered three rows of the list it named, on every load (TIMELINE_PLAN decision 32)."""
+    many = [{"id": 1, "text": "A"}, {"id": 2, "text": "B"}]
+    away = _run("denied", worker=False, launcher=False, fresh=many)
+    assert away["toasts"] == ["2 reminders are due"] and away["action"] == "Show"
+    assert away["taken"] == "2 reminders are due", "opening the list answers it"
+    there = _run("denied", worker=False, launcher=False, fresh=many, on_list=True)
+    assert there["toasts"] == []
+    one = _run("denied", worker=False, launcher=False, fresh=many[:1], on_list=True)
+    assert one["toasts"] == ["A"] and "taken" not in one, "one that rings now is said wherever you are"

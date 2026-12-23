@@ -429,7 +429,7 @@
     //: The detail any reminder carries (L-general-1565): details, place, people, importance; an empty field is not sent.
     detail() {
       const names = $("reminder-people").value.split(",").map((name) => name.trim()).filter(Boolean);
-      return { description: $("reminder-description").value.trim(), location: $("reminder-location").value.trim(), people: names, importance: $("reminder-importance").value };
+      return { description: $("reminder-description").value.trim(), location: $("reminder-location").value.trim(), people: names, alert_minutes: Number($("reminder-alert").value) || null, importance: $("reminder-importance").value };
     },
     fields(startValue) {
       return { ...eventFold.detail(), ...eventFold.build(startValue, { endDate: $("reminder-end-date").value, endTime: $("reminder-end-time").value, place: $("reminder-location").value, people: $("reminder-people").value }) };
@@ -437,6 +437,7 @@
     reset() {
       for (const id of DETAIL_IDS) $(id).value = "";
       $("reminder-importance").value = "normal";
+      $("reminder-alert").value = "0";
       $("reminder-is-event").checked = false;
       for (const id of EVENT_IDS) $(id).value = "";
       eventFold.toggle();
@@ -505,7 +506,64 @@
   //: "Add all to calendar (.ics)" in the Reminders dock's More menu: every open
   //: reminder in this space, one file. The menu closes first so the save
   //: dialog (or the desktop's saved-to toast) is not drawn under it.
+  // Shift the due time by a number of minutes, from whatever is there now.
+  function nudgeDue(minutes) {
+    const raw = $("reminder-due").value;
+    const base = raw && !Number.isNaN(new Date(raw).getTime()) ? new Date(raw) : new Date();
+    base.setMinutes(base.getMinutes() + minutes);
+    setDue(toLocalInputValue(base.toISOString()));
+  }
+
+  // Nudges: adjusting an existing time is far quicker than retyping one.
+  //: Each nudge fades the readout in (`.stepper-fresh`), so the change is seen
+  //: where it lands. Arrow keys on a focused stepper nudge too (DESIGN.md
+  //: "Stepper"): up or right later, down or left earlier, by 15 minutes, and
+  //: by a day with Shift. Nudges keep a running total; Reset (shown once it is non-zero) undoes exactly that. Typing or saving restarts it.
+  let dueNudgeNet = 0;
+  const dueNudgeReset = document.createElement("button");
+  dueNudgeReset.type = "button";
+  dueNudgeReset.className = "ghost small stepper-reset hidden";
+  dueNudgeReset.title = "Put the time back";
+  dueNudgeReset.setAttribute("aria-description", "Put the time back to where it was before the steppers");
+  setLabel(dueNudgeReset, "ph:arrow-counter-clockwise Reset");
+
+  function clearDueNudges() {
+    dueNudgeNet = 0;
+    dueNudgeReset.classList.add("hidden");
+  }
+  function nudgeDueShown(minutes) {
+    nudgeDue(minutes);
+    dueNudgeNet += minutes;
+    dueNudgeReset.classList.toggle("hidden", dueNudgeNet === 0);
+    const readout = $("reminder-due-readout");
+    readout.classList.remove("stepper-fresh");
+    void readout.offsetWidth;
+    readout.classList.add("stepper-fresh");
+  }
   onSurface("reminders", () => {
+    dueNudgeReset.addEventListener("click", () => {
+      if (dueNudgeNet) nudgeDue(-dueNudgeNet);
+      dueNudgeNet = 0;
+      dueNudgeReset.classList.add("hidden");
+    });
+    document.querySelector("#reminder-due-row .stepper-pair")?.after(dueNudgeReset);
+    $("reminder-due-nudge-down").addEventListener("click", () => nudgeDueShown(-15));
+    $("reminder-due-nudge-up").addEventListener("click", () => nudgeDueShown(15));
+    $("reminder-due-day-down").addEventListener("click", () => nudgeDueShown(-60 * 24));
+    $("reminder-due-day-up").addEventListener("click", () => nudgeDueShown(60 * 24));
+    for (const stepper of document.querySelectorAll("#reminder-due-row .stepper")) {
+      stepper.addEventListener("keydown", (event) => {
+        const sign = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key];
+        if (!sign || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        nudgeDueShown(sign * (event.shiftKey ? 60 * 24 : 15));
+      });
+    }
+    for (const id of ["reminder-date", "reminder-time"]) $(id).addEventListener("input", clearDueNudges);
+    //: Adding the reminder ends the nudging (delegated: #reminder-add has its own handler).
+    $("reminder-add").parentElement.addEventListener("click", (event) => {
+      if (event.target.closest("#reminder-add")) clearDueNudges();
+    });
     $("reminders-export-ics").addEventListener("click", () => {
       $("reminders-more-menu").removeAttribute("open");
       downloadFromApi("/reminders/export.ics", "tessellate-reminders.ics");

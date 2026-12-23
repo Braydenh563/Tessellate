@@ -24,11 +24,11 @@
   margin: 0 0 var(--space-3);
 }
 /* **One row, one control height** (the Library head's recipe, `.library-head`
-   in 07-whiteboard-misc.css): the steps, Add, the Show chip and the span strip
+   in 07-whiteboard-misc.css): the steps, the Show chip and the span strip
    are one height with no margin, so `align-items: center` puts every centre
-   on one line. Measured at 1280 before: Add 32px tall at centre 154.1, the
-   strip 36.4px at 150.1 (`.seg`'s own 0.5rem bottom margin and padding), the
-   title 4px low under a heading margin (the owner: "these two elements arent
+   on one line. Measured at 1280 before: the strip 36.4px tall and 4px high
+   (`.seg`'s own 0.5rem bottom margin and padding), the title 4px low under a
+   heading margin (the owner: "these two elements arent
    aligned"). `tests/test_timeline_cal_head_align.py` pins it. */
 .timeline-cal-head > :is(button, .seg) {
   height: var(--control-h);
@@ -51,15 +51,24 @@
   font-size: var(--text-md);
   font-weight: 600;
 }
-.timeline-cal-head > .timeline-cal-span {
+/* The head's end: the Show chip, then the span strip (or either alone). */
+.timeline-cal-head > :is(.timeline-cal-span, .timeline-cal-only) {
   margin-left: auto;
 }
-/* Add sits at the head's end, before the span strip (or alone, in the agenda). */
-.timeline-cal-head > .timeline-cal-add {
-  margin-left: auto;
-}
-.timeline-cal-head > .timeline-cal-add ~ .timeline-cal-span {
+.timeline-cal-head > .timeline-cal-only + .timeline-cal-span {
   margin-left: 0;
+}
+/* A phone's month (decision 34): the picked day filled, today's number in the accent, a rule before the days under it. */
+.timeline-cal-phone {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+.timeline-cal-phone + .timeline-cal-holidays {
+  margin-top: var(--space-2);
+}
+.timeline-cal-phone .timeline-monthday.is-in-strip.ghost.small {
+  background: var(--accent-soft);
+  font-weight: 600;
 }
 
 /* The add sheet (`timelineCalAdd`): the New meeting sheet's form, its fields
@@ -179,10 +188,15 @@
   min-height: var(--cal-row);
   padding: 0 var(--space-1);
   border-color: transparent;
+  color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
+}
+/* The words are ink and the glyph is quiet: a month of accent text said "this one" of every row in it. */
+.timeline-cal-item > .ph {
+  color: var(--muted);
 }
 .timeline-cal-cell .timeline-cal-item .ph-text,
 .timeline-cal-cellhead .timeline-cal-page .ph-text {
