@@ -1,6 +1,6 @@
 // UI Phase 11 item 2: the phone's + for a new note. The Notes dock's primary
 // floats above the tab bar below 600, opens Capture with the box focused,
-// and hides while Capture is showing; at 1024 it is the dock's filled button.
+// waits while the "Add a note" bar is in sight, and hides while Capture is showing; at 1024 it is the dock's filled button.
 const { boot } = require('./lib.js');
 (async () => {
   const { page, browser } = await boot({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -21,7 +21,21 @@ const { boot } = require('./lib.js');
   if (fab.h < 44) findings.push('the + is under 44px: ' + fab.h);
   if (fab.bottom > fab.dockTop) findings.push(`the + (bottom ${fab.bottom}) overlaps the tab bar (top ${fab.dockTop})`);
   if (fab.right > 390) findings.push('the + hangs off the right edge');
-  await page.click('#notes-new-note');
+  // One way to add in sight (Notes redesign): while "Add a note" heads the
+  // list the + waits, and scrolling past that bar brings it back.
+  const plus = () => page.evaluate(() => {
+    const bar = document.getElementById('capture-bar').getBoundingClientRect();
+    return { bar: bar.height > 0 && bar.bottom > 0 && bar.top < innerHeight, plus: document.getElementById('notes-new-note').checkVisibility({ visibilityProperty: true }) };
+  });
+  const top = await plus();
+  if (top.bar === top.plus) findings.push('at the top of Notes the bar and the + are both ' + (top.bar ? 'showing' : 'missing'));
+  await page.evaluate(() => document.getElementById('entry-list').lastElementChild.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await page.waitForTimeout(500);
+  const down = await plus();
+  console.log('top', JSON.stringify(top), 'scrolled', JSON.stringify(down));
+  if (down.bar) findings.push('the list is too short to scroll the bar away: seed more notes');
+  else if (!down.plus) findings.push('the + does not come back once the bar has scrolled away');
+  await page.click(down.plus ? '#notes-new-note' : '#capture-bar');
   await page.waitForTimeout(600);
   // The box is a live editor once mounted, so the active element is its
   // `.cm-content` inside the capture section, or the textarea before that.
