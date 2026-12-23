@@ -28,6 +28,20 @@ def test_a_button_is_placed_and_its_tooltip_says_what_it_does(question):
     assert "**Arrange**" in said and "on a board or map: align, distribute, order." in said.lower()
 
 
+@pytest.mark.parametrize(("question", "place", "says"), [
+    ("where can I find Panel layouts", "on a board or map", "save or switch panel layouts"),
+    ("what does the Sort out button do", "", "keep, drop or reschedule each"),
+])
+def test_a_button_a_script_makes_is_known_by_its_tooltip(question, place, says):
+    """These were "outside the app", or the note templates for the one word they share."""
+    said = _ask(question).lower()
+    assert place in said and says in said
+
+
+def test_a_name_the_help_says_is_answered_by_the_help():
+    assert _ask("where is Quick note?").startswith("It's in")
+
+
 def test_the_open_tab_comes_first_and_a_long_list_is_cut():
     def first(tab):
         return guide_labels.find("where is Bold?", tab)[0].split("\n")[2]

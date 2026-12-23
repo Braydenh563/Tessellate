@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Running an HTML page in the code editor is shut tighter: a page could keep a frame inside a shadow root, or by replacing
+  the methods the guard used, and that frame could send packets out of the run. Every way tried now ends with no frame.
+- The Guide knows the buttons the app's scripts make too ("Sort out", "Panel layouts"), and a button's own full name is
+  no longer answered with a page that only shares a word with it.
 - Sync: a sync cut off part way now says that what had arrived is kept, instead of "nothing changed here".
 - The Guide knows every button in the app: "where is Arrange?" or "what does Full screen do?" names the page and the
   menu it is in and says what it does, read from the app's own pages. 270 of 1,101 labels were called "outside the app".

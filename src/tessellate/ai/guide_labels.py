@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import functools
 import re
+from collections.abc import Iterator
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import NamedTuple
 
 from tessellate.ai import AI_NAME
@@ -39,6 +41,25 @@ _PARTS = {
     "top-bar": ("in the bar at the top", "tabs-overview", ""),
     "status-bar": ("in the bar at the bottom", "statusbar", ""),
 }
+#: A button a script makes is where that script's part of the app is, by the first word of its file name.
+_SCRIPTS = {
+    name: place
+    for place, names in {
+        _PARTS["library-view-whiteboard"]: "whiteboard",
+        _PAGES["documents"]: "diagram doc documents image math",
+        _PAGES["graph"]: "graph",
+        _PAGES["chat"]: "answer ask chat reply",
+        _PAGES["notes"]: "capture categories entry note notes tag tidy",
+        _PAGES["library"]: "boards contact contacts library meetings",
+        _PAGES["reminders"]: "reminder tasks",
+        _PAGES["timeline"]: "timeline",
+        _PAGES["settings"]: "settings",
+        _PARTS["tab-dashboard"]: "clock dash dashboard",
+    }.items()
+    for name in names.split()
+}
+#: The one way a script names a button: its picture and words, then the tooltip that says what it does.
+_MADE = lazy_compile(r'\b(?:smallButton|makeMenuItem|buildMenuGroupButton)\(\s*"ph:[\w-]+ ([^"]+)",.{0,60}?"([^"]{6,})"', re.S)
 _VOID = frozenset("area base br col embed hr img input link meta source track wbr".split())
 _KEYS = lazy_compile(r"\s*\([^()]*\)\s*$")
 _LEAD = lazy_compile(
@@ -52,7 +73,7 @@ MAX_PLACES = 3
 
 
 class Label(NamedTuple):
-    place: str
+    place: str  # empty for a button of no one page
     topic: str
     tab: str
     part: str  # the menu or panel it is in, as its own label says it
@@ -142,6 +163,14 @@ def _around(page: _Page, words: str, boxes: list[dict[str, str]]) -> tuple[str, 
     return place, topic, tab, parts
 
 
+def _made(scripts: Path) -> Iterator[tuple[str, Label]]:
+    """The buttons the scripts make, which no page has: each needs a tooltip, the only thing said of it there."""
+    for script in sorted(scripts.glob("*.js")):
+        place, topic, tab = _SCRIPTS.get(script.stem.split("-")[0], ("", "tabs-overview", ""))
+        for made in _MADE.finditer(script.read_text(encoding="utf-8")):
+            yield _key(made[1]), Label(place, topic, tab, "", _KEYS.sub("", made[1]).rstrip("…"), made[2].rstrip("."))
+
+
 @functools.lru_cache(maxsize=1)
 def labels() -> dict[str, tuple[Label, ...]]:
     """Every button's label in the app's pages, folded, with each place that has it."""
@@ -158,6 +187,10 @@ def labels() -> dict[str, tuple[Label, ...]]:
     for parser in read:
         for words, button, boxes in parser.found:
             out.setdefault(_key(words), {})[_label(parser, words, button, boxes)] = None
+    paged = frozenset(out)
+    for key, label in _made(root / "js"):
+        if key not in paged and re.search(r"[^\W\d_]{2}", key):
+            out.setdefault(key, {})[label] = None
     return {key: tuple(found) for key, found in out.items() if key}
 
 
@@ -166,18 +199,32 @@ def asked(question: str) -> str:
     return _key(_TAIL.sub("", _LEAD.sub("", question or "", count=1), count=1))
 
 
-def _line(label: Label) -> str:
-    where = f"{label.place}, under {label.part}" if label.part else label.place
+def _says(label: Label) -> str:
     says = label.says
     #: A tooltip's own capital goes after the colon, never a name's ("Atlas", "PDF") or a sentence's of several.
     if says[1:2].islower() and not says.startswith(AI_NAME) and ". " not in says:
-        says = says[0].lower() + says[1:]
+        return says[0].lower() + says[1:]
+    return says
+
+
+def _line(label: Label) -> str:
+    where = f"{label.place}, under {label.part}" if label.part else label.place
+    says = _says(label)
     return f"{where}: {says}." if says else f"{where}."
+
+
+def unsaid(question: str, topics: list[dict]) -> bool:
+    """Whether a question is a button's whole name, of two words or more, that none of the topics found for it says:
+    "where is Panel layouts?" found the note templates by the one word they share."""
+    name = asked(question)
+    return " " in name and name in labels() and not any(name in str(topic).casefold() for topic in topics)
 
 
 def find(question: str, tab: str | None = None) -> tuple[str, str] | None:
     """What a button by this name is and the topic to read on, or None when the app has no such button."""
-    found = labels().get(asked(question)) or labels().get(_key(question))
+    #: The second is a name that ends in a word a question does ("Open to look at").
+    names = (asked(question), _key(_LEAD.sub("", question or "", count=1)), _key(question))
+    found = next((known for name in names if (known := labels().get(name))), None)
     if not found:
         return None
     #: One line a menu: of two buttons in it the one whose tooltip says what it does.
@@ -188,6 +235,8 @@ def find(question: str, tab: str | None = None) -> tuple[str, str] | None:
             menus[key] = label
     places = list(menus.values())
     first = places[0]
+    if not first.place:
+        return f"**{first.words}**: {_says(first)}.", first.topic
     if len(places) == 1:
         return f"**{first.words}** is {_line(first)}", first.topic
     rows = "\n".join(f"- {line[0].upper()}{line[1:]}" for line in map(_line, places[:MAX_PLACES]))

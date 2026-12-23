@@ -32,7 +32,8 @@ def test_the_run_prelude_removes_frames_as_they_are_added():
     from tessellate.api import run_sandbox
 
     html = run_sandbox.RUN_SANDBOX_HTML
-    assert "new MutationObserver(function(rs)" in html and "iframe,frame,object,embed" in html
+    #: What it does is tested in a browser (test_run_frames_3240.py); this half runs where there is none.
+    assert "(\" + noFrames + \")()" in html and "iframe,frame,object,embed" in html
     assert "typeof document!=='undefined'" in html  # the worker shares the prelude and has no document
 
 

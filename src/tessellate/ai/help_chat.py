@@ -1132,7 +1132,7 @@ def offline_answer(
         return fixed
     topics = guide_lead.topics_of(question, tab, history, topics_for)
     led = guide_lead.lead_for(question, tab, topics, {t["id"]: t for t in HELP_TOPICS}, topic_title) if topics else None
-    if not topics or (led and led.miss):
+    if not topics or (led and led.miss) or guide_labels.unsaid(question, topics):
         return _unplaced(guide_labels.named(typed) or question, tab, context, missed=bool(topics))
     #: **Composed by default, the help text a tap away** (INBOX 787). The
     #: composed answer is the content; `system` is the topic as written
