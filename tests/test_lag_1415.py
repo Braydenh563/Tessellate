@@ -28,8 +28,10 @@ def test_a_zoom_keypress_writes_one_property_and_reads_no_layout():
 
 def test_the_font_probe_is_measured_again_only_when_its_answer_can_change():
     settings = frontend_text("settings.js")
-    probe = _body(settings, "function measureLabelOptics(")
-    assert "labelOptics.key" in probe
+    probe = _body(settings, "function labelOpticsProbe(")
+    assert "if (key === labelOptics.key) return;" in probe
+    asks = _body(settings, "function measureLabelOptics(")
+    assert "afterFrames(labelOpticsProbe, 1)" in asks and "document.fonts" not in asks, "read in the press, it lays out the window mid-change"
 
 
 def test_the_dashboard_map_card_is_sized_from_the_observer_entry():

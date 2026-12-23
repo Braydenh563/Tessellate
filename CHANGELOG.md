@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Presses are quick again while a notice is showing: each one used to measure the whole window. Resetting a Settings section is about three times faster, and the look sliders keep their thumb moving on a slow machine.
 - Chart maker: a wider panel with the values beside the chart. The values box keeps its size, the kinds scroll with arrows, and one Save as menu holds PNG, SVG and CSV. (L-general-5514)
 - A text selection let go outside a panel no longer closes it: the popup Agent, Find anything, the companion's sheet, Read text. (L-general-5516)
 - Contact and Link to a note, pressed in the "/" menu, open their list at once. (L-general-5518)

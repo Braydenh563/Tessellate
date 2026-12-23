@@ -1047,7 +1047,16 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
-document.addEventListener("click", () => $("toast-box")?.children.length && toastYield());
+//: A frame after the press, never inside it: the reads settled the page the press had just changed, so with any notice
+//: up every press anywhere paid a whole layout (160 of a 196 ms press at 4x CPU, ra.js; the owner's log, 2026-12-23).
+document.addEventListener("click", () => {
+  if (toastYield.due || !$("toast-box")?.children.length) return;
+  toastYield.due = true;
+  afterFrames(() => {
+    toastYield.due = false;
+    toastYield();
+  }, 1);
+});
 //: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
 {
   const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);

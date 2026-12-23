@@ -1119,10 +1119,10 @@
     clearInterval(bgArtCoverTimer);
     bgArtLastInput = performance.now();
     bgArtPaused.hidden = document.hidden;
-    bgArtPaused.covered = bgArtCovered();
+    bgArtPaused.covered = false;
     bgArtPaused.idle = false;
     bgArtApplyPause();
-    bgArtCoverTimer = setInterval(() => {
+    const look = () => {
       const covered = bgArtCovered();
       const idle = performance.now() - bgArtLastInput > BG_ART_IDLE_MS;
       if (covered !== bgArtPaused.covered || idle !== bgArtPaused.idle) {
@@ -1130,7 +1130,10 @@
         bgArtPaused.idle = idle;
         bgArtApplyPause();
       }
-    }, 2000);
+    };
+    bgArtCoverTimer = setInterval(look, 2000);
+    //: The first look waits for the frame: read in the press that chose the picture, it settled that press's whole page.
+    afterFrames(look, 1);
   }
 
   function bgArtRetire() {

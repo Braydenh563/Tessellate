@@ -62,3 +62,19 @@ def test_a_line_over_the_library_grid_keeps_its_distance():
 def test_a_commands_choices_are_chips_inside_the_panel(words):
     """Source text: they were filled buttons against the popup Agent's edge."""
     assert words in frontend_text("slash-args.js")
+
+
+def test_a_notice_is_measured_a_frame_after_a_press():
+    """Source text: with a notice up, every press anywhere laid the page out inside its own handler (160 of 196 ms at 4x CPU)."""
+    text = frontend_text("status.js")
+    listener = text[text.index('document.addEventListener("click", () => {\n  if (toastYield.due') :][:300]
+    assert "afterFrames(() => {" in listener
+
+
+def test_a_look_slider_waits_for_the_thumb_on_a_slow_machine():
+    """Source text: each step restyled the whole window, and the long frame held the thumb."""
+    text = frontend_text("settings-controls-appearance.js")
+    for slider in ("glass-sheen-strength", "glass-blur", "glass-opacity", "radius-slider", "shadow-intensity", "bg-intensity"):
+        handler = text[text.index(f'wire("{slider}").addEventListener("input"') :]
+        handler = handler[: handler.index("\n});")]
+        assert "paintLook();" in handler and "applyAppearance()" not in handler, slider

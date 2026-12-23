@@ -73,6 +73,26 @@
     renderAppearance();
   });
 
+  //: **A look slider paints at the pace the machine keeps**: one step restyles the whole window, 65 to 120 ms of it here
+  //: and up to 750 on the owner's (the log of 2026-12-23), and that long frame held the thumb too. A step that came
+  //: cheap is painted at once; after a dear one the next waits until the thumb rests, and its number still moves.
+  const DEAR_FRAME_MS = 50, THUMB_REST_MS = 70;
+  function paced(apply) {
+    let due = 0, cost = 0;
+    const run = () => {
+      due = 0;
+      const from = performance.now();
+      apply();
+      afterFrames(() => setTimeout(() => (cost = performance.now() - from)), 1);
+    };
+    return () => {
+      clearTimeout(due);
+      if (cost < DEAR_FRAME_MS) run();
+      else due = setTimeout(run, THUMB_REST_MS);
+    };
+  }
+  const paintLook = paced(() => applyAppearance());
+
   wire("glass-toggle").addEventListener("change", (e) => {
     const turningOn = e.target.checked && appearancePref("glass") !== "on";
     prefs.set("glass", e.target.checked ? "on" : "off");
@@ -106,7 +126,7 @@
     else prefs.set("glass-sheen-strength", e.target.value);
     prefs.set("glass-sheen", none ? "off" : "on");
     if (!none) glassWake();
-    applyAppearance();
+    paintLook();
     renderGlassRows();
   });
   //: A ready-made glass sets its two dials, and a clear one a background strong enough to see. It asks nothing back,
@@ -181,7 +201,7 @@
       toggleBgArt(true);
       renderAppearance();
     }
-    applyAppearance(); // the picture's opacity follows the thumb; its density waits for the release
+    paintLook(); // the picture's opacity follows the thumb; its density waits for the release
     renderGlassRows(); // its number here and beside the glass
   });
   //: Density is how many things are drawn, which only a rebuild changes: once, on release, not on every step of a drag.
@@ -193,18 +213,18 @@
   wire("radius-slider").addEventListener("input", (e) => {
     prefs.set("radius", e.target.value);
     $("radius-value").textContent = `${e.target.value}px`;
-    applyAppearance();
+    paintLook();
   });
   wire("glass-blur").addEventListener("input", (e) => {
     prefs.set("glass-blur", e.target.value);
     glassWake();
-    applyAppearance();
+    paintLook();
     renderGlassRows();
   });
   wire("glass-opacity").addEventListener("input", (e) => {
     prefs.set("glass-opacity", e.target.value);
     glassWake();
-    applyAppearance();
+    paintLook();
     renderGlassRows();
   });
   // All four routes go through app.js's setZoom, so the slider, the buttons, the
@@ -226,7 +246,7 @@
   wire("shadow-intensity").addEventListener("input", (e) => {
     prefs.set("shadow-intensity", e.target.value);
     $("shadow-intensity-value").textContent = `${e.target.value}%`;
-    applyAppearance();
+    paintLook();
   });
   // Custom accent + page background.
   // A pick whose button words would read under 4.5:1 in the mode showing is

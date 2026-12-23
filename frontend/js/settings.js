@@ -1256,9 +1256,17 @@ DENSITY_SHORT.addEventListener("change", () => resizeNextFrame({ write() {
 //: this file's eval (75 of its 99 ms at 4x CPU). Until the first frame has
 //: painted a call does nothing; the frame's own layout is then done, and the
 //: probe costs only itself.
-const labelOptics = { key: "", booted: false };
+const labelOptics = { key: "", booted: false, due: false };
 function measureLabelOptics() {
-  if (!labelOptics.booted) return;
+  if (!labelOptics.booted || labelOptics.due) return;
+  //: A frame on, never in the press: read at once it laid out the window the press was still changing (877 of a
+  //: 2,237 ms "Reset 13 changes" at 4x CPU; the owner's took 1,896 ms, 2026-12-23). The key too: reading the fonts settles the style.
+  labelOptics.due = true;
+  afterFrames(labelOpticsProbe, 1);
+}
+
+function labelOpticsProbe() {
+  labelOptics.due = false;
   const key = `${document.documentElement.dataset.font}${document.fonts?.size}${document.fonts?.status}`;
   if (key === labelOptics.key) return;
   labelOptics.key = key;
