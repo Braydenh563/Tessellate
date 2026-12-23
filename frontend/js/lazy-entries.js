@@ -230,7 +230,7 @@ Object.assign(LAZY_MODULES, {
   //: The Boards & maps gallery on its own (boards-gallery.js; INBOX 1772): it paints before the board code has run.
   boardsGallery: [...LAZY_MODULES.libraryList, "/js/boards-gallery.js"],
   //: A board's miniature (map-preview.js): `mapPreview` returns the empty svg and draws into it once this is in.
-  mapPreview: ["/js/map-preview.js"],
+  mapPreview: ["/js/map-preview.js", "/js/board-picture.js"],
   //: The palette's rows (`paletteCommands`) and the dashboard's Quick access draw (app-features.js): `renderQuickLinks` is its stand-in.
   featureRows: ["/js/screensaver-list.js", "/js/app-features.js"],
   //: A note's card (entry-card.js, `entryItem`): `renderEntries` draws once it is in; fetched when the app goes idle.

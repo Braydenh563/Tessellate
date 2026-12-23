@@ -43,6 +43,7 @@ def test_new_takes_a_file() -> None:
     assert '"ph:upload-simple From a file"' in JS
 
 
-def test_a_board_picture_is_drawn_on_paper() -> None:
-    assert 'repaintThemeAtOnce.onPaper(() => wbBuildExportSvg("board"))' in JS
-    assert "repaintThemeAtOnce.onPaper = (build) => {" in JS and '{ theme: "light", mode: "light" }' in JS
+def test_a_board_picture_is_drawn_in_the_look_on_screen() -> None:
+    """L-whiteboard-2503: it was drawn on paper for both looks, a white card in a dark Library. Kept per look now."""
+    assert "repaintThemeAtOnce.onPaper" not in JS
+    assert "thumbnail?fp=${state.fp}&look=${look}" in JS and "&look=${look()}" in JS

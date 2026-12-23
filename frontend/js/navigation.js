@@ -1713,7 +1713,7 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     //: The other half of the APG menu button: ↓ on a closed one opens it on the first row, ↑ on the last (Enter and Space already open it).
-    //: Not a closed ⋯ standing as a row of an open menu (the board View's Workspaces): ArrowDown
+    //: Not a closed ⋯ standing as a row of an open menu (a dock menu's own): ArrowDown
     //: walks past it to the next row, as past any row; it opened the ⋯ and trapped the focus
     //: in its one row (menus.js at 1440).
     if (opener.tagName === "BUTTON" && opener.getAttribute("aria-haspopup") === "menu" && opener.getAttribute("aria-expanded") === "false" && !opener.parentElement?.closest('[role="menu"]')) {

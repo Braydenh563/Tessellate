@@ -32,8 +32,8 @@
 function mapPreview(board, { size = "card", crop = 0 } = {}) {
   //: `crop`: the window aspect a map taller than it is cropped to around its root (L778); drawn, never the stored raster.
   const cropped = crop > 0 && board?.type === "map" && board.preview_aspect < crop;
-  //: The stored thumbnail (board-raster.js, lazy) when this board has a current one.
-  if (!cropped && board?.thumb_v && window.mapRaster) return mapRaster(board, size);
+  //: The stored picture (board-picture.js) when this board has a current one; `drain` puts it in when that file is still coming.
+  if (!cropped && window.mapRaster?.kept(board)) return mapRaster(board, size);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   if (cropped) svg.dataset.crop = String(crop);
   svg.setAttribute("class", `board-minimap board-minimap-${size}`);
@@ -53,7 +53,7 @@ mapPreview.drain = async () => {
     //: One bad board is logged and skipped, so the queue never sticks with an item in it.
     while (queue.length && performance.now() < end) {
       try {
-        mapPreviewDraw(...queue.shift());
+        mapPicture(...queue.shift());
       } catch (error) {
         console.error(error);
       }

@@ -211,14 +211,9 @@
 
     const boardSelect = document.getElementById("wb-board-select");
     if (boardSelect) {
-      boardSelect.addEventListener("change", async (e) => {
-        window.currentBoardId = e.target.value || null;
-        await fetchWhiteboardState();
-        wbScheduleRender();
-        // The look is the board's, so switching boards redraws it.
-        await wbMigrateBackground();
-        wbApplyBackground();
-      });
+      //: Opened as any board is (L-mindmap-2192): the picker swapped the content and left the old board's camera on
+      //: it, so a map picked from a zoomed-out board stood off the screen.
+      boardSelect.addEventListener("change", (e) => openWhiteboardBoard(e.target.value ? Number(e.target.value) : null));
     }
     //: Not `createNewBoard` itself: passed as the listener it received the click
     //: event as `preset`, and an Event is truthy, so the dialog opened with a

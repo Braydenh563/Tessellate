@@ -1049,6 +1049,9 @@
     return window.currentBoardId ?? 0;
   }
 
+  //: The look on screen: the server keeps a picture per look (L-whiteboard-2503).
+  const wbThumbLook = () => (document.documentElement.dataset.mode === "dark" ? "dark" : "light");
+
   function wbThumbMark() {
     wbThumbState.pending = wbThumbBoardId();
     clearTimeout(wbThumbState.timer);
@@ -1060,7 +1063,7 @@
   function wbThumbRows(id) {
     try {
       const cards = wbState.nodes?.length ? [...wbInstances.queryAll("#wb-html-layer .node-card .wb-card-content")].map((el) => el.textContent) : [];
-      return JSON.stringify([id, wbState.nodes, wbState.sketches, wbState.objects, cards]);
+      return JSON.stringify([id, wbThumbLook(), wbState.nodes, wbState.sketches, wbState.objects, cards]);
     } catch {
       return null;
     }
@@ -1081,18 +1084,20 @@
     if (rows !== null && rows === wbThumbState.drawn) return;
     let built;
     let state = null;
+    const look = wbThumbLook();
+    const asked = () => apiJson(`/whiteboard/boards/${id}/thumbnail/state?look=${look}`);
     wbThumbState.busy = true;
     try {
       //: **Settled edits ask the server before drawing** (L-general-521: 117 to 291 ms frame, 4x, 3.6 to 4.4 s after
       //: a map opens whose picture was current). A click away or a hidden page still draws first: it hides the board.
       if (settled) {
-        state = await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
+        state = await asked();
         if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
         await wbExportPaint.warm(container);
-        if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id)) return;
+        if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id) || wbThumbLook() !== look) return;
       }
-      built = repaintThemeAtOnce.onPaper(() => wbBuildExportSvg("board"));
-      state ||= await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
+      built = wbBuildExportSvg("board");
+      state ||= await asked();
       if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
       const w = Math.max(1, Math.min(WB_THUMB.width, Math.round(built.width)));
       const h = Math.max(1, Math.min(WB_THUMB.maxHeight, Math.round((built.height * w) / built.width)));
@@ -1103,7 +1108,7 @@
         if (blob.size <= WB_THUMB.maxBytes) break;
       }
       if (blob.size > WB_THUMB.maxBytes) return;
-      await api(`/whiteboard/boards/${id}/thumbnail?fp=${state.fp}`, {
+      await api(`/whiteboard/boards/${id}/thumbnail?fp=${state.fp}&look=${look}`, {
         method: "PUT",
         headers: { "Content-Type": blob.type },
         body: blob,

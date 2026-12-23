@@ -1,9 +1,9 @@
 """Board thumbnails: one small WebP or JPEG per board, kept as a file.
 
 The client renders the board to a ~480px image when edits settle and PUTs it;
-the file name carries the board id, the fingerprint it was drawn at and the
-type, so a path is built from integers and a fixed alphabet and never from
-request text. Only the newest thumbnail per board is kept.
+the file name carries the board id, the look, the fingerprint it was drawn at
+and the type, so a path is built from integers and a fixed alphabet and never
+from request text. Only the newest thumbnail per board and look is kept.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import logging
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Literal, get_args
 
 #: A thumbnail is meant to be ~20 KB; 64 KB is the ceiling a client may send.
 MAX_BYTES = 64 * 1024
@@ -52,30 +53,37 @@ def sniff(data: bytes) -> str | None:
     return None
 
 
-def save(data_dir: Path, board_id: int, fp: str, mime: str, data: bytes) -> None:
+#: A picture is kept per look, as the board showed in it (L-whiteboard-2503): one picture for both was a white
+#: card in a dark Library, or a black one in a light Library.
+Look = Literal["light", "dark"]
+
+
+def save(data_dir: Path, board_id: int, fp: str, mime: str, data: bytes, look: Look = "light") -> None:
     folder = thumb_dir(data_dir)
     folder.mkdir(parents=True, exist_ok=True)
-    target = folder / f"{int(board_id)}-{fp}.{_EXT[mime]}"
+    target = folder / f"{int(board_id)}-{look}-{fp}.{_EXT[mime]}"
     tmp = target.with_suffix(".tmp")
     tmp.write_bytes(data)
     tmp.replace(target)
+    #: The other look's picture stays while it is of the same board state.
+    twins = {f"{int(board_id)}-{other}-{fp}" for other in get_args(Look) if other != look}
     for old in folder.glob(f"{int(board_id)}-*"):
-        if old != target:
+        if old != target and old.stem not in twins:
             old.unlink(missing_ok=True)
 
 
-def find(data_dir: Path, board_id: int) -> tuple[Path, str, str] | None:
-    """`(path, fingerprint, mime)` of the stored thumbnail, if any."""
-    for path in thumb_dir(data_dir).glob(f"{int(board_id)}-*"):
+def find(data_dir: Path, board_id: int, look: Look = "light") -> tuple[Path, str, str] | None:
+    """`(path, fingerprint, mime)` of the stored thumbnail in this look, if any."""
+    for path in thumb_dir(data_dir).glob(f"{int(board_id)}-{look}-*"):
         stem, _, ext = path.name.rpartition(".")
-        fp = stem.partition("-")[2]
+        fp = stem.rpartition("-")[2]
         if ext in _MIME and valid_fp(fp):
             return path, fp, _MIME[ext]
     return None
 
 
-def stored_fp(data_dir: Path, board_id: int) -> str | None:
-    found = find(data_dir, board_id)
+def stored_fp(data_dir: Path, board_id: int, look: Look = "light") -> str | None:
+    found = find(data_dir, board_id, look)
     return found[1] if found else None
 
 

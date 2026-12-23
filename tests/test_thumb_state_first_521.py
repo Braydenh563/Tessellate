@@ -17,7 +17,7 @@ def test_the_timer_flush_is_the_settled_one():
 def test_settled_flush_reads_the_state_before_building():
     body = _flush()
     settled = body[body.index("if (settled) {"):body.index('wbBuildExportSvg("board")')]
-    assert "/thumbnail/state" in settled
+    assert "state = await asked();" in settled and "/thumbnail/state?look=" in body
     assert "state.stored === state.fp" in settled
 
 

@@ -35,5 +35,5 @@ def test_default_board_thumbnail_is_not_skipped_for_its_missing_id():
     text = frontend_text("whiteboard-interchange.js")
     assert "window.currentBoardId ?? 0" in text
     assert "if (!id) return;" not in text[text.index("function wbThumbMark") : text.index("async function wbThumbFlush")]
-    pick = (ROOT / "frontend" / "js" / "pick-row.js").read_text(encoding="utf-8")
+    pick = (ROOT / "frontend" / "js" / "board-picture.js").read_text(encoding="utf-8")
     assert "board-thumb/${board.id ?? 0}" in pick

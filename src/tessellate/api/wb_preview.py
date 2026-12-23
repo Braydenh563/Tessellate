@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from typing import get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from tessellate.repo import whiteboard as whiteboard_repo
@@ -849,13 +850,20 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     # every board list after it.
     #: The default board has no note behind it, so no id: its file is stored
     #: under 0 (`DEFAULT_BOARD_THUMB_ID`), the id the client sends for it.
-    stored = board_thumbs.stored_fp(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID)
+    stored = {
+        look: fp
+        for look in get_args(board_thumbs.Look)
+        if (fp := board_thumbs.stored_fp(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID, look))
+    }
+    # Labels are read only for a board that has a stored picture to compare.
+    now = _thumb_fp(db, key) if stored else None
+    looks = [look for look, fp in stored.items() if fp == now]
     return {
         "preview_items": [dict(item) for item in items],
         "preview_edges": [dict(edge) for edge in edges],
         "preview_aspect": aspect,
-        # Labels are read only for a board that has a stored picture to compare.
-        "thumb_v": stored if stored is not None and stored == _thumb_fp(db, key) else None,
+        "thumb_v": now if looks else None,
+        "thumb_looks": looks,
     }
 
 
@@ -878,7 +886,7 @@ def _thumb_fp(db: Session, key: tuple) -> str:
     notes = whiteboard_repo.card_notes(db, scope)
     #: A picture stored while cards still showed a private note's words is retired.
     labels = [_card_label(entry) for entry in notes] + ["masked" for entry in notes if entry.is_private][:1]
-    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "paper"))  # "paper": an older, maybe dark, picture is retired (L-general-4755)
+    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks"))  # "looks": a picture kept before there was one per look is retired
 
 
 #: The default board is the one board with no note, so no id to name it by in
@@ -914,13 +922,13 @@ def _tells_a_private_note(db: Session, board_id: int, fp: str) -> bool:
 
 
 @router.get("/boards/{board_id}/thumbnail/state")
-def thumbnail_state(board_id: int, db: Session = Depends(get_session)) -> dict:
+def thumbnail_state(board_id: int, look: board_thumbs.Look = "light", db: Session = Depends(get_session)) -> dict:
     """What the client needs to decide whether to draw a thumbnail: the
-    board's fingerprint now and the one the stored thumbnail was drawn at."""
+    board's fingerprint now and the one the stored thumbnail in this look was drawn at."""
     _thumb_board(db, board_id)
     return {
         "fp": _current_thumb_fp(db, board_id),
-        "stored": board_thumbs.stored_fp(deps.get_config().data_dir, board_id),
+        "stored": board_thumbs.stored_fp(deps.get_config().data_dir, board_id, look),
     }
 
 
@@ -929,6 +937,7 @@ async def put_thumbnail(
     board_id: int,
     request: Request,
     fp: str = Query(...),
+    look: board_thumbs.Look = "light",
     db: Session = Depends(get_session),
 ) -> dict:
     #: The lookup and the write go to the thread pool, and the body grows in a
@@ -951,7 +960,7 @@ async def put_thumbnail(
     mime = board_thumbs.sniff(body)
     if mime is None:
         raise HTTPException(status_code=415, detail="A thumbnail must be a WebP or JPEG image.")
-    await run_in_threadpool(board_thumbs.save, deps.get_config().data_dir, board_id, fp, mime, body)
+    await run_in_threadpool(board_thumbs.save, deps.get_config().data_dir, board_id, fp, mime, body, look)
     return {"fp": fp, "bytes": len(body)}
 
 
@@ -963,19 +972,23 @@ media_router = APIRouter(tags=["whiteboard"])
 
 @media_router.get("/media/board-thumb/{board_id}")
 def get_thumbnail(
-    board_id: int, request: Request, v: str | None = None, db: Session = Depends(get_session)
+    board_id: int,
+    request: Request,
+    v: str | None = None,
+    look: board_thumbs.Look = "light",
+    db: Session = Depends(get_session),
 ):
     """The stored thumbnail. The `?v=` URL is immutable (a new fingerprint is a
     new URL), so it is cached for a year; without it the ETag still answers 304."""
     _thumb_board(db, board_id)
-    found = board_thumbs.find(deps.get_config().data_dir, board_id)
+    found = board_thumbs.find(deps.get_config().data_dir, board_id, look)
     if found is None:
         raise HTTPException(status_code=404, detail="That board has no thumbnail yet.")
     path, fp, mime = found
     if _tells_a_private_note(db, board_id, fp):
         board_thumbs.forget(deps.get_config().data_dir, [board_id])
         raise HTTPException(status_code=404, detail="That board has no thumbnail yet.")
-    etag = f'"{fp}"'
+    etag = f'"{look}-{fp}"'
     headers = {
         "ETag": etag,
         "Cache-Control": "private, max-age=31536000, immutable"

@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Board and map pictures: the whole board is in the picture, it is there when the page opens, and it is kept for light and for dark. (L-whiteboard-2503)
+- A map picked from a board's title opens in view, and a presentation ends when another board opens. (L-mindmap-2192)
+- Present: words are drawn sharp once a slide has settled. (L-whiteboard-2504)
+- View, Panel layouts is one full-width row that opens its list. (L-whiteboard-2506)
+- A Markdown file of headings makes a map with the headings as topics and the bullets under them; it made an empty map.
 - Presses are quick again while a notice is showing: each one used to measure the whole window. Resetting a Settings section is about three times faster, and the look sliders keep their thumb moving on a slow machine.
 - Chart maker: a wider panel with the values beside the chart. The values box keeps its size, the kinds scroll with arrows, and one Save as menu holds PNG, SVG and CSV. (L-general-5514)
 - A text selection let go outside a panel no longer closes it: the popup Agent, Find anything, the companion's sheet, Read text. (L-general-5516)

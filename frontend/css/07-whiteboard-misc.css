@@ -4155,6 +4155,10 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .board-minimap-paper-empty {
   fill: none;
   stroke-dasharray: 3 3;
+  /* Inside the box: the svg cut the half of the line that stands outside it, so the frame had no foot. */
+  transform: scale(0.98);
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .board-minimap-ghost {
   fill: var(--border);
@@ -4178,17 +4182,15 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   aspect-ratio: 1 / 1;
   margin: 0;
 }
-/* The stored raster thumbnail (INBOX 1317) in the same box the SVG fills.
-   `cover` fills the box edge to edge: `contain` left grey bands above and
-   below any board that is not the box's 100:56 shape (INBOX 1331), and the
-   board's own ground is in the picture, so it needs no paper of its own. */
+/* The stored raster thumbnail (INBOX 1317) in the same box the SVG fills, the
+   whole board in it as the SVG has it: `cover` cut the first topic off a tall
+   map and the sides off a wide board (L-whiteboard-2503). No ground of its
+   own, which was the grey band above and below (INBOX 1331). */
 img.board-minimap {
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--chip-bg);
+  object-fit: contain;
 }
 /* `rect.`: a stored thumbnail is an <img> carrying the size class
-   `board-minimap-card` (pick-row.js `mapRaster`), and this rule faded the
+   `board-minimap-card` (board-picture.js), and this rule faded the
    whole picture to 0.55, grey on the light theme (the owner, 2026-10-27). */
 /* White paper with an edge, as the board draws them. In the accent they were blue boxes nobody had made. */
 rect.board-minimap-card,

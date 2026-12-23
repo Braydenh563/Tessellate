@@ -117,19 +117,6 @@
     }
   }
 
-  // A board's stored thumbnail as an <img> (INBOX 1317), asked for by name from
-  // `mapPreview` (note-cards.js, boot), which draws its SVG when this has not
-  // loaded. The server sets `thumb_v` only while the file is current for the
-  // board, and the URL carries it, so the browser caches each version for good.
-  window.mapRaster = (board, size) =>
-    Object.assign(new Image(), {
-      className: `board-minimap board-minimap-${size}`,
-      alt: "",
-      loading: "lazy",
-      decoding: "async",
-      src: `/media/board-thumb/${board.id ?? 0}?v=${board.thumb_v}`,
-    });
-
   //: Asked by `pageArrives` (navigation-tabs.js): a picture in view that is still on its way comes with
   //: its page while the hold lasts, never past it.
   pageArrives.pictures = ({ to, until }) => performance.now() < until && [...to.querySelectorAll("img")].some((img) =>

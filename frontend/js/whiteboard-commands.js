@@ -178,7 +178,7 @@
     { id: "repeat-last", group: "Edit", icon: "ph:arrow-clockwise", label: "Repeat the last move, turn or resize", menu: "Repeat last move, turn or resize", keys: "Ctrl+Alt+Y", surface: "board", needs: "selection", run: () => wbFmtState.keys.repeat() },
     { id: "enter-group", group: "Edit", icon: "ph:selection-background", label: "Edit inside the group", menu: "Edit inside the group", keys: "Ctrl+Shift+End", surface: "board", needs: "groupToEnter", run: () => wbFmtState.isolate.enterSelection() },
     { id: "leave-group", group: "Edit", icon: "ph:sign-out", label: "Leave the group", keys: "Esc", surface: "board", needs: "inGroupMode", run: () => wbFmtState.isolate.leave() },
-    { id: "save-workspace", group: "View", icon: "ph:layout", label: "Save the open panels as a workspace", menu: "Save the panels as a workspace…", keys: "", surface: "board", run: () => wbFmtState.workspaces.save() },
+    { id: "save-workspace", group: "View", icon: "ph:layout", label: "Save the open panels as a layout", menu: "Save the panels as a layout…", keys: "", surface: "board", run: () => wbFmtState.workspaces.save() },
     { id: "clear-labels", group: "Edit", icon: "ph:tag", label: "Clear the labels, keep the shapes", keys: "Shift+Del", surface: "board", needs: "selection", run: () => wbFmtState.keys.clearLabels() },
     { id: "copy-style", group: "Edit", icon: "ph:eyedropper", label: "Copy style", keys: "Ctrl+Alt+C", surface: "board", needs: "one", run: () => wbCopySelectedStyle() },
     { id: "paste-style", group: "Edit", icon: "ph:paint-bucket", label: "Paste style", keys: "Ctrl+Alt+V", surface: "board", needs: "selection", run: () => wbPasteCopiedStyle() },

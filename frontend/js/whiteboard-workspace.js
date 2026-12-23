@@ -129,23 +129,23 @@
     if (!found) return false;
     applyPanels(found.panels);
     current = name;
-    wbAnnounce(`Workspace ${name}.`);
+    wbAnnounce(`Panel layout ${name}.`);
     mountWorkspaces();
     return true;
   }
 
   async function saveWorkspace(name) {
-    const clean = String(name ?? (await promptDialog("Name this workspace", current || "", { confirmLabel: "Save" })) ?? "").trim().slice(0, 40);
+    const clean = String(name ?? (await promptDialog("Name this layout", current || "", { confirmLabel: "Save" })) ?? "").trim().slice(0, 40);
     if (!clean) return false;
     const list = saved().filter((w) => w.name !== clean);
     if (list.length >= MAX) {
-      toast(`Keep at most ${MAX} workspaces; delete one first.`, "info");
+      toast(`Keep at most ${MAX} layouts; delete one first.`, "info");
       return false;
     }
     list.push({ name: clean, panels: panelSnapshot() });
     store(list);
     current = clean;
-    wbAnnounce(`Workspace ${clean} saved.`);
+    wbAnnounce(`Panel layout ${clean} saved.`);
     mountWorkspaces();
     return true;
   }
@@ -160,18 +160,22 @@
   function workspaceRows() {
     const list = saved();
     return [
-      ...list.map((w) => ({ label: `ph:layout ${w.name}`, title: "Open this workspace's panels", description: "Open the panels this workspace was saved with", radio: true, current: w.name === current, run: () => useWorkspace(w.name) })),
-      { label: "ph:floppy-disk Save the open panels as a workspace…", group: "manage", run: () => saveWorkspace() },
+      ...list.map((w) => ({ label: `ph:layout ${w.name}`, title: "Open this layout's panels", description: "Open the panels this layout was saved with", radio: true, current: w.name === current, run: () => useWorkspace(w.name) })),
+      { label: "ph:floppy-disk Save the open panels as a layout…", group: "manage", run: () => saveWorkspace() },
       ...list.map((w) => ({ label: `ph:trash Delete ${w.name}`, group: "manage", danger: true, run: () => removeWorkspace(w.name) })),
     ];
   }
 
-  //: The View menu's Workspaces row holds a ⋯ menu (the shared kebab recipe), built again when the list changes.
+  //: The View menu's Panel layouts row is one button the row's width that opens beside it (the menus' own group recipe;
+  //: L-whiteboard-2506: it was words with a small ⋯ at the far end), built again when the list changes.
   function mountWorkspaces() {
     const slot = document.getElementById("wb-workspaces");
-    if (!slot || typeof kebabMenu !== "function") return;
-    slot.querySelector(".menu-wrap")?.remove();
-    slot.append(kebabMenu(workspaceRows(), "Workspaces"));
+    if (!slot || typeof buildMenuGroupButton !== "function") return;
+    const group = buildMenuGroupButton("ph:layout Panel layouts", workspaceRows(), "Save or switch panel layouts");
+    group.querySelector(".submenu").classList.add("wb-board-menu");
+    //: A row pressed closes the View menu too (whiteboard-menus.js), not only its own list.
+    for (const row of group.querySelectorAll(".submenu .menu-item")) row.dataset.wbCloses = "";
+    slot.replaceChildren(group);
   }
 
   onSurface("board", mountWorkspaces);

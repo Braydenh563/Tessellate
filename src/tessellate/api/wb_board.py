@@ -760,6 +760,8 @@ class BoardOut(BaseModel):
     #: Fingerprint of the stored raster thumbnail when it is current for the
     #: board as it is now, else None (the client then draws the SVG preview).
     thumb_v: str | None = None
+    #: The looks (light, dark) that picture is kept in; in any other the client draws the SVG preview.
+    thumb_looks: list[str] = []
 
 
 class BoardTypeMixin(BaseModel):
