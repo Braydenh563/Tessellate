@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 10 | 21 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 56 | 1 | 5 | 17 | 57 |
-| all | 0 | 151 | 4 | 8 | 66 | 155 |
+| general | 0 | 55 | 1 | 5 | 17 | 56 |
+| all | 0 | 150 | 4 | 8 | 66 | 154 |
 
 ## Dispatch
 
@@ -105,7 +105,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3731** `general` open, M: The shape of a task line `- [ ]` is written about 60 ways in Python and the page. From w-codehealth-1222. Evidence: they differ (indent, `*`, `[X]`, `[/]`), so one reader changes what some lists count; a red test per difference first
-- [ ] **L-general-3732** `general` open, M: Small page helpers are written many times: a hex colour test (26), a regex escape (8), a scroller test (15), a slug (9), hex to rgb (4). From w-codehealth-1222. Evidence: grep `[0-9a-f]{6}` in frontend/js; one lint in tests/test_one_source.py per helper moved
 - [ ] **L-general-3734** `general` open, L: The ai package reaches up into api: 41 imports, most of them acts that call a route's function. From w-codehealth-1222. Evidence: act_steps, app_acts, board_acts, board_edit, commands, notebook_actions, open_acts, task_acts; the work belongs in entry, with the route and the act both calling it
 
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
