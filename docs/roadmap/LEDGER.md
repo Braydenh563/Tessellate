@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 366 | 7 | 10 | 66 | 373 |
+| general | 0 | 185 | 1 | 7 | 17 | 186 |
+| all | 0 | 364 | 7 | 10 | 66 | 371 |
 
 ## Dispatch
 
@@ -258,11 +258,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
 - [ ] **L-general-4506** `general` open, S: The order of the main tabs: suggest one, let a person drag them, with a reset. From owner 2026-12-22. Evidence: needs the owner's answer before a tab moves
-- [ ] **L-general-4513** `general` open, S: A sign in the app for what is done elsewhere: seen states, the quick note sweep's two old expectations (w-seen-1222). From hub 13, 2026-12-22.
 - [ ] **L-general-4517** `general` open, L: Wording: every label, message and help text read again for plain words (w-words-1222). From owner 2026-12-22.
 - [ ] **L-general-4518** `general` open, L: Design pass, Notes: layout, controls, menus and empty states to the design rules (w-dsgn-notes-1222). From owner 2026-12-22.
 - [ ] **L-general-4519** `general` open, L: Design pass, Documents editor: layout, controls, menus and empty states to the design rules (w-dsgn-editor-1222). From owner 2026-12-22.
-- [ ] **L-general-4520** `general` open, L: Design pass, Chat, with answers in a box: layout, controls, menus and empty states to the design rules (w-dsgn-chat-1222). From owner 2026-12-22.
 - [ ] **L-general-4522** `general` open, L: Design pass, Reminders, Timeline and Dashboard dates: layout, controls, menus and empty states to the design rules (w-dsgn-time-1222). From owner 2026-12-22.
 - [ ] **L-general-4523** `general` open, L: Design pass, Phone widths: layout, controls, menus and empty states to the design rules (w-dsgn-phone-1222). From owner 2026-12-22.
 - [ ] **L-general-4524** `general` open, L: Design pass, Mind maps: layout, controls, menus and empty states to the design rules (w-dsgn-maps-1222). From owner 2026-12-22.
