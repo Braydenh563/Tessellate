@@ -73,7 +73,7 @@
   //: The build's passes (L-documents-62): each takes the build's context `c` (the reveal rules, the ranges
   //: being collected, the tree) and `d` (the plugin's CM bindings and widget classes), and appends to `c.ranges`.
   //: The syntax-tree walk over one visible range.
-  const DOC_LIVE_EMPHASIS = new Map([["StrongEmphasis", "cm-md-strong"], ["Emphasis", "cm-md-em"], ["Strikethrough", "cm-md-strike"]]);
+  const DOC_LIVE_EMPHASIS = new Map([["StrongEmphasis", "cm-md-strong"], ["Emphasis", "cm-md-em"], ["Strikethrough", "cm-md-strike"], ["InlineCode", "cm-md-code"]]);
   const DOC_LIVE_MARKS = new Set(["EmphasisMark", "StrikethroughMark", "CodeMark", "CodeInfo"]);
   //: A callout's first line is its title, set as one; its last closes the box.
   const docCalloutEdges = (line, first, node) => (line.from === first.from ? " cm-md-callout-head" : "") + (line.to >= node.to ? " cm-md-callout-end" : "");
@@ -107,10 +107,6 @@
           ranges.push(Decoration.mark({ class: DOC_LIVE_EMPHASIS.get(name) }).range(node.from, node.to));
           return undefined;
         }
-        if (name === "InlineCode") {
-          ranges.push(Decoration.mark({ class: "cm-md-code" }).range(node.from, node.to));
-          return undefined;
-        }
         if (DOC_LIVE_MARKS.has(name)) {
           const parent = node.node.parent;
           if (!parent) return false;
@@ -124,7 +120,7 @@
           if (!revealedBy(parent.from, parent.to)) hide(node.from, node.to);
           return false;
         }
-        if (/^(?:Link|URL|Autolink)$/.test(name) && !lineTouched(node.from) && d.DocLinkCardWidget.draw(doc, node.from, ranges)) return false;
+        if (d.DocLinkCardWidget.draw(c, node)) return false;
         if (name === "Link") {
           const text = doc.sliceString(node.from, node.to);
           const close = text.lastIndexOf("](");

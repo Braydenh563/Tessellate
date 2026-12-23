@@ -74,7 +74,8 @@
       known.clear();
       keptUntil = performance.now() + KEEP_MS;
     }
-    if (known.has(url)) return dress(card, url);
+    //: The offer to save stands beside the card, so it waits for the frame that puts the card on the page.
+    if (known.has(url)) return known.get(url) ? dress(card, url) : afterFrames(() => dress(card, url), 1);
     if (!waiting.size) afterFrames(lookUp, 1);
     waiting.set(url, [...(waiting.get(url) || []), card]);
   }

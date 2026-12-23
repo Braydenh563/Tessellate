@@ -581,8 +581,9 @@
         super();
         Object.assign(this, { url, text });
       }
-      static draw(doc, pos, ranges) {
-        const line = doc.lineAt(pos);
+      static draw({ doc, ranges, lineTouched }, node) {
+        if (!/^(?:Link|URL|Autolink)$/.test(node.name) || lineTouched(node.from)) return false;
+        const line = doc.lineAt(node.from);
         const link = LONE_LINK.exec(line.text);
         const bare = (n) => n < 1 || n > doc.lines || !doc.line(n).text.trim();
         if (!link || !bare(line.number - 1) || !bare(line.number + 1) || !isRenderableUrl(link[2] || link[3])) return false;
