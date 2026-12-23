@@ -4,12 +4,16 @@
 //: documents-mermaid.js, so the `library` bundle comes first (as library-render.js does for a saved diagram).
 (() => {
   const ROWS = [["ph:image Copy as picture", "picture"], ["ph:file-png Download as .png", "png"], ["ph:file-svg Download as .svg", "svg"], ["ph:copy Copy as Mermaid", "mermaid"]];
-  const run = (how, source, name) => async () => (await ensureModule("library")) && (await ensureModule("diagramEmbed")) && diagramModel.embed.out(how, source, name);
+  //: Under a reply's or a note's heading, the diagram is that heading's; its kind only names the file (L-general-5521).
+  const run = (how, source, name, menu) => async () => {
+    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", run(how, source, name, menu)] });
+    const title = name || saveFile.picture.headingOver(menu().closest(".md-mermaid-actions")?.previousElementSibling);
+    return (await ensureModule("library")) && (await ensureModule("diagramEmbed")) && diagramModel.embed.out(how, source, title, mermaidAltFor(source).replace(/:.*/, ""));
+  };
 
   //: The menu alone, for a host that places it (the Live figure), or with `lead` (the reply's Open as a diagram) in one line under the picture.
   mermaidFill.menu = (source, lead = null, name = "") => {
-    const title = name || mermaidAltFor(source).replace(/:.*/, "") || "diagram";
-    const menu = kebabMenu(ROWS.map(([label, how]) => ({ label, run: run(how, source, title) })), "Diagram actions");
+    const menu = kebabMenu(ROWS.map(([label, how]) => ({ label, run: run(how, source, name, () => menu) })), "Diagram actions");
     menu.classList.add("md-mermaid-menu");
     if (!lead) return menu;
     const line = document.createElement("div");

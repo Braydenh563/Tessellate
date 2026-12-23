@@ -3,9 +3,8 @@
 // made from the payload the page already holds: nothing is counted again.
 
 (() => {
-  const { el, number, change } = statsCard;
-  const PICTURE_W = 720;
-  const PICTURE_PAD = 28;
+  const { el, number, change, date } = statsCard;
+  const PICTURE_W = 960;
 
   const drawnSections = (page) => {
     const names = Object.fromEntries(page.keys.map(({ key, title }) => [key, title]));
@@ -105,130 +104,146 @@
     return rows;
   }
 
-  const fileName = (page, kind) => `statistics-${page.data.period.from || "all"}-to-${page.data.period.to || page.data.as_of.slice(0, 10)}.${kind}`;
+  const fileName = (page, kind) => `Statistics ${page.data.period.from ? `${page.data.period.from} to` : "to"} ${page.data.period.to || page.data.as_of.slice(0, 10)}.${kind}`;
 
   const saveCsv = (page) => saveFile(fileName(page, "csv"), new Blob([`\ufeff${csvRows(page).map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`], { type: "text/csv;charset=utf-8" }));
 
   // --- a picture ---------------------------------------------------------------
 
-  //: The page as one drawing: its words as text, its charts as the page has drawn them.
+  //: The page as one drawing: its words as text, its charts drawn for the file (chart-picture.js). Nothing is cut: a long
+  //: name takes a second line. Its title and its days go round it with the frame every saved picture has.
   function drawing(page) {
+    const { widthOf, wrap } = saveFile.picture;
     const svg = askChartSvgEl("svg", { xmlns: "http://www.w3.org/2000/svg" });
     const ink = getComputedStyle(page.card).color;
     const quiet = getComputedStyle(page.card.querySelector(".muted")).color;
     const accent = getComputedStyle(page.card).getPropertyValue("--accent").trim();
     const font = getComputedStyle(page.card).fontFamily;
-    const wide = PICTURE_W - 2 * PICTURE_PAD;
-    let y = PICTURE_PAD;
-    const put = (text, x, size, { fill = ink, weight = 400, anchor = "start" } = {}) => {
-      const node = askChartSvgEl("text", { x, y, fill, "font-size": size, "font-weight": weight, "font-family": font, "text-anchor": anchor });
+    let y = 0;
+    const put = (text, x, size, { fill = ink, weight = 400, anchor = "start", at = y } = {}) => {
+      const node = askChartSvgEl("text", { x, y: at, fill, "font-size": size, "font-weight": weight, "font-family": font, "text-anchor": anchor });
       node.textContent = text;
       svg.appendChild(node);
     };
-    const cut = (text, most) => (text.length > most ? `${text.slice(0, most - 1)}…` : text);
+    //: The lines of one row side by side; the row is as tall as its tallest.
+    const across = (texts, xs, room, size, options) => {
+      const wrapped = texts.map((text) => wrap(text || "", room, size, options?.weight));
+      wrapped.forEach((lines, n) => lines.forEach((line, i) => put(line, xs[n], size, { ...options, at: y + i * (size + 3) })));
+      y += Math.max(0, ...wrapped.map((lines) => lines.length - 1)) * (size + 3);
+    };
     const figures = (list) => {
-      const across = 3;
-      const slot = wide / across;
-      for (let i = 0; i < list.length; i += across) {
-        y += i ? 24 : 34;
-        list.slice(i, i + across).forEach((figure, n) => put(number(figure.value, figure.shown), PICTURE_PAD + n * slot, 20, { weight: 600 }));
+      const each = 4;
+      const slot = PICTURE_W / each;
+      const xs = Array.from({ length: each }, (_, n) => n * slot);
+      for (let i = 0; i < list.length; i += each) {
+        const some = list.slice(i, i + each);
+        y += i ? 26 : 36;
+        across(some.map((figure) => number(figure.value, figure.shown)), xs, slot - 16, 20, { weight: 600 });
         for (const line of [(figure) => figure.label, change]) {
-          y += 16;
-          list.slice(i, i + across).forEach((figure, n) => put(cut(line(figure) || "", 42), PICTURE_PAD + n * slot, 11, { fill: quiet }));
+          y += 17;
+          across(some.map(line), xs, slot - 16, 12, { fill: quiet });
         }
         y += 8;
       }
     };
+    const head = (title) => {
+      y += 32;
+      put(title, 0, 14, { weight: 600 });
+    };
     const bars = (title, rows, says = (row) => row.value.toLocaleString()) => {
-      y += 26;
-      put(title, PICTURE_PAD, 13, { weight: 600 });
+      if (!rows.length) return;
+      head(title);
       const top = Math.max(...rows.map((row) => row.value), 1);
+      const names = Math.min(320, Math.max(...rows.map((row) => widthOf(row.label || row.title, 12)))) + 16;
+      const said = Math.max(...rows.map((row) => widthOf(says(row), 12))) + 16;
       for (const row of rows) {
-        y += 20;
-        put(cut(row.label || row.title, 26), PICTURE_PAD, 12);
-        svg.appendChild(askChartSvgEl("rect", { x: PICTURE_PAD + 180, y: y - 9, width: row.value && Math.max(2, (row.value / top) * (wide - 270)), height: 9, rx: 4, fill: accent }));
-        put(says(row), PICTURE_W - PICTURE_PAD, 12, { anchor: "end", fill: quiet });
+        y += 22;
+        svg.appendChild(askChartSvgEl("rect", { x: names, y: y - 10, width: row.value && Math.max(2, (row.value / top) * (PICTURE_W - names - said)), height: 10, rx: 4, fill: accent }));
+        put(says(row), PICTURE_W, 12, { anchor: "end", fill: quiet });
+        across([row.label || row.title], [0], names - 12, 12);
       }
     };
-    //: Two charts side by side, as wide as half the page each.
-    const pair = (row) => {
-      const half = (wide - PICTURE_PAD) / 2;
-      y += 28;
-      row.forEach(([title], n) => put(title, PICTURE_PAD + n * (half + PICTURE_PAD), 13, { weight: 600 }));
-      y += 6;
-      const tall = row.map(([, live], n) => {
-        const { width, height } = live.viewBox.baseVal;
-        const inside = drawAskChart.inline(live);
-        const scaled = (height * half) / width;
-        for (const [name, value] of Object.entries({ x: PICTURE_PAD + n * (half + PICTURE_PAD), y, width: half, height: scaled })) inside.setAttribute(name, value);
-        svg.appendChild(inside);
-        return scaled;
+    //: Two charts side by side, each drawn for half the page.
+    const pair = (charts) => {
+      const half = (PICTURE_W - 32) / 2;
+      head("");
+      charts.forEach((chart, n) => put(chart.title, n * (half + 32), 14, { weight: 600 }));
+      y += 10;
+      const tall = charts.map((chart, n) => {
+        const made = drawAskChart.picture.drawing({ ...chart, plain: true }, { wide: half });
+        for (const [name, value] of Object.entries({ x: n * (half + 32), y, width: made.width, height: made.height })) made.svg.setAttribute(name, value);
+        svg.appendChild(made.svg);
+        return made.height;
       });
       y += Math.max(...tall);
     };
-    const heat = (title, grid) => {
-      y += 26;
-      put(title, PICTURE_PAD, 13, { weight: 600 });
-      y += 10;
+    const heat = (title, block) => {
+      head(title);
+      y += 12;
+      const grid = block.querySelector(".heatmap");
       const days = [...grid.querySelectorAll(".heat-cell")];
       const weeks = Math.ceil(days.length / 7);
-      const size = Math.min(14, wide / weeks);
-      days.forEach((one, i) => {
-        if (one.dataset.i === undefined) return;
-        const across = weeks - 1 - Math.floor(i / 7);
-        svg.appendChild(askChartSvgEl("rect", { x: PICTURE_PAD + across * size, y: y + (i % 7) * size, width: size - 2, height: size - 2, rx: 2, fill: getComputedStyle(one).backgroundColor }));
-      });
-      y += 7 * size;
+      const size = Math.min(17, PICTURE_W / weeks);
+      const square = (cell, x, top) => svg.appendChild(askChartSvgEl("rect", { x, y: top, width: size - 2, height: size - 2, rx: 2, fill: getComputedStyle(cell).backgroundColor, "fill-opacity": getComputedStyle(cell).opacity }));
+      days.forEach((one, i) => one.dataset.i !== undefined && square(one, (weeks - 1 - Math.floor(i / 7)) * size, y + (i % 7) * size));
+      y += 7 * size + 12;
+      grid.querySelectorAll(".stats-heat-month").forEach((month, i) => month.textContent && put(month.textContent, (weeks - 1 - i) * size, 11, { fill: quiet }));
+      //: What the shades mean, as the page says it: Less, the five, More.
+      y += 22;
+      let x = 0;
+      for (const part of block.querySelector(".heat-legend").children) {
+        if (part.classList.contains("heat-cell")) square(part, x, y - size + 4);
+        else put(part.textContent, x, 11, { fill: quiet });
+        x += part.classList.contains("heat-cell") ? size : widthOf(part.textContent, 11) + 8;
+      }
     };
-    y += 12;
-    put("Statistics", PICTURE_PAD, 22, { weight: 700 });
-    y += 20;
-    put(page.card.querySelector(".stats-days").textContent, PICTURE_PAD, 12, { fill: quiet });
+    const section = (title) => {
+      y += y ? 44 : 16;
+      put(title, 0, 17, { weight: 700 });
+    };
     figures(page.data.headline);
-    for (const section of drawnSections(page)) {
-      if (!section.figures) {
+    for (const one of drawnSections(page)) {
+      section(one.title);
+      if (!one.figures) {
         const { labels = {}, features } = page.data.usage;
-        const top = features.filter((feature) => labels[feature.name]).slice(0, 6).map((feature) => ({ label: labels[feature.name], value: feature.count }));
-        y += 34;
-        put(section.title, PICTURE_PAD, 16, { weight: 700 });
-        bars("Most used", top);
+        bars("Most used", features.filter((feature) => labels[feature.name]).slice(0, 6).map((feature) => ({ label: labels[feature.name], value: feature.count })));
         continue;
       }
-      const node = page.body.querySelector(`.stats-section[data-section="${section.key}"]`);
-      y += 34;
-      put(section.title, PICTURE_PAD, 16, { weight: 700 });
-      figures(section.figures);
-      const drawn = [...(node?.querySelectorAll(".ask-chart-svg") || [])];
-      const marks = (section.charts || []).filter((chart) => !chart.counts && chart.kind !== "bars" && drawn.length).map((chart) => [chart.title, drawn.shift()]);
-      for (let i = 0; i < marks.length; i += 2) pair(marks.slice(i, i + 2).filter(([, live]) => live));
-      for (const chart of section.charts || []) {
-        if (chart.counts) heat(chart.title, node.querySelector(".heatmap"));
+      const node = page.body.querySelector(`.stats-section[data-section="${one.key}"]`);
+      figures(one.figures);
+      const plots = (one.charts || []).filter((chart) => !chart.counts && chart.kind !== "bars" && chart.rows.length);
+      for (let i = 0; i < plots.length; i += 2) pair(plots.slice(i, i + 2));
+      for (const chart of one.charts || []) {
+        const block = chart.counts && [...node.querySelectorAll(".stats-block")].find((each) => each.querySelector(".heatmap") && each.querySelector("h4").textContent === chart.title);
+        if (block) heat(chart.title, block);
         else if (chart.kind === "bars") bars(chart.title, chart.rows);
       }
-      for (const list of section.lists || []) {
+      for (const list of one.lists || []) {
         if (list.moved) {
           bars(list.title, list.rows, (row) => `${row.value.toLocaleString()}, was ${row.before.toLocaleString()}`);
           continue;
         }
-        y += 26;
-        put(list.title, PICTURE_PAD, 13, { weight: 600 });
+        head(list.title);
         for (const row of list.rows) {
-          y += 19;
-          put(cut(row.title || "", 70), PICTURE_PAD, 12);
-          put(row.side || "", PICTURE_W - PICTURE_PAD, 12, { anchor: "end", fill: quiet });
+          y += 21;
+          const day = row.at ? date(row.at) : "";
+          const side = [row.side, row.title ? day : ""].filter(Boolean).join(", ");
+          put(side, PICTURE_W, 12, { anchor: "end", fill: quiet });
+          across([row.title || day], [0], PICTURE_W - widthOf(side, 12) - 24, 12);
         }
       }
     }
-    y += PICTURE_PAD;
-    svg.setAttribute("viewBox", `0 0 ${PICTURE_W} ${Math.ceil(y)}`);
-    return { svg, tall: Math.ceil(y) };
+    svg.setAttribute("viewBox", `0 0 ${PICTURE_W} ${Math.ceil(y + 8)}`);
+    return svg;
   }
 
   async function savePicture(page) {
     if (page.back) page.back();
-    const { svg, tall } = drawing(page);
     try {
-      await drawAskChart.save(svg, PICTURE_W, tall, fileName(page, "png"));
+      if (!(await ensureModule("pictureFrame")) || !(await lazyScript("/js/chart-picture.js"))) throw new Error("The picture writer could not be loaded. Try again.");
+      const { frame, png } = saveFile.picture;
+      const text = new XMLSerializer().serializeToString(drawing(page));
+      await saveFile(fileName(page, "png"), await png(frame(text, { title: "Statistics", note: page.card.querySelector(".stats-days").textContent, pad: 28 })));
     } catch (error) {
       toast(error.message, true);
     }

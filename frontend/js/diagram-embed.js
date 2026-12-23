@@ -18,58 +18,42 @@
     return result.svg || "";
   }
 
-  //: The SVG drawn on a canvas at twice its size. The frame's SVG holds no outside pictures and carries
-  //: its own ground (mermaid-frame.js), so the canvas stays clean and the PNG reads on any page.
-  async function pngOf(svg) {
-    const box = /\bviewBox="([^"]+)"/.exec(svg)?.[1].trim().split(/[ ,]+/).map(Number) || [];
-    const width = Math.ceil(box[2]) * 2;
-    const height = Math.ceil(box[3]) * 2;
-    if (!(width > 0 && height > 0 && width * height < 64e6)) return null;
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const canvas = Object.assign(document.createElement("canvas"), { width, height });
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-      return await new Promise((done) => canvas.toBlob(done, "image/png"));
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-
   //: The PNG on the clipboard, handed over as a promise so the click's permission is not spent while it draws. Where the
   //: browser will not copy a picture it is saved as a file, and the toast says so.
-  async function copyPicture(svg, file) {
-    const png = pngOf(svg);
+  async function copyPicture(made, file) {
+    const png = saveFile.picture.png(made);
     try {
       if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw 0;
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": png.then((blob) => blob || Promise.reject(0)) })]);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
       toast(voiceLine("done", "Copied the picture. Paste it into a note, a document or a chat"));
     } catch {
       const blob = await png.catch(() => null);
       if (!blob) return toast("This diagram could not be copied as a picture. Save it as SVG.", "info");
-      await saveFile(`${file}.png`, blob);
+      await saveFile(file("png"), blob);
       toast("This browser would not copy a picture, so it was saved as a PNG instead.");
     }
   }
 
   //: Every copy says so, as Copy as picture did (L-documents-134: Mermaid and SVG reached the clipboard in silence).
   const copyText = async (text, what) => (await copyToClipboard(text)) && toast(voiceLine("done", `Copied the ${what}. Paste it into a note, a document or a chat`));
-  //: `how`: "svg" and "png" save a file, "picture", "mermaid" and "svgtext" copy.
-  async function out(how, source, name = "diagram") {
+  //: `how`: "svg" and "png" save a file, "picture", "mermaid" and "svgtext" copy. `name` is the saved thing's own; a diagram
+  //: with neither that nor a title is a file called by its `kind`, and the picture says no title.
+  async function out(how, source, name = "", kind = "Diagram") {
     const text = String(source || "").trim();
     if (!text) return toast("Add a block first. There is nothing to export yet.");
-    const file = (String(name).trim() || "diagram").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80);
     if (how === "mermaid") return void (await copyText(source, "Mermaid source"));
     const svg = await svgOf(source);
     if (!svg) return;
-    if (how === "picture") return void (await copyPicture(svg, file));
-    if (how === "svgtext") return void (await copyText(svg, "SVG"));
-    if (how === "svg") return void (await saveFile(`${file}.svg`, new Blob([svg], { type: "image/svg+xml" })));
-    const png = await pngOf(svg).catch(() => null);
+    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => out(how, source, name, kind)] });
+    const made = diagramModel.framed(svg, source, String(name || "").trim());
+    const file = (extension) => saveFile.picture.name(name || made.own, extension, kind);
+    if (how === "picture") return void (await copyPicture(made, file));
+    const whole = how === "png" ? "" : await saveFile.picture.faced(made.svg);
+    if (how === "svgtext") return void (await copyText(whole, "SVG"));
+    if (how === "svg") return void (await saveFile(file("svg"), new Blob([whole], { type: "image/svg+xml" })));
+    const png = await saveFile.picture.png(made).catch(() => null);
     if (!png) return toast("This diagram could not be saved as a picture. Save it as SVG.", "info");
-    await saveFile(`${file}.png`, png);
+    await saveFile(file("png"), png);
   }
 
   //: A saved diagram by its document id (the shelf's menu), exported as `out` does.
@@ -735,4 +719,34 @@
   }
 
   diagramModel.embed = { open, out, outDoc, save, swapRange, link, historyKey, headExport, expand };
+})();
+
+//: What a saved diagram is called and framed with (`out` above).
+(() => {
+  //: What a diagram calls itself: a title in its front matter, an `accTitle`, or a `title` line (kept only when the picture
+  //: shows it: in a class or an entity those words are a field's).
+  function ownTitle(source, shown) {
+    const text = String(source || "");
+    const front = /^\s*---\s*\n([\s\S]*?)\n\s*---/.exec(text)?.[1] || "";
+    const said = (/^\s*title:\s*(.+)$/m.exec(front) || /^\s*accTitle\s*:\s*(.+)$/m.exec(text) || [])[1];
+    if (said) return said.trim().replace(/^(["'])(.*)\1$/, "$2");
+    const line = (/^\s*(?:\w+\s+)?title\s+(.+)$/m.exec(text)?.[1] || "").trim().replace(/^(["'])(.*)\1$/, "$2");
+    return line && shown(line) ? line : "";
+  }
+
+  //: The diagram in its frame (picture-frame.js): its own title when it has one, drawn here only if Mermaid did not draw it,
+  //: else the name of the thing it was saved from. On the ground it was drawn for (mermaid-frame.js).
+  function framed(svg, source, name) {
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    doc.querySelectorAll("title, desc, style").forEach((el) => el.remove());
+    const bare = (text) => text.replace(/\s+/g, "");
+    const words = bare(doc.documentElement.textContent);
+    const shown = (text) => words.includes(bare(text));
+    const own = ownTitle(source, shown);
+    const given = /^untitled\b/i.test(name) ? "" : name;
+    const made = saveFile.picture.frame(svg, { title: own ? (shown(own) ? "" : own) : given, ground: doc.querySelector("svg > rect[data-ground]")?.getAttribute("fill") || "" });
+    return { ...made, own };
+  }
+
+  diagramModel.framed = framed;
 })();

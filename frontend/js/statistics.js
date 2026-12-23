@@ -620,7 +620,7 @@
   //: with the rest, so they hang on the one object this file already shares rather than on new globals.
   Object.assign(statsCard, {
     tiles: statsTiles, chips: statsChips, openFeature: statsOpenFeature,
-    el, bars: statsBars, change: statsChange, number: statsNumber, view: statsView, keepView: statsKeepView, arranged: statsArranged,
+    el, date: statsDate, bars: statsBars, change: statsChange, number: statsNumber, view: statsView, keepView: statsKeepView, arranged: statsArranged,
     repaint: () => shown && statsPaint(shown),
   });
 

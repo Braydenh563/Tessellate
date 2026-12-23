@@ -238,6 +238,10 @@
     }
     const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, langs: new Set(), leadIns: docColumnsField.headings.keepLeadIns(text) };
     const children = docWordBlocks(D, holder, 0, ctx);
+    //: The file says its own name on the page, as the Markdown export does, unless its text opens with a title or with the
+    //: very words the name was taken from (a note with no title of its own).
+    const opens = (words) => words.replace(/…$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (title && !/^untitled\b/i.test(title) && holder.firstElementChild?.localName !== "h1" && !opens(holder.textContent).startsWith(opens(title))) children.unshift(new D.Paragraph({ heading: D.HeadingLevel.TITLE, children: [new D.TextRun(title)] }));
     const levels = Array.from({ length: 9 }, (_, level) => ({
       level,
       format: D.LevelFormat.DECIMAL,

@@ -1367,7 +1367,7 @@
     //: The pages of a PDF, drawn from the export SVG: each page is the same
     //: picture with its viewBox moved to that page's part of the board.
     async function pictures(scope, choice) {
-      const { svg } = wbBuildExportSvg(scope);
+      const { svg } = wbFmtState.exporters.titled(wbBuildExportSvg(scope), choice.layout === "frames" ? "selection" : scope);
       const box = /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg);
       const bounds = { x: Number(box[1]), y: Number(box[2]), w: Number(box[3]), h: Number(box[4]) };
       const pages = [];

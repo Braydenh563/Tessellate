@@ -25,7 +25,7 @@ def test_copy_as_picture_writes_a_png_and_falls_back_to_a_download():
     body = EMBED[EMBED.index("async function copyPicture") : EMBED.index("//: `how`")]
     assert 'new ClipboardItem({ "image/png"' in body and "navigator.clipboard.write" in body
     assert "saveFile(" in body and ".png" in body
-    assert 'how === "picture"' in EMBED and "pngOf(svg)" in EMBED
+    assert 'how === "picture"' in EMBED and "saveFile.picture.png(" in EMBED
 
 
 def test_the_builders_menu_offers_it_and_a_shelf_row_exports_by_id():

@@ -264,6 +264,30 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'diagram-embed.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'sketch-host.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'mermaid-figure-menu.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'chat-attach.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'whiteboard-map-more.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'ask-chart.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'navigation.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'table-block.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
     'citation-peek.js': {
         'voiceLine("failed", "load the Library")': "the list of uploads was not read, so a file's absence is unknown",
     },
@@ -445,6 +469,8 @@ FAULTS = {
         'voiceLine("failed", "delete that")': 'the bulk delete request failed (it offers Try again)',
     },
     'whiteboard-export.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The export dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         'voiceLine("failed", "read that file")': 'reading the chosen file threw',
     },
     #: Moved with `wbDeleteFailed` out of whiteboard.js (L-whiteboard-52).

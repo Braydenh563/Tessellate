@@ -670,9 +670,8 @@
     const found = find(tree.roots);
     if (!found) return;
     const { title, body } = wbMapTreeMarkdown([found]);
-    const name = `${(title || "branch").replace(/[^\w\- ]+/g, "").trim().slice(0, 60) || "branch"}.md`;
-    downloadBlob(new Blob([body ? `# ${title}\n\n${body}\n` : `# ${title}\n`], { type: "text/markdown" }), name);
-    toast(voiceLine("done", `Saved “${title}” as ${name}`));
+    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => wbBranchSaveMarkdown(node)] });
+    await saveFile(saveFile.picture.name(title, "md", "Branch"), new Blob([body ? `# ${title}\n\n${body}\n` : `# ${title}\n`], { type: "text/markdown" }));
   }
 
   const wbMapLazy = {

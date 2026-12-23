@@ -145,7 +145,8 @@ def test_the_ask_box_draws_the_chart_with_its_table_and_png():
     chart_js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "ask-chart.js").read_text(encoding="utf-8"))
     assert "function renderAskChart(" in chart_js
     assert "<table" not in chart_js and 'createElement("table")' in chart_js
-    assert "toBlob" in chart_js
+    # The PNG is drawn by chart-picture.js and picture-frame.js (test_export_pictures_5521.py reads the saved file).
+    assert "function askChartSave(" in chart_js and '"/js/chart-picture.js"' in chart_js
     assert "#" not in "".join(line for line in chart_js.splitlines() if "fill" in line and "var(" not in line and "//" not in line)
     design = design_text()
     assert "renderAskChart" in design

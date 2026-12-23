@@ -787,10 +787,8 @@ async function exportChatMarkdown() {
   for (const turn of chatConv.turns) {
     md += `**You:** ${turn.question}\n\n${turn.answer}\n\n---\n\n`;
   }
-  const slug =
-    title.toLowerCase().replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) ||
-    "chat";
-  await saveFile(`${slug}.md`, new Blob([md], { type: "text/markdown" }));
+  if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", exportChatMarkdown] });
+  await saveFile(saveFile.picture.name(title, "md", "Chat"), new Blob([md], { type: "text/markdown" }));
 }
 
 //: Typing on Chat or Ask goes to the message box (type-focus.js): fetched when either page is first built.

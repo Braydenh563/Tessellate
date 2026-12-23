@@ -57,7 +57,7 @@ def test_every_diagram_copy_confirms():
     out = embed[embed.index("async function out(how, source") :]
     out = out[: out.index("\n  }\n")]
     assert "copyToClipboard(" not in out
-    assert 'copyText(source, "Mermaid source")' in out and 'copyText(svg, "SVG")' in out
+    assert 'copyText(source, "Mermaid source")' in out and 'copyText(whole, "SVG")' in out
     copy = embed[embed.index("const copyText = async (text, what) =>") :]
     assert "toast(" in copy[: copy.index("\n")]
 
