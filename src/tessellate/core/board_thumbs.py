@@ -72,19 +72,25 @@ def save(data_dir: Path, board_id: int, fp: str, mime: str, data: bytes, look: L
             old.unlink(missing_ok=True)
 
 
+def _kept(data_dir: Path, board_id: int) -> dict[str, tuple[Path, str, str]]:
+    """Each look's stored thumbnail as `(path, fingerprint, mime)`."""
+    kept = {}
+    for path in thumb_dir(data_dir).glob(f"{int(board_id)}-*"):
+        stem, _, ext = path.name.rpartition(".")
+        look, _, fp = stem.partition("-")[2].rpartition("-")
+        if look in get_args(Look) and ext in _MIME and valid_fp(fp):
+            kept[look] = (path, fp, _MIME[ext])
+    return kept
+
+
 def find(data_dir: Path, board_id: int, look: Look = "light") -> tuple[Path, str, str] | None:
     """`(path, fingerprint, mime)` of the stored thumbnail in this look, if any."""
-    for path in thumb_dir(data_dir).glob(f"{int(board_id)}-{look}-*"):
-        stem, _, ext = path.name.rpartition(".")
-        fp = stem.rpartition("-")[2]
-        if ext in _MIME and valid_fp(fp):
-            return path, fp, _MIME[ext]
-    return None
+    return _kept(data_dir, board_id).get(look)
 
 
-def stored_fp(data_dir: Path, board_id: int, look: Look = "light") -> str | None:
-    found = find(data_dir, board_id, look)
-    return found[1] if found else None
+def stored_looks(data_dir: Path, board_id: int) -> dict[str, str]:
+    """The fingerprint each look's stored thumbnail was drawn at."""
+    return {look: fp for look, (_, fp, _) in _kept(data_dir, board_id).items()}
 
 
 def forget(data_dir: Path, board_ids: list[int]) -> None:

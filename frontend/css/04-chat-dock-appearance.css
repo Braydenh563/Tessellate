@@ -1089,14 +1089,12 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
+  padding-block-end: var(--ring-room); /* on the list: a group a search hides may be the last one */
 }
 .chat-skill-group {
   display: grid;
   gap: var(--space-1);
   padding-inline: var(--ring-room); /* the list clips what scrolls, and a row's focus ring with it */
-}
-.chat-skill-group:last-child {
-  padding-block-end: var(--ring-room);
 }
 .chat-skill-group:not(:has(.chat-skill:not([hidden]))) {
   display: none;
@@ -6034,7 +6032,12 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 /* A help answer's entry title ("Skills") drew as a tiny heading under the
    body text (reported at release): headings in help prose take the panel
    heading size, not the browser's shrinking h4 to h6 defaults. */
-.help-chat-prose :is(h1, h2, h3, h4, h5, h6) {
+.help-chat-prose h1,
+.help-chat-prose h2,
+.help-chat-prose h3,
+.help-chat-prose h4,
+.help-chat-prose h5,
+.help-chat-prose h6 {
   font-size: var(--text-h3);
   font-weight: 600;
   line-height: 1.3;

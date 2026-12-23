@@ -3626,7 +3626,8 @@ aside[data-resizable="1"] {
    alone there, and Today (L-general-4722: Calendar was inside Options). The ?
    sits by Kinds: with Today it wrapped to a third row of 56px. */
 @media (max-width: 599.98px) {
-  .dock[data-dock-name="timeline"] :is(.dock-find, .dock-actions) {
+  .dock[data-dock-name="timeline"] .dock-find,
+  .dock[data-dock-name="timeline"] .dock-actions {
     display: contents;
   }
   .dock[data-dock-name="timeline"] #timeline-help {

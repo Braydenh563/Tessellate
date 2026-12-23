@@ -4,9 +4,6 @@
 #appearance-panel .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]) {
   min-width: min(100%, 15rem);
 }
-#appearance-panel :is(.status, .muted) {
-  overflow-wrap: anywhere;
-}
 #appearance-panel .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row, .doc-dock-menu-item):not([class*="swatch"]):not([class*="preview"]):not(.icon-only):not(.icon-button):not([class*="help"]):not([class*="hint"]):not(.linklike),
 #appearance-panel .settings-section select,
 #appearance-panel .settings-section .select-opener,
@@ -251,7 +248,9 @@
 #appearance-panel .settings-section .settings-fold summary {
   white-space: normal;
 }
-#appearance-panel .modal-content .row > :is(input, select, textarea) {
+#appearance-panel .modal-content .row > input,
+#appearance-panel .modal-content .row > select,
+#appearance-panel .modal-content .row > textarea {
   max-width: 100%;
   min-width: 0;
 }
@@ -316,7 +315,8 @@
 #appearance-panel .tool-row.setting-check > span > * {
   grid-column: 1;
 }
-#appearance-panel .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+#appearance-panel .setting-check:not(.tool-picker > *) > .setting-hint-toggle,
+#appearance-panel .setting-check:not(.tool-picker > *) > .graph-help-toggle {
   grid-area: 1 / 2;
 }
 #appearance-panel .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
@@ -403,7 +403,9 @@
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
 }
-#appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
+#appearance-panel .settings-section .settings-group,
+#appearance-panel .settings-section .fold-help-wrap,
+#appearance-panel .settings-section [id] {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
 }
 #appearance-panel .setting-label > span > label {
@@ -436,7 +438,8 @@
 #appearance-panel .settings-group > .help-head > .setting-subhead + .icon-only {
   margin-block: calc(-1 * var(--space-2));
 }
-#appearance-panel .settings-group > :is(.help-head, .setting-subhead):first-child {
+#appearance-panel .settings-group > .help-head:first-child,
+#appearance-panel .settings-group > .setting-subhead:first-child {
   margin-top: 0;
 }
 #appearance-panel .settings-group .help-head + p.muted:not(.empty-line) {

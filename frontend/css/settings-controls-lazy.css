@@ -260,7 +260,8 @@
 #settings-modal .tool-row.setting-check > span > * {
   grid-column: 1;
 }
-#settings-modal .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+#settings-modal .setting-check:not(.tool-picker > *) > .setting-hint-toggle,
+#settings-modal .setting-check:not(.tool-picker > *) > .graph-help-toggle {
   grid-area: 1 / 2;
 }
 #settings-modal .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
@@ -1018,7 +1019,9 @@
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
 }
-#settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
+#settings-modal .settings-section .settings-group,
+#settings-modal .settings-section .fold-help-wrap,
+#settings-modal .settings-section [id] {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
 }
 
@@ -1168,7 +1171,8 @@
 #settings-modal .settings-group > .help-head > .setting-subhead + .icon-only {
   margin-block: calc(-1 * var(--space-2));
 }
-#settings-modal .settings-group > :is(.help-head, .setting-subhead):first-child {
+#settings-modal .settings-group > .help-head:first-child,
+#settings-modal .settings-group > .setting-subhead:first-child {
   margin-top: 0;
 }
 /* Same proximity rule the bare-heading case already has: the one short line

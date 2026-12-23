@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 5 | 1 | 0 | 6 | 6 |
+| graph | 0 | 4 | 1 | 0 | 6 | 5 |
 | chat | 0 | 37 | 5 | 1 | 15 | 42 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 17 | 0 | 0 | 2 | 17 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 73 | 0 | 0 | 10 | 73 |
+| ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 127 | 1 | 5 | 17 | 128 |
-| all | 0 | 323 | 7 | 8 | 66 | 330 |
+| general | 0 | 126 | 1 | 5 | 17 | 127 |
+| all | 0 | 310 | 7 | 8 | 66 | 317 |
 
 ## Dispatch
 

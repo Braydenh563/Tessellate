@@ -1746,7 +1746,8 @@ input.md-task-inline:disabled,
 .entry-list.is-rows li:not(.row-expanded) .att-cards,
 .entry-list.is-rows li:not(.row-expanded) .entry-links,
 .entry-list.is-rows li:not(.row-expanded) .entry-md-block,
-.entry-list.is-rows li:not(.row-expanded) .entry-content :is(.thumb-wrap, .cm-md-caption),
+.entry-list.is-rows li:not(.row-expanded) .entry-content .thumb-wrap,
+.entry-list.is-rows li:not(.row-expanded) .entry-content .cm-md-caption,
 #entry-list.is-rows li:not(.row-expanded) .entry-more {
   display: none;
 }
@@ -2542,7 +2543,9 @@ button:not(.ghost) > .spinner {
 }
 /* Related-note badges and their Link buttons share one height (they were
    two, reported at release). */
-.entry-related-live > :is(a, button, span) {
+.entry-related-live > a,
+.entry-related-live > button,
+.entry-related-live > span {
   box-sizing: border-box;
   min-height: var(--target-min);
   display: inline-flex;
@@ -3679,7 +3682,8 @@ mark.global-find-hit.global-find-current {
    (unlike `break-word`) also lowers that minimum, so the line wraps inside the
    pane instead of widening it (INBOX 622: nothing in Settings scrolls
    sideways). */
-#settings-modal :is(.status, .muted) {
+#settings-modal .status,
+#settings-modal .muted {
   overflow-wrap: anywhere;
 }
 .code-block code {

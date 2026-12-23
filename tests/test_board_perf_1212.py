@@ -174,7 +174,7 @@ def test_the_thumbnail_is_not_drawn_again_for_an_unchanged_board():
     An unchanged board is now not drawn; a changed one, or a renamed card, still is."""
     from tests._app_js import frontend_text
 
-    js = frontend_text("whiteboard-interchange.js")
+    js = frontend_text("whiteboard-thumbs.js")
     fn = js[js.index("function wbThumbBoardId() {") : js.index("//: It watches the board canvas")]
     out = _node(
         """

@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import math
 import re
-from typing import get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from tessellate.repo import whiteboard as whiteboard_repo
@@ -26,9 +25,8 @@ from tessellate.api.wb_board import _board_entry, _board_theme
 router = APIRouter()
 
 
-#: The most points a board's thumbnail carries. A minimap is a shape, not a
-#: census: past a few dozen dots the picture stops distinguishing boards and
-#: starts being noise, and the payload grows with every card anyone adds.
+#: The most points a board's thumbnail carries. Past a few dozen dots the picture stops telling boards apart, and the
+#: payload grows with every card anyone adds.
 PREVIEW_POINTS = 40
 
 
@@ -824,8 +822,7 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     the cache when the board has not moved since it was last drawn.
 
     **Why this is cached at all**: the Library rebuilds every board's
-    thumbnail on every visit, and a thumbnail is a full scan of the board.
-    Twenty boards of a few hundred items each is twenty of those, per visit,
+    thumbnail on every visit, and a thumbnail is a full scan of the board,
     for a picture that changes only when the board does.
     """
     #: The map's palette is in the key (decision 8): picking one changes the
@@ -845,19 +842,12 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
             db, board_id, MAP_BRANCH_PALETTES.get(palette_name, MAP_BRANCH_PALETTE), rainbow
         )
         _PREVIEW_CACHE.put(key, (items, edges, aspect))
-    # Copied on the way out: the cached lists are shared with every later
-    # caller, and a response model that a caller mutated in place would poison
-    # every board list after it.
-    #: The default board has no note behind it, so no id: its file is stored
-    #: under 0 (`DEFAULT_BOARD_THUMB_ID`), the id the client sends for it.
-    stored = {
-        look: fp
-        for look in get_args(board_thumbs.Look)
-        if (fp := board_thumbs.stored_fp(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID, look))
-    }
+    #: The default board has no id: its file is stored under 0, the id the client sends for it.
+    stored = board_thumbs.stored_looks(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID)
     # Labels are read only for a board that has a stored picture to compare.
     now = _thumb_fp(db, key) if stored else None
     looks = [look for look, fp in stored.items() if fp == now]
+    # Copied: the cached lists are shared with every later caller.
     return {
         "preview_items": [dict(item) for item in items],
         "preview_edges": [dict(edge) for edge in edges],
@@ -874,19 +864,17 @@ def _thumb_fp(db: Session, key: tuple) -> str:
     The cards' note stamp (`max(Entry.updated_at)`) is swapped for the labels
     the picture actually shows. That stamp moves on any write to a note (a
     body edit, a pin, the janitor re-filing it, a tag), none of which changes
-    a card's title, so every such write retired the stored picture and the
-    card fell back to the drawn preview until the board was opened again (the
-    owner, INBOX 1418: "the default board thumbnail keeps getting deleted";
-    a board of drawings only has no such stamp, which is why only boards with
-    note cards lost theirs). The preview cache key keeps the stamp: its miss
-    path is what reads the notes.
+    a card's title, so every such write retired the stored picture (the owner,
+    INBOX 1418: "the default board thumbnail keeps getting deleted"). The
+    preview cache key keeps the stamp: its miss path is what reads the notes.
     """
     scope = key[2]
     stamps = key[3][:3]
     notes = whiteboard_repo.card_notes(db, scope)
     #: A picture stored while cards still showed a private note's words is retired.
     labels = [_card_label(entry) for entry in notes] + ["masked" for entry in notes if entry.is_private][:1]
-    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks"))  # "looks": a picture kept before there was one per look is retired
+    # "looks": a picture kept before there was one per look is retired.
+    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks"))
 
 
 #: The default board is the one board with no note, so no id to name it by in
@@ -928,7 +916,7 @@ def thumbnail_state(board_id: int, look: board_thumbs.Look = "light", db: Sessio
     _thumb_board(db, board_id)
     return {
         "fp": _current_thumb_fp(db, board_id),
-        "stored": board_thumbs.stored_fp(deps.get_config().data_dir, board_id, look),
+        "stored": board_thumbs.stored_looks(deps.get_config().data_dir, board_id).get(look),
     }
 
 

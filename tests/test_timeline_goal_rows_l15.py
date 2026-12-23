@@ -95,4 +95,4 @@ def test_the_frontend_knows_the_goal_kind():
     assert "TIMELINE_KINDS_GOALS_SEEN" in feed
     assert 'row.kind === "goal"' in frontend_text("timeline-detail.js")
     calendar = frontend_text("timeline-calendar.js")
-    assert 'row.kind === "goal") return thingIcon("goal")' in calendar and '["reminder", "goal", "document"].includes(row.kind)) return openThing(row.kind, row.id)' in calendar
+    assert 'row.kind === "goal") return thingIcon("goal")' in calendar and '["goal", "document"].includes(row.kind)) return openThing(row.kind, row.id)' in calendar

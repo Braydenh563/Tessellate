@@ -308,28 +308,29 @@ def _other_binned(session: Session) -> list[dict]:
                  "a reminder", len(reminder.text or ""))
         for reminder in reminders[:PER_KIND_LIMIT]
     )
+    held = kept_bin.kinds_held(session)
     #: A deleted OCR reading too (WORLD_CLASS_PLAN 28.4 row 2), restored to
     #: the page or the file it was read from.
     items.extend(
         _bin_row("reading", reading, _reading_title(reading), _clip(reading.text or ""),
                  "a reading", len(reading.text or ""))
-        for reading in reading_bin.binned(session)[:PER_KIND_LIMIT]
+        for reading in (reading_bin.binned(session)[:PER_KIND_LIMIT] if "reading" in held else ())
     )
     #: A deleted recording (WORLD_CLASS_PLAN 28.5 row 6), its audio kept
     #: until the bin is emptied.
     items.extend(
         _bin_row("recording", recording, recording.title or "Recording", "",
                  "a recording", recording.size_bytes, recording.mime)
-        for recording in recordings.binned(session)[:PER_KIND_LIMIT]
+        for recording in (recordings.binned(session)[:PER_KIND_LIMIT] if "recording" in held else ())
     )
-    items.extend(_binned_kept(session))
+    items.extend(_binned_kept(session, held))
     items.extend(_binned_file(held) for held in file_bin.binned(session, deps.get_config().data_dir)[:PER_KIND_LIMIT])
     return items
 
 
-def _binned_kept(session: Session) -> list[dict]:
+def _binned_kept(session: Session, held: set[str]) -> list[dict]:
     """What a person keeps (L-general-3330); one behind a locked private space or lock shows its sealed name."""
-    marks, plans, people = (kept_bin.binned(session, kind)[:PER_KIND_LIMIT] for kind in ("bookmark", "goal", "contact"))
+    marks, plans, people = (kept_bin.binned(session, kind)[:PER_KIND_LIMIT] if kind in held else [] for kind in ("bookmark", "goal", "contact"))
     return [
         *(_bin_row("bookmark", m, m.title or m.url, m.url if m.title else "", "a bookmark", len(m.note or "")) for m in marks),
         *(_bin_row("goal", g, g.title, "", "a list" if g.kind == "list" else "a goal", 0) for g in plans),

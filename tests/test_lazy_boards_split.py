@@ -42,7 +42,7 @@ BOARD_FILES = [
     "whiteboard-workspace.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",
     "whiteboard-layouts-more.js", "whiteboard-structure-more.js", "whiteboard-shape-more.js",
     "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-pdf.js",
-    "whiteboard-shape-table.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
+    "whiteboard-shape-table.js", "whiteboard-interchange.js", "whiteboard-thumbs.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
     "whiteboard-history.js",  # whiteboard-plantuml.js folded into whiteboard-convert.js
 ]
 

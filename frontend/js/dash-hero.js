@@ -197,7 +197,7 @@
     hero.toggleAttribute("data-ahead-all", Boolean(counted?.today && !counted.overdue));
     if ((old?.dataset.says || "") === says) return;
     if (!next) return void old.remove();
-    const run = { reminder: () => switchTab("reminders"), meeting: () => flashEntry(next.id), goal: () => switchTab("notes").then(() => showNotesSection("goals")) }[next.kind];
+    const run = { reminder: () => switchTab("reminders"), meeting: () => openThing("meeting", next.id), goal: () => openThing("goal", next.id) }[next.kind];
     const tile = quickLinkButton({ icon: next.icon, label: next.label, hint: next.hint, run });
     tile.classList.replace("quick-action", "dash-next");
     tile.dataset.says = says;

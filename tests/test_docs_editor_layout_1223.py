@@ -155,7 +155,7 @@ def test_a_toast_stands_above_a_phones_formatting_bar_and_comes_back_when_the_fo
     js = _js("toast-place.js")
     assert 'rect(document.getElementById("doc-phone-bar"))' in js
     out = js[js.index('addEventListener("focusout"') :]
-    assert "!event.relatedTarget" in out[:200] and "soon();" in out[:200]
+    assert "!event.relatedTarget && asked(event)" in out[:200] and "soon();" in js.split("const asked = ")[1].split("};")[0]
 
 
 def test_the_selection_bar_waits_while_the_find_panel_has_the_focus():

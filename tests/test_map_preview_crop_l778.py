@@ -48,4 +48,4 @@ def test_a_map_at_or_wider_than_the_window_is_untouched():
 def test_the_dashboard_feature_asks_for_the_crop_and_skips_the_raster():
     js = app_js_text()
     assert 'mapPreview(board, { size: "card", crop: 0.6 })' in js
-    assert "if (!cropped && window.mapRaster?.kept(board))" in js
+    assert "if (!cropped && stored?.kept(board))" in js

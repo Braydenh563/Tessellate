@@ -1,6 +1,14 @@
 // editor-selection-bar.js: editor selection bar, out of editor.js (L-world-class-914 size cap).
 // Classic script, loaded right after editor.js, so top-level order is unchanged.
 
+//: Tab's next row: the next group in the whole "/" catalogue, else the next row, wrapping.
+function editorMenuTab(step, count) {
+  const at = editorMenuState.index;
+  if (editorMenuState.trigger === "/" && !editorMenuState.query && editorGroupStarts().length > 1) return editorSetActive(editorNextGroupStart(step), true);
+  const from = at < 0 && step < 0 ? 0 : at;
+  editorSetActive((from + step + count) % count, true);
+}
+
 document.addEventListener(
   "keydown",
   (event) => {
@@ -45,10 +53,7 @@ document.addEventListener(
     if (event.key === "Tab" && items.length > 1) {
       event.preventDefault();
       event.stopPropagation();
-      const step = event.shiftKey ? -1 : 1;
-      const at = editorMenuState.index;
-      const jump = editorMenuState.trigger === "/" && !editorMenuState.query && editorGroupStarts().length > 1;
-      editorSetActive(jump ? editorNextGroupStart(step) : at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length, true);
+      editorMenuTab(event.shiftKey ? -1 : 1, items.length);
       editorMenuState.walked = true;
       return;
     }

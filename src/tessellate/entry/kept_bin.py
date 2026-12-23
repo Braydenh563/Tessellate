@@ -7,15 +7,24 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import literal, select, union_all
 from sqlalchemy.orm import Session
 
 from tessellate.core import events
-from tessellate.core.database import Bookmark, Contact, Goal, utcnow
+from tessellate.core.database import BinnedReading, Bookmark, Contact, Goal, Recording, utcnow
 from tessellate.entry.bin import including_binned
 from tessellate.repo import NotFound, bookmarks, contacts, content, goals
 
 _KINDS = {"bookmark": (Bookmark, bookmarks), "goal": (Goal, goals), "contact": (Contact, contacts)}
+
+
+def kinds_held(session: Session) -> set[str]:
+    """Which kinds have something in the bin, in one statement: the Library asks on every visit, and most bins hold
+    one kind or none (tests/test_perf_2000.py counts the statements)."""
+    models = {**{kind: model for kind, (model, _) in _KINDS.items()}, "recording": Recording, "reading": BinnedReading}
+    with including_binned(session):
+        asked = (select(literal(kind)).where(select(m.id).where(m.deleted_at.is_not(None)).exists()) for kind, m in models.items())
+        return set(session.scalars(union_all(*asked)))
 
 
 def binned(session: Session, kind: str) -> list:

@@ -260,7 +260,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
   //: badge or the companion's menu landed on the window's "open in its own panel" note,
   //: not on the control. The panel holds the control, so the panel is where it lands.
-  const popped = $("settings-appearance")?.classList.contains("appearance-popped-out");
+  const popped = document.body.classList.contains("appearance-open");
   if (popped && section === "appearance") {
     const found = scrollToId && $(scrollToId);
     if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });

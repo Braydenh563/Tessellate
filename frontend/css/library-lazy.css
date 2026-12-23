@@ -4507,7 +4507,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   .doc-finding-line-row > .doc-finding-dot {
     grid-row: 1;
   }
-  .doc-finding-line-row > :is(.doc-finding-why, .doc-prose-times) {
+  .doc-finding-line-row > .doc-finding-why,
+  .doc-finding-line-row > .doc-prose-times {
     grid-column: 2;
   }
   /* The stacked line takes the button's width (a flex item with min-width 0 shrank
@@ -7009,7 +7010,8 @@ input.doc-title-input::placeholder {
   }
   /* The runner notice is the thing to act on: the line count gave way to it
      (at 360 it was cut to 73 of its 92px), and the indent does, which cut it and the problem count at 390. */
-  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > :is(#doc-counts, #doc-indent-slot) {
+  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > #doc-counts,
+  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > #doc-indent-slot {
     display: none;
   }
 }
@@ -12925,7 +12927,8 @@ sheet-host.doc-history-dialog {
    tall, wrapzoom 2026-11-11). Its own sheet's `margin-inline-start: auto`
    would push it to the far edge of the grid cell. */
 #doc-assist-model-line > :is(.ghost, .ai-offline-split),
-#doc-ai-offline > :is(.ghost, .ai-offline-split) {
+#doc-ai-offline > .ghost,
+#doc-ai-offline > .ai-offline-split {
   grid-column: 2;
   justify-self: start;
   margin-inline-start: 0;
@@ -15509,7 +15512,8 @@ textarea.field-lines,
 #doc-preview > ol {
   padding-inline-start: var(--space-8);
 }
-#doc-preview li > :is(ul, ol) {
+#doc-preview li > ul,
+#doc-preview li > ol {
   padding-inline-start: var(--space-8);
 }
 
@@ -15902,7 +15906,11 @@ textarea.field-lines,
 }
 
 /* A diagram's page is its own (INBOX 1679): the prose editor's Format, Assistant, Snippets, How to edit and Focus mode, and the phone menu's rows that press them, are not there. */
-#tab-documents.doc-is-diagram .doc-actions > :is(#doc-find-toggle, #doc-code-format, #doc-code-assist-open, #doc-code-snippets-open, #doc-focus-toggle),
+#tab-documents.doc-is-diagram .doc-actions > #doc-find-toggle,
+#tab-documents.doc-is-diagram .doc-actions > #doc-code-format,
+#tab-documents.doc-is-diagram .doc-actions > #doc-code-assist-open,
+#tab-documents.doc-is-diagram .doc-actions > #doc-code-snippets-open,
+#tab-documents.doc-is-diagram .doc-actions > #doc-focus-toggle,
 #tab-documents.doc-is-diagram .doc-view-cluster > .doc-view-menu,
 #tab-documents.doc-is-diagram .doc-dock-menu-item:is([data-click-proxy="doc-code-format"], [data-click-proxy="doc-code-assist-open"], [data-click-proxy="doc-code-snippets-open"], [data-click-proxy="doc-focus-toggle"], [data-click-proxy^="#doc-view-menu"]),
 #tab-documents.doc-is-diagram .doc-edit-views {

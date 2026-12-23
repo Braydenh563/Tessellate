@@ -52,7 +52,8 @@
   font-weight: 600;
 }
 /* The head's end: the Show chip, then the span strip (or either alone). */
-.timeline-cal-head > :is(.timeline-cal-span, .timeline-cal-only) {
+.timeline-cal-head > .timeline-cal-span,
+.timeline-cal-head > .timeline-cal-only {
   margin-left: auto;
 }
 .timeline-cal-head > .timeline-cal-only + .timeline-cal-span {

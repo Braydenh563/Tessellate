@@ -50,6 +50,7 @@ class El { constructor(t) { this.tag = t; this.kids = []; this.textContent = "";
   text() { return this.textContent + this.kids.map((k) => typeof k === "string" ? k : k.text()).join(""); } }
 const document = { createElement: (t) => new El(t) };
 const list = new El("ul");
+const tabBarOrder = { names: () => Object.values(TAB_JUMP_KEYS) };
 """
     script = THINGS_JS + harness + tables + _block(src, "function renderChordShortcutRows(") + (
         "\nrenderChordShortcutRows(list);"

@@ -1090,7 +1090,9 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
    It costs one step of height for thirteen targets that can be hit, the same
    trade item 7 made at 390 (88px to 104px there). */
 @media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar :is(button, summary, select) {
+  #wb-topbar button,
+  #wb-topbar summary,
+  #wb-topbar select {
     min-height: var(--target-min);
   }
 }

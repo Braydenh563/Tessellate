@@ -859,7 +859,7 @@
     null,
     { label: "ph:magnifying-glass Zoom", ids: WB_COMMANDS.filter((c) => /^(zoom|view-home|view-reset)/.test(c.id)).map((c) => c.id) },
     { label: "ph:eye View", groups: ["View"] },
-    { label: "ph:file Board", groups: ["Board", "This board"] },
+    { label: `${thingIcon("board")} Board`, groups: ["Board", "This board"] },
   ];
 
   function wbInitMoreMenu() {

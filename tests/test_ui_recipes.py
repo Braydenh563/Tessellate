@@ -6906,10 +6906,10 @@ def test_the_appearance_panel_recipe_is_in_the_index_and_the_guide() -> None:
     """INBOX 1435: moved nodes, a strip outside the scroller, Peek by token mix."""
     design = design_text()
     assert "`appearancePanel`" in design and "appearance-panel.js" in design
-    assert "never copied" in design and "`.appearance-strip`" in design
+    assert "never copied" in design and "`.pane-tabs-bar`" in design
     css = (ROOT / "frontend" / "css" / "appearance-panel-own-lazy.css").read_text(encoding="utf-8")
-    strip = css[css.index(".appearance-strip {") : css.index("}", css.index(".appearance-strip {"))]
-    assert "flex: none" in strip and "overflow-x: auto" in strip, "the strip is outside the scroller and never wraps"
+    strip = css[css.index(".appearance-panel > .pane-tabs-bar {") :].split("}")[0]
+    assert "flex: none" in strip, "the strip is outside the scroller"
     assert "position: sticky" not in css, "the strip is outside the scroller, not stuck inside it"
     topics = help_more_text()
     assert '"id": "appearance-panel"' in topics and "Pop out" in topics

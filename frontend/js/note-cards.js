@@ -33,7 +33,8 @@ function mapPreview(board, { size = "card", crop = 0 } = {}) {
   //: `crop`: the window aspect a map taller than it is cropped to around its root (L778); drawn, never the stored raster.
   const cropped = crop > 0 && board?.type === "map" && board.preview_aspect < crop;
   //: The stored picture (board-picture.js) when this board has a current one; `drain` puts it in when that file is still coming.
-  if (!cropped && window.mapRaster?.kept(board)) return mapRaster(board, size);
+  const { mapRaster: stored } = window;
+  if (!cropped && stored?.kept(board)) return stored(board, size);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   if (cropped) svg.dataset.crop = String(crop);
   svg.setAttribute("class", `board-minimap board-minimap-${size}`);

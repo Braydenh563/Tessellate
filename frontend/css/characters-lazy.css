@@ -345,7 +345,10 @@
 /* INBOX 591: under the system's reduced-motion hint the large view holds
    still but for its blink (the face's own reduce rules keep that), and the
    pointer is not followed there (avatars.js attaches nothing). */
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-viewer-figure > .nm-figure :is(.nm-char, .nm-buddy-head, .nmb-arm-l, .nmb-arm-r) { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-viewer-figure > .nm-figure .nm-char,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-viewer-figure > .nm-figure .nm-buddy-head,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-viewer-figure > .nm-figure .nmb-arm-l,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-viewer-figure > .nm-figure .nmb-arm-r { animation: none !important; }
 
 /* **The companion visiting its large view** (avatars.js,
    `nameMarkBuddyVisit`, INBOX 443): its own element, still doing what it
@@ -1087,7 +1090,8 @@
 /* And no loop is made under the entrance fade (atlas.js, `atlasWhenShown` adds atl-lit): the
    compositor refuses for good an animation created while #nm-buddy is opacity 0. One rule, one !important. */
 .atl-figure-box:not(.atl-lit), .atl-figure-box:not(.atl-lit) *,
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-live > .atl-orbits :is(.atl-orbit-arm, .atl-orbiter) { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-live > .atl-orbits .atl-orbit-arm,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-live > .atl-orbits .atl-orbiter { animation: none !important; }
 
 /* The shared defs (atlas.js, `atlasDefs`): present, unseen. */
 svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -1112,7 +1116,8 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .nm-atlas.atl-full .nmb-arm-r,
 #nm-buddy:not([data-pose="hang"], [data-pose="sit"], [data-travel="climb"], .nm-buddy-dragging, .nmb-arms) .nm-atlas .nmb-arm-r { opacity: calc(1 - var(--atl-chin)); }
 
-.nm-atlas.atl-full :is(.nmb-arm-l, .nmb-arm-r) { transition: transform calc(var(--motion-slow) * 2) var(--ease-spring), opacity var(--motion-base) var(--ease-out); }
+.nm-atlas.atl-full .nmb-arm-l,
+.nm-atlas.atl-full .nmb-arm-r { transition: transform calc(var(--motion-slow) * 2) var(--ease-spring), opacity var(--motion-base) var(--ease-out); }
 
 #nm-buddy[data-pose="sit"] .atl-figure.nmb-leg-l { transform: rotate(54deg) scaleY(0.7); }
 
@@ -1321,11 +1326,13 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
     &:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-r { animation: nmb-arm-swing 0.34s ease-in-out infinite alternate; }
 
-    &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) :is(.nmb-arm-l, .nmb-arm-r) { animation-duration: 0.4s; }
+    &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l,
+    &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-r { animation-duration: 0.4s; }
 
     &[data-gait="masculine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l { animation-delay: -0.4s; }
 
-    &[data-gait="feminine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) :is(.nmb-arm-l, .nmb-arm-r) { animation-duration: 0.3s; }
+    &[data-gait="feminine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l,
+    &[data-gait="feminine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-r { animation-duration: 0.3s; }
 
     &[data-gait="feminine"]:not([data-atlas-figure]).nmb-walking:not([data-travel]) .nmb-arm-l { animation-delay: -0.3s; }
 
@@ -1745,10 +1752,14 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    back the moment the tour closes. */
 /* The doubled id outranks every one-id rule that turns hits back on (the grip, the face on hover). */
 :root[data-touring] #nm-buddy#nm-buddy,
-:root[data-touring] #nm-buddy#nm-buddy :is(.nm-buddy-face, .nmb-size-grip, .nm-say),
+:root[data-touring] #nm-buddy#nm-buddy .nm-buddy-face,
+:root[data-touring] #nm-buddy#nm-buddy .nmb-size-grip,
+:root[data-touring] #nm-buddy#nm-buddy .nm-say,
 :root[data-touring] #nm-buddy#nm-buddy .nm-buddy-face::after,
 #nm-buddy#nm-buddy[data-nmb-hush],
-#nm-buddy#nm-buddy[data-nmb-hush] :is(.nm-buddy-face, .nmb-size-grip, .nm-say),
+#nm-buddy#nm-buddy[data-nmb-hush] .nm-buddy-face,
+#nm-buddy#nm-buddy[data-nmb-hush] .nmb-size-grip,
+#nm-buddy#nm-buddy[data-nmb-hush] .nm-say,
 #nm-buddy#nm-buddy[data-nmb-hush] .nm-buddy-face::after { pointer-events: none; }
 
 /* The grabbing cursor while pressed is set from script (`avatars-build.js`, the face's pointerdown), not by `:active`: the face is
@@ -1968,7 +1979,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
        158 layouts and 0.7s of main thread a second at rest
        (atlas669-cost.js), and its view dropped to 18 frames a second on a
        busy machine. Atlas has its own loops: sway, breath, tail, rings. */
-    &.atl-figure-box :is(.nmb-arm-l, .nmb-arm-r) { animation: none; }
+    &.atl-figure-box .nmb-arm-l,
+    &.atl-figure-box .nmb-arm-r { animation: none; }
     & .name-mark .nm-eyes {
       translate: calc(var(--nmv-x) * 3.4px) calc(var(--nmv-y) * 2.6px);
       transition: translate var(--motion-fast) var(--ease-out);
@@ -2137,7 +2149,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* The rings stay level about the head as it lies, a halo rather than a
    hoop stood on end; the stream's haze thins so its bed reads. */
-#nm-buddy :is(.atl-layer-back, .atl-layer-front) { transform-origin: 31px 31px; transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
+#nm-buddy .atl-layer-back,
+#nm-buddy .atl-layer-front { transform-origin: 31px 31px; transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
 
 #nm-buddy[data-pose="lie-2"] .atl-layer-back, #nm-buddy[data-pose="lie-2"] .atl-layer-front { rotate: calc(40deg - 80deg * var(--atl-v1)); }
 
@@ -2838,7 +2851,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* The look's start too: `nmb-attend` eases the mood's pupil placing and the head out of its way over 0.72 s, each
    frame a restyle of both (160 and 84 a pass, traced); during a pass that placing is set at once. */
-[data-atlas-pass] #nm-buddy .nm-atlas :is(.atl-pupil, .atl-head) { transition: none; }
+[data-atlas-pass] #nm-buddy .nm-atlas .atl-pupil,
+[data-atlas-pass] #nm-buddy .nm-atlas .atl-head { transition: none; }
 
 /* **The pupils stay in the eyes** (INBOX 497, the owner: "when I have my
    cursor to the top right of the companion or atlas, the pupils basically
@@ -2961,7 +2975,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas .atl-arm-probe { transition: none !important; }
 
-:root:is([data-avatar-motion="off"], [data-motion="reduced"]) #nm-buddy :is(.nmb-leg, .nmb-arm, .nmb-hold, .atl-lower) { transition: opacity var(--motion-base) var(--ease-out); }
+:root:is([data-avatar-motion="off"], [data-motion="reduced"]) #nm-buddy .nmb-leg,
+:root:is([data-avatar-motion="off"], [data-motion="reduced"]) #nm-buddy .nmb-arm,
+:root:is([data-avatar-motion="off"], [data-motion="reduced"]) #nm-buddy .nmb-hold,
+:root:is([data-avatar-motion="off"], [data-motion="reduced"]) #nm-buddy .atl-lower { transition: opacity var(--motion-base) var(--ease-out); }
 
 /* The variant's two weights do not inherit either (the lean's note above:
    a change of `data-atlas-variant` restyled every descendant, 3 to 17ms).
@@ -3495,7 +3512,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-offline .atl-figure .atl-ear-in,
 #nm-buddy.nmb-offline .atl-figure .atl-hair-neb { opacity: 0; }
 
-#nm-buddy.nmb-offline .atl-figure :is(.atl-core, .atl-tail-core) { opacity: 0.4; }
+#nm-buddy.nmb-offline .atl-figure .atl-core,
+#nm-buddy.nmb-offline .atl-figure .atl-tail-core { opacity: 0.4; }
 
 .nm-atlas .atl-sparkle { fill: var(--atl-gold); }
 
@@ -3540,7 +3558,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* The ears and the hair perk and droop together: the hair and the right
    ear one way, the left ear mirrored. */
-.nm-atlas :is(.atl-ear-r, .atl-mane, .atl-wisps) { transform: rotate(var(--atl-crest)); }
+.nm-atlas .atl-ear-r,
+.nm-atlas .atl-mane,
+.nm-atlas .atl-wisps { transform: rotate(var(--atl-crest)); }
 
 .nm-atlas .atl-ear-l { transform: rotate(calc(var(--atl-crest) * -1)); }
 
@@ -3588,7 +3608,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    the chest glows with the mood (`--atl-star`). The tail takes its pose and its
    mood about the root behind the hip (`--atl-tail`). */
 /* The rings dim with a low mood and in sleep. */
-.nm-atlas :is(.atl-tail-core, .atl-ring) { opacity: var(--atl-halo-o); }
+.nm-atlas .atl-tail-core,
+.nm-atlas .atl-ring { opacity: var(--atl-halo-o); }
 
 .nm-atlas .atl-core { opacity: clamp(0.3, var(--atl-star), 1); }
 
@@ -4319,7 +4340,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: atl-wobble 1.6s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-1 { animation: atl-z-drift 4.2s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-2 { animation: atl-z-drift 4.2s ease-in-out -2.1s infinite; }
-    &.atl-layer :is(.atl-juggle-0, .atl-juggle-1, .atl-juggle-2) { animation: none; }
+    &.atl-layer .atl-juggle-0,
+    &.atl-layer .atl-juggle-1,
+    &.atl-layer .atl-juggle-2 { animation: none; }
     & .atl-juggle-0 { animation: atl-juggle 1.8s linear infinite; }
     & .atl-juggle-1 { animation: atl-juggle 1.8s linear -0.6s infinite; }
     & .atl-juggle-2 { animation: atl-juggle 1.8s linear -1.2s infinite; }

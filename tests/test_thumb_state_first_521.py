@@ -3,7 +3,7 @@
 L-general-521: a settled board asks the server whether its thumbnail is current before it draws the export SVG."""
 from pathlib import Path
 
-JS = (Path(__file__).resolve().parent.parent / "frontend/js/whiteboard-interchange.js").read_text()
+JS = (Path(__file__).resolve().parent.parent / "frontend/js/whiteboard-thumbs.js").read_text()
 
 
 def _flush():

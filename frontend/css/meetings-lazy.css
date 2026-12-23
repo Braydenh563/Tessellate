@@ -586,7 +586,8 @@ button.captions-off {
   margin: 0;
 }
 
-.meeting-view :is(.meeting-decisions, .meeting-actions-list):empty {
+.meeting-view .meeting-decisions:empty,
+.meeting-view .meeting-actions-list:empty {
   display: none;
 }
 

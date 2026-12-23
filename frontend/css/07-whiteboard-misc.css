@@ -203,7 +203,8 @@
    stays on throughout the hover, so `.sidebar-collapsed .sidebar-head`
    (05-sidebars-themes.css) has already zeroed the pinned reserve at the right. */
 .layout-sidebar-collapsed>.sidebar-collapsed:hover > :is(.sidebar-head, .doc-sidebar-tabs),
-.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > :is(.sidebar-head, .doc-sidebar-tabs) {
+.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > .sidebar-head,
+.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > .doc-sidebar-tabs {
   padding-inline: var(--sidebar-toggle-lane) 0;
 }
 /* Skill logs' rail is on the right of its page, so there the toggle and the reserve stay at the right. */
@@ -7310,7 +7311,8 @@ input[type="file"] {
    inside one modal whose `h2` is the modal's own title, so their heads are
    `h3` (the Logs dock is the first of those). The rule is about the element
    being the dock's title, not about the level. */
-.dock-identity :is(h2, h3) {
+.dock-identity h2,
+.dock-identity h3 {
   margin: 0;
   white-space: nowrap;
 }
@@ -7541,7 +7543,8 @@ input[type="file"] {
    edges against a menu padding of 6.4 (`menus.js`, inset). A leading label
    is the same case: the "Sort and view" label a phone folds in first put
    the Library's More 15.4px from its top. */
-.dock-menu-list > :is(.dock-menu-section, .dock-arrange-label):first-child {
+.dock-menu-list > .dock-menu-section:first-child,
+.dock-menu-list > .dock-arrange-label:first-child {
   padding-top: 0;
 }
 .dock-menu-list > .dock-menu-section:last-child {
@@ -7939,7 +7942,9 @@ summary > .ph-lead,
   }
 }
 
-#settings-modal .modal-content .row > :is(input, select, textarea) {
+#settings-modal .modal-content .row > input,
+#settings-modal .modal-content .row > select,
+#settings-modal .modal-content .row > textarea {
   max-width: 100%;
   min-width: 0;
 }
@@ -9738,7 +9743,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar :is(.icon-button, .wb-panel-primary) {
+  #wb-topbar .icon-button,
+  #wb-topbar .wb-panel-primary {
     min-width: var(--target-min);
   }
 }
@@ -14349,7 +14355,11 @@ input[type="file"]:active::file-selector-button {
 }
 
 /* The dashboard's real head stands over its outline (page-outline.js, `live`); what is still coming inside it comes with the page. */
-.tab-loading > .tab-live :is(.dash-submessage, .dash-glance, .dash-hero-new, .dash-hero-menu, .dock-actions) {
+.tab-loading > .tab-live .dash-submessage,
+.tab-loading > .tab-live .dash-glance,
+.tab-loading > .tab-live .dash-hero-new,
+.tab-loading > .tab-live .dash-hero-menu,
+.tab-loading > .tab-live .dock-actions {
   opacity: 0;
 }
 
@@ -14891,7 +14901,12 @@ input[type="file"]:active::file-selector-button {
 /* A closed row is a line of a table: where the note is filed, its state, its tags, when. What asks for something or
    counts something (suggestions, "Add tags", links, dates it mentions) waits for the open row and the cards: six
    glyphs with no words on every row named nothing. */
-#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > :is(.untagged, .untagged-ai, .suggested-tag, .refs, .when, [data-offer]) {
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .untagged,
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .untagged-ai,
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .suggested-tag,
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .refs,
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > .when,
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > [data-offer] {
   display: none;
 }
 @media (min-width: 600px) {
@@ -15468,7 +15483,8 @@ input[type="file"]:active::file-selector-button {
 
 @media (hover: hover) {
   #conversation-list li:is(:hover, :focus-within) .conv-title,
-  .doc-item:is(:hover, :focus-within) :is(.doc-item-title, .doc-item-meta) {
+  .doc-item:is(:hover, :focus-within) .doc-item-title,
+  .doc-item:is(:hover, :focus-within) .doc-item-meta {
     -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
     mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
   }
@@ -15491,7 +15507,10 @@ input[type="file"]:active::file-selector-button {
 /* DESIGN.md, "A control that acts on the computer Tessellate runs on": on
    another device (skills.js `markOtherDevice`), dimmed like `button:disabled`
    beside its one note line, or gone where it is `="hide"`. Help toggles stay. */
-html[data-other-device] [data-this-computer] :is(button, input, select, textarea):not([data-help-for]),
+html[data-other-device] [data-this-computer] button:not([data-help-for]),
+html[data-other-device] [data-this-computer] input:not([data-help-for]),
+html[data-other-device] [data-this-computer] select:not([data-help-for]),
+html[data-other-device] [data-this-computer] textarea:not([data-help-for]),
 html[data-other-device] button[data-this-computer] {
   opacity: 0.5;
   cursor: default;

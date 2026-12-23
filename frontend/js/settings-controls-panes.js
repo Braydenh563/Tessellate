@@ -8,11 +8,8 @@
 
   // ---- B56: Auto says what it resolved to (settings-controls.js is lazy, off the boot budget) ----
 
-  //: **Auto says what it resolved to** (INBOX 904 B56: "when settings are on auto,
-  //: I can't tell what it autoed to"). Each Appearance select that has an Auto
-  //: option names the answer in the option itself, so the closed face reads
-  //: "Auto (compact now)" and the open list shows the same. The long form of what
-  //: Auto means stays in the option's title and the row's own words.
+  //: **Auto says what it resolved to** (INBOX 904 B56): each Appearance select with an Auto option names the
+  //: answer in the option itself ("Auto (compact now)"); what Auto means stays in its title.
   function renderAutoChoices() {
     const word = (id, resolved, meaning) => {
       const option = document.getElementById(id)?.querySelector('option[value="auto"]');

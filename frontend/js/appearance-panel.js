@@ -250,12 +250,13 @@
     if (!APPEARANCE_PANEL.open) return;
     APPEARANCE_PANEL.open = false;
     document.body.classList.remove("appearance-open");
+    //: The controls go home first: whatever fails after this, Settings holds its own page again.
+    appearanceUnhost();
     APPEARANCE_PANEL.timers.forEach(clearTimeout);
     //: A theme held under its Apply and Cancel notice ends with the panel, as it
     //: does with Settings.
     if (settingsControlState.themeHold) releaseThemeHold();
     appearanceSetPeek(false);
-    appearanceUnhost();
     APPEARANCE_PANEL.el.hidden = true;
     const back = APPEARANCE_PANEL.opener;
     APPEARANCE_PANEL.opener = null;
