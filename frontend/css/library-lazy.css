@@ -12052,8 +12052,9 @@ sheet-host.doc-history-dialog {
    leads with a small drawing of its end: the path `wbCapPath` makes at line
    width 1.5 (`tests/test_wb_line_ends.py` runs the renderer and checks each
    drawing against it), as a mask in the row's ink. Start rows are the same
-   drawing turned round. The closed face keeps the word Start or End, which
-   the rows no longer repeat. */
+   drawing turned round. The closed face on the bar is the drawing alone, so
+   both ends stay on a connector's one row; its name and tooltip say which end
+   and which mark. */
 .wb-cap::before {
   content: "";
   flex: none;
@@ -12067,14 +12068,30 @@ sheet-host.doc-history-dialog {
   transform: scaleX(-1);
 }
 
-#wb-prop-startcap ~ .select-opener .select-value::before {
+.select-value.wb-cap {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0;
+}
+
+.select-value.wb-cap::before {
+  width: 2rem;
+}
+
+/* Two sizes side by side, so each says whose it is. */
+#wb-prop-startsize ~ .select-opener .select-value::before {
   content: "Start: ";
   color: var(--muted);
 }
 
-#wb-prop-endcap ~ .select-opener .select-value::before {
+#wb-prop-endsize ~ .select-opener .select-value::before {
   content: "End: ";
   color: var(--muted);
+}
+
+/* The number beside a connector's colour gives up its caption for the ends. */
+.wb-context[data-ends] > [data-wb-ctx="ink"] .wb-context-field + .wb-context-field .wb-context-label {
+  display: none;
 }
 
 .wb-cap-none {
@@ -14083,11 +14100,11 @@ input[type="color"].wb-mixed {
   gap: var(--space-1);
   min-width: 0;
 }
-/* The row's label says Start or End, so the closed face drops its own word,
-   and a field's own caption (Fill, Size) is the row's label too. */
-#wb-context-overflow #wb-prop-startcap ~ .select-opener .select-value::before,
-#wb-context-overflow #wb-prop-endcap ~ .select-opener .select-value::before {
-  content: none;
+/* In a row of its own a line end has room for its word beside the drawing;
+   a field's own caption (Fill, Size) is the row's label. */
+.wb-context-overflow .select-value.wb-cap {
+  gap: var(--space-2);
+  font-size: inherit;
 }
 .wb-context-overflow .wb-context-label {
   display: none;

@@ -1411,7 +1411,7 @@
       </div>
       <div class="wb-context-group hidden" data-wb-ctx="caps">
         <span class="wb-fold-row" data-fold-label="Start"><span class="wb-fold-controls">
-          <select id="wb-prop-startcap" aria-label="Line start style" title="Line start style">
+          <select id="wb-prop-startcap" data-face-class aria-label="Line start style" title="Line start style">
             <optgroup label="Tessellate">
               <option value="memorymap" data-menu-class="wb-cap wb-cap-memorymap wb-cap-start">Tessellate</option>
             </optgroup>
@@ -1441,14 +1441,9 @@
               <option value="er-zero-many" data-menu-class="wb-cap wb-cap-er-zero-many wb-cap-start">Zero or many</option>
             </optgroup>
           </select>
-          <select id="wb-prop-startsize" class="wb-cap-size" aria-label="Start size" title="Size of the start mark">
-            <option value="s">Small</option>
-            <option value="m" selected>Medium</option>
-            <option value="l">Large</option>
-          </select>
         </span></span>
         <span class="wb-fold-row" data-fold-label="End"><span class="wb-fold-controls">
-          <select id="wb-prop-endcap" aria-label="Line end style" title="Line end style">
+          <select id="wb-prop-endcap" data-face-class aria-label="Line end style" title="Line end style">
             <optgroup label="Tessellate">
               <option value="memorymap" data-menu-class="wb-cap wb-cap-memorymap">Tessellate</option>
             </optgroup>
@@ -1478,12 +1473,21 @@
               <option value="er-zero-many" data-menu-class="wb-cap wb-cap-er-zero-many">Zero or many</option>
             </optgroup>
           </select>
+        </span></span>
+      </div>
+      <div class="wb-context-group hidden" data-wb-ctx="capsize" data-fold-label="Size">
+        <div class="wb-fold-controls">
+          <select id="wb-prop-startsize" class="wb-cap-size" aria-label="Start size" title="Size of the start mark">
+            <option value="s">Small</option>
+            <option value="m" selected>Medium</option>
+            <option value="l">Large</option>
+          </select>
           <select id="wb-prop-endsize" class="wb-cap-size" aria-label="End size" title="Size of the end mark">
             <option value="s">Small</option>
             <option value="m" selected>Medium</option>
             <option value="l">Large</option>
           </select>
-        </span></span>
+        </div>
       </div>
       <div class="wb-context-group hidden" data-wb-ctx="stroke" data-fold-label="Dash">
         <div class="wb-fold-controls">

@@ -228,6 +228,7 @@
     if (row?.acts) wbFillActs(row.acts);
     const bar = new Set(row?.bar || []);
     const more = new Set(row?.more || []);
+    document.getElementById("wb-context")?.toggleAttribute("data-ends", bar.has("caps"));
     for (const name of WB_CONTEXT_GROUPS) {
       for (const el of document.querySelectorAll(`#wb-context [data-wb-ctx="${name}"]`)) {
         el.classList.toggle("hidden", !bar.has(name));
@@ -427,7 +428,8 @@
       // reported "Arrow" at both ends because the control was showing
       // `window.currentArrowStyle` rather than what was on the shape.
       const isArrow = wbSketchTakesCaps(parsed);
-      document.querySelector('#wb-context [data-wb-ctx="caps"]')?.classList.toggle("hidden", !isArrow);
+      bar.toggleAttribute("data-ends", isArrow);
+      for (const name of ["caps", "capsize"]) document.querySelector(`[data-wb-ctx="${name}"]`)?.classList.toggle("hidden", !isArrow);
       if (isArrow) {
         const caps = wbSketchCaps(parsed);
         document.getElementById("wb-prop-startcap").value = caps.startCap;

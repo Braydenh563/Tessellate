@@ -588,9 +588,9 @@ const WB_OBJECT_RESET_KEYS = ["color", "bg", "border_color", "font_size", "bold"
 const WB_CONTEXT_CONTROLS = {
   // Nothing selected, a drawing tool held: what the next stroke will use.
   tool: { bar: ["tool"], more: ["more-style"] },
-  line: { bar: ["ink", "caps", "stroke"], more: ["more-link", "more-order", "more-style"] },
+  line: { bar: ["ink", "caps", "capsize", "stroke"], more: ["more-link", "more-order", "more-style"] },
   shape: { bar: ["ink", "stroke", "fill"], more: ["more-link", "more-order", "more-shape", "more-style"] },
-  link: { bar: ["ink", "route", "caps", "stroke"], more: ["more-style"] },
+  link: { bar: ["ink", "route", "caps", "capsize", "stroke"], more: ["more-style"] },
   text: { bar: ["ink", "text"], more: ["more-link", "more-order", "more-style", "more-card"] },
   // `acts`: what the item is selected for, in words (command ids; `wbFillActs`).
   image: { bar: ["acts"], acts: ["image-crop", "image-replace"], more: ["more-link", "more-order", "more-style"] },
@@ -606,7 +606,7 @@ const WB_CONTEXT_CONTROLS = {
 };
 
 //: Every group the table can name, so hiding "everything else" lists none.
-const WB_CONTEXT_GROUPS = ["acts", "tool", "ink", "route", "caps", "stroke", "fill", "paper", "text", "arrange", "mapmulti"];
+const WB_CONTEXT_GROUPS = ["acts", "tool", "ink", "route", "caps", "capsize", "stroke", "fill", "paper", "text", "arrange", "mapmulti"];
 
 //: **After Enter names a card, letters name it again** (audit 2026-10-05,
 //: UX-06). The editor's Enter left the card selected and the next word typed

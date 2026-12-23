@@ -558,7 +558,7 @@
   //: The groups a wrapped bar folds into More, first to last. Fill and text go
   //: last: they are what a shape or a text box is selected for, but a phone's
   //: text bar was four rows tall without them (INBOX 1354, 198px at 390).
-  const WB_CTX_FOLD = { order: ["stroke", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
+  const WB_CTX_FOLD = { order: ["capsize", "stroke", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
 
   function wbFoldContextBar(bar) {
     const menu = document.getElementById("wb-context-menu");

@@ -81,7 +81,7 @@ def test_the_rows_draw_the_example_in_the_ink_and_start_is_turned_round():
     row = re.search(r"\.wb-cap::before \{([^}]*)\}", LAZY)
     assert row and "background: currentColor" in row.group(1) and "mask: var(--wb-cap)" in row.group(1)
     assert re.search(r"\.wb-cap-start::before \{\s*transform: scaleX\(-1\);", LAZY)
-    assert "#wb-prop-startcap ~ .select-opener .select-value::before" in LAZY
+    assert re.search(r"\.select-value\.wb-cap \{[^}]*font-size: 0;", LAZY), "the closed face on the bar is the drawing alone"
     fmt = frontend_text("whiteboard-format.js")
     assert "to.append(node.cloneNode(true))" in fmt, "the Format panel takes the bar's groups and drawings"
 

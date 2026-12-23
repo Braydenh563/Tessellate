@@ -260,6 +260,8 @@
       //: two of the line bar's widest controls. The size comes back with a mark.
       (el.closest(".select-shell") || el).classList.toggle("hidden", none);
     }
+    const plain = caps.startCap === "none" && caps.endCap === "none";
+    document.querySelector('[data-wb-ctx="capsize"]')?.classList.toggle("hidden", plain);
   }
 
   //: A filled triangle as copies of itself scaled about its centroid, a

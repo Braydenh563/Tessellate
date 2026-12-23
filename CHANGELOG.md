@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Boards: a selected connector shows both of its ends as drawings on its own bar at a desktop width; they were behind the three dots. Their sizes are in that menu.
 - On Linux, the desktop companion's size handle shows the diagonal resize pointer, as on Windows; hovering it no longer raises an error in the log.
 - At 200% text on a phone the header fits, so the page no longer widens and the New, Create and Add buttons stay
   whole on screen. Buttons stop at 44px instead of doubling, the skills panel in Chat has room for its list, and the
