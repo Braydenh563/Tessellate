@@ -1698,6 +1698,10 @@
   min-height: 1.5rem;
   line-height: 1.3;
 }
+/* Before the "· edited" suffix, whose own leading space collapses in a flex box. */
+.entry-meta > .entry-date {
+  gap: var(--space-1);
+}
 
 /* The map chip's height was its words' line box (`line-height: 24px`), not a
    floor: the same 24px, as a floor. (The 11px labels do the same in their own

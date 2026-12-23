@@ -240,7 +240,9 @@ jobs:
     # spread over the account's shared 20 job slots (2026-12-06).
     needs: [lint, gate]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # For a job that hangs; each test and budget has its own limit. The steps take 11 minutes on a usual runner, and one
+    # half again as slow was stopped at 15 with every flow passed (2026-12-23).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

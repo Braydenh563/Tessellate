@@ -1037,7 +1037,7 @@
     //: that wrapped put it on a line of its own). The line never wraps now
     //: (`fitNoteMetas`), so this is the line's last fact at its right edge.
     //: The suffix its own span: a phone drops it before the category (UX-13).
-    if (edited && !byEdit) date.append(Object.assign(document.createElement("span"), { className: "entry-edited", textContent: "\u00a0· edited" }));
+    if (edited && !byEdit) date.append(Object.assign(document.createElement("span"), { className: "entry-edited", textContent: " · edited" }));
     meta.appendChild(date);
     meta.appendChild(metaEnd);
 

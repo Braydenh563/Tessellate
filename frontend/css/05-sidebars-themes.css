@@ -453,6 +453,7 @@ select.ai-unavailable,
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: var(--space-1);
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);

@@ -5651,8 +5651,8 @@ def test_a_note_cards_details_line_ends_the_card_and_keeps_the_space_before_edit
     (one row) to 113px (three, at 390) above the card's foot against 7.4px on
     a card with none (`scratchpad/ui-sweeps/carddate.js`, retired: `git show 625b385:scratchpad/ui-sweeps/carddate.js`). Card view is a
     column flex whose details line has the last `order`, and the "· edited"
-    suffix keeps its space as a no-break space, because a plain leading space
-    collapses inside the date's inline flex box."""
+    suffix is spaced by the date's own gap, because its leading space collapses
+    inside that inline flex box (a no-break space was 3px, under the 4px step)."""
     css = sheets("01-forms-settings.css", "02-chat-graph.css", "07-whiteboard-misc.css")
     card = "#entry-list:not(.is-rows) > li"
     rules = list(_rules(css))
@@ -5668,9 +5668,11 @@ def test_a_note_cards_details_line_ends_the_card_and_keeps_the_space_before_edit
     assert "!important" not in "\n".join([body(card), meta, parts])
     # The row view is a grid placed by explicit cell; the card rule must not reach it.
     assert ":not(.is-rows)" in card
-    # The suffix keeps its space as a no-break space in its text (a plain
-    # leading space collapses inside the date's inline flex box).
-    assert 'textContent: "\\u00a0· edited"' in ((ROOT / "frontend" / "js" / "note-cards.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8"))
+    # The suffix keeps a space in its text (for reading aloud and copying); the
+    # flex box collapses it, so the date's gap is what is seen.
+    date = next(b for s, b in _rules(sheets("06-timeline-dialogs.css")) if s == ".entry-meta > .entry-date")
+    assert re.search(r"(?<![\w-])gap\s*:\s*var\(--space-1\)", date)
+    assert 'textContent: " · edited"' in ((ROOT / "frontend" / "js" / "note-cards.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8"))
     # The phone rule that hides the suffix is still there.
     assert re.search(r"display\s*:\s*none", body(".entry-meta.note-meta .entry-edited"))
 def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
