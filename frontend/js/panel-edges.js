@@ -142,8 +142,9 @@
         return;
       }
       e.stopPropagation();
-      kebabMenu.fill(wrap, panelPlaceRows(panel), "Panel position").press();
-      menu = wrap.lastElementChild;
+      kebabMenu.fill(wrap, panelPlaceRows(panel), "Panel position");
+      menu = wrap.lastElementChild; //: before the press: an open menu stands in `body`, and the wrap's last child is the button
+      wrap.press();
       panelPlaceFlip(menu, panel);
     }, true);
     return wrap;
