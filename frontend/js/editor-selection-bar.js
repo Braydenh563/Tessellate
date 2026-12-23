@@ -262,10 +262,10 @@ selectionBarState.below = function (textarea, top, lineHeight, height, margin) {
   return Math.min(end.top + (end.lineHeight || lineHeight || 20) + 6, Math.max(y, window.innerHeight - height - margin));
 };
 
-function selectionBarAsk(bar, textarea) {
+selectionBarShow.ask = (bar, textarea) => {
   const doc = textarea.id === "doc-content" && typeof currentDoc !== "undefined" ? currentDoc : null;
   bar.querySelector("[data-ask]").hidden = !atlasMayRead(doc);
-}
+};
 
 function selectionBarShow(textarea) {
   //: The menu code (editor.js) arrives with the first selection; the bar is drawn once it has (L-general-153).
@@ -293,7 +293,7 @@ function selectionBarShow(textarea) {
   //: Shown only where it can run. A control that is present and refuses is
   //: worse than one that is absent: the first teaches that the feature is
   //: broken, the second that it belongs to documents.
-  selectionBarAsk(bar, textarea);
+  selectionBarShow.ask(bar, textarea);
   const magic = bar.querySelector("[data-inline-ai]");
   if (magic) magic.hidden = !inlineAiAvailable(textarea);
   //: **No prose formatting over code** (the owner, 2026-09-24, INBOX 409:

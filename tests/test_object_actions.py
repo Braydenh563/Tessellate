@@ -29,7 +29,7 @@ def test_a_note_card_reaches_the_graph_and_the_chat():
     # group, the graph in the last, both before the Add rows.
     menu = _block(APP, "function fillEntryMenu(menu, entry) {", "const addItems = [")
     assert "showNoteInGraph(entry.id)" in menu
-    assert "...askAtlasRow(entry)" in menu and "run: () => askAtlasAboutNote(entry)" in APP
+    assert "...forAtlas(entry, {" in menu and "run: () => askAtlasAboutNote(entry)" in APP
 
 
 def test_library_notes_and_documents_reach_the_chat():

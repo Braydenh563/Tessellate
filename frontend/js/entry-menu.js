@@ -204,7 +204,11 @@
           : "Every chat carries its start",
         run: () => toggleKeptInChat(entry),
       }]),
-      ...askAtlasRow(entry),
+      ...forAtlas(entry, {
+        label: "ph:chat-circle Ask Atlas about this note",
+        title: "Chat about this note", description: "Start a chat about this note and what it connects to",
+        run: () => askAtlasAboutNote(entry),
+      }),
       //: **One rule per group** (L763, the owner 2026-11-12): AI actions holds
       //: every act the AI does, so Similar, Add context (Atlas may refile it) and
       //: Continue thought live here, not in Connect or Add.
@@ -542,14 +546,7 @@
     askAtlasAboutThing("note", name, entry.is_private);
   }
 
-  function askAtlasRow(entry) {
-    if (!atlasMayRead(entry)) return [];
-    return [{
-      label: "ph:chat-circle Ask Atlas about this note",
-      title: "Chat about this note", description: "Start a chat about this note and what it connects to",
-      run: () => askAtlasAboutNote(entry),
-    }];
-  }
+  const forAtlas = (entry, row) => (atlasMayRead(entry) ? [row] : []);
 
   async function toggleEntryPrivacy(entry) {
     const makingPrivate = !entry.is_private;
