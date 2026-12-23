@@ -558,23 +558,6 @@ function wbMapEdgeShown(handle, on) {
   handle.parentNode.classList.toggle("is-shown", on);
 }
 
-//: **The map's line style, beside its layout** (K31). The theme's own
-//: `edge_style`, which the theme dialog's Branch line, Shape already wrote:
-//: the owner, in Free, could not find it. Shown as what the lines draw,
-//: so a logic chart's elbow (`WB_MAP_LAYOUT_EDGE`) reads as Elbow; picking
-//: that default stores nothing. One Undo step (`wbMapSetTheme`).
-function wbSyncMapLinkStyle(isMap = wbIsMap()) {
-  const select = document.getElementById("wb-map-link-style");
-  if (!select) return;
-  select.hidden = !isMap;
-  if (isMap) select.value = wbMapTheme().edge_style || WB_MAP_LAYOUT_EDGE[wbMapLayout()] || "curve";
-}
-
-function wbMapSetLinkStyle(value) {
-  const fallback = WB_MAP_LAYOUT_EDGE[wbMapLayout()] || "curve";
-  return wbMapSetTheme({ edge_style: value === fallback ? null : value });
-}
-
 //: A branch's own structure, by the words its menu uses (XMind's list).
 const WB_MAP_BRANCH_STRUCTURES = Object.freeze([
   ["logic-right", "Logic chart"], ["tree-down", "Org chart"], ["tree-table", "Tree table"], ["timeline", "Timeline"],

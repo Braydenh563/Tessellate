@@ -712,12 +712,33 @@
     clearTimeout(wbRevealTimer);
     wbRevealTimer = setTimeout(wbRevealSelection, 350);
   }
+  //: The sidebar opened over a map: the selection, or else the centre topic, slides out from under it.
+  wbQueueReveal.opened = (already) => {
+    if (already || !wbIsMap()) return;
+    wbRevealSig = "";
+    clearTimeout(wbRevealTimer);
+    wbRevealTimer = setTimeout(() => wbRevealSelection(wbMapIndex().roots[0]), 60);
+  };
 
-  function wbRevealSelection() {
+  //: How far a map slides sideways for a topic to stand clear of the panels with its own two buttons beside it (a phone
+  //: cut them off at its edge); none when the topic does not fit between them.
+  function wbRevealAcross(area, left, right) {
+    const out = area.left + 48 - left;
+    if (out > 0) return Math.max(0, Math.min(out, area.right - 14 - right));
+    return Math.min(0, Math.max(area.right - 14 - right, out));
+  }
+
+  //: One topic's box with the margin `wbSelectionBounds` gives a selection.
+  function wbRevealBox(item) {
+    const box = wbItemBBox("object", item);
+    return { minX: box.minX - 40, minY: box.minY - 40, width: box.maxX - box.minX + 80, height: box.maxY - box.minY + 80 };
+  }
+
+  function wbRevealSelection(centre = null) {
     const container = wbInstances.container();
     let b = null;
     try {
-      b = container?.offsetParent && wbSelectionBounds();
+      b = container?.offsetParent && (wbSelectionBounds() || (centre && wbRevealBox(centre)));
     } catch {
       // The selected item went (deleted, or the board changed) while the timer ran.
     }
@@ -736,9 +757,11 @@
       if (d.width < 4 || d.right < left - 8 || d.left > right + 8 || d.bottom < top || d.top > bottom + 10) continue;
       dockTop = Math.min(dockTop, d.top);
     }
-    const shift = Math.min(bottom + 14 - dockTop, top - (r.top + wbFreeArea(container).top + 56));
-    if (!(shift >= 4)) return;
-    d3.select(container).transition().duration(200).call(wbZoom.transform, d3.zoomIdentity.translate(t.x, t.y - shift).scale(t.k));
+    const area = wbFreeArea(container);
+    const shift = Math.max(0, Math.min(bottom + 14 - dockTop, top - (r.top + area.top + 56)));
+    const across = wbIsMap() ? wbRevealAcross(area, left - r.left, right - r.left) : 0;
+    if (!(shift >= 4) && Math.abs(across) < 4) return;
+    d3.select(container).transition().duration(200).call(wbZoom.transform, d3.zoomIdentity.translate(t.x + across, t.y - shift).scale(t.k));
   }
 
   //: The file's surface: what other files call (L634).

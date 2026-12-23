@@ -5630,6 +5630,9 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 .board-minimap-label.board-minimap-label-dark {
   fill: #12151c;
 }
+.board-minimap-label.board-minimap-label-root {
+  fill: var(--on-accent);
+}
 /* A danger menu row's red wash and the graph popup thumbnail's white ground. */
 .menu-item.menu-danger:hover,
 .menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {

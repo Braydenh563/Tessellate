@@ -288,9 +288,8 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   await page.click("#wb-map-theme-item");
   await page.waitForTimeout(600);
   const dialog = await page.evaluate(async () => {
-    //: Found from the body outwards: index.html holds a dozen overlays in
-    //: markup, so the first `.modal-card` in document order is not this one.
-    const body = document.querySelector(".wb-map-theme");
+    //: The Format panel holds the map's look since MINDMAP_PLAN 12.6 (it was a window over the map).
+    const body = document.querySelector("#wb-map-look");
     const card = body ? body.closest(".card") : null;
     if (!card || !body) return { card: false };
     const box = body.getBoundingClientRect();
@@ -299,31 +298,27 @@ const show = (o) => console.log("    " + JSON.stringify(o));
       cardClasses: card.className,
       selects: body.querySelectorAll("select").length,
       labels: [...body.querySelectorAll("select")].map((x) => x.getAttribute("aria-label") || x.id),
-      checks: body.querySelectorAll("label.setting-check").length,
-      heads: [...body.querySelectorAll("h4.setting-subhead")].map((h) => h.textContent.trim()),
+      checks: body.querySelectorAll("label.wb-snap-label").length,
+      heads: [...body.querySelectorAll("h4.wb-fmt-head")].map((h) => h.textContent.trim()),
       inlineStyles: body.querySelectorAll("[style]").length,
       width: Math.round(box.width),
       height: Math.round(box.height),
-      overflows: body.scrollHeight > card.clientHeight + 2,
+      side: card.getBoundingClientRect().left > innerWidth / 2,
+      modal: Boolean(document.querySelector(".modal-overlay:not(.hidden) #wb-map-look")),
       viewMenuClosed: document.getElementById("wb-view-menu").classList.contains("hidden"),
     };
   });
   show(dialog);
-  check("the dialog is the app's own card, not one with its own chrome",
-    dialog.card && /modal-card/.test(dialog.cardClasses || ""), dialog.cardClasses);
-  //: Ten topic fields in three groups, and since §13e's remainder the map's
-  //: own two (branch colours and font) in a fourth, first; since §14 the
-  //: hierarchy select above them (decision 39), a tenth select; and since
-  //: then the scope select ("whose look the rows set") and spacing: twelve
-  //: selects (listed in `labels`); the switches are Colour every level, Show a
-  //: legend, Bold, Italic and Dashed (the legend and Dashed arrived after the
-  //: count of three was written), so seventeen fields in all; and since
-  //: L-mindmap-1 the "Saved looks" select at the top, a thirteenth.
-  check("eighteen fields in four named groups, from the recipe index's own rows",
-    dialog.selects === 13 && dialog.checks === 5 && dialog.heads.length === 4,
+  check("the look is in the Format panel, beside the map and never over it",
+    dialog.card && /wb-format/.test(dialog.cardClasses || "") && dialog.side && !dialog.modal, dialog.cardClasses);
+  //: Twelve selects (listed in `labels`): the scope, then hierarchy, branch colours, font, spacing, the topic's five
+  //: and the line's two; the saved looks list is a select only once a look is saved. Five switches: Colour every
+  //: level, Legend, Bold, Italic and Dashed.
+  check("seventeen fields in three named groups, in the panel's own rows",
+    dialog.labels.filter((l) => !/saved look/.test(l)).length === 12 && dialog.checks === 5 && dialog.heads.join() === "Map,Topics,Lines",
     `${dialog.selects} selects, ${dialog.checks} switches, ${(dialog.heads || []).join(" | ")}`);
-  check("and it fits without scrolling at this size",
-    !dialog.overflows && dialog.viewMenuClosed,
+  check("and the menu that opened it has closed",
+    dialog.viewMenuClosed,
     `${dialog.width}x${dialog.height}, the menu behind it closed ${dialog.viewMenuClosed}`);
 
   //: **And a control in it really changes the map**, driven through the
@@ -331,7 +326,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   //: written to directly does not go through the shell at all, which is how
   //: a picker that looks right can be wired to nothing.
   const openerAt = await page.evaluate(() => {
-    const sel = [...document.querySelectorAll(".wb-map-theme select")]
+    const sel = [...document.querySelectorAll("#wb-map-look select")]
       .find((el) => (el.getAttribute("aria-label") || "").startsWith("Box"));
     const opener = sel?.closest(".select-shell")?.querySelector(".select-opener");
     if (!opener) return null;
@@ -411,7 +406,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
       }
       return out;
     };
-    const body = document.querySelector(".wb-map-theme");
+    const body = document.querySelector("#wb-map-look");
     const bad = [];
     let worst = 99;
     for (const el of body.querySelectorAll("span, p, h4, button")) {
@@ -441,7 +436,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
     `worst ${readable.worst}:1 in ${readable.theme}` + (readable.bad.length ? ", " + readable.bad.join(", ") : ""));
 
   //: **The bulk action, pressed** (CLAUDE.md section 6's second shape, "a
-  //: feature that never ran once"): its own button in the dialog's foot, then
+  //: feature that never ran once"): its own button under the topic rows, then
   //: the confirmation it opens, then the map.
   await page.evaluate(async () => {
     const node = wbMapIndex().nodes.find((n) => /Leaf 21/.test(n.data?.content || ""));
@@ -449,7 +444,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
     renderWhiteboardNow();
   });
   const footPressed = await page.evaluate(async () => {
-    const foot = document.querySelector(".wb-map-theme-foot button");
+    const foot = document.querySelector("#wb-map-look .wb-map-look-reset");
     if (!foot) return { foot: false };
     foot.click();
     await new Promise((r) => setTimeout(r, 500));

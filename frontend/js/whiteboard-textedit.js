@@ -316,6 +316,8 @@
       if (contentEl.contentEditable !== "plaintext-only") contentEl.setAttribute("contenteditable", "true");
     }
     contentEl.closest(".wb-object")?.classList.add("wb-text-editing");
+    //: The bar over the topic steps aside for the typing bar: both stood over the same edge on a new map.
+    wbQueueSelectionBar();
     wbAttachEditorMenu(contentEl);
     contentEl.focus({ preventScroll: true });
   }

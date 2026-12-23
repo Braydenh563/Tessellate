@@ -510,7 +510,7 @@ function wbSyncMapFocusChrome(passed = null) {
   if (label) label.textContent = name.length > 40 ? `${name.slice(0, 39)}…` : name;
   const shown = index.nodes.length - wbMapFocusHidden(index).size;
   if (depth) {
-    depth.textContent = `${nounCount(wbMapFocusState.depth, "step")}, ${shown} of ${index.nodes.length} nodes`;
+    depth.textContent = `${nounCount(wbMapFocusState.depth, "step")}, ${shown} of ${index.nodes.length} topics`;
   }
   bar.hidden = false;
 }
@@ -586,38 +586,36 @@ const WB_MAP_THEME_GROUPS = [
   //: remainder): the palette its branches claim colours from, and the face
   //: its text is set in. Both are names; the server holds the colours.
   {
-    label: "The whole map",
+    label: "Map",
+    icon: "palette",
     fields: [
+      { key: "hierarchy", label: "Hierarchy", kind: "select", options: [
+        ["", "Classic"], ["outline", "Outline"], ["boxed", "Boxed"], ["flat", "Flat"],
+      ] },
       { key: "palette", label: "Branch colours", kind: "select", options: [
         ["", "Classic"], ["deep", "Deep"], ["soft", "Soft"], ["vivid", "Vivid"],
         ["bold", "Bold"], ["paired", "Paired"], ["bright", "Bright"], ["earth", "Earth"],
       ] },
       { key: "font", label: "Font", kind: "select", options: [
-        ["", "The app's own"], ["serif", "Serif"], ["mono", "Monospace"], ["wide", "Wide sans"],
+        ["", "Default"], ["serif", "Serif"], ["mono", "Monospace"], ["wide", "Wide sans"],
       ] },
       { key: "spacing", label: "Spacing", kind: "select", options: [
         ["", "Normal"], ["compact", "Compact"], ["roomy", "Roomy"],
       ] },
-      { key: "rainbow", label: "Colour every level", kind: "check" },
-      { key: "legend", label: "Show a legend", kind: "check" },
+      { label: "Show", kind: "checks", checks: [{ key: "rainbow", label: "Colour every level" }, { key: "legend", label: "Legend" }] },
     ],
   },
   {
-    label: "Text",
+    label: "Topics",
+    icon: "textbox",
     fields: [
-      { key: "font_size", label: "Size", kind: "select", number: true, options: [
-        ["", "The app's own"], ["12", "S"], ["19", "L"], ["25", "XL"],
+      { key: "font_size", label: "Text size", kind: "select", number: true, options: [
+        ["", "Default"], ["12", "S"], ["19", "L"], ["25", "XL"],
       ] },
       { key: "align", label: "Alignment", kind: "select", options: [
-        ["", "The app's own"], ["left", "Left"], ["center", "Centre"], ["right", "Right"],
+        ["", "Default"], ["left", "Left"], ["center", "Centre"], ["right", "Right"],
       ] },
-      { key: "bold", label: "Bold", kind: "check" },
-      { key: "italic", label: "Italic", kind: "check" },
-    ],
-  },
-  {
-    label: "The topic box",
-    fields: [
+      { label: "Text style", kind: "checks", checks: [{ key: "bold", label: "Bold" }, { key: "italic", label: "Italic" }] },
       { key: "shape", label: "Box", kind: "select", options: [
         ["", "Rounded"], ["pill", "Pill"], ["rect", "Box"],
         ["ellipse", "Ellipse"], ["circle", "Circle"], ["hexagon", "Hexagon"],
@@ -625,20 +623,21 @@ const WB_MAP_THEME_GROUPS = [
         ["underline", "Underline"], ["none", "Plain"],
       ] },
       { key: "spine", label: "Edge bar", kind: "select", options: [
-        ["", "Solid bar"], ["dashed", "Dashed bar"], ["none", "No bar"],
+        ["", "No bar"], ["solid", "Solid bar"], ["dashed", "Dashed bar"],
       ] },
     ],
   },
   {
-    label: "The branch line",
+    label: "Lines",
+    icon: "bezier-curve",
     fields: [
       { key: "edge_style", label: "Shape", kind: "select", options: [
-        ["", "Curved line"], ["elbow", "Elbow line"], ["straight", "Straight line"],
+        ["", "Curved"], ["elbow", "Elbow"], ["straight", "Straight"],
       ] },
       { key: "edge_width", label: "Thickness", kind: "select", options: [
-        ["", "Line"], ["thin", "Thin line"], ["thick", "Thick line"],
+        ["", "Normal"], ["thin", "Thin"], ["thick", "Thick"],
       ] },
-      { key: "edge_dashed", label: "Dashed", kind: "check" },
+      { label: "Pattern", kind: "checks", checks: [{ key: "edge_dashed", label: "Dashed" }] },
       { key: "edge_arrow", label: "Arrowhead", kind: "select", options: [
         ["", "As the line draws"], ["on", "Always"], ["off", "Never"],
       ] },

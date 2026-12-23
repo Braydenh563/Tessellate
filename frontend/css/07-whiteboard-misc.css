@@ -4192,6 +4192,10 @@ rect.board-minimap-card,
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
+/* A map's centre, in the accent as the canvas draws it. */
+.board-minimap-root {
+  fill: var(--accent);
+}
 /* A map node in its branch colour (`_map_branch_colors`, server-side). The
    fill arrives as a `fill` *attribute* per node, so this rule deliberately
    does not declare one: a class would win over the attribute and every node
@@ -11217,6 +11221,10 @@ summary,
 .finder-card .select-shell {
   font-size: var(--text-sm);
 }
+/* A map's facts are a few rows: the panel is as tall as they are, not the canvas. */
+.wb-sidebar.is-open:has([data-side-panel="map"]:not([hidden])) {
+  bottom: auto;
+}
 .wb-sidebar-panel {
   width: 17.5rem;
   min-width: 0;
@@ -14665,6 +14673,12 @@ input[type="file"]:active::file-selector-button {
 :where(.doc-list):is(.doc-list, .doc-sidebar .doc-outline-wrap),
 :where(.wb-side-section):is(.wb-side-section, .doc-sidebar .doc-outline-wrap) {
   padding-inline: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
+
+/* The Format panel's body, on a board and a map: its fields fill it to both edges, and its last one its foot. */
+.wb-format-body {
+  padding: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
 }
 

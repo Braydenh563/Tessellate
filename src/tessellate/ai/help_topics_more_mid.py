@@ -969,7 +969,7 @@ MID_TOPICS.extend(
                 "build up branch by branch", "reveal a map step by step", "present a map from the centre",
             ),
             "body": (
-                "On a mind map, the board menu's Study the map goes full screen and asks one branch at a time.\n"
+                "On a mind map, press the arrow beside Present: Study the map goes full screen and asks one branch at a time.\n"
                 "## Study\n- What is under it stays hidden until you press Show (or Enter). Then Knew it or Not yet marks it and moves on.\n"
                 "- Branches with topics under them are asked, then each topic with a note: its note is the answer on Show.\n"
                 "- Nothing on the map changes.\n"
@@ -1065,10 +1065,10 @@ MID_TOPICS.extend(
             "body": (
                 "A map draws as a hierarchy: the centre large, bold and filled, each main branch bold on a tinted card with a thick line, deeper topics plain.\n"
                 "## Levels and themes\n- Enter on the centre adds a main branch.\n"
-                "- View, How this map looks picks the hierarchy: Classic, Outline with plain text on the lines, Boxed or Flat.\n"
-                "- With Setting on The centre, Main branches or Sub-topics, set that level's size, weight, box, edge bar, fill, line and effect.\n"
-                "- Colour every level gives each depth its own colour, and Show a legend draws the colours and markers in use.\n"
-                "- Save this look there names a map's whole look to apply to another map.\n"
+                "- Format, in the top bar, picks the hierarchy: Classic, Outline with plain text on the lines, Boxed or Flat.\n"
+                "- Under Topics, with For on The centre, Main branches or Sub-topics, set that level's size, weight, box, edge bar, fill, line and effect.\n"
+                "- Colour every level gives each depth its own colour, and Legend draws the colours and markers in use.\n"
+                "- Save look there names a map's whole look to apply to another map.\n"
                 "## One topic\n- A topic's own size, shape or fill always beats its level's: the Text and Shape menus over a selected topic set them, and Fill offers Solid colour.\n"
                 "- A topic's Effect, in its Shape group: a soft shadow, or a glow in its branch colour (No effect keeps one plain on a level that has one).\n"
                 "- A topic's menu, Look, has Copy this topic's style and Paste style (Ctrl+Alt+C and V, onto every selected topic).\n"

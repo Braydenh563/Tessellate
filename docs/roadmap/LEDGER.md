@@ -13,10 +13,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 19 | 0 | 0 | 2 | 19 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
+| ui-modernisation | 0 | 59 | 0 | 0 | 10 | 59 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 183 | 1 | 5 | 17 | 184 |
+| general | 0 | 182 | 1 | 5 | 17 | 183 |
 | all | 0 | 364 | 7 | 8 | 66 | 371 |
 
 ## Dispatch
@@ -144,6 +144,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
 - [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
+- [ ] **L-ui-modernisation-3244** `ui-modernisation` open, S: helpaudit.js checks two help popovers (suggestions inbox, Manage tags) for sentences they no longer hold: read both against their panels and correct the claims. From w-dsgn-maps-1222, 2026-12-23.
 
 ## timeline
 
@@ -262,7 +263,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4519** `general` open, L: Design pass, Documents editor: layout, controls, menus and empty states to the design rules (w-dsgn-editor-1222). From owner 2026-12-22.
 - [ ] **L-general-4522** `general` open, L: Design pass, Reminders, Timeline and Dashboard dates: layout, controls, menus and empty states to the design rules (w-dsgn-time-1222). From owner 2026-12-22.
 - [ ] **L-general-4523** `general` open, L: Design pass, Phone widths: layout, controls, menus and empty states to the design rules (w-dsgn-phone-1222). From owner 2026-12-22.
-- [ ] **L-general-4524** `general` open, L: Design pass, Mind maps: layout, controls, menus and empty states to the design rules (w-dsgn-maps-1222). From owner 2026-12-22.
 - [ ] **L-general-4525** `general` open, M: Windows checklist for the owner, about 15 minutes, once an installer is built from merged main. From owner decision 2026-12-22.
 - [ ] **L-general-4526** `general` open, M: Rows that need a device, sorted again: 40 a Windows runner can check, 23 an Apple runner, 11 Linux extras, 10 packaging, 7 a screen reader or Android, 41 this machine. From owner 2026-12-22. Evidence: only what no runner can check stays with the owner
 - [ ] **L-general-4527** `general` open, S: CodeQL quality queries for Python never finish on pull requests: find the cause, or run them nightly only. From hub 13, 2026-12-22.

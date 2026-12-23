@@ -190,6 +190,13 @@
     return luminance > 0.18 ? "dark" : "light";
   }
 
+  //: A map's centre has no branch colour: its block is painted in the accent, as the canvas paints it.
+  const mapPreviewCentre = (board, item) => !item.color && board.type === "map" && item.kind === "topic";
+  const mapPreviewBlockClass = (board, item, grey) => (item.color ? "board-minimap-branch" : mapPreviewCentre(board, item) ? "board-minimap-root" : grey);
+  const mapPreviewInk = (board, item) => (item.color ? mapPreviewOnColour(item.color) : mapPreviewCentre(board, item) ? "root" : null);
+  //: A map of one topic: its name is the card's own heading, so it is not printed beside the block as well.
+  const mapPreviewAlone = (board, items) => board.type === "map" && items.length === 1;
+
   //: The shortest label worth putting inside a shape. Below this the block is
   //: too small to hold a word and the label goes beside it, where it has the
   //: whole margin to run into: "M…" on a node says less than nothing.
@@ -570,7 +577,7 @@
       // A branch node takes its own class rather than the grey one, for the
       // reason on `mapPreviewEdge`: the fill arrives as an attribute, and the
       // grey classes declare `fill`, which would win.
-      dot.setAttribute("class", item.color ? "board-minimap-branch" : grey);
+      dot.setAttribute("class", mapPreviewBlockClass(board, item, grey));
       dot.setAttribute("x", String(round2(nx)));
       dot.setAttribute("y", String(round2(ny)));
       dot.setAttribute("width", String(round2(size.w)));
@@ -666,7 +673,7 @@
         //: Nearly all of it, or none: the earlier version cut to fit and drew
         //: "Retr…", "Inge…" and "Open…" on three cards, which is three cards
         //: that cannot be told apart by the one thing meant to tell them apart.
-        const insideRoom = row.w - perChar * 2;
+        const insideRoom = row.w - perChar;
         const tall = row.h >= fontUnits * 1.6;
         const full = mapPreviewTextWidth(item.label, fontUnits);
         const insideChars = Math.floor(insideRoom / perChar);
@@ -799,6 +806,7 @@
         //: stacked cards, six pairs of identical titles across each other. It
         //: is not checked against the *blocks*, because sitting on a block is
         //: what an inside label is for.
+        if (!fits && mapPreviewAlone(board, items)) continue;
         if (fits && kept.some((other) => mapPreviewOverlaps(box, other))) continue;
         //: The paper's own edges for the inside case, which has only the one
         //: position to offer and so tests them here rather than in a loop. A
@@ -824,8 +832,8 @@
           //: presentation attribute however specific the attribute looks.
           //: Setting the attribute changed nothing at all, measured: 3.82:1
           //: before and after.
-          const onColour = item.color ? mapPreviewOnColour(item.color) : null;
-          if (onColour) text.classList.add(`board-minimap-label-${onColour}`);
+          const ink = mapPreviewInk(board, item);
+          if (ink) text.classList.add(`board-minimap-label-${ink}`);
         }
         text.textContent = shown;
         svg.appendChild(text);

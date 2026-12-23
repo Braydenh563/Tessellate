@@ -585,7 +585,6 @@
       <div id="wb-map-templates" class="wb-map-templates card glass" role="group" aria-labelledby="wb-map-templates-title" hidden>
         <div class="wb-map-templates-head">
           <span class="wb-map-templates-title" id="wb-map-templates-title">Start from a template</span>
-          <span class="muted wb-map-templates-sub">or press Tab to add a topic</span>
           <button type="button" id="wb-map-templates-dismiss" class="ghost small icon-only dialog-head-btn" title="No thanks: start from the root" aria-label="Hide the template suggestions"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
         <div class="wb-map-templates-row edge-fade scroll-row" id="wb-map-template-row"></div>
@@ -593,7 +592,7 @@
   audit found nobody discovers by accident: a topic has a ring, and the same two edits are a key. Shown once per browser
   (`wbMapFirstHintDone`, written by `wbSyncMapTemplates` once a map has more than its root). Inside the offer's card, not a
   second floating note: both share one moment, and stacked notes over one canvas are the clutter this section is against. -->
-        <p class="wb-map-first-hint muted" id="wb-map-first-hint" hidden>Click a topic for its ring of actions, or press Tab to add one under it.</p>
+        <p class="wb-map-first-hint muted" id="wb-map-first-hint" hidden>Select a topic and press Tab to add one under it. Right-click it for everything else.</p>
       </div>
       <!-- **A map is never a dead end** (MINDMAP_PLAN.md §12.0). Reported:
   "if i delete all nodes in a mindmap, I cant make more nodes". It was
@@ -867,14 +866,14 @@
             <div class="wb-menu-section" id="wb-view-map-section" role="group" aria-label="Map" hidden>
               <div class="wb-menu-row" hidden>
                 <span><i class="ph ph-swatches ph-lead" aria-hidden="true"></i>Colour by</span>
-                <select id="wb-map-perspective" class="ghost small" aria-label="What a node's colour means" title="What a node's colour means">
+                <select id="wb-map-perspective" class="ghost small" aria-label="What a topic's colour means" title="What a topic's colour means">
                   <option value="branch">Branch</option>
                   <option value="category">Category</option>
                   <option value="age">Age</option>
                   <option value="notes">Behind a note</option>
                 </select>
               </div>
-              <button type="button" class="wb-menu-item" id="wb-map-theme-item" hidden><i class="ph ph-palette ph-lead" aria-hidden="true"></i><span>How this map looks…</span></button>
+              <button type="button" class="wb-menu-item" id="wb-map-theme-item" hidden title="Set the map's look in Format" aria-description="Colours, fonts, spacing, lines, background, grid and page"><i class="ph ph-palette ph-lead" aria-hidden="true"></i><span>How this map looks…</span></button>
               <div class="wb-menu-section" data-wb-submenu="ph:git-branch Branches and reports" data-wb-submenu-title="Map tools" aria-description="Number, dim, open, fold or filter the branches; the Gantt chart and what the map is made of">
                 <label class="wb-menu-row wb-snap-label" hidden title="Number topics" aria-description="Number every topic by its place in the outline: 1, 1.1, 1.2"><span><i class="ph ph-list-numbers ph-lead" aria-hidden="true"></i>Number the branches</span><input type="checkbox" id="wb-map-numbered"></label>
                 <label class="wb-menu-row wb-snap-label" hidden title="Dim other branches" aria-description="Dim every topic outside the selected topic's branch and the path to its trunk"><span><i class="ph ph-circle-half ph-lead" aria-hidden="true"></i>Dim all but the selected branch</span><input type="checkbox" id="wb-map-dim"></label>
@@ -890,7 +889,7 @@
               <div class="wb-menu-row" id="wb-workspaces" title="Panel layouts" aria-description="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Panel layouts</span></div>
               <button type="button" class="wb-menu-item" data-wb-cmd="only-board" title="Hide every bar and panel" aria-description="Hide every bar and panel; the same key, or the button that stays in the corner, brings them back"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Only the board</span><kbd>Ctrl+\</kbd></button>
             </div>
-            <div class="wb-menu-section" role="group" aria-label="Settings">
+            <div class="wb-menu-section" data-wb-surface="board" role="group" aria-label="Settings">
               <button type="button" class="wb-menu-item" data-wb-cmd="board-settings" title="This board's settings" aria-description="The Format panel with nothing selected: the background, the grid, the style and the page"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Background, grid and page…</span></button>
             </div>
           </div>
@@ -1024,30 +1023,6 @@
         <button id="wb-map-add-sticker" class="ghost icon-button" type="button" title="Emoji and icons" aria-description="Emoji and icons: drag one onto a topic to make it the topic's icon, or press one to place it" aria-label="Emoji and icons">
           <i class="ph ph-smiley-sticker" aria-hidden="true"></i>
         </button>
-        <!-- **Where everything on a map lives, in one place** (INBOX 200, the
-  owner: "what controls and tools are available and where, and how
-  the item radials are used is confusing"; the answer is
-  MINDMAP_PLAN §12.5's three surfaces with one job each). The rail is
-  the map's own surface, so the sentence that names all three belongs
-  on it, and it is the `data-help-for` recipe rather than a fourth
-  paragraph on the canvas (DESIGN.md, the recipe index). Markup only:
-  `initHelpToggles` wires every pair on the page. -->
-        <button type="button" class="icon-only ghost small graph-help-toggle"
-          data-help-for="wb-map-places-help" aria-controls="wb-map-places-help"
-          aria-expanded="false" title="Where the map's controls live"
-          aria-label="Where the map's controls live">
-          <i class="ph ph-question" aria-hidden="true"></i>
-        </button>
-        </div>
-        <div class="help-body hidden" id="wb-map-places-help" role="dialog"
-          aria-label="Where the map's controls live" data-guide="mind-map-ring">
-          <p>A mind map grows from one idea into branches.</p>
-          <ul>
-            <li><b>Add a branch</b> Select a topic and press Tab.</li>
-            <li><b>Add beside it</b> Press Enter for another at the same level.</li>
-            <li><b>Change it</b> Press a topic for the buttons round it, or right-click.</li>
-            <li><b>See it all</b> Press Ctrl and 0.</li>
-          </ul>
         </div>
       </div>
       <!-- **Layout, moved out of the top bar** (MINDMAP_PLAN §12.1 item 1, INBOX 183: "the mindmap top bar controls breach the topbar
@@ -1069,16 +1044,7 @@
           <option value="tree-table" data-icon="table">Tree table</option>
           <option value="free" data-icon="arrows-out-cardinal">Free</option>
         </select>
-        <!-- The map's own line style (K31, the owner: "I have it on free mode,
-  but these lines arent straight"): the theme's `edge_style`, beside
-  the layout because the two are read together. A topic's own line
-  Shape in the strip still beats it. -->
-        <select id="wb-map-link-style" class="ghost small" aria-label="How this map's lines are drawn" title="How this map's lines are drawn" hidden>
-          <option value="curve" data-icon="bezier-curve">Curved lines</option>
-          <option value="straight" data-icon="line-segment">Straight lines</option>
-          <option value="elbow" data-icon="steps">Elbow lines</option>
-        </select>
-        <button data-wb-quick id="wb-map-tidy" class="ghost icon-button" type="button" title="Lay every unpinned node out again" aria-label="Lay every unpinned node out again" hidden><i class="ph ph-broom" aria-hidden="true"></i></button>
+        <button data-wb-quick id="wb-map-tidy" class="ghost icon-button" type="button" title="Tidy the map" aria-label="Tidy the map: lay out every topic you have not pinned" hidden><i class="ph ph-broom" aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Add">
@@ -1770,9 +1736,9 @@
             <div class="wb-menu-row">
               <span>Edge bar</span>
               <select id="wb-map-spine" class="ghost small" aria-label="The bar on this topic's edge" title="Edge bar" aria-description="The bar that carries the branch colour down this topic's edge">
-                <option value="" data-short="Solid">Solid bar</option>
+                <option value="" data-short="None">No bar</option>
+                <option value="solid" data-short="Solid">Solid bar</option>
                 <option value="dashed" data-short="Dashed">Dashed bar</option>
-                <option value="none" data-short="None">No bar</option>
               </select>
             </div>
             <!-- **The fill**: a tint of the topic's colour across its card,
@@ -1955,7 +1921,7 @@
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="library" data-help-for="wb-lib-keys" aria-controls="wb-lib-keys" aria-expanded="false" title="How the library works" aria-label="How the library works"><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="layers" data-help-for="wb-layers-keys" aria-controls="wb-layers-keys" aria-expanded="false" title="How layers work" aria-label="How layers work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="pages" data-help-for="wb-pages-keys" aria-controls="wb-pages-keys" aria-expanded="false" title="How pages work" aria-label="How pages work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
-          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="map" data-help-for="wb-side-map-help" aria-controls="wb-side-map-help" aria-expanded="false" title="Where are the templates?" aria-label="Where are the templates?" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
+          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="map" data-help-for="wb-side-map-help" aria-controls="wb-side-map-help" aria-expanded="false" title="How a map works" aria-label="How a map works" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="outline" data-help-for="wb-outline-keys" aria-controls="wb-outline-keys" aria-expanded="false" title="How the outline works" aria-label="How the outline works" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" id="wb-lib-more" class="ghost small icon-only dialog-head-btn" data-side-only="library" title="New library, import, export" aria-label="Library actions" aria-haspopup="menu"><i class="ph ph-dots-three-vertical" aria-hidden="true"></i></button>
           <button type="button" id="wb-sidebar-close" class="ghost small icon-only dialog-head-btn" title="Close the sidebar" aria-label="Close the sidebar"><i class="ph ph-x" aria-hidden="true"></i></button>
@@ -2005,21 +1971,17 @@
           </div>
         </section>
         <!-- **This map** (INBOX 596): a map's own tab, in the place of the
-  board's Notes, Layers and Pages, which do not apply to a tree.
-  The facts are the stats dialog's list (`wbMapStatsList`); the
-  three rows are the Board menu's map-wide actions. -->
+  board's Notes, Layers and Pages, which do not apply to a tree. Facts
+  only (`wbMapStatsList`): the commands have their own places. -->
         <section class="wb-side-section" data-side-panel="map" aria-label="This map" hidden>
-          <div class="wb-side-actions" role="group" aria-label="Map actions">
-            <button type="button" class="ghost small" id="wb-side-map-look"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> How this map looks…</button>
-            <button type="button" class="ghost small" id="wb-side-map-expand"><i class="ph ph-arrows-out-line-vertical ph-lead" aria-hidden="true"></i> Open every folded branch</button>
-            <button type="button" class="ghost small" id="wb-side-map-fold" title="Show the trunks only (Alt+1)"><i class="ph ph-arrows-in-line-vertical ph-lead" aria-hidden="true"></i> Fold every branch</button>
-            <button type="button" class="ghost small" id="wb-side-map-tidy"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> Lay the map out again</button>
-          </div>
           <div id="wb-side-map-facts"></div>
-          <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="Where are the templates?" data-guide="board-templates#Start from one">
-            <p>Ready-made maps to start from.</p>
+          <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="How a map works" data-guide="mind-map-ring">
+            <p>A mind map grows from one idea into branches.</p>
             <ul>
-              <li><b>Where</b> In the board list, press the arrow beside New.</li>
+              <li><b>Add a topic</b> Tab adds one under it, Enter one beside it.</li>
+              <li><b>Change a topic</b> Use the bar over it, or right-click it.</li>
+              <li><b>Its look</b> Press Format in the top bar.</li>
+              <li><b>Templates</b> In the board list, press the arrow beside New.</li>
             </ul>
           </div>
         </section>
@@ -2056,12 +2018,11 @@
         <button type="button" role="tab" id="wb-format-tab-data" data-format-tab="data" aria-controls="wb-format-body" aria-selected="false" tabindex="-1">Data</button>
       </div>
       <div id="wb-format-body" class="wb-format-body" role="tabpanel" aria-labelledby="wb-format-tab-style">
-        <p id="wb-format-empty" class="muted empty-line">Select something on the board to format it.</p>
         <div class="help-body hidden" id="wb-fmt-help" role="dialog" aria-label="What these settings do" data-guide="board-format">
           <p>Change how things on the board look.</p>
           <ul>
             <li><b>Something selected</b> You see only what fits it: colour, line, text or picture.</li>
-            <li><b>Nothing selected</b> You set the whole board: colours, grid and page.</li>
+            <li><b>Nothing selected</b> You set the whole board, or a mind map's topics and lines.</li>
             <li><b>Same look again</b> Under Style, copy the look and paste it on another.</li>
             <li><b>Not right</b> Undo takes back any change <kbd data-keys="undo"></kbd></li>
           </ul>
@@ -2075,6 +2036,8 @@
             <div class="wb-fmt-row"><span class="wb-fmt-label">Shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Shadow on new shapes"><input type="checkbox" id="wb-bo-shadow" aria-label="Shadow for new shapes" aria-description="New shapes and text boxes on this board start with a shadow"><span>On new shapes</span></label></span></div>
           </div>
         </section>
+        <!-- A map's own look (MINDMAP_PLAN 12.6), drawn by `wbMapThemeDialog.sync` (whiteboard-map-dialogs.js). -->
+        <section id="wb-map-look" class="wb-fmt-section" aria-label="How this map looks" hidden></section>
         <section id="wb-board-options" class="wb-fmt-section" aria-label="Board options" hidden>
           <div class="wb-fmt-group" data-fmt-group="boardbg">
             <h4 class="wb-fmt-head"><i class="ph ph-palette" aria-hidden="true"></i><span>Background</span></h4>

@@ -1042,7 +1042,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "Bring a map in from a file or your notes, and take it out again.\n"
                 "## Topic menu extras\n- A topic's menu has Put a picture from a link, Copy this topic's shape with Paste the copied shape here.\n"
-                "- It has Add a template branch, Add a second central topic and Save this branch as Markdown.\n"
+                "- Its Add menu has a template branch and a second central topic; its Export menu saves a branch as Markdown.\n"
                 "- The palette starts a five minute brainstorm timer.\n"
                 "## Import\n- Start from a template, or import OPML, FreeMind, XMind, Markdown, Mermaid or a text outline (it opens as a tree).\n"
                 "- Paste an indented list onto a topic to add it as that topic's branch.\n"
@@ -1051,8 +1051,8 @@ TAIL_TOPICS.extend(
                 "- On a topic that is one of your notes, Add, Expand from my notes… offers its headings and linked notes (no model needed).\n"
                 "- Suggestions appear faded: Tab takes one, Enter adds the taken ones, Escape drops them, and {keys:undo} takes them back.\n"
                 "## Export\n- Export as OPML, FreeMind, XMind, Markdown, Mermaid, text or a picture.\n"
-                "- Or write it as a document with the board menu's Write as a document: branches become headings.\n"
-                "- One branch alone: a topic's Branch menu, Copy this branch as an outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it).\n"
+                "- Or write it as a document with the Board menu's Write map as a document: branches become headings.\n"
+                "- One branch alone: a topic's Export menu, Copy this branch as an outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it).\n"
                 "- With a map open, the command palette ({keys:palette}) lists the map's commands: add, rename, fold, focus, tidy, layout, look, numbering, present and export."
             ),
             "badge": {"label": "Library", "tab": "library"},

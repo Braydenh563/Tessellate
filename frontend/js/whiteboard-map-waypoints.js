@@ -547,7 +547,6 @@ function wbSyncMapChrome() {
     picker.hidden = !isMap;
     picker.value = wbMapLayout();
   }
-  wbSyncMapLinkStyle(isMap);
   //: Phase 5's own chrome. All of it is a *view* of the map, so it is synced
   //: from the same place the layout picker is rather than from wherever each
   //: happened to be changed: the failure this avoids is a control that reports
