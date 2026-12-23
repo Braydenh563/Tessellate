@@ -273,6 +273,7 @@ MID_TOPICS: list[dict] = [
             "- Start it from Settings, Help and guide, with Start the tour for all of it.\n"
             "- Or press a part's row to start there and carry on to the next.\n"
             "- Back and Next move through it, and Finish ends it whenever you like.\n"
+            "- Left part way, starting it again goes on from that step; Back reaches the start.\n"
             "- The search box under Welcome and tours keeps only the Settings, Help topics with every word you type, marked. Esc clears it."
         ),
         "badge": {"label": "Help", "section": "help"},

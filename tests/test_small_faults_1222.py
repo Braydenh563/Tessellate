@@ -20,3 +20,10 @@ def test_a_note_box_says_and_keeps_the_way_out_of_tab():
     assert "docCmHands.disarm(CM)" in keys
     assert "capture-tab-hint" in read("surfaces/notes.html")
     assert '"Esc then Tab"' in read("js/shortcut-fixed.js")
+
+
+def test_the_tour_is_taken_up_where_it_was_left():
+    """L-ui-modernisation-3005: left at step 2 of 4, Take the tour began at step 1 again."""
+    tour = read("js/tour.js")
+    assert "index: tourResumeAt(steps, sectionId)" in tour
+    assert "tourRemember(run, finished)" in tour

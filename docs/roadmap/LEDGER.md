@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 52 | 0 | 0 | 10 | 52 |
+| ui-modernisation | 0 | 51 | 0 | 0 | 10 | 51 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 187 | 1 | 7 | 17 | 188 |
-| all | 0 | 364 | 7 | 10 | 66 | 371 |
+| all | 0 | 363 | 7 | 10 | 66 | 370 |
 
 ## Dispatch
 
@@ -127,7 +127,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3000** `ui-modernisation` open, S: Tour: at 900x420 the card covers part of a tall control it points at. From w-opening-1222 2026-12-22. Evidence: ux-auditor: 4883 square px of a tall control hidden; the placer already takes the least overlap
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced
-- [ ] **L-ui-modernisation-3005** `ui-modernisation` open, S: Tour: go on from the step it was left at. From w-opening-1222 2026-12-22. Evidence: blind-tester: left at step 2 of 4, Take the tour starts at step 1 again
 - [ ] **L-ui-modernisation-3040** `ui-modernisation` open, S: Back from a shortcut's row (opened from a setting's key chip) puts the focus on the dialog's Close, not on the chip it was pressed from. From shortcut chips audit 2026-12-22. Evidence: frontend/js/shortcut-fixed.js openShortcutRow; measured at 1440, 1024 and 390
 - [ ] **L-ui-modernisation-3041** `ui-modernisation` open, S: Typed text in fields does not grow with 200% text on a phone (font-size is a flat 16px). From ux audit of Improve writing, 2026-12-22. Evidence: frontend/css/02-chat-graph.css:2679, 16px at a 32px root
 - [ ] **L-ui-modernisation-3120** `ui-modernisation` open, S: Settings on a phone: Expand all takes a row of its own above the section tabs. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: 390 wide: the page title band is 52px high and holds Expand all alone (the title is hidden there); the tab strip starts at y=232 of 844
