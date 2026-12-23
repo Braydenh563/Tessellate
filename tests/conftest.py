@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import crypto, deps, extras, jobs, taskhistory, vault
+from tests import _one_copy
 from tests._surface_assets import inline_surfaces
 
 wiring.register()
@@ -103,6 +104,15 @@ _share_route_dependants()
 
 def pytest_addoption(parser):
     parser.addoption("--shard", default=None, help="i/n: run only the test files of leg i of n (tests/_shard.py), for parallel CI legs")
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(collector):
+    """A test module's long texts become the one copy the others hold, as soon as it is imported."""
+    report = yield
+    if isinstance(collector, pytest.Module) and report.passed:
+        _one_copy.share(collector.obj)
+    return report
 
 
 def pytest_collection_modifyitems(config, items):
