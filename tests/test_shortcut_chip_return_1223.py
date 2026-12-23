@@ -8,7 +8,7 @@ from tests._app_js import frontend_text
 
 def test_back_from_the_row_focuses_the_chip():
     src = frontend_text("shortcut-fixed.js")
-    body = re.search(r"^ *function returnToChip\(.*?^ *\}", src, re.M | re.S)
+    body = re.search(r"^( *)function returnToChip\(.*?^\1\}$", src, re.M | re.S)
     assert body, "openShortcutRow keeps no way back to the chip"
     script = body.group(0) + """
     const listeners = new Set();
