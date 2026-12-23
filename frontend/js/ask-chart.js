@@ -680,7 +680,7 @@
           kinds.className = "tabs-line popup-kinds chart-maker-kinds edge-fade scroll-row";
           kinds.setAttribute("role", "tablist");
           kinds.setAttribute("aria-label", "Chart kind");
-          let kind = "bar";
+          let kind = text ? chartMaker.parse(text).kind || "bar" : "bar";
           const preview = document.createElement("div");
           const draw = () => {
             const source = /^kind\s*:/im.test(box.value) ? box.value.replace(/^kind\s*:.*$/im, `kind: ${kind}`) : `kind: ${kind}\n${box.value}`;
@@ -732,7 +732,7 @@
           body.append(box, side);
           const actions = document.createElement("div");
           actions.className = "row right space-dialog-actions";
-          const add = smallButton(onInsert ? "ph:plus Add to note" : "ph:copy Copy chart block", onInsert ? "Put this chart in the note" : "Copy the chart block to paste into a note", async () => {
+          const add = smallButton(onInsert ? (text ? "ph:check Save chart" : "ph:plus Add to note") : "ph:copy Copy chart block", onInsert ? "Put this chart in the note" : "Copy the chart block to paste into a note", async () => {
             const chart = draw();
             if (!chart.rows.length) return toast("Add at least one label and number first.", "info");
             if (onInsert) onInsert(chartMaker.fence(chart));

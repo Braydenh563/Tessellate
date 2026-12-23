@@ -695,9 +695,21 @@
       ".cm-md-embed .doc-embed-map": { display: "block", width: "min(320px, 100%)" },
       ".cm-md-embed .att-card": { width: "min(360px, 100%)" },
       ".cm-md-math": { cursor: "text" },
+      ".cm-md-chart-wrap .chart-block": { margin: "0" },
+      ".cm-md-chart-wrap .ask-chart-head > .row": { marginInlineStart: "auto" },
       //: The lines under a multi-line formula's drawn first line.
       ".cm-md-math-fold": { display: "none" },
-      ".cm-md-math-block": { display: "block", textAlign: "center", margin: "0.2em 0" },
+      //: A display equation is a card to press, not a line of text: the quiet fill and radius a table's cells take.
+      ".cm-md-math-block": {
+        display: "block",
+        textAlign: "center",
+        margin: "0.2em 0",
+        padding: "0.6em 0.8em",
+        borderRadius: "var(--radius-inner)",
+        background: "color-mix(in srgb, var(--ink) 5%, transparent)",
+        cursor: "pointer",
+      },
+      ".cm-md-math:hover": { background: "color-mix(in srgb, var(--accent) 14%, transparent)", borderRadius: "var(--radius-inner)" },
       ".cm-md-footnote": {
         verticalAlign: "super",
         fontSize: "0.72em",

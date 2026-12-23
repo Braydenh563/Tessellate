@@ -211,4 +211,4 @@ def test_replace_all_says_how_many_and_the_count_follows_any_input():
     assert 'tr.isUserEvent("input.replace.all")' in count
     assert "`Replaced ${n} match${n === 1 ? \"\" : \"es\"}`" in count
     # The panel commits its query on input and change, so a paste or a drop (no key event) is read too.
-    assert 'dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && commit());' in count
+    assert 'dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && (grow(), commit()));' in count

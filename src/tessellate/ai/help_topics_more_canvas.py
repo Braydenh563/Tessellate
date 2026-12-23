@@ -469,8 +469,7 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "The \"/\" menu's Chart takes pasted values (a label and a number a line, or CSV).\n"
             "## Make one\n- It draws a bar, line, area, pie, scatter, histogram or table chart.\n"
-            "- In the note view, it is a chart block.\n"
-            "- Press a drawn chart to change its values or its kind.\n"
+            "- It is drawn in the note as you write. Its pencil opens the chart maker on it, its bin takes it out.\n"
             "- Save as, over the chart, keeps a PNG picture, an SVG drawing or the numbers as CSV.\n"
             "## Ask Chat or Ask\n- Chat and Ask draw one too: \"chart this:\" with the values after it, or after an answer that lists them.\n"
             "- \"chart my notes on running\" charts the measure those notes share, one point a note.\n"

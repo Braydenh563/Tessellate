@@ -623,7 +623,11 @@
     //: inside a paragraph, which is where this matters.
     const mathTaken = [];
     scan(/\$\$([^$\n]{1,400})\$\$/g, (match, from, to) => {
-      if (!docMathLooksLikeMath(match[1])) return;
+      //: Alone on its line it is an equation whatever is in it, as the Read view has it (`mdMathBlockFrom`), and in a sentence the
+      //: space beside the dollars says nothing: `$$ x^2 $$` stayed raw text (the owner, 2026-12-23). The price rule is `$...$`'s.
+      const body = match[1].trim();
+      const line = doc.lineAt(from);
+      if (!body || (line.text.trim() !== match[0] && !docMathLooksLikeMath(body))) return;
       mathTaken.push([from, to]);
       if (widgetRevealed(from, to)) return;
       ranges.push(
@@ -631,12 +635,12 @@
       );
     });
     //: A display block over several lines: a replace may not hold a line break, so the formula covers the first line and the rest fold.
-    const blockMath = (from, to, tex) => {
+    const blockMath = (from, to, tex, source) => {
       mathTaken.push([from, to]);
       if (widgetRevealed(from, to)) return;
       const first = doc.lineAt(from);
       ranges.push(
-        Decoration.replace({ widget: new DocMathWidget(tex, true, true) }).range(first.from, first.to)
+        Decoration.replace({ widget: new DocMathWidget(tex, true, source) }).range(first.from, first.to)
       );
       for (let at = first.to + 1; at <= to; ) {
         const line = doc.lineAt(at);
@@ -654,7 +658,7 @@
       if (!found || found.end - 1 <= at || !found.tex || found.end - at > 60) return;
       const to = doc.line(found.end).to;
       blockSkip = to;
-      blockMath(from, to, found.tex);
+      blockMath(from, to, found.tex, doc.sliceString(from, to));
     });
     scan(/\$([^$\n]{1,300})\$/g, (match, from, to) => {
       if (mathTaken.some(([start, end]) => from >= start && to <= end)) return;

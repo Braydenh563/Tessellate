@@ -463,7 +463,7 @@ HELP_TOPICS: list[dict] = [
             "- Follow the system stills Atlas, background art, the Graph and whiteboard when your browser asks for less motion.\n"
             "- Interface animations (on by default) are short menu, dialog and tab effects, and a button's press.\n"
             "- They play even with Motion off, except a menu's spring and arriving rows. Turned off, all are instant.\n"
-            "- The app's logo stops moving if either one is off.\n"
+            "- The app's logo stops if either is off.\n"
             "- Reveal replies lets a no-model reply rise a block at a time. Motion off fades it, and off shows it at once.\n"
             "## Type and density\n- Font and Density (Text & layout) are lists you pick from.\n"
             "- Readable (Atkinson Hyperlegible) keeps l, I and 1 apart. Lexend is wide and even, Literata a book serif, OpenDyslexic for dyslexia.\n"

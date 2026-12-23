@@ -507,17 +507,17 @@
     //: is off its line, which is the rule every other marker here follows: the
     //: way to edit a formula is to put the caret in it and see the TeX again.
     class DocMathWidget extends WidgetType {
-      constructor(tex, display, spans = false) {
+      constructor(tex, display, source = "") {
         super();
         this.tex = tex;
         this.display = display;
-        //: True for a block written over several lines: a press shows its source rather than editing in place.
-        this.spans = spans;
+        //: What a block over several lines was written as: its length is the range a press edits.
+        this.source = source;
       }
       //: A formula that names or cites an equation (`\label`, `\eqref`) shows a number that depends on the rest of the document, so it is
       //: drawn again whenever the editor asks, never reused (OPEN F1).
       eq(other) {
-        return other.tex === this.tex && other.display === this.display && other.spans === this.spans && !/\\(?:label|eqref|ref)\{/.test(this.tex);
+        return other.tex === this.tex && other.display === this.display && other.source === this.source && !/\\(?:label|eqref|ref)\{/.test(this.tex);
       }
       ignoreEvent() {
         return false;
@@ -534,7 +534,7 @@
         } catch {
           host.textContent = this.tex;
         }
-        host.title = "Click to edit the equation";
+        host.title = "Edit the equation";
         //: **A click edits the equation where it is** (INBOX 1473 a): a field
         //: over the widget (math-field.js, lazy) in place of the caret landing on
         //: raw TeX. The press is taken here so the editor never sees it and the
@@ -545,14 +545,15 @@
           if (event.button !== 0) return;
           event.preventDefault();
           event.stopPropagation();
-          if (this.spans) {
+          //: A numbered environment has no dollars to write back between, so a press shows its source.
+          if (this.source && !this.source.trim().startsWith("$$")) {
             view.focus();
             view.dispatch({ selection: { anchor: Math.min(view.posAtDOM(host) + 1, view.state.doc.length) } });
             return;
           }
           const delim = this.display ? "$$" : "$";
           const from = view.posAtDOM(host);
-          const to = from + delim.length * 2 + this.tex.length;
+          const to = from + (this.source ? this.source.length : view.state.doc.sliceString(from + delim.length).indexOf(delim) + delim.length * 2);
           ensureModule("mathField").then(() => {
             if (typeof openMathInPlace === "function") openMathInPlace({ view, host, from, to, delim, tex: this.tex });
           });
