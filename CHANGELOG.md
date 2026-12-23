@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - A reminder keeps "standup", "signup", "catchup" and the like as one word.
 - - A timeline row no longer counts links to notes in the bin.
 - - Find anything finds a number typed with or without its thousands comma.
 - - Opening another note over unsaved changes now offers Save and open beside Discard.
