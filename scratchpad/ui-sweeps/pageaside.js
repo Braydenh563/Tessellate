@@ -122,6 +122,17 @@ const ok = (name, got, want = true) => { const pass = JSON.stringify(got) === JS
   await wait(600);
   for (let i = 0; i < 20 && (await text()); i++) await wait(200);
   ok("opened in the list, it is not said twice", await text(), false);
+  //: The page is drawn first and the panel's contents just after, at the place it was scrolled to.
+  if (W >= 1600) {
+    await page.evaluate(() => switchTab("timeline"));
+    await wait(1200);
+    const body = () => page.evaluate(() => getComputedStyle(document.querySelector("#timeline-aside .notes-rail-body")).contentVisibility);
+    await page.evaluate(() => switchTab("dashboard"));
+    await wait(400);
+    ok("the panel waits for the page's first frame", await page.evaluate(() => { switchTab("timeline"); return getComputedStyle(document.querySelector("#timeline-aside .notes-rail-body")).contentVisibility; }), "hidden");
+    await wait(300);
+    ok("and is there after it", await body(), "visible");
+  }
   ok("nothing overflows", await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   console.log(bad.length ? "BAD " + bad.join("; ") : "OK");
   await browser.close();

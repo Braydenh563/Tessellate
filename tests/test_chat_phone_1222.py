@@ -185,7 +185,7 @@ def test_shutting_the_web_panel_hands_the_focus_back():
   const all = {{ "web-panel": el("web-panel", true), "web-search-toggle": el("web", !phone), "chat-dock-more-btn": el("gear", true) }};
   const $ = (id) => (all[id] ||= el(id, true));
   const document = {{ activeElement: {{}} }};
-  try {{ (new Function("$", "document", {json.dumps(close)} + "; toggleWebPanel(false);"))($, document); }} catch (error) {{ said.push("late " + error.name); }}
+  try {{ (new Function("$", "document", "ensureModule", {json.dumps(close)} + "; toggleWebPanel(false);"))($, document, {{}}); }} catch (error) {{ said.push("late " + error.name); }}
   return said.find((word) => !word.startsWith("late")) ?? null;
 }};
 console.log(JSON.stringify([run(false, true), run(true, true), run(true, false)]));""")

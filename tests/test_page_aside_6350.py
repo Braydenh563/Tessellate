@@ -98,3 +98,12 @@ def test_the_recipe_the_guide_and_the_ways_back_name_the_panel():
     assert "Sources beside the chat" in topics and "The day beside the feed" in topics
     assert 'id="timeline-aside-toggle"' in (ROOT / "frontend" / "surfaces" / "timeline.html").read_text(encoding="utf-8")
     assert "Sources beside the chat" in frontend_text("chat-aside.js")
+
+
+def test_the_panels_contents_wait_for_the_pages_first_frame():
+    """Source text: laid out with the page, a day's items cost the Timeline's tab switch 35 ms at four times the CPU
+    (111 against 76); drawn after it they cost none. The sweep `pageaside.js` drives the return to the page."""
+    css = (ROOT / "frontend" / "css" / "page-aside-lazy.css").read_text(encoding="utf-8")
+    body = css[css.index(".page-aside > .notes-rail-body {") :].split("}")[0]
+    assert "animation: page-aside-after" in body and "contain-intrinsic-block-size: auto" in body and "flex: none" in body
+    assert "content-visibility: hidden" in css[css.index("@keyframes page-aside-after") :]

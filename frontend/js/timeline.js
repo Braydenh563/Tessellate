@@ -1034,7 +1034,7 @@ function paintTimeline() {
     $("timeline-table-body").replaceChildren();
     paintTimelineFeed(rows);
   }
-  pageAside.timeline.sync(rows);
+  pageAside.timeline?.sync(rows);
 }
 
 function paintTimelineFeed(rows, picked = null) {
@@ -1734,7 +1734,7 @@ function toggleTimelineRow(el, row) {
   }
   timelineOpenKey = row.key;
   timelineSetRowOpen(el, true);
-  if (pageAside.timeline.open(row)) return; // beside the feed on a wide window (timeline-aside.js)
+  if (pageAside.timeline?.open(row)) return; // beside the feed on a wide window (timeline-aside.js)
   // A table row cannot hold a block: its detail is a row of its own with one
   // cell across every column (`openTimelineTableDetail`). Everything inside
   // that cell is what the feed builds, from the same function.
