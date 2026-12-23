@@ -3,7 +3,7 @@
 import re
 import subprocess
 
-from _app_js import frontend_text
+from tests._app_js import frontend_text
 
 
 def test_back_from_the_row_focuses_the_chip():
