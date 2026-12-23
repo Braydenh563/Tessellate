@@ -150,5 +150,5 @@ def test_an_empty_filed_line_says_what_its_button_adds() -> None:
 
 
 def test_a_picture_has_one_name_on_all_and_on_images() -> None:
-    card = _read("library-cards.js").split("function libraryCard(item)")[1]
+    card = _read("library-cards.js").split("libraryCard.called = ")[1]
     assert 'item.kind === "image" && pictureName({ original_name: item.title })' in card

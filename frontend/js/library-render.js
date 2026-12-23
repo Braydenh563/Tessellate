@@ -101,7 +101,7 @@ function renderLibrary(options) {
     $("library-page-next").disabled = libraryCurrentPage >= totalPages;
   }
 
-  if (libraryKind === "activity") items = libraryLog(items);
+  items = renderLibrary.log(items);
   //: **A render that was overtaken never draws** (tests/test_library_render_race.py).
   //: A cross-fade runs `updateDOM` a frame later, with the `items` it
   //: filtered now; Ctrl+K "Open the bin" ticked the bin before `/library`
@@ -150,57 +150,7 @@ function renderLibrary(options) {
     });
 
     renderLibrary.rows.end(grid, items.map(libraryKeyOf));
-    const empty = $("library-empty");
-    empty.classList.toggle("hidden", items.length > 0);
-    $("library-empty-clear")?.classList.toggle("hidden", !(query && !items.length));
-    //: **An empty state says the next step, and offers it** (INBOX 266 part
-    //: 1). Measured on a new notebook: the Library's first screen said
-    //: "Nothing of this kind yet." under an "Everything 0" chip, because the
-    //: test for a new notebook was `!libraryItems.length` and the log counts
-    //: as items: 35 activity rows (the unlock, the first settings) on a
-    //: notebook with nothing in it, so the one message written for a new
-    //: person never showed. Activity is a record about the notebook, not a
-    //: thing in it, so it does not count as having made anything. And the
-    //: state now carries the create action beside it, the same one the dock's
-    //: Create button runs for this kind, so the next step is one press from
-    //: the sentence that suggests it rather than a hunt for the dock.
-    const madeAnything = libraryItems.some((i) => i.kind !== "activity" && i.kind !== "highlight");
-    const createBtn = $("library-empty-create");
-    const dockCreate = $("library-new-doc");
-    //: Not on the archive either (libtl-0926): nothing is made archived, a
-    //: thing is archived from its own menu, and a Create beside "Nothing
-    //: archived" offered to make something that would not appear here.
-    const offerCreate = !query && !items.length && !["activity", "archived", "shelved", "highlight"].includes(libraryKind);
-    if (createBtn) {
-      createBtn.classList.toggle("hidden", !offerCreate || !dockCreate);
-      if (offerCreate && dockCreate) {
-        createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
-        createBtn.title = dockCreate.title;
-      }
-      //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
-      dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
-    }
-    const bin = libraryKind === "archived" && !query;
-    const fresh = !items.length && !query && !madeAnything && !bin;
-    const freshText = $("library-empty-text");
-    setLabel(empty.querySelector(".empty-icon"), bin ? "ph:trash" : "ph:books");
-    freshText.textContent = bin ? `What you delete stays here for ${nounCount(binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
-    freshText.classList.toggle("hidden", !freshText.textContent);
-    empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
-    if (!items.length) {
-      const kindName = LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
-      $("library-empty-title").textContent = query
-        ? `Nothing matches “${$("library-search").value.trim()}”`
-        : bin
-          ? "The bin is empty"
-          : !madeAnything
-            ? "Nothing here yet"
-            : LIBRARY_EMPTY_SAYS[libraryKind]
-              ? LIBRARY_EMPTY_SAYS[libraryKind]
-              : kindName && libraryKind !== "all"
-                ? `No ${kindName.toLowerCase()} yet.`
-                : "Nothing of this kind yet.";
-    }
+    renderLibrary.empty(items, query);
   };
 
   //: A cross-fade when somebody changed what the grid shows (a kind chip, the sort, cards and rows). **Not while
@@ -223,6 +173,58 @@ function renderLibrary(options) {
     for (const done of [fading.ready, fading.finished, fading.updateCallbackDone]) done?.catch?.(() => {});
   }
 }
+
+renderLibrary.nothing = (query, bin, madeAnything) => {
+  if (query) return `Nothing matches “${$("library-search").value.trim()}”`;
+  if (bin) return "The bin is empty";
+  if (!madeAnything) return "Nothing here yet";
+  const kindName = libraryKind === "all" ? "" : LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
+  return LIBRARY_EMPTY_SAYS[libraryKind] || (kindName ? `No ${kindName.toLowerCase()} yet.` : "Nothing of this kind yet.");
+};
+
+renderLibrary.log = (items) => (libraryKind === "activity" ? libraryLog(items) : items);
+
+//: What the page says when it has nothing to show, and the one press that starts it.
+renderLibrary.empty = (items, query) => {
+  const empty = $("library-empty");
+  empty.classList.toggle("hidden", items.length > 0);
+  $("library-empty-clear")?.classList.toggle("hidden", !(query && !items.length));
+  //: **An empty state says the next step, and offers it** (INBOX 266 part
+  //: 1). Measured on a new notebook: the Library's first screen said
+  //: "Nothing of this kind yet." under an "Everything 0" chip, because the
+  //: test for a new notebook was `!libraryItems.length` and the log counts
+  //: as items: 35 activity rows (the unlock, the first settings) on a
+  //: notebook with nothing in it, so the one message written for a new
+  //: person never showed. Activity is a record about the notebook, not a
+  //: thing in it, so it does not count as having made anything. And the
+  //: state now carries the create action beside it, the same one the dock's
+  //: Create button runs for this kind, so the next step is one press from
+  //: the sentence that suggests it rather than a hunt for the dock.
+  const madeAnything = libraryItems.some((i) => i.kind !== "activity" && i.kind !== "highlight");
+  const createBtn = $("library-empty-create");
+  const dockCreate = $("library-new-doc");
+  //: Not on the archive either (libtl-0926): nothing is made archived, a
+  //: thing is archived from its own menu, and a Create beside "Nothing
+  //: archived" offered to make something that would not appear here.
+  const offerCreate = !query && !items.length && !["activity", "archived", "shelved", "highlight"].includes(libraryKind);
+  if (createBtn) {
+    createBtn.classList.toggle("hidden", !offerCreate || !dockCreate);
+    if (offerCreate && dockCreate) {
+      createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
+      createBtn.title = dockCreate.title;
+    }
+    //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
+    dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
+  }
+  const bin = libraryKind === "archived" && !query;
+  const fresh = !items.length && !query && !madeAnything && !bin;
+  const freshText = $("library-empty-text");
+  setLabel(empty.querySelector(".empty-icon"), bin ? "ph:trash" : "ph:books");
+  freshText.textContent = bin ? `What you delete stays here for ${nounCount(binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  freshText.classList.toggle("hidden", !freshText.textContent);
+  empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
+  if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);
+};
 
 //: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
 renderLibrary.rows = windowRows.keyed(true);

@@ -194,7 +194,7 @@ def test_back_off_a_link_closes_what_the_link_opened() -> None:
 def test_the_reader_is_named_by_its_file_and_words_stand_once() -> None:
     """Every file opened under "OCR workspace", a note and a table too, and a text file's words stood twice, side by
     side. The file's name is the title; a file that is words already takes the one pane."""
-    head = SURFACE[SURFACE.index('class="dialog-head') : SURFACE.index('id="ocr-dock"')]
+    head = SURFACE[: SURFACE.index('id="ocr-dock"')]
     assert re.search(r"<h2[^>]*ocr-headline[^>]*>.*id=\"ocr-file\"", head) and ">OCR workspace" not in head
     pages = _js("library-ocr-pages.js")
     assert 'pictureName(image) || "Read text"' in pages

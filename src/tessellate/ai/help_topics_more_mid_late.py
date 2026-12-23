@@ -206,7 +206,7 @@ MID_LATE_TOPICS.extend(
                 "- An import only adds what is missing and has Undo. Export contacts (.vcf) saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Its page is beside the list in a wide window. Events, Promises and Named in list what names them, by @ or by full name.\n- Under a short list are people your notes name often, with Add and Not now.\n"
+                "- Events, Promises and Named in list what names them, by @ or by full name.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "- Contact on a person's page opens it, and Open their page goes back.\n"
                 "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
                 "- Search in Contacts finds any of a contact's words, and so does Find anything, never a private one.\n"

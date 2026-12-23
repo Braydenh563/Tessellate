@@ -92,7 +92,7 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "Meetings, lectures and voice notes are listed here, to play, mark, trim and label.\n"
             "## Find and play\n- Sort by newest, oldest, name or longest. Search finds a name or words said, and a hit plays from its line.\n"
-            "- Press a recording for its page: beside the list in a wide window, under its name in a narrow one.\n"
+            "- Press a recording for its page: beside the list, or under its name in a narrow window.\n"
             "- Play at 0.5 to 2x with a playhead and time, and press or drag the waveform to seek.\n"
             "- Import audio, in the more menu, keeps a file from this computer as a recording.\n"
             "- Captions, beside it, writes what the microphone hears. It shows once Live captions is installed.\n"
@@ -106,7 +106,7 @@ PAGE_TOPICS: list[dict] = [
             "- Label speakers by voice does it for an old transcript. Rename a speaker names a label for good.\n"
             "- Without the bundle, with the local AI on, turns are labelled from what was said (Name the speakers redoes it).\n"
             "## Saving and safety\n- Audio is saved every 10 seconds, so closing the tab loses only the last few, and says \"Recording recovered\".\n"
-            "- Files are webm or ogg as recorded, or wav after a trim.\n"
+            "- Files are webm or ogg, or wav after a trim.\n"
             "## The recorder\n- Open brings the recorder back from its bar. Pause and Resume hold and carry on, and Discard drops the take.\n"
             "- Microphone under the name has Test: it records three seconds and plays them back.\n"
             "- Read and trim the transcript before saving. It is a meeting note under Notes, or goes under the meeting's Notes.\n"
