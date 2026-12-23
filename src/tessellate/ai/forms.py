@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 
+from tessellate.core import ring_times
+
 TYPES = ("text", "long_text", "date", "time", "choice", "multi_choice", "checkbox", "number")
 KINDS = ("ask", "plan_week", "due")
 MAX_FIELDS = 40
@@ -143,7 +145,7 @@ def plan_week(tasks: list[tuple[str, int | None]], days: list[date], span: str) 
     for i, (text, note_id) in enumerate(tasks[:MAX_ROWS]):
         label = _words(text, 200)
         fields.append({"name": f"day_{i}", "type": "choice", "label": "Day", "group": label, "options": options})
-        fields.append({"name": f"time_{i}", "type": "time", "label": "Time", "group": label, "default": "09:00"})
+        fields.append({"name": f"time_{i}", "type": "time", "label": "Time", "group": label, "default": ring_times.default_clock()})
         rows[f"day_{i}"] = {"text": label, "time": f"time_{i}", "note_id": note_id}
     fields.append({"name": "week_note", "type": "checkbox", "label": "Also write a week note", "default": True})
     spec = check({"kind": "plan_week", "title": "Pick a day for each task", "submit": "Set reminders", "fields": fields})
@@ -198,7 +200,7 @@ def steps(card: dict, clean: dict, now: datetime) -> list[dict]:
 def _plan_steps(meta: dict, clean: dict) -> list[dict]:
     out, lines = [], []
     for name, row in meta["rows"].items():
-        day, clock = clean.get(name), clean.get(row["time"]) or "09:00"
+        day, clock = clean.get(name), clean.get(row["time"]) or ring_times.default_clock()
         if not day:
             lines.append(f"- [ ] {row['text']}")
             continue

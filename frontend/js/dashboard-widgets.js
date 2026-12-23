@@ -478,7 +478,7 @@ const DASH_WIDGET_GROUPS = {
   "most-linked": "notes", unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
   documents: "notes", bookmarks: "notes",
   categories: "sorted", mix: "sorted", "top-tags": "sorted", "tag-cloud": "sorted",
-  capture: "doing", reminders: "doing", goals: "doing", questions: "doing", review: "doing", cards: "doing",
+  capture: "doing", reminders: "doing", goals: "doing", questions: "doing", review: "doing", cards: "doing", today: "doing",
   "most-used": "doing",
   focus: "tools", clock: "tools", stopwatch: "tools", alarm: "tools", convert: "tools", calculator: "tools",
 };
@@ -715,4 +715,15 @@ function safeMdSlice(text, maxChars) {
   }
   if (!cut.trim()) cut = window.replace(/[*~`]/g, "");
   return { text: cut, truncated: cut.length < text.length };
+}
+
+//: "Today, 4:00 PM", "Tomorrow, 9:00 AM", "Friday, 9:00 AM" inside a week, then the day by its date.
+function dashDueWords(iso, now = new Date()) {
+  const due = parseServerTime(iso);
+  if (!due) return "";
+  const days = Math.round((new Date(due).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+  const time = due.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  const named = { "-1": "Yesterday", 0: "Today", 1: "Tomorrow" }[days];
+  const day = named || (days > 1 && days < 7 ? due.toLocaleDateString(undefined, { weekday: "long" }) : "");
+  return day ? `${day}, ${time}` : reminderDueText(due);
 }

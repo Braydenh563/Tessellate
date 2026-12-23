@@ -1,10 +1,12 @@
 // The tab lag budget in CPU time (L-ui-modernisation-54), split out of
 // budgets.spec.js so CI can run it in its own budgets job beside
 // map-budgets.spec.js: all three together outran the flows job's 15 minutes.
-// Like the other budgets it runs alone, one worker.
+// Like the other budgets it runs alone, one worker. Both figures are read on the
+// reference machine of ../calibrate.js, so a slow runner cannot fail them.
 const { test, expect } = require("@playwright/test");
 const { openApp } = require("../helpers");
 const measure = require("../budget-measure");
+const { calibrate } = require("../calibrate");
 
 const ROUNDS = 3;
 
@@ -23,12 +25,13 @@ for (const tab of ["notes", "library", "graph", "timeline", "chat", "reminders",
   test(`tab_cpu: a repeat visit to ${tab} has no main-thread task over ${TAB_TASK_CPU_CAP_MS} ms of CPU`, async ({ page }) => {
     await openApp(page);
     await page.waitForTimeout(3000);
+    const cal = await calibrate(page);
     // One visit first: the budget is the repeat visit.
     await page.click(`#tab-bar [data-tab="${tab}"]`);
     await page.waitForTimeout(1500);
     const seen = [];
     while (seen.length < ROUNDS) {
-      seen.push(await measure.tabTaskCpu(page, tab, 5));
+      seen.push(await measure.tabTaskCpu(page, tab, 5, cal));
       if (seen[seen.length - 1] <= TAB_TASK_CPU_CAP_MS) break;
     }
     expect(Math.min(...seen), `${tab}: ${seen.join(", ")} ms of CPU over ${seen.length} round(s); the cap is ${TAB_TASK_CPU_CAP_MS} ms`).toBeLessThanOrEqual(TAB_TASK_CPU_CAP_MS);
@@ -48,7 +51,7 @@ test("companion_forced_cpu: a companion look forces at most 16 ms of style and l
   await measure.pinFullFigure(page);
   await page.evaluate(async () => { localStorage.removeItem("nm-buddy-spots"); prefs.set("avatar-buddy", "atlas"); await ensureModule("characters"); syncNameMarkBuddy(); });
   await page.waitForTimeout(4000);
-  const worst = await measure.companionForcedCpu(page);
+  const worst = await measure.companionForcedCpu(page, undefined, undefined, await calibrate(page, { base: 4 }));
   expect(worst.calls, "no companion look ran during the tab switches").toBeGreaterThan(0);
   expect(worst.forced, `worst look: ${worst.forced} ms forced of ${worst.whole} ms, ${worst.elements} elements restyled, over ${worst.calls} calls; the cap is ${COMPANION_FORCED_CAP_MS}`).toBeLessThanOrEqual(COMPANION_FORCED_CAP_MS);
 });

@@ -706,6 +706,17 @@
       loadReminders();
       window.paintTimeline?.();
     }));
+  //: When reminders ring (L-general-4740).
+  const keepRing = (key, value) => value !== prefsCache[key] && setPreference(key, value).then(renderPrefs.ringChanged);
+  //: 9:00 is the unset one, which follows the hour Adapt learned.
+  wire("pref-reminder-time").addEventListener("change", (e) => e.target.value && keepRing("reminder_time", e.target.value === "09:00" ? "" : e.target.value));
+  wire("pref-snooze-minutes").addEventListener("change", (e) => keepRing("snooze_minutes", Number(e.target.value)));
+  for (const id of ["pref-quiet-hours", "pref-quiet-from", "pref-quiet-until"]) wire(id).addEventListener("change", async () => {
+    const on = $("pref-quiet-hours").checked;
+    await keepRing("quiet_hours", on ? `${$("pref-quiet-from").value || "22:00"}-${$("pref-quiet-until").value || "07:00"}` : "");
+    //: Alarms set before they were marked as alarms are marked now, so they ring through it.
+    if (on && (await ensureModule("utilities"))) utilityOps.alarm.read().catch(() => {});
+  });
   wire("pref-before-includes-day").addEventListener("change", (e) => setPreference("before_includes_day", e.target.checked));
   wire("pref-birthday").addEventListener("change", (e) => setPreference("birthday", e.target.value));
   wire("pref-season-hemisphere").addEventListener("change", (e) => setPreference("season_hemisphere", e.target.value));

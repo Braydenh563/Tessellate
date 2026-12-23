@@ -52,7 +52,7 @@ def test_a_lines_words_edit_and_only_the_box_ticks():
 
 
 def test_the_bells_came_due_row_snoozes():
-    assert "Snooze 10 min" in frontend_text("notifications.js")
+    assert "Snooze ${minutes} min" in frontend_text("notifications.js")
 
 
 def test_moved_tasks_undo_reads_the_target_note_as_the_route_answers_it() -> None:

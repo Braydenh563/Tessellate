@@ -460,7 +460,11 @@
       voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
     }
     if (!voiceStatus.available) {
-      toast(voiceStatus.hint || "Voice capture isn't available.");
+      //: Capture offers the package where Dictate was pressed, not on every visit; it is asked about again next press.
+      const offer = button.id === "mic-note" && $("xn-voice");
+      if (offer) await extraNoticeMount(offer, "voice", { fresh: true });
+      if (!offer?.querySelector(".extra-notice:not(.hidden)")) toast(voiceStatus.hint || "Voice capture isn't available.");
+      voiceStatus = null;
       return;
     }
     let stream;

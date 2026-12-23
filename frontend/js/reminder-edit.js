@@ -106,7 +106,11 @@
     //: The days follow the tick, so what was set before it is what the other pair opens on.
     tick.addEventListener("change", () => {
       if (tick.checked) [firstDay.value, lastDay.value] = [dueInput.value.slice(0, 10), (end.value || dueInput.value).slice(0, 10)];
-      else [dueInput.value, end.value] = [`${firstDay.value}T09:00`, `${lastDay.value}T10:00`];
+      else {
+        const at = presetDate.time();
+        const later = at < "23" ? `${String(+at.slice(0, 2) + 1).padStart(2, "0")}${at.slice(2)}` : "23:59";
+        [dueInput.value, end.value] = [`${firstDay.value}T${at}`, `${lastDay.value}T${later}`];
+      }
       show();
     });
     show();
@@ -446,6 +450,8 @@
   //: The hours reminders are usually acted on, offered under the fixed Quick set times (Adapt to me, L-chat-2238).
   async function usualTimes() {
     if (!$("reminder-presets-menu").open) return;
+    //: The named times as this person's clock and usual time say them: "Tomorrow 8:30am", "Tonight 19:00".
+    for (const button of document.querySelectorAll("#reminder-presets [data-preset]")) button.textContent = presetDate.label(button.dataset.preset) || button.textContent;
     const { hours } = await apiJson("/adapt/reminder-hours", { silent: true }).catch(() => ({ hours: [] }));
     for (const old of document.querySelectorAll("#reminder-presets [data-usual]")) old.remove();
     for (const hour of hours) {
@@ -488,6 +494,56 @@
   //: triage sheet are `reminder-triage.js`'s.
   Object.assign(snoozeReminderTo, { event: eventFold, usualTimes, calendarPage, repeatSelect, alertChoice });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
+
+  //: The next page of done reminders when the end of the list scrolls into view
+  //: (a button too, for a keyboard and for a browser with no observer).
+  remindersDone.watch = function (ul) {
+    const mine = remindersDone.token;
+    if (!remindersDone.cursor) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost small reminders-done-more";
+    more.textContent = "Show more completed";
+    ul.after(more);
+    let busy = false;
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) next(); }, { rootMargin: "200px" })
+      : null;
+    async function next() {
+      if (busy || mine !== remindersDone.token || !remindersDone.cursor) return;
+      busy = true;
+      try {
+        const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}${remindersDone.q || ""}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
+        const rows = await response.json();
+        if (mine !== remindersDone.token) return;
+        remindersDone.cursor = response.headers.get("X-Next-Cursor");
+        for (const reminder of rows) ul.appendChild(reminderItem(reminder, "Done"));
+      } catch {
+        return;
+      } finally {
+        busy = false;
+      }
+      if (!remindersDone.cursor) {
+        observer?.disconnect();
+        more.remove();
+      }
+    }
+    more.addEventListener("click", next);
+    observer?.observe(more);
+  };
+
+  //: `loadReminders.tick`, once the file is in.
+  loadReminders.ticked = async (reminder, checkbox) => {
+    const before = { due_at: reminder.due_at, done: reminder.done };
+    //: A repeating one rolls on to its next time instead (`roll`).
+    if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return loadReminders.roll(reminder, before);
+    if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
+    //: A reminder ticked off: Atlas looks proud (INBOX 742).
+    if (checkbox.checked) {
+      atlasOn("done");
+      reminder.entry_id && loadReminders.act("outcome", reminder);
+    }
+  };
 
   //: Here, loaded with the Reminders tab (lazy-entries.js), for the boot gzip budget. A window narrowed mid-sentence hid the form with the caret in it: the sheet takes it over, and widening gives it back to the page.
   matchMedia(REMINDER_SHEET).addEventListener("change", ({ matches }) => {

@@ -5,12 +5,20 @@ Tasks and lists hold together (LEDGER L-general-4697 to 4709, audit2 a-gap2)."""
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from pathlib import Path
 
+import pytest
+
 from tests._app_js import app_js_text
+from tests._clock import SUITE_NOW, pin_clock
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture(autouse=True)
+def _the_suites_clock(monkeypatch):  # noqa: ANN001, ANN202
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _note(client, content: str) -> int:  # noqa: ANN001
@@ -18,7 +26,7 @@ def _note(client, content: str) -> int:  # noqa: ANN001
 
 
 def _remind(client, note: int, text: str, recurring: str = "none") -> dict:  # noqa: ANN001
-    due = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    due = (SUITE_NOW + timedelta(days=1)).isoformat()
     return client.post("/reminders", json={"text": text, "due_at": due, "entry_id": note, "recurring": recurring}).json()
 
 

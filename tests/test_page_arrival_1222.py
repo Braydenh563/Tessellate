@@ -201,9 +201,10 @@ def test_an_outline_is_the_pages_own_boxes_the_outermost_first():
     """Reminders' calendar used the count up before the list beside it, and Images' twelve tiles stood for one empty card."""
     got = _boxes("""el(0, 0, 0, 1440, 900, [
         el(0, 8, 50, 300, 800, [el(1, 8, 50, 300, 400, Array.from({ length: 40 }, (_, i) => el(1, 10 + i, 60, 60, 60)))]),
-        el(1, 320, 50, 1100, 200, [el(1, 330, 60, 80, 30)]), el(1, 0, 2000, 900, 900), el(1, 5, 5, 20, 20)])""")
+        el(1, 320, 50, 1100, 200, [el(1, 330, 60, 80, 30)]), el(1, 0, 2800, 900, 900), el(1, 5, 5, 20, 20)])""")
     assert got[:2] == [[312, 0, 1100, 200], [0, 0, 300, 400]], "both cards, whatever is in them; a short card is not looked into"
-    assert len(got) == 30 and [310, 10, 80, 30] not in got
+    #: Three windows down (2,750): one screen of it left a page scrolled while it came bare (owner 2026-12-23).
+    assert len(got) == 42 and [310, 10, 80, 30] not in got
 
 
 def test_tab_waits_at_the_door_of_a_page_that_is_still_coming():

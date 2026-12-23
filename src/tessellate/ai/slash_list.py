@@ -143,7 +143,7 @@ def _board_rows(session: Session, span, phrase, *, maps: bool) -> list[str]:
 def _reminder_rows(session: Session, span, phrase) -> list[str]:
     from tessellate.repo import reminders
 
-    return [f"- [**{r.text}**](#/reminders), {r.due_at:%-d %B}" for r in reminders.every(session, include_done=True, limit=500) if _in(span, r.created_at) and _holds(phrase, r.text)]
+    return [f"- [**{r.text}**](#/reminders), {realise.day_and_month(r.due_at)}" for r in reminders.every(session, include_done=True, limit=500) if _in(span, r.created_at) and _holds(phrase, r.text)]
 
 
 def _file_rows(session: Session, span, phrase) -> list[str]:

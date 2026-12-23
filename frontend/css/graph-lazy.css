@@ -805,8 +805,8 @@
     flex: 1 0 100%;
   }
   .dock[data-dock-name="graph"] > .dock-actions {
+    --dock-gap: var(--space-1);
     flex: none;
-    gap: var(--space-1);
   }
   .dock[data-dock-name="graph"] #graph-options-toggle {
     padding-inline: var(--space-2);

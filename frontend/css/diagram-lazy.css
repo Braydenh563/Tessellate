@@ -1145,8 +1145,8 @@
 
   .dock-actions {
     order: 0;
+    --dock-gap: var(--space-1);
     flex-wrap: nowrap;
-    gap: var(--space-1);
     margin-left: auto;
   }
 }
@@ -1510,8 +1510,8 @@
 
   /* Add and the history lead the dock; the direction wraps under them. */
   .dgm-compact .dock-actions {
+    --dock-gap: var(--space-1);
     order: -1;
-    gap: var(--space-1);
     margin-left: 0;
     justify-content: flex-start;
   }

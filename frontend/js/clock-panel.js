@@ -471,7 +471,7 @@
       ],
       "Alarm actions"
     );
-    const snooze = smallButton("ph:moon Snooze 10 min", "Snooze for 10 minutes", act((a) => utilityOps.alarm.snooze(a)));
+    const snooze = smallButton(`ph:moon Snooze ${presetDate.snooze()} min`, `Snooze for ${presetDate.snooze()} minutes`, act((a) => utilityOps.alarm.snooze(a)));
     const off = smallButton("ph:check Dismiss", "Dismiss the alarm", act((a) => utilityOps.alarm.dismiss(a)), false);
     off.classList.add("clock-main");
     const ringing = clockActions(snooze, off);

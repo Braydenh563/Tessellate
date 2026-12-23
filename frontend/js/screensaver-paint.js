@@ -148,7 +148,9 @@
     return [px, py, a];
   }
   //: A mass of leaves: dabs, the ones under dark and few to the light, as an eye reads a tree against the sky.
-  function leaves(ctx, x, y, r, { colour, roll, dab = 3.4, many = 1, flat = 0.78 }) {
+  //: On a small picture a leaf is a pixel and a half at least: under that they were thousands of dabs nobody can tell apart.
+  function leaves(ctx, x, y, r, { colour, roll, dab: asked = 3.4, many = 1, flat = 0.78 }) {
+    const dab = Math.max(asked, Math.min(r / 3, 1.5 / Math.abs(ctx.getTransform().a || 1)));
     const n = Math.round(r * r / (dab * dab) * 2.1 * many);
     for (let i = 0; i < n; i += 1) {
       const k = i / n;

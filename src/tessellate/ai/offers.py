@@ -16,13 +16,14 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from collections.abc import Iterator
-from datetime import date, datetime, time
+from datetime import date, datetime
 from itertools import islice
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import arithmetic, lexical_filing, realise, recognise
+from tessellate.core import ring_times
 from tessellate.entry import people_names
 
 #: The row under the editor holds this many; more is a list nobody reads.
@@ -31,9 +32,6 @@ LIMIT = 5
 PER_KIND = {"reminder": 2, "sum": 2, "link": 2, "filing": lexical_filing.CHOICES}
 #: Too little text to file: the same floor the tag suggestions use.
 FILING_MIN_CHARS = 20
-#: A reminder for a day with no time said is set for this hour, and the
-#: offer says so.
-DEFAULT_HOUR = 9
 
 #: An unclosed fence runs to the end of the text (`\Z`): with `re.M`, `$`
 #: ended it at its own first line, so the lines of a code block were offered.
@@ -93,7 +91,7 @@ def _due(span: recognise.Span, now: datetime) -> tuple[datetime, bool] | None:
     if isinstance(value, datetime):
         due, said = value, True
     elif isinstance(value, date):
-        due, said = datetime.combine(value, time(DEFAULT_HOUR), tzinfo=now.tzinfo), False
+        due, said = datetime.combine(value, ring_times.default_time(), tzinfo=now.tzinfo), False
     else:
         return None
     if due.tzinfo is None and now.tzinfo is not None:
@@ -109,7 +107,7 @@ def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: li
         if due is None:
             continue
         words = _reminder_words(text, span) or "this note"
-        when = span.read_as + ("" if due[1] else f" at {DEFAULT_HOUR:02d}:00")
+        when = span.read_as + ("" if due[1] else f" at {ring_times.default_clock()}")
         yield {
             "kind": "reminder", "start": span.start, "end": span.end, "said": span.text,
             "label": f"Remind me {when}",

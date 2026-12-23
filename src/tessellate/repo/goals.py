@@ -214,12 +214,17 @@ def update(session: Session, goal_id: int, title: str | None = None, kind: str |
     return goal
 
 
+def whole(session: Session, goal: Goal) -> dict:
+    """All of it, for `create` to make it again: a delete's Undo, and one taken out of a backup."""
+    items = items_of(session, goal.id)
+    steps = [{"id": i.id, "text": i.text, "done": i.done_at is not None, "done_at": i.done_at.isoformat() if i.done_at else None, "reminder_id": i.reminder_id} for i in items]
+    return {**shape(goal, items), "items": steps, "history": goal_repeat.history_of(goal), "links": goal_notes.links_of(session, goal.id)}
+
+
 def delete(session: Session, goal_id: int) -> dict:
     """Delete it and its items; the answer is the whole thing as it was, so Undo can create it again."""
     goal = get(session, goal_id)
-    items = items_of(session, goal_id)
-    before = {**shape(goal, items), "history": goal_repeat.history_of(goal), "links": goal_notes.links_of(session, goal_id)}
-    before["items"] = [{"id": i.id, "text": i.text, "done": i.done_at is not None, "done_at": i.done_at.isoformat() if i.done_at else None, "reminder_id": i.reminder_id} for i in items]
+    before = whole(session, goal)
     session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal_id))
     goal_notes.drop_goal(session, goal_id)
     session.delete(goal)

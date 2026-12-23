@@ -1036,7 +1036,9 @@
     if (said) return said;
     const more = change.changes.length > 1 ? ` and ${change.changes.length - 1} more` : "";
     const label = change.kind === "prefs" ? settingLabelFor(first.key) : "";
-    const moved = `${settingChoiceShown(first.key, first.old)} to ${settingChoiceShown(first.key, first.new)}${more}`;
+    const empty = { quiet_hours: "off", reminder_time: "09:00" }[first.key]; // what "" means there
+    const shown = (value) => (empty && !value ? empty : settingChoiceShown(first.key, value));
+    const moved = `${shown(first.old)} to ${shown(first.new)}${more}`;
     //: A label with its own colon ("Count the day itself in before: searches") cannot take a second one.
     if (label) return label.includes(":") ? `${label} changed from ${moved}` : `${label}: ${moved}`;
     return `${settingName(first.key)}: ${moved}`;
@@ -1226,6 +1228,7 @@
         renderChatModeSeg();
       }
       if ("web_search_enabled" in body) renderWebSearchToggle();
+      if ("reminder_time" in body || "snooze_minutes" in body || "quiet_hours" in body) ensureModule("settingsControls").then(() => renderPrefs.ringChanged());
       if ("notifications_muted_except_reminders" in body) {
         renderNotifMuteToggle();
         renderNotificationBadge();

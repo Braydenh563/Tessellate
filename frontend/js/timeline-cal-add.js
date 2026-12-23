@@ -18,7 +18,8 @@
     const pad = (n) => String(n).padStart(2, "0");
     if (hour !== null && hour !== undefined) return { date: key, time: `${pad(hour)}:00` };
     const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    if (key !== today || now.getHours() < 9) return { date: key, time: "09:00" };
+    const usual = presetDate.time();
+    if (key !== today || `${pad(now.getHours())}:${pad(now.getMinutes())}` < usual) return { date: key, time: usual };
     return { date: key, time: now.getHours() < 23 ? `${pad(now.getHours() + 1)}:00` : "23:45" };
   }
 
@@ -227,7 +228,7 @@
       input.focus();
       return;
     }
-    const due = new Date(`${form.date.value}T${form.time.value || "09:00"}:00`);
+    const due = new Date(`${form.date.value}T${form.time.value || presetDate.time()}:00`);
     if (Number.isNaN(due.getTime())) {
       form.status.textContent = "Pick a day for it.";
       return;
@@ -259,7 +260,7 @@
   //: (the chips' people join the People field). It may start in the past; Undo is `addReminder`'s.
   async function timelineCalAddEvent(form, title, slots) {
     const allDay = form.allDay.checked;
-    const start = `${form.date.value}T${allDay ? "00:00" : form.time.value || "09:00"}`;
+    const start = `${form.date.value}T${allDay ? "00:00" : form.time.value || presetDate.time()}`;
     const people = [form.people.value, ...(slots?.people || [])].filter(Boolean).join(",");
     const event = snoozeReminderTo.event.build(start, { endDate: form.endDate.value, endTime: form.endTime.value, place: form.place.value, people, allDay });
     if (Number(form.alert.value)) event.alert_minutes = Number(form.alert.value);

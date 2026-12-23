@@ -1,9 +1,9 @@
 // The mind map's perf budgets, in CPU time (L-ui-modernisation-61 and -97).
 //
 // mapperf.js times frames on the wall clock, which a loaded runner skews by 3x
-// to 8x. This reads the renderer thread's CPU time per task from a CDP trace under
-// a 4x CPU throttle (tests-e2e/map-cpu-measure.js says why and how), so a busy
-// neighbour cannot fail it and a slower code path still does. The budgets are
+// to 8x. This reads the renderer thread's CPU time per task from a CDP trace at
+// 4x the slowness of one reference machine (tests-e2e/calibrate.js), so neither a
+// busy neighbour nor a slow runner can fail it and a slower code path still does. The budgets are
 // the ones written in the ledger rows: open to painted at 500 topics under 1s,
 // the worst pan, zoom task under 50ms at 50, 200 and 500, and 300 link sketches
 // not doubling the worst task of a branch drag at 50 and 200 (and 500). Each
@@ -44,7 +44,7 @@ test.afterAll(async () => {
 for (const n of [50, 200, 500]) {
   test(`map CPU budgets at ${n} topics`, async () => {
     test.setTimeout(420_000);
-    const { rows, ...med } = await measure.mapCpuMedians(page, cdp, n, { rate: 4, rounds: 3 });
+    const { rows, ...med } = await measure.mapCpuMedians(page, cdp, n, { rounds: 3 });
     console.log("map cpu", JSON.stringify(med), "rounds", JSON.stringify(rows.map((r) => [r.openCpu, r.panWorst, r.zoomWorst, r.branchPlain, r.branchLinked])));
     expect(measure.failures(med), JSON.stringify(med)).toEqual([]);
     expect(med.links, "the link sketches were made").toBeGreaterThanOrEqual(300);

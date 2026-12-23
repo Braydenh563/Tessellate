@@ -304,7 +304,7 @@ def test_an_icon_only_control_is_named_by_aria_label_not_title_alone():
     keeps its words as the name."""
     helper = _function(_read("note-cards.js"), "makeUnlinkAccessible")
     assert 'span.setAttribute("aria-label", span.title)' in helper
-    cards = _read("note-cards.js")
+    cards = _read("note-cards-late.js")
     assert 'el.setAttribute("aria-label", el.title)' in cards[cards.index('el.classList.add("is-icon")'):][:400]
 
 

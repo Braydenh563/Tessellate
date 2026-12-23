@@ -107,7 +107,7 @@ MORE_TOPICS: list[dict] = [
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day while the app is in use.\n"
             "- Each holds notes and documents with their pictures, files and recordings (each stored once).\n"
-            "## Restore\n- Restore first says what comes back, and snapshots, so it can be undone. Look inside, in a row's menu, brings back one thing.\n"
+            "## Restore\n- Restore first says what comes back, and snapshots, so it can be undone. Look inside, in a row's menu, searches it, reads a thing whole and brings it back.\n"
             "## Schedule and rows\n- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
             "- The Dashboard's Backups card (add it from Customise, Widgets) shows both, with Backup settings.\n"
             "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose, such as an external drive (it asks once on first run).\n"
@@ -638,7 +638,7 @@ MORE_TOPICS: list[dict] = [
             "- Stopwatch: Start, Lap (split and total, fastest and slowest named), Pause and Reset.\n"
             "- Space starts and pauses, L laps, R resets a paused one.\n"
             "## Alarm\n- Alarm: a time, a label and repeat days (none rings once), then Set alarm.\n"
-            "- Each row has an on/off switch, the next ring, Edit, Delete, and Snooze 10 min and Dismiss while ringing.\n"
+            "- Each row has an on/off switch, the next ring, Edit, Delete, and Snooze (10 min, or your own length) and Dismiss while ringing.\n"
             "- An alarm is an ordinary reminder, and its changes undo.\n"
             "## Widgets and locked\n- The Dashboard's Clock widget has the same tabs. Stopwatch and Alarm widgets are one tab each.\n"
             "- With alarms listed there, New alarm opens the form.\n"
@@ -1158,7 +1158,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
-    "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
+    "properties": {"title": "Note properties and types", "path": "a note's ⋯, Manage, Properties; or the command palette, Note types"},
     "entities": {"title": "People and things", "path": "Graph tab, an entity; or the command palette, People and things"},
     "kept-numbers": {"title": "Numbers you keep", "path": "The command palette, Numbers you keep; or a note's Connections"}, "chat-controls": {"title": "Chat keys and controls", "path": "Chat tab"},
     "context-window": {"title": "How much the chat model reads at once", "path": "Settings, Models"},

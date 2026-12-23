@@ -608,7 +608,8 @@
     //: Put back rather than left in <body>: a page that never restores an
     //: escaped menu accumulates stray fixed nodes forever, and the next
     //: `openActionMenu` expects to find it where it was built.
-    home.parent.insertBefore(menu, home.next);
+    //: The list may have been redrawn meanwhile: the neighbour it stood before is then somewhere else.
+    home.parent.insertBefore(menu, home.next?.parentNode === home.parent ? home.next : null);
     menu.classList.remove("action-menu-escaped");
     menu.style.left = "";
     menu.style.top = "";
@@ -616,27 +617,9 @@
   }
 
   //: **Escape a clipping ancestor, then cap to the room really left below.**
-  //: The second of this file's two menu recipes, and the one for a menu whose
-  //: ordinary position comes from the stylesheet rather than from us:
-  //: `details.dock-menu`'s panel (INBOX 31) and the whiteboard's five top-bar
-  //: menus (INBOX 43). It was written twice, once in each place, with the same
-  //: margin, the same floor and the same order; the second copy's own comment
-  //: said it was "the same recipe ... not a third scheme", which is exactly the
-  //: state in which a reader improves one of them and leaves the other behind.
-  //: Measured identical before and after on the whiteboard's own menus at
-  //: 1440x900, 1280x640 and 1024x560 (View: escaped at the two smaller sizes,
-  //: capped to 576px and 496px, 20px and 100px of scroll inside it).
-  //:
-  //: **Not** folded into `wireEscapedActionMenu`'s `place()`, this file's other
-  //: recipe, and the difference is not a detail: `place()` *positions* the menu
-  //: itself, fixed and right-aligned under its opener, every time it opens,
-  //: because the `.action-menu` it is wired to has no position of its own once
-  //: it is a child of <body>. These menus do have one. A dock menu that nothing
-  //: clips is still anchored by CSS under its own summary, and a whiteboard menu
-  //: under its own toolbar button, so running them through `place()` would move
-  //: menus that were never in the wrong place to satisfy a shared function. Here
-  //: the escape stays conditional (a no-op when nothing clips) and only the
-  //: height is decided.
+  //: For a menu the stylesheet places: `details.dock-menu`'s panel (INBOX 31) and the whiteboard's five top-bar menus
+  //: (INBOX 43). Not `wireEscapedActionMenu`'s `place()`, which positions a menu that has no place of its own once it
+  //: is a child of <body>; here the escape is a no-op when nothing clips, and only the height is decided.
   function escapeAndCapMenu(menu, opener) {
     //: **Measured with every cap off, not just this function's own.**
     //: The inline cap is cleared before the measurement rather than after the

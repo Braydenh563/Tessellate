@@ -33,7 +33,9 @@ def test_ai_actions_hold_every_act_atlas_does():
 def test_connect_holds_links_and_places_and_add_holds_what_attaches():
     connect, add = _labels(_group("connectItems")), _labels(_group("addItems"))
     assert {"Add to a document", "Add to a board or map", "Link to another", "Copy wiki link", "Referenced by", "Show in graph"} <= connect
-    assert {"Properties", "Remind me", "Attach a file"} <= add
+    assert {"Remind me", "Attach a file"} <= add
+    # Properties is a table of the note's own fields, not a thing attached: it moved beside History (w-dsgn-notes-1222).
+    assert "select, properties, ...manage]" in TEXT
     assert not connect & {"Properties", "Ask Atlas about this note", "Explain this note"}
 
 

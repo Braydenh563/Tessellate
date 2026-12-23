@@ -7,6 +7,11 @@
 // what a join gives back (`joined`) is all its Undo needs.
 
 (() => {
+  //: The contacts that go by `name`, but for `but`. A POST, so the name stays out of the address.
+  function namedLike(name, but) {
+    return apiJson("/contacts/named", { method: "POST", body: JSON.stringify({ name, but }), silent: true }).catch(() => null);
+  }
+
   /** The line under the form's name. `opened(id)` leaves the form for that contact, `changed(found)` hears who was
       found; `mayKeep()` is false the first time a save meets a name nobody has been told about. */
   function contactSameName(name, seed, opened, changed) {
@@ -34,7 +39,7 @@
       const mine = (turn += 1);
       const typed = name.value.trim();
       const asked = typed && typed.toLowerCase() !== own;
-      const body = asked ? await apiJson("/contacts/named", { method: "POST", body: JSON.stringify({ name: typed, but: seed.id || null }), silent: true }).catch(() => null) : null;
+      const body = asked ? await namedLike(typed, seed.id || null) : null;
       if (mine === turn) show(body?.contacts || []);
     };
     name.addEventListener("input", () => {
@@ -72,7 +77,7 @@
         const term = shell.search.value.trim();
         const mine = (turn += 1);
         const [same, body] = await Promise.all([
-          term ? null : apiJson("/contacts/named", { method: "POST", body: JSON.stringify({ name: page.name, but: page.id }), silent: true }).catch(() => null),
+          term ? null : namedLike(page.name, page.id),
           apiJson(`/contacts?limit=40${term ? `&q=${encodeURIComponent(term)}` : ""}`, { silent: true }).catch(() => null),
         ]);
         if (mine !== turn) return;

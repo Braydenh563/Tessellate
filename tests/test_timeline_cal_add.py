@@ -33,7 +33,7 @@ def _fn(name: str, text: str = ADD) -> str:
 
 
 def _run(expr: str):
-    script = _fn("timelineCalAddStart") + "\n" + _fn("timelineCalAddFields") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
+    script = 'const presetDate = { time: () => "09:00" };\n' + _fn("timelineCalAddStart") + "\n" + _fn("timelineCalAddFields") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 

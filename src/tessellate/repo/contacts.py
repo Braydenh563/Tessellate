@@ -439,6 +439,16 @@ def create(
     return contact
 
 
+def put_back(session: Session, contact: Contact) -> Contact:
+    """A contact out of a backup, made again: linked to the person the notes name now, as a new one is."""
+    session.add(contact)
+    session.flush()
+    _link_entity(session, contact, None)
+    session.flush()
+    _log(session, "restored", contact)
+    return contact
+
+
 def update(session: Session, contact: Contact, changes: dict) -> Contact:
     """Change the fields sent (name, description, details, fields, birthday, entity_id); others stay."""
     _refuse_locked(contact)

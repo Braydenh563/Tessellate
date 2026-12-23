@@ -5,7 +5,7 @@
 // With no push server nothing can wake the service worker at a time, so the
 // page's own timer is what fires: it runs in a hidden tab and in an installed
 // app's window. What the worker adds is a notification that outlives the
-// tab and carries Done and Snooze 10 minutes (`notificationclick`, sw.js).
+// tab and carries Done and Snooze (`notificationclick`, sw.js).
 // In the desktop app the launcher posts the system notification itself
 // (`/health`'s `os_notify`, core/reminder_notifier.py), so the page posts
 // none and keeps the toast, the chime and the centre.
@@ -70,7 +70,7 @@
         actions: scoped?.token
           ? [
               { action: "done", title: "Done" },
-              { action: "snooze", title: "Snooze 10 minutes" },
+              { action: "snooze", title: `Snooze ${presetDate.snooze()} minutes` },
             ]
           : [],
       });

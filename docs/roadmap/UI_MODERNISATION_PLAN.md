@@ -1271,3 +1271,14 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 - A right-click or a hold on a widget has its moves, Wide, Remove (with Undo) and Edit layout, so taking one away is two presses. Moves are by column: up, down, left, right, each offered only where it goes somewhere.
 - The Widgets dialog says its count once, puts every widget on a named shelf, and holds the one Reset layout.
 - The dashboard's ⋯ is two groups: carry on (Continue, Drafts, recent skills) and look (All skills, Tools & features, Commands).
+
+### Decided, 2026-12-22: Notes shows a table when closed and its offers when open (do not remake)
+
+- Before: a closed row carried three to six marks (star, category, tags, suggested tags, "Linked by", dates it mentions, "+ Tag") in no fixed order, so at 1440 the category began anywhere from x 840 to 932. With Connections open, sort and the view switch (pressed often) were two presses away in the ⋯ while Select and Tidy stayed out. Capture opened with a 47px voice notice. On a phone the floating New note sat over dates while "Add a note" was in sight.
+- After, the row: title and words, then the category at one x (717 at 1440, 6.5rem wide, in a facts column of 48%), its state, tags, and the date on the right edge; 45px, from 47.8. Suggestions, mentions, counts and "+ Tag" are the open row's and the card's.
+- The category leads and states (draft, meeting, favourite, private) follow it, on cards too. "+ Tag" is last and shows on the card you point at. A link named by a pill is not counted again.
+- The bar gives up Select and Tidy before sort and view (`data-fold-actions-first`) and is one row down to 600, where it was two.
+- One way to add in sight: the floating New note waits until "Add a note" has scrolled away.
+- Capture: Enter in the title goes on to the note; the voice package is offered when Dictate is pressed, there.
+- The sidebar has one hairline, between the ways of looking (All to Groups) and the notebook's own categories.
+- The note's ⋯ on a phone starts with Edit (three presses, now two); Properties is under Manage, beside History, since it is about the note and adds nothing to it.

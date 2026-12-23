@@ -163,14 +163,15 @@
   position: sticky;
   width: var(--saved-width);
 }
-/* `right: 1rem`, the pinned-open position, not the 1.25rem it had: the head's
-   reserve (--sidebar-toggle-lane) is measured from the pinned spot, and the
-   4px further in left the head's last button 2px from the toggle (INBOX 495,
-   Skill logs' Clear measured at -5.6px with the shift in 07-whiteboard-misc.css). */
+/* The peek keeps the toggle where the rail had it, at the left: it used to
+   jump to the far edge, so a press on the rail's button landed on whatever the
+   flyout put there (Notes: "Hide categories", and the sidebar never opened
+   again; blind test, w-dsgn-notes-1222). The head's reserve moves with it. */
 .layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-collapse-toggle,
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-collapse-toggle {
-  right: 1rem;
-  left: auto;
+  right: auto;
+  left: var(--space-2);
+  margin-inline: 0;
   /* Above the sticky head (--layer-stuck), as the pinned-open toggle is (05-sidebars-themes.css):
      at the base rule's raised + 1 the head covered the pin and it took no hover or press
      (L-ui-modernisation-412, elementFromPoint at its centre returned `.sidebar-head`). */
@@ -198,17 +199,20 @@
 .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > .sidebar-collapse-toggle, .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > .sidebar-rail-name {
   pointer-events: none;
 }
-/* The toggle moves back to the right edge on hover-peek (above): the same
-   spot §88.0's `--sidebar-toggle-lane` reserve already exists to clear, but
-   `.sidebar-collapsed .sidebar-head` (05-sidebars-themes.css) still zeroes
-   that reserve, because the element carries the `.sidebar-collapsed` class
-   throughout the hover, not just while genuinely 48px wide. Reported
-   directly: "New chat" clashes with the collapse toggle specifically while
-   collapsed-but-hover-expanded, which a session that only tested the
-   always-expanded and always-collapsed states would not have caught. */
-.layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-head,
-.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-head {
-  padding-right: var(--sidebar-toggle-lane);
+/* The head clears the toggle at its left while peeked (above); the class
+   stays on throughout the hover, so `.sidebar-collapsed .sidebar-head`
+   (05-sidebars-themes.css) has already zeroed the pinned reserve at the right. */
+.layout-sidebar-collapsed>.sidebar-collapsed:hover > :is(.sidebar-head, .doc-sidebar-tabs),
+.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > :is(.sidebar-head, .doc-sidebar-tabs) {
+  padding-inline: var(--sidebar-toggle-lane) 0;
+}
+/* Skill logs' rail is on the right of its page, so there the toggle and the reserve stay at the right. */
+.layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-collapse-toggle {
+  right: 1rem;
+  left: auto;
+}
+.layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-head {
+  padding-inline: 0 var(--sidebar-toggle-lane);
 }
 /* The folded sidebar as a rail, not an empty panel (INBOX 425, the owner:
    the collapsed sidebars were "white plain"). A faint wash of the accent at
@@ -7256,9 +7260,10 @@ input[type="file"] {
 .dock-identity,
 .dock-group,
 .dock-actions {
+  --dock-gap: var(--space-3);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--dock-gap);
   min-width: 0;
 }
 .dock-identity {
@@ -8029,17 +8034,14 @@ summary > .ph-lead,
     column-gap: var(--space-4);
     overflow: visible;
   }
-  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .untagged {
-    display: none;
-  }
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .entry-date {
     margin-inline-end: 0;
   }
-  /* Four facts beside a tick box at 360: the category's name shortens before the time is cut. */
+  /* Beside a tick box at 360 the category's name shortens before the time is cut, and keeps most of a word. */
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category,
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category > .ph-text {
     flex-shrink: 1;
-    min-width: 0;
+    min-width: calc-size(max-content, min(size, 5em));
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -8380,6 +8382,13 @@ header#top-bar {
      row now wraps there instead, as the note above says a basis this small
      risks. */
   min-width: min-content;
+}
+/* From 600 to 640 that floor was the one thing over (119 title, 188 search and Filter, 162 actions in 498px) and the
+   dock stood two rows, 114px; the field takes the slack back wherever there is any. */
+@media (max-width: 819.98px) {
+  [data-dock-name="notes"] .dock-find > .dock-search {
+    min-width: 6rem;
+  }
 }
 /* --- band 3: 600-820, iPad portrait, and the sheet that band 4 inherits ---
    One column, and the sidebar stops being a row of the page.
@@ -8809,11 +8818,12 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    that kept a hairline off the start of a wrapped line went with them. */
 /* Icon-only utilities are one cluster at the far end (refresh · help · more),
    not three separately-spaced buttons. The negative margin is written from
-   the two tokens it sits between so it tracks the density setting rather
-   than freezing at one multiplier's pixel value. */
+   the row's own `--dock-gap`, so the icons stand `--space-1` apart whatever
+   the row's gap is: a tight dock sets the property, never `gap` (at 390 the
+   graph's two icons sat at 0px). */
 .dock-actions > :is(.icon-only, .dock-more, [class*="help"])
   + :is(.icon-only, .dock-more, [class*="help"]) {
-  margin-left: calc(var(--space-1) - var(--space-3));
+  margin-left: calc(var(--space-1) - var(--dock-gap));
 }
 
 /* The chat head's kebab drew the summary.icon-only fill while its two
@@ -9111,6 +9121,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 /* The fill and the corner each family's chosen option was drawn with: the
    defaults at zero specificity, so each family below wins. */
 :where(.seg),
+:where(.segmented-control),
 :where(#settings-nav),
 :where(#tab-bar),
 :where(.tabs-line) {
@@ -9123,7 +9134,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 
 /* The control edge, as `.seg button.active` and the radio form's chosen
    option draw it (INBOX 464, 621). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg):is(.seg, #tab-bar),
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg, .segmented-control):is(.seg, .segmented-control, #tab-bar),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
   --glide-fill: var(--accent-soft);
   --glide-ring: var(--pick-ring);
@@ -9168,6 +9179,9 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-lg);
     padding-inline: var(--space-6);
+  }
+  .dock-fab.bar-in-sight {
+    visibility: hidden;
   }
   /* **The button never hides what the keyboard is on** (WCAG 2.4.11, INBOX
      433: zoom.js at 320, Tab reached a filter and a row's button sitting
@@ -10787,14 +10801,11 @@ body .chip.item-label,
   margin-inline-end: calc((max(var(--control-h), var(--target-min)) - 0.625rem) / -2);
 }
 @media (max-width: 599.98px) {
-  /* A token apart, so two edged buttons never touch; the icon cluster's pull-in is for the wider gap. */
+  /* A token apart, so two edged buttons never touch. */
   .dash-dock > .dock-actions {
-    gap: var(--space-1);
+    --dock-gap: var(--space-1);
     /* A finger's 44px button gives up less, or its ground stands past the banner's own edge. */
     margin-inline-end: calc(-1 * var(--space-3));
-  }
-  .dash-dock > .dock-actions > .dock-more {
-    margin-left: 0;
   }
 }
 /* **The Focused hero is a hero again** (INBOX 675, the owner, with a
@@ -11128,6 +11139,7 @@ summary,
 .entry-list input.note-edit-title {
   width: 100%;
   height: auto;
+  min-height: var(--target-min);
   /* Top: the card's own gap, not a second band inside the frame (INBOX 1619). */
   padding: var(--space-2) var(--space-4) var(--space-1);
   font-size: var(--text-h3);
@@ -11726,6 +11738,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .extras-row > :not(.entry-meta):not(.entry-actions) {
   flex: 1 1 100%;
 }
+/* A line of the row at any width: `p.muted`'s 72ch cap made it shorter than a wide Settings, so it stood beside the
+   name and squeezed it (owner 2026-12-23). The measure is the paragraph's padding here, not its box. */
+.extras-row > p {
+  max-inline-size: none;
+  padding-inline-end: max(0px, 100% - 72ch);
+}
 
 /* --- The chat header stays one line (INBOX 91) ---------------------------
    The identity zone of every dock is `flex: 0 0 auto` so a heading is never
@@ -11833,8 +11851,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      to its floor) and the chips share what is left, with an ellipsis each. */
   flex: 0 1000 auto;
   min-width: 4rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -13727,6 +13743,10 @@ body.settings-open .sheet-overlay.sheet-modeless {
   justify-items: start;
   gap: var(--space-1);
 }
+/* A long choice is cut inside its own column (at 390 it ran to 2px from the next picker). */
+.profile-look-part > .select-shell {
+  max-width: 100%;
+}
 
 /* --- the file picker, in the app's own clothes --------------------------------
    Fourteen `<input type="file">` in the app drew the browser's own grey
@@ -14003,7 +14023,8 @@ input[type="file"]:active::file-selector-button {
      that paints a chosen option (the flat looks' top tab is (1,3,1)). */
   :root .has-glide > .active:not(#glide):not(#glide),
   :root .has-glide > [aria-selected="true"]:not(#glide):not(#glide),
-  :root .has-glide > [role="group"] > .active:not(#glide):not(#glide) {
+  :root .has-glide > [role="group"] > .active:not(#glide):not(#glide),
+  :root .segmented-control.has-glide > label:has(input[type="radio"]:checked):not(#glide):not(#glide) {
     background: transparent;
     box-shadow: none;
   }
@@ -14016,6 +14037,7 @@ input[type="file"]:active::file-selector-button {
   /* The label changes colour as the fill arrives under it rather than
      before. The rest is `button`'s own list (the press, 01-forms-settings.css). */
   :root .has-glide > button,
+  :root .segmented-control.has-glide > label,
   :root .has-glide > [role="group"] > button {
     transition: color var(--ui-slow) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
       scale var(--ui-fast) var(--ease-out);
@@ -14824,6 +14846,31 @@ input[type="file"]:active::file-selector-button {
 #entry-list.is-rows > li:not(.row-expanded):not(.list-window-sentinel) > .entry-meta.entry-meta {
   margin-top: 0;
 }
+/* A closed row is a line of a table: where the note is filed, its state, its tags, when. What asks for something or
+   counts something (suggestions, "Add tags", links, dates it mentions) waits for the open row and the cards: six
+   glyphs with no words on every row named nothing. */
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > :is(.untagged, .untagged-ai, .suggested-tag, .refs, .when, [data-offer]) {
+  display: none;
+}
+@media (min-width: 600px) {
+  #entry-list.is-rows > li:not(.row-expanded) > .entry-meta.note-meta > .chip.category {
+    flex: 0 0 6.5rem;
+    justify-content: flex-start;
+  }
+}
+/* The star is the word on every surface that lists notes; its name stays for a screen reader and on its title. */
+.entry-meta.note-meta > .chip.favourite > .ph-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+/* "+ Tag" is an offer, not a fact of the note, so a mouse sees it on the card it points at. Under a finger it stays. */
+@media (hover: hover) and (pointer: fine) {
+  #entry-list > li:not(:hover, :focus-within) > .entry-meta > .tag-add:not([aria-expanded="true"]) {
+    opacity: 0;
+  }
+}
 @media (max-width: 819.98px), (pointer: coarse) {
   /* A 44px suggested tag's box hangs out of the line both ways (01-forms-settings.css): without the top
      half its row's facts sat 5px under the others'. */
@@ -15042,6 +15089,7 @@ input[type="file"]:active::file-selector-button {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+#timeline-recall, /* 0px above the table's sort heads at 390 (gaps.js on CI): a class rule lost the same way */
 #library-boards-filter,
 #reminder-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));

@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from tessellate.core.overlay import behaviour as bh
-from tessellate.core.overlay import engine as eng
+from tessellate.core.overlay import engine_consts
 from tessellate.core.overlay import sprites as sp
 from tests.test_overlay_ride_1670 import make
 from tests.test_overlay_tail_layer_1108 import STEP, settled
@@ -137,5 +137,5 @@ def test_the_new_poses_do_not_raise_the_rest_tick() -> None:
         t = 1.0
         for _ in range(30):
             o = e.update(t)
-            assert o.wake_ms is not None and o.wake_ms <= eng.FLOW_TICK_MS, name
+            assert o.wake_ms is not None and o.wake_ms <= engine_consts.FLOW_TICK_MS, name
             t += o.wake_ms / 1000.0

@@ -3,6 +3,9 @@
 // numbers) time exactly the same thing. Every function takes a Playwright
 // `page` and returns milliseconds; p50 of `runs` unless noted. No imports:
 // the spec and the sweep load different copies of Playwright.
+//
+// The CPU figures take a `cal` (calibrate.js), which reads them on the one
+// reference machine; without it they are this machine's own.
 
 const p50 = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -142,10 +145,11 @@ async function documentOpen(page, documentId, runs = 5) {
 // (`tdur` in the trace, thread time) does not. Per repeat visit to `tab`: the
 // longest main-thread task, in CPU ms, in the 300 ms after the click (later
 // tasks are the companion's own idle). p50 over `runs`.
-async function tabTaskCpu(page, tab, runs = 5) {
+async function tabTaskCpu(page, tab, runs = 5, cal = null) {
   const cdp = await page.context().newCDPSession(page);
   const times = [];
   try {
+    if (cal) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cal.throttle });
     for (let i = 0; i < runs; i++) {
       // Leave the tab first: a click on the open tab does nothing, and the
       // budget is the visit that comes back to it.
@@ -166,9 +170,13 @@ async function tabTaskCpu(page, tab, runs = 5) {
       const click = own.find((e) => e.name === "EventDispatch" && e.args && e.args.data && e.args.data.type === "click");
       const t0 = click ? click.ts : Infinity;
       const tasks = own.filter((e) => e.name === "RunTask" && e.ts >= t0 - 1000 && e.ts < t0 + 300000);
-      times.push(Math.round(Math.max(0, ...tasks.map((x) => (x.tdur || x.dur) / 1000))));
+      const ms = (us) => (cal ? cal.ms(us) * cal.base : us / 1000);
+      times.push(Math.round(Math.max(0, ...tasks.map((x) => ms(x.tdur || x.dur)))));
     }
-  } finally { await cdp.detach(); }
+  } finally {
+    if (cal) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }).catch(() => {});
+    await cdp.detach();
+  }
   return p50(times);
 }
 
@@ -187,11 +195,12 @@ async function mainCpuMs(browser) {
   return ns / 1e6;
 }
 
-// Main-thread CPU ms per second over `ms` of idle on `page`.
-async function idleCpuPerSecond(browser, page, ms = 4000) {
+// Main-thread CPU ms per second over `ms` of idle on `page`. Never throttled:
+// Chrome throttles by spinning the thread, which the kernel counts as its CPU.
+async function idleCpuPerSecond(browser, page, ms = 4000, cal = null) {
   const before = await mainCpuMs(browser);
   await page.waitForTimeout(ms);
-  return (await mainCpuMs(browser) - before) / (ms / 1000);
+  return ((await mainCpuMs(browser) - before) / (ms / 1000)) * (cal ? cal.scale : 1);
 }
 
 // The full figure, on every machine (L-ui-modernisation-201): the frame budget's lite set
@@ -210,12 +219,12 @@ async function pinFullFigure(page) {
 // time at 4x: per call, the forced style recalc plus layout inside it (what the app's lag log
 // calls "forced layout"). Tab switches drive the looks. Returns the worst call's forced ms, its
 // whole ms and the most elements one of its recalcs touched.
-async function companionForcedCpu(page, tabs = ["notes", "documents", "library", "dashboard"], rounds = 2) {
+async function companionForcedCpu(page, tabs = ["notes", "documents", "library", "dashboard"], rounds = 2, cal = null) {
   const cdp = await page.context().newCDPSession(page);
   const events = [];
   const onData = (d) => events.push(...d.value);
   try {
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: cal ? cal.throttle : 4 });
     cdp.on("Tracing.dataCollected", onData);
     const done = new Promise((resolve) => cdp.once("Tracing.tracingComplete", resolve));
     await cdp.send("Tracing.start", { categories: "devtools.timeline,disabled-by-default-devtools.timeline", transferMode: "ReportEvents" });
@@ -231,7 +240,7 @@ async function companionForcedCpu(page, tabs = ["notes", "documents", "library",
     await cdp.detach();
   }
   const X = events.filter((e) => e.ph === "X");
-  const ms = (e) => (e.tdur || e.dur || 0) / 1000;
+  const ms = (e) => (cal ? cal.ms(e.tdur || e.dur || 0) * cal.base : (e.tdur || e.dur || 0) / 1000);
   let worst = { forced: 0, whole: 0, elements: 0, calls: 0 };
   for (const call of X.filter((e) => e.name === "FunctionCall" && e.args?.data?.functionName === "nameMarkBuddyAfterCleanTask")) {
     const inner = X.filter((e) => e.pid === call.pid && e.tid === call.tid && e.ts >= call.ts && e.ts < call.ts + call.dur && (e.name === "UpdateLayoutTree" || e.name === "Layout"));

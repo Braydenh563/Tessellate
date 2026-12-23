@@ -76,9 +76,10 @@ onSurface("notes", () => {
   $("save-search").addEventListener("click", saveCurrentSearch);
 });
 
-$("history-close").addEventListener("click", () =>
-  $("history-overlay").classList.add("hidden")
-);
+$("history-close").addEventListener("click", () => {
+  $("history-overlay").classList.add("hidden");
+  $("history-overlay").giveBack?.(); // the focus, to what opened it (note-history.js)
+});
 
 
 
@@ -675,9 +676,10 @@ document.addEventListener("keydown", (e) => {
     closeImprove();
     return;
   }
-  const plain = e.key === "Escape" && $(["connections-overlay", "history-overlay"].find(inFront));
+  //: Through its Close, which gives the focus back.
+  const plain = e.key === "Escape" && ["connections", "history"].find((name) => inFront(`${name}-overlay`));
   if (plain) {
-    plain.classList.add("hidden");
+    $(`${plain}-close`).click();
     return;
   }
   if (e.key === "Escape" && inFront("shortcuts-overlay")) {

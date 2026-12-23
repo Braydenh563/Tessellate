@@ -34,6 +34,11 @@ def newest_correction_id(session: Session) -> int:
     return session.scalar(select(func.max(AuditLog.id)).where(AuditLog.action == "correction")) or 0
 
 
+def newest_id(session: Session) -> int:
+    """The newest event's id, 0 before the first."""
+    return session.scalar(select(func.max(AuditLog.id))) or 0
+
+
 def find(session: Session, event_id: int) -> AuditLog | None:
     """One audit row by id, or None."""
     return session.get(AuditLog, event_id)

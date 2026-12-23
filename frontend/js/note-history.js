@@ -5,6 +5,22 @@
 // and boot code reaches it through LAZY_ENTRY_POINTS. The words and the actor
 // label it uses stay in menus.js, which the dashboard's feed shares.
 
+//: What a version's row says. The text as it is now is already on the sheet, under "Now" (c1#15), so its row says
+//: that rather than standing empty; one whose words match and whose properties do not says which part differs.
+openEntryHistory.says = (then, now) => {
+  if (then === now) return "This is the note as it is now.";
+  const words = notePreviewText(then);
+  return words === notePreviewText(now) ? "The same words, with other properties." : words;
+};
+
+//: The focus goes back to the note's button when the dialog shuts (Escape and Back press Close too).
+openEntryHistory.giveBack = (id) => {
+  const opener = document.activeElement;
+  $("history-overlay").giveBack = () => {
+    (opener?.isConnected && opener !== document.body ? opener : noteRowFor(id))?.focus({ preventScroll: true });
+  };
+};
+
 async function openEntryHistory(entry) {
   const overlay = $("history-overlay");
   const list = $("history-list");
@@ -12,6 +28,7 @@ async function openEntryHistory(entry) {
   $("history-status").classList.remove("error");
   list.replaceChildren();
   overlay.classList.remove("hidden");
+  openEntryHistory.giveBack(entry.id);
   $("history-close").focus();
   //: Put-this-back writes the whole text, so the sheet holds the whole note, not a list preview (INBOX 1525).
   if (entry.content_truncated) {
@@ -131,11 +148,11 @@ async function openEntryHistory(entry) {
       gone.className = "muted";
       gone.textContent = "The text from this change is no longer kept.";
       row.appendChild(gone);
-    } else if (item.content && item.content !== entry.content) {
-      //: The text as it is now is already on the sheet, under "Now" (c1#15).
+    } else if (item.content) {
       const body = document.createElement("p");
-      body.textContent = notePreviewText(item.content);
+      body.textContent = openEntryHistory.says(item.content, entry.content);
       row.appendChild(body);
+      if (item.content === entry.content) return row;
       // Only a version that differs from what is on screen is worth putting
       // back: offering "restore" on the state the note is already in reads as
       // a broken button rather than a safe one.

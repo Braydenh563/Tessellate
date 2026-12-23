@@ -443,3 +443,278 @@ function notePropRows(table, props, press, verb) {
     table.append(dt, dd);
   }
 }
+
+//: **A note's details line is one line** (INBOX 455 (1), the owner: "note
+//: metadata wraps now and needs a better redesign"). Measured at 1100 before:
+//: six of ten seeded cards wrapped, and the time sat on a line of its own on
+//: some and beside the facts on others. The line is `nowrap`; what does not
+//: fit folds, from the end, into one "+N" chip: suggestions first, then tags.
+//: The other facts ellipsise if it is still too long (a component file (08-consistency.css until UI plan 13b)).
+//: Every line on a resize is reset in one pass, read in one layout and folded
+//: in a third, so a list of a hundred cards costs two layouts, not a hundred.
+//: The observer's own box says what a read would: a width of 0 is a row not drawn yet (it reports again when
+//: drawn), and the width a line was last fitted at needs no refit. The fit itself waits for a timer past the
+//: frame, all lines in one pass: inside the callback, while the row window was building rows, `checkVisibility`
+//: and then the width reads each paid a whole style pass, 476 ms in ten wheel steps at 4x CPU
+//: (L-ui-modernisation-334).
+const noteMetaFitWidth = new WeakMap();
+const noteMetaFitDue = new Set();
+const noteMetaFit = new ResizeObserver((seen) => {
+  for (const { target, contentRect: { width } } of seen) {
+    //: A line still measuring was never fitted (its list hid before the fit): shown again, it is fitted then.
+    if (!width || (noteMetaFitWidth.get(target) === width && !target.classList.contains("is-measuring"))) continue;
+    noteMetaFitWidth.set(target, width);
+    if (noteMetaFitDue.size === 0) afterFrames(() => setTimeout(fitNoteMetasDue), 1);
+    noteMetaFitDue.add(target);
+  }
+});
+//: **A line is born measuring** (L-general-508): built in the state the fit measures in (`is-measuring`, every tag
+//: shown, the "+N" counting them all but not seen), so its first fit reads the frame's own layout and writes once.
+//: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
+//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
+//: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
+//: What may fold into the "+N". A closed row shows no suggestions, so it counts tags
+//: alone: a suggested tag, not drawn, measured -1088px, and every tag folded for it.
+noteMetaFit.folds = (meta) => [...meta.querySelectorAll(meta.closest(".is-rows > li:not(.row-expanded)") ? ":scope > [data-tag]:not(.suggested-tag)" : ":scope > :is([data-tag], [data-offer])")];
+noteMetaFit.observe = (meta) => {
+  const more = meta.querySelector(":scope > .note-meta-more");
+  if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
+    const folds = meta.querySelectorAll(":scope > :is([data-tag], [data-offer])").length;
+    more.hidden = !folds;
+    more.firstChild.textContent = `+${folds}`;
+    more.style.visibility = "hidden";
+    meta.classList.add("is-measuring");
+  }
+  ResizeObserver.prototype.observe.call(noteMetaFit, meta);
+};
+//: What sizes a chip besides its words: the window, the fonts, the root's look and density, the list's view.
+noteMetaFit.key = () => {
+  const root = document.documentElement;
+  return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => (a.name === "data-scrolling" ? "" : `${a.name}=${a.value}`))].join("|");
+};
+//: The line's words but the "+N", which the fit itself rewrites.
+noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent + (el.dataset.categoryDot ? el.firstElementChild?.className : ""))).join("\u0001");
+//: Every width the fit asks of a line, read once in the state it measures in (every tag shown, the "+N" counting them).
+//: A line's kept fit is good while the sizing key, its card's view and its words are the same (L-general-1114).
+//: Measured with its date hidden (pointed at), it is not kept.
+noteMetaFit.keyOf = (meta, key, date) => (date === null ? "" : key + meta.parentElement?.parentElement?.className);
+noteMetaFit.keptFor = (meta, more, key) => meta.fitKept?.key === noteMetaFit.keyOf(meta, key) && meta.fitKept.text === noteMetaFit.text(meta, more) && meta.fitKept;
+//: A replayed line folds as it already shows: its tags, its " · edited" and its worded facts are as kept.
+noteMetaFit.asWas = ({ folds, fold, icons, kept, edited }, iconNow) => folds.every((el) => el.hidden === fold.includes(el))
+  && (!kept.edited || kept.edited.hidden === (edited === kept.edited))
+  && iconNow.length === icons.length && icons.every((el) => iconNow.includes(el));
+noteMetaFit.measure = (line, right, before) => {
+  const { meta, more, folds } = line;
+  const fitAt = meta.clientWidth;
+  const scroll = meta.scrollWidth;
+  const end = right([...meta.querySelectorAll(":scope > .chip")].at(-1) || more) - meta.getBoundingClientRect().left;
+  const date = meta.querySelector(":scope > .entry-date") || undefined;
+  const edited = date?.querySelector(":scope > .entry-edited");
+  const first = meta.querySelector(":scope > .hashtag");
+  const gap = (el) => el.getBoundingClientRect().left - before(el);
+  //: The "+N" is never one of them: its words are all it has, and folded it was a blank square (the owner, 2026-12-14).
+  //: Still too long (a phone, with its ⋯ on the line): the facts after
+  //: the tags keep their icon and lose their words, the words on the
+  //: title, from the end; the low-score warning goes last.
+  //: Ask's match reason folds last too (INBOX 728): an icon-only "70%
+  //: similar" beside a worded one read as two different facts.
+  //: The "Tag with Atlas" offer is an action named by its words (INBOX
+  //: 292): a gallery card folded it to a lone sparkle beside a worded
+  //: "Untagged" (L-ui-modernisation-414), so the status folds first.
+  const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
+  const words = [...meta.querySelectorAll(":scope > .chip:not(.category, [data-tag], [data-offer], .note-meta-more) > .ph-text")]
+    .reverse().sort((x, y) => isLast(x) - isLast(y));
+  //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
+  //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below). A closed row's
+  //: category is a column of its own width, so it never folds.
+  const lastAt = words.findIndex(isLast);
+  words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse().filter(() => !meta.closest(".is-rows > li:not(.row-expanded)")));
+  return {
+    fitAt,
+    natural: scroll > fitAt ? scroll : end > fitAt - 12 ? end : null,
+    date: date && (date.getClientRects().length ? date.getBoundingClientRect().width + 12 : null),
+    edited,
+    editedWidth: edited?.getBoundingClientRect().width ?? 0,
+    spans: folds.map((el) => right(el) - before(el)),
+    first,
+    gap: first && folds.length ? gap(first) - gap(more) : 0,
+    words: words.map((text) => [text, right(text) - before(text)]),
+  };
+};
+//: The width a replay folds to: a pointed-at row keeps its end for the strip and drops its date (07-whiteboard-misc.css),
+//: which a kept line knows nothing of, so its "+N" ran 6px under the star.
+noteMetaFit.room = (meta, kept) => {
+  const date = meta.querySelector(":scope > .entry-date");
+  return meta.clientWidth - (parseFloat(getComputedStyle(meta).paddingInlineEnd) || 0) + (date && !date.getClientRects().length ? kept.date : 0);
+};
+//: The chips whose words go after the last tag, not before it.
+noteMetaFit.lastWords = ".tag-add, .category, .review, .result-reason-chip, .untagged-ai";
+//: What folds at `width`: the line's `fold`, `icons` and `edited`.
+noteMetaFit.decide = (line, kept, width) => {
+  //: 12px spare: the end padding is not in the overflow, and folding moves the gaps left by a few px. Without
+  //: it a gallery line, which may wrap, dropped a lone "+" onto a second row.
+  let over = kept.natural + 12 - width;
+  line.fold = [];
+  line.icons = [];
+  //: The time's " · edited" goes first, on any width (the phone's rule, UX-13):
+  //: its title says it too. Kept, it cost the Atlas offer its words in a 362px
+  //: line 4px over (tagoffer.js in CI, where system-ui is DejaVu Sans).
+  line.edited = over > 0 ? kept.edited : null;
+  if (line.edited) over -= kept.editedWidth;
+  const phone = matchMedia("(max-width: 599.98px)").matches;
+  //: An open row on a phone wraps and says every tag: it was opened to be read.
+  if (phone && line.meta.closest(".is-rows > li.row-expanded")) return line;
+  //: Under a finger "+ Tag" keeps its word: it is no wider than the 44px its icon alone takes. Elsewhere the offer
+  //: gives its word up before a tag the note has goes.
+  const keep = matchMedia("(max-width: 819.98px), (pointer: coarse)").matches;
+  const shrink = (which) => {
+    for (const [text, w] of kept.words.filter(([word]) => which(word.parentElement))) {
+      if (over <= 0) break;
+      over -= w;
+      line.icons.push(text.parentElement);
+    }
+  };
+  if (!keep) shrink((chip) => chip.matches(".tag-add"));
+  for (let i = line.folds.length - 1; i >= 0 && over > 0; i--) {
+    //: The last tag by name outlasts a plain fact's words, whose icon still says what they are: a gallery card read
+    //: "+3" and a calendar (blind test, w-dsgn-notes-1222).
+    if (line.folds[i] === kept.first && !phone) shrink((chip) => !chip.matches(noteMetaFit.lastWords));
+    if (over <= 0) break;
+    over -= kept.spans[i];
+    line.fold.push(line.folds[i]);
+  }
+  //: With every tag gone the "+N" stands alone, a group's gap from the
+  //: score rather than a tag's from the tag before it.
+  if (kept.first && line.fold.includes(kept.first)) over += kept.gap;
+  //: On a phone the line wraps, so a fact keeps its words: as bare icons (a dot, a glyph, three circles) they
+  //: named nothing (audit 1222 c2). Tags still fold into the "+N".
+  if (phone) return line;
+  shrink((chip) => !line.icons.includes(chip) && !chip.matches(".tag-add"));
+  return line;
+};
+function fitNoteMetasDue() {
+  const due = [...noteMetaFitDue];
+  noteMetaFitDue.clear();
+  fitNoteMetas(due);
+}
+//: The icon font landing changes a chip's width but not the line's.
+document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
+//: Nor does a category's icon taking its dot's place.
+document.addEventListener("categorycolours", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
+
+function fitNoteMetas(metas) {
+  if (!metas.length) return;
+  const drawn = [];
+  for (const meta of metas) {
+    const more = meta.querySelector(":scope > .note-meta-more");
+    if (!meta.isConnected) noteMetaFit.unobserve(meta);
+    else if (!more) continue;
+    //: A card a window off screen is not laid out (`content-visibility`,
+    //: 07-whiteboard-misc.css), and measuring it lays it out alone: 60 of
+    //: them cost 90ms. It is fitted when it is drawn.
+    else if (!meta.checkVisibility({ contentVisibilityAuto: true })) {
+      const row = meta.closest("li");
+      if (row && !row.metaWait) {
+        row.metaWait = 1;
+        //: One shot: it unhooks when the row is drawn, and a fit that finds the row off screen again re-arms it, so
+        //: scrolling a fitted row in and out measures nothing (L-ui-modernisation-334).
+        const drawnAgain = (event) => {
+          if (event.skipped) return;
+          row.removeEventListener("contentvisibilityautostatechange", drawnAgain);
+          row.metaWait = 0;
+          fitNoteMetas([meta]);
+        };
+        row.addEventListener("contentvisibilityautostatechange", drawnAgain);
+      }
+    } else drawn.push({ meta, more, folds: noteMetaFit.folds(meta) });
+  }
+  const right = (el) => el.getBoundingClientRect().right;
+  //: A first child has no left neighbour (a phone resize, seen in the perch
+  //: sweep): measure from its parent's left edge instead.
+  //: A fact the view does not draw (a closed row's suggestions) has no box: its neighbour is the one before it.
+  const before = (el) => {
+    let near = el.previousElementSibling;
+    while (near && !near.getClientRects().length) near = near.previousElementSibling;
+    return near ? right(near) : el.parentElement.getBoundingClientRect().left;
+  };
+  const span = (el) => right(el) - before(el);
+  const foldNoun = (fold) => (fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion", "more suggestions") : nounCount(fold.length, "more tag", "more tags"));
+  //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
+  //: Those are left alone (one shared read), and only the rest are refitted.
+  //: A line born measuring is over only by more than its "+N", and one that is not is settled with the writes.
+  const born = new Set();
+  const settled = [];
+  const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth) || wrapped(meta);
+  //: A gallery line may wrap (07-whiteboard-misc.css), so its scrollWidth never exceeds its width: a line fitted before
+  //: the icon font landed then took a second row and was never refolded (the filing offer's chips, L-general-604).
+  const wrapped = (meta) => {
+    const chips = meta.querySelectorAll(":scope > .chip:not([hidden])");
+    return chips.length > 1 && chips[chips.length - 1].offsetTop > chips[0].offsetTop + 4;
+  };
+  //: **A refit replays the line's kept widths** (L-general-1114): its chips do not wrap, so their widths and the line's
+  //: own do not change with the card's (kept while its text is the same); a view switch refitted 22 to 41 fitted lines by showing every tag again and
+  //: measuring, a forced style and layout of the list (1,075 elements, 152 ms style and 117 ms layout over 6 switches
+  //: at 4x). Kept while nothing that sizes a chip changed (`noteMetaFit.key`); a new width is one read.
+  const key = noteMetaFit.key();
+  const replays = [];
+  const lines = drawn.filter((line) => {
+    const { meta, more } = line;
+    if (!meta.classList.contains("is-measuring")) {
+      const kept = noteMetaFit.keptFor(meta, more, key);
+      const width = kept && noteMetaFit.room(meta, kept);
+      if (kept && (kept.natural !== null || width >= kept.fitAt)) return void replays.push(Object.assign(noteMetaFit.decide(line, kept, width), { kept }));
+      return meta.scrollWidth > meta.clientWidth
+        || meta.querySelector(":scope > :is([data-tag], [data-offer])[hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta);
+    }
+    born.add(meta);
+    if (meta.scrollWidth - (more.hidden ? 0 : span(more)) > meta.clientWidth) return true;
+    settled.push({ meta, more, fits: true });
+    return false;
+  });
+  for (const { meta, more, folds } of lines) {
+    if (born.has(meta)) continue;
+    for (const el of folds) el.hidden = false;
+    const edited = meta.querySelector(":scope > .entry-date > .entry-edited");
+    if (edited) edited.hidden = false;
+    for (const el of meta.querySelectorAll(":scope > .is-icon")) el.classList.remove("is-icon");
+    more.hidden = !folds.length;
+    more.firstChild.textContent = `+${folds.length}`;
+    meta.classList.add("is-measuring");
+  }
+  for (const line of lines) {
+    const kept = noteMetaFit.measure(line, right, before);
+    line.meta.fitKept = Object.assign(kept, { key: noteMetaFit.keyOf(line.meta, key, kept.date), text: noteMetaFit.text(line.meta, line.more) });
+    noteMetaFit.decide(line, kept, kept.fitAt);
+  }
+  //: A replay writes only what changed: most lines fold as they were, and write nothing.
+  for (const line of replays) {
+    const { meta, more, folds, fold, icons, kept } = line;
+    const iconNow = [...meta.querySelectorAll(":scope > .is-icon")];
+    if (noteMetaFit.asWas(line, iconNow)) continue;
+    for (const el of folds) if (el.hidden !== fold.includes(el)) el.hidden = fold.includes(el);
+    if (kept.edited) kept.edited.hidden = line.edited === kept.edited;
+    for (const el of iconNow) if (!icons.includes(el)) el.classList.remove("is-icon");
+    lines.push(line);
+  }
+  for (const line of lines) {
+    const { meta, more, fold, icons } = line;
+    if (line.edited) line.edited.hidden = true;
+    for (const el of fold) el.hidden = true;
+    for (const el of icons) {
+      el.classList.add("is-icon");
+      el.title ||= el.textContent;
+      //: Its words are hidden now, so the title alone named it.
+      if (el.getAttribute("role") === "button" && !el.matches(".category[aria-label]")) el.setAttribute("aria-label", el.title);
+    }
+    more.hidden = !fold.length;
+    more.firstChild.textContent = `+${fold.length}`;
+    more.setAttribute("aria-label", foldNoun(fold));
+    more.title = fold.map((el) => (el.dataset.tag ? `#${el.dataset.tag}` : el.offerItem?.name || "")).reverse().join(" ");
+    settled.push(line);
+  }
+  for (const { meta, more, fits } of settled) {
+    if (fits) more.hidden = true;
+    more.style.visibility = "";
+    meta.classList.remove("is-measuring");
+  }
+}

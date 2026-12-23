@@ -1614,10 +1614,8 @@ input.md-task-inline:disabled,
 
 .entry-list.is-rows li:not(:has(textarea)) {
   display: grid;
-  /* Third track: `fit-content(26rem)`, not `auto`. See `.entry-meta` below
-     for why the cap moved here, a percentage `max-width` on the item was
-     resolving against this very track. */
-  grid-template-columns: auto minmax(0, 1fr) fit-content(26rem);
+  /* The facts' track is one width on every row, so categories and times line up down the list as columns. */
+  grid-template-columns: auto minmax(0, 1fr) clamp(19rem, 48%, 28rem);
   align-items: center;
   column-gap: var(--space-4);
   padding: var(--space-2) var(--space-4);
@@ -1670,7 +1668,7 @@ input.md-task-inline:disabled,
   grid-row: 1;
 }
 /* Under 600 the facts take a line of their own (L393): beside the title,
-   the `fit-content(26rem)` track took the whole 220px row at 360 and left
+   the facts' track took the whole 220px row at 360 and left
    the title one letter wide. The third track is then empty and 0px. */
 @media (max-width: 599.98px) {
   .entry-list.is-rows li:not(:has(textarea)) > .entry-meta {
@@ -1704,18 +1702,14 @@ input.md-task-inline:disabled,
   padding-block: 2px;
   flex-wrap: nowrap;
   /* The cap that keeps a note's metadata from crowding out the note's own
-     text now lives on the *track* (`fit-content(26rem)` in the
-     `grid-template-columns` above), not here.
+     text lives on the *track* (`grid-template-columns` above), not here.
      It used to be `max-width: min(45%, 26rem)` on this element, and that was
      a real bug found by measuring rather than reading: **a percentage
      max-width on a grid item resolves against the track the item is in, and
      that track was sized from this item.** So `45%` never meant 45% of the
      row: it meant 45% of this lane's own natural width, at every viewport.
      Measured: track 179px, item 80.6px, date at zero width ("a row with no timestamp").
-     `fit-content(26rem)` is the same intent stated where it is not
-     circular: a track function sizes against the grid container, so the
-     column takes its content's width up to 26rem and the `minmax(0, 1fr)`
-     content column keeps the rest. */
+     A track function sizes against the grid container, so it is not circular. */
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -6860,4 +6854,6 @@ select {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
-.dash-list li > .dash-check { flex: none; align-self: center; }
+.dash-list li:has(> .dash-check) { display: flex; align-items: center; gap: var(--space-2); }
+.dash-list li > .dash-check { flex: none; }
+.dash-check + .dash-list-text { flex: 1; min-width: 0; }

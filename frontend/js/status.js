@@ -516,6 +516,9 @@ function armReminderTimer(list) {
     const due = reminderDueText.rings(r);
     return r.alert_minutes ? [due, due - r.alert_minutes * 60000] : [due];
   });
+  //: What quiet hours hold rings when they end.
+  const quiet = presetDate.quietEnd()?.getTime();
+  if (quiet && times.some((t) => t <= now)) times.push(quiet);
   const next = Math.min(...times.filter((t) => t > now));
   reminderAudio.nextAt = next;
   if (!Number.isFinite(next)) return;
@@ -609,7 +612,9 @@ async function checkDueReminders() {
       return !r.done && r.alert_minutes && at > now && at - r.alert_minutes * 60000 <= now && !already.has(`e${r.id}`);
     })
     .map((r) => ({ ...r, id: `e${r.id}`, early: true, text: `${r.text}, ${relativeWhen(r.due_at)}` }));
-  const fresh = [...due.filter((r) => !already.has(r.id)), ...early].map((r) => ({ ...r, ...r.notice }));
+  //: Quiet hours hold all but an alarm: not marked announced, so each rings when they end.
+  const quiet = presetDate.quietEnd();
+  const fresh = [...due.filter((r) => !already.has(r.id)), ...early].filter((r) => !quiet || r.kind === "alarm" || r.text === "Alarm").map((r) => ({ ...r, ...r.notice }));
   if (!fresh.length) return;
   rememberAnnounced(fresh.map((r) => r.id));
   playReminderChime();
@@ -911,7 +916,13 @@ function toastStack(box, change) {
 function dismissToast(note) {
   if (!note.isConnected || note.classList.contains("is-leaving")) return;
   note.classList.add("is-leaving");
-  const done = () => note.isConnected && toastStack(note.parentElement, () => note.remove());
+  const done = () => {
+    if (!note.isConnected) return;
+    //: A press on Undo or Dismiss held the focus here; it goes to the page's list, not to the page's body.
+    const held = note.contains(document.activeElement);
+    toastStack(note.parentElement, () => note.remove());
+    if (held) focusPageList({ preventScroll: true });
+  };
   note.addEventListener("animationend", done, { once: true });
   setTimeout(done, 400);
 }

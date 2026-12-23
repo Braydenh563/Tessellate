@@ -60,7 +60,7 @@
   //: More options opens with the day in it; the time stays the person's to settle.
   function addFor(key) {
     revealReminderMore();
-    setDue(key === state.today ? defaultDueValue() : `${key}T09:00`);
+    setDue(key === state.today ? defaultDueValue() : `${key}T${presetDate.time()}`);
     $("reminder-compose").dataset.dueByHand = "1";
     $("reminder-text").focus();
   }

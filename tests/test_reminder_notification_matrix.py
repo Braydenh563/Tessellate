@@ -38,6 +38,7 @@ def _run(permission: str, *, worker: bool, launcher: bool, fresh: list[dict], to
     script = f"""
 const log = {{ notes: [], toasts: [] }};
 globalThis.window = globalThis;
+globalThis.presetDate = {{ snooze: () => 10 }};
 class N {{
   constructor(title, opts) {{ log.notes.push({{ via: "page", title, body: opts.body }}); }}
   close() {{}}

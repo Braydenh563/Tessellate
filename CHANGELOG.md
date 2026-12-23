@@ -18,9 +18,42 @@ below). Versioning is `0.x` while the app stabilises.
 - After a choice in a menu's flyout the keyboard is back on the menu's button.
 - The empty graph shows its picture, as every other empty page does.
 - Suggestions: the Links menu stands on the pane's own line, not on an empty row.
+- The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
+- The buttons of an empty page stand centred under its words (Tasks had them at the left).
+- Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).
+- Settings sections show their own outline while they load, down the whole pane, and remember it; About had nine guessed rows over one screen.
+- The line under "Explore your notebook" is one line, lined up with its icon; a long title is cut at its end.
+- No script error when the window comes back from the taskbar.
+- Models in Search and index: in a wide Settings the description stood beside the name and squeezed it; each is on its own line again.
+- On a phone the graph's two dock icons no longer touch, a long choice in Your look stays in its column, and the chat's title shows its whole focus ring.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.
+- A large map opens sooner, and dragging a branch on a map with many links is as smooth as without them. (L-whiteboard-2502)
+- Notes as rows: every category starts at the same place, and a closed row shows its category, state, tags and date only. Suggestions, dates it mentions and "+ Tag" are on the open row.
+- Notes: sort and the view switch stay in the bar when Connections is open; Select and Tidy go into the ⋯ first. The bar is one row down to 600 wide, not two.
+- Notes as rows: a row shows a tag by name where it had room only for "+2".
+- Notes on a phone: Edit is first in a note's ⋯ (it was inside Manage), and an open row shows all its tags.
+- Notes: Properties is under Manage in a note's ⋯, beside History.
+- Notes: while selecting, Space and Enter tick the focused note; Enter opened the editor.
+- Closing History, Properties or any dialog opened from a ⋯ puts the keyboard back on that ⋯.
+- On a phone, a sidebar opened over the page is a dialog: the focus goes into it and comes back to its button.
+- A folded sidebar opens again when its button is pressed (Notes, Chat, Documents); the button moved away under the pointer.
+- Undo or Dismiss on a notice, and attaching a file to a note, no longer drop the keyboard's place.
+- History: a version that reads like the note now says so; it was an empty card.
+- "Go to bin" and "Archived notes" open the Library without its Filter menu over it.
+- Manage categories: deleting an empty category says it held no notes, and an empty Uncategorised is not listed.
+- Capture: Enter in the title goes on to the note. (L-general-4672)
+- Capture no longer opens with the voice package notice; pressing Dictate shows it there.
+- Notes on a phone: the floating New note waits until "Add a note" has scrolled away, so it no longer covers dates.
+- Notes: a link already named under a note is no longer counted again as "Linked by 2 notes".
+- Notes sidebar: Tags no longer sometimes shows two arrows, and its Right key opens it.
+- Desktop companion: at rest in Calm or Still it draws about four times a second instead of seven, two asleep instead of four, and its tail moves slowly instead of wagging. (L-general-5401)
+- Settings, General, Notifications and briefing: the time a reminder with only a day rings, how long Snooze waits, and quiet hours, which hold reminders until they end while alarms still ring. (L-general-4740)
+- Dashboard: a Today widget (Customise, Widgets) lists what is overdue and due today, reminders and tasks in time order, each with its tick; the Reminders widget's ticks stand beside their words, and both follow an Undo. (L-general-4727)
+- Look inside a backup lists boards that changed, links, contacts, goals, lists, reminders and lost chats too, searches every word, reads one whole, and Undo puts back what was there. (L-general-4799)
+- Answers no longer show "[[", "#" or a second date style, and call a list a list. (L-general-4735)
+- "How much flour do I need for the pizza?" gives the flour, not every ingredient. (L-general-4736)
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

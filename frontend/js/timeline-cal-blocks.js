@@ -257,7 +257,7 @@
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", reminder.text);
     const line = (words) => words && Object.assign(document.createElement("p"), { textContent: words });
-    const early = Number(reminder.alert_minutes) > 0 ? reminder.alert_words || `${reminder.alert_minutes} minutes before` : "";
+    const early = Number(reminder.alert_minutes) > 0 ? reminder.alert_words || `${nounCount(reminder.alert_minutes, "minute")} before` : "";
     const facts = [
       row.event ? reminderDueText.span(row.from || row.when, row.end) : reminderDueText(row.when),
       row.repeat ? "A coming time of a repeat. What you change here is its next one and every one after." : "",

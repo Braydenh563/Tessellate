@@ -36,7 +36,7 @@ from typing import Callable
 from xml.sax.saxutils import escape as xml_escape
 
 from tessellate.ai import event_times
-from tessellate.core import clock, config
+from tessellate.core import clock, config, ring_times
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.repo.reminders import PRIVATE_REMINDER
 
@@ -55,14 +55,17 @@ MAX_SLEEP_S = 30.0
 #: A due time older than this when first seen is not announced: a notebook
 #: opened after a week away does not get a week of banners.
 LOOKBACK = timedelta(hours=12)
-SNOOZE = timedelta(minutes=10)
 #: How long a notification's buttons are listened for.
 ACTION_WAIT_S = 600
 KEPT_KEYS = 200
 STORE_NAME = "notified-reminders.json"
 #: The running notifier, for `/health` (None: the page notifies itself).
 _running: dict[str, "ReminderNotifier | None"] = {"notifier": None}
-ACTIONS = (("done", "Done"), ("snooze", "Snooze 10 minutes"))
+
+
+def actions() -> tuple[tuple[str, str], ...]:
+    """The buttons, the second saying the person's own snooze length (Settings, General)."""
+    return ("done", "Done"), ("snooze", f"Snooze {ring_times.snooze_minutes()} minutes")
 
 
 @dataclass(frozen=True)
@@ -114,21 +117,29 @@ def due_now(
     now: datetime,
     private_spaces: frozenset[str] = frozenset(),
     titles: dict[int, str] | None = None,
+    quiet_until: datetime | None = None,
+    lookback: timedelta = LOOKBACK,
 ) -> tuple[list[Due], datetime | None]:
     """What to announce at `now` (naive UTC), and the next time anything is due.
 
     A key is the id and the due time, so a snoozed or rolled-on reminder is
     announced again at its new time, and never twice at the same one.
+    With `quiet_until` (quiet hours, `core/ring_times.py`) only an alarm is announced;
+    the rest stay unannounced and are due again when the quiet ends.
     """
     fresh: list[Due] = []
     upcoming: list[datetime] = []
     for reminder in reminders:
         if reminder.done:
             continue
+        held = quiet_until is not None and not ring_times.rings_through(reminder)
         for key, at, early in _times(reminder):
             if at > now:
                 upcoming.append(at)
-            elif key not in fired and now - at <= LOOKBACK:
+            elif key not in fired and now - at <= lookback:
+                if held:
+                    upcoming.append(quiet_until)
+                    continue
                 text = PRIVATE_REMINDER if getattr(reminder, "workspace_id", None) in private_spaces else reminder.text
                 private = text == PRIVATE_REMINDER
                 about = "" if private else (titles or {}).get(getattr(reminder, "entry_id", None) or 0, "")
@@ -209,7 +220,7 @@ _TOAST_SCRIPT = (
 def toast_xml(title: str, body: str, with_actions: bool) -> str:
     buttons = "".join(
         f'<action content="{label}" arguments="{key}" activationType="foreground"/>'
-        for key, label in ACTIONS
+        for key, label in actions()
     )
     return (
         '<toast launch="open" activationType="foreground"><visual><binding template="ToastGeneric">'
@@ -259,7 +270,7 @@ def build_command(
         if listens:
             argv += ["--action=default=Open"]
             if with_actions:
-                argv += [f"--action={key}={label}" for key, label in ACTIONS]
+                argv += [f"--action={key}={label}" for key, label in actions()]
             argv.append("--wait")
         return [*argv, "--", title, body], {}, listens
     if backend == "gdbus":
@@ -336,7 +347,7 @@ def apply_action(reminder_id: int, action: str) -> None:
                 reminder_id, tz_offset_minutes=local_offset_minutes(), expected_due_at=None, session=session
             )
         elif action == "snooze":
-            when = _utcnow() + SNOOZE
+            when = _utcnow() + ring_times.snooze()
             rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=when, done=False), tz_offset_minutes=0, session=session)
     finally:
         session.close()
@@ -395,7 +406,10 @@ class ReminderNotifier:
 
             hidden = frozenset(private_space.private_space_ids(session))
             open_now = _open_reminders(session)
-            fresh, upcoming = due_now(open_now, self.store.as_set(), now, hidden, _entry_titles(session, open_now))
+            fresh, upcoming = due_now(
+                open_now, self.store.as_set(), now, hidden, _entry_titles(session, open_now),
+                ring_times.quiet_until(now), LOOKBACK + ring_times.quiet_length(),
+            )
         finally:
             session.close()
         if fresh:

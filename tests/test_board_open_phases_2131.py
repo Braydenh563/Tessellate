@@ -1,4 +1,7 @@
-"""L-whiteboard-2131: a 250-topic map opened in one 620 ms task at 4x CPU (objects, measure,
+"""Source text: that the hidden board's CSS names no inherited property is read from the
+stylesheet; the harm is time only, which the map budgets measure.
+
+L-whiteboard-2131: a 250-topic map opened in one 620 ms task at 4x CPU (objects, measure,
 edges and framing back to back). A large map's open now draws in steps with a break between
 them; a render that arrives meanwhile finishes the held steps first, so none is lost or run twice.
 """
@@ -6,13 +9,16 @@ them; a render that arrives meanwhile finishes the held steps first, so none is 
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
 from tests._app_js import frontend_text
 
+ROOT = Path(__file__).resolve().parent.parent
 WB = frontend_text("whiteboard.js")
 
 
@@ -27,13 +33,15 @@ def _run(objects: int, body: str, kind: str = "map") -> dict:
     script = (
         """
 const log = [];
-const box = { style: { visibility: "" } };
+const classes = new Set();
+const box = { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) } };
+const seenAs = () => (box.classList.contains("wb-drawing") ? "hidden" : "shown");
 const wbInstances = { container: () => box };
 const wbState = { objects: new Array(%d) };
 const wbIsMap = () => %s;
 const renderWhiteboard = { parts: {} };
 const wait = globalThis.setTimeout;
-globalThis.setTimeout = (fn, ms) => wait(() => { if (ms === 0) log.push("wait:" + (box.style.visibility || "shown")); fn(); }, ms);
+globalThis.setTimeout = (fn, ms) => wait(() => { if (ms === 0) log.push("wait:" + seenAs()); fn(); }, ms);
 const renderWhiteboardNow = () => {
   phases.rest();
   log.push("objects");
@@ -50,10 +58,23 @@ const renderWhiteboardNow = () => {
 
 
 def test_a_large_map_draws_one_step_per_task_and_is_hidden_until_done():
-    out = _run(200, "phases.open().then(() => process.stdout.write(JSON.stringify({ log, after: box.style.visibility })));")
+    out = _run(200, "phases.open().then(() => process.stdout.write(JSON.stringify({ log, after: seenAs() })));")
     hidden = "wait:hidden"
     assert out["log"] == ["objects", hidden, "measure", hidden, "edges", hidden, "chrome", hidden], out
-    assert out["after"] == ""
+    assert out["after"] == "shown"
+
+
+def test_hiding_a_board_on_its_way_changes_no_inherited_property():
+    """`visibility` and `pointer-events` are inherited: flipping either on the container restyled
+    every element on the board again (a 500-topic open, about 590 ms to 430 ms at 4x)."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    rules = [body for sel, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if ".wb-drawing" in sel]
+    assert any("opacity: 0;" in body for body in rules), rules
+    assert any("content:" in body for body in rules), "no cover takes the pointer while the board is hidden"
+    for body in rules:
+        assert "pointer-events" not in body and "visibility" not in body, body
+    assert "style.visibility" not in _phases()
 
 
 def test_a_large_board_builds_a_slice_of_its_items_per_task_then_all_of_them():
@@ -62,10 +83,10 @@ def test_a_large_board_builds_a_slice_of_its_items_per_task_then_all_of_them():
 const seen = [];
 const inner = phases.rest;
 phases.rest = function () { seen.push(this.upTo === Infinity ? "all" : this.upTo); return inner.call(this); };
-phases.open().then(() => process.stdout.write(JSON.stringify({ seen, upTo: phases.upTo === Infinity, after: box.style.visibility })));
+phases.open().then(() => process.stdout.write(JSON.stringify({ seen, upTo: phases.upTo === Infinity, after: seenAs() })));
 """
     out = _run(700, body, kind="board")
-    assert out == {"seen": [200, 400, 600, "all"], "upTo": True, "after": ""}
+    assert out == {"seen": [200, 400, 600, "all"], "upTo": True, "after": "shown"}
     assert "(wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo)" in frontend_text("whiteboard-items.js")
 
 

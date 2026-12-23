@@ -33,7 +33,7 @@ def test_the_tasks_add_line_keeps_a_repeat_said_without_a_time(recurring):
     read = _function(view, "function dueOf(slots)") + "\n" + _function(view, "async function readTask(field)")
     slots = {"title": "Water the fern", "date": None, "time": None, "recurring": recurring, "first": "2099-01-09", "ask": ""}
     out = _node(
-        f"const MARK = /(?:^|\\s)!(high|low)\\b/i; const quickAddSlots = async () => ({json.dumps(slots)});\n{read}\n"
+        f"const MARK = /(?:^|\\s)!(high|low)\\b/i; const presetDate = {{ time: () => '09:00' }}; const quickAddSlots = async () => ({json.dumps(slots)});\n{read}\n"
         "readTask({ value: 'Water the fern every friday', form: { querySelector: () => null } })"
         ".then((r) => console.log(JSON.stringify([r.text, r.recurring, r.due && r.due.getDate(), r.due && r.due.getHours()])));"
     )
@@ -47,7 +47,7 @@ def test_undo_on_a_task_notice_focuses_the_row_it_brought_back(path, part):
     send = _function(frontend_text("tasks-view.js"), "async function send(")
     refocus = _function(frontend_text("list-kit.js"), "function listRefocus(")
     out = _node(
-        "const body = {}; const asked = []; let after; const focused = [];\n"
+        "const renderRemindersWidget = () => {}; const body = {}; const asked = []; let after; const focused = [];\n"
         "const document = { body, activeElement: body };\n"
         "const $ = () => ({ querySelector: (s) => ({ focus: () => focused.push(s) }) });\n"
         "const apiJson = async () => ({ before: 'a', content: 'b', reminders: [] }); const loadTasks = async () => {}; const refreshEntries = async () => {};\n"

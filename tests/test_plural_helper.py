@@ -22,7 +22,7 @@ NOUNS = (
 )
 COUNT = re.compile(r"\$\{[\w.\[\]()]*(?:length|count|size|total|rest|words|done|steps|days|minutes|stepCount|omitted_results|more)\} (?:more )?(?:" + NOUNS + r")\b")
 GUARD = re.compile(r"[=!]==? 1\b|>\s*1\b|nounCount|toLocaleString|^\s*(?://|\*)")
-CAP = 9
+CAP = 8
 
 
 def _unguarded() -> list[str]:
@@ -41,7 +41,7 @@ def test_the_helper_pluralises():
 
 
 def test_the_two_reported_places_use_it():
-    cards = (JS_DIR / "note-cards.js").read_text(encoding="utf-8")
+    cards = (JS_DIR / "note-cards-late.js").read_text(encoding="utf-8")
     assert 'nounCount(fold.length, "more tag", "more tags")' in cards
     status = frontend_text("status.js")
     assert 'nounCount(rest, "more notification", "more notifications")' in status

@@ -416,9 +416,6 @@
 .contacts-row {
   border-bottom: 1px solid var(--divider);
 }
-.contacts-empty > .empty-actions {
-  margin-top: var(--space-3);
-}
 .contacts-row-open {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
