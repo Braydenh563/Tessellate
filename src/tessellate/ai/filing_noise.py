@@ -53,7 +53,14 @@ _PRICE_NIGHT = re.compile(r"(?<=\d)(\s?(?:dollars|bucks|aud|usd)?\s?)(?:a|per)\s
 _RUN_VERB = re.compile(
     r"(?<!\ba )\b(?:run|runs|ran|running)(?=\s+(?:out|low|late|into|away|"
     r"(?:the|a|an|my|our|some|this|that)\s+(?:numbers?|figures?|meetings?|tests?|reports?|scripts?|errands?|risk|bath|check|query|"
-    r"migration|build|app|server|update|backup|workshop|session|shop|stall|business|team|project|cost|dishwasher|washing))\b)",
+    r"migration|build|app|server|update|backup|workshop|session|shop|stall|business|team|project|cost|dishwasher|washing)|"
+    r"(?:a|an|the|my|our)\s+(?:\w+\s+)?(?:club|company|charity|service|class|course|programme|cafe|caf\u00e9))\b)",
+    re.I,
+)
+#: "A tutoring service run by two students", "the bakery is run by Sam": managed. "I ran by the lake" keeps the word.
+_RUN_BY = re.compile(
+    r"(\b(?:is|are|was|were|be|been|being|service|club|charity|business|company|shop|cafe|class|course|programme|group)"
+    r"\s+)run(?=\s+by\b)",
     re.I,
 )
 #: "Reading is a town", "the train to Reading": a capital word said as a place names no category or tag of that name.
@@ -76,7 +83,7 @@ def without_senses(text: str) -> str:
     """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
     exercise, the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
     text = _QUOTE_PRICE.sub(" ", _WORK_SENSE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text)))
-    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", without_places(text))))
+    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", _RUN_BY.sub(r"\1", without_places(text)))))
 
 
 @functools.lru_cache(maxsize=65536)  # pure; a long note repeats a few thousand words (L-general-2066)

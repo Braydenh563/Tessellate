@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A note about something you run (a service run by two people, a book club) is no longer tagged running.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).
