@@ -67,4 +67,5 @@ def test_the_look_for_a_covered_control_leaves_out_what_the_clip_line_has_cut() 
     assert "const { lo, hi } = nameMarkBuddyBand(r.el, nmb.glue?.el);" in box and "r.lo = lo;" in box
     assert "boxes.filter((box) => box.bottom + 4 > cut)" in check, "a control wholly above it is not covered by what is drawn"
     # Both lists the look uses (the ones near its shape, then every one on the tab) go through it.
-    assert check.count("yours(") == 2 and "const yours = (boxes) => seen(" in check
+    assert "nameMarkBuddyCoversOne(tab, yours)" in check and "yours(nameMarkBuddyNear(" in _fn("nameMarkBuddyCoversOne")
+    assert "yours(nameMarkBuddyObstacles(tab))" in check and "const yours = (boxes) => seen(" in check

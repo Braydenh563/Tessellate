@@ -65,7 +65,8 @@ def test_a_face_scan_is_not_repeated_over_a_page_being_written():
     # Stricter since perchall's stuck hang: only a look that found nothing under the face AND nothing under the legs
     # stands in for the next one (a face-only empty answer kept a figure on the Timeline's buttons).
     clear = body.index("nmb.faceScan = scanned;")
-    assert "!nameMarkBuddyHits(" in body[clear - 260:clear], "only a wholly clear look stands in for the next look"
+    assert "!under.length && !nameMarkBuddyCoversOne(" in body[clear - 260:clear], "only a wholly clear look stands in for the next look"
+    assert "nameMarkBuddyHits(" in src[src.index("function nameMarkBuddyCoversOne("):][:400], "which asks the legs too"
     assert 'nmb.faceScan = "";' in body[clear:clear + 300]
 
 

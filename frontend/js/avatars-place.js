@@ -431,14 +431,17 @@
   //: **A control under it by the kept boxes is measured again before it moves** (perchall, CI 2026-12-23: over a clear
   //: stretch of the bar it stepped 16px, onto a card's title). The boxes are kept up to 15 seconds, and cards that slid
   //: with no write to the page (a picture arriving, a transition) left them behind: forced, 10 looks in 12 moved it off
-  //: nothing. Only a hit pays for the second read; the face's own scan already reads afresh (`nameMarkBuddyFaceControls`).
-  function nameMarkBuddyCoversOne(tab, yours) {
-    const hit = () => nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs);
+  //: nothing. Only the answer that would move it (`moves`) pays for the second read; the face's own scan already reads
+  //: afresh (`nameMarkBuddyFaceControls`).
+  function nameMarkBuddyAskAfresh(ask, moves) {
     const kept = nmb.covers;
-    if (!hit()) return false;
-    if (!kept || nmb.covers !== kept) return true;
+    const said = ask();
+    if (said !== moves || !kept || nmb.covers !== kept) return said;
     nmb.covers = null;
-    return hit();
+    return ask();
+  }
+  function nameMarkBuddyCoversOne(tab, yours) {
+    return nameMarkBuddyAskAfresh(() => nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs), true);
   }
 
   //: The cheap check (a placement's worth of rects, no sampling unless it
@@ -730,7 +733,9 @@
     //: card 400px away by 20 points).
     const fresh = nmb.fresh;
     nmb.fresh = false;
-    if (!own && nameMarkBuddyStillGood(Number.isFinite(nmb.x) ? nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab) : [])) {
+    const still = () => nameMarkBuddyStillGood(Number.isFinite(nmb.x) ? nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab) : []);
+    //: Read afresh before it goes: it neither leaves a place that is clear nor picks the next from where the controls were.
+    if (!own && nameMarkBuddyAskAfresh(still, false)) {
       nmb.tab = tab;
       if (fresh) K.nameMarkBuddyGlanceAtPage();
       return;

@@ -103,6 +103,8 @@ def test_a_hit_on_kept_boxes_is_read_again_and_a_miss_is_not():
         "let real = [], reads = 0;\nconst nmb = { x: 0, y: 0, pose: 'sit', legs: '', covers: null };\n"
         "const nameMarkBuddyNear = () => { if (!nmb.covers) { reads += 1; nmb.covers = { boxes: real }; } return nmb.covers.boxes; };\n"
         "const nameMarkBuddyHits = (x, y, pose, boxes) => boxes.length > 0;\n"
+        + _body("nameMarkBuddyAskAfresh")
+        + "\n"
         + _body("nameMarkBuddyCoversOne")
         + "\nconst ask = (kept, now) => { nmb.covers = kept && { boxes: kept }; real = now; reads = 0;"
         " return [nameMarkBuddyCoversOne('library', (b) => b), reads]; };\n"

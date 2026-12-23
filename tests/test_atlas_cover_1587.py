@@ -87,7 +87,8 @@ def test_the_queued_check_lifts_the_cover_before_it_asks() -> None:
     queue = _fn(AV, "queueNameMarkBuddyCheck")
     assert queue.index("nameMarkBuddyCoverCheck();") < queue.index(f"if (!{GATE}) nameMarkBuddyCheck();")
     check = _fn(AV, "nameMarkBuddyCheck")
-    assert check.index(GATE) < check.index("nameMarkBuddyNear("), "a direct call is gated too"
+    assert check.index(GATE) < check.index("nameMarkBuddyCoversOne("), "a direct call is gated too"
+    assert "nameMarkBuddyNear(" in _fn(AV, "nameMarkBuddyCoversOne"), "the read itself sits behind that call"
     # The cover lifting queues the look that places it again.
     watch = _fn(AV, "nameMarkBuddyCoverWatch")
     assert "nmb.coverDirty = true;" in watch and "queueNameMarkBuddyCheck();" in watch

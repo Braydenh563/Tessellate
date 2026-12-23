@@ -69,9 +69,10 @@ def test_no_selector_runs_over_the_whole_document_on_a_look() -> None:
 
 def test_the_checks_that_only_ask_whether_it_covers_use_near() -> None:
     check = _fn("nameMarkBuddyCheck")
-    assert check.index("nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)") < check.index("nameMarkBuddyObstacles(tab)")
+    assert "nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)" in _fn("nameMarkBuddyCoversOne")
+    assert "nameMarkBuddyObstacles" not in _fn("nameMarkBuddyCoversOne")
     # The whole sweep only after a hit, to find where to step.
-    between = check[check.index("nameMarkBuddyNear(") : check.index("nameMarkBuddyObstacles(tab)")]
+    between = check[check.index("nameMarkBuddyCoversOne(") : check.index("nameMarkBuddyObstacles(tab)")]
     assert ")) return;" in between
     assert "nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)" in _fn("nameMarkBuddyBeat")
     assert "nameMarkBuddyObstacles" not in _fn("nameMarkBuddyBeat")
