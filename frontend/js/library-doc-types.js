@@ -669,7 +669,20 @@ function libraryCustomCmp(scope, keyOf) {
   return (a, b) => (window.objOrderRank ? objOrderRank(scope, keyOf(a)) - objOrderRank(scope, keyOf(b)) : 0);
 }
 
+//: A chip offers only the sorts that change it (L-ui-modernisation-3253): a tag has no date, a record of what was done
+//: no size. The choice kept for every other chip comes back with it.
+librarySorted.offered = () => {
+  const select = $("library-sort");
+  if (!select) return;
+  const none = { tag: ["recent", "oldest"], activity: ["biggest"] }[libraryKind] || [];
+  for (const option of select.options) option.hidden = none.includes(option.value);
+  const kept = prefs.get(LIBRARY_SORT_KEY, "recent");
+  const want = !none.includes(kept) ? kept : libraryKind === "tag" ? "biggest" : "recent";
+  if (select.value !== want) select.value = want;
+};
+
 function librarySorted(items) {
+  librarySorted.offered();
   const sort = $("library-sort")?.value || "recent";
   const copy = [...items];
   if (sort === "az") {

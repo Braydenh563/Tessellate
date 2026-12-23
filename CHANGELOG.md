@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library: Tags and Activity offer only the sorts that change them.
 - Library: a search with no match reads the same on All and Documents as on the other lists.
 - Library: while choosing, an unticked box is empty.
 - With no model, every button and tooltip says Connect a model.
