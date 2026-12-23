@@ -59,7 +59,10 @@ def read_readwise(files: list[tuple[str, bytes]]) -> ReadResult:
         if text is None:
             result.skipped.append(f"{name}: not a text file")
             continue
-        rows = list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
+        try:
+            rows = list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"), newline="")))
+        except csv.Error:
+            rows = []
         if not rows or "Highlight" not in rows[0]:
             result.skipped.append(f"{name}: not a Readwise export (no Highlight column)")
             continue

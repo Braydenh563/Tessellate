@@ -13,9 +13,13 @@ from collections.abc import Iterator
 from lzma import LZMAError
 
 #: What reading a damaged, cut, locked or unknown member raises, `OSError` from
-#: bz2 aside: a full disk is an `OSError` too, and that is not the zip's fault.
-UNREADABLE = (zipfile.BadZipFile, zlib.error, LZMAError, NotImplementedError, EOFError, RuntimeError)
+#: bz2 aside: a full disk is an `OSError` too, and that is not the zip's fault. `ValueError` is a zip that lost
+#: its front: the member is said to begin before the file does.
+UNREADABLE = (zipfile.BadZipFile, zlib.error, LZMAError, NotImplementedError, EOFError, RuntimeError, ValueError)
 
+#: What opening a zip raises when it is damaged: beside the usual, names that are not text (`ValueError`)
+#: and a version nothing reads (`NotImplementedError`).
+UNOPENABLE = (zipfile.BadZipFile, ValueError, NotImplementedError, EOFError)
 
 STEP_BYTES = 1024 * 1024
 
@@ -75,6 +79,8 @@ class Member:
                     if seen > self._cap:
                         raise MemberTooLarge(self._info.filename)
                     yield step
+        except MemberTooLarge:
+            raise
         except (*UNREADABLE, OSError) as exc:
             raise MemberUnreadable(self._info.filename) from exc
 

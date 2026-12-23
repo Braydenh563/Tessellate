@@ -171,7 +171,7 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
         if name.lower().endswith(".zip") and depth < zips:
             try:
                 archive = zipfile.ZipFile(_own_handle(data))
-            except zipfile.BadZipFile:
+            except zipread.UNOPENABLE:
                 skipped.append(f"{name}: not a zip that can be opened")
                 return
             infos = archive.infolist()

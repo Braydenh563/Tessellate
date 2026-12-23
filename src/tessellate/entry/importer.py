@@ -12,13 +12,12 @@ import importlib.util
 import json
 import re
 import zipfile
-import zlib
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
-from tessellate.core import parse_guard, textdecode
+from tessellate.core import parse_guard, textdecode, zipread
 from tessellate.entry import manager_text
 from tessellate.entry.import_folders import folders_of, kept_folder
 
@@ -138,7 +137,7 @@ def _opened_zips(files: list) -> dict[int, zipfile.ZipFile | None]:
         if (upload.filename or "").lower().endswith(".zip"):
             try:
                 out[at] = zipfile.ZipFile(upload.file)
-            except (zipfile.BadZipFile, OSError):
+            except (*zipread.UNOPENABLE, OSError):
                 out[at] = None
     return out
 
@@ -165,7 +164,7 @@ def _read_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) ->
     try:
         with archive.open(info) as member:
             return read_markdown_upload(_Member(name, member), limit)
-    except (zipfile.BadZipFile, zlib.error, NotImplementedError, EOFError, OSError):
+    except (*zipread.UNREADABLE, OSError):
         return name, "", "damaged in the zip"
 
 

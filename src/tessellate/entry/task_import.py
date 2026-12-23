@@ -210,7 +210,7 @@ def _table(text: str) -> tuple[list[str], list[dict]] | None:
     """The names of the columns, lower case, and the rows under them; None when no row names a task."""
     first = text.split("\n", 1)[0]
     #: A spreadsheet set to a comma for decimals writes its CSV with semicolons.
-    lines = list(csv.reader(io.StringIO(text), delimiter=";" if first.count(";") > first.count(",") else ","))
+    lines = list(csv.reader(io.StringIO(text, newline=""), delimiter=";" if first.count(";") > first.count(",") else ","))
     for at, line in enumerate(lines[:_HEADER_ROWS]):
         header = [" ".join(cell.lower().split()) for cell in line]
         if len(line) > 1 and "name" in _columns(header):

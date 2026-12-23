@@ -391,7 +391,7 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
     ones (this module has no config object)."""
     try:
         archive = zipfile.ZipFile(archive_path)
-    except zipfile.BadZipFile as exc:
+    except zipread.UNOPENABLE as exc:
         raise BundleError("That file is not a Tessellate backup.") from exc
     with archive:
         names = archive.namelist()
