@@ -267,7 +267,7 @@ def test_choosing_a_perch_is_cheap() -> None:
     # so far is no longer sampled, and each point is tested once (5.7ms).
     choose = _fn("nameMarkBuddyChoose")
     assert "if (best && ceiling <= best.score) {" in choose
-    assert "nmbCoverCache = new Map();" in choose
+    assert "nmb.freshCaches();" in choose  # each choice starts with its own cover cache
     assert "nmbCoverCache?.get(key)" in _fn("nameMarkBuddyCovers")
 
 
