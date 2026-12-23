@@ -418,12 +418,18 @@ _UNSEALED_PATHS = ("/auth/", "/spaces", "/private-spaces/")
 #: The chat and the model's other readers: a private space is out of them
 #: unless the chat is opened inside it (INBOX 1727).
 _AI_PATHS = ("/chat", "/insights", "/questions", "/help/", "/night", "/editor")
+#: Sync between computers reads every space, locked or not. It sends nothing of what is in a private one but that it is
+#: shut away now (`sync_segments.closed`): with the row left out, the other computer was told nothing and kept its
+#: readable copy, and a pull that could not see its own copy here made a second one (2026-12-23).
+_SYNC_PATHS = "/sync/"
 
 
 def _still_sealed(session: Session, request: Request, workspace_id: str | None, private: list[str]) -> list[str]:
     """Which private spaces stay out of this request's reads."""
     from tessellate.core import private_turn
 
+    if request.url.path.startswith(_SYNC_PATHS):
+        return []
     # Idle is the person's, not the app's polls: only their own activity
     # (`/private-spaces/touch`) keeps the private spaces open.
     if not spacelock.opened(request.headers.get("X-Auth-Token")):

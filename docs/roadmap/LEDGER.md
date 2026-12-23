@@ -333,7 +333,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5402** `general` open, S: UI sweeps: OVERRIDE_JS does nothing for a file that is served in a bundle. From w-calm-1222, 2026-12-22. Evidence: scratchpad/ui-sweeps/lib.js routes the file's own address, but the page asks /bundle.js?f=... and a service worker answers: the override is never served and nothing says so
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
-- [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one, and make nothing private after a share; both are tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
+- [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
 
 ## Owner calls
 

@@ -116,3 +116,46 @@ def test_a_backup_put_back_gets_its_own_later_notes_from_the_other(paired):
     sync(b, a, b, a)
     assert _texts(a) == ["After", "Before, then changed", "Deleted after", "Written since"], "and none comes twice"
     assert len(b.call("GET", "/documents")[1]) == 1
+
+
+def test_a_note_and_a_board_moved_into_a_private_space_leave_the_other_computer(paired):
+    """Over the real passes and keys: the words, the drawing on the board and the note placed on it all go."""
+    a, b = paired
+    note, plan = write(a, "The safe is 4417"), a.call("POST", "/whiteboard/boards", {"name": "The plan 4417"})[1]["id"]
+    write(a, "Ring the plumber")
+    drawn = {"board_id": plan, "data": '{"type": "text", "text": "turn left 4417", "points": [[0, 0], [9, 9]]}'}
+    assert a.call("POST", "/whiteboard/sketches", drawn)[0] in (200, 201)
+    assert a.call("POST", "/whiteboard/nodes", {"board_id": plan, "entry_id": note})[0] in (200, 201)
+    sync(b)
+    assert anywhere(b, "turn left 4417") and anywhere(b, "The safe is 4417")
+    status, made = a.call("POST", "/spaces", {"name": "Vault", "icon": "ph-lock", "is_private": True})
+    assert status in (200, 201), made
+    assert a.call("POST", "/private-spaces/unlock", {"secret": PASSWORDS["a"]})[0] == 200
+    status, moved = a.call("POST", f"/spaces/{made['id']}/move-notes", {"ids": [note, plan]})
+    assert status == 200, moved
+    sync(b)
+    assert _texts(b) == ["Ring the plumber"]
+    assert not anywhere(b, "4417")
+    sync(a, b)
+    assert not anywhere(b, "4417") and not anywhere(a, "4417")
+
+
+def test_a_note_moved_into_a_private_space_where_it_came_to_keeps_its_one_copy(paired):
+    """B's private space is locked at the next sync: B still knows its copy, and A's later edit makes no readable second."""
+    a, b = paired
+    write(a, "The safe is 4417")
+    sync(b)
+    copy = ids(b)["The safe is 4417"]
+    made = b.call("POST", "/spaces", {"name": "Vault", "icon": "ph-lock", "is_private": True})[1]
+    assert b.call("POST", "/private-spaces/unlock", {"secret": PASSWORDS["b"]})[0] == 200
+    assert b.call("POST", f"/spaces/{made['id']}/move-notes", {"ids": [copy]})[0] == 200
+    assert b.call("POST", "/private-spaces/lock", {})[0] == 200
+    change(a, "The safe is 4417", "The safe is 4417 now")
+    sync(b)
+    with sqlite3.connect(b.data / "tessellate.db") as db:
+        assert db.execute("SELECT COUNT(*) FROM entries").fetchone() == (1,)
+    assert not anywhere(b, "4417")
+    sync(a)
+    assert not anywhere(a, "4417"), "shut away there after it was shared: sealed here too"
+    with sqlite3.connect(a.data / "tessellate.db") as db:
+        assert db.execute("SELECT is_private FROM entries").fetchall() == [(1,)], "and never deleted"
