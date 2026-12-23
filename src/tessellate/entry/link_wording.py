@@ -396,3 +396,17 @@ def specific_reason(a: PairNote, b: PairNote, counts: Counts) -> str | None:
     if len(reason) > MAX_CHARS:
         reason = reason[: MAX_CHARS - 1].rstrip() + "…"
     return reason[0].upper() + reason[1:]
+
+
+_PLAIN_WORD = re.compile(r"[^\W_]+")
+
+
+def fit_words(content: str) -> set[str]:
+    """A note's words as `tidy.tag_fit` reads them: the linking words, and every
+    word as written, for a tag made of short ones ("flu-jab", "vet")."""
+    return set(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
+
+
+def tag_words(spoken: str) -> list[str]:
+    """A tag's words to look for in a note; as written when all are too short to link by."""
+    return tokens(spoken) or _PLAIN_WORD.findall(spoken.lower())

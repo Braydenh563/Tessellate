@@ -1,4 +1,6 @@
-"""Plan mode's own sentence is for the model, never read as part of the request (L-chat-876).
+"""Source text: the sentence the page sends is read from wiring.js so the two cannot drift.
+
+Plan mode's own sentence is for the model, never read as part of the request (L-chat-876).
 
 It rode along into the app's reader: "change my note so it says X" offered to
 write X and the planning sentence into the note.
