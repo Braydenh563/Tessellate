@@ -20,11 +20,15 @@
   // a title, then a date/turns/tokens line, so it starts wider than a list of
   // one-word category names.
   const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
-  const sidebarDefault = (id) => SIDEBAR_DEFAULTS[id] || 260;
+  //: The unsized widths are for 16px text and grow with it (L-general-3132: at 200% text a 260px column cut 10 category
+  //: names). A width you dragged is yours and is kept in pixels; the share of the window still caps both.
+  const textScale = () => Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
+  const sidebarDefault = (id) => Math.round((SIDEBAR_DEFAULTS[id] || 260) * textScale());
 
   function sidebarWidth(id, fallback = 260) {
     const saved = Number(prefs.get(`sidebarWidth:${id}`, null));
-    return Number.isFinite(saved) && saved >= SIDEBAR_MIN ? saved : fallback;
+    //: The bare default counts as unsized: every load used to save it, so nobody's was (L-general-3132).
+    return Number.isFinite(saved) && saved >= SIDEBAR_MIN && saved !== SIDEBAR_DEFAULTS[id] ? saved : fallback;
   }
 
   // Below this the layout stacks into one column and there is no column to size.
@@ -94,7 +98,7 @@
   //: where there is room for it, less where there is not, never below the
   //: floor a category name needs to stay readable.
   function sidebarFittedWidth(saved) {
-    const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * SIDEBAR_VIEWPORT_SHARE));
+    const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * Math.min(0.34, SIDEBAR_VIEWPORT_SHARE * textScale())));
     const banded = window.matchMedia(SIDEBAR_TABLET_BAND).matches ? Math.min(cap, SIDEBAR_TABLET_MAX) : cap;
     return Math.min(saved, banded);
   }
@@ -408,7 +412,13 @@
   function makeSidebarResizable(aside) {
     if (!aside || aside.dataset.resizable) return;
     aside.dataset.resizable = "1";
-    applySidebarWidth(aside, sidebarWidth(aside.id, sidebarDefault(aside.id)));
+    applySidebarWidth(aside, sidebarWidth(aside.id, sidebarDefault(aside.id)), { remember: false });
+
+    //: Forgets the dragged width, so the unsized one goes on following the text size.
+    function reset() {
+      prefs.remove(`sidebarWidth:${aside.id}`);
+      applySidebarWidth(aside, sidebarDefault(aside.id), { remember: false });
+    }
 
     const handle = document.createElement("div");
     handle.className = "sidebar-resize";
@@ -459,7 +469,7 @@
       // routed through applySidebarWidth so the left/right branch lives in one
       // place rather than being re-decided here, which is how a right-side
       // sidebar's collapse used to put its rail column on the wrong edge.
-      const saved = Number(prefs.get(`sidebarWidth:${aside.id}`, null)) || sidebarDefault(aside.id);
+      const saved = sidebarWidth(aside.id, sidebarDefault(aside.id));
       applySidebarWidth(aside, saved, { remember: false });
     });
     // First in flow so it can stick with Notes' sticky head (INBOX 1311).
@@ -522,13 +532,11 @@
         applySidebarWidth(aside, current + step);
       } else if (event.key === "Home") {
         event.preventDefault();
-        applySidebarWidth(aside, sidebarDefault(aside.id)); // back to the default
+        reset(); // back to the default
       }
     });
     // Double-click the handle to reset, the convention everywhere else.
-    handle.addEventListener("dblclick", () =>
-      applySidebarWidth(aside, sidebarDefault(aside.id))
-    );
+    handle.addEventListener("dblclick", () => reset());
   }
 
   function initResizableSidebars() {

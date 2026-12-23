@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 44 | 0 | 0 | 10 | 44 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 186 | 1 | 7 | 17 | 187 |
-| all | 0 | 355 | 7 | 10 | 66 | 362 |
+| general | 0 | 185 | 1 | 7 | 17 | 186 |
+| all | 0 | 354 | 7 | 10 | 66 | 361 |
 
 ## Dispatch
 
@@ -166,7 +166,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3501** `general` open, S: Picking up and dropping an object restyles the whole page once each (about 800 elements): `html.obj-dragging body *` sets the cursor and user-select on every element. A narrower rule must keep the grabbing cursor over buttons and fields. From the owner's lag log, 2026-12-22 (w-lag-1222). Evidence: objmove-lazy.css, the html.obj-dragging rules Checked 2026-12-22 (w-lagtwo-1222): reproduced, about 950 elements and 50 to 72 ms at 4x each way; no narrower selector helps, since `cursor` inherits (a rule on the root alone still restyles its heirs and buttons set their own), and a covering layer would take the wheel and the drop's hit test
 - [ ] **L-general-3191** `general` open, L: Sync carries no recordings, chats, contacts or goals; the last-synced line only counts them. Reminders and saved links travel since 2026-12-22 (`entry/sync_rows.py`; a new kind is one `Kind` in `sync_kinds.py`). From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:13, 4 kinds
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
-- [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
 - [ ] **L-general-3400** `general` open, S: An open page keeps a note's task unticked after a reminder ticks it (in-app Done, chat or notification). From w-tasksthree 2026-12-22. Evidence: Chromium 1440x900: /reminders/{id}/complete or notification-act, then the Notes tab: the card's box stays unticked until reload; reminders-changed from sw.js only reloads reminders
 - [ ] **L-general-3401** `general` open, S: Chat's complete_reminder ends a repeating reminder instead of moving it to its next time. From w-tasksthree 2026-12-22. Evidence: src/tessellate/ai/tools/tool_write.py _complete_reminder sets reminder.done with no look at reminder.recurring; the app's Done calls reminder_repo.complete, which rolls it on
 - [ ] **L-general-3080** `general` open, S: Asking for short answers a third time says both "Just this chat, or always?" and "I'll make answers shorter from now on", and "make your answers shorter" is searched for in the notes. From worker w-chatmodel-1222, area chat-ai, impact 2. Evidence: Found driving the app with no model on 2026-12-22. ai/adapt_answers.py:43 (the third ask in a row makes the style the default and says so) runs in the same turn as the held rule's question; and 'make your answers shorter' as a first message is answered from the notes, though 'shorter answers please' is a rule
