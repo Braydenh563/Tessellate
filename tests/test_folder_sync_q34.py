@@ -374,18 +374,17 @@ def test_a_peer_file_whose_device_names_another_folder_is_unreadable(two):
 
 
 def test_a_manifest_sid_with_a_separator_is_refused_before_anything_is_fetched():
-    """A sid becomes a file name in a sync folder (folder_sync._blob_name): only `<letters/digits>:<id>` passes."""
+    """A sid becomes a file name in a sync folder (folder_sync._blob_name): only `<letters/digits>:<id>` passes.
+    The line is left out and not the list (2026-12-23): refused whole, it stopped every document at every sync."""
     from tessellate.entry import sync_extras, sync_extras_apply
-    from tessellate.entry.sync_segments import SegmentError
 
     def answer(sid: str) -> dict:
-        lines = [{"kind": "file", "sid": sid, "hash": "h"}]
+        lines = [{"kind": "file", "sid": x, "hash": "h"} for x in ("abcdefabcdef:7", sid)]
         return {"format": sync_extras.FORMAT, "device": "abcdefabcdef", "items": lines, "digest": sync_extras.digest(lines)}
 
-    assert sync_extras_apply.checked(answer("abcdefabcdef:12"), "abcdefabcdef")
+    assert len(sync_extras_apply.checked(answer("abcdefabcdef:12"), "abcdefabcdef")) == 2
     for bad in ("x:/../../../tmp/y", "../x:1", "x:a/b", "x:..\\y", "nocolon"):
-        with pytest.raises(SegmentError):
-            sync_extras_apply.checked(answer(bad), "abcdefabcdef")
+        assert [x["sid"] for x in sync_extras_apply.checked(answer(bad), "abcdefabcdef")] == ["abcdefabcdef:7"]
 
 
 def test_a_blob_name_outside_the_files_folder_is_neither_read_nor_written(tmp_path):
