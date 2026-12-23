@@ -18,6 +18,9 @@ _MY = r"(?:(?:all )?(?:my|the|these) )?"
 _NAMED = tuple((lazy_compile(_LEAD + f"(?:{body})" + _TAIL, re.I), name) for body, name in (
     (rf"(?:auto[- ]?tag|automatically tag) {_MY}(?:untagged )?notes(?: automatically)?|tag {_MY}notes (?:automatically|for me)|suggest (?:some )?tags for {_MY}notes", "Auto-tag my notes"),
     (r"find (?:my |the |any )?loose ends", "Find loose ends"),
+    (r"pin the chats i (?:return to|come back to|use most)", "Pin the chats I return to"),
+    (rf"archive {_MY}(?:stale|old|untouched) notes", "Archive stale notes"),
+    (rf"(?:fix|check|repair) {_MY}links(?: between {_MY}notes)?", "Fix my links"),
     (rf"(?:tidy(?:ing)?(?:[- ]up)? suggestions|suggest what to tidy|what (?:should i|can i|needs) tidy(?:ing)?(?: up)?|(?:tidy|clean)(?: up)? {_MY}(?:notes|notebook))", "Tidy suggestions"),
     (rf"(?:notebook health(?: check)?|check the health of {_MY}notebook|health check(?: (?:on|of|for) {_MY}(?:notes|notebook))?)", "Notebook health check"),
     (r"find (?:me )?(?:the |any |some )?(?:notes (?:worth|to) (?:combining|merging|combine|merge)|(?:duplicate|similar) notes to (?:merge|combine))", "Find notes worth combining"),

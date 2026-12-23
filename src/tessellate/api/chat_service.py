@@ -666,7 +666,7 @@ def _skill_lines(req: _StreamRequest) -> Iterator[str]:
     composer runs the ones whose job is a reading of the notebook, and the
     rest say they need a model, instead of a model-less runner answering the
     skill's instruction as if it were a question about the notes."""
-    from tessellate.ai import skill_composer
+    from tessellate.ai import skill_acts, skill_composer
 
     skill = req.skill["skill"]
     run = skill_composer.plan(skill, req.body.skill_inputs)
@@ -675,6 +675,8 @@ def _skill_lines(req: _StreamRequest) -> Iterator[str]:
     elif run[0] == "ask":
         asked = req.body.model_copy(update={"question": run[1], "skill": None, "skill_inputs": None})
         yield from _stream_lines(with_changes(req, body=asked, skill=None, question=run[1], use_tools=False, allowed_tools=None))
+    elif run[0] == "act":
+        yield from _composed_lines(req, skill_acts.events(req.session, run[1], req.body.skill_inputs))
     elif run[0] == "starter":
         now = user_now(deps.get_config())
         said = starter_acts.events(req.session, run[1], {}, now, req.body.note_ids, req.history, document_ids=req.body.document_ids, board_ids=req.body.board_ids)
