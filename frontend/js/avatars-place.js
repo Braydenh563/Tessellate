@@ -372,6 +372,13 @@
     const box = face?.getBoundingClientRect();
     if (!box || !box.width) return [];
     const found = new Set();
+    //: **In its own box, not under its cover**: a card's title is laid over its whole card (`.card-open::after`), so the page
+    //: answers "the title" anywhere on the card, a control no step aside could clear: it moved for nothing, and each move
+    //: doubled the wait before the next (`nmbChurnGate`), so a title that did come under it stayed covered (perchall, CI 2026-12-23).
+    const holds = (el, x, y) => {
+      const b = el.getBoundingClientRect();
+      return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    };
     //: **Peeking, the drawn part is the eyes strip** (L-general-117): the chooser and the tuck place a peek by `nameMarkBuddyShape`'s
     //: strip, and the head's air above it is click-transparent; the five points are taken inside that same strip, as fractions of
     //: the drawn box (so the size it is drawn at needs no second formula), not through the air over the head.
@@ -381,7 +388,7 @@
       const py = box.top + box.height * (strip.top + (strip.bottom - strip.top) * fy) / NMB_H;
       if (px < 0 || py < 0 || py < cut || px >= innerWidth || py >= innerHeight) continue;
       const control = nmb.underFigure(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
-      if (control && !control.closest("#nm-buddy")) found.add(control);
+      if (control && !control.closest("#nm-buddy") && holds(control, px, py)) found.add(control);
     }
     //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.
     //: On a place you put it, what may lie behind it there may here too: a landing before a wide field was kept, then sent off (L-general-3762).
@@ -419,6 +426,19 @@
       crowded = aside.x === spot.x && aside.y === spot.y;
     }
     buddy.toggleAttribute("data-crowded", crowded);
+  }
+
+  //: **A control under it by the kept boxes is measured again before it moves** (perchall, CI 2026-12-23: over a clear
+  //: stretch of the bar it stepped 16px, onto a card's title). The boxes are kept up to 15 seconds, and cards that slid
+  //: with no write to the page (a picture arriving, a transition) left them behind: forced, 10 looks in 12 moved it off
+  //: nothing. Only a hit pays for the second read; the face's own scan already reads afresh (`nameMarkBuddyFaceControls`).
+  function nameMarkBuddyCoversOne(tab, yours) {
+    const hit = () => nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs);
+    const kept = nmb.covers;
+    if (!hit()) return false;
+    if (!kept || nmb.covers !== kept) return true;
+    nmb.covers = null;
+    return hit();
   }
 
   //: The cheap check (a placement's worth of rects, no sampling unless it
@@ -550,7 +570,7 @@
     //: the Timeline's view buttons, its legs on them, for a minute). Stamped before the scan, a look skipped above as "page being
     //: written" left a clear it never measured, the look 150ms on took it, and nothing asked again until the minute's look; and
     //: a face scan that found nothing while the legs hit a control was kept as a clear scan.
-    if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) {
+    if (!under.length && !nameMarkBuddyCoversOne(tab, yours)) {
       if (nameMarkBuddyWordsMove(buddy)) return;
       nmb.faceScan = scanned;
       nmb.lastClear = { same, at: performance.now() };
