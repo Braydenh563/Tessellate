@@ -52,9 +52,7 @@
   const dayOf = (at) => parseServerTime(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 
   //: A tick, from a row or the sheet. A repeating task stays open: the server rolls its reminder on and says when.
-  async function tickTask(project, task, done) {
-    await change(() => loadReminders.tickTask(project, task, done), "tick that");
-  }
+  const tickTask = (project, task, done) => change(() => loadReminders.tickTask(project, task, done), "tick that");
   //: The Dashboard's Today ticks a task the way its own row here does (dash-today.js).
   loadReminders.tickTask = (project, task, done) => send(project, `/tick${zone()}`, { ...named(task), done }, `${done ? "Ticked" : "Unticked"} “${task.text}”`, done);
 
