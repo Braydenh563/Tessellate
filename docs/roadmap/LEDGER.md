@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 47 | 0 | 0 | 10 | 47 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 282 | 7 | 8 | 66 | 289 |
+| general | 0 | 120 | 1 | 5 | 17 | 121 |
+| all | 0 | 281 | 7 | 8 | 66 | 288 |
 
 ## Dispatch
 
@@ -184,7 +184,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4527** `general` open, S: CodeQL quality queries for Python never finish on pull requests: find the cause, or run them nightly only. From hub 13, 2026-12-22.
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
-- [ ] **L-general-4100** `general` open, S: The Category mix pie and the Statistics charts name a category beside a colour swatch, not its icon: the chart's own legend is SVG text and has no place for the mark. From w-caticons-1222. Evidence: frontend/js/ask-chart.js
 - [ ] **L-general-3600** `general` open, M: The companion's perch choice hit-tests the page in one task. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU, DSF 2: nameMarkBuddyLook up to 188 ms in one task (elementsFromPoint and checkVisibility over candidate seats), longest run 250 ms after the fixes (461 before); split it over frames
 - [ ] **L-general-3601** `general` open, S: A pose or mood change on the companion restyles its whole drawing. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU, DSF 2: a custom property on the figure's root restyles about 930 parts, 90 to 206 ms, a beat after a companion press
 - [ ] **L-general-3602** `general` open, M: Opening a Library card draws the Notes tab with the note open in one frame. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU: click on #library-grid 520 ms median, 71 to 75 ms of it the handler, the rest style, layout and paint of about 1,700 elements

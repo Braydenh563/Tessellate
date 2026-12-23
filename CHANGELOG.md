@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Charts: a category pie's legend shows each category's icon
 - Phones: VoiceOver reads a page's top bar in the order it is drawn
 - Notes on a phone: a note's category chip keeps its full tap reach when the line under the note wraps
 - Notes: with favourites in the list the sort says "Favourites, then newest"

@@ -4892,6 +4892,16 @@ button.answer-figure-open {
   fill: var(--muted);
 }
 
+/* A category's own icon in the legend, in place of its swatch. */
+.ask-chart-pie rect.is-iconed {
+  display: none;
+}
+.ask-chart-pie .ask-chart-mark {
+  display: flex;
+  justify-content: center;
+  font-size: var(--text-sm);
+  line-height: 1;
+}
 .ask-chart-legend {
   fill: var(--ink);
 }
