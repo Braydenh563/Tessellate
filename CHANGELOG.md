@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Guide: asking how to tag, move or delete several notes now starts with Select.
+
 - On a phone, the text you type grows with 200% text size.
 
 - Settings: going back from a shortcut's row puts the focus on the key chip you pressed.
