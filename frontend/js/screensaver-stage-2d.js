@@ -78,6 +78,8 @@
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(picture.source, 0, 0);
       if (own < 1) {
+        //: Where it is half there the tint would show through as pale: it is made nearly whole first, and cut again after.
+        for (let i = 0; i < 3; i += 1) ctx.drawImage(picture.source, 0, 0);
         const lit = this.light.amb.map((v, i) => (v + this.light.key[i] * 0.72) * dim * 255);
         ctx.globalCompositeOperation = "multiply";
         ctx.fillStyle = css(mix(lit, [255, 255, 255], own));

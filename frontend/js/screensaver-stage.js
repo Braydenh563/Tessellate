@@ -66,10 +66,10 @@ void main(){
 
   //: Water under `line`: what stands over it upside down, broken by the wind, deeper towards the eye, the sun or moon in
   //: a path of glints. `rings` are drops, fish and feet.
-  const WATER_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D t, noise; uniform vec2 view; uniform float line, time, rough; uniform vec3 deep, near, glint; uniform vec4 sun; uniform vec4 rings[8]; uniform int ringN; uniform float ice;
+  const WATER_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D t, noise; uniform vec2 view; uniform float line, time, rough, go; uniform vec3 deep, near, glint; uniform vec4 sun; uniform vec4 rings[8]; uniform int ringN; uniform float ice;
 void main(){
-  float d = (at.y - line) / (view.y - line); float z = 1.0 / (d + 0.07); float x = (at.x - view.x * 0.5) / view.y;
-  vec2 a = texture(noise, vec2(x * z * 0.19 + time * 0.011, z * 0.33 + time * 0.019)).rg - 0.5; vec2 b = texture(noise, vec2(x * z * 0.71 - time * 0.017, z * 0.9 - time * 0.031)).gr - 0.5;
+  float d = (at.y - line) / (view.y - line); float z = 1.0 / (d + 0.1); float x = (at.x - view.x * 0.5) / view.y; float u = x * z + go;
+  vec2 a = texture(noise, vec2(u * 0.19 + time * 0.011, z * 0.33 + time * 0.019)).rg - 0.5; vec2 b = texture(noise, vec2(u * 0.71 - time * 0.017, z * 0.9 - time * 0.031)).gr - 0.5;
   vec2 n = (a + b * 0.6) * rough;
   for (int i = 0; i < 8; i++) { if (i >= ringN) break; vec2 q = (at - rings[i].xy) * vec2(1.0, 2.6 + 1.5 * (1.0 - d)); float r = length(q); float w = rings[i].z; float k = exp(-pow((r - w) / (7.0 + w * 0.08), 2.0)) * rings[i].w; n += (q / max(r, 1.0)) * k * sin((r - w) * 0.35) * 1.6; }
   n *= 1.0 - ice;
@@ -78,7 +78,7 @@ void main(){
   float f = mix(0.86, 0.34, smoothstep(0.0, 1.0, d)) + n.y * 0.35; vec3 c = mix(mix(deep, near, d), r, clamp(f, 0.0, 1.0));
   float path = exp(-pow((at.x - sun.x) / (26.0 + 170.0 * d), 2.0)) * smoothstep(0.1, 0.42, n.y + n.x * 0.5 + 0.06); c += glint * path * sun.z * 1.5;
   c += glint * 0.05 * smoothstep(0.27, 0.45, n.y) * (0.4 + sun.z);
-  c = mix(c, r * 0.35 + vec3(0.55, 0.62, 0.7) * dot(near + deep, vec3(0.9)), ice * (0.5 + 0.35 * texture(noise, vec2(x * z * 0.3, z * 0.35)).b));
+  c = mix(c, r * 0.35 + vec3(0.55, 0.62, 0.7) * dot(near + deep, vec3(0.9)), ice * (0.5 + 0.35 * texture(noise, vec2(u * 0.3, z * 0.35)).b));
   c *= 1.0 - 0.35 * exp(-(at.y - line) * 0.09); o = vec4(c, 1.0); }`;
 
   const SPRITE_VS = `${HEAD}in vec2 p; in vec4 box; in vec4 cut; in vec4 tint; in vec2 more; out vec2 uv; out vec4 c; out float add; uniform vec2 view;
@@ -381,7 +381,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     water({ line, foot = this.view[1], rings = [], ...look }) {
       this.flush();
       const made = this.program("water", QUAD_VS, WATER_FS);
-      this.use(made, { line, ice: 0, ...look, ringN: rings.length, ...(rings.length && { rings: rings.flat() }) });
+      this.use(made, { line, ice: 0, go: 0, ...look, ringN: rings.length, ...(rings.length && { rings: rings.flat() }) });
       this.bind(0, this.above.texture, made, "t");
       this.bind(1, this.noise, made, "noise");
       this.fill(made, [0, line, this.view[0], foot - line]);

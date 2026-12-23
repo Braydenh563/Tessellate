@@ -110,16 +110,17 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
       };
       return all;
     },
-    //: Butterflies that go from flower to flower, and one that may sit on the companion's head.
+    //: Butterflies that go from flower to flower: `spots` lists them, or gives the ones about here on a way that goes on.
     butterflies(kit, spots, n = 4, kinds = ["fly", "blue"]) {
       const { roll } = kit;
-      const all = list(n, (i) => ({ kind: kinds[i % kinds.length], from: roll.pick(spots), to: roll.pick(spots), at: kit.t - roll() * 12, long: roll.of(6, 12), rest: roll.of(2, 9), p: roll() * 9 }));
+      const flower = () => { const have = typeof spots === "function" ? spots() : spots; return have.length ? roll.pick(have) : [kit.cam.x - 900, 860]; };
+      const all = list(n, (i) => ({ kind: kinds[i % kinds.length], from: flower(), to: flower(), at: kit.t - roll() * 12, long: roll.of(6, 12), rest: roll.of(2, 9), p: roll() * 9 }));
       return (stage, there, sheet = kit.sheet) => {
         if (there < 0.03) return;
         for (const one of all) {
           let k = (kit.t - one.at) / one.long;
           if (k > 1 + one.rest / one.long) {
-            Object.assign(one, { from: one.to, to: roll.pick(spots), at: kit.t, long: roll.of(5, 13), rest: roll.of(2, 12) });
+            Object.assign(one, { from: Math.abs(one.to[0] - kit.cam.x - 800) > 2600 ? [kit.cam.x + (roll() < 0.5 ? -700 : kit.size[0] + 700), 860] : one.to, to: flower(), at: kit.t, long: roll.of(5, 13), rest: roll.of(2, 12) });
             k = 0;
           }
           const fly = clamp(k);
@@ -132,10 +133,12 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
         }
       };
     },
-    //: Leaves (or petals, in spring) let go of a tree one by one and rock down to `ground`.
+    //: Leaves (or petals, in spring) let go of a tree one by one and rock down to `ground`. `x` may be asked for each time:
+    //: `[from, to]` under a tree that is in the view now, or nothing.
     falling(kit, n, { x = [0, 1600], y = [200, 500], ground = 900, tints, cell = "leaf", size = [9, 16] }) {
       const { roll } = kit;
-      const fresh = (one, high) => Object.assign(one, { x: roll.of(...x), y: high ? roll.of(...y) : roll.of(y[0], ground), p: roll() * 9, s: roll.of(...size), v: roll.of(26, 52), tint: roll.pick(tints), off: roll() });
+      const place = () => { const at = typeof x === "function" ? x() : x; return at ? roll.of(...at) : null; };
+      const fresh = (one, high) => Object.assign(one, { x: place(), y: high ? roll.of(...y) : roll.of(y[0], ground), p: roll() * 9, s: roll.of(...size), v: roll.of(26, 52), tint: roll.pick(tints), off: roll() });
       const all = list(n, () => fresh({}, false));
       return (stage, there, sheet = kit.sheet, dt = 0) => {
         if (there < 0.02) return;
@@ -143,7 +146,7 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
           one.y += one.v * dt;
           one.x += (kit.world.gust * 46 + Math.sin(kit.t * 1.5 + one.p) * 30) * dt;
           if (one.y > ground) fresh(one, true);
-          if (one.off > there) continue;
+          if (one.off > there || one.x === null) continue;
           const turn = Math.sin(kit.t * 1.6 + one.p) * 1.1 + one.p;
           stage.sprite(sheet, kit.cells[cell], one.x - kit.cam.x, one.y, one.s * (0.35 + 0.65 * Math.abs(Math.cos(kit.t * 1.9 + one.p))), one.s, turn, kit.world.lit(one.tint, 0.8), 0.95);
         }
@@ -177,15 +180,16 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
       };
     },
     //: Rings on water: the rain's many small ones, and the ones something made.
-    rings(kit) {
+    //: `share(y)` is how much of the camera's way the water at a height on the screen goes by.
+    rings(kit, share = () => 1) {
       const own = [];
       return {
-        add: (x, y, power = 1, wide = 170) => own.push({ x, y, at: kit.t, power, wide }) > 14 && own.shift(),
+        add: (x, y, power = 1, wide = 170) => own.push({ x: x - kit.cam.x, cam: kit.cam.x, y, at: kit.t, power, wide }) > 14 && own.shift(),
         now() {
           while (own.length && kit.t - own[0].at > 7) own.shift();
           return own.slice(-8).map((one) => {
             const k = (kit.t - one.at) / 7;
-            return [one.x - kit.cam.x, one.y, 6 + one.wide * (1 - (1 - k) ** 1.7), one.power * (1 - k) ** 1.5];
+            return [one.x - (kit.cam.x - one.cam) * share(one.y), one.y, 6 + one.wide * (1 - (1 - k) ** 1.7), one.power * (1 - k) ** 1.5];
           });
         },
         rain(stage, amount, top, foot) {
@@ -196,7 +200,9 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
             const h = (k) => (Math.sin((i * 12.9898 + turn * 78.233) * k) * 43758.5453 % 1 + 1) % 1;
             const d = h(1.3) ** 0.7;
             const s = (7 + 34 * d) * (0.2 + beat);
-            stage.sprite(kit.sheet, kit.cells.ring, h(0.7) * kit.size[0], mix(top, foot, d), s, s * 0.34, 0, kit.world.lit([1.1, 1.15, 1.2]), 0.4 * (1 - beat));
+            const y = mix(top, foot, d);
+            const wide = kit.size[0] + 60;
+            stage.sprite(kit.sheet, kit.cells.ring, around(h(0.7) * wide - kit.cam.x * share(y), wide) - 30, y, s, s * 0.34, 0, kit.world.lit([1.1, 1.15, 1.2]), 0.4 * (1 - beat));
           }
         },
       };
