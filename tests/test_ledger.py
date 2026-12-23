@@ -31,7 +31,7 @@ def test_open_work_has_no_second_home():
     stray = sorted(
         p.relative_to(ROADMAP).as_posix()
         for p in ROADMAP.rglob("*")
-        if p.is_file() and p.name not in ALLOWED and not p.name.endswith("_PLAN.md")
+        if p.is_file() and p.name not in ALLOWED and not p.name.endswith("_PLAN.md") and p.parent.name != "history"
     )
     assert not stray, f"open work belongs in LEDGER.md, a plan or BACKLOG, not {stray}"
 
@@ -87,10 +87,9 @@ def test_ready_to_merge_only_with_no_open_rows():
 
 def test_an_open_row_never_reuses_a_closed_id():
     # `ledger.py add` once counted ids in LEDGER only, so a done row's id was handed out again.
-    history = (Path(__file__).resolve().parent.parent / "docs" / "roadmap" / "HISTORY.md").read_text(encoding="utf-8")
+    history = ledger.history()
     closed = set(re.findall(r"- \[x\] \*\*(L-[a-z-]+-\d+)\*\*", history))
-    ledger = (Path(__file__).resolve().parent.parent / "docs" / "roadmap" / "LEDGER.md").read_text(encoding="utf-8")
-    open_ids = set(re.findall(r"- \[ \] \*\*(L-[a-z-]+-\d+)\*\*", ledger))
+    open_ids = set(re.findall(r"- \[ \] \*\*(L-[a-z-]+-\d+)\*\*", TEXT))
     assert not open_ids & closed, sorted(open_ids & closed)
 
 

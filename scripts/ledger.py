@@ -72,6 +72,15 @@ def recount(text: str) -> str:
     return text
 
 
+def history() -> str:
+    """HISTORY.md and its older months: a closed id is taken whichever file holds its row."""
+    # Here, not at the top: git runs the merge driver from whatever checkout it stands in, and a merge needs no history.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import by_month
+
+    return by_month.whole((HISTORY, HISTORY.parent / "history", "")) if HISTORY.exists() else ""
+
+
 def taken_ids(plan: str, *texts: str) -> set[int]:
     """Every number used for this plan's rows, open (LEDGER) or closed (HISTORY): a closed id is never reissued."""
     pat = re.compile(rf"\*\*L-{re.escape(plan)}-(\d+)\*\*")
@@ -103,7 +112,7 @@ def give_range(branch: str, start: int | None = None) -> int:
     """Write down fifty numbers for `branch`: from `start`, or past every number used or given so far."""
     given = ranges(RANGES.read_text(encoding="utf-8"))
     if start is None:
-        texts = [f.read_text(encoding="utf-8") for f in (LEDGER, HISTORY) if f.exists()]
+        texts = (LEDGER.read_text(encoding="utf-8"), history())
         used = max((max(taken_ids(p, *texts), default=0) for p in PLANS), default=0)
         start = (max([used, *(n + RANGE - 1 for _, n in given)]) // RANGE + 1) * RANGE
     clash = overlaps([*given, (branch, start)])
@@ -128,7 +137,7 @@ def start_for(branch: str) -> int | None:
 
 def add(a: argparse.Namespace) -> str:
     text = LEDGER.read_text(encoding="utf-8")
-    rid = next_id(a.plan, text, HISTORY.read_text(encoding="utf-8") if HISTORY.exists() else "", start_for(_branch()))
+    rid = next_id(a.plan, text, history(), start_for(_branch()))
     title = a.title.strip().rstrip(".")
     line = f"- [ ] **{rid}** `{a.plan}` {a.status}, {a.size}: {title}. From {a.src}." + (f" Evidence: {a.evidence}" if a.evidence else "")
     head = {"owner-call": "## Owner calls", "blocked-hardware": "## Needs hardware"}.get(a.status, f"## {a.plan}")

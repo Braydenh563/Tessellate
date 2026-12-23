@@ -16,6 +16,7 @@ from __future__ import annotations
 import importlib.util
 import re
 from pathlib import Path
+from scripts import by_month
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -79,7 +80,7 @@ def test_the_former_name_is_noted_where_people_look():
     for rel in ("README.md", "docs/index.html", "frontend/index.html", "CHANGELOG.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert re.search(r"formerly MemoryMap AI", text, re.I), rel
-    assert "Renamed to Tessellate; formerly MemoryMap AI." in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "Renamed to Tessellate; formerly MemoryMap AI." in by_month.whole(by_month.CHANGELOG)
 
 
 def test_strings_that_secure_or_find_existing_data_keep_the_old_name():

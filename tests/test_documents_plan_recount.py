@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import open_scan  # noqa: E402
+import by_month  # noqa: E402
 
 LEDGER = (ROOT / "docs" / "roadmap" / "LEDGER.md").read_text(encoding="utf-8")
 
@@ -32,7 +33,7 @@ def test_nothing_in_the_documents_scope_reads_as_open():
 
 def test_every_row_the_plan_names_is_in_the_ledger_or_history():
     plan = (ROOT / "docs" / "roadmap" / "DOCUMENTS_PLAN.md").read_text(encoding="utf-8")
-    history = (ROOT / "docs" / "roadmap" / "HISTORY.md").read_text(encoding="utf-8")
+    history = by_month.whole(by_month.HISTORY)
     named = set(re.findall(r"\bL-documents-\d+\b", plan))
     missing = [i for i in named if f"**{i}**" not in LEDGER and f"**{i}**" not in history]
     assert not missing, missing

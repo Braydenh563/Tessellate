@@ -143,6 +143,7 @@ def test_the_bundle_carries_its_data_files(spec):
     assert '(str(MIGRATIONS_DIR), "migrations")' in text
     assert '(str(ALEMBIC_INI), ".")' in text
     assert "CHANGELOG" in text and 'CHANGELOG.md' in text
+    assert '(str(REPO_ROOT / "docs" / "changelog"), "docs/changelog")' in text, "What's new pages into the older months"
 
 
 def test_the_windows_build_carries_the_time_zone_database():

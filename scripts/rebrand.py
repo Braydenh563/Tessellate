@@ -47,6 +47,7 @@ DEFAULT_REPO = "Braydenh563/Tessellate"
 SKIP_FILES = {
     "CHANGELOG.md",
     "docs/roadmap/HISTORY.md",
+    *(str(f.relative_to(ROOT)) for d in ("docs/changelog", "docs/roadmap/history") for f in (ROOT / d).glob("*.md")),
     "scripts/rebrand.py",
     "tests/test_brand_name.py",
     "tests/fixtures/owner_typos.json",

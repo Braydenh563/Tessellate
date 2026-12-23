@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from scripts import by_month
 from tessellate.ai import act_registry
 from tessellate.ai.tools import WRITE_TOOLS
 
@@ -29,7 +30,7 @@ def test_every_mapped_act_exists():
 
 def test_every_gap_has_an_open_row():
     """Reads the LEDGER because a gap is only owned while its row exists."""
-    text = LEDGER.read_text(encoding="utf-8") + (LEDGER.parent / "HISTORY.md").read_text(encoding="utf-8")
+    text = LEDGER.read_text(encoding="utf-8") + by_month.whole(by_month.HISTORY)
     gaps = [v for v in [*act_registry.TOOL_ACTS.values(), *act_registry.FEATURE_GAPS.values()] if isinstance(v, str) and v != "agent"]
     # The audit's last gaps (L-chat-298, L-chat-290) are built: no gap is left to name, so the guard
     # against a vacuous pass is that every write tool then maps to acts or the agent, nothing else.
