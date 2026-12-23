@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_subject, composer_verbuse, factgraph, realise, recognise
+from tessellate.ai import composer_subject, composer_verbuse, factgraph, realise, recognise, study
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led
@@ -115,13 +115,24 @@ def _said(sentence: str) -> str:
     return text if _CAPITAL.fullmatch(first) and _name(first) else text[:1].lower() + text[1:]
 
 
+def _named(content: str, told: list[str]) -> str:
+    """" (Standup notes)": the name line of the note a clause came from, or ""
+    when the note has none: its one line is the clause itself."""
+    lines = [line for line in content.splitlines() if line.strip()]
+    name = study.note_title(content, size=60)
+    said = any(name.rstrip(" .") in sentence for sentence in told)
+    return f" ({name})" if len(lines) > 1 and name and not said else ""
+
+
 def _clauses(notes: list[dict]) -> list[str]:
-    """One clause a note, newest note first: its first two telling sentences joined with "and"."""
+    """One clause a note, newest note first: its first two telling sentences joined
+    with "and", then the note's name (L-general-3051)."""
     out = []
     for note in sorted(notes, key=lambda n: str(n.get("created_at") or ""), reverse=True):
-        told = [_said(s) for s in _sentences(str(note.get("content") or "")) if _telling(s)][:2]
+        content = str(note.get("content") or "")
+        told = [s for s in _sentences(content) if _telling(s)][:2]
         if told:
-            out.append(" and ".join(told))
+            out.append(" and ".join(_said(s) for s in told) + _named(content, told))
     return out[:_CLAUSES]
 
 

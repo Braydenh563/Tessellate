@@ -26,9 +26,9 @@ def book(client, session, monkeypatch):
 def test_the_week_says_what_happened_before_its_counts(book):
     said = _chat(book, "summarise my week")["text"]
     assert said.startswith(
-        "This week: Dana asked for a plan by 20 December and you decided to hire a contractor for testing; "
-        "you slept 5 hours and felt awful all day; launch moves to 15 January and export moves to January; "
-        "Raj is blocked on the API keys and Dana wants the Q4 report draft by Wednesday."
+        "This week: Dana asked for a plan by 20 December and you decided to hire a contractor for testing (1:1 with Dana); "
+        "you slept 5 hours and felt awful all day; launch moves to 15 January and export moves to January (Project sync); "
+        "Raj is blocked on the API keys and Dana wants the Q4 report draft by Wednesday (Standup notes)."
     ), said
     assert said.index("This week:") < said.index("You wrote four notes this week")
 
@@ -41,7 +41,7 @@ def test_what_happened_is_people_decisions_amounts_and_done_items():
     ]
     said = review_happened.happened(notes, ["Pay rent"], "this week")
     #: Newest first; a list of boxes is what is left, not what happened; a name line is no clause.
-    assert said == "This week: rent goes up to $1,950 in January; Raj is blocked on the API keys. You ticked off Pay rent."
+    assert said == "This week: rent goes up to $1,950 in January; Raj is blocked on the API keys (Standup notes). You ticked off Pay rent."
     assert review_happened.happened([], [], "this week") == ""
 
 
