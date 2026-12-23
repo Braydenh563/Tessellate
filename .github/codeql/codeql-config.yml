@@ -46,3 +46,14 @@ paths-ignore:
   # Vendored VADER (MIT, L-chat-394): upstream's code and lexicons, never patched here.
   - src/tessellate/vendor/vaderSentiment.py
   - src/tessellate/ai/data/vader
+
+# One query is left out. "Mismatch between signature and use of an overridden method"
+# took 2m32s in the run of 2026-12-22 09:06 and never ended in the ten runs after it:
+# it started at 12:23:45 (run 51055738990) and 02:08:17 (run 51224311379), was the only
+# query still going when the 20-minute limit stopped the job, and held the memory the
+# security queries need (UnsafeDeserialization: 9 minutes beside it). Its two sisters,
+# signature-mismatch and incorrect-overriding-signature, read the same pairs of methods
+# from the other side, take two seconds, and stay on.
+query-filters:
+  - exclude:
+      id: py/inheritance/incorrect-overridden-signature

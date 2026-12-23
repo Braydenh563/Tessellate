@@ -5,7 +5,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/w-syncprocess-1223]
   # **No base-branch filter, deliberately.** This read `branches: [main]`, and
   # a pull request's branch filter matches its *base*, so a stacked pull
   # request (one opened against another feature branch rather than against

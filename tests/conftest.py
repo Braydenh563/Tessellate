@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import crypto, deps, extras, jobs, taskhistory, vault
-from tests import _one_copy
+from tests import _one_copy, _test_map
 from tests._surface_assets import inline_surfaces
 
 wiring.register()
@@ -139,6 +139,7 @@ _CI_RUN: list = []
 def pytest_configure(config):
     if os.environ.get("CI") and not os.environ.get("PYTEST_XDIST_WORKER"):
         _CI_RUN[:] = [config]
+    _test_map.register(config)
     if os.environ.get("TESSELLATE_SIM_CACHE") or os.environ.get("PYTEST_XDIST_WORKER"):
         return
     import tempfile

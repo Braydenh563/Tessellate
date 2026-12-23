@@ -1,0 +1,101 @@
+# Three clicks to anything (trust rule 2): scratchpad/ui-sweeps/reach.js crawls the click graph to depth 4. Whole, that is
+# hours on a shared machine (L-general-772), so it runs here by hand, split over runners of its own: SHARD splits the
+# first level of the crawl, SHARD2 the second, and the last job joins the shards at each destination's least depth.
+name: Reach crawl
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/w-syncprocess-1223]
+    paths: [.github/workflows/reach.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  crawl:
+    name: Reach (${{ matrix.shard }} of 4, ${{ matrix.part }} of 5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      # The account's 20 job slots are shared with every pull request's checks.
+      max-parallel: 7
+      matrix:
+        shard: [0, 1, 2, 3]
+        part: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install the app and the browser
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+          npm ci --prefix tests-e2e
+          cd tests-e2e && npx playwright install --with-deps chromium
+
+      - name: Crawl
+        env:
+          BASE: http://127.0.0.1:8792
+          SHARD: ${{ matrix.shard }}/4
+          SHARD2: ${{ matrix.part }}/5
+          OUT_FILE: reach_${{ matrix.shard }}_${{ matrix.part }}.txt
+        run: |
+          mkdir -p "$RUNNER_TEMP/reach-data" reach
+          PYTHONPATH=src TESSELLATE_NO_AUTO_INSTALL=1 TESSELLATE_DATA_DIR="$RUNNER_TEMP/reach-data" \
+            nohup python -m uvicorn tessellate.api.app:create_app --factory --port 8792 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in $(seq 1 60); do curl -s -o /dev/null "$BASE/" && break; sleep 1; done
+          export NODE_PATH="$PWD/tests-e2e/node_modules" SCRATCH="$RUNNER_TEMP"
+          set -o pipefail
+          timeout 2400 node scratchpad/ui-sweeps/reach.js 2>&1 | tee "reach/$OUT_FILE"
+
+      - name: Keep the shard
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reach-${{ matrix.shard }}-${{ matrix.part }}
+          path: reach
+          retention-days: 14
+
+  union:
+    name: Reach (joined)
+    needs: crawl
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Fetch the shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh run download "$RUN" --pattern 'reach-*' --dir shards
+          mkdir reach && cp shards/*/*.txt reach/
+
+      - name: Join the shards
+        run: |
+          npm ci --prefix tests-e2e --ignore-scripts
+          NODE_PATH="$PWD/tests-e2e/node_modules" REACH_UNION=reach node scratchpad/ui-sweeps/reach.js | tee -a "$GITHUB_STEP_SUMMARY"
