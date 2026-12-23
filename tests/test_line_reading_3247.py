@@ -113,3 +113,10 @@ def test_a_run_of_letters_longer_than_any_word_costs_nothing():
     a = cpu_now()
     question_noise.repair("a" * 10_000 + " or b which one")
     assert cpu_now() - a < 1.0
+
+
+@pytest.mark.parametrize("name", "amy axel brody callum colton easton gabriella greyson jace kinsley maeve norah tegan xander".split())
+def test_a_first_name_typed_in_lower_case_stands(name):
+    """L-chat-3401: "greyson" was read as "greys on"."""
+    for line in (f"call {name} tomorrow", f"what did {name} say"):
+        assert _read(line) == line
