@@ -331,6 +331,8 @@
   min-width: 0;
 }
 .reminder-text {
+  position: relative;
+  z-index: 1; /* over a fact's press reaching up: a press on the words is theirs (L-timeline-3165) */
   font-size: var(--text-md);
   font-weight: 500;
   line-height: 1.4;
@@ -369,6 +371,10 @@ li.priority-low .reminder-text {
   color: var(--muted);
   font-size: inherit;
   font-weight: 400;
+}
+/* A fact nothing presses has no press to reach for: the alert's 44px lay over the words (L-timeline-3165). */
+#reminder-groups .reminder-facts > .chip:not(.chip-interactive)::after {
+  content: none;
 }
 /* A long name is cut in its own words: cut by the chip, the chip's 44px of
    press (`.chip-interactive::after`) was cut to its 14px of text with it. */

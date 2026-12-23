@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On a phone, a tap on a reminder's title opens Edit, and its alert or repeat line no longer lies over the words.
 - An all-day event on the dashboard says "all day", not 12:00 AM, and is not marked late while its day lasts.
 - Ctrl+K no longer says to press Ctrl+K to start a timer without it.
 - New reminder: When in More options shows the day and time read from the words, not two minutes from now.

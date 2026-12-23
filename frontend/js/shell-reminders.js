@@ -1190,6 +1190,8 @@ function reminderItem(reminder, label) {
   const target = reminderTarget(reminder);
   const facts = reminderItem.facts(reminder, text, target, () => edit(), label);
   text.addEventListener("dblclick", () => edit()); // the words open Edit (L-general-4680)
+  //: A finger has no double click: one tap opens it (L-timeline-3165). Picking rows takes the tap first.
+  text.addEventListener("click", (event) => !event.ctrlKey && !event.metaKey && !event.target.closest("a, button") && matchMedia("(pointer: coarse)").matches && edit());
   const main = document.createElement("div");
   main.className = "reminder-main";
   main.append(text, facts);
