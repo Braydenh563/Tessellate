@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- New reminder: When in More options shows the day and time read from the words, not two minutes from now.
 - A one-off alarm can be set for a date, so tomorrow no longer needs a weekday, which repeats every week.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
