@@ -1260,10 +1260,12 @@ def suggest_tags(
         ],
     )
     seen = {t.lower() for t in existing}
+    theirs = {t.lower() for t in known}
     tags: list[str] = []
     for raw in reply["content"].replace("\n", ",").split(","):
         tag = raw.strip().lstrip("#").lower()
-        if tag and tag not in seen and len(tag) <= 30:
+        #: A 3B answered "booked dentist ask night guard" as one tag (L-ui-modernisation-532): four words or more is a sentence.
+        if tag and tag not in seen and len(tag) <= 30 and (len(tag.split()) <= 3 or tag in theirs):
             seen.add(tag)
             tags.append(tag)
     return tags[:limit]

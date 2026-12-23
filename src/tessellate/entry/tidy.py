@@ -196,11 +196,21 @@ def is_short(text: str) -> bool:
     return len(plain) < SHORT_CHARS or len(plain.split()) <= SHORT_WORDS
 
 
+_PLAIN_WORD = re.compile(r"[^\W_]+")
+
+
+def fit_words(content: str) -> set[str]:
+    """A note's words as `tag_fit` reads them: the linking words, and every
+    word as written, for a tag made of short ones ("flu-jab", "vet")."""
+    return set(link_wording.tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
+
+
 def tag_fit(tag: str, words: set[str], peers_with: int, peers: int) -> float:
     """How well a tag fits its note, 0..1, from the notebook alone: 1 when the
     note's own words say it, otherwise the share of the other notes in its
     category that carry it."""
-    tag_words = link_wording.tokens(tag.replace("-", " ").replace("_", " ").replace("/", " "))
+    spoken = tag.replace("-", " ").replace("_", " ").replace("/", " ")
+    tag_words = link_wording.tokens(spoken) or _PLAIN_WORD.findall(spoken.lower())
     if tag_words and all(w in words for w in tag_words):
         return 1.0
     return round(peers_with / peers, 2) if peers else 0.0
@@ -359,7 +369,7 @@ def _rows_auto_tags(session, level: str) -> list[dict]:  # noqa: ANN001
         entry = entries.get(entry_id)
         if entry is None:
             continue
-        words = set(link_wording.tokens(entry.content or ""))
+        words = fit_words(entry.content or "")
         peer_total = len(by_category.get(entry.category_id, [])) - 1
         for tag in _tags(entry):
             actor = tags.get(tag.casefold())

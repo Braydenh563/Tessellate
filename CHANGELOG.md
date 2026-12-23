@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tidy no longer flags a short tag such as "flu-jab" when the note says it, and a whole sentence is no longer suggested as a tag.
 - A note about something you run (a service run by two people, a book club) is no longer tagged running.
 - Speakers are named in a quick back-and-forth too, and "I will" in a transcript becomes that person's action item.
 - Live captions no longer repeat or invent words on short stretches of speech, and keep up better.
