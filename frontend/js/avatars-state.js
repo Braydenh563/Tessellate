@@ -73,6 +73,7 @@
     },
     //: Said after each new read of the page a choice makes: stops one made in pieces when its piece is up (`nameMarkBuddyInPieces`).
     piece: null,
+    reads: () => nmb.piece || { words: new Map(), cells: new Map() },
     spent() {
       const piece = nmb.piece;
       if (!piece || piece.left < 1) return;
