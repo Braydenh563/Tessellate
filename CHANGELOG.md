@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A web search with a year or time you typed no longer asks first because a note's timestamp holds those digits.
+
 - Guide: asking how to tag, move or delete several notes now starts with Select.
 
 - On a phone, the text you type grows with 200% text size.
