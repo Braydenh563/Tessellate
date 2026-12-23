@@ -375,13 +375,16 @@
     return true;
   }
 
-  //: A phone with no clear place along its edge tucks it out of sight (L-ui-modernisation-3103); no `under` shows it.
-  function nameMarkBuddyTuck(buddy, under) {
-    if (!under) return buddy.removeAttribute("data-crowded");
-    if (!under.length || innerWidth >= 600) return;
-    const spot = { ...nmb.spot, x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
-    const aside = nameMarkBuddyStepAside(spot, under);
-    buddy.toggleAttribute("data-crowded", aside.x === spot.x && aside.y === spot.y);
+  //: On a phone's Chat, with no clear place along its edge it tucks out of sight (L-ui-modernisation-3103: over Send).
+  //: Chat only: elsewhere the page scrolls under it and it dodges; hidden there, its menu was lost. No `under` shows it.
+  function nameMarkBuddyCrowd(buddy, under, tab) {
+    let crowded = false;
+    if (under?.length && tab === "chat" && innerWidth < 600) {
+      const spot = { ...nmb.spot, x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
+      const aside = nameMarkBuddyStepAside(spot, under);
+      crowded = aside.x === spot.x && aside.y === spot.y;
+    }
+    buddy.toggleAttribute("data-crowded", crowded);
   }
 
   //: The cheap check (a placement's worth of rects, no sampling unless it
@@ -518,12 +521,12 @@
       nmb.faceScan = scanned;
       nmb.lastClear = { same, at: performance.now() };
       nmbChurnClear("cover");
-      nameMarkBuddyTuck(buddy);
+      nameMarkBuddyCrowd(buddy);
       return;
     }
     nmb.faceScan = "";
     nmb.lastClear = null;
-    nameMarkBuddyTuck(buddy, under);
+    nameMarkBuddyCrowd(buddy, under, tab);
     if (!nmbChurnGate("cover", tab)) return;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };

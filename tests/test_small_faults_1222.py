@@ -41,7 +41,7 @@ def test_one_long_contents_group_runs_in_columns():
 def test_atlas_tucks_away_on_a_phone_with_no_clear_place():
     """L-ui-modernisation-3103: at 390 wide it stayed over the chat's controls when no step along its edge cleared them."""
     place = read("js/avatars-place.js")
-    assert 'buddy.toggleAttribute("data-crowded", aside.x === spot.x && aside.y === spot.y)' in place
+    assert 'tab === "chat" && innerWidth < 600' in place and 'buddy.toggleAttribute("data-crowded", crowded)' in place
     assert "#nm-buddy[data-crowded] { visibility: hidden; }" in read("css/characters-lazy.css")
     assert 'buddy.removeAttribute("data-crowded")' in read("js/avatars-travel.js")
 

@@ -13,7 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - - Settings on a phone: Expand all sits at the end of the section tabs instead of on a row of its own.
 - On a phone the chat's no-model notice goes once an answer is on screen.
 - On a phone, Skills sits in the chat composer; it was behind the gear.
-- On a phone, Atlas with no clear place along its edge hides until there is one, rather than sit over a button.
+- On a phone's Chat, Atlas with no clear place along its edge hides until there is one, rather than sit over Send or the title.
 - Contents with one long group runs its rows in columns; they were one column as wide as the window.
 - Starting the tour again goes on from the step you left it at.
 - Starting the tour again goes on from the step you left it at.
