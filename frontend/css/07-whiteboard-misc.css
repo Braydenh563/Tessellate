@@ -2862,6 +2862,12 @@ button.setting-hint-toggle {
   width: var(--control-h-lg);
   height: var(--control-h-lg);
 }
+/* A panel head's own buttons are the "?"'s size in every head, not only inside `.dialog-head` (the owner, 2026-12-23, the
+   board's Pages panel: "the x close and ? ... are different sizes", 32 beside 28). */
+button.dialog-head-btn.icon-only {
+  width: var(--dialog-head-btn-size);
+  height: var(--dialog-head-btn-size);
+}
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
   background: transparent;
