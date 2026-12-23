@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 1 | 0 | 6 | 6 |
-| chat | 0 | 40 | 5 | 1 | 15 | 45 |
+| chat | 0 | 39 | 5 | 1 | 15 | 44 |
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 177 | 1 | 7 | 17 | 178 |
-| all | 0 | 356 | 7 | 10 | 66 | 363 |
+| all | 0 | 355 | 7 | 10 | 66 | 362 |
 
 ## Dispatch
 
@@ -63,7 +63,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-2232** `chat` partly, M: Ranking: the defining note does not lead. From audit-1221-composer. Evidence: 'summarize my running notes' leads with shoes, plan fourth; 'key points of Harbor' mixes in an unrelated book (C-11) Worker w-chat3x-1221: did not reproduce in 4 synthetic notebooks (tests/test_composer_audit1221_rank.py pass as guards); needs the audit notes. Partly done 2026-12-22 (the false "No note mentions key": tests/test_composer_key_points_l2232.py). The defining-note order did not reproduce in two more notebooks; left: needs the audit's notes.
 - [ ] **L-chat-2421** `chat` partly, M: Composer: multi-facet lead count disagrees with the grouped list (2237 C-02 to C-04 left). From audit-1221-composer. Evidence: 'what do I know about Lisbon and flights and food': lead says two notes mention Lisbon, list shows one under Lisbon and the other under 'Together'; C-03/C-04 filler and 'Nothing yet on' vs the note not reproduced. C-02 done (the lead says how many notes name two subjects, tests/test_composer_compare_overlap_l2421.py); C-03 and C-04 not reproduced and the audit file is not in the repo
 - [ ] **L-chat-2239** `chat` partly, M: Interactive forms and artifacts in chat answers (composer and model). From owner 2026-12-21 verbatim: can this be a more active process with the composer to fill out?? like the composer and ai can add form elements the user can fill out and submit. custom forms and other artifacts should be added to the chat composer and ai as well. Evidence: Hub design (standing order 3): the composer and the model emit a declarative form spec (JSON fields: text, long text, date, time, choice, multi-choice, checkbox, number; labels, defaults from notes), never HTML; the chat renders it with the app's form recipes as an inline card; Submit sends the values as the next turn's structured input and runs the matching act (Plan my week: one row per task with a free-day picker and a time, submit creates reminders and a week note; due answers: done or snooze per item). Other artifacts by the same spec: checklist, table, small board. Model on and off parity (CHAT_PLAN decision 75); spec validated server-side; values never run as code. Tests: schema, render, submit act, keyboard, phone. Built 2026-12-22: spec and checks (ai/forms.py), submit route (api/chat_form.py), card (ask-form.js, DESIGN recipe), Plan my week and due or overdue forms, saved with the chat, Undo, tests/test_chat_forms.py, 1280 and 390 driven. Left: (a) the model emits a form (an agent tool or an added `fields` on ask_user, checked by forms.check, kind `ask`; the server and card already take it, only the emitter is missing); (b) artifacts by the same spec: checklist, table, small board; (c) a composer form for custom asks ("make me a form for ...").
-- [ ] **L-chat-3243** `chat` open, S: Verify first: Regenerate on a skill run or on a message with a selection re-sends only the words shown. From bug hunt 2026-12-22. Evidence: from reading the code, not reproduced
 - [ ] **L-chat-3244** `chat` open, S: The first question of a new chat is sent without its chat id. From bug hunt 2026-12-22. Evidence: the server cannot leave the chat being written out of 'other items mention it'; chat_elsewhere.py now drops a chat that holds only this question, a chat id would settle it
 - [ ] **L-chat-2882** `chat` open, M: Composer: a bare "the X" that no note names is called general knowledge, and a verb alone (change) still finds an unrelated note. From composer which 1222. Evidence: src/tessellate/ai/personal.py:449, 'when is the dentist' with no dentist note says general knowledge; 'how often should I change my oil' quotes 'Make the change easy'
 - [ ] **L-general-3111** `chat` open, M: The Guide can still call a word that is a button or menu label outside the app: ai/guide_table.py covers the audited questions only; test every visible label resolves to a topic. From audit-b1-1222.

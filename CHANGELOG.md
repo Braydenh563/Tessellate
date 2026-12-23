@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Asking again after a skill run, or with text selected, sends the skill and the selection, not only the words shown.
 - "Phone question" or "phone charger" in Chat is no longer taken as a call reminder.
 - "Remind me a month before", said after an answer with a date, takes that date.
 - A figure logged "on my running goal" now says goals keep steps, not numbers, before offering a counter.
