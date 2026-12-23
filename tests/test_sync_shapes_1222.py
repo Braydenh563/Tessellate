@@ -169,11 +169,13 @@ def _digested(answer: dict, part: str) -> None:
 
 @pytest.mark.parametrize("line", [{"sid": "abcdefabcdef:1", "had": [1]}, {"sid": 4, "had": []}, {"sid": "\u00b2:\u00b2", "had": []}, None])
 def test_a_line_of_what_is_private_there_is_checked_before_it_is_read(line):
-    """The reviewer's own: `had` was split as words while the rows were being written."""
+    """The reviewer's own: `had` was split as words while the rows were being written. Left out, counted and not taken
+    for a deletion (L-general-5502): a line that names no row is an unknown one."""
     told = {"rows": [], "gone": [], "more": {"purged": [], "home": [line], "on": {}}, "format": sync_rows.FORMAT}
     told["digest"], told["more_digest"] = sync_segments.digest([[], []]), sync_segments.digest(told["more"])
-    with pytest.raises(sync_segments.SegmentError):
-        sync_rows._checked(told)  # noqa: SLF001
+    body = sync_rows._checked(told)  # noqa: SLF001
+    named = line["sid"] if line and isinstance(line["sid"], str) else None
+    assert body.home == [] and body.damaged == 1 and body.unknown == {named}
 
 
 # --- a pull cut off part way ---------------------------------------------------------------------------------------

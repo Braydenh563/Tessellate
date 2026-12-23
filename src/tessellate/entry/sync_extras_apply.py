@@ -19,7 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from collections.abc import Callable
 from functools import partial
@@ -28,7 +28,7 @@ from typing import Any
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, events, file_drop, sealed_files, sync_state, vault, clock
+from tessellate.core import crypto, docthreads, events, file_drop, sealed_files, sync_state, vault, clock
 from tessellate.core.database_base import SealOrHide, note_private
 from tessellate.core.database import (
     Attachment,
@@ -291,15 +291,19 @@ class Apply:
             words = {k: _plain(v, vault.key() or b"") for k, v in words.items()}
         if self._mine_stays(doc, item):
             switched = self._settle(doc, private, at)
-            if not self._only_elsewhere("document", doc, item) and self._keep_theirs(doc, words):
-                return "conflicts"
-            return "applied" if switched else "same"
+            clashed = not self._only_elsewhere("document", doc, item) and self._keep_theirs(doc, words)
+            self._add_comments(doc, words)
+            return "conflicts" if clashed else "applied" if switched else "same"
         created = doc is None
         if created:
             self.row = doc = self._new_document(item)
         else:
             self._settle(doc, private, at)
             self._keep_mine(doc, words, item["sid"])
+            if item["sid"] not in self.force:
+                both = self._with_comments(words, sync_extras.document_state(self.session, doc, self.names))
+                if both is not words:
+                    words, item = both, {**item, "updated_at": _a_moment_on(_when(item["updated_at"])).isoformat()}
         self._write_document(doc, item, words)
         if created:
             sync_state.save_arrived(self.data_dir, "document", item["sid"], doc.id, sync_extras.mark(doc))
@@ -355,6 +359,26 @@ class Apply:
         self.session.add(DocumentRevision(document_id=doc.id, title=theirs["title"] or "", content=theirs["content"] or "",
                                           source="edit", name=sync_here.THEIRS_KEPT))
         return True
+
+    @staticmethod
+    def _with_comments(stands: dict, other: dict) -> dict:
+        """The words of the copy that stands, with the comments only the other one had (`docthreads.together`)."""
+        key = vault.key() or b""
+        opened = [_plain(words[k] or "", key) for words in (stands, other) for k in ("content", "threads")]
+        if None in opened:
+            return stands
+        text, threads = docthreads.together((opened[0], opened[1]), (opened[2], opened[3]))
+        if (text, threads) == (opened[0], opened[1]):
+            return stands
+        sealed = any(crypto.is_encrypted(stands[k] or "") for k in ("title", "content", "threads"))
+        return {**stands, **{k: crypto.encrypt(key, v) if sealed and v else v for k, v in (("content", text), ("threads", threads))}}
+
+    def _add_comments(self, doc: Document, theirs: dict) -> None:
+        own = sync_extras.document_state(self.session, doc, self.names)
+        words, was = self._with_comments(own, theirs), doc.updated_at
+        if words is not own:
+            doc.content, doc.threads = words["content"], words["threads"]
+            _hold_time(self.session, doc, _a_moment_on(was))
 
     def _links(self, doc: Document, sids: object) -> None:
         wanted = {self._note_id(s) for s in sids} - {None} if isinstance(sids, list) else set()
@@ -575,6 +599,12 @@ class Apply:
         if not sid.startswith(f"{self.me}:"):
             self.marks.append(("file", sid, None, ""))
         return "same"
+
+
+def _a_moment_on(at: datetime) -> datetime:
+    """The time of a document that took the other copy's comments: later than both, for a private one is told by its
+    time alone (`sync_extras.item_hash`), and the other computer has yet to take them."""
+    return clock.aware_utc(at) + timedelta(milliseconds=1)
 
 
 def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[str]:
