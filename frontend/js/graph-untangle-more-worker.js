@@ -692,10 +692,12 @@ function untangleTakeBest() {
 
 function settleUntangled(until, deadline, cap) {
   if (!coolToRest(until)) return false;
-  const late = () => deadline && Date.now() + untangleBudget() > deadline;
+  const late = (runs = 1) => deadline && Date.now() + runs * untangleBudget() > deadline;
   while (untangle.run || !untangle.done || (untangle.passes > 0 && untangle.passes < untanglePasses())) {
     if (!untangle.run) {
-      if (late()) return "late";
+      //: **All the passes or none before the map is shown** (L-general-3120): from about 260 notes the second never fitted, so
+      //: the first (600 ms, and its relax) kept a map at rest from 300 ms unseen until 1,150, half untangled, and the rest glided.
+      if (late(untanglePasses() - untangle.passes)) return "late";
       if ((cap && Date.now() + 2 * untangleBudget() > cap) || nodes.length > UNTANGLE_PASS_NOTES) {
         untangle.done = true;
         untangle.passes = UNTANGLE_PASSES;

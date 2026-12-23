@@ -5,10 +5,11 @@
   const kst = K.st;
   const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
   //: Dropped when the choosing call's stack unwinds, however it returns: the page can move after.
+  //: A choice made in pieces (`nameMarkBuddyInPieces`) goes on from what its last piece read.
   nmb.freshCaches = () => {
     kst.nmbCoverCache = new Map();
-    nmb.wordsCache = new Map();
-    nmb.cells = new Map();
+    nmb.wordsCache = nmb.piece?.words || new Map();
+    nmb.cells = nmb.piece?.cells || new Map();
     queueMicrotask(() => {
       nmb.wordsCache = null;
       nmb.cells = null;

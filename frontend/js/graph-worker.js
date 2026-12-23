@@ -855,6 +855,10 @@ function dragHeat(x, y) {
 //: live layout's cooling starts to take several ticks a frame (`loop`).
 const WARM_MS = 1200;
 const WARM_ALPHA = 0.08;
+//: **A map with no untangling to come is shown once it stands, not once the budget is gone** (L-general-4808). At 2,203
+//: notes the budget bought 101 steps, and from the 60th (heat 0.06) the map is within 3% by 10% of the size it rests at, its
+//: median note 1% of the width from its place: the rest is the last drift, which the live loop shows moving.
+const WARM_SHOWN_ALPHA = 0.06;
 //: **The warm-up is then shown, not skipped** (INBOX 775, the owner: "I
 //: prefered the force and movement how the graph used to be, theres no
 //: movement to it now" and "when the graph readjusts it just appears
@@ -1193,6 +1197,7 @@ function pendingStep() {
   const spent = Date.now() - pending.from;
   const whole = !untangle.run && !untangle.tidy;
   //: Cooled but not untangled by the budget; shown once the pass in hand is done (it ran whole before).
+  const stands = pending.open && !still && nodes.length > UNTANGLE_PASS_NOTES && simulation.alpha() < WARM_SHOWN_ALPHA;
   const late = pending.open && !still && (done === "late" || (spent > WARM_MS && untangle.passes > 0));
   if (late && whole) {
     // Cooled but not untangled by the budget (300 notes): shown as it
@@ -1205,7 +1210,7 @@ function pendingStep() {
     pending.alpha = simulation.alpha();
     pending.untangle = { done: untangle.done, passes: untangle.passes, cleaned: untangle.cleaned };
     post(false);
-  } else if (!late && pending.open && spent > (still ? PENDING_STILL_CUT_MS : WARM_MS)) {
+  } else if (!late && pending.open && (stands || spent > (still ? PENDING_STILL_CUT_MS : WARM_MS))) {
     // Too big to cool out of sight: shown as it is, the rest cooled live.
     pendingAbandon();
     pendingEnd();

@@ -109,6 +109,8 @@ below). Versioning is `0.x` while the app stabilises.
 - A board or map can be opened to look at only: nothing on it can be moved or deleted, the top bar says so, and one press on Edit lets you change it again. (L-ui-modernisation-3160)
 - Open beside: a note's or a document's menu reads it in a panel beside the page you are on, so two things are in view at once. (L-general-4801)
 - A source opened from an answer is shown beside it, at the words the answer used, and Back leaves you at the answer; it used to land in the notes list. (L-ui-modernisation-3104)
+- The companion looks for a place to sit in short pieces, so a press or a key no longer waits on it (190 ms to 60 on a slow computer).
+- Graph: a notebook's first map shows sooner, 0.6 s instead of 1.4 at 500 notes, and settles the same way after.
 - The board's sidebar, tools and Format, a document's Find, writing panel and Read view answer their press sooner; the board's list of notes draws as you scroll it.
 - A long chat opens sooner: its last 20 turns are drawn, and Show earlier above them draws the next 20 without moving your place.
 - The companion no longer slows a press: a button lighting up is not taken for its panel moving.

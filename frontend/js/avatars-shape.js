@@ -529,6 +529,7 @@
           if (r.right > r.left && r.bottom > r.top) lines.push(r);
         }
       }
+      nmb.spent();
     }
     let area = 0;
     for (const r of lines) {

@@ -65,8 +65,20 @@
     underCell(px, py) {
       if (!nmb.cells) return nmb.under(px, py);
       const key = `${Math.floor(px / nmb.budget.cell)},${Math.floor(py / nmb.budget.cell)}`;
-      if (!nmb.cells.has(key)) nmb.cells.set(key, nmb.under(px, py) || null);
+      if (!nmb.cells.has(key)) {
+        nmb.cells.set(key, nmb.under(px, py) || null);
+        nmb.spent();
+      }
       return nmb.cells.get(key);
+    },
+    //: Said after each new read of the page a choice makes: stops one made in pieces when its piece is up (`nameMarkBuddyInPieces`).
+    piece: null,
+    spent() {
+      const piece = nmb.piece;
+      if (!piece || piece.left < 1) return;
+      const now = performance.now();
+      if (!piece.until) piece.until = now + piece.ms;
+      else if (now > piece.until) throw piece;
     },
     //: **What is under a point that is on the figure itself** (L-general-546: the face scan asks five points of the drawn face, every
     //: one answered by the companion, so each `elementFromPoint` was spent to learn that and the stack was built anyway: 16 of each
@@ -128,6 +140,7 @@
           if (right > left && bottom > top) rects.push({ left, right, top, bottom });
         }
       }
+      nmb.spent();
       return rects;
     },
     //: **Not the pages that are not shown** (INBOX 1560, the owner's lag log:
