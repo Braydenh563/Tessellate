@@ -5,8 +5,7 @@ A font per surface.
 
 The design call (recorded on the row): Font stays the app's face (`--ui-font`);
 two lists beside it pick the note text's face and the code face. Only faces
-that are there offline are offered: Serif, Mono and Readable (vendored
-Atkinson Hyperlegible) for a note; for code, the app's monospace stack or
+that are there offline are offered: Serif, Mono and the vendored ones for a note; for code, the app's monospace stack or
 Courier New. "Same as the app" is the note's default, so nothing changes until
 a choice is made. Each is a data attribute on the root, applied, validated,
 defaulted, mirrored and resettable like Line spacing (test_reading_tokens_1108).
@@ -23,7 +22,8 @@ from tests._help_text import help_more_text
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "frontend" / "css"
 JS = ROOT / "frontend" / "js"
-TOKENS = (CSS / "00-tokens-shell.css").read_text(encoding="utf-8")
+#: The page's own faces and the ones fetched when chosen (L-general-4817).
+TOKENS = "".join((CSS / name).read_text(encoding="utf-8") for name in ("00-tokens-shell.css", "fonts-lazy.css"))
 INDEX = index_html_text()
 SETTINGS = with_pieces("settings.js")
 ROWS = (JS / "settings-rows.js").read_text(encoding="utf-8")
@@ -31,7 +31,7 @@ AI_TOOLS = (JS / "ai-tools.js").read_text(encoding="utf-8")
 LOOKS = (JS / "settings-looks.js").read_text(encoding="utf-8")
 ALL_CSS = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CSS.glob("*.css")))
 
-NOTE = ["app", "serif", "readable", "mono"]
+NOTE = ["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"]
 CODE = ["mono", "courier"]
 
 
@@ -52,8 +52,12 @@ def test_each_note_face_has_a_rule_on_the_note_surfaces_and_code_writes_mono():
     for value in NOTE[1:]:
         at = TOKENS.index(f':root[data-note-font="{value}"]')
         head = TOKENS[at : TOKENS.index("{", at)]
-        for sel in (".note-surface", "#entry-content", "#quick-note-text"):
+        for sel in (".note-surface", "#entry-content", "#entry-list .entry-content", "#quick-note-text"):
             assert sel in head, (value, sel)
+    #: The editor inside takes the face of the box it is in; naming the app's there undid the choice (L-general-4817).
+    chrome = (JS / "documents-cm-theme.js").read_text(encoding="utf-8")
+    scroller = chrome[chrome.index('".cm-scroller": {') :]
+    assert 'fontFamily: "inherit"' in scroller[: scroller.index("},")]
     #: Code: `--mono` is the hook every code rule already reads with its own fallback.
     assert len(re.findall(r"font-family: var\(--mono,", ALL_CSS)) >= 20
     body = SETTINGS[SETTINGS.index("function applyAppearance") :][:2400]

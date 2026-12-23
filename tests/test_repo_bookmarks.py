@@ -13,6 +13,7 @@ from datetime import datetime
 import pytest
 
 from tessellate.core.database import Document, Entry, EntryBookmark
+from tessellate.entry import kept_bin
 from tessellate.repo import Invalid, NotFound, bookmarks
 
 
@@ -64,7 +65,7 @@ def test_attach_is_once_and_detach_answers_when_it_was_attached(session):
     assert bookmarks.attached_to_entry(session, entry.id) == []
 
 
-def test_delete_takes_the_join_rows_with_it(session):
+def test_the_bin_keeps_the_join_rows_and_deleting_for_good_takes_them(session):
     entry = Entry(content="A note")
     document = Document(title="Doc", content="")
     session.add_all([entry, document])
@@ -74,8 +75,10 @@ def test_delete_takes_the_join_rows_with_it(session):
     bookmarks.attach_to_document(session, document.id, mark.id)
     bookmarks.delete(session, mark.id)
     assert bookmarks.find(session, mark.id) is None
-    assert session.query(EntryBookmark).count() == 0
+    assert session.query(EntryBookmark).count() == 1  # Restore puts it back on its note (L-general-3330)
     assert bookmarks.attached_to_document(session, document.id) == []
+    kept_bin.purge_by_id(session, "bookmark", mark.id)
+    assert session.query(EntryBookmark).count() == 0
 
 
 def test_a_repository_verb_leaves_the_commit_to_its_caller(session):

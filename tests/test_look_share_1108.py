@@ -83,7 +83,7 @@ def test_unknown_and_device_keys_are_skipped_by_name():
     "key,value",
     [
         ("radius", "99"), ("radius", "-1"), ("radius", "4.5"), ("radius", ""), ("radius", True),
-        ("glass-blur", "1"), ("glass-opacity", "4"), ("glass-sheen-strength", "101"), ("bg-intensity", "19"),
+        ("glass-blur", "31"), ("glass-opacity", "101"), ("glass-sheen-strength", "101"), ("bg-intensity", "19"),
         ("accent", "nope"), ("palette", "nope"), ("theme", "purple"), ("font", "comic"), ("bg-style", "x"),
         ("bg-motion", "fast"), ("glass", "maybe"), ("bgArt", "yes"),
         ("accent-custom", "red"), ("accent-custom", "#12345"), ("accent-custom", "#12345g"),

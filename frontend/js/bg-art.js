@@ -934,10 +934,8 @@
   let bgArtResizeTimer = 0;
   let bgArtRestart = null; // settings.js's startBgArt, for a resize to call
   let bgArtLastInput = 0;
-  // Pictures on their way out: [element, object URL] pairs kept on screen
-  // until whatever replaces them is ready, so a theme or accent change swaps
-  // one picture for the next instead of flashing the bare page between. A
-  // run that is itself replaced before it is ready hands them on.
+  // Pictures on their way out: [element, object URL] pairs kept on screen until what replaces them is ready,
+  // so a theme or accent change never flashes the bare page. A run replaced before it is ready hands them on.
   let bgArtRetiring = [];
   //: `pointerAt`: the last pointer move, press or touch, for the calm rate.
   const bgArtPaused = { hidden: false, blurred: false, covered: false, idle: false, pointerAt: performance.now() };
@@ -1125,10 +1123,10 @@
     clearInterval(bgArtCoverTimer);
     bgArtLastInput = performance.now();
     bgArtPaused.hidden = document.hidden;
-    bgArtPaused.covered = bgArtCovered();
+    bgArtPaused.covered = false;
     bgArtPaused.idle = false;
     bgArtApplyPause();
-    bgArtCoverTimer = setInterval(() => {
+    const look = () => {
       const covered = bgArtCovered();
       const idle = performance.now() - bgArtLastInput > BG_ART_IDLE_MS;
       if (covered !== bgArtPaused.covered || idle !== bgArtPaused.idle) {
@@ -1136,7 +1134,9 @@
         bgArtPaused.idle = idle;
         bgArtApplyPause();
       }
-    }, 2000);
+    };
+    bgArtCoverTimer = setInterval(look, 2000);
+    afterFrames(look, 1); // not in the press that chose the picture: the reading settles the whole page
   }
 
   function bgArtRetire() {

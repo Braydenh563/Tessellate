@@ -42,7 +42,7 @@
     //: not a private one, can be chatted about or filed by Atlas from here.
     const held = ids.length === 1 ? allEntries.find((e) => e.id === ids[0]) : null;
     if (held) {
-      rows.push({
+      if (atlasMayRead(held)) rows.push({
         group: "This note",
         label: "ph:chat-circle Ask Atlas about this note",
         about: "Start a chat about this note and what it connects to.",

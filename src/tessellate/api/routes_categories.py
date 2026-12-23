@@ -214,7 +214,7 @@ def merge_category(category_id: int, body: MergeBody, session: Session = Depends
         result = _merge_categories(session, {"from": source.name, "into": target.name})
     except ToolError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"from": result["from"], "into": result["into"], "moved": result["notes_moved"], "moved_ids": moved_ids, "moved_library": library}
+    return {"from": result["from"], "into": result["into"], "moved": result["notes_moved"], "moved_ids": moved_ids, "moved_library": library, "queries": result["queries"]}
 
 
 @router.post("/{category_id}/split")
@@ -431,10 +431,10 @@ def delete_category(
             raise HTTPException(status_code=400, detail="A category cannot be moved into itself.")
         _same_space(category, target)
         try:
-            manager_categories.rename_category(session, category.id, target.name)
+            merged = manager_categories.rename_category(session, category.id, target.name)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {"deleted": True, "name": name, "into": target.name, "moved": len(moved_ids), "moved_ids": moved_ids, "moved_library": library}
+        return {"deleted": True, "name": name, "into": target.name, "moved": len(moved_ids), "moved_ids": moved_ids, "moved_library": library, "queries": merged.get("queries")}
     try:
         result = manager_categories.delete_category(session, category_id)
     except ValueError as exc:

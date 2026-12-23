@@ -523,11 +523,12 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
    card (a movable, modeless panel) with a tab strip over Timer, Stopwatch and
    Alarm, and the same drawn into a dashboard widget. The popup's height is
    fixed and the tab's pane scrolls, so a button never moves when a list grows
-   (the card is anchored to the window's foot; INBOX 1651). Each clock is a card:
+   (the card is anchored to the window's foot; INBOX 1651). 28rem holds each
+   tab's own form with a line to spare; at 40rem half of it was empty. Each clock is a card:
    the figure large, then buttons of one size in equal columns, the filled one
    last; the cross that removes it sits in the corner, away from Pause. */
 .sheet-card.clock-card {
-  height: min(40rem, 82dvh);
+  height: min(30rem, 82dvh);
   max-height: 82dvh;
   overflow: hidden;
 }
@@ -870,6 +871,10 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   border: 1px solid var(--border);
   white-space: nowrap;
 }
+/* A wide face or a larger text size puts "min" on its own line, never past the edge. */
+.clock-presets > button {
+  white-space: normal;
+}
 
 /* The name on its own line, then the length and Start. */
 .clock-length {
@@ -1124,12 +1129,67 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
   align-self: start;
 }
 
-/* The chart maker's values box (L171): full width, monospace so columns line up. */
-.chart-maker-box {
+/* The chart maker (L171; the owner, 2026-12-23: "the chart maker textbox gets crushed, also the chart type selections get
+   cut off"): the values beside the chart where there is room, one over the other where there is not. Only the part between
+   the head and the act scrolls, so neither is pushed out and no box is squeezed to a line. */
+.sheet-card.chart-maker-card {
+  max-height: min(90dvh, 48rem);
+  overflow: hidden;
+}
+@media (min-width: 600px) {
+  .sheet-card.chart-maker-card:not(.sheet-card-corner) {
+    max-width: 60rem;
+  }
+}
+.chart-maker-card > :not(.chart-maker-body) {
+  flex: none;
+}
+.chart-maker-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  /* Rows as tall as what they hold: an auto row in a short window squeezed the values to one line. */
+  grid-auto-rows: max-content;
+  gap: var(--space-4);
+  /* Room for the focus ring of what stands at the scroller's edge. */
+  padding: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
+.chart-maker-side {
+  min-width: 0;
+  align-content: start;
+}
+/* A chart block's one Save menu stands at the head's end, where the button it replaced did. */
+.ask-chart-head > .menu-wrap {
+  margin-inline-start: auto;
+}
+.chart-maker-kinds {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+/* Monospace, so columns line up. */
+.chart-maker-body > .chart-maker-box {
   width: 100%;
+  height: auto;
+  min-height: 7lh;
+  margin: 0;
   font-family: var(--mono, ui-monospace, monospace);
   font-size: var(--text-sm);
-  margin-block: var(--space-2);
+}
+@media (min-width: 820px) {
+  .chart-maker-body {
+    grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+  }
+  .chart-maker-body > .chart-maker-box {
+    min-height: 100%;
+  }
+  /* A kind that draws less (Table) does not shrink the panel under the pointer. */
+  .chart-maker-side {
+    min-height: min(23rem, 60dvh);
+  }
 }
 
 /* The chart maker's kinds past bar and line (the maker loads this sheet): an area is the line with its floor filled (L-chat-252);

@@ -1357,7 +1357,7 @@
           toastAction("Made a note from the selection.", "Undo", async () => {
             settleUndoFromToast(action);
             await action.undo();
-          }, { also: { label: "Open", run: () => flashEntry(entry.id) } });
+          }, { also: { label: "Open it", run: () => flashEntry(entry.id) } });
           return;
         }
         if (typeof pickLibraryItemDialog !== "function") return;
@@ -1376,7 +1376,7 @@
         toastAction(`Added to \u201c${chosen.label}\u201d.`, "Undo", async () => {
           settleUndoFromToast(action);
           await action.undo();
-        }, { also: { label: "Open", run: () => flashEntry(chosen.id) } });
+        }, { also: { label: "Open it", run: () => flashEntry(chosen.id) } });
       } catch (error) {
         toast(error.message || voiceLine("failed", "save that to a note"), true);
       }

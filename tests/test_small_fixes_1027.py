@@ -67,8 +67,8 @@ def test_a_lasting_toast_steps_aside_for_the_buttons_of_the_section_in_use():
     assert 'const area = ["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean);' in body
     # INBOX 1548: not the resize grip; bt-compcomp-1109 item 24: nor Settings' own buttons (the toast faded behind them)
     assert 'area?.querySelectorAll("button:not(.panel-grip, #settings-modal *)")' in body
-    #: 2026-12-22: not the "+N more" card, which has no timer and faded the whole stack over a chip.
-    assert '(area?.role == "dialog" || (!el.toastTimer && !el.classList.contains("toast-more"))) && work.some(' in body
+    #: 2026-12-23: the "+N more" count is a button on the newest card, so no card without a timer is anything but a question.
+    assert '(area?.role == "dialog" || !el.toastTimer) && work.some(' in body
     #: E2E import, 2026-11-02: the sheet's card re-centred after focus landed, so the
     #: check measured the old place of Import; openSheet runs it again once focus has settled.
     sheet = (ROOT / "frontend/js/phone-shell.js").read_text(encoding="utf-8")

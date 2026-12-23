@@ -214,6 +214,9 @@ async function quiet(out) {
     await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 20000 });
     out.reduced[scene] = await page.evaluate(async () => {
       const l = document.querySelector('body > .screensaver');
+      // A clock draws itself once as the minute turns: the half second watched is not that one.
+      const left = 60000 - (Date.now() % 60000);
+      if (left < 900) await new Promise((go) => setTimeout(go, left + 300));
       const from = screensaverScene.now.pace.frames;
       await new Promise((go) => setTimeout(go, 500));
       const running = document.getAnimations().filter((a) => a.playState === 'running' && l.contains(a.effect?.target)).length;

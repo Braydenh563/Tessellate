@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import app_js_text
+from tests._things import THINGS_JS
 
 ROOT = Path(__file__).resolve().parent.parent
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -49,8 +50,9 @@ class El { constructor(t) { this.tag = t; this.kids = []; this.textContent = "";
   text() { return this.textContent + this.kids.map((k) => typeof k === "string" ? k : k.text()).join(""); } }
 const document = { createElement: (t) => new El(t) };
 const list = new El("ul");
+const tabBarOrder = { names: () => Object.values(TAB_JUMP_KEYS) };
 """
-    script = harness + tables + _block(src, "function renderChordShortcutRows(") + (
+    script = THINGS_JS + harness + tables + _block(src, "function renderChordShortcutRows(") + (
         "\nrenderChordShortcutRows(list);"
         "process.stdout.write(JSON.stringify({rows: list.kids.map((li) => li.text()),"
         " keys: [...Object.keys(TAB_JUMP_KEYS), ...Object.keys(CHORD_ACTIONS)],"

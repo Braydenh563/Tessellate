@@ -60,6 +60,25 @@
       return (menu = next);
     };
   }
+  //: **Both fields hold lines** (the owner, 2026-12-23: "can the find and replace in the document editor handle multi-line??"; a
+  //: one-line field dropped a pasted line break without a word). Enter finds, so a line break is Ctrl+Enter or a paste, and the field
+  //: grows with its lines. The words are taken as typed: `\n` means a line break only with Regular expression on, so a path like
+  //: C:\new is found as it is written.
+  const DOC_FIND_LINES = 5;
+  const docFindRows = (box) => {
+    const rows = Math.min(DOC_FIND_LINES, box.value.split("\n").length);
+    const grew = box.rows !== rows;
+    box.rows = rows;
+    return grew;
+  };
+  //: True when the press was the one that writes a line break.
+  function docFindLine(event) {
+    if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.target.tagName !== "TEXTAREA") return false;
+    event.preventDefault();
+    event.target.setRangeText("\n", event.target.selectionStart, event.target.selectionEnd, "end");
+    event.target.dispatchEvent(new Event("input", { bubbles: true }));
+    return true;
+  }
   function docFindKeys(CM, view, dom, search, replace) {
     dom.addEventListener("keydown", (event) => {
       //: Only an open menu keeps its own Escape; its opener is in `.menu-wrap` too, and returning for it kept the panel open (L-documents-1347).
@@ -73,6 +92,7 @@
         return;
       }
       if (event.key !== "Enter" || event.isComposing) return;
+      if (docFindLine(event)) return;
       if (event.target === search) { event.preventDefault(); (event.shiftKey ? CM.search.findPrevious : CM.search.findNext)(view); }
       else if (event.target === replace) { event.preventDefault(); dom.docFindReplaceNext(); }
     });
@@ -124,7 +144,7 @@
   }
   function docFindPanel(view, CM, { scopes = false } = {}) {
     let query = CM.search.getSearchQuery(view.state);
-    const field = (name, label, value) => docFindEl("input", { className: "cm-textfield", name, value, placeholder: label, attrs: { "aria-label": label, form: "" } });
+    const field = (name, label, value) => docFindEl("textarea", { className: "cm-textfield", name, value, rows: 1, wrap: "off", spellcheck: false, placeholder: label, title: `${label} (Ctrl+Enter for a new line)`, attrs: { "aria-label": label, form: "" } });
     const search = field("search", "Find", query.search);
     search.setAttribute("main-field", "true");
     const replace = field("replace", "Replace with", query.replace);
@@ -143,9 +163,12 @@
       Object.assign(on, { case: query.caseSensitive, word: query.wholeWord, regexp: query.regexp });
       search.value = query.search;
       replace.value = query.replace;
+      grow();
     };
+    //: A field that gained or lost a line changes the panel's height, so the text below it is given the new room.
+    const grow = () => [search, replace].map(docFindRows).some(Boolean) && clear();
     const commit = () => {
-      const next = new CM.search.SearchQuery({ search: search.value, replace: replace.value, caseSensitive: on.case, wholeWord: on.word, regexp: on.regexp });
+      const next = new CM.search.SearchQuery({ search: search.value, replace: replace.value, caseSensitive: on.case, wholeWord: on.word, regexp: on.regexp, literal: !on.regexp });
       if (next.eq(query)) return;
       query = next;
       view.dispatch({ effects: CM.search.setSearchQuery.of(next) });
@@ -196,7 +219,7 @@
     showReplace(false);
     const dom = docFindEl("div", { className: "cm-search", attrs: { role: "search", "aria-label": "Find and replace" } }, [chevron, search, tools, replace, acts]);
     dom.docFindReplace = showReplace;
-    dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && commit());
+    dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && (grow(), commit()));
     dom.addEventListener("change", commit);
     dom.docFindReplaceNext = () => replaceVia(false);
     docFindKeys(CM, view, dom, search, replace);
@@ -215,6 +238,7 @@
       dom,
       top: true,
       mount: () => {
+        [search, replace].forEach(docFindRows);
         search.select();
         clear();
       },
@@ -245,7 +269,7 @@
   }
   //: The one search extension the document, its split view and a note's edit box share.
   function docCmSearch(CM, options) {
-    return CM.search.search({ top: true, createPanel: (view) => docFindPanel(view, CM, options) });
+    return CM.search.search({ top: true, literal: true, createPanel: (view) => docFindPanel(view, CM, options) });
   }
-  Object.assign(window, { docCmSearch });
+  Object.assign(window, { docCmSearch: Object.assign(docCmSearch, { rows: docFindRows, line: docFindLine }) });
 })();

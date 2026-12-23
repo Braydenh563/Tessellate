@@ -63,7 +63,7 @@ async function wbMapRestoreRows(rows, links = []) {
       if (!remap.has(row.parent_id) || row.parent_id == null) tops.push(made.id);
       wbState.objects.push({ ...made, ...full, parent_id: made.parent_id });
     } catch (err) {
-      toast(err.message || voiceLine("failed", "restore that node"), true);
+      toast(err.message || voiceLine("failed", "restore that topic"), true);
       break;
     }
   }

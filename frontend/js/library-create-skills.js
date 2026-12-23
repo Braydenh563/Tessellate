@@ -39,7 +39,7 @@ async function bringBack(items) {
       refused.push(error);
     }
   }
-  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : [])]);
+  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : []), ...[...new Map(back.map(({ bin }) => [bin.noun, bin.redraw])).values()].map((draw) => draw?.())]);
   const undoable = back.filter((step) => step.bin.bin || step.bin.token);
   if (undoable.length) {
     pushUndo(
@@ -166,12 +166,15 @@ onSurface("library", () => {
 // in the app, and a reasonable default when there's no single obvious
 // answer. Everything and the other kinds open
 // the "choose what to create" picker (`openLibraryCreatePicker`, below).
+//: **Each `run` takes the words searched for** (L-general-3327): "Nothing matches rent" and then Create made a thing with no
+//: name, and the words had to be typed again.
 const LIBRARY_CREATE_BY_KIND = {
   note: {
     label: "ph:plus New note",
-    run: () => {
+    run: (named) => {
       switchTab("notes");
       showNotesSection("capture", { focus: true });
+      listFilter.start("entry-content", named);
     },
   },
   document: {
@@ -182,9 +185,9 @@ const LIBRARY_CREATE_BY_KIND = {
     //: document opened in its place (tests/test_new_document_opens_new.py).
     //: The tab's loader still opens the last document, and `openDocument`
     //: lets the newer open win.
-    run: async () => {
+    run: async (named) => {
       await switchTab("documents");
-      await createDocument();
+      await createDocument(null, named);
     },
   },
   //: The code editor under New (audit 1028 U6): it was a 32px icon and a file
@@ -213,16 +216,17 @@ const LIBRARY_CREATE_BY_KIND = {
   },
   chat: {
     label: "ph:plus New chat",
-    run: () => {
+    run: (named) => {
       switchTab("chat");
       newChatConversation();
+      listFilter.start("chat-input", named);
     },
   },
   //: A meeting note (INBOX 644); the recorder is inside it, and still the
   //: Record a meeting command.
   meeting: {
     label: "ph:plus New meeting",
-    run: () => openNewMeeting(),
+    run: (named) => openNewMeeting({ title: named }),
   },
   // Asked for directly: "I want ways to make custom knowledge graphs that are
   // like mindmaps where I can add and remove nodes, move them around, change
@@ -250,7 +254,7 @@ const LIBRARY_CREATE_BY_KIND = {
   //: the mind map, the `mindmap` row's own run.
   map: {
     label: "ph:tree-structure New mind map",
-    run: () => LIBRARY_CREATE_BY_KIND.mindmap.run(),
+    run: (named) => LIBRARY_CREATE_BY_KIND.mindmap.run(named),
   },
   //: **A board from the Library's own Create** (INBOX 266 part 1). The
   //: picker offered notes, documents, maps, chats and meetings, and a board,
@@ -268,11 +272,11 @@ const LIBRARY_CREATE_BY_KIND = {
     //: The sub-tab fetches the boards' code on a first visit; the button
     //: has no listener until it has run, so it is pressed after
     //: (tests/test_new_document_opens_new.py).
-    run: async () => {
+    run: async (named) => {
       document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]')?.click();
       await ensureModule("boards");
       //: New's arrow rows are built by whiteboard.js (`wbNewMenuMount`, in boards-gallery.js), so the map is made by its function (through `window`, as below).
-      await window.wbNewUntitledBoard("map");
+      await window.wbNewUntitledBoard("map", named);
     },
   },
   board: {
@@ -280,10 +284,10 @@ const LIBRARY_CREATE_BY_KIND = {
     //: The sub-tab fetches the boards' code on a first visit; the button
     //: has no listener until it has run, so it is pressed after
     //: (tests/test_new_document_opens_new.py).
-    run: async () => {
+    run: async (named) => {
       document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]')?.click();
       await ensureModule("boards");
-      $("wb-boards-new")?.click();
+      await window.wbNewUntitledBoard("board", named);
     },
   },
   // Reported directly: "in the library 'all' subtab, the files section has
@@ -318,15 +322,15 @@ const LIBRARY_CREATE_BY_KIND = {
 //: dialog is the recipe: a title, a line, a column of rows with a name and
 //: one line under it, Cancel at the foot.
 const LIBRARY_CREATE_HINTS = {
-  note: ["ph:note-pencil", "A quick thought. Atlas files it and links it for you."],
-  document: ["ph:file-text", "A long page: headings, an outline, templates, export."],
-  code: ["ph:code", "A script, a page or a notebook with a Run button."],
-  diagram: ["ph:flow-arrow", "A flowchart, mind map, timeline or sequence diagram built from blocks, saved as a .mmd file."],
+  note: [thingIcon("note"), "A quick thought. Atlas files it and links it for you."],
+  document: [thingIcon("document"), "A long page: headings, an outline, templates, export."],
+  code: [thingIcon("code"), "A script, a page or a notebook with a Run button."],
+  diagram: [thingIcon("diagram"), "A flowchart, mind map, timeline or sequence diagram built from blocks, saved as a .mmd file."],
   map: ["ph:graph", "A board of note cards you branch with Tab and Enter; each topic is saved as a note."],
   mindmap: ["ph:tree-structure", "A tree of topics round one central idea, with branches you fold and colour."],
-  board: ["ph:squares-four", "A canvas of cards, sketches and links you arrange freely."],
-  chat: ["ph:chats", "A conversation grounded in your notes."],
-  meeting: ["ph:users-three", "A meeting note: agenda, notes, decisions, action items."],
+  board: [thingIcon("board"), "A canvas of cards, sketches and links you arrange freely."],
+  chat: [thingIcon("chat"), "A conversation grounded in your notes."],
+  meeting: [thingIcon("meeting"), "A meeting note: agenda, notes, decisions, action items."],
   file: ["ph:upload-simple", "A PDF, an image or any file you already have."],
 };
 
@@ -364,6 +368,7 @@ function openLibraryCreatePicker() {
   text.className = "muted library-create-sub";
   text.textContent = "Pick what to make, or bring a file in. It opens ready to use.";
   const { quick, field } = bulkUpdateLibraryLinks.quickNote(() => close());
+  field.value = listFilter.words($("library-search"));
   const list = document.createElement("ul");
   list.className = "rich-picker-list library-create-list";
   list.setAttribute("role", "list");
@@ -406,8 +411,10 @@ function openLibraryCreatePicker() {
     });
     button.dataset.kind = kind;
     button.addEventListener("click", () => {
+      //: A note or a question keeps all of it; a name is cut to a name's length.
+      const named = field.value.trim().slice(0, ["note", "chat"].includes(kind) ? undefined : 100);
       close();
-      entry.run();
+      entry.run(named);
     });
     li.appendChild(button);
     list.appendChild(li);
@@ -431,7 +438,7 @@ function updateLibraryCreateButton() {
   if (entry) {
     setLabel(btn, entry.label);
     btn.title = entry.label.replace(/^ph:\S+\s*/, "");
-    btn.onclick = entry.run;
+    btn.onclick = () => entry.run(listFilter.words($("library-search")));
   } else {
     setLabel(btn, "ph:plus Create");
     btn.title = "Choose what to create";

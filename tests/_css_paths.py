@@ -45,6 +45,8 @@ CSS_FILES = [
     #: The task box, listed before it in the same bundle.
     CSS_DIR / "read-tasks-lazy.css",
     CSS_DIR / "library-lazy.css",
+    #: A web link's card (`LAZY_MODULES.linkCards`).
+    CSS_DIR / "link-cards-lazy.css",
     #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
     CSS_DIR / "image-edit-lazy.css",
     #: The OCR workspace (`LAZY_MODULES.libraryOcr`), after the Library's.
@@ -55,6 +57,8 @@ CSS_FILES = [
     CSS_DIR / "connections-lazy.css",
     #: Loaded with the boards bundle, after the Library's (`LAZY_MODULES.boards`).
     CSS_DIR / "board-lazy.css",
+    #: The phone on its side: loaded by status-bar.js the first time a window is one.
+    CSS_DIR / "phone-side-lazy.css",
     #: Loaded with the back/forward list's rows (`LAZY_MODULES.navHistory`).
     CSS_DIR / "nav-history-lazy.css",
     #: Not linked by index.html either: loaded with the icon picker (app.js

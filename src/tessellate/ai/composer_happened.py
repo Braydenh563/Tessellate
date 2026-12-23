@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_subject, composer_verbuse, factgraph, realise, recognise
+from tessellate.ai import composer_frame, composer_subject, composer_verbuse, factgraph, realise, recognise, study
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led
@@ -115,13 +115,24 @@ def _said(sentence: str) -> str:
     return text if _CAPITAL.fullmatch(first) and _name(first) else text[:1].lower() + text[1:]
 
 
+def _source(note: dict, content: str) -> str:
+    """" (Standup notes)": the note a clause came from, linked when it can be
+    opened. One line with no link to give is its own name already."""
+    if note.get("id"):
+        return f" ([{composer_frame.name_of(note)}](#/notes/{note['id']}))"
+    lines = [line for line in content.splitlines() if line.strip()]
+    return f" ({study.note_title(content, size=60)})" if len(lines) > 1 else ""
+
+
 def _clauses(notes: list[dict]) -> list[str]:
-    """One clause a note, newest note first: its first two telling sentences joined with "and"."""
+    """One clause a note, newest note first: its first two telling sentences joined with "and",
+    then the note they came from, linked (L-general-3181)."""
     out = []
     for note in sorted(notes, key=lambda n: str(n.get("created_at") or ""), reverse=True):
-        told = [_said(s) for s in _sentences(str(note.get("content") or "")) if _telling(s)][:2]
+        content = str(note.get("content") or "")
+        told = [_said(s) for s in _sentences(content) if _telling(s)][:2]
         if told:
-            out.append(" and ".join(told))
+            out.append(" and ".join(told) + _source(note, content))
     return out[:_CLAUSES]
 
 
@@ -159,6 +170,6 @@ def recap_lead(session, rows: list, said: str, themed: bool) -> list[str]:  # no
     if not themed:
         return []
     ids = {int(m.group(1)) for _w, doing, kind, link in rows if doing == "made" and kind == "note" and (m := note_marks.NOTE_TARGET.search(link))}
-    notes = [{"created_at": e.created_at, "content": e.content} for e in session.scalars(select(Entry).where(Entry.id.in_(ids))).all()] if ids else []
+    notes = [{"id": e.id, "created_at": e.created_at, "content": e.content} for e in session.scalars(select(Entry).where(Entry.id.in_(ids))).all()] if ids else []
     lead = happened(notes, [r[3] for r in rows if r[1] == "done" and r[2] == "reminder"], said)
     return [lead, ""] if lead else []

@@ -106,22 +106,14 @@
     return openCitationPeek.openAddress(`#/library/${path}`);
   };
 
-  //: One counted thing, by its kind. What is kept on a note opens that note.
+  //: One counted thing that opens in its peek; the rest open by kind (things.js), and what is kept on a note opens that note.
   const STATS_OPENERS = {
-    note: (row) => flashEntry(row.id),
-    document: (row) => openDocumentFromNote(row.id),
-    code: (row) => openDocumentFromNote(row.id),
-    board: (row) => openWhiteboardBoard(row.id),
-    map: (row) => openWhiteboardBoard(row.id),
     image: (row) => statsPeek(`image/${row.id}`)(),
-    recording: (row) => ensureModule("meetings").then(() => openRecordings(row.id)),
-    reminder: (row) => flashReminder(row.id),
     goal: (row) => statsPeek(`goal/${row.id}`)(),
     step: () => switchTab("notes").then(() => showNotesSection("goals")),
-    chat: (row) => switchTab("chat").then(() => openConversation(row.id)),
   };
 
-  const statsOpenRow = (row) => statsGo(() => (STATS_OPENERS[row.kind] || ((it) => flashEntry(it.note)))(row));
+  const statsOpenRow = (row) => statsGo(() => (STATS_OPENERS[row.kind] ? STATS_OPENERS[row.kind](row) : thingKind(row.kind) ? openThing(row.kind, row.id) : flashEntry(row.note)));
 
   // --- words ----------------------------------------------------------------
 

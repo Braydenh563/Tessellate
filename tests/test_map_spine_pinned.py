@@ -26,9 +26,10 @@ def _at(selector: str) -> int:
     return at
 
 
-def test_the_solid_bar_is_restored_after_the_pin_dash():
+def test_a_chosen_solid_bar_stays_solid_on_a_pinned_topic():
+    """The bar is opt-in (MINDMAP_PLAN 12.6): with none chosen a pinned topic is dashed all round."""
     pin = _at(".wb-map-pinned {")
-    bar = _at(".wb-map-node.wb-map-pinned:not([data-spine]):not(.wb-map-node-mirrored) {")
+    bar = _at(".wb-map-node.wb-map-pinned[data-spine=\"solid\"]:not(.wb-map-node-mirrored) {")
     assert bar > pin
     body = CSS[bar:CSS.index("}", bar)]
     assert "border-left-style: solid" in body

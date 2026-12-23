@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 
 from tessellate.core import crypto, sync_state, vault
+from tessellate.entry.sync_facts import SEALED_SOURCES
 
 #: (the other computer's data key, this computer's data key)
 Keys = tuple[bytes, bytes]
@@ -63,9 +64,11 @@ def opened(item: dict, both: Keys | None) -> dict:
     try:
         plain = crypto.decrypt(both[0], item["content"])
         tags = {"tags": _tags(crypto.decrypt(both[0], item["tags_sealed"]))} if item.get("tags_sealed") else {}
+        sources = {name: crypto.decrypt(both[0], text) for name, text in (item.get("sources_sealed") or {}).items()
+                   if name in SEALED_SOURCES}
     except (crypto.DecryptionError, ValueError, TypeError):
         return item
-    return {**item, **tags, "plain": plain, "content": crypto.encrypt(both[1], plain)}
+    return {**item, **tags, **sources, "plain": plain, "content": crypto.encrypt(both[1], plain)}
 
 
 def _tags(text: str) -> list[str]:

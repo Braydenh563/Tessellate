@@ -178,7 +178,7 @@ function mapPaletteCommands() {
     row("This topic", "ph:arrow-elbow-down-right Add a child topic", () => wbMapAddChild(node.id), "Tab");
     row("This topic", "ph:arrow-down Add a sibling topic", () => wbMapAddSibling(node.id), "Enter");
     //: The topic's grips by name (row 9): the library `+` and the corner.
-    row("This topic", "ph:link-simple Add a child that points at a note, document, file or link", () => wbMapAddReference(node.id));
+    row("This topic", "ph:link-simple Add a child that points at anything you keep", () => wbMapAddReference(node.id));
     //: The fill and the canvas colour by name (INBOX 431(b)): both wells were wired but only a right-click or the View menu led to them, and a search for fill, colour or background found neither.
     row("This topic", "ph:paint-bucket Topic fill colour", () => document.getElementById("wb-map-strip-color")?.click(), "", "Colours this topic's card; the branch colour is in the right-click menu. Also found by colour, color or background.");
     row("This topic", "ph:corners-in Resize this topic to the usual width", () => wbMapResetTopicSize(node.id));
@@ -228,7 +228,7 @@ function mapPaletteCommands() {
   if (wbMapFocusState) {
     row("This map", "ph:x-circle Show the whole map again", () => wbMapClearFocus());
   }
-  row("This map", "ph:palette How this map looks", () => wbMapThemeDialog());
+  row("This map", "ph:palette How this map looks", () => wbMapThemeDialog(), "", "Hierarchy, branch colours, font, spacing, topic boxes and lines, in the Format panel. Also found by theme, map settings or line style.");
   const numbered = Boolean(window.wbMapState?.numbered);
   row("This map", numbered ? "ph:list-bullets Stop numbering the topics" : "ph:list-numbers Number the topics", () => wbMapSetNumbered(!numbered));
   row("This map", "ph:chart-bar What this map is made of", () => wbShowMapStats());
@@ -315,7 +315,7 @@ function wbMapMoveUnder(id) {
   }
   const shell = pickerDialog({
     title: "Move under…",
-    about: `Pick the topic that "${wbMapLabel(node) || "this topic"}" and its branch go under.`,
+    about: `Pick the topic that “${wbMapLabel(node) || "this topic"}” and its branch go under.`,
     placeholder: "Search topics…",
   });
   const paint = () => {
@@ -544,7 +544,7 @@ function wbMapEditNode(id, { now = false } = {}) {
 async function wbMapEditCaption(node) {
   const resolved = window.wbMapState?.labels?.get(node.id) || "";
   const current = node.data?.caption || resolved;
-  const answer = String((await promptDialog("What should this node say?", current, { confirmLabel: "Rename the node" })) ?? "").trim();
+  const answer = String((await promptDialog("What should this topic say?", current, { confirmLabel: "Rename the topic" })) ?? "").trim();
   if (!answer || answer === current) return;
   await wbMapSetNodeStyle(node, { caption: answer === resolved ? null : answer.slice(0, 120) });
   renderWhiteboardNow();
@@ -623,12 +623,12 @@ async function wbMapDeleteSubtree(id) {
   //: Inside a recorded gesture the gesture pushes the one step for the whole
   //: act; the toast's Undo is then the board's own.
   if (wbStacks.depth > 0) {
-    toastAction(`Deleted ${nounCount(count, "node")}.`, "Undo", () => wbUndo());
+    toastAction(`Deleted ${nounCount(count, "topic")}.`, "Undo", () => wbUndo());
     return;
   }
   wbPushUndo(entry);
   toastAction(
-    `Deleted ${nounCount(count, "node")}.`,
+    `Deleted ${nounCount(count, "topic")}.`,
     "Undo",
     async () => {
       const at = wbStacks.undo.lastIndexOf(entry);

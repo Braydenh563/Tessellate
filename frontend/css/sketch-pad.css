@@ -163,7 +163,6 @@
 .sp-bar {
   --control-h: max(var(--control-h-lg), var(--target-min));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-6);
   margin: 0;
@@ -759,7 +758,18 @@
   min-width: 0;
   height: var(--control-h);
   min-height: 0;
+  max-height: min(14rem, 32vh);
   margin: 0;
+  overflow: hidden;
+  resize: none;
+}
+/* More than a line (sketch-pad.js `growCaption`): room to write a note in. */
+.sp-root .sp-caption.sp-long {
+  flex: 6 1 22rem;
+  overflow-y: auto;
+}
+.sp-foot:has(> .sp-long) {
+  align-items: end;
 }
 .sp-message {
   flex: 1 1 0;
@@ -835,6 +845,46 @@
 }
 
 /* --- narrow windows ------------------------------------------------------------------------- */
+/* **The strip is one line at every width** (the owner, 2026-12-23: "the top
+   row went onto two lines"). The places for kept colours give way first: the
+   empty ones stand last, so a narrower window cuts those off, and kept colours
+   past the room left scroll in their own group. Under 1200 the group's name
+   goes, the colours stand closer and Add is its plus. */
+.sp-root:not(.sp-fold) .sp-bar {
+  flex-wrap: nowrap;
+}
+.sp-root:not(.sp-fold) .sp-bar > .sp-group {
+  flex: none;
+}
+.sp-root:not(.sp-fold) .sp-bar > .sp-yours {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.sp-root:not(.sp-fold) .sp-places {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--control-h);
+  justify-content: start;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+@media (max-width: 1199.98px) {
+  .sp-root:not(.sp-fold) .sp-yours > .sp-group-name {
+    display: none;
+  }
+  .sp-root:not(.sp-fold) .sp-bar {
+    column-gap: var(--space-3);
+  }
+  .sp-root:not(.sp-fold) .sp-palette,
+  .sp-root:not(.sp-fold) .sp-places {
+    --control-h: 1.5rem;
+  }
+  .sp-root:not(.sp-fold) .sp-add {
+    gap: 0;
+    font-size: 0;
+  }
+}
 /* The app's touch floor (44 under 820 and on a finger), stated here too so
    the pad's buttons keep it on a page of its own. */
 @media (max-width: 819.98px), (pointer: coarse) {
@@ -844,9 +894,6 @@
 }
 /* Folded (sketch-pad.js `FOLD`): the strip is what a hand is never without,
    and the rest one panel. */
-.sp-fold .sp-bar {
-  flex-wrap: nowrap;
-}
 .sp-fold .sp-palette {
   grid-template-columns: repeat(6, var(--control-h));
 }

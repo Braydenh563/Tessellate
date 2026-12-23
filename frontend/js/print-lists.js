@@ -98,7 +98,7 @@
   async function printCalendar() {
     const period = paintTimelineCalendar.paper();
     const { span, first, last } = period;
-    //: A phone lists its month ("agenda") for want of room, and paper has the room.
+    //: A phone draws its month as dots over a list ("agenda") for want of room, and paper has the room.
     const month = span === "month" || span === "agenda";
     const title = month ? new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(timelineCalDate(first)) : spanWords(first, last, first === last ? LONG : { day: "numeric", month: "long", year: "numeric" });
     const page = pageOf(title, ...(month ? [monthGrid(period)] : dayList(period)));

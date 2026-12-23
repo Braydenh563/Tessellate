@@ -24,11 +24,11 @@
   margin: 0 0 var(--space-3);
 }
 /* **One row, one control height** (the Library head's recipe, `.library-head`
-   in 07-whiteboard-misc.css): the steps, Add, the Show chip and the span strip
+   in 07-whiteboard-misc.css): the steps, the Show chip and the span strip
    are one height with no margin, so `align-items: center` puts every centre
-   on one line. Measured at 1280 before: Add 32px tall at centre 154.1, the
-   strip 36.4px at 150.1 (`.seg`'s own 0.5rem bottom margin and padding), the
-   title 4px low under a heading margin (the owner: "these two elements arent
+   on one line. Measured at 1280 before: the strip 36.4px tall and 4px high
+   (`.seg`'s own 0.5rem bottom margin and padding), the title 4px low under a
+   heading margin (the owner: "these two elements arent
    aligned"). `tests/test_timeline_cal_head_align.py` pins it. */
 .timeline-cal-head > :is(button, .seg) {
   height: var(--control-h);
@@ -51,21 +51,35 @@
   font-size: var(--text-md);
   font-weight: 600;
 }
-.timeline-cal-head > .timeline-cal-span {
+/* The head's end: the Show chip, then the span strip (or either alone). */
+.timeline-cal-head > .timeline-cal-span,
+.timeline-cal-head > .timeline-cal-only {
   margin-left: auto;
 }
-/* Add sits at the head's end, before the span strip (or alone, in the agenda). */
-.timeline-cal-head > .timeline-cal-add {
-  margin-left: auto;
-}
-.timeline-cal-head > .timeline-cal-add ~ .timeline-cal-span {
+.timeline-cal-head > .timeline-cal-only + .timeline-cal-span {
   margin-left: 0;
+}
+/* A phone's month (decision 34): the picked day filled, today's number in the accent, a rule before the days under it. */
+.timeline-cal-phone {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+.timeline-cal-phone + .timeline-cal-holidays {
+  margin-top: var(--space-2);
+}
+.timeline-cal-phone .timeline-monthday.is-in-strip.ghost.small {
+  background: var(--accent-soft);
+  font-weight: 600;
 }
 
 /* The add sheet (`timelineCalAdd`): the New meeting sheet's form, its fields
    targets as its buttons are, Day page at the start of the actions. */
 .timeline-cal-adder > .status:empty {
   display: none;
+}
+/* Its labels are one word each: at the usual 9rem a phone's fields had 191px of 358. */
+.timeline-cal-adder .prop-row > .prop-key {
+  flex-basis: 5.5rem;
 }
 .timeline-cal-adder .prop-row input {
   min-height: var(--target-min);
@@ -179,16 +193,27 @@
   min-height: var(--cal-row);
   padding: 0 var(--space-1);
   border-color: transparent;
+  color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
+}
+/* The words are ink and the glyph is quiet: a month of accent text said "this one" of every row in it. */
+.timeline-cal-item > .ph {
+  color: var(--muted);
 }
 .timeline-cal-cell .timeline-cal-item .ph-text,
 .timeline-cal-cellhead .timeline-cal-page .ph-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* A month cell this narrow gives its line to the name; the tooltip and the card have the time. */
+@media (max-width: 1099.98px) {
+  .timeline-cal-monthcell .timeline-cal-start {
+    display: none;
+  }
 }
 .timeline-cal-item.is-reminder {
   background: var(--accent-soft);
@@ -329,14 +354,20 @@
   white-space: nowrap;
   pointer-events: auto;
 }
+/* A one-line block says its time whole or not at all: with no room beside the name it wraps out of sight, and the hour
+   it stands on, its tooltip and its card say when. Beside another in a week, the name has the glyph's room too. */
+.timeline-cal-weekwrap.is-week .timeline-cal-block.is-beside > .timeline-cal-blockname > .ph {
+  display: none;
+}
 .timeline-calendar[data-dragging] .timeline-cal-layer .timeline-cal-block {
   pointer-events: none;
 }
 .timeline-cal-layer .ghost.small.timeline-cal-block.is-short {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
+  flex-flow: row wrap;
+  align-content: flex-start;
+  gap: var(--cal-hour) var(--space-2);
   padding-block: 0;
+  line-height: calc(var(--cal-row) - 2px);
 }
 .timeline-cal-layer .ghost.small.timeline-cal-block:is(:hover, :focus-visible) {
   z-index: 1;

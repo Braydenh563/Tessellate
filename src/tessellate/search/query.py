@@ -783,8 +783,8 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     #: "to-do list" is the note called Todo, not the stop words "to" and "do" (L103).
     plain = _TODO_NAME.sub("todo", plain)
     plain = _OWN_THOUGHT.sub(" ", plain)
-    #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
-    #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
+    plain = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", plain) if numbers else plain  # "18,500" is one number
+    #: A piece before a hyphen is a prefix, not half a contraction: "re-measured" keeps its "re" (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]
     #: "Note 7" names a note by its title: the digit after "note" is a term though it is one character (L-general-469).
     said = [word for word, _prefix in words]

@@ -10,7 +10,7 @@ import re
 from tests._app_js import all_js_text
 
 #: Hooks on the outer surface that only touch the dialog or a pane's own host, by their first words.
-ALLOWED = ("wireSettingsFolds)", "wireModelCards)", "renderInstallRow)", "() => syncModelGatedControls())", "() => {\n    SURFACES.wire(",
+ALLOWED = ("wireSettingsFolds)", "wireModelCards)", "() => syncModelGatedControls())", "() => {\n    SURFACES.wire(",
            "() => { for (const [name, entry] of SURF")
 
 
@@ -19,6 +19,7 @@ def test_pane_hooks_run_when_their_pane_is_built():
     for wired in (
         'onSurface("settings-logs", lagWireSettings)',
         'onSurface("settings-general", syncNotifBlocked)',
+        'onSurface("settings-about", renderInstallRow)',
         '["settings-about", () => afterFrames(() => setTimeout(() => drawAboutEmblem(), 0))]',
         "onSettingsPanes(wireFoldHelps)",
         "onSettingsPanes(restoreSettingsFolds)",

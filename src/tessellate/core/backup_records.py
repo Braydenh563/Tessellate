@@ -27,13 +27,14 @@ ORIGINS: dict[str, str] = {
     "restore": "Before a restore",
     "erase": "Before deleting everything",
     "skill": "Before a skill run",
+    "older": "Written in an older version",
 }
 
 #: Backups the person at the computer did not ask for, and how many of each are kept. They are outside the
 #: number of backups to keep: a phone that made four, or a morning of skill runs, deleted every backup the
 #: owner had (audit w-security-1222). The copy taken before everything was deleted is one too: a week of daily
-#: backups of the empty notebook pushed it out, and with it all there was (L-general-4646).
-APART = {"device": 3, "skill": 3, "erase": 3}
+#: backups of the empty notebook pushed it out, and with it all there was (L-general-4646). So is what an older version wrote (`older_notebook`).
+APART = {"device": 3, "skill": 3, "erase": 3, "older": 3}
 #: A device's oldest backup gives up its place after this long, never sooner.
 DEVICE_HOURS = 24
 

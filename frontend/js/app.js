@@ -176,13 +176,10 @@ function refuseStagedUrls(body) {
 function mediaSrc(url) {
   //: A staged picture has no server url yet; its bytes are a Blob in this
   //: tab. Resolved here rather than at each `<img>` so every surface that
-  //: renders note markdown, the composer preview, the live view, a widget ,
-  //: shows it without knowing staging exists.
-  if (typeof url === "string" && url.startsWith(STAGED_URL_PREFIX)) {
-    return stagedImageByUrl(url)?.objectUrl || url;
-  }
+  //: renders note markdown, the composer preview, the live view, a widget,
+  //: shows it without knowing staging exists. Any other url comes back as it was.
   //: **No credential goes in the URL** (WORLD_CLASS_PLAN §12, S1). This used to append the session token as a query parameter, which put the key to the whole notebook into history, the server's access log and any note an image address was pasted into. The media cookie the server sets at unlock (`MEDIA_COOKIE`, routes_auth.py) rides along on these loads by itself, opens `/media` and `/files` only, and no script can read it; `refreshMediaSession` (shell-reminders.js) re-asks for it when a token is restored.
-  return url;
+  return stagedImageByUrl(url)?.objectUrl || url;
 }
 
 //: The media cookie for a token this tab already holds: called on the boot path before anything renders a picture, because a profile that kept the token in localStorage may have lost its cookies (cleared site data, a browser that drops them on exit). Unlock, setup and a password change set the cookie in their own responses, so they never need this. Never throws: a failure here is a broken picture, not a broken boot, and the first locked request will show the lock screen anyway if the token is stale.
@@ -375,13 +372,8 @@ async function apiJson(path, options = {}) {
     }
   }
   const data = await (await api(path, options)).json();
-  //: A new note is a small event worth a cheer from the companion, and a
-  //: proud look from Atlas (atlas.js).
-  if (path === "/entries" && options.method === "POST") {
-    if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("carry");
-    if (typeof atlasOn === "function") atlasOn("saved");
-  }
-  return data;
+  //: What a write sets off elsewhere; the guard is for a read answered before that file ran.
+  return typeof afterWrite === "function" ? afterWrite(path, options, data) : data;
 }
 
 // --- auth gate (Phase 4) -----------------------------------------------------
@@ -530,7 +522,7 @@ function purgeLockedContent() {
     draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked, never localStorage (L-general-1119)
     draftBox.value = "";
   }
-  prefs.remove("captureDraft");
+  prefs.remove("captureDraft"); //: its title and tags in settings-wiring.js
   for (const id of LOCK_PURGE_IDS) $(id)?.replaceChildren();
   //: `data-holds-notebook` marks a panel of the notebook's words (1031 DC1).
   //: `.value` survives `replaceChildren`, so the editor's title and text are among them.
@@ -641,11 +633,10 @@ function startApp() {
   if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
   if (draftBox) draftBox.held = "";
   //: Files the last page held for something not saved yet go back at once, not with the 3 s list (held-files.js).
-  if (prefs.has("heldFilesWaiting")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
+  if (prefs.has("heldFilesWaiting") || prefs.has("sealedWords")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
   // Whatever the shell last said about not reaching the server is false now: uncleared, "check it's running, then
   // refresh" sat under the capture form for the whole session after one slow start, over an app that worked.
-  const shellStatus = document.getElementById("save-status");
-  if (shellStatus) shellStatus.textContent = "";
+  document.getElementById("save-status")?.replaceChildren();
   // Warm the filing model, retry stand-ins (routes_models.warm_filing).
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
@@ -673,7 +664,7 @@ function startApp() {
     if (!prefsCache) {
       await loadPreferences().catch(() => null);
     }
-    const restored = prefsCache ? seedUiStateFromServer(prefsCache.ui_state) : false;
+    const restored = prefsCache && seedUiStateFromServer(prefsCache.ui_state);
     //: The server has had its say, so mirrored writes may be saved from here on (A2);
     //: set before the repaint, so a throw there cannot stop backing up a setting.
     uiStateSeeded = true;
@@ -796,7 +787,7 @@ async function refreshActiveTab() {
 //
 // So the label grammar gains one form: a leading `ph:name ` marker.
 //
-//     chip("ph:file-text Notes")   ->   <i class="ph ph-file-text"></i> Notes
+//     chip("ph:note Notes")   ->   <i class="ph ph-note"></i> Notes
 //     smallButton("ph:trash", …)   ->   <i class="ph ph-trash"></i>
 //
 // Everything else about a label is unchanged, and a label with no marker is
@@ -959,8 +950,8 @@ const LAZY_MODULES = {
   chipMenus: ["/js/note-cards-late.js", "/js/chip-menus.js"],
   noteHistory: ["/js/note-history.js"],
   //: The chart maker (ask-chart.js).
-  chartMaker: ["/css/utilities-lazy.css", "/js/ask-chart.js"],
-  askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/ask-chart.js"],
+  chartMaker: ["/css/utilities-lazy.css", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
+  askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"],
   askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
@@ -993,7 +984,7 @@ const LAZY_MODULES = {
   quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"],
   notesRail: ["/js/notes-rail-spy.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-pick.js", "/js/note-properties.js"],
+  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/pick-row.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js", "/js/shortcut-fixed.js"],
   onboarding: ["/js/onboarding.js"],
@@ -1016,13 +1007,12 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/picture-name.js", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-add-files.js", "/js/library-selectbars.js"],
-  //: The Capture box's template picker (note-templates.js's header).
+  libraryList: ["/css/library-lazy.css", "/js/picture-name.js", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-add-files.js", "/js/library-selectbars.js"],
+  //: Capture's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
-  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
-  statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
+  statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/sheets-selects-late.js", "/js/ask-chart.js", "/js/statistics.js"],
   utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js", "/js/clock-panel.js"],
   //: Live captions (captions.js's header; Brief 82).
   captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
@@ -1070,7 +1060,7 @@ const LAZY_MODULES = {
     "/css/image-edit-lazy.css",
     "/js/image-layout.js",
     //: Before the editors: it holds the file-type table they read.
-    "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
+    "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/documents-code.js",
     "/js/documents-code-check.js",
     "/js/documents-code-css.js",
@@ -1089,7 +1079,7 @@ const LAZY_MODULES = {
     "/js/documents-cm.js",
     "/js/documents-cm-widgets.js",
     "/js/documents-cm-theme-rules.js", "/js/documents-cm-theme.js",
-    "/js/note-pick.js", "/js/documents-props.js",
+    "/js/documents-props.js",
     "/js/documents-mermaid.js",
     "/js/documents-math.js",
     "/js/documents-comments.js",

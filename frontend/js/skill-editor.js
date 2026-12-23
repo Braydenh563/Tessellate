@@ -17,8 +17,6 @@
   // skill cannot name a tool that doesn't exist, and picking them is a matter
   // of reading rather than remembering. `read` answers what was set until the
   // registry has loaded, and keeps a tool that is not in it (its server is off).
-  //: A tool by its words, as Settings, Tools it can use writes it: `find_contradictions` is a name for the code.
-  const toolWords = (name) => name.replace(/_/g, " ");
   function toolPicker(box) {
     let chosen = [];
     let names = null;
@@ -54,9 +52,9 @@
         input.value = tool.name;
         input.checked = chosen.includes(tool.name);
         const text = document.createElement("span");
-        text.textContent = toolWords(tool.name);
+        text.textContent = tool.title;
         text.title = tool.description;
-        label.dataset.find = `${toolWords(tool.name)} ${tool.description || ""}`.toLowerCase();
+        label.dataset.find = `${tool.title} ${tool.description || ""}`.toLowerCase();
         label.append(input, text);
         box.appendChild(label);
       }
@@ -102,7 +100,7 @@
       const catalog = await apiJson("/chat/tools").catch(() => []);
       parts.tool.replaceChildren(new Option("nothing (no check)", ""));
       for (const tool of catalog.filter((one) => one.counts)) {
-        const option = new Option(toolWords(tool.name), tool.name);
+        const option = new Option(tool.title, tool.name);
         option.title = tool.description;
         parts.tool.appendChild(option);
       }

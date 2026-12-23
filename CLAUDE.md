@@ -131,7 +131,7 @@ Run targeted tests against the base branch first.
   minutes on CI in two legs (2026-12-22): run what a change touches.
 - `scripts/gate.sh` (`--changed`, `--staged`, `--full`, `--sweeps`) is the
   merge gate; `node --check` after JS edits.
-- The app's code is 44 classic scripts sharing one global scope (index.html
+- The app's code is 45 classic scripts sharing one global scope (index.html
   order); a file calls only upwards at load. Tests read `app_js_text()` from
   `tests/_app_js.py`, never `frontend/js/app.js`. Only `frontend/sw.js` stays
   at the root. `python scripts/codemap.py` builds CODEMAP

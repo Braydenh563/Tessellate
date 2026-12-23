@@ -398,7 +398,9 @@
           () => refreshEntries(madeIds)
         );
       }
-      toast(`Saved ${nounCount(result.notes.length, "note")}.`);
+      const said = `Saved ${nounCount(result.notes.length, "note")}.`;
+      if (madeIds.length) toastAction(said, madeIds.length === 1 ? "Open it" : "Open the first", () => flashEntry(madeIds[0]), { go: { open: "entry", id: madeIds[0] } });
+      else toast(said);
       //: A link can end at a note already here ("existing:12"), whose own list of links it joins.
       await refreshEntries([...madeIds, ...links.map((l) => Number(l.target_ref.split(":")[1]))]);
     } catch (error) {
@@ -635,7 +637,7 @@
         }
       );
       await refreshEntries([created.id]);
-      toastAction("Saved your thought, filing it now.", "Open", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
+      toastAction("Saved your thought, filing it now.", "Open it", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
     } catch (error) {
       toast(error.message, true);
     }

@@ -457,12 +457,12 @@
           //: the border wider than the rim, on the left, or on top in a map that
           //: grows down; none on a root or a "None" spine. Every topic used to
           //: export a 4px left bar, so a pill-shaped root came out with a stray
-          //: stripe across its rounded end. An undrawn topic keeps the old bar.
+          //: stripe across its rounded end. An undrawn topic has none.
           spine: el ? (({ borderLeftWidth: l, borderTopWidth: t, borderLeftStyle: ls, borderTopStyle: ts }) => {
             const left = parseFloat(l) || 0, top = parseFloat(t) || 0;
             if (Math.abs(left - top) < 1) return null;
             return left > top ? { side: "left", width: left, dashed: ls === "dashed" } : { side: "top", width: top, dashed: ts === "dashed" };
-          })(getComputedStyle(el)) : { side: "left", width: 4, dashed: false },
+          })(getComputedStyle(el)) : null,
           glyph: wbExportTopicGlyph(el),
           ...topicExtras(el, size),
         };
@@ -812,19 +812,15 @@
       try {
         // `api()` (F5), silent: a picture that will not load keeps its address.
         const res = await api(unescapeAttr(escaped), { silent: true });
-        const blob = await res.blob();
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(blob);
-        });
+        const dataUrl = await wbFmtState.exporters.dataUrl(await res.blob());
         out = out.split(`<image href="${escaped}"`).join(`<image href="${dataUrl}"`);
       } catch {
         // Keep the address: this picture is missing from the export, the rest is not.
       }
     }
-    return out;
+    const face = await wbFmtState.exporters.faceStyle(svg);
+    //: A function, so a `$` in it is a `$`.
+    return face ? out.replace(/<svg\b[^>]*>/, (open) => open + face) : out;
   }
 
   //: `quality` (0 to 1) only means something to the lossy types; PNG ignores it.
@@ -995,7 +991,7 @@
       window.wbLastCreatedBoard = board;
       renderLibraryBoardsGallery();
       toast(
-        `Imported “${board.title}”: ${nounCount(board.object_count, "node")}.`
+        `Imported “${board.title}”: ${nounCount(board.object_count, "topic")}.`
       );
       await openWhiteboardBoard(board.id);
       await wbMapTidyFresh();

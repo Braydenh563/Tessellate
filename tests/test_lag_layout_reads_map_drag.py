@@ -27,6 +27,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._things import in_context
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 #: whiteboard.js and the files it was split into (whiteboard-items, -stacking, -pointer, -pan, ...).
@@ -154,7 +156,7 @@ MAP_FILES = ",".join(str(JS / name) for name in ("whiteboard-map.js", "whiteboar
 
 
 def _run(tmp_path: Path, body: str) -> dict:
-    files = {"dom.js": FAKE_DOM, "case.js": SCENE + body, "h.js": HARNESS}
+    files = {"dom.js": FAKE_DOM, "case.js": SCENE + body, "h.js": in_context(HARNESS)}
     for name, text in files.items():
         (tmp_path / name).write_text(text, encoding="utf-8")
     out = subprocess.run(

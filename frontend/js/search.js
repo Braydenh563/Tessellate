@@ -34,40 +34,12 @@
 //: `paletteCommands()` is the existing list, so a command added there appears
 //: here without anyone remembering this exists.
 
-//: One icon per kind, the same glyph that kind wears everywhere else, plus
+//: One icon per kind, the glyph that kind wears everywhere (things.js), plus
 //: "action", which is this surface's own and is not a kind the index knows.
 const FINDER_KINDS = [
-  { key: "note", icon: "ph:note-pencil", one: "note", many: "notes" },
-  { key: "document", icon: "ph:file-text", one: "document", many: "documents" },
-  { key: "board", icon: "ph:squares-four", one: "board", many: "boards" },
-  //: Its own kind since the index learned to tell a map from a board.
-  //: Reported: "Mind maps don't show in the Find anything universal search".
-  //: A previous pass renamed the board chip "boards & maps" and left the
-  //: map filed as a board, so a map still wore a board's meaning and could
-  //: not be asked for on its own; `search/index.py` now indexes it as `map`,
-  //: with the words on its topics, and it wears the glyph a map wears in the
-  //: Library and the tab strip.
-  { key: "map", icon: "ph:tree-structure", one: "mind map", many: "mind maps" },
-  //: A Mermaid diagram, a code file and a picture are kinds of their own (L-general-177, 178): each was
-  //: found as a document or a file, so a chip could not ask for it and a row could not say what it was.
-  { key: "diagram", icon: "ph:flow-arrow", one: "diagram", many: "diagrams" },
-  { key: "code", icon: "ph:code", one: "code file", many: "code files" },
-  { key: "file", icon: "ph:paperclip", one: "file", many: "files" },
-  { key: "image", icon: "ph:image", one: "image", many: "images" },
-  { key: "bookmark", icon: "ph:bookmark-simple", one: "bookmark", many: "bookmarks" },
-  { key: "reminder", icon: "ph:alarm", one: "reminder", many: "reminders" },
-  //: A saved chat and an Ask turn, both `chat` in the index (decision 46).
-  { key: "chat", icon: "ph:chat-circle", one: "chat", many: "chats" },
-  //: A kept recording, found by its name and by what was said in it.
-  { key: "recording", icon: "ph:microphone", one: "recording", many: "recordings" },
-  { key: "goal", icon: "ph:target", one: "goal", many: "goals" },
-  //: Read when asked, not indexed (`search/extras.py`, L-general-183).
-  { key: "meeting", icon: "ph:users-three", one: "meeting", many: "meetings" },
-  { key: "study", icon: "ph:cards", one: "study set", many: "study sets" },
-  { key: "space", icon: "ph:circles-four", one: "space", many: "spaces" },
-  { key: "view", icon: "ph:funnel", one: "saved search", many: "saved searches" },
-  { key: "template", icon: "ph:file-dashed", one: "template", many: "templates" },
-  { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" },
+  //: A map is its own kind since the index learned to tell it from a board; a diagram, a code file and a picture are
+  //: too (L-general-177, 178). From `space` on they are read when asked, not indexed (`search/extras.py`, L-general-183).
+  ...thingKind.rows("note", "document", "board", "map", "diagram", "code", "file", "image", "bookmark", "reminder", "chat", "recording", "goal", "meeting", "study", "space", "view", "template", "contact"),
   { key: "action", icon: "ph:lightning", one: "action", many: "actions" },
 ];
 
@@ -86,40 +58,8 @@ const finderState = { total: null, corrected: "", nearest: "", notices: [], page
 //: pause, `run` so a slow answer cannot paint over a newer one, `active` the
 //: row the keyboard is on, `opener` what to give focus back to.
 
-//: What pressing a result does, per kind. A row whose kind has no opener is
-//: still drawn: knowing the thing exists and where it lives is most of the
-//: answer, and a control that does nothing when pressed is the one thing worse
-//: than no control, so those rows are not buttons.
-//: Through the Library's own `openLibraryItem` wherever a kind is one of its
-//: rows, rather than a second set of "how do I open a board" rules. That
-//: function already knows a board opens its board and not the empty note the
-//: board is stored in, which is exactly the mistake a fresh copy would make.
-const FINDER_OPEN = {
-  note: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
-  document: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  board: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "board", id: hit.id })),
-  map: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "map", id: hit.id })),
-  //: A diagram and a code file are documents of a type; a picture opens on its note, or in the Library when it is an upload.
-  diagram: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  //: A code file opens on the line that matched (`hit.line`, from 1; L-documents-2126), as the Go to line control would.
-  code: (hit) => (hit.source === "snippets" ? finderState.kinds.openSnippet(hit) : (switchTab("documents"), Promise.resolve(openDocument(hit.id)).then(() => hit.line && jumpToDocLine(hit.line - 1)))),
-  image: (hit) => finderState.kinds.openUpload(hit),
-  //: Kinds the index does not hold (`search/extras.py`, L-general-183): a space, a saved search or filter, a template, a
-  //: flashcard or quiz set (a document) and a meeting (a note).
-  space: (hit) => setActiveSpace(hit.id),
-  view: (hit) => finderState.kinds.openView(hit),
-  template: () => openSettingsModal("templates"),
-  study: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  meeting: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
-  goal: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("goal", hit.id)),
-  file: (hit) => finderState.kinds.openUpload(hit),
-  bookmark: (hit) => flashLibraryItem("link", hit.id),
-  reminder: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("reminder", hit.id)),
-  contact: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("contact", hit.id)),
-  recording: (hit) => ensureModule("meetings").then(() => openRecordings(hit.id)),
-  //: A chat opens in Chat, an Ask turn in the Ask section (`finderState.kinds.openChat`, search-kinds.js).
-  chat: (hit) => finderState.kinds.openChat(hit),
-};
+//: What pressing a result does: the app's one way to open a thing (`openThing`, things.js), at the words searched for.
+finderState.openHit = (hit) => openThing(hit.kind, hit.id, { ...hit, terms: ["note", "meeting", "chat"].includes(hit.kind) ? finderState.terms() : null });
 
 //: The query's words and phrases, as the Notes filter would mark them.
 finderState.terms = () => {
@@ -180,7 +120,7 @@ async function finderSearch(append = false) {
       open.textContent = "Open the note";
       open.addEventListener("click", () => {
         closeFinder();
-        FINDER_OPEN.note({ id });
+        openThing("note", id, { terms: finderState.terms() });
       });
       line.appendChild(open);
     }
@@ -507,7 +447,7 @@ function finderRender() {
       lastKind = groupOf(hit);
       results.appendChild(groupHead(hit));
     }
-    const open = hit.run || FINDER_OPEN[hit.kind];
+    const open = hit.run || finderState.openHit;
     const row = document.createElement(open ? "button" : "div");
     if (open) row.type = "button";
     row.className = "finder-row";
@@ -700,9 +640,7 @@ function wireFinder() {
     document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
     document.getElementById("finder-close")?.addEventListener("click", closeFinder);
   });
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay) closeFinder();
-  });
+  wireBackdropClose(overlay, () => closeFinder());
   document.addEventListener("keydown", (event) => {
     //: A dialog over the box (naming a saved search) takes its own Escape.
     if (event.key === "Escape" && !overlay.classList.contains("hidden") && !document.querySelector(".confirm-overlay")) {
@@ -757,7 +695,7 @@ async function saveFinderSearch() {
   const next = savedFinds().filter((item) => item.name !== name);
   next.push({ name: name.slice(0, 40), query: query.slice(0, 200) });
   await persistSavedFinds(next.slice(-30));
-  toast(`Saved "${name}" to the Notes sidebar.`);
+  toast(voiceLine("done", `Saved “${name}” to the Notes sidebar`));
 }
 
 async function renameSavedFind(item) {
@@ -771,7 +709,7 @@ async function renameSavedFind(item) {
 
 async function forgetSavedFind(item) {
   await persistSavedFinds(savedFinds().filter((other) => other.name !== item.name));
-  toast(`Forgot "${item.name}".`);
+  toast(`Forgot “${item.name}”.`);
 }
 
 //: The sidebar's row recipe (notes-list.js `renderSidebar`): an `li` that is

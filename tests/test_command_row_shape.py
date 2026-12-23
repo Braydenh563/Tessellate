@@ -89,7 +89,7 @@ def _editor_command_rows() -> list[str]:
     return rows
 
 
-ICON = re.compile(r'icon:\s*(?:"(ph:[a-z0-9-]+)"|meta\.icon)')
+ICON = re.compile(r'icon:\s*(?:"(ph:[a-z0-9-]+)"|meta\.icon|thingIcon\("[a-z]+"\))')
 LABEL = re.compile(r"label:\s*[\"`]")
 
 

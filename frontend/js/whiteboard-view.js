@@ -576,13 +576,15 @@ const WB_INV_ZOOM_GRIPS = [
 //: is SVG text, as a stretched bitmap. Dropping the hint for one frame and
 //: restoring the sheet's own makes the next paint at the current scale; all
 //: three go in the same frame so the pan pipelines stay together.
+//: **Two frames, not one** (the owner, 2026-12-23: a slide's words "low quality"): the next frame's callback runs
+//: before that frame is painted, so one frame put the hint back before any paint had gone without it.
 function wbRefreshRaster(el) {
   const layers = ["wb-html-layer", "wb-svg-layer", "wb-overlay-layer"]
     .map((id) => el.querySelector(`#${id}, [data-wb-layer="${id}"]`)).filter(Boolean);
   for (const layer of layers) layer.style.willChange = "auto";
-  requestAnimationFrame(() => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
     for (const layer of layers) layer.style.willChange = "";
-  });
+  }));
 }
 
 function wbPublishInvZoom(el, inv, inst = wbInstances.page) {

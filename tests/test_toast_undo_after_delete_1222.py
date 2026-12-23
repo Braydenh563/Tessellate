@@ -20,16 +20,15 @@ from tests._app_js import frontend_text
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
-def _yields(is_place: bool, focus_visible: bool, more: bool = False) -> bool:
+def _yields(is_place: bool, focus_visible: bool) -> bool:
     js = frontend_text("status.js")
     start = js.index("function toastYield(")
     body = js[start : js.index("\n}\n", start)] + "\n}"
     script = f"""
 const rect = (x, y, w, h) => ({{ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h }});
 const classes = new Set();
-const pill = {{ classList: {{ contains: (c) => c === "toast-more" }}, getBoundingClientRect: () => rect(10, 560, 370, 44) }};
 const button = {{ checkVisibility: () => true, getBoundingClientRect: () => rect(300, 570, 32, 32) }};
-const box = {{ children: [{{ toastTimer: 1, getBoundingClientRect: () => rect(10, 610, 370, 110) }}, ...({json.dumps(more)} ? [pill] : [])], contains: () => false,
+const box = {{ children: [{{ toastTimer: 1, getBoundingClientRect: () => rect(10, 610, 370, 110) }}], contains: () => false,
   classList: {{ remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }} }};
 const $ = (id) => (id === "toast-box" ? box : null);
 const document = {{ body: {{}}, activeElement: null, querySelectorAll: () => [] }}, innerWidth = 390, innerHeight = 844;
@@ -54,9 +53,3 @@ def test_a_row_the_keyboard_is_on_still_makes_the_toast_step_aside():
 
 def test_a_control_still_makes_the_toast_step_aside():
     assert _yields(is_place=False, focus_visible=False) is True
-
-
-def test_the_count_of_older_toasts_is_no_question_kept_up():
-    """ "+1 more" has no timer, so it was read as a lasting toast and any button of
-    the page's section under it dimmed the whole stack, the new Undo with it."""
-    assert _yields(is_place=True, focus_visible=False, more=True) is False

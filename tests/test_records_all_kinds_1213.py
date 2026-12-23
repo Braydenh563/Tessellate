@@ -140,9 +140,8 @@ def test_a_recent_mode_answer_lists_what_it_cites(session, client, monkeypatch):
 
 def test_a_record_row_says_its_kind_and_opens_the_item():
     cite = frontend_text("js/answer-cite.js")
-    #: The finder's own table of kinds and openers (search.js), not a second one.
-    assert re.search(r"FINDER_KINDS\.find\(", cite) and "FINDER_OPEN[entry.kind]" in cite
-    assert 'ensureModule("search")' in cite
+    #: The app's one table of kinds and one opener (things.js, things-open.js), not a second one.
+    assert "thingIcon(entry.kind)" in cite and "openThing(entry.kind," in cite
     assert "li.dataset.kind = entry.kind" in cite
     assert re.search(r'chip\("ph:[\w-]+ " \+|kindChip', cite)
 

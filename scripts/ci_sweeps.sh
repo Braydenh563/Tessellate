@@ -11,7 +11,7 @@
 # A line is `name seconds [VAR=value ...]`; one VAR holding `|` makes one run per
 # value, each under its own timeout (errors ran 324s whole, the font matrix 45 minutes).
 #   bash scripts/ci_sweeps.sh --plan     # print the runs, start nothing
-#   SLICE=2/4 bash scripts/ci_sweeps.sh  # the second of four shares (CI's matrix)
+#   SLICE=2/5 bash scripts/ci_sweeps.sh  # the second of five shares (CI's matrix)
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

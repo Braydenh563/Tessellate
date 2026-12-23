@@ -1457,6 +1457,8 @@ async function openWhiteboardBoard(boardId, opts = null) {
   await ensureModule("boards");
   //: Opening a board is the page board's; an embed that was live gives its globals back first (L-whiteboard-53).
   wbInstances.activate(wbInstances.page);
+  //: A presentation ends with its board: it puts back the camera it took, which would land on the next board.
+  wbStopPresenting();
   wbRememberBoardView();
   //: `stay`: the caller has put `#library-view-whiteboard` where the board is wanted (a document's board panel, documents-board.js).
   if (!opts?.stay) {

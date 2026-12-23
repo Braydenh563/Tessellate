@@ -210,13 +210,17 @@ def _dictionary() -> dict[str, float]:
     return weights
 
 
+#: Joined words people write in a reminder that no list holds: never split in two (L-general-3281).
+_JOINED = frozenset("standup signup catchup washup checkin dropoff writeup stocktake tidyup".split())
+
+
 @lru_cache(maxsize=1)
 def _recognised() -> frozenset:
     """Every word that is a word, so is left alone: the targets and all the
     documentation's words besides."""
     from tessellate.ai.common_words_more import MORE
 
-    return frozenset(_dictionary()) | MORE | english()
+    return frozenset(_dictionary()) | MORE | english() | _JOINED
 
 
 def _mask(word: str) -> int:

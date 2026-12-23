@@ -28,8 +28,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, vault
 from tessellate.core.database import LINK_TYPES, Entry, EntryLink, RelationType, impersonate_workspace
-from tessellate.entry import manager, manager_links
-from tessellate.entry.sync_facts import Pair, iso, pair as _pair, said_of_links, utc, when
+from tessellate.entry import manager, manager_links, private_space
+from tessellate.entry.sync_facts import Pair, iso, pair as _pair, said_of_links, storable, utc, when
 from tessellate.entry.sync_keys import Keys
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, digest
 from tessellate.repo import Conflict, Invalid, relation_types
@@ -44,7 +44,8 @@ class _Notes:
 
     def __init__(self, session: Session, device: str) -> None:
         rows = session.execute(select(Entry.id, Entry.client_key, Entry.is_private, Entry.parent_id, Entry.workspace_id)
-                               .where(Entry.sealed_by_space.is_(False))).all()
+                               .where(Entry.sealed_by_space.is_(False),
+                                      Entry.workspace_id.not_in(private_space.private_space_ids(session)))).all()
         self.sid = {i: key[len(KEY_PREFIX):] if (key or "").startswith(KEY_PREFIX) else f"{device}:{i}"
                     for i, key, *_ in rows}
         self.local = {sid: i for i, sid in self.sid.items()}
@@ -118,7 +119,7 @@ def _checked(answer: object) -> dict | None:
     if not isinstance(answer, dict) or answer.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     body = {k: answer.get(k) for k in ("links", "gone", "replies", "kinds")}
-    if not _whole(body) or answer.get("digest") != digest([body]):
+    if not _whole(body) or not storable(body) or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
     return body
 

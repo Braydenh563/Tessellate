@@ -49,7 +49,7 @@ async function mapio(page) {
   const palette = await page.evaluate(async () => {
     wbMapThemeDialog();
     await new Promise((r) => setTimeout(r, 500));
-    const select = [...document.querySelectorAll(".modal-card select")].find((s) =>
+    const select = [...document.querySelectorAll("#wb-map-look select")].find((s) =>
       [...s.options].some((o) => o.value === "deep"));
     const out = select ? [...select.options].map((o) => o.value || "classic") : [];
     document.querySelector(".modal-overlay")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -70,7 +70,7 @@ async function mapio(page) {
     card.closest(".modal-overlay")?.remove();
     return out;
   });
-  check("the map's export dialog offers Plain text", dialog.labels.includes("Plain text"), dialog.labels);
+  check("the map's export dialog offers Plain text", dialog.labels.some((l) => l.startsWith("Plain text")), dialog.labels);
   check("and fits the window", dialog.top >= 0 && dialog.bottom <= dialog.vh && dialog.left >= 0 && dialog.right <= dialog.vw, dialog);
   const rows = await page.evaluate(() => mapPaletteCommands().map((r) => r.label || r.title || "").filter((t) => /Export as/.test(t)));
   check("the palette has the plain-text export row", rows.some((t) => /plain text/.test(t)), rows);
@@ -244,7 +244,7 @@ async function bands(page) {
 //: recipe's size, ink, margin and alignment, read from a probe line.
 async function emptylines(page) {
   const ids = ["doc-history-empty", "doc-ai-history-empty", "doc-empty", "doc-outline-empty", "conv-empty",
-    "ask-history-empty", "graph-pane-empty", "wb-navigator-empty", "wb-format-empty"];
+    "ask-history-empty", "graph-pane-empty", "wb-navigator-empty"];
   const got = await page.evaluate((ids) => {
     const look = (el) => { const s = getComputedStyle(el); return [s.fontSize, s.color, s.marginTop, s.marginBottom, s.textAlign, s.paddingTop].join(" "); };
     const probe = document.createElement("p");

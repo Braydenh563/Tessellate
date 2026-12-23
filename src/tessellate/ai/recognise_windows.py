@@ -58,6 +58,36 @@ SPAN_MINUTES = {
 }
 
 _PARTS = {"morning": 9, "afternoon": 15, "evening": 18, "night": 20, "tonight": 20}
+# --- numbers spoken in words, one to ninety-nine ("twenty-one"), for the dates utility ---
+_NW_UNITS = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_NW_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_NW_ONES = _NW_UNITS[:9]
+
+#: The regex source for one such number, longest forms first ("twenty-one" before "twenty").
+NUMBER_WORD_PATTERN = rf"(?:(?:{'|'.join(_NW_TENS)})(?:[- ](?:{'|'.join(_NW_ONES)}))?|{'|'.join(reversed(_NW_UNITS))})"
+
+_NW_VALUE = {w: i + 1 for i, w in enumerate(_NW_UNITS)} | {w: 20 + 10 * i for i, w in enumerate(_NW_TENS)}
+
+
+def number_word_value(said: str) -> int | None:
+    """The number `said` spells ("twenty-one" is 21), or None when it is no such number."""
+    parts = said.lower().replace("-", " ").split()
+    if not parts or not all(p in _NW_VALUE for p in parts):
+        return None
+    if len(parts) == 1:
+        return _NW_VALUE[parts[0]]
+    if len(parts) == 2 and _NW_VALUE[parts[0]] >= 20 and _NW_VALUE[parts[0]] % 10 == 0 and _NW_VALUE[parts[1]] < 10:
+        return _NW_VALUE[parts[0]] + _NW_VALUE[parts[1]]
+    return None
+
+
+def spoken_counts() -> dict[str, int]:
+    """Every count a length can be said in, up to "a hundred and ninety-nine" (L-general-3760)."""
+    small = {w: _NW_VALUE[w] for w in _NW_UNITS + _NW_TENS}
+    small |= {f"{t}{gap}{o}": _NW_VALUE[t] + _NW_VALUE[o] for t in _NW_TENS for o in _NW_ONES for gap in " -"}
+    return small | {f"{h} hundred and {w}": 100 + n for h in ("a", "one") for w, n in small.items()}
+
+
 _NUMBERS = {
     "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
     "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12,
@@ -69,7 +99,7 @@ _NUMBERS = {
 #: whitespace to one space, and a literal space leaves the engine nothing to
 #: backtrack over (CodeQL, polynomial regular expression).
 _ANCHORED = lazy_compile(
-    r"^(\d{1,3}|half an|a couple of|a few|[a-z-]+) (minutes?|mins?|hours?|hrs?) (before|after) (.+)$"
+    r"^(\d{1,3}|half an|a couple of|a few|[a-z-]+(?: [a-z-]+)?) (minutes?|mins?|hours?|hrs?) (before|after) (.+)$"
 )
 _CLOCK = lazy_compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?=\s|$|-?ish\b)")
 _DAY_MONTH = lazy_compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)\b")
@@ -146,7 +176,7 @@ _UNIT_RE = r"(days?|weeks?|fortnights?|months?|years?)"
 #: (`_span_recent`, `_span_weekend`), `find` and `without_windows`, so the
 #: three cannot drift apart.
 _PRE = r"(?:in|over|during|within|throughout|across|through|for) "
-_COUNT = r"(?:\d{1,3}|few|couple of|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
+_COUNT = rf"(?:\d{{1,3}}|few|couple of|{NUMBER_WORD_PATTERN})"
 _RECENT_UNIT = r"(?:hours?|days?|weeks?|fortnights?|months?|years?)"
 #: For readers of counts and "next" (composer_records' limit, the reminder
 #: reader): a lookahead that a number or "next" does not open a window
@@ -207,7 +237,7 @@ _DAY_RUNS = (
     rf"(?:(?:between|from) )?{_MONTH_RE} (?:the )?{_DAY_NO}{_DAY_TO}{_DAY_NO}{_YEAR_COMMA}",
 )
 _SINCE_PART = r"(?:the weekend|this morning|last night|the \d{1,2}(?:st|nd|rd|th))"
-_AMOUNT_RE = r"(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a couple of|a few)"
+_AMOUNT_RE = rf"(\d{{1,3}}|a couple of|a few|a|an|{NUMBER_WORD_PATTERN})"
 
 #: A week or half of a named month ("the first week of October", "the last
 #: week of September", "the second half of March") and a season ("last
@@ -332,7 +362,7 @@ _DATE_PHRASE_SOURCE = (
     + r")\b"
 )
 
-_AMOUNTS = {**{k: v for k, v in _NUMBERS.items() if isinstance(v, int)}, "a couple of": 2, "couple of": 2, "few": 3, "a few": 3, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+_AMOUNTS = {**spoken_counts(), "a": 1, "an": 1, "a couple of": 2, "couple of": 2, "few": 3, "a few": 3}
 
 
 def _amount(word: str) -> int | None:
@@ -1409,31 +1439,7 @@ __all__ = [
     "_COMPUTED",
     "NUMBER_WORD_PATTERN",
     "number_word_value",
+    "spoken_counts",
     "NOT_A_SPAN",
     "NOT_A_WINDOW",
 ]
-
-
-# --- numbers spoken in words, one to ninety-nine ("twenty-one"), for the dates utility ---
-_NW_UNITS = (
-    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
-).split()
-_NW_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
-_NW_ONES = _NW_UNITS[:9]
-
-#: The regex source for one such number, longest forms first ("twenty-one" before "twenty").
-NUMBER_WORD_PATTERN = rf"(?:(?:{'|'.join(_NW_TENS)})(?:[- ](?:{'|'.join(_NW_ONES)}))?|{'|'.join(reversed(_NW_UNITS))})"
-
-_NW_VALUE = {w: i + 1 for i, w in enumerate(_NW_UNITS)} | {w: 20 + 10 * i for i, w in enumerate(_NW_TENS)}
-
-
-def number_word_value(said: str) -> int | None:
-    """The number `said` spells ("twenty-one" is 21), or None when it is no such number."""
-    parts = said.lower().replace("-", " ").split()
-    if not parts or not all(p in _NW_VALUE for p in parts):
-        return None
-    if len(parts) == 1:
-        return _NW_VALUE[parts[0]]
-    if len(parts) == 2 and _NW_VALUE[parts[0]] >= 20 and _NW_VALUE[parts[0]] % 10 == 0 and _NW_VALUE[parts[1]] < 10:
-        return _NW_VALUE[parts[0]] + _NW_VALUE[parts[1]]
-    return None

@@ -197,7 +197,7 @@
           fields.className = "muted relation-type-hint";
           fields.textContent = t.fields.map((f) => `${f.name} (${f.kind})`).join(", ") || "No fields";
           row.append(name, fields, kebabMenu([
-            { label: "ph:note-pencil New note of this type", title: `A new note with ${t.name}'s fields at the top`, run: async () => {
+            { label: "ph:note New note of this type", title: `A new note with ${t.name}'s fields at the top`, run: async () => {
               const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# New ${t.name.toLowerCase()}`, note_type: t.name, category: "Uncategorised" }) }).catch((e) => {
                 toast(e.message, true);
                 return null;

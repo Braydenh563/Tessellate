@@ -1,0 +1,93 @@
+/* link-cards-lazy.css: a web link's card with its mark, its words and its picture (link-cards.js). The plain card
+   (title over host) is 02-chat-graph.css's, and is what shows until this has loaded. */
+.link-card:has(> .link-card-mark) {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  border-radius: var(--radius-md);
+}
+.link-card-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-lg);
+}
+.link-card-mark > img {
+  inline-size: 60%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.link-card-words {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.link-card-about {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.link-card-words > .link-card-host > span {
+  white-space: nowrap;
+}
+.link-card-words > .link-card-host > span + span::before {
+  content: "\00b7";
+  margin-inline: var(--space-2);
+}
+.link-card-picture {
+  flex: none;
+  align-self: stretch;
+  inline-size: 8rem;
+  max-block-size: 5.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+/* The offer stands beside the card, not in it: a button inside a link is two things to press at one point. */
+.link-card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.link-card-row > .link-card {
+  flex: 1;
+  margin: 0;
+}
+@media (max-width: 599.98px) {
+  .link-card:has(> .link-card-mark) {
+    gap: var(--space-3);
+  }
+  .link-card-picture {
+    inline-size: 5rem;
+  }
+}
+/* In the Live editor, where the card takes its line's whole width and the pencil stands beside it. */
+.cm-md-link-card {
+  /* In the line, not a block of its own: the editor keeps a caret's place either side of a widget, and each took a line. */
+  display: inline-flex;
+  inline-size: 100%;
+  vertical-align: top;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: normal;
+}
+.cm-md-link-card > :is(.link-card, .link-card-row) {
+  flex: 1;
+  margin: 0;
+  min-inline-size: 0;
+}
+@media print {
+  .link-card-row > button {
+    display: none;
+  }
+}

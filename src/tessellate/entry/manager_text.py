@@ -7,10 +7,14 @@ from __future__ import annotations
 
 import re
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 from tessellate.core import first_line
-from tessellate.core.database import Entry
 from tessellate.core.lookahead import Ahead
+
+#: A type only: the composer reads `wiki_plain` here and must not bring the database layer in with it.
+if TYPE_CHECKING:
+    from tessellate.core.database import Entry
 
 #: A `/media/<filename>` in text. Here, not in `core/media_gc.py` (which
 #: reads it from here): that module imports this one, and the old lazy import
@@ -124,7 +128,7 @@ def display_title(content: str, limit: int = 60) -> str:
 
     own = extract_title(content)
     text = (own and plain_label(own, 10_000)) or next(
-        (words for line in strip_bidi(strip_properties(content or "")).splitlines() if (words := plain_label(_CALLOUT.sub("", line), 10_000))), ""
+        (words for line in strip_bidi(unpictured(strip_properties(content or ""))).splitlines() if (words := plain_label(_CALLOUT.sub("", line), 10_000))), ""
     )
     if not text:
         return UNTITLED
@@ -148,7 +152,7 @@ def plain_label(content: str, limit: int = 80) -> str:
     from tessellate.entry.properties import strip as strip_properties
 
     #: KG4: a note opening with properties is named by what follows them.
-    text = strip_properties(content or "").strip()
+    text = unpictured(strip_properties(content or "")).strip()
     if not text:
         return ""
     first = ""
@@ -176,6 +180,25 @@ def plain_label(content: str, limit: int = 80) -> str:
     return first[:limit]
 
 
+#: A picture or a file shown in place: `![[harbour.png|360|left]]`, `![Harbour|360](/media/x.png)`. A diagram's embed has no ending and is not one.
+PICTURE = re.compile(
+    r"!\[\[([^\]\n|#]{1,300}\.\w{2,5}(?:\|[^\]\n]{0,200})?)(?:#[^\]\n]{0,200})?\]\]|!\[([^\]\n]{0,200})\]\([^)\n]{1,500}\)"
+)
+FILE_SHOWN = re.compile(r"!\[\[([^\]\n|#]{1,300}\.\w{2,5}(?:\|[^\]\n]{0,200})?)(?:#[^\]\n]{0,200})?\]\]")
+
+
+def unpictured(text: str, pattern: re.Pattern[str] = FILE_SHOWN) -> str:
+    """`text` without the pictures written into it, for a name or a preview: a note titled
+    `![[harbour.png|360|left]] Harbour walk` is called "Harbour walk" in every list and notice.
+    Text that is only a picture is called what the picture is (its caption, else its file)."""
+    if "![" not in (text or ""):
+        return text
+    words = pattern.sub(" ", text)
+    if words.strip(" \t\n#>*-"):
+        return re.sub(r"(?<=\S)[ \t]{2,}", " ", words).lstrip(" \t")
+    return pattern.sub(lambda m: _picture_words(next((g for g in m.groups() if g), "")), text)
+
+
 def extract_title(content: str) -> str | None:
     """A note's own title, if it wrote one, its first line, when that line
     is a Markdown heading. Not a stored field: there is nothing to fall out
@@ -191,7 +214,7 @@ def extract_title(content: str) -> str | None:
         if not stripped:
             continue
         text = _heading_text(stripped)
-        return text.strip() if text else None
+        return unpictured(text, PICTURE).strip() or None if text else None
     return None
 
 
@@ -228,7 +251,12 @@ def apply_title(content: str, title: str) -> str:
     lines = body.splitlines()
     i = _first_content_line(body)
     heading = f"# {title}"
-    if i is not None and _heading_text(lines[i].strip()) is not None:
+    if i is not None and (old := _heading_text(lines[i].strip())) is not None:
+        #: A title is read without its pictures, so a rename must not lose them: they stay on the side they were on.
+        kept = [] if "![" in title else [m.group(0) for m in PICTURE.finditer(old)]
+        if kept:
+            shown = " ".join(kept)
+            heading = f"# {shown} {title}" if old.startswith("![") else f"# {title} {shown}"
         lines[i] = heading
         return block + "\n".join(lines)
     return block + (heading if not body else f"{heading}\n{body}")
@@ -318,7 +346,7 @@ def join_blocks(text: str, strip=lambda line: line, limit: int | None = None) ->
 
 #: A picture's `|` options in its alt (`![A river|300|right](url)`): a width in
 #: pixels (or `300x200`) and left, centre or right. Not words.
-_IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right", re.IGNORECASE)
+_IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right|wrap", re.IGNORECASE)
 _IMAGE_ALT_GROUP = 7  # the `!\[(...)\]` group of _INLINE_MD
 
 
@@ -417,7 +445,7 @@ def strip_bidi(text: str) -> str:
 def wiki_plain(text: str) -> str:
     """Some text with each `[[link]]` replaced by the words it draws, bidi
     controls dropped (it builds previews)."""
-    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), strip_bidi(text))
+    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), unpictured(strip_bidi(text)))
 
 
 def preview(text: str, length: int = 60) -> str:

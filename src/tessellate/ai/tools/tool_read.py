@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from tessellate.ai.context import CHARS_PER_TOKEN
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _visible
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _listed
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
 from sqlalchemy.orm import Session
@@ -638,7 +638,7 @@ def _count_scoped(session: Session, args: dict, wanted: str, extra: list) -> dic
     """A filtered count, whatever the other filters say. The tag branch cannot
     answer this in SQL (tags are a JSON string), so a tag asked for as well
     goes to `_count_tagged` with these clauses added."""
-    filters = list(_visible(*extra))
+    filters = list(_listed(*extra))
     if wanted:
         filters.append(_category_clause(session, wanted))
     count = session.scalar(select(func.count(Entry.id)).where(*filters)) or 0
@@ -653,7 +653,7 @@ def _count_tagged(session: Session, tag: str, wanted: str, extra: list) -> dict:
     """Notes carrying the tag: ilike pre-filters (fast), Python exact-match
     removes false hits ("work" matching "homework")."""
     filters = list(
-        _visible(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
+        _listed(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
     )
     if wanted:
         filters.append(_category_clause(session, wanted))
@@ -674,7 +674,7 @@ def _count_in_category(session: Session, wanted: str) -> dict:
     """Category-filtered count: resolve the id, then aggregate in SQL."""
     cat_clause = _category_clause(session, wanted)
     count = session.scalar(
-        select(func.count(Entry.id)).where(*_visible(cat_clause))
+        select(func.count(Entry.id)).where(*_listed(cat_clause))
     ) or 0
     return {
         "category": wanted,
@@ -689,13 +689,13 @@ def _count_by_category(session: Session) -> dict:
         select(Category.name, func.count(Entry.id))
         #: The same notes `_visible` counts everywhere else: boards and maps
         #: counted here said "Uni (5)" beside /categories' "Uni (3)" (INBOX 1357).
-        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_visible()))
+        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_listed()))
         .group_by(Category.name)
     ).all()
     # Uncategorised entries (category_id IS NULL) aren't in the join above.
     uncategorised = session.scalar(
         select(func.count(Entry.id)).where(
-            *_visible(Entry.category_id.is_(None))
+            *_listed(Entry.category_id.is_(None))
         )
     ) or 0
     counts: dict[str, int] = {name: cnt for name, cnt in rows if cnt > 0}
@@ -711,14 +711,14 @@ def _list_categories(session: Session, args: dict) -> dict:
         select(Category.name, func.count(Entry.id))
         #: The same notes `_visible` counts everywhere else: boards and maps
         #: counted here said "Uni (5)" beside /categories' "Uni (3)" (INBOX 1357).
-        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_visible()))
+        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_listed()))
         .group_by(Category.name)
         .having(func.count(Entry.id) > 0)
         .order_by(Category.name)
     ).all()
     uncategorised = session.scalar(
         select(func.count(Entry.id)).where(
-            *_visible(Entry.category_id.is_(None))
+            *_listed(Entry.category_id.is_(None))
         )
     ) or 0
     categories = [{"name": name, "notes": cnt} for name, cnt in rows]
@@ -744,7 +744,7 @@ def _list_tags(session: Session, args: dict) -> dict:
     counts: dict[str, int] = {}
     # Select only the columns we need to reduce data transfer.
     for (tags_json,) in session.execute(
-        select(Entry.tags).where(*_visible())
+        select(Entry.tags).where(*_listed())
     ):
         for tag in manager.tags_from_json(tags_json):
             counts[tag] = counts.get(tag, 0) + 1
@@ -905,7 +905,7 @@ def _summarize_notes(session: Session, args: dict) -> dict:
     can summarise them in its answer."""
     from tessellate.core.database import utcnow
 
-    query = select(Entry).where(*_visible())
+    query = select(Entry).where(*_listed())
     period = "all time"
     days = _since_days(args.get("days"))
     if days is not None:

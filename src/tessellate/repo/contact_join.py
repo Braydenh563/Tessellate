@@ -118,7 +118,7 @@ def join(session: Session, keep: Contact, other: Contact) -> Joined:
     lines = list(session.scalars(select(ContactInteraction.id).where(ContactInteraction.contact_id == other.id)))
     _move(session, lines, other.id, keep.id)
     done = Joined(id=other.id, name=other.name, created_at=other.created_at, other=theirs, before=before, after=_words(keep), lines=lines, merge_undo_id=merge_undo_id, made=made)
-    contacts.delete(session, other)
+    contacts.remove(session, other)
     keep.updated_at = contacts._now()  # noqa: SLF001
     session.flush()
     contacts._log(session, "joined", keep)  # noqa: SLF001  # by id only, as every contact change is

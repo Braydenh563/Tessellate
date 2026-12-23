@@ -14,10 +14,8 @@ from tests._help_text import help_chat_text, help_more_text
 from tests._js_scope import unwrapped
 
 import importlib.util
-import json
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -78,19 +76,29 @@ def test_the_controls_are_moved_and_put_back_never_cloned():
     host = PANEL[PANEL.index("function appearanceHost") : PANEL.index("function appearanceUnhost")]
     assert "APPEARANCE_PANEL.body.appendChild(node)" in host
     unhost = PANEL[PANEL.index("function appearanceUnhost") : PANEL.index("async function openAppearancePanel")]
-    assert "pane.appendChild(node)" in unhost and ".appearance-popped" in unhost
+    assert "pane.append(APPEARANCE_PANEL.strip, ...APPEARANCE_PANEL.body.children)" in unhost and "appearanceNoteGone()" in unhost
+    #: The owner, 2026-12-23: Settings said "open in its own panel" over its own controls. The page goes home before
+    #: anything that can fail, every note goes with it, and a link into the page asks whether the panel is open.
+    close = PANEL[PANEL.index("function closeAppearancePanel") :]
+    assert close.index("appearanceUnhost()") < close.index("releaseThemeHold()") < close.index("appearanceSetPeek(false)")
+    gone = PANEL[PANEL.index("function appearanceNoteGone") :]
+    assert 'querySelectorAll(".appearance-popped")) note.remove()' in gone and 'classList.remove("appearance-popped-out")' in gone
+    assert 'popped = document.body.classList.contains("appearance-open")' in (JS / "settings.js").read_text(encoding="utf-8")
     # The title bar stays in Settings: its Pop out button and reset live there.
     assert '".settings-pane-title, .dock"' in host
 
 
-def test_the_strip_names_the_six_sections_and_each_target_exists():
-    strip = re.search(r"const APPEARANCE_STRIP = \[(.*?)\n\];", PANEL, re.S).group(1)
-    labels = re.findall(r'\["(\w+)", "([^"]+)", ', strip)
-    assert [label for _, label in labels] == ["Themes", "Colour", "Text", "Layout", "Animated background", "Motion"]
+def test_the_strip_is_the_pages_own_and_each_target_exists():
+    """One row of tabs for both places (the owner, 2026-12-23: the panel's own had no Effects tab, no arrows)."""
     section = _section_html()
-    for target in re.findall(r"""'\[data-fold-key="([^"]+)"\]'|"#([\w-]+)\"""", strip):
-        fold, ident = target
-        assert (f'data-fold-key="{fold}"' in section) if fold else (f'id="{ident}"' in section), target
+    nav = section[section.index('id="appearance-tabs"') : section.index("</nav>")]
+    keys = re.findall(r"""data-target='\[data-fold-key="([^"]+)"\]'""", nav)
+    assert len(keys) == nav.count("<button") >= 9 and "appearance-effects" in keys and "appearance-glass" in keys
+    assert [k for k in keys if f'data-fold-key="{k}"' not in section.replace(nav, "")] == []
+    folds = re.findall(r'<details[^>]*data-fold-key="(appearance-[a-z]+)"', section)
+    assert [k for k in folds if k not in keys] == [], "a section with no tab"
+    host = PANEL[PANEL.index("function appearanceHost") : PANEL.index("function appearanceNoteGone")]
+    assert "ensureSettingsFoldAll.tabs(pane)" in host and "APPEARANCE_PANEL.body.before(APPEARANCE_PANEL.strip)" in host
     assert "prefs.set(APPEARANCE_KEY" in PANEL and "prefs.get(APPEARANCE_KEY" in PANEL
 
 
@@ -140,47 +148,6 @@ def test_a_changed_control_gets_the_pages_own_reset():
     paint = PANEL[PANEL.index("function appearancePaintRows") : PANEL.index("function appearanceSchedulePaint")]
     assert "settingRowsIn(body)" in paint and "paintSettingRow(row, body)" in paint
     assert 'lazyScript("/js/settings-rows.js")' in PANEL
-
-
-HARNESS = r"""
-const vm = require("node:vm");
-const fs = require("node:fs");
-const ctx = { Math, Array, performance: { now: () => 0 } };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + "\n;globalThis.api = { appearanceSectionAt };", ctx);
-const at = ctx.api.appearanceSectionAt;
-console.log(JSON.stringify({
-  top: at([0, 300, 600, 900, 1400, 1100], 8),
-  middle: at([0, 300, 600, 900, 1400, 1100], 650),
-  motionBeforeArt: at([0, 300, 600, 900, 1400, 1100], 1150),
-  last: at([0, 300, 600, 900, 1400, 1100], 5000),
-  shut: at([0, 300, null, null, 1400, null], 700),
-  nothingYet: at([200, 300, 600, 900, 1400, 1100], 8),
-  allShut: at([null, null, null], 50),
-}));
-"""
-
-
-@node
-def test_the_section_in_view_is_the_last_one_that_has_reached_the_line(tmp_path):
-    script = tmp_path / "harness.js"
-    script.write_text(HARNESS, encoding="utf-8")
-    plain = tmp_path / "appearance-panel.js"  # unwrapped: the harness reads a private name
-    plain.write_text(PANEL, encoding="utf-8")
-    out = subprocess.run(
-        ["node", str(script), str(plain)], capture_output=True, text=True, check=True
-    ).stdout
-    got = json.loads(out)
-    assert got == {
-        "top": 0,
-        "middle": 2,
-        # Motion's fold sits above Background art in the page; the nearer top wins.
-        "motionBeforeArt": 5,
-        "last": 4,
-        "shut": 1,
-        "nothingYet": 0,
-        "allShut": 0,
-    }
 
 
 def test_help_moves_with_the_panel():

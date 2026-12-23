@@ -147,6 +147,7 @@ def test_what_is_not_a_name_is_left_alone(text):
 WITHOUT = {
     "wb-import-text", "wb-fmt-raw", "currency-rates-text", "custom-css", "ocr-edit-box", "doc-ai-result", "chat-compress-text",
     "persona-prompt", "skill-prompt", "skill-inputs", "guide-body", "guide-examples", "template-body", "pref-profile",
+    "doc-replace-find", "doc-replace-with",
 }  # fmt: skip
 
 

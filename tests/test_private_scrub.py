@@ -17,6 +17,7 @@ import zipfile
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from tessellate.core import backup as backup_module, backup_tidy
 from tessellate.core import deps, vault
@@ -164,24 +165,128 @@ def test_an_older_notebook_is_rewritten_once(app_state):
 # --- the one rewrite, on a big notebook or a full disk (review 2026-12-22) ----
 
 
-def _watch(engine, at_vacuum):
-    from sqlalchemy import event
+def _during(monkeypatch, work):
+    """Run `work(copy)` in the slow part of the rewrite: its copy taken, not yet put back."""
+    whole = backup_module.optimize_fts
 
-    def before(conn, cursor, statement, parameters, context, executemany):
-        if statement == "VACUUM":
-            at_vacuum(cursor)
+    def slow(connection):
+        work(connection)
+        whole(connection)
 
-    event.listen(engine, "before_cursor_execute", before)
+    monkeypatch.setattr(backup_module, "optimize_fts", slow)
 
 
-def test_the_rewrite_spills_to_disk_and_puts_the_setting_back(app_state):
+def _save_beside(words: str) -> None:
+    """Another writer with no patience at all: `database is locked` if anybody holds the file."""
+    with sqlite3.connect(deps.get_config().data_dir / "tessellate.db", timeout=0) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS beside (words TEXT)")
+        db.execute("INSERT INTO beside VALUES (?)", (words,))
+    db.close()
+
+
+def _beside() -> list[str]:
+    with sqlite3.connect(deps.get_config().data_dir / "tessellate.db") as db:
+        return [row[0] for row in db.execute("SELECT words FROM beside ORDER BY rowid")]
+
+
+def test_the_rewrite_spills_to_disk(app_state, monkeypatch):
     engine = deps.get_db().engine
     seen = []
-    _watch(engine, lambda cursor: seen.append(cursor.connection.execute("PRAGMA temp_store").fetchone()[0]))
+    _during(monkeypatch, lambda copy: seen.append(copy.execute("PRAGMA temp_store").fetchone()[0]))
     assert backup_tidy.rewrite_old_pages(engine) is True
-    assert seen == [1], "VACUUM held the whole database in memory"
-    with engine.connect() as connection:
-        assert connection.exec_driver_sql("PRAGMA temp_store").scalar() == 2
+    assert seen == [1], "the working copy was held in memory"
+
+
+def test_a_save_during_the_rewrite_lands_and_is_kept(app_state, monkeypatch):
+    """The slow part held the write lock: a save waited it out, or failed with "database is locked"."""
+    engine = deps.get_db().engine
+    _old_leftovers()
+    monkeypatch.setattr(backup_tidy, "PAUSE", 0)
+    saves = ["first", "second"]
+    _during(monkeypatch, lambda copy: saves and _save_beside(saves.pop(0)))
+    assert backup_tidy.rewrite_old_pages(engine) is True
+    assert _beside() == ["first", "second"]
+    assert b"quokkatown" not in _database_bytes()
+
+
+def test_a_notebook_never_left_alone_is_left_for_the_next_start(app_state, monkeypatch, caplog):
+    engine = deps.get_db().engine
+    monkeypatch.setattr(backup_tidy, "PAUSE", 0)
+    count = iter(range(99))
+    _during(monkeypatch, lambda copy: _save_beside(str(next(count))))
+    assert backup_tidy.rewrite_old_pages(engine) is False
+    assert _beside() == [str(n) for n in range(backup_tidy.TRIES)]
+    assert "in use" in caplog.text and backup_tidy.rewrite_due(engine)
+    assert not (deps.get_config().data_dir / "tessellate.db.partial").exists()
+
+
+def test_a_kill_during_the_rewrite_leaves_the_notebook_and_the_next_start_does_it(app_state, monkeypatch):
+    engine = deps.get_db().engine
+    _old_leftovers()
+    _save_beside("kept")
+
+    class Killed(BaseException):
+        pass
+
+    def kill(copy):
+        raise Killed
+
+    with monkeypatch.context() as patch:
+        _during(patch, kill)
+        patch.setattr(type(deps.get_config().data_dir), "unlink", lambda self, missing_ok=False: None)
+        with pytest.raises(Killed):
+            backup_tidy.rewrite_old_pages(engine)
+    assert (deps.get_config().data_dir / "tessellate.db.partial").exists()
+    assert _beside() == ["kept"] and backup_tidy.rewrite_due(engine)
+    assert backup_tidy.rewrite_old_pages(engine) is True
+    assert _beside() == ["kept"] and b"quokkatown" not in _database_bytes()
+    assert not (deps.get_config().data_dir / "tessellate.db.partial").exists()
+
+
+# --- the scrub is owed until it is done ----
+
+
+def _old_sqlite(monkeypatch, session) -> None:
+    """An SQLite without a safe `secure-delete`: a sealed note's words stay in the search segments until a merge."""
+    monkeypatch.setattr(index_store, "SECURE_DELETE_FROM", (99,))
+    for table in ("search_index", "entries_fts"):
+        session.execute(text(f"INSERT INTO {table}({table}, rank) VALUES('secure-delete', 0)"))
+    session.commit()
+
+
+def test_a_kill_before_the_scrub_is_made_good_at_the_next_start(client, session, monkeypatch):
+    from tessellate.api import app as app_module
+
+    engine = deps.get_db().engine
+    backup_tidy.rewrite_old_pages(engine)
+    _old_sqlite(monkeypatch, session)
+    entry_id = _with_neighbours(client)
+    with monkeypatch.context() as patch:
+        patch.setattr(manager_private, "scrub_private_leftovers", lambda session: None)  # killed here
+        client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+    assert _leaks(_database_bytes()), "the test needs the words left behind"
+    assert backup_tidy.scrub_owed(engine)
+    app_module._rewrite_old_pages()
+    assert _leaks(_database_bytes()) == []
+    assert not backup_tidy.scrub_owed(engine) and not backup_tidy.rewrite_due(engine)
+
+
+def test_a_full_disk_after_the_commit_does_not_fail_the_switch(client, session, monkeypatch):
+    engine = deps.get_db().engine
+    backup_tidy.rewrite_old_pages(engine)
+    entry_id = _with_neighbours(client)
+
+    def full(connection):
+        raise OperationalError("INSERT", {}, sqlite3.OperationalError("database or disk is full"))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(backup_module, "optimize_fts", full)
+        said = client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+    assert said.status_code == 200 and said.json()["is_private"] is True
+    assert backup_tidy.scrub_owed(engine), "nothing would do the scrub again"
+    with deps.get_db().session() as fresh:
+        manager_private.scrub_private_leftovers(fresh)
+    assert not backup_tidy.scrub_owed(engine)
 
 
 def test_a_full_disk_skips_the_rewrite_and_says_so(app_state, monkeypatch, caplog):
@@ -195,15 +300,15 @@ def test_a_full_disk_skips_the_rewrite_and_says_so(app_state, monkeypatch, caplo
     assert backup_tidy.rewrite_old_pages(engine) is True
 
 
-def test_a_rewrite_that_failed_is_not_tried_again_at_the_next_start(app_state):
+def test_a_rewrite_that_failed_is_not_tried_again_at_the_next_start(app_state, monkeypatch):
     engine = deps.get_db().engine
     tries = []
 
-    def fail(cursor):
+    def fail(copy):
         tries.append(1)
         raise sqlite3.OperationalError("database or disk is full")
 
-    _watch(engine, fail)
+    _during(monkeypatch, fail)
     with pytest.raises(Exception, match="disk is full"):
         backup_tidy.rewrite_old_pages(engine)
     assert backup_tidy.rewrite_old_pages(engine) is False

@@ -43,3 +43,11 @@ def test_the_button_asks_again_when_its_scroll_area_changes_size():
     block = js[start : js.index("return scheduleUpdate;", start)]
     assert "observeSize((followed = target), sizeJob)" in block
     assert "observeSize.stop(followed, sizeJob)" in block
+
+
+def test_a_phones_document_arrow_stands_in_the_foot_line():
+    """L-documents-3288: over the page it hid the ends of the lines under it."""
+    nav = app_js_text()
+    assert 'const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar")' in nav
+    css = css_text()
+    assert "#tab-documents .doc-statusbar > .scroll-top {\n    position: static;" in css

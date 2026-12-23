@@ -73,8 +73,7 @@ def test_the_bin_and_the_activity_record_are_not_a_selection():
         assert f'<div id="{bar}" class="library-kindline muted hidden">' in html
 
 
-def test_a_recordings_marks_open_from_their_count():
+def test_a_new_mark_is_shown():
     text = (JS / "meetings-recordings.js").read_text(encoding="utf-8")
-    assert "openRecordingMarks(li, false);" in text and 'nounCount(count, "mark")' in text
     add = text[text.index("async function addRecordingMark(") :]
-    assert "openRecordingMarks(li, true);" in add[: add.index("\n  }\n")], "a new mark is shown"
+    assert "kit.recordingOpen(li);" in add[: add.index("\n  }\n")], "a new mark is shown"

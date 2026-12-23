@@ -3,6 +3,79 @@
   const Kit = window.DocsCmKit;
 
 
+  //: A table cell's words, and a box in them as Read draws it (L-documents-3283): the tree has no task markers inside a
+  //: table. The mark is inclusive at its start so a box standing first is inside it, in its column.
+  const docCellWordsFor = (CM, DocTaskWidget) => (record, ranges, rangeRevealed, cell, cls, span, pad) => {
+    const { Decoration } = CM.view;
+    record.cells.push(Decoration.mark({ class: cls, inclusiveStart: true }).range(span.from + pad, span.to));
+    for (const m of cell.matchAll(/(`+).+?\1|(\[[ xX]\])(?!\S)/g)) {
+      const from = span.from + m.index;
+      if (m[2] && !rangeRevealed(from, from + 3)) ranges.push(Decoration.replace({ widget: new DocTaskWidget(m[2] !== "[ ]", from, from + 3) }).range(from, from + 3));
+    }
+  };
+
+  //: Two that only draw, made out here so the list of widgets stays readable.
+  const docDrawnWidgets = (CM) => {
+    const { WidgetType, Decoration } = CM.view;
+
+    //: **A web link alone on its line is the card a reader sees** (`linkCard`, markdown.js; the owner, 2026-12-23): a press opens
+    //: the page, the pencil puts the caret in its address. `draw` adds it when
+    //: the link is all there is on its line and in its paragraph, and says whether it did.
+    class DocLinkCardWidget extends WidgetType {
+      constructor(url, text) {
+        super();
+        Object.assign(this, { url, text });
+      }
+      static draw({ doc, ranges, lineTouched }, node) {
+        if (!/^(?:Link|URL|Autolink)$/.test(node.name) || lineTouched(node.from)) return false;
+        const line = doc.lineAt(node.from);
+        const link = LONE_LINK.exec(line.text);
+        const bare = (n) => n < 1 || n > doc.lines || !doc.line(n).text.trim();
+        if (!link || !bare(line.number - 1) || !bare(line.number + 1) || !isRenderableUrl(link[2] || link[3])) return false;
+        ranges.push(Decoration.replace({ widget: new DocLinkCardWidget(link[2] || link[3], link[1] || "") }).range(line.from, line.to));
+        return true;
+      }
+      eq(other) {
+        return other.url === this.url && other.text === this.text;
+      }
+      get estimatedHeight() {
+        return 72;
+      }
+      ignoreEvent() {
+        return true;
+      }
+      toDOM(view) {
+        const host = document.createElement("span");
+        host.className = "cm-md-link-card";
+        const edit = smallButton("ph:pencil-simple", "Edit this link", () => {
+          view.focus();
+          view.dispatch({ selection: { anchor: view.state.doc.lineAt(view.posAtDOM(host)).to } });
+        });
+        edit.classList.add("quiet", "icon-only");
+        host.append(linkCard(this.url, this.text), edit);
+        //: What the notebook knows of the page arrives after the card is drawn, and the lines under it move down for it.
+        host.addEventListener("linkcard", () => view.requestMeasure());
+        return host;
+      }
+    }
+
+    //: An icon in a line, drawn by the renderer every other reader uses.
+    class DocIconWidget extends WidgetType {
+      constructor(name) {
+        super();
+        this.name = name;
+      }
+      eq(other) {
+        return other.name === this.name;
+      }
+      toDOM() {
+        return appendPlainText.icon(this.name) || document.createElement("span");
+      }
+    }
+
+    return { DocLinkCardWidget, DocIconWidget };
+  };
+
   //: The widget classes, one function so `docLivePlugin` is left with the build, the patch and the plugin.
   //: Nothing here reads the plugin's closure: only `CM`.
   const docLiveWidgets = (CM) => {
@@ -507,17 +580,17 @@
     //: is off its line, which is the rule every other marker here follows: the
     //: way to edit a formula is to put the caret in it and see the TeX again.
     class DocMathWidget extends WidgetType {
-      constructor(tex, display, spans = false) {
+      constructor(tex, display, source = "") {
         super();
         this.tex = tex;
         this.display = display;
-        //: True for a block written over several lines: a press shows its source rather than editing in place.
-        this.spans = spans;
+        //: What a block over several lines was written as: its length is the range a press edits.
+        this.source = source;
       }
       //: A formula that names or cites an equation (`\label`, `\eqref`) shows a number that depends on the rest of the document, so it is
       //: drawn again whenever the editor asks, never reused (OPEN F1).
       eq(other) {
-        return other.tex === this.tex && other.display === this.display && other.spans === this.spans && !/\\(?:label|eqref|ref)\{/.test(this.tex);
+        return other.tex === this.tex && other.display === this.display && other.source === this.source && !/\\(?:label|eqref|ref)\{/.test(this.tex);
       }
       ignoreEvent() {
         return false;
@@ -534,7 +607,7 @@
         } catch {
           host.textContent = this.tex;
         }
-        host.title = "Click to edit the equation";
+        host.title = "Edit the equation";
         //: **A click edits the equation where it is** (INBOX 1473 a): a field
         //: over the widget (math-field.js, lazy) in place of the caret landing on
         //: raw TeX. The press is taken here so the editor never sees it and the
@@ -545,33 +618,20 @@
           if (event.button !== 0) return;
           event.preventDefault();
           event.stopPropagation();
-          if (this.spans) {
+          //: A numbered environment has no dollars to write back between, so a press shows its source.
+          if (this.source && !this.source.trim().startsWith("$$")) {
             view.focus();
             view.dispatch({ selection: { anchor: Math.min(view.posAtDOM(host) + 1, view.state.doc.length) } });
             return;
           }
           const delim = this.display ? "$$" : "$";
           const from = view.posAtDOM(host);
-          const to = from + delim.length * 2 + this.tex.length;
+          const to = from + (this.source ? this.source.length : view.state.doc.sliceString(from + delim.length).indexOf(delim) + delim.length * 2);
           ensureModule("mathField").then(() => {
             if (typeof openMathInPlace === "function") openMathInPlace({ view, host, from, to, delim, tex: this.tex });
           });
         });
         return host;
-      }
-    }
-
-    //: An icon in a line, drawn by the renderer every other reader uses.
-    class DocIconWidget extends WidgetType {
-      constructor(name) {
-        super();
-        this.name = name;
-      }
-      eq(other) {
-        return other.name === this.name;
-      }
-      toDOM() {
-        return appendPlainText.icon(this.name) || document.createElement("span");
       }
     }
 
@@ -706,7 +766,7 @@
         return host;
       }
     }
-    return { DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocCommentWidget, DocMathWidget, DocIconWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget };
+    return { ...docDrawnWidgets(CM), docCellWords: docCellWordsFor(CM, DocTaskWidget), DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, DocCommentWidget, DocMathWidget, DocTocWidget, DocEmbedWidget, DocBlockUseWidget };
   };
   Object.assign(Kit, { docLiveWidgets });
 })();

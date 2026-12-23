@@ -718,15 +718,12 @@
     const map = wbIsMap() || kinds.has("topic");
     const boardStyle = document.getElementById("wb-board-style");
     if (boardStyle) wbFmtState.board.show(boardStyle, !entries.length && !map);
+    wbMapThemeDialog.sync();
     const boardOptions = document.getElementById("wb-board-options");
-    if (boardOptions) boardOptions.hidden = entries.length > 0;
+    if (boardOptions) boardOptions.hidden = entries.length > 0 && !map;
     //: **With nothing selected the panel is the board's own settings, and says so**; with something, it formats that.
-    wbFmtTitle(entries.length > 0);
-    const empty = document.getElementById("wb-format-empty");
-    if (empty) {
-      empty.hidden = !entries.length || !map;
-      empty.textContent = "A topic is styled from its ring: right-click it, or press Shift+F10.";
-    }
+    //: On a map it is always the map's: a topic's own look is on the strip over it (MINDMAP_PLAN 12.6).
+    wbFmtTitle(entries.length > 0 && !map);
     wbFmtShowTabs(panel, fields, entries.length > 0 && !map);
     for (const row of panel.querySelectorAll("[data-fmt]")) row.hidden = map || !fields.has(row.dataset.fmt);
     const arrange = document.getElementById("wb-format-commands");
@@ -939,7 +936,7 @@
       }
       props[name] = row.querySelector(".wb-fmt-prop-value").value.slice(0, 200);
     }
-    if (refused) toast(`"${refused}" cannot be a name: start with a letter, then letters, digits, spaces, dots, dashes or underscores.`, "info");
+    if (refused) toast(`“${refused}” cannot be a name: start with a letter, then letters, digits, spaces, dots, dashes or underscores.`, "info");
     const keys = Object.keys(props).slice(0, 30);
     const value = keys.length ? Object.fromEntries(keys.map((k) => [k, props[k]])) : undefined;
     return wbFmtApply("props", () => ({ props: value }), "Data saved.");
@@ -1096,7 +1093,8 @@
       } catch (err) {
         return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => wbFmtState.saveImagesToLibrary()] });
       }
-      toast(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.");
+      const show = () => revealFeature("library-images");
+      toastAction(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.", "Show it", show, { go: { tab: "library", media: "images" } });
     };
     on("wb-fmt-tolibrary", "click", () => wbFmtState.saveImagesToLibrary());
     on("wb-fmt-showcaption", "change", (e) => {

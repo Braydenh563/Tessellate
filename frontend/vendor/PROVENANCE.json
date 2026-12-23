@@ -390,6 +390,86 @@
   "notice": "frontend/vendor/js-interpreter/LICENSE"
  },
  {
+  "path": "frontend/vendor/lexend/LICENSE",
+  "sha256": "cdfed8f91b0660b004befb744757918b7c7d40dc2201b6c6d0a86b2fab9408f8",
+  "size": 4384,
+  "library": "Lexend",
+  "version": "1.007 variable, latin and latin-ext subsets (woff2, unchanged from @fontsource-variable/lexend 5.3.1)",
+  "upstream": "https://github.com/googlefonts/lexend",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/lexend/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/lexend/lexend-latin-ext-wght-normal.woff2",
+  "sha256": "b5d815d42066da25e5894bdfe47a415e1f79ef436486e3f843b475806d2e613c",
+  "size": 34476,
+  "library": "Lexend",
+  "version": "1.007 variable, latin and latin-ext subsets (woff2, unchanged from @fontsource-variable/lexend 5.3.1)",
+  "upstream": "https://github.com/googlefonts/lexend",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/lexend/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/lexend/lexend-latin-wght-normal.woff2",
+  "sha256": "b7e7538f59bff1812841d7627f8e49e70fe86438f9f7b397a028c0d05301c874",
+  "size": 39680,
+  "library": "Lexend",
+  "version": "1.007 variable, latin and latin-ext subsets (woff2, unchanged from @fontsource-variable/lexend 5.3.1)",
+  "upstream": "https://github.com/googlefonts/lexend",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/lexend/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/LICENSE",
+  "sha256": "9895ebc015226accf416b758ac1ca02a2fb4f83a89d316791ef697c3dc0852aa",
+  "size": 4506,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-ext-wght-italic.woff2",
+  "sha256": "ba0e6a12e2f0a1f5d455c23c47068b71f9898c571dcb92dab385294ebdae3e74",
+  "size": 43256,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-ext-wght-normal.woff2",
+  "sha256": "46792f7cd10b28fb512161caeaaa11b049feb2221ccaa72bb4d4ccc286199155",
+  "size": 42656,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-wght-italic.woff2",
+  "sha256": "ab198d6616c7cc966f26a4a5b28a3977dc47439640f09d9b3361226bd465c404",
+  "size": 53728,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-wght-normal.woff2",
+  "sha256": "9adbeac5b167fe5ad6c49d9e29aa0c76e2f1bb3b46bf4ebf12a9eca7d3525384",
+  "size": 52496,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
   "path": "frontend/vendor/mammoth/LICENSE",
   "sha256": "6663bbd049205d38a496ccacb412a151980b444627d38de218b3b809aef330f1",
   "size": 1307,
@@ -680,6 +760,36 @@
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
+  "path": "frontend/vendor/opendyslexic/LICENSE",
+  "sha256": "797cb441b593b3326a69fcf83d84264301d89e8871a75b38bae1d101e922e10c",
+  "size": 4452,
+  "library": "OpenDyslexic",
+  "version": "0.910.12, 400 and 700 (woff2, unchanged from @fontsource/opendyslexic 5.3.1: the name is reserved, so never subset it)",
+  "upstream": "https://github.com/antijingoist/opendyslexic",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/opendyslexic/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/opendyslexic/opendyslexic-latin-400-normal.woff2",
+  "sha256": "f007004af3cda5d8076e57c943f8cc8d00a0da25988b1ae1048683d60e7cac1a",
+  "size": 115280,
+  "library": "OpenDyslexic",
+  "version": "0.910.12, 400 and 700 (woff2, unchanged from @fontsource/opendyslexic 5.3.1: the name is reserved, so never subset it)",
+  "upstream": "https://github.com/antijingoist/opendyslexic",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/opendyslexic/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/opendyslexic/opendyslexic-latin-700-normal.woff2",
+  "sha256": "dd9fa9c7991113b0dddefe9506a30ad26b48e302b7a8fb91719a4726e8fde85b",
+  "size": 120356,
+  "library": "OpenDyslexic",
+  "version": "0.910.12, 400 and 700 (woff2, unchanged from @fontsource/opendyslexic 5.3.1: the name is reserved, so never subset it)",
+  "upstream": "https://github.com/antijingoist/opendyslexic",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/opendyslexic/LICENSE"
+ },
+ {
   "path": "frontend/vendor/p5.LICENSE.txt",
   "sha256": "e1b262f56ffd158261545edad97a101a93f554c6004e13aaf0fff482339cb613",
   "size": 420,
@@ -791,8 +901,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "9d963c9f71f1f1a2c1953535da7dfa552d5a9096d055083a147900327a92bf3d",
-  "size": 68364,
+  "sha256": "f58f462f469ca41a266f7f5ea70c74f0bfb7e4b1ada843d96d92ce492777a7f9",
+  "size": 68544,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",

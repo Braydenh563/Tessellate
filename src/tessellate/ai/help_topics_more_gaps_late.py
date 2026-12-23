@@ -114,7 +114,7 @@ GAPS_LATE_TOPICS.append(
         ),
         "body": (
             "On the Timeline's Calendar you add, move and finish reminders and events without leaving it.\n"
-            "## Add\n- Double-click a day or hour, or press Add or N.\n"
+            "## Add\n- Double-click a day or hour, or press Add or N. Add is in the Timeline's bar in every view.\n"
             "- Words set it: \"Conference from 9am to 11am\", \"all day friday\" or \"every week\". A name alone takes the day and time shown.\n"
             "- More options has Repeat and Alert. An event is a reminder with an end, a place and people, or All day.\n"
             "## Change\n- Press one for a card to edit, finish or bin it.\n"
@@ -123,9 +123,28 @@ GAPS_LATE_TOPICS.append(
             "- A repeat is faint on its coming days, and only its next one moves.\n"
             "## Find a day\n- Arrows walk the days, Page Up and Page Down the months, T is today and Enter or Space opens the day.\n"
             "- The month's name opens a date picker.\n"
-            "- On a phone the calendar is a list that opens at today."
+            "- On a phone, press a day in the month to list it and what follows. Today comes back to now."
         ),
         "badge": {"label": "Timeline", "tab": "timeline"},
     }
 )
 GAPS_LATE_META["calendar-events"] = {"title": "Events on the calendar", "path": "Timeline tab, Calendar"}
+
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "tab-order",
+        "keywords": (
+            "reorder tabs", "tab order", "move a tab", "rearrange tabs", "order of the tabs", "drag a tab",
+            "move left", "move right", "reset the tab order",
+        ),
+        "body": (
+            "The main tabs can be put in your own order.\n"
+            "## Moving a tab\n- Drag it. On a touch screen, hold it first, then drag.\n"
+            "- Or right-click or hold it and choose Move left or Move right. Ctrl+Shift+Left or Right moves the focused tab.\n"
+            "## Where it shows\n- The phone's bar holds the first four and More the rest.\n"
+            "- To go back: Reset the tab order, in the same menu or in Settings, General, Simple mode."
+        ),
+        "badge": {"label": "Tab order", "section": "general", "target": "tab-order-reset"},
+    }
+)
+GAPS_LATE_META["tab-order"] = {"title": "Changing the order of the tabs", "path": "Drag a tab, or right-click or hold one"}

@@ -46,6 +46,9 @@
     document.getElementById("tab-graph")?.classList.toggle("graph-bare", Boolean(show && !filtered));
     document.getElementById("graph-empty-fresh")?.classList.toggle("hidden", isFiltered);
     document.getElementById("graph-empty-filtered")?.classList.toggle("hidden", !isFiltered);
+    //: This page's markup comes after the boot's drawing of the app's mark: its slot stayed an empty box.
+    const mark = document.getElementById("graph-empty-emblem");
+    if (show && mark && !mark.querySelector(".emblem-art")) renderEmblemWhenShown(mark, 52, true);
     if (!isFiltered) return;
     const { data, s, groups } = filtered;
     const reasons = [];

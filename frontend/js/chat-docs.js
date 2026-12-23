@@ -75,7 +75,7 @@ async function commitStagedDocuments() {
       //: text cannot be extracted goes to `/media/upload`, the Library's own store, and the toast says
       //: where it went and why the text is missing.
       const kept = await keepUnreadableChatFile(staged.file, error);
-      if (!kept) toast(error.message || voiceLine("failed", `read "${staged.name}"`), true);
+      if (!kept) toast(error.message || voiceLine("failed", `read “${staged.name}”`), true);
       staged.file = null;
     }
   }

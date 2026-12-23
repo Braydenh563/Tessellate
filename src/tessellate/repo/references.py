@@ -11,7 +11,7 @@ import json
 from sqlalchemy import String, case, cast, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, Reminder, WhiteboardNode, WhiteboardObject, WhiteboardSketch, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, Goal, GoalItem, Reminder, WhiteboardNode, WhiteboardObject, WhiteboardSketch, like_escape
 
 
 def like_part(name: str) -> str:
@@ -32,18 +32,23 @@ def boards_holding_cards(session: Session, wanted: set[int]) -> list[tuple[int, 
     ]
 
 
-def boards_holding_note_objects(session: Session, wanted: set[int]) -> list[tuple[int | None, Entry, str | None]]:
-    """(board id, board, the object's JSON) for every map `note` object that refers to one of these notes."""
+def boards_holding_note_objects(session: Session, wanted: set[int], like: str) -> list[tuple[int | None, Entry, str | None]]:
+    """(board id, board, the object's JSON) for every map `note` object that refers to one of these notes, and every object
+    matching the LIKE pattern. Only a `note` object keeps its `ref_id`: another kind's is an id in another table."""
+    of_a_note = WhiteboardObject.kind == "note"
     return [
         tuple(row)
         for row in session.execute(
-            select(WhiteboardObject.board_id, Entry, WhiteboardObject.data)
+            select(WhiteboardObject.board_id, Entry, case((of_a_note, WhiteboardObject.data), else_=func.json_remove(WhiteboardObject.data, "$.ref_id")))
             .join(Entry, Entry.id == WhiteboardObject.board_id)
             .where(
-                WhiteboardObject.kind == "note",
+                func.json_valid(WhiteboardObject.data) == 1,
                 #: A private map's object is sealed, not JSON: `json_extract` over it
                 #: raised for every note (audit 1222 b2). CASE fixes the order.
-                case((func.json_valid(WhiteboardObject.data) == 1, func.json_extract(WhiteboardObject.data, "$.ref_id"))).in_(wanted),
+                or_(
+                    of_a_note & case((func.json_valid(WhiteboardObject.data) == 1, func.json_extract(WhiteboardObject.data, "$.ref_id"))).in_(wanted),
+                    cast(WhiteboardObject.data, String).like(like, escape=LIKE_ESCAPE),
+                ),
                 Entry.is_deleted.is_(False),
                 Entry.is_private.is_(False),
             )
@@ -80,15 +85,17 @@ def scan_notes(session: Session, flags: list, phrases: list[str] | None) -> list
     )
 
 
-def notes_linking_to(session: Session, wanted: set[int]) -> list[tuple[int, int, str]]:
-    """(linked-to id, linking note's id, its text) for every link into these
-    notes from a live, non-private note, newest linking note first."""
+def notes_linking_to(session: Session, wanted: set[int], like: str) -> list[tuple[int | None, int, str]]:
+    """(linked-to id, linking note's id, its text) for every link into these notes from a live, non-private note, newest
+    linking note first; with no linked-to id, a note whose text matches the LIKE pattern."""
     return [
         tuple(row)
         for row in session.execute(
             select(EntryLink.target_entry_id, Entry.id, Entry.content)
-            .join(Entry, Entry.id == EntryLink.source_entry_id)
-            .where(EntryLink.target_entry_id.in_(wanted), Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False))
+            .select_from(Entry)
+            .outerjoin(EntryLink, (EntryLink.source_entry_id == Entry.id) & EntryLink.target_entry_id.in_(wanted))
+            .where(or_(EntryLink.id.is_not(None), Entry.content.like(like, escape=LIKE_ESCAPE)))
+            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False))
             .order_by(Entry.id.desc())
         )
     ]
@@ -131,8 +138,9 @@ def board_objects(session: Session) -> list[str]:
     return list(session.scalars(query))
 
 
-def boards_writing_at(session: Session) -> list[tuple[Entry, object]]:
-    """(board, its words as JSON) for each object, sketch and card comment holding an `@`, on live, open boards."""
+def boards_writing(session: Session, words_like: list[str]) -> list[tuple[Entry, object]]:
+    """(board, its words as JSON) for each object, sketch and card comment holding any of these words, on live, open boards."""
+    likes = [f"%{like_part(json.dumps(words)[1:-1])}%" for words in words_like]
     rows = []
     for board_id, words in (
         (WhiteboardObject.board_id, WhiteboardObject.data),
@@ -142,7 +150,7 @@ def boards_writing_at(session: Session) -> list[tuple[Entry, object]]:
         query = (
             select(Entry, words)
             .join(Entry, Entry.id == board_id)
-            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), cast(words, String).like("%@%"))
+            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), or_(*(cast(words, String).ilike(like, escape=LIKE_ESCAPE) for like in likes)))
             .order_by(Entry.id.desc())
         )
         rows += [(board, json.loads(held) if isinstance(held, str) else held) for board, held in session.execute(query)]
@@ -166,3 +174,20 @@ def reminders_holding(session: Session, like: str) -> list[Reminder]:
 def has_private(session: Session) -> bool:
     """Whether any note is private, live or binned."""
     return session.scalar(select(Entry.id).where(Entry.is_private.is_(True)).limit(1)) is not None
+
+
+def objects_holding(session: Session, like: str) -> list[tuple[Entry, str]]:
+    """(board, an object's JSON) for each object matching the LIKE pattern on live, open boards and maps, newest board first."""
+    query = (
+        select(Entry, WhiteboardObject.data)
+        .join(Entry, Entry.id == WhiteboardObject.board_id)
+        .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), cast(WhiteboardObject.data, String).like(like, escape=LIKE_ESCAPE))
+        .order_by(Entry.id.desc())
+    )
+    return [tuple(row) for row in session.execute(query)]
+
+
+def goals_with_step(session: Session, reminder_id: int) -> list[Goal]:
+    """The goals, not in the bin, one of whose steps is this reminder."""
+    query = select(Goal).join(GoalItem, GoalItem.goal_id == Goal.id).where(GoalItem.reminder_id == reminder_id, Goal.deleted_at.is_(None))
+    return list(session.scalars(query.distinct().order_by(Goal.id.desc())))

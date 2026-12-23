@@ -21,7 +21,8 @@ def _lead(question: str) -> str:
     ],
 )
 def test_the_lead_names_the_part_asked(question, says):
-    assert says in _lead(question)
+    #: Whatever the case: a lead may open on the part's own name ("Snooze brings one back").
+    assert says.casefold() in _lead(question).casefold()
 
 
 def test_a_how_to_about_the_topic_itself_still_opens_on_its_point():

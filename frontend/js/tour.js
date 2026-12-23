@@ -35,8 +35,7 @@
 // design tokens: they are arguments to `getBoundingClientRect` arithmetic,
 // which is why they live here and not in the stylesheet.
 (() => {
-  const kit = window.TourKit;
-  const { TOUR_SECTIONS } = kit;
+  const { TOUR_SECTIONS, tourRemember, tourResumeAt } = window.TourKit;
   const TOUR_GAP = 12; // between the highlighted control and the card
   const TOUR_EDGE = 12; // the closest the card may come to the window's edge
   const TOUR_PAD = 6; // how far the bright cut-out is held off the control
@@ -1316,7 +1315,7 @@
     }
     tourRun = {
       steps,
-      index: 0,
+      index: tourResumeAt(steps, sectionId),
       direction: 1,
       el: null,
       step: null,
@@ -1346,6 +1345,7 @@
   function tourClose(finished) {
     if (!tourRun) return;
     const run = tourRun;
+    tourRemember(run, finished);
     tourRun = null;
     tourWatch.stop?.();
     tourBusy(run, false);

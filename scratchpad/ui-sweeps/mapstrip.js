@@ -323,7 +323,13 @@ async function newBoard(page, name, type) {
   await page.evaluate((id) => selectWbItem("object", id), kidId);
   await page.waitForTimeout(300);
   await frame();
-  await page.click(`.wb-object[data-id="${kidId}"]`, { button: "right" });
+  //: A held topic opens the ring; a right-click opens the list, as everywhere else (L-general-4753).
+  const mid = await page.evaluate((id) => {
+    const b = document.querySelector(`.wb-object[data-id="${id}"]`).getBoundingClientRect();
+    return [b.left + b.width / 2, b.top + b.height / 2];
+  }, kidId);
+  await page.evaluate(([x, y]) => document.elementFromPoint(x, y).dispatchEvent(
+    new PointerEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2, pointerType: "touch" })), mid);
   await page.waitForTimeout(500);
   const ring = await page.evaluate((id) => {
     const el = document.getElementById("wb-map-radial");
@@ -353,7 +359,7 @@ async function newBoard(page, name, type) {
       offset: Math.round(Math.hypot(o.left - cx, o.top - cy)),
     };
   }, kidId);
-  check("right-click on a topic opens the ring, not the board's flat menu",
+  check("holding a topic opens the ring, not the board's flat menu",
     ring.open && ring.flat && ring.n === 6 && ring.role === "toolbar",
     JSON.stringify({ open: ring.open, flat: ring.flat, n: ring.n, role: ring.role }));
   // Six since §12.5, which took the other two to the topic's own menu.
@@ -959,7 +965,8 @@ async function newBoard(page, name, type) {
     const box = document.querySelector(`.wb-object[data-id="${id}"]`).getBoundingClientRect();
     return { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) };
   }, cornered.id));
-  await page.mouse.click(at.x, at.y, { button: "right" });
+  await page.evaluate(([x, y]) => document.elementFromPoint(x, y).dispatchEvent(
+    new PointerEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2, pointerType: "touch" })), [at.x, at.y]);
   await page.waitForTimeout(500);
   const ringed = await page.evaluate(() => {
     const el = document.getElementById("wb-map-radial");

@@ -10,7 +10,7 @@
 
 (() => {
   const ENTITY_KIND_WORDS = { person: "Person", place: "Place", project: "Project", organisation: "Organisation", thing: "Thing" };
-  const ENTITY_KIND_ICONS = { person: "ph-user", place: "ph-map-pin", project: "ph-kanban", organisation: "ph-buildings", thing: "ph-cube", task: "ph-square", reminder: "ph-alarm", revised: "ph-pencil-simple", new: "ph-plus", dropped: "ph-minus" };
+  const ENTITY_KIND_ICONS = { person: "ph-user", place: "ph-map-pin", project: "ph-kanban", organisation: "ph-buildings", thing: "ph-cube", task: "ph-square", reminder: thingIcon.glyph("reminder"), revised: "ph-pencil-simple", new: "ph-plus", dropped: "ph-minus" };
   const ENTITY_CHANGE_WORDS = { revised: "Changed", new: "Added", dropped: "Dropped" };
 
   function entityIcon(kind) {
@@ -75,6 +75,7 @@
       return null;
     });
     if (!page) return;
+    await ensureModule("things"); // `referencedBy.row`
     entityPageClose?.();
     const facts = [ENTITY_KIND_WORDS[page.kind] || "No kind yet", `named in ${nounCount(page.notes, "note")}`];
     const [first, last] = [entityWhen(page.first_seen), entityWhen(page.last_seen)];
@@ -119,7 +120,7 @@
         body.append(entitySection("Claims", (page.claims || []).map(entityClaimRow), "No sentence in its notes names it."));
         body.append(entitySection("What changed", (page.changes || []).map(entityChangeRow), "No edit has changed what its notes say about it."));
         body.append(entitySection("Timeline",(page.timeline || []).map(entityMonthRow), "Its notes have no dates."));
-        body.append(entitySection("Mentioned in", [...page.mentions.map(entityMentionRow), ...page.mentioned_in.map((row) => mentionedInRow(row, () => entityPageClose?.()))], "No visible note names it."));
+        body.append(entitySection("Mentioned in", [...page.mentions.map(entityMentionRow), ...page.mentioned_in.map((row) => referencedBy.row(row, () => entityPageClose?.()))], "No visible note names it."));
         const linked = (page.links || []).map((n) => entityNoteButton(n.id, n.title, n.links > 1 ? `Linked to ${n.links} of its notes` : "Linked to one of its notes"));
         body.append(entitySection("Linked notes", linked, "No other note is linked to its notes."));
         const related = document.createElement("div");
@@ -268,7 +269,9 @@
       {
         label: "ph:tag Kind",
         items: [...Object.entries(ENTITY_KIND_WORDS), ["", "No kind"]].map(([key, word]) => ({
-          label: `${page.kind === key || (!key && !page.kind) ? "ph:check" : "ph:circle"} ${word}`,
+          label: word,
+          radio: true,
+          current: page.kind === key || (!key && !page.kind),
           title: `Mark it as ${word.toLowerCase()}`,
           run: () => entitySave(page, { kind: key || null }, key ? `Marked as ${word.toLowerCase()}.` : "Kind cleared."),
         })),

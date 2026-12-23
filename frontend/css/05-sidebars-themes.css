@@ -2275,13 +2275,12 @@ body.resizing-sidebar {
   order: 2;
   margin-left: var(--space-2);
 }
-/* The collapsed strip keeps its smaller base term and adds what is under a
-   bottom dock, which the `.doc-toolbar` rule in 07-whiteboard-misc.css cannot
-   give it: that one is (0,1,0) and this is (0,2,0), so it was overriding the
-   keyboard inset away in the strip's default state. See `--dock-bottom-inset`
-   in 00-tokens-shell.css for the measurement. */
+/* No keyboard inset, folded or open: the strip stands over the text, not at the
+   foot. Paid here, a 336px keyboard grew it from 59px to 335 and pushed the
+   text from 234 to 510 with 432 of the window in view. The page's own foot
+   pays it (`html.keyboard-open #tab-documents`, 10-responsive.css). */
 .doc-toolbar.is-collapsed {
-  padding-block: var(--space-1) calc(var(--space-1) + var(--dock-bottom-inset));
+  padding-block: var(--space-1);
 }
 /* Before documents.js has mounted the cluster (the markup says collapsed, so
    the first paint is the folded bar and not a two-row strip that folds when
@@ -5629,6 +5628,9 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 }
 .board-minimap-label.board-minimap-label-dark {
   fill: #12151c;
+}
+.board-minimap-label.board-minimap-label-root {
+  fill: var(--on-accent);
 }
 /* A danger menu row's red wash and the graph popup thumbnail's white ground. */
 .menu-item.menu-danger:hover,

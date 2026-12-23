@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import extractor, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.query_guard import refuse_unknown_params
-from tessellate.api import chat_pinned, paging
+from tessellate.api import bounds, chat_pinned, paging
 from tessellate.api.downloads import attachment_headers, safe_filename
 from tessellate.api.private_refusals import refuse_private_split, refuse_private_write
 from tessellate.api.edit_conflicts import (
@@ -511,6 +511,15 @@ def seed_example_entries(session: Session = Depends(get_session)) -> dict:
 REFERENCE_COUNT_IDS_MAX = 60
 
 
+@router.get("/now")
+def entries_now(
+    ids: str = Query(default="", description="Comma-separated note ids"), session: Session = Depends(get_session)
+) -> list[dict]:
+    """Where these notes stand: pinned, archived, their tags, or in the bin. What an act's card in Ask reads, so that a
+    pin taken off anywhere else ends the card's Undo too (reminder-follow.js, as `/reminders/now`; L-general-4505)."""
+    return notes_repo.stands(session, bounds.id_list(ids, REFERENCE_COUNT_IDS_MAX))
+
+
 @router.get("/reference-counts")
 def entry_reference_counts(
     ids: str = Query(default="", description="Comma-separated note ids"),
@@ -533,12 +542,7 @@ def entry_reference_counts(
     matches in declaration order, and `{entry_id}` is typed `int`, so
     "reference-counts" would 422 rather than fall through if it came second.
     """
-    wanted: list[int] = []
-    for part in ids.split(","):
-        part = part.strip()
-        if part.isdigit():
-            wanted.append(int(part))
-    wanted = wanted[:REFERENCE_COUNT_IDS_MAX]
+    wanted = bounds.id_list(ids, REFERENCE_COUNT_IDS_MAX)
     if not wanted:
         return {"counts": {}}
     #: One query for the page's rows, then the reader per note. Rows that do

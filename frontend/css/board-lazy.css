@@ -198,6 +198,17 @@ button.wb-export-format:disabled {
     box-sizing: border-box;
     min-width: var(--target-min);
     min-height: var(--target-min);
+    /* The room is around the glyph: without it the drawing itself grew to 44px, and the tool's own mark, squeezed
+       beside it in a 44px button, to nothing. */
+    padding: calc(var(--target-min) * 0.38);
+  }
+  #wb-tools-panel .wb-shape-picker > button:has(> .wb-shape-caret) {
+    width: auto;
+    aspect-ratio: auto;
+    padding-inline-start: var(--space-3);
+  }
+  .wb-shape-picker > button > svg {
+    flex: none;
   }
 }
 
@@ -299,14 +310,6 @@ button.wb-export-format:disabled {
 .wb-map-templates-title {
   font-weight: 600;
 }
-.wb-map-templates-sub {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .wb-map-templates-row {
   display: flex;
   gap: var(--space-1);
@@ -359,8 +362,7 @@ button.wb-export-format:disabled {
   .wb-map-templates-head {
     display: contents;
   }
-  .wb-map-templates-title,
-  .wb-map-templates-sub {
+  .wb-map-templates-title {
     display: none;
   }
   .wb-map-templates-row {
@@ -1088,7 +1090,9 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
    It costs one step of height for thirteen targets that can be hit, the same
    trade item 7 made at 390 (88px to 104px there). */
 @media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar :is(button, summary, select) {
+  #wb-topbar button,
+  #wb-topbar summary,
+  #wb-topbar select {
     min-height: var(--target-min);
   }
 }
@@ -1251,8 +1255,8 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   border-color: transparent;
   box-shadow: none;
 }
-/* A phone's bar: the tools a board is made with, 44px each, and More. */
-@media (max-width: 599.98px) {
+/* A phone's bar, upright or on its side: the tools a board is made with, 44px each, and More. */
+@media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
   #wb-tools-panel {
     display: flex;
     align-items: center;

@@ -81,8 +81,8 @@ def _save_ask_turn(
             #: A note's id, or "kind:source:id" for a document, recording or other item (`chat_items.ref`).
             raw_result_ids=json.dumps([chat_items.ref(r) for r in prepared["raw_results"]]),
             search_mode=prepared["search_mode"],
-            when_phrase=prepared["when_phrase"],
-            match_info=json.dumps(prepared["match_info"]),
+            when_phrase=question_seal.seal(session, prepared["when_phrase"], ""),  # the question's own words (L-general-3094)
+            match_info=question_seal.seal(session, json.dumps(prepared["match_info"]), "{}"),
             connected_ids=json.dumps(prepared["connected_ids"]),
             #: The citations as they were written, so the history panel can
             #: redraw the numbered markers and the "grounded in" chips rather

@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+from typing import Annotated
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
@@ -17,8 +18,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import activity
-from tessellate.core import deps, jobs, webclip
+from tessellate.core import deps, jobs, webclip, webimage
 from tessellate.core.deps import get_session
+from tessellate.entry import by_address, kept_bin
 from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named
 
 router = APIRouter(prefix="/bookmarks", tags=["bookmarks"])
@@ -69,6 +71,7 @@ def _to_out(bookmark, duplicate_of: int | None = None) -> dict:
         "color": bookmark.color or "",
         #: An address, not the bytes (PR 226 review): the list stays light and the icon is cached apart.
         "favicon": f"/bookmarks/{bookmark.id}/icon" if bookmark.has_icon else "",
+        "picture": f"/bookmarks/{bookmark.id}/picture" if bookmark.has_picture else "",
         "excerpt": bookmark.excerpt or "",
         "has_text": bool(bookmark.has_text),
         "opened_at": bookmark.opened_at.isoformat() if bookmark.opened_at else None,
@@ -136,6 +139,19 @@ def bookmark_offer_not_now(body: library_offers.NotNow) -> dict:
     return library_offers.keep_back(body)
 
 
+class KnownUrls(BaseModel):
+    #: The addresses on one page of notes; more than this and the rest keep their plain card.
+    urls: list[Annotated[str, Field(max_length=2000)]] = Field(max_length=100)
+
+
+@router.post("/known")
+def known_bookmarks(body: KnownUrls, session: Session = Depends(get_session)) -> dict:
+    """What the notebook already holds of these addresses, for a note's link cards. Nothing is fetched.
+
+    A POST because addresses do not fit in one: it writes nothing."""
+    return {"saved": {url: _to_out(b) for url, b in bookmarks.by_urls(session, body.urls).items()}}
+
+
 @router.post("/import")
 def import_bookmarks(body: BookmarksImport, session: Session = Depends(get_session)) -> dict:
     """Save the links of a browser's bookmarks file; ones already saved (by address) are skipped.
@@ -154,7 +170,7 @@ def _web_on() -> bool:
 
 
 def _fetch(url: str) -> dict:
-    """Fetch the page and return what to keep: its title, excerpt, text and icon (raises `webclip.ClipRefused`)."""
+    """Fetch the page and return what to keep: its title, excerpt, text, icon and picture (raises `webclip.ClipRefused`)."""
     fetched = webclip.fetch_page(url)
     extracted = webclip.extract(fetched["html"], fetched["url"])
     text = extracted["markdown"]
@@ -165,7 +181,9 @@ def _fetch(url: str) -> dict:
             favicon = webclip.fetch_icon(href)
         except webclip.ClipRefused:
             favicon = ""
-    return {"title": extracted["title"], "excerpt": bookmarks.excerpt_of(text), "text": text, "favicon": favicon}
+    offered = webclip.page_picture_href(fetched["html"], fetched["url"])
+    picture = webimage.fetch_cover(offered) if offered else ""
+    return {"title": extracted["title"], "excerpt": bookmarks.excerpt_of(text), "text": text, "favicon": favicon, "picture": picture}
 
 
 def _fetch_for(session: Session, bookmark) -> bool:
@@ -267,20 +285,32 @@ def refresh_bookmark(bookmark_id: int, session: Session = Depends(get_session)) 
 def bookmark_icon(
     bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
 ) -> Response:
-    """The site's icon the last fetch kept, as an image of its own (the list carries only this address).
+    """The site's icon the last fetch kept, as an image of its own (the list carries only this address)."""
+    return _kept_image(bookmarks.get(session, bookmark_id).favicon, if_none_match)
+
+
+@router.get("/{bookmark_id}/picture")
+def bookmark_picture(
+    bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
+) -> Response:
+    """The picture the page offered at the last fetch, as the icon is served."""
+    return _kept_image(bookmarks.get(session, bookmark_id).picture, if_none_match)
+
+
+def _kept_image(data: str | None, if_none_match: str | None) -> Response:
+    """A kept `data:` address as an image.
 
     An ETag over the bytes, so a card asks again cheaply and a changed icon shows; `nosniff` and a
     CSP that runs nothing, since an SVG opened from here would otherwise be a page of this origin.
     """
-    data = bookmarks.get(session, bookmark_id).favicon or ""
-    head, _, payload = data.partition(",")
+    head, _, payload = (data or "").partition(",")
     kind = head.removeprefix("data:").removesuffix(";base64")
     try:
         body = base64.b64decode(payload, validate=True) if head.endswith(";base64") else b""
     except (binascii.Error, ValueError):
         body = b""
     if not body or not kind.startswith("image/"):
-        raise HTTPException(status_code=404, detail="This link has no icon.")
+        raise HTTPException(status_code=404, detail="This link has no such image.")
     etag = '"' + hashlib.sha256(body).hexdigest()[:16] + '"'
     headers = {
         "ETag": etag,
@@ -309,13 +339,20 @@ def open_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> 
 
 @router.get("/{bookmark_id}/named-in")
 def bookmark_named_in(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
-    """The notes, documents and chats that name this link: `{items: [{kind, id, title, at}]}`."""
-    return {"items": bookmarks_named.naming(session, bookmarks.get(session, bookmark_id))}
+    """What in the notebook names this link or points at the bookmark: `{items: [{kind, id, title, at}]}`."""
+    named = bookmarks_named.naming(session, bookmarks.get(session, bookmark_id))
+    return {"items": by_address.added(session, "bookmark", bookmark_id, named)}
 
 
 @router.delete("/{bookmark_id}")
 def delete_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
-    """Delete a saved link and what attaches it (`bookmarks.delete` says why)."""
+    """To the recycle bin, still attached to its notes and documents."""
     bookmarks.delete(session, bookmark_id)
     session.commit()
     return {"deleted": True}
+
+
+@router.delete("/{bookmark_id}/purge")
+def purge_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
+    """For good; only one in the bin."""
+    return kept_bin.purge_by_id(session, "bookmark", bookmark_id)

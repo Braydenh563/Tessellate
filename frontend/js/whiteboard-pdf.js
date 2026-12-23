@@ -139,21 +139,18 @@
     return link ? { label: "Open the link", about: "Or press its mark", run: () => wbItemLink.open(link) } : null;
   }
 
-  //: "A document or file…": a PDF from the Library's uploads as its first page, anything else as a card with its
+  //: "Anything you keep…": a PDF from the Library's uploads as its first page, anything else as a card with its
   //: name whose link mark opens it.
   async function placeFromLibrary() {
-    const chosen = await pickLibraryItemDialog("Put a document or file on the board", { sources: ["document", "file"] });
+    const chosen = await pickLibraryItemDialog("Put something you keep on the board", { all: true });
     if (!chosen) return;
     const [x, y] = wbViewCentre(true);
     const upload = chosen.kind === "upload" ? String(chosen.row.url || "").split("/").pop() : "";
     await wbRecordGesture(async () => {
       if (/\.pdf$/i.test(upload)) return placeOne({ stored: upload, name: chosen.label }, await pageCount(upload), x, y);
-      return wbCreateObject("text", { content: chosen.label, link: linkFor(chosen) }, Math.round(x - 110), Math.round(y - 40), 220, 80);
+      return wbCreateObject("text", { content: chosen.label, link: pickLibraryItemDialog.address(chosen) }, Math.round(x - 110), Math.round(y - 40), 220, 80);
     });
   }
-
-  //: The address of what the picker gave back; an upload is found by the id its table holds.
-  const linkFor = ({ kind, id }) => (kind === "upload" ? `#/library/image/${id}` : routeHashFor(kind, id));
 
   function onDblClick(event) {
     if (event.target.closest?.(".wb-resize-handle, .wb-rotate-handle, .wb-crop-frame") || wbJustDrilled()) return;
@@ -166,7 +163,7 @@
   }
   document.addEventListener("dblclick", onDblClick, true);
 
-  Object.assign(wbFmtState, { pdf: { isPdf, place: placePdf, open: openFile, openLink: openFileLink, opener, linkFor, fromLibrary: placeFromLibrary, MAX_PAGES } });
+  Object.assign(wbFmtState, { pdf: { isPdf, place: placePdf, open: openFile, openLink: openFileLink, opener, fromLibrary: placeFromLibrary, MAX_PAGES } });
   //: Folded in from whiteboard-svg.js (the boards pack is one request per file); its own closure.
   (() => {
     // whiteboard-svg.js: an SVG dropped, pasted or chosen on a board (L-whiteboard-202, owner 2026-12-20). An SVG is

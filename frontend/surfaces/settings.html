@@ -1804,8 +1804,8 @@
                 </div>
               </div>
               <ul id="mcp-client-list" class="entry-list" aria-label="Apps with a link"></ul>
-              <!-- OAuth sign-ins waiting for this computer's approval (routes_mcp_oauth.py). -->
-              <p id="mcp-oauth-head" class="muted hidden">Waiting to sign in. Approve gives the app the notes and changes chosen above.</p>
+              <!-- OAuth sign-ins waiting for an approval (routes_mcp_oauth.py). -->
+              <p id="mcp-oauth-head" class="muted hidden">Waiting to sign in. Approve asks for your password, then gives the app the notes and changes chosen above.</p>
               <ul id="mcp-oauth-list" class="entry-list" aria-label="Waiting to sign in"></ul>
             </details>
             </div>
@@ -1862,6 +1862,7 @@
               <button type="button" data-target='[data-fold-key="appearance-themes"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Themes</button>
               <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Colour</button>
               <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Text &amp; layout</button>
+              <button type="button" data-target='[data-fold-key="appearance-glass"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Glass</button>
               <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects &amp; accessibility</button>
               <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Atlas and faces</button>
               <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Animated background</button>
@@ -2086,6 +2087,7 @@
                 <select id="font-seg" class="small-select setting-control" aria-label="Font">
                   <option value="system">System</option>
                   <option value="serif" data-menu-class="select-face-serif">Serif</option>
+                  <option value="literata" data-menu-class="select-face-literata" title="Literata: a serif for reading books" aria-description="A serif drawn for reading books">Literata</option>
                   <option value="mono" data-menu-class="select-face-mono">Mono</option>
                   <option value="arial" data-menu-class="select-face-arial">Arial</option>
                   <!-- Row 1595: Atkinson Hyperlegible (SIL OFL 1.1), vendored
@@ -2093,12 +2095,15 @@
                        there offline; drawn for low vision, each letter told
                        apart from its neighbours (l, I and 1; O and 0). -->
                   <option value="readable" data-menu-class="select-face-readable" title="Atkinson Hyperlegible" aria-description="Atkinson Hyperlegible: each letter told apart from the ones it is mistaken for">Readable</option>
+                  <!-- L-general-4817: vendored too, in a sheet of their own that is
+                       fetched when one is chosen or this list is shown. -->
+                  <option value="lexend" data-menu-class="select-face-lexend" title="Lexend: wide, evenly spaced letters" aria-description="Wide, evenly spaced letters">Lexend</option>
+                  <option value="opendyslexic" data-menu-class="select-face-opendyslexic" title="OpenDyslexic: made for dyslexia" aria-description="Letters weighted at the foot, made for dyslexia">OpenDyslexic</option>
                 </select>
               </div>
 
               <!-- L-ui-modernisation-507: a face per surface. Only faces that
-                   are there offline: the note's list ends at the vendored
-                   Readable, the code list at Courier New. -->
+                   are there offline: the system's and the vendored ones. -->
               <div class="setting-row" id="note-font-row">
                 <div class="setting-label">
                   <span>Note text</span>
@@ -2107,7 +2112,10 @@
                 <select id="note-font" class="small-select setting-control" aria-label="Note text">
                   <option value="app">Same as the app</option>
                   <option value="serif" data-menu-class="select-face-serif">Serif</option>
+                  <option value="literata" data-menu-class="select-face-literata" title="Literata: a serif for reading books" aria-description="A serif drawn for reading books">Literata</option>
                   <option value="readable" data-menu-class="select-face-readable">Readable</option>
+                  <option value="lexend" data-menu-class="select-face-lexend" title="Lexend: wide, evenly spaced letters" aria-description="Wide, evenly spaced letters">Lexend</option>
+                  <option value="opendyslexic" data-menu-class="select-face-opendyslexic" title="OpenDyslexic: made for dyslexia" aria-description="Letters weighted at the foot, made for dyslexia">OpenDyslexic</option>
                   <option value="mono" data-menu-class="select-face-mono">Mono</option>
                 </select>
               </div>
@@ -2226,6 +2234,119 @@
               </div>
             </details>
 
+            <!-- ---------- Glass ----------
+                 Its own section (the owner, 2026-12-23: "this is the clearest I can make it and I can still barely see the
+                 background"): the ready-made looks, every dial that decides how much of the background shows, the
+                 background's own strength among them, and a sample drawn with the app's real card. -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                data-help-for="glass-help" aria-controls="glass-help" aria-expanded="false"
+                title="About glass" aria-label="About glass">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            <details class="settings-group settings-fold" data-fold-key="appearance-glass">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Glass</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <div class="help-body hidden" id="glass-help" role="dialog" aria-label="About glass" data-guide="appearance#Glass and speed">
+                <p>How much of the background you see through the app.</p>
+                <ul>
+                  <li><b>See more</b> Lower Opacity, and raise Background intensity.</li>
+                  <li><b>Read more easily</b> Raise Opacity or Blur.</li>
+                  <li><b>Feels slow</b> Turn Glass panels off.</li>
+                </ul>
+              </div>
+
+              <div class="glass-sample" id="glass-sample" aria-hidden="true">
+                <div class="card glass-sample-card">
+                  <strong>How panels look</strong>
+                  <small class="muted">Quiet words, like dates and hints.</small>
+                </div>
+              </div>
+
+              <p class="muted hint-inline hidden" id="glass-perf-hint">Performance mode is on, so panels are solid.
+                <button type="button" class="linklike" id="glass-perf-off">Turn it off</button></p>
+
+              <label class="setting-check" id="glass-row">
+                <input type="checkbox" id="glass-toggle" checked>
+                <span>
+                  Glass panels
+                  <small class="muted">The background shows through cards, bars and panels. Off: solid.</small>
+                </span>
+              </label>
+
+              <div class="setting-row setting-row-stack" id="glass-look-row">
+                <div class="setting-label">
+                  <span>Kind of glass</span>
+                  <small class="muted">Sets opacity and blur. Change either for your own.</small>
+                </div>
+                <div class="theme-grid" id="glass-looks" role="group" aria-label="Kind of glass">
+                  <button type="button" class="theme-card" data-glass-look="thick"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Thick</span></button>
+                  <button type="button" class="theme-card" data-glass-look="frosted"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Frosted</span></button>
+                  <button type="button" class="theme-card" data-glass-look="light"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Light</span></button>
+                  <button type="button" class="theme-card" data-glass-look="clear"><span class="theme-preview glass-preview" aria-hidden="true"></span><span class="theme-card-name">Clear</span></button>
+                </div>
+              </div>
+
+              <div class="setting-row" id="glass-opacity-row">
+                <div class="setting-label">
+                  <span>Opacity</span>
+                  <small class="muted">Lower lets more of the background through.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="glass-opacity" type="range" min="0" max="100" value="100"
+                    aria-label="Glass opacity">
+                  <span class="slider-value" id="glass-opacity-value">100%</span>
+                </div>
+              </div>
+
+              <div class="setting-row" id="glass-blur-row">
+                <div class="setting-label">
+                  <span>Blur</span>
+                  <small class="muted">Higher is more frosted.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="glass-blur" type="range" min="0" max="30" value="14"
+                    aria-label="Glass blur">
+                  <span class="slider-value" id="glass-blur-value">14px</span>
+                </div>
+              </div>
+
+              <div class="setting-row" id="glass-sheen-strength-row">
+                <div class="setting-label">
+                  <span>Shine</span>
+                  <small class="muted">The light along the top edge. 0% is none.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="glass-sheen-strength" type="range" min="0" max="100" value="0"
+                    aria-label="Glass shine">
+                  <span class="slider-value" id="glass-sheen-strength-value">0%</span>
+                </div>
+              </div>
+
+              <div class="setting-row" id="glass-bg-row">
+                <div class="setting-label">
+                  <span>Background intensity</span>
+                  <small class="muted">How bright the animated background is.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="glass-bg" type="range" min="20" max="100" value="45"
+                    aria-label="Background intensity behind the glass">
+                  <span class="slider-value" id="glass-bg-value">45%</span>
+                </div>
+              </div>
+
+              <label class="setting-check" id="glass-controls-row">
+                <input type="checkbox" id="glass-controls-toggle">
+                <span>
+                  Glass controls
+                  <small class="muted">Icon buttons in the same glass.</small>
+                </span>
+              </label>
+            </details>
+            </div>
+
             <!-- ---------- Effects & accessibility ---------- -->
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -2260,14 +2381,6 @@
                 </select>
               </div>
 
-              <label class="setting-check" id="glass-row">
-                <input type="checkbox" id="glass-toggle" checked>
-                <span>
-                  Frosted-glass blur on floating panels
-                  <small class="muted">Off = flat panels. Performance mode turns this off too.</small>
-                </span>
-              </label>
-
               <label class="setting-check" id="page-wash-row">
                 <input type="checkbox" id="page-wash-toggle" checked>
                 <span>
@@ -2275,72 +2388,6 @@
                   <small class="muted">A soft light across the page on the flat looks (Quiet, Paper, Mono).</small>
                 </span>
               </label>
-
-              <label class="setting-check" id="glass-sheen-row">
-                <input type="checkbox" id="glass-sheen-toggle">
-                <span>
-                  Glass sheen
-                  <small class="muted">A soft highlight that reads as glass, not flat tinted panels.</small>
-                </span>
-              </label>
-
-              <label class="setting-check" id="glass-controls-row">
-                <input type="checkbox" id="glass-controls-toggle">
-                <span>
-                  Glass controls
-                  <small class="muted">Icon buttons in the same frosted glass. Turns the glass blur on.</small>
-                </span>
-              </label>
-
-              <div class="setting-row" id="glass-sheen-strength-row">
-                <div class="setting-label">
-                  <span>Sheen strength</span>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-sheen-strength" type="range" min="0" max="100" value="100"
-                    aria-label="Glass sheen strength">
-                  <span class="slider-value" id="glass-sheen-strength-value">100%</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-blur-row">
-                <div class="setting-label">
-                  <span>Blur strength</span>
-                  <small class="muted">Higher is more frosted.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-blur" type="range" min="2" max="30" value="18"
-                    aria-label="Glass blur strength">
-                  <span class="slider-value" id="glass-blur-value">18px</span>
-                </div>
-              </div>
-
-              <div class="setting-row" id="glass-opacity-row">
-                <div class="setting-label">
-                  <span class="setting-hint-row">
-                    <span>Glass opacity</span>
-                    <button type="button" class="icon-only ghost small graph-help-toggle"
-                      data-help-for="glass-opacity-help" aria-controls="glass-opacity-help"
-                      aria-expanded="false" title="About glass opacity" aria-label="About glass opacity">
-                      <i class="ph ph-question" aria-hidden="true"></i>
-                    </button>
-                  </span>
-                  <small class="muted">Higher is more solid.</small>
-                </div>
-                <div class="row setting-control">
-                  <input id="glass-opacity" type="range" min="5" max="100" value="100"
-                    aria-label="Glass opacity">
-                  <span class="slider-value" id="glass-opacity-value">100%</span>
-                </div>
-              </div>
-              <div class="help-body hidden" id="glass-opacity-help" role="dialog" aria-label="About glass opacity" data-guide="appearance#Glass and speed">
-                <p>How see-through panels are.</p>
-                <ul>
-                  <li><b>Lower</b> More of the background shows.</li>
-                  <li><b>100%</b> Panels are solid, and easiest to read.</li>
-                  <li><b>Blur</b> How frosted the bars look.</li>
-                </ul>
-              </div>
 
               <label class="setting-check">
                 <input type="checkbox" id="contrast-toggle">
@@ -2577,7 +2624,7 @@
                 <input type="checkbox" id="pref-desktop-companion">
                 <span>
                   <span class="setting-hint-row">
-                    <span>Show the companion on the desktop while the window is minimised or in the tray</span>
+                    <span>Show the companion on the desktop</span>
                     <button type="button" class="icon-only ghost small graph-help-toggle"
                       data-help-for="desktop-companion-help" aria-controls="desktop-companion-help"
                       aria-expanded="false" title="About the desktop companion"
@@ -2585,6 +2632,7 @@
                       <i class="ph ph-question" aria-hidden="true"></i>
                     </button>
                   </span>
+                  <small class="muted">While the window is minimised or in the tray.</small>
                 </span>
               </label>
               <div class="help-body hidden" id="desktop-companion-help" role="dialog" aria-label="About the desktop companion" data-guide="desktop-companion">
@@ -3612,8 +3660,15 @@
               </div></summary>
               <label class="setting-check">
                 <input type="checkbox" id="pref-simple-mode">
-                <span>Show only Dashboard, Notes, Chat and Library</span>
+                <span>Show only Dashboard, Notes, Library and Chat</span>
               </label>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span>Tab order</span>
+                  <small class="muted">Drag a tab, or right-click or hold one to move it.</small>
+                </div>
+                <button type="button" id="tab-order-reset" class="ghost small setting-control">Reset the tab order</button>
+              </div>
               <div class="help-body hidden" id="simple-mode-help" role="dialog" aria-label="About simple mode" data-guide="simple-mode">
                 <p>Hides the parts of the app you may not need yet.</p>
                 <ul>

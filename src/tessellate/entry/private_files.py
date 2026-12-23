@@ -50,11 +50,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from sqlalchemy import event, inspect as sa_inspect, select, text
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, jobs, paths, question_seal, sealed_files, vault
 from tessellate.core.database import (
-    Attachment, Entry, MediaUpload, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
+    Attachment, Contact, Entry, MediaUpload, Space, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
 from tessellate.core.database_base import note_private
 from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content
@@ -206,11 +207,20 @@ def landed(session: Session, row: MediaUpload, private: bool) -> None:
         seal_row(row, every_column=True)
 
 
+def owe_scrub(session: Session) -> None:
+    """Something is being sealed: marked in the same transaction (`backup_tidy.owe_scrub`), so the
+    scrub after the commit is done at the next start if this process does not live to do it."""
+    from tessellate.core import backup_tidy
+
+    backup_tidy.owe_scrub(session.connection())
+
+
 def _embed(session: Session, names: set[str]) -> None:
     if not names:
         return
     for row in _uploads(session, names):
         if not row.in_private_note:
+            owe_scrub(session)
             session.info[_SCRUB] = True  # its words were plain until now: the log still holds them
         row.in_private_note = True
         seal_row(row, every_column=True)
@@ -353,10 +363,19 @@ def scrub_private_leftovers(session: Session) -> None:
     The checkpoint is best effort: a reader holding a snapshot can stop it
     from finishing, and the next one takes it the rest of the way.
     """
+    from tessellate.core import backup_tidy
     from tessellate.core.backup import optimize_fts
 
-    optimize_fts(session.connection())
-    session.commit()
+    try:
+        optimize_fts(session.connection())
+        backup_tidy.scrub_paid(session.connection())
+        session.commit()
+    except OperationalError:
+        # A full disk, or another writer: the note is private and saved, so this is not the
+        # request's failure. The mark `owe_scrub` left has the next start do it.
+        session.rollback()
+        logger.warning("could not clear a private note's old words now; the next start does", exc_info=True)
+        return
     raw = session.get_bind().raw_connection()
     try:
         raw.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -573,6 +592,20 @@ def _release_unreferenced(session: Session) -> int:
     return len(before)
 
 
+def mark_sealed_contacts(session: Session) -> int:
+    """Contacts an older version left sealed on disk and marked ordinary, once their private space was gone: private
+    from here on, or their next edit is written in the clear (L-general-3460). How many."""
+    private = select(Space.id).where(Space.is_private.is_(True))
+    found = session.execute(text("SELECT id FROM contacts WHERE is_private = 0 AND (name LIKE :sealed OR description LIKE :sealed"
+                                 " OR details LIKE :sealed OR fields LIKE :sealed OR birthday LIKE :sealed)"),
+                            {"sealed": crypto.PREFIX + "%"}).scalars().all()
+    rows = session.scalars(select(Contact).where(Contact.id.in_(found), Contact.workspace_id.not_in(private))).all()
+    for row in rows:
+        row.is_private = True
+    session.commit()
+    return len(rows)
+
+
 def seal_legacy() -> int:
     """Seal every private note's file an older version left plain. Needs the
     key (`vault.key()`); returns how many files it changed. Each note's
@@ -589,7 +622,7 @@ def seal_legacy() -> int:
         session.rollback()  # end the read, so the checks below see later commits
         sealed = 0
         with impersonate_workspace(session, ""):
-            sealed += _flag_board_media(session) + _release_unreferenced(session)
+            sealed += _flag_board_media(session) + _release_unreferenced(session) + mark_sealed_contacts(session)
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
                 if row is None or not note_private(session, row.entry_id):

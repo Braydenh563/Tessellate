@@ -61,6 +61,7 @@ def statistics_items(
     tag: str = Query("", max_length=200),
     name: str = Query("", max_length=200),
     word: str = Query("", max_length=200),
+    filed: str = Query("", max_length=200),
     weekdays: str = Query("", max_length=40),
     hours: str = Query("", max_length=100),
     offset: int = Query(0, ge=0),
@@ -73,7 +74,7 @@ def statistics_items(
     config = deps.get_config()
     now, first_day = user_now(config), week_first_day(config)
     days = stats_period.opened(first, last, now.date(), first_day)
-    narrow = stats_book.Narrow(category, tag, name, word, _numbers(weekdays, 7), _numbers(hours, 24))
+    narrow = stats_book.Narrow(category, tag, name, word, _numbers(weekdays, 7), _numbers(hours, 24), filed)
     offset = paging.start(cursor, offset)
     found = stats_page.listed(session, now, thing, days, narrow, first_day, offset)
     paging.finish(response, offset, stats_page.LISTED, found["total"])

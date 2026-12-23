@@ -304,7 +304,7 @@
     const off = aiIsOff();
     return [
       { label: "ph:layout Templates", run: () => h.suggest(S, "templates"), group: "start" },
-      { label: "ph:note-pencil From my notes", run: () => h.suggest(S, "notes"), group: "start" },
+      { label: "ph:note From my notes", run: () => h.suggest(S, "notes"), group: "start" },
       {
         label: "ph:sparkle Describe it",
         disabled: off,

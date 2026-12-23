@@ -73,7 +73,7 @@
   //: The build's passes (L-documents-62): each takes the build's context `c` (the reveal rules, the ranges
   //: being collected, the tree) and `d` (the plugin's CM bindings and widget classes), and appends to `c.ranges`.
   //: The syntax-tree walk over one visible range.
-  const DOC_LIVE_EMPHASIS = new Map([["StrongEmphasis", "cm-md-strong"], ["Emphasis", "cm-md-em"], ["Strikethrough", "cm-md-strike"]]);
+  const DOC_LIVE_EMPHASIS = new Map([["StrongEmphasis", "cm-md-strong"], ["Emphasis", "cm-md-em"], ["Strikethrough", "cm-md-strike"], ["InlineCode", "cm-md-code"]]);
   const DOC_LIVE_MARKS = new Set(["EmphasisMark", "StrikethroughMark", "CodeMark", "CodeInfo"]);
   //: A callout's first line is its title, set as one; its last closes the box.
   const docCalloutEdges = (line, first, node) => (line.from === first.from ? " cm-md-callout-head" : "") + (line.to >= node.to ? " cm-md-callout-end" : "");
@@ -107,10 +107,6 @@
           ranges.push(Decoration.mark({ class: DOC_LIVE_EMPHASIS.get(name) }).range(node.from, node.to));
           return undefined;
         }
-        if (name === "InlineCode") {
-          ranges.push(Decoration.mark({ class: "cm-md-code" }).range(node.from, node.to));
-          return undefined;
-        }
         if (DOC_LIVE_MARKS.has(name)) {
           const parent = node.node.parent;
           if (!parent) return false;
@@ -124,6 +120,7 @@
           if (!revealedBy(parent.from, parent.to)) hide(node.from, node.to);
           return false;
         }
+        if (d.DocLinkCardWidget.draw(c, node)) return false;
         if (name === "Link") {
           const text = doc.sliceString(node.from, node.to);
           const close = text.lastIndexOf("](");
@@ -254,7 +251,11 @@
         //: four levels the indent signals depth better than it counts it, and an uncapped one would push a line off the measure.
         if (name === "ListItem") {
           const line = doc.lineAt(node.from);
-          const lead = /^[ \t]*/.exec(line.text)[0];
+          //: A list in a quote is read after its ">" (L-documents-3284): matched against the whole line, its marker
+          //: stayed, hung left of the quote's bar with the box over it.
+          const quoted = /^(?:[ \t]{0,3}>[ \t]?)*/.exec(line.text)[0];
+          const body = line.text.slice(quoted.length);
+          const lead = /^[ \t]*/.exec(body)[0];
           const depth = Math.min(
             LIST_DEPTH_MAX,
             Math.floor(lead.replace(/\t/g, "  ").length / 2)
@@ -276,9 +277,9 @@
           //: unordered take the same class: an editor that draws "1." in
           //: one colour and "-" in another is saying they are different
           //: kinds of thing, and they are not.
-          const mark = /^[ \t]*([-*+]|\d+[.)])(?=\s)/.exec(line.text);
+          const mark = /^[ \t]*([-*+]|\d+[.)])(?=\s)/.exec(body);
           if (mark) {
-            const from = line.from + mark[0].length - mark[1].length;
+            const from = line.from + quoted.length + mark[0].length - mark[1].length;
             const to = from + mark[1].length;
             //: A number carries information ("this is item 3") and stays as
             //: it was typed; a dash does not, and becomes a bullet while
@@ -289,11 +290,11 @@
             //: widget, 1.1em and its 0.4em margin) takes the hanging
             //: indent's 1.6em, so a wrapped line still aligns under its
             //: words.
-            const taskLead = /^[ \t]*[-*+]\s+(?=\[[ xX]\]\s)/.exec(line.text);
+            const taskLead = /^[ \t]*[-*+]\s+(?=\[[ xX]\]\s)/.exec(body);
             if (taskLead && !touched(line.from, line.to)) {
-              ranges.push(hidden.range(from, line.from + taskLead[0].length));
+              ranges.push(hidden.range(from, line.from + quoted.length + taskLead[0].length));
             } else if (/^[-*+]$/.test(mark[1]) && !touched(line.from, line.to)) {
-              const style = docLists.bulletStyle(line.text);
+              const style = docLists.bulletStyle(body);
               ranges.push(
                 Decoration.replace({ widget: new DocBulletWidget(style) }).range(from, to)
               );
@@ -623,7 +624,11 @@
     //: inside a paragraph, which is where this matters.
     const mathTaken = [];
     scan(/\$\$([^$\n]{1,400})\$\$/g, (match, from, to) => {
-      if (!docMathLooksLikeMath(match[1])) return;
+      //: Alone on its line it is an equation whatever is in it, as the Read view has it (`mdMathBlockFrom`), and in a sentence the
+      //: space beside the dollars says nothing: `$$ x^2 $$` stayed raw text (the owner, 2026-12-23). The price rule is `$...$`'s.
+      const body = match[1].trim();
+      const line = doc.lineAt(from);
+      if (!body || (line.text.trim() !== match[0] && !docMathLooksLikeMath(body))) return;
       mathTaken.push([from, to]);
       if (widgetRevealed(from, to)) return;
       ranges.push(
@@ -631,12 +636,12 @@
       );
     });
     //: A display block over several lines: a replace may not hold a line break, so the formula covers the first line and the rest fold.
-    const blockMath = (from, to, tex) => {
+    const blockMath = (from, to, tex, source) => {
       mathTaken.push([from, to]);
       if (widgetRevealed(from, to)) return;
       const first = doc.lineAt(from);
       ranges.push(
-        Decoration.replace({ widget: new DocMathWidget(tex, true, true) }).range(first.from, first.to)
+        Decoration.replace({ widget: new DocMathWidget(tex, true, source) }).range(first.from, first.to)
       );
       for (let at = first.to + 1; at <= to; ) {
         const line = doc.lineAt(at);
@@ -654,7 +659,7 @@
       if (!found || found.end - 1 <= at || !found.tex || found.end - at > 60) return;
       const to = doc.line(found.end).to;
       blockSkip = to;
-      blockMath(from, to, found.tex);
+      blockMath(from, to, found.tex, doc.sliceString(from, to));
     });
     scan(/\$([^$\n]{1,300})\$/g, (match, from, to) => {
       if (mathTaken.some(([start, end]) => from >= start && to <= end)) return;
@@ -778,8 +783,8 @@
 
   //: `record.cells`, its own set at the lowest precedence: a cell wraps a selection, or "Porcelain" was two grid items on one track.
   const docLiveTablesPass = (c, d) => {
-    const { view, doc, sel, ranges, record, focused, touched, source, tableSeen, hide } = c;
-    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget } = d;
+    const { view, doc, sel, ranges, record, focused, touched, rangeRevealed, source, tableSeen, hide } = c;
+    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, docCellWords } = d;
     //: **Tables, from the model at the top of this file rather than from the
     //: syntax tree.** The tree's `Table` nodes would be enough to *find* one,
     //: and nothing like enough to edit one: the commands need each cell's own
@@ -880,7 +885,7 @@
             if (formula !== null) {
               ranges.push(Decoration.replace({ widget: new DocTableResultWidget(cls, formula, row.cells[c].trim()) }).range(span.from, span.to));
             } else if (span.to > span.from) {
-              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); record.cells.push(Decoration.mark({ class: cls }).range(span.from + pad, span.to)); // the padding space, drawn, indents only the first line
+              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); docCellWords(record, ranges, rangeRevealed, row.cells[c], cls, span, pad); // the padding space, drawn, indents only the first line
             } else {
               ranges.push(Decoration.widget({ widget: new DocTableCellWidget(cls) }).range(span.from));
             }

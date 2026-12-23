@@ -761,6 +761,21 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   color: color-mix(in oklab, var(--accent-text) 70%, var(--ink));
 }
 
+/* A thing's name on another thing (`thingLink`, things.js): the line's own ink, underlined when it can be pressed.
+   Above the cover a card's title lays over the whole card (`.card-open::after`). */
+.link-button.is-name {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  text-align: start;
+  text-decoration-color: transparent;
+}
+
+.link-button.is-name:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  text-decoration-color: currentcolor;
+}
+
 /* These three followed the controls down into the dock, `select` especially,
    because the base rule is `width: 100%` and without an override each picker
    becomes as wide as the row allows. Written for both surfaces rather than
@@ -1074,14 +1089,12 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
+  padding-block-end: var(--ring-room); /* on the list: a group a search hides may be the last one */
 }
 .chat-skill-group {
   display: grid;
   gap: var(--space-1);
   padding-inline: var(--ring-room); /* the list clips what scrolls, and a row's focus ring with it */
-}
-.chat-skill-group:last-child {
-  padding-block-end: var(--ring-room);
 }
 .chat-skill-group:not(:has(.chat-skill:not([hidden]))) {
   display: none;
@@ -4581,7 +4594,7 @@ i.category-mark:not([data-emoji=""])::before {
   flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  min-width: 0;
+  min-width: max-content;
   padding-inline: var(--space-3);
   white-space: nowrap;
   font-size: var(--text-sm);
@@ -6019,7 +6032,12 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 /* A help answer's entry title ("Skills") drew as a tiny heading under the
    body text (reported at release): headings in help prose take the panel
    heading size, not the browser's shrinking h4 to h6 defaults. */
-.help-chat-prose :is(h1, h2, h3, h4, h5, h6) {
+.help-chat-prose h1,
+.help-chat-prose h2,
+.help-chat-prose h3,
+.help-chat-prose h4,
+.help-chat-prose h5,
+.help-chat-prose h6 {
   font-size: var(--text-h3);
   font-weight: 600;
   line-height: 1.3;

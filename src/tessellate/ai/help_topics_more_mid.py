@@ -102,7 +102,7 @@ MID_TOPICS.extend(
                 "A note saved while the Tessellate server is not answering is kept on this device, and sent when it is back.\n"
                 "## Notes waiting\n- This covers Capture, Save as draft, Quick note and the dashboard's Quick capture.\n"
                 "- It waits at the top of the list as Waiting to save. A notice above Capture counts them, with Try again.\n"
-                "- A note sent twice is still saved once.\n"
+                "- A note sent twice is still saved once.\n- A private note waits encrypted, and so does what is typed for one before it is saved. While private notes are locked, it shows as Private note.\n"
                 "## Unfinished edits\n- An edit left unsaved in a note's form is kept on this device too. After a reload, Open them carries on.\n"
                 "- A private note's edit is kept sealed with the notebook instead.\n"
                 "- A document's last words are kept the same way, and Put them back returns them.\n"
@@ -436,7 +436,7 @@ MID_TOPICS.extend(
             "keywords": (
                 "sort notes", "recently edited", "a to z", "copy link", "copy wiki link", "copy app link",
                 "connections column", "beside the list", "forgotten", "close to this",
-                "backlinks", "unlinked mentions", "mentioned, not linked", "linked mentions",
+                "backlinks", "unlinked mentions", "mentioned, not linked", "linked mentions", "referenced by", "what points at this",
                 "most used", "note order", "f2", "edit a note", "edit note", "change a note", "open a note", "write in a note",
             ),
             "body": (
@@ -452,8 +452,8 @@ MID_TOPICS.extend(
                 "- In the text, {keys:find} finds and Ctrl+H replaces.\n"
                 "## Connections column\n- In windows 1280 wide or more, the note you are reading has a Connections column beside the list.\n"
                 "- Link there turns those words into a [[link]].\n"
-                "- Drag its left edge to change its width, or use arrow keys on the edge, 16 pixels a press.\n"
-                "- Home puts it back, and the width is kept on this device."
+                "- Referenced by, in the menu of a note, goal, reminder or recording, lists what points at it. A link to its address counts.\n"
+                "- Drag its left edge to change its width, or use arrow keys on it. Home puts it back; this device keeps the width."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -969,7 +969,7 @@ MID_TOPICS.extend(
                 "build up branch by branch", "reveal a map step by step", "present a map from the centre",
             ),
             "body": (
-                "On a mind map, the board menu's Study the map goes full screen and asks one branch at a time.\n"
+                "On a mind map, press the arrow beside Present: Study the map goes full screen and asks one branch at a time.\n"
                 "## Study\n- What is under it stays hidden until you press Show (or Enter). Then Knew it or Not yet marks it and moves on.\n"
                 "- Branches with topics under them are asked, then each topic with a note: its note is the answer on Show.\n"
                 "- Nothing on the map changes.\n"
@@ -994,7 +994,7 @@ MID_TOPICS.extend(
                 "## Comment actions\n- The count moves when covered and is a dot when small. Too small to press, use the menu. Hover or focus outlines the item.\n- Reply answers one step in under a comment. Edit changes it in place; Enter keeps, Esc restores, and it says edited.\n"
                 "- Resolve folds it under N resolved, and the corner counts only open ones. Delete removes it with its replies.\n"
                 "## Write one\n- In the box, Attach adds a bookmark, note, document or board, / offers links, a bookmark, an emoji or the date, and [[ links a note.\n"
-                "- A link alone on its line shows as a link card.\n"
+                "- A link alone on its line is a card: what kind of page it is, and what your bookmark of it kept. The web is not asked.\n"
                 "- Enter posts, Shift+Enter breaks the line, and {keys:undo} takes back any change.\n"
                 "- Threads are not exported."
             ),
@@ -1065,10 +1065,10 @@ MID_TOPICS.extend(
             "body": (
                 "A map draws as a hierarchy: the centre large, bold and filled, each main branch bold on a tinted card with a thick line, deeper topics plain.\n"
                 "## Levels and themes\n- Enter on the centre adds a main branch.\n"
-                "- View, How this map looks picks the hierarchy: Classic, Outline with plain text on the lines, Boxed or Flat.\n"
-                "- With Setting on The centre, Main branches or Sub-topics, set that level's size, weight, box, edge bar, fill, line and effect.\n"
-                "- Colour every level gives each depth its own colour, and Show a legend draws the colours and markers in use.\n"
-                "- Save this look there names a map's whole look to apply to another map.\n"
+                "- Format, in the top bar, picks the hierarchy: Classic, Outline with plain text on the lines, Boxed or Flat.\n"
+                "- Under Topics, with For on The centre, Main branches or Sub-topics, set that level's size, weight, box, edge bar, fill, line and effect.\n"
+                "- Colour every level gives each depth its own colour, and Legend draws the colours and markers in use.\n"
+                "- Save look there names a map's whole look to apply to another map.\n"
                 "## One topic\n- A topic's own size, shape or fill always beats its level's: the Text and Shape menus over a selected topic set them, and Fill offers Solid colour.\n"
                 "- A topic's Effect, in its Shape group: a soft shadow, or a glow in its branch colour (No effect keeps one plain on a level that has one).\n"
                 "- A topic's menu, Look, has Copy this topic's style and Paste style (Ctrl+Alt+C and V, onto every selected topic).\n"
@@ -1181,7 +1181,7 @@ MID_TOPICS.extend(
                 "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"
                 "## Snippets\n- The Snippets tab holds ready-made code and your own; a row goes in at the caret, or drag a row into the text.\n"
                 "- Tab walks a built-in row's stops.\n"
-                "## Sections\n- In a text document the same panel is Sections (the dock's Sections button, or {keys:palette}).\n"
+                "## Sections\n- In a text document the same panel is Sections (the document's ⋯ menu, Sections, or {keys:palette}).\n"
                 "- It holds ready-made blocks: a meeting block, a risk table or a callout, with today's date filled in and prompts Tab walks.\n"
                 "- A row goes in at the caret or where you drop it, with blank lines round it. One Ctrl+Z takes it out.\n"
                 "- Save keeps the selected text as a section of your own."

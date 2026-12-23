@@ -383,7 +383,8 @@ def write_bookmarks(landing: Landing, records: list[dict], idmap: dict, docmap: 
     from tessellate.repo import Invalid, bookmarks
 
     session = landing.session
-    here = {(b.url, day_of(b.created_at)): b for b in session.scalars(select(Bookmark))}
+    with including_binned(session):  # the export carries the bin, so a re-import finds it here
+        here = {(b.url, day_of(b.created_at)): b for b in session.scalars(select(Bookmark))}
     for record in records:
         row = here.get((record["url"], day_of(_parsed("created_at", record.get("created_at")))))
         if row is None:

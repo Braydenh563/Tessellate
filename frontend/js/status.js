@@ -750,7 +750,7 @@ function agentActivityNotice(message, { isError = false, kind = "task", detail =
   //: A notice with somewhere to go carries the way there on the toast as
   //: well as on its row in the bell, so the reader who sees it fly past does
   //: not have to open the bell to act on it.
-  if (onOpen) toastAction(message, "Open", onOpen, { record: false });
+  if (onOpen) toastAction(message, "Open it", onOpen, { record: false });
   else toast(message, isError);
 }
 
@@ -791,16 +791,15 @@ function toastLive(box) {
     .sort((a, b) => (b.toastBorn || 0) - (a.toastBorn || 0));
 }
 
-//: Folds all but the newest `TOAST_VISIBLE` into one "+N more" card at the
-//: far end of the stack, away from the corner.
+//: Folds all but the newest `TOAST_VISIBLE`; the newest card says how many ("+N more").
 function toastLayout(box) {
   const live = toastLive(box);
   const folded = live.slice(TOAST_VISIBLE);
   for (const t of live) t.classList.toggle("is-folded", folded.includes(t));
   //: **One card at rest** (INBOX 1300 C33, the owner: "stacking
   //: notifications need to be cleaned up and not as intrusive and
-  //: obscuring"): the newest shows, the rest are counted on the "+N more"
-  //: card, and a pointer or the keyboard on the stack opens it to three.
+  //: obscuring"): the newest shows and counts the rest,
+  //: and a pointer or the keyboard on the stack opens it to three.
   const behind = live.slice(1, TOAST_VISIBLE);
   for (const t of live) t.classList.toggle("is-behind", behind.includes(t));
   for (const t of folded) {
@@ -808,21 +807,12 @@ function toastLayout(box) {
     t.toastFiled = true;
     recordNotification({ kind: t.classList.contains("error") ? "error" : "done", title: t.toastText || t.textContent.trim() });
   }
-  let more = box.querySelector(":scope > .toast-more");
-  if (!folded.length && !behind.length) {
-    more?.remove();
-    return;
-  }
-  if (!more) {
-    more = document.createElement("div");
-    more.className = "toast toast-more";
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "ghost small toast-more-open";
+  let open = box.querySelector(".toast-more-open");
+  if (!folded.length && !behind.length) return open?.remove();
+  if (!open) {
+    open = Object.assign(document.createElement("button"), { type: "button", className: "ghost small toast-more-open" });
     open.addEventListener("click", () => $("notif-btn")?.click());
-    more.append(open);
   }
-  const open = more.firstElementChild;
   const rest = folded.length + behind.length;
   //: Open, it counts what is still folded, or names the panel (a card that
   //: went away under the pointer would close the stack again).
@@ -830,8 +820,8 @@ function toastLayout(box) {
   open.replaceChildren(count("toast-more-rest", `+${rest} more`), count("toast-more-folded", folded.length ? `+${folded.length} more` : "All notifications"));
   open.title = "Open the notifications";
   open.setAttribute("aria-label", `${nounCount(rest, "more notification", "more notifications")}. Open the notifications`);
-  if (toastAtTop(box)) box.append(more);
-  else box.prepend(more);
+  //: On the newest card's own row of buttons, so the stack at rest is one card and covers one card's room.
+  (live[0].querySelector(":scope > .toast-actions") || live[0].appendChild(toastActions())).append(open);
 }
 
 //: The same notice again: the card it is already on counts it and starts its
@@ -913,7 +903,7 @@ function toastStack(box, change) {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const step = (parseFloat(cs.getPropertyValue("--space-4")) || 1) * rem * (top ? -1 : 1);
   for (const t of box.children) {
-    if (was.has(t) || !shown(t) || t.classList.contains("toast-more")) continue;
+    if (was.has(t) || !shown(t)) continue;
     t.animate([{ translate: `0 ${shift || step}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
   }
 }
@@ -1003,7 +993,7 @@ document.addEventListener("keydown", (e) => lockFieldWants(e)?.focus(), true);
 //: A lasting toast (no timer: a question kept up until answered) also steps
 //: aside for the buttons of the form or dialog being worked in (E2E first-run
 //: 2026-10-27, import 2026-11-01: it sat on Save and on the preview's Import).
-//: Checked again when a toast arrives over a focused control. The "+1 more" line is not one: it dimmed a new Undo out of reach.
+//: Checked again when a toast arrives over a focused control.
 function toastYield(target = document.activeElement) {
   const box = $("toast-box");
   const bare = (el) => !el || el === document.body;
@@ -1053,11 +1043,20 @@ function toastYield(target = document.activeElement) {
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
-    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || (!el.toastTimer && !el.classList.contains("toast-more"))) && work.some((r) => meets(b, r)));
+    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
-document.addEventListener("click", () => $("toast-box")?.children.length && toastYield());
+//: A frame after the press, never inside it: the reads settled the page the press had just changed, so with any notice
+//: up every press anywhere paid a whole layout (160 of a 196 ms press at 4x CPU, ra.js; the owner's log, 2026-12-23).
+document.addEventListener("click", () => {
+  if (toastYield.due || !$("toast-box")?.children.length) return;
+  toastYield.due = true;
+  afterFrames(() => {
+    toastYield.due = false;
+    toastYield();
+  }, 1);
+});
 //: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
 {
   const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
@@ -1212,7 +1211,7 @@ function whenText(value = new Date()) {
 whenText.format = clockOptions.formatter({ dateStyle: "medium", timeStyle: "short" });
 
 function toastName(text, fallback = "it", limit = 48) {
-  const flat = String(text || "").replace(/\s+/g, " ").trim();
+  const flat = wikiLinks.unpictured(String(text || "")).replace(/\s+/g, " ").trim();
   if (!flat) return fallback;
   return `“${flat.length > limit ? `${flat.slice(0, limit - 1).trimEnd()}…` : flat}”`;
 }

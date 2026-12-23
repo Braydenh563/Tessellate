@@ -251,8 +251,8 @@
       const next = ext && !attachmentExt(typed) ? `${typed}.${ext}` : typed;
       try {
         if (spec.attachment) {
-          await apiJson(`/files/${spec.attachment.id}`, { method: "PUT", body: JSON.stringify({ filename: next }) });
-          pushRequestUndo("Renamed a file", `/files/${spec.attachment.id}`, "PUT", { filename: label }, { filename: next }, () => spec.onChange?.());
+          await lazyScript("/js/media-acts.js");
+          if (!(await mediaActs.rename({ id: spec.attachment.id, original_name: label, _isAttachment: true }, next, () => spec.onChange?.()))) return;
           spec.onChange?.();
         } else if (spec.textarea && spec.markdown) {
           const box = spec.textarea;
@@ -261,8 +261,8 @@
           box.dispatchEvent(new Event("input", { bubbles: true }));
           const upload = await attachmentUpload(spec.url);
           if (upload) {
-            await apiJson(`/media/${upload.id}`, { method: "PUT", body: JSON.stringify({ original_name: next }) });
-            pushRequestUndo("Renamed a file", `/media/${upload.id}`, "PUT", { original_name: label }, { original_name: next });
+            await lazyScript("/js/media-acts.js");
+            if (!(await mediaActs.rename({ id: upload.id, original_name: upload.original_name || label }, next))) return;
           }
         }
         toast(voiceLine("done", `Renamed to “${next}”`));
@@ -340,7 +340,7 @@
           box.value = `${box.value.replace(/\s*$/, "")}\n\n[[${made.title}]]\n`;
           box.dispatchEvent(new Event("input", { bubbles: true }));
         }
-        toast(`Added “${made.title}” to your documents${box ? " and linked it here" : ""}.`);
+        toastAction(`Added “${made.title}” to your documents${box ? " and linked it here" : ""}.`, "Open it", () => openDocumentFromNote(made.id), { go: { open: "doc", id: made.id } });
       } catch (error) {
         toast(error.message || voiceLine("failed", `read “${attachmentLabel(spec)}” into a document`), true);
       }

@@ -185,6 +185,8 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
         return {"text": rec.strip_lead(text.strip()) or text.strip(), "due_at": None}, used
     slots = {"text": parsed["text"], "due_at": parsed["due_at"], "priority": parsed["priority"]}
     slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
+    if "UNTIL=" in parsed.get("recurring", ""):
+        slots["recurring"] = parsed["recurring"]  # a repeat that ends: the span alone says no end
     if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
         #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
         slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
@@ -200,7 +202,7 @@ def _repeat_slots(slots: dict, spans: list) -> None:
         slots["repeat"] = repeat.value
         stored = recognise_reminders.stored_repeat(repeat.value)
         if stored:
-            slots["recurring"] = stored
+            slots.setdefault("recurring", stored)
         return
     if any(s.rank == 0 and rec.day_of_month(s) for s in spans):
         slots["offer_recurring"] = "monthly"

@@ -16,6 +16,7 @@
     { key: "place", label: "Clock position", options: [["", "Right"], ["left", "Left"], ["below", "Below the greeting"]] },
     { key: "date", label: "Date", options: [["", "Follows the view"], ["long", "Weekday, day and month"], ["short", "Short"], ["numeric", "Numbers"], ["none", "Hidden"]] },
     { key: "seconds", label: "Seconds", options: [["", "Off"], ["on", "On"]] },
+    { key: "next", label: "What is next today", options: [["", "Shown"], ["none", "Hidden"]] },
   ];
   const DATE_WORDS = {
     long: { weekday: "long", day: "numeric", month: "long" },
@@ -140,6 +141,71 @@
         return { before, last: !waiting };
       },
     };
+  }
+
+  // --- what is next today --------------------------------------------------
+
+  //: **The one thing in the banner's middle** (L-general-4815, the owner: "should it be somewhat filled or not"): the
+  //: next reminder or meeting of today, beside the clock it is read against, and nothing on a day with nothing left.
+  //: Pure (tests/test_hero_next_4815.py). First what is still to come, by its time; then a goal due today, which has
+  //: no time; then a reminder of today whose time has passed and is still open.
+  function nextToday({ reminders = [], goals = [], entries = [], now = new Date() } = {}) {
+    const day = (at) => at.getFullYear() === now.getFullYear() && at.getMonth() === now.getMonth() && at.getDate() === now.getDate();
+    const clock = (at) => at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+    const due = (reminders || [])
+      .filter((r) => r && !r.done && day(new Date(r.due_at)))
+      .map((r) => ({ kind: "reminder", id: r.id, label: r.text, at: new Date(r.due_at) }));
+    const met = (entries || [])
+      .map((entry) => ({ entry, at: dashMeetingWhen(entry, now) }))
+      .filter((m) => m.at && m.at >= now)
+      .map(({ entry, at }) => ({ kind: "meeting", id: entry.id, label: (entry.title || "").trim() || "A meeting", at }));
+    const pad = (n) => String(n).padStart(2, "0");
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const aims = (goals || []).filter((g) => g && g.kind !== "list" && !g.done_at && g.target_date === today).map((g) => ({ kind: "goal", id: g.id, label: g.title }));
+    const byTime = (a, b) => a.at - b.at;
+    const ahead = [...due.filter((r) => r.at >= now), ...met].sort(byTime);
+    const missed = due.filter((r) => r.at < now).sort(byTime).reverse();
+    const all = [...ahead, ...aims, ...missed];
+    const first = all[0];
+    if (!first) return null;
+    const minutes = first.at ? Math.max(0, Math.ceil((first.at - now) / 60000)) : 0;
+    const away = minutes < 1 ? "now" : minutes < 60 ? `in ${nounCount(minutes, "minute")}` : `in ${nounCount(Math.round(minutes / 60), "hour")}`;
+    const when = first.kind === "goal" ? "Goal due today" : first.at < now ? `Was due at ${clock(first.at)}` : `${first.kind === "meeting" ? "Starts" : "Due"} at ${clock(first.at)}, ${away}`;
+    return { ...first, hint: all.length > 1 ? `${when} · ${all.length - 1} more today` : when, icon: { reminder: "ph:alarm", meeting: "ph:users-three", goal: "ph:target" }[first.kind] };
+  }
+
+  //: Drawn from the glance's own reads (`renderDashGlance.data`), and again each minute with the clock; the tile is made
+  //: again only when it says something else, and keeps the focus it held.
+  function paintNext() {
+    const hero = $("dash-hero");
+    if (!hero) return;
+    const data = renderDashGlance.data;
+    //: A clock with seconds asks sixty times a minute; the answer changes with the minute, the reads, the fact or the look.
+    const asked = [Math.floor(Date.now() / 60000), data, $("dash-fact")?.textContent, lookNow().next, $("dash-clock-time")?.isConnected];
+    if (paintNext.asked?.every((was, i) => was === asked[i])) return;
+    paintNext.asked = asked;
+    const next = data && lookNow().next !== "none" ? nextToday(data) : null;
+    const old = hero.querySelector(":scope > .dash-next");
+    const says = next ? `${next.kind} ${next.id} ${next.label} ${next.hint}` : "";
+    //: What the tile says the lines under the greeting leave out: the fact when it names the same thing, and the count
+    //: of what is due when the tile's own "more today" is all of it.
+    const fact = $("dash-fact");
+    const counted = next ? dashGlanceFacts(data).find((f) => f.id === "due") : null;
+    const same = Boolean(next && fact?.dataset.about === "due" && fact.textContent.includes(next.label.slice(0, 24)));
+    hero.toggleAttribute("data-ahead", Boolean(next));
+    fact?.classList.toggle("is-next", same);
+    hero.toggleAttribute("data-ahead-all", Boolean(counted?.today && !counted.overdue));
+    if ((old?.dataset.says || "") === says) return;
+    if (!next) return void old.remove();
+    const run = { reminder: () => switchTab("reminders"), meeting: () => openThing("meeting", next.id), goal: () => openThing("goal", next.id) }[next.kind];
+    const tile = quickLinkButton({ icon: next.icon, label: next.label, hint: next.hint, run });
+    tile.classList.replace("quick-action", "dash-next");
+    tile.dataset.says = says;
+    tile.title = `${next.label}. ${next.hint}`;
+    if (!old) return void hero.querySelector(".dash-clock").before(tile);
+    const held = document.activeElement === old;
+    old.replaceWith(tile);
+    if (held) tile.focus({ preventScroll: true });
   }
 
   // --- the greeting's menu -------------------------------------------------
@@ -458,6 +524,8 @@
   refreshAiGreeting.setVoice = setVoice;
   refreshAiGreeting.closeLook = closeLook;
   refreshAiGreeting.openLook = openLook;
+  refreshAiGreeting.nextToday = nextToday;
+  refreshAiGreeting.paintNext = paintNext;
   refreshAiGreeting.openMenu = () => opener()?.click();
   refreshAiGreeting.dressHero = () => {
     mount();

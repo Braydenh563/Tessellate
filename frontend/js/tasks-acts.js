@@ -55,7 +55,7 @@ const taskActs = {
       const late = when && when.getTime() < Date.now() && !task.done;
       const chip = part("span", `task-chip task-due${late ? " is-late" : ""}`);
       const glyph = document.createElement("i");
-      glyph.className = "ph ph-bell ph-lead";
+      glyph.className = "ph ph-alarm ph-lead";
       glyph.setAttribute("aria-hidden", "true");
       chip.append(glyph, document.createTextNode(reminderDueText(task.due_at)));
       return chip;

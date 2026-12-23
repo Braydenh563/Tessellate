@@ -841,17 +841,16 @@ def test_the_dashboard_question_line_shows_the_plain_words():
     assert "oldest.display || oldest.text" in dash
 
 
-# Row 1119: the "/" menu's Flowchart inserts a starter the Live view draws.
+# Row 1119: what the "/" menu's Diagram row opens on is a starter the Live view draws (its Flowchart row is gone, L-general-3322).
 def test_the_flowchart_starter_is_one_the_live_view_can_draw(tmp_path):
-    editor = frontend_text("editor.js")
-    row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
-    assert row, "the Flowchart row has moved"
     docs = documents_text()
+    row = re.search(r'diagramModel\.starter = "(.*?)";', docs)
+    assert row, "the builder's starter has moved"
     #: 1546: the starter is read by the diagram model (documents-mermaid.js, DIAGRAM-MODEL region).
     helpers = docs[docs.index("// DIAGRAM-MODEL-BEGIN") : docs.index("// DIAGRAM-MODEL-END")]
     source = row.group(1).replace("\\n", "\n")
     graph = _node(helpers, f"diagramModel.parse({json.dumps(source)})", tmp_path)
-    assert graph and len(graph["nodes"]) == 2 and graph["kept"] == [], graph
+    assert graph and len(graph["nodes"]) == 3 and graph["kept"] == [], graph
 
 
 # Row 1139: p5.js names in a sketch, each one the vendored bundle has.

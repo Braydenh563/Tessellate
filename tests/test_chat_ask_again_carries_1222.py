@@ -62,3 +62,25 @@ const regenerateLastAnswer = {{}}, assistantMessageActions = {{ versionsOf: () =
 def test_an_edited_question_carries_them_too():
     """Read from source: the wiring between files, which only a browser would run end to end."""
     assert "...questionForBubble.carried(bubble)" in EDIT.split("function editAndResend(")[1].split("\n}\n")[0]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_skill_run_or_a_selection_is_asked_again_whole():
+    """L-chat-3243: the words shown went out alone, without the skill or the selected text."""
+    carried = re.search(r"^questionForBubble\.carried = .*?^\};", EDIT, re.S | re.M).group(0)
+    script = f"""
+const sent = [], host = {{ children: [], querySelectorAll: () => host.children.filter((n) => n.role === "assistant") }};
+const mk = (role, more) => {{ const n = {{ role, dataset: {{ sent: "shown" }}, ...more, classList: {{ contains: (c) => c === "msg" || c === role }}, remove() {{}},
+  get previousElementSibling() {{ return host.children[host.children.indexOf(n) - 1] || null; }} }}; return n; }};
+const rerun = {{ skill: "Weekly review", skillInputs: {{ week: "1" }}, modelText: "shown plus the selection", displayText: "shown" }};
+host.children.push(mk("user", {{ sent: {{ noteIds: [], rerun }} }}), mk("assistant", {{ dataset: {{}} }}));
+const $ = () => host, toast = () => {{}}, dropChatBubble = () => {{}}, lastChatQuestion = "shown plus the selection", chatConv = {{ id: null, turns: [] }}, chatQueue = {{ busy: () => false }};
+const regenerateLastAnswer = {{}}, assistantMessageActions = {{ versionsOf: () => [] }}, sendChatMessage = (q, o) => sent.push([q, o.skill, o.skillInputs, o.displayText]);
+{_fn("questionForBubble")}
+{carried}
+{_fn("confirmRerun")}
+{_fn("regenerateFrom")}
+{_fn("regenerateLast")}
+(async () => {{ await regenerateFrom(host.children[1]); await regenerateLast(); console.log(JSON.stringify(sent)); }})();"""
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert out == [["shown plus the selection", "Weekly review", {"week": "1"}, "shown"]] * 2

@@ -179,14 +179,10 @@
         }),
       });
       if (saved && !saved.duplicate_of && saved.id != null) {
-        let liveId = saved.id;
         pushUndo(
           `Bookmarked “${clipText(saved.title || saved.url, 40)}”`,
-          () => apiJson(`/bookmarks/${liveId}`, { method: "DELETE" }),
-          async () => {
-            const again = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify({ url: saved.url, title: saved.title || "", note: saved.note || "" }) });
-            liveId = again.id ?? liveId;
-          }
+          () => apiJson(`/bookmarks/${saved.id}`, { method: "DELETE" }),
+          () => apiJson(`/bin/bookmark/${saved.id}/restore`, { method: "POST" })
         );
       }
       toast(
@@ -243,7 +239,7 @@
         runWebSearch();
       });
       row.classList.add("web-recent");
-      const remove = smallButton("ph:x", `Remove "${query}" from recent searches`, () => {
+      const remove = smallButton("ph:x", `Remove “${query}” from recent searches`, () => {
         prefs.setJSON(WEB_SEARCH_HISTORY_KEY, history.filter((q) => q !== query));
         renderWebSearchHistory();
         renderWebPanelMenu(webEngineInfo);

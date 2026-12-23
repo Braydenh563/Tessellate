@@ -126,7 +126,7 @@
             stop.classList.add("hidden");
             if (end.state === "done") {
               close();
-              toastAction(`Made “${run.title}”.`, "Open", () => ensureModule("meetings").then(() => openRecordings(end.recording_id)));
+              toastAction(`Made “${run.title}”.`, "Open it", () => ensureModule("meetings").then(() => openRecordings(end.recording_id)));
               return;
             }
             status.textContent = end.state === "stopped" ? "Stopped. Nothing was kept." : end.error;

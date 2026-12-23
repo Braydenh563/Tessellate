@@ -51,10 +51,10 @@
   }
 
   //: Pictures first, for the addresses the note names: `{key: url}`, as the Capture page sends its own.
-  async function upload(images, isPrivate) {
+  async function upload(images, isPrivate, headers = {}) {
     if (!images.length) return {};
     await ensureModule("captureUpload");
-    await commitCaptureImages.send(images, isPrivate, true);
+    await commitCaptureImages.send(images, isPrivate, true, headers);
     return Object.fromEntries(images.map((image) => [image.key, image.uploaded]));
   }
 

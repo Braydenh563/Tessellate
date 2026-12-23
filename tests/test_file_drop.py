@@ -120,7 +120,7 @@ def test_a_notice_about_a_pdf_opens_library_files_not_images():
     """attach-1026 A4: the toast and its bell row name the sub-tab the drop
     filled; the bell reopens it from the stored `go.media`."""
     assert 'go: { tab: "library", media: where }' in ADD
-    assert _run(["a.pdf"])["toasts"] == ["Added “a.pdf” to your Library, under Files. / Show"]
+    assert _run(["a.pdf"])["toasts"] == ["Added “a.pdf” to your Library, under Files. / Show it"]
     bell = unwrapped((ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8"))
     assert 'data-media-kind="${action.media}"' in bell
     kept = (ROOT / "frontend/js/chat-docs.js").read_text(encoding="utf-8")

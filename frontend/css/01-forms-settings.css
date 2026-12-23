@@ -1746,7 +1746,8 @@ input.md-task-inline:disabled,
 .entry-list.is-rows li:not(.row-expanded) .att-cards,
 .entry-list.is-rows li:not(.row-expanded) .entry-links,
 .entry-list.is-rows li:not(.row-expanded) .entry-md-block,
-.entry-list.is-rows li:not(.row-expanded) .entry-content :is(.thumb-wrap, .cm-md-caption),
+.entry-list.is-rows li:not(.row-expanded) .entry-content .thumb-wrap,
+.entry-list.is-rows li:not(.row-expanded) .entry-content .cm-md-caption,
 #entry-list.is-rows li:not(.row-expanded) .entry-more {
   display: none;
 }
@@ -2542,7 +2543,9 @@ button:not(.ghost) > .spinner {
 }
 /* Related-note badges and their Link buttons share one height (they were
    two, reported at release). */
-.entry-related-live > :is(a, button, span) {
+.entry-related-live > a,
+.entry-related-live > button,
+.entry-related-live > span {
   box-sizing: border-box;
   min-height: var(--target-min);
   display: inline-flex;
@@ -3192,19 +3195,12 @@ body.notebook-locked #toast-box {
     scale: 0.96;
   }
 }
-/* Past three, the oldest fold into one "+N more" card (`toastLayout`). */
+/* Past three, the oldest fold away, counted on the newest card (`toastLayout`). */
 .toast.is-folded {
   display: none;
 }
-/* A pill at the stack's end, not a card holding a button. */
-.toast.toast-more {
-  display: flex;
-  align-self: flex-end;
-  padding: 0;
-  border-radius: var(--radius-pill);
-}
 /* One card at rest (`toastLayout`, INBOX 1300 C33): the others wait behind
-   the "+N more" card until a pointer or the keyboard is on the stack, which
+   its "+N more" until a pointer or the keyboard is on the stack, which
    opens it to three and the count to what is still folded. */
 :is(#toast-box, .toast-host):not(:hover, :focus-within) > .toast.is-behind {
   display: none;
@@ -3249,13 +3245,14 @@ body.notebook-locked #toast-box {
   }
 }
 
-.toast-more > .toast-more-open {
+/* How many wait behind this card, at the far end of its own buttons. */
+.toast .toast-more-open {
+  margin-inline-start: auto;
   border-color: transparent;
-  border-radius: inherit;
   background: none;
   color: var(--muted);
 }
-.toast-more > .toast-more-open:is(:hover, :focus-visible) {
+.toast .toast-more-open:is(:hover, :focus-visible) {
   background: var(--hover-veil);
   color: var(--ink);
 }
@@ -3856,23 +3853,6 @@ html.modal-open body {
   color: var(--warn);
 }
 /* --- dashboard + reminders (Wave D) ------------------------------------------ */
-/* --- live clock (reminders tab) ------------------------------------------ */
-.live-clock {
-  text-align: right;
-  line-height: 1.2;
-}
-.live-clock .clock-time {
-  display: block;
-  font-size: var(--text-h2);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-}
-.live-clock .clock-date {
-  display: block;
-  margin-top: var(--space-2);
-  font-size: var(--text-base);
-}
 /* Full-width welcome banner across the top of the dashboard. */
 /* **A banner, by the user's own choice.** Phase 1 made this a 53px row
    (wordmark gone, clock in ink, no wash) to take mass out of the page; the
@@ -5601,9 +5581,7 @@ select {
    line spans the whole head rather than stopping under the text and leaving
    the toggle floating past its end. */
 #settings-modal .settings-group > h3:not(.flush),
-#settings-modal .settings-group > h4:not(.flush),
-#settings-modal .settings-group > .help-head:has(> h3),
-#settings-modal .settings-group > .help-head:has(> h4) {
+#settings-modal .settings-group > .help-head:has(> h3) {
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--divider);
 }
@@ -6860,6 +6838,43 @@ select {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
-.dash-list li:has(> .dash-check) { display: flex; align-items: center; gap: var(--space-2); }
-.dash-list li > .dash-check { flex: none; }
-.dash-check + .dash-list-text { flex: 1; min-width: 0; }
+/* **A reminder's row: the tick beside its words.** The row was a plain list item,
+   so the tick stood on a line of its own over the title: 86px a row, half of
+   it an empty box (measured 44x44 at 390). Its target stays whole and draws a
+   1.25rem box in it, as the Reminders list's does (reminders-lazy.css). */
+.dash-list li:has(> .dash-check) {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2) 0 0;
+}
+.dash-list li > input.dash-check:is(:not(:checked), :checked) {
+  appearance: none;
+  position: relative;
+  flex: none;
+  /* The box under the heading's icon. */
+  margin: 0 0 0 calc(-1 * var(--space-1));
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.dash-list li > .dash-check::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - 1.25rem) / 2);
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius) * 0.4);
+  background: var(--modal-bg-opaque);
+}
+.dash-list li > .dash-check:is(:hover, :focus-visible)::before {
+  border-color: var(--accent);
+}
+.dash-list li > .dash-check:checked::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.dash-list li > .dash-check + .dash-list-text {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: var(--target-min);
+}

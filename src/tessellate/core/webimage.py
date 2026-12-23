@@ -10,6 +10,9 @@ app's own origin and an SVG is markup that can run script.
 
 from __future__ import annotations
 
+import base64
+import io
+
 from tessellate.core import egress, fetch_deadline, webclip
 
 #: A picture, not a video or a poster scan: past this the link is refused.
@@ -74,10 +77,55 @@ def _read(response, limit: fetch_deadline.Limit) -> bytes:  # noqa: ANN001
 def fetch_image(url: str) -> dict:
     """GET one public picture, checking every hop. Returns
     `{"url", "body", "suffix"}` or raises `ClipRefused`."""
+    return _fetch(url)
+
+
+#: A bookmark's cover: as wide as its pane draws it on a dense screen, and a picture's worth of the notebook, not a poster's.
+COVER_WIDTH = 720
+COVER_MAX_CHARS = 160_000
+#: A nicety, like the icon: the fetch someone waits for does not hang on it.
+COVER_DEADLINE_SECONDS = 6.0
+
+
+@egress.labelled(lambda url, *a, **k: f"Fetching a page's picture: {egress.short(url, 80)}")
+def fetch_cover(url: str) -> str:
+    """The picture at `url` as a small `data:` address (L-library-4300), or "" when it is not one that can be kept."""
+    try:
+        got = _fetch(url, COVER_DEADLINE_SECONDS)
+    except webclip.ClipRefused:
+        return ""
+    kind, body = _smaller(got["suffix"], got["body"])
+    data = f"data:{kind};base64,{base64.b64encode(body).decode('ascii')}" if body else ""
+    return data if len(data) <= COVER_MAX_CHARS else ""
+
+
+def _smaller(suffix: str, body: bytes) -> tuple[str, bytes]:
+    """The picture at `COVER_WIDTH`, as a JPEG. Pillow is optional: without it a picture is kept as it came, if it is small."""
+    kind = next(name for name, end in _SUFFIX.items() if end == suffix)
+    try:
+        from PIL import Image
+    except ImportError:
+        return kind, body
+    try:
+        with Image.open(io.BytesIO(body)) as picture:
+            if picture.width * picture.height > 50_000_000:
+                return kind, b""
+            flat = picture.convert("RGBA")
+            flat.thumbnail((COVER_WIDTH, COVER_WIDTH * 2))
+            page = Image.new("RGB", flat.size, "white")
+            page.paste(flat, mask=flat.getchannel("A"))
+            out = io.BytesIO()
+            page.save(out, "JPEG", quality=78, optimize=True)
+            return "image/jpeg", out.getvalue()
+    except Exception:  # noqa: BLE001 - a picture that will not open is no cover, whatever Pillow calls it
+        return kind, b""
+
+
+def _fetch(url: str, seconds: float | None = None) -> dict:
     url = webclip.clean_url(url)
     session = webclip._new_session()
     try:
-        with fetch_deadline.within(webclip.CLIP_DEADLINE_SECONDS) as limit:
+        with fetch_deadline.within(seconds or webclip.CLIP_DEADLINE_SECONDS) as limit:
             for _ in range(webclip.CLIP_MAX_REDIRECTS + 1):
                 response = webclip._clip_hop(session, url)
                 if response.is_redirect or getattr(response, "is_permanent_redirect", False):

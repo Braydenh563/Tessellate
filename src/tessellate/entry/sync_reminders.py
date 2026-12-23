@@ -16,6 +16,7 @@ from tessellate.core.database import Document, Entry, Reminder
 from tessellate.entry.sync_facts import iso, when
 from tessellate.entry.sync_rows import Kind
 from tessellate.entry.sync_segments import _find, note_sid
+from tessellate.repo import reminders
 
 _TIMES = ("due_at", "end_at", "deleted_at", "done_at")
 _COUNTS = {"alert_minutes": 43200, "repeat_day": 31}
@@ -76,6 +77,18 @@ class Reminders(Kind):
             doc = session.get(Document, local) if local is not None else None
             return {"entry_id": None, "document_id": doc.id} if doc is not None and not doc.is_private else None
         return {"entry_id": None, "document_id": None}
+
+    def remove(self, session: Session, row: Reminder) -> None:
+        if row.deleted_at is None:
+            reminders.move_to_bin(session, row)
+        reminders.purge(session, row)
+
+    def end(self, session: Session, row: Reminder) -> bool:
+        """To the bin here, where its words can still be reached; one in it already stays till that is emptied."""
+        if row.deleted_at is not None:
+            return False
+        reminders.move_to_bin(session, row)
+        return True
 
     def words(self, row: Reminder) -> str:
         return row.text[:80]

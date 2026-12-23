@@ -432,7 +432,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
   //: 16, decided): the editor opens empty and the first keystroke in the title
   //: or the text creates the row (`ensureDocumentExists`), so cancelling or
   //: walking away leaves nothing behind. A template has content, so it posts.
-  async function startBlankDocument(fileType = null) {
+  async function startBlankDocument(fileType = null, named = "") {
     shutDocListSheet();
     const seq = ++docOpenSeq;
     docRememberPositionNow();
@@ -442,7 +442,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     await docDropIfUntouched();
     await ensureDocEditor();
     if (seq !== docOpenSeq) return;
-    if (docSaveQueue.typed === true) return startBlankDocument(fileType); //: typed meanwhile: saved before the page goes blank, as `openDocument` does
+    if (docSaveQueue.typed === true) return startBlankDocument(fileType, named); //: typed meanwhile: saved before the page goes blank, as `openDocument` does
     showNoDocument();
     //: The blank page is a place of its own, so the address and the tab's name leave the old document.
     recordTabVisit("documents", "blank", "New document");
@@ -453,10 +453,13 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     docDirty = false;
     renderDocList();
     scheduleDocFacts(); //: the last file's line and column stayed on the blank page (L-general-4664)
+    //: Selected, to type over: the words searched for are only a first guess at its name.
+    $("doc-title").value = named;
     $("doc-title").focus();
+    $("doc-title").select();
   }
-  async function createDocument(template = null) {
-    if (!template) return startBlankDocument();
+  async function createDocument(template = null, named = "") {
+    if (!template) return startBlankDocument(null, named);
     shutDocListSheet();
     //: A titled blank the person started and then swapped for a template is not
     //: left behind empty: its title carries into the template's document (U34).

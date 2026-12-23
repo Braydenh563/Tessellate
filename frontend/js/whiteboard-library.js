@@ -62,6 +62,7 @@
     }
     panel.classList.remove("hidden");
     side.classList.add("is-open");
+    wbQueueReveal.opened(showing);
     for (const section of panel.querySelectorAll("[data-side-panel]")) {
       section.hidden = section.dataset.sidePanel !== want;
     }
@@ -94,12 +95,11 @@
 
   //: **This map** (INBOX 596): what the map is made of, the stats dialog's own
   //: list, kept current while the tab is open (`wbSideRefreshSoon` redraws the
-  //: open tab after a change), and the three map-wide actions beside it.
+  //: open tab after a change).
   function wbRenderSideMap() {
     const host = document.getElementById("wb-side-map-facts");
     if (!host || !wbIsMap()) return;
     host.replaceChildren(wbMapStatsList(wbMapStats(wbMapIndex()), { brief: true }));
-    wbMapFoldToLevel.sync();
   }
 
   // --- loading -------------------------------------------------------------------
@@ -825,7 +825,7 @@
       //: once, as the map opens (K15: Career plan said "Tree, downward" over
       //: a sideways ladder).
       if (board.type === "map") await wbMapTidyFresh();
-      toast(`Started "${board.title}" from ${entry.name}.`);
+      toast(voiceLine("done", `Started “${board.title}” from ${entry.name}`));
     } catch (err) {
       toast(err.message || voiceLine("failed", "start a board from that"), true);
     }
@@ -1128,7 +1128,7 @@
         wbPushCall(`Saved “${made.name}” to the library`, bin("bin"), bin("restore"));
       }
       wbLibState.lib = null;
-      toastAction(`Saved "${made.name}" to your library.`, "Show", () => wbLibReveal(made));
+      toastAction(`Saved “${made.name}” to your library.`, "Show it", () => wbLibReveal(made));
       if (!document.getElementById("wb-sidebar-panel")?.classList.contains("hidden")) await wbLoadLibrary({ force: true });
       wbAnnounce(`Saved ${made.name} to the library.`);
       return made;
@@ -1361,7 +1361,7 @@
       wbLibPairStep(`Imported the library “${out.library.name}”`, out.library.id, null, { created: true, withItems: true });
       await wbLoadLibrary({ force: true });
       const extra = [note, out.skipped ? `${out.skipped} skipped` : "", out.dropped_media ? `${nounCount(out.dropped_media, "picture")} not in this notebook left out` : ""].filter(Boolean).join(", ");
-      toast(`Imported ${out.items} into "${out.library.name}"${extra ? ` (${extra})` : ""}.`);
+      toast(`Imported ${out.items} into “${out.library.name}”${extra ? ` (${extra})` : ""}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "import that library"), true);
     }
@@ -1581,13 +1581,6 @@
         menu.style.top = `${parseFloat(menu.style.top) + (got.top < r.top ? r.top - 4 - got.bottom : r.bottom + 4 - got.top)}px`;
       });
     });
-    document.getElementById("wb-side-map-look")?.addEventListener("click", () => wbMapThemeDialog());
-    document.getElementById("wb-side-map-expand")?.addEventListener("click", () => wbMapExpandAll());
-    document.getElementById("wb-side-map-fold")?.addEventListener("click", () => wbMapFoldToLevel(1));
-    document.getElementById("wb-side-map-tidy")?.addEventListener("click", async () => {
-      const moved = await wbMapTidy({ quiet: true });
-      toast(moved ? `Tidied ${nounCount(moved, "node")}.` : "Everything is already where this layout puts it.");
-    });
     //: The tiles are drawn in the pen's ink (`wbLibThumb`), so a new ink draws
     //: them again, once the picker has settled, where the list was scrolled to.
     let inkTimer = 0;
@@ -1733,7 +1726,7 @@
       { label: "ph:pencil-simple Rename", title: "Rename this page (F2)", run: () => wbPageRename(id) },
       { label: "ph:arrows-in Fit to contents", title: "Snug the frame to what is inside it", run: () => wbFrameFit((wbState.objects || []).find((o) => o.id === id), "nesw") },
       { label: "ph:presentation Present from here", title: "Start the presentation on this page (P)", run: () => wbPagePresent(id) },
-      { label: "ph:note-pencil Speaker notes", title: "Present from here with notes open", run: () => wbPagePresent(id, true) },
+      { label: "ph:note Speaker notes", title: "Present from here with notes open", run: () => wbPagePresent(id, true) },
       { label: "ph:trash Delete the frame", title: "What it holds stays on the board", group: "delete", run: () => {
         wbPageGo(id);
         deleteWbSelection();

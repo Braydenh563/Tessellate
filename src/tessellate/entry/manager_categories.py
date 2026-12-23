@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from tessellate.core.database import Category, EmbeddingRecord, Entry, EntryCategory
 from tessellate.core.filed import Filed
-from tessellate.entry import category_icons
+from tessellate.entry import category_icons, saved_words
 from tessellate.entry.cleantext import is_blank, name_key
 from tessellate.entry.manager import BROKEN_BAR, UNCATEGORISED, category_label, category_space, get_or_create_category, log_action, note_filter
 from tessellate.repo import memberships
@@ -137,13 +137,14 @@ def rename_category(session: Session, category_id: int, new_name: str) -> dict:
     )
     if existing is not None:
         # Merge: move the entries across, then drop the now-empty category.
+        old = category.name
         moved = _reassign(session, category.id, existing.id)
         memberships.move_also_in(session, category.id, existing.id)  # L-world-class-173
         log_action(session, "edited", "category", existing.id, f"merged {category.name} → {new_name}")
         session.delete(category)
         session.commit()
         _restale_category_vectors(session, existing.id)
-        return {"renamed": True, "merged": True, "moved": moved}
+        return {"renamed": True, "merged": True, "moved": moved, **_queries_follow(session, old, new_name)}
 
     old = category.name
     category.name = new_name
@@ -152,7 +153,15 @@ def rename_category(session: Session, category_id: int, new_name: str) -> dict:
     log_action(session, "edited", "category", category.id, f"{old} → {new_name}")
     session.commit()
     _restale_category_vectors(session, category.id)
-    return {"renamed": True, "merged": False, "moved": 0}
+    return {"renamed": True, "merged": False, "moved": 0, **_queries_follow(session, old, new_name)}
+
+
+def _queries_follow(session: Session, old: str, new: str) -> dict:
+    """`queries`: the saved searches and query blocks that named it, unless another space still has one of that name."""
+    if any(name_key(name) == name_key(old) for name in session.scalars(select(Category.name))):
+        return {}
+    held = saved_words.follow(session, "category", [old], new)
+    return {"queries": held} if held else {}
 
 
 def delete_category(session: Session, category_id: int) -> dict:

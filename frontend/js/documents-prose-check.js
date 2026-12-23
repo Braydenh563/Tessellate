@@ -1227,13 +1227,27 @@
     //: The piece may have been fetched meanwhile: a row closed or replaced by then is left alone.
     if (control.getAttribute("aria-expanded") !== "true") return;
     answers.replaceChildren(drawn);
+    const run = opts.run || [];
+    if (run.length > 1) {
+      const show = async (at) => {
+        docProseJump(run[at]);
+        const again = await docSuggestAnswers(run[at], { inline: true, close: () => docProseRowCollapse(row, control, answers), current: () => control.getAttribute("aria-expanded") === "true" });
+        if (control.getAttribute("aria-expanded") !== "true") return;
+        const step = docProseRunStep(run, at, show);
+        answers.replaceChildren(again, step);
+        step.focus({ preventScroll: true });
+      };
+      answers.append(docProseRunStep(run, 0, show));
+    }
     answers.classList.remove("hidden");
     //: Brought into view by the panel's own `scrollTop`, never `scrollIntoView`,
     //: which walks every scrolling ancestor including the page (DESIGN.md).
     const box = row.getBoundingClientRect();
-    const frame = panel.getBoundingClientRect();
-    if (box.bottom > frame.bottom) panel.scrollTop += box.bottom - frame.bottom + 8;
-    else if (box.top < frame.top) panel.scrollTop -= frame.top - box.top + 8;
+    //: Its head stays on the panel's top edge, so a row is in view only from the head down; a row taller than the rest
+    //: shows its own top (at 390 the pressed row and its Change slid under the head).
+    const top = panel.querySelector(".doc-prose-head").getBoundingClientRect().bottom;
+    const past = box.bottom - panel.getBoundingClientRect().bottom + 8;
+    if (past > 8 || box.top < top) panel.scrollTop += Math.min(Math.max(past, 0), box.top - top - 4);
     //: **Focus follows the keyboard into the answers, and only the keyboard.**
     //: Reported (OPEN.md, prose-intelligence.md): "Enter opens the row, focus
     //: stays on the control, the candidates are a Tab away with nothing saying
@@ -1247,11 +1261,11 @@
     if (first) first.focus();
   }
   //: What Ignore says: a link offer is put away by name everywhere, anything else
-  //: for this document until a restart.
+  //: for this document until the tab is closed.
   function docIgnoreLabel(finding) {
     return finding.rule === "link-offer" ? "Never offer a link to this name" : "Ignore in this document";
   }
-  //: Stop flagging this wording in this document (until a restart).
+  //: Stop flagging this wording in this document (until the tab is closed).
   function docProseIgnore(finding) {
     //: A link offer is put away by its name, for every document (the switch and
     //: the list of kept names are in Settings, Writing).
@@ -1269,6 +1283,14 @@
   let docProseFocusAt = -1;
   //: Up and Down walk the rows across the groups, Home and End the ends.
   function docProseRowKeys(event) {
+    //: Escape closes the panel and gives the focus to the control that opens it (an open row's answers take the first one).
+    if (event.key === "Escape" && !event.defaultPrevented) {
+      event.preventDefault();
+      event.stopPropagation();
+      $("doc-prose").click();
+      $("doc-prose").focus();
+      return;
+    }
     const jump = event.target.closest?.(".doc-prose-jump");
     const moves = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity };
     if (!jump || !(event.key in moves)) return;
@@ -1277,10 +1299,28 @@
     const to = Math.max(0, Math.min(all.length - 1, all.indexOf(jump) + moves[event.key]));
     all[to]?.focus();
   }
+  //: **The same finding said once** (DOCUMENTS_PLAN 29): "very very" written 28 times was 28 rows, 28 presses, and the
+  //: other kinds pushed out of sight. One row for each rule, words and answer, in the order each is first met.
+  function docProseRuns(findings) {
+    const runs = new Map();
+    for (const finding of findings) {
+      const key = JSON.stringify([finding.rule, finding.text.toLowerCase(), finding.message, finding.replacement]);
+      if (!runs.has(key)) runs.set(key, []);
+      runs.get(key).push(finding);
+    }
+    return [...runs.values()];
+  }
+  //: Where a repeated finding's row is in its places: the next press shows the next one, and its answers are for that one.
+  function docProseRunStep(run, at, show) {
+    const next = smallButton(`ph:arrow-down Next (${at + 1} of ${run.length})`, "Show the next place in the document", () => show((at + 1) % run.length));
+    next.classList.add("ghost", "doc-prose-run-next");
+    return next;
+  }
   function docProseGroupList(findings) {
     const list = document.createElement("ul");
     list.className = "doc-prose-list";
-    for (const finding of findings.slice(0, DOC_PROSE_ROWS)) {
+    for (const run of docProseRuns(findings).slice(0, DOC_PROSE_ROWS)) {
+      const [finding] = run;
       const li = document.createElement("li");
       li.className = "doc-prose-row";
       const head = document.createElement("div");
@@ -1292,12 +1332,18 @@
       //: The words, then why: one drawing of a finding, shared with the menu's
       //: own head (`docFindingLine`).
       jump.appendChild(docFindingLine(finding, "row"));
+      if (run.length > 1) {
+        const times = document.createElement("span");
+        times.className = "doc-prose-times";
+        times.textContent = `${run.length.toLocaleString("en")} times`;
+        jump.firstChild.append(times);
+      }
       jump.title = "Show this in the document";
       jump.setAttribute("aria-description", "Show me this in the document, and what can be done about it");
       //: `event.detail === 0` is a press that came from Enter or Space rather
       //: than from a pointer: see `docProseRowAnswers` for what hangs off it.
       jump.addEventListener("click", (event) =>
-        docProseRowAnswers(li, jump, finding, { keyboard: event.detail === 0 }));
+        docProseRowAnswers(li, jump, finding, { keyboard: event.detail === 0, run }));
       head.appendChild(jump);
       //: **One action cell per row** (INBOX 549): accept when there is one clear
       //: answer, then the way to put it away, last on every row: Ignore, or for
@@ -1322,7 +1368,9 @@
       //: Change too; Fix all still leaves them alone, since neither was sure.
       const one = finding.replacement ?? (finding.rule === "ai" ? null : (docProseOneAnswer(finding.alternatives) ?? (docSpellGuesses.hint(finding) || null)));
       if (one !== null) {
-        acts.appendChild(act("ph:check", `Change it to \u201c${one}\u201d`, () => docProseFix({ ...finding, replacement: one }), "doc-prose-fix"));
+        const label = `Change ${run.length > 1 ? `all ${run.length.toLocaleString("en")}` : "it"} to \u201c${one}\u201d`;
+        const fix = run.length > 1 ? () => docProseFixEach(run.map((f) => ({ ...f, replacement: one }))) : () => docProseFix({ ...finding, replacement: one });
+        acts.appendChild(act("ph:check", label, fix, "doc-prose-fix"));
       }
       acts.appendChild(finding.rule === "ai"
         ? act("ph:x", "Dismiss this finding", () => docAiDismiss(finding), "doc-prose-fix doc-prose-dismiss")
@@ -1375,6 +1423,8 @@
     if (docView === "rendered") setDocView(lastEditView);
     const box = docSurface();
     if (!box) return;
+    //: The panel's own mark, not a selection the writer made: the formatting bar stays away (selectionBarShow).
+    window.docShownRange = `${finding.start}:${finding.end}`;
     box.focus();
     box.setSelection(finding.start, finding.end);
     if (box.kind === "codemirror") {
@@ -1422,13 +1472,15 @@
     renderDocProse();
   }
   function docProseFixAll() {
+    docProseFixEach(docProseFound.filter((f) => f.replacement !== null && !DOC_FIX_ALL_NEVER.has(f.rule)));
+  }
+  //: Every one of these findings, as one step of the editor's history.
+  function docProseFixEach(findings) {
     const box = docSurface();
     if (!box) return;
     //: Back to front, so each replacement cannot move the offsets of the ones
     //: still to be applied.
-    const fixable = docProseFound
-      .filter((f) => f.replacement !== null && !DOC_FIX_ALL_NEVER.has(f.rule))
-      .sort((a, b) => b.start - a.start);
+    const fixable = [...findings].sort((a, b) => b.start - a.start);
     let text = box.value;
     let applied = 0;
     for (const finding of fixable) {

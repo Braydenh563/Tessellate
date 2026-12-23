@@ -31,7 +31,7 @@
       appLinkMenuItem("document", doc.id),
       //: The "act on this" rows (INBOX 393; WORLD_CLASS_PLAN 1.3, row 15).
       makeMenuItem("ph:graph Show in graph", "Open the graph centred on this document", () => showNoteInGraph(doc.id, { document: true })),
-      makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this document", () => askAtlasAboutThing("document", doc.title)),
+      ...(atlasMayRead(doc) ? [makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this document", () => askAtlasAboutThing("document", doc.title))] : []),
       makeMenuItem("ph:alarm Remind me", "Set a reminder about this document", () => remindAbout({ title: doc.title, documentId: doc.id })),
       //: A document is joined to a note by attaching it (`POST /documents/{id}/notes`).
       makeMenuItem("ph:link Link to…", "Attach a note to this document", async () => {

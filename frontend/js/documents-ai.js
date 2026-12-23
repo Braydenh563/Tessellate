@@ -299,7 +299,7 @@
     $("doc-ai-run").dataset.needsModel = asking ? "Asking Atlas needs a model" : "AI editing needs the local AI";
     syncModelGatedControls();
     if (asking) {
-      setLabel($("doc-ai-run"), "ph:chat-teardrop-text Ask");
+      setLabel($("doc-ai-run"), "ph:chat-circle Ask");
       $("doc-ai-instruction").placeholder = "e.g. “what is the deadline?”, “who is it for?”";
       $("doc-ai-scope").textContent = "Atlas answers from this document only and never changes it.";
       return;

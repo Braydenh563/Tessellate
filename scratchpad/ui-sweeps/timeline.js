@@ -33,8 +33,8 @@ const check = (label, ok, detail) => {
   for (const { w, h } of WIDTHS) {
     await page.setViewportSize({ width: w, height: h });
     // Not a click on the tab-bar button: Timeline is one of the three tabs
-    // that move into the phone's More sheet at 390 (app.js
-    // `PHONE_MORE_TABS`), so `[data-tab="timeline"]` in the main bar is not
+    // that move into the phone's More sheet at 390 (tab-order.js
+    // `tabBarOrder.behind()`), so `[data-tab="timeline"]` in the main bar is not
     // visible there and the click hung for its full 30s timeout. This
     // sweep is about the timeline surface itself, which phonemore.js
     // already covers getting to; switching directly is width-independent.

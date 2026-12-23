@@ -253,16 +253,16 @@ function timelineBucketLabel(key, scale) {
 //: because the chips, the marker and the `kind=` the endpoint is asked for have
 //: to agree, and three copies of a list of four is how they stop agreeing.
 const TIMELINE_KINDS = [
-  { key: "note", label: "Notes", glyph: "ph-note" },
+  { key: "note", label: "Notes", glyph: thingIcon.glyph("note") },
   //: A map is a board too (its row says "Map" and opens it as one), so the
   //: kind names both rather than leaving a map under "Boards" alone.
-  { key: "board", label: "Boards & maps", glyph: "ph-tree-structure" },
-  { key: "document", label: "Documents", glyph: "ph-file-text" },
-  { key: "reminder", label: "Reminders", glyph: "ph-alarm" },
+  { key: "board", label: "Boards & maps", glyph: thingIcon.glyph("board") },
+  { key: "document", label: "Documents", glyph: thingIcon.glyph("document") },
+  { key: "reminder", label: "Reminders", glyph: thingIcon.glyph("reminder") },
   //: An open goal with a target day, on that day (L-timeline-15).
-  { key: "goal", label: "Goals", glyph: "ph-target" },
+  { key: "goal", label: "Goals", glyph: thingIcon.glyph("goal") },
   //: A picture on the day its EXIF says it was taken; off until chosen, so a camera roll cannot bury the notes (L-general-727).
-  { key: "photo", label: "Photos", glyph: "ph-camera" },
+  { key: "photo", label: "Images", glyph: thingIcon.glyph("photo") },
 ];
 const TIMELINE_KIND_GLYPHS = Object.fromEntries(
   TIMELINE_KINDS.map((kind) => [kind.key, kind.glyph])
@@ -275,7 +275,7 @@ const TIMELINE_KIND_NAMES = {
   document: "Document",
   reminder: "Reminder",
   goal: "Goal",
-  photo: "Photo",
+  photo: "Image",
 };
 const TIMELINE_KINDS_STORE = "timeline-kinds";
 //: Set the first time the reader picks kinds with Goals in the list: a choice stored before it
@@ -397,8 +397,8 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   const words = TIMELINE_KINDS.filter((kind) => chosen.includes(kind.key)).map((kind) =>
     kind.label.toLowerCase()
   );
-  //: The caption speaks only when it is filtering: photos are off until chosen, so the usual set is the resting state,
-  //: and "Kinds: all but photos" on an untouched journal was 175px saying nothing had been chosen.
+  //: The caption speaks only when it is filtering: images are off until chosen, so the usual set is the resting state,
+  //: and "Kinds: all but images" on an untouched journal was 175px saying nothing had been chosen.
   const usual = !all && chosen.length === TIMELINE_KINDS.length - 1 && !chosen.includes("photo");
   label.textContent = all || usual ? "Kinds" : `Kinds: ${words.join(", ")}`;
   const button = $("timeline-kinds-btn");
@@ -1036,12 +1036,13 @@ function paintTimeline() {
   }
 }
 
-function paintTimelineFeed(rows, agenda = null) {
+function paintTimelineFeed(rows, picked = null) {
   const feed = $("timeline-feed");
-  const scale = timelineResolvedScale();
+  //: A phone's calendar (`picked`: the day its list begins at) is always read by the day.
+  const scale = picked ? "day" : timelineResolvedScale();
   const density = TIMELINE_DENSITY[scale];
   //: B56: Auto names the bucket it chose, as the other Auto options do.
-  $("timeline-scale").options[0].textContent = `Auto (${scale} now)`;
+  if (!picked) $("timeline-scale").options[0].textContent = `Auto (${scale} now)`;
   feed.dataset.scale = scale;
   feed.dataset.density = density;
   timelineWindow.rows.begin(`${scale}|${timelineFilter}|${$("timeline-search").value}`, feed);
@@ -1075,14 +1076,14 @@ function paintTimelineFeed(rows, agenda = null) {
   //: the feed's newest header being a date three days ago is the reading that
   //: makes the tab feel out of date rather than empty. On every scale (L-timeline-16):
   //: an empty "this week" was not drawn, so the feed began at last week.
-  const todayKey = timelineBucketKey(new Date(), "day");
+  //: The calendar's list begins at the picked day instead, drawn though it is empty, then the days that hold something.
+  const todayKey = picked || timelineBucketKey(new Date(), "day");
   const showsToday = !timelineFilter && !$("timeline-search").value.trim();
   let newer = null;
-  //: The calendar's agenda (`agenda`: its month's ends) is the days in the order they come, and its own month's only.
-  const ahead = showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets;
-  const inside = agenda ? ahead.filter((b) => b.rows.length || (b.key >= agenda.first && b.key <= agenda.last)).sort((a, b) => (a.key < b.key ? -1 : 1)) : ahead;
+  const ahead = picked || showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets;
+  const inside = picked ? ahead.filter((b) => b.rows.length || b.key === picked).reverse() : ahead;
   for (const bucket of inside) {
-    const gap = newer && !agenda && timelineSpans.gapMarker(newer, bucket.key, scale);
+    const gap = newer && !picked && timelineSpans.gapMarker(newer, bucket.key, scale);
     if (gap) fragment.appendChild(gap);
     fragment.appendChild(timelineBucketSection(bucket, scale, density, showsToday && scale === "day" && bucket.key === todayKey));
     newer = bucket.key;
@@ -1164,7 +1165,7 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
   } else if (!bucket.rows.length) {
     const empty = document.createElement("p");
     empty.className = "muted timeline-bucket-empty empty-line";
-    empty.textContent = `Nothing written ${{ day: "today", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
+    empty.textContent = `Nothing written ${{ day: bucket.key === timelineBucketKey(new Date(), "day") ? "today" : "on this day", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
     section.appendChild(empty);
   }
   return section;
@@ -1759,6 +1760,7 @@ function closeTimelineRow(el) {
 //: A row's detail is a lazy file (timeline-detail.js): most reads of the
 //: feed open no row, and the boot scripts are at their budget.
 function openTimelineRowDetail(detail, row) {
+  //: Named in full: the frozen build's smoke reads the literal paths.
   return Promise.all([lazyScript("/js/notes-list-late.js"), lazyScript("/js/timeline-detail.js")]).then((ok) => ok.every(Boolean) && timelineRowDetail(detail, row));
 }
 

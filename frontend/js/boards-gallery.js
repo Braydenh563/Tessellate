@@ -91,8 +91,8 @@ renderLibraryBoardsGallery.show = async function showBoardsGallery() {
 const BOARD_FILTER_KEY = "library-boards-filter";
 const BOARD_FILTERS = [
   { key: "all", label: "All", icon: "ph:books", type: null },
-  { key: "map", label: "Maps", icon: "ph:tree-structure", type: "map" },
-  { key: "board", label: "Boards", icon: "ph:squares-four", type: "board" },
+  { key: "map", label: "Maps", icon: thingIcon("map"), type: "map" },
+  { key: "board", label: "Boards", icon: thingIcon("board"), type: "board" },
 ];
 
 function boardTypeFilter() {
@@ -334,7 +334,7 @@ function drawLibraryBoardsGallery(listed) {
         }).then(() => renderLibraryBoardsGallery());
         try {
           await named(next);
-          pushUndo(`Renamed "${board.title}"`, () => named(board.title), () => named(next));
+          pushUndo(`Renamed “${board.title}”`, () => named(board.title), () => named(next));
           offerWikiRename(board.id, { renamed_from: board.title });
         } catch (e) {
           toast(e.message, true);
@@ -345,7 +345,7 @@ function drawLibraryBoardsGallery(listed) {
           //: The shared "act on this" row (INBOX 393): a board or a map can
           //: be taken to the chat that answers about it, like a note.
           makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this board or map", () =>
-            askAtlasAboutThing(board.type === "map" ? "map" : "board", board.title)
+            askAtlasAboutThing(board.type === "map" ? "map" : "board", board.title, board.id)
           ),
           //: A board is an `Entry`, so its reminder is an `entry_id` one; the
           //: row in Reminders opens the board (WORLD_CLASS_PLAN 1.3, row 15).
@@ -376,8 +376,8 @@ function drawLibraryBoardsGallery(listed) {
                 method: "POST",
               });
               renderLibraryBoardsGallery();
-              pushUndo(`Copied "${board.title}"`, () => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false));
-              toast(`Copied to “${copy.title}”`);
+              pushUndo(`Copied “${board.title}”`, () => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false));
+              toastAction(`Copied to “${copy.title}”.`, "Open it", () => openWhiteboardBoard(copy.id), { go: { open: "board", id: copy.id } });
             } catch (e) {
               toast(e.message, true);
             }
@@ -386,7 +386,7 @@ function drawLibraryBoardsGallery(listed) {
           //: here because the gallery is where boards are browsed and the
           //: one you want in a note is usually one you are looking at in a
           //: list rather than one you have opened.
-          makeMenuItem("ph:note-pencil Add to a note", "Put this board in a note as an object", async () => {
+          makeMenuItem("ph:note Add to a note", "Put this board in a note as an object", async () => {
             await addBoardToNote(board);
           }),
           appLinkMenuItem(board.type === "map" ? "map" : "board", board.id),
@@ -448,7 +448,7 @@ function wbNewMenuMount() {
   if (!slot || slot.firstChild) return;
   const afterBoards = (act) => () => ensureModule("boards").then(act);
   const wrap = kebabMenu([
-    { label: "ph:note-pencil Whiteboard", title: "An empty canvas you arrange by hand", run: afterBoards(() => wbNewUntitledBoard()) },
+    { label: `${thingIcon("board")} Whiteboard`, title: "An empty canvas you arrange by hand", run: afterBoards(() => wbNewUntitledBoard()) },
     { label: "ph:tree-structure Mind map", title: "Topics branching from one central idea", run: afterBoards(() => wbNewUntitledBoard("map")) },
     { label: "ph:squares-four From a template", title: "Boards and map templates", description: "Kanban, planning and decision boards, and map shapes", run: afterBoards(() => createNewBoard("board", { reveal: true })) },
     { label: "ph:upload-simple From a file", title: "Bring in a mind map", description: "An OPML, FreeMind, XMind, Markdown or plain-text outline", run: afterBoards(() => $("wb-boards-import")?.click()) },

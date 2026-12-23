@@ -74,7 +74,8 @@ def test_a_restore_is_one_step_not_a_confirm():
 
 
 def test_a_fix_is_its_own_step_in_the_editor():
-    for name in ("docProseFix", "docProseFixAll"):
+    #: Fix all and a repeated finding's Change all share one body, docProseFixEach (DOCUMENTS_PLAN 29).
+    for name in ("docProseFix", "docProseFixEach"):
         body = _body(name)
         assert body.index("docUndoBreak()") < body.index("box.value =")
 
@@ -174,3 +175,10 @@ def test_the_history_panel_follows_the_document_on_screen():
 def test_a_restore_saves_the_words_on_screen_first():
     body = _body("restoreDocVersionWithUndo")
     assert body.index("await docFlushBeforeLeaving(docId)") < body.index("docText()")
+
+
+def test_a_restore_is_a_step_of_the_editors_history_too():
+    """L-documents-3253: written outside it, the typing before a restore could never be undone."""
+    assert "revisions/${entry.id}/restore`, { method: \"POST\" }), true)" in _body("restoreDocVersionWithUndo")
+    write = _body("docWriteOutsideHistory")
+    assert "CM.commands.redo, CM.commands.undo" in write and 'isolateHistory.of("full")' in write

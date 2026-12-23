@@ -92,7 +92,7 @@
             pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Put on \u201c${title}\u201d.`, "Open", () => {
+            toastAction(`Put on \u201c${title}\u201d.`, "Open it", () => {
               openWhiteboardBoard(id);
             }, { go: { open: "board", id } });
           } catch (error) {
@@ -189,7 +189,7 @@
             );
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Added to “${title}”.`, "Open", () =>
+            toastAction(`Added to “${title}”.`, "Open it", () =>
               openDocumentFromNote(Number(id)), { go: { open: "doc", id: Number(id) } }
             );
           } catch (error) {
@@ -302,7 +302,7 @@
         label: "ph:arrow-clockwise Try again",
         run: () => renderNotePickerList(),
       });
-      updateNotePickerCount();
+      notePickerRow.count();
       return;
     }
     // Attached rows stay on top even when the search would not match them, so
@@ -348,7 +348,7 @@
       list.appendChild(line);
     }
     openNotePicker.roving(list, 0);
-    updateNotePickerCount();
+    notePickerRow.count();
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

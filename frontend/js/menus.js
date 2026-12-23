@@ -1236,7 +1236,7 @@
     const openerOf = (list) => list?._escapedOpener || list?.parentElement?.querySelector("[aria-haspopup]") || null;
     let opener = openerOf(menu);
     //: A flyout's opener is a row of a menu that is about to close: the button that opened that menu takes the focus.
-    if (opener?.classList.contains("has-submenu")) opener = openerOf(opener.closest(".action-menu"));
+    if (opener?.classList.contains("has-submenu")) opener = openerOf(opener.closest(".action-menu, .wb-board-menu"));
     const card = opener?.closest("li[data-id]") || null;
     const list = card?.parentElement || null;
     return { opener, id: card?.dataset.id || "", list, index: card && list ? [...list.children].indexOf(card) : -1 };

@@ -328,6 +328,11 @@ def _visible(*extra):
     )
 
 
+def _listed(*extra):
+    """What a list or a count holds: the visible notes less the archived ones (L-general-4803)."""
+    return _visible(Entry.archived_at.is_(None), *extra)
+
+
 def _readable(entry: Entry) -> str:
     """Non-private notes are stored in the clear, but go through the manager
     anyway so this can never be the path that hands back ciphertext. Also the

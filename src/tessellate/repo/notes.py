@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision
 from tessellate.entry import private_board
+from tessellate.entry.manager import note_is_sealed, tags_from_json
 
 
 def find(session: Session, entry_id: int) -> Entry | None:
@@ -143,3 +144,18 @@ def with_task_boxes(session: Session, limit: int) -> list[Entry]:
             .limit(limit)
         )
     )
+
+
+def stands(session: Session, ids: list[int]) -> list[dict]:
+    """Where each of these notes stands now, whatever space is open: a card in Ask stays on screen after its space is
+    left. A locked private one, or one in a locked space, is left out: nothing is said of it (`reminders.states`)."""
+    held = {key: session.info.pop(key) for key in ("workspace_id", "hidden_workspaces") if key in session.info}
+    try:
+        rows = {row.id: row for row in session.scalars(select(Entry).where(Entry.id.in_(ids)))}
+    finally:
+        session.info.update(held)
+    kept = set(session.execute(text("SELECT id FROM entries")).scalars()) if len(rows) < len(ids) else set()
+    return [
+        {"id": row.id, "gone": bool(row.is_deleted), "pinned": bool(row.pinned), "archived": row.archived_at is not None, "tags": tags_from_json(row.tags)}
+        for row in rows.values() if not note_is_sealed(row.is_private)
+    ] + [{"id": i, "gone": True, "pinned": False, "archived": False, "tags": []} for i in ids if i not in rows and i not in kept]

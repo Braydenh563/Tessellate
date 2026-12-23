@@ -33,7 +33,7 @@ def test_the_pill_menu_button_has_no_end_margin_with_a_mouse():
 def test_a_submenu_row_spaces_its_icon_and_words_as_every_other_row():
     # The wrapper span had no gap and its icon kept the 0.35em lead margin.
     words = [m.group(1) for m in re.finditer(r"\n\.menu-item > \.menu-item-words \{([^}]*)\}", CSS)]
-    assert any(re.search(r"gap:\s*var\(--space-2\)", w) for w in words), "the words span carries the row's gap"
+    assert any(re.search(r"gap:\s*inherit", w) for w in words), "the words span takes the row's own gap, whatever it is (a phone sheet's is wider)"
     assert re.search(r"margin-inline-end:\s*0;", _rule(".menu-item > .menu-item-words > .ph-lead"))
 
 

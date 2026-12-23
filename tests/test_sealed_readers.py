@@ -132,19 +132,20 @@ PATHS_ONLY = {
     "core/media_gc.py::delete_orphaned_media": "deletes",
     "core/recordings.py::directory": "the folder",
     "core/selfcheck.py::missing_files": "names only",
-    "core/selfcheck.py::stray_recordings": "names and ages; deletes files no recording names",
     "entry/manager_purge.py::_delete_attachments_and_vectors": "deletes",
     "entry/manager_purge.py::_detach_board_contents": "deletes",
     "entry/manager_purge.py::_forget_board_thumbs": "deletes",
+    "entry/manager_purge.py::_forget_thumbs_showing": "deletes",
     "entry/manager_purge.py::_hard_delete": "deletes",
     "entry/manager_purge.py::_upload_path": "the path to delete",
     "entry/manager_purge.py::delete_attachment": "deletes",
     "entry/manager_purge.py::empty_recycle_bin": "deletes",
     "entry/manager_purge.py::purge_entries": "deletes",
     "entry/manager_purge.py::purge_expired_deleted": "deletes",
-    "entry/sync_extras_apply.py::board": "withdraws (deletes)",
+    "entry/sync_extras_apply.py::_close_board": "hands the folder to sync_segments.close_copy, which deletes",
+    "entry/sync_extras_apply.py::take_back": "asks whether an attached file is here; no bytes",
     "entry/sync_extras_apply.py::remove_file": "deletes",
-    "entry/sync_segments.py::withdraw": "deletes",
+    "entry/sync_segments.py::_purge_copy": "deletes",
 }
 
 #: Writes plain bytes from a thread or an import that has no key; the next

@@ -470,7 +470,7 @@ def _outline_note_line(stack: list, line: str, stripped: str, blank: bool) -> No
         if lines and blank:
             lines.append("")
         lead = len(line) - len(line.lstrip(" "))
-        text = line[min(lead, stack[-1][0] + 2):].lstrip("\t")
+        text = line[min(lead, max(0, stack[-1][0] + 2)):].lstrip("\t")
         lines.append(_MARKDOWN_NOTE_UNESCAPE.sub(r"\1", text))
 
 
@@ -530,15 +530,41 @@ def _mermaid_mindmap_outline(content: str) -> str:
     return "\n".join(out) + "\n"
 
 
+_MARKDOWN_HEADING = re.compile(r"(#{1,6})\s+(\S.*)")
+
+
+def _outline_title(content: str) -> str:
+    """The heading that names the whole outline, or "": the first one, unless another stands level with it or
+    above, when each of them is a topic of its own (a file of only `##` headings made an empty map)."""
+    found = [_MARKDOWN_HEADING.match(line.strip()) for line in content.splitlines() if line[:1] == "#"]
+    depths = [len(match[1]) for match in found if match]
+    return next(match[2] for match in found if match) if depths and depths[0] < min(depths[1:], default=7) else ""
+
+
+def _outline_keep_notes(roots: list[dict]) -> None:
+    """The note lines gathered under each topic become its note."""
+    for node in _flatten_parsed(roots):
+        note = "\n".join(node.pop("note_lines", None) or []).strip()
+        if note:
+            node["style"] = {**(node.get("style") or {}), "note": note[:MAX_TOPIC_NOTE_CHARS]}
+
+
+def _outline_indent(heading: re.Match | None, prefix: str) -> int:
+    """A heading stands above every bullet, shallower the fewer its marks. A tab counts as one level however wide it is
+    drawn, so a file indented with tabs nests the same way one indented with spaces does."""
+    return len(heading[1]) - 7 if heading else len(prefix) + prefix.count("\t")
+
+
 def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
-    """An indented `- bullet` outline in, `(title, nested nodes)` out.
+    """An indented `- bullet` outline, or headings with bullets under them, in; `(title, nested nodes)` out.
 
     Indentation decides depth, and a jump of more than one level is treated
     as one level: a hand-written outline that indents four spaces in one
     place and two in another is a normal thing to be handed, and refusing it
     would make the import useless for exactly the files people have.
     """
-    title = ""
+    title = _outline_title(content)
+    titled = not title
     roots: list[dict] = []
     #: (indent, node) down the path from the current root to the last node
     #: seen: the standard outline-parsing stack.
@@ -553,11 +579,11 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
         if not stripped:
             blank = True
             continue
-        if stripped.startswith("#"):
-            if not title:
-                title = stripped.lstrip("#").strip()
+        heading = _MARKDOWN_HEADING.match(stripped) if line[0] == "#" else None
+        if heading and not titled:
+            titled = True
             continue
-        if stripped[0] not in "-*+":
+        if not heading and stripped[0] not in "-*+":
             #: **Text indented under a bullet is that topic's note**
             #: (decision 18): what `_export_markdown` writes, and what a
             #: paragraph under a hand-written bullet means. Anything else
@@ -566,7 +592,7 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
             blank = False
             continue
         blank = False
-        text = stripped[1:].strip()
+        text = heading[2] if heading else stripped[1:].strip()
         if not text:
             continue
         counted += 1
@@ -575,17 +601,10 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
                 status_code=422,
                 detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
             )
-        # A tab counts as one level however wide it is drawn, so a file
-        # indented with tabs nests the same way one indented with spaces does.
-        prefix = line[: len(line) - len(stripped)]
-        indent = len(prefix) + prefix.count("\t")
+        indent = _outline_indent(heading, line[: len(line) - len(stripped)])
         node = _outline_node(text)
         stack = _outline_attach(stack, roots, node, indent)
-    for node in _flatten_parsed(roots):
-        lines = node.pop("note_lines", None)
-        note = "\n".join(lines or []).strip()
-        if note:
-            node["style"] = {**(node.get("style") or {}), "note": note[:MAX_TOPIC_NOTE_CHARS]}
+    _outline_keep_notes(roots)
     return title, roots
 
 

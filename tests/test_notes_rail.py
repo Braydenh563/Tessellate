@@ -70,10 +70,10 @@ def test_the_presence_rule_is_one_number_in_script_and_stylesheet():
     )
 
 
-def test_the_rail_reads_the_two_routes_and_remembers_being_dismissed():
+def test_the_rail_reads_its_connections_and_remembers_being_dismissed():
     #: The answer is drawn by connections.js (`drawNotesRail`, moved for the boot gzip cap, INBOX 1525).
     rail = LIST_JS + CONNECTIONS_JS
-    assert "/connections`" in rail and "/resurface/near/" in rail
+    assert "/connections`" in rail and "/backlinks`" in rail
     assert 'NOTES_RAIL_KEY = "notes-rail"' in LIST_JS
     assert "prefs.set(NOTES_RAIL_KEY" in LIST_JS
 
@@ -118,9 +118,6 @@ def test_opening_a_cards_menu_does_not_open_the_rail_under_it():
     assert ".menu-wrap" in focus and ".action-menu" in focus, "a card's menu opening still selects the note for the rail"
 
 
-def test_a_forgotten_note_already_linked_is_not_listed_twice():
-    """The design review of 2026-12-22: all three "Forgotten, and close to this" rows of a note were in the
-    groups above them."""
-    draw = CONNECTIONS_JS.split("async function drawNotesRail(")[1]
-    assert "answer.links.outgoing" in draw and "answer.links.incoming" in draw
-    assert "!joined.has(item.id)" in draw
+def test_the_rail_offers_no_forgotten_notes():
+    """L-general-3130: forgotten notes are the dashboard's daily card, not a rail group."""
+    assert "/resurface/" not in CONNECTIONS_JS.split("async function drawNotesRail(")[1]

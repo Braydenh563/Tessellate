@@ -6,6 +6,8 @@ import re
 
 from collections import defaultdict
 
+from tessellate.entry.manager_text import unpictured
+
 
 #: A row's title is the first line of this, and the row's own CSS ellipsis is
 #: what should cut it, at the row's edge. At 120 the cut came first: at 1440 a
@@ -31,7 +33,7 @@ def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
     which is the "no ellipsis" the grid view was reported for: the card
     genuinely had less text than the note, and nothing on screen said that.
     """
-    text = _BIDI.sub("", text)  # a right-to-left override would reverse the row's visible text
+    text = unpictured(_BIDI.sub("", text))  # a right-to-left override would reverse the row's visible text
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 

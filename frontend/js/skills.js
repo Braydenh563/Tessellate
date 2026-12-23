@@ -280,7 +280,6 @@ function buildSkillsPanel(box, list, trigger) {
   // Running one is the end of the interaction, so the menu gets out of the way.
   list.addEventListener("skillrun", (event) => {
     close(true);
-    chatDockMoreSheetClose?.(); // a phone's sheet lay over the run
     runSkill(event.detail);
   });
 

@@ -53,6 +53,7 @@ function featureCatalog() {
   const groups = [
     { group: "Audio", items: [
       { name: "New meeting", desc: "A meeting note: when, who, agenda, notes, decisions and action items.", reveal: "meeting-new" },
+      { name: "Wrap up a meeting", desc: "Its decisions, action items and next date on one sheet, saved in one press.", reveal: "meeting-wrap" },
       { name: "Record a meeting", desc: "Record a meeting or lecture, saved as you go; transcribed when the Voice notes add-on is installed.", reveal: "meeting" },
       { name: "Voice note", desc: "A voice memo, kept in Library, Recordings.", reveal: "voice-note" },
       { name: "Dictation", desc: "Speak a note into Capture; the Voice notes add-on types it.", reveal: "notes-dictation" },
@@ -83,8 +84,7 @@ function featureCatalog() {
       { name: "Checklists", desc: "Tick items off inside a note; the dashboard tracks what is left.", reveal: "notes-checklist" },
       { name: "Private notes", desc: "Encrypt a note so it is readable only while the app is unlocked.", reveal: "notes-private" },
       { name: "Pins & tags", desc: "Pin important notes and organise with tags.", reveal: "notes-favourite" },
-      //: INBOX 691: the tidying tools, each findable here (the owner: "no use
-      //: having them if the user doesnt know about them").
+      //: INBOX 691: the tidying tools, each findable here: no use having them unknown.
       { name: "Tidy", desc: "Reviews with no AI: weak links, stray tags, notes without a category, duplicates, old reminders.", reveal: "tidy" },
       { name: "Specific link reasons", desc: "Name what two linked notes share, a tag, a name, a week or a sentence each, instead of “similar in meaning”.", reveal: "tidy-links" },
       { name: "Find duplicates", desc: "Notes that say much the same thing, merged into one with nothing lost.", reveal: "tidy-duplicates" },
@@ -417,7 +417,7 @@ function paletteCommands() {
     { label: "ph:magnifying-glass-plus Zoom in", about: "Make everything in the app a step larger.", act: () => nudgeZoom(1) },
     { label: "ph:magnifying-glass-minus Zoom out", about: "Make everything in the app a step smaller.", act: () => nudgeZoom(-1) },
     { label: "ph:arrow-counter-clockwise Reset zoom to 100%", about: "Back to the size the app was drawn at.", act: () => { setZoom(100); hud("Zoom 100%"); } },
-    { label: "ph:note-pencil Go to Notes", tab: "notes", about: "Every note, with capture, filters and the reading pane." },
+    { label: "ph:note Go to Notes", tab: "notes", about: "Every note, with capture, filters and the reading pane." },
     { label: "ph:chat-circle Go to Chat", tab: "chat", about: "A conversation with your notebook, saved as you go." },
     { label: "ph:graph Go to Graph", tab: "graph", about: "Your notes as a map of what links to what." },
     { label: "ph:file-text Go to Documents", tab: "documents", about: "Long-form writing, with blocks, an outline and history." },
@@ -462,15 +462,15 @@ function paletteCommands() {
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
     { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
-    { label: "ph:sparkle New chat", reveal: "chat-new", chord: "newChat" },
+    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" },
     { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." },
     // The popup agent (Ctrl+Shift+A) is Chat's tool-calling agent, reachable from anywhere but
     // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
-    { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
-    //: A command, not a search (INBOX 666: finding a meeting is Find anything's).
-    //: INBOX 644: there was no way to start a meeting note by name in the app.
+    { label: "ph:scribble-loop New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
+    //: Commands, not a search (INBOX 644 and 666: finding a meeting is Find anything's).
     { label: "ph:users-three New meeting", reveal: "meeting-new", about: "Agenda, notes, decisions and action items." },
+    { label: "ph:checks Wrap up a meeting", reveal: "meeting-wrap", keywords: "decisions tasks action items next meeting finish end minutes", about: "The last meeting's decisions, tasks and next date, saved at once." },
     {
       // Reachable from anywhere, which is the point. Asked for directly: "I
       // would also like the meeting notes popup to be expanded as a proper
@@ -482,9 +482,9 @@ function paletteCommands() {
       reveal: "meeting",
       chord: "recordMeeting",
     },
-    { label: "ph:microphone-stage Voice note", reveal: "voice-note" },
+    { label: "ph:microphone Voice note", reveal: "voice-note" },
     { label: "ph:microphone Dictate a note", reveal: "notes-dictation" },
-    { label: "ph:waveform Recordings", reveal: "recordings" },
+    { label: "ph:microphone Recordings", reveal: "recordings" },
     { label: "ph:arrows-clockwise Sync between computers", reveal: "sync-group", keywords: "sync folder usb syncthing two computers merge devices pair network", about: "Keep two computers level, over the home network or through a folder." },
     { label: "ph:waveform Make an audio overview", reveal: "studio", about: "Your notes read aloud in a natural voice, saved as a recording." },
     {
@@ -523,9 +523,9 @@ function paletteCommands() {
     { label: "ph:paperclip Browse files", reveal: "library-files" },
     //: Named as the Library's tab names it (reach.js, L-world-class-132: "Library >
     //: Bookmarks" had no command, the row said "links").
-    { label: "ph:link Browse bookmarks", reveal: "library-links", keywords: "links saved pages" },
+    { label: "ph:bookmark-simple Browse bookmarks", reveal: "library-links", keywords: "links saved pages" },
     { label: "ph:folders Browse boards and maps", reveal: "library-boards", keywords: "boards whiteboards maps mind maps library gallery", about: "Every board and mind map, in the Library." },
-    { label: "ph:waveform Browse recordings", reveal: "library-recordings", keywords: "recordings audio meetings library", about: "Every recording, in the Library." },
+    { label: "ph:microphone Browse recordings", reveal: "library-recordings", keywords: "recordings audio meetings library", about: "Every recording, in the Library." },
     { label: "ph:address-book Browse contacts", reveal: "library-contacts", keywords: "contacts people address book phone email library", about: "The people you keep records of, in the Library." },
     { label: "ph:address-book New contact", reveal: "contact-new", keywords: "contact person add address book", about: "Keep a person's details and a log of what happened." },
     { label: "ph:lightning Browse skills", reveal: "library-skills", keywords: "skills library run", about: "The skills you can run, in the Library." },
@@ -601,7 +601,7 @@ function paletteCommands() {
     { label: "ph:sliders Settings, General", reveal: "settings:general", keywords: "recycle bin auto-clear chat history notifications", chord: "settings" },
     { label: "ph:floppy-disk Settings, Import & export", reveal: "settings:data", keywords: "backup backups restore import export data", about: "Bring notes in, take everything out, and back up." },
     { label: "ph:brain Settings, What it knows about you", reveal: "settings:memory", keywords: "what it remembers memory preference standing instruction forget everything privacy", about: "All it remembers or has learned, to correct, stop or forget." },
-    { label: "ph:note-blank Settings, Templates", reveal: "settings:templates", about: "The shapes a new note or document can start from." },
+    { label: "ph:file-dashed Settings, Templates", reveal: "settings:templates", about: "The shapes a new note or document can start from." },
     { label: "ph:shield-check Settings, Account & security", reveal: "settings:account", keywords: "recovery key forgot forgotten password reset", about: "The password, the lock and when it asks for it." },
     { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "The two things that can go online, both off by default." },
     { label: "ph:folder-simple Settings, Filing and pictures", reveal: "settings:filing", keywords: "filing notes style category tags ask when unsure captions background tasks", about: "How new notes are filed, and what happens to pictures." },
@@ -666,7 +666,7 @@ function paletteCommands() {
     //: The top bar's other controls, so each is in the palette too (ledger 1410).
     { label: "ph:gear Open Settings", chord: "settings", act: () => openSettingsModal() },
     { label: "ph:bell Open notifications", keywords: "bell unread", about: notificationsUnreadSaid(), act: () => openNotifications() },
-    { label: "ph:squares-four Switch space", act: () => $("space-switcher-btn")?.click() },
+    { label: "ph:circles-four Switch space", act: () => $("space-switcher-btn")?.click() },
     { label: "ph:shield-check Privacy record", keywords: "local offline online chip what left this device", about: "What has and has not left this device.", act: () => openSettingsModal("privacy") },
     { label: "ph:pulse What Atlas is doing", keywords: "ai status dot model busy idle", about: "The status dot: what the model is doing right now.", act: () => $("ai-status")?.click() },
     { label: "ph:power Quit Tessellate", act: () => quitApp() },

@@ -39,6 +39,8 @@ class Contact(Base, WorkspaceMixin, PermanentIds):
     #: "YYYY-MM-DD", or "--MM-DD" with no year (`core/birthday.py`); "" for none.
     birthday: Mapped[str] = mapped_column(SealedText(), default="")
     is_private: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: In the bin since, or None (`entry/kept_bin.py`, L-general-3330); its log and its links stay with it. Additive.
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 

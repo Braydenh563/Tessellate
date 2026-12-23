@@ -353,9 +353,9 @@ jobs:
     # before this they ran only through a local `gate.sh --sweeps`. The list is
     # scratchpad/ui-sweeps/stable.txt; scripts/ci_sweeps.sh says how a sweep
     # gets on it and comes off it.
-    # Over an hour of runs in all, so four jobs each run a share balanced by
+    # Over an hour of runs in all, so five jobs each run a share balanced by
     # the list's seconds (SLICE in scripts/ci_sweeps.sh).
-    name: UI sweeps (stable list, ${{ matrix.slice }} of 4)
+    name: UI sweeps (stable list, ${{ matrix.slice }} of 5)
     # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
     # spread over the account's shared 20 job slots (2026-12-06).
     needs: [lint, gate]
@@ -364,7 +364,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slice: [1, 2, 3, 4]
+        slice: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -402,9 +402,9 @@ jobs:
           SWEEP_LOGS: ${{ runner.temp }}/sweeps
           # lib.js and errors.js require('playwright') by name; this is where it is linked above.
           NODE_PATH: /opt/node22/lib/node_modules
-          SLICE: ${{ matrix.slice }}/4
-          # companionsmooth (slice 3) writes a Chrome trace into the failure artifact (L-general-173).
-          SMOOTH_TRACE: ${{ matrix.slice == 3 && '1' || '' }}
+          SLICE: ${{ matrix.slice }}/5
+          # companionsmooth (slice 4) writes a Chrome trace into the failure artifact (L-general-173).
+          SMOOTH_TRACE: ${{ matrix.slice == 4 && '1' || '' }}
         run: VENV="$pythonLocation" bash scripts/ci_sweeps.sh
 
       - name: Upload the sweep logs on failure

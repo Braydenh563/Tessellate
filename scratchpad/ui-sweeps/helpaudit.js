@@ -123,11 +123,12 @@ const MENU_CLAIMS = {
   notesMore: ['Manage tags'], // tag-manager: "Notes tab, the ... menu, Manage tags"
   card: ['Copy wiki link', 'Copy app link'], // notes-list
   insert: ['Table', 'Diagram builder', 'Sticky note'], // board-tables, board-mermaid, whiteboard-controls
-  edit: ['Undo', 'Select all', 'Duplicate', 'Delete'], // wb-help-about
+  edit: ['Undo', 'Select all', 'Duplicate', 'Delete'],
   arrange: [['loop']], // wb-fmt-help-connector: "Arrange, Loop on the shape"
-  view: ['Hand-drawn', 'Present frames', 'Format panel', 'Fit everything', 'Full screen'], // board-hand-drawn, wb-help-about
+  view: ['Grid', 'Rulers', 'Overview', 'Status line'], // one column of switches (WHITEBOARD_PLAN, "One place for each board control")
   boardMenu: ['Export', 'Keys and controls', 'Clear everything'], // wb-help-about: "Board (export, clear, help)"
-  mapBoardMenu: ['Study the map', 'Write as a document', 'Copy app link'], // mind-map-study, mind-map-import-export, addresses
+  mapBoardMenu: ['Write map as a document', 'Copy app link'], // mind-map-import-export, addresses
+  mapPresentMenu: ['Study the map'], // mind-map-study
 };
 
 //: Controls each JS-built popover names, looked for in the panel it explains.
@@ -141,12 +142,10 @@ const POPOVER_CLAIMS = {
 // Drawn only on data or a selection the sweep does not make (a turned-down tag; the notes list's batch bar,
 // whose "Move to" skills.js draws; a tag row's menu), so read from the files that draw them.
 const SOURCE_ONLY = { 'manage-tags-help': ['Turned down', 'Offer again', 'Remove from all notes'], 'manage-cat-help': ['Move to'] };
-// Controls the static whiteboard help bodies name (wb-help-about, wb-boards-intro, wb-map-places-help, wb-side-map-help).
+// Controls the static whiteboard help bodies name (wb-boards-intro, wb-side-map-help).
 const WB_HELP = {
-  'wb-help-about': ['Edit', 'View', 'Board', ['More board commands', 'phone']],
   'wb-boards-intro': ['Tray', ['New', 'src']],
-  'wb-side-map-help': [['From a template', 'src']],
-  'wb-map-places-help': [['Topic colour', 'src'], ['Branch colour', 'src'], ['Comment…', 'src'], ['How this map looks', 'src'], ['Present branches', 'src'], ['Summarise', 'src']],
+  'wb-side-map-help': [['From a template', 'src'], ['Topic colour', 'src'], ['Branch colour', 'src'], ['Comment…', 'src'], ['How this map looks', 'src'], ['Present branches', 'src'], ['Summarise', 'src']],
 };
 const UNFOLD = {
   reminders: ['#tab-reminders button[title="Add a reminder"], #tab-reminders button[aria-label="Add a reminder"]'],
@@ -286,7 +285,7 @@ async function atWidth(W, claims) {
     await page.waitForTimeout(1200);
     const wanted = type === 'board'
       ? { 'wb-insert-menu': MENU_CLAIMS.insert, 'wb-edit-menu': MENU_CLAIMS.edit, 'wb-arrange-menu': MENU_CLAIMS.arrange, 'wb-view-menu': MENU_CLAIMS.view, 'wb-board-menu': MENU_CLAIMS.boardMenu }
-      : { 'wb-board-menu': MENU_CLAIMS.mapBoardMenu };
+      : { 'wb-board-menu': MENU_CLAIMS.mapBoardMenu, 'wb-present-menu': MENU_CLAIMS.mapPresentMenu };
     for (const [id, list] of Object.entries(wanted)) {
       const toggle = `[data-wb-menu-toggle][aria-controls="${id}"]`;
       const visible = await page.evaluate((s) => !!document.querySelector(s)?.offsetParent, toggle);

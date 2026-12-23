@@ -15,7 +15,7 @@ const check = (label, ok, detail) => { if (!ok) failures += 1; console.log(`${ok
   const { browser, page } = await boot({ viewport: { width: W, height: H } });
   const pageOverflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const OPEN = [
-    ["appearance panel", "openAppearancePanel()", "#appearance-panel", ".appearance-strip"],
+    ["appearance panel", "openAppearancePanel()", "#appearance-panel", ".pane-tabs"],
     ["activity", "openActivity('running')", "#agent-monitor", "#activity-tabs"],
     ["settings skills", "openSettingsModal('skills')", "#settings-modal", "#skills-tabs"],
     ["settings tasks", "openSettingsModal('tasks')", "#settings-modal", "#tasks-tabs"],

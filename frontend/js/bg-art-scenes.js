@@ -7,7 +7,8 @@
 // loads after bg-art.js, whose table it adds to.
 (() => {
   const { BG_ART_BUILDERS } = window.BgArtKit;
-  const READ_MS = 5000;
+  const READ_MS = 20000;
+  const SETTLE_MS = 600;
   const [ACROSS, DOWN] = [64, 36];
   const [FINE_X, FINE_Y] = [96, 54]; // for a drawing of thin lines
   const PASS = 4.5;
@@ -24,6 +25,11 @@
   const probe = document.createElement("canvas");
   [probe.width, probe.height] = [FINE_X, FINE_Y];
   const read = probe.getContext("2d", { willReadFrequently: true });
+  //: **A read of the picture waits for everything the graphics card still has to draw**: 250ms of a page that answered
+  //: nothing, every five seconds, on the owner's computer (their log, 2026-12-23; a brush dot stood still each time).
+  //: So a later read takes a small copy on the card, large enough to stay there, and reads that once the card is done.
+  const copy = document.createElement("canvas");
+  [copy.width, copy.height] = [256, 144];
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const light = (r, g, b) => 0.2126 * linear(r / 255) + 0.7152 * linear(g / 255) + 0.0722 * linear(b / 255);
   //: The colours in a token: one, or every stop of a gradient (the page's own ground is one).
@@ -127,11 +133,15 @@
     let scene = null;
     let [gone, awake] = [false, true];
     //: Read again now and then: the hour turns, a cloud goes by.
-    const look = () => new Promise((done) => {
+    const look = (first = false) => new Promise((done) => {
       const { kit } = scene;
       kit.read = () => {
         if (gone) return;
-        show(layer, [kit.back.canvas]);
+        if (first === true) show(layer, [kit.back.canvas]);
+        else {
+          copy.getContext("2d").drawImage(kit.back.canvas, 0, 0, copy.width, copy.height);
+          setTimeout(() => gone || show(layer, [copy]), SETTLE_MS);
+        }
         done();
       };
       if (kit.run.quiet) kit.once();
@@ -146,7 +156,7 @@
       scene = screensaverScene(layer, rec, { quiet, behind: true, asked: ctx.requested });
       await scene.ready;
       if (gone) return;
-      const first = look();
+      const first = look(true);
       if (!awake) scene.wake(false);
       await first;
     })();

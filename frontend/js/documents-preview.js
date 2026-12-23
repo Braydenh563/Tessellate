@@ -558,8 +558,8 @@
         //: document and only what is drawn is cleaned.
         link.textContent = window.wikiLinkLabel ? window.wikiLinkLabel(name) : name;
         link.title = target
-          ? `Open ${target.kind === "document" ? "" : target.kind + " "}"${label}"`
-          : `Nothing called "${name}" yet.`;
+          ? `Open ${target.kind === "document" ? "" : target.kind + " "}“${label}”`
+          : `Nothing called “${name}” yet.`;
         link.addEventListener("click", (event) => {
           event.stopPropagation();
           docOpenResolvedWikiTarget(target, name);

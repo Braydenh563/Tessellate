@@ -236,6 +236,7 @@
    it steps aside and fades back. Opacity only: the compositor's. A touch
    drag is the companion's, never the browser's scroll. */
 #nm-buddy { transition: opacity var(--motion-base) var(--ease-out); touch-action: none; }
+#nm-buddy[data-crowded] { visibility: hidden; }
 #nm-buddy.nmb-dodge { opacity: 0.12; }
 
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy.nmb-act-sway .atl-figure-box { animation: none; }
@@ -2837,7 +2838,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* The look's start too: `nmb-attend` eases the mood's pupil placing and the head out of its way over 0.72 s, each
    frame a restyle of both (160 and 84 a pass, traced); during a pass that placing is set at once. */
-[data-atlas-pass] #nm-buddy .nm-atlas :is(.atl-pupil, .atl-head) { transition: none; }
+[data-atlas-pass] #nm-buddy .nm-atlas .atl-pupil,
+[data-atlas-pass] #nm-buddy .nm-atlas .atl-head { transition: none; }
 
 /* **The pupils stay in the eyes** (INBOX 497, the owner: "when I have my
    cursor to the top right of the companion or atlas, the pupils basically
@@ -3494,7 +3496,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-offline .atl-figure .atl-ear-in,
 #nm-buddy.nmb-offline .atl-figure .atl-hair-neb { opacity: 0; }
 
-#nm-buddy.nmb-offline .atl-figure :is(.atl-core, .atl-tail-core) { opacity: 0.4; }
+#nm-buddy.nmb-offline .atl-figure .atl-core,
+#nm-buddy.nmb-offline .atl-figure .atl-tail-core { opacity: 0.4; }
 
 .nm-atlas .atl-sparkle { fill: var(--atl-gold); }
 
@@ -3539,7 +3542,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* The ears and the hair perk and droop together: the hair and the right
    ear one way, the left ear mirrored. */
-.nm-atlas :is(.atl-ear-r, .atl-mane, .atl-wisps) { transform: rotate(var(--atl-crest)); }
+.nm-atlas .atl-ear-r,
+.nm-atlas .atl-mane,
+.nm-atlas .atl-wisps { transform: rotate(var(--atl-crest)); }
 
 .nm-atlas .atl-ear-l { transform: rotate(calc(var(--atl-crest) * -1)); }
 
@@ -3587,7 +3592,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    the chest glows with the mood (`--atl-star`). The tail takes its pose and its
    mood about the root behind the hip (`--atl-tail`). */
 /* The rings dim with a low mood and in sleep. */
-.nm-atlas :is(.atl-tail-core, .atl-ring) { opacity: var(--atl-halo-o); }
+.nm-atlas .atl-tail-core,
+.nm-atlas .atl-ring { opacity: var(--atl-halo-o); }
 
 .nm-atlas .atl-core { opacity: clamp(0.3, var(--atl-star), 1); }
 
@@ -4318,7 +4324,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: atl-wobble 1.6s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-1 { animation: atl-z-drift 4.2s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-2 { animation: atl-z-drift 4.2s ease-in-out -2.1s infinite; }
-    &.atl-layer :is(.atl-juggle-0, .atl-juggle-1, .atl-juggle-2) { animation: none; }
+    &.atl-layer .atl-juggle-0,
+    &.atl-layer .atl-juggle-1,
+    &.atl-layer .atl-juggle-2 { animation: none; }
     & .atl-juggle-0 { animation: atl-juggle 1.8s linear infinite; }
     & .atl-juggle-1 { animation: atl-juggle 1.8s linear -0.6s infinite; }
     & .atl-juggle-2 { animation: atl-juggle 1.8s linear -1.2s infinite; }

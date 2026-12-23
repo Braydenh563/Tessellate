@@ -197,6 +197,10 @@ _WRITTEN = lazy_compile(r"(\d{1,2}) (" + MONTH_ALT + r") (\d{4})")
 _MARKS = lazy_compile(r"[*_`]")
 
 
+#: `chat_attach._attached_boards`: the counts line under a board's name, and an empty board's note.
+_FOR_A_MODEL = re.compile(r"\s*\((?:\d+ (?:node|item)s?\b|empty:)[^\n]*\)")
+
+
 def _written(note: dict) -> date | None:
     """The day the note was written, from the route's `written` words
     ("Wednesday 23 September 2026, 09:40") or an ISO `created_at`."""
@@ -668,6 +672,8 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
         #: its first line is its name, never a sentence of it.
         view.titled = True
         body_start = front + len(content[front:].split("\n", 1)[0])
+    if view.kind in ("map", "board") and (head := _FOR_A_MODEL.match(content, body_start)):
+        body_start = head.end()  # the attached board's "(4 nodes, ...)" line is told to a model, never quoted (L-general-3090)
     view.title_words = set(_words(title))
     filed = [str(t) for t in (note.get("tags") or [])] + [str(note.get("category") or "")]
     view.filed_words = set(_words(" ".join(filed)))

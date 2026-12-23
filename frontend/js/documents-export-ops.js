@@ -443,12 +443,11 @@
     );
   }
 
-  //: The restored text goes in outside the editor's own history: the restore is
-  //: one step on the app's stack, and the same change in both would have Ctrl+Z
-  //: undo it twice.
-  //: `keep` puts the change on the undo stack as one step: a replace across
-  //: documents is the person's act, so Ctrl+Z in the editor takes it back (1031
-  //: DC4: it did nothing, because the text came in outside the history).
+  //: A server-made change to the open text. `keep` makes it a step of the editor's
+  //: history too (a restore, a replace across documents, an agent's edit): written
+  //: outside it, the typing it wrote over could never be taken back (L-documents-3253).
+  //: The act's own Undo and Redo then arrive here with the text that step's undo or
+  //: redo gives, so the history is walked rather than written over.
   function docWriteOutsideHistory(text, keep = false) {
     const CM = window.CM6;
     if (!docCmView || !CM) {
@@ -457,8 +456,19 @@
     }
     const current = docStr(docCmView.state.doc);
     if (current === text) return;
+    //: A replay is tried on the state first, and sent only if it lands on this text.
+    for (const replay of keep ? [CM.commands.redo] : [CM.commands.redo, CM.commands.undo]) {
+      let step = null;
+      replay({ state: docCmView.state, dispatch: (tr) => (step = tr) });
+      if (step && docStr(step.state.doc) === text) {
+        docCmView.dispatch(step);
+        return;
+      }
+    }
     const [from, to, insert] = docUndoDiffRange(current, text);
-    docCmView.dispatch({ changes: { from, to, insert }, annotations: CM.state.Transaction.addToHistory.of(keep) });
+    const annotations = [CM.state.Transaction.addToHistory.of(keep)];
+    if (keep) annotations.push(CM.commands.isolateHistory.of("full"));
+    docCmView.dispatch({ changes: { from, to, insert }, annotations });
   }
 
   function docShowSaved(saved, keep = false) {
@@ -487,7 +497,7 @@
     await docFlushBeforeLeaving(docId); //: or the version the restore keeps misses the words typed last.
     const before = { content: docText(), title: $("doc-title").value.trim() || undefined, revision_source: "restore" };
     const restore = async () =>
-      docShowSaved(await apiJson(`/documents/${docId}/revisions/${entry.id}/restore`, { method: "POST" }));
+      docShowSaved(await apiJson(`/documents/${docId}/revisions/${entry.id}/restore`, { method: "POST" }), true);
     await restore();
     offerUndo(
       `Restored the version from ${whenText(entry.created_at)}`,
@@ -499,10 +509,9 @@
 
   async function deleteCurrentDocument() {
     if (!currentDoc) return;
-    if (await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`)) {
-      await deleteDocumentWithUndo(currentDoc);
-      await loadDocuments(currentDoc?.id);
-    }
+    //: No question first, as the list's own Move to bin asks none: the bin keeps it and the toast's Undo puts it back.
+    await deleteDocumentWithUndo(currentDoc);
+    await loadDocuments(currentDoc?.id);
     document.dispatchEvent(new Event("doc-menu-done"));
   }
 

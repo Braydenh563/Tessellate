@@ -1,4 +1,4 @@
-// Timeline "Add to <date>" sheet: the header's buttons sit at its right edge (the owner, 2026-11-22).
+// The calendar's Add sheet: the header's buttons sit at its right edge (the owner, 2026-11-22).
 const { boot } = require('./lib.js');
 (async () => {
   const { browser, page } = await boot({ viewport: { width: +(process.env.W || 1440), height: 900 } });

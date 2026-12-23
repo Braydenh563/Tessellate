@@ -75,5 +75,6 @@ def test_a_code_hit_names_its_line_and_quotes_it_whole_l_documents_2126(client, 
 def test_the_finder_opens_a_code_hit_on_its_line_l_documents_2126():
     from tests._app_js import JS_DIR
 
-    text = (JS_DIR / "search.js").read_text(encoding="utf-8")
-    assert "hit.line && jumpToDocLine(hit.line - 1)" in text
+    #: The finder hands its row to the one opener (L-general-3325), which reads the line off it.
+    assert "openThing(hit.kind, hit.id, { ...hit" in (JS_DIR / "search.js").read_text(encoding="utf-8")
+    assert "item.line && jumpToDocLine(item.line - 1)" in (JS_DIR / "things-open.js").read_text(encoding="utf-8")

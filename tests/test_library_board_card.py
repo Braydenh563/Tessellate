@@ -42,9 +42,11 @@ def test_title_truncates_and_footer_is_one_line():
     assert "flex: 0 0 auto" in _rule(css, base + ".library-card-meta > .library-card-when")
 
 
-def test_thumbnail_fills_the_box():
+def test_the_whole_board_is_in_its_thumbnail():
+    """The owner, 2026-12-23 ("the thumbnails are broken"): `cover` cut the first topic off a tall map."""
     css = (CSS / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert "object-fit: cover" in _rule(css, "img.board-minimap")
+    rule = _rule(css, "img.board-minimap")
+    assert "object-fit: contain" in rule and "background" not in rule
 
 
 def test_a_phone_row_has_no_picture_so_the_title_has_the_line():

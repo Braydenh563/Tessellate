@@ -2991,9 +2991,8 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
     assert '"Agent activity"' in more and '$("status-activity")?.click()' in more, (
         "More no longer holds the agent's runs, their only way in on a phone"
     )
-    assert '"reminders"' in app.split("const PHONE_MORE_TABS", 1)[1][:200], (
-        "Reminders left the More sheet, and the status bar's count was its phone way in"
-    )
+    #: Reminders is a tab on the bar or, moved behind it, a row of More: either way in on a phone.
+    assert "for (const tab of tabBarOrder.behind())" in more, "More no longer lists the tabs the bar does not hold"
     for word in ("Ask the agent", "Guide"):
         assert f'"{word}"' in more, f"'{word}' left the More sheet; give its status control a header row"
     missing = sorted(ids - in_menu - moved - exceptions - transient - in_more)
@@ -3255,7 +3254,7 @@ def test_font_and_density_are_lists_that_keep_their_handlers() -> None:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     font = html[html.index('<select id="font-seg"') :]
     font = font[: font.index("</select>")]
-    assert re.findall(r'value="(\w+)"', font) == ["system", "serif", "mono", "arial", "readable"]
+    assert re.findall(r'value="(\w+)"', font) == ["system", "serif", "literata", "mono", "arial", "readable", "lexend", "opendyslexic"]
     density = html[html.index('<select id="density-seg"') :]
     density = density[: density.index("</select>")]
     assert re.findall(r'value="(\w+)"', density) == ["auto", "comfortable", "compact", "spacious"]
@@ -3658,7 +3657,8 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
     seg = _css_block(".entry-pick-card > .picker-kinds")
     assert "align-self: stretch" in seg and "overflow-x: auto" in seg
     tab = _css_block(".entry-pick-card > .picker-kinds > button")
-    assert "flex: 1 1 auto" in tab and "min-width: 0" in tab
+    #: `min-width: 0` until ten kinds shared the strip (L-general-3324): the names were pressed into each other before it scrolled.
+    assert "flex: 1 1 auto" in tab and "min-width: max-content" in tab
     source = frontend_text("selection.js")
     body = _function_body(source, "pickLibraryItemDialog")
     assert "seg-count" in body and "pickerRememberedSource" in body
@@ -6018,7 +6018,6 @@ FIRST_LINE_NOT_A_NAME = {
     "documents-codekit.js": 2,  # a snippet's first line of code
     "documents-prose-fill.js": 1,  # a prose-check option's text (split out of documents-prose.js)
     "documents-wiring.js": 1,  # a placeholder (note surfaces, moved out of documents.js, L-documents-117)
-    "documents-replace.js": 1,  # the editor selection that seeds the find field (moved out of documents.js, DC13)
     "editor.js": 1,  # the link target a [[wiki link]] resolves by (stored words, brackets stripped)
     "quick-note.js": 1,  # the quick-note field's own typed title
 }
@@ -6906,10 +6905,10 @@ def test_the_appearance_panel_recipe_is_in_the_index_and_the_guide() -> None:
     """INBOX 1435: moved nodes, a strip outside the scroller, Peek by token mix."""
     design = design_text()
     assert "`appearancePanel`" in design and "appearance-panel.js" in design
-    assert "never copied" in design and "`.appearance-strip`" in design
+    assert "never copied" in design and "`.pane-tabs-bar`" in design
     css = (ROOT / "frontend" / "css" / "appearance-panel-own-lazy.css").read_text(encoding="utf-8")
-    strip = css[css.index(".appearance-strip {") : css.index("}", css.index(".appearance-strip {"))]
-    assert "flex: none" in strip and "overflow-x: auto" in strip, "the strip is outside the scroller and never wraps"
+    strip = css[css.index(".appearance-panel > .pane-tabs-bar {") :].split("}")[0]
+    assert "flex: none" in strip, "the strip is outside the scroller"
     assert "position: sticky" not in css, "the strip is outside the scroller, not stuck inside it"
     topics = help_more_text()
     assert '"id": "appearance-panel"' in topics and "Pop out" in topics
@@ -7433,6 +7432,7 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "entry-view-seg"): "the new-note box's formatting strip, between its tools and the Insert menu",
     ("index.html", "chat-mode-seg"): "the chat tool row, beside the persona and skill pickers",
     ("index.html", "timeline-view-seg"): "the Timeline dock",
+    ("index.html", "reminder-filter"): "the Reminders bar, beside the search",
     ("index.html", "doc-view-seg"): "the Documents dock, beside the cluster's other controls",
     ("index.html", "doc-diagram-seg"): "the Documents dock, in place of Edit and Read for a diagram",
     ("index.html", "library-view"): "the Library dock",
@@ -7440,7 +7440,6 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "library-docs-view"): "the Library dock",
     # A dropdown until the design pass of 2026-12-22; it sits beside the sort like the two above.
     ("index.html", "bookmark-view"): "the Library dock",
-    ("index.html", "seg library-media-view"): "the Library files dock",
     ("index.html", "ocr-view"): "the OCR workspace's toolbar",
     ("index.html", "theme-seg"): "a Settings row: the label and its help, then the control",
     ("index.html", "fontsize-seg"): "a Settings row: the label and its help, then the control",
@@ -8650,13 +8649,13 @@ def test_a_show_all_button_repeated_down_a_picker_is_the_quiet_text_action() -> 
 def test_a_document_in_a_list_is_a_page_not_a_line_of_grey() -> None:
     """INBOX 1325 / L-documents-54: a Library document card draws `.doc-list-page` (DESIGN.md "A document in a
     list"): tokens only, decoration (aria-hidden), text through `textContent`, between the tick and the words. The 3:4
-    miniature is gone (2026-12-22): at 3.5rem its scaled words could not be read, so the page is a band at reading size."""
+    miniature is gone (2026-12-22): at 3.5rem its scaled words could not be read, so the page is a band at reading size.
+    Its own border and ground went on 2026-12-23: they were a box inside the card's box."""
     css = (_SHEETS / "library-lazy.css").read_text(encoding="utf-8")
     rules = {sel: body for sel, body in _rules(css) if sel.startswith(".doc-list-page")}
     page, lines = rules[".doc-list-page"], rules[".doc-list-page-lines"]
-    assert "block-size: 9rem" in page and "overflow: hidden" in page
-    for token in ("var(--page)", "var(--border)", "var(--radius-sm)"):
-        assert token in page, token
+    assert "block-size: 8rem" in page and "overflow: hidden" in page and "var(--radius-sm)" in page
+    assert "background" not in page and "border:" not in page
     assert "font-size: var(--text-base)" in lines and "line-clamp: " in lines
     assert "scale(" not in "".join(rules.values())
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", "".join(rules.values()))
@@ -8693,16 +8692,16 @@ def test_a_board_tag_is_a_chip_a_fold_is_a_view_rule_and_a_drop_target_has_no_bl
 
 def test_a_tool_rail_is_one_tab_stop_per_section() -> None:
     """DESIGN.md "A toolbar of many tools" (L269): the board's rail is a `role=toolbar` of labelled `role=group`
-    sections, roved by `whiteboard-toolbar.js`; the recipe row and the file must not drift apart."""
+    sections, roved by `whiteboard-keys.js`; the recipe row and the file must not drift apart."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     rail = html[html.index('id="wb-tool-group"') : html.index('id="wb-history-bar"')]
     assert 'role="toolbar" aria-label="Whiteboard tools"' in html
     sections = re.findall(r'<div class="wb-tool-section(?:\s[^"]*)?"[^>]*>', rail)
     assert sections and all('role="group"' in s and "aria-label=" in s for s in sections)
-    src = (ROOT / "frontend" / "js" / "whiteboard-toolbar.js").read_text(encoding="utf-8")
+    src = (ROOT / "frontend" / "js" / "whiteboard-keys.js").read_text(encoding="utf-8")
     assert "tabIndex = button === keep ? 0 : -1" in src and '"Home"' in src and '"End"' in src
     design = design_text()
-    assert "A toolbar of many tools" in design and "whiteboard-toolbar.js" in design
+    assert "A toolbar of many tools" in design and "whiteboard-keys.js" in design
 
 
 def test_a_note_s_provenance_is_one_chip_built_in_the_note_card() -> None:

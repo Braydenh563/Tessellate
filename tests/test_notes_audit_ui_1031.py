@@ -115,13 +115,17 @@ def test_a_held_edit_keeps_the_first_base_hash_and_the_newest_words():
             "const renderNoteOutbox = () => {}, renderPendingNoteRows = () => {}, scheduleNoteOutboxFlush = () => {};",
             "const NOTE_OUTBOX_KEY = 'noteOutbox';",
             "let n = 0; const newNoteClientKey = () => 'k' + ++n;",
+            "const outboxOpen = new Map(), activeSpaceId = () => 'default';",
+            "async " + _function("quick-note.js", "outboxRow"),
             _function("quick-note.js", "noteOutbox"),
             _function("quick-note.js", "writeNoteOutbox"),
-            _function("quick-note.js", "noteEditOutboxAdd"),
-            "noteEditOutboxAdd(7, { content: 'one', base_hash: 'AAA' });",
-            "noteEditOutboxAdd(7, { content: 'two', base_hash: 'BBB' });",
-            "noteEditOutboxAdd(8, { content: 'other', base_hash: 'CCC' });",
+            "async " + _function("quick-note.js", "noteEditOutboxAdd"),
+            "(async () => {",
+            "await noteEditOutboxAdd(7, { content: 'one', base_hash: 'AAA' });",
+            "await noteEditOutboxAdd(7, { content: 'two', base_hash: 'BBB' });",
+            "await noteEditOutboxAdd(8, { content: 'other', base_hash: 'CCC' });",
             "console.log(JSON.stringify(noteOutbox().map((i) => [i.edit_id, i.content, i.base_hash])));",
+            "})();",
         ]
     )
     out = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=30)

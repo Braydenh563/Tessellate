@@ -92,18 +92,54 @@
   //: `.dependent-off` stays usable, and using it turns its parent on
   //: (`glassWake`, settings-controls.js). Only Performance mode, which says
   //: why, still holds the glass rows down (`.disabled-row`).
+  //: `GLASS_LOOKS` are the ready-made ones: a look is an opacity and a blur, and the pressed one is whichever the two
+  //: dials now say, so moving a dial off a look leaves none pressed. Clear is of no use over a faint picture, so it
+  //: also raises the background to `ground` when the person has it lower (settings-controls-appearance.js).
+  const GLASS_LOOKS = {
+    thick: { "glass-opacity": "100", "glass-blur": "26" },
+    frosted: { "glass-opacity": APPEARANCE_DEFAULTS["glass-opacity"], "glass-blur": APPEARANCE_DEFAULTS["glass-blur"] },
+    light: { "glass-opacity": "55", "glass-blur": "12", ground: 60 },
+    clear: { "glass-opacity": "10", "glass-blur": "4", ground: 85 },
+  };
+
+  //: The look the dials make, or "" for a mix of the person's own.
+  function glassLookNow() {
+    return Object.keys(GLASS_LOOKS).find((name) => ["glass-opacity", "glass-blur"].every((key) => Number(GLASS_LOOKS[name][key]) === Number(appearancePref(key)))) || "";
+  }
+
   function renderGlassRows() {
     const perf = perfModeOn();
     const glassOff = appearancePref("glass") !== "on";
+    $("glass-perf-hint").classList.toggle("hidden", !perf);
     $("glass-row").classList.toggle("disabled-row", perf);
-    for (const id of ["glass-sheen-row", "glass-controls-row", "glass-blur-row", "glass-opacity-row"]) {
+    for (const id of ["glass-look-row", "glass-opacity-row", "glass-blur-row", "glass-sheen-strength-row", "glass-controls-row"]) {
       $(id).classList.toggle("disabled-row", perf);
       $(id).classList.toggle("dependent-off", glassOff && !perf);
     }
-    const sheenOff = glassOff || appearancePref("glass-sheen") !== "on";
-    $("glass-sheen-strength-row").classList.toggle("disabled-row", perf);
-    $("glass-sheen-strength-row").classList.toggle("dependent-off", sheenOff && !perf);
+    const look = glassOff ? "" : glassLookNow();
+    for (const button of $("glass-looks").children) {
+      const { glassLook: name } = button.dataset;
+      button.setAttribute("aria-pressed", String(name === look));
+      //: Each preview is drawn from the numbers its press sets.
+      button.style.setProperty("--look-pane", `${GLASS_LOOKS[name]["glass-opacity"]}%`);
+      button.style.setProperty("--look-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
+    }
+    //: No shine is the strength at 0, one dial where there were a switch and a dial.
+    const shown = {
+      "glass-opacity": [appearancePref("glass-opacity"), "%"],
+      "glass-blur": [appearancePref("glass-blur"), "px"],
+      "glass-sheen-strength": [appearancePref("glass-sheen") === "on" ? appearancePref("glass-sheen-strength") : "0", "%"],
+      "glass-bg": [appearancePref("bg-intensity"), "%"],
+      "bg-intensity": [appearancePref("bg-intensity"), "%"],
+    };
+    for (const [id, [value, unit]] of Object.entries(shown)) {
+      if ($(id).value !== value) $(id).value = value;
+      $(`${id}-value`).textContent = `${value}${unit}`;
+    }
+    for (const id of ["glass-bg-row", "bg-intensity-row"]) $(id).classList.toggle("dependent-off", !bgArtOn());
   }
+  renderGlassRows.looks = GLASS_LOOKS;
+  renderGlassRows.look = glassLookNow;
 
   function renderAppearance() {
     //: Through `window`: settings-controls-maintenance.js wraps the global to add the cards' preview eyes.
@@ -186,22 +222,13 @@
     $("perf-mode-hint").textContent = perfWhy;
     $("perf-mode-hint").classList.toggle("hidden", !perfWhy);
     $("glass-toggle").checked = appearancePref("glass") === "on";
-    $("glass-sheen-toggle").checked = appearancePref("glass-sheen") === "on";
     $("glass-controls-toggle").checked = appearancePref("glass-controls") === "on";
     if ($("page-wash-toggle")) $("page-wash-toggle").checked = appearancePref("page-wash") === "on";
-    $("glass-sheen-strength").value = appearancePref("glass-sheen-strength");
-    $("glass-sheen-strength-value").textContent = `${appearancePref("glass-sheen-strength")}%`;
     renderGlassRows();
-    $("bg-intensity").value = appearancePref("bg-intensity");
-    $("bg-intensity-value").textContent = `${appearancePref("bg-intensity")}%`;
     renderBgStyleGrid();
     renderBgStyleHint();
     $("radius-slider").value = appearancePref("radius");
     $("radius-value").textContent = `${appearancePref("radius")}px`;
-    $("glass-blur").value = appearancePref("glass-blur");
-    $("glass-blur-value").textContent = `${appearancePref("glass-blur")}px`;
-    $("glass-opacity").value = appearancePref("glass-opacity");
-    $("glass-opacity-value").textContent = `${appearancePref("glass-opacity")}%`;
     $("zoom-slider").value = appearancePref("zoom");
     $("zoom-value").textContent = `${appearancePref("zoom")}%`;
     _segActive("border-style-seg", "borderChoice", appearancePref("border-style", "solid"));
@@ -211,8 +238,6 @@
     $("accent-custom").value = prefs.get("accent-custom", null) || "#4664f0";
     $("page-bg-custom").value = prefs.get("page-bg", null) || "#f5f7fb";
     $("custom-css").value = prefs.get("custom-css", null) || "";
-    // Intensity only matters while the background art is on; using it turns the art on.
-    $("bg-intensity-row").classList.toggle("dependent-off", !bgArtOn());
     renderPaletteGrid();
     _segActive("theme-seg", "themeChoice", effectiveTheme());
     _segActive("fontsize-seg", "fontsize", appearancePref("fontsize"));
@@ -220,6 +245,7 @@
     //: saved look set that the list does not offer) leaves the list on its
     //: first row rather than on a blank.
     $("font-seg").value = appearancePref("font");
+    lazyScript("/css/fonts-lazy.css"); // each row of the two lists is set in its own face
     $("density-seg").value = prefs.get("density", null) || "auto";
     $("read-leading").value = appearancePref("read-leading");
     $("note-font").value = appearancePref("note-font");

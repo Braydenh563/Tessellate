@@ -43,6 +43,8 @@ def test_the_frontend_opens_the_turn_and_rings_it():
 
 
     library = frontend_text("library.js")
-    assert "openConversation(item.id, item.turn)" in library
+    # The Library opens every kind through `openThing` (things-open.js, L-general-3325), which passes the turn on.
+    assert 'openThing(libraryIsDoc(item.kind) ? "document" : item.kind, item.id, item)' in library
+    assert "openConversation(id, item.turn)" in frontend_text("things-open.js")
     js = app_js_text()
     assert "async function openConversation(id, turn = null)" in js

@@ -71,7 +71,7 @@
         const blob = await new Promise((resolve) => item.pic.toBlob(resolve, "image/png"));
         item.object.data.url = await wbInstances.outbox.upload(new File([blob], "sketch-picture.png", { type: "image/png" }));
       }
-      const name = sketch.caption.slice(0, 100) || `Sketch: ${new Date().toLocaleDateString()}`;
+      const name = noteNamePlain(sketch.caption, 100) || `Sketch: ${new Date().toLocaleDateString()}`;
       return (await wbBoardWith(name, items)) && sketch.saved();
     } catch (error) {
       return toast(error.message || voiceLine("failed", "open the sketch on a board"), true);
@@ -94,12 +94,16 @@
     // this is now the same path rather than a second one: the picture appears
     // inline in the note, in the gallery, and in `media_process`'s queue.
     const uploaded = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: parts.pictureForm(blob) });
-    // The caption stays the note's own first line, it is what the person
-    // typed and what the note is called. The image follows it.
+    // The first line is what the note is called, and the picture follows it;
+    // whatever else was written stands below the picture (the owner,
+    // 2026-12-23: "I want to write out a proper note below the sketch").
+    // The picture's own words are one line, without the brackets that end them.
+    const [, first, below] = caption.trim().match(/^(.*)([^]*)$/);
+    const alt = first.replace(/[[\]\\]/g, "").trim().slice(0, 200);
     const entry = await apiJson("/entries", {
       method: "POST",
       body: JSON.stringify({
-        content: `${caption}\n\n![${caption}](${uploaded.url})`,
+        content: `${first}\n\n![${alt}](${uploaded.url})${below && `\n\n${below.trim()}`}`,
         category: "Sketches",
       }),
     });

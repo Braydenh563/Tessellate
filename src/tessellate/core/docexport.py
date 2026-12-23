@@ -96,38 +96,14 @@ def parse_comments(text: str) -> list[Comment]:
     return out
 
 
-#: What may follow a remark for the space before it to go: a space, the end, or
-#: closing punctuation (not the `!` of a picture).
-_AFTER_REMARK = re.compile("(?:$|[\\s.,;:?)\\]}\u2026\u201d\u2019]|!(?!\\[))")
-
-
-def strip_comments(text: str) -> str:
-    """The document without its remarks. The highlights stay: a highlight is
-    something an author did to their own text and renders as one."""
-    body = text or ""
-    if not body:
-        return ""
-    out = body
-    for comment in reversed(parse_comments(body)):
-        start, end = comment.start, comment.end
-        #: Of the spaces either side of a remark one goes with it, never the one
-        #: that parts two words or makes `- ` a list and `# ` a heading.
-        if start and out[start - 1] == " " and _AFTER_REMARK.match(out[end : end + 2]):
-            start -= 1
-        #: The one after goes only where the remark opens its line.
-        elif end < len(out) and out[end] == " " and (not start or out[start - 1] == "\n"):
-            end += 1
-        line_start = out.rfind("\n", 0, max(0, start)) + 1
-        line_break = out.find("\n", end)
-        line_end = len(out) if line_break == -1 else line_break
-        if not out[line_start:start].strip() and not out[end:line_end].strip():
-            #: A line that was nothing but a comment goes whole, newline and
-            #: all, or resolving the last remark leaves a paragraph break
-            #: nobody wrote.
-            out = out[:line_start] + out[min(line_end + 1, len(out)) :]
-            continue
-        out = out[:start] + out[end:]
-    return out
+def without_comments(text: str) -> str:
+    """The words as a reader has them: a remark is not part of a card's
+    preview, which showed "water butt %%Check it still holds water%%"."""
+    if "%%" not in text:
+        return text
+    for remark in reversed(parse_comments(text)):
+        text = text[: remark.target_start] + remark.target + text[remark.end :]
+    return text
 
 
 def with_title(content: str, title: str) -> str:

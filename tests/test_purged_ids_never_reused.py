@@ -13,7 +13,7 @@ import sqlite3
 
 from sqlalchemy import select
 
-from tessellate.core import deps
+from tessellate.core import database_ids, deps
 from tessellate.core.database import Entry
 from tessellate.core.database_manager import DatabaseManager
 from tessellate.core.database_models_more import AuditLog, Document
@@ -149,3 +149,54 @@ def test_an_old_database_is_rebuilt_with_ids_seeded_above_its_history(tmp_path):
     with again.engine.connect() as c:
         assert c.exec_driver_sql("SELECT COUNT(*) FROM entries").scalar() == 4
         assert c.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+
+
+def _made(path, notes: int) -> None:  # noqa: ANN001
+    db = DatabaseManager(path)
+    with db.session() as s:
+        s.add_all([Entry(content=f"note {i}") for i in range(notes)])
+        s.add_all([Document(title=f"doc {i}", content="c") for i in range(notes)])
+        s.commit()
+    db.engine.dispose()
+
+
+def _next_ids(path) -> tuple[int, int]:  # noqa: ANN001
+    db = DatabaseManager(path)
+    with db.session() as s:
+        e, d = Entry(content="made after the restore"), Document(title="after", content="c")
+        s.add_all([e, d])
+        s.commit()
+        found = e.id, d.id
+    db.engine.dispose()
+    return found
+
+
+def test_a_backup_from_before_ids_were_permanent_reuses_none_given_out_since(tmp_path):
+    """2026-12-22 review: `sqlite_sequence` does nothing for a table without AUTOINCREMENT, and the rebuild on the
+    next start wrote over it, so a paired computer took a new note for the one that had its id."""
+    now, old = tmp_path / "now.db", tmp_path / "old.db"
+    _made(now, 30)
+    _old_database(old)
+    database_ids.keep_ahead(now, old)
+    assert min(_next_ids(old)) > 30
+
+
+def test_a_backup_with_no_list_of_ids_at_all_is_given_one(tmp_path):
+    """SQLite makes `sqlite_sequence` with the first AUTOINCREMENT table, so the oldest notebooks have none."""
+    now, old = tmp_path / "now.db", tmp_path / "old.db"
+    _made(now, 30)
+    with sqlite3.connect(old) as con:
+        con.execute("CREATE TABLE entries (id INTEGER NOT NULL PRIMARY KEY, content TEXT)")
+    database_ids.keep_ahead(now, old)
+    with sqlite3.connect(old) as con:
+        assert dict(con.execute("SELECT name, seq FROM sqlite_sequence")) == {"entries": 30}
+        assert {n for (n,) in con.execute("SELECT name FROM sqlite_master")} == {"entries", "sqlite_sequence"}
+
+
+def test_a_notebook_whose_own_ids_were_never_made_permanent_still_tells_them(tmp_path):
+    now, backup = tmp_path / "now.db", tmp_path / "backup.db"
+    _old_database(now)  # its rebuild failed: no numbers but the rows' own
+    _made(backup, 1)
+    database_ids.keep_ahead(now, backup)
+    entry, doc = _next_ids(backup)
+    assert entry > 3 and doc > 2

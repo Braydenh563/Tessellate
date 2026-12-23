@@ -1421,9 +1421,9 @@ async function wbMapExpandFromNote(node) {
   }
   const chosen = await wbMapBranchPicker(rows, {
     title: "Expand from your note",
-    about: `Under "${got.topic}", from the note's headings and the notes it links to.`,
+    about: `Under “${got.topic}”, from the note's headings and the notes it links to.`,
     node,
-    meta: (row) => [row.kind === "link" ? "A note it links to" : `A heading in "${row.note_title}"`],
+    meta: (row) => [row.kind === "link" ? "A note it links to" : `A heading in “${row.note_title}”`],
   });
   await wbMapAddChosenBranches(node, boardId, chosen);
 }

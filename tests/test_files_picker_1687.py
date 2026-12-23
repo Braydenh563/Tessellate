@@ -58,8 +58,10 @@ def test_the_library_picker_and_the_chat_panel_share_that_list() -> None:
     attach = (JS / "attach-to.js").read_text(encoding="utf-8")
     assert "pickLibraryItemDialog.fileRows(" in pick and "pickLibraryItemDialog.fileRows(" in attach
     assert "Files you upload or attach to notes show up here." in (JS / "library-pick.js").read_text(encoding="utf-8")
-    # A map's reference names a note's attachment only: it asks for no uploads.
-    assert "noUploads: true" in frontend_text("whiteboard-map.js")
+    # A map's reference names a note's attachment only: an upload is a topic that links to it (L-general-3324).
+    kinds = frontend_text("whiteboard-map-theme.js").split("const WB_MAP_REFERENCE_KINDS = new Set([")[1].split("]")[0]
+    assert '"file"' in kinds and "upload" not in kinds
+    assert "WB_MAP_REFERENCE_KINDS.has(chosen.kind)" in frontend_text("whiteboard-map-record.js")
 
 
 @needs_node

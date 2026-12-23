@@ -3,8 +3,15 @@ no Python call can: what sits beside what, and what is left out where it would d
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
+
+from tests.test_doc_comments import comment_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -129,17 +136,30 @@ def test_the_outline_has_one_heading():
     assert tab.count("Outline <span") == 1 and "This document" not in tab
 
 
-def test_a_remark_against_its_word_does_not_join_the_next_one():
-    """Read and every export showed "covered spacefor the kiln"."""
-    from tessellate.core import docexport
-
-    assert docexport.strip_comments("a ==covered space==%%why?%% for the kiln") == "a ==covered space== for the kiln"
-    assert docexport.strip_comments("a word %%why?%% for the kiln") == "a word for the kiln"
-    assert docexport.strip_comments("%%why?%% For the kiln") == "For the kiln"
-    assert docexport.strip_comments("kiln %%hot?%%fired") == "kiln fired"
-    assert docexport.strip_comments("- %%x%%item one") == "- item one"
-    assert docexport.strip_comments("# %%name%%Title two") == "# Title two"
-    assert docexport.strip_comments("a word %%x%%, then") == "a word, then"
+@pytest.mark.parametrize(
+    ("text", "read"),
+    [
+        ("a ==covered space==%%why?%% for the kiln", "a ==covered space== for the kiln"),
+        ("a word %%why?%% for the kiln", "a word for the kiln"),
+        ("%%why?%% For the kiln", "For the kiln"),
+        ("kiln %%hot?%%fired", "kiln fired"),
+        ("- %%x%%item one", "- item one"),
+        ("# %%name%%Title two", "# Title two"),
+        ("a word %%x%%, then", "a word, then"),
+        ("One.\n%%only a remark%%\nTwo.", "One.\nTwo."),
+        ("Trailing newline kept %%remark%%\n", "Trailing newline kept\n"),
+    ],
+)
+def test_a_remark_against_its_word_does_not_join_the_next_one(text, read):
+    """Read and every export showed "covered spacefor the kiln". Read against the editor's own strip: the server's
+    second copy had no caller and is gone."""
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    run = f"{comment_source()};process.stdout.write(docCommentStrip({json.dumps(text)}))"
+    out = subprocess.run([node, "-e", run], capture_output=True, text=True, timeout=60, check=False)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout == read
 
 
 def test_the_empty_outline_speaks_of_the_file_it_is_in():

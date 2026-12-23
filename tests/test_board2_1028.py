@@ -62,7 +62,8 @@ def test_code_file_is_a_create_kind_in_the_library_picker():
     lib = frontend_text("library.js")
     assert re.search(r"\n  code: \{\s*\n\s*label: \"ph:code New code file\"", lib)
     assert re.search(r'LIBRARY_CREATE_ORDER = \[[^\]]*"document", "code"', lib)
-    assert re.search(r"\n  code: \[\"ph:code\"", lib)
+    #: Its icon is the one table's since L-general-3334.
+    assert 'code: { icon: "ph:code"' in frontend_text("things.js")
 
 
 def test_code_file_opens_the_template_dialog_on_the_code_group():

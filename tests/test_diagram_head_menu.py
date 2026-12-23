@@ -11,7 +11,7 @@ DOCS = documents_text()
 
 
 def test_the_writing_groups_and_rows_follow_the_file_type():
-    assert 'syncDocFileType.groups = [foldDocMenuGroup("ph:layout Editor and layout", [' in DOCS and ']), foldDocMenuGroup("ph:pencil-simple While you write", [' in DOCS
+    assert 'syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [' in DOCS and ']), foldDocMenuGroup("ph:pencil-simple While you write", [' in DOCS
     assert 'for (const el of [...(syncDocFileType.groups || []), $("doc-read-aloud"), $("doc-extract")]) el?.classList.toggle("hidden", type.ext === "mmd");' in DOCS
 
 

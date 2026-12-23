@@ -666,7 +666,7 @@
         moreLevel,
         lessLevel,
         wbCanvasMenuRow("view", "ph:frame-corners Fit everything", "Show the whole map", () => document.getElementById("wb-zoom-fit")?.click(), "Ctrl+0"),
-        wbCanvasMenuRow("view", "ph:sliders-horizontal Background, grid and page…", "This map's settings", () => wbFmtState.look.settings()),
+        wbCanvasMenuRow("view", "ph:palette How this map looks…", "Colours, fonts, spacing, lines, background, grid and page", () => wbMapThemeDialog()),
       ];
       openMenuAtPoint(items, "This map", clientX, clientY, boardEl());
     };

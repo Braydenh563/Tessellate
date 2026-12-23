@@ -148,7 +148,7 @@
       let rolled = null;
       return [
         async () => {
-          if (rolled) return call(`/reminders/${one.id}`, "PUT", { due_at: rolled.due_at, restore: true });
+          if (rolled) return call(`/reminders/${one.id}`, "PUT", { due_at: rolled.due_at, done: rolled.done, restore: true });
           rolled = await call(`/reminders/${one.id}/complete?${tz()}&expected_due_at=${encodeURIComponent(one.due_at)}`, "POST");
         },
         () => call(`/reminders/${one.id}`, "PUT", { due_at: one.due_at, done: false, restore: true }),

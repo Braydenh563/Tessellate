@@ -24,7 +24,9 @@ def _block(name: str, arg: str) -> str:
 
 
 def test_the_write_phase_draw_starts_no_animation() -> None:
-    assert ".animate(" not in _block("draw", "seen")
+    write = re.search(r"    write: \(seen\) => \{(.*?)\n    \},", JS, re.S)
+    assert write and "--glide-" in write.group(1), "the write half is gone from glideStrip"
+    assert ".animate(" not in write.group(1)
     assert ".animate(" in _block("measure", "move")
 
 

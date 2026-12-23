@@ -1,20 +1,20 @@
-"""Source text: the map theme dialog fits a 900px window (L-ui-modernisation-61); its height is measured in the app
-(scratchpad map sweeps), and this pins the CSS that keeps it there."""
+"""Source text: a map's look fits a 900px window (L-ui-modernisation-61). It was a dialog 1002px tall in one column; it is
+the Format panel's three groups now (MINDMAP_PLAN 12.6), and the panel scrolls inside itself beside the map."""
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_groups_are_blocks_set_in_two_columns_when_wide():
-    """Source text: L-ui-modernisation-61, maptheme.js: the dialog's one column was
-    1002px tall in a 900px window and scrolled. Each group is now a block, and
-    from 1100px the four blocks sit in two columns (669px measured)."""
-    js = (ROOT / "frontend/js/whiteboard-map-dialogs.js").read_text(encoding="utf-8")  # the theme dialog split out
+def test_the_look_is_the_format_panels_own_groups_and_rows():
+    js = (ROOT / "frontend/js/whiteboard-map-dialogs.js").read_text(encoding="utf-8")
     css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
-    assert 'block.className = "wb-map-theme-group"' in js
-    assert ".wb-map-theme-rows:has(> .wb-map-theme-group)" in css
-    # the 1100px block that holds the theme rows (L-ui-modernisation-51 moved other 1100px blocks in ahead of it)
-    blocks = [b.split("\n}\n", 1)[0] for b in css.split("@media (min-width: 1100px) {")[1:]]
-    wide = next(b for b in blocks if ".wb-map-theme-rows:has(> .wb-map-theme-group)" in b)
-    assert "grid-template-columns: 1fr 1fr" in wide
+    assert 'block.className = "wb-fmt-group"' in js and 'row.className = "wb-fmt-row"' in js
+    assert ".wb-map-theme-rows" not in css and ".wb-map-theme-group" not in css, "no second look for the same rows"
+
+
+def test_the_panel_scrolls_inside_itself():
+    css = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend/css").glob("*.css")))
+    bodies = re.findall(r"\.wb-format-body \{([^}]*)\}", css)
+    assert any("overflow-y: auto" in body or "overflow: auto" in body for body in bodies)

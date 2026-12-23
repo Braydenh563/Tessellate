@@ -67,7 +67,7 @@ MCP_LINKS: dict = {
         "## Links and sign-in\n- Make a link gives an app an address and its own token, shown once, and asks your password.\n"
         "- Categories and Tags limit it to those notes only; Revoke stops it.\n"
         "- An app such as claude.ai can sign in with OAuth, waiting under Waiting to sign in.\n"
-        "- Check the short code and press Approve on this computer.\n"
+        "- From any signed-in device, check the short code, press Approve and type your password.\n"
         "- The link works only on this computer unless LAN mode is on, and nothing is sent anywhere else.\n"
         "- An agent with a shell and no MCP client can run tessellate tool NAME --json.\n"
         "- Copy skill copies a SKILL.md for it."

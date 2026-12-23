@@ -27,7 +27,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from tessellate.api.library_found import PER_KIND_LIMIT
-from tessellate.core import cjk, filetypes, question_seal
+from tessellate.core import cjk, docexport, filetypes, question_seal
 from tessellate.core.database import (
     UNCATEGORISED,
     Conversation,
@@ -39,11 +39,12 @@ from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
 from tessellate.entry.manager import shown_tags
-from tessellate.entry.manager_text import extract_title, remove_title
+from tessellate.entry.manager_text import display_title, extract_title, remove_title
 from tessellate.api import library_found, study_sets
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.entry import kept_bin
 from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
 
@@ -113,7 +114,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else doc.content),
+                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else docexport.without_comments(doc.content)),
                 "updated_at": doc.updated_at.isoformat(),
                 "detail": study_sets.detail(studied) if studied else _code_detail(doc) if code else f"{words:,} word{'' if words == 1 else 's'}",
                 "file_type": filetypes.normalise(doc.file_type),
@@ -214,6 +215,7 @@ def _images(rows: list, q: str = "", found: dict | None = None) -> list[dict]:
                 "detail": f"{library_found.human_size(attachment.size)} · {kind_word}",
                 "size": attachment.size,
                 "entry_id": entry.id,
+                "note_title": display_title(entry.content),
                 "mime": attachment.mime,
                 "pinned": False,
             }
@@ -306,22 +308,32 @@ def _other_binned(session: Session) -> list[dict]:
                  "a reminder", len(reminder.text or ""))
         for reminder in reminders[:PER_KIND_LIMIT]
     )
-    #: A deleted OCR reading too (WORLD_CLASS_PLAN 28.4 row 2), restored to
-    #: the page or the file it was read from.
-    items.extend(
-        _bin_row("reading", reading, _reading_title(reading), _clip(reading.text or ""),
-                 "a reading", len(reading.text or ""))
-        for reading in reading_bin.binned(session)[:PER_KIND_LIMIT]
-    )
-    #: A deleted recording (WORLD_CLASS_PLAN 28.5 row 6), its audio kept
-    #: until the bin is emptied.
-    items.extend(
-        _bin_row("recording", recording, recording.title or "Recording", "",
-                 "a recording", recording.size_bytes, recording.mime)
-        for recording in recordings.binned(session)[:PER_KIND_LIMIT]
-    )
+    held = kept_bin.kinds_held(session)
+    items.extend(_binned_read(session, held))
+    items.extend(_binned_kept(session, held))
     items.extend(_binned_file(held) for held in file_bin.binned(session, deps.get_config().data_dir)[:PER_KIND_LIMIT])
     return items
+
+
+def _binned_read(session: Session, held: set[str]) -> list[dict]:
+    """Deleted OCR readings, restored to the page or the file they were read from (WORLD_CLASS_PLAN 28.4 row 2), and
+    recordings, their audio kept until the bin is emptied (28.5 row 6)."""
+    readings = reading_bin.binned(session)[:PER_KIND_LIMIT] if "reading" in held else []
+    heard = recordings.binned(session)[:PER_KIND_LIMIT] if "recording" in held else []
+    return [
+        *(_bin_row("reading", r, _reading_title(r), _clip(r.text or ""), "a reading", len(r.text or "")) for r in readings),
+        *(_bin_row("recording", r, r.title or "Recording", "", "a recording", r.size_bytes, r.mime) for r in heard),
+    ]
+
+
+def _binned_kept(session: Session, held: set[str]) -> list[dict]:
+    """What a person keeps (L-general-3330); one behind a locked private space or lock shows its sealed name."""
+    marks, plans, people = (kept_bin.binned(session, kind)[:PER_KIND_LIMIT] if kind in held else [] for kind in ("bookmark", "goal", "contact"))
+    return [
+        *(_bin_row("bookmark", m, m.title or m.url, m.url if m.title else "", "a bookmark", len(m.note or "")) for m in marks),
+        *(_bin_row("goal", g, g.title, "", "a list" if g.kind == "list" else "a goal", 0) for g in plans),
+        *(_bin_row("contact", c, c.name, "", "a contact", 0) for c in people),
+    ]
 
 
 def _binned_file(held: file_bin.Held) -> dict:
@@ -446,7 +458,7 @@ def _shelved(session: Session) -> list[dict]:
             "subtype": "document",
             "id": doc.id,
             "title": doc.title or "Untitled",
-            "preview": _clip(doc.content),
+            "preview": _clip(docexport.without_comments(doc.content)),
             "updated_at": doc.archived_at.isoformat(),
             "detail": "archived",
             "size": cjk.prose_word_count(doc.content),
@@ -650,6 +662,8 @@ _ENTITY_WORDS = {
     "whiteboard_node": "a board item",
     "whiteboard_sketch": "a drawing on a board",
     "bookmark": "a bookmark",
+    "goal": "a goal",
+    "contact": "a contact",
     #: routes_recordings.py (Brief 80) logs created, binned, restored and transcribed.
     "recording": "a recording",
     "model": "a model",

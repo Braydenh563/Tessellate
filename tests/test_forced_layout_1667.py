@@ -102,7 +102,7 @@ def test_the_first_run_toast_poll_reads_no_layout() -> None:
     body = _body(_src("onboarding.js"), "function firstRunToastsGone")
     code = "\n".join(line for line in body.splitlines() if not line.strip().startswith("//"))
     assert "getClientRects" not in code and "getBoundingClientRect" not in code
-    for hidden in (".is-leaving", ".is-folded", ".is-behind", ".toast-more"):
+    for hidden in (".is-leaving", ".is-folded", ".is-behind"):
         assert hidden in body.split("querySelector(")[1].split(")")[0], hidden
 
 

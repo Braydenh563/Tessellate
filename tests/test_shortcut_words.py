@@ -34,7 +34,7 @@ SETTING_OF = {
 }  # fmt: skip
 NO_SETTING = {
     "goes to a place or opens a tool": (
-        "palette search find help settings whiteboard findAnything navigateBack navigateForward askAgent askAtlas quickSketch viewBackground"
+        "palette search find help settings whiteboard findAnything navigateBack navigateForward toast askAgent askAtlas quickSketch viewBackground"
     ),
     "makes something": "newNote quickNote pasteNote newDocument todaysNote recordMeeting newChat attachNote",
     "acts on what is in hand, and is kept nowhere": "undo redo selectionActions editorMenu save stopAI inlineAi renameRow forceReload",

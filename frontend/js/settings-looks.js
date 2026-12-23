@@ -108,10 +108,10 @@
           if (LOOK_HEX.test(v)) return v.toLowerCase();
           return LOOK_GRADIENT.test(v) && !/\b(url|var|attr|env|image)\s*\(/i.test(v) ? v : null;
         },
-        font: oneOf(["system", "serif", "mono", "arial", "readable"]),
+        font: oneOf(["system", "serif", "literata", "mono", "arial", "readable", "lexend", "opendyslexic"]),
         glass: onOff,
-        "glass-blur": whole(2, 30),
-        "glass-opacity": whole(5, 100),
+        "glass-blur": whole(0, 30),
+        "glass-opacity": whole(0, 100),
         "glass-sheen": onOff,
         "glass-controls": onOff,
         "page-wash": onOff,
@@ -122,7 +122,7 @@
         radius: whole(0, 22),
         bgArt: onOff,
         "read-leading": oneOf(["tight", "normal", "roomy"]), "read-measure": oneOf(["narrow", "standard", "wide"]),
-        "note-font": oneOf(["app", "serif", "readable", "mono"]), "code-font": oneOf(["mono", "courier"]),
+        "note-font": oneOf(["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"]), "code-font": oneOf(["mono", "courier"]),
       };
     }
 

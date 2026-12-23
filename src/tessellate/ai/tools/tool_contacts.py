@@ -132,7 +132,7 @@ def _edit_contacts(session: Session, args: dict) -> dict:
         if action == "unlog":
             contacts.remove_interaction(session, contact, int(args.get("interaction") or 0))
         else:
-            contacts.delete(session, contact)
+            contacts.delete(session, contact, unmade=True)
         session.commit()
         return {"id": gone, "label": f"ph:trash Took back the {'log line' if action == 'unlog' else 'contact'} for “{name}”"}
     except (Invalid, Conflict, NotFound) as exc:

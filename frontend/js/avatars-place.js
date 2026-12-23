@@ -375,6 +375,18 @@
     return true;
   }
 
+  //: On a phone's Chat, with no clear place along its edge it tucks out of sight (L-ui-modernisation-3103: over Send).
+  //: Chat only: elsewhere the page scrolls under it and it dodges; hidden there, its menu was lost. No `under` shows it.
+  function nameMarkBuddyCrowd(buddy, under, tab) {
+    let crowded = false;
+    if (under?.length && tab === "chat" && innerWidth < 600) {
+      const spot = { ...nmb.spot, x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
+      const aside = nameMarkBuddyStepAside(spot, under);
+      crowded = aside.x === spot.x && aside.y === spot.y;
+    }
+    buddy.toggleAttribute("data-crowded", crowded);
+  }
+
   //: The cheap check (a placement's worth of rects, no sampling unless it
   //: has to move): a control has come up under it, and it steps aside along
   //: the same edge. Nothing else moves it from here: a panel that moved is
@@ -509,10 +521,12 @@
       nmb.faceScan = scanned;
       nmb.lastClear = { same, at: performance.now() };
       nmbChurnClear("cover");
+      nameMarkBuddyCrowd(buddy);
       return;
     }
     nmb.faceScan = "";
     nmb.lastClear = null;
+    nameMarkBuddyCrowd(buddy, under, tab);
     if (!nmbChurnGate("cover", tab)) return;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };

@@ -148,6 +148,12 @@ SURFACES = {
         ("wbOpenTemplateGallery",),
         ("wb-template-list", "wb-template-preview", "wb-template-name", "wb-template-create"),
     ),
+    "noteTemplate": (
+        "note-template-dialog",
+        ("note-templates.js", "phone-shell.js"),
+        ("openNoteTemplateDialog",),
+        ("note-template-list", "note-template-preview", "note-template-use", "note-template-manage"),
+    ),
     "wbImport": (
         "wb-import-dialog",
         ("whiteboard*.js",),

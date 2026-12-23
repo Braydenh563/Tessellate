@@ -466,7 +466,7 @@
     const menu = kebabMenu(
       [
         { label: "ph:pencil-simple Edit", run: () => form.edit(alarm) },
-        { label: "ph:bell Open in Reminders", run: () => switchTab("reminders") },
+        { label: "ph:alarm Open in Reminders", run: () => openThing("reminder", alarm.id) },
         { label: "ph:trash Delete", danger: true, run: act((a) => utilityOps.alarm.remove(a)) },
       ],
       "Alarm actions"
@@ -681,7 +681,7 @@
       }
       for (const [name, pane] of Object.entries(panes)) pane.classList.toggle("hidden", name !== key);
       //: The stopwatch's focus is its own button, so Space works at once; the others keep the field.
-      if (focus) (panes[key].querySelector("[data-clock-focus]") || panes[key].querySelector(".clock-main"))?.focus();
+      if (focus) (panes[key].querySelector("[data-clock-focus]") || panes[key].querySelector(".clock-main"))?.focus({ preventScroll: true });
     };
     view.select = select;
     strip.addEventListener("keydown", (event) => {

@@ -87,7 +87,6 @@ const DOC = ["# A page to type on", "", "The first line of text, which is the on
         toolbarPad: pad(toolbar),
         toolbarShown: toolbar ? getComputedStyle(toolbar).display !== "none" : false,
         toolbarCollapsed: toolbar ? toolbar.classList.contains("is-collapsed") : null,
-        chatPad: pad(document.querySelector(".chat-dock")),
         firstLine: box(line),
       };
     });
@@ -122,20 +121,14 @@ const DOC = ["# A page to type on", "", "The first line of text, which is the on
   const after = await read();
   console.log("      keyboard open:", JSON.stringify(after));
   ok("the app writes the covered strip into the token", after.token === `${KEYBOARD}px`, after.token);
-  //: The three surfaces that read it. `.thumb-bar` takes the token through a
-  //: `max()`, so its padding becomes the inset exactly; the two docks add it
-  //: to a base term, so theirs grows by it.
+  //: The chat composer, which reads it too, is measured where it is on
+  //: screen: `iphone1011.js`, "keyboard, chat".
   ok(
     "the thumb bar rides above the keyboard",
     //: Measured where it ends, not how: it may be lifted by its padding or
     //: by its position, and either way its foot must meet the keyboard.
     after.thumbBar && Math.abs(after.thumbBar.bottom - after.visual) <= 2,
     `bottom ${after.thumbBar && after.thumbBar.bottom} against the keyboard's edge at ${after.visual}`
-  );
-  ok(
-    "the chat composer takes the same inset, on top of its own padding",
-    after.chatPad - before.chatPad === KEYBOARD,
-    `${before.chatPad}px to ${after.chatPad}px`
   );
 
   //: The phase's own acceptance line, measured against what is left of the
@@ -177,12 +170,10 @@ const DOC = ["# A page to type on", "", "The first line of text, which is the on
   //: where it is on screen (below 600 the thumb bar replaces it, and at every
   //: width it is off until the head's Formatting toggle is pressed).
   //:
-  //: Collapsed is not an edge case: it is the strip's default since D1, and
-  //: it is where this probe found the fault. `.doc-toolbar.is-collapsed` is
-  //: (0,2,0) and the rule carrying the inset was (0,1,0) in a later file, so
-  //: the strip rose with the keyboard while expanded and sat under it while
-  //: collapsed. Before the fix: expanded 6.4px to 342.4px, collapsed 4px to
-  //: 4px. Both states are asserted here so neither can drift again.
+  //: The strip stands over the text, so a keyboard at the foot is nothing to
+  //: it: this probe once asked it to grow by the whole inset, and it did, from
+  //: 59px to 335, pushing the text behind the keys. So both states keep their
+  //: height, and the text between the strip and the keys is what is measured.
   //:
   //: In a context of its own, not a `setViewportSize` on this one: an
   //: `isMobile` context keeps Chromium's mobile viewport, so resizing it to
@@ -227,7 +218,7 @@ const DOC = ["# A page to type on", "", "The first line of text, which is the on
   await page2.waitForTimeout(600);
   const strip = await page2.evaluate((kb) => {
     const el = document.getElementById("doc-toolbar");
-    const pad = () => Math.round(parseFloat(getComputedStyle(el).paddingBottom) * 10) / 10;
+    const height = () => Math.round(el.getBoundingClientRect().height);
     const vv = window.visualViewport;
     const open = (on) => {
       if (on) {
@@ -251,11 +242,13 @@ const DOC = ["# A page to type on", "", "The first line of text, which is the on
     for (const collapsed of [false, true]) {
       el.classList.toggle("is-collapsed", collapsed);
       open(false);
-      const shut = pad();
+      const shut = height();
       open(true);
-      const up = pad();
+      const up = height();
+      const r = document.querySelector("#tab-documents .cm-scroller").getBoundingClientRect();
+      const text = { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) };
       open(false);
-      out[collapsed ? "collapsed" : "expanded"] = { shut, up };
+      out[collapsed ? "collapsed" : "expanded"] = { shut, up, text, keys: window.innerHeight - kb };
     }
     el.classList.toggle("is-collapsed", wasCollapsed);
     //: Read again at the end: six `visualViewport` resize events have gone
@@ -274,27 +267,18 @@ const DOC = ["# A page to type on", "", "The first line of text, which is the on
     strip.shownAfterResizes === true,
     `${strip.shownAfterResizes}`
   );
-  //: Rounded to a tenth on both sides: `342.4 - 340` is `2.4000000000000341`
-  //: in this engine, and a padding comparison is not the place to discover
-  //: binary floating point.
-  const gap = (a, b) => Math.round((a - b) * 10) / 10;
-  ok(
-    "expanded, it rises by the whole inset",
-    gap(strip.expanded.up, strip.expanded.shut) === KEYBOARD,
-    `${strip.expanded.shut}px to ${strip.expanded.up}px`
-  );
-  ok(
-    "collapsed, it rises by the whole inset too",
-    gap(strip.collapsed.up, strip.collapsed.shut) === KEYBOARD,
-    `${strip.collapsed.shut}px to ${strip.collapsed.up}px`
-  );
-  //: And collapsing still buys back the height it is for: the two base terms
-  //: differ by `--space-2` minus `--space-1`, keyboard or no keyboard.
+  for (const [state, at] of [["expanded", strip.expanded], ["collapsed", strip.collapsed]]) {
+    ok(`${state}, the strip keeps its height with the keyboard up`, at.up === at.shut, `${at.shut}px to ${at.up}px`);
+    ok(
+      `${state}, the text is between the strip and the keys`,
+      at.text.bottom <= at.keys && at.text.h >= 100,
+      `${at.text.top} to ${at.text.bottom}, keys at ${at.keys}`
+    );
+  }
   ok(
     "and collapsing still gives its height back",
-    strip.collapsed.shut < strip.expanded.shut &&
-      gap(strip.expanded.up, strip.collapsed.up) === gap(strip.expanded.shut, strip.collapsed.shut),
-    `${strip.collapsed.shut}px against ${strip.expanded.shut}px, and ${strip.collapsed.up}px against ${strip.expanded.up}px`
+    strip.collapsed.shut < strip.expanded.shut,
+    `${strip.collapsed.shut}px against ${strip.expanded.shut}px`
   );
 
   console.log("NOT VERIFIED: no real on-screen keyboard exists in this sandbox.");

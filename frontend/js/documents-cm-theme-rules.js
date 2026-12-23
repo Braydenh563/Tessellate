@@ -477,6 +477,9 @@
         borderLeftColor: "var(--border)",
         backgroundColor: "transparent",
       },
+      //: A list in a quote or a callout hangs inside the bar: the box's own inset, then the depth's.
+      ...Object.fromEntries([["quote", "var(--space-5)"], ["callout", "0.75em"]].flatMap(([box, inset]) =>
+        [0, 1, 2, 3, 4].map((depth) => [`.cm-md-${box}.cm-md-li-${depth}`, { paddingLeft: `calc(${inset} + ${(depth + 1) * 1.6}em)` }]))),
       //: A quote's attribution line, set small and muted like the rendered
       //: figure's caption.
       ".cm-md-quote-cite": { fontSize: "0.88em", fontStyle: "normal" },
@@ -499,6 +502,25 @@
         fontFamily: "var(--mono, ui-monospace, monospace)",
         backgroundColor: "var(--field-inset)",
         paddingInline: "var(--space-5)",
+      },
+    };
+  }
+
+  //: The `:::` lines of a columns block being written in, as its headings (documents-columns.js).
+  function docCmColumnsRules() {
+    return {
+      ".doc-cols-edge": {
+        display: "inline-flex",
+        inlineSize: "100%",
+        minHeight: "var(--target-min)",
+        verticalAlign: "top",
+        alignItems: "center",
+        //: Its menu beside the words: the block's drag handle stands at the line's end.
+        gap: "var(--space-2)",
+        borderTop: "1px solid var(--border)",
+        color: "var(--muted)",
+        fontFamily: "var(--ui-font)",
+        fontSize: "var(--text-sm)",
       },
     };
   }
@@ -695,9 +717,21 @@
       ".cm-md-embed .doc-embed-map": { display: "block", width: "min(320px, 100%)" },
       ".cm-md-embed .att-card": { width: "min(360px, 100%)" },
       ".cm-md-math": { cursor: "text" },
+      ".cm-md-chart-wrap .chart-block": { margin: "0" },
+      ".cm-md-chart-wrap .ask-chart-head > .row": { marginInlineStart: "auto" },
       //: The lines under a multi-line formula's drawn first line.
       ".cm-md-math-fold": { display: "none" },
-      ".cm-md-math-block": { display: "block", textAlign: "center", margin: "0.2em 0" },
+      //: A display equation is a card to press, not a line of text: the quiet fill and radius a table's cells take.
+      ".cm-md-math-block": {
+        display: "block",
+        textAlign: "center",
+        margin: "0.2em 0",
+        padding: "0.6em 0.8em",
+        borderRadius: "var(--radius-inner)",
+        background: "color-mix(in srgb, var(--ink) 5%, transparent)",
+        cursor: "pointer",
+      },
+      ".cm-md-math:hover": { background: "color-mix(in srgb, var(--accent) 14%, transparent)", borderRadius: "var(--radius-inner)" },
       ".cm-md-footnote": {
         verticalAlign: "super",
         fontSize: "0.72em",
@@ -729,6 +763,7 @@
       ...docCmDebugRules(),
       ...docCmLiveHeadRules(),
       ...docCmLiveListRules(),
+      ...docCmColumnsRules(),
       ...docCmLiveFenceRules(),
       ...docCmLiveTailRules(),
     };

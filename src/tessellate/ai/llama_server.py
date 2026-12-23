@@ -210,7 +210,9 @@ def start(model_path: str, wait_seconds: float = 60.0) -> dict:
     raise EngineError("llama-server did not start (the model may not fit in memory or is not a supported file).")
 
 
-def stop() -> dict:
+def _end() -> None:
+    """Stop the program and read nothing: also what runs at exit, where asking for the
+    status built a config and left a `data/` folder behind (L-general-2902)."""
     with _lock:
         proc = _state["proc"]
         _state.update(proc=None, port=None, model="")
@@ -220,6 +222,10 @@ def stop() -> dict:
             proc.wait(timeout=8)
         except subprocess.TimeoutExpired:
             proc.kill()
+
+
+def stop() -> dict:
+    _end()
     return status()
 
 
@@ -239,4 +245,4 @@ def status() -> dict:
     }
 
 
-atexit.register(stop)
+atexit.register(_end)

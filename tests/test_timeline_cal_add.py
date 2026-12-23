@@ -71,7 +71,9 @@ def test_every_door_opens_the_one_sheet():
     keys = _fn("timelineCalKeys", CAL)
     assert re.search(r'"n" \|\| event\.key === "N"\) timelineCalAdd\(key', keys), "N opens the sheet on the day"
     assert "timelineCalNewReminder" not in CAL, "the old N door (the reminders tab) is replaced, not kept beside"
-    assert 'calAct = "add"' in _fn("timelineCalHead", CAL), "the head's Add, for a pointer with no double click"
+    # Intent moved (TIMELINE_PLAN decision 33): the calendar head's Add is the bar's, there in all three views.
+    assert 'calAct = "add"' not in CAL, "one Add on the screen"
+    assert '$("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"))' in (JS_DIR / "timeline-scrubber.js").read_text(encoding="utf-8")
     assert "event.detail" in CAL and "timelineCalAdd(" in CAL, "a double click on a day opens the sheet"
     assert 'lazyScript("/js/timeline-cal-add.js")' in _fn("timelineCalAdd", CAL)
     assert "openSheet(" in _fn("timelineCalAddOpen"), "the sheet recipe (DESIGN.md), not a hand-built dialog"

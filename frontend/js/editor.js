@@ -224,6 +224,7 @@ function editorInsertBlock(textarea, markdown) {
 
 //: The "/" menu's rows that point at a thing (a bookmark, a board, a file, a meeting, a goal, a reminder, a recording):
 //: the app's one-thing picker on that kind, then its link where the "/" was typed (pick-things.js).
+editorInsertBlock.link = (textarea, options) => ensureModule("libraryPick").then((ok) => ok && pickLibraryItemDialog.linkTo(textarea, options));
 const editorInsertThing = (textarea, kind) => ensureModule("libraryPick").then((ok) => ok && pickLibraryItemDialog.insert(textarea, kind));
 
 // ---------------------------------------------------------------------------
@@ -527,9 +528,6 @@ function editorBlockRows(context) {
   add({ id: "h1", group: "Basic", icon: "ph:text-h-one", label: "Heading 1", about: "The title of the page", keys: "#", keywords: ["h1", "title", "heading", "big"], sample: "# A page title", run: act("h1") });
   add({ id: "heading", group: "Basic", icon: "ph:text-h-two", label: "Heading 2", about: "A section, and a place the contents can jump to", keys: "##", keywords: ["h2", "section", "heading", "anchor"], sample: "## A section", run: act("h2") });
   add({ id: "h3", group: "Basic", icon: "ph:text-h-three", label: "Heading 3", about: "A sub-section", keys: "###", keywords: ["h3", "sub", "heading", "small"], sample: "### A sub-section", run: act("h3") });
-  add({ id: "h4", group: "Basic", icon: "ph:text-h-four", label: "Heading 4", about: "A heading under a sub-section", keys: "####", keywords: ["h4", "heading"], sample: "#### A smaller heading", run: act("h4") });
-  add({ id: "h5", group: "Basic", icon: "ph:text-h-five", label: "Heading 5", about: "Smaller again", keys: "#####", keywords: ["h5", "heading"], sample: "##### A smaller heading", run: act("h5") });
-  add({ id: "h6", group: "Basic", icon: "ph:text-h-six", label: "Heading 6", about: "The smallest heading", keys: "######", keywords: ["h6", "heading"], sample: "###### The smallest heading", run: act("h6") });
   add({ id: "bullets", group: "Basic", icon: "ph:list-bullets", label: "Bulleted list", about: "Points in no particular order", keys: "-", keywords: ["list", "bullet", "ul", "points"], sample: "- First point\n- Second point", run: act("ul") });
   add({ id: "numbered", group: "Basic", icon: "ph:list-numbers", label: "Numbered list", about: "Steps, in order", keys: "1.", keywords: ["ordered", "numbered", "list", "ol", "steps"], sample: "1. First step\n2. Second step", run: act("ol") });
   add({ id: "checklist", group: "Basic", icon: "ph:check-square", label: "To-do list", about: "Tick things off as they are done", keys: "- [ ]", keywords: ["task", "todo", "check", "checkbox", "tick", "checklist", "list"], sample: "- [x] Research\n- [ ] Draft\n- [ ] Send", run: act("task") });
@@ -540,6 +538,10 @@ function editorBlockRows(context) {
   //: The picker's third tab, on its own row (INBOX 1544): a character a keyboard lacks.
   add({ id: "symbol", group: "Basic", icon: "ph:pi", label: "Symbol", about: "Arrows, maths, Greek, currency and writing marks", keys: "Ctrl+'", keywords: ["symbol", "arrow", "greek", "pi", "currency", "euro", "degree", "copyright", "character"], run: (t) => editorPickGlyph(t, null, "symbol") });
   add({ id: "divider", group: "Basic", icon: "ph:minus", label: "Divider", about: "A hairline between two parts", keys: "---", keywords: ["divider", "rule", "hr", "separator", "line"], sample: "Above\n\n---\n\nBelow", run: (t) => editorBlock(t, "---") });
+  //: The three small headings after the blocks people reach for: first in line, they kept every list under the fold.
+  add({ id: "h4", group: "Basic", icon: "ph:text-h-four", label: "Heading 4", about: "A heading under a sub-section", keys: "####", keywords: ["h4", "heading"], sample: "#### A smaller heading", run: act("h4") });
+  add({ id: "h5", group: "Basic", icon: "ph:text-h-five", label: "Heading 5", about: "Smaller again", keys: "#####", keywords: ["h5", "heading"], sample: "##### A smaller heading", run: act("h5") });
+  add({ id: "h6", group: "Basic", icon: "ph:text-h-six", label: "Heading 6", about: "The smallest heading", keys: "######", keywords: ["h6", "heading"], sample: "###### The smallest heading", run: act("h6") });
 
   // --- Structure: what turns a page of text into a document. ---------------
   add({ id: "toggle", group: "Structure", icon: "ph:caret-circle-right", label: "Toggle", about: "A title that folds its contents away", keys: "> [!toggle]-", keywords: ["toggle", "fold", "collapse", "collapsible", "details", "disclosure", "hide", "accordion"], sample: "> [!toggle]+ What is inside\n> Shown on a click, folded otherwise.", run: (t) => editorBlock(t, "> [!toggle]- ", "Title", "\n> What is inside") });
@@ -580,13 +582,11 @@ function editorBlockRows(context) {
   // --- Media ----------------------------------------------------------------
   add({ id: "image", group: "Media", icon: "ph:image", label: "Image", about: "From a file or a link; pasting or dropping works too", keys: "![](url)", keywords: ["image", "picture", "photo", "figure", "screenshot"], run: (t) => editorApplyNamed(t, "image") });
   add({ id: "image-library", group: "Media", icon: "ph:images", label: "Picture from the Library", about: "One you already uploaded", keys: "![](url)", keywords: ["image", "picture", "photo", "library", "uploaded"], run: (t) => editorInsertThing(t, "image") });
+  add({ id: "sketch", group: "Media", icon: thingIcon("sketch"), label: "Sketch", about: "Draw one here; it is kept as a picture", keys: "![](url)", keywords: ["sketch", "draw", "drawing", "doodle", "ink", "pen", "picture"], run: (t) => editorInsertThing(t, "sketch") });
   if (inDocument) add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
   if (inDocument) add({ id: "video", group: "Media", icon: "ph:video-camera", label: "Video", about: "Pick a video file; it plays in Read view", keys: "[name](video.mp4)", keywords: ["video", "movie", "clip", "mp4", "webm", "film", "recording"], run: (t) => editorApplyNamed(t, "video") });
   add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { t.codeBlockStart = { text: t.value, from: t.selectionStart, to: t.selectionEnd }; editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
   if (inDocument) {
-    //: A starter the document's Live view draws at once (OPEN 1119): an empty
-    //: ```mermaid fence drew nothing until its syntax was looked up.
-    add({ id: "flowchart", group: "Media", icon: "ph:flow-arrow", label: "Flowchart", about: "Boxes and arrows, drawn from the text", keys: "```mermaid", keywords: ["flowchart", "diagram", "mermaid", "chart", "boxes", "arrows", "process"], sample: "flowchart TD\n  A[Start] --> B[Next]", run: (t) => editorBlock(t, "```mermaid\nflowchart TD\n  A[Start] --> B[Next]\n```", "", "") });
     //: DOCUMENTS_PLAN 16: a plot with sliders, drawn by documents-graph.js (lazy) in Read and in Live.
     add({ id: "base", group: "Media", icon: "ph:table", label: "Notes table", about: "A table of the notes that have a property", keys: "```base", keywords: ["base", "database", "table", "notes", "properties", "query"], sample: "type: Book\ncolumns: author, rating", run: (t) => editorInsertThing(t, "type") });
     add({ id: "query", group: "Media", icon: "ph:list-magnifying-glass", label: "Saved search", about: "A saved search, live", keys: "```query", keywords: ["saved search"], sample: "saved: Reading list", run: (t) => editorInsertThing(t, "view") });
@@ -595,7 +595,7 @@ function editorBlockRows(context) {
     add({ id: "graph", group: "Media", icon: "ph:chart-line", label: "Graph", about: "Plot y = f(x) with sliders you can move", keys: "```graph", keywords: ["graph", "plot", "function", "curve", "desmos", "slider", "equation", "chart", "axes"], sample: "y = sin(a x)\na = 1 [0, 5]", run: (t) => editorBlock(t, "```graph\ny = sin(a x)\na = 1 [0, 5]\n```", "", "") });
   }
   add({ id: "chart", group: "Media", icon: "ph:chart-bar", label: "Chart", about: "Paste values, get a bar, line, area, pie, scatter, histogram or table chart", keys: "```chart", keywords: ["chart", "graph", "plot"], run: (t) => ensureModule("chartMaker").then((ok) => ok && drawAskChart.maker.open({ onInsert: (block) => editorBlock(t, block, "", "") })) });
-  add({ id: "math", group: "Media", icon: "ph:function", label: "Maths block", about: "A formula on its own line, typeset", keys: "$$ ... $$", keywords: ["math", "maths", "formula", "equation", "latex", "tex", "block"], sample: "$$ e^{i\\pi} + 1 = 0 $$", run: (t) => editorBlock(t, "$$ ", "x^2 + y^2 = z^2", " $$") });
+  add({ id: "math", group: "Media", icon: "ph:function", label: "Maths block", about: "A formula on its own line, typeset", keys: "$$ ... $$", keywords: ["math", "maths", "formula", "equation", "latex", "tex", "block"], sample: "$$ e^{i\\pi} + 1 = 0 $$", run: (t) => (t.view ? ensureModule("mathField").then((ok) => ok && openMathInPlace.block(t)) : openMathEditor({ target: t })) });
   add({ id: "math-inline", group: "Media", icon: "ph:math-operations", label: "Inline maths", about: "A formula inside a sentence", keys: "$ ... $", keywords: ["math", "inline", "formula", "latex", "tex"], run: act("math") });
   //: DOCUMENTS_PLAN 16: the guided editor (math-editor.js, lazy), Word's Alt+=.
   add({ id: "equation", group: "Media", icon: "ph:function", label: "Equation", about: "Build a formula from a palette, with a live preview", keys: "Alt+=", keywords: ["equation", "math", "maths", "formula", "symbol", "fraction", "greek", "matrix", "integral"], run: (t) => openMathEditor({ target: t }) });
@@ -621,9 +621,9 @@ function editorBlockRows(context) {
   thing("meeting", "ph:users-three", "Meeting", "Link a meeting you have", "call", "sync");
   thing("new-meeting", "ph:users-three", "New meeting", "Start one now and link it here", "call", "sync", "start");
   thing("goal", "ph:target", "Goal", "Link one of your goals", "target", "progress");
-  thing("reminder", "ph:bell", "Reminder", "Link a reminder you set", "remind", "due");
+  thing("reminder", "ph:alarm", "Reminder", "Link a reminder you set", "remind", "due");
   thing("recording", "ph:microphone", "Recording", "Link audio you recorded", "audio", "voice", "sound");
-  add({ id: "link-card", group: "Embeds", icon: "ph:cursor-click", label: "Link card", about: "A web link drawn as a card you press", keys: "[Title](url)", keywords: ["link", "card", "button", "bookmark", "url", "web", "preview"], run: (t) => editorBlock(t, "[", "Title", "](https://)") });
+  add({ id: "link-card", group: "Embeds", icon: "ph:cursor-click", label: "Link card", about: "A saved or typed web link, drawn as a card", keys: "[Title](url)", keywords: ["link", "card", "button", "bookmark", "url", "web", "preview"], run: (t) => editorInsertBlock.link(t, { card: true }) });
   add({ id: "weblink", group: "Embeds", icon: "ph:globe", label: "Web link", about: "A link inside the sentence", keys: "[text](url)", keywords: ["url", "web", "href", "external", "link"], run: (t) => editorWebLink(t) });
   if (inDocument) {
     add({ id: "blockref", group: "Embeds", icon: "ph:link-simple", label: "Link to this block", about: "Copies [[Title#^id]] for this paragraph", keys: "#^", keywords: ["block", "reference", "anchor", "paragraph", "permalink", "copy link", "^"], run: (t) => editorApplyNamed(t, "blockref") });
@@ -638,11 +638,11 @@ function editorBlockRows(context) {
   if (inDocument) { add({ id: "cite", group: "Advanced", icon: "ph:quotes", label: "Citation", about: "A source, listed at the foot", keys: "[@]", keywords: ["cite", "source"], run: (t) => editorApplyNamed(t, "cite") }); docNotesRows().forEach((row) => add(row)); }
   add({ id: "comment", group: "Advanced", icon: "ph:eye-slash", label: "Hidden comment", about: "Hidden while reading, a footnote in exports", keys: "%% %%", keywords: ["comment", "private", "hidden", "note to self"], run: (t) => editorApplyNamed(t, "comment") });
   if (inDocument) {
-    add({ id: "remind", group: "Advanced", icon: "ph:bell", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
+    add({ id: "remind", group: "Advanced", icon: "ph:alarm", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
     add({ id: "edit-tighten", group: "Edit", icon: "ph:scissors", label: "Tighten the selection", about: "Wordy phrases and fillers out, nothing added; Undo puts it back", keywords: ["tighten", "shorten", "concise", "wordy", "edit"], run: (t) => editorNoModelEdit(t, "tighten") });
   add({ id: "edit-summarise", group: "Edit", icon: "ph:text-align-left", label: "Summarise the selection", about: "Its first and last sentence in place of the whole; Undo puts it back", keywords: ["summarise", "summarize", "summary", "shorten", "edit"], run: (t) => editorNoModelEdit(t, "summarise") });
   add({ id: "edit-continue", group: "Edit", icon: "ph:list-plus", label: "Continue the list", about: "The next line of the list the caret ends, with days, months and counting filled in", keywords: ["continue", "list", "next", "more", "edit"], run: (t) => editorNoModelEdit(t, "continue") });
-  add({ id: "annotate", group: "Advanced", icon: "ph:chat-circle", label: "Comment on this", about: "A remark on these words, listed in the sidebar", keys: "==text== %%", keywords: ["comment", "annotate", "remark", "review", "feedback", "margin"], run: (t) => editorApplyNamed(t, "annotate") });
+  add({ id: "annotate", group: "Advanced", icon: "ph:chat-teardrop-text", label: "Comment on this", about: "A remark on these words, listed in the sidebar", keys: "==text== %%", keywords: ["comment", "annotate", "remark", "review", "feedback", "margin"], run: (t) => editorApplyNamed(t, "annotate") });
   }
   const now = new Date();
   const date = stampDate(now);
@@ -1381,6 +1381,7 @@ function editorOpenMenu(textarea, trigger) {
   editorLinkBox(textarea, true);
   editorMenuState.trigger = trigger;
   editorMenuState.index = 0;
+  editorMenuState.walked = false;
   if (trigger === "[[") {
     const again = () => {
       if (editorMenuState.open) editorRefreshMenu();
@@ -1428,6 +1429,7 @@ function editorRefreshMenu() {
   if (!token) return editorCloseMenu();
 
   const changed = editorMenuState.query !== token.fragment;
+  if (changed) editorMenuState.walked = false;
   editorMenuState.start = token.start;
   editorMenuState.query = token.fragment;
   const context = editorSurfaceKind(textarea) || "note";
@@ -1549,4 +1551,3 @@ editorHandleInput.fenceOpens = (textarea, typed) => {
   const above = String(textarea.value || "").slice(0, token.start);
   return (above.match(/^```/gm) || []).length % 2 === 0;
 };
-

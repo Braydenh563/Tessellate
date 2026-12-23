@@ -191,19 +191,19 @@
         const actions = document.createElement("div");
         actions.className = "row bookmark-group-row-actions";
         actions.append(
-          smallButton("ph:pencil-simple", `Rename "${group}"`, async () => {
-            const next = (await promptDialog(`Rename "${group}"`, group, { required: true })).trim();
+          smallButton("ph:pencil-simple", `Rename “${group}”`, async () => {
+            const next = (await promptDialog(`Rename “${group}”`, group, { required: true })).trim();
             if (!next || next === group) return;
             const moved = await renameBookmarkGroup(group, next);
             await renderBookmarks();
             paint();
-            toast(moved ? `Moved ${nounCount(moved, "bookmark")} to "${next}".` : `Renamed to "${next}".`);
+            toast(moved ? `Moved ${nounCount(moved, "bookmark")} to “${next}”.` : `Renamed to “${next}”.`);
           }),
-          smallButton("ph:trash", `Delete "${group}"`, async () => {
+          smallButton("ph:trash", `Delete “${group}”`, async () => {
             const ok = await confirmDialog(
               count === 0
-                ? `Delete the empty folder "${group}"?`
-                : `Delete the folder "${group}"? Its ${nounCount(count, "bookmark")} stay: they just stop being filed.`
+                ? `Delete the empty folder “${group}”?`
+                : `Delete the folder “${group}”? Its ${nounCount(count, "bookmark")} stay: they just stop being filed.`
             );
             if (!ok) return;
             await deleteBookmarkGroup(group);
@@ -497,7 +497,7 @@
     const quick = document.createElement("form");
     quick.className = "search-field library-create-quick";
     const mark = document.createElement("i");
-    mark.className = "ph ph-note-pencil search-field-icon";
+    mark.className = "ph ph-note search-field-icon";
     mark.setAttribute("aria-hidden", "true");
     const field = document.createElement("input");
     field.type = "text";

@@ -58,7 +58,7 @@
       for (const template of [...custom, ...builtin].filter((t) => t.name.toLowerCase().includes(asked[1].trim())).slice(0, 10)) {
         rows.push({
           group: "Insert a template",
-          label: `ph:note-blank Insert template: ${template.name}`,
+          label: `ph:file-dashed Insert template: ${template.name}`,
           about: template.description || "From Settings, Templates; it goes in where the cursor was.",
           run: () => ensureModule("utilities").then(() => insertTemplate(template, caught)),
         });

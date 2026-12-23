@@ -31,8 +31,8 @@ def test_the_two_rows_are_in_the_editor_menu():
 
 def test_the_selection_bar_opens_the_same_rows_for_documents_only():
     assert "Selection to a note" in EDITOR and "docSelectionNoteMenu(textarea, button)" in EDITOR
-    shown = _fn(EDITOR, "selectionBarShow")
-    assert 'editorSurfaceKind(textarea) !== "document"' in shown and "[data-note]" in shown
+    shown = _fn(EDITOR, "selectionBarRoles")
+    assert 'editorSurfaceKind(textarea) === "document"' in shown and 'querySelector("[data-note]").hidden = !inDocument' in shown
 
 
 def test_code_files_get_the_rows_only_over_a_selection():

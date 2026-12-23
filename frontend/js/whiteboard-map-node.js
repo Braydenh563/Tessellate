@@ -98,7 +98,8 @@ function wbBuildMapNode(el, d) {
       event.stopPropagation();
       wbBeginTextEdit(this);
     });
-    text.on("blur", function () {
+    text.on("blur", function (event) {
+      if (wbHoldEdit(this, event)) return;
       wbEndTextEdit(this);
       //: Trailing blank lines are not part of a name ("Central idea\n\n" was saved, sweep 1028b W16); Enter stays a new line (the owner, 2026-10-10).
       const edited = wbEditedText(this).replace(/\s+$/, "");
@@ -208,7 +209,7 @@ function wbBuildMapNode(el, d) {
   const actions = el.append("div").attr("class", "wb-map-actions");
   for (const [cls, title, label, icon, act] of [
     ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph ph-plus", wbMapAddChild],
-    ["wb-map-ref", "Add a child from the library…", "Add a child that points at a note, document, file or link", "ph ph-link-simple", wbMapAddReference],
+    ["wb-map-ref", "Add a child from the library…", "Add a child that points at anything you keep", "ph ph-link-simple", wbMapAddReference],
   ]) {
     actions.append("button")
       .attr("type", "button")

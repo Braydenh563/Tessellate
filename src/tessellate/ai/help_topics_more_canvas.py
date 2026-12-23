@@ -84,7 +84,7 @@ CANVAS_TOPICS: list[dict] = [
         ),
         "body": (
             "Choose how a map's lines and topic shapes are drawn.\n"
-            "## Line style\n- Beside a map's Layout picker, the line style picker draws every line Curved, Straight or Elbow.\n"
+            "## Line style\n- Format, in a map's top bar: under Lines, Shape draws every line Curved, Straight or Elbow.\n"
             "- Elbow is right angles with rounded corners. A topic's own line Shape still wins.\n"
             "## Line ends and shapes\n- Point at a line or select a topic, and each end shows a hollow dot.\n"
             "- Drag it round the topic to choose the side the line leaves or enters; it stays there when topics move.\n"
@@ -469,9 +469,8 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "The \"/\" menu's Chart takes pasted values (a label and a number a line, or CSV).\n"
             "## Make one\n- It draws a bar, line, area, pie, scatter, histogram or table chart.\n"
-            "- In the note view, it is a chart block.\n"
-            "- Press a drawn chart to change its values or its kind.\n"
-            "- Save as SVG, PNG or CSV is under the chart.\n"
+            "- It is drawn in the note as you write. Its pencil opens the chart maker on it, its bin takes it out.\n"
+            "- Save as, over the chart, keeps a PNG picture, an SVG drawing or the numbers as CSV.\n"
             "## Ask Chat or Ask\n- Chat and Ask draw one too: \"chart this:\" with the values after it, or after an answer that lists them.\n"
             "- \"chart my notes on running\" charts the measure those notes share, one point a note.\n"
             "- The answer's Save as a note keeps it as a chart block."
@@ -663,6 +662,6 @@ CANVAS_META: dict[str, dict] = {
     "board-ink": {"title": "Smoothed pen, Clean up, replay and GIF", "path": "A board's pen or marker; Ctrl+K, Clean up the drawn shape or Replay the pen drawing"},
     "board-keyboard-create": {"title": "Making and writing without a mouse", "path": "A board, Keys and controls"},
     "mind-map-structure": {"title": "A structure per branch", "path": "A map topic's menu, Structure"},
-    "mind-map-lines": {"title": "Map line style, line ends and topic shapes", "path": "A map, Layout, the line style picker"},
+    "mind-map-lines": {"title": "Map line style, line ends and topic shapes", "path": "A map, Format, Lines, Shape"},
     "mind-map-callouts": {"title": "Callouts, labels and stamps on a topic", "path": "A map topic's menu, Topic"},
 }

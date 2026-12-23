@@ -54,6 +54,9 @@ LIBRARY_KEYS = {
     "Spelling second opinion": "spelling",
     "Python standard library table": "pystdlib",
     "Atkinson Hyperlegible": "atkinson",
+    "Lexend": "lexend",
+    "Literata": "literata",
+    "OpenDyslexic": "opendyslexic",
     "Mammoth": "mammoth",
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
@@ -934,12 +937,12 @@ def emoji_report() -> Report:
     return _capability_report("emoji", "Emoji data", EMOJI_CAPABILITIES, [f"{count} emoji in emoji.json ({data['source']})"])
 
 
-def atkinson_report() -> Report:
-    """Each face shipped under `atkinson/` is available; one an @font-face names is called."""
+def face_report(key: str, name: str) -> Report:
+    """Each face shipped under `<key>/` is available; one an @font-face names is called."""
     css = "\n".join(_read(path) for path in sorted((ROOT / "frontend" / "css").glob("*.css")))
-    faces = sorted(path.name for path in (VENDOR / "atkinson").glob("*.woff2"))
-    called = [face for face in faces if f"vendor/atkinson/{face}" in css]
-    return Report("atkinson", "Atkinson Hyperlegible", faces, called, {})
+    faces = sorted(path.name for path in (VENDOR / key).glob("*.woff2"))
+    called = [face for face in faces if f"vendor/{key}/{face}" in css]
+    return Report(key, name, faces, called, {})
 
 
 #: Mammoth's public surface (mammoth.browser), and the docx classes a writer
@@ -1189,7 +1192,10 @@ def collect() -> dict[str, Report]:
         wordlist_report(),
         spelling_report(),
         pystdlib_report(),
-        atkinson_report(),
+        face_report("atkinson", "Atkinson Hyperlegible"),
+        face_report("lexend", "Lexend"),
+        face_report("literata", "Literata"),
+        face_report("opendyslexic", "OpenDyslexic"),
         d3_report(scripts),
         p5_report(scripts),
         flashtext_report(sources),

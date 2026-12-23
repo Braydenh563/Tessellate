@@ -122,7 +122,7 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "bold": bool,
     "italic": bool,
     "shape": frozenset({"pill", "rect", "ellipse", "none", "circle", "hexagon", "diamond", "cloud", "chevron", "underline"}),
-    "spine": frozenset({"dashed", "none"}),
+    "spine": frozenset({"dashed", "none", "solid"}),
     "edge_style": frozenset({"curve", "elbow", "straight"}),
     "edge_dashed": bool,
     "edge_width": frozenset({"thin", "thick"}),
@@ -189,7 +189,7 @@ MAP_APP_DEFAULT_PINS: dict[str, object] = {
     "font_size": 0,
     "align": "auto",
     "shape": "rounded",
-    "spine": "solid",
+    "spine": "none",
     "edge_width": "normal",
     "edge_style": "curve",
 }

@@ -8,8 +8,8 @@
 // One name, `timelineBlocks`; what it needs of the calendar comes on `timelineCal.parts`.
 
 (() => {
-  //: Side by side at most, in a week's narrow column and in the day's wide one; the last lane says "+n more".
-  const LANES = { week: 3, day: 8 };
+  //: Side by side at most, in a week's narrow column (three left a title 6 to 27px) and in the day's wide one; the last lane says "+n more".
+  const LANES = { week: 2, day: 8 };
   const HOUR = clockOptions.formatter({ hour: "numeric" });
   const QUARTER = 15;
   const MINUTE = 60000;
@@ -59,6 +59,7 @@
     const item = timelineCal.parts.item(row, stop);
     item.classList.add("timeline-cal-block");
     item.classList.toggle("is-short", one.to - one.from < 45);
+    item.classList.toggle("is-beside", one.lanes > 1);
     const name = document.createElement("span");
     name.className = "timeline-cal-blockname";
     setLabel(name, `${timelineCal.parts.glyph(row)} ${row.title}`);
@@ -121,10 +122,12 @@
     const focus = timelineCal.parts.stop(first, last);
     const top = document.createElement("div");
     top.className = "timeline-cal-week timeline-cal-weektop";
-    const corner = document.createElement("span");
-    corner.className = "timeline-cal-corner";
-    top.appendChild(corner);
-    for (const key of keys) top.appendChild(weekHead(key, days.get(key)));
+    //: A day's date is the heading over the pane, so only a week names its columns.
+    if (span !== "day") {
+      const corner = document.createElement("span");
+      corner.className = "timeline-cal-corner";
+      top.append(corner, ...keys.map((key) => weekHead(key, days.get(key))));
+    }
     const allDay = document.createElement("span");
     allDay.className = "timeline-cal-hourlabel timeline-cal-allday";
     allDay.textContent = "All day";
@@ -145,7 +148,7 @@
     return wrap;
   }
 
-  //: A week's day head opens that day; the day's own head says its date.
+  //: A week's day head opens that day.
   function weekHead(key, day) {
     const date = timelineCalDate(key);
     const label = `${date.toLocaleDateString(undefined, { weekday: "short" })} ${date.getDate()}`;
@@ -159,19 +162,48 @@
     return head;
   }
 
-  //: The month as a list, for a phone: the days in the order they come, an event on each of its days, opened at today
-  //: (L-general-4721: it ran backwards, from the month's end). `keep` is where it stood, for a repaint.
-  function agenda(rows, days, first, last, keep) {
-    const later = [...days.entries()].flatMap(([key, day]) => (key >= first && key <= last ? day.rows.filter((row) => row.also && row.event) : []));
-    paintTimelineFeed([...rows, ...later].sort((a, b) => a.when - b.when), { first, last });
+  //: **A phone's calendar** (TIMELINE_PLAN decision 34): the month with a dot under each day that holds something, then the
+  //: day picked in it and what follows, in the order they come and an event on each of its days. The page stays where it
+  //: stood while the month does.
+  function agenda(box, all, days, same) {
+    const picked = timelineCal.focus;
+    const on = (row) => timelineBucketKey(row.when, "day");
+    const later = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also && row.event));
+    const rows = [...all, ...later].sort((a, b) => a.when - b.when);
+    const counts = new Map();
+    for (const row of rows) counts.set(on(row), (counts.get(on(row)) || 0) + 1);
+    box.append(phoneMonth(picked, counts), ...[window.timelineHolidays?.list(picked)].filter(Boolean));
+    paintTimelineFeed(rows.filter((row) => on(row) >= picked), picked);
     const pane = $("timeline-scroll");
-    if (keep !== undefined) return void (pane.scrollTop = keep);
-    const feed = $("timeline-feed");
-    const asked = timelineCal.at >= first && timelineCal.at <= last ? timelineCalDate(timelineCal.at) : new Date();
-    const today = timelineBucketKey(asked, feed.dataset.scale || "day");
-    const at = [...feed.querySelectorAll(".timeline-bucket")].find((section) => section.dataset.bucket >= today);
-    //: Twice: the rows scrolled past change height when they are built.
-    for (let i = 0; i < 2; i += 1) pane.scrollTop = at && today.slice(0, 7) === first.slice(0, 7) ? pane.scrollTop + at.getBoundingClientRect().top - pane.getBoundingClientRect().top : 0;
+    if (timelineCal.keep !== undefined) pane.scrollTop = timelineCal.keep;
+    else if (!same) pane.scrollTop = 0;
+  }
+
+  //: The app's one month grid (date-field.js), its days 44px for a finger; the head above it holds the steps and the name.
+  function phoneMonth(picked, counts) {
+    const go = (key) => {
+      timelineCal.focus = key;
+      $("timeline-calendar").dataset.refocus = "1";
+      paintTimelineCalendar();
+    };
+    const [, grid] = dateFieldWire.month(`${picked.slice(0, 7)}-01`, {
+      picked,
+      onDay: go,
+      mark: (day, key) => {
+        day.classList.add("timeline-cal-stop");
+        day.dataset.calDay = key;
+        const n = counts.get(key);
+        day.classList.toggle("is-written", Boolean(n));
+        day.setAttribute("aria-label", timelineCal.parts.label(key) + (n ? `, ${nounCount(n, "item")}` : ""));
+      },
+    });
+    grid.classList.add("timeline-cal-phone");
+    grid.addEventListener("keydown", (event) => {
+      //: The arrows walk the month; the calendar's own keys (T, N) still reach it.
+      dateFieldWire.keydown(event, grid, null, false, (month, key) => go(key));
+      if (event.defaultPrevented) event.stopPropagation();
+    });
+    return grid;
   }
 
   // --- How long it is ----------------------------------------------------------
@@ -344,7 +376,7 @@
     dateFieldWire(input, button, panel, "Go to a day", false);
     input.addEventListener("change", () => {
       if (!input.value) return;
-      timelineCal.focus = timelineCal.at = input.value;
+      timelineCal.focus = input.value;
       $("timeline-calendar").dataset.refocus = "1";
       paintTimelineCalendar();
     });

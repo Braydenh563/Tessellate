@@ -10,8 +10,8 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import paging, reminder_events, typed_line
-from tessellate.api.reminder_calendar import ICS_RRULE, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
+from tessellate.api import bounds, paging, reminder_events, typed_line
+from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -28,7 +28,7 @@ from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
 from tessellate.entry.manager import log_action
-from tessellate.entry.manager_text import extract_title, plain_label, readable_content
+from tessellate.entry.manager_text import extract_title, plain_label, readable_content, unpictured
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
@@ -178,7 +178,7 @@ def _to_out(session: Session, reminder) -> dict:
             # locked-vault placeholder every other preview surface uses), 
             # the same class of bug as the digest's, just local to this UI
             # rather than sent to a model.
-            content = strip_properties(readable_content(entry)).lstrip()
+            content = unpictured(strip_properties(readable_content(entry)).lstrip())
             entry_preview = content if len(content) <= 60 else content[:59] + "…"
     return {
         "id": reminder.id,
@@ -243,13 +243,6 @@ REMINDERS_PAGE_SIZE_MAX = 1000
 REMINDER_COUNT_IDS_MAX = 60
 
 
-def _id_list(ids: str) -> list[int]:
-    """The ids in "3, 4,x,5", in their order, once each, up to the cap; an id past SQLite's range names nothing."""
-    parts = (part.strip() for part in ids.split(","))
-    wanted = dict.fromkeys(int(part) for part in parts if part.isascii() and part.isdigit() and len(part) <= 18)
-    return list(wanted)[:REMINDER_COUNT_IDS_MAX]
-
-
 @router.get("/counts")
 def reminder_counts(
     ids: str = Query(default="", description="Comma-separated note ids"),
@@ -274,7 +267,7 @@ def reminder_counts(
     A static path declared before `/{reminder_id}` routes so FastAPI, which
     matches in declaration order, does not try "counts" as an int and 422.
     """
-    wanted = _id_list(ids)
+    wanted = bounds.id_list(ids, REMINDER_COUNT_IDS_MAX)
     if not wanted:
         return {"counts": {}}
     found = reminder_repo.counts_for_notes(session, wanted, include_done=include_done)
@@ -294,7 +287,7 @@ def reminders_now(
 ) -> list[dict]:
     """Where these reminders stand: done, in the bin, or due at another time. What a card in Ask and a row in the
     bell read, so that one ticked, undone or moved anywhere says the same everywhere (reminder-follow.js)."""
-    return reminder_repo.states(session, _id_list(ids))
+    return reminder_repo.states(session, bounds.id_list(ids, REMINDER_COUNT_IDS_MAX))
 
 
 @router.get("/due")
@@ -347,7 +340,7 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
     elif reminder.recurring.startswith("FREQ="):
-        google["recur"] = f"RRULE:{reminder.recurring}"
+        google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",
@@ -770,8 +763,9 @@ def act_from_notification(
     session.commit()
     adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     if reminder.done:
-        _tick_its_task(session, reminder)  # as Done in the app does; the answer below carries none of the note
-    return {"ok": True, "action": body.action}
+        _tick_its_task(session, reminder)  # as Done in the app does
+    #: The note's id and none of its words: an open page draws that card again.
+    return {"ok": True, "action": body.action, **({"entry_id": reminder.entry_id} if reminder.entry_id else {})}
 
 
 @router.delete("/{reminder_id}")

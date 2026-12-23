@@ -111,7 +111,7 @@
       groups.push({
         group: "What Atlas can do for you",
         items: featureAiTools.map((tool) => ({
-          name: tool.name.replace(/_/g, " "),
+          name: tool.title,
           desc: tool.description + (tool.destructive ? " (asks you to confirm first)" : ""),
           //: The tool's own row in Settings, ringed, not the top of the pane.
           reveal: "ai-tool",

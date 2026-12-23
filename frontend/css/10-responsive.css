@@ -185,21 +185,15 @@
     }
   }
 }
-/* A count on a tab is a badge on its glyph, not a word beside it, wherever the
-   strip is narrow enough to care (everything below 1100: band 2's icons, band
-   3's small captions, band 4's five columns). In the flow it cost 31px of a
-   448px row; on the corner it costs nothing and is the shape a badge on an icon
-   has everywhere else. `position: relative` on the button rather than on the
-   strip: the badge belongs to the tab it counts. */
+/* Below 1100 the strip is words alone, so a count follows its word in the room the button's end padding gives it:
+   on the corner it covered the last 16px of "Reminders" (TIMELINE_PLAN 13). The phone's glyphs take it on the corner
+   (the rule below). */
 @media (max-width: 1099.98px) {
   #tab-bar button {
     position: relative;
   }
   #tab-bar .tab-badge {
-    position: absolute;
-    top: var(--space-1);
-    right: var(--space-1);
-    margin-left: 0;
+    margin-left: var(--space-1);
   }
 }
 
@@ -209,8 +203,10 @@
    it touched it (L426). */
 @media (max-width: 599.98px) {
   #tab-bar .tab-badge {
-    right: auto;
+    position: absolute;
+    top: var(--space-1);
     left: calc(50% + var(--space-1));
+    margin-left: 0;
   }
 }
 /* The agent's run count on a phone's More (INBOX 430, `syncPhoneMoreRuns`):
@@ -327,16 +323,15 @@
     -webkit-backdrop-filter: none;
     padding-bottom: 0;
   }
-  /* The three that moved into the sheet. `display: none` rather than a
+  /* The tabs past the fourth, which the More sheet holds; simple mode shows
+     only four, so none. `display: none` rather than a
      narrower strip: a tab button with no box is not in the roving tabindex's
      way and not in `tabContentWidth`'s sum either.
      Qualified by the strip, and measured rather than assumed: `#tab-bar
      button` in 07-whiteboard-misc.css is (1,0,1) and an id on its own is
      (1,0,0), so the bare ids lost to it and all seven columns stayed on
      screen. */
-  #tab-bar #tab-btn-graph,
-  #tab-bar #tab-btn-timeline,
-  #tab-bar #tab-btn-reminders {
+  :root:not([data-simple="on"]) #tab-bar button:nth-of-type(n+5) {
     display: none;
   }
   /* The fifth column, which mirrors `#tab-bar button`'s phone block in
@@ -550,6 +545,10 @@
     height: var(--target-min);
     min-height: var(--target-min);
   }
+  /* No ground at rest, like every square beside it. */
+  #top-bar .ai-status-wrap > .ai-status:not(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: none;
+  }
   /* The AI message hung upward from the dot at the foot of the window; in the
      header it hangs from the bar's left gutter (L-ui-modernisation-440). */
   #top-bar .ai-status-wrap {
@@ -578,6 +577,27 @@
   .timeline-row > td {
     height: var(--target-min);
   }
+}
+
+/* **A dialog stands on the keyboard, not behind it.** iOS lays a fixed box out
+   against the whole window, so with a 336px keyboard up at 390x844 the new
+   reminder's sheet was drawn at 552 to 844 with 508 of it in view. The class
+   and the length are `initKeyboardInset`'s (phone-shell.js). */
+html.keyboard-open .modal-overlay {
+  padding-bottom: var(--keyboard-inset);
+}
+html.keyboard-open .modal-overlay > .modal-card {
+  max-height: calc(100dvh - var(--keyboard-inset) - var(--space-4) - env(safe-area-inset-top, 0px));
+}
+html.keyboard-open .sheet-overlay > .sheet-card {
+  padding-bottom: var(--space-4);
+}
+/* The document ends on the keys, so its last line can be scrolled into view. */
+html.keyboard-open #tab-documents {
+  padding-bottom: calc(var(--page-bottom) + var(--dock-bottom-inset));
+}
+html.keyboard-open #tab-documents.doc-focus {
+  padding-bottom: var(--keyboard-inset);
 }
 
 /* Ask below 600px (INBOX 1843, L228); its answer head and records row are in ask-compose-lazy.css. */

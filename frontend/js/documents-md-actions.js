@@ -294,6 +294,14 @@
     finishMarkdownEdit(box, boxId);
   }
 
+  //: After a whole-line edit: lines that were selected stay selected; a bare caret keeps its place in the words. It used to
+  //: take the line with it, so the next key typed replaced the heading just made (blind test 2026-12-23).
+  function mdKeepCaret(box, { start, end }, lineStart, length, lineEnd) {
+    const caret = lineStart + Math.max(0, length - (lineEnd - end));
+    if (start === end) box.setSelectionRange(caret, caret);
+    else box.setSelectionRange(lineStart, lineStart + length);
+  }
+
   //: The line, link, block and plain-insert actions: one edit, caret placed for the next keystroke.
   function mdApplyPlain(box, kind, action, selection) {
     const { start, end, value, selected } = selection;
@@ -304,14 +312,7 @@
       const to = Math.max(lineEnd, end);
       const prefixed = mdLinePrefixEdit(value.slice(lineStart, to), kind);
       box.value = value.slice(0, lineStart) + prefixed + value.slice(to);
-      box.setSelectionRange(lineStart, lineStart + prefixed.length);
-    } else if (action.custom === "link") {
-      const label = selected || "link text";
-      const inserted = `[${label}](https://)`;
-      box.value = value.slice(0, start) + inserted + value.slice(end);
-      // Land the caret in the URL, which is the part you still have to type.
-      const at = start + label.length + 3;
-      box.setSelectionRange(at, at + 8);
+      mdKeepCaret(box, selection, lineStart, prefixed.length, to);
     } else if (action.block) {
       const body = selected || action.placeholder;
       const inserted = action.block + body + action.suffix;
@@ -324,6 +325,15 @@
       box.setSelectionRange(at, at);
     }
   }
+
+  //: The actions that open something over the box and write nothing themselves.
+  const MD_OPENS = {
+    link: (box) => ensureModule("editor").then((ok) => ok && editorInsertBlock.link(box)),
+    insert: (box) => {
+      box.focus();
+      editorOpenMenuByShortcut();
+    },
+  };
 
   function applyMarkdown(kind, boxId = "doc-content") {
     const action = MD_ACTIONS[kind];
@@ -345,9 +355,8 @@
       finishMarkdownEdit(box, boxId);
       return;
     }
-    if (action.custom === "insert") {
-      box.focus();
-      editorOpenMenuByShortcut();
+    if (MD_OPENS[action.custom]) {
+      MD_OPENS[action.custom](box);
       return;
     }
     if (["emoji", "icon", "symbol"].includes(action.custom)) {
@@ -493,7 +502,7 @@
       )
       .join("\n");
     box.value = value.slice(0, lineStart) + shifted + value.slice(lineEnd);
-    box.setSelectionRange(lineStart, lineStart + shifted.length);
+    mdKeepCaret(box, { start, end }, lineStart, shifted.length, lineEnd);
   }
 
   // The bookkeeping every toolbar edit ends with. The document editor has a

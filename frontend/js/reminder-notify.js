@@ -36,7 +36,8 @@
     navigator.serviceWorker.addEventListener("message", (event) => {
       const kind = event.data && event.data.type;
       if (kind === "reminders-changed") loadReminders().catch(() => {});
-      if (kind === "reminders-open") switchTab("reminders");
+      if (event.data?.entry_id) refreshEntries([event.data.entry_id]);
+      if (kind === "reminders-open") Number.isInteger(event.data.id) ? openThing("reminder", event.data.id) : switchTab("reminders");
     });
   }
 
@@ -91,6 +92,12 @@
   //: One notification for one reminder, a summary for several; the toast
   //: always, because Do Not Disturb can hide the system one without the app
   //: knowing. An early alert has no Done: it is not due yet.
+  let dueNote = null;
+  appState.subscribe("reminders", () => {
+    //: The list is open: a "9 reminders are due" still up has been answered.
+    if (dueNote && !document.getElementById("tab-reminders").classList.contains("hidden")) dismissToast(dueNote), (dueNote = null);
+  });
+
   async function announceReminders(fresh) {
     const one = fresh.length === 1 ? fresh[0] : null;
     const text = one ? one.text : `${fresh.length} reminders are due`;
@@ -103,7 +110,10 @@
     //: time to read up). A private space's reminder (its `notice`) asks nothing.
     const brief = one && !one.notice ? await reminderBrief(String(one.id).replace(/^e/, "")) : null;
     if (brief) toastAction(text, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
-    else toast(text, false, { exempt: true });
+    //: Several at once is a page just opened: the Reminders list already leads with them, so it is not said again
+    //: over the list (TIMELINE_PLAN decision 32). Anywhere else the notice is the way there.
+    else if (one) toastAction(text, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { ms: 12000 });
+    else if (document.getElementById("tab-reminders").classList.contains("hidden")) dueNote = toastAction(text, "Show", () => switchTab("reminders"), { ms: 12000 });
   }
 
   //: Null when the reminder names nobody the notebook knows, or the server did

@@ -52,6 +52,8 @@ ALLOWED = {
     ("library-links.js", "https://${raw}"),
     # The same, for a contact's link typed without a scheme (L-general-747).
     ("contact-page.js", "https://${raw}"),
+    # The same, for an address typed into the link picker (L-general-3321).
+    ("pick-things.js", "https://${value}"),
 }
 
 #: Requests built into a vendored library, and why each never fires.

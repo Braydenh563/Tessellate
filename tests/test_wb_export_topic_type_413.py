@@ -54,5 +54,6 @@ def test_the_topic_label_wraps_at_its_own_size():
 
 def test_the_spine_is_read_off_the_drawn_topic():
     assert '`<rect width="4" height="${size.h}" rx="2"' not in SRC, "a fixed bar on every topic is back"
-    assert re.search(r"spine: el \?.*getComputedStyle\(el\)\) : \{ side: \"left\", width: 4", SRC, re.S)
+    #: An undrawn topic has none: the bar is opt-in (MINDMAP_PLAN 12.6).
+    assert re.search(r"spine: el \?.*?getComputedStyle\(el\)\) : null,", SRC, re.S)
     assert "if (Math.abs(left - top) < 1) return null;" in SRC

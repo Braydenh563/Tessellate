@@ -209,6 +209,9 @@ def test_deleting_a_contact_takes_its_log_but_not_its_person_or_notes(client, se
     client.post(f"/contacts/{made['id']}/interactions", json={"text": "Called", "note_ids": [note]})
     resp = client.delete(f"/contacts/{made['id']}")
     assert resp.json() == {"deleted": made["id"]}
+    #: A delete bins (L-general-3330); for good is the purge.
+    purged = client.delete(f"/contacts/{made['id']}/purge")
+    assert purged.status_code == 200
     session.expire_all()
     assert session.query(ContactInteraction).count() == 0 and session.query(ContactNote).count() == 0
     assert session.get(Entity, made["entity_id"]) is not None and session.get(Entry, note) is not None

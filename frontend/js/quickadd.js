@@ -116,7 +116,7 @@
   //: itself (every 2 weeks, weekdays, the last Friday of the month,
   //: TIMELINE_PLAN 11 row 8) without its hour, which is the due time's.
   //: `null` for a shape the store does not take; its chip says so.
-  const QA_RULE = /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?$/;
+  const QA_RULE = /^FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?(?:;BYDAY=(?:-1|[1-4])?[A-Z]{2}(?:,[A-Z]{2}){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?$/;
   function qaRecurring(value) {
     if (["daily", "weekly", "monthly"].includes(value)) return value;
     if (value && typeof value === "object") {
@@ -599,7 +599,7 @@
           : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",
-        label: `ph:bell Remind you: ${slots.title || query.trim()} (${words})`,
+        label: `${thingIcon("reminder")} Remind you: ${slots.title || query.trim()} (${words})`,
         about: "Makes the reminder the chips under the box describe. A missing day or time is asked in Reminders.",
         run: () => qaPaletteRemind(query.trim(), slots),
       };
@@ -611,7 +611,7 @@
     if (qaIntent(state.reading, "new_note") && read.content) {
       return {
         group: "Do it",
-        label: `ph:note-pencil Save as a note: ${String(read.content).slice(0, 60)}`,
+        label: `ph:note Save as a note: ${String(read.content).slice(0, 60)}`,
         about: "Opens Quick note with these words, ready to save.",
         run: () => { openQuickNote(); setTimeout(() => { const box = $("quick-note-text"); box.value = String(read.content); box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }, 60); },
       };
@@ -658,7 +658,7 @@
       loadReminders.assumed.mark(reminder, slots);
       loadReminders();
       reminderMadeUndo(reminder);
-      toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Go to it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });
+      toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Open it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });
     } catch (error) {
       toast(error.message || voiceLine("failed", "set the reminder"), true);
     }
@@ -717,7 +717,7 @@
   // note's form when it opens (note-edit-panels.js, guarded).
 
   const NOTE_OFFER_ICONS = {
-    reminder: "ph:bell-simple",
+    reminder: thingIcon("reminder"),
     sum: "ph:equals",
     link: "ph:link-simple",
     filing: "ph:folder-simple",

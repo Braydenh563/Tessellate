@@ -21,6 +21,7 @@ TOPIC_LEADS: dict[str, str] = {
     "import-files": "Imports keep the files a note carries.",
     # Getting started
     "tabs-overview": "A map of the seven tabs and what each one is for.",
+    "tab-order": "Put the main tabs in your own order, by dragging them or from their menu.",
     "phone-nav": "How to get round the app on a phone, from the bar along the bottom.",
     "first-steps": "A short checklist that gets a new notebook working, with no AI needed.",
     "tour": "A walk through the app that points at the real controls, one part at a time.",
@@ -306,7 +307,7 @@ TOPIC_LEADS: dict[str, str] = {
     "companion-travel": "Where the companion goes and how it keeps out of your way.",
     "improve-writing": "A cleaner version of a note's words beside your own: proofread, shorter or rewritten.",
     "screensaver": "The quiet scene over a window nobody is at: how to start it, choose it and turn it off.",
-    "screensaver-savers": "Screensavers that are mostly black and draw once a second or less.",
+    "screensaver-savers": "Nearly black screensavers that draw once a second or less, to spare a battery.",
     "companion-remarks": "The short lines the companion says from your notes, and how to stop them.",
     "companion-habits": "Small moods and reactions that make the companion feel alive, and how to stop them.",
     "companion-activities": "The small routines Atlas does on its own, from tea to push-ups, and how to quieten them.",

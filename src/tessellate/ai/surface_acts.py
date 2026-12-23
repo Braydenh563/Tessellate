@@ -142,7 +142,7 @@ def _counter(session: Session, parsed: dict, c: dict) -> dict:
     found = composer_counter.find(notes, parsed["name"])
     line = composer_counter.line_for(parsed["n"], today)
     if found is None:
-        label = f"Start a counter for {parsed['name']} with {parsed['n']} today"
+        label = _beside_a_goal(session, parsed["name"]) + f"Start a counter for {parsed['name']} with {parsed['n']} today"
         steps = [{"name": "create_note", "arguments": {"content": composer_counter.new_content(parsed["name"], parsed["n"], today)}}]
         return {"line": c["confirm"](label), "card": c["card"](label, steps)}
     entry = session.get(Entry, found["id"])
@@ -151,6 +151,18 @@ def _counter(session: Session, parsed: dict, c: dict) -> dict:
     steps = [act_steps.locked_edit(entry.id, entry.content, f"{entry.content.rstrip()}\n{line}")]
     label = f"Add {parsed['n']} to your {parsed['name']} counter ({composer_counter.total(found, None, None) + parsed['n']} in all)"
     return {"line": c["confirm"](label), "card": c["card"](label, steps, [], [c["item"](entry)])}
+
+
+def _beside_a_goal(session: Session, name: str) -> str:
+    """"Your Running goal keeps steps, not figures. " when a counter is being started for an open goal's
+    figure (L-general-3070), so it is not read as written on the goal; "" otherwise."""
+    from tessellate.core.database import Goal
+
+    said = set(name.lower().split())
+    for title in session.scalars(select(Goal.title).where(Goal.done_at.is_(None))):
+        if title and set(title.lower().split()) <= said:
+            return f"Your {title} goal keeps steps, not figures. "
+    return ""
 
 
 def _delete_document(session: Session, parsed: dict, c: dict) -> dict:
@@ -211,7 +223,10 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) ->
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
     if intent == "counter":
-        return _counter(session, parsed, c)
+        counted = _counter(session, {**parsed, "name": composer_counter.key(parsed["name"])}, c)
+        if parsed.get("for_goal"):  # "log 12 km on my running goal" (L-general-3070)
+            counted["line"] = f"Goals keep steps, not figures, so this is a counter of its own. {counted['line']}"
+        return counted
     if intent == "set_theme":
         label = "Follow the system theme" if parsed["name"] == "system" else f"Switch to the {parsed['name']} theme"
         return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "set_theme", "arguments": {"theme": parsed["name"]}}])}

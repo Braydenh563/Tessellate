@@ -38,11 +38,11 @@ BOARD_FILES = [
     "whiteboard-ctxmenu.js", "whiteboard-place.js", "whiteboard-stacking.js", "whiteboard-bar.js",
     "whiteboard-commands.js", "whiteboard-library-state.js", "whiteboard-templates.js", "whiteboard-format.js", "whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js",
     "whiteboard-label.js", "whiteboard-label-rich.js", "whiteboard-link-edge.js", "whiteboard-hints.js",
-    "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js", "whiteboard-toolbar.js",
+    "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js",
     "whiteboard-workspace.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",
     "whiteboard-layouts-more.js", "whiteboard-structure-more.js", "whiteboard-shape-more.js",
     "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-pdf.js",
-    "whiteboard-shape-table.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
+    "whiteboard-shape-table.js", "whiteboard-interchange.js", "whiteboard-thumbs.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
     "whiteboard-history.js",  # whiteboard-plantuml.js folded into whiteboard-convert.js
 ]
 
@@ -158,7 +158,6 @@ DOORS = {
     "library-create-skills.js": 2,  # Create menu: New board, New mind map
     "navigation.js": 1,       # the dashboard's New board action
     "reveal-targets.js": 2,   # revealBoard, revealBoardsGallery (Help "show me")
-    "search.js": 2,           # Find anything: a board or a map result
     "whiteboard-library.js": 1,  # wbLoadLibrary waits before drawing tiles
     "whiteboard.js": 1,
 }

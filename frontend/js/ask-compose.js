@@ -255,7 +255,7 @@
                 await chatHistoryToSend.settle(card, event, "done");
               }
             );
-        const follow = () => renderActCard.follow(steps, card, () => { if (undoStack.includes(action)) settleUndoFromToast(action); gone(); });
+        const follow = () => renderActCard.follow(steps, card, inverse, () => { if (undoStack.includes(action)) settleUndoFromToast(action); gone(); });
         follow();
         row.appendChild(
           smallButton("Undo", "Take this back", () =>
@@ -315,11 +315,8 @@
     chatScrollToEnd();
   }
 
-  //: An act on one reminder is over once it is undone elsewhere (the bell, the list): its card says so (reminder-follow.js).
-  renderActCard.follow = (steps, card, gone) => {
-    const act = steps?.length === 1 && steps[0].name === "complete_reminder" ? steps[0].arguments : null;
-    if (act?.reminder_id) lazyScript("/js/reminder-follow.js").then(() => followReminder(act.reminder_id, card, (now) => { if (!now.gone && now.done !== (act.done !== false)) gone(); })).catch(() => {});
-  };
+  //: An act is over once it is undone elsewhere (the bell, a list, the note itself): its card says so.
+  renderActCard.follow = (...act) => void lazyScript("/js/reminder-follow.js").then(() => followReminder.card(...act)).catch(() => {});
 
   //: **The web pages an answer read** (CHAT_PLAN decisions 37 and 66): one
   //: fold under the answer in the Thinking fold's look (`.web-fold`,
@@ -644,7 +641,7 @@
           () => api(`/documents/${doc.id}`, { method: "DELETE" }),
           () => api(`/documents/${doc.id}/restore`, { method: "POST" })
         );
-        toastAction(`Made ${nounCount(deck.count, "flashcard")}.`, "Open", () => {
+        toastAction(`Made ${nounCount(deck.count, "flashcard")}.`, "Open them", () => {
           switchTab("documents");
           openDocument(doc.id);
         }, { go: { open: "doc", id: doc.id } });
@@ -693,7 +690,7 @@
       kebabMenu(
         [
           {
-            label: "ph:note-pencil Save as a note",
+            label: "ph:note Save as a note",
             title: "Keep this answer as a new note",
             run: () => askKept && saveSelectionAsNote(askKept.text),
           },

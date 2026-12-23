@@ -18,6 +18,7 @@ from sqlalchemy import text as sa_text
 from tessellate.core import deps
 from tessellate.search.query import understand
 from tests._guide import guide
+from tests._things import openers, table_kinds
 
 NOW = date(2026, 6, 3)
 
@@ -226,13 +227,10 @@ def test_every_kind_the_index_holds_has_a_chip_and_an_opener():
 
     source = _text("search.js")
     kinds = source[source.index("const FINDER_KINDS = [") :]
-    kinds = kinds[: kinds.index("];")]
-    opens = source[source.index("const FINDER_OPEN = {") :]
-    opens = opens[: opens.index("\n};")]
+    kinds = table_kinds(kinds[: kinds.index("];")])
     for kind in index.KINDS:
-        assert f'key: "{kind}"' in kinds, kind
-        if kind != "file":
-            assert re.search(rf"\b{kind}: ", opens), kind
+        assert kind in kinds, kind
+        assert kind in openers(), kind
     assert '"tag finder-kind"' in source
 
 

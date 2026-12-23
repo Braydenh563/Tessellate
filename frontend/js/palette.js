@@ -388,11 +388,8 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-cmdPaletteOverlay.addEventListener("click", (e) => {
-  if (e.target === cmdPaletteOverlay) {
-    cmdPaletteOverlay.classList.add("hidden");
-  }
-});
+//: The press has to start on the backdrop too: a selection dragged out of the panel closed it (the owner, 2026-12-23).
+wireBackdropClose(cmdPaletteOverlay, () => cmdPaletteOverlay.classList.add("hidden"));
 
 
 //: The header's agent button moved to the status bar with INBOX 207; the slot's own
@@ -484,7 +481,7 @@ async function cmdPaletteSaveAsChat({ open = false } = {}) {
       renderCmdPaletteMenu();
       return openIt();
     }
-    toastAction(`Saved as "${conversation.title}"`, "Open it", openIt, { go: { open: "conversation", id: conversation.id } });
+    toastAction(`Saved as “${conversation.title}”`, "Open it", openIt, { go: { open: "conversation", id: conversation.id } });
     //: The list behind the Chat tab's sidebar is stale the moment this lands,
     //: and it is cheap to refresh: without it the new thread is missing until
     //: something else happens to reload it.
@@ -856,6 +853,7 @@ function agentRenderChips() {
   const box = $("command-palette-attachments");
   if (!box) return;
   box.replaceChildren();
+  heldFilesKeep("agent", agentStaged); // on this device until sent, so a reload loses none (held-files.js)
   box.classList.toggle("hidden", agentStaged.length === 0);
   for (const item of agentStaged) {
     const name = item.file.name;
@@ -873,6 +871,18 @@ function agentRenderChips() {
       }),
     );
   }
+}
+
+//: What the last page held, back as chips: they are there when the palette next opens.
+{
+  const agentFilesBack = () => {
+    heldFilesKeep.back?.("agent", (rows) => {
+      for (const { key, file } of rows) agentStaged.push({ key, file, objectUrl: isImageFile(file) ? URL.createObjectURL(file) : "", state: "ready", progress: 0, error: "" });
+      agentRenderChips();
+    });
+  };
+  document.addEventListener("held-files-back", agentFilesBack); // after an unlock, too
+  if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);
 }
 
 function agentUnstage(item) {

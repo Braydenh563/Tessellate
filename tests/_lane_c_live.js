@@ -307,10 +307,10 @@ const SCENARIOS = {
         window.getComputedStyle = style;
         Object.defineProperty(HTMLCanvasElement.prototype, 'width', width);
       }
-      const painted = [...document.querySelectorAll('#recordings-list .recording-wave')].map((c) => c.width);
+      const painted = [...document.querySelectorAll('.recording-wave')].filter((c) => c.offsetParent).map((c) => c.width);
       // A read after a write makes the browser lay out again: one per pass is the floor.
       const forced = log.filter((op, i) => op === 'read' && log.slice(0, i).includes('write') && log[i - 1] === 'write').length;
-      return { rows: painted.length, painted, writes: log.filter((op) => op === 'write').length, forced };
+      return { rows: document.querySelectorAll('#recordings-list .recording-row').length, painted, writes: log.filter((op) => op === 'write').length, forced };
     });
   },
   async libraryActivity(page) {

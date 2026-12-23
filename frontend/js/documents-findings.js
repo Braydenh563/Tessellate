@@ -585,9 +585,10 @@
 
   function docProseDockChoice() {
     try {
-      return prefs.get(DOC_PROSE_DOCK_KEY, null) === "right" ? "right" : "bottom";
+      const kept = prefs.get(DOC_PROSE_DOCK_KEY, null);
+      return ["right", "bottom"].includes(kept) ? kept : docProseRoomSide.side;
     } catch {
-      return "bottom";
+      return docProseRoomSide.side;
     }
   }
 
@@ -779,6 +780,7 @@
     const chip = $("doc-prose");
     if (!panel || !chip) return;
     const open = panel.classList.contains("hidden");
+    if (open) docProseRoomSide(), applyDocProseDock();
     panel.classList.toggle("hidden", !open);
     chip.setAttribute("aria-expanded", String(open));
     if (open) renderDocProsePanel();

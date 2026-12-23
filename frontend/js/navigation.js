@@ -1148,7 +1148,7 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
   const from = tabHistory.index;
   tabHistory.index = next;
   tabHistory.navigating = true;
-  tabSwitchDeclined = false;
+  tabSwitchDeclined = openHistoryEntry.gone = false;
   const scroll = entry.scroll;
   try {
     await openHistoryEntry(entry, { from: tabHistory.stack[from] });
@@ -1158,6 +1158,7 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
     // the flag on and silently stop recording every later visit.
     tabHistory.navigating = false;
   }
+  if (openHistoryEntry.gone) return ensureModule("navHistory").then(() => renderNavHistoryMenu.skip(next, from)); //: binned since
   //: Declined at "Leave without saving?": the stack stays where it was, and
   //: a step the browser already took (Back) is taken back, so the address,
   //: the history menu and the tab on screen agree again.
@@ -1713,7 +1714,7 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     //: The other half of the APG menu button: ↓ on a closed one opens it on the first row, ↑ on the last (Enter and Space already open it).
-    //: Not a closed ⋯ standing as a row of an open menu (the board View's Workspaces): ArrowDown
+    //: Not a closed ⋯ standing as a row of an open menu (a dock menu's own): ArrowDown
     //: walks past it to the next row, as past any row; it opened the ⋯ and trapped the focus
     //: in its one row (menus.js at 1440).
     if (opener.tagName === "BUTTON" && opener.getAttribute("aria-haspopup") === "menu" && opener.getAttribute("aria-expanded") === "false" && !opener.parentElement?.closest('[role="menu"]')) {
