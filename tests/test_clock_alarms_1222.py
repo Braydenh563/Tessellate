@@ -236,3 +236,23 @@ def test_picking_a_day_does_not_set_the_alarm():
     # `smallButton` makes a submit button inside a form: a press on "Mon" set an alarm (seen in the browser, 2026-12-22).
     form = frontend_text("clock-panel.js").split("function alarmForm(", 1)[1].split("\n  }\n", 1)[0]
     assert form.count('.type = "button"') == 2 and 'set.type = "submit"' in form
+
+
+@needs_node
+def test_an_alarm_can_be_set_for_tomorrow_or_a_date_and_rings_once():
+    #: L-timeline-3161: picking a weekday for tomorrow made a weekly alarm.
+    got = _api(
+        "const a = A(); await a.set('07:00', 'Flight', [], null, '2023-11-20'); const first = [...rows.values()][0];"
+        "const made = {...alarms()[0]}; await a.turn(made, false); await a.turn(alarms()[0], true);"
+        f"out({{due: first.due_at, rec: first.recurring, date: made.date, again: rows.get(made.id).due_at,"
+        f" words: a.when(new Date('2023-11-25T07:00:00Z'), {NOW}),"
+        " past: a.next('07:00', [], Date.now(), '2023-11-01')});"
+    )
+    assert got["due"] == got["again"] == "2023-11-20T07:00:00.000Z" and got["rec"] == "none"
+    assert got["date"] == "2023-11-20" and got["past"] is None
+    assert "25" in got["words"], "a day more than a week off is said with its date"
+
+
+def test_the_alarm_form_has_a_date_that_gives_way_to_repeat_days():
+    js = frontend_text("js/clock-panel.js")
+    assert 'date.type = "date"' in js and 'once.classList.toggle("hidden", picked.size > 0)' in js

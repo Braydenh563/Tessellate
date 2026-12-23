@@ -927,6 +927,12 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   margin-bottom: 0;
 }
 
+.clock-once {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .clock-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
