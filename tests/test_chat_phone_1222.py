@@ -158,14 +158,14 @@ const plural = (n, one, many) => `${{n}} ${{n === 1 ? one : many}}`;
     assert "It holds 2 chats. They stay in your list unless you delete them too." in got[1]
 
 
-def test_skills_opens_inside_the_phones_sheet_and_run_shuts_it():
-    """Read from source: the panel hung 185px above the page, which only a browser measures (checked there at 390)."""
+def test_skills_stays_in_the_phones_composer_and_its_list_fits():
+    """L-ui-modernisation-3105: behind the gear it took four presses and the gear has no word. In the composer, its
+    list takes the composer's width (at the button's left edge it ran 49px off a 390 screen)."""
+    movers = re.search(r"const movers = \[(.*?)\];", _read("phone-shell.js")).group(1)
+    assert "chat-skills" not in movers
     css = (JS_DIR.parent / "css" / "09-editor.css").read_text(encoding="utf-8")
-    rule = css.split("\n.chat-dock-more-toggles .chat-skills-panel {", 1)[1].split("}", 1)[0]
-    assert "position: static;" in rule and "grid-column: 1 / -1;" in rule
-    assert "max-height: none;" in rule, "the sheet is the one scroller, not a list inside it"
-    run = _read("skills.js").split('list.addEventListener("skillrun"', 1)[1][:200]
-    assert "chatDockMoreSheetClose?.()" in run
+    block = css[css.index("/* Skills stays in the composer on a phone") :][:900]
+    assert ".chat-dock .chat-skills-panel {\n    inset-inline: 0;\n    width: auto;" in block
 
 
 def test_plan_or_web_left_on_shows_on_the_phones_gear():

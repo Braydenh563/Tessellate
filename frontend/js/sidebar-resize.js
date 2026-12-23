@@ -20,11 +20,14 @@
   // a title, then a date/turns/tokens line, so it starts wider than a list of
   // one-word category names.
   const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
-  const sidebarDefault = (id) => SIDEBAR_DEFAULTS[id] || 260;
+  //: Unsized widths grow with the text (L-general-3132); a dragged one stays in pixels.
+  const textScale = () => Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
+  const sidebarDefault = (id) => Math.round((SIDEBAR_DEFAULTS[id] || 260) * textScale());
 
-  function sidebarWidth(id, fallback = 260) {
-    const saved = Number(prefs.get(`sidebarWidth:${id}`, null));
-    return Number.isFinite(saved) && saved >= SIDEBAR_MIN ? saved : fallback;
+  function sidebarWidth(id) {
+    const saved = Number(prefs.get(`sidebarWidth:${id}`));
+    //: The bare default counts as unsized: every load used to save it, so nobody's was.
+    return saved >= SIDEBAR_MIN && saved !== SIDEBAR_DEFAULTS[id] ? saved : sidebarDefault(id);
   }
 
   // Below this the layout stacks into one column and there is no column to size.
@@ -94,7 +97,7 @@
   //: where there is room for it, less where there is not, never below the
   //: floor a category name needs to stay readable.
   function sidebarFittedWidth(saved) {
-    const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * SIDEBAR_VIEWPORT_SHARE));
+    const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * Math.min(0.34, SIDEBAR_VIEWPORT_SHARE * textScale())));
     const banded = window.matchMedia(SIDEBAR_TABLET_BAND).matches ? Math.min(cap, SIDEBAR_TABLET_MAX) : cap;
     //: The saved width is at 16px text; larger text widens it with the names in it (L-general-3132).
     const text = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
@@ -117,7 +120,8 @@
     // with no way to notice it had happened. Widening the window restores it.
     // `remember: false` is for the re-fit on resize, which is the app
     // reacting rather than the user choosing.
-    if (remember) prefs.set(`sidebarWidth:${aside.id}`, String(clamped));
+    //: The unsized width is kept as none, so it goes on following the text size.
+    if (remember) prefs.set(`sidebarWidth:${aside.id}`, clamped === sidebarDefault(aside.id) ? "" : `${clamped}`);
     aside.style.setProperty("--saved-width", `${clamped}px`);
     //: The documents list as focus mode's side panel is not a grid column, so
     //: its width is the page's own property (INBOX 1408): one number, the one
@@ -161,7 +165,7 @@
       for (const id of ["sidebar", "chat-sidebar", "doc-sidebar", "skills-sidebar"]) {
         const aside = $(id);
         if (aside?.dataset.resizable) {
-          applySidebarWidth(aside, sidebarWidth(id, sidebarDefault(id)), { remember: false });
+          applySidebarWidth(aside, sidebarWidth(id), { remember: false });
         }
       }
     },
@@ -180,7 +184,7 @@
       for (const id of SIDEBAR_IDS) {
         const aside = document.getElementById(id);
         if (aside?.dataset.resizable) {
-          applySidebarWidth(aside, sidebarWidth(id, sidebarDefault(id)), { remember: false });
+          applySidebarWidth(aside, sidebarWidth(id), { remember: false });
         }
       }
     });
@@ -421,7 +425,7 @@
   function makeSidebarResizable(aside) {
     if (!aside || aside.dataset.resizable) return;
     aside.dataset.resizable = "1";
-    applySidebarWidth(aside, sidebarWidth(aside.id, sidebarDefault(aside.id)));
+    applySidebarWidth(aside, sidebarWidth(aside.id));
 
     const handle = document.createElement("div");
     handle.className = "sidebar-resize";
@@ -472,8 +476,7 @@
       // routed through applySidebarWidth so the left/right branch lives in one
       // place rather than being re-decided here, which is how a right-side
       // sidebar's collapse used to put its rail column on the wrong edge.
-      const saved = Number(prefs.get(`sidebarWidth:${aside.id}`, null)) || sidebarDefault(aside.id);
-      applySidebarWidth(aside, saved, { remember: false });
+      applySidebarWidth(aside, sidebarWidth(aside.id), { remember: false });
     });
     // First in flow so it can stick with Notes' sticky head (INBOX 1311).
     if (aside.id === "sidebar") aside.prepend(collapseBtn);
@@ -629,7 +632,7 @@
   window.matchMedia(WEB_PANEL_NARROW).addEventListener("change", () => {
     const panel = $("web-panel");
     if (!panel?.dataset.resizable) return;
-    const saved = Number(prefs.get("webPanelWidth", null));
+    const saved = Number(prefs.get("webPanelWidth"));
     if (Number.isFinite(saved) && saved >= WEB_PANEL_MIN && !webPanelIsNarrow()) {
       panel.style.flex = `0 0 ${saved}px`;
       panel.style.width = `${saved}px`;
@@ -643,7 +646,7 @@
     if (!panel || panel.dataset.resizable) return;
     panel.dataset.resizable = "1";
 
-    const saved = Number(prefs.get("webPanelWidth", null));
+    const saved = Number(prefs.get("webPanelWidth"));
     if (Number.isFinite(saved) && saved >= WEB_PANEL_MIN) applyWebPanelWidth(panel, saved);
 
     const handle = document.createElement("div");

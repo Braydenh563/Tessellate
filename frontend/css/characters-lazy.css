@@ -236,6 +236,7 @@
    it steps aside and fades back. Opacity only: the compositor's. A touch
    drag is the companion's, never the browser's scroll. */
 #nm-buddy { transition: opacity var(--motion-base) var(--ease-out); touch-action: none; }
+#nm-buddy[data-crowded] { visibility: hidden; }
 #nm-buddy.nmb-dodge { opacity: 0.12; }
 
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy.nmb-act-sway .atl-figure-box { animation: none; }

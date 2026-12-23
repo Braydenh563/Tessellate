@@ -1078,7 +1078,7 @@ window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDi
 function dockChatTools(phone) {
   const panel = $("chat-dock-more-panel");
   if (!panel) return;
-  const movers = [$("chat-voice-slot"), $("chat-skills"), $("web-search-toggle")?.closest(".chat-tool-group")];
+  const movers = [$("chat-voice-slot"), $("web-search-toggle")?.closest(".chat-tool-group")];
   let group = panel.querySelector(":scope > .chat-dock-more-tools");
   if (phone) {
     // A labelled row for the persona and length pill, and one wrapping row

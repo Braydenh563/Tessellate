@@ -2408,6 +2408,20 @@ dialog[data-panel-moved]::backdrop {
 .note-composer-foot > .char-count:last-child {
   margin-inline-start: auto;
 }
+/* Tab indents in the box, so the way out is said while the caret is in it; not on touch, which has no Tab. */
+.note-composer-foot > .capture-tab-hint {
+  display: none;
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+}
+@media (pointer: fine) {
+  .note-composer:has(.note-surface :focus) .capture-tab-hint {
+    display: inline;
+  }
+  .note-composer:has(.note-surface :focus) .note-composer-foot > .char-count:last-child {
+    margin-inline-start: 0;
+  }
+}
 
 .field-clear:hover,
 .field-clear:focus-visible {
@@ -9396,12 +9410,15 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
      what the strip's removal just bought back. */
   .settings-jump {
     display: block;
-    flex: 1 1 9rem;
+    /* The page's name is the longer of the two: it takes most of the room (L-ui-modernisation-3242, "Background tas…"). */
+    flex: 30 1 9rem;
     min-width: 0;
     min-height: var(--target-min);
+    padding-inline: var(--space-1) calc(var(--space-6) + var(--space-2));
   }
   .modal-nav .search-field {
-    flex: 1 1 8rem;
+    /* 7rem: Chromium keeps room for the clear cross, and "Search" was cut under it. */
+    flex: 1 1 7rem;
     min-width: 0;
   }
   .modal-nav > div[role="group"] {
@@ -10043,13 +10060,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   color: var(--ink);
 }
 @media (max-width: 599.98px) {
-  /* The Notes + opens Capture, so while Capture is the section showing it
-     would float over the box it opens and offer what is already there. In the
-     Writing room it lay on Draft and Refine, and on Ask over the questions
-     it suggests; in an empty notebook the page
-     has its own, and while picking notes nothing is being written. Goals and
-     Tasks add their own thing from their head (audit 1222 a3). */
-  .tab-page:where(#tab-notes):has(:is(#capture, #ask, #writing-room, #empty-message, #goals, #tasks):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
+  /* The Notes + is the list's own: any other section (Capture, the Writing
+     room, Ask, Questions, Goals, Tasks, Promises) has its own add or is being
+     written in, and over Ask it lay on the answer. Asked as "is the list
+     shown", not by naming the others, so a new section cannot be missed. Not
+     in an empty notebook (the page has its own) or while picking notes. */
+  .tab-page:where(#tab-notes):has(#browse.hidden, #empty-message:not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
     display: none;
   }
 }

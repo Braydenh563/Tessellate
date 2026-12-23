@@ -272,8 +272,8 @@ MID_TOPICS: list[dict] = [
             "The guided tour walks through the whole app a section at a time, pointing at the real controls.\n"
             "- Start it from Settings, Help and guide, with Start the tour for all of it.\n"
             "- Or press a part's row to start there and carry on to the next.\n"
-            "- Back and Next move through it, and Finish ends it whenever you like.\n"
-            "- The search box under Welcome and tours keeps only the Settings, Help topics with every word you type, marked. Esc clears it."
+            "- Back, Next and Finish move through it; left part way, it starts there again.\n"
+            "- Search under Welcome and tours narrows the help topics to your words. Esc clears it."
         ),
         "badge": {"label": "Help", "section": "help"},
     },

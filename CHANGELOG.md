@@ -176,6 +176,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Summaries with no model: each line of what a week or month held links the note it came from.
 - Reminders: ticking one that names a task on a note ticks the card on the open page at once (in-app Done, Undo or the notification's Done).
 - Chat: Done on a repeating reminder moves it to its next time, as the app's Done does, and Undo moves it back; it ended the reminder.
+- - Activity heat map: days are 20px to a finger, and a day with one note no longer looks like an empty one.
+- - Zoomed and large-text layouts: the sidebars' unsized width grows with the text, and a short window gives the chat's no-model notice back to the messages after an answer.
+- - Settings on a phone: the page picker shows long page names whole (it takes more of the row than search).
+- - Settings on a phone: Expand all sits at the end of the section tabs instead of on a row of its own.
+- On a phone the chat's no-model notice goes once an answer is on screen.
+- On a phone, Skills sits in the chat composer; it was behind the gear.
+- On a phone's Chat, Atlas with no clear place along its edge hides until there is one, rather than sit over Send or the title.
+- Contents with one long group runs its rows in columns; they were one column as wide as the window.
+- Starting the tour again goes on from the step you left it at.
+- Starting the tour again goes on from the step you left it at.
+- On a phone the floating New note button shows on your notes only; over Ask it lay on the answer.
+- A note box says how to leave it (Esc, then Tab, moves on), and the two keys work however long you take between them; they let go after two seconds.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.
