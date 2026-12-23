@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Goals, reminders, bookmarks and recordings on the Graph**: four new switches under Options, Show. Each adds the ones joined to a note, a document or each other, by a link, an address or a name written in the text, and a click opens it. Nothing private or in the bin is drawn (L-general-5406).
 - **A goal or a step links to anything you keep**: a document, a board, a bookmark, a contact, a picture, not notes alone. Link to… in a goal's menu, or the link button on a step; each link is a chip that opens it, and the thing's own list says which goal points at it. Chat takes "link the Grammar document to the Learn Spanish goal" too, and Undo of a removed step puts its links back (L-general-5404).
 - Chat can read more of what you keep: Attach has a More tab with your goals, reminders, contacts, recordings and bookmarks. A goal says how far it is and a reminder when it is due, with or without a model, and the cards are there again when the chat is reopened. "When is it due" about an attached document is answered from it, not from your next two weeks (L-general-5504).
 - A comment on a synced document is kept when the document was edited on the other computer as well: it goes back where it was, and the answers of both are joined. (L-general-5501)

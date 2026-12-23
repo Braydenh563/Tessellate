@@ -209,8 +209,10 @@
       ["graph-unresolved", "include_unresolved"],
       ["graph-attachments", "include_attachments"],
     ];
+    //: L-general-5406: the kinds the app keeps beside notes, one switch each, in one list.
+    const kept = ["goal", "reminder", "bookmark", "recording"].filter((kind) => on(`graph-${kind}s`));
     //: `slim=1`: the payload without the defaults (`graphFill`, below).
-    return `/graph?${["slim=1", ...flags.filter(([id]) => on(id)).map(([, flag]) => `${flag}=true`)].join("&")}`;
+    return `/graph?${["slim=1", ...flags.filter(([id]) => on(id)).map(([, flag]) => `${flag}=true`), ...(kept.length ? [`kept=${kept}`] : [])].join("&")}`;
   }
 
   //: **The slim payload, filled back** (GRAPH_PLAN, a slimmer node). The map

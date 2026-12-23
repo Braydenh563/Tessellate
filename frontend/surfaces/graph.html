@@ -331,13 +331,14 @@
                 <li><b>Entities</b> People, places and things your notes name.</li>
                 <li><b>Tags</b> A dot for each tag, joined to its notes.</li>
                 <li><b>Similarity</b> A dashed line to each note's closest matches.</li>
+                <li><b>Goals, Reminders, Bookmarks, Recordings</b> Those joined to something on the map.</li>
                 <li><b>Unwritten links</b> Notes you mentioned in [[ ]] and have not written yet.</li>
               </ul>
             </div>
             <!-- Two columns, not one (graph.md section 2, beyond its own two
  named candidates: those two rows plus the tightened section
  spacing above still left this one section alone at 231px,
- the panel's single biggest room). Six independent on/off
+ the panel's single biggest room). Independent on/off
  switches read the same in any order, so nothing here is a
  sequence a column enforces; two columns halves the row count
  the section pays for without shrinking a control (every
@@ -372,6 +373,22 @@
               <label class="graph-option-row tools-toggle" title="Show files and pictures" aria-description="Show the files and pictures on your notes as their own nodes">
                 <span>Attachments</span>
                 <input type="checkbox" id="graph-attachments">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show goals and lists" aria-description="Show each goal or list that points to something on the map, as its own node">
+                <span>Goals</span>
+                <input type="checkbox" id="graph-goals">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show reminders" aria-description="Show each reminder set on a note or a goal, as its own node">
+                <span>Reminders</span>
+                <input type="checkbox" id="graph-reminders">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show bookmarks" aria-description="Show each bookmark a note uses, as its own node">
+                <span>Bookmarks</span>
+                <input type="checkbox" id="graph-bookmarks">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show recordings" aria-description="Show each recording a note holds or names, as its own node">
+                <span>Recordings</span>
+                <input type="checkbox" id="graph-recordings">
               </label>
               <label class="graph-option-row tools-toggle" title="Show unwritten notes" aria-description="Show each [[name]] that no note answers to as a faint node; click one to write that note">
                 <span>Unwritten links</span>

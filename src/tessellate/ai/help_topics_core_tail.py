@@ -1477,7 +1477,7 @@ TAIL_TOPICS.extend(
                 "## Layout and Options\n- Layout, in the bar: Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway.\n"
                 "- View, in Options, has Lines (Main lines or All lines), Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
                 "- Legend hides the key; N more opens the rest.\n"
-                "## The other sections\n- Show has Similarity, Entities, Documents, Boards, Tags, Attachments, Unwritten links and Hide unlinked.\n"
+                "## The other sections\n- Show has Similarity, Entities, Documents, Boards, Tags, Attachments, Goals, Reminders, Bookmarks, Recordings, Unwritten links and Hide unlinked.\n"
                 "- Filter has a time slider you can play, and Groups paint notes matching some words one colour.\n"
                 "- Display has Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change and the minimap.\n"
                 "- Physics has Reshuffle layout, Gravity, Spread, Tidy spacing, Link force, Length by similarity and Group by category.\n"
@@ -1528,6 +1528,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "The finer switches in the graph's Options.\n"
                 "## Show and Display\n- Show adds Tags (a node per tag), Attachments (a node per file or picture) and Unwritten links.\n"
+                "- Goals, Reminders, Bookmarks and Recordings each add those joined to something on the map. A click opens one.\n"
                 "- An unwritten link is a faint node for a [[name]] no note answers to. A click writes that note.\n"
                 "- The new note is linked from every note that named it.\n"
                 "- Display holds Labels, Show details on hover (Esc hides it), Label backgrounds (off at first) and Curved links.\n"

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 111 | 1 | 5 | 17 | 112 |
-| all | 0 | 287 | 7 | 8 | 66 | 294 |
+| general | 0 | 110 | 1 | 5 | 17 | 111 |
+| all | 0 | 286 | 7 | 8 | 66 | 293 |
 
 ## Dispatch
 
@@ -568,6 +568,5 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-4808** `general` open, M: Graph: the first map of a big notebook takes 0.6 s longer to show, whole, than it took to show in pieces. From page arrival, 2026-12-22. Evidence: pagearrive.js graph cold, 2,200 notes, 1440: whole map at 2285 ms (base 1651, in 8 pieces); it waits for the layout to settle
 - [ ] **L-general-4809** `general` open, M: Page arrival: six pages still come in three steps on a first visit with a slow computer or server. From page arrival, 2026-12-22. Evidence: pagearrive.js at CPU 4 or API 400: Notes, Chat, Timeline, Documents, Skills and Boards show 3 (previous page, outline, late part)
 - [ ] **L-general-4810** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0
-- [ ] **L-general-5406** `general` open, L: Goals, reminders, bookmarks and recordings are not on the Graph (the second half of L-general-3332). From w-togethertwo-1222 2026-12-23. Evidence: api/routes_graph.py reads notes, documents, boards and maps only; entry/by_address.py now finds the links
 - [ ] **L-general-3740** `general` open, M: A composer test run may write the repo's data/tessellate.db. From L-general-2902. Evidence: a data/tessellate.db appeared at 03:40Z during a 613-file composer run; llama_server's exit hook was the uploads writer, the db writer is not identified
 - [ ] **L-general-5522** `general` open, M: Reds on the hub base: one test and six sweeps. From w-phonefive-1222 2026-12-23. Evidence: Each fails the same on the hub base before this branch: tests/test_companion_rests_3388.py (over 240s here; with 560s, 61 looks against 5); sweeps doctabs (x opacity 1,1,1), graphphone (layout picker not in the sheet), perchall (resize beat on #status-bar), companionsmooth, companionlife; phonecapture on an empty notebook (+ is hidden)
