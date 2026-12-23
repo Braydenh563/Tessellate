@@ -105,7 +105,6 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     //: The policy has no `webrtc` directive this browser reads (Chromium 158 says "Unrecognized"), and `connect-src 'none'`
     //: does not cover ICE: the run's page sent STUN packets to a local socket. So the run's own realm loses the constructors (L-documents-151).
     return "(function(){['RTCPeerConnection','webkitRTCPeerConnection'].forEach(function(k){try{Object.defineProperty(self,k,{value:undefined,writable:false,configurable:false})}catch(e){}});" +
-      "if(typeof document!=='undefined')(" + noFrames + ")();" +
       "var P=(" + LIMIT + ")(" + post + ");self.__mmFlush=P.flush;self.addEventListener('error',P.flush);self.addEventListener('load',P.flush);" + consoleShim() +
       "function L(){var s=(new Error().stack||'').split('\\n');if(/\\beval at /.test(s[3]||''))return null;for(var i=3;i<s.length;i++){if(/\\bmm(?:Alert|Confirm)\\b/.test(s[i]))continue;var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);" +
       "if(m)return Number(m[1])}return null}" +
@@ -209,7 +208,8 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
   function runHtml(id, code, d) {
     frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
-    var head = "<script>" + prelude("function(m){parent.postMessage(m,'*')}") +
+    //: Evaluated from a string, so its lines are not counted in the page's.
+    var head = "<script>(0,eval)(" + JSON.stringify("(" + noFrames + ")()") + ");" + prelude("function(m){parent.postMessage(m,'*')}") +
       "window.addEventListener('error',function(e){e.preventDefault();var m=String(e.message);" +
       "parent.postMessage({t:'log',level:'error',text:/^Uncaught/.test(m)?m:'Uncaught '+m,line:e.lineno||null,uncaught:true},'*')});<\/script>";
     if (/shadowrootmode/i.test(code)) up(id, { t: "log", level: "warn", text: "A run does not open a shadow root written as markup: make it with attachShadow.", line: null });

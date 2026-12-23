@@ -13,7 +13,7 @@ const BASE = 'http://run.test/';
     got[name] = await page.evaluate((code) => new Promise((done) => {
       const said = [];
       //: A page that left for another one speaks here itself.
-      addEventListener('message', (e) => { if (typeof e.data === 'string') said.push(e.data); else if (e.data && e.data.t === 'log') said.push(e.data.text); });
+      addEventListener('message', (e) => { if (typeof e.data === 'string') said.push(e.data); else if (e.data && e.data.t === 'log') said.push(e.data.line ? `${e.data.line}: ${e.data.text}` : e.data.text); });
       postMessage({ mmRun: 1, type: 'run', kind: 'html', code }, '*');
       setTimeout(() => done(said), 700);
     }), source);

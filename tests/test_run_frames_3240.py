@@ -50,6 +50,7 @@ def said(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[str]]:
         pytest.skip("needs node")
     asked = tmp_path_factory.mktemp("frames") / "runs.json"
     still = {"a page": f"{HEAR}h.attachShadow({{mode:'open'}}).innerHTML='<b>kept</b>';document.write('<i>w<\\/i>');console.log(h.shadowRoot.textContent+document.querySelector('i').textContent)</script>"}
+    still["a line"] = "\n\n<script>nowhere()</script>"
     asked.write_text(json.dumps({"html": run_sandbox.RUN_SANDBOX_HTML, "csp": run_sandbox.RUN_SANDBOX_CSP, "runs": RUNS | still}))
     run = subprocess.run(["node", str(Path(__file__).with_name("_run_frames.js")), str(asked)], capture_output=True, text=True, timeout=120)
     if run.returncode and ("Cannot find module" in run.stderr or "Executable doesn't exist" in run.stderr):
@@ -60,8 +61,12 @@ def said(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[str]]:
 
 @pytest.mark.parametrize("name", RUNS)
 def test_no_frame_a_page_makes_lives_to_speak(said: dict[str, list[str]], name: str) -> None:
-    assert not [line for line in said[name] if line.startswith("rtc")]
+    assert not [line for line in said[name] if "rtc" in line]
 
 
 def test_a_page_still_has_its_shadow_roots_and_its_writes(said: dict[str, list[str]]) -> None:
-    assert "keptw" in said["a page"]
+    assert any(line.endswith("keptw") for line in said["a page"])
+
+
+def test_the_guard_adds_no_line_to_the_page(said: dict[str, list[str]]) -> None:
+    assert sorted(set(said["a line"])) == ["3: Uncaught ReferenceError: nowhere is not defined"]

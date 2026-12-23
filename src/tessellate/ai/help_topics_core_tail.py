@@ -1843,7 +1843,7 @@ TAIL_TOPICS.extend(
                 "- Each has Accept, Refile and Split, and the dashboard's Categories widget counts them.\n"
                 "- before: leaves its own day out unless Settings, Search and index, Search boxes counts it.\n"
                 "## Select several\n- Select ticks notes to move, tag or delete together, and Select all ticks the whole page.\n"
-                "- The selection bar's Tags adds or removes tags on all of them.\n"
+                "- To add or remove a tag on all of them, press Tags in the selection bar.\n"
                 "- Its ... menu adds to Favourites, archives, publishes drafts, sets properties, moves space or exports Markdown, undoably.\n"
                 "- In Agent mode, Atlas moves chosen notes to a category or space once you confirm. Undo puts them back.\n"
                 "- Editing a note shows its words and reading time beside Save."

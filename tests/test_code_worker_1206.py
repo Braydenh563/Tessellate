@@ -33,8 +33,8 @@ def test_the_run_prelude_removes_frames_as_they_are_added():
 
     html = run_sandbox.RUN_SANDBOX_HTML
     #: What it does is tested in a browser (test_run_frames_3240.py); this half runs where there is none.
-    assert "(\" + noFrames + \")()" in html and "iframe,frame,object,embed" in html
-    assert "typeof document!=='undefined'" in html  # the worker shares the prelude and has no document
+    assert '"(" + noFrames + ")()"' in html and "iframe,frame,object,embed" in html
+    assert "noFrames" not in html[html.index("function prelude(") : html.index("function stop(")]  # a worker has no document
 
 
 def test_a_rejected_promise_is_formatted_by_the_console_shim():
