@@ -211,3 +211,10 @@ def test_a_folded_section_is_kept_with_the_place_past_a_reload():
     acts = _js("read-acts.js")
     assert "const folded = new Map()" not in acts and "kept.folds = set.size" in acts
     assert "head, top, read, hushed, folds, at" in _js("documents-surface.js")
+
+
+def test_a_block_that_draws_or_asks_runs_in_read_too():
+    """L-documents-3282: a page stands under its block; input() gets a line in the output."""
+    acts = _js("read-acts.js")
+    assert 'new Set(["js", "ts", "sql", "py", "html", "css", "svg"])' in acts
+    assert 'type: "reply", mmRun: 1, value: { line }' in acts and "Run it as a code document" not in acts

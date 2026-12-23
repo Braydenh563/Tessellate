@@ -144,8 +144,9 @@
 
   // --- run a code block --------------------------------------------------------
   //: The code documents' own sandbox and languages (run-core.js, api/run_sandbox.py): another origin, no network, none of
-  //: the notebook. The kinds that print; one that draws a page is run as a code document. Ten seconds, as there.
-  const RUNS = new Set(["js", "ts", "sql", "py"]);
+  //: the notebook. A kind that draws a page shows it under the block until Stop; `input()` gets a line to type in the
+  //: output. Ten seconds of running, as there.
+  const RUNS = new Set(["js", "ts", "sql", "py", "html", "css", "svg"]);
   const ROWS = 200;
   const SECONDS = 10;
 
@@ -161,7 +162,30 @@
       if (out.childElementCount >= ROWS) return;
       out.append(Object.assign(document.createElement("div"), { className: `read-run-row is-${level}`, textContent: out.childElementCount === ROWS - 1 ? "The rest is not shown." : text }));
     };
-    const run = { frame: null, timer: 0, ended: null };
+    const run = { frame: null, timer: 0, ended: null, shows: false };
+    //: A line for `input()`, where the prompt is: Enter sends it, Escape sends none (`docRunAsk`'s answer).
+    const ask = (prompt) => {
+      clearTimeout(run.timer);
+      busy?.remove();
+      const label = Object.assign(document.createElement("label"), { className: "read-run-row read-run-ask", textContent: prompt.slice(0, 400) });
+      const field = Object.assign(document.createElement("input"), { type: "text", spellcheck: false });
+      field.setAttribute("aria-label", prompt.trim() ? `Input: ${prompt.trim().slice(0, 80)}` : "Input for input()");
+      const answer = (line) => {
+        if (!run.frame || !label.isConnected) return;
+        label.replaceChildren(`${prompt.slice(0, 400)}${line ?? ""}`);
+        run.frame.contentWindow.postMessage({ type: "reply", mmRun: 1, value: { line } }, "*");
+        arm();
+      };
+      field.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        answer(event.key === "Enter" ? field.value : null);
+      });
+      label.append(field);
+      out.append(label);
+      field.focus();
+    };
     const heard = (event) => {
       if (!run.frame || event.source !== run.frame.contentWindow) return;
       const data = event.data && typeof event.data === "object" ? event.data : {};
@@ -169,8 +193,8 @@
       else if (data.t === "started") arm();
       else if (data.t === "log") (row(/^(error|warn|info)$/.test(data.level) ? data.level : "log", String(data.text ?? "")), data.uncaught && run.stop());
       else if (data.t === "table") for (const cells of [data.columns, ...(data.rows || [])]) row("log", (cells || []).join("\t"));
-      else if (data.t === "input") (row("info", "This asks for input. Run it as a code document."), run.stop());
-      else if (data.t === "idle" || (data.t === "done" && !(data.pending > 0))) run.stop();
+      else if (data.t === "input") ask(String(data.prompt || ""));
+      else if (data.t === "idle" || (data.t === "done" && !(data.pending > 0))) run.shows ? (clearTimeout(run.timer), busy?.remove()) : run.stop();
     };
     const arm = (seconds = SECONDS) => {
       clearTimeout(run.timer);
@@ -183,7 +207,8 @@
       window.removeEventListener("message", heard);
       run.frame?.remove();
       run.frame = null;
-      if (!out.childElementCount) row("info", "Finished. Nothing was printed.");
+      for (const field of out.querySelectorAll("input")) field.remove();
+      if (!out.childElementCount && !run.shows) row("info", "Finished. Nothing was printed.");
       run.ended?.();
       run.ended = null;
     };
@@ -193,13 +218,13 @@
       try {
         if (!(await ensureModule("run"))) throw new Error("The runner did not load. Check the connection to the app and run again.");
         const ready = await runPrepare({ ext, source, lineOffset: 0, path: "", stdin: "" });
-        if (ready.shows) throw new Error("This draws a page. Run it as a code document.");
         if (ready.page === "python" && !(await docRunPythonReady())) throw new Error("Running Python needs the Python runner, in Settings, Packages.");
         if (!run.ended) return;
         run.message = { ...ready.message, type: "run", mmRun: 1 };
-        run.frame = Object.assign(document.createElement("iframe"), { className: "read-run-frame", title: "Runs this code", tabIndex: -1 });
+        run.shows = ready.shows;
+        run.frame = Object.assign(document.createElement("iframe"), { className: `read-run-frame${run.shows ? " is-page" : ""}`, title: run.shows ? "The page this code draws" : "Runs this code" });
         run.frame.setAttribute("sandbox", "allow-scripts");
-        run.frame.setAttribute("aria-hidden", "true");
+        if (!run.shows) (run.frame.tabIndex = -1), run.frame.setAttribute("aria-hidden", "true");
         window.addEventListener("message", heard);
         run.frame.src = ready.page === "python" ? DOC_RUN_SANDBOX_PY_URL : DOC_RUN_SANDBOX_URL;
         block.append(run.frame);
@@ -219,8 +244,9 @@
       if (!RUNS.has(ext)) continue;
       let run = null;
       const say = () => {
-        setLabel(button, run ? "ph:stop Stop" : "ph:play Run");
-        button.title = run ? "Stop this code" : "Run in a sandbox, output below";
+        const shown = docRunSyncAvailability.shown[ext];
+        setLabel(button, run ? "ph:stop Stop" : `ph:play ${shown?.word || "Run"}`);
+        button.title = run ? "Stop this code" : shown?.title.replace("file", "block") || "Run in a sandbox, output below";
       };
       const button = smallButton("ph:play Run", "", () => {
         if (run) return run.stop();

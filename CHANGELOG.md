@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Read view runs blocks that draw a page (HTML, CSS, SVG) and answers input() in the output.
 - A section folded in a document's Read view stays folded after a reload.
 - Ctrl+Z after restoring a version, or undoing an agent's edit, still reaches the typing before it.
 - Back after binning a document or deleting a chat goes to the place before it, with no error.
