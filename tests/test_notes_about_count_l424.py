@@ -29,4 +29,5 @@ def test_what_are_my_notes_about_is_the_list_and_the_count_adds_up(notebook):  #
     listed = _said(client, "What are my notes about bread")
     assert listed.startswith("I found four notes about “bread”.") and "Banana bread" in listed
     counted = _said(client, "what did I write about bread")
-    assert counted.startswith("You have three notes about bread, and one more only loosely related.")
+    #: "Banana bread" names bread: counted with the rest since L-general-3263, so the two counts are one.
+    assert counted.startswith("You have four notes about bread.")

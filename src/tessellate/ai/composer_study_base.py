@@ -189,12 +189,17 @@ def topic_notes(topic: str, ctx: Ctx, limit: int = 3, *, open_one: bool = False)
     return []
 
 
+#: "everything about running" and "my notes on running" are "my running notes".
+ABOUT_LEAD = re.compile(
+    r"^(?:(?:everything|anything|all(?: the)? (?:stuff|notes|things)|the lot|all)|(?:(?:my|the|all)\s+)*notes)\s+(?:about|on|in|for|from|regarding|related to|to do with)\s+", re.I)
+
+
 def category_notes(topic: str, ctx: Ctx, limit: int = 6) -> list[dict]:
     """The notes filed under the category a topic names ("flashcards from
     Uni"); empty when the topic is no category of the notebook."""
     wanted = _FILLER.sub(" ", topic or "").strip(" ,").lower()
     #: "everything about money" names the notes about money, which are first the category and tag of that name.
-    wanted = re.sub(r"^(?:everything|anything|all(?: the)? (?:stuff|notes|things)|the lot|all)\s+(?:about|on|in|regarding|related to|to do with)\s+", "", wanted)
+    wanted = ABOUT_LEAD.sub("", wanted)
     wanted = re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", wanted).strip()
     if not wanted:
         return []

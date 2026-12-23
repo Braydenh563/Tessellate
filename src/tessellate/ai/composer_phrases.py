@@ -163,7 +163,6 @@ PHRASES: dict[str, str] = {
     "overlap_one_more": " mentions more than one of them",
     "overlap_many_more": " mention more than one of them",
     "both": "Both together",
-    "side_none": "Nothing found is about this one on its own.",
     # The close.
     "missing": "None of these notes mention ",
     "newest_lead": "Your ",

@@ -48,6 +48,7 @@ from tessellate.ai.composer_study_base import (
     _link,
     _target,
     _titled_as,
+    ABOUT_LEAD,
     category_notes,
     match,
     pick,
@@ -227,7 +228,7 @@ def _kin(ctx: Ctx, note: dict, subject: str) -> list[dict]:
 def _subject(topic: str) -> str:
     """The subject a summary was asked of, without "my", "the" or "notes"."""
     said = _FILLER.sub(" ", topic or "").strip(" ,")
-    said = re.sub(r"^(?:(?:my|the|all)\s+)*notes\s+(?:about|on|for|from)\s+", "", said, flags=re.I)
+    said = ABOUT_LEAD.sub("", said)
     return re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", said, flags=re.I).strip()
 
 

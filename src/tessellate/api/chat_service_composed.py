@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -265,6 +265,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     said_none, missed = _said_none_or_missed(result)
     if (nearest := chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)) is not None:
         return nearest
+    if not follow and (by_name := chat_by_name.events(req, None if missed else result, composer._words)) is not None:
+        return by_name
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
@@ -458,6 +460,8 @@ def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> 
     #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
     framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
     world = missed and not follow and not framed and result.get("shape") != "help" and _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
+    if world and (unsaid := personal.unsaid_reply(req.question or "", _web_allowed(req), web_pref=_web_pref_on())):
+        return unsaid
     return personal.general_reply(_web_allowed(req), web_pref=_web_pref_on(), by_choice=req.body.answer_from == "notes" and req.ollama.is_running()) if world else ""
 
 

@@ -338,10 +338,11 @@ def _jokebook_reply(req: _StreamRequest, seed: str) -> str:
 
 
 def _ping_offer(req: _StreamRequest, prepared: dict) -> list[dict]:
-    """A ping that says "test" offers its notes as a chip (INBOX 1485)."""
-    subject = composer_social.ping_subject(req.question) if composer_smalltalk.social_kind(req.question, prepared["intent"]) == "test" else ""
-    if not subject or not chat_extra.mentioning(req.session, subject):
+    """A ping offers the likely next asks as chips, its own word's notes first when any say it (INBOX 1485)."""
+    if composer_smalltalk.social_kind(req.question, prepared["intent"]) != "test":
         return []
+    subject = composer_social.ping_subject(req.question)
+    subject = subject if subject and chat_extra.mentioning(req.session, subject) else ""
     return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": composer_social.ping_asks(subject)}}]
 
 

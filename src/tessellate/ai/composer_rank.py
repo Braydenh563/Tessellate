@@ -35,9 +35,21 @@ def tier(note: dict, subject: str) -> int:
     return 3
 
 
+#: What a note that sets a subject out calls itself: the others record it.
+_DEFINES = re.compile(r"\b(?:plan|project|goals?|overview|brief|guide|roadmap|programme|introduction|syllabus|strategy)\b", re.I)
+
+
+def _order(note: dict, subject: str) -> tuple[int, int]:
+    """The tier, but a plan or an overview of the subject, named or tagged with it, leads what is only named with it:
+    "Marathon plan" (#running) comes before "Running shoes" (L-chat-2232)."""
+    at = tier(note, subject)
+    title = composer_frame._title_of(str(note.get("content") or "").strip())  # noqa: SLF001
+    return (1, 0) if at in (1, 2) and title and _DEFINES.search(title) else (at, 1)
+
+
 def ranked(notes: list[dict], subject: str) -> list[dict]:
     """`notes` in the one order, stable within a tier (the caller's order breaks ties)."""
-    return sorted(notes, key=lambda n: tier(n, subject))
+    return sorted(notes, key=lambda n: _order(n, subject))
 
 
 def worded(sentences: list, views: dict) -> list:

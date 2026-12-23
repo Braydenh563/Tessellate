@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- With no model, a question your notes do not answer says what they lack ("Your notes do not say when the dentist is") and shows the closest note, where it was called general knowledge or answered from an unrelated one.
+- A thing you have only a reminder, contact, file or goal for is found by its name in Chat ("boiler", "do I have anything on the boiler?").
+- "Remind me a month before" says which day that was when it has already gone, and a first "test" is answered with what to do next.
+- "How much have we spent on Harbor" reads $31,200 whole; "what is left of the budget" answers from the note that has one.
+- "Tell me about harbor" counts every note that names harbor; a summary of a topic opens with its plan; a question on several subjects lists under each heading as many notes as it counts.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).

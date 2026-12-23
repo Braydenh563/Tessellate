@@ -400,8 +400,8 @@ _TEST = re.compile(
 
 
 #: What may come before a ping without making it a question: "hi test
-#: test", "hey, is this working", "ok just testing" (INBOX 1485).
-_PING_LEAD = re.compile(r"^(?:(?:hi|hey|hello|hiya|yo|sup|ok|okay|so|just|only|again|another|quick|a) )+")
+#: test", "hey, is this working", "ok just testing" (INBOX 1485), "second test", "this is a test".
+_PING_LEAD = re.compile(r"^(?:(?:hi|hey|hello|hiya|yo|sup|ok|okay|so|just|only|again|another|quick|a|this is|it is|it's|its|one more|little|small|second|third|fourth|fifth|\d(?:nd|rd|th)) )+")
 
 
 def is_test(message: str) -> bool:

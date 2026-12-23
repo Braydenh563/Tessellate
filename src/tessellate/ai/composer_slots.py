@@ -1046,6 +1046,9 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
         return False  # the ordinary answer words the line, and `composer_notime` says when it has no time
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
     subject = composer_slot_words.thing(flat, " ".join(s.text for *_, s in near))
+    #: "Jo's passport" is not near Jo's swimming lessons: the nearest shares the thing, not only whose it is.
+    if owed := _norm(composer_slot_words.owned(flat)):
+        near = [n for n in near if {*n[2].title_words, *n[2].filed_words, *_norm(n[3].text)} & set(owed)]
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True

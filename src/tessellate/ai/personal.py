@@ -497,6 +497,46 @@ def about_own_record(question: str) -> bool:
     return bool(_OWN_RECORD.search(_clean(question)))
 
 
+#: "when is the dentist", "what colour is the bathroom paint": "the", with nothing said of whose or which, is as
+#: likely the person's own as the world's, so a miss says what the notes lack (L-chat-2882).
+_THE_THING = lazy_compile(
+    r"^(?P<ask>when|where|who|(?:what|which) \w+|how \w+)(?P<be>'s| is| are| was| were) (?P<x>the (?!(?:best|worst|most|least|first|last|next)\b)(?!(?:\w+ )*(?:of|in|on|at|for|from|to|with)\b)\w+(?: \w+){0,2})$")
+
+
+#: "when does Jo's passport expire": a named one's thing is the person's own record.
+_ONES_THING = lazy_compile(r"^(?P<ask>when|where) does (?P<x>\w+'s \w+(?: (?!(?:run|start|end|go|open|close|finish) )\w+)?) (?P<verb>\w+)(?P<out> out| up| off)?$")
+
+
+def _does(verb: str) -> str:
+    """"expire" as "expires", "finish" as "finishes", "carry" as "carries"."""
+    if verb.endswith(("s", "sh", "ch", "x", "z", "o")):
+        return f"{verb}es"
+    return f"{verb[:-1]}ies" if re.search(r"[^aeiou]y$", verb) else f"{verb}s"
+
+
+def the_thing(question: str) -> tuple[str, str] | None:
+    """("when the dentist is", "the dentist") for "when is the dentist"; None when the question is no such one."""
+    asked = _clean(question).rstrip("?.! ")
+    if m := _ONES_THING.match(asked):
+        thing = re.search(re.escape(m["x"]), question.replace("’", "'"), re.I)
+        return f"{m['ask']} {thing[0] if thing else m['x']} {_does(m['verb'])}{m['out'] or ''}", m["x"]
+    m = _THE_THING.match(asked)
+    return (f"{m['ask']} {m['x']} {'is' if m['be'] == chr(39) + 's' else m['be'].strip()}", m["x"]) if m else None
+
+
+def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
+    """The miss for `the_thing`: what the notes do not say, then the web only as the other reading; "" for any other question."""
+    found = the_thing(question)
+    if not found:
+        return ""
+    lead = f"Your notes do not say {found[0]}"
+    if web_on:
+        return f"{lead}, and the web search found nothing to go on."
+    if web_pref:
+        return f"{lead}. Web search is on, but it runs in Agent mode in Chat, not in Ask."
+    return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up."
+
+
 def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False) -> str:
     """A question about the world with nothing in the notes. `web_on`: the web
     could run this turn and found nothing. `web_pref`: Settings has web on but

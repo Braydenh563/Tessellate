@@ -366,10 +366,14 @@ def doing(text: str) -> str | None:
     return next((k for k in said if k != "all"), said[0] if said else None)
 
 
+#: "How often should I change my oil" asks what is due, not how often a note called Oil change was edited.
+_TO_BE_DONE = re.compile(r"\b(?:should|must|ought|need to|have to|supposed to|has to)\b", re.I)
+
+
 def asks(text: str) -> bool:
     """The words ask for an edit history ("how many times and when did I edit X", "... and what did I add"): one
     ask the history reader answers whole, never parts (`composer_long.asked_parts`)."""
-    return len(text) <= 160 and bool(_ASKED.search(text)) and bool(_EDIT.search(text))
+    return len(text) <= 160 and bool(_ASKED.search(text)) and bool(_EDIT.search(text)) and not _TO_BE_DONE.search(text)
 
 
 #: A message that asks for something to be changed, in any mood: "archive my old notes", "can you rename it",

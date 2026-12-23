@@ -95,6 +95,8 @@ class NoteView:
     #: words (INBOX 741): the quote already says them, and "your note starting
     #: with ... says" was the whole complaint. It is cited by its day instead.
     titled: bool = False
+    #: Every line under the title is a word or two, so those are read as sentences ("Garden", "Plant garlic.").
+    terse: bool = False
     #: What kind of source it is (decision 37): "note", "board", "map",
     #: "document", "file" or "web". Said in its citation and on its row, so
     #: the page opens it in its own place.
@@ -329,7 +331,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     #: of values are written that way (audit 1028 E5).
     #: A script with no spaces is one "word" to `split`: its length is its characters.
     thin = len(text.split()) < 3 and not (composer_frame.NON_LATIN.search(text) and len(text) >= 6)
-    if not words or (kind == "prose" and thin and not _short_fact(text)):
+    if not words or (kind == "prose" and thin and not view.terse and not _short_fact(text)):
         return None
     #: "After making an initial connection." has no main clause: it is half of
     #: a sentence a list finishes, and quoted alone it reads as a whole one
@@ -674,6 +676,10 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     view.words = set(_words(prose(content)))
     _read_title(view, content, front, body_start, title)
     _read_lines(view, content, body_start)
+    if view.titled and not view.sentences:
+        #: "Garden", then "Plant garlic.": two words are all the note says, so they are what it is quoted by.
+        view.terse = True
+        _read_lines(view, content, body_start)
     for i, sentence in enumerate(view.sentences):
         sentence.order = i
     return view

@@ -1331,7 +1331,7 @@ def _plan_read(session: Session, parsed: dict) -> dict:
         about = parsed["about"]
         result = tools.execute_tool(session, "search_notes", {"query": about, "limit": 8})
         if "error" in result or not result.get("notes"):
-            return {"line": f"I found no note about “{about}”."}
+            return {"line": f"I found no note about “{about}”.", "missed": True}
         if parsed["intent"] == "open":
             result = {**result, "notes": result["notes"][:1]}
         name, args = "search_notes", {"query": about}
@@ -1352,7 +1352,7 @@ def _plan_read(session: Session, parsed: dict) -> dict:
         "touched": agent_policy._touched_items(result),
         "cards": cards.result_cards(name, result),
     }
-    return {"line": line, "tool": event}
+    return {"line": line, "tool": event, "missed": result.get("search_mode") == "recent"}
 
 
 # --- run -----------------------------------------------------------------------
