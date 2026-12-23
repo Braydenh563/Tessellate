@@ -1,4 +1,6 @@
-"""What appears over every page is one family (w-dsgn-overlays-1222).
+"""Source text: the arrangement of sheets, menus and empty states is CSS and frontend JS that no runtime draws in pytest; the ui sweeps measure it.
+
+What appears over every page is one family (w-dsgn-overlays-1222).
 
 A sheet above a phone is a centred dialog; a menu that picks one of several says
 which one is on in the menu recipe's way; a name inside a message is in curly

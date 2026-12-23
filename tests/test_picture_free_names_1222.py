@@ -1,4 +1,6 @@
-"""A note is named by its words, never by the picture written before them.
+"""Source text: the client half is read from the scripts and run in node; the page that shows the names is driven by the ui sweeps.
+
+A note is named by its words, never by the picture written before them.
 
 A notice about a note titled `![[harbour.png|360|left]] Harbour walk` read "harbour.png|360|left moved to the bin",
 and so did Home, the Library, the timeline and a reminder's own row: each took the heading as it was written.

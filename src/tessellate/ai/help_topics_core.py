@@ -760,8 +760,7 @@ HELP_TOPICS: list[dict] = [
             "- But a board, a mind map and a document keep their last hundred steps.\n"
             "- Four things have no Undo: Delete for good, Empty bin, sending a chat message, and asking the model.\n"
             "- Sign-in, lock and background work are not undone either.\n"
-            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n"
-            "- {keys:toast} goes to the newest notice's button from anywhere, and back again."
+            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere, and back again."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },

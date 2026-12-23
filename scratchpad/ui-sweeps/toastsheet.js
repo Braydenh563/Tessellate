@@ -11,7 +11,12 @@ const { boot } = require('./lib.js');
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
   });
   const results = [];
-  for (const layer of [0, 1010, 1020, 1045, 1050, 2000, 2550, 2600]) {
+  //: The app's own layers (`--layer-*`), never typed again: the old numbers (1010 to 2600) outranked everything the app draws.
+  const layers = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return ['dock', 'panel', 'sheet', 'over-modal', 'menu'].map((name) => parseInt(root.getPropertyValue(`--layer-${name}`), 10)).filter(Number.isFinite);
+  });
+  for (const layer of [0, ...layers]) {
     const r = await page.evaluate(async (layer) => {
       document.querySelectorAll('.sheet-overlay').forEach((s) => s.remove());
       document.querySelectorAll('#toast-box > .toast').forEach((t) => t.remove());
@@ -31,13 +36,15 @@ const { boot } = require('./lib.js');
           card.append(sheetRow('ph ph-star', 'Second row', () => {}));
         },
       });
-      toast('Probe toast ' + layer, false, { exempt: true });
+      //: A phone's plain notice lets presses through while a dialog is open (01-forms-settings.css, `:root.modal-open`):
+      //: its button is what must answer.
+      toastAction('Probe toast ' + layer, 'Undo', () => {}, { exempt: true });
       await new Promise((res) => setTimeout(res, 400));
       //: A toast over the focused control fades and stops taking the pointer (`.is-yielding`, WCAG 2.4.11), and
       //: `elementFromPoint` then names what is under it; this measures the stacking, so that state is cleared.
       document.getElementById('toast-box').classList.remove('is-yielding');
       const t = [...document.querySelectorAll('.toast')].pop();
-      const b = t.getBoundingClientRect();
+      const b = [...t.querySelectorAll('button')].find((x) => x.textContent === 'Undo').getBoundingClientRect();
       const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
       const hit = document.elementFromPoint(cx, cy);
       const sheet = document.querySelector('.sheet-overlay');
@@ -57,6 +64,6 @@ const { boot } = require('./lib.js');
   }
   await browser.close();
   const bad = results.filter((r) => !r.answered);
-  console.log(bad.length ? `COVERED in ${bad.length} case(s)` : 'ok: the toast answers its own centre in every case');
+  console.log(bad.length ? `COVERED in ${bad.length} case(s)` : 'ok: the button on the toast answers its own centre in every case');
   process.exit(bad.length ? 1 : 0);
 })();
