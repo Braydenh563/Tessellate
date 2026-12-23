@@ -20,6 +20,12 @@ async function styles(page, ids, mode) {
     }, layer);
     await hide('visible'); const seen = (await page.screenshot()).toString('base64');
     await hide('hidden'); const bare = (await page.screenshot()).toString('base64');
+    //: "View background": the same, as it is painted, and back.
+    let whole = null;
+    if (['home', 'moon', 'leaf', 'windows'].includes(id) && mode === 'dark') {
+      const watch = (on) => page.evaluate((on) => window.dispatchEvent(new CustomEvent('background-watched', { detail: on })), on);
+      await watch(true); await page.waitForTimeout(400); await hide('visible'); whole = (await page.screenshot()).toString('base64'); await watch(false);
+    }
     out[id] = await page.evaluate(async (shots) => {
       const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
       const light = (c, i = 0) => 0.2126 * lin(c[i]) + 0.7152 * lin(c[i + 1]) + 0.0722 * lin(c[i + 2]);
@@ -37,13 +43,19 @@ async function styles(page, ids, mode) {
       for (let i = 0; i < other.length; i += 4) if (other[i] + other[i + 1] + other[i + 2] > 12) inked += 1;
       g.fillStyle = getComputedStyle(document.body).getPropertyValue('--muted'); g.fillRect(0, 0, 1, 1);
       const words = light(g.getImageData(0, 0, 1, 1).data);
+      //: How much there is to see: how far the page's lights and darks lie apart.
+      const greys = (from) => Array.from({ length: from.length / 4 }, (_, i) => 0.21 * from[i * 4] + 0.72 * from[i * 4 + 1] + 0.07 * from[i * 4 + 2]);
+      const all = greys(seen); const mean = all.reduce((a, b) => a + b, 0) / all.length;
+      const spread = Math.sqrt(all.reduce((a, b) => a + (b - mean) ** 2, 0) / all.length);
+      const top = Math.max(...all); let alone = null;
+      if (shots[2]) { const c = Object.assign(document.createElement('canvas'), { width: 96, height: 60 }).getContext('2d'); c.drawImage(await load(shots[2]), 0, 0, 96, 60); alone = Math.max(...greys(c.getImageData(0, 0, 96, 60).data)); }
       let least = 99;
       for (let i = 0; i < seen.length; i += 4) {
         const under = light(seen, i);
         least = Math.min(least, (Math.max(under, words) + 0.05) / (Math.min(under, words) + 0.05));
       }
-      return { opacity: Number(document.querySelector('.bg-art-layer').style.opacity), contrast: +least.toFixed(2), inked: +(inked / (other.length / 4)).toFixed(4) };
-    }, [seen, bare]);
+      return { opacity: Number(getComputedStyle(document.querySelector('.bg-art-layer')).opacity), spread: +spread.toFixed(1), top: Math.round(top), alone: alone && Math.round(alone), contrast: +least.toFixed(2), inked: +(inked / (other.length / 4)).toFixed(4) };
+    }, [seen, bare, whole]);
   }
   return out;
 }
@@ -68,10 +80,29 @@ async function choices(page) {
   const rows = () => page.evaluate(() => ['bg-hour', 'bg-sky', 'bg-year', 'bg-face', 'bg-colours', 'bg-pace', 'bg-mix', 'bg-another', 'bg-as-screensaver'].filter((id) => !document.getElementById(id).closest('.hidden')));
   const pick = (id, value) => page.evaluate(([id, value]) => { const el = document.getElementById(id); el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); }, [id, value]);
   const press = (id) => page.evaluate((id) => document.getElementById(id).click(), id);
-  const card = (id) => page.evaluate((id) => document.querySelector(`[data-bg-style="${id}"]`).click(), id);
+  const card = async (id) => { await page.evaluate((id) => document.querySelector(`[data-bg-style="${id}"]`).click(), id); await page.waitForFunction((id) => startBgArt.style === id, id); await wait(60); };
   const pref = (id) => page.evaluate((id) => prefs.get(id, null), id);
   const picture = () => page.evaluate(async () => { for (let i = 0; i < 200; i += 1) { const l = [...document.querySelectorAll('.bg-art-layer')].at(-1); if (l?.dataset.read) return [...l.querySelectorAll('canvas')].map((c) => c.toDataURL()).join(''); await new Promise((go) => setTimeout(go, 50)); } return ''; });
   out.groups = await page.evaluate(() => [...document.querySelectorAll('.bg-style-kind')].map((part) => [part.getAttribute('aria-label'), [...part.querySelectorAll('.bg-style-card')].map((one) => [one.dataset.bgStyle, BG_ART_COST[one.dataset.bgStyle]])]));
+  //: Two presses in one go: each marks its card there and then, asks the page nothing about where things are and puts
+  //: nothing in it; the second is the one that is drawn.
+  out.press = await page.evaluate(async () => {
+    await new Promise((go) => setTimeout(go, 600));
+    const asked = []; const undo = [];
+    const spy = (on, name) => { const was = on[name]; on[name] = function (...given) { asked.push(name); return was.apply(this, given); }; undo.push(() => { on[name] = was; }); };
+    spy(Element.prototype, 'getBoundingClientRect'); spy(window, 'getComputedStyle'); spy(document, 'elementFromPoint'); spy(HTMLCanvasElement.prototype, 'getContext');
+    const made = []; const run = window.bgArtRun; window.bgArtRun = (o) => { made.push(o.style); return run(o); };
+    const at = (id) => document.querySelector(`[data-bg-style="${id}"]`);
+    at('rain').click(); const first = at('rain').getAttribute('aria-pressed');
+    at('dusk').click(); const second = [at('rain').getAttribute('aria-pressed'), at('dusk').getAttribute('aria-pressed')];
+    const inPress = [...asked, ...made]; undo.forEach((fn) => fn());
+    await new Promise((go) => setTimeout(go, 500)); window.bgArtRun = run;
+    return { first, second, inPress, made, up: startBgArt.style };
+  });
+  //: The quiet text over one drawn on a plain canvas, and once there is none.
+  const words = () => page.evaluate(() => document.body.style.getPropertyValue('--muted'));
+  await card('rain'); await wait(300); out.words = [await words()];
+  await page.evaluate(() => stopBgArt()); out.words.push(await words()); await page.evaluate(() => startBgArt());
   out.rows = {};
   for (const id of ['wander', 'mycelium', 'faces', 'moon', 'year', 'home']) { await card(id); await wait(150); out.rows[id] = await rows(); }
   await card('turning'); const first = await picture(); await press('bg-another'); await wait(400); out.another = first !== await picture();

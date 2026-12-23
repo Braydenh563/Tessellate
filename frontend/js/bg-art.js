@@ -1146,6 +1146,7 @@
       if (url) URL.revokeObjectURL(url);
     }
     bgArtRetiring = [];
+    window.BgArtKit.words?.(document.querySelector(".bg-art-canvas")); // quiet text a shade stronger over any of them
   }
 
   // Stops everything. `handingOver`: a new run is about to start, so the
@@ -1321,9 +1322,6 @@
       return;
     }
 
-    document.body.appendChild(canvas);
-    if (twin) document.body.appendChild(twin.canvas);
-    retire();
     const run = bgArtLoop(style, () => handle.draw());
     const handle = {
       drawingContext: g,
@@ -1374,7 +1372,9 @@
       },
     };
     bgArtInstance = handle;
-    handle.draw();
+    handle.draw(); // before it is in the page: a canvas there settles the page's style to be drawn on
+    handle.attach();
+    retire();
     bgArtWatch();
   }
 

@@ -175,20 +175,25 @@
   //: Painted again, the same, when the context comes back.
   async function painted(kit) {
     const { run, place } = kit;
-    const fine = clamp(kit.view.clientHeight * (kit.pace.full || 1) / 1000, 0.25, 1.35);
+    //: A background is drawn at half the size at the most (`pacer`): pictures finer than that were paint nobody saw.
+    const fine = clamp(kit.view.clientHeight * (kit.pace.full || 1) / 1000, 0.25, 1.35) * (run.behind ? 0.6 : 1);
     const small = { picture: kit.back.picture(sheet()), name: "small" };
     kit.sheet = small;
     kit.frontSheet = { picture: kit.front.picture(sheet()), name: "small" };
     const jobs = place.paint(kit);
+    //: A turn of the page's own between two. Behind the page, after the frame and never in one: somebody is at work in
+    //: front of it; so the drawing and the handing over to the card are a turn each there.
+    const turn = () => new Promise((go) => (run.small ? setTimeout(go) : afterFrames(run.behind ? () => setTimeout(go) : go, 1)));
+    if (run.behind) await turn();
     for (let i = 0; i < jobs.length; i += 1) {
       const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];
       const at = cloth(width, height, fine * share);
       draw(at.ctx, dice(kit.seed + i * 7919), width, height);
+      if (run.behind) await turn();
       if (!run.on) return false;
       const stage = front ? kit.front : kit.back;
       kit.pictures[name] = Object.assign(stage.picture(at.canvas, kit.pictures[name]), { w: width, h: height });
-      //: A small one is a picture in Settings: a turn of the page's own between two, not a whole frame.
-      await new Promise((go) => (run.small ? setTimeout(go) : afterFrames(go, 1)));
+      await turn();
       if (!run.on) return false;
     }
     return true;
@@ -291,6 +296,8 @@
     };
     kit.back.onback = kit.front.onback = remake;
     //: One pass asks the stages for all they draw with; the scene is ready when the driver has made it.
+    for (const stage of [kit.back, kit.front]) await stage.drawn?.();
+    if (!run.on) return;
     kit.once(0);
     for (const stage of [kit.back, kit.front]) await stage.caughtUp?.(() => kit.once(0));
     if (!run.on) return;

@@ -21,6 +21,11 @@
       return Object.assign(into || {}, { source, width: source.width, height: source.height, lit: null });
     }
     drop() {}
+    async glimpse(width, height) {
+      const small = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d", { willReadFrequently: true });
+      small.drawImage(this.canvas, 0, 0, width, height);
+      return small.getImageData(0, 0, width, height).data;
+    }
     begin(time, light, lamps = []) {
       Object.assign(this, { time, light, lamps });
       const { ctx, unit } = this;

@@ -349,7 +349,7 @@
       const dx = new Float32Array(MAX), dy = new Float32Array(MAX), dv = new Float32Array(MAX);
       const bx = new Float32Array(BEADS), by = new Float32Array(BEADS), br = new Float32Array(BEADS);
       const rx = new Float32Array(RUNS), ry = new Float32Array(RUNS), rr = new Float32Array(RUNS), rv = new Float32Array(RUNS), rw = new Float32Array(RUNS);
-      const inks = [], WIDE = [1, 1.3, 2.2], LONG = [1.8, 2.4, 3.4];
+      const inks = [], WIDE = [1.5, 2, 3], LONG = [1.8, 2.4, 3.4];
       let W = 0, H = 0, n = 0, beads = 0, spare = 0, secs = 0, bead = null, rand = Math.random;
       const start = (i, y) => { rx[i] = rand() * W; ry[i] = y; rr[i] = 5.5 + rand() * 3.5; rv[i] = 0; rw[i] = rand() * 9; };
       const settleBead = (i, x, y, r) => { bx[i] = x; by[i] = y; br[i] = r; };
@@ -357,8 +357,8 @@
         background: "clear",
         pixelDensity: 0.5,
         fps: 30,
-        darkCap: 0.12,
-        lightFloor: 0.32,
+        darkCap: 0.075,
+        lightFloor: 0.4,
         init() {
           W = p.width; H = p.height;
           rand = bgRandom(bgArtGrain(ctx, 17, 3));
@@ -371,7 +371,7 @@
           for (let i = 0; i < beads; i++) settleBead(i, rand() * W, rand() * H, 2 + rand() * rand() * 8);
           for (let i = 0; i < RUNS; i++) start(i, rand() * H * 0.8);
           inks.length = 0;
-          for (const [light, dark, a] of [[56, 48, 0.34], [48, 60, 0.42], [44, 70, 0.34]]) inks.push(bgHsla(ctx.baseHue, 42, ctx.dark ? dark : light, a));
+          for (const [light, dark, a] of [[56, 48, 0.6], [48, 60, 0.74], [44, 70, 0.7]]) inks.push(bgHsla(ctx.baseHue, 42, ctx.dark ? dark : light, a));
           bead = bgBead(ctx.baseHue, ctx.dark);
         },
         // The runners: a stick and a slip, a wander to the side, and whatever stands in the way drunk up.
@@ -433,7 +433,7 @@
     // canvas is never cleared: old marks go by a faint clear every few seconds (`destination-out`, one fillRect), and a
     // frame is one small filled shape a stroke. Still: a finished sheet (`settle` writes ahead).
     wander(p, ctx) {
-      const MAX = 5, STEPS = 5, NIB = 0.7;
+      const MAX = 5, STEPS = 5, NIB = 0.7, BEGUN = 160;
       const px = new Float32Array(MAX), py = new Float32Array(MAX), ph = new Float32Array(MAX), turn = new Float32Array(MAX);
       const vx = new Float32Array(MAX), vy = new Float32Array(MAX), age = new Float32Array(MAX), life = new Float32Array(MAX), wide = new Float32Array(MAX);
       const EDGE = new Float32Array(4 * (STEPS + 2));
@@ -505,6 +505,7 @@
           for (const off of [0, 34, -34]) inks.push(bgHsla(ctx.baseHue + off, ctx.dark ? 60 : 52, ctx.dark ? 60 : 46, 1));
           for (let i = 0; i < n; i++) respawn(i, i * 24);
           fadeEvery = Math.round(Math.min(20, bgArtFrameRate()) * 1.6);
+          for (let i = 0; i < BEGUN; i++) walk(p.drawingContext); // a sheet somebody has begun, not an empty one
         },
         settle() {
           const g = p.drawingContext;
