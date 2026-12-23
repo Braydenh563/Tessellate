@@ -6,4 +6,4 @@ from tests._css_paths import css_text
 def test_the_phone_banner_folds_to_its_button_once_an_answer_is_up():
     css = css_text()
     rule = "#chat-main:has(.msg.assistant) #chat-offline"
-    assert f"{rule} .ai-offline-text" in css and f"{rule} > :not(.icon-only, .ph)" in css
+    assert f"{rule} .ai-offline-text" in css and f"{rule} > .split-button" in css

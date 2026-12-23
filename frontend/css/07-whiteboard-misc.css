@@ -203,7 +203,8 @@
    stays on throughout the hover, so `.sidebar-collapsed .sidebar-head`
    (05-sidebars-themes.css) has already zeroed the pinned reserve at the right. */
 .layout-sidebar-collapsed>.sidebar-collapsed:hover > :is(.sidebar-head, .doc-sidebar-tabs),
-.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > :is(.sidebar-head, .doc-sidebar-tabs) {
+.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > .sidebar-head,
+.layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) > .doc-sidebar-tabs {
   padding-inline: var(--sidebar-toggle-lane) 0;
 }
 /* Skill logs' rail is on the right of its page, so there the toggle and the reserve stay at the right. */
@@ -816,7 +817,8 @@ textarea.drag-over {
   overflow-wrap: anywhere;
   flex: 1 1 0;
 }
-.command-palette-foot > :is(#command-palette-stop, #command-palette-menu) {
+.command-palette-foot > #command-palette-stop,
+.command-palette-foot > #command-palette-menu {
   flex: none;
   white-space: nowrap;
 }
@@ -1452,7 +1454,17 @@ html.is-farewell {
    would. A shape's group once wrote an inline cursor at creation, which this
    rule cannot reach; that write is gone. */
 #whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
-  :is(.wb-object, .wb-object-grip, .node-card, .wb-map-text, .wb-text-content, .sketch-group) {
+  .wb-object,
+#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+  .wb-object-grip,
+#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+  .node-card,
+#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+  .wb-map-text,
+#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+  .wb-text-content,
+#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+  .sketch-group {
   cursor: inherit;
 }
 /* The "add a preference by hand" row above the list. Measured live during a
@@ -7286,7 +7298,8 @@ input[type="file"] {
    inside one modal whose `h2` is the modal's own title, so their heads are
    `h3` (the Logs dock is the first of those). The rule is about the element
    being the dock's title, not about the level. */
-.dock-identity :is(h2, h3) {
+.dock-identity h2,
+.dock-identity h3 {
   margin: 0;
   white-space: nowrap;
 }
@@ -7517,7 +7530,8 @@ input[type="file"] {
    edges against a menu padding of 6.4 (`menus.js`, inset). A leading label
    is the same case: the "Sort and view" label a phone folds in first put
    the Library's More 15.4px from its top. */
-.dock-menu-list > :is(.dock-menu-section, .dock-arrange-label):first-child {
+.dock-menu-list > .dock-menu-section:first-child,
+.dock-menu-list > .dock-arrange-label:first-child {
   padding-top: 0;
 }
 .dock-menu-list > .dock-menu-section:last-child {
@@ -7990,7 +8004,8 @@ summary > .ph-lead,
   /* The end cluster (time and menu) is the meta line's last item, in the
      flow: absolute against the meta line (the swipe's transform makes it the
      containing block) it stood the ⋯ on the note's time. */
-  #entry-list > li :is(.entry-actions, .entry-meta-end) {
+  #entry-list > li .entry-actions,
+#entry-list > li .entry-meta-end {
     position: static;
     margin-left: 0;
     background: none;
@@ -8531,7 +8546,9 @@ header#top-bar {
      being `*`: a universal subject made every restyled node on the page walk
      its preceding siblings for a sidebar (a mind map's topics are siblings in
      one layer). `:where()` keeps the specificity the universal rule had. */
-  .sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail) {
+  .sidebar-panel ~ :where(.tab-main),
+.sidebar-panel ~ :where(.doc-main),
+.sidebar-panel ~ :where(.notes-rail) {
     padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter));
   }
   /* Skill logs comes after `main` in the DOM (it sits on the right at

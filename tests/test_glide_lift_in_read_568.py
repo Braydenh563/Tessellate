@@ -24,7 +24,9 @@ def _block(name: str, arg: str) -> str:
 
 
 def test_the_write_phase_draw_starts_no_animation() -> None:
-    assert ".animate(" not in _block("draw", "seen")
+    #: The write half is the observer's `write` (it was a `const draw`).
+    write = re.search(r"\n    write: \(seen\) => \{(.*?)\n    \},", JS, re.S)
+    assert write and ".animate(" not in write[1]
     assert ".animate(" in _block("measure", "move")
 
 

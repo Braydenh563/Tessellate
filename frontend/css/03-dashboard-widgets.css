@@ -2175,7 +2175,8 @@ header#top-bar select,
   text-align: start;
 }
 
-#entry-list .cm-md-figure > :is(.thumb-wrap, .md-picture) {
+#entry-list .cm-md-figure > .thumb-wrap,
+#entry-list .cm-md-figure > .md-picture {
   margin-inline: 0;
 }
 
@@ -2410,7 +2411,9 @@ button.chat-trail-link {
     display: none;
   }
 
-  #chat-main:has(.msg.assistant) #chat-offline > :not(.icon-only, .ph) {
+  /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
+  #chat-main:has(.msg.assistant) #chat-offline > button:not(.icon-only),
+  #chat-main:has(.msg.assistant) #chat-offline > .split-button {
     grid-area: 1 / 2;
     align-self: center;
   }
@@ -3279,7 +3282,8 @@ button.answer-figure-open {
   box-shadow: none;
 }
 
-.msg.assistant :is(.bubble-answer, .step-answer) {
+.msg.assistant .bubble-answer,
+.msg.assistant .step-answer {
   padding-inline: 0;
 }
 
@@ -3295,7 +3299,8 @@ button.answer-figure-open {
   border-bottom-color: transparent;
 }
 
-:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table :is(th, td) {
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table th,
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table td {
   border-inline: 0;
   border-top: 0;
 }
