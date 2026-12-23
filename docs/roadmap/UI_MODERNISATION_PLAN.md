@@ -1260,3 +1260,13 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 - A right-click or a hold on a widget has its moves, Wide, Remove (with Undo) and Edit layout, so taking one away is two presses. Moves are by column: up, down, left, right, each offered only where it goes somewhere.
 - The Widgets dialog says its count once, puts every widget on a named shelf, and holds the one Reset layout.
 - The dashboard's ⋯ is two groups: carry on (Continue, Drafts, recent skills) and look (All skills, Tools & features, Commands).
+
+### Decided, 2026-12-23: the phone on its side is a phone (do not remake)
+
+- Before: 844x390 got the desktop's layout by its width. The bar held the logo and eight squares, so Timeline and Reminders were off its end; the page began at x 6, under the notch; the status bar was a 6px strip under the home indicator; a sheet had two thirds of 390px; a board had two rows of tools.
+- After: one test, `PHONE_SIDE`, sets `data-phone-side` and loads `phone-side-lazy.css`. One 48px bar has all seven tabs, Back, Undo, the AI dot and ⋯ (the logo, theme, Settings, lock and the rest are in ⋯, as upright). The page stands 47px clear of the notch. The status bar shows only while it has something to say.
+- Sheets and dialogs take the height between the insets and scroll as one. A board has the upright phone's one row of tools and More; its Library opens from the bar.
+- The keyboard, both ways up: a dock is lifted only by the part of the keyboard that covers it; a dialog ends above the keys.
+- The emoji panel is a sheet at the foot on a phone, with 44px tiles and tones, and opens on the emoji, not in its search.
+- A dashboard reminder is one 44px row, its tick beside its words, at every width.
+- The sweep is `scratchpad/ui-sweeps/iphone1011.js` (four sizes, side insets, the keyboard).

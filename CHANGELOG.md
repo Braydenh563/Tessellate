@@ -7,6 +7,16 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A phone on its side has every tab in one bar, starts clear of the notch, and gives a sheet the whole height. Timeline and Reminders were off the end of the bar.
+- On a phone, Chat's box sits on the keyboard; it floated 113px above it.
+- On an iPhone, New reminder and the naming and confirming dialogs stay above the keyboard. New reminder was behind it.
+- The emoji panel on a phone is a sheet at the foot with full-size skin tones, and opens without raising the keyboard.
+- Home: a reminder's tick is beside its words, not on a line above them.
+- A board on a phone's side has one row of tools with More. On a tablet the Shape and Connector buttons show their picture again, not a large arrow.
+- Attaching a note in Chat on a phone's side opens a sheet; it opened past the window's edge.
+- A reminder's linked note is easier to press on a phone, and Tab follows a toolbar as it is drawn there.
+- Notes' Ask on a phone no longer has New note floating over it.
+
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

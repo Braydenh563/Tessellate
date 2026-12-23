@@ -4,12 +4,12 @@
 //   BASE=http://127.0.0.1:8790 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     timeout 300 node scratchpad/ui-sweeps/iphone1011.js
 //   SIZES=390x844 THEMES=dark ... one size or one theme only.
-//   ONLY=tabs | sheets ... one half only.
+//   ONLY=tabs | sheets ... one half only.  PART=1/3 ... a share of the sheets.
 //
 // What `phone.js` asks per tab (no sideways scroll, 44px targets, one
 // column), asked again with an iPhone's user agent at 3x, in light and dark,
-// at 390x844 (iPhone 14/15) and 430x932 (the Pro Max), and five more things
-// the iPhone adds:
+// at 390x844 (iPhone 14/15), 430x932 (the Pro Max), 360x740 (a small Android)
+// and 844x390 (the iPhone on its side), and six more things the iPhone adds:
 //
 //   1. **Safe areas.** Chromium applies `env(safe-area-inset-*)` once the
 //      DevTools protocol sets them (`Emulation.setSafeAreaInsetsOverride`),
@@ -31,6 +31,9 @@
 //   5. **Every sheet** reachable without a model: opened by its own opener,
 //      measured, closed with Escape. A sheet whose opener is not loaded yet
 //      is reported, not skipped silently.
+//   6. **The keyboard.** With the visual viewport cut by a keyboard's height
+//      (Chromium has none, so it is stubbed) the composer's own row and a
+//      sheet's foot end above the keys, and the composer within 40px of them.
 //
 // Exits non-zero on any finding; prints one row per surface with the numbers.
 process.env.BASE = process.env.BASE || 'http://127.0.0.1:8790';
@@ -38,11 +41,13 @@ const { boot } = require('./lib.js');
 
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 '
   + '(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-//: [width, height, notch, home indicator]
-const ALL_SIZES = { '390x844': [390, 844, 47, 34], '430x932': [430, 932, 59, 34] };
+//: [width, height, notch, home indicator, each side]: a phone on its side has the notch at one end and iOS insets both.
+const ALL_SIZES = { '360x740': [360, 740, 24, 0, 0], '390x844': [390, 844, 47, 34, 0], '430x932': [430, 932, 59, 34, 0], '844x390': [844, 390, 0, 21, 47] };
 const SIZES = (process.env.SIZES || Object.keys(ALL_SIZES).join(',')).split(',').map((s) => ALL_SIZES[s]);
 const THEMES = (process.env.THEMES || 'light,dark').split(',');
 const ONLY = process.env.ONLY || '';
+//: PART=1/3 ... every third sheet from the first, so three runs side by side cover them all in a third of the time.
+const [PART, PARTS] = (process.env.PART || '1/1').split('/').map(Number);
 const TABS = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders'];
 
 //: The sheets and popups, each by the call that opens it. `tab` is switched
@@ -50,7 +55,7 @@ const TABS = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'rem
 //: first note in the list.
 const SHEETS = [
   ['more', 'openPhoneMoreSheet()'],
-  ['note page', 'openNotePage(allEntries[0])', 'notes'],
+  ['note page', 'ensureModule("phoneGestures").then(() => openNotePage(allEntries[0]))', 'notes'],
   ['note properties', 'openNotePropertiesSheet(allEntries[0])', 'notes'],
   ['note category', 'chooseNoteCategory([allEntries[0].id], allEntries[0].category || "")', 'notes'],
   ['bulk tags', 'openBulkTags([allEntries[0].id])', 'notes'],
@@ -104,15 +109,16 @@ const PROBE = `(() => {
     //: the edges of a 44px square round its centre has to land on it.
     reaches(el, b, min) {
       const lands = (b) => {
-        const cx = b.left + b.width / 2, cy = b.top + b.height / 2, r = min / 2 - 1;
-        const pts = [];
-        if (b.height + 0.5 < min) pts.push([cx, cy - r], [cx, cy + r]);
-        if (b.width + 0.5 < min) pts.push([cx - r, cy], [cx + r, cy]);
-        return pts.every(([x, y]) => {
+        const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+        const hits = (x, y) => {
           if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
           const hit = document.elementFromPoint(x, y);
-          return hit && (hit === el || el.contains(hit));
-        });
+          return Boolean(hit) && (hit === el || el.contains(hit));
+        };
+        //: How far a press still lands on it, each way from its middle: the
+        //: reach may hang more to one side (a reminder's chip, over its date).
+        const run = (dx, dy) => { let n = 0; while (n < min && hits(cx + dx * n, cy + dy * n)) n++; return n; };
+        return (b.height + 0.5 >= min || run(0, -1) + run(0, 1) >= min - 1) && (b.width + 0.5 >= min || run(-1, 0) + run(1, 0) >= min - 1);
       };
       if (lands(b)) return true;
       //: A card half under the tab bar is pressed once it is scrolled up
@@ -138,17 +144,20 @@ const PROBE = `(() => {
       const I = window.__iphone;
       const W = innerWidth, H = innerHeight;
       const min = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--target-min')) * parseFloat(getComputedStyle(document.documentElement).fontSize) || 44;
+      //: A strip that scrolls sideways runs under the notch by design; what stands still must not.
+      const strip = (el) => { for (let n = el.parentElement; n; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; return false; };
       const out = { small: [], tinyText: [], unsafe: [], wide: [], pageWide: document.documentElement.scrollWidth - W };
       for (const el of I.controls(root)) {
         // A search field's input is the text inside the well; the well
         // (.search-field) is what a finger aims at. A Library card's title
         // is its keyboard stop; a tap anywhere on the card opens it
-        // (library.js, the card's click), so the card is the target.
-        const b = (el.closest('.search-field') || (el.matches('.card-open') && el.closest('.library-card')) || el).getBoundingClientRect();
+        // (library.js, the card's click), so the card is the target. A
+        // Timeline row is the same (timeline.js, the row's click).
+        const b = (el.closest('.search-field') || (el.matches('.timeline-row-open') && el.closest('.timeline-row')) || (el.matches('.card-open') && el.closest('.library-card')) || el).getBoundingClientRect();
         // Inline links in running text are text, not targets.
         const inline = el.tagName === 'A' && getComputedStyle(el).display === 'inline';
         if (!inline && (b.width + 0.5 < min || b.height + 0.5 < min) && !I.reaches(el, b, min)) out.small.push(I.name(el) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height));
-        if (I.pinned(el) && (b.top < opts.top - 0.5 || b.bottom > H - opts.bottom + 0.5)) out.unsafe.push(I.name(el) + ' y' + Math.round(b.top) + '-' + Math.round(b.bottom));
+        if (I.pinned(el) && (b.top < opts.top - 0.5 || b.bottom > H - opts.bottom + 0.5 || (opts.side && !strip(el) && (b.left < opts.side - 0.5 || b.right > W - opts.side + 0.5)))) out.unsafe.push(I.name(el) + ' x' + Math.round(b.left) + '-' + Math.round(b.right) + ' y' + Math.round(b.top) + '-' + Math.round(b.bottom));
       }
       for (const el of root.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, select, [contenteditable="true"], [contenteditable=""]')) {
         if (!I.visible(el)) continue;
@@ -164,7 +173,9 @@ const PROBE = `(() => {
         //: extent has to spill too.
         const rg = document.createRange(); rg.selectNodeContents(el);
         const spills = () => rg.getBoundingClientRect().width > el.clientWidth + 4;
-        if (el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX === 'visible' && el.clientWidth > 0 && spills()) out.wide.push(I.name(el) + ' ' + el.scrollWidth + '>' + el.clientWidth);
+        //: A last button's empty edge given up to line its glyph with the edge above (a negative end margin) is the design.
+        const given = -Math.min(0, ...[...el.children, ...(el.lastElementChild?.children || [])].map((c) => parseFloat(getComputedStyle(c).marginInlineEnd) || 0));
+        if (el.scrollWidth > el.clientWidth + 4 + given && getComputedStyle(el).overflowX === 'visible' && el.clientWidth > 0 && spills()) out.wide.push(I.name(el) + ' ' + el.scrollWidth + '>' + el.clientWidth);
         const b = el.getBoundingClientRect();
         if (b.right > W + 1 && getComputedStyle(el).position !== 'fixed' && !el.closest('[class*="scroll"], .edge-fade, .tab-strip, .chip-row')) {
           let clipped = false;
@@ -254,9 +265,40 @@ async function closeAll(page) {
   await page.evaluate(() => { if (typeof closeSettingsModal === 'function') closeSettingsModal(); });
 }
 
+//: The keys' height upright and on its side, near enough to iOS's own with its bar of suggestions.
+async function sweepKeyboard(page) {
+  const rows = [];
+  for (const [surface, open, foot] of [
+    ['keyboard, chat', "switchTab('chat')", '.chat-dock'],
+    ['keyboard, new reminder', "switchTab('reminders'), setTimeout(() => document.getElementById('reminders-new').click(), 700)", '.sheet-card'],
+  ]) {
+    STEP = surface;
+    await page.evaluate((code) => { eval(code); }, open);
+    await page.waitForTimeout(1500);
+    rows.push(await page.evaluate(async ({ surface, foot }) => {
+      const keys = innerWidth > innerHeight ? 200 : 336;
+      const v = window.visualViewport;
+      const set = (h) => { Object.defineProperty(v, 'height', { configurable: true, get: () => innerHeight - h }); v.dispatchEvent(new Event('resize')); };
+      set(keys);
+      await new Promise((r) => setTimeout(r, 500));
+      const el = [...document.querySelectorAll(foot)].filter((e) => e.getClientRects().length).pop();
+      const b = el?.getBoundingClientRect();
+      const pad = el && /chat/.test(surface) ? getComputedStyle(el).paddingBottom : '0';
+      set(0);
+      //: Its foot is where its own room for the keys begins.
+      const end = b && b.bottom - parseFloat(pad);
+      const gap = b ? Math.round(innerHeight - keys - end) : null;
+      return { surface, lowest: b && Math.round(end), footTop: innerHeight - keys, keysGap: gap, keysBad: !b || gap < 0 || (/chat/.test(surface) && gap > 40) };
+    }, { surface, foot }));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  }
+  return rows;
+}
+
 async function sweepSheets(page, cdp, inset) {
   const rows = [];
-  for (const [label, call, tab] of SHEETS) {
+  for (const [label, call, tab] of SHEETS.filter((_, i) => i % PARTS === PART - 1)) {
     STEP = `sheet ${label}`;
     if (process.env.PROGRESS) console.log(`  ... ${STEP} ${Math.round((Date.now() - T0) / 1000)} s`);
     if (tab) { await page.evaluate((t) => switchTab(t), tab); await page.waitForTimeout(700); }
@@ -283,12 +325,13 @@ async function sweepSheets(page, cdp, inset) {
         const s = getComputedStyle(el);
         return (s.overflowY === 'auto' || s.overflowY === 'scroll') && el.clientHeight > 40;
       });
-      const tall = [card, ...card.querySelectorAll('*')].some((el) => el.scrollHeight > innerHeight);
+      const tall = [card, ...card.querySelectorAll('*')].some((el) => el.checkVisibility() && el.scrollHeight > innerHeight);
       const scroller = scrollers.find((el) => el.scrollHeight > el.clientHeight + 1) || scrollers[0] || null;
       // The foot, scrolled to the end: the last control clears the home indicator.
       let footUnsafe = '';
       if (scroller) {
-        scroller.scrollTop = 1e6;
+        //: Every scroller to its end: Settings has two side by side, and the first is not the one its last control is in.
+        for (const el of scrollers) el.scrollTop = 1e6;
         const last = I.controls(card).sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
         if (last && last.getBoundingClientRect().bottom > innerHeight - inset.bottom + 0.5) footUnsafe = `${I.name(last)} ends ${Math.round(last.getBoundingClientRect().bottom)}`;
         scroller.scrollTop = 0;
@@ -335,6 +378,7 @@ function report(row) {
   if (row.unsafe?.length) bad.push(`in the notch or on the home indicator: ${row.unsafe.join(', ')}`);
   if (row.covered) bad.push(`the bar covers content: ${row.covered}`);
   if (row.cardOff) bad.push(row.cardOff);
+  if (row.keysBad) bad.push(`foot ${row.keysGap}px above the keys`);
   if (row.headUnsafe) bad.push(`sheet head in the notch: ${row.headUnsafe}`);
   if (row.noScroller) bad.push(row.noScroller);
   if (row.footUnsafe) bad.push(`sheet foot on the home indicator: ${row.footUnsafe}`);
@@ -346,7 +390,7 @@ function report(row) {
 (async () => {
   let failures = 0;
   const errors = new Set();
-  for (const [W, H, top, bottom] of SIZES) {
+  for (const [W, H, top, bottom, side] of SIZES) {
     for (const theme of THEMES) {
       process.env.THEME = theme;
       //: Twice at most: on a loaded machine the lock screen's fade can race
@@ -364,15 +408,15 @@ function report(row) {
       const cdp = await ctx.newCDPSession(page);
       guard(page, cdp);
       const tSize = Date.now();
-      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } });
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: side, right: side } });
       await page.waitForTimeout(400);
       await page.evaluate(PROBE);
-      const inset = { top, bottom };
+      const inset = { top, bottom, side };
       const meta = await page.evaluate(() => document.querySelector('meta[name="viewport"]')?.content || '');
-      console.log(`--- ${W}x${H} ${theme}, iPhone UA, touch, insets ${top}/${bottom}; viewport "${meta}"`);
+      console.log(`--- ${W}x${H} ${theme}, iPhone UA, touch, insets ${top}/${bottom}/${side}; viewport "${meta}"`);
       if (!/viewport-fit=cover/.test(meta)) { console.log('      viewport-fit=cover missing: iOS reports every safe-area inset as 0'); failures++; }
       const rows = [];
-      if (ONLY !== 'sheets') rows.push(...await sweepTabs(page, inset));
+      if (ONLY !== 'sheets') rows.push(...await sweepTabs(page, inset), ...await sweepKeyboard(page));
       if (ONLY !== 'tabs') rows.push(...await sweepSheets(page, cdp, inset));
       for (const row of rows) {
         const { line, bad } = report(row);
