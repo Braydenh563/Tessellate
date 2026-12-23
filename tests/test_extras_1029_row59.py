@@ -27,7 +27,7 @@ import pytest
 
 from tests import _js_scope
 from tests._app_js import with_pieces
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -47,7 +47,7 @@ def _function(text: str, name: str) -> str:
 
 
 def _run(script: str):
-    run = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, timeout=60)
+    run = subprocess.run([shutil.which("node"), "-e", shared_js() + script], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr
     return json.loads(run.stdout)
 

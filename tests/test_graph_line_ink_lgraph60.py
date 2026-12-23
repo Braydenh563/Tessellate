@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import shared_js
+
 FRAME = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas-frame.js"
 PALETTE = ["#2f80ed", "#56a3f5", "#8ec2f7", "#c3dcf7", "#9aa1ad", "#17bebb", "#ffffb3", "#d9d9d9", "#ccebc5", "#ffed6f", "#4e79a7", "#e15759", "#1c1c1a", "#eceBe8"]
 THEMES = {"light": ("#1c1c1a", [247, 246, 244]), "dark": ("#ecebe8", [36, 36, 34])}
@@ -35,18 +37,18 @@ def test_every_rules_line_holds_three_to_one_in_both_themes() -> None:
     consts = "".join(re.search(rf"\n  const {n} = [^\n]+\n", text).group(0) for n in ("GC_LINE_CONTRAST", "GC_LINE_COVER"))
     script = (
         consts
+        + shared_js()
         + _fn(text, "gcInkAlpha")
         + _fn(text, "gcLineInk")
         + f"""
-const hex = (c) => {{ const m = /^#([0-9a-f]{{6}})$/i.exec(c); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }};
-const rgbOf = (c) => hex(c) || c.match(/\\d+/g).map(Number);
+const rgbOf = (c) => hexRgb(c) || c.match(/\\d+/g).map(Number);
 const lum = (c) => c.map((v) => {{ v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }}).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
 const cr = (a, b) => {{ const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }};
 const out = [];
 let GC;
 const gcInkFloor = () => 0;
 for (const [theme, [ink, ground]] of Object.entries({json.dumps(THEMES)})) {{
-  GC = {{ s: {{ gcTokens: {{ ink, ground }} }}, gcHexToRgb: hex }};
+  GC = {{ s: {{ gcTokens: {{ ink, ground }} }} }};
   for (const colour of {json.dumps(PALETTE)}) {{
     const line = gcLineInk({{}}, colour.toLowerCase());
     const c = rgbOf(line.colour);

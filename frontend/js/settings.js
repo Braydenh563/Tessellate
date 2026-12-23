@@ -665,7 +665,7 @@ function applyEffectiveAccent() {
   //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
   const tab = prefs.get("activeTab", null);
   const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
-  const custom = (typeof own === "string" && hexToRgbParts(own) ? own : null) || prefs.get("accent-custom", null);
+  const custom = (typeof own === "string" && hexRgb(own) ? own : null) || prefs.get("accent-custom", null);
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's
@@ -985,13 +985,8 @@ function appearancePref(key, fallback) {
 // rest of the appearance settings understand.
 
 function hexToHsl(hex) {
-  const clean = String(hex || "").replace("#", "");
-  if (clean.length !== 6) return null;
-  const n = Number.parseInt(clean, 16);
-  if (Number.isNaN(n)) return null;
-  const r = ((n >> 16) & 255) / 255;
-  const g = ((n >> 8) & 255) / 255;
-  const b = (n & 255) / 255;
+  const [r, g, b] = (hexRgb(hex) || []).map((v) => v / 255);
+  if (r === undefined) return null;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const l = (max + min) / 2;
@@ -1023,15 +1018,6 @@ function hslToHex(h, s, l) {
 }
 
 
-// "#rrggbb" -> "r, g, b" so a custom colour can drive rgba() softs.
-function hexToRgbParts(hex) {
-  const clean = String(hex || "").replace("#", "");
-  if (clean.length !== 6) return null;
-  const n = Number.parseInt(clean, 16);
-  if (Number.isNaN(n)) return null;
-  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
-}
-
 // **A picked accent, made safe for the mode showing** (Brief 95, INBOX 858).
 // The accent is a fill under `--on-accent` (white in light, near-black in
 // dark), and one hex cannot be right in both: measured over the fifteen
@@ -1049,8 +1035,8 @@ function bgLuma(rgb) {
 
 function hexRatio(a, b) {
   const lum = (hex) => {
-    const parts = hexToRgbParts(hex);
-    return parts ? bgLuma(parts.split(", ").map(Number)) : 0;
+    const rgb = hexRgb(hex);
+    return rgb ? bgLuma(rgb) : 0;
   };
   const [lo, hi] = [lum(a), lum(b)].sort((x, y) => x - y);
   return (hi + 0.05) / (lo + 0.05);
@@ -1087,8 +1073,8 @@ function accentTone(hex, dark) {
 function applyCustomAccent(hex) {
   const root = document.documentElement;
   const dark = root.dataset.mode === "dark";
-  const tone = hex && hexToRgbParts(hex) ? accentTone(hex, dark) : null;
-  const parts = tone ? hexToRgbParts(tone) : null;
+  const tone = hexRgb(hex) ? accentTone(hex, dark) : null;
+  const parts = hexRgb(tone)?.join(", ");
   if (!parts) {
     for (const name of ["--accent", "--accent-soft", "--accent-surface", "--blob-a"]) {
       root.style.removeProperty(name);

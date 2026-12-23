@@ -17,6 +17,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import shared_js
 from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,7 +50,7 @@ def _run(script: str):
 def test_a_dot_on_a_light_ground_has_a_rim_that_clears_three_to_one() -> None:
     script = (
         "let gcTokens = { card: '#ffffff' };"
-        + _fn("gcHexToRgb")
+        + shared_js()
         + _fn("gcMixRgb")
         + _fn("gcRimShare")
         + f"""
@@ -58,7 +59,7 @@ def test_a_dot_on_a_light_ground_has_a_rim_that_clears_three_to_one() -> None:
         const ground = [247, 246, 244];
         const ratio = (a, b) => (Math.max(L(...a), L(...b)) + 0.05) / (Math.min(L(...a), L(...b)) + 0.05);
         const worst = Math.min(...{json.dumps(LIGHT_DOTS)}.map((hex) => {{
-          const rim = gcMixRgb(gcHexToRgb(hex), 0, gcRimShare()).match(/\\d+/g).map(Number);
+          const rim = gcMixRgb(hexRgb(hex), 0, gcRimShare()).match(/\\d+/g).map(Number);
           return ratio(rim, ground);
         }}));
         gcTokens = {{ card: '#1b1f2a' }};

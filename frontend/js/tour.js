@@ -528,8 +528,7 @@
     const vh = document.documentElement.clientHeight;
     let scroller = null;
     for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+      if (nearestScrollParent.scrolls(node) && node.scrollHeight > node.clientHeight + 1) {
         scroller = node;
         break;
       }

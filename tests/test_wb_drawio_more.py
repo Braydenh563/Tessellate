@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 import pytest
 
@@ -32,7 +32,7 @@ def _run(expr: str):
         pytest.skip("node is not installed")
     pure = SOURCE[: SOURCE.index("//: The rows inside an SVG")]
     script = pure + f"\n(async () => console.log(JSON.stringify(await ({expr}))))();"
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 

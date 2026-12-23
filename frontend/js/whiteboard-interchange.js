@@ -605,7 +605,7 @@
     }
     const place = graph.positioned ? wbMermaidLayout.positioned(graph) : wbMermaidLayout(graph);
     const look = graph.positioned ? { nodes: new Map(), edges: new Map() } : wbMermaidLayout.look(graph);
-    const ink = window.currentStrokeColor && /^#[0-9a-f]{6}$/i.test(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
+    const ink = window.currentStrokeColor && hexRgb.six(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
     const ids = new Map();
     const frameIds = new Map();
     await wbRecordGesture(async () => {
@@ -703,7 +703,7 @@
       toast("No participants found. Start with a line like: sequenceDiagram", "info");
       return 0;
     }
-    const ink = window.currentStrokeColor && /^#[0-9a-f]{6}$/i.test(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
+    const ink = window.currentStrokeColor && hexRgb.six(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
     const gapX = 220, boxW = 160, boxH = 56, row = 64;
     const n = seq.participants.length;
     const left = at[0] - ((n - 1) * gapX) / 2;
@@ -943,7 +943,7 @@
     for (const page of pages) page.box = wbDrawioBox(page.plan);
     const rowW = pages.reduce((sum, page) => sum + page.box.w + pad * 2, 0) + WB_DRAWIO_PAGE.gap * (pages.length - 1);
     const rowH = Math.max(...pages.map((page) => page.box.h + pad * 2));
-    const ink = window.currentStrokeColor && /^#[0-9a-f]{6}$/i.test(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
+    const ink = window.currentStrokeColor && hexRgb.six(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
     let left = at[0] - rowW / 2;
     const top = at[1] - rowH / 2;
     await wbRecordGesture(async () => {

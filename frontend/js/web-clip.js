@@ -194,7 +194,7 @@
 
   function markWebTerms(terms) {
     const escaped = terms
-      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .map(escapeForFind)
       .filter(Boolean);
     if (!escaped.length) return;
     const pattern = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");

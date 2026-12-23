@@ -309,7 +309,7 @@
       const input = document.createElement("input");
       input.type = "color";
       //: A tab with no colour of its own wears the app's accent, so that is what its well shows.
-      const own = () => { const hex = currentAccentHex(); return /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#4664f0"; };
+      const own = () => { const hex = currentAccentHex(); return hexRgb.six(hex) ? hex : "#4664f0"; };
       input.value = chosen[tab] || own();
       input.setAttribute("aria-label", `${label} accent colour`);
       const name = document.createElement("span");

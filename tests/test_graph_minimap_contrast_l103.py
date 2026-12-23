@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 TESS = (ROOT / "frontend" / "js" / "graph-tessellate.js").read_text(encoding="utf-8")
@@ -30,6 +30,7 @@ def test_every_category_colour_holds_three_to_one_and_a_clear_one_is_left_alone(
     script = "\n".join(
         [
             "globalThis.window = {};",
+            shared_js(),
             TESS,
             f"const palette = {json.dumps(PALETTE)}, ground = {json.dumps(ground)}, ink = {json.dumps(ink)};",
             "const rgb = (c) => { const h = c.match(/^#(..)(..)(..)$/); return h ? h.slice(1).map((v) => parseInt(v, 16)) : c.match(/[\\d.]+/g).map(Number); };",

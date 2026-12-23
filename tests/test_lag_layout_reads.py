@@ -114,7 +114,7 @@ def test_a_pointer_picked_tab_finds_its_scroller_after_it_has_drawn():
     body = _braced(js, js.index("function focusTabPage("))
     assert re.search(r"afterFrames\(\(\) => \{.*tabPageScroller\(.*\}\);", body, re.S)
     scroller = _braced(js, js.index("function tabPageScroller("))
-    assert scroller.index("scrollHeight > el.clientHeight") < scroller.index("getComputedStyle(el)")
+    assert scroller.index("scrollHeight > el.clientHeight") < scroller.index("nearestScrollParent.scrolls(el)")
 
 
 def test_card_chips_are_fitted_once_after_they_are_all_in():

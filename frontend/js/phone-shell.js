@@ -34,12 +34,7 @@ const EMBLEM_COLOURS = { stops: ["#5b7cff", "#4f6df5", "#a927d8"], pearl: "#c9b8
 
 //: A colour's [hue, saturation, lightness]; #rgb or #rrggbb, else indigo's.
 function emblemHsl(colour) {
-  const c = String(colour || "").trim();
-  const short = /^#([0-9a-f]{3})$/i.exec(c);
-  const long = /^#([0-9a-f]{6})/i.exec(c);
-  if (!short && !long) return emblemHsl("#4664f0");
-  const hex = short ? short[1].replace(/./g, (d) => d + d) : long[1];
-  const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
+  const [r, g, b] = (hexRgb(String(colour || "").trim().slice(0, 7)) || hexRgb("#4664f0")).map((v) => v / 255);
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const d = max - min;
@@ -407,7 +402,7 @@ function tabPageScroller(tab) {
   if (!page?.getClientRects().length) return null;
   //: The size test first: a hidden or short box fails it without a style lookup.
   const scrolls = (el) => el.scrollHeight > el.clientHeight + 1 &&
-    /(auto|scroll)/.test(getComputedStyle(el).overflowY);
+    nearestScrollParent.scrolls(el);
   let target = page;
   if (!scrolls(page)) {
     //: The page's biggest scrolling region: a tab whose own box does not

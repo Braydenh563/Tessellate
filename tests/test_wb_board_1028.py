@@ -1,6 +1,6 @@
 """Board audit 1028: B8, B16 (see test_wb_edge_pan), B21, B5 and the UX rows U1 to U3, U5."""
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 import json
 import shutil
 import subprocess
@@ -25,7 +25,7 @@ def _node(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 

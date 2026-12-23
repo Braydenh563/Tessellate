@@ -1702,7 +1702,7 @@ function notesScroller(list) {
   const column = list.closest("#tab-notes .layout > .tab-main");
   if (column) return (notesScroller.kept = column);
   for (let el = list.parentElement; el && el !== document.body; el = el.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) return (notesScroller.kept = el);
+    if (nearestScrollParent.scrolls(el)) return (notesScroller.kept = el);
   }
   return null;
 }

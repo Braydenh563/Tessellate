@@ -85,7 +85,6 @@
     //: invalid where it is used, not where it is set, breaks the page far away
     //: (a "NaN" in a custom property takes every shadow with it).
     const LOOK_FILE_KIND = "tessellate-look";
-    const LOOK_HEX = /^#[0-9a-f]{6}$/i;
     //: A background is a colour or a gradient; nothing that can fetch (`url(`) or
     //: reach into the page (`var(`, `attr(`, `env(`).
     const LOOK_GRADIENT = /^linear-gradient\([#0-9a-zA-Z.,()%\s-]{1,180}\)$/;
@@ -102,10 +101,10 @@
         theme: oneOf(["light", "dark", "system"]),
         palette: oneOf(PALETTES.map((p) => p.id)),
         accent: oneOf(ACCENTS.map((a) => a.name)),
-        "accent-custom": (v) => (typeof v === "string" && LOOK_HEX.test(v) ? v.toLowerCase() : null),
+        "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
         "page-bg": (v) => {
           if (typeof v !== "string") return null;
-          if (LOOK_HEX.test(v)) return v.toLowerCase();
+          if (hexRgb.six(v)) return v.toLowerCase();
           return LOOK_GRADIENT.test(v) && !/\b(url|var|attr|env|image)\s*\(/i.test(v) ? v : null;
         },
         font: oneOf(["system", "serif", "literata", "mono", "arial", "readable", "lexend", "opendyslexic"]),

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from tests import _js_scope
-from tests._app_js import frontend_text, script_file_text
+from tests._app_js import frontend_text, script_file_text, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
@@ -28,7 +28,7 @@ def _node(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+    return json.loads(subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, timeout=30, check=True).stdout)
 
 
 #: A square outline, 100 wide, drawn from its top-left corner round clockwise, as the page's measuring path reports it.

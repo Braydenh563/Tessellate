@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcHexToRgb, gcTab } = GC;
+  const { gcTab } = GC;
 
   //: **A nebula behind each cluster.** The one thing a map of a notebook can
   //: show that a list cannot is where the mass is, and seven clusters of
@@ -20,7 +20,7 @@
     //: Dark is what the ground is, read from the card token the rest of the map
     //: paints with: the "system" choice has no data-theme attribute at all, so
     //: the attribute called a dark OS light and the wash blended wrongly.
-    const ground = gcHexToRgb(GC.s.gcTokens.card);
+    const ground = hexRgb(GC.s.gcTokens.card);
     const dark = ground ? ground[0] + ground[1] + ground[2] < 384 : document.documentElement.getAttribute("data-theme") === "dark";
     const groups = new Map();
     for (const node of s.nodes) {
@@ -39,7 +39,7 @@
     if (dark) ctx.globalCompositeOperation = "lighter";
     for (const g of groups.values()) {
       if (g.n < 3) continue;
-      const rgb = gcHexToRgb(g.colour);
+      const rgb = hexRgb(g.colour);
       if (!rgb) continue;
       const [cx, cy] = [g.x / g.n, g.y / g.n];
       const radius = Math.sqrt(Math.max(0, g.sq / g.n - cx * cx - cy * cy)) * 1.6 + 40;

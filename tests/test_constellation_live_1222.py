@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import shared_js
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -66,7 +68,7 @@ const one = (name) => all.filter((x) => String(x.className || "").split(" ").inc
 
 
 def _run(body: str):
-    files = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art.js"))
+    files = shared_js() + "\n".join((JS / name).read_text(encoding="utf-8") for name in ("dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art.js"))
     script = f"{STAGE}\n{files}\n(async () => {{ const body = node('div'); const out = {{}};\n{body}\nprocess.stdout.write(JSON.stringify(out)); }})();"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr[-2000:]

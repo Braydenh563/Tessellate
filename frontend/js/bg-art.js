@@ -249,14 +249,10 @@
   // rgb()/rgba(); anything else falls back to the default indigo's hue.
   function bgColourHue(colour) {
     const c = String(colour || "").trim();
-    let r, g, b;
-    let m = /^#([0-9a-f]{3})$/i.exec(c);
-    if (m) {
-      [r, g, b] = m[1].split("").map((d) => parseInt(d + d, 16));
-    } else if ((m = /^#([0-9a-f]{6})/i.exec(c))) {
-      r = parseInt(m[1].slice(0, 2), 16);
-      g = parseInt(m[1].slice(2, 4), 16);
-      b = parseInt(m[1].slice(4, 6), 16);
+    let m;
+    let [r, g, b] = (c.startsWith("#") && hexRgb(c.slice(0, 7))) || [];
+    if (r !== undefined) {
+      // read as hex
     } else if ((m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/i.exec(c))) {
       r = Number(m[1]); g = Number(m[2]); b = Number(m[3]);
     } else {

@@ -92,7 +92,7 @@
   }
   function wbLibInk() {
     const value = document.getElementById("wb-rail-ink")?.value || window.currentStrokeColor || "#3355ff";
-    return /^#[0-9a-f]{6}$/i.test(value) ? value : "#3355ff";
+    return hexRgb.six(value) ? value : "#3355ff";
   }
   function wbLibRefBody(ref) {
     return ref.startsWith("item:") ? { item_id: Number(ref.slice(5)) } : { builtin: ref.slice(8) };

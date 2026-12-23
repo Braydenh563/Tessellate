@@ -1153,13 +1153,6 @@
   //: per frame would not be.
   const gcSpriteCache = new Map();
 
-  function gcHexToRgb(colour) {
-    const m = /^#([0-9a-f]{6})$/i.exec(String(colour || "").trim());
-    if (!m) return null;
-    const n = parseInt(m[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-
   //: **The node itself** (Brief 100 (c), the owner: "improve the visual look
   //: of nodes (keep the glow the same). just change the nodes themnselves").
   //: Still flat in spirit (a gradient body read as "fake or too realistic", a
@@ -1179,12 +1172,12 @@
   //: the palest at 1.9. Half deeper puts the worst of the 22 at 3.8 (3.0 sampled off the painted sprite at 45%). A dark ground
   //: (or a card token this cannot read) keeps the quarter.
   function gcRimShare() {
-    const ground = gcHexToRgb(GC.s.gcTokens.card);
+    const ground = hexRgb(GC.s.gcTokens.card);
     return ground && ground[0] * 0.299 + ground[1] * 0.587 + ground[2] * 0.114 > 160 ? 0.5 : 0.25;
   }
 
   function gcPaintCore(c, half, r, colour) {
-    const rgb = gcHexToRgb(colour);
+    const rgb = hexRgb(colour);
     c.beginPath();
     c.arc(half, half, r, 0, Math.PI * 2);
     if (!rgb || r < 3) {
@@ -1232,9 +1225,9 @@
     canvas.width = size;
     canvas.height = size;
     const c = canvas.getContext("2d");
-    if (gcHexToRgb(colour)) {
+    if (hexRgb(colour)) {
       const bloom = c.createRadialGradient(half, half, r * 0.9, half, half, half);
-      const rgb = gcHexToRgb(colour).join(", ");
+      const rgb = hexRgb(colour).join(", ");
       bloom.addColorStop(0, `rgba(${rgb}, ${skin === "sky" ? (hub ? 0.45 : 0.3) : hub ? 0.15 : 0.09})`);
       bloom.addColorStop(1, `rgba(${rgb}, 0)`);
       c.fillStyle = bloom;
@@ -1295,8 +1288,8 @@
       let sprite = this.cache.get(key);
       if (sprite) return sprite;
       if (this.cache.size > 120) this.cache.clear();
-      const rgb = gcHexToRgb(colour);
-      const ink = gcHexToRgb(GC.s.gcTokens.ink);
+      const rgb = hexRgb(colour);
+      const ink = hexRgb(GC.s.gcTokens.ink);
       const half = r + Math.round(r * 0.55) + 8;
       const canvas = document.createElement("canvas");
       canvas.width = half * 2;
@@ -1341,6 +1334,6 @@
     },
   };
 
-  Object.assign(GC, { GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX, gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHexToRgb, gcHoverMark, gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels, gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab, gcThemeChanged });
+  Object.assign(GC, { GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX, gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHoverMark, gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels, gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab, gcThemeChanged });
   Object.assign(window, { gcStill, gcTab, gcThemeChanged });
 })();

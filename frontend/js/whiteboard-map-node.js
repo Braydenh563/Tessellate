@@ -309,12 +309,8 @@ const WB_CORE_INK_LIGHT = "#ffffff";
 
 function wbColourChannels(colour) {
   const value = String(colour || "").trim();
-  const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    const raw = hex[1];
-    const wide = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
-    return [0, 2, 4].map((i) => parseInt(wide.slice(i, i + 2), 16));
-  }
+  const hex = hexRgb(value);
+  if (hex) return hex;
   const rgb = value.match(/rgba?\(([^)]+)\)/i);
   if (rgb) {
     const parts = rgb[1].split(",").map((n) => parseFloat(n));

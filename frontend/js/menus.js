@@ -185,10 +185,12 @@
   // Reported on the Documents subtab: the last row's ⋯ menu appeared cut off
   // *and* a scrollbar showed up in a panel that fit without one a moment
   // before opening it.
+  //: `.scrolls`: is this a box of its own to scroll in (its style, whatever it holds now)?
+  nearestScrollParent.scrolls = (el) => /auto|scroll/.test(getComputedStyle(el).overflowY);
   function nearestScrollParent(el) {
     let node = el.parentElement;
     while (node && node !== document.body) {
-      if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
+      if (nearestScrollParent.scrolls(node)) return node;
       node = node.parentElement;
     }
     return document.documentElement;

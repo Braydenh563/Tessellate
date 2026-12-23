@@ -867,7 +867,7 @@
     const menu = shown.closest(".action-menu, .dock-menu-list, .doc-dock-menu-list, [role='menu'], .sheet-card");
     if (!inView && menu) {
       for (let box = shown.parentElement; box && menu.contains(box); box = box.parentElement) {
-        if (box.scrollHeight > box.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(box).overflowY)) {
+        if (box.scrollHeight > box.clientHeight + 1 && nearestScrollParent.scrolls(box)) {
           const offset = shown.getBoundingClientRect().top - box.getBoundingClientRect().top;
           box.scrollTop += offset - box.clientHeight / 2 + shown.offsetHeight / 2;
           break;

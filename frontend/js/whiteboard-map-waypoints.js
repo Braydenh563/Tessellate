@@ -713,7 +713,7 @@ function wbSyncMapChrome() {
       el.setAttribute("aria-pressed", String(state.folded));
     });
     set("wb-mapmulti-summary", (el) => el.classList.toggle("hidden", !state.siblings));
-    const color = topics.map((n) => n.data?.color).find((c) => /^#[0-9a-f]{6}$/i.test(c || ""));
+    const color = topics.map((n) => n.data?.color).find((c) => hexRgb.six(c));
     set("wb-mapmulti-color", (el) => {
       if (color) el.value = color;
     });

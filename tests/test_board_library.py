@@ -13,7 +13,7 @@ ids; media cleanup counts what the library holds. The browser half is
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 import json
 from pathlib import Path
 from tests._js_scope import unwrapped
@@ -426,7 +426,7 @@ def test_a_library_tile_draws_what_placing_it_makes():
         + "dash: [wbDashArray('dashed', 4), wbDashArray('dotted', 4)]"
         + "}));"
     )
-    out = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+    out = json.loads(subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout)
     for payload, placed, plain in zip(payloads, out["placed"], out["plain"]):
         sketches = [i for i in payload["items"] if i["kind"] == "sketch"]
         for item, tile, old in zip(sketches, placed, plain):

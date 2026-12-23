@@ -18,6 +18,16 @@
 // (`tests/test_prefs_module.py`) holds direct `localStorage.getItem` calls
 // at their count per file, a ratchet that only goes down.
 
+//: **A colour written as hex, read one way** (L-general-3732): `#rrggbb` or `#rgb` as [r, g, b], else null. `.six`: is it
+//: exactly `#rrggbb`, what a colour input and a stored colour hold. Here because every page of the app loads this file.
+function hexRgb(value) {
+  const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(value || "").trim())?.[1];
+  if (!hex) return null;
+  const n = Number.parseInt(hex.length === 3 ? hex.replace(/./g, "$&$&") : hex, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+hexRgb.six = (value) => /^#[0-9a-f]{6}$/i.test(value || "");
+
 //: key -> { default, version, migrate(raw) }. Defaults only for keys whose
 //: absence a caller cannot be trusted to handle (a number that reaches CSS).
 const PREFS_SCHEMA = {

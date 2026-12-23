@@ -14,7 +14,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 from tests._guide import guide
 
 import pytest
@@ -34,7 +34,7 @@ def _node(script: str) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    return subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout.strip()
 
 
 def _board(client, kind="board"):

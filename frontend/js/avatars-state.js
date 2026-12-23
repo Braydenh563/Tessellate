@@ -513,7 +513,7 @@
   //: The body's two colours come from the face it is drawn under: the ground
   //: for the clothes, the head for the hands. Atlas wears its accent.
   function nameMarkBuddyColours(svg) {
-    const hex = (value) => (/^#[0-9a-f]{6}$/i.test(value || "") ? value : null);
+    const hex = (value) => (hexRgb.six(value) ? value : null);
     if (svg?.classList.contains("nm-atlas")) {
       const accent = hex(typeof currentAccentHex === "function" ? currentAccentHex() : "") || "#6d5dfc";
       return { coat: nameMarkShade(accent, 0.15), skin: nameMarkShade(accent, -0.55) };

@@ -19,7 +19,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, shared_js
 
 from tests._js_scope import unwrapped
 from tests._surface_assets import inline_surfaces
@@ -87,7 +87,7 @@ def _src(name: str) -> str:
 def test_opening_the_window_builds_the_body_first():
     src = _src("settings.js")
     start = src.index("function openSettingsModal")
-    head = src[start : start + 2500]
+    head = src[start : src.index("\n}\n", start)]
     assert 'surfaceBuild("settings");' in head
     assert head.index('surfaceBuild("settings");') < min(
         i for i in (head.find('$("'), head.find("showSettingsSection(")) if i != -1
@@ -166,7 +166,7 @@ def _run(body: str) -> dict:
         BODY_JS,
         body,
     ]
-    out = subprocess.run(["node", "-e", "\n".join(parts)], capture_output=True, text=True, timeout=30)
+    out = subprocess.run(["node", "-e", shared_js() + "\n".join(parts)], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout)
 

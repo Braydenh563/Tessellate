@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import shared_js
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 NODE = shutil.which("node") or "/opt/node22/bin/node"
@@ -32,7 +34,8 @@ def _run(body: str, tmp_path: Path):
     model = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
     region = model[model.index("// DIAGRAM-MODEL-BEGIN") : model.index("// DIAGRAM-MODEL-END")]
     script = (
-        region
+        shared_js()
+        + region
         + "\n"
         + (JS / "diagram-picture.js").read_text(encoding="utf-8")
         + f"\nconst F = require({json.dumps(str(JS / 'documents-flow-layout.js'))});\n"

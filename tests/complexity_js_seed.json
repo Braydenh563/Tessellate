@@ -245,7 +245,7 @@
  "whiteboard-handles.js::wbSketchResizeTransform#0": 28,
  "whiteboard-interchange-drawio.js::read#2": 33,
  "whiteboard-interchange-drawio.js::wbBoardToDrawio#0": 87,
- "whiteboard-interchange-drawio.js::wbDrawioPlan#0": 79,
+ "whiteboard-interchange-drawio.js::wbDrawioPlan#0": 77,
  "whiteboard-interchange-drawio.js::write#1": 26,
  "whiteboard-interchange.js::<arrow>#39": 26,
  "whiteboard-interchange.js::block#0": 32,
@@ -296,7 +296,7 @@
  "whiteboard-stacking.js::wbApplyBulkMove#0": 44,
  "whiteboard-strokes.js::<arrow>#5": 34,
  "whiteboard-style.js::wbFillContextBar#0": 49,
- "whiteboard-templates.js::wbBoardThumbSpec#0": 52,
+ "whiteboard-templates.js::wbBoardThumbSpec#0": 51,
  "whiteboard-textedit.js::wbApplyHistoryEntry#0": 70,
  "whiteboard.js::dragging#0": 37
 }

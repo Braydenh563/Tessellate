@@ -468,7 +468,6 @@
   // its own copy: a hotkey is a `kbd`, a place (`Settings, Models`) a `strong`, a
   // control or a quoted phrase a `code` chip. Names come from the page's own nav.
 
-  const HELP_NAME_ESCAPE = /[.*+?^${}()|[\]\\]/g;
   const HELP_NAMED_KEYS = String.raw`Ctrl|Alt|Shift|Enter|Esc|Tab|Space|Delete|F\d{1,2}|Up|Down|Left|Right|Home|End|PageUp|PageDown`;
   const HELP_KEYS = [
     String.raw`(?:Ctrl|Cmd|Alt|Shift|Option)(?:\/(?:Cmd|Ctrl))?(?:\+(?:${HELP_NAMED_KEYS}|[A-Za-z0-9](?![A-Za-z])|[\[\]\\/.,=-]))+`,
@@ -482,7 +481,7 @@
   let helpNameLists = null;
 
   function helpAlternation(names) {
-    const list = names.map((n) => n.replace(HELP_NAME_ESCAPE, "\\$&")).sort((a, b) => b.length - a.length);
+    const list = names.map(escapeForFind).sort((a, b) => b.length - a.length);
     return list.length ? list.join("|") : "(?!)";
   }
 
@@ -620,7 +619,7 @@
     const terms = helpQueryTerms(query);
     const searching = terms.length > 0;
     const things = searching ? meaningAlts(query) : null;
-    const escaped = terms.map((t) => t.replace(HELP_NAME_ESCAPE, "\\$&")).sort((a, b) => b.length - a.length);
+    const escaped = terms.map(escapeForFind).sort((a, b) => b.length - a.length);
     const rx = searching ? new RegExp(escaped.join("|"), "gi") : null;
     if (searching && !helpOpenBefore) helpOpenBefore = new Map([...box.querySelectorAll("details")].map((d) => [d, d.open]));
     let shown = 0;

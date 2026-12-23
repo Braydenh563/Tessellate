@@ -198,7 +198,7 @@
   function meaningPattern(word) {
     let rx = meaningPatterns.get(word);
     if (!rx) {
-      rx = new RegExp(` ${word.replace(/-/g, " ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${MEANING_ENDING}(?= )`);
+      rx = new RegExp(` ${escapeForFind(word.replace(/-/g, " "))}${MEANING_ENDING}(?= )`);
       meaningPatterns.set(word, rx);
     }
     return rx;

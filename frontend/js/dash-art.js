@@ -74,10 +74,9 @@
   //: in HSL mode (unrounded); anything else is the default indigo's.
   function artHexHue(colour) {
     const c = String(colour || "").trim();
-    let m = /^#([0-9a-f]{3})$/i.exec(c);
-    let rgb;
-    if (m) rgb = m[1].split("").map((x) => parseInt(x + x, 16));
-    else if ((m = /^#([0-9a-f]{6})/i.exec(c))) rgb = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+    let m;
+    let rgb = c.startsWith("#") ? hexRgb(c.slice(0, 7)) : null;
+    if (rgb) m = null;
     else if ((m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/i.exec(c))) rgb = m.slice(1, 4).map(Number);
     else return 230;
     const [r, g, b] = rgb.map((v) => v / 255);

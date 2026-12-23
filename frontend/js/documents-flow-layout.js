@@ -288,7 +288,7 @@
       }
       const drawn = pts.filter((p, k) => !k || p[0] !== pts[k - 1][0] || p[1] !== pts[k - 1][1]).map(([u, v]) => xy(u, v));
       for (const [x, y] of drawn) grow(x, y);
-      const ink = /^#[0-9a-f]{6}$/i.test(e.colour || "") ? e.colour.slice(1).toLowerCase() : "";
+      const ink = hexRgb.six(e.colour) ? e.colour.slice(1).toLowerCase() : "";
       if (ink) inks.add(ink);
       const end = ink ? `${id}-end-${ink}` : `${id}-end`;
       const cls = `flowchart-link edge-thickness-${e.style === "thick" ? "thick" : "normal"} edge-pattern-${e.style === "dotted" ? "dotted" : "solid"}${ink ? ` ink-${ink}` : ""}`;
@@ -319,7 +319,7 @@
     const marker = (name, colour) =>
       `<marker id="${name}" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${colour}"/></marker>` +
       `<marker id="${name}-start" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${colour}"/></marker>`;
-    const hues = [...new Set(m.nodes.map((n) => (/^#[0-9a-f]{6}$/i.test(n.fill || "") ? n.fill.slice(1).toLowerCase() : "")).filter(Boolean))];
+    const hues = [...new Set(m.nodes.map((n) => (hexRgb.six(n.fill) ? n.fill.slice(1).toLowerCase() : "")).filter(Boolean))];
     const style =
       `#${id}{font-family:${c("fontFamily", "system-ui, sans-serif")};font-size:16px}` +
       `#${id} .node .shape{fill:${c("primaryColor", "#dee5f8")};stroke:${c("primaryBorderColor", "#2f5bd3")};stroke-width:1px}` +
@@ -374,7 +374,7 @@
       const s = size.get(n.id);
       const [x, y] = xy(at.get(n.id), band[lay.rank.get(n.id)].mid);
       grow(x, y, s.w, s.h);
-      const hue = /^#[0-9a-f]{6}$/i.test(n.fill || "") ? ` tint-${n.fill.slice(1).toLowerCase()}` : "";
+      const hue = hexRgb.six(n.fill) ? ` tint-${n.fill.slice(1).toLowerCase()}` : "";
       return `<g class="node default${hue}" id="${id}-flowchart-${esc(n.id)}-${i}" transform="translate(${n1(x)}, ${n1(y)})">${outline(n.shape, s)}<g class="label">${words(text.get(n.id).rows)}</g></g>`;
     });
     const { paths, labels, inks } = arrows(m, lay, said, xy, grow, id);

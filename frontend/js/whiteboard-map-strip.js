@@ -658,7 +658,7 @@
       //: A root has no branch colour of its own, so it says the one its card is painted in.
       const card = wbInstances.query(`.wb-object[data-id="${node.id}"]`);
       const drawn = card ? getComputedStyle(card).getPropertyValue("--wb-branch").trim() : "";
-      const effective = [wbMapColors(index).get(node.id), drawn].find((c) => /^#[0-9a-f]{6}$/i.test(c || ""));
+      const effective = [wbMapColors(index).get(node.id), drawn].find((c) => hexRgb.six(c));
       if (effective) colour.value = effective;
     }
   }

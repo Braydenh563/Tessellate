@@ -183,7 +183,7 @@
     //: log: 295ms of a 376ms press, forced).
     afterFrames(() => setTimeout(() => {
       const showing = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-      if (/^#[0-9a-f]{6}$/i.test(showing)) $("harmony-base").value = showing;
+      if (hexRgb.six(showing)) $("harmony-base").value = showing;
     }), 1);
     $("contrast-toggle").checked = prefs.get("contrast", null) === "on";
     _segActive("motion-seg", "motionChoice", MOTION.choice(appearancePref("motion")));

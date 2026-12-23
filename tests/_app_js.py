@@ -320,3 +320,15 @@ def raw_with_pieces(name: str) -> str:
 def picture_name_js() -> str:
     """The page's own `isPictureName` (att-chip.js), for a script run alone in node: the real rule, never a copy."""
     return re.search(r"^ *const isPictureName = .*\n", script_file_text("att-chip.js"), re.M)[0]
+
+
+def shared_js() -> str:
+    """`hexRgb` (prefs.js) and `escapeForFind` (wiring.js), which every page has: put first in a script a test runs in
+    node, so another file's function finds them there too (L-general-3732)."""
+    colour, find = (JS_DIR / "prefs.js").read_text(encoding="utf-8"), (JS_DIR / "wiring.js").read_text(encoding="utf-8")
+    at = find.index("function escapeForFind(")
+    return (
+        colour[colour.index("function hexRgb(") : colour.index("//: key -> {")]
+        + find[at : find.index("\n}\n", at) + 3]
+        + "Object.assign(globalThis, { hexRgb, escapeForFind });\n"
+    )

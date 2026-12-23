@@ -355,11 +355,7 @@
 
   function tessRgb(colour) {
     const text = String(colour || "").trim();
-    const hex = text.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-    if (hex) {
-      const h = hex[1].length === 3 ? hex[1].replace(/./g, "$&$&") : hex[1];
-      return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-    }
+    if (text.startsWith("#")) return hexRgb(text);
     const parts = text.match(/[\d.]+/g);
     return parts && parts.length >= 3 ? parts.slice(0, 3).map(Number) : null;
   }

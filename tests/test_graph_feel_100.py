@@ -195,9 +195,9 @@ def test_a_frame_of_a_hover_fade_builds_no_style_objects_or_keys():
 #: The bloom block exactly as it stood before Brief 100: the owner said "keep
 #: the glow the same", so its text is pinned (the pixel check, glow.js against
 #: the base sprite, measured a 0 difference on the glow ring).
-GLOW = """  if (gcHexToRgb(colour)) {
+GLOW = """  if (hexRgb(colour)) {
     const bloom = c.createRadialGradient(half, half, r * 0.9, half, half, half);
-    const rgb = gcHexToRgb(colour).join(", ");
+    const rgb = hexRgb(colour).join(", ");
     bloom.addColorStop(0, `rgba(${rgb}, ${skin === "sky" ? (hub ? 0.45 : 0.3) : hub ? 0.15 : 0.09})`);
     bloom.addColorStop(1, `rgba(${rgb}, 0)`);"""
 
@@ -212,8 +212,7 @@ def test_the_node_gets_a_shaded_core_and_a_rim_and_the_glow_is_unchanged():
     core = _fn("gcPaintCore")
     assert "createRadialGradient" in core and "c.stroke()" in core
     out = _node(
-        _fn("gcHexToRgb")
-        + _fn("gcMixRgb")
+        _fn("gcMixRgb")
         + """
         console.log(JSON.stringify([gcMixRgb([100, 200, 0], 255, 0.08), gcMixRgb([100, 200, 0], 0, 0.25)]));
         """

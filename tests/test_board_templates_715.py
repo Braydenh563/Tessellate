@@ -14,7 +14,7 @@ picture functions (run under node), and the dialog's shape on index.html.
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 import json
 import re
 import shutil
@@ -134,7 +134,7 @@ def _node(source: str, names: list[str], call: str) -> str:
         assert match, f"{name} is gone from whiteboard-templates.js"
         bodies.append(match.group(0))
     script = "\n".join(bodies) + f"\nprocess.stdout.write(JSON.stringify({call}));"
-    return subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["node", "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

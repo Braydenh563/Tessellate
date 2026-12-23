@@ -15,7 +15,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 PRELUDE = r"""
 const wbFmtState = {};
@@ -57,7 +57,7 @@ def _run(body: str):
     if not node:
         pytest.skip("node is not installed")
     script = PRELUDE + frontend_text("whiteboard-link-edge.js") + f"\n(async () => {{ {body} }})().then((v) => console.log(JSON.stringify(v)));"
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout)
 
@@ -236,7 +236,7 @@ def test_draw_io_gets_the_resolved_point_as_a_free_end_and_reads_it_back():
         return made.xml;
     """
     script = PRELUDE + frontend_text("whiteboard-link-edge.js") + pure + f"\n(async () => {{ {body} }})().then((v) => console.log(JSON.stringify(v)));"
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     xml = json.loads(out.stdout)
     # The second connector's end was at t = 0.5 along a line now running (0,0) to (200,40): (100, 20).

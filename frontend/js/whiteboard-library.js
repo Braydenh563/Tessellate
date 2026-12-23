@@ -1215,7 +1215,7 @@
       const src = e.kind === "sketch" ? wbSketchParsedData(e.item) || {} : e.item?.data || {};
       for (const key of ["color", "fill", "bg", "border_color"]) {
         const c = src[key];
-        if (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) && !colours.includes(c.toLowerCase())) colours.push(c.toLowerCase());
+        if (typeof c === "string" && hexRgb.six(c) && !colours.includes(c.toLowerCase())) colours.push(c.toLowerCase());
       }
     }
     if (!colours.length) {

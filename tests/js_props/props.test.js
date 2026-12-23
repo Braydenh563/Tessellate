@@ -29,19 +29,19 @@ test("slugify gives lowercase words joined by single hyphens, and is idempotent"
   );
 });
 
-test("hexToRgbParts reads a six-digit hex back to the same bytes, or says null", () => {
-  const hexToRgbParts = take("settings.js", "hexToRgbParts");
+test("hexRgb reads a six-digit hex back to the same bytes, or says null", () => {
+  const hexRgb = take("prefs.js", "hexRgb");
   fc.assert(
     fc.property(fc.tuple(fc.nat(255), fc.nat(255), fc.nat(255)), fc.boolean(), ([r, g, b], hash) => {
       const hex = [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("");
-      assert.equal(hexToRgbParts((hash ? "#" : "") + hex), `${r}, ${g}, ${b}`);
+      assert.equal(hexRgb((hash ? "#" : "") + hex)?.join(), [r, g, b].join());
     }),
     cfg,
   );
   fc.assert(
     fc.property(fc.string({ maxLength: 12 }), (text) => {
-      const out = hexToRgbParts(text);
-      assert.ok(out === null || /^\d{1,3}, \d{1,3}, \d{1,3}$/.test(out));
+      const out = hexRgb(text);
+      assert.ok(out === null || (out.length === 3 && out.every((n) => Number.isInteger(n) && n >= 0 && n < 256)));
     }),
     cfg,
   );

@@ -24,6 +24,8 @@ def test_an_opened_editor_is_scrolled_to_again_when_it_grows():
     js = frontend_text("capture-ask-more.js")
     fn = js[js.index("function scrollEditingEntryIntoView(") :]
     fn = fn[: fn.index("\n}\n") + 2]
+    menus = frontend_text("menus.js")
+    scrolls = menus[menus.index("nearestScrollParent.scrolls =") :].split("\n", 1)[0]
     script = f"""
 let grow;
 const observeSize = (el, job) => {{ grow = job.write; grow(); }};
@@ -33,6 +35,8 @@ const whenRowStill = () => {{}};
 const list = {{ scrollHeight: 2000, clientHeight: 700, scrollTop: 0, parentElement: null, getBoundingClientRect: () => ({{ top: 50 }}) }};
 const li = {{ parentElement: list, offsetHeight: 80, getBoundingClientRect: () => ({{ top: 300 - list.scrollTop }}) }};
 const document = {{ body: {{}} }};
+const nearestScrollParent = {{}};
+{scrolls}
 const getComputedStyle = () => ({{ overflowY: "auto" }});
 const noteRowFor = () => li;
 {fn}

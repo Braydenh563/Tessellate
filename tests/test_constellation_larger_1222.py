@@ -17,6 +17,8 @@ import pytest
 
 from tests.test_constellation_live_1222 import STAGE
 
+from tests._app_js import shared_js
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -57,7 +59,7 @@ const enlarge = async () => { await press("Larger view").run(); const holder = o
 
 def _run(body: str, view: bool = False):
     names = ["dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art.js"] + (["dash-art-view.js"] if view else [])
-    files = "\n".join((JS / name).read_text(encoding="utf-8") for name in names)
+    files = shared_js() + "\n".join((JS / name).read_text(encoding="utf-8") for name in names)
     script = f"{STAGE}\n{MORE}\nconst out = {{}};\n{files}\n(async () => {{ const body = node('div');\n{body}\nprocess.stdout.write(JSON.stringify(out)); }})();"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr[-2000:]

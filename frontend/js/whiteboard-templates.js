@@ -259,7 +259,7 @@
   function wbBoardThumbSpec(element, opts = {}) {
     const R = wbThumbRound;
     const placed = opts.placed === true;
-    const pen = /^#[0-9a-f]{6}$/i.test(opts.ink || "") ? opts.ink : "currentColor";
+    const pen = hexRgb.six(opts.ink) ? opts.ink : "currentColor";
     const box = element?.box || { w: 100, h: 100 };
     const span = Math.max(box.w, box.h);
     const pad = span * 0.04;

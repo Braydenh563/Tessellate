@@ -557,9 +557,9 @@
   }
   //: A star's core is its colour two thirds toward white; a sea chart's mark its colour a third toward the ink.
   function gcSkinColour(colour, skin) {
-    const rgb = skin ? GC.gcHexToRgb(colour) : null;
+    const rgb = skin ? hexRgb(colour) : null;
     if (!rgb) return colour;
-    const ink = skin === "sea" ? GC.gcHexToRgb(GC.s.gcTokens.ink) || [63, 44, 23] : [255, 255, 255];
+    const ink = skin === "sea" ? hexRgb(GC.s.gcTokens.ink) || [63, 44, 23] : [255, 255, 255];
     const share = skin === "sea" ? 0.33 : 0.66;
     return `#${rgb.map((v, i) => Math.round(v + (ink[i] - v) * share).toString(16).padStart(2, "0")).join("")}`;
   }

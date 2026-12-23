@@ -17,13 +17,15 @@ from pathlib import Path
 
 from tests._js_scope import unwrapped_copy
 
+from tests._app_js import shared_js
+
 ROOT = Path(__file__).resolve().parents[1]
 JS_PATH = unwrapped_copy(ROOT / "frontend" / "js" / "settings-find.js")
 JS = JS_PATH.read_text(encoding="utf-8")
 
 HARNESS = """
 const vm = require("vm"), fs = require("fs");
-const ctx = vm.createContext({ document: { addEventListener() {} }, window: {} });
+const ctx = vm.createContext({ document: { addEventListener() {} }, window: {}, escapeForFind });
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), ctx);
 console.log(JSON.stringify(vm.runInContext(process.argv[2], ctx)));
 """
@@ -34,7 +36,7 @@ TABS = '["Notes", "Library", "Chat"]'
 
 def _emph(text: str):
     expr = f"helpEmphasis({json.dumps(text)}, {PLACES}, {TABS})"
-    out = subprocess.run(["node", "-e", HARNESS, str(JS_PATH), expr], capture_output=True, text=True, check=True)
+    out = subprocess.run(["node", "-e", shared_js() + HARNESS, str(JS_PATH), expr], capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
 

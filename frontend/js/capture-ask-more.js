@@ -254,8 +254,7 @@ function scrollEditingEntryIntoView(id) {
   const reveal = () => {
     let node = li.parentElement;
     while (node && node !== document.body) {
-      const style = getComputedStyle(node);
-      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+      if (nearestScrollParent.scrolls(node) && node.scrollHeight > node.clientHeight + 1) {
         const liTop = li.getBoundingClientRect().top;
         const nodeTop = node.getBoundingClientRect().top;
         const liBottom = liTop + li.offsetHeight;
