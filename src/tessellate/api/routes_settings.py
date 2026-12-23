@@ -1139,7 +1139,10 @@ def _loosens(key: str, value: object, current: dict) -> bool:
         return False
     safe = _THIS_COMPUTER_PREFERENCES[key]
     if safe == "more":
-        return not set(before or []) <= set(value or [])  # type: ignore[arg-type, call-overload]
+        try:
+            return not set(before or []) <= set(value or [])  # type: ignore[arg-type, call-overload]
+        except TypeError:  # not a list of names, so nothing that keeps what is there
+            return True
     if safe == "shorter":
         try:
             return int(value) > int(before or 720)  # type: ignore[arg-type]

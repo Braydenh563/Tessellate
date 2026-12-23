@@ -14,6 +14,7 @@ import re
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
+from tessellate.core import zipread
 from tessellate.core.database import WhiteboardObject, WhiteboardSketch
 from tessellate.repo import whiteboard as wb_repo
 from tessellate.api.wb_tree import MAP_COL, MAP_ROW, MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
@@ -344,15 +345,21 @@ def _parse_opml(content: str) -> tuple[str, list[dict]]:
 MAX_XMIND_JSON_BYTES = 8_000_000
 
 
+def _part(holder: dict, name: str) -> dict:
+    """A named part of an XMind topic, or an empty one: a file edited by hand may hold anything there."""
+    part = holder.get(name)
+    return part if isinstance(part, dict) else {}
+
+
 def _xmind_style(topic: dict) -> dict:
     """What an XMind topic carries that a topic here can hold: its plain
     notes, link, labels, first callout, priority and task markers and its
     branch's structure (canvasdepth2). Validated by `_clean_import_style`."""
     labels = topic.get("labels")
-    callouts = (topic.get("children") or {}).get("callout")
+    callouts = _part(topic, "children").get("callout")
     first = callouts[0] if isinstance(callouts, list) and callouts else {}
     return {
-        "note": ((topic.get("notes") or {}).get("plain") or {}).get("content"),
+        "note": _part(_part(topic, "notes"), "plain").get("content"),
         #: `_clean_import_style` holds the link to http, https and mailto.
         "link": topic.get("href"),
         "labels": [str(label)[:30].replace(",", " ") for label in labels[:8]] if isinstance(labels, list) else None,
@@ -364,7 +371,7 @@ def _xmind_style(topic: dict) -> dict:
 
 def _xmind_marks(markers) -> dict:
     """XMind's `priority-N` and `task-*` markers as a priority and a task."""
-    marks = [str(m.get("markerId") or "") for m in markers or [] if isinstance(m, dict)]
+    marks = [str(m.get("markerId") or "") for m in (markers if isinstance(markers, list) else []) if isinstance(m, dict)]
     priority = next((int(m[9:]) for m in marks if re.fullmatch(r"priority-[1-5]", m)), None)
     task = None
     if any(m.startswith("task-") for m in marks):
@@ -384,14 +391,13 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
     how to get the newer file, rather than guessed at.
     """
     import base64
-    import binascii
     import io
     import zipfile
 
     try:
         raw = base64.b64decode(content, validate=True)
         archive = zipfile.ZipFile(io.BytesIO(raw))
-    except (binascii.Error, ValueError, zipfile.BadZipFile) as err:
+    except zipread.UNOPENABLE as err:  # text that is not base64 is a `ValueError` too
         raise HTTPException(status_code=422, detail="That is not an XMind file (it should be a .xmind archive).") from err
     names = set(archive.namelist())
     if "content.json" not in names:
@@ -401,21 +407,13 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
             else "That XMind file has no map in it."
         )
         raise HTTPException(status_code=422, detail=detail)
-    info = archive.getinfo("content.json")
-    if info.file_size > MAX_XMIND_JSON_BYTES:
-        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
     #: The header's size is the zip's own claim; the read is bounded too, so a
     #: header that lies cannot unpack more than the cap (audit 1028 K15).
     try:
-        with archive.open(info) as member:
-            body = member.read(MAX_XMIND_JSON_BYTES + 1)
-    except (zipfile.BadZipFile, OSError) as err:  # a header that lies fails its own check
-        raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
-    if len(body) > MAX_XMIND_JSON_BYTES:
-        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
-    try:
-        sheets = json.loads(body.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError) as err:
+        sheets = json.loads(zipread.member_bytes(archive, archive.getinfo("content.json"), MAX_XMIND_JSON_BYTES).decode("utf-8"))
+    except zipread.MemberTooLarge as err:
+        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.") from err
+    except (ValueError, RecursionError) as err:  # damaged in the zip, not text, not JSON, or nested without end
         raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
     sheet = sheets[0] if isinstance(sheets, list) and sheets else {}
     root = sheet.get("rootTopic") if isinstance(sheet, dict) else None
@@ -427,8 +425,8 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
         out: list[dict] = []
         if depth >= MAX_IMPORT_DEPTH:
             return out
-        children = (topic.get("children") or {}).get("attached") or []
-        for child in children:
+        children = _part(topic, "children").get("attached")
+        for child in children if isinstance(children, list) else []:
             if not isinstance(child, dict):
                 continue
             counted[0] += 1

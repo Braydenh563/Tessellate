@@ -12,6 +12,8 @@ below). Versioning is `0.x` while the app stabilises.
   crashed the chat. "3pm EST" is asked about instead of quietly kept as three o'clock here.
 - A zip that was cut short, or a highlights or tasks file with odd line endings, no longer breaks an import: it is read, or the
   import says it can't be.
+- A damaged XMind map, settings file, board library or chat backup is refused in words or read without its broken parts; a
+  chat put back with a broken turn could stop the list of chats opening.
 - Importing a calendar no longer waits five seconds at the end, reads to-dos (Apple Reminders and task apps write them) as
   well as events, and leaves out what is already here instead of adding it twice.
 - A date that stands for no date ("9999-12-31", "0000-00-00") is read as none; beside a clock or a range it crashed the reader.

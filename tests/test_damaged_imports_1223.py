@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import base64
 import io
+import json
 import zipfile
 
 import pytest
 
+from tessellate.api import routes_board_library, routes_settings
 from tessellate.core import backup_bundle
 
 
@@ -66,3 +69,57 @@ def test_a_passage_too_long_for_the_reader_is_named(client):
     words = b"Highlight,Book Title\n" + b"a" * 200_000 + b",A book\n"
     sent = client.post("/import/app?source=readwise&dry_run=true", files=[("files", ("a.csv", words))])
     assert sent.status_code == 200, sent.text
+
+
+def _xmind(root: object, cut: int = 0) -> str:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("content.json", json.dumps([{"rootTopic": root}]))
+    return base64.b64encode(buffer.getvalue()[cut:]).decode()
+
+
+@pytest.mark.parametrize("root", [
+    {"title": "Plan", "children": -1},
+    {"title": "Plan", "children": {"attached": 7, "callout": 3}},
+    {"title": "Plan", "notes": "words", "markers": 5},
+    {"title": "Plan", "notes": {"plain": ["words"]}, "labels": 2},
+])
+def test_an_xmind_map_with_odd_parts_still_opens(client, root):
+    made = client.post("/whiteboard/boards/import", json={"format": "xmind", "content": _xmind(root)})
+    assert made.status_code == 201, made.text
+    assert "Plan" in made.json()["title"]
+
+
+def test_a_cut_xmind_file_is_refused_in_words(client):
+    made = client.post("/whiteboard/boards/import", json={"format": "xmind", "content": _xmind({"title": "Plan"}, cut=20)})
+    assert made.status_code == 422 and "could not be read" in made.json()["detail"]
+
+
+def test_a_chat_with_a_turn_that_is_not_one_is_not_put_back(client):
+    """Stored, it stopped every later read of the list of chats."""
+    for messages in ("[7]", '["words"]', "[" * 200_000 + "]" * 200_000):
+        sent = client.post("/conversations/restore", json={"id": 900, "title": "t", "messages": messages})
+        assert sent.status_code == 422, sent.text[:200]
+    listed = client.get("/conversations")
+    assert listed.status_code == 200
+
+
+def test_a_settings_file_with_a_number_for_a_list_skips_that_setting(client):
+    kept = client.get("/preferences/export").json()
+    for odd in (7, [["a"]]):
+        kept["preferences"] = {key: odd for key, safe in routes_settings._THIS_COMPUTER_PREFERENCES.items() if safe == "more"}
+        assert kept["preferences"]
+        sent = client.post("/preferences/import", json=kept)
+        assert sent.status_code == 200, sent.text
+
+
+def test_a_board_library_with_odd_keys_and_links_comes_in(client):
+    text = {"kind": "text", "w": 9, "h": 9, "data": {"content": "hi"}}
+    picture = {"kind": "image", "key": "p", "data": {"url": "/media/gone.png"}}
+    body = {"format": routes_board_library.EXPORT_FORMAT, "version": 1, "library": {"name": "L"}, "items": [
+        {"kind": ["element"], "name": "n", "payload": {}},
+        {"kind": "element", "name": "n", "payload": {"items": [{**text, "key": [1]}, picture], "links": 5}},
+        {"kind": "element", "name": "n", "payload": {"items": [{**text, "key": "a"}], "links": [{"from": [1], "to": "a"}]}},
+    ]}
+    sent = client.post("/board-library/import", json=body)
+    assert sent.status_code == 201, sent.text

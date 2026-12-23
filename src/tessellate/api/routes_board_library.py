@@ -213,12 +213,18 @@ def _clean_items(items: list, keys: set) -> list[dict]:
     return clean
 
 
-def _clean_links(raw_links: list, keys: set) -> list[dict]:
+def _held_links(raw_links: Any, keys: set) -> list[dict]:
+    """The links with both ends among `keys`; whatever else a file holds there is no link."""
+    def held(link: Any) -> bool:
+        return isinstance(link, dict) and all(isinstance(link.get(end), str) and link[end] in keys for end in ("from", "to"))
+
+    return [link for link in raw_links if held(link)] if isinstance(raw_links, list) else []
+
+
+def _clean_links(raw_links: Any, keys: set) -> list[dict]:
     """Links between items this payload holds, each a straight link at least."""
     links = []
-    for raw in raw_links:
-        if not isinstance(raw, dict) or raw.get("from") not in keys or raw.get("to") not in keys:
-            continue
+    for raw in _held_links(raw_links, keys):
         data = raw.get("data") if isinstance(raw.get("data"), dict) else {}
         data = {k: v for k, v in data.items() if k not in ("sourceId", "targetId", "library_ref")}
         if not str(data.get("type", "")).startswith("link-"):
@@ -237,7 +243,7 @@ def _clean_element(payload: dict) -> dict:
         raise _fail(f"A library item holds at most {MAX_PAYLOAD_ITEMS} things.")
     keys: set = set()
     clean = _clean_items(items, keys)
-    links = _clean_links(payload.get("links") or [], keys)
+    links = _clean_links(payload.get("links"), keys)
     box = payload.get("box") if isinstance(payload.get("box"), dict) else {}
     return {
         "box": {"w": max(1.0, _clean_number(box.get("w"), 100)), "h": max(1.0, _clean_number(box.get("h"), 100))},
@@ -784,7 +790,7 @@ def _import_item(raw: dict, have: set[str]) -> tuple[dict | None, str | None, in
     """(the cleaned payload or None when the item is skipped, its kind, pictures dropped)."""
     kind = raw.get("kind")
     payload = raw.get("payload")
-    if not isinstance(payload, dict) or kind not in ITEM_KINDS:
+    if not isinstance(payload, dict) or not isinstance(kind, str) or kind not in ITEM_KINDS:
         return None, kind, 0
     missing = list(dict.fromkeys(u for u in _media_urls(payload) if u not in have))
     if missing:
@@ -834,8 +840,8 @@ def _drop_media(payload: dict, missing: set[str]) -> dict:
     out = dict(payload)
     if isinstance(out.get("items"), list):
         out["items"] = [i for i in out["items"] if keep(i)]
-        keys = {i.get("key") for i in out["items"] if isinstance(i, dict)}
-        out["links"] = [lk for lk in out.get("links") or [] if isinstance(lk, dict) and lk.get("from") in keys and lk.get("to") in keys]
+        keys = {i["key"] for i in out["items"] if isinstance(i, dict) and isinstance(i.get("key"), str)}
+        out["links"] = _held_links(out.get("links"), keys)
     return json.loads(_MEDIA_REF_RE.sub(lambda m: "" if _media_upload(m) in missing else m.group(0), json.dumps(out)))
 
 

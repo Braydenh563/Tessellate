@@ -1310,9 +1310,9 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
     so a second Undo cannot make a copy."""
     try:
         messages = json.loads(body.messages)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise HTTPException(status_code=422, detail="That chat's turns could not be read.") from error
-    if not isinstance(messages, list):
+    if not isinstance(messages, list) or not all(isinstance(turn, dict) for turn in messages):
         raise HTTPException(status_code=422, detail="That chat's turns could not be read.")
     if conversations_repo.exists(session, body.id):
         raise HTTPException(status_code=409, detail="That conversation is already here.")
