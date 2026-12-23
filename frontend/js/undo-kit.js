@@ -30,26 +30,28 @@ function pushEntryCreateUndo(entry, label = "Created a note") {
 //: id (a pair can be linked twice by different routes, and guessing is how an
 //: undo deletes the wrong one), Redo makes it again and keeps the new id.
 //: `made` is the server's answer to the POST, `body` what was posted.
-function pushLinkCreateUndo(sourceId, targetId, made, body, label = "Linked two notes", after) {
-  let liveId = made?.links?.find((link) => link.entry_id === targetId)?.link_id ?? null;
+//: `removed`: the act took the link away, so the pair is the other way round.
+function pushLinkCreateUndo(sourceId, targetId, made, body, label = "Linked two notes", after, removed = false) {
+  let liveId = pushLinkCreateUndo.idOf(made, targetId);
   const settle = async () => {
     await refreshEntries([sourceId, targetId]).catch(() => {});
     await after?.();
   };
-  return pushUndo(
-    label,
-    async () => {
-      if (liveId == null) return;
-      await api(`/entries/${sourceId}/links/${liveId}`, { method: "DELETE" });
-      await settle();
-    },
-    async () => {
-      const redone = await apiJson(`/entries/${sourceId}/links`, { method: "POST", body: JSON.stringify(body) });
-      liveId = redone?.links?.find((link) => link.entry_id === targetId)?.link_id ?? liveId;
-      await settle();
-    }
-  );
+  const drop = async () => {
+    if (liveId == null) return;
+    await api(`/entries/${sourceId}/links/${liveId}`, { method: "DELETE" });
+    await settle();
+  };
+  const make = async () => {
+    const again = await apiJson(`/entries/${sourceId}/links`, { method: "POST", body: JSON.stringify(body) });
+    liveId = pushLinkCreateUndo.idOf(again, targetId) ?? liveId;
+    await settle();
+  };
+  return removed ? pushUndo(label, make, drop) : pushUndo(label, drop, make);
 }
+
+//: The link's own id in the server's answer to the POST, which is the note with every link it has.
+pushLinkCreateUndo.idOf = (made, targetId) => made?.links?.find((link) => link.entry_id === targetId)?.link_id ?? null;
 
 //: **Any write whose inverse is the same request with the old value** (INBOX
 //: 898): a rename, a pin, a colour, a move, a flag. `before` and `after` are

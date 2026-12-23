@@ -81,15 +81,15 @@ async function saveGraphNewNote() {
     const changed = [created.id, graphNewLinkFrom];
     if (created.filing_state === "pending") watchFiling(created);
     pushEntryCreateUndo(created, "Added a note to the map");
+    let said = "Added to the map.";
     if (graphNewLinkFrom !== null) {
-      await apiJson(`/entries/${graphNewLinkFrom}/links`, {
-        method: "POST",
-        body: JSON.stringify({ target_id: created.id }),
-      }).catch(() => {}); // the note still exists even if linking fails
+      const body = JSON.stringify({ target_id: created.id });
+      // The note is there even when its link is refused, and the line says which.
+      said = await apiJson(`/entries/${graphNewLinkFrom}/links`, { method: "POST", body })
+        .then(() => "Added and linked.", (error) => `Added to the map, not linked: ${error.message}`);
     }
-    const linked = graphNewLinkFrom !== null;
     closeGraphNewNote(true);
-    toast(linked ? "Added and linked." : "Added to the map.");
+    toast(said);
     await refreshEntries(changed).catch(() => {});
     await renderGraph();
     // Land the eye on the note that was just created.

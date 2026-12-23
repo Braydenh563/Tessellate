@@ -563,7 +563,7 @@
       offerCategoryUndo(
         `Merged "${result.from}" into "${result.into}".${await queriesFollow([result])}`,
         () => refileCategory(result, result.from),
-        () => refileCategory(result, result.into).catch(() => null)
+        () => refileCategory(result, result.into)
       );
       await refreshAfterCategoryChange();
     } catch (error) {

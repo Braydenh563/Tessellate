@@ -533,7 +533,10 @@
   async function gcSaveTopicName(topic, wanted) {
     const found = topic.found_name || topic.name;
     const was = topic.named ? topic.name : "";
-    const row = await apiJson("/graph/topics/name", { method: "PUT", body: JSON.stringify({ ids: topic.ids, name: wanted }) }).catch(() => null);
+    const row = await apiJson("/graph/topics/name", { method: "PUT", body: JSON.stringify({ ids: topic.ids, name: wanted }) }).catch((error) => {
+      toast(voiceLine("failed", "rename the topic", error.message), true);
+      return null;
+    });
     if (!row) return false;
     pushRequestUndo(`Renamed the topic “${found}”`, "/graph/topics/name", "PUT", { ids: topic.ids, name: was }, { ids: topic.ids, name: wanted }, async () => {
       if (typeof noteTopicsCache !== "undefined") noteTopicsCache.clear();

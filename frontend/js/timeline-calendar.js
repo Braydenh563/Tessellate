@@ -895,8 +895,8 @@
     };
     try {
       await put(after.toISOString(), false)();
-    } catch {
-      return;
+    } catch (error) {
+      return void toast(voiceLine("failed", "move that reminder", error.message), true);
     }
     const when = `${TIMELINE_CAL_SHORT.format(after)}, ${TIMELINE_CAL_TIME.format(after)}`;
     pushUndo(`Moved “${row.title}” to ${when}`, put(before.toISOString(), true), put(after.toISOString(), true));
@@ -921,8 +921,8 @@
     };
     try {
       await retitle(from, day)();
-    } catch {
-      return;
+    } catch (error) {
+      return void toast(voiceLine("failed", "move that day page", error.message), true);
     }
     pushUndo(`Moved the page for ${from} to ${day}`, retitle(day, from), retitle(from, day));
     toast(`The page for ${from} is now the page for ${day}.`);

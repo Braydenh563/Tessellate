@@ -186,7 +186,10 @@
 
   async function inboxCorrection(kind, subject, undoLabel) {
     const body = { kind, subject };
-    const made = await apiJson("/learned/corrections", { method: "POST", silent: true, body: JSON.stringify(body) }).catch(() => null);
+    const made = await apiJson("/learned/corrections", { method: "POST", silent: true, body: JSON.stringify(body) }).catch((error) => {
+      if (undoLabel) toast(`That suggestion may come back: ${error.message}`, true);
+      return null;
+    });
     //: A verdict that dismisses is a step of its own; one that accompanies a
     //: link or a merge rides on that act's step.
     if (made && undoLabel) pushCorrectionUndo(undoLabel, body, made, () => (inboxState ? inboxLoad(inboxState) : null));

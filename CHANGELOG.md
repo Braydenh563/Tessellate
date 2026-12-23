@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- When the notebook refuses a change, the app no longer says it worked: graph links, tags and topic names, calendar moves, and reading for questions. A removed link's Undo keeps its kind and direction.
 - A damaged backup no longer breaks the restore window: it says the file cannot be read. Long runs of spaces, brackets
   or digits in a note, a page or a search no longer hold the app up (up to a second before).
 - **Notes sidebar:** notes that could not be read are no longer counted as "All 0".

@@ -224,7 +224,10 @@
       const button = event.currentTarget;
       setBusy(button, true, "Reading\u2026");
       const before = questionsView.openCount || 0;
-      const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch(() => null);
+      const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch((error) => {
+        toast(voiceLine("failed", "read for questions", error.message), true);
+        return null;
+      });
       setBusy(button, false);
       if (reply?.paused) toast("Reading is paused in Settings, What it knows about you.", "info");
       await loadQuestions();

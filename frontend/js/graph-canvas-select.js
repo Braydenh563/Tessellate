@@ -258,7 +258,9 @@
         }
       }
       if (changes.length) pushEntriesPutUndo(`Tagged ${nounCount(changes.length, "note")} #${tag}`, changes, () => renderGraph());
-      toast(`Tagged ${nounCount(done, "note")} #${tag}.`);
+      const missed = nodes.length - done;
+      if (done) toast(`Tagged ${nounCount(done, "note")} #${tag}.${missed ? ` ${nounCount(missed, "note")} couldn't be tagged.` : ""}`);
+      else toast("Those notes could not be tagged.", true);
       renderGraph();
     });
     on("graph-selection-link", async () => {
@@ -280,20 +282,20 @@
       //: but now I cant undo it"). Each made link is kept by its id, so the
       //: undo removes exactly those and no link that was already there.
       const made = [];
-      for (const [a, b] of pairs) {
-        if (s.adj.get(a.id)?.has(b.id)) continue;
+      const fresh = pairs.filter(([a, b]) => !s.adj.get(a.id)?.has(b.id));
+      if (!fresh.length) return toast("Those notes were already linked.");
+      for (const [a, b] of fresh) {
         const ok = await apiJson(`/entries/${a.id}/links`, { method: "POST", body: JSON.stringify({ target_id: b.id }) }).catch(() => null);
         const linkId = ok?.links?.find((link) => link.entry_id === b.id)?.link_id;
         if (linkId != null) made.push({ from: a.id, to: b.id, linkId });
       }
       renderGraph();
-      if (!made.length) return toast("Those notes were already linked.");
+      if (!made.length) return toast("Those notes could not be linked.", true);
       const words = nounCount(made.length, "pair");
+      const missed = fresh.length - made.length;
+      const short = missed ? ` ${nounCount(missed, "pair")} couldn't be linked.` : "";
       const action = pushUndo(`Linked ${words} on the graph`, () => gcUnlinkPairs(made), () => gcRelinkPairs(made));
-      toastAction(`Linked ${words}.`, "Undo", async () => {
-        settleUndoFromToast(action);
-        await gcUnlinkPairs(made);
-      });
+      offerUndo.shown(action, `Linked ${words}.${short}`);
     });
     on("graph-selection-link-one", () => gcLinkSelectionToOne(s));
     //: The other half of Link together: every link between the selected
@@ -307,17 +309,20 @@
         const entry = await apiJson(`/entries/${node.id}`).catch(() => null);
         for (const link of entry?.links || []) {
           if (!ids.has(link.entry_id) || gone.some((g) => g.linkId === link.link_id)) continue;
-          gone.push({ from: node.id, to: link.entry_id, linkId: link.link_id, reason: link.reason || null });
+          //: Which way it runs and what kind it is go with it, or its Undo brings back another link.
+          const [from, to] = link.direction === "in" ? [link.entry_id, node.id] : [node.id, link.entry_id];
+          gone.push({ from, to, linkId: link.link_id, reason: link.reason || null, linkType: link.link_type || null, props: link.props || null });
         }
       }
       if (!gone.length) return toast("None of the selected notes are linked to each other.");
-      await gcUnlinkPairs(gone);
+      try {
+        await gcUnlinkPairs(gone);
+      } catch (error) {
+        return toast(error.message, true);
+      }
       const words = nounCount(gone.length, "link");
       const action = pushUndo(`Removed ${words} on the graph`, () => gcRelinkPairs(gone), () => gcUnlinkPairs(gone));
-      toastAction(`Removed ${words}.`, "Undo", async () => {
-        settleUndoFromToast(action);
-        await gcRelinkPairs(gone);
-      });
+      offerUndo.shown(action, `Removed ${words}.`);
     });
     on("graph-selection-map", async () => {
       //: Notes only: a lens can put tags, categories and boards on the graph
@@ -587,28 +592,31 @@
     const missed = fresh.length - made.length;
     const short = missed ? ` ${nounCount(missed, "note")} couldn't be linked.` : "";
     const action = pushUndo(`Linked ${words} to “${there.preview}”`, () => gcUnlinkPairs(made), () => gcRelinkPairs(made));
-    toastAction(`Linked ${words} to “${there.preview}”.${short}`, "Undo", async () => {
-      settleUndoFromToast(action);
-      await gcUnlinkPairs(made);
-    });
+    offerUndo.shown(action, `Linked ${words} to “${there.preview}”.${short}`);
   }
 
   //: Remove and remake a set of links by note pair (INBOX 690). A remade link
   //: gets a new id, written back so the next undo or redo finds it.
-  async function gcUnlinkPairs(pairs) {
-    for (const pair of pairs) {
-      await api(`/entries/${pair.from}/links/${pair.linkId}`, { method: "DELETE" }).catch(() => null);
-    }
+  //: One that fails does not stop the rest, and is thrown at the end: nothing half done is said to be done.
+  async function gcEachPair(pairs, send) {
+    const failed = [];
+    for (const pair of pairs) await send(pair).catch((error) => failed.push(error));
     renderGraph();
+    if (failed.length) throw new Error(`${nounCount(failed.length, "link")} of ${pairs.length} could not be changed. ${failed[0].message}`);
+  }
+
+  //: A link gone already, taken away by a try before this one, is what was asked for.
+  async function gcUnlinkPairs(pairs) {
+    await gcEachPair(pairs, (pair) => api(`/entries/${pair.from}/links/${pair.linkId}`, { method: "DELETE" })
+      .catch((error) => { if (error.status !== 404) throw error; }));
   }
 
   async function gcRelinkPairs(pairs) {
-    for (const pair of pairs) {
-      const body = JSON.stringify({ target_id: pair.to, reason: pair.reason || null, link_type: pair.linkType || undefined });
-      const made = await apiJson(`/entries/${pair.from}/links`, { method: "POST", body }).catch(() => null);
-      pair.linkId = made?.links?.find((link) => link.entry_id === pair.to)?.link_id ?? pair.linkId;
-    }
-    renderGraph();
+    await gcEachPair(pairs, (pair) => {
+      const body = JSON.stringify({ target_id: pair.to, reason: pair.reason || null, link_type: pair.linkType || undefined, props: pair.props || undefined });
+      return apiJson(`/entries/${pair.from}/links`, { method: "POST", body })
+        .then((made) => { pair.linkId = pushLinkCreateUndo.idOf(made, pair.to) ?? pair.linkId; });
+    });
   }
 
   //: **A theme change fades the map instead of snapping it** (L-graph-28, the
