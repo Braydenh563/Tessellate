@@ -392,7 +392,7 @@
     { id: "view-status", group: "View", icon: "ph:info", label: "Show or hide the status line (status bar)", menu: "Status line", keys: "", surface: "both", run: wbClickId("wb-view-status") },
     { id: "view-selection-bar", group: "View", icon: "ph:selection-plus", label: "Show or hide the toolbar on the selection (context bar)", menu: "Toolbar on the selection", keys: "", surface: "both", run: wbClickId("wb-panel-props") },
     { id: "only-board", group: "View", icon: "ph:frame-corners", label: "Only the board: hide every bar and panel, or bring them back", menu: "Only the board", keys: "Ctrl+\\", surface: "both", run: () => wbFmtState.look.only() },
-    { id: "look-only", group: "View", icon: "ph:eye", label: "Look at this board only: nothing can be moved or deleted until Edit is pressed", menu: "Look only", keys: "", surface: "both", run: () => wbFmtState.look.view() },
+    { id: "look-only", group: "Board", icon: "ph:eye", label: "Look at this board only: nothing can be moved or deleted until Edit is pressed", menu: "Look only", keys: "", surface: "both", run: () => wbFmtState.look.view() },
     { id: "board-settings", group: "View", icon: "ph:sliders-horizontal", label: "This board's settings: background, grid, style and page", menu: "Background, grid and page…", keys: "", surface: "both", run: () => wbFmtState.look.settings() },
     { id: "outline", group: "View", icon: "ph:list-dashes", label: "Show or hide the map as an outline", menu: "Outline", keys: "", surface: "map", run: () => wbOutlineToggle() },
     { id: "dock-side", group: "View", icon: "ph:sidebar-simple", label: "Stand the tools at the side, or along the bottom (dock)", menu: "Tools at the side", keys: "", surface: "both", run: wbClickId("wb-dock-toggle") },
