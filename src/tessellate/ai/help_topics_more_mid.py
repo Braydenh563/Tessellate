@@ -436,7 +436,7 @@ MID_TOPICS.extend(
             "keywords": (
                 "sort notes", "recently edited", "a to z", "copy link", "copy wiki link", "copy app link",
                 "connections column", "beside the list", "forgotten", "close to this",
-                "backlinks", "unlinked mentions", "mentioned, not linked", "linked mentions",
+                "backlinks", "unlinked mentions", "mentioned, not linked", "linked mentions", "referenced by", "what points at this",
                 "most used", "note order", "f2", "edit a note", "edit note", "change a note", "open a note", "write in a note",
             ),
             "body": (
@@ -452,8 +452,8 @@ MID_TOPICS.extend(
                 "- In the text, {keys:find} finds and Ctrl+H replaces.\n"
                 "## Connections column\n- In windows 1280 wide or more, the note you are reading has a Connections column beside the list.\n"
                 "- Link there turns those words into a [[link]].\n"
-                "- Drag its left edge to change its width, or use arrow keys on the edge, 16 pixels a press.\n"
-                "- Home puts it back, and the width is kept on this device."
+                "- Referenced by, in the menu of a note, goal, reminder or recording, lists what points at it. A link to its address counts.\n"
+                "- Drag its left edge to change its width, or use arrow keys on it. Home puts it back; this device keeps the width."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

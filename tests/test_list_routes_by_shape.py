@@ -37,6 +37,7 @@ BOUNDED = {
     "/read/fold-check": "the folds a search box asked about, cut at 40 pairs by the route",
     "/files/readings": "one file's readings: a caption, two OCR texts and its page reads, bounded by the file's page count",
     "/reminders/now": "the reminders whose ids the page names, cut at REMINDER_COUNT_IDS_MAX by the route",
+    "/entries/now": "the notes whose ids the page names, cut at REFERENCE_COUNT_IDS_MAX by the route",
     "/reminders/{reminder_id}/brief": "a reminder's last notes, cut at BRIEF_NOTES (5)",
     "/reminders/{reminder_id}/brief/promises": "what is open with whoever a reminder names, cut at BRIEF_NOTES (5)",
     "/timeline/holidays": "a window's public holidays, at most 400 days (the route refuses a longer one), about a dozen a year",

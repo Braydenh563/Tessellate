@@ -313,13 +313,6 @@
       const prefixed = mdLinePrefixEdit(value.slice(lineStart, to), kind);
       box.value = value.slice(0, lineStart) + prefixed + value.slice(to);
       mdKeepCaret(box, selection, lineStart, prefixed.length, to);
-    } else if (action.custom === "link") {
-      const label = selected || "link text";
-      const inserted = `[${label}](https://)`;
-      box.value = value.slice(0, start) + inserted + value.slice(end);
-      // Land the caret in the URL, which is the part you still have to type.
-      const at = start + label.length + 3;
-      box.setSelectionRange(at, at + 8);
     } else if (action.block) {
       const body = selected || action.placeholder;
       const inserted = action.block + body + action.suffix;
@@ -332,6 +325,15 @@
       box.setSelectionRange(at, at);
     }
   }
+
+  //: The actions that open something over the box and write nothing themselves.
+  const MD_OPENS = {
+    link: (box) => ensureModule("editor").then((ok) => ok && editorInsertBlock.link(box)),
+    insert: (box) => {
+      box.focus();
+      editorOpenMenuByShortcut();
+    },
+  };
 
   function applyMarkdown(kind, boxId = "doc-content") {
     const action = MD_ACTIONS[kind];
@@ -353,9 +355,8 @@
       finishMarkdownEdit(box, boxId);
       return;
     }
-    if (action.custom === "insert") {
-      box.focus();
-      editorOpenMenuByShortcut();
+    if (MD_OPENS[action.custom]) {
+      MD_OPENS[action.custom](box);
       return;
     }
     if (["emoji", "icon", "symbol"].includes(action.custom)) {

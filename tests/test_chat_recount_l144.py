@@ -88,7 +88,7 @@ def test_b23_every_number_in_the_day_digest_links_to_its_list(session):
 def test_b23_the_dashboard_wraps_each_link_phrase_in_an_opener():
     js = (ROOT / "frontend" / "js" / "dash-day.js").read_text(encoding="utf-8")
     body = js[js.index("function digestSaidLine") : js.index("function dashPatternBit")]
-    assert "line.links" in body and "opens[line.part](line)" in body and 'link.className = "digest-day-open"' in body
+    assert "line.links" in body and "opens[line.part](line" in body and 'link.className = "digest-day-open"' in body
 
 
 def test_413_the_empty_chat_fit_cannot_chase_its_own_resize_observer():

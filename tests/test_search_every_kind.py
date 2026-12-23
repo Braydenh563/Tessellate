@@ -38,12 +38,12 @@ test per kind per surface then asks for it by each word.
 from __future__ import annotations
 
 import json
-import re
 
 import pytest
 
 from tests._app_js import frontend_text
 from tests._clock import SUITE_NOW, pin_clock
+from tests._things import openers, table_kinds
 
 #: kind -> (title word, content word, the kind GET /search must say). Made-up words, so no stemmer
 #: or typo fold can reach another kind's row.
@@ -187,7 +187,7 @@ def test_search_route_finds_each_kind(client, notebook, kind, which) -> None:
 def test_every_index_kind_has_a_source_and_a_finder_chip() -> None:
     from tessellate.search import index
 
-    chips = set(re.findall(r'\{ key: "(\w+)", icon: "ph:', frontend_text("search.js")))
+    chips = table_kinds(frontend_text("search.js"))
     for kind in index.KINDS:
         assert index.sources_for_kind(kind), f"no source writes {kind}"
         assert kind in chips, f"Find anything has no chip for {kind}"
@@ -198,10 +198,8 @@ def test_every_index_kind_has_a_source_and_a_finder_chip() -> None:
 
 @pytest.mark.parametrize("kind", ["note", "document", "board", "map", "file", "image", "diagram", "code", "bookmark", "reminder", "chat", "recording", "goal"])
 def test_finder_draws_and_opens_each_kind(kind) -> None:
-    js = frontend_text("search.js")
-    assert re.search(r'\{ key: "%s", icon: "ph:[\w-]+"' % kind, js), f"{kind} has no icon row"
-    opener = js.split("const FINDER_OPEN = {")[1].split("\n};")[0]
-    assert re.search(r"^\s+%s: " % kind, opener, re.M), f"{kind} has no opener"
+    assert kind in table_kinds(frontend_text("search.js")), f"{kind} has no icon row"
+    assert kind in openers(), f"{kind} has no opener"
 
 
 # --- the command palette (app-palette.js): not notes only ----------------------------------------

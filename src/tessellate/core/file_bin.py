@@ -13,6 +13,7 @@ whose note is gone for good, which has nowhere to go back to.
 
 from __future__ import annotations
 
+import importlib
 import mimetypes
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -101,21 +102,32 @@ def one(session: Session, data_dir: Path, token: str) -> Held | None:
     return next((held for held in binned(session, data_dir) if held.token == token), None)
 
 
-def empty(session: Session, data_dir: Path) -> int:
-    """Every binned file this caller may see, gone for good. How many went."""
-    gone = binned(session, data_dir)
-    for held in gone:
-        undo_bin.finish(data_dir, held.token)
+def drop(session: Session, data_dir: Path, tokens: set[str]) -> int:
+    """These binned files, gone for good; a map's node for one becomes a topic of its name (L-general-3331)."""
+    map_refs = importlib.import_module("tessellate.repo.map_refs")
+    gone = [s for s in _stashes(data_dir) if s.token in tokens]
+    names = {}
+    for stash in gone:
+        row = stash.payload.get("row") or {}
+        if stash.kind != "media" and row.get("id"):
+            private = session.scalar(select(Entry.is_private).where(Entry.id == row.get("entry_id")))
+            names[row["id"]] = map_refs.PRIVATE["file"] if private is not False else _title(row, "filename")
+    map_refs.let_go(session, "file", names)
+    session.commit()
+    for stash in gone:
+        undo_bin.finish(data_dir, stash.token)
     return len(gone)
 
 
-def purge_expired(data_dir: Path, days: int) -> int:
+def empty(session: Session, data_dir: Path) -> int:
+    """Every binned file this caller may see, gone for good. How many went."""
+    return drop(session, data_dir, {held.token for held in binned(session, data_dir)})
+
+
+def purge_expired(session: Session, data_dir: Path, days: int) -> int:
     """Drop files binned more than `days` ago, the rule the bin's notes follow."""
     cutoff = clock.utc() - timedelta(days=days)
-    old = [s.token for s in _stashes(data_dir) if s.at < cutoff]
-    for token in old:
-        undo_bin.finish(data_dir, token)
-    return len(old)
+    return drop(session, data_dir, {s.token for s in _stashes(data_dir) if s.at < cutoff})
 
 
 def leave_space(data_dir: Path, space_id: str, move_to: str | None = None) -> None:

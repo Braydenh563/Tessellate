@@ -39,14 +39,13 @@
   };
 
   //: The places a file is used, each one press away (the Library card's own chips). The viewer closes first: it covers them.
-  const USED_ICONS = { note: "ph:note", document: "ph:file-text", board: "ph:squares-four" };
   function usedChips(lb, uses) {
     const row = infoLine("lightbox-uses", "div");
     for (const use of uses) {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip chip-interactive";
-      setLabel(chip, `${USED_ICONS[use.kind] || "ph:link"} ${use.label}`);
+      setLabel(chip, `${thingKind(use.kind) ? thingIcon(use.kind) : "ph:link"} ${use.label}`);
       chip.title = `Open the ${use.kind} this file is used in`;
       chip.addEventListener("click", () => {
         lb.close();

@@ -115,7 +115,7 @@
     //: short already and keeps its hairline groups.
     const WB_MAP_GROUP_LABELS = {
       Add: "ph:plus Add",
-      Content: "ph:note-pencil On this topic",
+      Content: "ph:note On this topic",
       Look: "ph:paint-brush Look",
       Topics: "ph:tree-structure Topics",
       Lines: "ph:path Line",
@@ -178,7 +178,7 @@
         sub("A child topic", "Tab", () => wbMapAddChild(mapNode.id));
         sub("A topic beside this one", "Enter", () => wbMapAddSibling(mapNode.id));
         if (!(rooted && wbMapLevels(index).get(mapNode.id) === 0)) sub("A parent topic", "Ctrl+Enter", () => wbMapInsertParent(mapNode.id));
-        sub("From the library…", "Point a new child at a note, document, file or link", () =>
+        sub("From the library…", "Point a new child at a note, a document, a goal or anything else you keep", () =>
           wbMapAddReference(mapNode.id)
         );
         sub("Add a template branch…", "Pros and cons, SWOT, the five questions, a meeting agenda", () => wbMapLazy.pickTemplate(mapNode));

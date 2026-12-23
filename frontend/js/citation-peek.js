@@ -280,13 +280,12 @@
   //: note hyperlinks in chats the popup for the note shows, but that doesnt happen for anything else").
   //: One wiring for every link: hover after the mark's wait, focus, and Escape (the panel's own). A note
   //: link passes its own `open` (reply-kit.js); any other address is read here, once, on first show.
-  const KIND_PEEK = {
-    note: ["ph-note", "note", "Note"],
-    board: ["ph-squares-four", "board", "Board"], map: ["ph-tree-structure", "mind map", "Mind map"],
-    document: ["ph-file-text", "document", "Document"], diagram: ["ph-flow-arrow", "diagram", "Diagram"],
-    code: ["ph-code", "code file", "Code file"], image: ["ph-image", "image", "Image"],
-    file: ["ph-file", "file", "File"], recording: ["ph-waveform", "recording", "Recording"],
-  };
+  const KIND_PEEK = Object.fromEntries(
+    ["note", "board", "map", "document", "diagram", "code", "image", "file", "recording"].map((kind) => {
+      const word = thingKind(kind).one;
+      return [kind, [thingIcon.glyph(kind), word, word.charAt(0).toUpperCase() + word.slice(1)]];
+    })
+  );
   const PROSE_TYPES = ["", "md", "markdown", "txt", "csv", "html"];
 
   //: "minutes.pdf, page 3": the words of a link to one page of a file.

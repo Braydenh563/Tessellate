@@ -1226,7 +1226,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   if (sub) {
     const subLine = document.createElement("p");
     subLine.className = "muted sheet-sub";
-    subLine.textContent = sub;
+    subLine.append(sub); // words, or a node holding links
     card.appendChild(subLine);
   }
 
@@ -1705,13 +1705,6 @@ onSurface("notes", () => {
   // "too much in one place, clashing with the text beside it" this app has been
   // asked to stop doing.
   $("entry-template")?.addEventListener("click", () => openNoteTemplateDialog());
-});
-$("note-template-use")?.addEventListener("click", () => useNoteTemplate());
-//: Manage templates, from the picker (the owner at release): the list is
-//: made and edited in Settings, Templates, so the way there is here too.
-$("note-template-manage")?.addEventListener("click", () => {
-  $("note-template-dialog")?.close?.();
-  openSettingsModal("templates");
 });
 
 // Chat tab (Wave C).

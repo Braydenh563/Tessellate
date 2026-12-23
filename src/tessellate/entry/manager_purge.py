@@ -51,6 +51,7 @@ from tessellate.core.database import (
 from tessellate.core import events, file_drop, paths, reading_bin
 from tessellate.entry.manager import log_action, tags_from_json
 from tessellate.entry.manager_text import readable_content
+from tessellate.repo import map_refs
 from tessellate.repo import tags as tag_repo
 
 
@@ -377,6 +378,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     seal_private_events(session, [e.id for e in entries if e.is_private])
     importlib.import_module("tessellate.entry.stay_home").keep(session, Entry, ids)
     empty_events(session, ("entry", "note", "entries", "board"), ids)
+    map_refs.let_go_of_notes(session, entries)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)
     if whole:

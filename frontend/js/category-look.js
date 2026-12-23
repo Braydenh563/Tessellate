@@ -110,7 +110,8 @@
   //: **Colour and icon in one place.** `metas` is one category, several (their colour only), or nobody: then the
   //: sheet makes a new one. Every choice shows on the preview line first and is kept by Save, with one Undo;
   //: Escape and Cancel leave it as it was. Resolves to the name of a category made here, else "".
-  function openCategoryLook(metas = []) {
+  //: `named`: what the person had typed to look for it.
+  function openCategoryLook(metas = [], named = "") {
     const making = !metas.length;
     const one = metas.length === 1 ? categoryMeta.get(metas[0].name) || metas[0] : null;
     const draft = making ? { colour: null, icon: null } : one ? lookOf(one) : { colour: undefined };
@@ -172,7 +173,8 @@
           input?.addEventListener("keydown", (event) => event.key === "Enter" && (event.preventDefault(), save()));
           card.append(...(input ? [input] : []), preview, lookHead("Colour"), colours, ...(icons?.nodes || []), actions);
           show();
-          if (one) ask(one.name);
+          if (input) input.value = named;
+          if (one || named) ask(one?.name || named);
           afterFrames(() => (input || colours.querySelector('[tabindex="0"]'))?.focus());
         },
       });

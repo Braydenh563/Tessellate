@@ -159,16 +159,6 @@
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
-.bookmark-page-named {
-  max-inline-size: 100%;
-
-  & > i {
-    margin-inline-end: var(--space-1);
-  }
-
-  min-block-size: var(--target-min);
-  text-align: start;
-}
 .bookmark-page-says.is-whole > .bookmark-page-excerpt,
 .bookmark-page-says:not(.is-whole) > .bookmark-page-text {
   display: none;

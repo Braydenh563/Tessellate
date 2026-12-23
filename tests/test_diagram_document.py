@@ -70,7 +70,7 @@ def test_a_library_with_no_diagram_has_no_diagram_count(client, session):
 
 def test_the_library_chip_and_the_open_path_know_the_kind():
     library = frontend_text("library.js")
-    assert '{ key: "diagram", icon: "ph:flow-arrow", label: "Diagrams" }' in library
+    assert '{ key: "diagram", icon: thingIcon("diagram"), label: "Diagrams" }' in library
     # After Mind maps, as the plan puts it.
     keys = re.findall(r'^  \{ key: "(\w+)", icon:', library[library.index("const LIBRARY_KINDS = ["):], re.M)
     assert keys.index("diagram") == keys.index("map") + 1

@@ -225,22 +225,20 @@
         //: A menu row is gone by the time a copy could flash it, so it says so in a toast.
         if (await copyToClipboard(bookmark.url)) toast("Address copied.");
       }),
-      { ...row("danger", "ph:trash Delete", "Delete this bookmark", () => deleteBookmarksWithUndo([bookmark])), danger: true },
+      { ...row("danger", "ph:trash Delete", "Move this bookmark to the bin", () => deleteBookmarksWithUndo([bookmark])), danger: true },
     ].filter(Boolean);
   }
 
-  //: A bookmark just added, on the undo stack: Undo deletes it, Redo saves the same words again.
-  function pushAddedUndo(created, body) {
-    let liveId = created.id;
+  //: A bookmark just added, on the undo stack: Undo bins it, Redo takes it out of the bin.
+  function pushAddedUndo(created) {
     pushUndo(
       `Added the bookmark “${clipText(created.title || created.url, 40)}”`,
       async () => {
-        await apiJson(`/bookmarks/${liveId}`, { method: "DELETE" });
+        await apiJson(`/bookmarks/${created.id}`, { method: "DELETE" });
         await renderBookmarks();
       },
       async () => {
-        const again = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) });
-        liveId = again.id ?? liveId;
+        await apiJson(`/bin/bookmark/${created.id}/restore`, { method: "POST" });
         await renderBookmarks();
       }
     );

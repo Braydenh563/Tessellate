@@ -16,6 +16,7 @@ from tessellate.entry import manager_purge, sync_extras, sync_left
 from tessellate.entry.bin import purge_document
 from tessellate.entry.manager_private import set_private
 from tessellate.repo import bookmarks as repo
+from tessellate.entry import kept_bin
 from tests.test_folder_sync_q34 import settle, two  # noqa: F401
 from tests.test_sync_carries_1222 import keyed  # noqa: F401
 from tests.test_sync_segments import Link, Notebook, _at, pair  # noqa: F401
@@ -51,9 +52,15 @@ def edit(book: Notebook, title: str, minute: int, /, **change: object) -> None:
     at(book, minute)
 
 
-def drop(book: Notebook, title: str) -> None:
+def drop(book: Notebook, title: str, minute: int | None = None) -> None:
     repo.delete(book.session, next(r.id for r in rows(book) if r.title == title))
     book.session.commit()
+    if minute is not None:
+        at(book, minute)
+
+
+def binned(book: Notebook) -> list[str]:
+    return sorted(r.title for r in kept_bin.binned(book.session, "bookmark"))
 
 
 def test_a_saved_link_arrives_whole_without_the_fetched_page_and_a_second_pull_changes_nothing(pair):  # noqa: F811
@@ -105,11 +112,36 @@ def test_one_deleted_on_either_goes_from_both_and_one_changed_since_is_kept(pair
     pull(b)
     if both_read:
         pull(a)
-    drop(b, "Seeds"), drop(b, "Bulbs")
+    #: A delete is a change of the row since it has a bin (L-general-3330): the later of two changes stands, on both,
+    #: where a deleted one used to stay away for good on the computer that deleted it.
+    drop(b, "Seeds", 20), drop(b, "Bulbs", 20)
     edit(a, "Bulbs", 40, note="Half price")
     for _ in range(2):
         pull(a), pull(b)
-    assert titles(a) == ["Bulbs", "Roses"] and titles(b) == ["Roses"]
+    for book in (a, b):
+        assert titles(book) == ["Bulbs", "Roses"]
+
+
+def test_the_bin_travels_with_a_restore_and_a_delete_for_good(pair):  # noqa: F811
+    a, b, pull, _ = pair
+    save(a, "seeds")
+    pull(b)
+    drop(a, "Seeds", 20)
+    pull(b)
+    assert titles(b) == [] and binned(b) == ["Seeds"]
+    repo.restore(b.session, kept_bin.binned(b.session, "bookmark")[0])
+    b.session.commit()
+    at(b, 30)
+    pull(a)
+    assert titles(a) == ["Seeds"] and binned(a) == []
+    drop(a, "Seeds", 40)
+    pull(b)
+    repo.purge(a.session, kept_bin.binned(a.session, "bookmark")[0])
+    a.session.commit()
+    for _ in range(2):
+        pull(b), pull(a)
+    for book in (a, b):
+        assert titles(book) == binned(book) == []
 
 
 def test_one_missing_without_a_word_is_not_removed_here(pair):  # noqa: F811

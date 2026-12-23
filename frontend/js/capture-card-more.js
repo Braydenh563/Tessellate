@@ -56,7 +56,7 @@
       run: () => setCaptureReminder(presetDate(key)),
     }));
     items.push({ label: "ph:bell-slash No reminder", group: "none", run: () => setCaptureReminder(null) });
-    const wrap = labelledMenu("ph:bell", items, "Remind me about this note", "ghost small icon-only capture-card-bell-btn");
+    const wrap = labelledMenu("ph:alarm", items, "Remind me about this note", "ghost small icon-only capture-card-bell-btn");
     const readout = document.createElement("span");
     readout.className = "muted text-sm capture-card-due";
     readout.dataset.cc = "due";
@@ -76,7 +76,7 @@
     if (!due || !button) return;
     const said = captureCard.due ? `Reminder ${relativeWhen(captureCard.due)}` : "";
     due.textContent = said;
-    setLabel(button, captureCard.due ? "ph:bell-ringing" : "ph:bell");
+    setLabel(button, captureCard.due ? "ph:bell-ringing" : "ph:alarm");
     button.setAttribute("aria-label", said ? `Remind me about this note. ${said}` : "Remind me about this note");
   }
 

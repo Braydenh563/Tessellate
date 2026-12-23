@@ -793,7 +793,7 @@ async function refreshActiveTab() {
 //
 // So the label grammar gains one form: a leading `ph:name ` marker.
 //
-//     chip("ph:file-text Notes")   ->   <i class="ph ph-file-text"></i> Notes
+//     chip("ph:note Notes")   ->   <i class="ph ph-note"></i> Notes
 //     smallButton("ph:trash", …)   ->   <i class="ph ph-trash"></i>
 //
 // Everything else about a label is unchanged, and a label with no marker is

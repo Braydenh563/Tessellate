@@ -224,20 +224,12 @@ function syncChatJumpLatest() {
 //: card's own door, the one the preview's Open button takes. The name is the
 //: note's first line as words, cut at its end only by the card's ellipsis.
 const NOTEBOOK_KINDS = {
-  note: { icon: "ph-note", word: "Note", open: (i) => flashEntry(i.id) },
-  map: { icon: "ph-tree-structure", word: "Mind map", open: (i) => openWhiteboardBoard(i.id) },
-  file: { icon: "", word: "File", open: (i) => focusLibraryFile(i.name, `/files/${i.id}`) },
-  document: {
-    icon: "ph-file-text",
-    word: "Document",
-    open: (i) => {
-      switchTab("documents");
-      openDocument(i.id);
-    },
-  },
+  file: { word: "File", open: (i) => focusLibraryFile(i.name, `/files/${i.id}`) },
 };
-//: A diagram is an `mmd` document.
-NOTEBOOK_KINDS.diagram = { ...NOTEBOOK_KINDS.document, icon: "ph-flow-arrow", word: "Diagram" };
+for (const kind of ["note", "document", "map", "diagram"]) {
+  const word = thingKind(kind).one;
+  NOTEBOOK_KINDS[kind] = { icon: thingIcon.glyph(kind), word: word.charAt(0).toUpperCase() + word.slice(1), open: (i) => openThing(kind, i.id) };
+}
 
 function notebookCard(item, extra = {}) {
   const kind = NOTEBOOK_KINDS[item.kind] || NOTEBOOK_KINDS.document;
@@ -429,60 +421,6 @@ function paintAssistantHeads(root = document) {
 //: list, the run's change list: copies of the change, not the same object)
 //: takes it off the stack and Ctrl+Z cannot run it twice.
 const agentUndoActions = new Map();
-//: **The live action line: which notes a tool call actually reached for.**
-//:
-//: Asked for: "is it also possible to have live action lines show on the chat
-//: ui, to show and visually show as the ai accesses specific notes, files and
-//: stuff??"
-//:
-//: The transcript already said *that* a tool ran, and hid what it returned in
-//: a JSON disclosure. What it could not say is *which note*, and an id inside
-//: a blob of JSON is not something a person can act on, which is the same
-//: complaint that produced the command palette's note links.
-//:
-//: The backend reads these from the tool's own result rather than from the
-//: arguments it was called with, so this row says what happened rather than
-//: what the model asked for. Chips open the note, like every other note chip
-//: in this app; nothing renders when a call touched nothing.
-// Notes and documents share an id space only by accident, id 12 is a
-// different object in each table, so the chip has to carry the kind the
-// backend decided (`_touched_kind`) and route on it. Clicking a document
-// chip through `flashEntry` would open an unrelated note, or nothing.
-const TOUCHED_KINDS = {
-  note: { icon: "ph:note", title: "Open this note", open: (id) => flashEntry(id) },
-  document: {
-    icon: "ph:file-text",
-    title: "Open this document",
-    open: (id) => openDocumentFromNote(id),
-  },
-  //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12: "the chat
-  //: transcript"). Deliberately a row in *this* table rather than a new panel:
-  //: the four map tools already report what they touched through the same
-  //: `touched` channel every other tool uses, so a map becomes a chip in the
-  //: line that already exists. `preview: false` because a map's preview is a
-  //: picture, not markdown: `toolPreviewBody` fetches `/entries/{id}` and
-  //: renders it, which for a board would render the string "# My map".
-  map: {
-    icon: "ph:tree-structure",
-    title: "Open this mind map",
-    open: (id) => openWhiteboardBoard(id),
-    preview: false,
-  },
-};
-
-//: The preview for a kind whose text the card already carries. `empty` is
-//: said out loud rather than left blank: a panel that opens on nothing reads
-//: as a failure to load, which is a different fact from "this file had no
-//: text in it".
-function cardTextPreview(item, holder, empty) {
-  holder.replaceChildren();
-  const body = document.createElement("div");
-  body.className = "tool-preview-body";
-  body.textContent = item.snippet || empty;
-  if (!item.snippet) body.classList.add("muted");
-  holder.appendChild(body);
-}
-
 //: A card that waits on the person is output, never a step: prose folds the
 //: step group shut (`closeGroup`) and the Confirm goes with it (audit 1029
 //: H1). Every such card is drawn by this, into `recordsHolder`; `tests/test_waiting_cards.py` checks.
@@ -525,25 +463,9 @@ let pendingAgentQuestion = null;
 //: nothing is invented: a source appears because an event named it.
 const CHAT_SOURCE_GROUPS = [
   { key: "web", icon: "ph:globe", one: "web page", many: "web pages" },
-  { key: "note", icon: "ph:note", one: "note", many: "notes" },
-  { key: "document", icon: "ph:file-text", one: "document", many: "documents" },
-  { key: "file", icon: "ph:paperclip", one: "file", many: "files" },
-  //: A map the turn read or wrote (MINDMAP_PLAN.md §5 item 12). Its icon has
-  //: to be listed here as well as in `TOUCHED_KINDS`, because the Sources
-  //: panel reads *this* table for the glyph and the count line, a kind
-  //: missing from it falls back to `ph:note`, which is how a new kind ends up
-  //: looking like it works while calling itself a note.
-  { key: "map", icon: "ph:tree-structure", one: "mind map", many: "mind maps" },
-  { key: "board", icon: "ph:pencil-circle", one: "board", many: "boards" },
-  //: The items Matching records lists beside the notes (the owner, 2026-12-13: "not just notes"); the
-  //: finder's glyphs (search.js `FINDER_KINDS`).
-  { key: "diagram", icon: "ph:flow-arrow", one: "diagram", many: "diagrams" },
-  { key: "code", icon: "ph:code", one: "code file", many: "code files" },
-  { key: "image", icon: "ph:image", one: "image", many: "images" },
-  { key: "recording", icon: "ph:microphone", one: "recording", many: "recordings" },
-  { key: "bookmark", icon: "ph:bookmark-simple", one: "bookmark", many: "bookmarks" },
-  { key: "reminder", icon: "ph:alarm", one: "reminder", many: "reminders" },
-  { key: "goal", icon: "ph:target", one: "goal", many: "goals" },
+  //: Every kind a turn can read, map and board among them, and the items Matching records lists beside the notes (the
+  //: owner, 2026-12-13: "not just notes"): a kind missing here falls back to a note and calls itself one.
+  ...thingKind.rows("note", "document", "file", "map", "board", "diagram", "code", "image", "recording", "bookmark", "reminder", "goal"),
 ];
 
 //: Which tools produce a *source* rather than a change, and what kind each

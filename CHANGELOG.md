@@ -172,6 +172,25 @@ below). Versioning is `0.x` while the app stabilises.
 - Sync: a document or board made private stays private when the other computer edits its readable copy, and its words from there go into History.
 - Sync: a reminder deleted for good goes to the bin on the other computer, and a saved link arrives on the notes and documents it is attached to.
 - Sync: a note moved back to its old space stays there when that computer's clock is behind.
+- Each kind of thing has one icon and one name everywhere (a reminder was a bell, an alarm or a check; pictures were photos or images). (L-general-3334)
+- A name on another thing opens it: a task group's note, the note a Library file is on, the people of a meeting, and every row of Recent activity, which now lists bookmarks, contacts and recordings too. (L-general-3325)
+- A due reminder in Chat's welcome, the Dashboard's day and a notification opens that reminder, not the Reminders tab. (L-general-3326)
+- Find anything opens the template you choose, on its row in Settings. (L-general-3328)
+- Link, Ctrl+K and Link card open one list of everything you keep, and take a typed web address; they pasted `[link text](https://)` to fill in. (L-general-3321)
+- The same list, with an All tab and contacts, serves a comment, a board's Link, Place on the board and a citation. (L-general-3324)
+- "/" in a note draws a Sketch into it; the Flowchart row that pasted a sample is gone, and "flowchart" finds Diagram. (L-general-3320, L-general-3322)
+- Ctrl+B, Ctrl+I and Ctrl+K work again while you type in a board's text box. (L-general-3321)
+- A box on a board, a map topic or the note card stays open while you choose something in a dialog, and what you choose goes into it. (L-general-3321)
+- New and Create name the thing with the words you searched for: in the Library, documents, boards, contacts, categories and spaces. (L-general-3327)
+- A map's "Add a child from the library" offers boards, goals, reminders, recordings and contacts too, each as a topic that opens it. (L-general-3324)
+- A card in Ask for a pin, an archive or a tag says Undone once you take it back anywhere else, as a reminder's card does. (L-general-4505)
+- Undo of a tag the assistant added puts back the tags only; it also wrote the old text over anything you had written since. (L-general-4505)
+- Rename a picture, file or recording and you are offered to update the notes and documents that show it with `![[name]]`; they showed nothing after a rename. (L-general-3329)
+- Rename a tag, category, space or group and your saved searches, saved filters and the query blocks in documents follow it, with the same Undo; they kept the old word and found nothing. (L-general-3329)
+- A goal, a reminder and a recording have Referenced by in their menu: the notes, documents, boards, maps, reminders and goals that point at them. (L-general-3332)
+- A link by address, `[the plan](#/notes/12)`, counts as a link: it is in Referenced by, a document's and a note's backlinks, and a bookmark's and a contact's page. (L-general-3332)
+- A deleted bookmark, goal, list or contact goes to the bin for thirty days, and Undo or Restore brings the same one back, with its notes, steps and log; they were deleted for good. (L-general-3330)
+- A note, document, file or bookmark deleted for good leaves its name on the mind maps that held it. The node used to stay as a link to nothing, and a private note's node showed the words it was made with.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

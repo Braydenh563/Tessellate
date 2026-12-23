@@ -599,7 +599,7 @@
           : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",
-        label: `ph:bell Remind you: ${slots.title || query.trim()} (${words})`,
+        label: `${thingIcon("reminder")} Remind you: ${slots.title || query.trim()} (${words})`,
         about: "Makes the reminder the chips under the box describe. A missing day or time is asked in Reminders.",
         run: () => qaPaletteRemind(query.trim(), slots),
       };
@@ -611,7 +611,7 @@
     if (qaIntent(state.reading, "new_note") && read.content) {
       return {
         group: "Do it",
-        label: `ph:note-pencil Save as a note: ${String(read.content).slice(0, 60)}`,
+        label: `ph:note Save as a note: ${String(read.content).slice(0, 60)}`,
         about: "Opens Quick note with these words, ready to save.",
         run: () => { openQuickNote(); setTimeout(() => { const box = $("quick-note-text"); box.value = String(read.content); box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }, 60); },
       };
@@ -717,7 +717,7 @@
   // note's form when it opens (note-edit-panels.js, guarded).
 
   const NOTE_OFFER_ICONS = {
-    reminder: "ph:bell-simple",
+    reminder: thingIcon("reminder"),
     sum: "ph:equals",
     link: "ph:link-simple",
     filing: "ph:folder-simple",

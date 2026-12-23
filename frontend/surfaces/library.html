@@ -730,8 +730,8 @@
             <div class="wb-menu-section" role="group" aria-label="Pictures, notes and files">
               <button type="button" class="wb-menu-item" data-wb-insert="image"><i class="ph ph-image ph-lead" aria-hidden="true"></i><span>Image from a file…</span><kbd>I</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="insert-sticker"><i class="ph ph-smiley-sticker ph-lead" aria-hidden="true"></i><span>Emoji and icons…</span></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="note"><i class="ph ph-note-pencil ph-lead" aria-hidden="true"></i><span>A note from the library</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="insert-file" data-wb-surface="board"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i><span>A document or file…</span></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="note"><i class="ph ph-note ph-lead" aria-hidden="true"></i><span>A note from the library</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="insert-file" data-wb-surface="board"><i class="ph ph-stack ph-lead" aria-hidden="true"></i><span>Anything you keep…</span></button>
             </div>
             <div class="wb-menu-section" role="group" aria-label="Diagrams">
               <div class="wb-menu-section" data-wb-submenu="ph:flow-arrow Diagram" data-wb-submenu-title="Diagrams" aria-description="Build one, or bring in Mermaid, draw.io or a board SVG">
@@ -916,7 +916,7 @@
   notes". Two doorways were asked for, and this is the one
   that starts from the board: the other is the "/" menu's
   own "Board or mind map" inside a note. -->
-                <button id="wb-add-to-note" data-wb-closes type="button" class="wb-menu-item" title="Put this board in a note as an object"><i class="ph ph-note-pencil ph-lead" aria-hidden="true"></i><span>Add to a note…</span></button>
+                <button id="wb-add-to-note" data-wb-closes type="button" class="wb-menu-item" title="Put this board in a note as an object"><i class="ph ph-note ph-lead" aria-hidden="true"></i><span>Add to a note…</span></button>
                 <!-- A map's outline as a document (audit brief M5): headings by
   depth, then lists, notes as paragraphs, the map's card at
   the head. Maps only. -->
@@ -1287,7 +1287,7 @@
       <button type="button" id="wb-study-show" class="accent small hidden" title="Draw what is under this branch (Enter)">Show</button>
       <button type="button" id="wb-study-knew" class="ghost small hidden" title="You recalled it: on to the next branch">Knew it</button>
       <button type="button" id="wb-study-missed" class="ghost small hidden" title="Mark for next time" aria-description="Marked for next time: on to the next branch">Not yet</button>
-      <button type="button" id="wb-present-notes-btn" class="ghost small icon-only" aria-pressed="false" aria-controls="wb-present-notes" title="Speaker notes and timer (N)" aria-label="Speaker notes"><i class="ph ph-note-pencil" aria-hidden="true"></i></button>
+      <button type="button" id="wb-present-notes-btn" class="ghost small icon-only" aria-pressed="false" aria-controls="wb-present-notes" title="Speaker notes and timer (N)" aria-label="Speaker notes"><i class="ph ph-note" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-fold" class="ghost small icon-only" title="Hide the bar (H)" aria-label="Hide the bar" aria-controls="wb-present-bar" aria-expanded="true"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-end" class="ghost small" title="End the presentation (Esc)"><i class="ph ph-x ph-lead" aria-hidden="true"></i> End</button>
     </div>
@@ -1912,7 +1912,7 @@
     <aside id="wb-sidebar" class="wb-sidebar card glass" aria-label="Board sidebar">
       <div class="wb-sidebar-rail" role="tablist" aria-label="Sidebar" aria-orientation="vertical">
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="library" id="wb-side-tab-library" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="0" title="Library" aria-description="Library: shapes, icons, frames and what you saved" aria-label="Library"><i class="ph ph-shapes" aria-hidden="true"></i></button>
-        <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="notes" id="wb-side-tab-notes" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Notes: drag one onto the board as a card" aria-label="Notes"><i class="ph ph-note-pencil" aria-hidden="true"></i></button>
+        <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="notes" id="wb-side-tab-notes" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Notes: drag one onto the board as a card" aria-label="Notes"><i class="ph ph-note" aria-hidden="true"></i></button>
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="layers" id="wb-side-tab-layers" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Layers" aria-description="Layers: everything on the board, in order" aria-label="Layers"><i class="ph ph-stack" aria-hidden="true"></i></button>
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="pages" id="wb-side-tab-pages" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Pages: the frames, in presentation order" aria-label="Pages"><i class="ph ph-presentation" aria-hidden="true"></i></button>
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="map" id="wb-side-tab-map" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="This map" aria-description="This map: what it is made of, its look and its layout" aria-label="This map" hidden><i class="ph ph-tree-structure" aria-hidden="true"></i></button>
@@ -2572,7 +2572,7 @@
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-link ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">No bookmarks saved yet</p>
         <p>A bookmark keeps a web page's address and title, ready to open again.</p>
-        <button class="small" type="button" data-empty-action="add-link"><i class="ph ph-link-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
+        <button class="small" type="button" data-empty-action="add-link"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
       </div>
       <div id="bookmark-no-match" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i></span>

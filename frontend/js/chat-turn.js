@@ -1419,7 +1419,7 @@
         },
       },
       {
-        label: "ph:note-pencil",
+        label: "ph:note",
         title: "Save this answer as a draft note",
         onClick: () => saveChatAnswerAsNote(question, fullText()),
       },

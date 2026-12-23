@@ -8,7 +8,9 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.core.database import Bookmark, Document, DocumentBookmark, Entry, EntryBookmark
+from tessellate.entry.sync_facts import iso, when
 from tessellate.entry.sync_rows import Kind
 from tessellate.entry.sync_segments import _find
 from tessellate.repo import Invalid, bookmarks
@@ -30,6 +32,7 @@ class Bookmarks(Kind):
     name = "bookmark"
     said = "saved link"
     model = Bookmark
+    #: One in the bin travels as binned; the log tells of one deleted for good.
     binned = False
     attaches = True
 
@@ -42,7 +45,9 @@ class Bookmarks(Kind):
 
     def record(self, row: Bookmark) -> dict[str, Any]:
         return {"url": row.url, **{k: getattr(row, k) or "" for k in _WORDS}, "tags": bookmarks.tag_list(row.tags),
-                "pinned": bool(row.pinned), "is_read": bool(row.is_read), "icon": row.icon or "", "color": row.color or ""}
+                "pinned": bool(row.pinned), "is_read": bool(row.is_read), "icon": row.icon or "", "color": row.color or "",
+                #: Only when it is in the bin, so a live row reads as it did to a version with no bin for these.
+                **({"deleted_at": iso(row.deleted_at)} if row.deleted_at else {})}
 
     def values(self, line: dict) -> dict[str, Any]:
         try:
@@ -55,14 +60,19 @@ class Bookmarks(Kind):
         return {"url": url, **{k: str(line.get(k) or "")[:longest] for k, longest in _WORDS.items()},
                 "tags": bookmarks.clean_tags(tags if isinstance(tags, list) else []),
                 "pinned": line.get("pinned") is True, "is_read": line.get("is_read") is True,
-                "icon": _look(bookmarks.clean_icon, line.get("icon")), "color": _look(bookmarks.clean_color, line.get("color"))}
+                "icon": _look(bookmarks.clean_icon, line.get("icon")), "color": _look(bookmarks.clean_color, line.get("color")),
+                "deleted_at": clock.naive_utc(when(line.get("deleted_at")))}
 
     def changing(self, row: Bookmark, values: dict[str, Any]) -> dict[str, Any]:
         """What was fetched belongs to the old address, as `bookmarks.update` has it."""
         return {"favicon": "", "page_text": "", "picture": ""} if values["url"] != row.url else {}
 
     def remove(self, session: Session, row: Bookmark) -> None:
-        bookmarks.delete(session, row.id)
+        """To the bin here; one already there goes for good, as it did on the other computer."""
+        if row.deleted_at is None:
+            bookmarks.delete(session, row.id)
+        else:
+            bookmarks.purge(session, row)
 
     def attached(self, session: Session, names: Any) -> dict[int, list[str]]:
         out: dict[int, list[str]] = {}

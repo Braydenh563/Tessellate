@@ -620,7 +620,7 @@
       { id: "reply", group: "Messages", name: "Reply", icon: "arrow-bend-up-left", key: "r", type: "m", fields: { arrow: "-->>", text: "Reply" }, about: "a dashed reply, back the other way" },
       { id: "async", group: "Messages", name: "Async", said: "an async message", icon: "lightning", key: "y", type: "m", fields: { arrow: "-)", text: "Async" }, about: "an async message, sent without waiting" },
       { id: "lost", group: "Messages", name: "Lost", said: "a lost message", icon: "x-circle", key: "x", type: "m", fields: { arrow: "-x", text: "Lost" }, about: "a message that never arrives" },
-      { id: "note", group: "Notes and boxes", name: "Note", icon: "note-pencil", key: "t", type: "t", fields: { text: "Note" }, about: "a note beside a participant" },
+      { id: "note", group: "Notes and boxes", name: "Note", icon: "note", key: "t", type: "t", fields: { text: "Note" }, about: "a note beside a participant" },
       { id: "loop", group: "Notes and boxes", name: "Loop", icon: "repeat", key: "l", type: "b", fields: { kw: "loop", text: "Repeat" }, about: "a loop around steps" },
       { id: "alt", group: "Notes and boxes", name: "Alt", said: "an alt box", icon: "shuffle", key: "g", type: "b", fields: { kw: "alt", text: "Condition" }, about: "an alt, one way or the other" },
       { id: "opt", group: "Notes and boxes", name: "Opt", said: "an optional box", icon: "question", key: "o", type: "b", fields: { kw: "opt", text: "Optional" }, about: "an optional step" },
@@ -648,7 +648,7 @@
   const ops = diagramKindOps;
   const panes = new WeakMap();
   let kit = null;
-  const TYPE_ICON = { s: "rows", p: "calendar-blank", e: "flag", t: "note-pencil", d: "arrow-bend-down-right" };
+  const TYPE_ICON = { s: "rows", p: "calendar-blank", e: "flag", t: "note", d: "arrow-bend-down-right" };
   //: A block and a divider in a sentence of their own, shown under the row (1702: "loop" and "else" sat at the right edge as bare words).
   const BLOCK_WORD = { loop: "Loop, repeats", alt: "Alt, one way or another", opt: "Opt, only if", par: "Par, at the same time", critical: "Critical, must succeed", break: "Break, stops here", rect: "Highlight" };
   const DIV_WORD = { else: "Else, the other way", and: "And, at the same time", option: "Option, another choice" };

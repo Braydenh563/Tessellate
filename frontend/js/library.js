@@ -193,8 +193,8 @@ onDomReady(() => onSurface("library", () => {
 //: the start, so a photo called "my-sketchbook-cover.jpg" stays an upload.
 pictureName.origin = (row) => (/^sketch(?:[-_ ][^/]*)?\.png$/i.test(String(row?.original_name || "")) ? "sketch" : "upload");
 const LIBRARY_IMAGE_ORIGINS = [
-  { key: "sketch", label: "Sketches", glyph: "ph-scribble-loop" },
-  { key: "upload", label: "Uploaded images", glyph: "ph-image" },
+  { key: "sketch", label: "Sketches", glyph: thingIcon.glyph("sketch") },
+  { key: "upload", label: "Uploaded images", glyph: thingIcon.glyph("image") },
 ];
 
 //: Which origins are on. Not stored, for the reason the Files read filter is
@@ -311,19 +311,8 @@ function filterLibraryImagesGallery() {
 //: A place a file is used: its mark, and the way to it (the ⋯ menu's rows and the preview pane's).
 filterLibraryImagesGallery.use = {
   icon: (use) =>
-    ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
-    "ph:link",
-  open(use) {
-    if (use.kind === "note") {
-      switchTab("notes");
-      flashEntry(use.id);
-    } else if (use.kind === "document") {
-      switchTab("documents");
-      openDocument(use.id);
-    } else if (use.kind === "board") {
-      openWhiteboardBoard(use.id ?? null);
-    }
-  },
+    (thingKind(use.kind) ? thingIcon(use.kind) : "ph:link"),
+  open: (use) => (use.kind === "board" && use.id == null ? openWhiteboardBoard(null) : openThing(use.kind, use.id)),
 };
 
 filterLibraryImagesGallery.steps = {
@@ -1036,7 +1025,7 @@ filterLibraryImagesGallery.steps = {
     if (!image._isAttachment) {
       const markdown = `${image._isImage ? "!" : ""}[${image.original_name}](${image.url})`;
       rows.splice(rows.findIndex((row) => row.label.endsWith("Copy markdown reference")), 0,
-        { label: "ph:note-pencil Add to a note…", title: "Put this at the end of a note you choose", run: () => appendSelectionToNote(markdown, { jump: false, message: `Add “${pictureName(image)}” to which note?`, what: "this" }) },
+        { label: "ph:note Add to a note…", title: "Put this at the end of a note you choose", run: () => appendSelectionToNote(markdown, { jump: false, message: `Add “${pictureName(image)}” to which note?`, what: "this" }) },
         { label: "ph:file-plus New note with this", title: "Start a note that holds this", run: () => saveSelectionAsNote(markdown) });
     }
     const menu = kebabMenu(rows, `More actions for “${pictureName(image)}”`);

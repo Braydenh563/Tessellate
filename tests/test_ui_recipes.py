@@ -3657,7 +3657,8 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
     seg = _css_block(".entry-pick-card > .picker-kinds")
     assert "align-self: stretch" in seg and "overflow-x: auto" in seg
     tab = _css_block(".entry-pick-card > .picker-kinds > button")
-    assert "flex: 1 1 auto" in tab and "min-width: 0" in tab
+    #: `min-width: 0` until ten kinds shared the strip (L-general-3324): the names were pressed into each other before it scrolled.
+    assert "flex: 1 1 auto" in tab and "min-width: max-content" in tab
     source = frontend_text("selection.js")
     body = _function_body(source, "pickLibraryItemDialog")
     assert "seg-count" in body and "pickerRememberedSource" in body

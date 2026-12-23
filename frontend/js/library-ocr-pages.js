@@ -562,7 +562,6 @@
     openOcrWorkspace(ocrUi.lastOpened.image, [], ocrUi.lastOpened.page);
     return true;
   }
-  window.reopenOcrWorkspace = reopenOcrWorkspace;
 
   //: **The way in that does not start from a file.**
   //:

@@ -34,7 +34,7 @@ def _body(head: str) -> str:
 def test_blank_new_document_makes_no_row_until_the_first_edit():
     body = _body("async function createDocument(")
     # The blank path returns before the POST; only a template posts.
-    assert body.index("startBlankDocument()") < body.index('apiJson("/documents"')
+    assert body.index("startBlankDocument(") < body.index('apiJson("/documents"')
     blank = _body("async function startBlankDocument(")
     assert "/documents" not in blank, "a blank draft must not POST"
     assert "showNoDocument()" in blank

@@ -413,3 +413,73 @@ async function undoSkillRun(span, button, onDone) {
   }
 }
 
+//: The Dashboard's "Undo what Atlas did", out of dashboard-activity.js (the boot gzip total): its button is there, and only
+//: a press on it reaches these.
+function activityPlanText(plan, byId, name) {
+  const undo = plan.items.filter((item) => item.status === "undo");
+  const titled = undo.slice(0, 3).map((item) => {
+    const entry = byId.get(item.entity_id);
+    const first = entry ? noteNamePlain(entry.content, 40) : "";
+    return first ? `“${first}”` : `note ${item.entity_id}`;
+  });
+  const more = undo.length > titled.length ? ` and ${undo.length - titled.length} more` : "";
+  const lines = [
+    `${undo.length} note${undo.length === 1 ? " goes" : "s go"} back to how ${undo.length === 1 ? "it was" : "they were"} before ${name} changed ${undo.length === 1 ? "it" : "them"}: ${titled.join(", ")}${more}.`,
+  ];
+  const since = plan.items.filter((item) => item.status === "changed since").length;
+  if (since) lines.push(`${since} you changed since stay${since === 1 ? "s" : ""} as ${since === 1 ? "it is" : "they are"}.`);
+  const cannot = plan.items.filter((item) => ["too old", "not undoable", "gone"].includes(item.status)).length;
+  if (cannot) lines.push(`${cannot} can't be undone (a board item, or a change too old to have kept its values).`);
+  return lines.join(" ");
+}
+
+async function undoActorFrom(actor, since, byId, rerender) {
+  const name = activityActorName(actor);
+  let plan;
+  try {
+    plan = await apiJson("/events/undo", { method: "POST", body: JSON.stringify({ actor, since }) });
+  } catch (error) {
+    toast(error.message || voiceLine("failed", "read what would be undone"), true);
+    return;
+  }
+  const undoable = plan.items.filter((item) => item.status === "undo").length;
+  if (!undoable) {
+    const already = plan.items.every((item) => item.status === "already undone");
+    toast(already ? `Already undone: nothing ${name} changed is left to put back.` : `Nothing ${name} changed can be put back from here.`);
+    return;
+  }
+  const ok = await confirmDialog(
+    `Undo what ${name} changed?\n\n${activityPlanText(plan, byId, name)}`,
+    { confirmLabel: "Undo", danger: false }
+  );
+  if (!ok) return;
+  try {
+    const body = JSON.stringify({ actor, since, dry_run: false });
+    const done = await apiJson("/events/undo", { method: "POST", body });
+    //: The server's redo (L805): Redo re-applies the reversed events, and the
+    //: next Undo reverses them again, so this joins the normal stack.
+    //: Only the notes the undo touched are re-read (test_refresh_entries).
+    const ids = (done.items || []).filter((item) => item.entity_type === "entry").map((item) => item.entity_id);
+    const settle = async () => {
+      await refreshEntries(ids).catch(() => {});
+      rerender();
+    };
+    if (done.restored?.length) {
+      pushUndo(
+        `Undid what ${name} changed`,
+        async () => {
+          await apiJson("/events/redo", { method: "POST", body: JSON.stringify({ restored: done.restored }) });
+          await settle();
+        },
+        async () => {
+          done.restored = (await apiJson("/events/undo", { method: "POST", body })).restored;
+          await settle();
+        }
+      );
+    }
+    toast(`Put back ${nounCount(done.undone, "note")}.`);
+    await settle();
+  } catch (error) {
+    toast(error.message || voiceLine("failed", `undo what ${name} changed`), true);
+  }
+}

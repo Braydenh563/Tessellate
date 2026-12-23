@@ -118,31 +118,18 @@
     return part("Details", facts);
   }
 
-  const NAMED_BY = {
-    note: { icon: "ph:note", open: (id) => filterLibraryImagesGallery.use.open({ kind: "note", id }) },
-    document: { icon: "ph:file-text", open: (id) => filterLibraryImagesGallery.use.open({ kind: "document", id }) },
-    chat: { icon: "ph:chat-circle", open: (id) => openConversation(id) },
-  };
-
   function namedOf(bookmark) {
     const named = part("In your notebook", line("Looking through your notes…"));
     //: After a rest, so walking a long list down asks for the last one only.
     setTimeout(async () => {
       if (!named.isConnected) return;
       const body = await apiJson(`/bookmarks/${bookmark.id}/named-in`, { silent: true }).catch(() => null);
+      await ensureModule("things"); // `referencedBy.row`
       if (!named.isConnected) return;
       named.querySelector("p").remove();
       if (!body) return named.append(line("Your notes could not be looked through just now."));
-      if (!body.items.length) return named.append(line("No note, document or chat names it."));
-      for (const item of body.items) {
-        const { icon, open } = NAMED_BY[item.kind];
-        const row = act(`${icon} ${item.title}`, `Open this ${item.kind}`, () => {
-          sheet?.close();
-          open(item.id);
-        });
-        row.className = "linklike bookmark-page-named";
-        named.append(row);
-      }
+      if (!body.items.length) return named.append(line("Nothing in your notebook names it."));
+      named.append(...body.items.map((item) => referencedBy.row(item, () => sheet?.close())));
     }, 200);
     return named;
   }
@@ -313,14 +300,14 @@
       title: url,
       where: notes > 1 ? `in “${note.title}” and ${notes - 1} more` : `in “${note.title}”`,
       openTitle: "Open this note",
-      open: () => NAMED_BY.note.open(note.id),
+      open: () => openThing("note", note.id),
       addTitle: `Save ${url} as a bookmark`,
     }),
     async add({ url, title }) {
       const body = { url, title: title || "", group_name: "", tags: [], note: "" };
       //: Add is a Save: its icon, picture and text come with it when the web is switched on.
       const created = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify({ ...body, fetch: true }) });
-      LinkShelf.pushAddedUndo(created, body);
+      LinkShelf.pushAddedUndo(created);
       toast(voiceLine("done", "Bookmark saved"));
       await renderBookmarks();
       LinkShelf.afterSave();

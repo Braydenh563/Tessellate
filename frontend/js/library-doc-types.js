@@ -389,15 +389,15 @@ let libraryCurrentPage = 1;
 //: sat beside the Files and Boards & maps sub-tabs). It shows while selected.
 const LIBRARY_KINDS = [
   { key: "all", icon: "ph:books", label: "Everything" },
-  { key: "note", icon: "ph:note-pencil", label: "Notes" },
-  { key: "document", icon: "ph:file-text", label: "Documents", subtab: true },
-  { key: "chat", icon: "ph:chat-circle", label: "Chats" },
-  { key: "file", icon: "ph:paperclip", label: "Files", subtab: true },
+  { key: "note", icon: thingIcon("note"), label: "Notes" },
+  { key: "document", icon: thingIcon("document"), label: "Documents", subtab: true },
+  { key: "chat", icon: thingIcon("chat"), label: "Chats" },
+  { key: "file", icon: thingIcon("file"), label: "Files", subtab: true },
   //: Pictures, recordings and saved links, found by their caption, OCR text, transcript or note
   //: (L-general-178): the sub-tabs list them whole; these are the kinds a search of this box returns.
-  { key: "image", icon: "ph:image", label: "Images", subtab: true },
-  { key: "recording", icon: "ph:microphone", label: "Recordings", subtab: true },
-  { key: "link", icon: "ph:bookmark-simple", label: "Links", subtab: true },
+  { key: "image", icon: thingIcon("image"), label: "Images", subtab: true },
+  { key: "recording", icon: thingIcon("recording"), label: "Recordings", subtab: true },
+  { key: "link", icon: thingIcon("link"), label: "Links", subtab: true },
   { key: "tag", icon: "ph:tag", label: "Tags" },
   //: A board and a mind map are `Entry` rows carrying `is_board`
   //: (MINDMAP_PLAN §4 chose option B), so "Everything" listed them with a
@@ -407,11 +407,11 @@ const LIBRARY_KINDS = [
   //: rows are what let this view draw and count them as what they are. Same
   //: icons the Boards and maps sub-tab uses, so one thing has one glyph
   //: wherever it appears.
-  { key: "board", icon: "ph:squares-four", label: "Boards", subtab: true },
-  { key: "map", icon: "ph:tree-structure", label: "Mind maps", subtab: true },
+  { key: "board", icon: thingIcon("board"), label: "Boards", subtab: true },
+  { key: "map", icon: thingIcon("map"), label: "Mind maps", subtab: true },
   //: A Mermaid diagram is a document of the `mmd` type (1546 D5); the server lists it as
   //: its own kind, and it opens in the Documents editor like any document.
-  { key: "diagram", icon: "ph:flow-arrow", label: "Diagrams" },
+  { key: "diagram", icon: thingIcon("diagram"), label: "Diagrams" },
   //: A quiz or flashcard deck Chat keeps (L-chat-285, CHAT_PLAN decision 82): a
   //: marked document, opened by taking it again in Chat.
   { key: "quiz", icon: "ph:exam", label: "Quizzes", one: "quiz" },
@@ -428,7 +428,7 @@ const LIBRARY_KINDS = [
   // filter (renderLibrary()'s own special case for libraryKind === "meeting"),
   // and its count below is computed the same way rather than read from the
   // server's per-kind counts, which only exist for real kinds.
-  { key: "meeting", icon: "ph:video-camera", label: "Meetings" },
+  { key: "meeting", icon: thingIcon("meeting"), label: "Meetings" },
   //: The passages you marked with ==highlight==, each with its note
   //: (BACKLOG 109.4). Not a kind of thing you made: like Activity it is out
   //: of "Everything" (a passage is a part of a note that is already listed).

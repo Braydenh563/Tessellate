@@ -2,6 +2,43 @@
 (() => {
   const Kit = window.AnswerKit;
 
+  //: **The live action line: which notes a tool call actually reached for.**
+  //:
+  //: Asked for: "is it also possible to have live action lines show on the chat
+  //: ui, to show and visually show as the ai accesses specific notes, files and
+  //: stuff??"
+  //:
+  //: The transcript already said *that* a tool ran, and hid what it returned in
+  //: a JSON disclosure. What it could not say is *which note*, and an id inside
+  //: a blob of JSON is not something a person can act on, which is the same
+  //: complaint that produced the command palette's note links.
+  //:
+  //: The backend reads these from the tool's own result rather than from the
+  //: arguments it was called with, so this row says what happened rather than
+  //: what the model asked for. Chips open the note, like every other note chip
+  //: in this app; nothing renders when a call touched nothing.
+  // Notes and documents share an id space only by accident, id 12 is a
+  // different object in each table, so the chip has to carry the kind the
+  // backend decided (`_touched_kind`) and route on it. Clicking a document
+  // chip through `flashEntry` would open an unrelated note, or nothing.
+  const TOUCHED_KINDS = {
+    note: { icon: thingIcon("note"), title: "Open this note", open: (id) => openThing("note", id) },
+    document: { icon: thingIcon("document"), title: "Open this document", open: (id) => openThing("document", id) },
+    //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12: "the chat
+    //: transcript"). Deliberately a row in *this* table rather than a new panel:
+    //: the four map tools already report what they touched through the same
+    //: `touched` channel every other tool uses, so a map becomes a chip in the
+    //: line that already exists. `preview: false` because a map's preview is a
+    //: picture, not markdown: `toolPreviewBody` fetches `/entries/{id}` and
+    //: renders it, which for a board would render the string "# My map".
+    map: {
+      icon: thingIcon("map"),
+      title: "Open this mind map",
+      open: (id) => openThing("map", id),
+      preview: false,
+    },
+  };
+
   //: **A tool result as things with actions, one renderer per kind** (PLAN.md
   //: §4 A1). `TOUCHED_KINDS` above covers the two kinds the backend's `touched`
   //: list has ever carried; `cards.py` now sends five, because a file, a board
@@ -21,9 +58,9 @@
   //: app's own markdown renderer, the same as everywhere else.
   const CARD_KINDS = {
     note: {
-      icon: "ph:note",
+      icon: thingIcon("note"),
       title: "Open this note",
-      open: (item) => flashEntry(item.id),
+      open: (item) => openThing("note", item.id),
       actions: (item) => [
         smallButton("ph:pencil-simple Edit", "Open this note with the editor on", () => {
           //: The same two steps the note list's own Edit does, in the order that
@@ -36,12 +73,12 @@
       ],
     },
     document: {
-      icon: "ph:file-text",
+      icon: thingIcon("document"),
       title: "Open this document",
-      open: (item) => openDocumentFromNote(item.id),
+      open: (item) => openThing("document", item.id),
     },
     file: {
-      icon: "ph:paperclip",
+      icon: thingIcon("file"),
       title: "Find this file in the Library",
       //: `focusLibraryFile` (library.js) picks Images or Files from the url and
       //: searches for the name, the three steps this would otherwise be.
@@ -62,7 +99,7 @@
       preview: (item, holder) => cardTextPreview(item, holder, "Nothing was read out of this file."),
     },
     board: {
-      icon: "ph:squares-four",
+      icon: thingIcon("board"),
       title: "Open this board",
       //: `id` is genuinely nullable here and that is not sloppiness: `null` is
       //: the default board, which is what every whiteboard tool means when it
@@ -77,15 +114,15 @@
     //: an empty map. `cards.py` sends these as `board`, this entry covers the
     //: `touched` fallback, which names the kind `map`.
     map: {
-      icon: "ph:tree-structure",
+      icon: thingIcon("map"),
       title: "Open this mind map",
       open: (item) => openWhiteboardBoard(item.id ?? null),
       preview: (item, holder) => cardTextPreview(item, holder, "A mind map: open it to see the tree."),
     },
     reminder: {
-      icon: "ph:alarm",
+      icon: thingIcon("reminder"),
       title: "Open this reminder",
-      open: (item) => flashReminder(item.id),
+      open: (item) => openThing("reminder", item.id),
       //: Always made, and hidden while the reminder is settled, so an undo anywhere brings it back.
       actions: (item) => {
         const done = smallButton("ph:check-circle Mark done", "Complete this reminder", () =>
@@ -109,6 +146,19 @@
       },
     },
   };
+
+  //: The preview for a kind whose text the card already carries. `empty` is
+  //: said out loud rather than left blank: a panel that opens on nothing reads
+  //: as a failure to load, which is a different fact from "this file had no
+  //: text in it".
+  function cardTextPreview(item, holder, empty) {
+    holder.replaceChildren();
+    const body = document.createElement("div");
+    body.className = "tool-preview-body";
+    body.textContent = item.snippet || empty;
+    if (!item.snippet) body.classList.add("muted");
+    holder.appendChild(body);
+  }
 
   //: The writes a plan's step will make, said before it runs (row 3, the
   //: server's `plan_writes`): the exact act, the tool it names, or that it reads.
@@ -538,5 +588,5 @@
     (box?.checkVisibility() && !matchMedia("(pointer: coarse)").matches ? box : left).focus({ preventScroll: true });
   }
 
-  Object.assign(window, { actNavigate, planProposalCard, planStepWrites, pushAgentChangeUndo, refreshAfterToolChanges, renderToolConfirm, toolChip });
+  Object.assign(window, { TOUCHED_KINDS, actNavigate, planProposalCard, planStepWrites, pushAgentChangeUndo, refreshAfterToolChanges, renderToolConfirm, toolChip });
 })();

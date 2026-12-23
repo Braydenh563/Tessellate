@@ -410,16 +410,17 @@
   //: name). It opens with its root topic in edit, because the root is what a
   //: person names first; what they type there names the map as well, while the
   //: map still carries the number it was given.
-  function wbNewUntitledBoard(kind) {
+  //: `named`: the words searched for in the boards list, or in the Library's Create.
+  function wbNewUntitledBoard(kind, named = listFilter.words($("library-boards-search"))) {
     //: A second press while the first is still creating made a second board (audit 2026-12-21: 49 to 51).
     if (wbNewUntitledBoard.busy) return;
     wbNewUntitledBoard.busy = true;
-    return wbMakeBoard(kind).finally(() => { wbNewUntitledBoard.busy = false; });
+    return wbMakeBoard(kind, named).finally(() => { wbNewUntitledBoard.busy = false; });
   }
-  async function wbMakeBoard(kind = "board") {
+  async function wbMakeBoard(kind = "board", named = "") {
     //: The name is asked for while the canvas comes up, not before it: one
     //: round trip off the press-to-first-topic time (row 4).
-    const names = wbUntitledNames();
+    const names = named ? { [kind]: named } : wbUntitledNames();
     wbShowCanvasView();
     await new Promise((resolve) => setTimeout(resolve, 60));
     const name = (await names)[kind];

@@ -8,6 +8,7 @@ from tessellate.core import deps, file_bin, paths, spacelock, vault
 from tessellate.core.database import Entry, Space
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_session
+from tessellate.entry import saved_words
 from tessellate.repo import spaces as space_repo
 from tessellate.entry.cleantext import clean_name, is_blank, name_key
 from sqlalchemy.orm import Session
@@ -129,6 +130,7 @@ def update_space(space_id: str, space_in: SpaceUpdate, session: Session = Depend
     # Only fields the caller actually sent are applied, so an omitted field
     # doesn't get overwritten with None (SpaceUpdate's fields are optional).
     provided = space_in.model_dump(exclude_unset=True)
+    old = space.name
     if "name" in provided:
         space.name = _validate_name(provided["name"])
         _refuse_duplicate_name(session, space.name, space.id)
@@ -145,6 +147,7 @@ def update_space(space_id: str, space_in: SpaceUpdate, session: Session = Depend
             )
         space.hidden_from_all = bool(provided["hidden_from_all"])
     session.commit()
+    saved_words.follow(session, "space", [old], space.name)
     session.refresh(space)
     return space
 

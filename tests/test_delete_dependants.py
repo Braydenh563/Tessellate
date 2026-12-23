@@ -53,6 +53,9 @@ def test_a_bookmark_attached_to_a_note_and_a_document_can_be_deleted(client, ses
 
     removed = client.delete(f"/bookmarks/{bookmark['id']}")
     assert removed.status_code == 200, removed.text
+    #: A delete bins (L-general-3330); the purge is the delete these foreign keys used to refuse.
+    purged = client.delete(f"/bookmarks/{bookmark['id']}/purge")
+    assert purged.status_code == 200, purged.text
     session.expire_all()
     assert _count(session, EntryBookmark) == 0
     assert _count(session, DocumentBookmark) == 0

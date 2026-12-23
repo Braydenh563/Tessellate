@@ -177,7 +177,7 @@ def test_find_anything_lists_its_actions_after_the_content_groups():
     text = _read("search.js")
     kinds = text[text.index("const FINDER_KINDS = ["):]
     kinds = kinds[: kinds.index("];")]
-    keys = re.findall(r'key: "(\w+)"', kinds)
+    keys = re.findall(r'"(\w+)"[,)]', kinds.split('"ph:')[0])
     assert keys[-1] == "action" and keys.index("note") < keys.index("action")
 
 

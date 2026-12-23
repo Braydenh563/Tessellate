@@ -39,11 +39,12 @@ from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
 from tessellate.entry.manager import shown_tags
-from tessellate.entry.manager_text import extract_title, remove_title
+from tessellate.entry.manager_text import display_title, extract_title, remove_title
 from tessellate.api import library_found, study_sets
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.entry import kept_bin
 from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
 
@@ -214,6 +215,7 @@ def _images(rows: list, q: str = "", found: dict | None = None) -> list[dict]:
                 "detail": f"{library_found.human_size(attachment.size)} · {kind_word}",
                 "size": attachment.size,
                 "entry_id": entry.id,
+                "note_title": display_title(entry.content),
                 "mime": attachment.mime,
                 "pinned": False,
             }
@@ -320,8 +322,19 @@ def _other_binned(session: Session) -> list[dict]:
                  "a recording", recording.size_bytes, recording.mime)
         for recording in recordings.binned(session)[:PER_KIND_LIMIT]
     )
+    items.extend(_binned_kept(session))
     items.extend(_binned_file(held) for held in file_bin.binned(session, deps.get_config().data_dir)[:PER_KIND_LIMIT])
     return items
+
+
+def _binned_kept(session: Session) -> list[dict]:
+    """What a person keeps (L-general-3330); one behind a locked private space or lock shows its sealed name."""
+    marks, plans, people = (kept_bin.binned(session, kind)[:PER_KIND_LIMIT] for kind in ("bookmark", "goal", "contact"))
+    return [
+        *(_bin_row("bookmark", m, m.title or m.url, m.url if m.title else "", "a bookmark", len(m.note or "")) for m in marks),
+        *(_bin_row("goal", g, g.title, "", "a list" if g.kind == "list" else "a goal", 0) for g in plans),
+        *(_bin_row("contact", c, c.name, "", "a contact", 0) for c in people),
+    ]
 
 
 def _binned_file(held: file_bin.Held) -> dict:
@@ -650,6 +663,8 @@ _ENTITY_WORDS = {
     "whiteboard_node": "a board item",
     "whiteboard_sketch": "a drawing on a board",
     "bookmark": "a bookmark",
+    "goal": "a goal",
+    "contact": "a contact",
     #: routes_recordings.py (Brief 80) logs created, binned, restored and transcribed.
     "recording": "a recording",
     "model": "a model",

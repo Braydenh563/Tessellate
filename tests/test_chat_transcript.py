@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text, frontend_text
+from tests._things import table_kinds
 from tests._css_paths import css_glob_text
 from tests._design import design_text
 
@@ -233,12 +234,12 @@ def test_a_board_in_the_results_is_drawn_and_opened_as_a_board():
     board, Board" (title "Open it"), Sources read "1 board", and pressing it
     opened #/library/board/3. Backend: test_library_boards.py."""
     cards = frontend_text("note-cards.js")
-    assert '"ph:tree-structure Mind map" : "ph:pencil-circle Board"' in cards
+    assert '`${thingIcon("map")} Mind map` : `${thingIcon("board")} Board`' in cards
     ask = frontend_text("capture-ask.js")
     assert "entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => flashEntry(entry.id)" in ask
     agent = frontend_text("chat-agent.js")
     assert 'kind: board === "map" ? "map" : board ? "board" : "note",' in agent
-    assert '{ key: "board", icon: "ph:pencil-circle", one: "board", many: "boards" },' in agent
+    assert "board" in table_kinds(agent.split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
 
 
 def test_the_ask_wait_is_on_screen():
@@ -295,8 +296,8 @@ def test_web_pieces_of_the_owners_list():
     #: The web-first order now feeds the first-mention numbering (audit 1029
     #: rank 49), which keeps a web page's place: the intent is unchanged.
     assert '[...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],' in agent
-    groups = agent[agent.index("const CHAT_SOURCE_GROUPS = [") :][:200]
-    assert groups.index('key: "web"') < groups.index('key: "note"')
+    groups = agent[agent.index("const CHAT_SOURCE_GROUPS = [") :][:600]
+    assert groups.index('key: "web"') < groups.index('"note"')
     #: The web panel's search code moved to the lazy web-results.js (AI6); the
     #: composer's status line stays in chat.js. The intent is unchanged.
     web = frontend_text("web-results.js")

@@ -20,10 +20,11 @@ def test_an_earlier_search_never_replaces_a_later_one():
     assert body.index("await contactPages(q)") < body.index("if (turn !== renderContacts.turn) return;") < body.index("replaceChildren(")
 
 
-def test_a_locked_contact_is_not_remade_from_its_placeholder():
+def test_a_locked_contact_comes_back_from_the_bin_not_from_its_placeholder():
+    """It could not be undone while Undo made a contact again from the words on screen; the bin keeps the row (L-general-3330)."""
     body = _fn("deleteContact")
-    assert body.index("if (page.locked) return toast(") < body.index("const remake = ")
-    assert "It can’t be brought back" in body
+    assert "`/bin/contact/${page.id}/restore`" in body and "page.name, " in body
+    assert '"/contacts"' not in body and "is_private" not in body
 
 
 def test_enter_in_a_field_keeps_the_form():

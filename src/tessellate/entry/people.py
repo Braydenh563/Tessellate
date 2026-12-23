@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line, vault
 from tessellate.core.database import Contact, Entry
-from tessellate.entry import private_space, wiki_names
+from tessellate.entry import by_address, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
@@ -323,7 +323,11 @@ def page(session: Session, contact: Contact) -> dict:
     directory = known(session)
     person = _find(directory, contact=contact.id)
     notes = _notes(session, directory, person) if person else []
-    return {**contacts_repo.page(session, contact, [n.id for n in notes]), "mentioned_in": elsewhere(session, person, directory)}
+    record = contacts_repo.page(session, contact, [n.id for n in notes])
+    named = {n["id"] for n in record.get("named_in", [])}
+    #: A link to the contact by its address names it as an `@` does (L-general-3332).
+    places = by_address.added(session, "contact", contact.id, elsewhere(session, person, directory))
+    return {**record, "mentioned_in": [row for row in places if row["kind"] != "note" or row["id"] not in named]}
 
 
 def adopt(session: Session, contact: Contact) -> None:

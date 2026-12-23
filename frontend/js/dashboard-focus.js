@@ -221,7 +221,7 @@
       }
       row.appendChild(another);
       row.appendChild(
-        smallButton("ph:note-pencil Open", "Open this note in the Notes tab", () => flashEntry(note.id))
+        smallButton("ph:note Open", "Open this note in the Notes tab", () => flashEntry(note.id))
       );
       body.appendChild(row);
     };

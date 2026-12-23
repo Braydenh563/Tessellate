@@ -466,7 +466,7 @@
     const menu = kebabMenu(
       [
         { label: "ph:pencil-simple Edit", run: () => form.edit(alarm) },
-        { label: "ph:bell Open in Reminders", run: () => switchTab("reminders") },
+        { label: "ph:alarm Open in Reminders", run: () => openThing("reminder", alarm.id) },
         { label: "ph:trash Delete", danger: true, run: act((a) => utilityOps.alarm.remove(a)) },
       ],
       "Alarm actions"

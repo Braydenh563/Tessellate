@@ -73,8 +73,8 @@ def test_a_new_goal_dialog_closes_only_once_the_goal_is_kept():
 def test_a_removed_step_and_a_finished_goal_come_back_as_they_were():
     remove = _fn(GOALS, "async function removeItem(", "\n}\n")
     assert "offerUndo(" in remove and "id: gone.id" in remove
-    #: The goal is posted back whole, `done_at` with it; the server's restore keeps it finished (test_tasksthree_1222).
-    assert 'current = await send("", "POST", gone);' in GOALS
+    #: The goal comes out of the bin as the row it was, `done_at` with it (L-general-3330, test_bin_kept_things_1222).
+    assert "/bin/goal/${goal.id}/restore" in _fn(GOALS, "async function removeGoal(", "\n  }\n")
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

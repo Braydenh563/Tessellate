@@ -35,7 +35,7 @@ from tessellate.core.database import (
 )
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import link_offers, manager_text, private_space
+from tessellate.entry import by_address, link_offers, manager_text, private_space
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
@@ -976,35 +976,24 @@ def _backlinks(session: Session, document: Document) -> dict:
     from tessellate.entry.manager_text import plain_label
 
     title = (document.title or "").strip()
-    if not title:
-        # Nothing to match on. An untitled document has no name to be
-        # mentioned by, which is a fact about the document rather than an
-        # error, so this is an empty answer and not a 400.
-        return {"title": "", "links": [], "mentions": []}
-
-    like = f"%{like_escape(title)}%"
-    sources: list[tuple[str, int, str, str]] = []
-    sources.extend(
-        ("document", row.id, row.title or "Untitled", row.content or "")
-        for row in document_repo.mentioning(session, document.id, like, BACKLINK_SOURCES_MAX)
-    )
-    note_rows = visible_notes.matching(session, like, limit=BACKLINK_SOURCES_MAX)
-    sources.extend(
-        ("note", row.id, plain_label(row.content, 60) or "Untitled note", row.content or "")
-        for row in note_rows
-    )
+    #: An untitled document has no name to be mentioned by; its address still finds it (L-general-3332).
+    likes = [f"%{like_escape(title)}%"] if title else []
+    likes.append(f"%#/{by_address.PATHS['document']}/{document.id}%")
+    sources: dict[tuple[str, int], tuple[str, str]] = {}
+    for like in likes:
+        for row in document_repo.mentioning(session, document.id, like, BACKLINK_SOURCES_MAX):
+            sources[("document", row.id)] = (row.title or "Untitled", row.content or "")
+    for like in likes:
+        for row in visible_notes.matching(session, like, limit=BACKLINK_SOURCES_MAX):
+            sources[("note", row.id)] = (plain_label(row.content, 60) or "Untitled note", row.content or "")
 
     links: list[dict] = []
     mentions: list[dict] = []
-    for kind, source_id, label, content in sources:
-        linked, unlinked = _backlink_spans(content, title)
+    for (kind, source_id), (label, content) in sources.items():
+        linked, unlinked = _backlink_spans(content, title, by_address.spans("document", document.id, content))
         links.extend(_backlink_rows(kind, source_id, label, content, linked))
         mentions.extend(_backlink_rows(kind, source_id, label, content, unlinked))
-    return {
-        "title": title,
-        "links": links[:BACKLINK_ROWS_MAX],
-        "mentions": mentions[:BACKLINK_ROWS_MAX],
-    }
+    return {"title": title, "links": links[:BACKLINK_ROWS_MAX], "mentions": mentions[:BACKLINK_ROWS_MAX]}
 
 
 @router.get("/{document_id}/backlinks")

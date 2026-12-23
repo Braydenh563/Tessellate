@@ -362,8 +362,8 @@ function renderChatEmptyState() {
     if (said.line) fact.append(said.line);
     if (!said.fact) return;
     if (!said.opens) return fact.append(" ", said.fact);
-    const due = said.opens.kind === "reminders";
-    fact.append(smallButton(`${due ? "ph:bell" : "ph:note"} ${said.fact}`, due ? "Open Reminders" : "Open this note", () => (due ? switchTab("reminders") : chatOpenActTarget(said.opens))));
+    const { kind, id } = said.opens;
+    fact.append(smallButton(`${thingIcon(kind)} ${said.fact}`, `Open this ${thingKind(kind).one}`, () => openThing(kind, id)));
   });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I

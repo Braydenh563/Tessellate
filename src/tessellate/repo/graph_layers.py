@@ -16,6 +16,7 @@ from tessellate.core.database import (
     Entity,
     EntityMention,
     Entry,
+    Bookmark,
     EntryBookmark,
     NoteType,
     WhiteboardObject,
@@ -233,13 +234,17 @@ def attached_note_ids(session: Session) -> set[int]:
     return set(session.scalars(select(Attachment.entry_id).distinct()))
 
 
+#: Through the link itself, so one in the bin (`core/database._hide_binned`) does not count.
+_REFERENCED = select(EntryBookmark.entry_id).join(Bookmark, Bookmark.id == EntryBookmark.bookmark_id)
+
+
 def referenced_note_ids(session: Session) -> set[int]:
     """Notes with at least one saved link attached (their References)."""
-    return set(session.scalars(select(EntryBookmark.entry_id).distinct()))
+    return set(session.scalars(_REFERENCED.distinct()))
 
 
 def fingerprint_references(session: Session):
-    return session.execute(select(EntryBookmark.entry_id).distinct().order_by(EntryBookmark.entry_id))
+    return session.execute(_REFERENCED.distinct().order_by(EntryBookmark.entry_id))
 
 
 def fingerprint_notes(session: Session):

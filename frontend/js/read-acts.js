@@ -124,7 +124,7 @@
           const box = button.getBoundingClientRect();
           const said = (button.closest("li, p, td, h3, h4, h5, h6")?.textContent || "").replace(key, "").replace(/\s+/g, " ").trim();
           const items = [{ label: "ph:calendar-dot Open this day's page", run: () => openDayPage(key) }];
-          if (dayOf(key) > new Date()) items.push({ label: "ph:bell Remind me that day", run: () => remindOn(key, said) });
+          if (dayOf(key) > new Date()) items.push({ label: "ph:alarm Remind me that day", run: () => remindOn(key, said) });
           openMenuAtPoint(items, key, box.left, box.bottom + 4, button);
         });
         tail.replaceWith(button);

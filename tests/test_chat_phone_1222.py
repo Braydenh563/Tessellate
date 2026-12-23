@@ -88,7 +88,7 @@ const out = [on(".doc-item-button"), on(".outline-link"), on(".outline-twist"), 
 phone = false; out.push(on(".doc-item-button"));
 console.log(JSON.stringify(out));""")
     assert got == [False, False, True, 2, True], "[a document, a heading, a fold arrow, focus moves; a wider window]"
-    for made in ("async function startBlankDocument(fileType = null) {\n    shutDocListSheet();", "startBlankDocument();\n    shutDocListSheet();"):
+    for made in ("async function startBlankDocument(fileType = null, named = \"\") {\n    shutDocListSheet();", "startBlankDocument(null, named);\n    shutDocListSheet();"):
         assert made in source, "a new document stayed under the list"
 
 

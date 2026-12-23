@@ -610,11 +610,12 @@ function seedLibraryDocsAll() {
 //: it and nothing made until it is written in (L-general-4604, 4605). switchTab first, or the editor stays
 //: hidden behind the Library tab.
 async function libraryNewDocument(fileType = null) {
+  const named = listFilter.words($("library-docs-search"));
   await ensureModule("library");
   switchTab("documents");
   //: Through `window`: the editors are in by now, and a bare name would ask the
   //: list bundle for a stand-in it does not need (test_library_list_bundle.py).
-  await window.startBlankDocument(fileType === "md" ? null : fileType);
+  await window.startBlankDocument(fileType === "md" ? null : fileType, named);
 }
 
 //: The caret beside New document: the Documents list's own type picker, built

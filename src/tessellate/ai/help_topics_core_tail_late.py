@@ -212,8 +212,8 @@ TAIL_LATE_TOPICS.extend(
                 "Files on boards and maps: open them, and link things to them.\n"
                 "## Open\n- A note card on a board shows its note's files; press one to open it in the viewer over the board.\n"
                 "- Double-click a picture to see it whole, or right-click anything that stands for a note, picture, file or link and choose Open.\n"
-                "## Add and link\n- To place something already in your library, use Insert, A document or file: a PDF arrives as its first page, anything else as a card with its name.\n"
-                "- Link in an item's menu ties a shape or map topic to a note, document, file, picture, web page or app link.\n"
+                "## Add and link\n- To place something already in your library, use Insert, Anything you keep: a PDF arrives as its first page, the rest as a card with its name.\n"
+                "- Link in an item's menu ties a shape or map topic to anything you keep, or to a web address you type.\n"
                 "- Its mark opens it, and Remove the link takes it off."
             ),
             "badge": {"label": "Library", "tab": "library"},

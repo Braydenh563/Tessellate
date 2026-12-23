@@ -158,7 +158,6 @@ DOORS = {
     "library-create-skills.js": 2,  # Create menu: New board, New mind map
     "navigation.js": 1,       # the dashboard's New board action
     "reveal-targets.js": 2,   # revealBoard, revealBoardsGallery (Help "show me")
-    "search.js": 2,           # Find anything: a board or a map result
     "whiteboard-library.js": 1,  # wbLoadLibrary waits before drawing tiles
     "whiteboard.js": 1,
 }

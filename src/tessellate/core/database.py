@@ -226,16 +226,14 @@ INCLUDE_BINNED = "include_binned"
 
 @event.listens_for(Session, "do_orm_execute")
 def _hide_binned(execute_state):
-    """A binned document, reminder or recording is out of every read (WORLD_CLASS_PLAN
+    """A binned document, reminder, recording, bookmark, goal or contact is out of every read (WORLD_CLASS_PLAN
     5 item 10): the bin's own routes ask for them with `including_binned`.
     Selects only: a bulk UPDATE or DELETE that names them by id still reaches
     them, which is what a purge's clean-up needs."""
     if not execute_state.is_select or execute_state.session.info.get(INCLUDE_BINNED):
         return
     execute_state.statement = execute_state.statement.options(
-        with_loader_criteria(Document, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
-        with_loader_criteria(Reminder, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
-        with_loader_criteria(Recording, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
+        *(with_loader_criteria(kind, kind.deleted_at.is_(None), include_aliases=True) for kind in (Document, Reminder, Recording, Bookmark, Goal, Contact))
     )
 
 
@@ -1349,8 +1347,8 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     favourite websites" (§30, directly requested) actually needs. Deliberately
     its own small table rather than bolted onto Entry: a bookmark has no
     body text to search or file, and forcing it through the note pipeline
-    (auto-categorisation, embeddings, the recycle bin) would be solving a
-    problem this doesn't have."""
+    (auto-categorisation, embeddings) would be solving a problem this doesn't
+    have."""
 
     __tablename__ = "bookmarks"
 
@@ -1393,6 +1391,7 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
     #: When it was last opened from the app; none until then. Not an edit, so a sync never carries it.
     opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -1412,6 +1411,7 @@ class Goal(Base, PermanentIds):
     repeat: Mapped[str] = mapped_column(String(8), default="")
     period_start: Mapped[str] = mapped_column(String(10), default="")
     history: Mapped[str] = mapped_column(Text, default="")
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

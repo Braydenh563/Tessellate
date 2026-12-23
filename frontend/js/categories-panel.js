@@ -69,7 +69,7 @@
         clear.classList.add("manage-cat-clear", "hidden");
         clear.setAttribute("aria-label", "Clear the filter");
         search.append(glass, filter, clear);
-        const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => openCategoryLook());
+        const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => openCategoryLook([], listFilter.words(filter)));
         const state = {
           selected: new Set(),
           active: focusName,
@@ -443,7 +443,7 @@
     }
     if (!done.length) return;
     offerCategoryUndo(
-      `Deleted ${nounCount(done.length, "category", "categories")}. Their notes are in ${target.name}.`,
+      `Deleted ${nounCount(done.length, "category", "categories")}. Their notes are in ${target.name}.${await queriesFollow(done)}`,
       async () => {
         for (const result of done) {
           await refileCategory(result, result.name);
@@ -453,8 +453,9 @@
         await loadCategories();
         for (const result of done) {
           const again = categoryMeta.get(result.name);
-          if (again) await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" });
+          if (again) result.queries = (await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" })).queries;
         }
+        await savedWords.read();
       }
     );
     await refreshAfterCategoryChange();
@@ -468,6 +469,17 @@
     const library = Object.entries(result.moved_library || {});
     if (!result.moved_ids.length && !library.length && !categoryMeta.has(name)) await post("/categories", { name });
     for (const [kind, ids] of library) await post("/library/meta/bulk", { kind, ids, category: name });
+    if (!result.queries) return;
+    result.queries = await post("/tags/queries/restore", result.queries); // the searches that name it, and back for a Redo
+    await savedWords.read();
+  }
+
+  //: " 2 saved searches follow.", and the page's own copy of them read again.
+  async function queriesFollow(results) {
+    await lazyScript("/js/saved-words.js");
+    const all = results.map((result) => result.queries).filter(Boolean);
+    if (all.length) await savedWords.read();
+    return savedWords.line({ saved: all.flatMap((q) => q.saved), documents: all.flatMap((q) => q.documents) });
   }
 
   //: Several categories folded into one, one undo for the lot. `target` given
@@ -489,7 +501,7 @@
     }
     if (!done.length) return;
     offerCategoryUndo(
-      `Merged ${nounCount(done.length, "category", "categories")} into "${target.name}".`,
+      `Merged ${nounCount(done.length, "category", "categories")} into "${target.name}".${await queriesFollow(done)}`,
       async () => {
         for (const result of done) {
           await refileCategory(result, result.from);
@@ -549,7 +561,7 @@
       const result = await apiJson(`/categories/${meta.id}/merge`, { method: "POST", body: JSON.stringify({ into: target.id }) });
       if (activeCategory === meta.name) activeCategory = result.into;
       offerCategoryUndo(
-        `Merged "${result.from}" into "${result.into}".`,
+        `Merged "${result.from}" into "${result.into}".${await queriesFollow([result])}`,
         () => refileCategory(result, result.from),
         () => refileCategory(result, result.into).catch(() => null)
       );
@@ -569,12 +581,13 @@
       const result = await apiJson(`/categories/${meta.id}${into}`, { method: "DELETE" });
       if (activeCategory === meta.name) activeCategory = null;
       offerCategoryUndo(
-        `Deleted "${result.name}". ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}`,
+        `Deleted "${result.name}". ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}${await queriesFollow([result])}`,
         () => refileCategory(result, result.name),
         async () => {
           await loadCategories();
           const again = categoryMeta.get(result.name);
-          if (again) await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" });
+          if (again) result.queries = (await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" })).queries;
+          await savedWords.read();
         }
       );
       await refreshAfterCategoryChange();
@@ -740,14 +753,14 @@
       const renameTo = async (from, to) => {
         await loadCategories();
         const row = categoryMeta.get(from);
-        if (row) await apiJson(`/categories/${row.id}`, { method: "PUT", body: JSON.stringify({ name: to }) });
+        if (row) result.queries = (await apiJson(`/categories/${row.id}`, { method: "PUT", body: JSON.stringify({ name: to }) })).queries;
+        await savedWords.read();
       };
+      const follow = await queriesFollow([result]);
       offerCategoryUndo(
-        result.merged ? `Merged "${currentName}" into "${name}".` : `Renamed "${currentName}" to "${name}".`,
+        (result.merged ? `Merged "${currentName}" into "${name}".` : `Renamed "${currentName}" to "${name}".`) + follow,
         () => (result.merged
-          ? (ids.length
-            ? apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: currentName }) })
-            : apiJson("/categories", { method: "POST", body: JSON.stringify({ name: currentName }) }))
+          ? refileCategory(Object.assign(result, { moved_ids: ids }), currentName)
           : renameTo(name, currentName)),
         () => renameTo(currentName, name)
       );

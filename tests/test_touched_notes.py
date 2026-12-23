@@ -14,7 +14,7 @@ from __future__ import annotations
 
 
 from tessellate.ai.agent_policy import TOUCHED_LIMIT, _touched_items
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 
 def test_a_single_note_result_is_itself_the_note():
@@ -102,9 +102,9 @@ def test_a_titled_document_with_no_title_text_still_gets_a_label():
 
 def test_the_chip_routes_on_kind_rather_than_assuming_a_note():
     """`flashEntry(id)` on a document id opens an unrelated note."""
-    source = app_js_text()
-    assert "const TOUCHED_KINDS = {" in source
-    assert "openDocumentFromNote(id)" in source
+    table = frontend_text("answer-tools.js").split("const TOUCHED_KINDS = {")[1].split("\n};")[0]
+    assert 'open: (id) => openThing("document", id)' in table
+    assert "openDocument(id)" in frontend_text("things-open.js")
 
 
 def test_the_transcript_serialiser_matches_the_wrapped_row():

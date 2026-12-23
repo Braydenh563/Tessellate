@@ -329,7 +329,7 @@
       const capture = locked
         ? [note("Tessellate is locked. Open it to unlock.")]
         : [
-            item("Quick note", "note-pencil", () => openPanel("note")),
+            item("Quick note", "note", () => openPanel("note")),
             item("Quick search", "magnifying-glass", () => openPanel("search")),
             item("New reminder", "bell-ringing", () => leave(() => ask("open_app", "reminder"))),
           ];

@@ -145,7 +145,7 @@ const SELECTION_BAR_ACTIONS = [
   //: Documents only: a remark on the words (it was reachable from the strip's Style menu alone).
   { md: "annotate", rule: true, label: "ph:chat-teardrop-text", title: "Comment on the selection" },
   //: INBOX 1728: documents only (hidden elsewhere in `selectionBarShow`); opens the two note rows.
-  { note: true, label: "ph:note-pencil", title: "Selection to a note" },
+  { note: true, label: "ph:note", title: "Selection to a note" },
   //: **Not a formatting action, and it says so with a rule beside it.**
   //: REDESIGN.md §R7.1 item 1, quoted from the request: *"able to highlight
   //: text and say something in the chat and the agent gets the context of

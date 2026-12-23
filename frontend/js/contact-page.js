@@ -252,7 +252,7 @@
         window.location.href = CONTACT_DETAIL_KINDS[way.kind].href(way.value);
       }, false));
     }
-    acts.append(smallButton("ph:note-pencil Add a note about them", `Start a note that names ${page.name}`, () => {
+    acts.append(smallButton("ph:note Add a note about them", `Start a note that names ${page.name}`, () => {
       on.leave();
       openQuickNote();
       setTimeout(() => {
@@ -312,7 +312,7 @@
     const field = adding("contact-field-add", "ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, "field"));
     const born = page.birthday && window.birthdays ? [contactDetailRow({ kind: "birthday", value: birthdays.words(page.birthday), label: nextBirthday({ label: "Birthday", value: page.birthday }) })] : [];
     const log = adding("contact-log-add", "ph:plus Log", "Log what happened, with the day and its notes", () => on.log(page, null));
-    const mention = (row) => mentionedInRow(row, () => on.leave());
+    const mention = (row) => referencedBy.row(row, () => on.leave());
     const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
     const listed = new Set(page.events.map((event) => event.id));
     const events = [...page.events.map(contactEventRow), ...reminders.filter((row) => !listed.has(row.id)).map(mention)];

@@ -95,7 +95,7 @@ def test_a_note_peek_has_its_tile_and_the_title_alone():
     assert "entry?.title" in peek
     kinds = js[js.index("const KIND_PEEK"):js.index("const PROSE_TYPES")]
     for kind in ("note", "board", "map", "document", "diagram", "code", "image", "file", "recording"):
-        assert f"{kind}: [" in kinds, kind
+        assert f'"{kind}"' in kinds, kind
     #: A note peek without a citation number shows the note's tile.
     assert "KIND_PEEK.note" in peek
     #: The attached-file peek is the same card: its kind's tile too.

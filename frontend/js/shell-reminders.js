@@ -1179,7 +1179,7 @@ function reminderItem(reminder, label) {
   checkbox.type = "checkbox";
   checkbox.checked = reminder.done;
   checkbox.title = reminder.done ? "Reopen" : "Mark done";
-  checkbox.setAttribute("aria-label", `${reminder.done ? "Reopen" : "Mark done"}: ${reminder.text || "this reminder"}`);
+  checkbox.setAttribute("aria-label", `${checkbox.title}: ${reminder.text || "this reminder"}`);
   checkbox.addEventListener("change", () => loadReminders.tick(reminder, checkbox));
   row.appendChild(checkbox);
 
@@ -1238,13 +1238,8 @@ function reminderItem(reminder, label) {
     { label: "ph:copy-simple Duplicate", run: () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.duplicate(reminder)), group: "edit" },
     { label: "ph:stack Move to space…", run: () => moveThingsToSpace("reminder", [reminder.id], loadReminders), group: "edit" },
     { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text), group: "go" },
-    {
-      label: "ph:copy Copy text",
-      run: async () => {
-        if (await copyToClipboard(reminder.text)) toast(voiceLine("done", "Copied"));
-      },
-      group: "go",
-    },
+    { label: "ph:arrow-u-up-left Referenced by", run: () => referencedBy("reminder", reminder.id, reminder.text), group: "go" },
+    { label: "ph:copy Copy text", run: async () => (await copyToClipboard(reminder.text)) && toast(voiceLine("done", "Copied")), group: "go" },
     //: One reminder as a calendar event (`GET /reminders/{id}/export.ics`,
     //: WORLD_CLASS_PLAN section 17 row 7): the way it reaches a phone's
     //: calendar without a server in the middle. Imported twice, it updates
@@ -1335,14 +1330,14 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
 function reminderTarget(reminder) {
   const kind = reminder.target_kind || (reminder.entry_id ? "note" : null);
   if (kind === "document" && reminder.document_id) {
-    return { icon: "ph:file-text", label: "ph:file-text Open its document", open: () => openDocumentFromNote(reminder.document_id) };
+    return { icon: thingIcon("document"), label: `${thingIcon("document")} Open its document`, open: () => openThing("document", reminder.document_id) };
   }
   if ((kind === "board" || kind === "map") && reminder.entry_id) {
-    const icon = kind === "map" ? "ph:tree-structure" : "ph:squares-four";
-    return { icon, label: `${icon} Open its ${kind}`, open: () => openWhiteboardBoard(reminder.entry_id) };
+    const icon = thingIcon(kind);
+    return { icon, label: `${icon} Open its ${kind}`, open: () => openThing(kind, reminder.entry_id) };
   }
   if (kind === "note" && reminder.entry_id) {
-    return { icon: "ph:note-pencil", label: "ph:note-pencil Open its note", open: () => flashEntry(reminder.entry_id) };
+    return { icon: thingIcon("note"), label: `${thingIcon("note")} Open its note`, open: () => openThing("note", reminder.entry_id) };
   }
   return null;
 }

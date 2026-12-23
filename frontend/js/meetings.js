@@ -330,7 +330,7 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it", () => switchTab("reminders"));
+      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it", () => openThing("reminder", made.id));
       redraw();
     } catch (error) {
       button.disabled = false;
@@ -363,10 +363,11 @@
     }
     const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
     const when = data.date ? meetingWhenText(data.date) : "No date yet";
-    const who = data.attendees.length ? data.attendees.join(", ") : "nobody named yet";
+    const sub = document.createElement("span");
+    sub.append(`${when} · `, ...(data.attendees.length ? thingKind.people(data.attendees) : ["nobody named yet"]));
     openSheet({
       label: entry?.title || "Meeting",
-      sub: `${when} · ${who}`,
+      sub,
       name: "meeting",
       hasWork: () => kit.meetingWrapHasWork(entryId),
       build: (card, close) => {

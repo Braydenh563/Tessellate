@@ -94,7 +94,7 @@ function renderStatusBar() {
   // load it says nothing rather than "0 notes", which would be a lie for the
   // second it is up.
   paintStatusItem("status-notes", {
-    icon: "ph:note-pencil",
+    icon: "ph:note",
     //: Drafts left out, as the Notes list and its sidebar count leave them
     //: out: three places saying three numbers was the owner's "do I have
     //: 29, 30, or 31 notes?".

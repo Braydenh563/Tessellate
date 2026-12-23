@@ -46,7 +46,7 @@ function selectionMenuItems() {
   }
 
   items.push(
-    makeMenuItem("ph:note-pencil Save as a note", "File this straight into your notebook", () =>
+    makeMenuItem("ph:note Save as a note", "File this straight into your notebook", () =>
       saveSelectionAsNote(text, { from: noteId })
     ),
     makeMenuItem("ph:pencil-simple-line Save as a draft", "Keep it as an unfinished draft", () =>
@@ -94,7 +94,7 @@ function selectionMenuItems() {
         renderEntries();
       });
     }),
-    makeMenuItem("ph:bell Set a reminder", "Read a reminder out of the selection, linked to this note", () =>
+    makeMenuItem("ph:alarm Set a reminder", "Read a reminder out of the selection, linked to this note", () =>
       remindFromSelection(text, noteId)
     )
   );

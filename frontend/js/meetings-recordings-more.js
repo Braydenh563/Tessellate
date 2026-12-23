@@ -138,7 +138,8 @@
   function recordingMenu(rec) {
     const items = [
       makeMenuItem("ph:pencil-simple Rename", "Give this recording a name", () => renameRecording(rec)),
-      ...(rec.note?.id ? [makeMenuItem("ph:note-pencil Open its note", "Open the note this recording is in", () => flashEntry(rec.note.id))] : []),
+      ...(rec.note?.id ? [makeMenuItem("ph:note Open its note", "Open the note this recording is in", () => flashEntry(rec.note.id))] : []),
+      makeMenuItem("ph:arrow-u-up-left Referenced by", "Notes, documents, boards and maps that point at this recording", () => referencedBy("recording", rec.id, rec.title || "Untitled recording")),
       makeMenuItem("ph:download-simple Download audio", "Save the recording as an audio file", () => downloadFromApi(`/media/recordings/${rec.id}`, `${(rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_")}.${RECORDING_EXTENSIONS[meetingContainerName(rec.mime)] || meetingContainerName(rec.mime)}`)),
       makeMenuItem("ph:scissors Trim", "Keep part of it as a new recording; the original stays until the bin is emptied", () => openRecordingTrim(rec)),
       ...filedLine.menu("recording", rec.id, renderRecordings),
@@ -224,8 +225,13 @@
     if (title === null || title === undefined || title.trim() === (rec.title || "")) return;
     const before = rec.title || "";
     const put = (value) => apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify({ title: value }) }).then(renderRecordings);
-    await put(title.trim()).catch((error) => toast(error.message, true));
+    try {
+      await put(title.trim());
+    } catch (error) {
+      return void toast(error.message, true);
+    }
     pushUndo("Renamed a recording", () => put(before), () => put(title.trim()));
+    if (before) offerWikiRename(null, { renamed_from: before }, `/recordings/${rec.id}`);
   }
 
   async function binRecording(rec) {

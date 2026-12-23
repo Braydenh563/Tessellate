@@ -26,7 +26,7 @@ def test_each_audio_entry_is_a_palette_row_with_an_about():
     for label, reveal in (
         ("ph:users-three New meeting", "meeting-new"),
         ("ph:microphone Record a meeting or lecture", "meeting"),
-        ("ph:microphone-stage Voice note", "voice-note"),
+        ("ph:microphone Voice note", "voice-note"),
         ("ph:microphone Dictate a note", "notes-dictation"),
     ):
         assert f'"{label}"' in _js()

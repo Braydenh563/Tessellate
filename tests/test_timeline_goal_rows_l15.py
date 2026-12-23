@@ -91,8 +91,8 @@ def test_the_frontend_knows_the_goal_kind():
     from tests._app_js import frontend_text
 
     feed = frontend_text("timeline.js")
-    assert '{ key: "goal", label: "Goals", glyph: "ph-target" }' in feed and 'goal: "Goal"' in feed
+    assert '{ key: "goal", label: "Goals", glyph: thingIcon.glyph("goal") }' in feed and 'goal: "Goal"' in feed
     assert "TIMELINE_KINDS_GOALS_SEEN" in feed
     assert 'row.kind === "goal"' in frontend_text("timeline-detail.js")
     calendar = frontend_text("timeline-calendar.js")
-    assert 'row.kind === "goal") return "ph:target"' in calendar and 'flashReminder.one("goal", row.id)' in calendar
+    assert 'row.kind === "goal") return thingIcon("goal")' in calendar and '["reminder", "goal", "document"].includes(row.kind)) return openThing(row.kind, row.id)' in calendar

@@ -66,6 +66,12 @@ def _row(session: Session, model, row_id) -> object | None:
         return None
 
 
+def _live(session: Session, model, row_id) -> object | None:
+    """`_row`, but one in the bin is not there."""
+    row = _row(session, model, row_id)
+    return row if row is not None and row.deleted_at is None else None
+
+
 def _missing(session: Session, model, ids, what: str) -> str | None:
     """The first id in `ids` with no row, said as one clause, or None."""
     for row_id in ids:
@@ -274,7 +280,7 @@ def _contacts_edited(session: Session, args: dict, result: dict) -> str | None:
     if "also_called" in result:
         return _names_kept(args, result)
     taken = str(args.get("action")) in ("delete", "unlog")
-    contact = _row(session, Contact, result.get("id"))
+    contact = _live(session, Contact, result.get("id"))
     if str(args.get("action")) == "delete":
         return None if contact is None else f"contact {result.get('id')} is still there"
     if contact is None:
@@ -301,7 +307,7 @@ def _chats_edited(session: Session, args: dict, result: dict) -> str | None:
 
 def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
     """The goal it names is there (or gone, for a delete), with the tick or finish it says."""
-    goal = _row(session, Goal, result.get("id"))
+    goal = _live(session, Goal, result.get("id"))
     if result.get("deleted"):
         return f"goal {result.get('id')} is still there" if goal is not None else None
     if goal is None:

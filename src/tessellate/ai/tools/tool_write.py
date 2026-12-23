@@ -185,8 +185,9 @@ def _tag_note(session: Session, args: dict) -> dict:
         if entry.is_deleted:
             continue
 
-        undos.append(_undo_edit(session, entry))
         held = manager.entry_tags(entry)
+        #: The tags alone: a whole-note undo wrote the text of this moment back over anything written since.
+        undos.append({"tool": "edit_note", "arguments": {"note_id": entry.id, "tags": held}})
         tags = tagnames.retagged(held, add_tags, remove_tags)
         manager.update_entry(session, entry, tags=tags)
 
