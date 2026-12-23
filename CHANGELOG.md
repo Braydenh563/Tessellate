@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The board's sidebar, tools and Format, a document's Find, writing panel and Read view answer their press sooner; the board's list of notes draws as you scroll it.
 - A long chat opens sooner: its last 20 turns are drawn, and Show earlier above them draws the next 20 without moving your place.
 - The companion no longer slows a press: a button lighting up is not taken for its panel moving.
 - On a slow server a board's picture arrives with its card, not after it.

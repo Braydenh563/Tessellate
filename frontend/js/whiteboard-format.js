@@ -544,7 +544,9 @@
     wbFormatSync();
     wbRevealSig = ""; // on a phone the panel covers the board's foot: what is being styled slides clear of it
     wbQueueReveal();
-    if (focus) wbFmtFocusIn(panel);
+    //: Once painted, unless shut or focused elsewhere meanwhile: in the press it laid the board out (54ms at 4x).
+    const from = document.activeElement;
+    if (focus) afterFrames(() => setTimeout(() => wbFormatIsOpen() && [from, document.body].includes(document.activeElement) && wbFmtFocusIn(panel)), 1);
   }
 
   //: The tab, or with nothing selected (no tabs) the first control of what the panel does show.

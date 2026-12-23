@@ -21,7 +21,11 @@
   // one-word category names.
   const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
   //: Unsized widths grow with the text (L-general-3132); a dragged one stays in pixels.
-  const textScale = () => Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
+  //: Read once a task: read again after a fold's own writes, it laid the folded page out inside the press (36ms at 4x).
+  const textScale = () => {
+    if (!textScale.now) queueMicrotask(() => { textScale.now = 0; });
+    return (textScale.now ||= Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16) || 1);
+  };
   const sidebarDefault = (id) => Math.round((SIDEBAR_DEFAULTS[id] || 260) * textScale());
 
   function sidebarWidth(id) {
@@ -100,8 +104,7 @@
     const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * Math.min(0.34, SIDEBAR_VIEWPORT_SHARE * textScale())));
     const banded = window.matchMedia(SIDEBAR_TABLET_BAND).matches ? Math.min(cap, SIDEBAR_TABLET_MAX) : cap;
     //: The saved width is at 16px text; larger text widens it with the names in it (L-general-3132).
-    const text = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
-    return Math.min(Math.round(saved * Math.max(1, text)), banded);
+    return Math.min(Math.round(saved * textScale()), banded);
   }
 
   //: The skill logs sidebar sits *after* `main` in `.skills-split`

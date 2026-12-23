@@ -149,17 +149,18 @@
   //: Called before the text is emptied; the answer is called once it is drawn again and wired.
   //: `id` is whose text the pane holds: another document's place is not this one's.
   const held = new WeakMap();
-  function keep(host, id) {
+  //: `shown` is false for a pane this press uncovered: its old text is about to go, and asking its place would lay all of it out.
+  function keep(host, id, shown = true) {
     const was = held.get(host);
     held.set(host, id);
     //: Another document opens at its own top, not as far down as the last one was read; a new one given its id stays put.
     if (was !== id) return () => was && (host.scrollTop = 0);
-    const top = host.scrollTop;
+    const top = shown ? host.scrollTop : null;
     const spot = views.get(host)?.spots.get(document.activeElement);
     const folds = new Map([...host.querySelectorAll("details[data-src-line]")].map((fold) => [fold.dataset.srcLine, fold.open]));
     return () => {
       for (const fold of host.querySelectorAll("details[data-src-line]")) if (folds.has(fold.dataset.srcLine)) fold.open = folds.get(fold.dataset.srcLine);
-      if (host.scrollTop !== top) host.scrollTop = top;
+      if (top !== null && host.scrollTop !== top) host.scrollTop = top;
       if (!spot) return;
       for (const [box, now] of views.get(host)?.spots || []) if (now.line === spot.line && now.nth === spot.nth) box.focus({ preventScroll: true });
     };

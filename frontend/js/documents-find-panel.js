@@ -238,9 +238,9 @@
       dom,
       top: true,
       mount: () => {
-        [search, replace].forEach(docFindRows);
         search.select();
-        clear();
+        //: In the editor's own measuring, before the frame is drawn: here each read laid the page out in the press.
+        view.requestMeasure({ key: "docFindClear", read: () => null, write: () => { [search, replace].forEach(docFindRows); clear(); } });
       },
       destroy: () => {
         const before = pad();

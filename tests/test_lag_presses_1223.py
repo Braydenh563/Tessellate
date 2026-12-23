@@ -145,3 +145,76 @@ process.stdout.write(JSON.stringify(out));"""
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert json.loads(done.stdout or "null") == [False, True, False, True, True, False, True], done.stderr
     assert travel.index("if (nameMarkBuddyMovesNothing(event, el)) return;") < travel.index("nmbFollow.animAt = performance.now()")
+
+
+def test_folding_a_sidebar_reads_the_text_size_once_and_before_the_fold() -> None:
+    """Read again for the fitted width, after the fold's own writes, it laid the folded page out inside the press."""
+    source = _read("sidebar-resize.js")
+    scale = re.search(r"  const textScale = \(\) => \{.*?\n  \};\n", source, re.S).group(0)
+    script = f"""let reads = 0;
+const document = {{}}, getComputedStyle = () => {{ reads += 1; return {{ fontSize: "24px" }}; }};
+{scale}
+const got = [textScale(), textScale(), textScale(), reads];
+setTimeout(() => {{ got.push(textScale(), reads); process.stdout.write(JSON.stringify(got)); }});"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout or "null") == [1.5, 1.5, 1.5, 1, 1.5, 2], done.stderr
+    assert source.count("documentElement).fontSize") == 1, "every width asks through textScale"
+    press = source[source.index('collapseBtn.addEventListener("click"') :]
+    assert press.index("sidebarWidth(aside.id)") < press.index('classList.toggle("sidebar-collapsed")')
+
+
+def test_a_board_press_moves_the_focus_and_places_the_hint_a_frame_on() -> None:
+    """In the press each laid the board out again: 40 to 47 ms for every tool, 54 the Format panel, 55 Layers, at 4x."""
+    library, fmt, hints = _read("whiteboard-library.js"), _read("whiteboard-format.js"), _read("whiteboard-hints.js")
+    opened = library[library.index("wbCloseSidebar.button(true);") : library.index("wbCloseSidebar.hold(focus, want)")]
+    assert "if (focus) document" not in opened, "every panel focuses through focusSoon"
+    assert opened.count("focusSoon(") == 3 and "still() && find()?.focus(" in opened
+    assert opened.rindex("focusSoon(") < opened.rindex("afterFrames("), "the close button only where nothing took the focus"
+    assert "wbFormatIsOpen() && [from, document.body].includes(document.activeElement) && wbFmtFocusIn(panel)" in fmt
+    show = hints[hints.index("  function showToolHint(line) {") : hints.index("  function placeToolHint() {")]
+    drop = hints[hints.index("  function dropToolHints() {") : hints.index('  onSurface("board"', hints.index("  function dropToolHints() {"))]
+    script = f"""const frames = [], classes = new Set(["hidden"]), placed = [];
+const el = {{ classList: {{ add: (c) => classes.add(c), remove: (c) => classes.delete(c) }} }};
+const document = {{ getElementById: () => el }}, clearTimeout = () => {{}}, setTimeout = () => 1;
+const afterFrames = (fn) => frames.push(fn), placeToolHint = () => placed.push(el.textContent);
+let hintTimer = 0;
+{show}
+{drop}
+showToolHint("Frame"); showToolHint("Eraser");
+const inPress = placed.length;
+frames.splice(0).forEach((f) => f());
+const shown = !classes.has("hidden");
+showToolHint("Text"); dropToolHints(); frames.splice(0).forEach((f) => f());
+process.stdout.write(JSON.stringify([inPress, placed, shown, classes.has("hidden")]));"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout or "null") == [0, ["Eraser"], True, True], done.stderr
+
+
+def test_the_boards_notes_tab_draws_a_panel_of_rows_not_the_notebook() -> None:
+    """513 rows at once held the press 217 ms at 4x."""
+    source = _read("whiteboard-boards.js")
+    body = source[source.index("  function renderWbLibrary() {") :].split("\n  }\n", 1)[0]
+    assert "renderIncrementally(list, allEntries, (entry) => {" in body and "}, { initial: 24 });" in body
+
+
+def test_a_documents_find_bar_and_writing_panel_measure_before_they_write() -> None:
+    find, prose = _read("documents-find-panel.js"), _read("documents-findings.js")
+    mount = find[find.index("      mount: () => {") :].split("      },", 1)[0]
+    #: The field's height and the room above the text are both read in the editor's own measuring.
+    assert mount.index("requestMeasure(") < mount.index("docFindRows") < mount.index("clear();")
+    assert mount.count("docFindRows") == mount.count("clear();") == 1
+    dock = prose[prose.index("  function applyDocProseDock() {") :].split("\n  }\n", 1)[0]
+    assert dock.index("docProseApplyWidth(") < dock.index("panes.append(handle, panel)")
+    assert dock.rindex("docProseApplyWidth(") < dock.index("bar.after(panel)")
+
+
+def test_opening_the_read_view_does_not_lay_out_the_text_it_is_about_to_replace() -> None:
+    """The pane still holds the text it showed last: asking its scroll place, uncovered and not yet emptied, laid all of
+    it out (about 200ms of a 497ms press at 4x CPU, 60 parts), and the view sets the place itself after the draw."""
+    keep = _read("read-tasks.js").split("  function keep(host, id, shown = true) {", 1)[1].split("\n  }\n", 1)[0]
+    assert "const top = shown ? host.scrollTop : null;" in keep
+    assert "top !== null && host.scrollTop !== top" in keep
+    view = _read("documents-surface.js").split("  function setDocView(", 1)[1]
+    asked = view.index('const shown = !$("doc-preview").classList.contains("hidden")')
+    assert asked < view.index('$("doc-preview").classList.toggle("hidden"') < view.index("renderDocPreview({ shown })")
+    assert "keep(preview, currentDoc?.id, shown)" in _read("documents-preview.js")

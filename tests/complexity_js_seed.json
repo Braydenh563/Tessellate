@@ -260,7 +260,7 @@
  "whiteboard-library.js::<arrow>#70": 29,
  "whiteboard-library.js::wbLibPlace#0": 43,
  "whiteboard-library.js::wbLibSelectionPayload#0": 33,
- "whiteboard-library.js::wbOpenSidebar#0": 30,
+ "whiteboard-library.js::wbOpenSidebar#0": 26,
  "whiteboard-library.js::wbRenderLibrary#0": 49,
  "whiteboard-map-drag.js::close#0": 30,
  "whiteboard-map-drag.js::holdLinks#0": 26,

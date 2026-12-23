@@ -65,7 +65,8 @@
     }
     clearSkeletons(list);
     list.innerHTML = "";
-    for (const entry of allEntries) {
+    //: A panel's height of rows, the rest as it is scrolled: every note's row at once held the press 217ms at 4x (513 notes).
+    renderIncrementally(list, allEntries, (entry) => {
       const li = document.createElement("li");
       li.className = "wb-library-item";
       // `notePreviewText` (shell-reminders.js), not the raw body. Reported with a
@@ -105,8 +106,8 @@
         e.dataTransfer.setData("text/plain", entry.id);
         e.dataTransfer.effectAllowed = "copy";
       });
-      list.appendChild(li);
-    }
+      return li;
+    }, { initial: 24 });
   }
 
   //: **A response is only allowed to land on the board it was asked for.**
