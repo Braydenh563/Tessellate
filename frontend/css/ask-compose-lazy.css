@@ -457,6 +457,12 @@
 .chat-form :where(select):is(input:not([type="checkbox"]), select, textarea),
 .chat-form :where(textarea):is(input:not([type="checkbox"]), select, textarea) {
   width: 100%;
+  margin-block-end: 0;
+}
+
+/* A date sits in a table's row beside text boxes: as tall as they are. */
+.chat-form .date-field > .select-opener {
+  padding-block: var(--space-4);
 }
 
 .chat-form-problem:empty {

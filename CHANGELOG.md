@@ -191,7 +191,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A note about something you run (a service run by two people, a book club) is no longer tagged running.
 - Speakers are named in a quick back-and-forth too, and "I will" in a transcript becomes that person's action item.
 - Live captions no longer repeat or invent words on short stretches of speech, and keep up better.
-- Chat draws a fill-in card for "make me a form for …", a table or a board with columns, and a model can ask several things at once.
+- Chat draws a fill-in card for "make me a form for …", a table or a board with columns, with or without a model, and a model can ask several things at once.
 - Ticking a promise that is a checkbox in its note no longer fails.
 - Opening another document while one was being read aloud no longer breaks the editor on the next key.
 - Three more skills run with no model: Pin the chats I return to, Archive stale notes and Fix my links, each as one card with a tick per change.

@@ -115,7 +115,8 @@ def test_closing_it_only_puts_it_away_and_quitting_ends_it(desk):
     (window,) = desk.webview.made
     assert window.events.closing.handlers[0]() is False
     assert window.calls == ["show", "hide"]
-    assert window.options["js_api"].close() is True and "destroy" not in window.calls
+    closed = window.options["js_api"].close()
+    assert closed is True and "destroy" not in window.calls
     cw.shutdown()
     assert window.calls[-1] == "destroy" and window.events.closing.handlers[0]() is True
     assert cw.show() is False and owner.window is None

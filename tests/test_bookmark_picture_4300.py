@@ -39,7 +39,8 @@ def test_a_picture_is_kept_small_and_a_script_in_its_clothes_is_not(net):  # noq
     assert kept.startswith("data:image/") and len(kept) <= webimage.COVER_MAX_CHARS < len(big)
     from PIL import Image
 
-    assert Image.open(io.BytesIO(base64.b64decode(kept.partition(",")[2]))).size == (webimage.COVER_WIDTH, webimage.COVER_WIDTH // 2)
+    small = Image.open(io.BytesIO(base64.b64decode(kept.partition(",")[2])))
+    assert small.size == (webimage.COVER_WIDTH, webimage.COVER_WIDTH // 2)
     for body, kind in ((b"<svg xmlns='x'/>", "image/svg+xml"), (b"<script>1</script>", "image/png"), (b"\x89PNG\r\n\x1a\nbroken", "image/png")):
         pages["x.example"] = FakeResponse(200, body, {"content-type": kind})
         assert webimage.fetch_cover("https://x.example/hero.png") == ""

@@ -72,3 +72,10 @@ def test_the_model_can_ask_with_a_form():
 
 def test_a_plain_question_still_asks_with_options():
     assert tools.handoff_event("ask_user", {"question": "Which?", "options": ["a", "b"]})["type"] == "ask"
+
+
+def test_the_card_is_drawn_with_a_model_on_as_well(ai_client):
+    """Ask gives a model no tool to draw one with: it answered from the notes, or said it could not."""
+    for ask in ("make me a form for a run", "create a table for groceries with columns item, price and qty"):
+        lines = ai_client.post("/chat/stream", json={"question": ask}).text
+        assert '"form"' in lines and "Fill this in" in lines, (ask, lines[-400:])

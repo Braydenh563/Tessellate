@@ -1,4 +1,7 @@
-"""L-general-3600: the companion's search for a place is made in pieces, one a frame, to the same pick."""
+"""Source text: the functions are private to their files, so they are cut out and run in Node; only the finders'
+"spent" check is read as words, since a walk that never pauses still gives the right place.
+
+L-general-3600: the companion's search for a place is made in pieces, one a frame, to the same pick."""
 
 import json
 import re

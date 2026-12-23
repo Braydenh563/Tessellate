@@ -6,6 +6,7 @@ import re
 
 TABLE_ROWS = 3
 MAX_FIELDS = 40  # `forms.check`'s ceiling
+MAX_ASK = 1200  # forty short names and the ask round them; longer is a paste, not an ask
 
 _ASKED = re.compile(
     r"^(?:(?:can|could|would) you |please )?(?:make|create|build|give|draft)(?: me)? (?:an? )?(?:(?:quick|small|simple|short) )?"
@@ -41,7 +42,8 @@ def _fields(what: str, names: list[str]) -> list[dict]:
 def asked(question: str) -> dict | None:
     """The spec "make me a form for ..." names, or None. A form may name only its
     subject; the others need their items or columns, or they stay an ordinary ask."""
-    found = _ASKED.match(" ".join((question or "").split()))
+    said = " ".join((question or "").split())
+    found = _ASKED.match(said) if len(said) <= MAX_ASK else None
     if not found:
         return None
     what, topic, listed = found["kind"].lower(), re.sub(r"^(?:a|an|the|my) ", "", found["topic"] or "", flags=re.I), found["list"] or ""

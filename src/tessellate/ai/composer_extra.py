@@ -66,9 +66,15 @@ def start_it(ctx: Ctx) -> Reply | None:
     return Reply(said["text"], offer=said["offer"])
 
 
+def _form(ctx: Ctx) -> Reply | None:
+    """The card a form, table or board named in words is filled in on."""
+    spec = composer_forms.asked(ctx.question)
+    return Reply(f"Fill this in, then press {spec['submit']}.", form=("custom", spec)) if spec else None
+
+
 def answer(ctx: Ctx) -> Reply | None:
-    if spec := composer_forms.asked(ctx.question):
-        return Reply(f"Fill this in, then press {spec['submit']}.", form=("custom", spec))
+    if drawn := _form(ctx):
+        return drawn
     for first in (open_it, start_it, composer_study.deck_saved, composer_switch.answer, composer_study.open_named, composer_diagrams.answer, composer_goals.answer, composer_free.answer, composer_read_next.answer):
         if opened := first(ctx):
             return opened
@@ -80,13 +86,14 @@ def answer(ctx: Ctx) -> Reply | None:
 
 def asks_worked(question: str) -> bool:
     """Whether `worked` could answer: read before the whole pool is loaded."""
-    return composer_limits.asks(question)
+    return composer_limits.asks(question) or composer_forms.asked(question) is not None
 
 
 def worked(ctx: Ctx) -> Reply | None:
     """A price against the notes' stated limit, the app's sum, for the turn a model answers too (L-chat-953): a
-    1.5B model handed both figures said "you can afford it" of a car $200 over budget."""
-    return composer_limits.answer(ctx)
+    1.5B model handed both figures said "you can afford it" of a car $200 over budget. A form asked for as well:
+    Ask gives a model no tool to draw one with, so it described the form in words."""
+    return _form(ctx) or composer_limits.answer(ctx)
 
 
 def when(ctx: Ctx, text: str) -> Reply | None:
