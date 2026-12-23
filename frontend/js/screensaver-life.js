@@ -4,6 +4,7 @@
 (() => {
   const { TAU, clamp, ease, mix } = screensaverPaint;
   const list = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+  const around = (v, span) => ((v % span) + span) % span;
   //: Something that is now and then: `draw(k, own)` with k 0 to 1 while it lasts, then nothing for `gap` seconds.
   function sometimes(kit, { gap, lasts, when = () => true, start = () => ({}) }) {
     const roll = kit.roll;
@@ -76,10 +77,10 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
     //: Birds as one flock, each a little after its neighbour; or a skein, in a line.
     flock(kit, { n = 13, high = [120, 330], gap = [40, 130], when, tint = [0.16, 0.17, 0.22], size = 17, skein = false } = {}) {
       const { roll } = kit;
-      const own = sometimes(kit, { gap, lasts: [34, 60], when, start: () => ({ way: roll() < 0.5 ? 1 : -1, y: roll.of(...high), sway: roll.of(20, 70), birds: list(n, (i) => (skein ? { x: -Math.abs(i - n / 2) * 30, y: (i - n / 2) * 11, p: i * 0.7, s: 1 } : { x: roll.near(150), y: roll.near(55), p: roll() * TAU, s: roll.of(0.7, 1.15) })) }) });
+      const own = sometimes(kit, { gap, lasts: [34, 60], when, start: () => ({ way: roll() < 0.5 ? 1 : -1, cam: kit.cam.x, y: roll.of(...high), sway: roll.of(20, 70), birds: list(n, (i) => (skein ? { x: -Math.abs(i - n / 2) * 30, y: (i - n / 2) * 11, p: i * 0.7, s: 1 } : { x: roll.near(150), y: roll.near(55), p: roll() * TAU, s: roll.of(0.7, 1.15) })) }) });
       return (stage) => own.draw((k, one) => {
         const w = kit.size[0];
-        const head = one.way > 0 ? -260 + k * (w + 620) : w + 260 - k * (w + 620);
+        const head = (one.way > 0 ? -260 + k * (w + 620) : w + 260 - k * (w + 620)) - (kit.cam.x - one.cam) * 0.1;
         for (const b of one.birds) {
           const x = head + b.x * one.way + Math.sin(kit.t * 0.3 + b.p) * 22;
           const y = one.y + b.y + Math.sin(k * 7 + b.x * 0.004) * one.sway + Math.sin(kit.t * 0.5 + b.p * 2) * 9;
@@ -90,8 +91,9 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
         }
       });
     },
-    //: Things in the air near the ground: fireflies by night, seeds and midges in the light by day.
-    fireflies(kit, n, { x = [0, 1600], y = [640, 900], tint = [1, 0.86, 0.36] } = {}) {
+    //: Things in the air near the ground: fireflies by night, seeds and midges in the light by day. `wrap`: one that goes
+    //: out at one side of the view comes in at the other, on a way that has no end.
+    fireflies(kit, n, { x = [0, 1600], y = [640, 900], tint = [1, 0.86, 0.36], wrap = false } = {}) {
       const { roll } = kit;
       const all = list(n, () => ({ x: roll.of(...x), y: roll.of(...y), p: roll() * 90, r: roll.of(20, 90), w: roll.of(0.12, 0.4), b: roll.of(0.5, 1.4) }));
       all.at = (one, t = kit.t) => [one.x + Math.sin(t * one.w + one.p) * one.r + Math.sin(t * one.w * 2.7 + one.p * 3) * one.r * 0.3, one.y + Math.cos(t * one.w * 0.83 + one.p) * one.r * 0.45];
@@ -99,7 +101,7 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
         if (bright < 0.03) return;
         for (const one of all) {
           const [wx, sy] = all.at(one);
-          const sx = wx - kit.cam.x * far;
+          const sx = wrap ? around(wx - kit.cam.x * far, kit.size[0] + 160) - 80 : wx - kit.cam.x * far;
           const lit = ease(0.1, 0.75, Math.sin(kit.t * one.b + one.p * 5)) * bright;
           if (lit < 0.02 || sx < -20 || sx > kit.size[0] + 20) continue;
           stage.sprite(sheet, kit.cells.glow, sx, sy, 44, 44, 0, tint, lit * 0.3, 1);
@@ -222,11 +224,11 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
       }
     },
     //: A flame of a few tongues and its light, never the same twice.
-    flame(kit, stage, x, y, s = 1, sheet = kit.sheet) {
+    flame(kit, stage, x, y, s = 1, sheet = kit.sheet, seed = 0.31) {
       const beat = 0.85 + 0.15 * Math.sin(kit.t * 9.1) * Math.sin(kit.t * 5.3 + 1);
       stage.sprite(sheet, kit.cells.glow, x, y - 10 * s, 250 * s, 190 * s, 0, [1, 0.5, 0.16], 0.3 * beat, 1);
       const wide = 96 * s;
-      stage.draw("flame", FLAME_FS, { seed: (x * 0.0013) % 1 }, [x - wide / 2, y - 118 * s, wide, 124 * s], {}, () => {
+      stage.draw("flame", FLAME_FS, { seed }, [x - wide / 2, y - 118 * s, wide, 124 * s], {}, () => {
         for (let i = 0; i < 9; i += 1) {
           const k = (kit.t * (0.9 + i * 0.07) + i * 0.37) % 1;
           const w = 1 - k;

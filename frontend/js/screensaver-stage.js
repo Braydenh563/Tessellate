@@ -19,7 +19,7 @@ uniform sampler2D t, noise; uniform vec2 px; uniform vec3 amb, key, air, rimC; u
 uniform vec4 sway; uniform vec4 season; uniform vec4 lp[4]; uniform vec3 lc[4]; uniform int lamps; uniform vec4 look; uniform vec3 ripple; uniform float time;
 void main(){
   vec2 q = uv; float up = 1.0 - uv.y;
-  if (sway.x != 0.0) { float h = pow(up, sway.w); q.x += sway.x * h * (sin(time * sway.z + at.x * sway.y) + 0.5 * sin(time * sway.z * 2.3 + at.x * sway.y * 2.7 + up * 5.0)); }
+  if (sway.x != 0.0) { float h = pow(sway.w < 0.0 ? uv.y : up, abs(sway.w)); q.x += sway.x * h * (sin(time * sway.z + at.x * sway.y) + 0.5 * sin(time * sway.z * 2.3 + at.x * sway.y * 2.7 + up * 5.0)); }
   if (ripple.x != 0.0) { float d = texture(noise, vec2(at.x * 0.0012, at.y * 0.012 - time * ripple.z)).r - 0.5; q.x += d * ripple.x * (0.3 + abs(uv.y - ripple.y)); }
   vec4 c = texture(t, q); if (c.a < 0.004) { discard; }
   vec3 a = c.rgb / c.a; float lum = dot(a, vec3(0.3, 0.55, 0.15));
@@ -351,9 +351,9 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.fill(made, box, cut, flip, skew);
     }
     //: One painted layer. `fog` is [all over, more towards its foot, how fast]; `sway` [how far, how close the waves, how
-    //: quick, how high up it begins]; `own` 1 keeps its own colours (a lit window), `ripple` breaks it as water does.
+    //: quick, how high up it begins: below 0 it hangs, and it is its foot that goes]; `own` 1 keeps its own colours (a lit window), `ripple` breaks it as water does.
     layer(picture, box, { fog = [0, 0, 1], sway = null, rim = 0, own = 0, alpha = 1, grey = 0, flip = 0, ripple = [0, 0, 0], cut, season = true, dim = 1 } = {}) {
-      if (!picture || box[0] > this.view[0] || box[0] + box[2] < 0) return;
+      if (!picture || Math.min(box[0], box[0] + box[2]) > this.view[0] || Math.max(box[0], box[0] + box[2]) < 0) return; // turned over, it is as wide the other way
       this.flush();
       const { light, lamps } = this;
       const made = this.program("layer", QUAD_VS, LAYER_FS);
@@ -397,7 +397,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     }
     //: One small picture out of a sheet: gathered, and drawn together when the sheet or the turn changes.
     sprite(sheet, cell, x, y, w, h, turn = 0, tint = [1, 1, 1], alpha = 1, add = 0) {
-      if (alpha <= 0.003 || x + w < 0 || x - w > this.view[0]) return;
+      if (alpha <= 0.003 || x + Math.abs(w) < 0 || x - Math.abs(w) > this.view[0]) return;
       const s = this.sprites;
       if (s.of !== sheet) this.flush();
       s.of = sheet;

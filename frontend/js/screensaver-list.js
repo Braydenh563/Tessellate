@@ -4,7 +4,7 @@
 // like, `words` what people call it (a pattern), `own` the choices that change something in it, `files` what draws it, `from` the bundle those stand on, `behind` that it is an animated
 // background too (bg-art-scenes.js) and what one frame of it costs there, in milliseconds of script on software drawing.
 window.screensaverScenes = [
-  {"id": "home", "group": "full", "name": "Companion home", "about": "Coming in from the cold to a room somebody kept warm.", "words": "(?:companion(?:'s)? (?:at )?home|(?:companion(?:'s)? )?(?:room|home))", "own": ["hour", "who", "moves", "colours"], "files": ["home"]},
+  {"id": "home", "group": "full", "name": "Companion home", "about": "Coming in from the cold to a room somebody kept warm.", "words": "(?:companion(?:'s)? (?:at )?home|(?:companion(?:'s)? )?(?:room|home))", "own": ["hour", "who", "moves", "colours"], "files": ["rooms", "home"]},
   {"id": "lake", "group": "full", "behind": 8.5, "name": "Lake", "about": "The last quiet place on a long walk.", "words": "(?:lake|jetty|lakeside|water'?s edge)", "own": ["hour", "who", "moves", "colours"], "files": ["lake"]},
   {"id": "night", "group": "full", "behind": 9.1, "name": "Night hill", "about": "Staying up late to see if anything falls.", "words": "(?:night hill|aurora|northern lights|shooting stars|meteors|camp ?fire|night sky)", "own": ["who", "moves"], "files": ["night"]},
   {"id": "sky", "group": "full", "name": "Notebook constellation", "about": "Drifting through everything you have written, with no words in sight.", "words": "(?:notebook )?(?:constellations?|star map|stars)", "own": ["who", "moves"], "files": ["sky"]},

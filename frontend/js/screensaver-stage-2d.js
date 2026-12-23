@@ -95,14 +95,16 @@
       return canvas;
     }
     layer(picture, box, { fog = [0, 0, 1], own = 0, alpha = 1, dim = 1, sway = null, flip = 0 } = {}) {
-      if (!picture || box[0] > this.view[0] || box[0] + box[2] < 0) return;
+      if (!picture || Math.min(box[0], box[0] + box[2]) > this.view[0] || Math.max(box[0], box[0] + box[2]) < 0) return;
       const { ctx } = this;
       ctx.save();
       ctx.globalAlpha = clamp(alpha);
-      ctx.translate(box[0], box[1] + box[3]);
-      if (sway) ctx.transform(1, 0, -sway[0] / box[3] * Math.sin(this.time * sway[2]), 1, 0, 0);
-      ctx.scale(1, flip ? -1 : 1);
-      ctx.drawImage(this.litLayer(picture, fog, own, dim), 0, flip ? 0 : -box[3], box[2], box[3]);
+      const hung = sway && sway[3] < 0;
+      ctx.translate(box[0], box[1] + (hung ? 0 : box[3]));
+      if (sway) ctx.transform(1, 0, (hung ? 1 : -1) * sway[0] / box[3] * Math.sin(this.time * sway[2]), 1, 0, 0);
+      if (hung) ctx.translate(0, box[3]);
+      ctx.scale(box[2] < 0 ? -1 : 1, flip ? -1 : 1);
+      ctx.drawImage(this.litLayer(picture, fog, own, dim), 0, flip ? 0 : -box[3], Math.abs(box[2]), box[3]);
       ctx.restore();
     }
     over(draw) { draw(); }
@@ -160,17 +162,18 @@
       return canvas;
     }
     sprite(sheet, cell, x, y, w, h, turn = 0, tint = [1, 1, 1], alpha = 1, add = 0) {
-      if (alpha <= 0.02 || x + w < 0 || x - w > this.view[0]) return;
+      if (alpha <= 0.02 || x + Math.abs(w) < 0 || x - Math.abs(w) > this.view[0]) return;
       const { ctx } = this;
       ctx.globalAlpha = clamp(alpha);
       ctx.globalCompositeOperation = add > 0.5 ? "lighter" : "source-over";
       const small = this.tinted(sheet, cell, tint);
-      if (!turn) ctx.drawImage(small, x - w / 2, y - h / 2, w, h);
+      if (!turn && w > 0) ctx.drawImage(small, x - w / 2, y - h / 2, w, h);
       else {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(turn);
-        ctx.drawImage(small, -w / 2, -h / 2, w, h);
+        if (w < 0) ctx.scale(-1, 1);
+        ctx.drawImage(small, -Math.abs(w) / 2, -h / 2, Math.abs(w), h);
         ctx.restore();
       }
       ctx.globalAlpha = 1;
