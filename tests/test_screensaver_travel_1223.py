@@ -30,8 +30,8 @@ SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 
 GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen", "lake,tiles", "dusk,meadow", "rain,paper")
 DRAWN = tuple(name for group in GROUPS for name in group.split(","))
 #: What the light saver scenes and one's own pictures are is not drawn on the two stages.
-ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper")
-BOUNDED = ("home", "rain", "tiles")
+ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles")
+BOUNDED = ("home", "rain")
 #: So far off that no walk moves them: only what is in the sky, and only behind all that stands on the ground.
 SKY = {"moon", "milky", "star", "glow", "disc", "cloud", "meteor", "tail", "streak"}
 
