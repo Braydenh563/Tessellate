@@ -162,3 +162,109 @@ def test_each_heading_holds_the_notes_the_lead_counts_for_it(ask, asked):
 @pytest.mark.parametrize(("asked", "note"), [("who is Priya?", "Your Priya Shah note: PM on Harbor"), ("who is Sam?", "Your Sam Lee note"), ("who is Maya?", "Maya is the lead designer")])
 def test_who_is_leads_with_the_note_titled_for_them(ask, asked, note):
     assert note in ask([], asked, seed=True)["text"].split("\n\n")[0]
+
+
+HARBOR = "tell me about the Harbor project"
+
+
+@pytest.mark.parametrize(("questions", "said"), [
+    ((HARBOR, "who is on it?"), ("Priya", "Maya", "Tom Becker")),
+    ((HARBOR, "who's involved?"), ("Priya", "Maya", "Tom Becker")),
+    (("who is on the harbor project",), ("Priya", "Maya", "Tom Becker")),
+    (("what is project orion", "who is working on it?"), ("Sam Lee",)),
+])
+def test_who_is_on_it_names_the_people_the_notes_give_a_part(ask, questions, said):
+    text = ask([], *questions, seed=True)["text"]
+    assert all(name in text for name in said) and "comes up once" not in text, text
+
+
+def test_who_else_leaves_out_who_was_named(ask):
+    text = ask([], HARBOR, "who else is on it?", seed=True)["text"]
+    assert text.startswith("Tom Becker: ") and "Priya" not in text, text
+
+
+def test_who_is_on_a_thing_that_names_nobody_says_so(ask):
+    assert ask([], "tell me about the Japan trip", "who is on it?", seed=True)["text"].startswith("Your notes name nobody on it")
+
+
+FINISHED = ["Shipped the export fix on Friday.", "Finished the tax return and posted it.", "Family plan: ship the oven back.",
+            "Almost finished the garden wall.", "Finished half of the essay.", "The login page went live on Monday."]
+
+
+@pytest.mark.parametrize(("asked", "yes"), [
+    ("Is the export fix done", True), ("did the export fix ship?", True), ("have I finished the export fix", True),
+    ("is the export fix ready", True), ("is the tax return done?", True), ("is the login page live", True), ("is the login page finished", True),
+    ("is the oven shipped", False), ("is the garden wall finished", False), ("is the essay done", False), ("is the tax return shipped", False),
+])
+def test_a_finished_thing_is_a_yes_and_a_plan_or_a_part_is_not(ask, asked, yes):
+    text = ask(FINISHED, asked)["text"]
+    assert text.startswith("Yes") is yes, text
+
+
+def test_a_later_line_that_takes_the_finish_back_wins(ask, session):
+    from tessellate.entry import manager
+
+    ask(FINISHED, "is the export fix done")
+    manager.create_entry(session, "The export fix is not done, it broke again.", category_name="General").created_at = datetime(2026, 12, 11, 9)
+    session.commit()
+    assert ask([], "is the export fix done")["text"].startswith("No")
+
+
+DECIDED = ["# Decision: Postgres over Mongo\n\nWe picked it for the reporting joins.", "Bread needs 12 hours in the fridge."]
+
+
+@pytest.mark.parametrize("asked", ["What did I decide about the database", "which database did we choose", "what database did we go with?"])
+def test_a_decision_is_found_by_the_kind_of_thing_chosen(ask, asked):
+    assert "Your decision about the database was on 10 December: Postgres over Mongo" in ask(DECIDED, asked)["text"]
+
+
+@pytest.mark.parametrize("asked", ["what did I decide about the car", "which bank did I pick"])
+def test_a_decision_of_another_kind_is_not_offered(ask, asked):
+    assert "Postgres" not in ask(DECIDED, asked)["text"]
+
+
+READING = "what is on my reading list"
+
+
+@pytest.mark.parametrize(("questions", "item"), [
+    (("tell me about The Second Sleep",), "“The Second Sleep” is number 2 of 3"), (("what do I know about Piranesi",), "“Piranesi” is number 1 of 3"),
+    ((READING, "the second one"), "“The Second Sleep” is number 2 of 3"), ((READING, "tell me about the first one"), "“Piranesi” is number 1 of 3"),
+    ((READING, "what about the last one"), "“Middlemarch” is number 3 of 3"),
+])
+def test_a_line_of_a_list_asked_about_is_that_line(ask, questions, item):
+    text = ask([], *questions, seed=True)["text"]
+    assert text.startswith(item) and "Reading list" in text, text
+
+
+def test_a_list_line_another_note_tells_of_is_that_notes(ask):
+    text = ask(["# Piranesi\n\nA man lives alone in a house of statues."], "tell me about Piranesi", seed=True)["text"]
+    assert "house of statues" in text, text
+    assert "You wrote more of it" in ask([], READING, "the first one")["text"]
+
+
+def test_a_title_with_its_own_quote_marks_is_quoted_once(ask):
+    text = ask(['The poster "Never let me go" is on the landing.'], "is the poster on the landing")["text"]
+    assert "“The poster ‘Never let me go’ is on the landing”" in text, text
+
+
+@pytest.mark.parametrize(("line", "said"), [
+    ("Put ““Never let” poster” on the whiteboard", "Put “‘Never let’ poster” on the whiteboard"),
+    ('Take “"Never let"” off the whiteboard', "Take “Never let” off the whiteboard"),
+    ("Connect “A” to “B” on the whiteboard", "Connect “A” to “B” on the whiteboard"),
+    ("Change “a” on the whiteboard to “half a “quote”", "Change “a” on the whiteboard to “half a “quote”"),
+    ('Move “the 5" pipe” left', 'Move “the 5" pipe” left'),
+])
+def test_an_act_line_quotes_a_name_once(line, said):
+    from tessellate.ai import quote_marks
+
+    assert quote_marks.nested(line) == said
+
+
+def test_an_act_on_a_note_titled_with_quotes_reads_once(session):
+    from tessellate.ai import acts
+    from tessellate.entry import manager
+
+    manager.create_entry(session, '# "Never let me go" poster\n\nOn the landing.', category_name="General")
+    planned = acts.preview(session, acts.parse("pin the never let me go poster note", base.NOW))
+    line = planned["line"] + str((planned.get("card") or {}).get("label"))
+    assert "Never let me go" in line and "““" not in line and '“"' not in line, line

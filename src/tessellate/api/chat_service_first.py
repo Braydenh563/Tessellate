@@ -192,9 +192,13 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
         yield from said
         return
     planned = acts.preview(req.session, parsed, req.body.note_ids)
-    if planned.get("missed") and (by_name := chat_by_name.events(req, None, composer._words)) is not None:
-        yield from by_name  # "do I have anything on the boiler": a reminder of that name (L-general-3050)
-        return
+    #: "Do I have anything on the boiler": a reminder of that name (L-general-3050).
+    by_name = chat_by_name.events(req, None, composer._words, composer_unplaced.unplaced) if planned.get("missed") else None
+    yield from by_name or _planned_events(req, parsed, planned)
+
+
+def _planned_events(req: _StreamRequest, parsed: dict, planned: dict) -> Iterator[dict]:
+    """The planned act's steps, its line and what follows it."""
     card = planned.get("card")
     #: The steps come first and fold up as the answer starts, the order a
     #: model's run shows (owner, 2026-10-12: the steps sat under the result).

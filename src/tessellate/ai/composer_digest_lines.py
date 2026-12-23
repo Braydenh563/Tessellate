@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from dataclasses import replace
 from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
@@ -12,7 +11,7 @@ from tessellate.ai import (
     composer_aliases,
     composer_ask, composer_digest_cues,
     composer_frame, composer_naming, composer_note_time,
-    composer_overview, composer_quote,
+    composer_overview, composer_quote, composer_rank,
     composer_read, composer_stale,
     composer_story,
     composer_threads,
@@ -1391,12 +1390,10 @@ def _counted_groups(question: str, members, kind: str) -> tuple[list, list | Non
     count and the list share one set (audit 1030 Z9). A note the question's
     own category holds is never loose (INBOX 1665 a: "seven notes" over eleven), nor one that names the subject
     itself ("The harbor wall walk ...", asked about harbor; L-general-3263)."""
-    stems = {composer._stem(w) for w in composer.subject_terms(clean(question))}  # noqa: SLF001
-    names = {v.id for v in members if stems and all(composer._holds(st, v.title_words | v.filed_words) for st in stems)}  # noqa: SLF001
+    names = composer_rank.named_for(clean(question), members)
     held = _in_named_category(question, members) | _not_notes(members)
     groups = composer_frame.groups([v.note for v in members], composer_frame.skip_words(clean(question), [v.note for v in members if v.id in held])) if kind == "overview" and not _GOING.search(question) else []
-    split = [([i for i in g.ids if i in names], [i for i in g.ids if i not in names]) if g.band == "loose" and not set(g.ids) <= held else (g.ids,) for g in groups]
-    groups = [replace(g, ids=ids, in_topic=g.band == "loose" and set(ids) <= held | names) for g, parts in zip(groups, split) for ids in parts if ids]
+    groups = composer_rank.split_loose(groups, held, names)
     loose = {i for g in groups if g.band == "loose" and not g.in_topic for i in g.ids}
     return groups, ([v for v in members if v.id not in loose] if loose else None)
 

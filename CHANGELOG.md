@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "Who is on it?" and "who else is on the Harbor project?" name the people your notes put on it, or say that none are named; "who is Maya" says what your notes say of Maya.
+- "Is the export fix done?" is a yes when a note says it was shipped or finished, never when it only plans to.
+- "What did I decide about the database?" finds the decision that names Postgres without saying "database".
+- "Tell me about The Second Sleep", or "the second one" after a list, answers with that item, its place and its list, not the items beside it.
+- Proofread puts the verb after has, have or had right: "i has went" is "I have gone", where it was "I had went".
+- A title or a line with its own quote marks is quoted once in answers and on act cards.
 - With no model, a question your notes do not answer says what they lack ("Your notes do not say when the dentist is") and shows the closest note, where it was called general knowledge or answered from an unrelated one.
 - A thing you have only a reminder, contact, file or goal for is found by its name in Chat ("boiler", "do I have anything on the boiler?").
 - "Remind me a month before" says which day that was when it has already gone, and a first "test" is answered with what to do next.

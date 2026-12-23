@@ -147,14 +147,22 @@ def unsaid(session: Session, question: str, text: str, cited: list[int], words: 
     #: The thing, not only what is done to it: "how often should I change the filter" is not answered by "make the change easy".
     doing = {s for m in _DOING.finditer(question or "") for s in words(m["verb"])}
     terms = [t for t in terms if t not in doing] or terms
-    said = _said_by_note(session, words, cited)
-    held = set().union(*(said.get(i, set()) for i in cited))
-    if doing and doing.isdisjoint(terms) and any(ask_claim.same(d, held) for d in doing) and not any(ask_claim.same(t, held) for t in terms):
+    held = set().union(*_said_by_note(session, words, cited).values())
+    if doing.isdisjoint(terms) and _any_held(doing, held) and not _any_held(terms, held):
         return [w for w in re.findall(r"[\w'’-]+", question) if set(words(w)) & set(terms)]
+    return _missed_words(text, terms, held, words)
+
+
+def _any_held(terms, held: set[str]) -> bool:  # noqa: ANN001
+    return any(ask_claim.same(t, held) for t in terms)
+
+
+def _missed_words(text: str, terms: list[str], held: set[str], words: ask_claim.Words) -> list[str]:
+    """The words the answer's last line says are not in the notes, when they are what was asked and no cited note holds any."""
     missing = [q for q in re.findall(r"“([^”]+)”", text.rsplit("\n\n", 1)[-1])] if "\n\n" in text else []
     if not terms or not missing or not _all_held(terms, {s for q in missing for s in words(q)}):
         return []
-    return [] if any(ask_claim.same(t, said.get(i, set())) for t in terms for i in cited) else missing
+    return [] if _any_held(terms, held) else missing
 
 
 _MONEY = re.compile(r"\b(?:costs?|price[sd]?|budget|spen[dt]|total|pay|paid|how much)\b", re.I)

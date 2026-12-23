@@ -9,7 +9,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import clock_words, composer_unplaced, realise
+from tessellate.ai import clock_words, realise
 from tessellate.api import chat_items
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.core import deps
@@ -23,12 +23,12 @@ _ABOUT = re.compile(
 _ARTICLE = re.compile(r"^(?:the|my|our|a|an)\s+", re.I)
 
 
-def _thing(question: str) -> str:
+def _thing(question: str, unplaced) -> str:  # noqa: ANN001
     """What is asked about, whole: after "tell me about the", or the message itself when it is a bare name."""
     said = " ".join((question or "").split()).strip(" ?.!")
     if about := _ABOUT.match(said):
         return about["thing"]
-    return _ARTICLE.sub("", said) if len(said.split()) <= 5 and composer_unplaced.unplaced(said) else ""
+    return _ARTICLE.sub("", said) if len(said.split()) <= 5 and unplaced(said) else ""
 
 
 def _reminders(session: Session, ids: list[int], now) -> list[str]:  # noqa: ANN001
@@ -52,31 +52,34 @@ def _others(items: list) -> list[str]:
     return out
 
 
-def said(session: Session, question: str, words, now) -> tuple[str, str, list[str]] | None:  # noqa: ANN001
+def _laid_out(head: str, lines: list[str]) -> str:
+    return f"{head} {lines[0]}." if len(lines) == 1 else f"{head}:\n\n" + "\n".join(f"- {line[:1].upper()}{line[1:]}" for line in lines)
+
+
+def said(session: Session, question: str, words, unplaced, now) -> tuple[str, str, list[str]] | None:  # noqa: ANN001
     """(the answer, the thing asked about, what to ask next) for what holds the name but is no note; None when nothing does."""
-    thing = _thing(question)
+    thing = _thing(question, unplaced)
     terms = words(thing) if thing else []
     if not terms:
         return None
     #: Said by its own words, never by meaning or by its kind alone, and no saved chat: those are listed, not named.
-    items = [(key, f) for key, f in chat_items.matched(session, terms, thing) if key[0] != "chat" and not f.get("by_meaning") and not f.get("by_kind")]
+    items = [(key, f) for key, f in chat_items.matched(session, terms, thing) if key[0] != "chat" and not any(map(f.get, ("by_meaning", "by_kind")))]
     due = _reminders(session, [int(key[2]) for key, _ in items if key[0] == "reminder"], now)
     lines = [*(f"a reminder: {line}" for line in due), *_others([i for i in items if i[0][0] != "reminder"])]
     if not lines:
         return None
     head = f"No note on {realise.in_quotes(thing)}, but you have"
-    if len(due) > 1 and len(due) == len(lines):
+    if 1 < len(due) == len(lines):
         lines, head = due, f"{head} {realise.count_word(len(due))} reminders"
-    text = f"{head} {lines[0]}." if len(lines) == 1 else f"{head}:\n\n" + "\n".join(f"- {line[:1].upper()}{line[1:]}" for line in lines)
-    return text, thing, ["What are my reminders?"] if due else []
+    return _laid_out(head, lines), thing, ["What are my reminders?"] if due else []
 
 
-def events(req: _StreamRequest, result: dict | None, words) -> list[dict] | None:  # noqa: ANN001
+def events(req: _StreamRequest, result: dict | None, words, unplaced) -> list[dict] | None:  # noqa: ANN001
     """The turn's events when the answer is a miss (`result` None) or quotes nothing but a reminder's own words."""
     rows = (result or {}).get("grounding") or []
     if req.images_raw or req.skill or req.body.note_ids or any(row.get("kind") != "reminder" for row in rows) or (result or {}).get("shape") == "help":
         return None
-    found = said(req.session, req.question or "", words, user_now(deps.get_config()))
+    found = said(req.session, req.question or "", words, unplaced, user_now(deps.get_config()))
     if found is None:
         return None
     text, thing, asks = found

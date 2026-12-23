@@ -22,6 +22,7 @@ from tessellate.ai import composer, composer_digest_words, composer_doings, comp
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_slot_words
+from tessellate.ai.quote_marks import quoted
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -138,7 +139,7 @@ def _say_recorded(out, views: list, done: list, today: date) -> None:  # noqa: A
     for v, task in done:
         if task.done or not (got := recorded_later(views, v, task)):
             continue
-        out.lines.append(f"{_cap(_note_of(got[0], today))} records “{_DOING_END.split(_task_name(task), 1)[0]}” as done, though its box is not ticked.")
+        out.lines.append(f"{_cap(_note_of(got[0], today))} records {quoted(_DOING_END.split(_task_name(task), 1)[0])} as done, though its box is not ticked.")
         composer_lists._cite(out, got[0], got[1], out.lines[-1])  # noqa: SLF001
 
 
@@ -339,9 +340,9 @@ def _done_on(out, place: str, views: list) -> bool:  # noqa: ANN001
 def _verdict(out, view, task, verb_said: str) -> None:  # noqa: ANN001
     text = re.sub(r"^\s*[-*]\s*\[[ xX]\]\s*", "", task.text).strip()
     if task.done:
-        line = f"Yes, “{text}” is ticked off in {composer_lists._title(view)}."  # noqa: SLF001
+        line = f"Yes, {quoted(text)} is ticked off in {composer_lists._title(view)}."  # noqa: SLF001
     else:
-        line = f"Not yet: “{text}” is still open in {composer_lists._title(view)}."
+        line = f"Not yet: {quoted(text)} is still open in {composer_lists._title(view)}."
     out.lines.append(line)
     composer_lists._cite(out, view, task, line)  # noqa: SLF001
 
@@ -412,7 +413,7 @@ def _say_line(out, view, s, lead: str, via: str = "") -> None:  # noqa: ANN001
 
 def _named(view, today: date) -> str:  # noqa: ANN001
     """A titled note is named by its title, an untitled one by its day (R9-7)."""
-    return f"your “{view.title}” note" if getattr(view, "titled", False) and view.title else _note_of(view, today)
+    return f"your {quoted(view.title)} note" if getattr(view, "titled", False) and view.title else _note_of(view, today)
 
 
 def _cap(text: str) -> str:
@@ -421,11 +422,11 @@ def _cap(text: str) -> str:
 
 
 def _imperative_of(text: str, verb_word: str) -> bool:
-    """"Call mum about christmas plans" opens with the verb asked ("did I call mum"): a to-do, not a record (R9-7)."""
-    first = (re.findall(r"[A-Za-z']+", re.sub(r"^\s*[-*]\s*(?:\[[ xX]\]\s*)?", "", text)) or [""])[0].lower()
+    """"Call mum about christmas plans", or "Family: call mum", opens with the verb asked ("did I call mum"): a to-do, not a record (R9-7)."""
+    first = (re.findall(r"[A-Za-z']+", re.sub(r"^\s*[-*]\s*(?:\[[ xX]\]\s*)?", "", re.sub(r"^[^:.]{2,40}:\s+", "", text))) or [""])[0].lower()
     typed = verb_word.lower()
     #: "have I called mum" meets "Call mum": the question's verb is read by its stem (audit 2 G1).
-    bare = {typed} | ({typed[:-2], typed[:-1]} if typed.endswith("ed") else set()) | ({typed[:-3]} if typed.endswith("ing") else set())
+    bare = {typed} | ({typed[:-2], typed[:-1], re.sub(r"(.)\1ed$", r"\1", typed)} if typed.endswith("ed") else set()) | ({typed[:-3]} if typed.endswith("ing") else set())
     return bool(first) and first in bare and not first.endswith("ed")
 
 
@@ -602,8 +603,8 @@ def _need_to(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     if found is not None and found[1].kind == "task":
         view, task = found
         text = re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", task.text).strip()
-        line = (f"No, “{text}” is ticked off in {composer_lists._title(view)}." if task.done  # noqa: SLF001
-                else f"Yes, “{text}” is still open in {composer_lists._title(view)}.")
+        line = (f"No, {quoted(text)} is ticked off in {composer_lists._title(view)}." if task.done  # noqa: SLF001
+                else f"Yes, {quoted(text)} is still open in {composer_lists._title(view)}.")
         out.lines.append(line)
         composer_lists._cite(out, view, task, line)  # noqa: SLF001
         return True
@@ -611,7 +612,7 @@ def _need_to(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     if titled is None:
         return False
     day = f" ({composer_lists._day(titled.written, today)})" if titled.written else ""  # noqa: SLF001
-    line = f"Yes: your note “{titled.title}”{day} says to."
+    line = f"Yes: your note {quoted(titled.title)}{day} says to."
     out.lines.append(line)
     out.rows.append({"sentence": line, "note_id": titled.note.get("source_id", titled.id), "source": titled.title,
                      "start": 0, "end": 0, "score": 1.0, "digest": True})
@@ -644,9 +645,9 @@ def _is_still(out, rest: str, views: list, today: date, *, asks_done: bool = Fal
         _later_line(out, got, view, today, asks_done=asks_done)
         return True
     if asks_done:
-        line = f"Yes, “{text}” is ticked off in {title}." if task.done else f"Not yet: “{text}” is still open in {title}."
+        line = f"Yes, {quoted(text)} is ticked off in {title}." if task.done else f"Not yet: {quoted(text)} is still open in {title}."
     else:
-        line = f"No, “{text}” is ticked off in {title}." if task.done else f"Yes, “{text}” is still open in {title}."
+        line = f"No, {quoted(text)} is ticked off in {title}." if task.done else f"Yes, {quoted(text)} is still open in {title}."
     out.lines.append(line)
     composer_lists._cite(out, view, task, line)  # noqa: SLF001
     return True

@@ -125,12 +125,16 @@ def _section(notes: list[Row], question: str, words: ask_claim.Words) -> Said | 
     return text, note_id, head
 
 
+def _one_budget(notes: list[Row]) -> list[Row]:
+    """"What is left of the budget" names no budget: the one note that says one, and none when two do."""
+    held = [n for n in notes if any(map(_spent_of, ask_focus._sentences(n[1])))]  # noqa: SLF001
+    return held if len(held) == 1 else []
+
+
 def _budget_left(notes: list[Row], thing: str, words: ask_claim.Words) -> Said | None:
     """"Spent $31,200 of $84,000": what is left is the second less the first."""
     stems = [w for w in words(thing) if w not in ("budget", "money")]
-    #: "What is left of the budget" names no budget: the one note that says one, and none when two do.
-    held = _holding(notes[::-1], stems, words) if stems else [n for n in notes if any(map(_spent_of, ask_focus._sentences(n[1])))]  # noqa: SLF001
-    for note_id, content in held if stems or len(held) == 1 else ():
+    for note_id, content in _holding(notes[::-1], stems, words) if stems else _one_budget(notes):
         spent = [(s, pair) for s in ask_focus._sentences(content) if (pair := _spent_of(s))]  # noqa: SLF001
         named = [(s, pair) for s, pair in spent if all(ask_claim.same(w, set(words(s))) for w in stems)]
         #: A line that does not name the thing is its budget only when it is the note's one budget.

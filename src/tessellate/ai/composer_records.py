@@ -160,6 +160,8 @@ class Source:
     when: str = "date"
     measure: str = ""
     text: tuple[str, ...] = ()
+    #: Where a question of this kind says its subject (group "s") before the verb: "which database did we choose".
+    leading: re.Pattern[str] | None = None
     flags: dict[str, re.Pattern[str]] = field(default_factory=dict)
     say: Callable[..., str | None] | None = None
     #: Optional: (query) -> True for the queries the kind's own readers answer, not the engine ("total spending" is
@@ -429,6 +431,12 @@ def _sorting(rest: str, src: Source, limit: int | None, end: str) -> tuple[str, 
     return sort, direction
 
 
+def _leading(text: str, src: Source) -> str:
+    """The subject said before the verb, for a source that reads one there."""
+    found = src.leading.match(text) if src.leading else None
+    return found.group("s") if found else ""
+
+
 def _subject(said: str, wheres: list[Where], rest: str) -> str:
     """The subject, unless a like filter or a compare said it ("amounts over $200" is about nothing, L-chat-628)."""
     if wheres and (any(w.op in ("like", "starts", "ends") for w in wheres) or any(said in m.group(0) for m in _CMP.finditer(rest))):
@@ -452,7 +460,7 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     pick = one_by or ("" if (limit or sort) else base.pick)
     agg = _agg(rest)
     wheres = _wheres(rest, src)
-    subject_said = _subject(base.subject, wheres, rest)
+    subject_said = _subject(base.subject or _leading(text, src), wheres, rest)
     listed = base.listed or bool(re.search(rf"\b{src.noun[1]}\b", rest, re.I))
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
                     "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),

@@ -27,7 +27,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import ask_focus, realise, recognise
+from tessellate.ai import ask_focus, recognise
 
 _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<aux>is|are|was|were|am|do|does|will)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
 #: Another reader's question: a comparison, the diary, a count, a thing named only by a pronoun, the app itself.
@@ -263,6 +263,5 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     if best is None:
         return None
     _, verdict, sentence, note_id, content = best
-    quote = ask_focus.opening(realise.shift_person(sentence).rstrip("."))
-    text = f"{'Yes' if verdict else 'No'}. “{quote}”, {ask_focus._cited(note_id, content)}."
+    text = f"{'Yes' if verdict else 'No'}. {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}."
     return text, note_id, " ".join(claim.about or claim.slot)

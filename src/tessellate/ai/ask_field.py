@@ -19,7 +19,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import ask_claim, ask_focus, realise
+from tessellate.ai import ask_claim, ask_focus
 from tessellate.core.request_words import ASK_LEAD
 
 _WHO_ON = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?:working\s+|involved\s+)?(?:on|in)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -149,5 +149,4 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     if not facts or len({f.value for f in facts if f.rank == facts[0].rank}) > 1:
         return None
     best = facts[0]
-    quote = realise.shift_person(best.quote).rstrip(".")
-    return f"{best.value}: “{ask_focus.opening(quote)}”, {ask_focus._cited(best.note_id, best.content)}.", best.note_id, " ".join(asked.held)  # noqa: SLF001
+    return f"{best.value}: {ask_focus.quoted(best.quote)}, {ask_focus._cited(best.note_id, best.content)}.", best.note_id, " ".join(asked.held)  # noqa: SLF001

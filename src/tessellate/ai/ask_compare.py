@@ -16,7 +16,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, realise, recognise
+from tessellate.ai import ask_claim, ask_focus, recognise
 from tessellate.core.request_words import ASK_LEAD
 
 _END = r"[?.!\s]*$"
@@ -93,8 +93,7 @@ def _amounts(sentence: str, now: datetime) -> list[Figure]:
 
 
 def _quoted(sentence: str) -> str:
-    said = realise.shift_person(sentence).rstrip(".")
-    return f"“{ask_focus.opening(said)}”"
+    return ask_focus.quoted(sentence)
 
 
 def _whole(amounts: list[Figure], sentence: str, about: list[str], words: ask_claim.Words) -> list[Figure]:
