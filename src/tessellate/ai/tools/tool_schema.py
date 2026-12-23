@@ -16,6 +16,7 @@ from tessellate.repo import relation_types
 from tessellate.ai import toolrank, toolwords
 from tessellate.ai.tools.tool_sets import CHANGE_TOOLS, CORE_TOOLS, ONLINE_TOOLS, TOOL_GROUPS, WRITE_TOOLS, tool_enabled
 from tessellate.ai.tools.tool_read import CHARS_PER_TOKEN
+from tessellate.ai.tools.plain_words import PLAIN_WORDS
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.ai.tools.tool_focus import focus_detail
 from tessellate.ai.tools.tool_write import link_type_description
@@ -321,7 +322,8 @@ def tool_catalog() -> list[dict]:
     return [
         {
             "name": spec.name,
-            "description": spec.description,
+            "title": spec.name.replace("_", " ").capitalize().replace(" url", " URL"),
+            "description": PLAIN_WORDS.get(spec.name) or spec.description,
             "destructive": spec.destructive or spec.name in CHANGE_TOOLS,
             "enabled": tool_enabled(spec.name),
             "online": spec.name in ONLINE_TOOLS,
