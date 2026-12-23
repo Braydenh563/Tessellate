@@ -222,6 +222,12 @@
     }));
   }
 
+  //: A line's two ends and their sizes; `data-ends` hides the bar's word for its width.
+  function wbShowCapGroups(bar, on) {
+    bar.toggleAttribute("data-ends", on);
+    for (const name of ["caps", "capsize"]) bar.querySelector(`[data-wb-ctx="${name}"]`)?.classList.toggle("hidden", !on);
+  }
+
   //: Shows exactly the groups a row names and hides the rest, in one pass, so
   //: a control can never be left over from the last selection.
   function wbApplyContextRow(row) {
@@ -428,8 +434,7 @@
       // reported "Arrow" at both ends because the control was showing
       // `window.currentArrowStyle` rather than what was on the shape.
       const isArrow = wbSketchTakesCaps(parsed);
-      bar.toggleAttribute("data-ends", isArrow);
-      for (const name of ["caps", "capsize"]) document.querySelector(`[data-wb-ctx="${name}"]`)?.classList.toggle("hidden", !isArrow);
+      wbShowCapGroups(bar, isArrow);
       if (isArrow) {
         const caps = wbSketchCaps(parsed);
         document.getElementById("wb-prop-startcap").value = caps.startCap;

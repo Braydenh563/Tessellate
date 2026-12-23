@@ -23,7 +23,8 @@ async function rest(browserOpts, behaviour) {
     watch(HTMLElement.prototype, ['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft', 'offsetParent']);
     watch(Element.prototype, ['clientWidth', 'clientHeight', 'scrollTop', 'scrollHeight']);
   });
-  for (let i = 0; i < MINUTES * 6; i++) await page.clock.runFor(10000);
+  //: A look waits for a real frame's layout and a real task, which a busy machine did not reach between two steps (0 looks, 2026-12-23).
+  for (let i = 0; i < MINUTES * 6; i++) { await page.clock.runFor(10000); await new Promise((r) => setTimeout(r, 60)); }
   const reads = await page.evaluate(() => window.__reads);
   //: A look is two seconds from its first read, so reads that never pause count as many.
   let looks = 0; let from = -Infinity; const first = [];

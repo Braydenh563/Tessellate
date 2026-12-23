@@ -27,7 +27,8 @@ def test_context_bar_folds_into_more_before_it_wraps():
     assert fold.index("bar.insertBefore(g") < fold.index("bar.offsetHeight <= 60")
     # Fill and text fold last (INBOX 1354: a phone's text bar was four rows).
     # Order and the arrange runs left the bar on 2026-12-22 (menus of their own), so neither folds.
-    assert 'order: ["stroke", "caps", "route", "fill", "text"]' in WB
+    # A line's end sizes go first (L-ui-modernisation-3162): its ends stay on the bar as long as they fit.
+    assert 'order: ["capsize", "stroke", "caps", "route", "fill", "text"]' in WB
     # By id since INBOX 1403: the class selector lost to the bar's four-class hairline rule.
     assert "#wb-context-overflow > .wb-context-group:not(.hidden)" in LAZY_CSS
 

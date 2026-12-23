@@ -149,7 +149,6 @@ function enhanceSelect(select) {
     //: Only a changed word is written: every fill sets its selects again, and a new text node restyled the row (`:has()`).
     const words = chosen ? chosen.textContent.trim() : "";
     if (valueText.textContent !== words) valueText.textContent = words;
-    //: `data-face-class`: the closed face wears the chosen row's look too (a line end's drawing).
     if ("faceClass" in select.dataset) valueText.className = `select-value ${chosen?.dataset.menuClass || ""}`;
     faceGlyph?.remove();
     faceGlyph = optionGlyph(chosen);

@@ -52,7 +52,7 @@ from collections.abc import Iterator
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
 from tessellate.ai.ask_chips import with_asks  # the chips under an answer
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
@@ -1095,9 +1095,12 @@ def _early_reply(question: str, tab: str | None) -> dict | None:
     return None
 
 
-def _unplaced(question: str, context: str | None, *, missed: bool) -> dict:
-    """A question this could not place is still asked *from somewhere*, and
-    that somewhere describes itself (its help text, when there is any); the world's are outside the app (L-chat-38)."""
+def _unplaced(question: str, tab: str | None, context: str | None, *, missed: bool) -> dict:
+    """A button by that name in the app's own pages (L-general-3111); else the place it was asked from
+    describes itself (its help text, when there is any); the world's are outside the app (L-chat-38)."""
+    if (named := guide_labels.find(question, tab)) is not None:
+        used = [topic for topic in HELP_TOPICS if topic["id"] == named[1]]
+        return {"content": named[0], "badges": badges_for(used), "sources": source_names(used)}
     if (outside := _outside_the_app(question)) and not missed and guide_outside.about_the_world(question):
         return {"content": guide_outside.outside_reply(question), "badges": [], "sources": [], "social": True}
     on_screen = (context or "").strip()[:MAX_CONTEXT_CHARS]
@@ -1132,7 +1135,7 @@ def offline_answer(
     topics = topics or guide_lead.follow_topics(question, history, topics_for)
     led = guide_lead.lead_for(question, tab, topics, {t["id"]: t for t in HELP_TOPICS}, topic_title) if topics else None
     if not topics or (led and led.miss):
-        return _unplaced(question, context, missed=bool(topics))
+        return _unplaced(typed if guide_labels.find(typed) else question, tab, context, missed=bool(topics))
     #: **Composed by default, the help text a tap away** (INBOX 787). The
     #: composed answer is the content; `system` is the topic as written
     #: (INBOX 430's layout), which the client offers as "From the help".
