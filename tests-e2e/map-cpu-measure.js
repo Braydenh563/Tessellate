@@ -1,5 +1,5 @@
 // The mind map's perf budgets in CPU time (L-ui-modernisation-61 and -97), shared
-// by the CI spec (specs/map-budgets.spec.js) and the sweep (scratchpad/ui-sweeps/mapcpu.js).
+// by the CI spec (specs/map-budgets.spec.js).
 //
 // **Why CPU time.** mapperf.js reads rAF frame deltas, which are wall time: on a
 // shared runner at load 6 to 18 on 4 cores a 17ms frame reads 50 to 133ms because
@@ -228,7 +228,7 @@ async function mapCpuMedians(page, cdp, n, { rounds = 3, ...opts } = {}) {
 }
 
 // The budgets as written in the ledger rows: 50ms a task, 1s the open, links within
-// twice the plain drag (or 50ms).
+// 1.3 times the plain drag (or 50ms; it was twice until L-whiteboard-2502).
 const BUDGET = { taskMs: 50, openMs: 1000 };
 function failures(row) {
   const out = [];
@@ -238,7 +238,7 @@ function failures(row) {
   if (row.openCpu > BUDGET.openMs) out.push(`${row.n}: open to painted ${row.openCpu}ms CPU over ${BUDGET.openMs}`);
   if (row.panWorst >= BUDGET.taskMs) out.push(`${row.n}: worst pan task ${row.panWorst}ms CPU`);
   if (row.zoomWorst >= BUDGET.taskMs) out.push(`${row.n}: worst zoom task ${row.zoomWorst}ms CPU`);
-  if (row.branchLinked > Math.max(BUDGET.taskMs, row.branchPlain * 2)) out.push(`${row.n}: links took the branch drag from ${row.branchPlain} to ${row.branchLinked}ms CPU`);
+  if (row.branchLinked > Math.max(BUDGET.taskMs, row.branchPlain * 1.3)) out.push(`${row.n}: links took the branch drag from ${row.branchPlain} to ${row.branchLinked}ms CPU`);
   return out;
 }
 

@@ -19,7 +19,8 @@
 //
 // TESSELLATE_E2E_OUTER_THROTTLE=2 makes this machine read twice as slow (the loop
 // and the measured work both run under the extra throttle): the way to check that
-// two speeds give one verdict.
+// two speeds give one verdict. It exercises the loop and the compensation; only a
+// different CPU (CI's) shows the rest.
 //
 // No imports, like the files that load it.
 

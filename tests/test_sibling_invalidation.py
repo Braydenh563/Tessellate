@@ -12,7 +12,6 @@ down, never added to.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from tests.test_has_invalidation import CSS, _outside_parens, _split_top
 
