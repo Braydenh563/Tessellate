@@ -9751,7 +9751,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock > * > button.ghost.dash-find {
   border: 1px solid var(--border);
   background: var(--field-inset);
-  color: var(--muted);
+  /* Muted alone read 4.35 to 1 on the inset in light (L-general-5400). */
+  color: color-mix(in srgb, var(--muted) 80%, var(--ink));
   font-weight: 400;
 }
 
@@ -10485,7 +10486,7 @@ body .chip.item-label,
 .dash-find-keys {
   flex: none;
   font-size: var(--text-sm);
-  color: var(--muted);
+  color: inherit;
   background: none;
   border: 1px solid var(--divider);
   border-radius: var(--radius-sm);
