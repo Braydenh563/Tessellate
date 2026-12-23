@@ -88,6 +88,8 @@ def kept_to(narrow: Narrow, one: Thing, n: int = 2) -> str:
         said.append(f"that name{'s' if n == 1 and one.many == 'notes' else ''} {narrow.name}")
     if narrow.word:
         said.append(f"that mention{'s' if n == 1 and one.many == 'notes' else ''} {narrow.word}")
+    if narrow.filed:
+        said.append(f"titled or tagged {narrow.filed}")
     if said:
         out += f"{_where(one)} {' '.join(said)}"
     if narrow.weekdays:
@@ -121,9 +123,9 @@ def _words_kept_to(narrow: Narrow, thing: Thing, form: str) -> str:
     """Words are written in a category and in notes that say something: "in notes tagged idea in Work"."""
     if form == thing.held:
         return kept_to(narrow, replace(thing, many="notes"))
-    if not (narrow.tag or narrow.name or narrow.word):
+    if not (narrow.tag or narrow.name or narrow.word or narrow.filed):
         return kept_to(narrow, thing)
-    of_note, rest = replace(narrow, category="", weekdays=(), hours=()), replace(narrow, tag="", name="", word="")
+    of_note, rest = replace(narrow, category="", weekdays=(), hours=()), replace(narrow, tag="", name="", word="", filed="")
     return f" in notes{kept_to(of_note, THINGS['notes'])}{kept_to(rest, thing)}"
 
 
@@ -137,7 +139,7 @@ def opens(key: str, period: Period | None, narrow: Narrow = Narrow()) -> dict:
     out: dict[str, str] = {"thing": key}
     if period and period.grain != stats_period.ALL:
         out.update({"from": period.first.isoformat()} if period.first else {}, to=period.last.isoformat())
-    out.update({name: said for name in ("category", "tag", "name", "word") if (said := getattr(narrow, name))})
+    out.update({name: said for name in ("category", "tag", "name", "word", "filed") if (said := getattr(narrow, name))})
     out.update({name: ",".join(map(str, held)) for name in ("weekdays", "hours") if (held := getattr(narrow, name))})
     return out
 
@@ -198,6 +200,7 @@ def _narrow_asked(narrow: Narrow) -> str:
     out += f" tagged {narrow.tag}" if narrow.tag else ""
     said = narrow.word or narrow.name
     out += f" that mention {said}" if said else ""
+    out += f" titled or tagged {narrow.filed}" if narrow.filed else ""
     out += f" {days_said(narrow.weekdays)}" if narrow.weekdays else ""
     return out + (f" {hours_said(narrow.hours)}" if narrow.hours else "")
 

@@ -590,6 +590,15 @@ def _as_kept(narrow: Narrow, book: Book, session: Session) -> Narrow:
     return replace(narrow, word="", tag=worn) if worn else replace(narrow, word=book.written(narrow.word, session))
 
 
+def _as_filed(asked: str, narrow: Narrow, book: Book) -> Narrow:
+    """"How often do I write about baking" is of the notes titled or tagged baking, as Chat counts them
+    (L-general-4805). With none filed so, the notes that mention it are counted."""
+    low = asked.lower()
+    if not narrow.word or not re.search(r"\bhow (?:often|frequently)\b", low) or "mention" in low:
+        return narrow
+    return replace(narrow, word="", filed=narrow.word) if any(one.filed_as(narrow.word) for one in book.facts.values()) else narrow
+
+
 def reply(asked: str, session: Session, now: datetime, first_day: int = 0, before: str = "") -> tuple[Ask | Miss | None, Counted | None]:
     """One question read and answered from the notebook's lists: what the Statistics page and Chat both call, so the
     two give one number. `before` is the last answer's `asked`. The second is None where this reader has no answer."""
@@ -598,7 +607,7 @@ def reply(asked: str, session: Session, now: datetime, first_day: int = 0, befor
     earlier = stats_read.read(before, book, now, first_day) if before else None
     ask = stats_read.read(asked, book, now, first_day, earlier if isinstance(earlier, Ask) else None)
     if isinstance(ask, Ask):
-        ask = replace(ask, narrows=tuple(_as_kept(one, book, session) for one in ask.narrows))
+        ask = replace(ask, narrows=tuple(_as_filed(asked, _as_kept(one, book, session), book) for one in ask.narrows))
         return ask, answer(ask, book, session, now, first_day)
     return ask, misread(ask, book, session, now, first_day) if ask else None
 

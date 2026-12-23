@@ -53,6 +53,12 @@ class NoteFacts:
     category: str
     tags: tuple[str, ...]
     names: tuple[str, ...] = ()
+    title: str = ""
+
+    def filed_as(self, word: str) -> bool:
+        """Whether the note is titled, tagged or filed under every word of `word` (a mention is not filing)."""
+        held = {w.removesuffix("s") for w in re.findall(r"\w+", f"{self.title} {' '.join(self.tags)} {self.category}".lower())}
+        return all(w.removesuffix("s") in held for w in word.lower().split())
 
 
 @dataclass(frozen=True)
@@ -66,10 +72,11 @@ class Narrow:
     word: str = ""
     weekdays: tuple[int, ...] = ()
     hours: tuple[int, ...] = ()
+    filed: str = ""
 
     @property
     def of_note(self) -> bool:
-        return bool(self.category or self.tag or self.name or self.word)
+        return bool(self.category or self.tag or self.name or self.word or self.filed)
 
     @property
     def of_time(self) -> bool:
@@ -101,7 +108,7 @@ class Book:
                 self.archived += 1
                 continue
             at = self.local(made)
-            self.facts[ident] = NoteFacts(categories.get(category, UNCATEGORISED), tuple(dict.fromkeys(_tags_of(raw))))
+            self.facts[ident] = NoteFacts(categories.get(category, UNCATEGORISED), tuple(dict.fromkeys(_tags_of(raw))), title=(content or "").strip().split("\n", 1)[0])
             notes.append(Item("note", ident, at, ident, composer_frame.note_words(content)))
             if _PICTURE.search(content or ""):
                 self.drawn_in.add(ident)
@@ -493,6 +500,7 @@ def _in_that_note(note: int, narrow: Narrow, book: Book, session: Session) -> bo
         and (not narrow.tag or narrow.tag in facts.tags)
         and (not narrow.name or narrow.name in facts.names)
         and (not narrow.word or note in book.saying(narrow.word, session))
+        and (not narrow.filed or facts.filed_as(narrow.filed))
     )
 
 
