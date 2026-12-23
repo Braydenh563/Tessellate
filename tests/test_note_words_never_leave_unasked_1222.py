@@ -161,3 +161,21 @@ def test_a_change_asked_for_late_in_a_long_message_is_asked_for(monkeypatch, ses
     question = "I was in the garden all morning and it was lovely, " * 5 + "please tag the garden note #spring"
     _ran, cards, _ = _turn(monkeypatch, session, question, [[{"name": "tag_note", "arguments": {"note_id": 7, "add": ["spring"]}}], []])
     assert cards[0]["unasked"] is False
+
+
+@pytest.mark.parametrize("call", [_search("Vaillant serial 21-19-04"), _read("https://help.example.net/q?model=Vaillant+21-19-04")])
+def test_a_skill_step_with_no_typed_question_still_asks_before_sending_note_words(monkeypatch, session, call):
+    """L-general-3093: a skill step or an approved run has no `why`."""
+    ran: list[str] = []
+    monkeypatch.setattr(agent.tools, "ollama_tools", lambda allowed=None: [])
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda s, name, a, **k: ran.append(name) or {"ok": True, "label": name})
+    events = list(agent.run_agent(session, "Search the web for boiler service advice", [dict(BOILER)], _FakeModels(), _FakeOllama([[call], []]), approved=True))
+    assert ran == [] and [e["name"] for e in events if e.get("type") == "confirm"] == [call["name"]]
+
+
+def test_a_skill_step_searching_its_own_words_runs(monkeypatch, session):
+    ran: list[str] = []
+    monkeypatch.setattr(agent.tools, "ollama_tools", lambda allowed=None: [])
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda s, name, a, **k: ran.append(name) or {"results": [], "label": name})
+    events = list(agent.run_agent(session, "Search the web for boiler service advice", [dict(BOILER)], _FakeModels(), _FakeOllama([[_search("boiler service advice")], []]), approved=True))
+    assert ran == ["web_search"] and not [e for e in events if e.get("type") == "confirm"]

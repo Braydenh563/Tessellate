@@ -171,12 +171,22 @@ def cleared_page(state: "_TurnState", name: str, arguments: dict) -> bool:
 
 
 def unasked_send(state: "_TurnState", name: str, arguments: dict) -> bool:
-    """Whether this call would send out something the person did not give it, in a turn they typed."""
+    """Whether this call would send out something the person did not give it."""
     if not state.why or state.approved:
-        return False
+        return _takes_from_notes(state, name, arguments)
     if name == "web_search":
         return not toolwords.asks_web(state.asked) or bool(carried(state, str(arguments.get("query") or "")))
     return name in PAGE_TOOLS and _page_key(str(arguments.get("url") or "")) is not None and not cleared_page(state, name, arguments)
+
+
+def _takes_from_notes(state: "_TurnState", name: str, arguments: dict) -> bool:
+    """A skill step or an approved run has no typed question: its instruction is its own words, and a
+    search, or an address's query, that takes others from the notes still asks (L-general-3093)."""
+    if name == "web_search":
+        return bool(carried(state, str(arguments.get("query") or "")))
+    url = str(arguments.get("url") or "")
+    query = urlsplit(url).query if name in PAGE_TOOLS else ""
+    return bool(query) and not cleared_page(state, name, arguments) and bool(carried(state, query))
 
 
 def said_on_card(state: "_TurnState", name: str, arguments: dict) -> dict:

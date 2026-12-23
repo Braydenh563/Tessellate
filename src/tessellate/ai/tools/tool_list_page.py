@@ -9,7 +9,7 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.tools._common import _visible
+from tessellate.ai.tools._common import _listed
 from tessellate.core import mcp_scope
 from tessellate.core.database import Category, Entry
 from tessellate.entry import manager, manager_categories
@@ -17,7 +17,7 @@ from tessellate.entry import manager, manager_categories
 
 def page_of_notes(session: Session, filters: list, tag: str, offset: int, limit: int) -> tuple[list, int, bool]:
     """The page of notes, the count matching, and whether more follow."""
-    query = select(Entry).where(*_visible(*filters))
+    query = select(Entry).where(*_listed(*filters))
     rows = list(
         session.scalars(
             query.order_by(Entry.created_at.desc(), Entry.id.desc())
@@ -32,12 +32,12 @@ def page_of_notes(session: Session, filters: list, tag: str, offset: int, limit:
     has_more = len(rows) > limit
     rows = rows[:limit]
     if not tag:
-        return rows, session.scalar(select(func.count(Entry.id)).where(*_visible(*filters))) or 0, has_more
+        return rows, session.scalar(select(func.count(Entry.id)).where(*_listed(*filters))) or 0, has_more
     # An exact count needs the same per-row check, so it can't be a
     # SQL count(). Cheap enough: tags, not content.
     total = sum(
         1
-        for e in session.scalars(select(Entry).where(*_visible(*filters)))
+        for e in session.scalars(select(Entry).where(*_listed(*filters)))
         if tag.lower() in {t.lower() for t in manager.entry_tags(e)}
     )
     return rows, total, offset + len(rows) < total

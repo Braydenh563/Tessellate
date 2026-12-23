@@ -69,6 +69,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Notebook constellation: a new notebook's stars are named, a big category shows its older notes as dust, no star crosses a name, and Regenerate and Save PNG are in one menu beside Larger view. (L-general-4816)
 - Dashboard: what is next today (a reminder, a meeting or a goal's day) stands beside the clock, with how long until it; nothing is there on a day with nothing left. Clock and text look can hide it. (L-general-4815)
 - Dashboard: "Is this right?" stands clear of the pattern it asks about, lines up with it on a phone, and says your answer there with an Undo instead of asking about another at once. (L-general-4814)
+- Answers about an attached mind map or board no longer quote its node count line.
+- Chat's note lists and tool counts leave out archived notes, as "how many notes" does.
+- The Statistics ask box counts "how often do I write about" by title and tag, as Chat does.
+- "What did I say about X last week" with nothing that week now says so instead of quoting an older note.
+- A skill step or approved run now asks before a search or web address takes words from your notes.
+- A bare item or contact name in Chat is answered with the item, not "Not sure what you mean".
+- Asking again after a skill run, or with text selected, sends the skill and the selection, not only the words shown.
+- "Phone question" or "phone charger" in Chat is no longer taken as a call reminder.
+- "Remind me a month before", said after an answer with a date, takes that date.
+- A figure logged "on my running goal" now says goals keep steps, not numbers, before offering a counter.
+- Find anything finds "$18,500" when you type 18500, and a reminder keeps "catchup", "washup" and "standup" as one word.
+- "In twenty five minutes" is 25 minutes, not five, and "tonight at 1" is 1am, not 1pm.
+- The week's opening line names the note each part came from.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

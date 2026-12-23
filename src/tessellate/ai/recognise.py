@@ -34,10 +34,12 @@ from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
-from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, window_opens
+from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
+    NUMBER_WORD_PATTERN,
+    spoken_counts,
     _ANCHORED,
     _CALL_LOCALE,
     _CLOCK,
@@ -152,9 +154,11 @@ _FRACTIONS: list[tuple[str, timedelta]] = [
     (r"in\s+(?:half\s+an\s+hour|a\s+half\s+hour|30\s*mins?)\b", timedelta(minutes=30)),
     (r"in\s+(?:an?\s+)?hour\s+and\s+a\s+half\b", timedelta(minutes=90)),
     (r"in\s+(?:a\s+)?quarter\s+of\s+an\s+hour\b", timedelta(minutes=15)),
+    (r"in\s+three\s+quarters\s+of\s+an\s+hour\b", timedelta(minutes=45)),
     (r"in\s+a\s+(?:little\s+)?while\b", timedelta(minutes=30)),
 ]
 
+_WORD_COUNTS.update(spoken_counts())
 _COUNT_WORDS = "|".join(sorted((re.escape(w) for w in _WORD_COUNTS), key=len, reverse=True))
 _IN_PATTERN = lazy_compile(
     rf"in\s+(\d{{1,4}}(?:\.\d{{1,2}})?|{_COUNT_WORDS})\s*({'|'.join(sorted(_UNIT_SECONDS, key=len, reverse=True))})\b",
@@ -175,7 +179,7 @@ _IN_MONTHS = lazy_compile(rf"\bin\s+(\d{{1,2}}|{_COUNT_WORDS})\s+(months?|years?
 
 
 _FROM_NOW = lazy_compile(
-    rf"\b(half\s+an\s+hour|an?\s+hour\s+and\s+a\s+half|(?:a\s+)?quarter\s+of\s+an\s+hour|"
+    rf"\b(half\s+an\s+hour|an?\s+hour\s+and\s+a\s+half|(?:a\s+)?quarter\s+of\s+an\s+hour|three\s+quarters\s+of\s+an\s+hour|"
     rf"(?:\d{{1,4}}(?:\.\d{{1,2}})?|{_COUNT_WORDS})\s*(?:{'|'.join(sorted(_UNIT_SECONDS, key=len, reverse=True))}))\s+from\s+now\b",
     re.IGNORECASE,
 )
@@ -508,7 +512,7 @@ def _digit_clock(text: str) -> tuple[int, int, str | None] | None:
 
 
 _FROM_DAY = lazy_compile(
-    r"^(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a couple of|a few) (days?|weeks?|fortnights?) from (.+)$"
+    rf"^(\d{{1,3}}|a couple of|a few|a|an|{NUMBER_WORD_PATTERN}) (days?|weeks?|fortnights?) from (.+)$"
 )
 
 
@@ -517,7 +521,7 @@ def _offset_from(text: str, now: datetime) -> datetime | None:
     from friday" (the Friday coming, then seven days on)."""
     anchored = _ANCHORED.match(text)
     if anchored:
-        amount = _NUMBERS.get(anchored.group(1))
+        amount = _NUMBERS.get(anchored.group(1)) or _WORD_COUNTS.get(anchored.group(1))
         amount = int(anchored.group(1)) if amount is None and anchored.group(1).isdigit() else amount
         base = resolve(anchored.group(4), now)
         unit = timedelta(hours=1) if anchored.group(2).startswith("h") else timedelta(minutes=1)
@@ -686,7 +690,8 @@ def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetim
     early = _early_clock(day, clock, part, text, now) if clock is not None else None
     if early is not None:
         return early
-    return _settled(day, clock, part, text, now)
+    return small_hours(_settled(day, clock, part, text, now), part, text, day, now)
+
 
 def _with_clock(target: datetime, said: str, text: str, now: datetime, day_sized: bool) -> datetime:
     """An offset of a day or more with a clock beside it ("in 2 weeks at 3pm"):
@@ -918,10 +923,10 @@ _SOURCES: dict[str, object] = {
     "date_range": r"\b(?:from|between)\s",
     "anchored": lambda: rf"\b(\d{{1,3}}|{_COUNT_WORDS}|half an)\s(minutes?|mins?|hours?|hrs?)\s(before|after)\s",
     "from_now": lambda: _FROM_NOW.pattern,
-    "relative": lambda: rf"{_IN_HOURS_MINUTES_SRC}|\bin\s(?:half an hour|a half hour|an? hour and a half|a quarter of an hour|"
+    "relative": lambda: rf"{_IN_HOURS_MINUTES_SRC}|\bin\s(?:half an hour|a half hour|an? hour and a half|a quarter of an hour|three quarters of an hour|"
                         rf"(\d{{1,4}}(?:\.\d{{1,2}})?|{_COUNT_WORDS})\s?(minutes?|mins?|hours?|hrs?))\b",
     "words_duration": lambda: (
-        rf"\b(?:(an?|one|\d+) (hour|minute)s? and a half|half an hour|"
+        rf"\b(?:(an?|one|\d+) (hour|minute)s? and a half|half an hour|(?:a )?quarter of an hour|three quarters of an hour|"
         rf"({_COUNT_WORDS}|half an) (seconds?|minutes?|hours?|days?|weeks?|fortnights?|months?|years?))\b(?! ago| before| after)"
     ),
     "hm": r"\b(\d{1,2})h(\d{2})\b",
@@ -1192,7 +1197,7 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
         return (start, end, "date", day, said, rank)
     if at.hour == 0 and "midnight" in low[start:end]:
         return (start, end, "datetime", datetime.combine(day + timedelta(days=1), at, now.tzinfo), said, rank)
-    return (start, end, "datetime", datetime.combine(day, at, now.tzinfo), said, rank)
+    return (start, end, "datetime", small_hours(datetime.combine(day, at, now.tzinfo), part, low[start:end], day, now), said, rank)
 
 
 def _part_cand(low: str, said: tuple) -> tuple:
@@ -1350,6 +1355,8 @@ def _duration_cands(low: str) -> list[tuple]:
             seconds = (n + 0.5) * (3600 if found.group(2) == "hour" else 60)
         elif said == "half an hour":
             seconds = 1800
+        elif said.endswith("of an hour"):
+            seconds = 2700 if said.startswith("three") else 900
         else:
             n = 0.5 if found.group(3) == "half an" else _WORD_COUNTS.get(found.group(3))
             before = low[:found.start()].split()

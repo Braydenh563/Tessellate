@@ -305,6 +305,9 @@ def fts_group(term: str) -> str:
     #: An irregular form joins whole, never as a prefix: "ran*" would find "random".
     irregular = _irregular_siblings().get(core.lower(), ())
     named = [f'"{name}"' for name in NAMES.get().get(core.lower(), ())]
+    #: The index splits "18,500" at its comma, so "18500" looks for both (L-general-3270).
+    if core.isdigit() and len(core) > 3:
+        named.append(f'"{int(core):,}"'.replace(",", " "))
     if len(spelt) == 1 and not irregular and not named:
         return term
     return "(" + " OR ".join([*(f"{w}*" if star else w for w in spelt), *irregular, *named]) + ")"

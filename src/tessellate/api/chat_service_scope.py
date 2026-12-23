@@ -121,7 +121,11 @@ def carried(req: _StreamRequest, follow):  # noqa: ANN001, ANN201
 def named_act(req: _StreamRequest) -> str:
     """The turn with "him" said as the person the last answers were about, when it is a reminder to keep."""
     frames = [t["frame"] for t in reversed((req.history or [])[-4:]) if isinstance((t or {}).get("frame"), dict)]
-    return composer_dialogue.composer_carry.named_act(req.question, next((str(f["person"]) for f in frames if f.get("person")), ""))
+    carry = composer_dialogue.composer_carry
+    dated = next((f for f in frames[:1] if f.get("dates")), None)
+    if dated and (said := carry.offset_act(req.question, str(dated["dates"][0]), str(dated.get("ask") or ""))) != req.question:
+        return said
+    return carry.named_act(req.question, next((str(f["person"]) for f in frames if f.get("person")), ""))
 
 
 def _nth_note(req: _StreamRequest, follow, frame: dict, notes: list) -> tuple[str, int] | None:  # noqa: ANN001

@@ -46,9 +46,9 @@ def month(book, session):
 def test_this_month_says_what_it_held_before_its_counts(month):
     said = _chat(month, "summarise this month")["text"]
     assert said.startswith(
-        "This month: Dana asked for a plan by 20 December and you decided to hire a contractor for testing; "
-        "you slept 5 hours and felt awful all day; launch moves to 15 January and export moves to January; "
-        "Raj is blocked on the API keys and Dana wants the Q4 report draft by Wednesday. You ticked off Pay the deposit."
+        "This month: Dana asked for a plan by 20 December and you decided to hire a contractor for testing (1:1 with Dana); "
+        "you slept 5 hours and felt awful all day; launch moves to 15 January and export moves to January (Project sync); "
+        "Raj is blocked on the API keys and Dana wants the Q4 report draft by Wednesday (Standup notes). You ticked off Pay the deposit."
     ), said
     assert said.index("This month:") < said.index("This month (1 to 12 December) you made"), said
 
