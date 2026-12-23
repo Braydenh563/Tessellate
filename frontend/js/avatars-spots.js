@@ -26,11 +26,8 @@
       nmb.budget.left = nmb.budget.hits;
     }
     kst.nmbCoverCache = new Map();
-    //: Dropped when this call's stack unwinds, however it returns: the page can move after.
-    //: A choice made in pieces (`nameMarkBuddyInPieces`) goes on from what its last piece read.
-    const read = nmb.reads();
-    nmb.wordsCache = read.words;
-    nmb.cells = read.cells;
+    //: Dropped when this call's stack unwinds (the page can move after); one in pieces keeps its own (`nameMarkBuddyInPieces`).
+    ({ words: nmb.wordsCache, cells: nmb.cells } = nmb.reads());
     queueMicrotask(() => {
       nmb.wordsCache = null;
       nmb.cells = null;

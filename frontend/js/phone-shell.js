@@ -1313,11 +1313,10 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   document.addEventListener("keydown", onKey, true);
   window.uiSettlingUntil = performance.now() + 400; // arriving: the companion's looks wait it out, as they do a tab's and Settings'
   document.body.appendChild(overlay);
-  //: A '?' a sheet builds is wired here, once, for every sheet: the
-  //: boot-time pass over the page ran before it existed, and the Suggestions
-  //: sheet's '?' did nothing for that reason (chrome2, OPEN.md). After the
-  //: append, because the pass finds each panel by id in the document. A
-  //: second pass over a wired pair is a no-op (`wireHelpPopover`'s guard).
+  //: A '?' a sheet builds is wired here, once, for every sheet: the boot-time pass over the page ran
+  //: before it existed, and the Suggestions sheet's '?' did nothing for that reason (chrome2, OPEN.md).
+  //: After the append, because the pass finds each panel by id in the document. A second pass over a
+  //: wired pair is a no-op (`wireHelpPopover`'s guard).
   initHelpToggles(card);
   //: Focus starts in a field, else on the current row, else the first row: on
   //: the X, Enter closed a fresh chooser.

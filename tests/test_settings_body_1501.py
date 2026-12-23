@@ -87,7 +87,7 @@ def _src(name: str) -> str:
 def test_opening_the_window_builds_the_body_first():
     src = _src("settings.js")
     start = src.index("function openSettingsModal")
-    head = src[start : start + 2500]
+    head = src[start : src.index("\n}\n", start)]
     assert 'surfaceBuild("settings");' in head
     assert head.index('surfaceBuild("settings");') < min(
         i for i in (head.find('$("'), head.find("showSettingsSection(")) if i != -1

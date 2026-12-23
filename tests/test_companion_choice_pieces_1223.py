@@ -1,4 +1,7 @@
-"""L-general-3600: the companion's search for a place is made in pieces, one a frame, to the same pick."""
+"""Source text: the companion's files are one closure each, out of a test's reach, so the pieces are cut out and run in Node.
+
+L-general-3600: the companion's search for a place is made in pieces, one a frame, to the same pick.
+"""
 
 import json
 import re

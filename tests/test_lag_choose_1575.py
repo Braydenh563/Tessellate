@@ -73,8 +73,7 @@ def test_a_block_is_walked_once_a_placement() -> None:
     assert "nmb.wordsCache?.get(root)" in ROOT_WORDS and "nmb.wordsCache?.set(root, rects)" in ROOT_WORDS
     choose = _fn("nameMarkBuddyChoose")
     assert "reads: () => nmb.piece || { words: new Map(), cells: new Map() }" in AV, "one made in pieces goes on from its last piece's"
-    assert "const read = nmb.reads();" in choose
-    assert choose.index("nmb.wordsCache = read.words;") < choose.index("queueMicrotask(() => {"), "dropped when the stack unwinds"
+    assert choose.index("({ words: nmb.wordsCache, cells: nmb.cells } = nmb.reads());") < choose.index("queueMicrotask(() => {"), "dropped when the stack unwinds"
     assert "nmb.wordsCache = null;" in choose[choose.index("queueMicrotask(() => {") :]
 
 
