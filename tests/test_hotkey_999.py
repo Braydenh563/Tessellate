@@ -83,6 +83,7 @@ def test_defaults_and_route_and_launcher_are_wired():
     assert D["quick_capture_hotkey"] == "Ctrl+Alt+N" and D["quick_capture_hotkey_on"] is True
     routes = (ROOT / "src/tessellate/api/routes_settings.py").read_text()
     assert '"/hotkey/status"' in routes and "hotkey.apply(" in routes
-    assert "hotkey.start(lambda: _tray_new_note(window))" in (ROOT / "src/tessellate/__main__.py").read_text()
+    main = (ROOT / "src/tessellate/__main__.py").read_text()
+    assert "new_note=lambda: _tray_new_note(window)" in main and "hotkey.start(new_note)" in (ROOT / "src/tessellate/core/capture_window.py").read_text()
     html = (ROOT / "frontend/surfaces/settings.html").read_text()
     assert 'id="pref-capture-hotkey"' in html and 'id="capture-hotkey-status"' in html

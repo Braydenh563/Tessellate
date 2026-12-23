@@ -276,12 +276,13 @@ def _stop_background_work() -> None:
     Never raises and never blocks for long: the process is going away, and a
     Quit button that hangs is worse than a stray subprocess.
     """
-    # The corner companion's window goes first: a hidden second window would
+    # The corner companion's window goes first, and the quick capture's: a hidden second window would
     # keep the web view's loop from ending, and it must not be shown by the
     # main window's own hide on the way out.
-    from tessellate.core import desk_companion
+    from tessellate.core import capture_window, desk_companion
 
     desk_companion.shutdown()
+    capture_window.shutdown()
     try:
         from tessellate.core import background, jobs
 

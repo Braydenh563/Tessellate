@@ -293,7 +293,7 @@ Other commands:
 | `python -m tessellate --export PATH` | Write your notes to PATH as a Markdown zip, then exit. Private notes go in without their text (no password is asked); `--leave-private` leaves them out |
 | `python -m tessellate --reset-password` | Clear a forgotten password so you can set a new one; private notes stay sealed (the lock screen's "Forgot your password?" does the same, or keeps them with a recovery key) |
 | `python -m tessellate --reinstall` | One-click repair: clears the app window's cached profile, then starts normally; what the installer's Repair shortcut runs, and your notes and settings are never touched |
-| `python -m tessellate --capture` | Open a one-line capture window on the running app: bind it to a key in your system settings |
+| `python -m tessellate --capture` | Open the quick capture window on the running app: bind it to a key in your system settings |
 | `python -m tessellate.mcp_server` | A stdio MCP server for another program on this computer: the app's non-destructive tools, your notes as readable resources (`memorymap://note/<id>`, never a private note) and your skills as prompts. The program must pass this notebook's `TESSELLATE_MCP_TOKEN` (Settings shows it in the snippet to copy), and it can only read until "Let that app add and change notes" is on |
 | `Tessellate --mcp` | The same server from the packaged app, which has no Python to run the line above with (live behaviour of the windowed exe: needs device) |
 

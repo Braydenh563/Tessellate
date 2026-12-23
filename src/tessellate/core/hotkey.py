@@ -1,13 +1,15 @@
 """The global quick-capture hotkey (L-general-999).
 
-Ctrl+Alt+N by default, changeable in Settings, Capture. On Windows it asks the
+The keys are the `quick_capture_hotkey` preference's (`DEFAULT` until changed
+in Settings, Capture). On Windows it asks the
 system for the keys with `RegisterHotKey` (ctypes, no new package): the system
 refuses a combination another program already holds, which is the clash
 detection, so a clash is shown with a pick-another prompt instead of failing
 silently. Elsewhere there is no registration and the status says so.
 
 The window side is a callback (`start(action)`): the desktop launcher passes
-the tray's "New note", so the key raises the window and focuses a new note.
+the tray's "New note", so the key opens the quick capture window
+(`core/capture_window.py`).
 """
 
 from __future__ import annotations
@@ -19,10 +21,12 @@ from dataclasses import dataclass
 from typing import Callable
 
 from tessellate.core import jobs
+from tessellate.core.config import DEFAULT_PREFERENCES
 
 logger = logging.getLogger(__name__)
 
-DEFAULT = "Ctrl+Alt+N"
+#: The one place the keys are named: every message, the Settings row and the Guide read this or `status()`.
+DEFAULT = DEFAULT_PREFERENCES["quick_capture_hotkey"]
 _MODS = {"ctrl": 0x2, "alt": 0x1, "shift": 0x4, "win": 0x8}
 _MOD_ORDER = ("Ctrl", "Alt", "Shift", "Win")
 _MOD_NOREPEAT = 0x4000
@@ -43,18 +47,18 @@ class Status:
 def _split(combo: str) -> tuple[int, str]:
     parts = [p.strip() for p in (combo or "").replace(" ", "").split("+") if p.strip()]
     if not parts:
-        raise ValueError("Press a key combination, such as Ctrl+Alt+N.")
+        raise ValueError(f"Press a key combination, such as {DEFAULT}.")
     mods, key = 0, ""
     for p in parts:
         low = "ctrl" if p.lower() == "control" else p.lower()
         if low in _MODS:
             mods |= _MODS[low]
         elif key:
-            raise ValueError("Use one key with its modifiers, such as Ctrl+Alt+N.")
+            raise ValueError(f"Use one key with its modifiers, such as {DEFAULT}.")
         else:
             key = p.upper()
     if not key:
-        raise ValueError("Add a key after the modifiers, such as Ctrl+Alt+N.")
+        raise ValueError(f"Add a key after the modifiers, such as {DEFAULT}.")
     if not mods & (_MODS["ctrl"] | _MODS["alt"] | _MODS["win"]):
         raise ValueError("Include Ctrl, Alt or Win, or typing that key would trigger it.")
     return mods, key

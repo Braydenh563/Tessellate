@@ -47,7 +47,7 @@ ALLOWED = {
     # Pages of their own with no app.js and so no `api()`: the quick capture
     # window (capture.html) and the web clipper (clip.html), one request each,
     # carrying the token themselves.
-    "capture.js": 1,
+    "capture-env.js": 1,
     "clip.js": 1,
     # The desktop companion's window (desktop-companion.html): a page of its
     # own as well, one `call` carrying the token.

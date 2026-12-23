@@ -468,9 +468,10 @@ Tessellate/
 │   ├── js/                  # every script named below, except sw.js (a service
 │   │                        #   worker only controls pages under its own path,
 │   │                        #   so it stays here at the root)
-│   ├── capture.html · clip.html # two small pages: `--capture`'s one-line
-│   │                        #   window and the web clipper's window (their
-│   │                        #   scripts are js/capture.js and js/clip.js)
+│   ├── capture.html · clip.html # two small pages: the quick capture
+│   │                        #   window (`--capture`, and always on top from the
+│   │                        #   tray and the shortcut, core/capture_window.py) and
+│   │                        #   the web clipper's (js/capture.js, js/clip.js)
 │   ├── board-library/       # the whiteboard's built-in object library data
 │   ├── theme-boot.js · boot-guard.js # before first paint: theme, perf mode,
 │   │                        #   and the guard that reports a boot failure

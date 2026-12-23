@@ -35,9 +35,8 @@ PREFS = JS / "prefs.js"
 ALLOWED = {
     "app.js": 3,  # runs before prefs.js: the token and the space for `api()`
     "theme-boot.js": 5,  # runs in <head> before first paint
-    # Pages of their own (capture.html, clip.html) that load no prefs.js: the
-    # session token, read once for their one request.
-    "capture.js": 1,
+    # A page of its own (clip.html) that loads no prefs.js: the session token,
+    # read once for its one request.
     "clip.js": 1,
     # The 127.0.0.1 -> localhost carry-over page (origin-bridge.html): it moves
     # the raw keys, so it reads and writes them as they are, before prefs.js.
