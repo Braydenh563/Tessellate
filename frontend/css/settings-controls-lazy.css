@@ -766,8 +766,8 @@
   margin: 0;
 }
 .glass-preview {
-  --ground: color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
-  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)), var(--ground);
+  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)),
+    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
 }
 .glass-preview::before {
   display: none;
@@ -780,9 +780,9 @@
   border-inline-end: 1px solid var(--border);
   border-radius: 0;
   background:
-    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane, 80%) * 0.8), transparent)),
-    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur, 14px) / 2), transparent calc(1rem + var(--look-blur, 14px) / 2)),
-    var(--ground);
+    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane) * 0.8), transparent)),
+    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur) / 2), transparent calc(1rem + var(--look-blur) / 2)),
+    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
 }
 .disabled-row {
   pointer-events: none;

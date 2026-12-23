@@ -1,6 +1,8 @@
-"""L269: the tool rail is one tab stop per section (a roving tabindex), arrows walk a section, Home and End jump.
+"""Source text: the wiring needs a laid-out rail, which only the sweep below has.
 
-The key arithmetic runs in node; the wiring is read from the source, and the live count is
+L269: the tool rail is one tab stop per section (a roving tabindex), arrows walk a section, Home and End jump.
+
+The key arithmetic runs in node; the live count is
 `scratchpad/ui-sweeps/wbtouch3.js` (rail 17 tab stops before, 7 after on an empty board; whole board 37 before)."""
 
 from __future__ import annotations
