@@ -120,7 +120,10 @@ def test_no_network_and_no_app_imports():
     words: set[str] = set()
     assert imported("src/tessellate/core/calendar_words.py") <= {"__future__", "re", "datetime"}
     assert imported("src/tessellate/core/listing.py") <= {"__future__", "collections", "collections.abc", "typing"}
-    words = {"tessellate.core.calendar_words", "tessellate.core.listing"}
+    # The person's zone (2026-12-23): a pasted time that names its own zone is put on their clock. It asks the config
+    # already loaded, if there is one, and imports none of the app itself, so the same holds.
+    assert imported("src/tessellate/core/clock.py") <= {"__future__", "sys", "datetime"}
+    words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock"}
 
     # contextlib and contextvars (2026-10-27): the call's locale for season words
     # rides a ContextVar; both are stdlib with no I/O, so the intent stands.
