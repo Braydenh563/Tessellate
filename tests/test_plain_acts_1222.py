@@ -92,3 +92,11 @@ def test_a_reminder_card_names_the_reminder(client):
     remind(client, "remind me to pay the rent tomorrow at 9am")
     line, act = ask(client, "cancel the rent reminder")
     assert act and act["label"].startswith("Remove the reminder “"), line
+
+
+def test_a_figure_for_a_goal_says_it_is_a_counter_of_its_own(client):
+    line, act = ask(client, "log 12 km on my running goal")
+    assert "Goals keep steps, not figures" in line and act["label"] == "Start a counter for running km with 12 today", line
+    run(client, act["steps"])
+    line, act = ask(client, "log 5 km on my running goal")
+    assert "17 in all" in act["label"], line

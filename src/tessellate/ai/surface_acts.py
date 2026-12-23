@@ -211,7 +211,10 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) ->
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
     if intent == "counter":
-        return _counter(session, parsed, c)
+        counted = _counter(session, parsed, c)
+        if parsed.get("for_goal"):  # "log 12 km on my running goal" (L-general-3070)
+            counted["line"] = f"Goals keep steps, not figures, so this is a counter of its own. {counted['line']}"
+        return counted
     if intent == "set_theme":
         label = "Follow the system theme" if parsed["name"] == "system" else f"Switch to the {parsed['name']} theme"
         return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "set_theme", "arguments": {"theme": parsed["name"]}}])}

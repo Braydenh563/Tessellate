@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 178 | 1 | 7 | 17 | 179 |
-| all | 0 | 357 | 7 | 10 | 66 | 364 |
+| general | 0 | 177 | 1 | 7 | 17 | 178 |
+| all | 0 | 356 | 7 | 10 | 66 | 363 |
 
 ## Dispatch
 
@@ -181,7 +181,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3100** `general` open, M: Run Pin the chats I return to, Archive stale notes and Fix my links without a model. From audit b1, w-chatview-1222. Evidence: src/tessellate/ai/skill_composer.py needs_a_model; 3 of 19 gated skills read or write without judgement
 - [ ] **L-general-3101** `general` open, M: Long chat: draw the last 20 turns with Show earlier; content-visibility on a whole message clips its out-of-flow action row. From audit b3, w-chatview-1222. Evidence: frontend/css/02-chat-graph.css:2; 40 turns at 4x, 1440: style about 180ms after the fix, 57ms with the thread hidden
 - [ ] **L-general-3102** `general` open, S: Phone chat: fold the no-model banner once an answer is on screen. From audit b1, w-chatview-1222. Evidence: frontend/js/status-bar.js renderAiOfflineNotice; at 390 the banner stays after the first answer
-- [ ] **L-general-3070** `general` open, S: A figure said for a goal starts a counter beside it, because goals have no figures. From acts worker 2026-12-22, audit b1. Evidence: "log 12 km on my running goal" starts a counter "running km" (src/tessellate/ai/act_synonyms.py); goals keep steps, not figures (ai/goal_acts.py)
 - [ ] **L-general-3280** `general` open, M: A repeat with an end, a count or an exception ("until march", "for 4 weeks", "except bank holidays") is asked about, not kept: the stored repeat has no UNTIL, COUNT or exception, and the next one is made in reminder_rules and the store. From the reminder dates review (2026-12-22). Evidence: recognise_repeats.py limit_said; the asks in tests/test_reminder_readers_agree_1222.py
 - [ ] **L-general-3202** `general` open, M: Suggestions without a model: the last wrong ones. From audit b1 notes, w-filing-1222. Evidence: tests/test_suggestion_precision.py on the varied notebook: filing 21 of 24, tags 83 of 90, link pairs 6 of 7 right Looked 2026-12-23: the 3 misfiles and 7 tags turn on a word's sense (Reading the town, a shed key); 9 of 21 right filings rest on one word, so asking for two loses them. Needs a model or a place/sense list, not tuned to this fixture.
 - [ ] **L-general-3320** `general` open, S: A note's / menu has no Sketch row: a sketch is made in the Library, then attached. From w-together-1222 2026-12-22. Evidence: editor.js:614 has rows for the other kinds

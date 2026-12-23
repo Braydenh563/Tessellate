@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - A figure logged for a goal now says it is counted as a counter of its own.
 - - "Tonight at 1" and "at 1 at night" are one in the morning, not 13:00.
 - - A reminder keeps "standup", "signup", "catchup" and the like as one word.
 - - A timeline row no longer counts links to notes in the bin.
