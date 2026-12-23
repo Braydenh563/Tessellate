@@ -598,5 +598,12 @@
     ctx.stroke();
   }
 
-  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artNames, artInside, artRing, artFit };
+  //: The most stars a card's sky names all of: a notebook this new is read note by note.
+  const ART_NAMED = 12;
+  function artSkyNames(ctx, sky) {
+    const picks = sky.camera.focused ? artInside(sky.stars, sky.camera.focused) : sky.stars.length <= ART_NAMED ? sky.stars.filter((star) => star.note).map((star) => ({ star, part: 1 })) : [];
+    if (picks.length) artNames(ctx, sky, picks);
+  }
+
+  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artNames, artSkyNames, artInside, artRing, artFit };
 })();

@@ -220,7 +220,7 @@
     //: saved look set that the list does not offer) leaves the list on its
     //: first row rather than on a blank.
     $("font-seg").value = appearancePref("font");
-    $("face-sheet").disabled = false; // each row of the two lists is set in its own face
+    lazyScript("/css/fonts-lazy.css"); // each row of the two lists is set in its own face
     $("density-seg").value = prefs.get("density", null) || "auto";
     $("read-leading").value = appearancePref("read-leading");
     $("note-font").value = appearancePref("note-font");

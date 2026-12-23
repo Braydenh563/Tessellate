@@ -32,9 +32,6 @@
        tests/test_style_scale.py's STYLE_FILES for the list the design-token
        lint reads instead of a single style.css path. -->
   <link rel="stylesheet" href="/css/00-tokens-shell.css?v=0.8.0">
-  <!-- The faces the app carries but a page does not need: a `disabled` sheet is not fetched until something turns it on
-       (theme-boot.js for a chosen one, Settings to show its lists; css/fonts-lazy.css). -->
-  <link rel="stylesheet" href="/css/fonts-lazy.css?v=0.8.0" id="face-sheet" disabled>
   <!-- 01 to 10 are linked at the end of <body>, just above the scripts
        (L-general-60): a sheet in the body blocks only what follows it, so
        the first frame (the boot splash, styled here in 00) waits for 00

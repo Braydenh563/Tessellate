@@ -13,7 +13,7 @@
   //: The canvas and its loop, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
   //: p5 did this for the moving sky, a megabyte that had to arrive before one star was drawn.
   const { dashArtStill: artStill } = window;
-  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artNames, artInside, artRing, CATEGORIES, ART_GREY } = artStill.sky;
+  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artSkyNames, artRing, CATEGORIES, ART_GREY } = artStill.sky;
   let artInstance = null; // the one live sketch, if any
   let artNonce = 0; // bumped by "Regenerate" for a fresh arrangement
   //: The drift reads a page-lifetime clock, so a rebuilt sketch (theme change,
@@ -396,13 +396,6 @@
     artSay(body, focused);
   }
 
-  //: The most stars a card's sky names all of: a notebook this new is read note by note.
-  const ART_NAMED = 12;
-  function artSkyNames(ctx, sky) {
-    const picks = sky.camera.focused ? artInside(sky.stars, sky.camera.focused) : sky.stars.length <= ART_NAMED ? sky.stars.filter((star) => star.note).map((star) => ({ star, part: 1 })) : [];
-    if (picks.length) artNames(ctx, sky, picks);
-  }
-
   //: How to read the sky that is up: only what is in it, the least plain of it first (one thing on a phone), then what a press does.
   function artReads() {
     const reads = [];
@@ -628,8 +621,7 @@
       const arrange = () => {
         const next = compose(pixels);
         ({ clusters, ground } = next);
-        if (view) view.shine(next.stars);
-        else artSky = next.stars;
+        if (view) view.shine(next.stars); else artSky = next.stars;
         return next.stars;
       };
       //: `settled` draws the arrangement the glide is heading for, whatever
@@ -652,9 +644,7 @@
         ctx.restore();
         const ink = { washHue, dark, font, scale: onto.scale, plain: view?.growing() };
         artLabels(ctx, clusters, { view: camera, strength: lines, lit: view ? (name) => camera.lit(name) * view.named(name) : camera.lit, ...ink });
-        //: On the card every star is named where there are few of them, and so are those of a category looked at.
-        const over = settled ? null : view ? view.over : artSkyNames;
-        over?.(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
+        if (!settled) (view?.over || artSkyNames)(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
         if (held && !settled) artRing(ctx, camera.sx(held.x), camera.sy(held.y), (held.drawSize / 2) * camera.zoom() + 5, dark);
         if (fade && !settled) artOver(ctx, fade.snap, 1 - Math.min(1, (now - fade.start) / ART_FADE_MS), width, height);
       };

@@ -32,16 +32,14 @@ def test_each_face_is_shipped_with_its_licence_and_recorded():
 
 
 def test_nothing_is_fetched_until_a_face_is_chosen_or_the_lists_are_shown():
-    html = index_html_text()
-    link = re.search(r'<link[^>]*fonts-lazy\.css[^>]*>', html).group(0)
-    assert re.search(r"\sdisabled\b", link), "a disabled sheet is not fetched"
-    assert html.index(link) < html.index("/js/theme-boot.js"), "theme-boot turns it on before the first paint"
+    raw = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    assert "fonts-lazy" not in raw, "the page links it for nobody"
     assert not re.search("Lexend|Literata|OpenDyslexic", (FRONTEND / "css/00-tokens-shell.css").read_text(encoding="utf-8"))
-    boot = (FRONTEND / "js/theme-boot.js").read_text(encoding="utf-8")
-    apply = with_pieces("settings.js")
-    for source in (boot, apply):
-        tested = re.search(r"if \(/([a-z|]+)/\.test\([^\n]+\) (?:document\.getElementById|\$)\(\"face-sheet\"\)\.disabled = false;", source)
-        assert tested and tested.group(1).split("|") == list(FACES)
+    widgets = (FRONTEND / "js/dashboard-widgets.js").read_text(encoding="utf-8")
+    faces = widgets[widgets.index("refreshArtForTheme.faces = {") :]
+    tested = re.search(r'if \(/([a-z|]+)/\.test\(font \+ noteFont\)\) lazyScript\("/css/fonts-lazy\.css"\);', faces)
+    assert tested and tested.group(1).split("|") == list(FACES)
+    assert "refreshArtForTheme.faces.chosen(root.dataset);" in with_pieces("settings.js")
 
 
 def test_every_row_is_in_its_own_face_and_says_what_it_is_for():

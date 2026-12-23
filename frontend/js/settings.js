@@ -1299,28 +1299,16 @@ afterFrames(() => setTimeout(function labelOpticsFirst() {
   measureLabelOptics();
 }, 0), 1);
 //: The event, not `document.fonts.ready`: reading that forces the page's style and layout (L-world-class-2442).
-document.fonts?.addEventListener?.("loadingdone", (event) => {
-  measureLabelOptics();
-  //: A vendored face lands after a canvas has measured and drawn its words in the one before it.
-  const ours = event.fontfaces?.filter((face) => /Atkinson|Lexend|Literata|OpenDyslexic/.test(face.family)) || [];
-  if (ours.length && ours.some((face) => getComputedStyle(document.body).fontFamily.includes(face.family.replace(/["']/g, "")))) applyAppearance.faced();
-});
+document.fonts?.addEventListener?.("loadingdone", measureLabelOptics);
 
 //: Zoom alone, so a keypress writes one property (INBOX 1415).
 function applyZoomVar() {
   document.documentElement.style.setProperty("--zoom", Number(appearancePref("zoom")) / 100);
 }
 
-//: **The app's face changed, or arrived**: what draws its own words (the graph and the constellation) or keeps their widths
-//: (map cards, a board's shapes) measures them again. The page's own text needs no telling.
-applyAppearance.faced = () => {
-  refreshArtForTheme();
-  document.dispatchEvent(new CustomEvent("appearance-changed", { detail: "face" }));
-};
 function applyAppearance() {
   const root = document.documentElement;
   root.dataset.fontsize = appearancePref("fontsize");
-  const faceWas = root.dataset.font;
   root.dataset.font = appearancePref("font");
   measureLabelOptics();
   root.dataset.density = effectiveDensity();
@@ -1329,9 +1317,7 @@ function applyAppearance() {
     ["note-font", "noteFont", ["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"], 0], ["code-font", "codeFont", ["mono", "courier"], 0]]) {
     root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[at];
   }
-  //: The faces that do not come with the page (css/fonts-lazy.css); a chosen one is on before this at boot (theme-boot.js).
-  if (/lexend|literata|opendyslexic/.test(root.dataset.font + root.dataset.noteFont)) $("face-sheet").disabled = false;
-  if (faceWas !== root.dataset.font) applyAppearance.faced();
+  refreshArtForTheme.faces.chosen(root.dataset);
   //: Every code rule reads `var(--mono, <its stack>)`: Courier New is that one value, unset for the default.
   if (root.dataset.codeFont === "courier") root.style.setProperty("--mono", '"Courier New", Courier, "Liberation Mono", monospace');
   else root.style.removeProperty("--mono");

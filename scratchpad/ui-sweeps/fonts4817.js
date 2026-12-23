@@ -96,9 +96,8 @@ const FACES = { lexend: "Lexend", literata: "Literata", opendyslexic: "OpenDysle
   await settle(1200);
   files.length = 0;
   await page.reload({ waitUntil: "domcontentloaded" });
-  const first = await page.evaluate(() => !document.getElementById("face-sheet").disabled);
   await settle(5000);
-  ok("the chosen face is on before the page is drawn", first);
+  ok("the chosen face is on at the next start", await page.evaluate(() => getComputedStyle(document.body).fontFamily.startsWith("Lexend") && document.fonts.check("16px Lexend")));
   const extra = files.filter((f) => /ext|opendys/.test(f));
   console.log("   fetched:", files.join(" "));
   if (extra.length) console.log("   (letters beyond Latin on this page)");

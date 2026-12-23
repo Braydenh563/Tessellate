@@ -345,8 +345,8 @@ renderWhiteboard.parts.wbSketchPaintKeys = function wbSketchPaintKeys() {
   //: label and a rough look. 300 strokes cost 90ms a render at 4x throttle
   //: whatever had moved; a gesture that moved a stroke's drawn path and did
   //: not put it back is caught by the skip's own check of that path.
-  wbBoardBgCache.pass = false; // a second render in one task re-reads the colour
   //: `faces`: another face, or one that has arrived, changes where a shape's and a connector's words wrap (L-general-4817).
+  wbBoardBgCache.pass = false; // a second render in one task re-reads the colour
   const strokeInk = `${wbBoardBg()}|${document.documentElement.dataset.mode}|${wbBoardBgCache.faces || 0}`;
   wbBoardBgCache.pass = true;
   queueMicrotask(() => { wbBoardBgCache.pass = false; });

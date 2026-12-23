@@ -1,9 +1,9 @@
 /* Appearance, Font and Note text: the faces that come with the app but not with the page (L-general-4817). Lexend, wide
    and evenly spaced; Literata, drawn for reading books; OpenDyslexic, its letters weighted at the foot. All SIL OFL 1.1,
    vendored beside their licences (docs/THIRD_PARTY.md), so they work offline.
-   index.html links this sheet `disabled`, which a browser does not fetch: theme-boot.js turns it on when one of these is
-   the face in use, and Settings, Appearance when its lists are shown, each row in its own face. A face's file is then
-   fetched only once something is drawn in it, and the Latin Extended half (Łukasz, Dvořák) only for such a letter. */
+   The sheet is fetched when one of these is chosen (dashboard-widgets.js `refreshArtForTheme.faces`) or Settings shows
+   its lists, each row in its own face. A face's file is then fetched only once something is drawn in it, and the Latin
+   Extended half (Łukasz, Dvořák) only for such a letter. */
 @font-face {
   font-family: "Lexend";
   font-style: normal;
@@ -66,7 +66,6 @@
   font-display: swap;
   src: url("../vendor/opendyslexic/opendyslexic-latin-700-normal.woff2") format("woff2");
 }
-@layer tokens {
 :root[data-font="lexend"] {
   --ui-font: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -75,7 +74,6 @@
 }
 :root[data-font="opendyslexic"] {
   --ui-font: "OpenDyslexic", system-ui, -apple-system, "Segoe UI", sans-serif;
-}
 }
 :root[data-note-font="lexend"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
   font-family: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;

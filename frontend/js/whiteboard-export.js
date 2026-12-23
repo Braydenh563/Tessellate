@@ -804,35 +804,6 @@
   //: fetched once, with the cookie the page already holds, and written back as
   //: a data URL; one that cannot be fetched keeps its address, so a missing
   //: picture costs that picture and never the export.
-  //: **The face a picture's words are in goes with it** (L-general-4817): an SVG drawn through `<img>`, or opened elsewhere,
-  //: has only the system's faces, so words fitted in Lexend were drawn in another. Each vendored face the picture names is
-  //: read off the page's own sheets and written into it, only the files whose letters are in it.
-  async function wbFaceStyle(svg) {
-    const words = new Set([...svg.replace(/<[^>]*>/g, "")].map((letter) => letter.codePointAt(0)));
-    const drawn = (rule) => {
-      const ranges = [...rule.style.getPropertyValue("unicode-range").matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].map(([, from, to]) => [parseInt(from, 16), parseInt(to || from, 16)]);
-      return !ranges.length || [...words].some((at) => ranges.some(([from, to]) => at >= from && at <= to));
-    };
-    const slant = /font-style\W+italic/.test(svg);
-    const faces = [...document.styleSheets]
-      .filter((sheet) => !sheet.disabled && /\/css\/(00-tokens-shell|fonts-lazy)\.css/.test(sheet.href || ""))
-      .flatMap((sheet) => [...sheet.cssRules].filter((rule) => rule instanceof CSSFontFaceRule).map((rule) => ({ rule, base: sheet.href })))
-      .filter(({ rule }) => svg.includes(rule.style.fontFamily.replace(/["']/g, "")) && (slant || rule.style.fontStyle !== "italic") && drawn(rule));
-    const written = await Promise.all(faces.map(async ({ rule, base }) => {
-      const url = rule.style.getPropertyValue("src").match(/url\("?([^")]+)/)[1];
-      const data = await wbDataUrl(await (await fetch(new URL(url, base))).blob());
-      return `@font-face{font-family:${rule.style.fontFamily};font-style:${rule.style.fontStyle};font-weight:${rule.style.fontWeight};src:url(${data}) format("woff2")${rule.style.getPropertyValue("unicode-range") && `;unicode-range:${rule.style.getPropertyValue("unicode-range")}`}}`;
-    })).catch(() => []); // the picture without its face, never no picture
-    return written.length ? `<style>${written.join("")}</style>` : "";
-  }
-
-  const wbDataUrl = (blob) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-
   async function wbInlineSvgImages(svg) {
     const unescapeAttr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     const urls = [...new Set([...svg.matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]))].filter((u) => !u.startsWith("data:"));
@@ -841,13 +812,13 @@
       try {
         // `api()` (F5), silent: a picture that will not load keeps its address.
         const res = await api(unescapeAttr(escaped), { silent: true });
-        const dataUrl = await wbDataUrl(await res.blob());
+        const dataUrl = await wbFmtState.exporters.dataUrl(await res.blob());
         out = out.split(`<image href="${escaped}"`).join(`<image href="${dataUrl}"`);
       } catch {
         // Keep the address: this picture is missing from the export, the rest is not.
       }
     }
-    const face = await wbFaceStyle(svg);
+    const face = await wbFmtState.exporters.faceStyle(svg);
     //: A function, so a `$` in it is a `$`.
     return face ? out.replace(/<svg\b[^>]*>/, (open) => open + face) : out;
   }
