@@ -1,4 +1,5 @@
-"""scripts/orient.sh is the SessionStart hook: short, fast, and wired in settings."""
+"""Source text: the hook's wiring is a line of the settings file, which only the harness runs; the script itself is run
+here. scripts/orient.sh is the SessionStart hook: short, fast, and wired in settings."""
 import json
 import resource
 import shutil

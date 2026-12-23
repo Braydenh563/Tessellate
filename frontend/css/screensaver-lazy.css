@@ -72,11 +72,13 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
   position: absolute;
   inset: var(--space-4) var(--space-4) auto auto;
   color: white;
+  border-radius: var(--radius-md);
   border-color: color-mix(in srgb, white 32%, transparent);
   transition: opacity var(--ui-slow) linear;
 }
 
-.screensaver-exit:is(:hover, :focus-visible) { background: black; }
+.screensaver-exit:hover,
+.screensaver-exit:focus-visible { background: black; }
 
 .screensaver.is-quiet .screensaver-exit:not(:focus-visible) { opacity: 0; }
 

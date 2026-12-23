@@ -467,9 +467,10 @@
     });
     clock(kit, { small: true });
     if (run.quiet) {
+      const wide = view.clientWidth, high = view.clientHeight;
       for (const [k, x, y] of [[0, 0.3, 0.56], [1, 0.66, 0.34], [2, 0.14, 0.2]]) {
         const el = made(DEPTHS[k]);
-        el.style.transform = `translate(${Math.round(view.clientWidth * x * roll.of(0.85, 1.15))}px, ${Math.round(view.clientHeight * y)}px) rotate(${Math.round(roll.of(-50, 50))}deg)`;
+        el.style.transform = `translate(${Math.round(wide * x * roll.of(0.85, 1.15))}px, ${Math.round(high * y)}px) rotate(${Math.round(roll.of(-50, 50))}deg)`;
         view.append(el);
       }
       return;
