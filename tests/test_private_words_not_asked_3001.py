@@ -119,10 +119,12 @@ def test_every_menu_that_names_a_thing_to_atlas_says_whose_it_is():
     for path in sorted(JS_DIR.glob("*.js")):
         text = path.read_text(encoding="utf-8")
         for call in re.finditer(r"(?<!function )\baskAtlasAbout(?:Thing|Note)\(([^;\n]*)", text):
-            gated = "atlasMayRead(" in text[max(0, call.start() - 500) : call.start()]
-            calls.append((path.name, gated or call.group(1).count(",") > 1))
+            gated = re.search(r"\batlasMayRead\(|\.\.\.forAtlas\(entry, \{", text[max(0, call.start() - 500) : call.start()])
+            calls.append((path.name, bool(gated) or call.group(1).count(",") > 1))
     assert len(calls) >= 8
     assert [name for name, checked in calls if not checked] == []
+    #: The note menu's own gate is that one, by a short name.
+    assert "const forAtlas = (entry, row) => (atlasMayRead(entry) ? [row] : []);" in _read("entry-menu.js")
 
 
 def test_leaving_a_space_drops_the_passage_attached_in_it():
