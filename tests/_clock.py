@@ -236,6 +236,7 @@ def cpu_time() -> Iterator[Cpu]:
     block that is meant to wait."""
     cpu = Cpu()
     spent = {"at": 0.0, "s": 0.0, "n": 0, "full": 0}
+    kernel, faults = _kernel_share()
 
     def collector(phase: str, info: dict) -> None:
         if phase == "start":
@@ -254,8 +255,35 @@ def cpu_time() -> Iterator[Cpu]:
         gc.callbacks.remove(collector)
         cpu.why = (
             f"collector {spent['s'] * 1000:.0f} ms in {spent['n']} runs ({spent['full']} full, counts {gc.get_count()}), "
-            f"trace {sys.gettrace() is not None}, profile {sys.getprofile() is not None}, tracemalloc {tracemalloc.is_tracing()}"
+            f"trace {sys.gettrace() is not None}, profile {sys.getprofile() is not None}, tracemalloc {tracemalloc.is_tracing()}, "
+            f"kernel {(_kernel_share()[0] - kernel) * 1000:.0f} ms over {_kernel_share()[1] - faults} page faults"
         )
+
+
+def _kernel_share() -> tuple[float, int]:
+    """This thread's seconds inside the kernel and its page faults: finding memory for a big array on a full runner is
+    billed to whoever asks. Nothing on Windows, which has no `resource`."""
+    try:
+        import resource
+    except ImportError:
+        return 0.0, 0
+    used = resource.getrusage(resource.RUSAGE_THREAD if hasattr(resource, "RUSAGE_THREAD") else resource.RUSAGE_SELF)
+    return used.ru_stime, used.ru_minflt + used.ru_majflt
+
+
+def least_cpu(work: Callable[[], object], under: float, runs: int = 3) -> tuple[Cpu, object]:
+    """`cpu_time()` for a budget on repeatable work: run it again when it went over, and answer the cheapest run with what
+    the work returned. Slow code is slow every time. What the machine bills to a thread is not: 6.3 s once on CI for a scan
+    of 0.1 s, 5.8 s for one of 0.1 s, 4.0 s for one of 4 ms (L-general-570, L-chat-935; CI, 2026-12-23)."""
+    least = None
+    for _ in range(runs):
+        with cpu_time() as cpu:
+            made = work()
+        if least is None or cpu.took < least.took:
+            least = cpu
+        if least.took < under:
+            break
+    return least, made
 
 
 def cpu_seconds() -> float:

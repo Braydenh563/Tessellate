@@ -144,3 +144,5 @@ date | item | type | rung | rework | note
 2026-12-23 | Companion stepped off a card's title with nothing under it (perchall red) | bugfix | opus | 0 | 
 2026-12-23 | Note save refused under 24 parallel writes: one 15 s write wait | bugfix | opus | 0 | 
 2026-12-23 | CI reds of run 51389121922: ticks, glass rule, shape and flick sweeps | bugfix | opus | 0 | 
+2026-12-23 | Import and search index no longer lose a write to another job's save | fix | opus | 1 | 
+2026-12-23 | CI: speed budgets take the least of three runs and name what was billed | fix | opus | 0 | 

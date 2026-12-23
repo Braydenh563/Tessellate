@@ -15,7 +15,7 @@ import random
 from types import SimpleNamespace
 
 from tessellate.entry import paths, topics
-from tests._clock import cpu_time
+from tests._clock import least_cpu
 
 
 def _index(n, edges):
@@ -70,8 +70,7 @@ def test_cost_at_10k_notes():
         edges += [(rng.choice(group), rng.choice(group)) for _ in range(60)]
     edges += [(rng.randrange(1, 10001), rng.randrange(1, 10001)) for _ in range(800)]
     index = _index(10000, [(a, b) for a, b in edges if a != b])
-    with cpu_time() as cpu:
-        found = topics.build(index, {})
+    cpu, found = least_cpu(lambda: topics.build(index, {}), under=5.0)
     took = cpu.took
     print(f"topics n=10000: {took * 1000:.0f} ms, {len(found)} topics; {cpu.why}")
     assert took < 5.0, f"{took:.2f} s of thread CPU; {cpu.why}"

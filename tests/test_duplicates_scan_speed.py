@@ -10,7 +10,7 @@ import random
 import pytest
 
 from tessellate.entry import duplicates
-from tests._clock import cpu_time
+from tests._clock import least_cpu
 
 
 def _brute(texts: list[str], threshold: float) -> dict[tuple[int, int], float]:
@@ -70,13 +70,9 @@ def test_two_thousand_notes_scan_in_about_a_second():
     prepared = [duplicates._prepare(t) for t in texts]
     # Best of three: one pass on a loaded CI runner read 2.51 s against 0.57 s
     # locally; the fastest pass is the code's cost, the rest is the neighbours.
-    elapsed = float("inf")
-    for _ in range(3):
-        with cpu_time() as cpu:
-            found = list(duplicates._similar_pairs(prepared, duplicates.DEFAULT_THRESHOLD))
-        elapsed = min(elapsed, cpu.took)
+    cpu, found = least_cpu(lambda: list(duplicates._similar_pairs(prepared, duplicates.DEFAULT_THRESHOLD)), under=2.0)
     assert found  # the near-copies were seeded in
-    assert elapsed < 2.0, f"{elapsed:.2f}s"
+    assert cpu.took < 2.0, f"{cpu.took:.2f}s; {cpu.why}"
 
 
 def _dense(texts: list[str], threshold: float) -> dict[tuple[int, int], float]:
@@ -111,11 +107,9 @@ def test_a_small_vocabulary_takes_the_dense_scan_and_stays_quick():
     texts = [" ".join(rng.choice(vocab) for _ in range(140)) for _ in range(1500)]
     texts.append(texts[7] + " extra")
     prepared = [duplicates._prepare(t) for t in texts]
-    with cpu_time() as cpu:
-        found = list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
-    elapsed = cpu.took
+    cpu, found = least_cpu(lambda: list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD)), under=4.0)
     assert (7, 1500) in {(i, j) for i, j, _s in found}
-    assert elapsed < 4.0, f"{elapsed:.2f}s"
+    assert cpu.took < 4.0, f"{cpu.took:.2f}s; {cpu.why}"
 
 
 def test_a_long_tail_vocabulary_keeps_the_prefix_filter():
@@ -144,14 +138,16 @@ def test_words_held_by_one_note_change_no_dense_answer(threshold):
     assert _dense(texts, threshold) == pytest.approx(_brute(texts, threshold))
 
 
-def test_a_word_of_its_own_on_every_note_keeps_the_dense_scan():
+def test_a_word_of_its_own_on_every_note_keeps_the_dense_scan(monkeypatch):
     prepared = [duplicates._prepare(t) for t in _numbered(1500, 13)]
     work, words = duplicates._prefix_work(prepared, duplicates.DEFAULT_THRESHOLD)
     #: Only the 13 shared words make columns; the 1,500 numbers do not.
     assert words == 13
-    with cpu_time() as cpu:  # CPU, not wall: a busy runner must not fail it (L-general-70)
-        list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD))
-    assert cpu.took < 4.0
+    #: The dense scan and no other: at this size the prefix filter is inside the time budget too, so time cannot tell.
+    monkeypatch.setattr(duplicates, "_similar_pairs", lambda *_: pytest.fail("the prefix filter ran"))
+    cpu, found = least_cpu(lambda: list(duplicates._scan(prepared, duplicates.DEFAULT_THRESHOLD)), under=4.0)
+    assert found
+    assert cpu.took < 4.0, f"{cpu.took:.2f}s; {cpu.why}"
 
 
 def _reference_groups(prepared, threshold):
@@ -208,9 +204,8 @@ def test_millions_of_alike_pairs_group_in_seconds():
     words = [f"w{n}" for n in range(25)]
     sample = [f"note{n} " + " ".join(rng.sample(words, rng.randint(8, 14))) for n in range(2500)]
     prepared = [duplicates._prepare(t) for t in sample]
-    with cpu_time() as cpu:  # CPU, not wall: a busy runner must not fail it (L-general-70)
-        groups = _grouped(prepared, 0.4)
-    assert cpu.took < 10.0
+    cpu, groups = least_cpu(lambda: _grouped(prepared, 0.4), under=10.0)
+    assert cpu.took < 10.0, f"{cpu.took:.2f}s; {cpu.why}"
     assert sum(len(g) for g, _s in groups) > 2000
 
 
