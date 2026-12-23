@@ -243,6 +243,10 @@
   color: var(--muted);
 }
 
+.read-run-row.is-offer > button {
+  margin-left: var(--space-2);
+}
+
 .read-run-ask {
   display: flex;
   align-items: center;

@@ -218,7 +218,11 @@
       try {
         if (!(await ensureModule("run"))) throw new Error("The runner did not load. Check the connection to the app and run again.");
         const ready = await runPrepare({ ext, source, lineOffset: 0, path: "", stdin: "" });
-        if (ready.page === "python" && !(await docRunPythonReady())) throw new Error("Running Python needs the Python runner, in Settings, Packages.");
+        if (ready.page === "python" && !(await docRunPythonReady())) {
+          row("info", "Running Python needs the Python runner.");
+          docRunOfferPython(out);
+          return run.stop();
+        }
         if (!run.ended) return;
         run.message = { ...ready.message, type: "run", mmRun: 1 };
         run.shows = ready.shows;

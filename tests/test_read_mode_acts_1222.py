@@ -218,3 +218,9 @@ def test_a_block_that_draws_or_asks_runs_in_read_too():
     acts = _js("read-acts.js")
     assert 'new Set(["js", "ts", "sql", "py", "html", "css", "svg"])' in acts
     assert 'type: "reply", mmRun: 1, value: { line }' in acts and "Run it as a code document" not in acts
+
+
+def test_a_python_block_with_no_runner_offers_the_runner():
+    """L-documents-3286: the line that says so carries the same button the code panel's does."""
+    acts = _js("read-acts.js")
+    assert "docRunOfferPython(out)" in acts and "needs the Python runner, in Settings" not in acts
