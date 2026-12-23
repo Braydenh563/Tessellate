@@ -132,6 +132,28 @@ def test_the_opening_is_untangled_and_cleaned_before_its_first_post_and_flows_in
     assert out["lastRunning"] is False and out["ended"], out
 
 
+#: 1,100 notes, past the size the untangle passes stop at; the clock steps 1 ms a read, so a slice is about 30 steps.
+BIG = (
+    OPEN.replace("clockNow += 0.01", "clockNow += 1")
+    .replace("const run = (code)", 'for (let i = 42; i < 1100; i++) nodes.push({ id: i, group: groups[i % 6], r: 8 });\nconst run = (code)', 1)
+    .replace('s.m.type === "end")) {', 's.m.type === "tick")) {', 1)
+)
+
+
+def test_a_map_too_big_to_untangle_is_shown_once_it_stands() -> None:
+    """L-general-4808: 2,203 notes were cooled out of sight for the whole 1.2s budget (101 steps, heat 0.01) and stood
+    within 3% by 10% of their resting size from the 60th. Shown at 1,082ms after the press, was 1,457."""
+    first = _node(BIG, "intro", "stepped")["firstTick"]
+    assert 0.01 < first["alpha"] < 0.06 and not first["intro"], first
+
+
+def test_a_map_whose_passes_do_not_all_fit_is_shown_before_the_first() -> None:
+    """L-general-3120: at 513 notes the second pass never fitted, and the first kept a map at rest from 300ms out of sight
+    until 1,150ms. Shown at rest it is on screen at 620ms (was 1,400), and the one glide after it is the same size."""
+    first = _node(BIG.replace("i < 1100", "i < 500"), "intro", "stepped")["firstTick"]
+    assert first["passes"] == 0 and first["alpha"] <= 0.0011 and not first["intro"], first
+
+
 def test_less_motion_gets_the_settled_map_as_its_one_and_only_frame() -> None:
     out = _node(OPEN, "still", "stepped")
     assert out["kinds"] == ["tick", "end"] and out["ticks"] == 1, out
