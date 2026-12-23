@@ -46,5 +46,5 @@ def downgrade() -> None:
     """Downgrade schema: what is in the bin comes out of it, since nothing would hide it."""
     for table in _TABLES:
         if "deleted_at" in _columns(table):
-            with op.batch_alter_table(table, schema=None) as batch_op:
-                batch_op.drop_column("deleted_at")
+            # Not a batch: that rebuilds the table and reads every table it points at, and an old file may lack one.
+            op.drop_column(table, "deleted_at")
