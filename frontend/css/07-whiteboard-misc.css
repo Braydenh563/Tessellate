@@ -4677,6 +4677,8 @@ rect.board-minimap-card,
 .dock .chat-model-button {
   height: var(--control-h);
   line-height: var(--control-h);
+  /* Its hover fill needs room around the name; it sat flush on the letters. */
+  padding-inline: var(--space-2);
 }
 /* --- the board panel, sorted into the questions it answers ---------------
    Nine controls used to sit in one flow with nothing separating them, so they

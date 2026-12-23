@@ -138,7 +138,7 @@ _NUMBERS = "numbers or one of the app's own words, never typed ones"
 PLAIN = {
     #: `clean_peaks` keeps numbers only (test_private_sealed_edges); `derived` is one of the app's own words.
     _NUMBERS: "recordings.peaks recordings.derived",
-    _APP: """activity_runs.run_id activity_runs.kind activity_runs.icon activity_runs.state ask_turns.raw_result_ids
+    _APP: """goal_links.kind activity_runs.run_id activity_runs.kind activity_runs.icon activity_runs.state ask_turns.raw_result_ids
         ask_turns.search_mode ask_turns.connected_ids ask_turns.workspace_id audit_log.action audit_log.entity_type
         audit_log.actor binned_readings.kind binned_readings.field binned_readings.reader binned_readings.model
         binned_readings.caption_model board_libraries.kind board_library_marks.key board_library_items.kind
