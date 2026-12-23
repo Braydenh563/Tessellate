@@ -57443,6 +57443,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-ui-modernisation-3245** `ui-modernisation` open, S: The Notes tour loses its fifth card. From w-dsgn-time-1222. Evidence: toursteps at 1440 and 390 walks 4 cards of 5, on cbb49972 too Built: fresh notebook: notes tour 4 of 5 before, 5 of 5 after at 1440 and 390; tests/test_tour_empty_notebook_1223.py
 - [x] **L-timeline-3165** `timeline` open, S: Reminders on a phone: a press on a row's title does nothing. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: the alert chip's tap area covers the title Built: 390 touch: tap on title opens the edit form, non-pressable chips have no overlay; tests/test_reminder_title_press_1223.py
 - [x] **L-timeline-3167** `timeline` open, S: Ctrl+K's Start a timer hint says to press Ctrl+K to do it without the palette. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: Ctrl+K, timer Built: palette rows drop its own key; tests/test_palette_own_key_1223.py
 - [x] **L-timeline-3166** `timeline` open, S: Dashboard: an all-day event reads Today, 12:00 AM. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23, 1440 Built: dashDueWords says all day; tests/test_dash_edit_mode_1222.py all-day case
