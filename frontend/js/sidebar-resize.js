@@ -371,7 +371,7 @@
     const tall = axis === "height";
     const size = () => (tall ? panel.getBoundingClientRect().height : panel.getBoundingClientRect().width);
     //: At setup the most is not asked for: the function reads a box.
-    const write = (px, most = Math.round(typeof max === "function" ? max() : max)) => {
+    const write = (px, most = Math.round(max.call?.() ?? max)) => {
       const now = Math.round(px);
       if (!now) return; // hidden or folded away: keep the last real value
       handle.setAttribute("aria-valuemax", most);
@@ -381,7 +381,7 @@
     //: The observer's first delivery reports the width before the first paint, so the grip's setup reads no box (a read there forced a layout of the whole page, 110 ms on the Documents cold open, L-documents-106).
     if (typeof ResizeObserver !== "function") write(size() || min);
     else {
-      write(min, typeof max === "function" ? min : max);
+      write(min, max.call ? min : max);
       new ResizeObserver((entries) => {
         const box = entries[entries.length - 1].borderBoxSize?.[0];
         write((tall ? box?.blockSize : box?.inlineSize) ?? size());
