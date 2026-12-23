@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library: opening Archived notes or the bin puts the keyboard on the list
 - Notes: the card under "Add a note" can file the note in a category
 - Library bookmarks: on a narrow screen a tap on a bookmark opens its page, the add form names its fields, and a page without a picture has no banner over it
 - Library Files: Read this stands once, on the row, and the row's menu calls it the same.

@@ -220,6 +220,7 @@
         recordTabVisit("library", "library-bin");
       },
       sel: '#library-filters [aria-pressed="true"]', // the chip that is on, not the Filter menu it opened
+      focus: true, // without it the keyboard was left on the page (L-ui-modernisation-3252)
       built: "renderLibraryFilters",
     },
     //: Archived notes: the Library's Archived chip (the notes list leaves them out), L-general-474.
@@ -233,6 +234,7 @@
         recordTabVisit("library", "library-archived");
       },
       sel: '#library-filters [aria-pressed="true"]', // the chip that is on, not the Filter menu it opened
+      focus: true, // without it the keyboard was left on the page (L-ui-modernisation-3252)
       built: "renderLibraryFilters",
     },
     "notes-thread": {
