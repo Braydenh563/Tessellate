@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - A timeline row no longer counts links to notes in the bin.
 - - Find anything finds a number typed with or without its thousands comma.
 - - Opening another note over unsaved changes now offers Save and open beside Discard.
 - Forgotten notes are one daily card: Rediscover rows now have Keep (rests the note a month), Link and Not again, and the Notes connections column no longer lists them. A note opened this month is not offered.

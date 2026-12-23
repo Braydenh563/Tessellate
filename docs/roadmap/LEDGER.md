@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
-| timeline | 0 | 5 | 0 | 1 | 1 | 5 |
+| timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 180 | 1 | 7 | 17 | 181 |
-| all | 0 | 360 | 7 | 10 | 66 | 367 |
+| all | 0 | 359 | 7 | 10 | 66 | 366 |
 
 ## Dispatch
 
@@ -110,7 +110,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
-- [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
 - [ ] **L-ui-modernisation-3061** `ui-modernisation` open, M: Shorten the :where(:not()) chains in the Library's sheet until each rule is plain. From design system pass 2026-12-22. Evidence: frontend/css/library-lazy.css, 360 lines with :where(:not(; 124 names that could never apply went in the same pass
 - [ ] **L-ui-modernisation-3063** `ui-modernisation` open, S: Bring the last odd radii, gaps and heights onto the scale, page by page. From design system pass 2026-12-22. Evidence: computed on seven tabs at 1440 light: 12 radii (five in use on more than 20 elements), 20 gaps, 12 control heights (52.9, 61.3 and 70.9 px are card rows)

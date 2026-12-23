@@ -1100,7 +1100,7 @@ def links_count_bulk(session: Session, entry_ids: list[int]) -> dict[int, int]:
         )
     ).all()
     touched = {end for pair in pairs for end in pair}
-    visible = set(session.scalars(select(Entry.id).where(Entry.id.in_(touched)))) if touched else set()
+    visible = set(session.scalars(select(Entry.id).where(Entry.id.in_(touched), Entry.is_deleted == False))) if touched else set()  # noqa: E712
     counts: dict[int, int] = {}
     for source, target in pairs:
         if source in id_set and target in visible:

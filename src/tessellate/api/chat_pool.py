@@ -637,9 +637,11 @@ def _link_counts(session: Session, ids: list[int]) -> dict[int, int]:
     "which notes are linked" counts a link whose other end was not retrieved
     (deep audit 1212 row 6)."""
     others: dict[int, set[int]] = {i: set() for i in ids}
-    for a, b in relations_repo.touching_any(session, set(ids)):
+    links = relations_repo.touching_any(session, set(ids))
+    binned = relations_repo.binned_among(session, {end for link in links for end in link})
+    for a, b in links:
         for end, other in ((a, b), (b, a)):
-            if end in others and other != end:
+            if end in others and other != end and other not in binned:
                 others[end].add(other)
     return {i: len(o) for i, o in others.items()}
 
