@@ -1,4 +1,6 @@
-"""The owner's reports of 2026-12-23, run: each piece of the app's code is cut out of its file and driven in node.
+"""Source text: the pieces live inside page closures no test can import, so each is cut out of its file and run in node.
+
+The owner's reports of 2026-12-23.
 
 Logs drew behind every other page; the Dashboard showed nothing between its outline and its widgets; a list's placeholders
 were the other view's; the graph zoomed out and back on every refit; the drag grip stood over the gap beside a ticked card;
