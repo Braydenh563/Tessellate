@@ -45,7 +45,7 @@ ALLOWED = {
     "quick-note.js:createNoteSafely": "the create path every new note goes through; its callers pass fresh text",
     "documents-prose.js:docSelectionToNote": "its POST makes a new note from the selection (nothing to lose); the Add to note path reads the note whole first",
     "batch-more.js:batchPut": "its callers pass flag bodies only ({pinned}, {is_draft}), never content",
-    "graph-canvas-select.js:gcWireSelectionDock": "the undo list holds tag bodies only, built just above it",
+    "graph-canvas-select.js:gcTagNodes": "the undo list holds tag bodies only, built just above it",
     #: Edits of text read whole somewhere this lint cannot follow.
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
     "selection-popup.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",

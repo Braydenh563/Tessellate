@@ -13,6 +13,8 @@ from contextvars import Context, ContextVar
 import shutil
 import sys
 import tempfile
+import traceback
+import warnings
 from pathlib import Path
 from datetime import date
 
@@ -390,7 +392,9 @@ def app_state(tmp_path, monkeypatch):
     # caption job after an attach) would otherwise rebuild the app state from
     # the repo's `data/` once it is reset.
     jobs.shutdown(2.0)
-    jobs.join_threads()
+    for late in jobs.join_threads():
+        at = "".join(traceback.format_stack(sys._current_frames().get(late.ident), 6)) if late.is_alive() else "ended"
+        warnings.warn(f"the thread {late.name!r} outlived its test; it is at:\n{at}", stacklevel=1)
     extras.reset_for_tests()
     vault.close()
     deps.reset_app_state()

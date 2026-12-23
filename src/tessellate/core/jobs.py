@@ -288,7 +288,7 @@ class Job:
 
     __slots__ = (
         "seq", "kind", "func", "args", "kwargs", "name", "lane", "owner", "cancel", "run", "stopper", "seat",
-        "queued_at", "started_at", "dedupe_key", "durable_id", "durable_db", "detail", "thread",
+        "queued_at", "started_at", "dedupe_key", "durable_id", "durable_db", "detail", "thread", "waited_out",
     )
 
     def __init__(
@@ -310,6 +310,7 @@ class Job:
         self.kwargs = kwargs or {}
         self.name = name
         self.seat = seat
+        self.waited_out = False
         #: Read off the row kind, as `/tasks` reads it: a pool job's `job-ocr`
         #: is background even though a person's own `ocr` run is not.
         self.lane = jobruns.lane_of(self.row_kind)
@@ -925,13 +926,21 @@ def stop_threads() -> list[str]:
     return asked
 
 
-def join_threads(timeout: float = 5.0) -> None:
+def join_threads(timeout: float = 5.0) -> list[threading.Thread]:
     """Wait up to `timeout` s for the one-shot thread Jobs (no stopper): a torn-down test state must not be rebuilt
-    from one (a `./data` folder). A long-lived watcher names its own stop and is skipped."""
+    from one (a `./data` folder). A long-lived watcher names its own stop and is skipped. Returns the threads still
+    running: one that sat out a wait is not waited for again, since one stuck thread cost every later test its five
+    seconds (two CI legs cancelled at 90 minutes, 2026-12-23)."""
     deadline = time.time() + timeout
+    late = []
     for job in _seated("thread"):
-        if job.thread is not None and not job.stoppable:
-            job.thread.join(max(0.0, deadline - time.time()))
+        if job.thread is None or job.stoppable or job.waited_out:
+            continue
+        job.thread.join(max(0.0, deadline - time.time()))
+        if job.thread.is_alive():
+            job.waited_out = True
+            late.append(job.thread)
+    return late
 
 
 # -- stopping a kind, or everything at quit (was core/bgtasks.py) -------------
