@@ -109,7 +109,7 @@ function libraryCard(item) {
   // Tick to select. Only for the kinds a bulk action can actually do something
   // to: an activity row is a record of the past and a tag is not a file, so
   // offering either a checkbox would be offering a Delete that does nothing.
-  if (item.kind !== "activity" && item.kind !== "tag" && item.kind !== "highlight") {
+  if (!["activity", "tag", "highlight", "contact"].includes(item.kind)) {
     const tick = document.createElement("input");
     tick.type = "checkbox";
     tick.className = "library-card-tick";
@@ -536,7 +536,7 @@ onSurface("library", () => $("skills-add-new")?.addEventListener("click", async 
 async function refreshLibraryServerSearch() {
   const query = ($("library-search")?.value || "").trim();
   //: The kinds the box's own text cannot read are asked of the server too (L-general-178).
-  const kinds = [...new Set([...Object.keys(libraryTruncated), "board", "map", "file", "image", "recording", "link"])];
+  const kinds = [...new Set([...Object.keys(libraryTruncated), "board", "map", "file", "image", "recording", "link", "contact"])];
   if (!query) {
     if (libraryServerQuery) libraryItems = libraryBaseItems;
     libraryServerQuery = "";

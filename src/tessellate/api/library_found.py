@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.picture_kinds import PICTURES
 from tessellate.repo import bookmarks as bookmarks_repo
+from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import library as library_repo
 from tessellate.search import engine
 from tessellate.search.hit_facts import type_word
@@ -166,6 +167,29 @@ def links(session: Session, q: str, found: dict[str, dict[int, object]]) -> list
     ]
 
 
+def contacts(session: Session, q: str) -> list[dict]:
+    """The people a query names, by the Contacts tab's own search. Only with a query: that tab lists them whole."""
+    if not q:
+        return []
+    return [
+        {
+            "kind": "contact",
+            "id": person["id"],
+            "title": person["name"],
+            "preview": person["description"] or "",
+            "updated_at": person["updated_at"] or "",
+            "detail": ", ".join(person["also_called"]),
+            "size": 0,
+            "entry_id": None,
+            "mime": None,
+            "pinned": False,
+            "private": person["is_private"],
+        }
+        for person in contacts_repo.listing(session, q)[:PER_KIND_LIMIT]
+        if not person["locked"]
+    ]
+
+
 def extra_entries(session: Session, found: dict[str, dict[int, object]], have: set[int]) -> list:
     """Boards and maps the engine found by the words on them, which the notes' text match missed."""
     ids = (set(found.get("boards", {})) | set(found.get("maps", {}))) - have
@@ -180,4 +204,4 @@ def file_facts(att, hit) -> tuple[str, str]:  # noqa: ANN001
     return type_word(att.filename, att.mime), own[:240]
 
 
-__all__ = ["extra_entries", "file_facts", "human_size", "hits_by_source", "links", "pictures", "recordings", "uploads", "json"]
+__all__ = ["contacts", "extra_entries", "file_facts", "human_size", "hits_by_source", "links", "pictures", "recordings", "uploads", "json"]
