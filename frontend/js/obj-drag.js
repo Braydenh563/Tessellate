@@ -358,9 +358,8 @@
       let left = Math.max(2, box.left - grip.offsetWidth / 2);
       let top = Math.max(2, box.top + Math.min(box.height, 56) / 2 - grip.offsetHeight / 2);
       //: A card with its own tick in that corner (INBOX 1605, the owner: "the drag popup and the
-      //: selection boxes clash"): the tick keeps the corner and the grip goes under it, still half out of its own
-      //: card. It stepped wholly outside, over the gap and the next card (owner, 2026-12-23: "a bit off"); that is
-      //: for a row with no room under its tick. Any checkbox, and a source's number.
+      //: selection boxes clash"): the tick keeps the corner and the grip goes under it, half out of its card (owner,
+      //: 2026-12-23: "a bit off"), or wholly outside when the row has no room there. Any checkbox, and a source's number.
       const tick = [...next.querySelectorAll('input[type="checkbox"], .chat-source-index')].find((t) => {
         const r = t.getBoundingClientRect();
         return r.width && r.left < left + grip.offsetWidth && r.right > left && r.top < top + grip.offsetHeight && r.bottom > top;

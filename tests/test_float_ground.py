@@ -29,11 +29,11 @@ def test_what_scrolls_under_settings_heading_and_tabs_is_smeared():
     heading. A blur inside a blurred box cannot smear what scrolls between them, so the window's own blur is on a
     layer behind its content, never on the card."""
     css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    for selectors, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css):
+    for selectors, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css):
         if "#settings-modal > .modal-card" in selectors and "::before" not in selectors:
-            assert "backdrop-filter" not in body
+            assert "backdrop-filter" not in body.replace("backdrop-filter: none", "")
     for name in STUCK:
-        last = [body for names, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css) if GUARD + name in names][-1]
+        last = [body for names, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if GUARD + name in names][-1]
         assert "--glass-filter-clear: blur(max(var(--glass-blur), 16px))" in last
 
 

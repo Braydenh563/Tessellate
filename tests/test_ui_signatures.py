@@ -95,7 +95,8 @@ def _distinct(selector: re.Pattern, prop: str) -> Counter:
             continue
         for raw in pattern.findall(body):
             #: A square corner is no corner: a dock that is its card's head is not a surface with a radius of its own.
-            if not (prop == "border-radius" and raw.strip() == "0"):
+            #: `inherit` is the card's own corner again, on a layer inside it.
+            if not (prop == "border-radius" and raw.strip() in ("0", "inherit")):
                 found[_normalise(raw)] += 1
     return found
 

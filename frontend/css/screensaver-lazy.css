@@ -74,7 +74,7 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
   transition: opacity var(--ui-slow) linear;
 }
 
-.screensaver-exit:hover { background: black; }
+.screensaver-exit:is(:hover, :focus-visible) { background: black; }
 
 .screensaver.is-quiet .screensaver-exit:not(:focus-visible) { opacity: 0; }
 
@@ -317,7 +317,7 @@ div.screensaver-fades { position: absolute; inset: 0; }
 
 .screensaver-words > p { margin: var(--space-1) 0 0; }
 
-.screensaver-stand > .row { flex-wrap: wrap; gap: var(--space-2); }
+.screensaver-stand > .row { flex-wrap: wrap; gap: var(--space-3); }
 
 /* The row's far end, on one line or wrapped under it: two ids, to stand over the rule that sets quiet buttons flush. */
 #screensaver-group #screensaver-reset { margin-inline-start: auto; }
@@ -376,7 +376,7 @@ div.screensaver-fades { position: absolute; inset: 0; }
   animation: shimmer 2s ease-in-out infinite;
 }
 
-[data-motion="reduced"] .screensaver-pick-card canvas { animation: none; background-position: 200% 0; }
+[data-motion="reduced"] .screensaver-pick-card canvas:not([data-done]) { animation: none; background-position: 200% 0; }
 
 .screensaver-mix {
   display: grid;
