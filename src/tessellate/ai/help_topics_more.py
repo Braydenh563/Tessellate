@@ -1522,7 +1522,7 @@ MORE_TOPICS.append({
         "- It also puts a picture under the ink. On a narrow window colours, size and style are under one button.\n"
         "- Ctrl and the wheel, or two fingers, zoom. 0 fits the page.\n"
         "## Save and carry on\n"
-        "- Save as note keeps the sketch in a new note.\n"
+        "- Save as note keeps the sketch in a new note. In a note or document, / then Sketch draws one into the text.\n"
         "- To carry on, hover its picture in the note and press the button at its corner, then Draw on this picture.\n"
         "- More actions in the viewer has it too. Any other picture goes under the ink.\n"
         "- Save to the note puts the new one in its place, and Undo brings the old one back.\n"

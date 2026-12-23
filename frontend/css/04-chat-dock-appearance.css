@@ -4635,7 +4635,7 @@ i.category-mark:not([data-emoji=""])::before {
   flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  min-width: 0;
+  min-width: max-content;
   padding-inline: var(--space-3);
   white-space: nowrap;
   font-size: var(--text-sm);

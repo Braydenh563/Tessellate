@@ -57,6 +57,7 @@
     if (kind === "document") return row.title || "Untitled document";
     if (kind === "file") return pictureName(row);
     if (kind === "meeting") return noteNamePlain(row.content, 200);
+    if (kind === "contact") return row.name;
     return row.title || row.text || row.url || "Link";
   }
 
@@ -91,89 +92,129 @@
     return notePickerFacts(host, row.group || "");
   }
 
-  //: Fetched once per dialog and per source, not per keystroke. The shown
-  //: source first; the others after it, one at a time, so each tab carries its
-  //: count (what matches the words typed, or everything) and opens at once. A
-  //: slow fetch that lands after the tab changed paints nothing.
+  //: **Every kind in one list** (L-general-3324), the first tab of a picker that offers them all (`all`): the rows of the
+  //: other tabs together, a name that starts with the words first, then the newest. A row says its kind beside its icon.
+  const EVERYTHING = {
+    kind: "all", label: "All", icon: thingIcon("note"),
+    placeholder: "Search everything you keep…", hint: "Notes, documents and everything else you keep show up here.",
+  };
+  //: A saved search and a type of note are names for a live block, and a meeting is in Notes already.
+  const NOT_THINGS = ["view", "type", "meeting"];
+
+  //: What each tab holds, fetched once per dialog and per source, not per keystroke. A failed read is not remembered as an
+  //: empty source: the next visit to the tab asks again.
   //: `exclude`: a Set of ids to leave out of the shown rows (Move under leaves out the page and its sub-pages).
-  function pickLibraryItemDialog(message, { sources = null, noUploads = false, exclude = null } = {}) {
-    const available = LIBRARY_PICK_SOURCES.filter((source) =>
-      sources ? sources.includes(source.kind) : !source.optIn
+  function pickReader(available, { noUploads, exclude }) {
+    const cache = {};
+    //: Notes are never cached: `allEntries` is kept current by every save.
+    //: Drafts, deleted, private notes and boards are left out (a board is
+    //: usually the very thing this picker was opened from).
+    const notes = () =>
+      (typeof allEntries !== "undefined" ? allEntries : []).filter(
+        (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id)
+      );
+    const fetchRows = async (kind) => {
+      if (kind === "note") return notes();
+      if (cache[kind]) return cache[kind];
+      const source = available.find((s) => s.kind === kind);
+      //: The gallery is paged (tests/test_gallery_paging.py); the rest answer once.
+      //: Files are both tables (`fileRows`); a map's reference names a note's attachment only, so it asks `noUploads`.
+      const read = source.kind === "file"
+        ? pickLibraryItemDialog.fileRows({ silent: true }, !noUploads)
+        : source.read ? source.read() : apiJson(source.path, { silent: true });
+      const rows = await read.catch(() => null);
+      if (!rows) return [];
+      const list = Array.isArray(rows) ? rows : rows.documents || [];
+      const kept = source.keep ? list.filter(source.keep) : list;
+      cache[kind] = exclude ? kept.filter((row) => !exclude.has(row.id)) : kept;
+      return cache[kind];
+    };
+    const has = (kind) => kind === "note" || !!cache[kind];
+    const own = available.filter((source) => source !== EVERYTHING);
+    const matching = (source, term) => {
+      const needle = term.toLowerCase();
+      if (source === EVERYTHING) return own.filter((one) => has(one.kind)).flatMap((one) => matching(one, term));
+      return (source.kind === "note" ? notes() : cache[source.kind] || [])
+        .map((row) => ({ source, row, label: libraryPickLabel(source.kind, row) }))
+        .filter(({ label }) => !term || label.toLowerCase().includes(needle));
+    };
+    const when = ({ row }) => String(row.updated_at || row.created_at || "");
+    return {
+      fetchRows, matching,
+      ready: (source) => (source === EVERYTHING ? own.every((one) => has(one.kind)) : has(source.kind)),
+      //: The first of them, as a tab shows them: a source's own order, or the one order of All.
+      first(source, term) {
+        const found = matching(source, term);
+        if (source !== EVERYTHING) return found.slice(0, 40);
+        const starts = (one) => (term && one.label.toLowerCase().startsWith(term.toLowerCase()) ? 0 : 1);
+        return found.sort((a, b) => starts(a) - starts(b) || when(b).localeCompare(when(a))).slice(0, 40);
+      },
+    };
+  }
+
+  //: One row of the list. The row itself travels with the choice, so a caller that needs a fact the row carries (whether a
+  //: board is a map) has it without a second fetch. Its label is the short one a toast can carry.
+  function pickItem({ source, row, label }, mixed) {
+    const about = libraryPickAbout(source.kind, row);
+    const kind = mixed && source.kind !== "board" ? thingKind(source.kind).one : "";
+    return {
+      icon: typeof source.icon === "function" ? source.icon(row) : source.icon,
+      label,
+      about: kind ? notePickerFacts(kind[0].toUpperCase() + kind.slice(1), about) : about,
+      value: { kind: row.store === "media" ? "upload" : source.kind, id: row.mediaId ?? row.id, label: clipText(label, 70), row },
+    };
+  }
+
+  //: The shown source is read first; the others after it, one at a time, so each tab carries its count (what matches the
+  //: words typed, or everything) and opens at once. A slow fetch that lands after the tab changed paints nothing.
+  //: `all` offers every kind the app keeps, under one tab that holds them together. `typed(words)` is a row for the words
+  //: as they stand (an address to link, a source to cite), first in every tab; `query` is what the field starts with.
+  function pickLibraryItemDialog(message, { sources = null, noUploads = false, exclude = null, all = false, typed = null, query = "" } = {}) {
+    const named = LIBRARY_PICK_SOURCES.filter((source) =>
+      all ? !NOT_THINGS.includes(source.kind) : sources ? sources.includes(source.kind) : !source.optIn
     );
+    const available = all ? [EVERYTHING, ...named] : named;
     return new Promise((resolve) => {
-      let active = (available.length > 1 && pickerRememberedSource(available)) || available[0];
+      let active = (!all && available.length > 1 && pickerRememberedSource(available)) || available[0];
       const shell = pickerDialog({ title: message, placeholder: active.placeholder, searchLabel: message });
       const box = pickerListbox(shell, active.label);
+      const reader = pickReader(available, { noUploads, exclude });
       const seg = document.createElement("div");
       //: A tab strip, never a pill, in a popup (INBOX 715, DESIGN.md "A popup
       //: that chooses a kind"); each tab carries its count.
       seg.className = "tabs-line popup-kinds picker-kinds";
+      //: More tabs than fit: the scrolling row's fades and arrows (DESIGN.md, INBOX 1578).
+      seg.classList.add("edge-fade", "scroll-row");
       seg.setAttribute("role", "tablist");
       seg.setAttribute("aria-label", "What to point at");
-
-      //: Notes are never cached: `allEntries` is kept current by every save.
-      //: Drafts, deleted, private notes and boards are left out (a board is
-      //: usually the very thing this picker was opened from).
-      const cache = {};
-      let token = 0;
-      const notes = () =>
-        (typeof allEntries !== "undefined" ? allEntries : []).filter(
-          (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id)
-        );
-      const rowsFor = async (kind) => {
-        if (kind === "note") return notes();
-        if (cache[kind]) return cache[kind];
-        const source = available.find((s) => s.kind === kind);
-        //: The gallery is paged (tests/test_gallery_paging.py); the rest answer once.
-        //: Files are both tables (`fileRows`); a map's reference names a note's attachment only, so it asks `noUploads`.
-        const read = source.kind === "file"
-          ? pickLibraryItemDialog.fileRows({ silent: true }, !noUploads)
-          : source.read ? source.read() : apiJson(source.path, { silent: true });
-        //: A failed read is not remembered as an empty source: the next visit to the tab asks again.
-        const rows = await read.catch(() => null);
-        if (!rows) return [];
-        const list = Array.isArray(rows) ? rows : rows.documents || [];
-        const kept = source.keep ? list.filter(source.keep) : list;
-        cache[kind] = exclude ? kept.filter((row) => !exclude.has(row.id)) : kept;
-        return cache[kind];
-      };
-      const matching = (kind, rows, term) =>
-        rows
-          .map((row) => ({ row, label: libraryPickLabel(kind, row) }))
-          .filter(({ label }) => !term || label.toLowerCase().includes(term.toLowerCase()));
 
       //: Each tab's count, for the sources already read; blank until then, so a
       //: number is never a guess.
       const counts = () => {
         const term = shell.search.value.trim();
         for (const tab of seg.children) {
-          const kind = tab.dataset.pickKind;
-          const rows = kind === "note" ? notes() : cache[kind];
-          tab.querySelector(".seg-count").textContent = rows ? String(matching(kind, rows, term).length) : "";
+          const source = available.find((one) => one.kind === tab.dataset.pickKind);
+          tab.querySelector(".seg-count").textContent = reader.ready(source) ? String(reader.matching(source, term).length) : "";
         }
       };
 
+      let token = 0;
       const paint = async () => {
         const mine = (token += 1);
         const source = active;
         const term = shell.search.value.trim();
-        if (source.kind !== "note" && !cache[source.kind]) box.loading(`Loading your ${source.label.toLowerCase()}…`);
-        const rows = await rowsFor(source.kind);
+        if (!reader.ready(source) && source !== EVERYTHING) {
+          box.loading(`Loading your ${source.label.toLowerCase()}…`);
+          await reader.fetchRows(source.kind);
+        }
         counts();
         if (mine !== token || active !== source) return;
-        const items = matching(source.kind, rows, term)
-          .slice(0, 40)
-          //: The row itself travels with the choice, so a caller that needs a
-          //: fact the row carries (whether a board is a map) has it without a
-          //: second fetch. Its label is the short one a toast can carry.
-          .map(({ row, label }) => ({
-            icon: typeof source.icon === "function" ? source.icon(row) : source.icon,
-            label,
-            about: libraryPickAbout(source.kind, row),
-            value: { kind: row.store === "media" ? "upload" : source.kind, id: row.mediaId ?? row.id, label: clipText(label, 70), row },
-          }));
+        const items = reader.first(source, term).map((found) => pickItem(found, source === EVERYTHING));
+        const own = typed?.(term);
+        if (own) items.unshift(own);
+        if (!items.length && !reader.ready(source)) return box.loading("Loading what you keep…");
         const empty = typeof source.icon === "function" ? source.empty : source.icon;
-        box.fill(items, term, pickerEmpty(source.label.toLowerCase(), term, empty, source.hint));
+        box.fill(items, term, pickerEmpty(source === EVERYTHING ? "things" : source.label.toLowerCase(), term, empty, source.hint));
       };
 
       //: The tabs: one Tab stop, the arrows (and Home and End) walk them, the
@@ -225,17 +266,21 @@
         pick(available[(to + available.length) % available.length], true);
       });
       shell.search.addEventListener("input", paint);
+      shell.search.value = query;
       choose(active);
       shell.open(resolve, { seg: available.length > 1 ? seg : null });
-      //: The other sources' counts, read after the dialog is up and one at a
-      //: time, so the first paint never waits on them.
+      edgeFadeWire(seg);
+      if (query) shell.search.select();
+      //: The other sources, read after the dialog is up and one at a time, so the first paint never waits on them; what
+      //: each one brings joins All as it lands.
       if (available.length > 1) {
         (async () => {
-          for (const source of available) {
-            if (source.kind === "note" || cache[source.kind]) continue;
-            await rowsFor(source.kind);
+          for (const source of named) {
+            if (reader.ready(source)) continue;
+            await reader.fetchRows(source.kind);
             if (!shell.card.isConnected) return;
-            counts();
+            if (active === EVERYTHING) await paint();
+            else counts();
           }
         })();
       }

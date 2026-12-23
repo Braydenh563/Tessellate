@@ -539,7 +539,8 @@
   function wbTextFormatKey(event) {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return false;
     const kind = WB_TEXT_FORMAT_KEYS[String(event.key).toLowerCase()];
-    if (!kind || typeof applyMarkdown !== "function" || !event.currentTarget?.wbEditorSurface) return false;
+    //: The box itself, not `currentTarget`: the key is heard on the layer (L-general-507), which has no editor.
+    if (!kind || typeof applyMarkdown !== "function" || !event.target?.closest?.(".wb-text-content")?.wbEditorSurface) return false;
     event.preventDefault();
     applyMarkdown(kind, "wb-text-edit");
     return true;
@@ -1010,6 +1011,7 @@
   //: A topic or box being typed in is finished first, as its own step, so an
   //: Undo never runs under an open editor that saves into the board afterwards.
   function wbCommitOpenEdit() {
+    wbHoldEdit.finish?.();
     const active = document.activeElement;
     if (active?.isContentEditable && wbInstances.layer("wb-html-layer")?.contains(active)) active.blur();
   }

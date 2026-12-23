@@ -1704,13 +1704,6 @@ onSurface("notes", () => {
   // asked to stop doing.
   $("entry-template")?.addEventListener("click", () => openNoteTemplateDialog());
 });
-$("note-template-use")?.addEventListener("click", () => useNoteTemplate());
-//: Manage templates, from the picker (the owner at release): the list is
-//: made and edited in Settings, Templates, so the way there is here too.
-$("note-template-manage")?.addEventListener("click", () => {
-  $("note-template-dialog")?.close?.();
-  openSettingsModal("templates");
-});
 
 // Chat tab (Wave C).
 onSurface("chat", () => $("chat-send").addEventListener("click", () => sendChatMessage()));

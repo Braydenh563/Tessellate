@@ -11,6 +11,12 @@ below). Versioning is `0.x` while the app stabilises.
 - A name on another thing opens it: a task group's note, the note a Library file is on, the people of a meeting, and every row of Recent activity, which now lists bookmarks, contacts and recordings too. (L-general-3325)
 - A due reminder in Chat's welcome, the Dashboard's day and a notification opens that reminder, not the Reminders tab. (L-general-3326)
 - Find anything opens the template you choose, on its row in Settings. (L-general-3328)
+- Link, Ctrl+K and Link card open one list of everything you keep, and take a typed web address; they pasted `[link text](https://)` to fill in. (L-general-3321)
+- The same list, with an All tab and contacts, serves a comment, a board's Link, Place on the board and a citation. (L-general-3324)
+- "/" in a note draws a Sketch into it; the Flowchart row that pasted a sample is gone, and "flowchart" finds Diagram. (L-general-3320, L-general-3322)
+- Ctrl+B, Ctrl+I and Ctrl+K work again while you type in a board's text box. (L-general-3321)
+- A box on a board, a map topic or the note card stays open while you choose something in a dialog, and what you choose goes into it. (L-general-3321)
+- New and Create name the thing with the words you searched for: in the Library, documents, boards, contacts, categories and spaces. (L-general-3327)
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

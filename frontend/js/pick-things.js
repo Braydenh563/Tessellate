@@ -33,6 +33,12 @@
       read: async () => (await apiJson("/recordings?limit=500", quiet)).recordings.filter((row) => !row.note?.private),
       about: (row) => notePickerFacts(relativeTime(row.created_at), row.note?.title || ""),
     },
+    {
+      kind: "contact", label: "Contacts", icon: thingIcon("contact"), optIn: true,
+      placeholder: "Search your contacts…", hint: "People you add in Contacts show up here.",
+      read: async () => (await apiJson("/contacts?limit=500", quiet)).contacts.filter((row) => !row.is_private && !row.locked),
+      about: (row) => row.description || row.first_detail?.value || "",
+    },
     //: The two a document's live blocks read: a saved search's name, and a type the notes really have.
     {
       kind: "view", label: "Saved searches", icon: thingIcon("view"), optIn: true,
@@ -56,20 +62,101 @@
   //: A name inside `[ ]`: on one line, with no bracket to close the link early.
   const linkName = (text) => String(text || "").replace(/[[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
   const thingName = (kind, row) =>
-    kind === "meeting" ? noteNamePlain(row.content, 120) : row.title || row.text || row.url || sourceOf(kind).label;
+    ["note", "meeting"].includes(kind) ? noteNamePlain(row.content, 120) : row.title || row.name || row.original_name || row.text || row.url || sourceOf(kind)?.label || "";
 
-  //: What each kind is in text: a bookmark its own address, a meeting its note's `[[name]]`, the rest this app's
-  //: address for it (router.js), which a rename does not break.
-  function thingMarkdown(kind, row) {
-    const name = linkName(thingName(kind, row));
-    if (kind === "meeting") {
-      //: `[[ ]]` finds a note by its opening words as they are written, so one with a mark in them goes by its address.
-      const plain = noteNamePlain(row.content, 120);
-      const written = stripFrontmatter(row.content).trim().replace(/^#{1,6}\s+/, "").startsWith(plain) && !/[[\]|*#^]/.test(plain);
-      return written ? `[[${plain}]]` : `[${name}](${routeHashFor("note", row.id)})`;
-    }
-    const url = kind === "link" ? String(row.url || "").replace(/ /g, "%20").replace(/\)/g, "%29") : routeHashFor(kind, row.id);
-    return url ? `[${name}](${url})` : "";
+  const webAddress = (url) => String(url || "").replace(/ /g, "%20").replace(/\)/g, "%29");
+  const written = (address, words) => (address ? `[${words}](${address})` : "");
+  //: A note goes by its opening words as they are written, so one with a mark in them goes by its address.
+  const plainNote = (row) => {
+    const plain = noteNamePlain(row.content, 120);
+    return stripFrontmatter(row.content).trim().replace(/^#{1,6}\s+/, "").startsWith(plain) ? plain : "";
+  };
+  //: The name `[[ ]]` finds a thing by, or "" for one it cannot hold. A board is found by its number, so any name does.
+  const wikiName = (kind, row) => {
+    const name = kind === "document" ? row.title || "" : ["note", "meeting"].includes(kind) ? plainNote(row) : "";
+    return /[[\]|*#^\n]/.test(name) ? "" : name;
+  };
+
+  //: What each kind is in text: a note or document its `[[name]]`, a board its `[[board:id|name]]`, a bookmark its own
+  //: address, a file its download, the rest this app's address for it (router.js), which a rename does not break.
+  //: `words` are what the link says instead of the name.
+  function thingMarkdown(kind, row, words = "") {
+    const name = linkName(words || thingName(kind, row));
+    const wiki = wikiName(kind, row);
+    if (wiki) return words && name !== wiki ? `[[${wiki}|${name}]]` : `[[${wiki}]]`;
+    if (kind === "board") return `[[${row.type === "board" ? "board" : "map"}:${row.id}|${name || "Board"}]]`;
+    if (kind === "link" || kind === "address") return written(webAddress(row.url), name);
+    if (kind === "file" || kind === "upload") return written(row.url || `/files/${row.id}`, name);
+    return written(routeHashFor(kind === "meeting" ? "note" : kind, row.id), name);
+  }
+  //: What the picker gave back, as text: a comment's, a reply's or a citation's.
+  pickLibraryItemDialog.markdown = (chosen, words = "") => (chosen ? thingMarkdown(chosen.kind, { id: chosen.id, ...chosen.row }, words) : "");
+  //: And as an address, where a link is kept rather than written (a board's shape).
+  pickLibraryItemDialog.address = (chosen) =>
+    chosen.kind === "address" || chosen.kind === "link" ? chosen.row.url : chosen.kind === "upload" ? `#/library/image/${chosen.id}` : routeHashFor(chosen.kind === "meeting" ? "note" : chosen.kind, chosen.id);
+
+  //: **Words that are an address are one**: a web page (with or without its https), a mail address, or a link to a place in
+  //: this app (Copy app link). "" for anything else, which is words to look for.
+  pickLibraryItemDialog.addressIn = (text) => {
+    const value = String(text || "").trim();
+    const here = appAddressHash(value) || (/^#\//.test(value) && routeEntry(value) ? value : "");
+    if (here) return here;
+    if (/^(https?:\/\/|mailto:)\S+$/i.test(value)) return value;
+    if (/^[^\s@/]+@[\w-]+(\.[\w-]+)+$/.test(value)) return `mailto:${value}`;
+    return /^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(value) ? `https://${value}` : "";
+  };
+  const typedAddress = (term) => {
+    const url = pickLibraryItemDialog.addressIn(term);
+    if (!url) return null;
+    const inApp = url.startsWith("#/");
+    const label = inApp ? appAddressLabel(url) : url.replace(/^(https?:\/\/|mailto:)/i, "");
+    return { icon: inApp ? "ph:link" : "ph:globe", label: term, about: inApp ? "Link to this place in the app" : "Link to this address", value: { kind: "address", id: null, label, row: { url, title: label } } };
+  };
+  //: **The one way to choose what a link points at** (L-general-3321): anything kept here, or an address typed or pasted.
+  //: The link button, Ctrl+K, a board's Link and a map's topic all ask this.
+  pickLibraryItemDialog.link = (message, options = {}) => pickLibraryItemDialog(message, { all: true, typed: typedAddress, ...options });
+
+  //: The link button and Ctrl+K in a text box: the selected words become the link's, and are looked for first. A link on a
+  //: line of its own draws as a card, so there a plain one takes the `(<url>)` form the card rule skips.
+  pickLibraryItemDialog.linkTo = async (textarea, { card = false } = {}) => {
+    const { selectionStart: from, selectionEnd: to, value } = textarea;
+    const words = value.slice(from, to);
+    const query = words.length <= 60 && !/\n/.test(words) ? words.trim() : "";
+    const chosen = card
+      ? await pickLibraryItemDialog.link("Which link?", { all: false, sources: ["link"], query })
+      : await pickLibraryItemDialog.link("Link to…", { query });
+    textarea.focus();
+    textarea.setSelectionRange(from, to);
+    if (!chosen) return;
+    const markdown = pickLibraryItemDialog.markdown(chosen, words.trim());
+    if (card) return editorInsertBlock(textarea, markdown);
+    const line = value.slice(value.lastIndexOf("\n", from - 1) + 1, from) + value.slice(to).split("\n", 1)[0];
+    const text = line.trim() ? markdown : markdown.replace(/\]\((https?:[^)]*)\)$/i, "](<$1>)");
+    const said = /^\[([^[\]]+)\]\(/.exec(text)?.[1];
+    //: An address alone has no words of its own yet, so what it says is selected, to type over.
+    editorSplice(textarea, from, to, text, !words && chosen.kind === "address" && said ? { from: 1, to: 1 + said.length } : null);
+  };
+
+  //: **A sketch drawn into the text** (L-general-3320): the pad, saved as one of the app's pictures where the "/" was typed.
+  function drawInto(textarea, write) {
+    return openSketch({
+      host: {
+        title: "Draw a sketch",
+        saveLabel: "Add it here",
+        saveTitle: "Put this sketch in the text",
+        captionHint: "Caption (optional)",
+        more: [],
+        save: async (blob, caption) => {
+          const form = SketchParts.pictureForm(blob);
+          if (textarea.dataset?.private) form.append("private", "true"); // sealed as it lands, as a file dropped there is
+          const kept = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
+          const before = textarea.value;
+          write(`![${linkName(caption) || "Sketch"}](${kept.url})`);
+          //: A document has its own history, which took this as one step.
+          if (textarea.kind !== "codemirror") pushTextUndo("Added a sketch", textarea, before, textarea.value);
+        },
+      },
+    });
   }
 
   //: The "/" menu's row for one kind: choose the thing, and its link is written where the "/" was typed. A board is
@@ -87,6 +174,7 @@
       const picture = await pickMediaDialog();
       return picture && write(`![${linkName((picture.original_name || "image").replace(/\.[^.]+$/, ""))}](${picture.url})`);
     }
+    if (kind === "sketch") return drawInto(textarea, write);
     //: A live block names something real; with nothing to name yet it is the block's own example, to type over.
     const block = { view: ["query", "saved", "Reading list"], type: ["base", "type", "Book"] }[kind];
     const fence = block && ((name) => editorBlock(textarea, `\`\`\`${block[0]}\n${block[1]}: ${name}\n\`\`\``, "", ""));
@@ -97,7 +185,7 @@
     const row = chosen.row || {};
     if (block) return fence(row.title);
     if (kind === "board") return editorInsertBlock(textarea, boardEmbedMarkdown(chosen.row || { id: chosen.id, title: chosen.label }));
-    write(kind === "file" ? `[${linkName(row.original_name || "file")}](${row.url || `/files/${row.id}`})` : thingMarkdown(kind, row));
+    write(thingMarkdown(kind, row));
   };
 
   //: **`[[` finds every kind** (it had notes, documents, boards and files): the four lists are read once per few seconds,

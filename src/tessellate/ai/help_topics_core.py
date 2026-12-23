@@ -284,7 +284,7 @@ HELP_TOPICS: list[dict] = [
             "- Enter in the title moves to the body.\n"
             "- Insert opens the / menu (Image opens a file picker; it takes MP4 or WebM video as a player).\n"
             "- A mermaid code block draws as a picture in Read, Live, chat, Ask replies, prints and the HTML export.\n"
-            "- The \"/\" menu's Flowchart makes one, or write any Mermaid diagram: sequence, class, state, ER, Gantt, pie, mind map or timeline.\n"
+            "- The \"/\" menu's Diagram makes one, or write any Mermaid diagram: sequence, class, state, ER, Gantt, pie, mind map or timeline.\n"
             "- Press a diagram in Live to edit it. A block it cannot read stays as code, with the reason.\n"
             "## Find and name\n- The Library list's ... menu has Suggest a name.\n"
             "- Search documents reads a time window: \"harbor last week\".\n"

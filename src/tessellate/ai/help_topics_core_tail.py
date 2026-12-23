@@ -1085,7 +1085,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "Keys and controls for writing in a document.\n"
                 "## Start and find commands\n- {keys:newDocument} starts a document. In one, ? shows the commands that have keys.\n"
-                "- {keys:palette} lists every document command. On selected text it makes a link.\n"
+                "- {keys:palette} lists every document command. On selected text it links to anything you keep, or an address.\n"
                 "## Format and structure\n- {keys:save} saves. Ctrl+B is bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike through.\n"
                 "- Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 make headings. Ctrl+Shift+8, Ctrl+Shift+7 and Ctrl+Shift+9 make bulleted, numbered and task lists.\n"
                 "- Ctrl+; , Ctrl+Shift+; , Ctrl+' , Alt+= and Ctrl+Shift+' open emoji, icon, symbol, equation and calculator.\n"
@@ -1859,7 +1859,7 @@ TAIL_TOPICS.extend(
                 "## Tick several\n- Tick a card's box for a bar with Select all, Open, Restore (binned), Delete and Done.\n"
                 "- More (tags, category or a property for the notes ticked) is there, with one Undo.\n"
                 "- Documents and the gallery have bars of their own with the same More menu.\n"
-                "## Add things\n- Boards & maps has New (a whiteboard, a mind map, a template or a file), Map from notes and Import outline. Images takes uploads.\n"
+                "## Add things\n- New and Create use the words in the search box as the name.\n- Boards & maps has New (a whiteboard, a mind map, a template or a file), Map from notes and Import outline. Images takes uploads.\n"
                 "- Documents' more menu has Import a file and New diagram.\n"
                 "- Create's picker saves a note typed in its top field on Enter, and Undo takes it back.\n"
                 "- A picture's date taken and place show under it in the viewer, from its EXIF.\n"

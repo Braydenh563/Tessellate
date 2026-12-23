@@ -212,7 +212,17 @@
   }
 
   function openNoteTemplateDialog() {
+    const built = surfaceBuild("noteTemplate");
     const dialog = $("note-template-dialog");
+    if (built) {
+      $("note-template-use").addEventListener("click", useNoteTemplate);
+      //: Manage templates, from the picker (the owner at release): the list is made and edited in Settings,
+      //: Templates, so the way there is here too.
+      $("note-template-manage").addEventListener("click", () => {
+        dialog.close();
+        openSettingsModal("templates");
+      });
+    }
     const list = $("note-template-list");
     if (!dialog || !list) return;
     noteTemplateState.made = false;

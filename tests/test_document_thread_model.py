@@ -233,8 +233,7 @@ def test_reply_form_offers_attach_and_replies_draw_markdown() -> None:
     """L332: the board's Attach, on a document reply (the picker's pick written as markdown)."""
     text = JS.read_text(encoding="utf-8")
     form = text.split("function docCommentReplyForm(")[1].split("function docCommentRow")[0]
-    assert 'smallButton("ph:paperclip", "Attach a bookmark, note, document or board"' in form
-    assert "pickLibraryItemDialog(" in form and "docReplyAttachMarkdown(chosen)" in form
-    assert "function docReplyAttachMarkdown(" in text
+    assert 'smallButton("ph:paperclip", "Attach something you keep, or a web link"' in form
+    assert "pickLibraryItemDialog.markdown(await pickLibraryItemDialog.link(" in form
     replies = text.split("function docThreadReplies(")[1].split("function docCommentReplyForm")[0]
     assert "renderMarkdown(said, reply.text)" in replies

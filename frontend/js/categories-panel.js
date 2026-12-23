@@ -69,7 +69,7 @@
         clear.classList.add("manage-cat-clear", "hidden");
         clear.setAttribute("aria-label", "Clear the filter");
         search.append(glass, filter, clear);
-        const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => openCategoryLook());
+        const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => openCategoryLook([], listFilter.words(filter)));
         const state = {
           selected: new Set(),
           active: focusName,

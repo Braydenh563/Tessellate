@@ -352,8 +352,9 @@ function renderSpaceMenu() {
   createLabel.textContent = "New space…";
   create.append(plus, createLabel);
   create.addEventListener("click", () => {
+    const named = listFilter.words(menu._listFilter?.input);
     closeSpaceMenu();
-    openSpaceCreate();
+    openSpaceCreate(named);
   });
   const createRow = document.createElement("div");
   createRow.className = "space-option";
@@ -387,8 +388,8 @@ function closeSpaceMenu() {
   if (held) $("space-switcher-btn")?.focus({ preventScroll: true });
 }
 
-function openSpaceCreate() {
-  $("space-create-name").value = "";
+function openSpaceCreate(named = "") {
+  $("space-create-name").value = named;
   $("space-create-icon").value = "ph-folder";
   $("space-create-error").textContent = "";
   privateSpaces("mount", "space-create");

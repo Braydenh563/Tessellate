@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 219 | 1 | 7 | 17 | 220 |
-| all | 0 | 403 | 8 | 10 | 66 | 411 |
+| general | 0 | 214 | 1 | 7 | 17 | 215 |
+| all | 0 | 398 | 8 | 10 | 66 | 406 |
 
 ## Dispatch
 
@@ -200,12 +200,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3281** `general` open, S: A reminder's words are split by the speller when it does not know a joined word: "standup", "signup", "catchup" and "washup" become two words. From the reminder dates review (2026-12-22). Evidence: "standup tomorrow at 9" through POST /reminders/parse is titled "Stand up"
 - [ ] **L-general-3200** `general` open, S: Leaving a changed note: offer Save and open beside Discard. From audit b1 notes, w-filing-1222. Evidence: frontend/js/notes-list.js noteFormMayClose: two buttons, Cancel and Discard; confirmDialog has no third button, so it needs a recipe first
 - [ ] **L-general-3202** `general` open, M: Suggestions without a model: the last wrong ones. From audit b1 notes, w-filing-1222. Evidence: tests/test_suggestion_precision.py on the varied notebook: filing 21 of 24, tags 83 of 90, link pairs 6 of 7 right
-- [ ] **L-general-3320** `general` open, S: A note's / menu has no Sketch row: a sketch is made in the Library, then attached. From w-together-1222 2026-12-22. Evidence: editor.js:614 has rows for the other kinds
-- [ ] **L-general-3321** `general` open, M: Link card, link button and Ctrl+K paste [link text](https://) instead of offering the app's own things and saved links. From w-together-1222 2026-12-22. Evidence: documents-md-actions.js:306; editor-selection-bar.js:135
-- [ ] **L-general-3322** `general` open, S: The / menu's Flowchart pastes a sample where Diagram opens the chooser. From w-together-1222 2026-12-22. Evidence: documents-mermaid.js:645 chooseDiagram
-- [ ] **L-general-3323** `general` open, S: ![[ picks of a goal, reminder or recording leave a ! before the link; files keep it as a picture. From w-together-1222 2026-12-22. Evidence: editor.js editorLinkMatches rows insert a [Title](#/) link
 - [ ] **L-general-3324** `general` open, M: Pickers other than the shared one list fewer kinds: a map's reference node, a board's Link..., chat attach, comment attach, cite, a contact's notes, a goal's links. From w-together-1222 2026-12-22. Evidence: whiteboard-map-record.js:590; whiteboard-comments.js:105; chat-attach.js:500; documents-comments.js:413; documents-prose-fill.js:388; selection.js:211; goals-view.js:45
-- [ ] **L-general-3327** `general` open, S: Library's New, New category and New space drop the words typed in the search box above them. From w-together-1222 2026-12-22. Evidence: library-create-skills.js:148; categories-panel.js:895; spaces-find.js:365
 - [ ] **L-general-3329** `general` open, L: A renamed recording, picture or file breaks ![[name]], and a saved search or query block keeps a renamed category or tag's old word. From w-together-1222 2026-12-22. Evidence: documents-embeds.js:46; repo/library_meta.py retag_everywhere covers tags on things, not words inside text
 - [ ] **L-general-3330** `general` open, L: Bookmarks, goals and contacts are deleted for good: only the toast's Undo brings one back, the bin never holds it. From w-together-1222 2026-12-22. Evidence: repo/bookmarks.py:248; repo/goals.py:198; repo/contacts.py
 - [ ] **L-general-3331** `general` open, S: Purging a note leaves a map's reference node pointing at nothing. From w-together-1222 2026-12-22. Evidence: manager_purge.py:190

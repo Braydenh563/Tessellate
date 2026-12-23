@@ -82,7 +82,7 @@ const LISTS = {
   "/reminders?include_done=false": [{ id: 5, text: "Launch call" }, { id: 6, text: "Launch hidden", private: true }, { id: 7, text: "Launch space", notice: { text: "A private reminder" } }],
 };
 const apiPagedList = async (path) => LISTS[path];
-const apiJson = async (path) => path === "/goals" ? { goals: [{ id: 3, title: "Launch goal" }] } : { recordings: [{ id: 8, title: "Launch take" }, { id: 9, title: "Launch whisper", note: { private: true } }] };
+const apiJson = async (path) => path === "/media/upload" ? { url: "/media/9.png" } : path.startsWith("/contacts") ? { contacts: globalThis.apiJsonContacts } : path === "/goals" ? { goals: [{ id: 3, title: "Launch goal" }] } : { recordings: [{ id: 8, title: "Launch take" }, { id: 9, title: "Launch whisper", note: { private: true } }] };
 const clipText = (text) => text;
 let space = "default";
 const activeSpaceId = () => space;

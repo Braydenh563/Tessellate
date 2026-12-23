@@ -96,7 +96,8 @@ function wbBuildMapNode(el, d) {
       event.stopPropagation();
       wbBeginTextEdit(this);
     });
-    text.on("blur", function () {
+    text.on("blur", function (event) {
+      if (wbHoldEdit(this, event)) return;
       wbEndTextEdit(this);
       //: Trailing blank lines are not part of a name ("Central idea\n\n" was saved, sweep 1028b W16); Enter stays a new line (the owner, 2026-10-10).
       const edited = wbEditedText(this).replace(/\s+$/, "");

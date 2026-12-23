@@ -338,7 +338,7 @@
     { id: "edit-data", group: "Edit", icon: "ph:database", label: "Edit data", keys: "Ctrl+M", surface: "board", needs: "selection", run: () => wbFormatOpen("data") },
     { id: "insert-image", group: "Insert", icon: "ph:image", label: "Image from a file", keys: "I", surface: "board", run: wbClickId("wb-add-image") },
     { id: "insert-note", group: "Insert", icon: "ph:note", label: "A note from the library", keys: "", surface: "both", run: wbClickId("wb-add-note") },
-    { id: "insert-file", group: "Insert", icon: "ph:file-text", label: "A document or file from the library", menu: "A document or file…", keys: "", surface: "board", run: () => wbFmtState.pdf.fromLibrary() },
+    { id: "insert-file", group: "Insert", icon: "ph:stack", label: "Anything you keep: a document, file, bookmark, goal and more", menu: "Anything you keep…", keys: "", surface: "board", run: () => wbFmtState.pdf.fromLibrary() },
     //: MINDMAP_PLAN decision 44: a sticker, or (dropped on a topic) its icon.
     { id: "shape-picker", group: "Insert", icon: "ph:magnifying-glass", label: "Shape picker: search the library and place a shape at the pointer", menu: "Shape picker…", keys: "", surface: "board", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.open({ mode: "place" })) },
     { id: "insert-sticker", group: "Insert", icon: "ph:smiley-sticker", label: "Emoji and icon stickers", menu: "Emoji and icons…", keys: "", surface: "both", run: () => wbOpenStickerPicker() },

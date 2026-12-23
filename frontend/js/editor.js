@@ -224,6 +224,7 @@ function editorInsertBlock(textarea, markdown) {
 
 //: The "/" menu's rows that point at a thing (a bookmark, a board, a file, a meeting, a goal, a reminder, a recording):
 //: the app's one-thing picker on that kind, then its link where the "/" was typed (pick-things.js).
+editorInsertBlock.link = (textarea, options) => ensureModule("libraryPick").then((ok) => ok && pickLibraryItemDialog.linkTo(textarea, options));
 const editorInsertThing = (textarea, kind) => ensureModule("libraryPick").then((ok) => ok && pickLibraryItemDialog.insert(textarea, kind));
 
 // ---------------------------------------------------------------------------
@@ -580,13 +581,11 @@ function editorBlockRows(context) {
   // --- Media ----------------------------------------------------------------
   add({ id: "image", group: "Media", icon: "ph:image", label: "Image", about: "From a file or a link; pasting or dropping works too", keys: "![](url)", keywords: ["image", "picture", "photo", "figure", "screenshot"], run: (t) => editorApplyNamed(t, "image") });
   add({ id: "image-library", group: "Media", icon: "ph:images", label: "Picture from the Library", about: "One you already uploaded", keys: "![](url)", keywords: ["image", "picture", "photo", "library", "uploaded"], run: (t) => editorInsertThing(t, "image") });
+  add({ id: "sketch", group: "Media", icon: thingIcon("sketch"), label: "Sketch", about: "Draw one here; it is kept as a picture", keys: "![](url)", keywords: ["sketch", "draw", "drawing", "doodle", "ink", "pen", "picture"], run: (t) => editorInsertThing(t, "sketch") });
   if (inDocument) add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
   if (inDocument) add({ id: "video", group: "Media", icon: "ph:video-camera", label: "Video", about: "Pick a video file; it plays in Read view", keys: "[name](video.mp4)", keywords: ["video", "movie", "clip", "mp4", "webm", "film", "recording"], run: (t) => editorApplyNamed(t, "video") });
   add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { t.codeBlockStart = { text: t.value, from: t.selectionStart, to: t.selectionEnd }; editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
   if (inDocument) {
-    //: A starter the document's Live view draws at once (OPEN 1119): an empty
-    //: ```mermaid fence drew nothing until its syntax was looked up.
-    add({ id: "flowchart", group: "Media", icon: "ph:flow-arrow", label: "Flowchart", about: "Boxes and arrows, drawn from the text", keys: "```mermaid", keywords: ["flowchart", "diagram", "mermaid", "chart", "boxes", "arrows", "process"], sample: "flowchart TD\n  A[Start] --> B[Next]", run: (t) => editorBlock(t, "```mermaid\nflowchart TD\n  A[Start] --> B[Next]\n```", "", "") });
     //: DOCUMENTS_PLAN 16: a plot with sliders, drawn by documents-graph.js (lazy) in Read and in Live.
     add({ id: "base", group: "Media", icon: "ph:table", label: "Notes table", about: "A table of the notes that have a property", keys: "```base", keywords: ["base", "database", "table", "notes", "properties", "query"], sample: "type: Book\ncolumns: author, rating", run: (t) => editorInsertThing(t, "type") });
     add({ id: "query", group: "Media", icon: "ph:list-magnifying-glass", label: "Saved search", about: "A saved search, live", keys: "```query", keywords: ["saved search"], sample: "saved: Reading list", run: (t) => editorInsertThing(t, "view") });
@@ -623,7 +622,7 @@ function editorBlockRows(context) {
   thing("goal", "ph:target", "Goal", "Link one of your goals", "target", "progress");
   thing("reminder", "ph:alarm", "Reminder", "Link a reminder you set", "remind", "due");
   thing("recording", "ph:microphone", "Recording", "Link audio you recorded", "audio", "voice", "sound");
-  add({ id: "link-card", group: "Embeds", icon: "ph:cursor-click", label: "Link card", about: "A web link drawn as a card you press", keys: "[Title](url)", keywords: ["link", "card", "button", "bookmark", "url", "web", "preview"], run: (t) => editorBlock(t, "[", "Title", "](https://)") });
+  add({ id: "link-card", group: "Embeds", icon: "ph:cursor-click", label: "Link card", about: "A saved or typed web link, drawn as a card", keys: "[Title](url)", keywords: ["link", "card", "button", "bookmark", "url", "web", "preview"], run: (t) => editorInsertBlock.link(t, { card: true }) });
   add({ id: "weblink", group: "Embeds", icon: "ph:globe", label: "Web link", about: "A link inside the sentence", keys: "[text](url)", keywords: ["url", "web", "href", "external", "link"], run: (t) => editorWebLink(t) });
   if (inDocument) {
     add({ id: "blockref", group: "Embeds", icon: "ph:link-simple", label: "Link to this block", about: "Copies [[Title#^id]] for this paragraph", keys: "#^", keywords: ["block", "reference", "anchor", "paragraph", "permalink", "copy link", "^"], run: (t) => editorApplyNamed(t, "blockref") });

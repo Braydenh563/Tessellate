@@ -51,7 +51,7 @@ def test_a_quiet_settings_button_outdents_only_where_there_is_room():
     tint over the word before it. A row straight under a section and a button
     inside a sentence keep their own box, in the Settings window and the
     generated Appearance panel alike."""
-    want = re.compile(r":is\(\.settings-section > \.row, p\) > button\.ghost[^{]*\{\s*margin-inline-start: 0;")
+    want = re.compile(r":is\(\.settings-section > \.row, p\b[^)]*\) > button\.ghost[^{]*\{\s*margin-inline-start: 0;")
     assert want.search(_css("settings-controls-lazy.css"))
     assert want.search(_css("appearance-panel-lazy.css")), "run scripts/appearance_panel_css.py"
 

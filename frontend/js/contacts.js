@@ -479,7 +479,7 @@
   async function openContactEditor(page = null, adding = "") {
     if (!(await lazyScript("/js/birthdays.js"))) return;
     const editing = Boolean(page && page.id);
-    const seed = page || {};
+    const seed = page || { name: listFilter.words($("contacts-search")) };
     let dirty = false;
     openSheet({
       label: editing ? `Edit ${seed.name}` : "New contact",

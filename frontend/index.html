@@ -987,9 +987,11 @@
        the dialog above: rows with a glyph and a line each, the chosen template
        drawn by the note renderer beside them (`showNoteTemplatePreview`, through the `noteTemplateFill` the button
        uses), and only Use this template, Enter or a double click fills the
-       box. Built by `openNoteTemplateDialog` in app.js. -->
+       box. Its rows are built by `openNoteTemplateDialog` in note-templates.js. -->
   <sheet-host id="note-template-dialog" class="space-dialog doc-ai-history-dialog doc-template-dialog"
     aria-labelledby="note-template-title" hidden>
+    <!-- Built when the picker first opens (`surfaceBuild("noteTemplate")` in openNoteTemplateDialog, note-templates.js). -->
+    <script type="text/x-surface" data-surface="noteTemplate">
     <div class="dialog-head">
       <h2 id="note-template-title" class="dialog-head-title"><i class="ph ph-note pop-glyph" aria-hidden="true"></i>Start from a template</h2>
       <span class="dialog-head-actions">
@@ -1006,6 +1008,7 @@
       <button type="button" class="ghost small" data-close-dialog="note-template-dialog">Cancel</button>
       <button type="button" class="accent small" id="note-template-use">Use this template</button>
     </div>
+    </script>
   </sheet-host>
   <!-- New board, from a template or blank (BACKLOG 4b, WHITEBOARD_PLAN
        decision 25): the documents' template dialog recipe, its rows built by

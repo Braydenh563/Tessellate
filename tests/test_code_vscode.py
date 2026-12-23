@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 #: documents.js and the two files split out of it on 2026-09-24, joined:
@@ -745,7 +745,7 @@ def test_definition_keys_and_find_in_documents():
     app = app_js_text()
     for chord in ('"F12"', '"Shift+F12"', '"Ctrl+Shift+F"'):
         assert f"keys: {chord}" not in app, f"{chord} is taken in the registry"
-    assert '{ key: "document", icon: "ph:file-text"' in app
+    assert 'document: { icon: "ph:file-text"' in frontend_text("things.js"), "the kinds' one table (L-general-3334)"
 
 
 def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_kind():

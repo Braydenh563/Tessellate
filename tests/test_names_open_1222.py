@@ -39,7 +39,8 @@ def test_a_private_contact_is_not_named(client, unlocked_vault):
     assert made.status_code < 300, made.text
     #: And one made private after the log had named it.
     later = client.post("/contacts", json={"name": "Dr Later"}).json()["id"]
-    assert client.post(f"/contacts/{later}/privacy", json={"private": True}).status_code == 200
+    made_private = client.post(f"/contacts/{later}/privacy", json={"private": True})
+    assert made_private.status_code == 200
     assert not {"Dr Secret", "Dr Later"} & set(_feed(client).values())
 
 

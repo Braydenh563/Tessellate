@@ -24,9 +24,10 @@ ROWS = EDITOR[EDITOR.index("function editorBlockRows") : EDITOR.index("const EDI
 BAR = INDEX[INDEX.index('id="doc-toolbar" role="toolbar"') : INDEX.index('id="doc-phone-bar"')]
 
 #: What was slash-only in the audit; each must be a catalogue row, and the
-#: toolbar reaches the catalogue through the one Insert button.
+#: toolbar reaches the catalogue through the one Insert button. The sample
+#: flowchart left with L-general-3322: a diagram is built in the Diagram builder.
 SLASH_ONLY = [
-    "image", "callout-note", "flowchart", "math", "footnote", "toc", "columns", "page-break",
+    "image", "callout-note", "math", "footnote", "toc", "columns", "page-break",
     "h4", "h5", "h6", "quote", "codeblock", "table", "divider", "wikilink", "file-link",
 ]
 

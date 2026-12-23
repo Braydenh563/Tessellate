@@ -1108,7 +1108,7 @@
     // Saved on blur, not per keystroke: a PUT per character would flood the
     // server and land undo/redo of everything *else* between half-typed states.
     on("focusout", function (d, event) {
-      if (wbDropUndoEntry.blankBox?.(d, this, event.relatedTarget)) return;
+      if (wbHoldEdit(this, event) || wbDropUndoEntry.blankBox?.(d, this, event.relatedTarget)) return;
       wbEndTextEdit(this);
       const edited = wbEditedText(this);
       //: Unchanged: nothing to save or record, but the box still goes back

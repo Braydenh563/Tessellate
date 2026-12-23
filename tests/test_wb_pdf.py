@@ -85,8 +85,8 @@ def test_a_picture_and_a_file_open_over_the_board():
     assert ".wb-resize-handle, .wb-rotate-handle, .wb-crop-frame" in js and "wbJustDrilled()" in js
     comments = frontend_text("whiteboard-comments.js")
     assert "wbFmtState.pdf?.openLink(link)" in comments
-    #: Cancel in the address box is not a wrong address: no toast.
-    assert "if (!typed?.trim()) return;" in comments
+    #: Cancel in the picker is not a wrong address: no toast (the one picker of links, L-general-3321).
+    assert re.search(r'pickLibraryItemDialog\.link\("Link to…"[^;]*;\s*if \(!chosen\) return;', comments)
 
 
 def test_one_opener_serves_the_menu_and_the_command():
