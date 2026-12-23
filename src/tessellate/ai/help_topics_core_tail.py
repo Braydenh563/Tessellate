@@ -1263,7 +1263,7 @@ TAIL_TOPICS.extend(
                 "who wrote a comment",
             ),
             "body": (
-                "Select words and choose Style, Comment: they are highlighted and a remark follows them.\n"
+                "Select words and choose Style, Comment, and type the remark: the words are highlighted and it follows them.\n"
                 "## Comment and reply\n- The remark is kept in the text as ==words== %%the remark%%, so it opens anywhere else the same.\n"
                 "- The sidebar's Outline lists every remark with its words, who wrote it (your name from Settings, Profile) and when.\n"
                 "- Reply on a row adds a line under it; Enter posts, Esc cancels.\n"

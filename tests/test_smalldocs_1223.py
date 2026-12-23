@@ -39,3 +39,19 @@ def test_the_live_view_quotes_only_the_lines_print_does():
     const cites = false, kind = null, cls = "q", lastLine = lineAt(0), first = lineAt(0);
     """ + loop + "\nconsole.log(JSON.stringify(ranges));"
     assert run_node(js) == "[0]"
+
+
+@pytest.mark.parametrize("answer, text", [("why %% this", "==Milk== %%why % % this%% and eggs"), ("", "Milk and eggs")])
+def test_comment_asks_for_the_remark_and_writes_nothing_on_cancel(answer, text):
+    """L-ui-modernisation-3080: Comment wrote `==words== %%%%` into the sentence and showed no box to type in."""
+    source = (ROOT / "frontend/js/documents-comments.js").read_text(encoding="utf-8")
+    body = "async function docAnnotateSelection" + source.split("async function docAnnotateSelection")[1].split("\n  }\n")[0] + "\n}"
+    js = f"""
+    const surface = {{ text: "Milk and eggs", selection: () => ({{ from: 0, to: 4 }}), setSelectionRange() {{}} }};
+    const asSurface = (b) => b, toast = () => {{}}, finishMarkdownEdit = () => {{}};
+    const promptDialog = async () => {answer!r};
+    const docReplaceRange = (s, from, to, put) => {{ s.text = s.text.slice(0, from) + put + s.text.slice(to); }};
+    {body}
+    docAnnotateSelection(surface).then(() => console.log(surface.text));
+    """
+    assert run_node(js) == text

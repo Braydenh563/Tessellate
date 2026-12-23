@@ -713,29 +713,25 @@
   //: `MD_ACTIONS` rather than a `pre`/`post` pair, because what it inserts
   //: depends on what is selected: words become `==words== %%|%%` with the caret
   //: in the remark, and nothing selected becomes a standing `%%|%%` on the line.
-  function docAnnotateSelection(box, boxId = "doc-content") {
+  async function docAnnotateSelection(box, boxId = "doc-content") {
     const surface = asSurface(box);
     if (!surface) return;
     const { from, to } = surface.selection();
     const selected = surface.text.slice(from, to);
     //: A remark is on some words; the other selection commands say so too (audit 1212).
     if (!selected) return toast("Select some text first.", "info");
-    const insert = `==${selected}== %%%%`;
+    //: **The remark is typed in a box** (L-ui-modernisation-3080): `==words== %%%%` written into
+    //: the sentence with the caret between the marks showed nowhere to type, and a Cancel left both behind.
+    //: `%%` would end the remark early, so a typed one is opened up.
+    const said = (await promptDialog("Your comment", "", { confirmLabel: "Comment", required: true })).trim().replace(/%%/g, "% %");
+    if (!said || surface.text.slice(from, to) !== selected) return;
+    const insert = `==${selected}== %%${said}%%`;
     docReplaceRange(surface, from, to, insert);
-    //: The caret between the two `%%` pairs, so the first thing typed is the
-    //: remark itself. Counted from the end of what was inserted rather than
-    //: forward from the start: the selection's own length is in the middle of it.
-    const caret = from + insert.length - 2;
-    surface.setSelectionRange(caret, caret);
+    surface.setSelectionRange(from + insert.length, from + insert.length);
     //: Through the same finish every other action in `MD_ACTIONS` uses, rather
-    //: than `markDocDirty` by hand. Two reasons, and the first is a bug this
-    //: avoids: this table is shared with the notes composer, so a remark left in
-    //: a *note* would otherwise mark the open *document* unsaved and autosave it.
-    //: Only `finishMarkdownEdit` knows which box the press came from. The second
-    //: is that the panel needs no nudge from here: the document path ends in
-    //: `markDocDirty` -> `scheduleDocFacts` -> `renderDocComments`, and an empty
-    //: `%%%%` is not a comment yet anyway (`docCommentsParse` skips it), so the
-    //: row is drawn by the first word typed into it rather than before it.
+    //: than `markDocDirty` by hand: this table is shared with the notes composer,
+    //: so a remark left in a *note* would otherwise mark the open *document*
+    //: unsaved, and only `finishMarkdownEdit` knows which box the press came from.
     finishMarkdownEdit(surface, boxId);
   }
 
