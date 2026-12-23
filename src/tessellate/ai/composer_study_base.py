@@ -189,9 +189,9 @@ def topic_notes(topic: str, ctx: Ctx, limit: int = 3, *, open_one: bool = False)
     return []
 
 
-#: "everything about running" and "my notes on running" are "my running notes".
+#: "everything about running" and "my notes on running" are "my running notes"; "my notes in Hobbies" names the category.
 ABOUT_LEAD = re.compile(
-    r"^(?:(?:everything|anything|all(?: the)? (?:stuff|notes|things)|the lot|all)|(?:(?:my|the|all)\s+)*notes)\s+(?:about|on|in|for|from|regarding|related to|to do with)\s+", re.I)
+    r"^(?:(?:everything|anything|all(?: the)? (?:stuff|notes|things)|the lot|all)(?:\s+in)?|(?:(?:my|the|all)\s+)*notes)(?:(?<=\sin)|\s+(?:about|on|for|from|regarding|related to|to do with))\s+", re.I)
 
 
 def category_notes(topic: str, ctx: Ctx, limit: int = 6) -> list[dict]:

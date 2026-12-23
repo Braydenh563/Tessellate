@@ -137,7 +137,16 @@ def _missed(owed: list[str], held: set[str], said: dict[int, set[str]], words: a
     return None
 
 
-_DOING = re.compile(r"\b(?:do|does|did|should|can|could|must|will|would|to|have) (?:i|we|you|they|he|she) (?:ever |last |always |next )?(?P<verb>[a-z]+)\b", re.I)
+_DOING = re.compile(r"\b(?:do|does|did|should|can|could|must|will|would|to|have) (?:i|we|you|they|he|she) (?:ever |last |always |next )?(?P<verb>[a-z]+)\b(?P<rest>[^?.!]*)", re.I)
+#: The thing done to is a thing named as one ("the filter", "my oil"): "spend last year", "mention most" and "bake at" name none.
+_THING = re.compile(r"^ (?:up |out |off )?(?:the|my|our|an?|this|that|these|those) (?P<thing>.+?)(?= (?:last|next|this|every|each|per|today|yesterday|tomorrow|tonight|in|at|on|for|to|from|with|by|of|before|after|since|until|during|when|while|if|and|or|so)\b|$)", re.I)
+
+
+def _done_to(question: str, words: ask_claim.Words) -> tuple[set[str], set[str]]:
+    """What is done, and the thing it is done to: "how often should I change the filter" is change, and filter."""
+    found = _DOING.search(question or "")
+    thing = _THING.match(found["rest"]) if found else None
+    return (set(words(found["verb"])), set(words(thing["thing"]))) if thing else (set(), set())
 
 
 def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words) -> list[str]:
@@ -145,11 +154,13 @@ def unsaid(session: Session, question: str, text: str, cited: list[int], words: 
     quoted is about something else."""
     terms = _terms(question, words)
     #: The thing, not only what is done to it: "how often should I change the filter" is not answered by "make the change easy".
-    doing = {s for m in _DOING.finditer(question or "") for s in words(m["verb"])}
+    doing, thing = _done_to(question, words)
     terms = [t for t in terms if t not in doing] or terms
     held = set().union(*_said_by_note(session, words, cited).values())
-    if doing.isdisjoint(terms) and _any_held(doing, held) and not _any_held(terms, held):
-        return [w for w in re.findall(r"[\w'’-]+", question) if set(words(w)) & set(terms)]
+    thing &= set(terms)
+    #: An answer that opens by saying the notes do not have it needs no correcting.
+    if thing and not text.startswith("None of your notes") and _any_held(doing, held) and not _any_held(terms, held):
+        return [w for w in re.findall(r"[\w'’-]+", question) if set(words(w)) & thing]
     return _missed_words(text, terms, held, words)
 
 

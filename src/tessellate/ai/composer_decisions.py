@@ -33,8 +33,8 @@ from tessellate.search import query as query_understanding
 KIND = re.compile(
     r"\b(?:decisions?|decid(?:e|ed|ing)|cho(?:ose|se|sen)|(?<!multiple )choices?|picks?|picked|mind|minds|settled on|revers\w*|went back on|go back on)\b"
     r"|^(?:which|what) [\w -]{2,40} did (?:we|i) (?:finally )?go with\b", re.I)
-#: "Which database did we choose" names its subject before the verb.
-_WHICH = re.compile(r"^(?:which|what) (?P<s>[\w -]{2,40}?) (?:did|have|had|was|were|is|are|do) ", re.I)
+#: "Which database did we choose" names its subject before the verb; "which decisions did I reverse" names the kind, no subject.
+_WHICH = re.compile(r"^(?:which|what) (?!(?:[\w-]+ )*?(?:decisions?|choices?|options?)\b)(?P<s>[\w -]{2,40}?) (?:did|have|had|was|were|is|are|do) ", re.I)
 #: The kind's own column word, beside the shared ones.
 WORDS = {"choice": ("choice", "choices", "decision", "decisions", "option", "what i chose", "what i decided")}
 _DEFAULT_COLUMNS = ("date", "subject", "choice", "replaced", "note")

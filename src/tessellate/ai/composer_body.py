@@ -657,7 +657,7 @@ def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meanin
         if side or others:
             _compare_side(out, label, side, side_terms)
         for view, where in others:
-            out.t("line", "bullet").name(view).m(f", under {heading_name(where)[:1].upper()}{heading_name(where)[1:]}")
+            out.t("line", "bullet").name(view).t("told_under").asked(heading_name(where)[:1].upper() + heading_name(where)[1:])
     _compare_grid(out, sides, own)
     if both:
         out.t("para", "bold", "both", "bold")
