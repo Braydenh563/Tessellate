@@ -9295,6 +9295,7 @@ Thirty-odd reports from one afternoon (hub 13), each reproduced in the running a
   apart, glass on the pane's tab strip. At 390 a changed switch lay under its own reset (0 px track); now 7 px clear.
 - **Notices**: back in the corner when the panel beside them is minimised, and never above the panel's top.
 - **Backgrounds and screensaver**: View background (Alt+Shift+W); fades in; the postcard fills the window; the dark room redrawn.
+  Every plain battery saver is a finished picture; cards in Settings wait with a sheen, not black; closing it takes under 10 ms of script, not up to 478.
 - **Coming back to a page**: outlines for Dashboard, Goals, Files and each Library view (cards as cards, rows as rows).
 - **Graph, Timeline, Library**: no zoom out and back while settling; an opened table stays in the window; grips on their own card; tick,
   icon and title apart; hiding the status bar gives its 37 px to the page.

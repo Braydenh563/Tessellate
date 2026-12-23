@@ -357,8 +357,8 @@
     mantel(on, u);
     company(on, u, side);
     const light = on.createRadialGradient(0, -3 * u, 0, 0, -3 * u, 112 * u);
-    const glow = [[0, [255, 164, 88]], [0.12, [222, 116, 56]], [0.28, [124, 56, 28]], [0.5, [54, 25, 16]], [0.8, [20, 11, 10]], [1, [11, 8, 9]]];
-    for (const [far, colour] of glow) light.addColorStop(far, css(colour));
+    const stops = [[0, [255, 164, 88]], [0.12, [222, 116, 56]], [0.28, [124, 56, 28]], [0.5, [54, 25, 16]], [0.8, [20, 11, 10]], [1, [11, 8, 9]]];
+    for (const [far, colour] of stops) light.addColorStop(far, css(colour));
     on.globalCompositeOperation = "multiply";
     on.fillStyle = light;
     on.fillRect(-x0, -y0, w, h);
