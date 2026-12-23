@@ -490,7 +490,7 @@ const LIBRARY_MEDIA_COPY = {
     icon: "ph ph-images-square ph-lead",
     emptyTitle: "No images yet",
     emptyBody: "Paste, drop, or attach one to a note and it shows up here.",
-    search: "Search names, descriptions and text found in images…",
+    search: "Search images and their text",
     searchName: "Search the images",
   },
   files: {
@@ -500,7 +500,7 @@ const LIBRARY_MEDIA_COPY = {
     emptyTitle: "No files yet",
     emptyBody:
       "Drop a PDF or a document into a note, or upload one here, and it shows up.",
-    search: "Search filenames and text found in files…",
+    search: "Search files and their text",
     searchName: "Search the files",
   },
 };

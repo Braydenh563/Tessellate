@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - An empty Library: Create and Open recorder are filled like every other tab's one button, the Recordings message is centred, and a lone "Everything 0" is gone.
+- On a phone, the search box's hint in Images and Files fits, and the Recordings menu says Captions once.
 - Library, Activity: a log by day with each thing's clock time, one line each; the same act many times is one row that says how often.
 - Library, Bin: how long things stay is said once, and an empty bin has no buttons that do nothing.
 - Library, All: a saved link shows its site, one with no title its address; a picture goes by the name it has in Images.

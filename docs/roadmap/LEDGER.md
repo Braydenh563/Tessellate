@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 54 | 0 | 0 | 10 | 54 |
+| ui-modernisation | 0 | 61 | 0 | 0 | 10 | 61 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 186 | 1 | 7 | 17 | 187 |
-| all | 0 | 365 | 7 | 10 | 66 | 372 |
+| all | 0 | 372 | 7 | 10 | 66 | 379 |
 
 ## Dispatch
 
@@ -145,6 +145,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3242** `ui-modernisation` open, S: Settings on a phone: the page picker cuts off long page names (Background tasks). From w-dsgn-settings-1222, 2026-12-22.
 - [ ] **L-ui-modernisation-3243** `ui-modernisation` open, S: Atlas can rest over a few Library words at 1024 and 1280 (37 to 50 square px). From w-dsgn-boards-1222, 2026-12-22.
+- [ ] **L-ui-modernisation-3244** `ui-modernisation` open, S: Library All: Tags and Activity offer only the sorts that change them. From Library design audit 2026-12-23. Evidence: 1440: Newest, Oldest and Biggest first draw the Tags chip in one order (by note count); on Activity, Biggest first is newest first
+- [ ] **L-ui-modernisation-3245** `ui-modernisation` open, M: Library Activity: pressing a row opens the thing it is about, not a dialog with only Close. From Library design audit 2026-12-23. Evidence: library-cards.js opens a dialog with the title and Close for a record with no entry_id
+- [ ] **L-ui-modernisation-3246** `ui-modernisation` open, S: Library Files: Read this stands once and has one name in the row, the pane and the menu. From Library design audit 2026-12-23. Evidence: 1440 Files: the button on the hovered row and in the side pane both show; the row menu says Open reader
+- [ ] **L-ui-modernisation-3247** `ui-modernisation` open, S: Library selection: an unticked box is empty. From Library design audit 2026-12-23. Evidence: library-lazy.css .library-card-tick:not(:checked)::after draws a tick at opacity .55 on every card while choosing
+- [ ] **L-ui-modernisation-3248** `ui-modernisation` open, S: Library: a search with no match reads the same on every list. From Library design audit 2026-12-23. Evidence: Documents says No documents, others 0 of N; All shows a books icon and no hint where nounCount.noMatch has both
+- [ ] **L-ui-modernisation-3249** `ui-modernisation` open, M: Library Bookmarks: tap opens the bookmark's page, one filled button, labelled add form, no host banner. From Library design audit 2026-12-23. Evidence: 390: a tap on a.bookmark-title opens the site, details only in the row menu; two filled buttons beside each other at 1440 (Add bookmark, Open); add form's five fields named by placeholder only; host banner 812x52 repeats the address
+- [ ] **L-ui-modernisation-3250** `ui-modernisation` open, S: Library redesign of 2026-12-23: a tester who has not seen it tries it cold. From Library design audit 2026-12-23. Evidence: the audit agent ran; the fresh tester did not (usage limit)
 
 ## timeline
 

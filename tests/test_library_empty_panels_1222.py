@@ -51,3 +51,10 @@ def test_the_centring_rule_reaches_a_list_inside_its_pane_and_the_one_action_is_
 def test_a_kind_row_with_nothing_to_choose_is_not_drawn():
     body = (JS / "library-doc-types.js").read_text(encoding="utf-8").split("function renderLibraryFilters() {", 1)[1].split("\n}\n", 1)[0]
     assert 'box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));' in body
+
+
+def test_a_folded_captions_button_says_one_name():
+    """On a phone the folded button read "Captions Live captions": the fold adds the title unless the word is marked."""
+    page = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    button = page.split('id="recordings-captions"', 1)[1].split("</button>", 1)[0]
+    assert '<span class="dock-word">Captions</span>' in button
