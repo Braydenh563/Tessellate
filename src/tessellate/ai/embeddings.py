@@ -30,7 +30,7 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import first_line, jobs, text_memo
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
-from tessellate.search import matrix_hooks
+from tessellate.search import document_rows, matrix_hooks
 
 # Read from here, not from embeddings_pairs: manager_links and the search engine reach this module through
 # importlib (to dodge an import cycle), routes_graph aliases `derived_pairs`, and
@@ -425,13 +425,7 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         if stopped:
             run.cancel(f"stopped after {fixed} of {len(missing)} notes; the rest are done at the next start")
             return fixed
-        run.result = (
-            f"embedded {fixed} note{'' if fixed == 1 else 's'} that had no vector"
-            if fixed
-            else "every note already had a vector"
-        )
-        if chunked:
-            run.result += f"; {chunked} long note{'' if chunked == 1 else 's'} got paragraph vectors"
+        run.result = _backfill_said(fixed, chunked, _backfill_documents(service, session_factory, run))
     except Exception:  # noqa: BLE001  # a failed backfill must not stop startup
         session.rollback()
         #: A sentence, not `str(exc)` (ledger 1547); the traceback goes to the log.
@@ -442,9 +436,24 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
     return fixed
 
 
+def _backfill_said(fixed: int, chunked: int, documents: int) -> str:
+    said = f"embedded {fixed} note{'' if fixed == 1 else 's'} that had no vector" if fixed else "every note already had a vector"
+    if chunked:
+        said += f"; {chunked} long note{'' if chunked == 1 else 's'} got paragraph vectors"
+    if documents:
+        said += f"; {documents} document{'' if documents == 1 else 's'} got section vectors"
+    return said
+
+
 #: A note shorter than this is one paragraph however it is laid out, so the
 #: paragraph backfill does not look at it.
 CHUNK_BACKFILL_MIN_CHARS = 400
+
+
+def _backfill_documents(service, session_factory, run) -> int:  # noqa: ANN001
+    """The documents' sections, after the notes' (L-chat-837)."""
+    run.say("Checking documents for section vectors.")
+    return document_rows.embed_owed(service, session_factory, run)
 
 
 def _backfill_chunks(service, session: Session, limit: int, run=None) -> int:  # noqa: ANN001
@@ -542,6 +551,7 @@ def clean_orphaned_vectors(session_factory) -> int:  # noqa: ANN001
         stale_chunks = session.execute(
             sa_delete(ChunkVector).where(ChunkVector.embedding_id.notin_(select(EmbeddingRecord.id)))
         ).rowcount or 0
+        stale_chunks += document_rows.drop_orphans(session)
         if orphans or stale_chunks:
             session.commit()
 
@@ -1451,6 +1461,8 @@ class EmbeddingService:
                 )
             ).all()
         }
+        #: Never an id just deleted: `search/chunks.py` knows a row is new by its id.
+        above = session.scalar(select(func.max(ChunkVector.id))) or 0
         session.execute(sa_delete(ChunkVector).where(ChunkVector.entry_id == entry.id))
         if len(spans) < 2:
             return 0
@@ -1471,6 +1483,7 @@ class EmbeddingService:
                 return 0
             rows.append(
                 ChunkVector(
+                    id=above + 1 + ordinal,
                     entry_id=entry.id,
                     embedding_id=record.id,
                     ordinal=ordinal,

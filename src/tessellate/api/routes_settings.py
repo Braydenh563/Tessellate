@@ -28,7 +28,7 @@ from tessellate.api.settings_apply import (  # the write path lives there
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import backup_bundle, deps, desktop_entry, opening, ring_times
+from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, opening, ring_times
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
@@ -956,7 +956,7 @@ def _prefs_web_updates_voice(config) -> dict:
         "web_store_enabled": config.get_preference("web_store_enabled", True),
         "web_browser_reads": config.get_preference("web_browser_reads", False),
         "power_animations_battery": config.get_preference("power_animations_battery", True),
-        "quick_capture_hotkey": config.get_preference("quick_capture_hotkey", "Ctrl+Alt+N"),
+        "quick_capture_hotkey": config.get_preference("quick_capture_hotkey", hotkey.DEFAULT),
         "quick_capture_hotkey_on": config.get_preference("quick_capture_hotkey_on", True),
         "power_animations_mains": config.get_preference("power_animations_mains", True),
         "power_art_battery": config.get_preference("power_art_battery", True),
@@ -1214,8 +1214,6 @@ def update_preferences(
 
 def _apply_hotkey(config, changed_keys: set) -> None:  # noqa: ANN001
     if changed_keys & {"quick_capture_hotkey", "quick_capture_hotkey_on"}:
-        from tessellate.core import hotkey
-
         hotkey.apply(
             config.get_preference("quick_capture_hotkey", hotkey.DEFAULT),
             bool(config.get_preference("quick_capture_hotkey_on", True)),
@@ -1225,8 +1223,6 @@ def _apply_hotkey(config, changed_keys: set) -> None:  # noqa: ANN001
 @router.get("/hotkey/status")
 def hotkey_status() -> dict:
     """Whether the global capture key is registered, and why not (core/hotkey.py)."""
-    from tessellate.core import hotkey
-
     return hotkey.status().as_dict()
 
 

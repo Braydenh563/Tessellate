@@ -1086,7 +1086,7 @@ def _run_desktop(hidden_relaunch: bool = False, background: bool = False) -> Non
     why relaunching, rather than hiding an already-created console, is
     "User view"'s actual mechanism now.
     """
-    from tessellate.core import instance_lock
+    from tessellate.core import capture_window, instance_lock
 
     ready = _desktop_preflight(hidden_relaunch, background)
     if ready is None:
@@ -1137,6 +1137,10 @@ def _run_desktop(hidden_relaunch: bool = False, background: bool = False) -> Non
         else None
     )
     _attach_desk_companion(webview, window, tray_icon)
+    capture_window.attach(
+        webview, window, lambda: f"http://{window_host(PORT)}:{PORT}",
+        new_note=lambda: _tray_new_note(window), open_app=lambda: _bring_forward(window),
+    )
     _desktop_close_to_tray(window, tray_icon)
 
     from tessellate.core.config import resolved_data_dir
@@ -1511,20 +1515,16 @@ def _tray_new_note(window) -> None:
     point of "capture it before you lose it" is not having to find the
     window, pick a tab and click into a box first. Everything else on this
     menu is app management; this is the only item that does the app's
-    actual job.
+    actual job. The system-wide shortcut runs it too.
 
-    Guarded by the lock overlay exactly as View Logs is, a tray item must
-    never reach past the lock screen, and by `typeof`, because the menu
-    can be clicked while the page is still loading. Kept as its own named
-    function rather than folded into the `_go` factory below (which would
-    remove some duplication) because test_tray.py locates this function's
-    body by splitting this file's source text on its own signature, the
-    safer fix for "close Settings first" was adding the same guard `_go`
-    now carries, not restructuring around a test with no other reason to
-    change today. (This paragraph deliberately avoids spelling that
-    signature out verbatim, for the same reason, that string appearing
-    twice is exactly what broke the split the first time this was tried.)
+    In the quick capture window (core/capture_window.py), over whatever is
+    open; with none to show, in the app's own, guarded by the lock overlay as
+    View Logs is and by `typeof`, for a click while the page is loading.
     """
+    from tessellate.core import capture_window
+
+    if capture_window.show():
+        return
     window.show()
     _focus_window(window)
     window.evaluate_js(
@@ -1673,10 +1673,10 @@ def _start_tray(
         "Tessellate",
         pystray.Menu(*menu_items),
     )
-    from tessellate.core import desk_companion, hotkey, jobs
+    from tessellate.core import desk_companion, jobs
 
     desk_companion.set_tray_refresh(desk_companion.tray_marshal(icon))
-    jobs.thread("tray-icon", lambda: (hotkey.start(lambda: _tray_new_note(window)), _run_tray_loop(icon)))
+    jobs.thread("tray-icon", lambda: _run_tray_loop(icon))
     return icon
 
 

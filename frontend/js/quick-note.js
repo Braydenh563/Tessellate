@@ -610,6 +610,32 @@
     });
   });
 
+  //: A note saved in a stand-alone window (capture.html, clip.html) lands on this
+  //: window's Undo stack and Redo list (INBOX 898); the reply tells that window
+  //: it need not offer an Undo of its own (standalone-undo.js). This file is loaded
+  //: in the quick capture window too, for its save alone: only the app's window
+  //: answers, and only it sends what that window held.
+  let appChannel = null;
+  if (!document.getElementById("capture-text")) {
+    try {
+      appChannel = new BroadcastChannel("memorymap-undo");
+      appChannel.onmessage = (event) => {
+        if (event.data?.type !== "note-made" || event.data.id == null) return;
+        pushEntryCreateUndo({ id: event.data.id }, event.data.label || "Saved a note");
+        refreshEntries([event.data.id]).catch(() => {});
+        appChannel.postMessage({ type: "note-made-ack", id: event.data.id });
+      };
+    } catch {
+      // No BroadcastChannel: the stand-alone window offers its own Undo.
+    }
+    window.addEventListener("storage", ({ key }) => {
+      if (key !== NOTE_OUTBOX_KEY) return;
+      renderNoteOutbox();
+      renderPendingNoteRows();
+      scheduleNoteOutboxFlush();
+    });
+  }
+
   (() => {
     //: The Capture page's button (capture-ask.js sends its ask): wired here, not at boot. Its state is
     //: the draft's (`captureDraftPrivate`), put back on load; until then (3 s) the button is the setting's.
@@ -633,6 +659,7 @@
         if (lock.classList.contains("hidden")) return void flushNoteOutbox();
         outboxOpen.clear();
         $("quick-note").close();
+        appChannel?.postMessage({ type: "locked" }); // the quick capture window empties too (capture.js)
       }).observe(lock, { attributes: true, attributeFilter: ["class"] });
     }
     renderNoteOutbox();
@@ -674,21 +701,6 @@
       settleUndoFromToast(action);
       await bin();
     });
-  }
-
-  //: A note saved in a stand-alone window (capture.html, clip.html) lands on this
-  //: window's Undo stack and Redo list (INBOX 898); the reply tells that window
-  //: it need not offer an Undo of its own (standalone-undo.js).
-  try {
-    const standaloneNotes = new BroadcastChannel("memorymap-undo");
-    standaloneNotes.onmessage = (event) => {
-      if (event.data?.type !== "note-made" || event.data.id == null) return;
-      pushEntryCreateUndo({ id: event.data.id }, event.data.label || "Saved a note");
-      refreshEntries([event.data.id]).catch(() => {});
-      standaloneNotes.postMessage({ type: "note-made-ack", id: event.data.id });
-    };
-  } catch {
-    // No BroadcastChannel: the stand-alone window offers its own Undo.
   }
 
   Object.assign(window, { announceSavedNote, clipPastedLink, createNoteSafely, flushNoteOutbox, noteEditOutboxAdd, noteOutbox, noteOutboxAdd, openQuickNote, pasteClipboardAsNote, quickNoteReminder, renderPendingNoteRows });

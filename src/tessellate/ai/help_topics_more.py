@@ -24,6 +24,7 @@ from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
 from tessellate.ai.help_topics_more_mid import MID_TOPICS
 from tessellate.ai.help_topics_pages import PAGE_TOPICS
 from tessellate.ai.help_topics_pages_meta import PAGE_AFTER, PAGE_META
+from tessellate.core import hotkey
 from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, EXTRA_META, EXTRA_TOPICS, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META, MCP_OUTSIDE, MCP_OUTSIDE_META, REVIEW_QUEUE, REVIEW_QUEUE_META, MODEL_BLIND, MODEL_BLIND_META, LLAMA_ENGINE, LLAMA_ENGINE_META
 
 MORE_TOPICS: list[dict] = [
@@ -855,10 +856,9 @@ MORE_TOPICS: list[dict] = [
             "- Windows: a desktop shortcut with the command as target, then its Properties, Shortcut key.\n"
             "- macOS: Shortcuts, a Run Shell Script action, then a keyboard shortcut.\n"
             "- Linux: your Keyboard settings, a custom shortcut.\n"
-            "## Use it\n- The key opens a one-line box on the running Tessellate. Enter saves the note, filed like any other, and the box closes.\n"
+            "## Use it\n- The key opens a small box on the running Tessellate. Enter saves the note, filed like any other, and the box closes. Shift+Enter starts a new line.\n"
             "- On a phone, Share to Tessellate does the same.\n"
-            "## The capture hotkey\n- The Windows app, and Linux under X11, have a capture hotkey, Ctrl+Alt+N until you type another.\n"
-            "- It raises the window on a new note from any app.\n"
+            f"## The capture hotkey\n- The Windows app, and Linux under X11, have a capture hotkey, {hotkey.DEFAULT} until you type another. Untick the row to switch it off.\n- It opens a small window over any app, as New note in the tray menu does. Escape puts it away and keeps your words.\n"
             "- Wayland and macOS have none yet, and the row says so. Use the system shortcut there.\n"
             "- If another program uses the keys, the row says so. Type another combination, such as Ctrl+Alt+J."
         ),

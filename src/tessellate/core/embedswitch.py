@@ -302,6 +302,10 @@ def _swap(db, live, target, target_id: str, backend: str, model: str) -> None:  
         staged, live_ids = _install_staged(session, target_id, backend, model)
         live.adopt(target)
         _refresh_paragraphs(session, live, staged, live_ids)
+        from tessellate.search import document_rows
+
+        #: The documents' sections are the old model's: their own job reads them again (L-chat-837).
+        document_rows.start_again(session)
     finally:
         session.close()
 

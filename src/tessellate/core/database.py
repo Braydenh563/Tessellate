@@ -1811,7 +1811,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     Document,
     DocumentAiEdit, DocumentAskTurn,
     DocumentLink,
-    DocumentRevision,
+    DocumentRevision, DocumentVector,
     MediaUpload,
     PageRead,
     Recording,

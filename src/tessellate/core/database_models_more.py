@@ -9,6 +9,7 @@ from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey, Integer, Float, String, Text, UniqueConstraint, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 from tessellate.core.packed_payload import PackedJSON
+from tessellate.core.packed_vector import PackedVector
 from tessellate.core.filed import Filed
 from tessellate.core.photo_marks import PhotoMarks
 from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedJSON, SealedText, SealedTitle, WorkspaceMixin, stamp
@@ -59,6 +60,30 @@ class Document(Filed, Base, WorkspaceMixin, PermanentIds):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
+class DocumentVector(Base):
+    """One vector per section of a document (L-chat-837), `ChunkVector`'s twin: a document has no vector of its own,
+    so its sections are all it is found by in a search by meaning (`search/document_vectors.py`).
+
+    `stale`: the document's words changed since; the row answers no search and is kept only so the sections that
+    did not change keep their vector (`digest`). Private, code and diagram files have no rows. No foreign key, as
+    `ChunkVector` has none; ids are never used twice, which is how the matrix in memory knows a row is new."""
+
+    __tablename__ = "document_vectors"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(Integer, index=True)
+    ordinal: Mapped[int] = mapped_column(Integer)
+    start: Mapped[int] = mapped_column(Integer)
+    end: Mapped[int] = mapped_column(Integer)
+    #: Indexed: every search asks how many are current, which else reads a page a section.
+    stale: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    digest: Mapped[str] = mapped_column(String(32))
+    embedding: Mapped[bytes] = mapped_column(PackedVector())
+    dim: Mapped[int] = mapped_column(Integer)
+    model_version: Mapped[str] = mapped_column(String(200))
 
 
 class DocumentLink(Base):

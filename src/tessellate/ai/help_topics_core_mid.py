@@ -115,6 +115,7 @@ MID_TOPICS: list[dict] = [
             "Find anything ({keys:findAnything}, or the dashboard's search box) searches your notes and everything else, by your words and by meaning.\n"
             "## What it looks through\n- Notes, documents, boards, mind maps, files, links, reminders, chats and recordings (by title and by what was said).\n"
             "- Each result wears its kind, and the chips narrow to one.\n"
+            "- A document is matched by meaning a section at a time, and opens at that section.\n"
             "- Each result has a line saying why it was found, and a note you open from one has your words marked.\n"
             "- Point at a result for its handle, then drag it onto the chat, a board, a document or the tray.\n"
             "## Narrow and save\n- Operators such as tag:work, cat:work, -word, status:open (a property) or tags:<2 (how many tags) narrow a search.\n"

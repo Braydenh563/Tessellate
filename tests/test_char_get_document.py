@@ -23,6 +23,9 @@ class _Vectors:
             return None
         return [1.0, 0.0] if "alpha" in text else [0.0, 1.0]
 
+    def backend_id(self):
+        return "fake"
+
 
 class _NoEmbeddings:
     def embed_text(self, text):

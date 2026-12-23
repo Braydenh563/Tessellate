@@ -118,7 +118,7 @@
       line.textContent = s ? s.reason : "";
       return;
     }
-    line.textContent = s.registered ? `${s.combo} opens a new note from any app.` : s.reason;
+    line.textContent = s.registered ? `${s.combo} opens a quick note over any app.` : s.reason;
     line.classList.toggle("warn", Boolean(s.reason) && !s.registered && prefsCache?.quick_capture_hotkey_on !== false);
   }
 

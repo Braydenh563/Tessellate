@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 from sqlalchemy.orm import Session
 
+from tessellate.api import document_sources
 from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.ai import starter_acts, vision_ocr
 from tessellate.core import ai_reads, clock, deps, docview, first_line, sealed_files
@@ -65,7 +66,7 @@ def _grounding_candidates(
         if note.get("id") is None or kind in ("note", "board", "map"):
             rows.append(note)
         elif kind == "document" or note.get("source"):
-            rows.append({**note, "id": _KEYED_APART - at, "cites": {"kind": kind, "id": note["id"], "source": note.get("source"), "title": _title_of(note)}})
+            rows.append({**note, "id": _KEYED_APART - at, "cites": {"kind": kind, "id": note["id"], "source": note.get("source"), "title": _title_of(note), "row": note}})
         else:
             rows.append({**note, "id": None})
     seen = {note["id"] for note in rows}
@@ -99,6 +100,8 @@ def cited_by_kind(grounding: list[dict], candidates: list[dict]) -> list[dict]:
             row.update(note_id=own["id"], kind=own["kind"], title=own["title"])
             if own["source"]:
                 row["kind_source"] = own["source"]
+            if own["kind"] == "document" and (line := document_sources.line_of(own["row"], row)):
+                row["line"] = line
         elif row.get("note_id") in boards:
             row["kind"] = boards[row["note_id"]]
     return grounding

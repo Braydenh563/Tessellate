@@ -61,7 +61,7 @@ from tessellate.entry.highlights import has_highlight
 from tessellate.entry.task_lines import has_task
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.search import chunks as search_chunks, date_words, derived_is, filed_rows
+from tessellate.search import chunks as search_chunks, date_words, derived_is, document_rows, document_vectors, filed_rows
 from tessellate.search import matrix_hooks, name_terms
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
@@ -1375,6 +1375,15 @@ def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
     return snippet
 
 
+def _section_line(row: dict, terms: list) -> tuple[int, str] | None:
+    """The line a document's section found by meaning starts on, and its words (L-chat-837)."""
+    if (section := row.get("section")) is None:
+        return None
+    body = row["body"] or ""
+    words = [line for line in body[section.start : section.end].splitlines() if not line.lstrip().startswith("#")]
+    return body.count("\n", 0, section.start) + 1, _snippet("\n".join(words) or body[section.start : section.end], terms)
+
+
 def _hit_for(scored: Scored, terms: list) -> Hit:
     """A ranked row written up: its title, its quoted line and why it matched.
 
@@ -1383,7 +1392,7 @@ def _hit_for(scored: Scored, terms: list) -> Hit:
     candidates to hand back 21 was over a third of a search."""
     row = scored.row
     #: A code file quotes the line it matched, with its own spacing, and says which line that is.
-    found = code_line(row["body"], terms) if row["source"] == "code_files" else None
+    found = code_line(row["body"], terms) if row["source"] == "code_files" else _section_line(row, terms)
     return Hit(
         kind=row["kind"],
         ref_id=row["ref_id"],
@@ -1405,7 +1414,7 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
     best_raw = min(row["score"] for row in rows)  # bm25: more negative is better
     filters_only = best_raw == 0 and not any(row.get("by_meaning") for row in rows)
     rows, levels = title_rank.lift_rows(rows, best_raw, subject or q)
-    cosines: dict[int, float] = _cosine_scores(session, subject or q, rows) if hybrid else {}
+    cosines: dict = _cosine_scores(session, subject or q, rows) if hybrid else {}
     # Settings' "last search" line reads one record for both search paths.
     search_manager.note_search_mode("hybrid" if cosines else "keyword")
     hops: dict[int, int] = {}
@@ -1545,10 +1554,7 @@ def _with_meaning(
     zero and is ranked by its cosine. Nothing changes with no embedding
     backend: no vector, no extra rows.
     """
-    if kinds and not set(kinds) & set(ENTRY_KINDS):
-        return rows
-    matrix = _warm_matrix(session)
-    if matrix is None:
+    if (kinds and not set(kinds) & {*ENTRY_KINDS, "document"}) or (backend := _backend_id()) is None:
         return rows
     try:
         deps = importlib.import_module("tessellate.core.deps")
@@ -1558,14 +1564,23 @@ def _with_meaning(
         return rows
     if vector is None:
         return rows
-    have = {row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS}
-    nearest = _nearest_by_meaning(matrix, vector, floor, have)
-    if not nearest:
-        return rows
-    extra = _meaning_rows(session, nearest, kinds, space, asked)
+    matrix = _warm_matrix(session)
+    nearest = _nearest_by_meaning(matrix, vector, floor, _refs(rows, ENTRY_KINDS)) if matrix is not None else []
+    extra = _meaning_rows(session, nearest, [kind for kind in kinds or ENTRY_KINDS if kind in ENTRY_KINDS], space, asked)
+    if not kinds or "document" in kinds:
+        extra += _document_rows(session, document_vectors.nearest(session, vector, backend, floor, _refs(rows, ("document",))), space, asked)
     if asked.excluded:
         extra = [row for row in extra if not _mentions(row, asked.excluded)]
     return rows + extra
+
+
+def _document_rows(session: Session, found: dict, space, asked) -> list[dict]:  # noqa: ANN001
+    """The documents meaning found, each with the section that did."""
+    return [row | {"section": found[row["ref_id"]]} for row in _meaning_rows(session, list(found), ["document"], space, asked)]
+
+
+def _refs(rows: list[dict], kinds) -> set:  # noqa: ANN001
+    return {row["ref_id"] for row in rows if row["kind"] in kinds}
 
 
 def _warm_matrix(session: Session):  # noqa: ANN202
@@ -1619,9 +1634,10 @@ def _nearest_by_meaning(matrix, vector, floor: float, have: set) -> list[int]:  
     ]
 
 
-def _meaning_rows(session: Session, nearest: list[int], kinds: list[str], space, asked) -> list[dict]:  # noqa: ANN001
-    """Index rows for the nearest entry ids, under the same space and date filters."""
-    wanted = [kind for kind in (kinds or ENTRY_KINDS) if kind in ENTRY_KINDS]
+def _meaning_rows(session: Session, nearest: list[int], wanted: list[str], space, asked) -> list[dict]:  # noqa: ANN001
+    """Index rows of the `wanted` kinds for the nearest ids, under the same space and date filters."""
+    if not nearest or not wanted:
+        return []
     names = {f"id{i}": entry_id for i, entry_id in enumerate(nearest)}
     kind_names = {f"kind{i}": kind for i, kind in enumerate(wanted)}
     params: dict = {**names, **kind_names}
@@ -1643,15 +1659,14 @@ def _meaning_rows(session: Session, nearest: list[int], kinds: list[str], space,
     return [dict(row) | {"by_meaning": True} for row in session.execute(text(" ".join(sql)), params).mappings().all()]
 
 
-def _cosine_scores(session: Session, subject: str, rows: list[dict]) -> dict[int, float]:
+def _cosine_scores(session: Session, subject: str, rows: list[dict]) -> dict:
     """Cosine for the candidates, from the matrix, without loading anything.
 
     Returns `{}` when there is no embedding backend or the matrix is cold,
     which leaves the cosine column at zero and the other two signals ranking:
     the app has to be excellent with the model off (WORLD_CLASS_PLAN §5).
     """
-    matrix = _warm_matrix(session)
-    if matrix is None:
+    if (backend := _backend_id()) is None:
         return {}
     try:
         # The same wrong-direction edge as `_backend_id`, broken the same way.
@@ -1667,7 +1682,9 @@ def _cosine_scores(session: Session, subject: str, rows: list[dict]) -> dict[int
 
     wanted = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
     query = np.asarray(vector, dtype="float32")
-    scores = matrix.scores_for(query, wanted)
+    documents = document_vectors.cosines(session, query, backend, [row["ref_id"] for row in rows if row["kind"] == "document"])
+    matrix = _warm_matrix(session)
+    scores = matrix.scores_for(query, wanted) if matrix is not None else {}
     if scores and search_chunks.ENABLED:
         # The note's best paragraph where it beats the note (row 6).
         for entry_id, best in search_chunks.best_paragraphs(
@@ -1675,7 +1692,7 @@ def _cosine_scores(session: Session, subject: str, rows: list[dict]) -> dict[int
         ).items():
             if best.score > scores.get(entry_id, 0.0):
                 scores[entry_id] = best.score
-    return scores
+    return scores | documents
 
 
 def related(session: Session, entry_id: int, k: int = 10) -> list[tuple[int, float]]:
@@ -1801,6 +1818,7 @@ def stats(session: Session) -> dict:
         "index": index_counts(session),
         "vectors": (len(matrix.ids) - matrix.dead) if matrix else 0,
         "vectors_warm": matrix is not None,
+        **document_rows.counts(session, _backend_id()),
         "weights": dict(WEIGHTS),
         #: `{at, rows}` from the last full rebuild in this process, or None.
         #: Beside `index` so a drift is readable: rows now against rows then.

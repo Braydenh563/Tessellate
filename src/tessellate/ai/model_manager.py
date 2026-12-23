@@ -1007,6 +1007,7 @@ def _reindex_pass(
         # being redone, and until this it could not be rebuilt at all short of
         # deleting its table. A failure here is logged and the re-embed still
         # runs, because half a rebuild is better than none.
+        from tessellate.search import document_rows
         from tessellate.search import index as search_index
 
         try:
@@ -1059,6 +1060,7 @@ def _reindex_pass(
                 for entry in batch:
                     embeddings.store_for_entry(session, entry)  # False = skip, keep going
             job.done += len(batch)
+        document_rows.start_again(session)  # the documents' sections, in their own background job
         log_action(
             session,
             "reindexed",

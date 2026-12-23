@@ -468,9 +468,10 @@ Tessellate/
 │   ├── js/                  # every script named below, except sw.js (a service
 │   │                        #   worker only controls pages under its own path,
 │   │                        #   so it stays here at the root)
-│   ├── capture.html · clip.html # two small pages: `--capture`'s one-line
-│   │                        #   window and the web clipper's window (their
-│   │                        #   scripts are js/capture.js and js/clip.js)
+│   ├── capture.html · clip.html # two small pages: the quick capture
+│   │                        #   window (`--capture`, and always on top from the
+│   │                        #   tray and the shortcut, core/capture_window.py) and
+│   │                        #   the web clipper's (js/capture.js, js/clip.js)
 │   ├── board-library/       # the whiteboard's built-in object library data
 │   ├── theme-boot.js · boot-guard.js # before first paint: theme, perf mode,
 │   │                        #   and the guard that reports a boot failure
@@ -1113,10 +1114,11 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   the entity layer, kinds of link, and a note's properties and types (the
   knowledge-graph plan, KG3 to KG5).
 - **ask_turns · page_reads · document_ai_edits · document_revisions ·
-  note_scores · tensions · night_runs · media_uploads · chunk_vectors**: the Ask
+  note_scores · tensions · night_runs · media_uploads · chunk_vectors · document_vectors**: the Ask
   tab's history, the OCR workspace's page reads, a document's AI edits and its
   revisions, what the night pass computed, and the upload and paragraph-vector
-  indexes.
+  indexes, a document's by section (`search/document_vectors.py`: an edit marks its rows stale, the
+  background job `ai/embeddings_documents.py` embeds them; a private document has none).
 - **job_runs**: one row per *kind* of job (not per run): `kind` (primary
   key), `started_at`, `finished_at`, `status` (running, ok, failed,
   cancelled), a one-line `result` or `error`, and `duration_ms`. Written

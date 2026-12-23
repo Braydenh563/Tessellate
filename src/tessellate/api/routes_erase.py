@@ -36,7 +36,7 @@ ERASE_WORD = "DELETE"
 _DERIVED = (
     "entities", "goals", "goal_items", "goal_notes", "goal_links", "derived_facts", "tensions", "web_pages",
     "binned_readings", "board_libraries", "board_library_items", "board_library_marks",
-    "embeddings", "embeddings_staged", "chunk_vectors", "page_reads", "entity_mentions",
+    "embeddings", "embeddings_staged", "chunk_vectors", "document_vectors", "page_reads", "entity_mentions",
 )
 
 

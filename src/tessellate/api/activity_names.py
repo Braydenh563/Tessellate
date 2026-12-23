@@ -19,6 +19,7 @@ from tessellate.repo import run_targets
 HOUSEKEEPING = {
     "embed-entry": "Kept search up to date",
     "embeddings-backfill": "Kept search up to date",
+    "embed-documents": "Kept search up to date",
     "embed-warm": "Got search ready",
     "warm": "Warmed up",
     "warm-filing": "Warmed up",

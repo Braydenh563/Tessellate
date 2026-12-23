@@ -19,7 +19,7 @@ from tessellate.ai import chat_record, composer, composer_frame, composer_intent
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
-from tessellate.api import chat_items, study_sets
+from tessellate.api import chat_items, document_sources, study_sets
 from tessellate.core import deps
 from tessellate.core.database import Entry, like_escape, writes
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -796,5 +796,5 @@ def _with_sources(session: Session, question: str, notes: list[dict], found: "_F
     items = chat_items.matched(session, terms, question, found.said)
     found.items = chat_items.timed(session, chat_items.rows_of(items)) + chat_items.extra_rows(session, terms, question)
     #: Read by the answer too, after the documents and boards: the prompt budget drops the tail first.
-    matched += chat_items.notes_of(items)
+    matched += chat_items.notes_of(items) + document_sources.by_meaning(session, "" if found.window or not terms else question, taken | {(r["kind"], r["id"]) for r in matched})
     return named + (matched + notes if found.mode in ("recent", "none") else notes + matched)

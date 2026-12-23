@@ -75,7 +75,7 @@ LEFT_OUT = (
 WORKED_OUT = {
     "users": "this install's password", "vault": "this install's key", "web_pages": "a week's cache",
     "entities": "read from the notes", "entity_mentions": "read from the notes", "entry_properties": "read from the notes",
-    "entry_dates": "read from the notes", "embeddings": "worked out", "chunk_vectors": "worked out",
+    "entry_dates": "read from the notes", "embeddings": "worked out", "chunk_vectors": "worked out", "document_vectors": "worked out",
     "embeddings_staged": "worked out", "note_scores": "worked out", "derived_facts": "worked out", "tensions": "worked out",
     "night_runs": "a log", "entry_opens": "a log", "job_runs": "a log", "job_run_log": "a log", "activity_runs": "a log",
     "jobs": "this install's queue", "audit_log": "a log", "stays_home": "this install's sync",

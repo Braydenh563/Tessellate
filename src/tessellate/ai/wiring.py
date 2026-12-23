@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai import model_manager, provider, voice
+from tessellate.ai import embeddings_documents, model_manager, provider, voice
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient
@@ -111,3 +111,4 @@ def register() -> None:
     )
     voice.CONFIG_PEEK = deps.peek_config
     matrix_hooks.register(engine)
+    embeddings_documents.register()
