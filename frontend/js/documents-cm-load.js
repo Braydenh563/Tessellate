@@ -23,6 +23,21 @@
     docSurface()?.focus();
     return document.execCommand("redo");
   }
+  //: What a line of prose starts with that is not its words: a heading's, a list's, a task's, a callout's or a quote's mark.
+  docFrontmatterParse.blockMark = /^(\s*)(?:#{1,6} |[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> \[![\w-]+\][+-]? ?|>+ ?)/;
+
+  //: Where typing starts in a document, from its title or as it opens: past the first line's marks too (L-documents-3250).
+  //: Before them, "Z" made `# One` into the words "Z# One". Into a code block or an equation, and into a table's first cell.
+  docFrontmatterParse.bodyCaret = (text) => {
+    const from = docFrontmatterParse.bodyStart(text);
+    if (!docFileType().previewable) return from;
+    const rest = String(text).slice(from, from + 2000);
+    const fence = /^(?:\x60{3,}|~{3,}|\$\$)[^\n]*\n/.exec(rest) || /^\| ?/.exec(rest);
+    if (fence) return from + fence[0].length;
+    let at = 0;
+    for (let mark; (mark = docFrontmatterParse.blockMark.exec(rest.slice(at)))?.[0].length; ) at += mark[0].length;
+    return from + at;
+  };
   const DOC_CM_BUNDLE = "/vendor/codemirror/codemirror.min.js";
   //: **Warm on idle** (perf-1026): the Documents list is the signal that a
   //: document is about to open, so the editor bundle (about 140 ms to evaluate)
@@ -481,7 +496,7 @@
       } catch { state = null; }
     }
     docResetCount += 1;
-    docCmView.setState(state || CM.state.EditorState.create({ doc: text, selection: { anchor: docFrontmatterParse.bodyStart(text) }, extensions: docCmExtensions(CM) }));
+    docCmView.setState(state || CM.state.EditorState.create({ doc: text, selection: { anchor: docFrontmatterParse.bodyCaret(text) }, extensions: docCmExtensions(CM) }));
     docCmStateBuilt();
     if (deferLanguage) {
       //: The flag holds until then, so the open's own syncs (`docCmSyncFileType`) see the compartment as what it is and send nothing.

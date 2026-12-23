@@ -1428,7 +1428,8 @@ TAIL_TOPICS.extend(
                 "Callouts: type / in a document or a note and pick Note, Tip, Warning or another kind.\n"
                 "## Edit a callout\n- The box is tinted by its kind and its icon names it; click the icon to change the kind or to make the box fold.\n"
                 "- The first line, after the icon, is the title. The lines under it are the body, and an empty body says what goes there.\n"
-                "- Source view shows the markdown: > [!tip] Title."
+                "- Source view shows the markdown: > [!tip] Title.\n"
+                "- A fold pasted as HTML, <details> with a <summary>, opens and closes as a toggle in Read, notes and Chat."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

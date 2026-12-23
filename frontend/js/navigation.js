@@ -593,13 +593,12 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
     //: and three lines of `:::` in a note or a chat answer. Each column is
     //: rendered by this function, one level deeper, so a column holds lists,
     //: callouts and code like the page around it.
-    const columns = depth < MD_MAX_DEPTH ? mdColumnsFrom(lines, i) : null;
-    if (columns) {
+    //: A `<details>` written as HTML comes the same way, as a toggle.
+    const folds = mdColumnsElement.from(lines, i, depth, blockLine, (host, body, at) => renderMarkdown(host, body, depth + 1, blockLine + 1 + at));
+    if (folds) {
       closeList();
-      container.appendChild(
-        mdColumnsElement(columns.columns, (host, body, at) => renderMarkdown(host, body, depth + 1, blockLine + 1 + at))
-      );
-      i = columns.end;
+      container.appendChild(folds.el);
+      i = folds.end;
       continue;
     }
 
@@ -758,7 +757,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       !lines[i].match(/^(#{1,6})\s+/) &&
       !lines[i].match(/^\s*>\s?/) &&
       !/^\s*([-*_])(\s*\1){2,}\s*$/.test(lines[i]) &&
-      !MD_COLS_OPEN.test(lines[i]) &&
+      !mdColumnsFrom.opens(lines[i]) &&
       !MD_TOC_LINE.test(lines[i]) &&
       !MD_PAGE_BREAK.test(lines[i]) &&
       lines[i].trim() !== "$$" &&

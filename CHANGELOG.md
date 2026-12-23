@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Read, notes and Chat draw a fold written as HTML (`<details>` with a `<summary>`) as a toggle that opens and closes, not as its own tags. (L-documents-3280)
+- Documents: Enter in the title starts you after a first line's heading, list or quote mark, so typing no longer turns the heading into plain words. (L-documents-3250)
 - Copy link to this item, in the menu of anything on a board or map: pasted in a note or on another board it reads as the item's name and opens the board at it. (L-ui-modernisation-3161)
 - A board or map can be opened to look at only: nothing on it can be moved or deleted, the top bar says so, and one press on Edit lets you change it again. (L-ui-modernisation-3160)
 - Open beside: a note's or a document's menu reads it in a panel beside the page you are on, so two things are in view at once. (L-general-4801)

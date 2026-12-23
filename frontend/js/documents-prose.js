@@ -1254,10 +1254,9 @@
     ["callout", "ph:warning-circle Callout"],
     ["codeblock", "ph:code-block Code block"],
   ];
-  const DOC_BLOCK_MARK = /^(\s*)(?:#{1,6} |[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> \[![\w-]+\][+-]? ?|>+ ?)/;
 
   function docTurnIntoLines(lines, kind) {
-    const plain = lines.map((line) => line.replace(DOC_BLOCK_MARK, "$1"));
+    const plain = lines.map((line) => line.replace(docFrontmatterParse.blockMark, "$1"));
     const spec = MD_ACTIONS[kind === "callout" ? "quote" : kind];
     if (kind === "paragraph") return plain;
     if (kind === "codeblock") return ["```", ...plain, "```"];
