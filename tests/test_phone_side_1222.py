@@ -68,6 +68,31 @@ def test_a_dock_is_lifted_by_the_part_of_the_keyboard_that_covers_it():
     assert "- env(safe-area-inset-bottom, 0px)" in lift
 
 
+def test_the_strip_over_a_document_does_not_pay_for_the_keyboard():
+    """It stands above the text: a 336px keyboard grew it from 59px to 335 and pushed the text behind the keys."""
+    for sheet in ("05-sidebars-themes.css", "07-whiteboard-misc.css"):
+        for selectors, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css(sheet)):
+            assert "doc-toolbar" not in selectors or "keyboard" not in body and "dock-bottom-inset" not in body, selectors
+    assert "var(--dock-bottom-inset)" in rule("10-responsive.css", "html.keyboard-open #tab-documents")
+    for part in ("#doc-toolbar", ".doc-statusbar"):
+        assert "display: none" in rule("library-lazy.css", f"html.keyboard-open:has(#tab-documents .cm-focused) {part}")
+
+
+def test_focus_mode_keeps_clear_of_the_notch_and_the_indicator():
+    """It covers the page that did: on its side its text began at x 6, and both ways its last lines lay behind the bar."""
+    focus = "#tab-documents.doc-focus"
+    assert "var(--page-gutter)" in rule(SIDE_CSS, f":root[data-phone-side] {focus}:not(.doc-focus-sidebar) .doc-main")
+    assert "var(--page-gutter)" in rule(SIDE_CSS, f":root[data-phone-side] {focus}.doc-focus-sidebar .doc-sidebar")
+    assert "safe-area-inset-bottom" in rule("library-lazy.css", f"{focus}:not(.doc-focus-sidebar)")
+
+
+def test_a_document_on_its_side_has_the_window():
+    """Its text had 35px of 390, and none with the keyboard up."""
+    assert "display: none" in rule(SIDE_CSS, ":root[data-phone-side] #doc-toolbar")
+    assert "display: flex" in rule(SIDE_CSS, ":root[data-phone-side] .doc-phone-bar")
+    assert "nowrap" in rule(SIDE_CSS, ":root[data-phone-side] #tab-documents .doc-dock")
+
+
 def test_a_dialog_ends_above_the_keyboard():
     """iOS does not shrink the page for it: New reminder's sheet was wholly behind the keys."""
     sheet = css("10-responsive.css")

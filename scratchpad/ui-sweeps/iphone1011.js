@@ -55,7 +55,7 @@ const TABS = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'rem
 //: first note in the list.
 const SHEETS = [
   ['more', 'openPhoneMoreSheet()'],
-  ['note page', 'ensureModule("phoneGestures").then(() => openNotePage(allEntries[0]))', 'notes'],
+  ['note page', `ensureModule("phoneGestures").then(() => document.querySelector('#entry-list li[data-id] .entry-content').click())`, 'notes'],
   ['note properties', 'openNotePropertiesSheet(allEntries[0])', 'notes'],
   ['note category', 'chooseNoteCategory([allEntries[0].id], allEntries[0].category || "")', 'notes'],
   ['bulk tags', 'openBulkTags([allEntries[0].id])', 'notes'],
@@ -99,8 +99,9 @@ const PROBE = `(() => {
     pinned(el) {
       for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
         const s = getComputedStyle(n);
-        if (s.position === 'fixed' || s.position === 'sticky') return n;
+        //: The scroller first: a sidebar is sticky itself, and its rows still scroll clear.
         if (n !== el && (s.overflowY === 'auto' || s.overflowY === 'scroll') && n.scrollHeight > n.clientHeight + 1) return null;
+        if (s.position === 'fixed' || s.position === 'sticky') return n;
       }
       return null;
     },
@@ -266,15 +267,27 @@ async function closeAll(page) {
 }
 
 //: The keys' height upright and on its side, near enough to iOS's own with its bar of suggestions.
+//: A document with its formatting strip turned on: the strip once grew by the keyboard and pushed the text behind it.
+const TYPE_IN_A_DOCUMENT = `(async () => {
+  await switchTab('documents');
+  const found = await apiJson('/documents');
+  const first = (found.documents || found)[0] || await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'Typed on a phone', content: '# One' }) });
+  await loadDocuments(first.id);
+  setDocView('live');
+  if (getComputedStyle(document.getElementById('doc-toolbar')).display === 'none') document.getElementById('doc-format-toggle')?.click();
+  setTimeout(() => document.querySelector('#tab-documents .cm-content')?.focus(), 900);
+})()`;
+
 async function sweepKeyboard(page) {
   const rows = [];
   for (const [surface, open, foot] of [
     ['keyboard, chat', "switchTab('chat')", '.chat-dock'],
     ['keyboard, new reminder', "switchTab('reminders'), setTimeout(() => document.getElementById('reminders-new').click(), 700)", '.sheet-card'],
+    ['keyboard, a document', TYPE_IN_A_DOCUMENT, '#tab-documents .cm-scroller'],
   ]) {
     STEP = surface;
     await page.evaluate((code) => { eval(code); }, open);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(/document/.test(surface) ? 3500 : 1500);
     rows.push(await page.evaluate(async ({ surface, foot }) => {
       const keys = innerWidth > innerHeight ? 200 : 336;
       const v = window.visualViewport;
@@ -288,7 +301,7 @@ async function sweepKeyboard(page) {
       //: Its foot is where its own room for the keys begins.
       const end = b && b.bottom - parseFloat(pad);
       const gap = b ? Math.round(innerHeight - keys - end) : null;
-      return { surface, lowest: b && Math.round(end), footTop: innerHeight - keys, keysGap: gap, keysBad: !b || gap < 0 || (/chat/.test(surface) && gap > 40) };
+      return { surface, lowest: b && Math.round(end), footTop: innerHeight - keys, keysGap: gap, keysBad: !b || gap < 0 || (/chat/.test(surface) && gap > 40) || (/document/.test(surface) && b.height < 100) };
     }, { surface, foot }));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
@@ -299,6 +312,8 @@ async function sweepKeyboard(page) {
 async function sweepSheets(page, cdp, inset) {
   const rows = [];
   for (const [label, call, tab] of SHEETS.filter((_, i) => i % PARTS === PART - 1)) {
+    //: On its side a note opens in the list, beside its sidebar.
+    if (label === 'note page' && await page.evaluate(() => innerWidth >= 600)) continue;
     STEP = `sheet ${label}`;
     if (process.env.PROGRESS) console.log(`  ... ${STEP} ${Math.round((Date.now() - T0) / 1000)} s`);
     if (tab) { await page.evaluate((t) => switchTab(t), tab); await page.waitForTimeout(700); }

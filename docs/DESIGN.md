@@ -49,7 +49,7 @@ A phone keeps this order. The dock's search takes its own row, and the filled ac
 
 A phone on its side is a phone (`PHONE_SIDE`: 600px and wider, 520px and shorter, a finger). Its rules go in
 `phone-side-lazy.css`, each under `:root[data-phone-side]`: one 48px bar, no status bar at rest, `--page-gutter` clear
-of the notch, and sheets that take the whole height. A dock at the foot clears the keyboard with `--dock-bottom-inset`;
+of the notch, and sheets that take the whole height. A dock at the foot clears the keyboard with `--dock-bottom-inset` (never a strip that stands over the text);
 a dialog does it by itself. A popover becomes a sheet when `PHONE_STATUS` matches (`tests/test_phone_side_1222.py`).
 
 ## One main action per view

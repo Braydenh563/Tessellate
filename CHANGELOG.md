@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Focus mode on a phone keeps clear of the notch, and its last lines no longer sit behind the formatting bar.
+- Writing in a document on a phone or tablet: the text stays between the bar and the keyboard. The formatting strip grew by the keyboard's height and pushed the text behind it.
 - A phone on its side has every tab in one bar, starts clear of the notch, and gives a sheet the whole height. Timeline and Reminders were off the end of the bar.
 - On a phone, Chat's box sits on the keyboard; it floated 113px above it.
 - On an iPhone, New reminder and the naming and confirming dialogs stay above the keyboard. New reminder was behind it.

@@ -597,6 +597,13 @@ html.keyboard-open .modal-overlay > .modal-card {
 html.keyboard-open .sheet-overlay > .sheet-card {
   padding-bottom: var(--space-4);
 }
+/* The document ends on the keys, so its last line can be scrolled into view. */
+html.keyboard-open #tab-documents {
+  padding-bottom: calc(var(--page-bottom) + var(--dock-bottom-inset));
+}
+html.keyboard-open #tab-documents.doc-focus {
+  padding-bottom: var(--keyboard-inset);
+}
 
 /* Ask below 600px (INBOX 1843, L228); its answer head and records row are in ask-compose-lazy.css. */
 @media (max-width: 599.98px) {

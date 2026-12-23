@@ -1267,6 +1267,7 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 - After: one test, `PHONE_SIDE`, sets `data-phone-side` and loads `phone-side-lazy.css`. One 48px bar has all seven tabs, Back, Undo, the AI dot and ⋯ (the logo, theme, Settings, lock and the rest are in ⋯, as upright). The page stands 47px clear of the notch. The status bar shows only while it has something to say.
 - Sheets and dialogs take the height between the insets and scroll as one. A board has the upright phone's one row of tools and More; its Library opens from the bar.
 - The keyboard, both ways up: a dock is lifted only by the part of the keyboard that covers it; a dialog ends above the keys.
+- A document with the keyboard up: before, the formatting strip over the text grew from 59 to 335px and pushed the text behind the keys. After, the page's foot gives way, not the strip; while you type on a phone the strip and the counts step aside for the bar on the keys (144px of text at 390x844). On its side the text has 137px, where it had 35, and 120 with the keyboard, where it had none.
 - The emoji panel is a sheet at the foot on a phone, with 44px tiles and tones, and opens on the emoji, not in its search.
 - A dashboard reminder is one 44px row, its tick beside its words, at every width.
 - The sweep is `scratchpad/ui-sweeps/iphone1011.js` (four sizes, side insets, the keyboard).
