@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Inline maths from the "/" menu opens its field in the sentence, in a note as in a document, and leaves nothing behind when you cancel. A toggle's arrow folds in a note too, with a finger-sized target, and a callout's own name follows when you change its kind. (L-general-5515)
 - Graph: Tab from a note's card passes the zoom and key buttons the card covers, in place of stopping on them unseen. (L-graph-2800)
 - Read, notes and Chat draw a fold written as HTML (`<details>` with a `<summary>`) as a toggle that opens and closes, not as its own tags. (L-documents-3280)
 - Documents: Enter in the title starts you after a first line's heading, list or quote mark, so typing no longer turns the heading into plain words. (L-documents-3250)

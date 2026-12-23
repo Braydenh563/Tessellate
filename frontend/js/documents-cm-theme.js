@@ -358,6 +358,8 @@
         color: "var(--muted)",
       },
       ".cm-gutterElement:hover .cm-fold-caret": { color: "var(--text)" },
+      //: The "…" a fold leaves: the library draws it light grey in both themes.
+      ".cm-foldPlaceholder": { backgroundColor: "var(--hover)", borderColor: "var(--border)", color: "var(--muted)" },
       //: **The numbers** (INBOX 590, the owner: "cleaner and more modern and
       //: professional"): a size under the text's, figures of one width so 9
       //: and 10 end on the same edge, right-aligned with room either side,

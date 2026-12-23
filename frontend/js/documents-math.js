@@ -486,7 +486,7 @@
   //: inside either delimiter (which is what excludes "$5 and $10"), and the
   //: content has to contain something mathematical rather than being a bare
   //: number with an operator stuck to it (which is what excludes "$5-$10").
-  const DOC_MATH_MEANINGFUL = /[A-Za-z\\^_=+]/;
+  const DOC_MATH_MEANINGFUL = /[A-Za-z\\^_=+]|^\{\s*\}$/; // `{}`: an equation still to be filled, drawn as its empty box
 
   function docMathLooksLikeMath(body) {
     const text = String(body == null ? "" : body);

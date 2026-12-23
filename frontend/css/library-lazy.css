@@ -6883,10 +6883,10 @@ input.doc-title-input::placeholder {
 }
 
 @media (pointer: coarse) {
-.cm-md-callout-kindbtn {
+:is(.cm-md-callout-kindbtn, .cm-md-callout-fold) {
     position: relative;
   }
-.cm-md-callout-kindbtn::after {
+:is(.cm-md-callout-kindbtn, .cm-md-callout-fold)::after {
     content: "";
     position: absolute;
     inset: calc((var(--target-min) - 1.5em) / -2);

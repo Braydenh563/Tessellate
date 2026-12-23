@@ -1721,6 +1721,7 @@ MORE_TOPICS.append({
         "## Open it\n- It is the Equation tab of Calculator and equations (see that topic).\n"
         "- Use /equation in a note, document, board text or Chat box, a document's Insert menu, or Alt+= there and in Ask.\n"
         "- {keys:palette}, Insert equation opens it over the box you were in. {keys:palette}, Calculator and equations opens the same dialog on Sum.\n"
+        "- Maths block and Inline maths in the / menu open a field in place, in a note or a document.\n"
         "- Click a drawn equation in a note or document to edit it there: Enter keeps it, Escape reverts, and its foot has every symbol and Remove.\n"
         "## Type the maths\n- Click a dotted box to fill it. Tab goes to the next and the arrows move through the equation.\n"
         "- Backspace in an empty box selects its whole structure, and a second removes it.\n"

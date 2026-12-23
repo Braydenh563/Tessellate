@@ -256,7 +256,7 @@
   let noteSurfaceMirroring = false;
 
   //: What the engine gives a note box. Deliberately smaller than the document's
-  //: set: no gutter, no folding, no find panel, no autosave, no typewriter.
+  //: set: no gutter, no find panel, no autosave, no typewriter; it folds what has an arrow to press, a toggle or a folding callout.
   //: What it shares is everything the owner's "consistent in form and function"
   //: is about, the Live decorations, the markdown grammar, undo, the selection,
   //: and this app's own theme and chords.
@@ -266,7 +266,7 @@
     //: grammar sit in a compartment of their own, so the strip's Source button
     //: swaps them out for the plain markdown and back without a remount, the
     //: text and the caret untouched (`setNoteSurfaceSource`).
-    const live = options.live ? [docLiveExtensions(CM), noteGrammarPlugin(CM)] : [noteGrammarPlugin(CM)];
+    const live = options.live ? [docLiveExtensions(CM), CM.language.codeFolding(), noteGrammarPlugin(CM)] : [noteGrammarPlugin(CM)];
     host.noteLiveSlot = new CM.state.Compartment();
     host.noteLiveExtensions = live;
     //: **`box.readOnly = true` from script has to reach the editor** (the Write

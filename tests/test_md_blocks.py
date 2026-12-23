@@ -122,6 +122,7 @@ out.rewrite = [
   calloutRewriteHead("> [!warning]- Watch **this**", "tip", "+"),
   calloutRewriteHead("> [!note] T", "danger", ""),
   calloutRewriteHead("> plain quote", "tip", "-"),
+  calloutRewriteHead("> [!warning] Warning", "tip", ""),
 ];
 out.hint = ["note", "todo", "warning", "nope"].map(calloutHint);
 console.log(JSON.stringify(out));
@@ -247,7 +248,8 @@ def test_callout_rewrite_touches_only_the_marker(result):
         "> [!tip]+ Watch **this**",
         "> [!danger] T",
         "> plain quote",
-    ]
+        "> [!tip] Tip",
+    ], "the name of its own kind, the / menu's title, goes with the kind; a typed title stays"
 
 
 def test_an_empty_callout_body_says_what_goes_there(result):
