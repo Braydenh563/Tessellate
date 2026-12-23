@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On a phone, the text you type grows with 200% text size.
+
 - Settings: going back from a shortcut's row puts the focus on the key chip you pressed.
 
 - View toggles and the toolbar search box take a press over the full 28px.
