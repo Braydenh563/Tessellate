@@ -610,13 +610,6 @@ def backup_is_due(db_path: Path, data_dir: Path) -> bool:
     return newest is None or age_hours(newest) >= BACKUP_EVERY_HOURS
 
 
-def backup_if_due(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> Path | None:
-    """Startup hook: back up unless a recent backup already exists."""
-    if not backup_is_due(db_path, data_dir):
-        return None
-    return backup_now(db_path, data_dir, keep, origin="daily")
-
-
 logger = logging.getLogger(__name__)
 
 #: What the person reads when a backup fails its integrity check; the check's

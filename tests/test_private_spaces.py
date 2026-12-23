@@ -381,6 +381,7 @@ def test_a_reminder_from_a_private_space_fires_as_a_private_reminder(signed_in, 
     #: The due time below is a fixed date: on the real clock it fell into the past at 2026-12-01T09:00 and the route refused it.
     freeze_reminder_clock(monkeypatch)
     from tessellate.core import reminder_notifier
+    from tessellate.entry import private_space
 
     client = signed_in
     space = _space(client)
@@ -392,7 +393,9 @@ def test_a_reminder_from_a_private_space_fires_as_a_private_reminder(signed_in, 
         from tessellate.core.database import Reminder
 
         reminder = session.get(Reminder, made.json()["id"])
-        assert reminder_notifier.shown_text(session, reminder) == "A private reminder"
+        hidden = frozenset(private_space.private_space_ids(session))
+        due, _next = reminder_notifier.due_now([reminder], set(), reminder.due_at, hidden)
+        assert [d.text for d in due] == ["A private reminder"]
     finally:
         session.close()
 

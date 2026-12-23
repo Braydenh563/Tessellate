@@ -76,21 +76,6 @@ RELOCATED_PHRASES: dict[str, tuple[str, ...]] = {
     "Reminders & Follow-Ups": ("follow-up reminder", "follow-up task", "follow-up date"),
 }
 
-#: The facets file's `Check Back` action: the specification's own name for it
-#: (the value's first item) and the phrases it gives it besides the file's.
-_FACET_RENAMED = {"Check Back": ("Follow Up", ("follow up", "follow-up"))}
-
-
-def facet_actions() -> dict[str, list[str]]:
-    """The facets specification's actions with their phrases, as the pack
-    gave them (nothing in the app matches on these yet)."""
-    out: dict[str, list[str]] = {}
-    for name, phrases in _read("memorymap_facets.json")["actions"].items():
-        label, lead = _FACET_RENAMED.get(name, (name, ()))
-        out[label] = [*lead, *phrases]
-    return out
-
-
 @lru_cache(maxsize=1)
 def _data() -> dict:
     """The pack, with Tessellate's reviewed everyday vocabulary merged into its
@@ -580,48 +565,6 @@ def merge_taxonomy(existing: dict, extra: dict) -> dict:
             raise TypeError("taxonomy must map string labels to term lists")
         cleaned = [_normalize_term(t) for t in terms]
         result[category] = list(dict.fromkeys(result.get(category, []) + [t for t in cleaned if t]))
-    return result
-
-
-def build_alias_index(reviewed_entries: list[dict]) -> dict[str, list[str]]:
-    """A collision-preserving alias index, not entity disambiguation."""
-    result: dict[str, set[str]] = defaultdict(set)
-    for entry in reviewed_entries:
-        if entry.get("status") != "accepted" or not entry.get("reviewed", False):
-            continue
-        entity_id = entry.get("entity_id")
-        if not isinstance(entity_id, str) or not entity_id.strip():
-            raise ValueError("accepted entity needs entity_id")
-        aliases = entry.get("aliases", [])
-        if not isinstance(aliases, list):
-            raise TypeError("aliases must be a list")
-        for alias in aliases:
-            key = _normalize_term(alias)
-            if key:
-                result[key].add(entity_id)
-    return {key: sorted(ids) for key, ids in result.items()}
-
-
-def merge_reviewed_topic_terms(existing: dict, reviewed_entries: list[dict]) -> dict:
-    """Add only accepted, unconditional aliases to known labels; a term that
-    needs context stays out of the flat map."""
-    result = deepcopy(existing)
-    for entry in reviewed_entries:
-        if entry.get("status") != "accepted" or not entry.get("reviewed", False):
-            continue
-        if entry.get("requires_context", True):
-            continue
-        term = _normalize_term(entry.get("term"))
-        if not term:
-            raise ValueError("term must not be empty")
-        categories = entry.get("categories", [])
-        if not isinstance(categories, list) or any(not isinstance(c, str) for c in categories):
-            raise TypeError("categories must be a list of strings")
-        for category in categories:
-            if category not in result:
-                raise ValueError(f"unknown topic: {category}")
-        for category in categories:
-            result[category] = list(dict.fromkeys(result[category] + [term]))
     return result
 
 

@@ -59,10 +59,6 @@ def test_a_quoted_fact_is_never_shifted():
     assert realise.shift_person("I am sure", quoted=True) == "I am sure"
 
 
-def test_first_person_says_whether_anything_would_change():
-    assert realise.first_person("I went") and not realise.first_person("Let me know.")
-
-
 @pytest.mark.parametrize(
     ("text", "due", "said"),
     [

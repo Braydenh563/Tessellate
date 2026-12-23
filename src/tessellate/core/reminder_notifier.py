@@ -104,13 +104,6 @@ def _times(reminder) -> list[tuple[str, datetime, bool]]:  # noqa: ANN001  # a R
 
 
 
-def shown_text(session, reminder) -> str:  # noqa: ANN001
-    """A reminder's words for a notification: never a private space's."""
-    from tessellate.entry import private_space
-
-    return PRIVATE_REMINDER if private_space.is_private_space(session, reminder.workspace_id) else reminder.text
-
-
 def due_now(
     reminders,  # noqa: ANN001
     fired: set[str],

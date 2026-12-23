@@ -117,13 +117,6 @@ def test_an_accent_typed_finds_the_note_written_without_it_and_minus_drops_both(
     assert ids("called -luis") == []
 
 
-def test_folding_keeps_marks_that_make_another_letter():
-    from tessellate.entry.cleantext import unaccented
-
-    assert unaccented("Luís Çelik café") == "Luis Celik cafe"
-    assert unaccented("が ก็ 한국") == "が ก็ 한국"
-
-
 @needs_node
 def test_the_rows_fold_accents_as_the_server_does():
     got = _node(f"""

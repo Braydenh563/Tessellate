@@ -731,31 +731,3 @@ def run_tool_command(argv: list[str], stdout: TextIO = sys.stdout) -> int:
     print(text, file=stdout)
     return 1 if result["isError"] else 0
 
-
-def skill_snippet(command: list[str], env: dict[str, str]) -> str:
-    """A SKILL.md an agent that runs shell commands can keep (Settings, Tools
-    it can use): when to reach for this notebook, then which tool a request
-    maps to, one line each, and the command that runs it."""
-    import shlex
-
-    prefix = " ".join([*(f"{key}={shlex.quote(value)}" for key, value in env.items()), *map(shlex.quote, command)])
-    lines = [
-        "---",
-        "name: tessellate-notebook",
-        (
-            "description: Read and search the person's Tessellate notebook (their notes, reminders and documents). "
-            "Use when they ask what they wrote, saved or planned, or to find a note."
-        ),
-        "---",
-        "",
-        "Run one tool and read its JSON result:",
-        "",
-        f"    {prefix} tool NAME --json '{{\"argument\": \"value\"}}'",
-        "",
-        f"`{prefix} tool --list` prints each tool's arguments. Pick the tool by what is asked:",
-        "",
-    ]
-    for spec in offered_tools():
-        first = re.split(r"(?<=\.)\s", spec.description.strip(), maxsplit=1)[0]
-        lines.append(f"- {spec.name}: {first}")
-    return "\n".join(lines) + "\n"

@@ -360,6 +360,17 @@ class OllamaClient(Provider):
         """Ollama is the only backend that can fetch a model it doesn't have."""
         return True
 
+    def is_ollama(self) -> bool | None:
+        """Whether this address is an Ollama, by the version only it gives here; None while nothing answers."""
+        try:
+            said = requests.get(f"{self.base_url}/api/version", timeout=SHOW_READ_SECONDS, allow_redirects=False)
+            body = said.json() if said.ok else {}
+        except ValueError:  # answered, and not in JSON (requests' own decode error is one)
+            return False
+        except requests.RequestException:
+            return None
+        return isinstance(body, dict) and "version" in body
+
     def show(self, model: str) -> dict:
         """Everything `/api/show` says about a model, cached per process.
 

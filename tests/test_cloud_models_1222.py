@@ -97,12 +97,12 @@ def test_a_model_on_this_machine_and_an_allowed_cloud_one_still_answer(sent, cli
 def test_an_ollama_on_another_port_is_asked_what_it_is_once(sent, monkeypatch):
     """L-general-3840: a copy under a plain name was let through at any port but 11434."""
     asked, body = [], {"version": "0.9.1"}
-    monkeypatch.setattr(cloud_models.requests, "get", lambda url, **_: asked.append(url) or _Reply(body))
+    monkeypatch.setattr(ollama_client.requests, "get", lambda url, **_: asked.append(url) or _Reply(body if url.endswith("/api/version") else {}))
     made = OpenAICompatClient(base_url="http://localhost:8123/v1")
     for _ in range(2):
         with pytest.raises(OllamaError):
             made.chat("mine", SAID)
-    assert asked == ["http://localhost:8123/api/version"] and not sent
+    assert [url.rsplit(":", 1)[1] for url in asked if "version" in url] == ["8123/api/version"] and not sent
     cloud_models.forget()
     body = {"error": "Unexpected endpoint or method."}
     assert made.chat("mine", SAID)["content"] == "hi", "another server's model of that name is its own"
@@ -110,11 +110,11 @@ def test_an_ollama_on_another_port_is_asked_what_it_is_once(sent, monkeypatch):
 
 def test_a_server_that_does_not_answer_is_asked_again(sent, monkeypatch):
     def down(*_, **__):
-        raise cloud_models.requests.ConnectionError
+        raise ollama_client.requests.RequestException
 
-    monkeypatch.setattr(cloud_models.requests, "get", down)
+    monkeypatch.setattr(ollama_client.requests, "get", down)
     assert not cloud_models.runs_elsewhere("http://localhost:8123/v1", "mine")
-    monkeypatch.setattr(cloud_models.requests, "get", lambda *_, **__: _Reply({"version": "0.9.1"}))
+    monkeypatch.setattr(ollama_client.requests, "get", lambda *_, **__: _Reply({"version": "0.9.1"}))
     assert cloud_models.runs_elsewhere("http://localhost:8123/v1", "mine")
 
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from tessellate.core import backup, deps, vault
+from tessellate.core import backup, daily_backup, deps, vault
 from tessellate.core.database import Entry
 from tests._clock import pin_clock
 from tests._frozen_clock import FIXED_NOW
@@ -110,8 +110,8 @@ def test_the_daily_backup_is_taken_once_a_day_and_restores_the_notebook(client, 
         stale.unlink()
     client.post("/entries", json={"content": "note before the nightly backup"})
 
-    taken = backup.backup_if_due(config.db_path, config.data_dir)
-    assert taken is not None
+    assert daily_backup.run_if_due("test", "tonight")
+    taken = backup.backups_dir(config.data_dir) / backup.list_backups(config.data_dir)[0]["name"]
     # Age it on the fixed clock: 23 hours is not due, 25 hours is.
     for hours, due in ((1, False), (23, False), (25, True)):
         stamp = (FIXED_NOW - timedelta(hours=hours)).timestamp()

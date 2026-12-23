@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from tessellate.core import backup, deps
+from tessellate.core import backup, daily_backup, deps
 
 
 def _save(client, content, **extra):
@@ -225,9 +225,9 @@ def test_restore_rejects_a_backup_that_fails_integrity_check(app_state):
 def test_backup_if_due_skips_recent(app_state):
     config = deps.get_config()
     config.db_path.touch()
-    first = backup.backup_if_due(config.db_path, config.data_dir)
-    assert first is not None
-    assert backup.backup_if_due(config.db_path, config.data_dir) is None  # too soon
+    for _ in range(2):  # the second look is too soon
+        assert daily_backup.run_if_due("test", "at start")
+        assert len(backup.list_backups(config.data_dir)) == 1
 
 
 def test_every_start_holds_the_folder_to_the_retention_number(app_state):
@@ -302,7 +302,7 @@ def test_an_empty_file_is_never_offered_or_restored_as_a_backup(app_state):
     restoring it by name is refused with a sentence that says what it is,
     rather than quietly emptying the notebook.
 
-    `backup_if_due` reads the same filtered list, so a stray empty file can
+    `backup_is_due` reads the same filtered list, so a stray empty file can
     also never stand in for the daily backup and suppress a real one.
     """
     config = deps.get_config()
@@ -321,8 +321,9 @@ def test_an_empty_file_is_never_offered_or_restored_as_a_backup(app_state):
     # there a recent backup?" answers, so the daily backup still happens.
     # Asked before the restore below, because a restore attempt takes a
     # pre-restore safety copy that would answer the question by itself.
-    made = backup.backup_if_due(config.db_path, config.data_dir)
-    assert made is not None and made.name != empty.name
+    assert daily_backup.run_if_due("test", "at start")
+    made = backup.list_backups(config.data_dir)
+    assert len(made) == 1 and made[0]["name"] != empty.name
 
     before = config.db_path.read_bytes()
     with pytest.raises(ValueError, match="empty"):

@@ -219,11 +219,6 @@ def mend_splice(text: str) -> str:
     return _SPLICE.sub(", and ", text, count=1)
 
 
-def first_person(text: str) -> bool:
-    """Whether `shift_person` would change anything in `text`."""
-    return shift_person(text) != text
-
-
 # --- tense ------------------------------------------------------------------------
 
 _PLAN_PAST = (

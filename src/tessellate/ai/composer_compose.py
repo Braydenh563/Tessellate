@@ -94,12 +94,6 @@ def persona_cue(prompt: str | None) -> str:
     return best
 
 
-def voice_for_persona(prompt: str | None, fallback: str = "natural") -> str:
-    """The persona's voice; a persona with no cue keeps the voice the person
-    picked in Settings (`fallback`)."""
-    return persona_cue(prompt) or voice_for(fallback)
-
-
 def read_emotion(text: str) -> str:
     """stressed, rushed, upset, upbeat or neutral, from the person's words.
     The strongest lexicon hit wins; ties go in that order (stress first, so a
@@ -294,16 +288,6 @@ def bridge(mood: Mood, salt: object = "") -> str:
     """A connective that joins two clauses ("Also,", "Then", "And")."""
     chosen = pick(lines.BRIDGES, f"bridge:{salt}", mood)
     return chosen.text if chosen else "Also,"
-
-
-def join_facts(items: list[str], mood: Mood) -> str:
-    """`items` read as one phrase: "a, b and c" (warm, formal), "a, b, c"
-    (terse), "a, b, plus c" (playful). The items themselves are untouched."""
-    items = [i for i in items if i]
-    if len(items) <= 1:
-        return "".join(items)
-    last = {"terse": ", ", "playful": ", plus ", "formal": " and ", "warm": " and "}[mood.voice]
-    return ", ".join(items[:-1]) + last + items[-1]
 
 
 def head(ability: str, mood: Mood, **facts: object) -> str:

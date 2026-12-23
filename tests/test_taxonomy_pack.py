@@ -13,9 +13,9 @@ from pathlib import Path
 
 from tessellate.ai import taxonomy
 from tessellate.ai.taxonomy import (
-    DATA_DIR, analyze_note, audit_taxonomy, build_alias_index, extract_categories,
+    DATA_DIR, analyze_note, audit_taxonomy, extract_categories,
     extract_dynamic_categories, extract_entities, extract_keywords, extract_occupations,
-    merge_reviewed_topic_terms, merge_taxonomy, normalize_text, reload_taxonomy,
+    merge_taxonomy, normalize_text, reload_taxonomy,
     reset_taxonomy_processors,
 )
 
@@ -191,19 +191,7 @@ class ExpansionTests(unittest.TestCase):
         self.assertFalse(hits[0]["affiliation_inferred"])
     def test_alias_collision(self):
         entries=[{"entity_id":str(i),"label":"Meridian "+str(i),"aliases":["Meridian"],"reviewed":True,"status":"accepted"} for i in [1,2]]
-        self.assertEqual(build_alias_index(entries),{"meridian":["1","2"]})
         self.assertEqual(len(extract_entities("Meridian",user_entities=entries)),2)
-    def test_unreviewed_not_learned(self):
-        self.assertEqual(build_alias_index([{"status":"candidate","entity_id":"x","aliases":["test"]}]),{})
-    def test_context_term_not_flattened(self):
-        entries=[{"status":"accepted","reviewed":True,"term":"cedar","categories":["Software"],"requires_context":True}]
-        self.assertEqual(merge_reviewed_topic_terms({"Software":[]},entries),{"Software":[]})
-    def test_reviewed_unconditional_term(self):
-        entries=[{"status":"accepted","reviewed":True,"term":"MY FRAMEWORK","categories":["Software"],"requires_context":False}]
-        self.assertEqual(merge_reviewed_topic_terms({"Software":[]},entries),{"Software":["my framework"]})
-    def test_unknown_category_rejected(self):
-        with self.assertRaises(ValueError):
-            merge_reviewed_topic_terms({},[{"status":"accepted","reviewed":True,"term":"x","categories":["Unknown"],"requires_context":False}])
     def test_merge_does_not_mutate(self):
         old={"A":["one"]}
         new=merge_taxonomy(old,{"A":["two"],"B":["three"]})
