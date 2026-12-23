@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - A note about something you run (a service run by two people, a book club) is no longer tagged running.
+- Speakers are named in a quick back-and-forth too, and "I will" in a transcript becomes that person's action item.
 - Live captions no longer repeat or invent words on short stretches of speech, and keep up better.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
