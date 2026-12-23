@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 10 | 60 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 112 | 1 | 5 | 17 | 113 |
-| all | 0 | 286 | 7 | 8 | 66 | 293 |
+| general | 0 | 111 | 1 | 5 | 17 | 112 |
+| all | 0 | 285 | 7 | 8 | 66 | 292 |
 
 ## Dispatch
 
@@ -558,7 +558,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-4801** `general` open, M: Open beside in the note and document menus, in the pane Connections uses (two things side by side in one window). From w-docways-1222. Evidence: scratchpad/audit2-1222/a-gap1.md:97; frontend/js/notes-list.js follow() opens a window only
 - [ ] **L-general-4761** `general` open, S: With motion off, a space switch can show 50 ms of empty page before its outline. From page arrival, 2026-12-22. Evidence: scratchpad/ui-sweeps/pagearrive.js REDUCED=1: library space-back 50 ms under 8% detail before the outline in two full runs (reminders in one), none in 9 runs alone, API 0 and 400; frontend/js/space-swap.js spaceHeld
 - [ ] **L-general-4808** `general` open, M: Graph: the first map of a big notebook takes 0.6 s longer to show, whole, than it took to show in pieces. From page arrival, 2026-12-22. Evidence: pagearrive.js graph cold, 2,200 notes, 1440: whole map at 2285 ms (base 1651, in 8 pieces); it waits for the layout to settle
-- [ ] **L-general-4809** `general` open, M: Page arrival: six pages still come in three steps on a first visit with a slow computer or server. From page arrival, 2026-12-22. Evidence: pagearrive.js at CPU 4 or API 400: Notes, Chat, Timeline, Documents, Skills and Boards show 3 (previous page, outline, late part)
 - [ ] **L-general-4810** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0
 - [ ] **L-general-5504** `general` open, M: Attach in Chat offers notes, documents, files, pictures and maps; a goal, a reminder, a bookmark, a recording or a contact cannot be attached, since the chat request has a field for each kind and none for these. From w-togethertwo-1222 2026-12-22. Evidence: chat_request.py:196, chat_attach.py:138, chat_service.py:65; attach-to.js, chat-picker.js
 - [ ] **L-general-5404** `general` open, M: A goal or a step links to notes only; a document, a board or a bookmark it is about cannot be linked from it. From w-togethertwo-1222 2026-12-22. Evidence: goals-view.js:290, repo/goal_notes.py
