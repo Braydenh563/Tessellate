@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 177 | 1 | 7 | 17 | 178 |
-| all | 0 | 353 | 7 | 10 | 66 | 360 |
+| general | 0 | 176 | 1 | 7 | 17 | 177 |
+| all | 0 | 352 | 7 | 10 | 66 | 359 |
 
 ## Dispatch
 
@@ -624,7 +624,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
 - [ ] **L-general-3090** `general` open, S: An answer from an attached map or board quotes the line meant for a model. From w-chatsafe-1222. Evidence: ai_client and client, 2026-12-22: a map attached, "how much is the apartment?" answers "(4 nodes, laid out as a map)."; chat_attach._attached_boards writes that head for a model and only _board_rows takes it off
-- [ ] **L-general-3093** `general` open, S: A skill step or an approved run can still send note words to a web search with no card. From w-chatsafe-1222. Evidence: agent_guards: a skill step or approved run has no typed question, so the words guard has nothing to compare and asks nothing (kept from L-chat-527)
 - [ ] **L-general-3050** `general` open, S: With only a reminder on a subject (no note), "tell me about the boiler" and "what do I know about the boiler" say nothing was found; name the reminder and its day. From worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_reminder_rank.py:1
 - [ ] **L-general-3061** `general` open, S: A list item asked about by its name is answered with the other items of its list. From w-composer-follow-1222 (audit b1, second one). Evidence: "what is on my reading list" then "the second one" is read as "The Second Sleep" (right) and answered "Piranesi ... Also: Middlemarch"; "tell me about The Second Sleep" alone does the same
 - [ ] **L-general-3460** `general` open, S: A contact whose private space was turned ordinary (Keep it private) or deleted into another space before 2026-12-22 is still sealed on disk but marked ordinary: its next edit is stored unsealed. New ones are marked private; the ones already so need one repair pass while the private spaces are open. From w-nicknames-1222. Evidence: src/tessellate/entry/private_space.py:376; reproduced before the fix: 1 edit and 1 other name written in the clear
