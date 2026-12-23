@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - Attach from Library offers every file, not only the first page.
 - - Setting a property on a Library selection keeps what you typed when the save is refused.
 - - A figure logged for a goal now says it is counted as a counter of its own.
 - - "Tonight at 1" and "at 1 at night" are one in the morning, not 13:00.

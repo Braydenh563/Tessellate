@@ -66,7 +66,7 @@ async function noteFormMayClose({ opening = false } = {}) {
   const answer = await confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard", alt: opening ? "Save and open" : "" });
   if (answer !== "alt") return answer;
   //: A save that fails or is stopped leaves the form dirty, and open.
-  await window.renderEditForm?.save().catch((error) => toast(error.message, "error"));
+  await window.renderEditForm?.save().catch((error) => toast(error.message, true));
   return !noteFormDirty;
 }
 
