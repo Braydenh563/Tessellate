@@ -1044,14 +1044,11 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
     if missing == "time":
         return False  # the ordinary answer words the line, and `composer_notime` says when it has no time
-    written = " ".join(s.text for *_, s in near)  # the notes' own capitals, "Jo" and not "jo"
-    #: "Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666).
+    written = " ".join(s.text for *_, s in near)  # keeps "Jo"; "Jo's passport" needs the passport near (L-general-4666)
     owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
     if len(owned) < len(ask.subject) and (asked := _subject_stems(owned)):
         about = [n for n in near if _score(n[2], n[3], asked)]
-        #: A name the notes hold is the person's own, so a miss is never "general knowledge".
-        out.held = bool(near) and not about
-        near = about
+        out.held, near = bool(near) and not about, about  # a known name is the person's: never "general knowledge"
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
     subject = composer_slot_words.thing(flat, written)
     if not near:

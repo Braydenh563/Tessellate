@@ -557,8 +557,7 @@
     $("reminder-recurring").value = "none";
     snoozeReminderTo.event.reset();
     setDue(defaultDueValue());
-    delete $("reminder-compose").dataset.dueByHand;
-    delete $("reminder-compose").dataset.dueFromWords;
+    for (const mark of ["dueByHand", "dueFromWords"]) delete $("reminder-compose").dataset[mark];
     reminderComposeSheetClose?.();
   }
 
@@ -681,22 +680,10 @@
     qaFetch("in 5 minutes", "reminder").then(() => qaFetch("in 5 minutes", "note"));
   }
 
-  //: **When shows what Add will save** (L-timeline-3163): a time or a day read from the Reminder field's words
-  //: is shown in the date and time fields, unless those were set by hand.
-  function reminderDueFromWords(slots) {
-    const form = $("reminder-compose");
-    if (form.dataset.dueByHand) return;
-    const due = slots?.due ? toLocalInputValue(slots.due.toISOString()) : slots?.date ? `${slots.date}T${presetDate.time()}` : "";
-    if (due) form.dataset.dueFromWords = "1";
-    else if (!form.dataset.dueFromWords) return;
-    else delete form.dataset.dueFromWords;
-    setDue(due || defaultDueValue());
-  }
-
   onSurface("reminders", () => {
     quickAddAttach($("reminder-magic"), "reminder", { after: $("reminder-magic") });
     //: The Reminder field reads its words the same way (sweep 1028b W2), its chips under it.
-    quickAddAttach($("reminder-text"), "reminder", { after: $("reminder-text").closest(".field"), onSlots: reminderDueFromWords });
+    quickAddAttach($("reminder-text"), "reminder", { after: $("reminder-text").closest(".field"), onSlots: (slots) => quickAddAttach.edit?.dueFromWords(slots) });
     for (const id of ["reminder-text", "reminder-date", "reminder-time"]) $(id).addEventListener("input", reminderFormClear);
     $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
   });

@@ -17,7 +17,7 @@ NODE = shutil.which("node")
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_when_follows_the_words_until_it_is_set_by_hand():
-    js = frontend_text("js/quickadd.js")
+    js = frontend_text("js/quickadd-edit.js")
     fn = re.search(r"^ *function reminderDueFromWords\(slots\) \{.*?^ *\}\n", js, re.S | re.M).group(0)
     script = (
         "const form={dataset:{}}; let due='now';"
@@ -31,4 +31,5 @@ def test_when_follows_the_words_until_it_is_set_by_hand():
     done = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == ["now", "2023-11-15T09:00", "2023-11-20T09:00", "now", "now"]
-    assert "onSlots: reminderDueFromWords" in js
+    assert "dueFromWords: reminderDueFromWords" in js
+    assert "quickAddAttach.edit?.dueFromWords(slots)" in frontend_text("js/quickadd.js")

@@ -1,4 +1,6 @@
-"""L-timeline-3167: Ctrl+K's Start a timer row said to press Ctrl+K to run it without the palette."""
+"""Source text: the row is drawn by the palette in a browser; the rule is one comparison in it.
+
+L-timeline-3167: Ctrl+K's Start a timer row said to press Ctrl+K to run it without the palette."""
 
 from __future__ import annotations
 
