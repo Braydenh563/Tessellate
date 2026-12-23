@@ -264,7 +264,12 @@
     }
 
     return {
-      drawn: pane.drawn,
+      drawn(rows) {
+        pane.drawn(rows);
+        //: A note written since names them: the list's row is the same, so the page itself is read again.
+        const shown = rows.find((row) => String(row.id) === pane.root.dataset.shows);
+        if (shown && !pane.root.querySelector("input:focus")) ask(shown);
+      },
       showing: () => pane.isOpen() && pane.root.offsetParent !== null && !document.querySelector(".sheet-overlay:not(.sheet-leaving)"),
       //: A page just read: a contact made or changed a moment ago may not be in the list yet.
       put(page) {
@@ -531,6 +536,8 @@
           };
           if (!payload.name) {
             toast("A contact needs a name.", "info");
+            name.setAttribute("aria-invalid", "true");
+            name.addEventListener("input", () => name.removeAttribute("aria-invalid"), { once: true });
             name.focus();
             return;
           }

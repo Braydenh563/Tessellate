@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import bounds
 from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
@@ -413,7 +414,7 @@ def _centrality(
 
 
 @router.get("/graph/match")
-def graph_match(q: str = Query(default="", max_length=200), session: Session = Depends(get_session)) -> dict:
+def graph_match(q: bounds.SearchWords = Query(default=""), session: Session = Depends(get_session)) -> dict:
     """The note ids a group's words match (GRAPH_PLAN Phase 3).
 
     A group is a saved search painted one colour, resolved on every render

@@ -204,4 +204,3 @@ def test_lengths_read_from_css_strings_go_through_wbnum():
     fold = WB[WB.index("function wbFoldPlan(") :][:700]
     assert "parseFloat" not in fold and fold.count("wbNum(") == 5
     assert "wbNum(getComputedStyle(content).fontSize, 16)" in WB
-    assert "clamp(wbNum(panel.style.left), wbNum(panel.style.top))" in WB

@@ -10,7 +10,7 @@ import re
 from typing import Annotated
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, field_validator
 from starlette.formparsers import MultiPartParser
 
 class NulFree(BaseModel):
@@ -34,6 +34,11 @@ def name_of(max_length: int):
     """A name that is trimmed and not blank (L-general-135): spaces then Enter in a Rename box stored
     `title: ""` on a recording. `min_length` alone passes "   ", so the strip comes first."""
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)]
+
+#: The words of a search box. More than this is a pasted passage: its start is what is looked for. Refused, the box
+#: said that nothing matches (the Library's cold try, 2026-12-23).
+SEARCH_WORDS_MAX = 200
+SearchWords = Annotated[str, BeforeValidator(lambda words: words[:SEARCH_WORDS_MAX] if isinstance(words, str) else words)]
 
 #: Prior chat turns a request may carry. The page sends at most five
 #: (`MAX_CLIENT_HISTORY`, capture-ask.js); the server clips again to fit the

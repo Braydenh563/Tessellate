@@ -362,7 +362,7 @@
     }
     prefs.set(FOLDER_LOOKS_KEY, JSON.stringify(looks));
     if (bookmarkScope.group && inFolder(bookmarkScope.group, from)) bookmarkScope.group = renamed(bookmarkScope.group);
-    if (written.length) pushBookmarksPutUndo(`Moved the folder “${from}”`, written);
+    if (written.length) pushBookmarksPutUndo(`${parentOf(from) === parentOf(to) ? "Renamed" : "Moved"} the folder “${from}”`, written);
     await renderBookmarks();
     return true;
   }

@@ -202,13 +202,6 @@
       else wbOpenSidebar(null);
     });
 
-    const btnAddSketch = document.getElementById("wb-add-sketch");
-    if (btnAddSketch) {
-      btnAddSketch.addEventListener("click", () => {
-        openSketch();
-      });
-    }
-
     const boardSelect = document.getElementById("wb-board-select");
     if (boardSelect) {
       //: Opened as any board is (L-mindmap-2192): the picker swapped the content and left the old board's camera on
@@ -452,110 +445,6 @@
         if (await wbSetBackground({ color: null })) toast("Board background reset to the theme default.");
       });
     }
-
-    // Draggable toolbar panels, asked for directly. Only the small ⠿ grip
-    // starts a drag: the panels are almost entirely buttons and inputs, so
-    // "grab anywhere on the panel" would fight every click they already
-    // handle. Clamped to `#library-view-whiteboard`'s own box, which is the
-    // visible window for this view (it fills the tab below the header), so a
-    // dragged panel stops at the edge instead of sliding out under the tab bar
-    // or off the side of the screen.
-    function makeWbPanelDraggable(panel, storageKey) {
-      const grip = panel.querySelector(".wb-panel-grip");
-      const bounds = document.getElementById("library-view-whiteboard");
-      if (!grip || !bounds) return;
-
-      function clamp(left, top) {
-        const boundsRect = bounds.getBoundingClientRect();
-        const panelRect = panel.getBoundingClientRect();
-        const maxLeft = Math.max(0, boundsRect.width - panelRect.width);
-        const maxTop = Math.max(0, boundsRect.height - panelRect.height);
-        return [Math.min(Math.max(0, left), maxLeft), Math.min(Math.max(0, top), maxTop)];
-      }
-
-      function place(left, top) {
-        panel.style.left = `${left}px`;
-        panel.style.top = `${top}px`;
-        panel.style.right = "auto";
-        panel.style.bottom = "auto";
-        // The bottom-center panel is horizontally centred via `left: 50%` +
-        // `transform: translateX(-50%)`, a centring trick, not a drag offset.
-        // Left uncleared, an explicit `left` still renders shifted left by
-        // half the panel's own width, so a drag ends up visibly ~200px from
-        // wherever the pointer actually released it (found by measuring, not
-        // by reading the CSS, the rendered box and the styled `left` disagreed
-        // by exactly panelWidth / 2).
-        panel.style.transform = "none";
-      }
-
-      const saved = prefs.get(storageKey, null);
-      if (saved) {
-        try {
-          const { left, top } = JSON.parse(saved);
-          const [cLeft, cTop] = clamp(left, top);
-          place(cLeft, cTop);
-        } catch {
-          // A corrupt saved value is not worth failing over, the panel just
-          // keeps its CSS-anchored corner instead.
-        }
-      }
-
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let startLeft = 0;
-      let startTop = 0;
-
-      grip.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        wbBoardState.capture(grip, e.pointerId);
-        grip.classList.add("is-dragging");
-        const panelRect = panel.getBoundingClientRect();
-        const boundsRect = bounds.getBoundingClientRect();
-        // Converts from whichever CSS corner (top-left/top-right/…) the panel
-        // started anchored to into an explicit left/top box, so the first drag
-        // of a session moves it from wherever it visually is rather than
-        // snapping somewhere else first.
-        startLeft = panelRect.left - boundsRect.left;
-        startTop = panelRect.top - boundsRect.top;
-        startX = e.clientX;
-        startY = e.clientY;
-        place(startLeft, startTop);
-        e.preventDefault();
-      });
-
-      grip.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const [left, top] = clamp(startLeft + (e.clientX - startX), startTop + (e.clientY - startY));
-        place(left, top);
-      });
-
-      function endDrag(e) {
-        if (!dragging) return;
-        dragging = false;
-        grip.classList.remove("is-dragging");
-        if (e?.pointerId != null) grip.releasePointerCapture?.(e.pointerId);
-        prefs.set(
-          storageKey,
-          JSON.stringify({ left: parseFloat(panel.style.left) || 0, top: parseFloat(panel.style.top) || 0 })
-        );
-      }
-      grip.addEventListener("pointerup", endDrag);
-      grip.addEventListener("pointercancel", endDrag);
-
-      // The box can resize (window resize, the library sidebar opening) after
-      // a position was saved for a larger one, reclamp so a panel never ends
-      // up partly or fully off-screen.
-      new ResizeObserver(() => {
-        if (!panel.style.left) return;
-        const [left, top] = clamp(wbNum(panel.style.left), wbNum(panel.style.top));
-        place(left, top);
-      }).observe(bounds);
-    }
-
-    document.querySelectorAll(".whiteboard-floating-panel[data-panel-id]").forEach((panel) => {
-      makeWbPanelDraggable(panel, `wb-panel-pos-${panel.dataset.panelId}`);
-    });
     return {};
   }
 
@@ -688,27 +577,6 @@
         const el = document.getElementById(id);
         if (el) new ResizeObserver(refit).observe(el);
       }
-    }
-
-    // Asked for directly: once a panel's been dragged there was no way back to
-    // its default corner short of clearing localStorage by hand. Clears every
-    // panel's saved position and its drag-time inline styles (left/top/right/
-    // bottom/transform, all set by `place()` above) so each panel's own
-    // top-left/top-right/bottom-center CSS class: never removed, only ever
-    // overridden by the inline styles, takes back over.
-    const resetPanelsBtn = document.getElementById("wb-reset-panels");
-    if (resetPanelsBtn) {
-      resetPanelsBtn.addEventListener("click", () => {
-        document.querySelectorAll(".whiteboard-floating-panel[data-panel-id]").forEach((panel) => {
-          prefs.remove(`wb-panel-pos-${panel.dataset.panelId}`);
-          panel.style.left = "";
-          panel.style.top = "";
-          panel.style.right = "";
-          panel.style.bottom = "";
-          panel.style.transform = "";
-        });
-        toast("Panel positions reset.");
-      });
     }
 
     wbInitGridControls();

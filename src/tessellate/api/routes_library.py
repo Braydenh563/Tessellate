@@ -40,7 +40,7 @@ from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
 from tessellate.entry.manager import shown_tags
 from tessellate.entry.manager_text import display_title, extract_title, remove_title
-from tessellate.api import library_found, study_sets
+from tessellate.api import bounds, library_found, study_sets
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
@@ -841,7 +841,7 @@ def _totals(session: Session) -> dict[str, int]:
 @router.get("/library")
 def library(
     session: Session = Depends(get_session),
-    q: str = Query("", max_length=200),
+    q: bounds.SearchWords = Query(""),
 ) -> dict:
     """Everything you made, newest first within each kind.
 

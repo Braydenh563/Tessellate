@@ -1069,8 +1069,7 @@
     // keep drag away from it while typing, which meant the *only*
     // draggable surface left was the ~0.5rem padding strip around the
     // text, the same width as the resize handles that sit right on top
-    // of it. A dedicated grip, same convention as the panels' own
-    // `.wb-panel-grip`, gives a guaranteed, adequately-sized place to
+    // of it. A dedicated grip gives a guaranteed, adequately-sized place to
     // grab regardless of how much text is in the box. Text objects only: 
     // an image has no competing contenteditable claim on its body, so it
     // was already fully draggable once the resize-handle bug above was

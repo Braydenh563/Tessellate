@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import contact_between, library_offers, paging
+from tessellate.api import bounds, contact_between, library_offers, paging
 from tessellate.api.downloads import attachment_headers
 from tessellate.api.schemas import WikiRenameIn
 from tessellate.core import textdecode, vcard
@@ -95,7 +95,7 @@ class InteractionUpdate(BaseModel):
 @router.get("")
 def list_contacts(
     response: Response,
-    q: str = Query(default="", max_length=200),
+    q: bounds.SearchWords = Query(default=""),
     sort: Literal["az", "za", "recent"] = "az",
     limit: int = Query(default=CONTACTS_PAGE_SIZE, ge=1, le=CONTACTS_PAGE_SIZE),
     offset: int = Query(default=0, ge=0),

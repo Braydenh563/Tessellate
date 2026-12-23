@@ -481,6 +481,8 @@ function renderLibraryView() {
 }
 
 async function loadLibrary() {
+  //: Back on the tab with Contacts showing: a note written since may name one of them.
+  if ($("contacts-list")?.offsetParent && ensureModule.ready.has("contacts")) renderContacts();
   const grid = document.getElementById("library-grid");
   //: The view switch shows the stored choice now, not after `/library`
   //: answers: it reads one local key. Drawn only at the end, the dock's

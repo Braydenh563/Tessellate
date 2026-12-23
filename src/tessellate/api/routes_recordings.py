@@ -123,7 +123,7 @@ def list_recordings(
     limit: int = Query(default=RECORDINGS_PAGE_SIZE, ge=1, le=RECORDINGS_PAGE_SIZE_MAX),
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),
-    q: str = Query(default="", max_length=200),
+    q: bounds.SearchWords = Query(default=""),
     sort: Literal["newest", "oldest", "az", "longest"] = "newest",
     session: Session = Depends(get_session),
 ) -> dict:

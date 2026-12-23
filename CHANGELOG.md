@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A contact's "Named in" list follows a note written since: coming back to Contacts no longer needs a reload.
+- A long passage pasted into a search box looks for its first 200 characters; it said nothing matched.
+- Renaming a bookmark folder says Renamed in Undo (it said Moved), and a field that stops a save is outlined in red.
 - Pointing at a skill in Chat says what it does in a line or two, not its whole list of steps and tools.
 - An arrow at the end of a row of tabs no longer sits on top of a tab's name.
 - With large text on a phone, Connect a model in Settings has the notice's full width instead of a word a line.

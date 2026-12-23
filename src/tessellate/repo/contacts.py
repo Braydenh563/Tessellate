@@ -158,6 +158,15 @@ def _link_to(session: Session, contact: Contact, entity_id: int) -> None:
         entity.kind = "person"
 
 
+def _relink(session: Session, contact: Contact, entity_id: int | None) -> None:
+    """Point the contact at the entity asked for, or at nobody."""
+    if entity_id is not None:
+        _link_to(session, contact, int(entity_id))
+        return
+    contact.entity_id = None
+    contact.made_entity_id = None
+
+
 def link_by_name(session: Session, contact: Contact) -> None:
     """Point the contact at its person: the one the notes call it, else a new person entity, unless the
     contact is private (a private name is never copied out of its sealed row)."""
@@ -470,10 +479,7 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
     if "birthday" in changes:
         contact.birthday = _birthday(changes["birthday"])
     if "entity_id" in changes:
-        if changes["entity_id"] is None:
-            contact.entity_id = contact.made_entity_id = None
-        else:
-            _link_to(session, contact, int(changes["entity_id"]))
+        _relink(session, contact, changes["entity_id"])
     contact.updated_at = _now()
     session.flush()
     _log(session, "edited", contact)

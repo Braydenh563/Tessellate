@@ -418,7 +418,7 @@ def list_reminders(
     include_done: bool = True,
     only_done: bool = Query(default=False, description="Only the ticked-off ones (the Done section pages on this)"),
     due_within_days: int | None = Query(default=None, ge=0, le=3650, description="Only reminders due within this many days (overdue ones included)"),
-    q: str | None = Query(default=None, max_length=200, description="Only reminders whose words, details, place or people hold every word"),
+    q: bounds.SearchWords | None = Query(default=None, description="Only reminders whose words, details, place or people hold every word"),
     newest: bool = Query(default=False, description="The last ticked off first, instead of the soonest due first"),
     session: Session = Depends(get_session),
 ) -> list[dict]:

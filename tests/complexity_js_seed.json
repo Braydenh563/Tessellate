@@ -280,7 +280,7 @@
  "whiteboard-menus-keys.js::wbMenusKeydownPart4#0": 101,
  "whiteboard-menus.js::wbMenusKeydownPart1#0": 59,
  "whiteboard-menus.js::wbMenusKeydownPart2#0": 61,
- "whiteboard-pan.js::wbInitPanPart2#0": 31,
+ "whiteboard-pan.js::wbInitPanPart2#0": 30,
  "whiteboard-pointer-more.js::<arrow>#5": 28,
  "whiteboard-pointer.js::<arrow>#58": 41,
  "whiteboard-present.js::<arrow>#24": 39,

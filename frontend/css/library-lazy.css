@@ -1658,10 +1658,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   cursor: ew-resize;
 }
 
-.wb-panel-grip.is-dragging {
-  cursor: grabbing;
-}
-
 /* The wrap is the box's stand-in inside the surface, so it takes neither the
    `.gutter-wrap` recipe's own bottom margin (which would open a gap inside
    the composer, above the counter) nor any width of its own. */
@@ -2522,8 +2518,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* A guaranteed drag target for a text box, see the matching comment in
    app.js's `objectEnter.each` for why `.wb-text-content` alone left only a
-   ~0.5rem padding strip to grab. Same glyph and cursor as `.wb-panel-grip`,
-   always visible (not hover-gated) since the whole point is not having to
+   ~0.5rem padding strip to grab. Always visible (not hover-gated) since the whole point is not having to
    go hunting for it. */
 .wb-resize-handle {
   width: 10px;
@@ -9027,23 +9022,6 @@ Every other embed in this editor draws an *object* through the renderer
 
 .log-detail {
   margin-top: var(--space-1);
-}
-
-/* Draggable toolbar panels, asked for directly. Only the grip starts a
-   drag: the panels are almost entirely buttons/inputs, so "grab anywhere"
-   would fight every click they already handle. `touch-action: none` stops a
-   touchscreen treating the drag as a page scroll instead. Positions are
-   clamped in JS to the whiteboard's own box, which is the visible window for
-   this view (it fills the tab below the header), a panel dragged toward an
-   edge stops at the edge instead of sliding out under the tab bar or the
-   sidebar. */
-.wb-panel-grip {
-  cursor: grab;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  padding: 0 var(--space-1);
-  touch-action: none;
-  user-select: none;
 }
 
 .doc-ai-history-entry {

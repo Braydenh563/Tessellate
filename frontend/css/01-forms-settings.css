@@ -390,6 +390,12 @@ select:focus {
   outline: 2px solid var(--accent);
   border-color: var(--accent);
 }
+/* A field that stopped a save wears the error ink until it is typed in. */
+textarea[aria-invalid="true"],
+input[aria-invalid="true"] {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
 /* Not inherited: a hover restyled every button hold (L367). */
 @property --button-ground { syntax: "*"; inherits: false; }
 button {

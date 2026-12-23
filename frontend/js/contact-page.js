@@ -332,7 +332,7 @@
         contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log),
         known("Named with", page.named_with.map(contactNamedWithRow)),
         //: Last: the one that can run to a hundred rows.
-        contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "No visible note, document or board names them."),
+        contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "Nothing names them yet. Type @ and their name in a note."),
       ),
     );
     return body;
