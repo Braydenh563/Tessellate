@@ -109,6 +109,7 @@
     return ctx;
   }
   const says = (name, text = "") => Object.assign(document.createElement("span"), { className: `screensaver-${name}`, textContent: text });
+  const FOOT = 72; // kept clear at the bottom, where the hint stands
   //: One thing in its own part of the view and the time in the other, both somewhere else each minute.
   function beside(kit, parts, draw, timed = kit.rec.time) {
     const { view, rec } = kit;
@@ -117,7 +118,7 @@
     box.style.color = css(kit.tint(PALE));
     view.append(box);
     kit.fading = () => [box];
-    const room = () => [view.clientWidth, view.clientHeight];
+    const room = () => [view.clientWidth, view.clientHeight - FOOT];
     let [first, edge] = [Math.random() < 0.5, 0];
     const put = (el, x, y) => { el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
     //: Along the longer way: the thing at one end with two thirds to be in, the time in what is left.
