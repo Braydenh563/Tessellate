@@ -73,3 +73,31 @@ def test_a_missing_picture_is_not_asked_for_again_at_every_redraw():
     console.log(asked);
     """
     assert run_node(js) == "1"
+
+
+def test_connections_count_the_documents_and_files_a_note_names(client):
+    """L-general-4811: a note showing a document in place said "Nothing is joined to this note yet"."""
+    doc = client.post("/documents", json={"title": "Trip plan", "content": "## Flights\n"}).json()
+    note = client.post("/entries", json={"content": "![[Trip plan]] see [[Trip plan#Flights]] and ![[ticket]]"}).json()
+    other = client.post("/entries", json={"content": "Booking"}).json()
+    client.post(f"/entries/{other['id']}/attachments", files={"file": ("ticket.txt", b"seat 12", "text/plain")})
+    found = client.get(f"/entries/{note['id']}/connections").json()
+    assert [d["id"] for d in found["documents"]] == [doc["id"]]
+    assert [f["original_name"] for f in found["files"]] == ["ticket.txt"]
+    assert found["total"] == 2
+
+
+def test_the_composers_offline_action_lines_up_with_its_sentence_on_a_phone():
+    """L-ui-modernisation-3102: at 390 the sentence started at x 49 and its frameless action's label at x 62."""
+    css = (ROOT / "frontend/css/offline-split-lazy.css").read_text(encoding="utf-8")
+    phone = css.split("@media (max-width: 599.98px)")[1]
+    rule = phone.split(".chat-dock .ai-offline-note.notice > .ai-offline-split {")[1].split("}")[0]
+    assert "margin-inline-start: calc(-1 * (var(--space-5) + 1px));" in rule
+
+
+def test_the_assistants_mode_strip_shares_its_row_with_nothing():
+    """L-documents-3290: a second '?' beside it left the Edit/Ask strip 34px short of the verbs."""
+    html = (ROOT / "frontend/surfaces/documents.html").read_text(encoding="utf-8")
+    assert "doc-ai-mode-row" not in html
+    head = html[html.index('id="doc-ai-title"'):html.index('id="doc-ai-history"')]
+    assert 'data-help-for="doc-ai-mode-help"' in head

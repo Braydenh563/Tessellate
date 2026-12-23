@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 8 | 0 | 0 | 2 | 8 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
+| ui-modernisation | 0 | 57 | 0 | 0 | 10 | 57 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 292 | 7 | 8 | 66 | 299 |
+| all | 0 | 291 | 7 | 8 | 66 | 298 |
 
 ## Dispatch
 
@@ -100,7 +100,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-3100** `ui-modernisation` open, M: Large text on a phone: cap the touch floor in px so heads and tool strips fit at 200%. From spacing pass 2026-12-22. Evidence: gaps.js W=390 TEXT=200: 47 places (34 cut rings, 11 at an edge, 2 touching), the Settings head, agent monitor, dock labels, map and board strips, document status bar; the touch floor is in rem, so a 44px target is 88px there
 - [ ] **L-ui-modernisation-3101** `ui-modernisation` open, S: An open document at 200% text leaves its page 65px: the dock and heads give way first. From spacing pass 2026-12-22. Evidence: TEXT=200 on a 900px tall window: #doc-panes is 65px tall under the dock and the side panel's head
-- [ ] **L-ui-modernisation-3102** `ui-modernisation` open, S: Chat's offline notice on a phone: its action starts on the sentence's line. From spacing pass 2026-12-22. Evidence: chat at 390: the notice's sentence starts at x 49, its action at x 62
 - [ ] **L-ui-modernisation-3065** `ui-modernisation` open, M: Titles that hold their own quote marks are quoted twice in chat answers and act lines. From dashboard pass 2026-12-22. Evidence: ai/ask_focus.py _cited, ask_claim.py:266, ask_field.py:152, ask_slot.py:166, composer_slots.py:341, board_acts.py: raw names inside a pair; quote_marks.inner_quotes is the one fix, best in a single quoted() they all call
 - [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3000** `ui-modernisation` open, S: Tour: at 900x420 the card covers part of a tall control it points at. From w-opening-1222 2026-12-22. Evidence: ux-auditor: 4883 square px of a tall control hidden; the placer already takes the least overlap

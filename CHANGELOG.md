@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: the assistant's Edit and Ask strip is as wide as the choices under it.
+- Chat on a phone: the offline notice's action starts under its sentence.
+- A note's Connections now counts the documents and files its [[links]] and ![[embeds]] name.
 - Documents: a missing picture is asked for once, not at every redraw while you scroll.
 - Comment on selected words asks for the comment in a box, and Cancel leaves the text as it was.
 - Documents: Quote on one of two plain lines no longer draws both as quoted while editing; the editor matches print.
