@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Opening another document while one was being read aloud no longer breaks the editor on the next key.
 - Three more skills run with no model: Pin the chats I return to, Archive stale notes and Fix my links, each as one card with a tick per change.
 - Attaching from the Library, attaching a bookmark to a document and counting a page's subpages now look at everything, not only the newest 200.
 - More mistyped questions are read as meant ("whe id I", "did I male", "mind nap"), and the words of a dictated note are kept as you typed them.

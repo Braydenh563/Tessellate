@@ -481,6 +481,8 @@
       } catch { state = null; }
     }
     docResetCount += 1;
+    //: Reading aloud ends with its document: its sentences are positions in that text.
+    if (typeof docReadAloud !== "undefined" && docReadAloud && docReadAloud.docId !== id) docReadAloudStop();
     docCmView.setState(state || CM.state.EditorState.create({ doc: text, selection: { anchor: docFrontmatterParse.bodyStart(text) }, extensions: docCmExtensions(CM) }));
     docCmStateBuilt();
     if (deferLanguage) {
