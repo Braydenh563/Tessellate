@@ -10,12 +10,9 @@
 //: `labels` is off at row size deliberately. Sixteen characters beside a 9×6 block is a legible texture in a
 //: 100×56 card; the same text in a 40×40 thumbnail is a smear.
 //:
-//: `w`/`h` are the *box the picture is letterboxed into*, not the viewBox: since the drawing is now made at the
-//: board's own ratio, the two are the same only for a board that happens to be shaped like the card. Everything
-//: else here (`pad`, `blockW`, `blockH`, `font`) is a size in that box, and `mapPreview` divides each of them
-//: by the scale the browser is about to apply, so a node in a tall map is drawn the same number of pixels
-//: across as a node in a wide one. Without that division the block sizes are in viewBox units and a square
-//: board's nodes come out 44% smaller than a wide board's, for no reason a reader could see.
+//: `w`/`h` are the *box the picture is letterboxed into*, not the viewBox (the drawing has the board's own ratio).
+//: The other sizes are in that box: `mapPreview` divides each by the scale the browser will apply, or a square
+//: board's nodes come out 44% smaller than a wide board's.
 (() => {
   const MAP_PREVIEW_SIZES = {
     card: { w: 100, h: 56, pad: 3, blockW: 9, blockH: 6, labels: true, font: 4.2 },
