@@ -6,4 +6,5 @@ from tests._app_js import frontend_text
 def test_the_legend_wears_the_categorys_icon():
     chart = frontend_text("ask-chart.js")
     assert 'categoryMark(row.label, "ask-chart-mark")' in chart
-    assert 'querySelectorAll("foreignObject")' in chart  # a saved picture keeps the swatch
+    # a saved picture has no icon font and keeps the swatch
+    assert 'querySelectorAll("foreignObject").forEach((node) => node.remove())' in frontend_text("chart-picture.js")
