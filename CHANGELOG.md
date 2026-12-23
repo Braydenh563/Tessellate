@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: Quote on one of two plain lines no longer draws both as quoted while editing; the editor matches print.
+- Documents: Quote on one of two plain lines no longer draws both as quoted while editing; the editor matches print.
 - Documents: a new document's history no longer offers an empty version whose Restore blanked the page.
 
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.

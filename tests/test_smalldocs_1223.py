@@ -2,9 +2,40 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_node(code: str) -> str:
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60, cwd=ROOT)
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
 
 def test_a_new_documents_first_save_keeps_no_empty_version(client):
     """L-ui-modernisation-3082: Restore of an empty version blanks the page."""
     made = client.post("/documents", json={"title": "T", "content": ""}).json()
     client.put(f"/documents/{made['id']}", json={"content": "Milk and eggs"})
     assert client.get(f"/documents/{made['id']}/revisions").json() == []
+
+
+def test_the_live_view_quotes_only_the_lines_print_does():
+    """L-ui-modernisation-3083: a plain line under `> Milk` was drawn quoted while editing only."""
+    source = (ROOT / "frontend/js/documents-cm.js").read_text(encoding="utf-8")
+    loop = source.split("// QUOTE-LINES-BEGIN")[1].split("// QUOTE-LINES-END")[0]
+    js = """
+    const text = "> Milk\\nEggs";
+    const lineAt = (at) => { const from = text.lastIndexOf("\\n", at - 1) + 1; const to = text.indexOf("\\n", from);
+      const end = to < 0 ? text.length : to; return { from, to: end, text: text.slice(from, end) }; };
+    const doc = { lineAt }, node = { from: 0, to: text.length }, ranges = [];
+    const Decoration = { line: () => ({ range: (at) => at }) };
+    const cites = false, kind = null, cls = "q", lastLine = lineAt(0), first = lineAt(0);
+    """ + loop + "\nconsole.log(JSON.stringify(ranges));"
+    assert run_node(js) == "[0]"

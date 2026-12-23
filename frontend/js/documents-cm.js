@@ -347,14 +347,19 @@
           const lastLine = doc.lineAt(Math.max(node.from, node.to - 1));
           const cites =
             !kind && lastLine.from > first.from && /^\s*>\s*(?:--|\u2014|\u2013)\s*\S/.test(lastLine.text);
+          // QUOTE-LINES-BEGIN
           for (let at = node.from; at <= node.to; ) {
             const line = doc.lineAt(at);
+            //: A plain line under a quote is Markdown's "lazy" continuation. Print,
+            //: Read and notes quote only the lines that start with `>`, so this does too.
+            if (at > node.from && !/^[ \t]*>/.test(line.text)) break;
             let lineCls = cites && line.from === lastLine.from ? `${cls} cm-md-quote-cite` : cls;
             if (kind) lineCls += docCalloutEdges(line, first, node);
             ranges.push(Decoration.line({ class: lineCls }).range(line.from));
             if (line.to >= node.to) break;
             at = line.to + 1;
           }
+          // QUOTE-LINES-END
           //: The `[!kind]` marker, on the callout's first line only, swapped
           //: for the kind's own label while the caret is elsewhere. Offsets
           //: come from the match rather than from a second search, so a body
