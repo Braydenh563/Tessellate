@@ -172,8 +172,8 @@ def blank_preview(content: str) -> str:
         return ""
     start, lines = _body_offset(content)
     for line in lines[start:]:
-        said = _LABELLED.match(line.rstrip())
-        if said and said.group(1).strip().lower() in _ATTENDEE_LABELS:
+        said = _labelled(line)
+        if said and said[0].lower() in _ATTENDEE_LABELS:
             continue
         if line.strip() and not _HEADING.match(line) and not _is_placeholder(line.rstrip()):
             return ""
@@ -260,7 +260,13 @@ def action_items(content: str) -> list[dict]:
 #: "Decisions: ship Friday; hire Sam." and "Actions: Mia sends the deck." on one
 #: line, the way people type a meeting with no headings (G14 h: the sheet was
 #: empty for a note Ask read fine).
-_LABELLED = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([A-Za-z][A-Za-z ]{2,18}?)[ \t]*:[ \t]*(\S.*)$")
+_LABELLED = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([A-Za-z][A-Za-z ]{2,18}?)[ \t]*:")
+
+
+def _labelled(line: str) -> tuple[str, str] | None:
+    found = _LABELLED.match(line)
+    value = line[found.end() :].strip() if found else ""
+    return (found[1].strip(), value) if value else None
 
 
 def _split_inline(value: str) -> list[str]:
@@ -273,10 +279,10 @@ def _inline(lines: list[str], start: int, section: str) -> list:
     section's list: strings for Decisions, task dicts for Action items."""
     out: list = []
     for index in range(start, len(lines)):
-        found = _LABELLED.match(lines[index].rstrip())
-        if not found or _section_of(found.group(1)) != section:
+        found = _labelled(lines[index])
+        if not found or _section_of(found[0]) != section:
             continue
-        texts = _split_inline(found.group(2)) if section == DECISIONS else [found.group(2).strip(" .")]
+        texts = _split_inline(found[1]) if section == DECISIONS else [found[1].strip(" .")]
         out.extend({"line": index, "text": text, "done": False, "owner": None, "cited": False} if section == ACTIONS else text for text in texts)
     return out
 
@@ -362,9 +368,9 @@ def attendees(content: str) -> list[str]:
     #: "Attendees: Mia, Priya, Jon." as a line of the body.
     start, lines = _body_offset(content)
     for index in range(start, len(lines)):
-        said = _LABELLED.match(lines[index].rstrip())
-        if said and said.group(1).strip().lower() in _ATTENDEE_LABELS:
-            return [n.strip() for n in re.split(r",|\band\b|;", said.group(2).strip(" .")) if n.strip()]
+        said = _labelled(lines[index])
+        if said and said[0].lower() in _ATTENDEE_LABELS:
+            return [n.strip() for n in re.split(r",|\band\b|;", said[1].strip(" .")) if n.strip()]
     return []
 
 

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sync: a sync cut off part way now says that what had arrived is kept, instead of "nothing changed here".
 - The Guide knows every button in the app: "where is Arrange?" or "what does Full screen do?" names the page and the
   menu it is in and says what it does, read from the app's own pages. 270 of 1,101 labels were called "outside the app".
 - Boards: a selected connector shows both of its ends as drawings on its own bar at a desktop width; they were behind the three dots. Their sizes are in that menu.

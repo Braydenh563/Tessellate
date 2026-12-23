@@ -35,6 +35,7 @@ logger = logging.getLogger("tessellate.sync")
 
 NOT_PAIRED = "No other computer is paired for sync yet; this one is unchanged."
 OFFLINE = "The other computer did not answer; nothing changed here."
+CUT_OFF = "The other computer stopped answering; what had come is kept, and Sync now brings the rest."
 STOPPED = "Sync stopped part way; Sync now picks up where it stopped."
 LEFT_OUT = "Something from the other computer arrived damaged and was left out; the rest was synced."
 WRONG_PEER = "The answer came from a different computer than the paired one; nothing was applied."
@@ -129,13 +130,12 @@ def _drain(session: Session, data_dir: Path, link: Transport, totals: dict) -> s
         held = sync_state.peer(data_dir, link.name).get("held")
         totals["waiting"] = held["notes"] if held else 0  # from an earlier pull too: they still wait
         # Decision 13: documents, boards and files, by state, once the notes are in.
-        for key, count in pull_extras(session, data_dir, link, me, sync_keys.keys(data_dir)).items():
-            totals[key] = totals.get(key, 0) + count
+        pull_extras(session, data_dir, link, me, sync_keys.keys(data_dir), totals)
         return LEFT_OUT if totals["damaged"] else ""
     except SegmentError:
         return last_problem()
     except OSError:
-        return OFFLINE
+        return CUT_OFF if totals["applied"] or totals["links"] else OFFLINE
     except Exception:  # noqa: BLE001  # logged; the sentence is the person's answer, the cursor stays
         logger.exception("sync: a pull stopped part way")
         session.rollback()

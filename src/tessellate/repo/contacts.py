@@ -144,21 +144,23 @@ def _vault_open() -> bool:
 # ---- the entity a contact is the record of ------------------------------------------------------------------
 
 
-def _link_entity(session: Session, contact: Contact, entity_id: int | None) -> None:
-    """Point the contact at its person: the entity asked for, else the one the notes call it, else a new
-    person entity, unless the contact is private (a private name is never copied out of its sealed row)."""
-    if entity_id is not None:
-        contact.made_entity_id = None
-        entity = said.survivor(session, session.get(Entity, entity_id))
-        if entity is None:
-            raise NotFound("That name could not be found.")
-        held = for_entity_ids(session, [entity.id])
-        if held and held.get(entity.id) not in (None, contact.id):
-            raise Conflict("That name already has a contact.")
-        contact.entity_id = entity.id
-        if entity.kind is None:
-            entity.kind = "person"
-        return
+def _link_to(session: Session, contact: Contact, entity_id: int) -> None:
+    """Point the contact at the entity asked for."""
+    contact.made_entity_id = None
+    entity = said.survivor(session, session.get(Entity, entity_id))
+    if entity is None:
+        raise NotFound("That name could not be found.")
+    held = for_entity_ids(session, [entity.id])
+    if held and held.get(entity.id) not in (None, contact.id):
+        raise Conflict("That name already has a contact.")
+    contact.entity_id = entity.id
+    if entity.kind is None:
+        entity.kind = "person"
+
+
+def link_by_name(session: Session, contact: Contact) -> None:
+    """Point the contact at its person: the one the notes call it, else a new person entity, unless the
+    contact is private (a private name is never copied out of its sealed row)."""
     entity = said.holder(session, contact.name)
     if entity is not None and entity.id not in for_entity_ids(session, [entity.id]):
         contact.entity_id = entity.id
@@ -174,7 +176,7 @@ def relink_own_entity(session: Session, contact: Contact) -> None:
     """Readable again: the person sealing took back is linked (or made) once more."""
     if contact.entity_id is None and contact.made_entity_id is not None:
         contact.made_entity_id = None
-        _link_entity(session, contact, None)
+        link_by_name(session, contact)
 
 
 private_space.RELINK_CONTACT = relink_own_entity
@@ -435,7 +437,10 @@ def create(
         raise Conflict(LOCKED)
     session.add(contact)
     session.flush()
-    _link_entity(session, contact, entity_id)
+    if entity_id is None:
+        link_by_name(session, contact)
+    else:
+        _link_to(session, contact, entity_id)
     session.flush()
     _log(session, "created", contact)
     return contact
@@ -445,7 +450,7 @@ def put_back(session: Session, contact: Contact) -> Contact:
     """A contact out of a backup, made again: linked to the person the notes name now, as a new one is."""
     session.add(contact)
     session.flush()
-    _link_entity(session, contact, None)
+    link_by_name(session, contact)
     session.flush()
     _log(session, "restored", contact)
     return contact
@@ -468,7 +473,7 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
         if changes["entity_id"] is None:
             contact.entity_id = contact.made_entity_id = None
         else:
-            _link_entity(session, contact, int(changes["entity_id"]))
+            _link_to(session, contact, int(changes["entity_id"]))
     contact.updated_at = _now()
     session.flush()
     _log(session, "edited", contact)
@@ -478,7 +483,7 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
 def keep_names(session: Session, contact: Contact, old: str) -> None:
     """After a rename the notes' person answers to both names (never written for a private contact)."""
     if contact.entity_id is None:
-        _link_entity(session, contact, None)
+        link_by_name(session, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
     if entity is None:
         return

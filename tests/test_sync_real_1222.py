@@ -3,7 +3,9 @@ changed on both, a delete against an edit, and a backup put back (LEDGER L-gener
 
 from __future__ import annotations
 
+import socket
 import sqlite3
+import threading
 
 import pytest
 
@@ -88,6 +90,96 @@ def test_a_connection_lost_in_the_middle_is_picked_up(paired):
     sync(b, b)
     assert _texts(b) == ["Note 0", "Note 1", "Note 2"]
     assert [d["title"] for d in b.call("GET", "/documents")[1]] == ["Boiler"]
+
+
+class Relay:
+    """A wire between two computers that breaks on purpose: call `cut_at` (counted from 0) gets half its reply."""
+
+    def __init__(self, port: int) -> None:
+        self.to, self.seen, self.cut_at, self.name = port, 0, -1, "a"
+        self.door = socket.create_server(("127.0.0.1", 0))
+        self.port = self.door.getsockname()[1]
+        threading.Thread(target=self._take, daemon=True).start()
+
+    def _take(self) -> None:
+        while True:
+            try:
+                near = self.door.accept()[0]
+            except OSError:
+                return
+            far, cut = socket.create_connection(("127.0.0.1", self.to)), self.seen == self.cut_at
+            self.seen += 1
+            asked = threading.Event()
+            threading.Thread(target=self._up, args=(near, far, asked), daemon=True).start()
+            threading.Thread(target=self._down, args=(far, near, asked, cut), daemon=True).start()
+
+    @staticmethod
+    def _up(near: socket.socket, far: socket.socket, asked: threading.Event) -> None:
+        sent = 0
+        try:
+            while data := near.recv(65536):
+                far.sendall(data)
+                sent += 1
+                if sent == 2:  # the hello, then the request
+                    asked.set()
+            far.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+
+    @staticmethod
+    def _down(far: socket.socket, near: socket.socket, asked: threading.Event, cut: bool) -> None:
+        reply = b""
+        try:
+            while True:
+                far.settimeout(0.4 if reply else None)
+                try:
+                    data = far.recv(65536)
+                except TimeoutError:
+                    data = b""  # the reply is all here
+                if cut and asked.is_set():
+                    reply += data
+                if not data:
+                    break
+                if not (cut and asked.is_set()):
+                    near.sendall(data)
+            near.sendall(reply[: len(reply) // 2])
+        except OSError:
+            pass
+        for end in (near, far):  # a close alone waits for the other thread's read
+            try:
+                end.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            end.close()
+
+
+def test_a_pull_cut_half_way_through_any_reply_loses_and_doubles_nothing(paired):
+    """L-general-5403: the wire breaks inside each call of a pull in turn, between two running servers."""
+    a, b = paired
+    relay = Relay(a.port)
+    pair_with(b, relay)
+    write(a, "Ring the plumber"), write(a, "The old plan")
+    assert a.call("POST", "/documents", {"title": "Boiler", "content": "Service in March"})[0] == 201
+    cuts = 0
+    while True:
+        write(a, f"Written before cut {cuts}")
+        had, relay.seen, relay.cut_at = _texts(b), 0, cuts
+        _, done = b.call("POST", "/sync/now")
+        if relay.seen <= cuts:
+            break  # the whole pull makes fewer calls than that
+        cuts += 1
+        assert done["error"], f"call {cuts} was cut and nothing said so"
+        got = _texts(b)
+        assert got == had or "nothing changed here" not in done["error"], (cuts, done["error"])
+        assert len(got) == len(set(got)) and set(got) <= set(_texts(a))
+        if cuts == 2:
+            change(a, "The old plan", "The new plan")
+    assert cuts >= 3, "a pull asks for its list, its items and its links"
+    assert done["error"] == "" and _texts(b) == _texts(a)
+    assert [d["title"] for d in b.call("GET", "/documents")[1]] == ["Boiler"]
+    relay.cut_at = -1
+    sync(b)
+    assert _texts(b) == _texts(a)
 
 
 def test_a_backup_put_back_gets_its_own_later_notes_from_the_other(paired):

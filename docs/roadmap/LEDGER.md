@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 10 | 21 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 56 | 1 | 5 | 17 | 57 |
-| all | 0 | 151 | 4 | 8 | 66 | 155 |
+| general | 0 | 55 | 1 | 5 | 17 | 56 |
+| all | 0 | 150 | 4 | 8 | 66 | 154 |
 
 ## Dispatch
 
@@ -118,7 +118,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3603** `general` open, S: The document editor's first bundle run draws its bars as it arrives. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU: documents-toolbar.js's run of eight files is one 71 to 137 ms task about 0.4 s into the idle warm, while a chat question is typed; mountDocToolbarControls, setDocView and renderDocTools run at load; runs of four gave 96 to 71 ms for twice the requests, so not kept
 - [ ] **L-general-3604** `general` open, M: The desktop companion's picture is about 100 small strip transforms. From w-lagtwo-1222, 2026-12-22. Evidence: runner tick at 2560x1504, dpi 192, on Linux: p50 6.0 ms, p95 12.5, max 20.6 (aim under 8 on Windows, where slow ticks spent 27 to 38 ms drawing); no single stage leads: transform 1.7, encode 0.6, resize 0.6 ms a picture; the still upper body could be one transform
 - [ ] **L-ui-modernisation-3240** `ui-modernisation` open, M: [low] Code run: a page run (HTML, p5) can build a frame inside a shadow root, whose realm still has RTCPeerConnection. From w-dsgn-code-1222, security review. Evidence: run_sandbox_assets/sandbox_page.html prelude(): the MutationObserver that removes frames does not see into a shadow root; not tried in a browser. Runs that hold notebook data are workers, which build no frames
-- [ ] **L-general-5403** `general` open, M: Sync's two-real-server tests stop the other computer before a pull, not half way through one; a cut pull is tested in process only. From w-syncthree-1222. Evidence: tests/test_sync_real_1222.py:75
 - [ ] **L-general-5703** `general` open, M: Picking a background or a kind of glass holds the page: 150 to 330 ms of forced layout a press on the owner's PC (settings-prefs.js card onclick, settings-controls-maintenance.js #glass-looks onclick), 2,590 ms with a scene up. The glass half is built (the dashboard's picture was redrawn on every press); the background cards are with scenetravel. From owner-log-2026-12-23.
 - [ ] **L-general-5704** `general` open, M: A scene as the background freezes the page while it builds: animation frames of 1,225, 3,489, 1,090 and 1,163 ms and timers of 944 ms in the first seconds after a pick (owner's PC). From owner-log-2026-12-23.
 - [ ] **L-general-5705** `general` open, M: Idle work: the main thread spends 386 to 402 ms a second with no input on Library and Dashboard, the only animation named being #ai-mark's two (owner's PC, glass and companion on). From owner-log-2026-12-23.

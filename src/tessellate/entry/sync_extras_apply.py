@@ -657,9 +657,11 @@ def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], rep
         apply.flush()
 
 
-def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync_keys.Keys | None) -> dict[str, int]:
-    """Documents, boards, files and the links between notes from the paired computer; counts by outcome, with
-    `damaged` for the ones that could not be read and were left out."""
+def pull_extras(
+    session: Session, data_dir: Path, link: Any, me: str, both: sync_keys.Keys | None, report: dict[str, int]
+) -> None:
+    """Documents, boards, files and the links between notes from the paired computer. `report` is counted up by outcome
+    as they land, so a pull cut off part way still says what came; `damaged` is what could not be read."""
     peer = link.name
     answer = link.manifest(me)
     lines = checked(answer, peer)
@@ -670,7 +672,7 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
         with impersonate_workspace(session, ""):
             for kind in sync_kinds.KINDS:
                 sync_rows.forget_lost(session, data_dir, apply.names, kind)
-    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "damaged": left_out}
+    report["damaged"] += left_out
     base = Base(session, data_dir, me, peer)
     try:
         with events.acting_as(f"sync:{peer}"), including_binned(session), impersonate_workspace(session, ""):
@@ -702,4 +704,6 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
     base.done()
     with events.acting_as(f"sync:{peer}"), including_binned(session), impersonate_workspace(session, ""):
         sync_bytes.pull(session, data_dir, apply.names, link, answer)
-    return {**report, "conflicts": report["conflicts"] + apply.boards_kept, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}
+    report["conflicts"] += apply.boards_kept
+    report["waiting"] += links["waiting"]
+    report["links"] += links["links"]

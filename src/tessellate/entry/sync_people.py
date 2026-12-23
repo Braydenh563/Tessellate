@@ -71,7 +71,7 @@ class Contacts(Kind):
 
     def arrive(self, session: Session, names: Any, row: Contact, line: dict) -> None:
         if names.local(self.name, str(line.get("sid") or "")) is None:  # new here: its person is found or made, as for a new contact
-            contacts._link_entity(session, row, None)
+            contacts.link_by_name(session, row)
         known = {name.casefold() for name in (row.name, *other_names.of_contact(session, row))}
         for name in line.get("also") or []:  # joined, never taken off: a name here may be the notes' own
             if isinstance(name, str) and name.casefold() not in known:
