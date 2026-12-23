@@ -6883,10 +6883,12 @@ input.doc-title-input::placeholder {
 }
 
 @media (pointer: coarse) {
-:is(.cm-md-callout-kindbtn, .cm-md-callout-fold) {
+.cm-md-callout-kindbtn,
+.cm-md-callout-fold {
     position: relative;
   }
-:is(.cm-md-callout-kindbtn, .cm-md-callout-fold)::after {
+.cm-md-callout-kindbtn::after,
+.cm-md-callout-fold::after {
     content: "";
     position: absolute;
     inset: calc((var(--target-min) - 1.5em) / -2);
@@ -7010,7 +7012,8 @@ input.doc-title-input::placeholder {
   }
   /* The runner notice is the thing to act on: the line count gave way to it
      (at 360 it was cut to 73 of its 92px), and the indent does, which cut it and the problem count at 390. */
-  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > :is(#doc-counts, #doc-indent-slot) {
+  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > #doc-counts,
+  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > #doc-indent-slot {
     display: none;
   }
 }
@@ -12941,7 +12944,8 @@ sheet-host.doc-history-dialog {
    tall, wrapzoom 2026-11-11). Its own sheet's `margin-inline-start: auto`
    would push it to the far edge of the grid cell. */
 #doc-assist-model-line > :is(.ghost, .ai-offline-split),
-#doc-ai-offline > :is(.ghost, .ai-offline-split) {
+#doc-ai-offline > .ghost,
+#doc-ai-offline > .ai-offline-split {
   grid-column: 2;
   justify-self: start;
   margin-inline-start: 0;
@@ -15525,7 +15529,8 @@ textarea.field-lines,
 #doc-preview > ol {
   padding-inline-start: var(--space-8);
 }
-#doc-preview li > :is(ul, ol) {
+#doc-preview li > ul,
+#doc-preview li > ol {
   padding-inline-start: var(--space-8);
 }
 

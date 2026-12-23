@@ -3699,7 +3699,8 @@ mark.global-find-hit.global-find-current {
    (unlike `break-word`) also lowers that minimum, so the line wraps inside the
    pane instead of widening it (INBOX 622: nothing in Settings scrolls
    sideways). */
-#settings-modal :is(.status, .muted) {
+#settings-modal .status,
+#settings-modal .muted {
   overflow-wrap: anywhere;
 }
 .code-block code {
