@@ -154,8 +154,8 @@
       const data = await dataUrl(await (await api(new URL(url, base).href.slice(location.origin.length), { silent: true })).blob());
       //: The rule as written, its file in place of its address: the range and any size adjustment go with it.
       return rule.cssText.replace(/url\([^)]*\)/, () => `url(${data})`);
-    })).catch(() => []); // the picture without its face, never no picture
-    return written.length ? `<style>${written.join("")}</style>` : "";
+    })).catch(() => null); // the picture without its face, never no picture
+    return written?.length ? `<style>${written.join("")}</style>` : "";
   }
 
   //: The picture with its face written in, as a saved .svg holds it.

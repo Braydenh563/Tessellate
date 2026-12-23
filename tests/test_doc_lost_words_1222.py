@@ -44,7 +44,7 @@ def _run(scenario: str) -> dict:
     heads = [
         "function markDocDirty() {",
         "async function openDocument(id) {",
-        "async function startBlankDocument(fileType = null) {",
+        "async function startBlankDocument(fileType = null",
         "async function loadDocumentsNow(selectId) {",
         "async function deleteDocumentWithUndo(doc) {",
         "async function archiveDocumentWithUndo(doc",

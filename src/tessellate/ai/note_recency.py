@@ -4,8 +4,10 @@ can read it without the composer cycle (`tests/test_no_import_cycles.py`)."""
 
 from __future__ import annotations
 
-from tessellate.core.calendar_words import WEEKDAYS_LOWER
 import re
+
+from tessellate.core.calendar_words import WEEKDAYS_LOWER
+from tessellate.core.lazyre import lazy_compile
 
 _NEWEST = frozenset({"last", "latest", "newest", "recent"})
 #: The other end of the order: "my 3 oldest baking notes". "first" is one only
@@ -28,11 +30,11 @@ _TIME_AFTER = frozenset({
     *WEEKDAYS_LOWER, "summer", "winter", "spring", "autumn",
 })
 _DEFAULT_MANY = 5
-_WORD = re.compile(r"[a-z0-9']+")
+_WORD = lazy_compile(r"[a-z0-9']+")
 #: "i've", "you're", "don't": the person speaking, not a word of the subject
 #: (INBOX 1590: "recent notes I've made" searched for "i've"). A possessive
 #: ("alice's") keeps its owner, as `search.query.without_contractions` does.
-_CONTRACTED = re.compile(r"^(?:[a-z]+n't|(?:i|you|we|they|he|she|it|that|there|who|what|let)'(?:ve|re|ll|d|m|s)|[a-z]+'(?:ve|re|ll|d|m))$")
+_CONTRACTED = lazy_compile(r"^(?:[a-z]+n't|(?:i|you|we|they|he|she|it|that|there|who|what|let)'(?:ve|re|ll|d|m|s)|[a-z]+'(?:ve|re|ll|d|m))$")
 
 
 def _tokens(text: str, limit: int = 60) -> list[str]:
@@ -119,7 +121,7 @@ _UPDATE_NOUNS = frozenset({"news", "update", "updates", "word", "info", "informa
 
 #: The same status ask worded without "latest": "what's new with uni", "any
 #: news on Lisbon", "where am I with the thesis".
-_NEWS = re.compile(r"\b(?:what(?:'s|s| s| is) new|news|where am i(?: at)?) (?:with|on|about) (.+)$")
+_NEWS = lazy_compile(r"\b(?:what(?:'s|s| s| is) new|news|where am i(?: at)?) (?:with|on|about) (.+)$")
 
 
 def status_subject(text: str) -> str:
@@ -155,7 +157,7 @@ def _status_named(subject: list[str]) -> str:
 #: I've made", "the notes I wrote" (with "lately" or "recently" it is a window,
 #: the activity answer's: INBOX 1590: "recent notes I've made" was searched for the word "ve").
 _MADE = r"(?:made|make|written|write|wrote|saved|save|added|add|created|create|took|taken|typed|jotted down|captured)"
-_RECENCY_ASK = re.compile(
+_RECENCY_ASK = lazy_compile(
     r"\b(?:last|latest|newest|most recent|recent)\s+(?:\w+\s+){0,2}?(?:note|notes|entry|entries|thing i (?:wrote|saved|added))\b"
     r"|\b(?:write|wrote|written|saved|added|captured)\b[^.?!]{0,20}\b(?:last|most recently)$"
     #: "What have I saved recently?" (INBOX 441): the whole question is the

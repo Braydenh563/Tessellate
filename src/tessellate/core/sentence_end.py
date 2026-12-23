@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.lazyre import lazy_compile
+
 #: A title or a joining abbreviation, with its words always after it. Written as a title is ("Dr", "St"), so
 #: "50 ms." and "the first st." still end their sentence.
 _ALWAYS = (
@@ -46,8 +48,8 @@ NOT_ABBREVIATED = (
 #: Just after a stop that ends a sentence: `(?<=[.!?])` without the abbreviations.
 SENTENCE_END = r"(?<=[.!?])" + NOT_ABBREVIATED
 
-SENTENCE_GAP = re.compile(SENTENCE_END + r"\s+|\n+")
-_END = re.compile(SENTENCE_END)
+SENTENCE_GAP = lazy_compile(SENTENCE_END + r"\s+|\n+")
+_END = lazy_compile(SENTENCE_END)
 
 
 def sentences(text: str) -> list[str]:

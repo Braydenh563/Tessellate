@@ -82,7 +82,7 @@ def test_the_two_link_actions_do_not_wear_the_same_chain() -> None:
 
 
 def test_the_phone_selection_bar_is_one_row() -> None:
-    fold = re.search(r':is\(([^)]*#graph-selection-pin[^)]*)\) \{\s*display: none;', CSS).group(1)
+    fold = re.search(r"((?:#graph-selection-[a-z-]+,\s*)+#graph-selection-[a-z-]+) \{\s*display: none;", CSS).group(1)
     ids = set(re.findall(r"#graph-selection-([a-z-]+)", fold))
     popup = open("frontend/js/graph-popup.js", encoding="utf-8").read()
     rows = set(re.findall(r'"([a-z-]+)"', re.search(r"matches \? (\[[^\]]+\])", popup).group(1)))

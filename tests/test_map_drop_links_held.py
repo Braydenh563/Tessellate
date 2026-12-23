@@ -23,6 +23,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import frontend_text
+from tests._things import in_context
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -139,7 +140,7 @@ TENTH = 0.1 + 1e-9
 def run(body: str):
     with tempfile.TemporaryDirectory() as tmp:
         files = {name: Path(tmp) / name for name in ("h.js", "map.js", "drag.js", "body.js")}
-        files["h.js"].write_text(HARNESS, encoding="utf-8")
+        files["h.js"].write_text(in_context(HARNESS), encoding="utf-8")
         files["map.js"].write_text(frontend_text("whiteboard-map.js"), encoding="utf-8")
         files["drag.js"].write_text(frontend_text("whiteboard-drag.js"), encoding="utf-8")
         files["body.js"].write_text(SCENE + body, encoding="utf-8")

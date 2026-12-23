@@ -1,4 +1,6 @@
-"""One home for a figure with its noun (L-general-3733): eight private copies of it had drifted, so "2 categorys" came back."""
+"""Source text: a second copy of the helper is a fact about the code, seen by no answer.
+
+One home for a figure with its noun (L-general-3733): eight private copies of it had drifted, so "2 categorys" came back."""
 
 import re
 from pathlib import Path

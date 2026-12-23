@@ -14,23 +14,24 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai.grounding import split_sentences
 from tessellate.ai.composer_read import NoteView, Sentence
+from tessellate.ai.grounding import split_sentences
+from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 
 #: A mark as the model writes it, with the one space before it. A 1.5B model
 #: also writes `(S1)`, taken only for an id the brief gave, and echoes the
 #: prompt's bare `[S]`, which is taken out and names nothing.
-_MARK = re.compile(r"[ \t]?(?:\[S(\d{0,3})\]|\(S(\d{1,3})\))")
+_MARK = lazy_compile(r"[ \t]?(?:\[S(\d{0,3})\]|\(S(\d{1,3})\))")
 #: What may still turn into a mark at the end of a delta.
-_PARTIAL = re.compile(r"[ \t]?[\[(](?:S\d{0,3})?$")
+_PARTIAL = lazy_compile(r"[ \t]?[\[(](?:S\d{0,3})?$")
 #: A mark the answer ended inside (a reply cut at its token limit, "Work [S"):
 #: it can never close, so the end of the stream takes it out.
-_UNCLOSED = re.compile(r"[ \t]?[\[(]S\d{0,3}")
+_UNCLOSED = lazy_compile(r"[ \t]?[\[(]S\d{0,3}")
 #: A model's own "[1]" or "[1, 2]" after a word: the app puts its own numbers in, and one it made up names
 #: nothing. Not a link's text, an index in code (`rows[1]`) or a line that is the list of sources itself.
-_NUMBERS = re.compile(r"(?<=\S)[ \t]+(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])|(?:(?<=[,;])|" + SENTENCE_END + r")(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])")
-_CODE = re.compile(r"(```.*?(?:```|\Z)|`[^`\n]*`)", re.S)
+_NUMBERS = lazy_compile(r"(?<=\S)[ \t]+(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])|(?:(?<=[,;])|" + SENTENCE_END + r")(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])")
+_CODE = lazy_compile(r"(```.*?(?:```|\Z)|`[^`\n]*`)", re.S)
 #: The answer's words before a mark, kept to find its sentence afterwards.
 TAIL_CHARS = 48
 

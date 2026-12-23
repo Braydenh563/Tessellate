@@ -27,9 +27,9 @@ from datetime import date, datetime
 
 from tessellate.ai import realise
 from tessellate.core import clock, first_line, text_memo
+from tessellate.core.calendar_words import day_said
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
-from tessellate.core.calendar_words import day_said
 
 _REL = (
     r"sister|brother|mum|mom|mother|dad|father|partner|wife|husband|boyfriend|girlfriend|son|daughter|"
@@ -54,28 +54,28 @@ class Fact:
 
 #: What a note says of its writer, each as (key, pattern, how it is said).
 _READERS: tuple[tuple[str, re.Pattern, Callable[[re.Match], tuple[str, str]]], ...] = (
-    ("live", re.compile(r"\bI (?:live|am living|'m living|moved) (?:in|to) ([A-Z][\w'-]*(?:,? [A-Z][\w'-]*)*)"),
+    ("live", lazy_compile(r"\bI (?:live|am living|'m living|moved) (?:in|to) ([A-Z][\w'-]*(?:,? [A-Z][\w'-]*)*)"),
      lambda m: (f"you live in {m.group(1)}", m.group(1))),
-    ("work", re.compile(r"\bI work ((?:part[- ]time |full[- ]time |casually )?(?:as|at|for|in) [^,.;!?]+?)" + _STOP, re.I),
+    ("work", lazy_compile(r"\bI work ((?:part[- ]time |full[- ]time |casually )?(?:as|at|for|in) [^,.;!?]+?)" + _STOP, re.I),
      lambda m: (f"you work {m.group(1)}", m.group(1))),
-    ("work", re.compile(r"\bmy job is ([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"your job is {m.group(1)}", m.group(1))),
-    ("birthday", re.compile(r"\bmy (?:birthday|bday) is (?:on )?([^,.;!?]+?)" + _STOP, re.I),
+    ("work", lazy_compile(r"\bmy job is ([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"your job is {m.group(1)}", m.group(1))),
+    ("birthday", lazy_compile(r"\bmy (?:birthday|bday) is (?:on )?([^,.;!?]+?)" + _STOP, re.I),
      lambda m: (f"your birthday is {m.group(1)}", m.group(1))),
     #: "a gift from Priya on my birthday, 3 May": the date after the phrase is the birthday (L-chat-323).
-    ("birthday", re.compile(r"\bon my (?:birthday|bday),? ((?:\d{1,2}(?:st|nd|rd|th)? [A-Z][a-z]{2,8})|(?:[A-Z][a-z]{2,8} \d{1,2}(?:st|nd|rd|th)?))\b"),
+    ("birthday", lazy_compile(r"\bon my (?:birthday|bday),? ((?:\d{1,2}(?:st|nd|rd|th)? [A-Z][a-z]{2,8})|(?:[A-Z][a-z]{2,8} \d{1,2}(?:st|nd|rd|th)?))\b"),
      lambda m: (f"your birthday is {m.group(1)}", m.group(1))),
-    ("born", re.compile(r"\bI was born (?:on |in )?([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"you were born {m.group(1)}", m.group(1))),
-    ("favourite", re.compile(r"\b(?:my )?fav(?:ou?rite)? ([a-z]+(?: [a-z]+)?) (?:is|are) ([^,.;!?]+?)" + _STOP, re.I),
+    ("born", lazy_compile(r"\bI was born (?:on |in )?([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"you were born {m.group(1)}", m.group(1))),
+    ("favourite", lazy_compile(r"\b(?:my )?fav(?:ou?rite)? ([a-z]+(?: [a-z]+)?) (?:is|are) ([^,.;!?]+?)" + _STOP, re.I),
      lambda m: (f"your favourite {m.group(1).lower()} is {m.group(2)}", f"{m.group(1).lower()}={m.group(2)}")),
-    ("person", re.compile(r"\b(?i:my) (" + _REL + r")(?:,| is called| called| named)? ([A-Z][a-z]+)\b"),
+    ("person", lazy_compile(r"\b(?i:my) (" + _REL + r")(?:,| is called| called| named)? ([A-Z][a-z]+)\b"),
      lambda m: (f"your {m.group(1)} is {m.group(2)}", f"{m.group(1)}={m.group(2)}")),
-    ("person", re.compile(r"\b([A-Z][a-z]+),? my (" + _REL + r")\b"),
+    ("person", lazy_compile(r"\b([A-Z][a-z]+),? my (" + _REL + r")\b"),
      lambda m: (f"your {m.group(2)} is {m.group(1)}", f"{m.group(2)}={m.group(1)}")),
-    ("person", re.compile(r"\b([A-Z][a-z]+) (?:is|was) my (" + _REL + r")\b"),
+    ("person", lazy_compile(r"\b([A-Z][a-z]+) (?:is|was) my (" + _REL + r")\b"),
      lambda m: (f"your {m.group(2)} is {m.group(1)}", f"{m.group(2)}={m.group(1)}")),
     #: "I'm learning Spanish", and a note's own "Learning Spanish with
     #: Duolingo." with its "I" dropped (audit 1030 Z59).
-    ("learning", re.compile(r"(?:\b(?:I'm|I am|started|been|now|currently) |^\s*)learning ([A-Za-z]+(?: [a-z]+)?)(?= on| at| with|" + _STOP[3:], re.I),
+    ("learning", lazy_compile(r"(?:\b(?:I'm|I am|started|been|now|currently) |^\s*)learning ([A-Za-z]+(?: [a-z]+)?)(?= on| at| with|" + _STOP[3:], re.I),
      lambda m: (f"you're learning {m.group(1)}", m.group(1))),
 )
 
@@ -144,20 +144,20 @@ _NOT_NAMES = frozenset("Then And But So When Today Yesterday Tomorrow Also Now V
 # --- what is asked -----------------------------------------------------------
 
 _ASKS: tuple[tuple[str, re.Pattern], ...] = (
-    ("live", re.compile(r"^(?:where do i live|where(?:'s| is) (?:my )?home|what (?:city|town|country) do i live in|where am i from)\b")),
-    ("work", re.compile(r"^(?:what do i do(?: for (?:work|a living|a job|money))?|where do i work|what(?:'s| is) my (?:job|work)|what is my occupation)\s*$")),
-    ("birthday", re.compile(r"^(?:when(?:'s| is) my (?:birthday|bday)|when was i born|what(?:'s| is) my (?:birthday|birth date|date of birth))\b")),
-    ("age", re.compile(r"^(?:how old am i|what(?:'s| is) my age|how old will i be)\b")),
-    ("favourite", re.compile(r"^(?:what(?:'s| is| are) my|do i have a) fav(?:ou?rite)? ([a-z]+(?: [a-z]+)?)\s*$")),
-    ("person", re.compile(r"^(?:what(?:'s| is) my (" + _REL + r")(?:'s|s)? name|who(?:'s| is) my (" + _REL + r")|"
+    ("live", lazy_compile(r"^(?:where do i live|where(?:'s| is) (?:my )?home|what (?:city|town|country) do i live in|where am i from)\b")),
+    ("work", lazy_compile(r"^(?:what do i do(?: for (?:work|a living|a job|money))?|where do i work|what(?:'s| is) my (?:job|work)|what is my occupation)\s*$")),
+    ("birthday", lazy_compile(r"^(?:when(?:'s| is) my (?:birthday|bday)|when was i born|what(?:'s| is) my (?:birthday|birth date|date of birth))\b")),
+    ("age", lazy_compile(r"^(?:how old am i|what(?:'s| is) my age|how old will i be)\b")),
+    ("favourite", lazy_compile(r"^(?:what(?:'s| is| are) my|do i have a) fav(?:ou?rite)? ([a-z]+(?: [a-z]+)?)\s*$")),
+    ("person", lazy_compile(r"^(?:what(?:'s| is) my (" + _REL + r")(?:'s|s)? name|who(?:'s| is) my (" + _REL + r")|"
                           r"what(?:'s| is) my (" + _REL + r") called|what do i call my (" + _REL + r"))\b")),
-    ("pets", re.compile(r"^(?:do i have (?:a |any )?(?:pets?|dogs?|cats?)|what pets do i have)\b")),
+    ("pets", lazy_compile(r"^(?:do i have (?:a |any )?(?:pets?|dogs?|cats?)|what pets do i have)\b")),
     #: Every learn question one verb stem: "what am I learning", "what have I
     #: been studying", "what do I want to learn" (audit 1030 Z59).
-    ("learning", re.compile(r"^what (?:\w+ )?(?:am i|have i been|do i want to|i'?m) (?:learn|study)(?:ing)?\b")),
-    ("profile", re.compile(r"^(?:what do you know about me|do you (?:remember|know) me|tell me about (?:me|myself)|who am i(?=\s*$)|"
+    ("learning", lazy_compile(r"^what (?:\w+ )?(?:am i|have i been|do i want to|i'?m) (?:learn|study)(?:ing)?\b")),
+    ("profile", lazy_compile(r"^(?:what do you know about me|do you (?:remember|know) me|tell me about (?:me|myself)|who am i(?=\s*$)|"
                            r"what have i told you about (?:me|myself))\b")),
-    ("advice", re.compile(r"^(?:what|which) should i (eat|watch|listen to|read|cook)\b")),
+    ("advice", lazy_compile(r"^(?:what|which) should i (eat|watch|listen to|read|cook)\b")),
 )
 
 #: "What should I eat?": the favourite that speaks to it.
@@ -374,20 +374,20 @@ def _result(lines: list[str], rows: list[dict]) -> dict:
 # --- about the assistant, and the world -------------------------------------------
 
 _SELF: tuple[tuple[re.Pattern, str], ...] = (
-    (re.compile(r"\b(feelings?|feel things|emotions?|conscious|alive|sentient)\b"),
+    (lazy_compile(r"\b(feelings?|feel things|emotions?|conscious|alive|sentient)\b"),
      "No. I'm a program on this computer that reads your notes; I don't feel things, though I can tell you what you wrote on a hard day."),
-    (re.compile(r"\b(?:who|what company|which company) (?:made|built|created|wrote|programmed) you\b|\bwho(?:'s| is) your (?:maker|creator|developer)\b"),
+    (lazy_compile(r"\b(?:who|what company|which company) (?:made|built|created|wrote|programmed) you\b|\bwho(?:'s| is) your (?:maker|creator|developer)\b"),
      "I'm Atlas, the part of Tessellate that answers from your notes. Tessellate runs on this computer, and no one else sees what you ask."),
-    (re.compile(r"\bhow old are you\b|\bwhen were you (?:made|born)\b"),
+    (lazy_compile(r"\bhow old are you\b|\bwhen were you (?:made|born)\b"),
      "Old enough to read your notes, young enough to have no birthday. I'm Atlas, and I live on this computer."),
     #: "are u an ai??", "r u a real person" (INBOX 1485).
-    (re.compile(r"\b(?:are|r) you (?:even |actually |really |just )?(?:an? )?(?:real |actual )?(?:real|human|person|robot|bot|ai|machine|program|computer|chatbot)\b"),
+    (lazy_compile(r"\b(?:are|r) you (?:even |actually |really |just )?(?:an? )?(?:real |actual )?(?:real|human|person|robot|bot|ai|machine|program|computer|chatbot)\b"),
      "I'm a program, not a person: Atlas, reading your notes on this computer."),
-    (re.compile(r"\bwhat(?:'s| is) your fav(?:ou?rite)? (\w+)"),
+    (lazy_compile(r"\bwhat(?:'s| is) your fav(?:ou?rite)? (\w+)"),
      "I don't have one; I'm a program. I'm happiest when a question finds the right note."),
-    (re.compile(r"\b(?:keep|tell anyone|share) (?:a |my )?secrets?\b|\bcan i tell you (?:a )?secret\b"),
+    (lazy_compile(r"\b(?:keep|tell anyone|share) (?:a |my )?secrets?\b|\bcan i tell you (?:a )?secret\b"),
      "Yes. What you write stays on this computer, and nothing is sent anywhere on its own."),
-    (re.compile(r"\bdo you (?:sleep|eat|dream|get tired)\b"),
+    (lazy_compile(r"\bdo you (?:sleep|eat|dream|get tired)\b"),
      "No. I'm a program, here whenever you open the app."),
 )
 

@@ -39,8 +39,10 @@ and separating a question about a capability from a request to use it.
 from __future__ import annotations
 
 import re
-from functools import lru_cache
 from dataclasses import dataclass, field
+from functools import lru_cache
+
+from tessellate.core.lazyre import lazy_compile
 
 #: A cue that is a whole phrase ("mind map", "path between") is worth more than
 #: a single word: phrases are almost never accidental, where a lone word can be
@@ -77,7 +79,7 @@ SCORE_THRESHOLD = WORD_WEIGHT
 #:
 #: What genuinely distinguishes "what's the best way to do this, please tag
 #: them all" from "how do I tag a note?" is the asking, not the verb.
-_INSTRUCTION_MARKER = re.compile(
+_INSTRUCTION_MARKER = lazy_compile(
     r"\b(?:please|can you|could you|would you|i want|i'd like|i would like|"
     r"i need you|go ahead|for me|do it|do that)\b",
     re.I,
@@ -87,7 +89,7 @@ _INSTRUCTION_MARKER = re.compile(
 #: capability while asking *about* it. Offering the write tools for them is how
 #: a small model ends up tagging something in the middle of answering a
 #: question about tagging.
-_ASKING_ABOUT = re.compile(
+_ASKING_ABOUT = lazy_compile(
     r"^\s*(?:how (?:do|does|can|would|should) (?:i|you|it)\b"
     r"|what (?:is|are|does|do)\b"
     r"|what's\b"
@@ -109,7 +111,7 @@ _WH = r"(?:what|which|who|whom|whose|when|where|how (?:many|much))"
 #: `tag_note`). Anchored on the whole message, so "Which note is about my
 #: dentist? Pin it" (a question with a job after it) and "what tags do I use
 #: and tag these" (no second wh-clause) do not match.
-_COMPOUND_QUESTION = re.compile(
+_COMPOUND_QUESTION = lazy_compile(
     r"^\s*" + _WH + r"\b[^?]*?(?:,|\band\b|\bor\b|\balso\b)\s+" + _WH + r"\b[^?]*\?\s*$",
     re.I,
 )
@@ -261,7 +263,7 @@ def looks_like_a_question_about(text: str) -> bool:
 #: Asked for the web in so many words, anywhere in the turn: "hey can u pls
 #: search the web for ..." was answered from two unrelated notes (owner,
 #: 2026-10-12), because a note matched and the web was only the fallback.
-_ASKS_WEB = re.compile(
+_ASKS_WEB = lazy_compile(
     r"\b(?:search|look(?: it)? up|google|check)\b.{0,12}?\b(?:the )?(?:web|internet|online)\b|\bsearch up\b|\bweb search\b|\bon the (?:web|internet)\b"
     # "google" as a verb, never the company a note names: followed by "it" or a question word (L-chat-826).
     r"|\bgoogle (?:it|that|this|for|who|what|when|where|why|how|which|whether|if)\b",
@@ -270,7 +272,7 @@ _ASKS_WEB = re.compile(
 
 
 #: The rest of the browser tools earn their schema only when the turn is about a page.
-_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) [\w' -]{0,40}?link|open page|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
+_BROWSING = lazy_compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) [\w' -]{0,40}?link|open page|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
 
 
 def web_tools_for(question: str) -> list[str]:
@@ -285,10 +287,10 @@ def asks_web(question: str) -> bool:
 
 #: Plan mode's own sentence (`PLAN_PREFIX`, frontend/js/wiring.js): the request
 #: names the tool, so a small model must be handed it (owner, 2026-10-17).
-_PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
+_PLAN_MODE_CUE = lazy_compile(r"\bcall make_plan\b", re.IGNORECASE)
 
 
-_PLAN_SENTENCE = re.compile(r"\s*\bPlan this before you do any of it\.\s+Call make_plan with the goal and the\s+steps, then carry the plan out\.")
+_PLAN_SENTENCE = lazy_compile(r"\s*\bPlan this before you do any of it\.\s+Call make_plan with the goal and the\s+steps, then carry the plan out\.")
 
 
 def without_plan_sentence(text: str) -> str:
@@ -310,9 +312,9 @@ def named_tools(question: str) -> set[str]:
 
 
 #: "Ask me which category" asks for the question card itself.
-_ASKS_ME = re.compile(r"(?:^|[.!?]\s+)(?:please\s+)?ask me\s+(?:which|what|whether|before|if)\b", re.IGNORECASE)
+_ASKS_ME = lazy_compile(r"(?:^|[.!?]\s+)(?:please\s+)?ask me\s+(?:which|what|whether|before|if)\b", re.IGNORECASE)
 #: A message that lists several jobs: "do three things: ...", "first ..., then tag ...".
-_SEVERAL_JOBS = re.compile(
+_SEVERAL_JOBS = lazy_compile(
     r"\bdo (?:these |the following )?(?:two|three|four|five|six|[2-6]) (?:things|jobs|tasks)\s*:"
     r"|^\s*first(?:ly)?\b(?=[^?]*$)[^?]*\bthen\s+(?:tag|pin|unpin|remind|make|create|add|move|file|link|delete|rename|set|edit|archive)\b",
     re.IGNORECASE,
@@ -333,8 +335,8 @@ def named_move(question: str) -> str | None:
     if _SEVERAL_JOBS.search(text):
         return "make_plan"
     from tessellate.ai import utilities
-    from tessellate.core.config import user_now
     from tessellate.core import deps
+    from tessellate.core.config import user_now
 
     parts = utilities.answer(text[:300], user_now(deps.peek_config()))
     return "calculate" if parts and any(kind == "computed" for kind, _ in parts) else None
@@ -352,11 +354,11 @@ _VERBS = (
     ("done", r"finish(?:ed)?|complete[ds]?|completed|get done|got done"),
     ("all", r"do|did|done|doing|get up to|got up to|been up to|up to|work(?:ed)? on|working on|been working on|been doing|activity|history|happen(?:ed)?|use[ds]?|used"),
 )
-_VERB = re.compile(r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _VERBS) + r")\b", re.I)
+_VERB = lazy_compile(r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _VERBS) + r")\b", re.I)
 
 
 #: The question asks about edits, not about what a thing says.
-_ASKED = re.compile(
+_ASKED = lazy_compile(
     r"\b(?:how many times|how often|edit history|version history|history of|"
     r"(?:last|first) (?:edit|chang|modif|updat|touch)\w*|"
     r"what(?:'s| has| have)? (?:i )?changed? in|what did i change in|"
@@ -364,7 +366,7 @@ _ASKED = re.compile(
     r"(?:every|each|all the|which|what) (?:dates?|days?|times?) (?:(?:did|have) )?i (?:edit|chang|modif|updat|touch)\w*)",
     re.I,
 )
-_EDIT = re.compile(r"\b(?:edit|chang|modif|updat|touch|histor|version)\w*", re.I)
+_EDIT = lazy_compile(r"\b(?:edit|chang|modif|updat|touch|histor|version)\w*", re.I)
 
 
 def doing(text: str) -> str | None:
@@ -376,7 +378,7 @@ def doing(text: str) -> str | None:
 
 
 #: "How often should I change my oil" asks what is due, not how often a note called Oil change was edited.
-_TO_BE_DONE = re.compile(r"\b(?:should|must|ought|need to|have to|supposed to|has to)\b", re.I)
+_TO_BE_DONE = lazy_compile(r"\b(?:should|must|ought|need to|have to|supposed to|has to)\b", re.I)
 
 
 def asks(text: str) -> bool:
@@ -388,7 +390,7 @@ def asks(text: str) -> bool:
 #: A message that asks for something to be changed, in any mood: "archive my old notes", "can you rename it",
 #: "I want that moved". A question that only reads ("what are my plain notes about") has none of these, so a
 #: write card for it is the model's own idea and says so (L-chat-818).
-_CHANGE = re.compile(
+_CHANGE = lazy_compile(
     r"\b(?:add|make|create|new|edit|chang\w*|updat\w*|renam\w*|mov\w*|delet\w*|remov\w*|archiv\w*|pin|unpin|tag|untag|"
     r"fil(?:e|ed|ing)|merg\w*|tidy|sav\w*|writ\w*|set|remind\w*|schedul\w*|clean\w*|organi[sz]\w*|sort|fix|"
     r"put|turn|link|split|join|trash|bin|restore|reword\w*|rewrit\w*|appen\w*|insert\w*|replac\w*|mark|cop(?:y|ied)|"

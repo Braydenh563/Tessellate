@@ -15,6 +15,7 @@ from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_read import NoteView
 from tessellate.ai.composer_intent import _ACT_VERBS, _RECALL_VERBS
 from tessellate.ai.composer_unfound import _is_unfound, _seen, topic_word
+from tessellate.core.lazyre import lazy_compile
 
 
 def _act_verb(word: str) -> bool:
@@ -56,7 +57,7 @@ _ONE_FACT = frozenset({"when", "where", "who", "count", "status"})
 #: The digest's own kinds for the same asks, and only for a possessive subject ("tom's birthday"): a verb the note
 #: words differently ("when does uni start") is not a gap, and the digest cannot tell them apart.
 _DIGEST_KINDS = frozenset({"when", "where", "who", "count", "amount"})
-_POSSESSIVE = re.compile(r"\b(?!(?:when|what|who|where|how|why|which|it|that|there|here|he|she|let|whens|whats)['\u2019]s\b)\w+['\u2019]s\b", re.I)
+_POSSESSIVE = lazy_compile(r"\b(?!(?:when|what|who|where|how|why|which|it|that|there|here|he|she|let|whens|whats)['\u2019]s\b)\w+['\u2019]s\b", re.I)
 #: How a thing is asked for, not a thing the notes must hold ("my next dentist appointment").
 _STATUS_WORDS = frozenset("latest newest update updates news status next last first previous upcoming current new old recent final".split())
 
@@ -116,7 +117,7 @@ def _of_another(missing: list[tuple[str, str]], lead, views: list[NoteView]) -> 
 
 
 #: Who holds a role, or where someone lives: the last word is the fact asked for, so a note without it has no answer.
-_ASKED_FOR = re.compile(r"\b(?:who(?: is|['\u2019]s) .*['\u2019]s|where (?:does|do|did) .+) (?P<fact>[\w-]+)[?.!\s]*$", re.I)
+_ASKED_FOR = lazy_compile(r"\b(?:who(?: is|['\u2019]s) .*['\u2019]s|where (?:does|do|did) .+) (?P<fact>[\w-]+)[?.!\s]*$", re.I)
 
 
 def _is_the_ask(question: str, missing: list[tuple[str, str]]) -> bool:

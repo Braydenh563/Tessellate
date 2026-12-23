@@ -23,6 +23,8 @@ FILLED_BY_SCRIPT = {
     "chat-active-model", "draft-model-pill", "doc-ai-model-pill", "chat-context", "timeline-month-btn", "logs-copy",
     #: Hidden until `setLabel` gives them words: the words to check, and what a reading was saved as.
     "ocr-check", "ocr-kept",
+    #: The time and the date, drawn as text by the app's one clock (`.live-clock`).
+    "reminder-clock",
     *{f"status-{name}" for name in ("notes", "reminders", "task", "timer", "activity", "command", "agent", "guide", "find", "back", "forward", "undo", "redo")},
 }
 

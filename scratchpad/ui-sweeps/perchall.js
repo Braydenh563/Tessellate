@@ -245,6 +245,9 @@ function verdict(r, label = "") {
     await page.waitForTimeout(900);
     row(`${label} (900ms)`, await measure(page), true);
     await page.waitForTimeout(BEAT - 900);
+    //: The beat is due five seconds after its **last move**, and what made it move (a resize) moves it up to a second
+    //: later: read before that, a window bar it stepped onto looked like where it stayed (CI, 2026-12-23).
+    await page.waitForFunction(() => Date.now() - (nmb.movedAt || 0) > 5400 || !nmb.placeTimer, null, { timeout: 8000 }).catch(() => {});
     row(`${label} (beat)`, await measure(page));
   };
   if (!only) {

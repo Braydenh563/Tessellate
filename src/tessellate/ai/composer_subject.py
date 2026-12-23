@@ -38,7 +38,7 @@ WEATHER_VERBS = frozenset("rained snowed poured drizzled hailed stormed thundere
 #: "Closed on Mondays" and "Serviced 4 October by Dave" do not: something was built, closed or serviced, and only
 #: a verb that needs no object is the writer's there ("Walked by the river", "Worked on the talk"). Unsure, the
 #: note keeps its own words (audit 1222). A currency sign is stepped over: "Spent $84" has its amount as its object.
-_BY_NEXT = re.compile(r"[A-Za-z]+(?: (?:again|twice|already|finally|entirely|mostly|partly|just|also|only|[a-z]+ly))*(?: (?P<by>by)\b|(?P<none>\s*(?:[,;.!?(]|$))|\s+(?:[$£€¥]\s?)?(?P<next>[\w'’]+)(?:\s+(?P<then>[\w'’]+))?)", re.I)
+_BY_NEXT = lazy_compile(r"[A-Za-z]+(?: (?:again|twice|already|finally|entirely|mostly|partly|just|also|only|[a-z]+ly))*(?: (?P<by>by)\b|(?P<none>\s*(?:[,;.!?(]|$))|\s+(?:[$£€¥]\s?)?(?P<next>[\w'’]+)(?:\s+(?P<then>[\w'’]+))?)", re.I)
 _LINKS = frozenset("""
 about above across after against along among around as at because before behind below beneath beside between beyond but
 during except for from in inside into like near of off on onto opposite outside over past per since than through throughout
@@ -68,13 +68,13 @@ visited told read wrote moved changed turned decided settled voted managed prepa
 """.split()) | _MOVED
 #: Past and order spelled alike ("Cut back the lavender"): done only when the sentence tells of a day gone by or of another doing.
 _ALIKE = frozenset({"cut", "let", "put", "quit", "read", "set", "shut"})
-_GONE_BY = re.compile(r"\b(?:yesterday|today|earlier|ago|this morning|last (?:night|week|month|year|weekend))\b", re.I)
+_GONE_BY = lazy_compile(r"\b(?:yesterday|today|earlier|ago|this morning|last (?:night|week|month|year|weekend))\b", re.I)
 #: "Fried rice", "Smoked paprika": how the food is, before it is what the writer did.
 _KEPT_FOOD = frozenset("fried dried smoked mashed grated tinned canned pickled roasted salted minced".split())
 _DETERMINERS = frozenset("a an the my your our his her their its some all both two three four five me him them us it another".split())
-_FIRST = re.compile(r"\s*([A-Za-z]+)\b(?!:)")
-_DESCRIBED = re.compile(r"\s*[A-Za-z]+,\s*([\w-]+)")
-_JOINT = re.compile(r", ([a-z]+)\b")
+_FIRST = lazy_compile(r"\s*([A-Za-z]+)\b(?!:)")
+_DESCRIBED = lazy_compile(r"\s*[A-Za-z]+,\s*([\w-]+)")
+_JOINT = lazy_compile(r", ([a-z]+)\b")
 
 
 @functools.cache
@@ -97,7 +97,7 @@ def did(word: str) -> bool:
     return any(w in known for w in (low, low[:-1], low[:-2], low[:-3]))
 
 
-_DAY_WORD = re.compile(
+_DAY_WORD = lazy_compile(
     r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?$|(?:" + MONTH_ALT_LOWER
     + r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)$", re.I)
 
@@ -154,7 +154,7 @@ def acted(text: str) -> bool:
 
 #: "Accrued expenses are liabilities": a copula within the first words, with no comma before it, gives the
 #: opening participle a noun to modify; it is a subject, not a diary line (L-chat-939).
-_COPULA_EARLY = re.compile(r"^[^,;:.]+?\b(?:is|are|was|were)\b", re.I)
+_COPULA_EARLY = lazy_compile(r"^[^,;:.]+?\b(?:is|are|was|were)\b", re.I)
 
 
 def subjectless(text: str) -> bool:
@@ -171,7 +171,7 @@ def subjectless(text: str) -> bool:
     return not (nx and not did(nx.group(1)) and nx.group(1).lower() not in FUNCTION_WORDS)
 
 
-_THIRD_LEAD = re.compile(r"(?:her|his|their|she|he|they|hers|him|them)\b", re.I)
+_THIRD_LEAD = lazy_compile(r"(?:her|his|their|she|he|they|hers|him|them)\b", re.I)
 
 
 def with_antecedent(text: str, title: str) -> str:

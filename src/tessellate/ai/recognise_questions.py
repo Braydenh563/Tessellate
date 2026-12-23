@@ -14,18 +14,23 @@ from datetime import date, datetime, time, timedelta
 from tessellate.ai.recognise import recognise, resolve
 from tessellate.ai.recognise_days import same_day_months_on
 from tessellate.ai.recognise_windows import (
-    NUMBER_WORD_PATTERN,
-    number_word_value,
     _DAY_MONTH,
     _LATELY,
     _MONTH_DAY,
     _MONTHS,
     _NUMBERS,
+    NUMBER_WORD_PATTERN,
     _amount,
+    number_word_value,
 )
-from tessellate.core.text_memo import lru
+from tessellate.core.calendar_words import (
+    ISO_DATE,
+    WEEKDAY_ALT_LOWER,
+    WEEKDAY_NUMBERS,
+    WEEKDAYS_LOWER,
+)
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.calendar_words import ISO_DATE, WEEKDAYS_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
+from tessellate.core.text_memo import lru
 
 # --- a window in the past (AGENT_SKILLS_REFORM, the audit of computed arguments) ---
 #
@@ -616,10 +621,10 @@ STALE_TIME_WORD = lazy_compile(
 THAT_TIME_WORD = lazy_compile(r"\b(?:tonight|this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 AT_THE_TIME_WORD = lazy_compile(r"\b(?:right now|at the moment|these days)\b", re.I)
 DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+|\s+now(?=[.!?]*$)", re.I)
-_ONE_WEEK_SAID = re.compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
+_ONE_WEEK_SAID = lazy_compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
 
-_CITES_DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)
-_AMOUNT_WORD = re.compile(r"\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b|[£$€%]", re.IGNORECASE)
+_CITES_DATE = lazy_compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)
+_AMOUNT_WORD = lazy_compile(r"\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b|[£$€%]", re.IGNORECASE)
 
 
 def names_one_week(text: str) -> bool:
@@ -651,7 +656,7 @@ def opens_on_day(body: str) -> bool:
 #: "show my stats", "notebook stats". A noun after it ("the stats exam",
 #: "statistics lecture") or a when/where/who lead is a question about a note
 #: (audit 1110 F2), and "show my statistics" is the overview (conv-1110).
-_STATS_SUBJECT = re.compile(
+_STATS_SUBJECT = lazy_compile(
     r"^(?:(?:please|can you|could you|will you|just|hey|ok|okay|so)\s+)*"
     #: "can I see more statistics", "show me more stats" (the owner, 2026-12-13): more of the figures, the overview.
     r"(?:(?:can|could|may) i (?:see|get|have)\s+|i(?:'d| would) like(?: to see)?\s+|i want(?: to see)?\s+)?"

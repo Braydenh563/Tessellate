@@ -16,7 +16,7 @@ import pytest
 
 from tests._frozen_clock import freeze_reminder_clock
 
-from tessellate.core import crypto, deps, spacelock, vault
+from tessellate.core import clock, crypto, deps, spacelock, vault
 
 ROOT = Path(__file__).resolve().parents[1]
 PASSWORD = "first-pass"
@@ -394,7 +394,7 @@ def test_a_reminder_from_a_private_space_fires_as_a_private_reminder(signed_in, 
 
         reminder = session.get(Reminder, made.json()["id"])
         hidden = frozenset(private_space.private_space_ids(session))
-        due, _next = reminder_notifier.due_now([reminder], set(), reminder.due_at, hidden)
+        due, _next = reminder_notifier.due_now([reminder], set(), clock.naive_utc(reminder.due_at), hidden)
         assert [d.text for d in due] == ["A private reminder"]
     finally:
         session.close()

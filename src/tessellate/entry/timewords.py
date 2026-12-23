@@ -227,10 +227,10 @@ _RULES: list[tuple[str, object]] = [
     (r"(last|next|this|on) (" + "|".join(WEEKDAY_NUMBERS) + r")\b", _weekday_late),
 ]
 
-_COMPILED = [(re.compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
+_COMPILED = [(lazy_compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
 #: The same patterns as written (all lower case), to scan lower-cased text with: ignoring case cost more than twice
 #: as long on a long note (L-general-2320, 0.44 s of 450,000 characters).
-_SCAN = {pattern: re.compile(pattern) for pattern, _ in _RULES}
+_SCAN = {pattern: lazy_compile(pattern) for pattern, _ in _RULES}
 
 
 def _matches(pattern: re.Pattern, text: str, lowered: str | None):

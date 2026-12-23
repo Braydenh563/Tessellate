@@ -160,7 +160,7 @@ test("highlightInto keeps every character and marks only the searched words", ()
   const body = source.slice(start, source.indexOf("\n}\n", start) + 2);
   const fakeElement = (tag) => ({ tag, text: "", children: [], appendChild(c) { this.children.push(c); }, replaceChildren() { this.children = []; }, set textContent(v) { this.text = v; this.children = []; }, get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join("") : this.text; } });
   const document = { createTextNode: (t) => ({ tag: "#text", textContent: t }), createElement: fakeElement };
-  const highlightInto = new Function("document", `${body}; return highlightInto;`)(document);
+  const highlightInto = new Function("document", "foldText", `${body}; return highlightInto;`)(document, take("notes-list.js", "foldText"));
   const word = fc.stringMatching(/^[a-z]{1,5}$/);
   fc.assert(
     fc.property(fc.string({ maxLength: 60 }), fc.array(word, { maxLength: 4 }), (text, terms) => {

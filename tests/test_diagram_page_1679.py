@@ -110,7 +110,7 @@ def test_the_new_diagram_button_is_wired_by_the_code_that_makes_it():
     # `$("doc-new-diagram")?.addEventListener` in the templates file found nothing and the button did nothing (found by
     # scratchpad/ui-sweeps/diagram-escape.js templates: no dialog after the press). The maker wires it.
     templates = (ROOT / "frontend" / "js" / "documents-templates.js").read_text(encoding="utf-8")
-    kind = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    kind = frontend_text("js/documents-file-kind.js")
     assert 'getElementById("doc-new-diagram")' not in templates and '$("doc-new-diagram")' not in templates
     build = kind[kind.index('if (!$("doc-new-diagram")) {') :][:900]
     assert 'b.addEventListener("click", () => diagramModel.door({ doc: true }));' in build

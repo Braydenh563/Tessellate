@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.lazyre import lazy_compile
+
 #: Words after "mark X as" that are a state, not a tag ("mark the bins reminder as done" is `complete`).
 _STATES = r"(?!(?:done|complete|completed|finished|read|unread|private|public|pinned|archived|a favou?rite)\b)"
 
@@ -64,7 +66,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     (rf"(?:schedule|book(?! (?:club|group|fair|launch|signing|shop|talk|swap)s?\b)|book in|pencil in|arrange|set up)\s+(?!{_OWN_KIND}\b)(?:an?\s+|the\s+|my\s+)?(?P<x>.*?\S\s+(?:{_AT_A_TIME}|{_WITH_SOMEONE}))", "add an event {x}"),
     (r"read\s+(?:me\s+|out\s+|me out\s+)?(?P<x>(?:the|my)\s+.+?\bnote)(?:\s+(?:to me|out|aloud))?", "open {x}"),
 )
-_COMPILED = tuple((re.compile(rf"^{pattern}$", re.I), said) for pattern, said in _RULES)
+_COMPILED = tuple((lazy_compile(rf"^{pattern}$", re.I), said) for pattern, said in _RULES)
 
 
 def restate(command: str) -> str:
