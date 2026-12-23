@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: a missing picture is asked for once, not at every redraw while you scroll.
 - Comment on selected words asks for the comment in a box, and Cancel leaves the text as it was.
 - Documents: Quote on one of two plain lines no longer draws both as quoted while editing; the editor matches print.
 - Documents: Quote on one of two plain lines no longer draws both as quoted while editing; the editor matches print.

@@ -55,3 +55,21 @@ def test_comment_asks_for_the_remark_and_writes_nothing_on_cancel(answer, text):
     docAnnotateSelection(surface).then(() => console.log(surface.text));
     """
     assert run_node(js) == text
+
+
+def test_a_missing_picture_is_not_asked_for_again_at_every_redraw():
+    """L-documents-3700: 86 requests for one absent picture in one scroll."""
+    source = (ROOT / "frontend/js/documents-cm-widgets.js").read_text(encoding="utf-8")
+    widget = "const failedPictures" + source.split("const failedPictures")[1].split("\n    //: **A bullet's dash")[0]
+    js = """
+    let asked = 0, fail;
+    class WidgetType {}
+    const imageOptionsFromAlt = () => ({}), imageLayout = { isVideo: () => false }, imageApplyOptions = (e) => e;
+    const mediaSrc = (s) => s, replaceMissingMedia = { tile: () => "gone" };
+    const document = { createElement: () => ({ set src(v) { asked += 1; }, addEventListener: (n, f) => { fail = f; }, appendChild() {}, dataset: {} }) };
+    """ + widget + """
+    new DocImageWidget("/nope.png", "p", true).toDOM({}); fail();
+    for (let i = 0; i < 5; i += 1) new DocImageWidget("/nope.png", "p", true).toDOM({});
+    console.log(asked);
+    """
+    assert run_node(js) == "1"

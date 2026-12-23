@@ -143,6 +143,10 @@
     //: into a network request to somebody else's server, in an app whose whole
     //: claim is that it works with the plug pulled. A remote address is left as
     //: the markdown that it is.
+    //: Sources that failed to load, with when: a redraw of the line asked for a
+    //: missing picture again (86 times in one scroll, L-documents-3700). Kept half a
+    //: minute, so a restored or synced picture comes back by itself.
+    const failedPictures = new Map();
     class DocImageWidget extends WidgetType {
       constructor(src, alt, underSource = false) {
         super();
@@ -160,6 +164,15 @@
         if (imageLayout.isVideo(this.src)) return imageLayout.video(this.src, this.alt);
         const img = document.createElement("img");
         img.className = this.underSource ? "cm-md-image cm-md-image-under" : "cm-md-image";
+        if (Date.now() - (failedPictures.get(this.src) || 0) < 30000) {
+          if (/^\/(media|files)\//.test(this.src)) return replaceMissingMedia.tile(this.options.caption || this.options.name);
+          img.alt = this.options.caption || this.options.name || "";
+          return img;
+        }
+        //: Not while the vault is locked: that failure is a sealed picture, not a missing one.
+        img.addEventListener("error", () => {
+          if (typeof vaultOpen === "undefined" || vaultOpen === true) failedPictures.set(this.src, Date.now());
+        });
         //: **Through `mediaSrc`, like every other image in this app.** An
         //: `<img>` cannot send a header, so `/media/…` and `/files/…` carry the
         //: unlock token as a query parameter; this widget set the raw path and

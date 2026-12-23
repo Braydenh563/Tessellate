@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 4 | 1 | 0 | 6 | 5 |
 | chat | 0 | 37 | 5 | 1 | 15 | 42 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
-| documents | 0 | 9 | 0 | 0 | 2 | 9 |
+| documents | 0 | 8 | 0 | 0 | 2 | 8 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 293 | 7 | 8 | 66 | 300 |
+| all | 0 | 292 | 7 | 8 | 66 | 299 |
 
 ## Dispatch
 
@@ -424,7 +424,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2901** `general` open, S: Run a Windows installer built with the bundled models: Package check green, the installer's real size read, search by meaning found with no network. From L-general-2900. Evidence: only the Linux build and the Docker image were run; installer.iss was not compiled here Can be done on GitHub runner (packaging): The job already builds with bundled models and searches by meaning offline; read a run and print the installer size.
 - [ ] **L-general-3530** `general` open, S: Owner check, Windows 200%: maximise the app, Documents focus mode, Fill the whole screen, then Leave full screen: still maximised (no visible second jump), title bar restore gives the earlier smaller window. Repeat from a smaller window: same size and place back. Then maximised, minimise or close to tray, reopen: maximised. Send the 'app window:' log lines if any differ. From owner Windows log 2026-12-22 (window worker, hub 13). Evidence: fake form only: tests/test_window_fit.py; core/window_fit.py fullscreen_toggle Can be done on GitHub runner (windows-desktop): Script fullscreen, leave, restore, tray and reopen and read geometry; the visible jump at 200% is left to the owner.
 - [ ] **L-documents-4201** `documents` blocked-hardware, S: Copies, both sides and black and white from the Windows app have not been seen on a paper printer. From w-print-1222, 2026-12-22 (item 7). Evidence: packaging/print_check.py on a Windows runner: PDFs of 210x297 and 210x148 mm, and a print to a Microsoft Print To PDF printer on a file port arrived with two pages; copies, both sides and grayscale were only checked with a stand-in window
-- [ ] **L-documents-3700** `documents` open, S: Live view asks for a missing picture again every time its widget is redrawn. From w-readdocs-1223. Evidence: 86 requests for one absent /nope.png in one scroll of a test page, 2026-12-23
 - [ ] **L-general-4668** `general` blocked-hardware, S: Read a picture on real Windows with nothing else installed. From L-general-3390, w-rapidocr-1222. Evidence: Not run on Windows here. Steps: 1. on a Windows 10 or 11 machine with no Python and no Tesseract, run the installer from Actions, Package check (or the release) and note its size against the one before (about 27 MB more expected). 2. Turn the network off. 3. Open Tessellate, Settings, Packages: Read text in pictures (RapidOCR) says Comes with the app. 4. Library, Upload a photo of a printed page, open it, See text: the words are there and the reader is RapidOCR. 5. Upload the same photo turned on its side: the same words. 6. Network on, install Read Greek in pictures, press Cancel once, then Install again; read a Greek page. 7. Check for a newer version, then Turn off and Turn on: it reads again. 8. In Task Manager, note memory while a page is read.
 
 ## Plan session briefs

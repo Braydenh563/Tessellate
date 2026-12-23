@@ -191,17 +191,21 @@ function replaceMissingMedia(img) {
   }
   if (img.dataset.mediaMissing) return;
   img.dataset.mediaMissing = "1";
+  img.replaceWith(replaceMissingMedia.tile((img.getAttribute("alt") || "").trim()));
+}
+
+//: The "no longer in this notebook" box, also for a picture known to be gone before it is asked for.
+replaceMissingMedia.tile = (name) => {
   const gone = document.createElement("span");
   gone.className = "media-missing";
-  const name = (img.getAttribute("alt") || "").trim();
   setLabel(gone, `ph:image-broken ${name || "Image"}`);
   const note = document.createElement("span");
   note.className = "media-missing-note";
   note.textContent = "no longer in this notebook";
   gone.append(note);
   gone.title = `${name || "This image"} was removed`;
-  img.replaceWith(gone);
-}
+  return gone;
+};
 
 //: **A sealed picture is not a missing one** (L-general-790). A picture a private note shares with a readable one
 //: is refused (423) while the vault is locked, and fails like a deleted file. locked-picture.js (lazy) asks the
