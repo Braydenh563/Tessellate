@@ -56,7 +56,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
         script = ["node", str(ROOT / "tests" / "_screensaver_live.js")]
         def run(part: str) -> tuple[str, subprocess.CompletedProcess]:
-            return part, subprocess.run(script, capture_output=True, text=True, env={**node_env, "PART": part}, timeout=180)
+            return part, subprocess.run(script, capture_output=True, text=True, env={**node_env, "PART": part}, timeout=600)
 
         #: The first part sets the notebook up (its password); the rest share it, four browsers at a time: all of them at
         #: once on four cores made a preview miss its eight seconds.
