@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- View toggles and the toolbar search box take a press over the full 28px.
 - The dashboard's search box and its key hint are easier to read in the light theme.
 - A new notebook's Notes tour shows all five cards.
 - On a phone, a tap on a reminder's title opens Edit, and its alert or repeat line no longer lies over the words.
