@@ -504,7 +504,8 @@ def test_the_phone_top_bar_names_what_its_icons_hide():
 
 def test_the_home_search_keys_are_not_muted_ink_on_a_chip():
     """The hint sits inside the field, so the global kbd chip ground under its
-    muted ink measured 4.36:1 in the light theme: the ground is dropped."""
+    muted ink measured 4.36:1 in the light theme: the ground is dropped.
+    Muted ink alone still measured 4.35:1 (L-general-5400), so the hint now takes the button's darker ink."""
     rule = re.search(r"\n\.dash-find-keys\s*\{([^}]*)\}", css_text()).group(1)
-    assert "color: var(--muted)" in rule
+    assert "color: inherit" in rule
     assert "background: none" in rule
