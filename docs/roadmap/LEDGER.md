@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 185 | 1 | 7 | 17 | 186 |
-| all | 0 | 363 | 7 | 10 | 66 | 370 |
+| general | 0 | 187 | 1 | 5 | 17 | 188 |
+| all | 0 | 365 | 7 | 8 | 66 | 372 |
 
 ## Dispatch
 

@@ -15042,6 +15042,7 @@ input[type="file"]:active::file-selector-button {
   gap: var(--space-2);
 }
 #library-boards-filter,
+#timeline-recall, /* 0px above the table's sort heads at 390 (gaps.js on CI): a class rule lost the same way */
 #reminder-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
