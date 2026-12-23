@@ -1,4 +1,6 @@
-"""Tab from a note's card on the map passes what the card covers (WCAG 2.4.11, L-graph-2800).
+"""Source text: lifts the shipped function out of its file to run it in node, because the page code needs a browser.
+
+Tab from a note's card on the map passes what the card covers (WCAG 2.4.11, L-graph-2800).
 
 At 1000 by 513 Tab after the card's last control landed on Zoom out, drawn under the card; on a phone it landed on
 the key's buttons under the sheet. The shipped function runs here over a small stand-in for the page.
