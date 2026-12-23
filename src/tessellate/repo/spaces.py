@@ -112,7 +112,7 @@ def purge_side_tables(session: Session, ids: dict[str, list]) -> None:
     foreign key into a row that is about to go. Each is the table a plain
     DELETE of its parent tripped over (real FKs, enforced)."""
     from tessellate.core.database import (
-        DocumentAiEdit, DocumentAskTurn, DocumentBookmark, DocumentLink, DocumentRevision, EmbeddingRecord,
+        DocumentAiEdit, DocumentAskTurn, DocumentBookmark, DocumentLink, DocumentRevision, DocumentVector, EmbeddingRecord,
         EntityMention, EntryBookmark, EntryDate, EntryOpen, EntryProperty, EntryRevision, PageRead,
     )
 
@@ -133,6 +133,7 @@ def purge_side_tables(session: Session, ids: dict[str, list]) -> None:
         (DocumentAiEdit, DocumentAiEdit.document_id),
         (DocumentAskTurn, DocumentAskTurn.document_id),
         (DocumentRevision, DocumentRevision.document_id),
+        (DocumentVector, DocumentVector.document_id),
     ):
         purge_ids(session, model, column, ids["document"])
     purge_ids(session, EntryBookmark, EntryBookmark.bookmark_id, ids["bookmark"])

@@ -46,7 +46,7 @@
   }
 
   function openRecordItem(entry) {
-    return openThing(entry.kind, entry.kind_ref ?? entry.id, { source: entry.kind_source, title: entry.title, snippet: entry.content });
+    return openThing(entry.kind, entry.kind_ref ?? entry.id, { source: entry.kind_source, title: entry.title, snippet: entry.content, line: entry.line });
   }
 
   //: What the item is, with its kind's glyph (things.js).
@@ -445,6 +445,7 @@
       signals: g.signals, verdict: g.verdict, terms: g.terms, line: g.sentence, parts: g.parts,
       //: A document is no row of the notes: its peek reads it by its address (citation-peek.js).
       address: citedAddress(g),
+      ...(g.line ? { openAt: () => openRecordItem({ kind: g.kind, id: g.note_id, title: g.title, line: g.line }) } : {}),
       //: An item with no address (a bookmark, a goal) peeks as its own words and opens where Find anything opens it.
       ...(item && !citedAddress(g) ? { what: g.kind, entry: { content: g.sentence || g.label || "" }, title: g.title, open: () => openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) } : {}),
     });

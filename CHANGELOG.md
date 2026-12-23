@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents are searched by meaning too, a section at a time, on this computer: Find anything, Ask and the agent find the part that answers, and a result or a source opens the document there. Private documents and code files are left out. (L-chat-837)
+- A long note saved twice in a row is found by its new paragraphs at once, where the old ones could answer until the next start.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

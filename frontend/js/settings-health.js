@@ -307,9 +307,12 @@
   }
 
   function healthMeaningLine(stats) {
-    if (!stats.vectors) return "By words only: nothing is ready for search by meaning yet.";
-    const ready = `${nounCount(stats.vectors, "item")} ready for search by meaning`;
-    return stats.vectors_warm ? `${ready}.` : `${ready}, loaded on the first search.`;
+    const { vectors = 0, documents = 0, documents_ready: read = 0 } = stats;
+    if (!vectors && !read) return "By words only: nothing is ready for search by meaning yet.";
+    const ready = `${nounCount(vectors, "item")} ready for search by meaning${stats.vectors_warm || !vectors ? "" : ", loaded on the first search"}`;
+    //: Documents are read in sections in the background (L-chat-837): how far it is, until all of them are.
+    if (!documents) return `${ready}.`;
+    return `${ready}. ${read < documents ? `${read} of ${nounCount(documents, "document")} read so far.` : `${nounCount(documents, "document")} ready too, section by section.`}`;
   }
 
   // The jobs' typical and slow times, and the speed budgets' Time it button

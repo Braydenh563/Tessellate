@@ -24,10 +24,15 @@ fetch on the next search, never a reload.
 `embeddings.id` it was cut beside; a row whose note vector has since been
 deleted or replaced (purge, private, a re-embed by bulk statement) is
 skipped, which is what lets ten delete sites stay ignorant of this table.
+
+**A document's sections are kept the same way** (L-chat-837): the same matrix over
+`document_vectors` (`DOCUMENTS`), whose rows name no note vector and are read only
+while not `stale` (`search/document_vectors.py` writes that and asks here).
 """
 
 from __future__ import annotations
 
+import importlib
 import logging
 import threading
 from dataclasses import dataclass, field
@@ -36,14 +41,12 @@ from typing import TYPE_CHECKING
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import ChunkVector
+from tessellate.core.database import ChunkVector, DocumentVector
 from tessellate.search import matrix_hooks
 
 
-def vector_from_blob(blob):  # noqa: ANN001, ANN201  # lazy: ai.embeddings imports this module
-    from tessellate.ai.embeddings import vector_from_blob as parse
-
-    return parse(blob)
+def vector_from_blob(blob):  # noqa: ANN001, ANN201  # named, not imported: ai.embeddings imports this package
+    return importlib.import_module("tessellate.ai.embeddings").vector_from_blob(blob)
 
 if TYPE_CHECKING:
     import numpy as np
@@ -61,6 +64,25 @@ RELOAD_AT = 2000
 COMPACT_MIN_DEAD = 32
 
 
+@dataclass(frozen=True)
+class _Table:
+    """One table of paragraph vectors: whose rows they are, what each was cut beside, and which ones count."""
+
+    model: type
+    owner: str
+    beside: str
+    live: str = "1"
+
+    @property
+    def name(self) -> str:
+        return self.model.__tablename__
+
+
+NOTES = _Table(ChunkVector, "entry_id", "embedding_id")
+#: No note vector to be beside: a section counts while its words are the document's (`stale` is always 0 here).
+DOCUMENTS = _Table(DocumentVector, "document_id", "stale", live="stale = 0")
+
+
 @dataclass
 class _Chunks:
     key: str
@@ -70,20 +92,22 @@ class _Chunks:
     row_ids: list[int] = field(default_factory=list)
     position: dict[int, int] = field(default_factory=dict)
     #: Parallel arrays, one entry per row of `rows`.
-    meta: "np.ndarray | None" = None  # int64 columns: entry, embedding, ordinal, start, end
+    meta: "np.ndarray | None" = None  # int64 columns: entry (or document), embedding, ordinal, start, end
     rows: "np.ndarray | None" = None
     dead: int = 0
     version: int = 0
     _valid_key: tuple | None = None
     _valid: "np.ndarray | None" = None
+    #: The last question `best_of_each` answered, and its answer.
+    _answered: tuple | None = None
 
 
-_state: _Chunks | None = None
+_states: dict[str, _Chunks] = {}
 _lock = threading.RLock()
 
 
-def _fingerprint(session: Session) -> tuple:
-    row = session.execute(text("SELECT count(*), max(id), total(id) FROM chunk_vectors")).one()
+def _fingerprint(session: Session, table: _Table = NOTES) -> tuple:
+    row = session.execute(text(f"SELECT count(*), max(id), total(id) FROM {table.name} WHERE {table.live}")).one()  # noqa: S608  # both are constants above
     return (int(row[0]), row[1], float(row[2] or 0))
 
 
@@ -129,21 +153,14 @@ def _append(state: _Chunks, fetched: list[tuple]) -> None:
     state.meta = np.vstack([state.meta, meta])
 
 
-def _fetch(session: Session, backend_id: str, ids: list[int] | None) -> list[tuple]:
-    columns = (
-        ChunkVector.id,
-        ChunkVector.entry_id,
-        ChunkVector.embedding_id,
-        ChunkVector.ordinal,
-        ChunkVector.start,
-        ChunkVector.end,
-        ChunkVector.embedding,
-    )
+def _fetch(session: Session, backend_id: str, ids: list[int] | None, table: _Table = NOTES) -> list[tuple]:
+    model = table.model
+    columns = [getattr(model, name) for name in ("id", table.owner, table.beside, "ordinal", "start", "end", "embedding")]
     if ids is None:
         return [
             tuple(row)
             for row in session.execute(
-                select(*columns).where(ChunkVector.model_version == backend_id).order_by(ChunkVector.id)
+                select(*columns).where(model.model_version == backend_id, text(table.live)).order_by(model.id)
             ).all()
         ]
     out: list[tuple] = []
@@ -151,7 +168,7 @@ def _fetch(session: Session, backend_id: str, ids: list[int] | None) -> list[tup
         out.extend(
             tuple(row)
             for row in session.execute(
-                select(*columns).where(ChunkVector.id.in_(ids[start : start + 400]))
+                select(*columns).where(model.id.in_(ids[start : start + 400]))
             ).all()
         )
     return out
@@ -176,44 +193,43 @@ def _compact(state: _Chunks) -> None:
     state.dead = 0
 
 
-def current(session: Session, backend_id: str) -> _Chunks | None:
+def current(session: Session, backend_id: str, table: _Table = NOTES) -> _Chunks | None:
     """The paragraph matrix for this notebook and backend, brought up to date."""
-    global _state
     try:
-        fingerprint = _fingerprint(session)
+        fingerprint = _fingerprint(session, table)
     except Exception:  # noqa: BLE001  # no table yet (an old database mid-upgrade)
         logger.debug("current: no table yet (an old database mid-upgrade)", exc_info=True)
         return None
     key = _key(session, backend_id)
     with _lock:
-        state = _state
+        state = _states.get(table.name)
         if state is not None and state.key == key and state.fingerprint == fingerprint:
             return state
         if state is None or state.key != key:
             state = _Chunks(key=key, backend=backend_id)
-            _append(state, _fetch(session, backend_id, None))
+            _append(state, _fetch(session, backend_id, None, table))
         else:
-            table = {
+            stored = {
                 int(row_id)
                 for (row_id,) in session.connection()
-                .exec_driver_sql("SELECT id FROM chunk_vectors WHERE model_version = ?", (backend_id,))
+                .exec_driver_sql(f"SELECT id FROM {table.name} WHERE model_version = ? AND {table.live}", (backend_id,))  # noqa: S608
                 .fetchall()
             }
-            gone = [row_id for row_id in state.position if row_id not in table]
-            new = sorted(table.difference(state.position))
+            gone = [row_id for row_id in state.position if row_id not in stored]
+            new = sorted(stored.difference(state.position))
             if len(new) > RELOAD_AT:
                 state = _Chunks(key=key, backend=backend_id)
-                _append(state, _fetch(session, backend_id, None))
+                _append(state, _fetch(session, backend_id, None, table))
             else:
                 for row_id in gone:
                     _forget(state, row_id)
-                _append(state, _fetch(session, backend_id, new))
+                _append(state, _fetch(session, backend_id, new, table))
                 if state.dead >= max(COMPACT_MIN_DEAD, len(state.row_ids) // 4):
                     _compact(state)
         state.fingerprint = fingerprint
         state.version += 1
         state._valid_key = None
-        _state = state
+        _states[table.name] = state
         return state
 
 
@@ -381,14 +397,73 @@ def paragraphs_of(session: Session, entry_id: int, backend_id: str) -> list[tupl
 
 
 def reset() -> None:
-    """Drop the in-memory matrix (tests, and a notebook switch)."""
-    global _state
+    """Drop the in-memory matrices (tests, and a notebook switch)."""
     with _lock:
-        _state = None
+        _states.clear()
 
 
-def stats() -> dict:
-    state = _state
+def forget_owners(table: _Table, owners: set[int]) -> None:
+    """Zero these notes' or documents' rows in memory now, not at the next search: they were made private."""
+    with _lock:
+        state = _states.get(table.name)
+        if state is None or state.meta is None:
+            return
+        for row_id in [row_id for row_id, at in state.position.items() if int(state.meta[at, 0]) in owners]:
+            _forget(state, row_id)
+        state.version += 1
+
+
+def _grouped(state: _Chunks) -> tuple:
+    """`(order, starts, owners)`: the living rows sorted by owner, where each owner's start, and who they are."""
+    import numpy as np
+
+    if state._valid_key != ("grouped", state.version) or state._valid is None:
+        owners = state.meta[:, 0]
+        order = np.argsort(owners, kind="stable")
+        order = order[owners[order] >= 0]
+        ordered = owners[order]
+        starts = np.flatnonzero(np.r_[True, ordered[1:] != ordered[:-1]]) if ordered.size else ordered
+        state._valid_key, state._valid = ("grouped", state.version), (order, starts, ordered[starts])
+    return state._valid
+
+
+def best_of_each(session: Session, vector, backend_id: str, table: _Table) -> tuple:  # noqa: ANN001
+    """`(owners, scores, where)`: every owner in `table` with its best row's cosine, and `where(owner)`, that row as
+    a `Best`. For a table whose rows stand on their own (`DOCUMENTS`)."""
+    import numpy as np
+
+    nothing = (np.zeros(0, dtype="int64"), np.zeros(0, dtype="float32"), lambda _owner: None)
+    with _lock:
+        state = current(session, backend_id, table)
+        #: One search asks twice: to rank what its words found, then to add what only meaning finds.
+        asked = (np.asarray(vector, dtype="float32").tobytes(), state.version if state is not None else 0)
+        if state is not None and state._answered is not None and state._answered[0] == asked:
+            return state._answered[1]
+        scores = _scores(state, vector) if state is not None and state.row_ids else None
+        if scores is None:
+            return nothing
+        order, starts, owners = _grouped(state)
+        meta = state.meta
+    if not order.size:
+        return nothing
+    ranked = scores[order]
+
+    def where(owner: int) -> Best | None:
+        at = int(np.searchsorted(owners, owner))
+        if at >= owners.size or int(owners[at]) != owner:
+            return None
+        stop = int(starts[at + 1]) if at + 1 < starts.size else order.size
+        row = int(order[int(starts[at]) + int(np.argmax(ranked[int(starts[at]) : stop]))])
+        _owner, _beside, ordinal, start, end = meta[row].tolist()
+        return Best(float(scores[row]), int(ordinal), int(start), int(end))
+
+    answer = owners, np.maximum.reduceat(ranked, starts), where
+    state._answered = (asked, answer)
+    return answer
+
+
+def stats(table: _Table = NOTES) -> dict:
+    state = _states.get(table.name)
     if state is None:
         return {"rows": 0, "dead": 0, "width": 0}
     return {"rows": len(state.row_ids) - state.dead, "dead": state.dead, "width": state.width}

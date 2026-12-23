@@ -7,6 +7,9 @@ skills/chat-history handlers live in their own modules alongside it.
 
 from __future__ import annotations
 
+import functools
+from collections.abc import Callable
+
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -14,6 +17,7 @@ import tessellate.ai.tools.windows as windows
 from tessellate.ai import loose_match, mermaid_check
 from tessellate.core import cjk
 from tessellate.entry import manager
+from tessellate.search import document_vectors
 
 from ._common import (
     DEFAULT_LIST_LIMIT,
@@ -44,6 +48,8 @@ def _text_filter(session: Session, term: str):  # noqa: ANN202
     for test in loose_match.tests(term):
         if ids := [row.id for row in texts if test(f"{row.title} {row.content or ''}")]:
             return Document.id.in_(ids)
+    if ids := document_vectors.near_words(session, term):
+        return Document.id.in_(ids)
     return typed
 
 
@@ -132,7 +138,7 @@ def _list_documents(session: Session, args: dict) -> dict:
     }
 
 
-def _best_snippets(text: str, query: str) -> str | None:
+def _best_snippets(text: str, query: str, stored: Callable | None = None) -> str | None:
     """The three paragraphs nearest the query, or None without a working embedding backend or a match."""
     # A long document blows out the model's context; when the agent
     # already knows what it's looking for, rank paragraph chunks by
@@ -142,6 +148,9 @@ def _best_snippets(text: str, query: str) -> str | None:
     from tessellate.core import deps
 
     embeddings = deps.get_embeddings()
+    #: The sections embedded in the background (L-chat-837): the query is then the one text to embed.
+    if stored is not None and (spans := stored(embeddings, query)):
+        return "\n\n...\n\n".join(text[start:end] for start, end in sorted(spans))
     chunks = [p.strip() for p in text.split("\n\n") if len(p.strip()) > 20]
     if not chunks:
         return None
@@ -156,6 +165,11 @@ def _best_snippets(text: str, query: str) -> str | None:
     return "\n\n...\n\n".join(c for _, c in scored[:3])
 
 
+def _stored_sections(session: Session, document_id: int, embeddings, query: str) -> list[tuple[int, int]]:  # noqa: ANN001
+    vector = embeddings.embed_text(query)
+    return document_vectors.sections(session, document_id, vector, embeddings.backend_id(), 3) if vector is not None else []
+
+
 def _get_document(session: Session, args: dict) -> dict:
     from tessellate.core.database import Document
 
@@ -167,7 +181,7 @@ def _get_document(session: Session, args: dict) -> dict:
     text = document.content
 
     query = args.get("query")
-    clipped = _best_snippets(text, query) if query else None
+    clipped = _best_snippets(text, query, functools.partial(_stored_sections, session, document.id)) if query else None
     used_snippets = clipped is not None
     used_keyword_fallback = False
     if clipped is None and query and query.strip().lower() in text.lower():

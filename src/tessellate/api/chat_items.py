@@ -24,6 +24,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.api import document_sources
 from tessellate.api.schemas import EntryOut
 from tessellate.core import clock, docmeta
 from tessellate.core.database_base import utcnow
@@ -284,11 +285,14 @@ def notes_of(items: Matched) -> list[dict]:
 
 def sourced(rows: list[dict], notes: list[dict]) -> None:
     """A composed answer's row for a matched item names the index source its id is in, as a
-    model's does (`chat_attach.cited_by_kind`), so its mark opens that item."""
+    model's does (`chat_attach.cited_by_kind`), so its mark opens that item; a document's names the line it opens at."""
+    documents = {("document", n.get("id")): n for n in notes if n.get("kind") == "document"}
     source = {(n.get("kind"), n.get("id")): n["source"] for n in notes if n.get("source")}
     for row in rows:
         if (key := (row.get("kind"), row.get("note_id"))) in source:
             row.setdefault("kind_source", source[key])
+        if key[0] == "document" and key in documents and (line := document_sources.line_of(documents[key], row)):
+            row["line"] = line
 
 
 #: What an empty board or map is called where the answer names it.

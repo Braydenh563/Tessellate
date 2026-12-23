@@ -57,7 +57,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import clock
-from tessellate.search import filed_rows, index_store, title_rank
+from tessellate.search import document_vectors, filed_rows, index_store, title_rank  # noqa: F401  (document_vectors: its flush hook)
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
     _SOURCES,

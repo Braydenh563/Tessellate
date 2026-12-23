@@ -1113,10 +1113,11 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   the entity layer, kinds of link, and a note's properties and types (the
   knowledge-graph plan, KG3 to KG5).
 - **ask_turns · page_reads · document_ai_edits · document_revisions ·
-  note_scores · tensions · night_runs · media_uploads · chunk_vectors**: the Ask
+  note_scores · tensions · night_runs · media_uploads · chunk_vectors · document_vectors**: the Ask
   tab's history, the OCR workspace's page reads, a document's AI edits and its
   revisions, what the night pass computed, and the upload and paragraph-vector
-  indexes.
+  indexes, a document's by section (`search/document_vectors.py`: an edit marks its rows stale, the
+  background job `ai/embeddings_documents.py` embeds them; a private document has none).
 - **job_runs**: one row per *kind* of job (not per run): `kind` (primary
   key), `started_at`, `finished_at`, `status` (running, ok, failed,
   cancelled), a one-line `result` or `error`, and `duration_ms`. Written

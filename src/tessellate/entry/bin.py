@@ -35,6 +35,7 @@ from tessellate.core.database import (
     DocumentBookmark,
     DocumentLink,
     DocumentRevision,
+    DocumentVector,
     Reminder,
     utcnow,
 )
@@ -77,6 +78,7 @@ def purge_document(session: Session, document: Document) -> None:
         (DocumentBookmark, DocumentBookmark.document_id),
     ):
         session.query(model).filter(column == document.id).delete(synchronize_session=False)
+    session.query(DocumentVector).filter(DocumentVector.document_id == document.id).delete(synchronize_session=False)
     session.execute(update(Reminder).where(Reminder.document_id == document.id).values(document_id=None))
     manager_purge.empty_events(session, ("document",), [document.id])
     map_refs.let_go(session, "document", {document.id: map_refs.PRIVATE["document"] if document.is_private else document.title})

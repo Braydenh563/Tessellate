@@ -383,7 +383,8 @@ PAGE_TOPICS: list[dict] = [
             "## Install and rebuild\n- Running from source needs the fastembed package, with ONNX Runtime and no PyTorch.\n"
             "- The download is made once and needs the internet; off, keyword search keeps working.\n"
             "- Rebuild search index redoes both the word index and what semantic search matches.\n"
-            "- It re-reads every note with its category, tags and attached text."
+            "- It re-reads every note with its category, tags and attached text, then every document, section by section.\n"
+            "- Documents are read in the background as you write; the page says how many are ready. Private ones and code files are not."
         ),
     },
     {

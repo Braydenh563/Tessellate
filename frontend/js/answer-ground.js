@@ -43,7 +43,7 @@
     const labelFor = new Map(); // citeKey -> backend label, for touched notes
     for (const g of sentences) {
       const key = Kit.citeKey(g.kind, g.note_id);
-      if (!byNote.has(key)) byNote.set(key, { noteId: g.note_id, kind: g.kind, source: g.kind_source, title: g.title, said: [] });
+      if (!byNote.has(key)) byNote.set(key, { noteId: g.note_id, kind: g.kind, source: g.kind_source, title: g.title, line: g.line, said: [] });
       byNote.get(key).said.push(g.sentence);
       if (g.label && !labelFor.has(key)) labelFor.set(key, g.label);
     }
@@ -65,7 +65,7 @@
     const chips = [...byNote.entries()].sort(
       (a, b) => (numberFor.get(a[0]) || 0) - (numberFor.get(b[0]) || 0)
     );
-    for (const [key, { noteId, kind, source, title, said: forSentences }] of chips) {
+    for (const [key, { noteId, kind, source, title, line, said: forSentences }] of chips) {
       const entry = Kit.isItemRow({ kind }) ? undefined : byId.get(noteId);
       const n = numberFor.get(key) || 0;
       const chip = document.createElement("button");
@@ -76,7 +76,7 @@
       chip.title = plainText(forSentences.join(" "));
       chip.addEventListener("click", () => {
         //: A document, recording or other item opens itself, never the note that shares its id (L-chat-666).
-        if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title });
+        if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title, line });
         if (question) {
           apiJson("/learned/corrections", {
             method: "POST",
@@ -237,7 +237,7 @@
         //: No `aria-label`: it replaced the passage and the verdict for a screen reader (audit 1222). The press is the title's.
         card.title = "Open this source";
         const board = g.kind === "board" || g.kind === "map";
-        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) : openNoteAtPassage(g.note_id, passage)));
+        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line }) : openNoteAtPassage(g.note_id, passage)));
         //: I7: the card and its verdict pair side by side, never a button in a button.
         const holder = evidenceSpan("answer-evidence-item", "", "div");
         holder.append(card);

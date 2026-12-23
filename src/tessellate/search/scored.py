@@ -68,7 +68,7 @@ def score_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dic
     hop = hops.get(row["ref_id"]) if is_entry else None
     scores = {
         "bm25": normalised_bm25(row["score"], best_raw),
-        "cosine": max(0.0, cosines.get(row["ref_id"], 0.0)) if is_entry else 0.0,
+        "cosine": max(0.0, cosines.get(row["ref_id"] if is_entry else (row["kind"], row["ref_id"]), 0.0)),
         "graph": (1.0 / (1 + hop)) if hop else 0.0,
     }
     blended = sum(WEIGHTS[name] * value for name, value in scores.items())

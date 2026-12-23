@@ -317,7 +317,7 @@ GAPS_TOPICS.append({
         "## Matching records\n- Matching records lists more than notes, such as documents, boards, recordings, reminders, contacts and saved chats.\n"
         "- Also diagrams, code files, mind maps, files, images, bookmarks, goals, spaces, saved searches and templates.\n"
         "- A card needs every word of the question in it, or a citation; its kind shows and it opens.\n"
-        "- With the search model on, files, images, recordings, bookmarks, reminders and goals also match by meaning.\n"
+        "- With the search model on, documents, files, images, recordings, bookmarks, reminders and goals also match by meaning.\n"
         "- Chats, spaces, searches, templates and meaning-only finds are listed, not read; never the open chat.\n"
         "## In the answer\n- The answer reads them too, with a model or without, naming each by kind; its mark opens it.\n"
         "- An empty board or mind map is named as empty.\n"

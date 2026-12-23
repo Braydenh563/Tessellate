@@ -191,3 +191,20 @@ def test_the_backfill_gives_old_long_notes_paragraphs(session, fake_embeddings):
     embeddings_module.backfill_missing(fake_embeddings, deps.get_db().session)
     session.expire_all()
     assert _chunk_count(session, note.id) == 4
+
+
+def test_the_newest_long_note_saved_again_is_scored_on_its_new_paragraphs(session, fake_embeddings):
+    """A deleted row's id was handed out again, so the count and ids in memory read as "nothing changed"."""
+    from tessellate.search import engine
+
+    note = _note(session, f"{JOKES}\n\n{SHOPPING}")
+    fake_embeddings.store_for_entry(session, note)
+    session.commit()
+    backend, asked = fake_embeddings.backend_id(), fake_embeddings.embed_text("the 100m sprint at athletics")
+    best = lambda: chunks.best_paragraphs(session, asked, backend, engine.current_matrix(session, backend))[note.id].score  # noqa: E731
+    before = best()
+    note.content = f"{JOKES}\n\n{RACE}"
+    session.commit()
+    fake_embeddings.store_for_entry(session, note)
+    session.commit()
+    assert best() > before + 0.3

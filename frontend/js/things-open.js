@@ -5,7 +5,7 @@
   const inList = (kind) => (id) => ensureModule("captureAskMore").then(() => flashReminder.one(kind, id));
   const documentAt = (id, item) => {
     switchTab("documents");
-    //: A code file opens on the line that matched (`item.line`, from 1; L-documents-2126), as the Go to line control would.
+    //: A code file opens on the line that matched, a document at the section (`item.line`, from 1; L-documents-2126, L-chat-837), as the Go to line control would.
     return Promise.resolve(openDocument(id)).then(() => item.line && jumpToDocLine(item.line - 1));
   };
   const noteAt = (id, item) => flashEntry(id, item.terms ? { terms: item.terms } : undefined);

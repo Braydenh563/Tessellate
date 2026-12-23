@@ -85,7 +85,7 @@
     closeCitationPeek();
     //: A source from another table, a document cited by number (the owner, 2026-12-13: "A note", a blank
     //: body and "Open note"), is read by its address first, as a link's peek reads it; its number stays.
-    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph }, { pinned }), () => {});
+    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph, ...(source.openAt ? { open: source.openAt } : {}) }, { pinned }), () => {});
     const entry = source.entry || allEntries.find((e) => e.id === source.noteId) || null;
     //: A clipped list row (INBOX 1525) cannot place a passage by offset: the whole note is fetched, then the peek opens.
     if (entry?.content_truncated) return void fullEntry(entry.id).then((whole) => openCitationPeek(link, { ...source, entry: whole }, { pinned }), () => {});
