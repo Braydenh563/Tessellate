@@ -104,7 +104,7 @@ async function measure([id, flat]) {
   const swing = kit.t;
   for (const part of out.travels ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0]) { for (let i = 0; i < 12; i += 1) { kit.t += 0.25; hung(Math.round(Math.min(reach, 8000) * part)); } await nap(); }
   kit.t = swing;
-  out.hangs = Object.values(out.hangs).map((one) => ({ name: one.name, seen: one.x.length, off: +Math.max(Math.max(...one.x) - Math.min(...one.x), Math.max(...one.y) - Math.min(...one.y)).toFixed(2), turn: +Math.max(...one.turn.map(Math.abs)).toFixed(3), bends: Math.max(...one.tall) - Math.min(...one.tall) }));
+  out.hangs = Object.values(out.hangs).map((one) => ({ name: one.name, seen: one.x.length, off: +Math.max(Math.max(...one.x) - Math.min(...one.x), Math.max(...one.y) - Math.min(...one.y)).toFixed(2), turn: +Math.max(...one.turn.map(Math.abs)).toFixed(3), bends: Math.max(...one.tall) - Math.min(...one.tall), above: Math.max(...one.y) < 0 }));
   //: Each flame, by what is drawn after it and where the floor (or the ground) under it begins.
   out.fires = [];
   if (out.travels) for (let x = 0; x <= Math.min(reach, 9000) && out.fires.length < 4; x += 300) {

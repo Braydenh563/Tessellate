@@ -472,15 +472,17 @@ async function phone(out) {
   for (const scene of ['home', 'lake', 'night', 'sky', 'deep', 'tiles', 'paper']) {
     await start(page, { scene, hour: 'night' });
     await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 20000 });
-    out[scene] = await page.evaluate(async () => {
-      const kit = screensaverScene.now, at = [], fires = (kit.place.lamps?.({ cam: kit.cam }) || []).filter((one) => one.reach === 480).map((one) => one.x + kit.cam.x);
+    out[scene] = await page.evaluate(async (scene) => {
+      const kit = screensaverScene.now, at = [];
+      kit.once(0); // the camera is where the companion is from the first picture
+      const fires = (scene === 'night' ? kit.place.lamps({ cam: kit.cam }) : []).filter((one) => one.reach === 480).map((one) => one.x + kit.cam.x);
       const first = Math.min(9999, ...fires.map((x) => Math.abs(x - kit.guest.x)));
       for (let i = 0; i < 600; i += 1) { kit.once(0.1); at.push((kit.guest.x - kit.cam.x) / kit.size[0]); }
       const time = document.querySelector('body > .screensaver .screensaver-time');
       const { left } = time.getBoundingClientRect();
       const moon = Math.max(...Array.from({ length: 48 }, (_, i) => { const hour = kit.world.hour; kit.world.step(kit.world.time + i * 30, 30, kit.size, 560); return kit.world.moon.up > 0 && hour ? (kit.world.moon.x + 36) * kit.unit : 0; }));
       return { first, moon: Math.round(moon), left: Math.round(left), from: +Math.min(...at).toFixed(2), to: +Math.max(...at).toFixed(2), ink: time.dataset.ink, shade: Number(time.querySelector('.screensaver-shade').style.opacity) };
-    });
+    }, scene);
     await page.keyboard.press('k'); await wait(page, 200);
   }
   //: One line, and whether it goes through the time that stands over it.

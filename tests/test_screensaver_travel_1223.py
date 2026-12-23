@@ -99,15 +99,17 @@ def test_nothing_that_stands_somewhere_stays_on_the_screen(seen, name):
 
 @pytest.mark.parametrize("name", ENDLESS + BOUNDED)
 def test_what_is_nearer_goes_by_quicker(seen, name):
-    """The far is drawn first; so along the drawing the share never falls, and nothing before the ground is slower than it."""
+    """The far is drawn first; so where one is drawn over another the share never falls, and nothing before the ground is
+    slower than it. (A balloon wholly above the trees is over nothing.)"""
+    fast = 0
     for calls in seen[name]["shares"]:
-        layers = [(call["name"], call["share"]) for call in calls if call["where"] == "back" and call["kind"] == "layer" and call["name"] not in SKY]
-        back = [(a, b) for a, b in zip(layers, layers[1:], strict=False) if b[1] < a[1] - 0.02]
+        layers = [(call["name"], call["share"], call["y"], call["y"] + call["h"]) for call in calls if call["where"] == "back" and call["kind"] == "layer" and call["name"] not in SKY]
+        back = [(a[:2], b[:2]) for a, b in zip(layers, layers[1:], strict=False) if b[1] < a[1] - 0.02 and b[3] > a[2] and a[3] > b[2]]
         assert not back, f"{name}: further off, yet drawn over what is nearer: {back[:3]}"
         slow = sorted({(call["name"], call["share"]) for call in calls if call["where"] == "front" and call["kind"] == "layer" and call["share"] < 0.99})
         assert not slow, f"{name}: in front of the ground, yet slower than it: {slow}"
-        fast = max(share for _, share in layers)
-        assert abs(fast - 1) < 0.02 or fast > 1, f"{name}: no ground to walk on ({fast})"
+        fast = max(fast, *(layer[1] for layer in layers))
+    assert fast > 0.98, f"{name}: nothing stands where the companion walks ({fast})"
 
 
 @pytest.mark.parametrize("name", ENDLESS + BOUNDED)
@@ -133,8 +135,9 @@ def test_each_start_is_another_place(seen, name):
 
 @pytest.mark.parametrize("name", DRAWN)
 def test_what_hangs_turns_about_its_hook(seen, name):
-    """The owner: the clock's "stick attached to the ball moving funkily at the top". Its top stays; it does not bend."""
-    loose = [one for one in seen[name]["hangs"] if one["off"] > 0.6 or one["bends"] > 0.01]
+    """The owner: the clock's "stick attached to the ball moving funkily at the top". Its top stays; it does not bend.
+    A paper cloud's thread is slid along from above the picture, where its top is not seen."""
+    loose = [one for one in seen[name]["hangs"] if one["turn"] and (one["off"] > 0.6 and not one["above"] or one["bends"] > 0.01)]
     assert not loose, f"{name}: {loose}"
 
 

@@ -315,8 +315,11 @@ void main(){ float z = 300.0 / (at.y - ${EYE}.0), down = at.y - 560.0; vec2 p = 
         S.lizard.draw((q, one) => { const go = ease(0, 0.24, q) * 60 + ease(0.6, 1, q) * 110; stage.layer(pic.gecko, [one.x - cam.x * way.wall.far + 13, 330 - go * 0.9, 13, 34], { alpha: Math.min(1, q * 20, (1 - q) * 20), season: false }); });
         for (const x of lamps()) lantern(stage, k, x, t);
         shadows(stage, k);
-        for (const row of [way.small, way.trees]) row.each((one, sx) => stand(stage, k, one, sx, t));
-        way.marks.each((one) => stand(stage, k, one, one.x - cam.x - (cam.x - one.x + k.size[0] / 2) * (one.far - 1), t));
+        //: From the wall to the front: a pool half way out lies behind the tree before it.
+        const all = [];
+        for (const row of [way.small, way.trees]) row.each((one, sx) => all.push([row.far, one, sx]));
+        way.marks.each((one) => all.push([one.far, one, one.x - cam.x - (cam.x - one.x + k.size[0] / 2) * (one.far - 1)]));
+        for (const [, one, sx] of all.sort((a, b) => a[0] - b[0])) stand(stage, k, one, sx, t);
         S.flies(stage, (1 - world.dark) * (1 - world.rain * 2));
         S.moths.draw(stage, lampOn() * 0.6);
         if (world.rain > 0.1) S.rings.rain(stage, world.rain * 0.7, 690, 990);
