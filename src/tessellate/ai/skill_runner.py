@@ -876,6 +876,8 @@ class _Seen:
     ran_any_tool: bool = False
     handed_over: bool = False
     went_offline: bool = False
+    #: The app's own check said the step claimed work no tool did (L-chat-876).
+    claimed: bool = False
 
 
 def _begin_step(setup: _RunSetup, index: int, step: str) -> _StepState:
@@ -961,6 +963,7 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
         seen.said.append(event["delta"])
         if event.get("offline"):
             seen.went_offline = True
+        seen.claimed = seen.claimed or bool(event.get("unsupported"))
     elif kind == "tool":
         seen.ran_any_tool = True
         seen.tool_events.append(event)
@@ -997,7 +1000,8 @@ def _observe_turn(run: _RunState, source) -> Iterator[dict]:  # noqa: ANN001
     return seen
 
 
-_OFFLINE_REASON = "Ollama isn't reachable: check Settings, Models and try again."
+_CLAIMED_REASON = "The model said it did this but ran no tool, so nothing changed."
+_OFFLINE_REASON = "The AI model could not be reached: check Settings, Models and try again."
 _RAN_OUT_REASON = "ran out of rounds before finishing, Resume continues from here, or split this step into two smaller ones"
 #: **Say what to do about it, not only what happened.** Reported: *"skills are
 #: too hard for small ais and things go wrong often."* One empty turn from a
@@ -1043,6 +1047,9 @@ def _stop_reason(run: _RunState, seen: _Seen, answer: str):
     # A step that ran no tools and said nothing did not happen. Anything else is
     # reported as done: the model's own words are the record, and calling a step
     # failed because a tool errored mid-way would be wrong when it recovered.
+    #: Nothing was changed, so running it again cannot do anything twice.
+    if seen.claimed and len(run.changes) == seen.changes_before:
+        return "failed", _CLAIMED_REASON, "it said it was done but no tool ran", True
     if not answer and seen.failures:
         return "failed", seen.failures[-1], f"a tool failed: {seen.failures[-1]}", True
     # **The other half of the reported bug.** A turn can end with no answer, no

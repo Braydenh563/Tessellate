@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A plan step the model only claimed to do now fails instead of ticking done, and the unreachable-model message no longer assumes Ollama.
 - Plan mode's instruction is no longer read as part of your request (it could be written into a note on Confirm).
 - Tidy no longer flags a short tag such as "flu-jab" when the note says it, and a whole sentence is no longer suggested as a tag.
 - A note about something you run (a service run by two people, a book club) is no longer tagged running.

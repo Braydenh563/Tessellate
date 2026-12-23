@@ -1209,6 +1209,7 @@ def _wrap_up_round(
         yield {
             "type": "answer",
             "delta": f"\n\nHeads up: I said I {', '.join(unsupported)}, but that tool never ran, so it did not happen.",
+            "unsupported": True,
         }
     return wrapped
 
