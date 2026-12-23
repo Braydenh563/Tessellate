@@ -7,6 +7,7 @@ steps beside its sealed name, and a private recording's title in the History tab
 from __future__ import annotations
 
 import json
+import threading
 
 from sqlalchemy import text
 
@@ -81,7 +82,15 @@ def test_locked_an_agent_run_reads_as_hidden(client, session):
         assert (run.name, run.detail, run.steps) == (question_seal.TURN_HIDDEN, "", None)
 
 
+def _sign_in_sweep_is_over() -> None:
+    """The sign-in grants the key, and the grant seals older rows on a thread: rows added while it runs are sealed by it."""
+    for running in [t for t in threading.enumerate() if t.name == "seal-private-files"]:
+        running.join(30)
+        assert not running.is_alive(), "the sign-in's sweep did not finish"
+
+
 def test_older_plain_rows_are_sealed_by_the_sweep(client, session):
+    _sign_in_sweep_is_over()
     session.add(AskTurn(question="q", answer="a", when_phrase="Ashcombe", match_info=json.dumps({"1": "Bracknell"})))
     session.add(ActivityRun(run_id="old", kind="agent", name="Ashcombe", detail="Bracknell", steps=STEPS))
     session.add(ActivityRun(run_id="job", kind="job", name="Backup", detail="Saved", steps=[]))

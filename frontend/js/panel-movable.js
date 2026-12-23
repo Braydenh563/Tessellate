@@ -255,8 +255,10 @@
     return [cs.paddingRight, cs.paddingBottom, /flex|grid/.test(cs.display) ? cs.rowGap : "0"].map((v) => parseFloat(v) || 0);
   }
 
+  //: Not before panel-edges.js, the last of the panel files, has hung `rimWatch` on `panelAdopt`: a panel hovered or
+  //: focused in between threw. Nothing is marked, and that file adopts what is open by then.
   function panelMovableOn() {
-    return window.matchMedia(PANEL_MEDIA).matches;
+    return Boolean(panelAdopt.rimWatch) && window.matchMedia(PANEL_MEDIA).matches;
   }
   //: The nearest ancestor-or-self that holds a head and sits in a dialog.
   //: **Always the whole panel: the dialog itself, or the card that is its direct
