@@ -152,7 +152,7 @@ def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     assert 'event.key !== "Escape"' in form and "noteFormMayClose()" in form
     assert "A note needs some text" in form
-    assert "noteFormMayClose()" in _function(notes, "openNoteEditor")
+    assert "noteFormMayClose(" in _function(notes, "openNoteEditor")
     # Every edit entry point goes through the guard.
     for name in ("entry-card.js", "entry-menu.js", "chat-agent.js"):
         source = _read(name)

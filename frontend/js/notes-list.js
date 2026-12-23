@@ -57,11 +57,17 @@ let noteFormDirty = false;
 let noteFormDraft = null;
 
 //: Ask before throwing away a form with changes in it. Answers true when it
-//: is fine to leave (nothing changed, or the person agreed).
-async function noteFormMayClose() {
+//: is fine to leave (nothing changed, saved, or the person agreed). `opening`: another note is waiting,
+//: so saving first is offered too.
+async function noteFormMayClose({ opening = false } = {}) {
   if (appState.get("note") === null || !noteFormDirty) return true;
   await window.renderEditForm?.saving; // a save on its way answers first
-  return !noteFormDirty || confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard" });
+  if (!noteFormDirty) return true;
+  const answer = await confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard", alt: opening ? "Save and open" : "" });
+  if (answer !== "alt") return answer;
+  //: A save that fails or is stopped leaves the form dirty, and open.
+  await window.renderEditForm?.save().catch((error) => toast(error.message, "error"));
+  return !noteFormDirty;
 }
 
 //: **One focus contract after an act** (audit 1031 N11): when an act leaves
@@ -112,7 +118,7 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
   const prevEditing = appState.get("note");
   const formWasOpen = prevEditing !== null;
   if (prevEditing !== id) {
-    if (formWasOpen && !(await noteFormMayClose())) return false;
+    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
     noteFormDirty = false;
     noteFormDraft = null;
     //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
