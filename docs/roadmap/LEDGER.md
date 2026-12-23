@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 27 | 0 | 0 | 10 | 27 |
+| ui-modernisation | 0 | 28 | 0 | 0 | 10 | 28 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 78 | 1 | 5 | 17 | 79 |
-| all | 0 | 183 | 5 | 8 | 66 | 188 |
+| all | 0 | 184 | 5 | 8 | 66 | 189 |
 
 ## Dispatch
 
@@ -89,6 +89,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced. 2026-12-23: 20 SIGTERM stops during note writes, edits and deletes, then 12 stops and kills during startup and writes (to 1,896 notes, SQLite 3.55, secure-delete on): quick_check ok every time. Next: the seeding script of that report, or the file itself
 - [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both. 2026-12-23 (w-smalldocs): copy and paste style now have words. Open: arrowheads fold at 1440 because the bar is capped at 40rem (owner, INBOX 1354) and a link needs ink 160 + shape and Label 196 + caps 398 (start 120, end 158, size 98) + acts 106 = 860px; needs compact cap pickers (glyph only) and end size moved out, not a fold-order swap.
 - [ ] **L-ui-modernisation-3084** `ui-modernisation` open, S: Documents: the console says an inline style was refused by the content policy as a document opens. From blind test of the document editor, 2026-12-23. Evidence: 'Applying inline style violates style-src self', twice on a first open at 1440; no visible effect, source not found. 2026-12-23 (w-smalldocs): not reproduced: 1440 light and dark, new document, fresh data dir, callout, table, maths, Mermaid, code, task, comment and missing picture in live, rendered and source, with CDP Audits and securitypolicyviolation: none. Needs the console line (directive and source file)
+- [ ] **L-ui-modernisation-3259** `ui-modernisation` open, S: Quiet text over the older canvas backgrounds at Intensity 85 is under 4.5:1: constellation 1.6 dark and 1.9 light, bubbles 2.0 dark, waves 3.2 light, aurora 3.8 dark, wander and mycelium 4.4 light. Evidence: measured pages at 1920 by 1080; the scenes' own tone pass already holds 4.5. From w-scenetravel, 2026-12-23.
 
 ## timeline
 
