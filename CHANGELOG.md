@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The dependency audit skips one Pillow advisory (CVE-2026-137940) that has no fixed release: it is in
+  `ImageMath`, which the app never uses, and a test fails if that changes.
 - Settings says it couldn't read which apps have a link rather than showing none, making a space private no longer says "0 items" when they could not be counted, and the picture picker no longer keeps half a list.
 - A pasted time that names its own zone ("2026-12-24T10:00:00Z") is read as that moment on your clock; in a reminder it
   crashed the chat. "3pm EST" is asked about instead of quietly kept as three o'clock here.

@@ -53,8 +53,13 @@ jobs:
           pip install -r requirements.txt
           pip install pip-audit
 
+      # One advisory is skipped (owner, 2026-12-23): CVE-2026-137940 in Pillow
+      # 13.0.0, a crash in ImageMath's divide and modulo. No fixed Pillow is
+      # out, and the app never uses ImageMath (tests/test_dependency_audit.py
+      # holds that). Remove the skip once a fixed Pillow is released.
       - name: Audit the installed set
         run: |
           set -o pipefail
           pip-audit --progress-spinner off --desc on --format markdown \
+            --ignore-vuln CVE-2026-137940 \
             | tee -a "$GITHUB_STEP_SUMMARY"
