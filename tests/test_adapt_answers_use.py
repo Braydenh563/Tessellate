@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
+
 from tessellate.ai import adapt, adapt_answers
 from tessellate.core import deps
 from tessellate.core.database import utcnow
@@ -91,3 +93,36 @@ def test_reminder_times_learned_from_done_and_snooze(client, monkeypatch):
     assert put.status_code == 200
     got = client.get("/adapt/reminder-hours").json()
     assert got == {"hours": []}
+
+
+def test_the_third_ask_that_moves_the_default_does_not_also_ask_which_chat(client):
+    """L-general-3080: "Just this chat, or always?" and "from now on" were said in one turn."""
+    from tessellate.ai import chat_directives as cd
+
+    for _ in range(2):
+        cd.begin("shorter answers please", [], learns=True)
+    turn = cd.begin("shorter answers please", [], learns=True)
+    said = turn.reply or turn.tail
+    assert "from now on" in said and cd.ASK_LINE not in said
+    assert not set(cd.CHOICES) & set(turn.asks)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "make your answers shorter",
+        "make your replies shorter please",
+        "can you make your answers shorter",
+        "keep your responses brief",
+        "make your answers more formal",
+        "make your answers longer",
+        "make your answers more detailed",
+        "make your answers simpler",
+    ],
+)
+def test_make_your_answers_is_a_rule_not_a_search(said):
+    """L-general-3080: the first message was answered from the notes."""
+    from tessellate.ai import chat_directives as cd
+
+    turn = cd.begin(said, [])
+    assert turn.held and turn.reply

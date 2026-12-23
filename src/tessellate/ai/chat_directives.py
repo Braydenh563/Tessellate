@@ -83,7 +83,7 @@ def spec(key: str) -> Spec:
 _TARGETS = {
     "pirate": r"\b(?:like|as) an? pirate\b|\bpirate (?:mode|talk|speak|voice|style|accent|lingo)\b|\bbe a pirate\b|\bin pirate\b",
     "brief": r"\b(?:be|keep it|stay|answer|reply|talk|write) (?:more |very )?(?:brief|briefer|briefly|concise|terse|succinct)\b|\b(?:brief|briefer|concise|terse|succinct|short(?:er)?) (?:answers|replies|responses)\b|\bkeep (?:it|things|them|answers|replies|your answers) (?:short|brief)\b|\bless wordy\b|\bin fewer words\b" + style_asks.BRIEF_MORE,
-    "formal": r"\b(?:be|sound|stay|talk|speak|write|answer|reply|keep it) (?:more |very )?formal(?:ly)?\b|\bformal (?:tone|voice|style|register|english|language)\b|\bmore formal(?:ly)?\b",
+    "formal": r"\b(?:be|sound|stay|talk|speak|write|answer|reply|keep it) (?:more |very )?formal(?:ly)?\b|\bformal (?:tone|voice|style|register|english|language)\b|\bmore formal(?:ly)?\b" + style_asks.FORMAL_MORE,
     "clock24": r"\b(?:24|twenty[ -]?four)[ -]?(?:hour|hr|h)s?[ -]?(?:time|times|clock|format|notation)\b|\bmilitary time\b|\b(?:use|switch to|in) (?:the )?(?:24|twenty[ -]?four)[ -]?(?:hour|hr|h)\b(?!s)(?:[ -]?(?:time|times|clock|format|notation)\b)?",
     "clock12": r"\b(?:12|twelve)[ -]?(?:hour|hr|h)s?[ -]?(?:time|times|clock|format|notation)\b|\bam (?:and |or |/ ?)pm\b",
     "uk": r"\b(?:british|uk|english|proper|aussie|australian) (?:spelling|spellings|english)\b|\bspell(?:ing|s)? (?:it |things |words |everything )?(?:the )?british(?: way)?\b|\bbritish english\b",
@@ -590,6 +590,11 @@ def _learn(turn: Turn, r: _Read) -> None:
     say = learned.asked(key) if key else None
     if not say:
         return
+    #: The default has just moved to it, so which chat it is for is answered.
+    if ASK_LINE in f"{turn.reply} {turn.tail}":
+        turn.reply = turn.reply.replace(f" {ASK_LINE}", "") if turn.reply is not None else None
+        turn.tail = turn.tail.replace(f" {ASK_LINE}", "")
+        turn.asks = [a for a in turn.asks if a not in CHOICES]
     if turn.reply is not None:
         turn.reply = f"{turn.reply} {say}"
     else:

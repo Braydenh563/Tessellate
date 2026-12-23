@@ -18,6 +18,10 @@ SPECS: tuple[tuple[str, str, str, str, str, str], ...] = (
     ("playful", "a playful tone", "I'll keep it playful", "Be playful.", "be light and playful, with the odd joke", "serious"),
 )
 
+#: "Make your answers shorter": the rule said about the answers themselves (L-general-3080).
+_YOURS = r"\b(?:make|keep) (?:your |the )?(?:answers|replies|responses) (?:a bit |a little |much |more )?"
+FORMAL_MORE = "|" + _YOURS + r"formal\b"
+
 #: What each style's own words are (matched on the folded lower-case text).
 TARGETS: dict[str, str] = {
     "detailed": (
@@ -32,18 +36,22 @@ TARGETS: dict[str, str] = {
     "plain": (
         r"\b(?:talk|speak|write|answer|reply|explain|say it|say things|be) (?:more )?(?:plainly|simply|in plain (?:english|words|language|terms)|in simple (?:words|terms|language))\b"
         r"|\bplain (?:english|language|words|terms)\b|\bsimple (?:words|language|terms)\b|\bno jargon\b|\bless jargon\b|\b(?:plainer|simpler) (?:answers|replies|words|language)\b"
+        + "|" + _YOURS + r"(?:plain|plainer|simple|simpler)\b"
     ),
     "friendly": (
         r"\b(?:be|sound|stay|talk|speak|write|answer|reply|keep it) (?:more |a bit |a little |very )?(?:friendly|friendlier|warm|warmer|casual|casually|relaxed|chatty|informal(?:ly)?)\b"
         r"|\b(?:friendly|friendlier|casual|informal|warm|relaxed) (?:tone|voice|style|answers|replies)\b|\bmore (?:friendly|casual|informal)\b"
+        + "|" + _YOURS + r"(?:friendly|friendlier|warm|warmer|casual|informal)\b"
     ),
     "serious": (
         r"\bno (?:more )?(?:jokes|joking|puns|humou?r|banter)\b|\b(?:stop|quit|skip|drop) (?:the |all )?(?:jokes|joking|humou?r|puns|banter)\b|\b(?:be|sound) (?:more |very )?serious\b"
+        + "|" + _YOURS + r"(?:serious)\b"
     ),
-    "playful": r"\b(?:be|get|sound|stay) (?:more |a bit |a little |very )?(?:playful|funny|silly|jokey|witty|fun)\b|\bmore (?:playful|jokes)\b",
+    "playful": r"\b(?:be|get|sound|stay) (?:more |a bit |a little |very )?(?:playful|funny|silly|jokey|witty|fun)\b|\bmore (?:playful|jokes)\b" + "|" + _YOURS + r"(?:playful|funny|funnier|fun)\b",
 }
 #: The comparatives of "brief", added to its own reader.
 BRIEF_MORE = (
+    "|" + _YOURS + r"(?:shorter|briefer|brief|short|concise)\b"
     r"|\b(?:answer|reply|respond|write|talk|speak|go) (?:a bit |a little |much )?(?:shorter|briefer|more briefly|in fewer words)\b|\bshorter (?:answers|replies|responses)\b"
     r"|\b(?:stop|quit) being (?:so |too )?(?:wordy|verbose|long)\b|\btoo (?:long|wordy|verbose)\b|\bless (?:wordy|verbose)\b|\bto the point\b"
 )
