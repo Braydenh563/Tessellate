@@ -1290,6 +1290,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         card = document.createElement("div");
       }
       card.className = `chat-source-card${source.url || source.open ? " is-openable" : ""}`;
+      card.dataset.cite = source.key || Kit.citeKey(source.kind, source.id);
       //: Which note this card is, so a citation marker in the answer can find
       //: its own card and show the passage it came from (`showCitedPassage`).
       //: An id rather than the index, because the panel caps its rows and the

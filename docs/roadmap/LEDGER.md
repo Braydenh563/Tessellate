@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 56 | 0 | 0 | 10 | 56 |
+| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 120 | 1 | 5 | 17 | 121 |
-| all | 0 | 287 | 7 | 8 | 66 | 294 |
+| all | 0 | 286 | 7 | 8 | 66 | 293 |
 
 ## Dispatch
 
@@ -110,7 +110,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3161** `ui-modernisation` open, M: A link to one card or frame on a board, to paste in a note or on another board. From board controls pass, 2026-12-22. Evidence: Miro's Copy link to item; [[Board]] links open the whole board only
 - [ ] **L-ui-modernisation-3162** `ui-modernisation` open, S: A selected connector's arrowheads are behind the bar's three dots, and copy and paste style there are icons with no words. From board controls pass, 2026-12-22. Evidence: a first-time tester looked on the bar for both. 2026-12-23 (w-smalldocs): copy and paste style now have words. Open: arrowheads fold at 1440 because the bar is capped at 40rem (owner, INBOX 1354) and a link needs ink 160 + shape and Label 196 + caps 398 (start 120, end 158, size 98) + acts 106 = 860px; needs compact cap pickers (glyph only) and end size moved out, not a fold-order swap.
 - [ ] **L-ui-modernisation-3104** `ui-modernisation` open, M: Opening a source from an answer shows that note itself, and Back returns to the answer. From w-dsgn-chat blind test 2026-12-22. Evidence: a source's Open note lands in the 75-note list with a faint outline; Back returns to the chat's end, not the answer
-- [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 - [ ] **L-ui-modernisation-3084** `ui-modernisation` open, S: Documents: the console says an inline style was refused by the content policy as a document opens. From blind test of the document editor, 2026-12-23. Evidence: 'Applying inline style violates style-src self', twice on a first open at 1440; no visible effect, source not found
 - [ ] **L-ui-modernisation-3244** `ui-modernisation` open, S: helpaudit.js checks two help popovers (suggestions inbox, Manage tags) for sentences they no longer hold: read both against their panels and correct the claims. From w-dsgn-maps-1222, 2026-12-23.
 

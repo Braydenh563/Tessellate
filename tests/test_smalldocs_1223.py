@@ -125,3 +125,23 @@ def test_4200_a_chat_answer_prints_and_shares_the_notes_loader():
     assert "Print this answer, or save it as a PDF" in turn and "downloadBlob.printText(" in turn
     assert "downloadBlob.printText = async (title, markdown)" in skills
     assert "downloadBlob.printText(...(await downloadBlob.notes(ids)))" in skills
+
+
+def test_3106_an_evidence_passage_starts_under_its_title():
+    src = (ROOT / "frontend/js/citation-peek.js").read_text(encoding="utf-8")
+    cut = src[src.index("  function citationTitleEnd"):src.index("  //: When, said as which date")]
+    out = run_node(
+        "const CITATION_PEEK_CONTEXT = 90; const plainText = (s) => s.replace(/^#+ /gm, '').replace(/\\s+/g, ' ').trim();\n"
+        + cut
+        + "const t = '# Sourdough care\\nThe starter is fed at seven.';\n"
+        + "const r = citationPeekText(t, 0, t.length, 'Sourdough care'); console.log(r.before + r.passage + r.after);"
+    )
+    assert out.strip() == "The starter is fed at seven."
+
+
+def test_3106_grounded_in_does_not_repeat_the_source_cards():
+    """DOM measured in the running app; the source pins what joins the two lists."""
+    foot = (ROOT / "frontend/js/answer-foot.js").read_text(encoding="utf-8")
+    assert "answerFootOneList(found)" in foot
+    assert "dataset.cite = " in (ROOT / "frontend/js/answer-ground.js").read_text(encoding="utf-8")
+    assert "dataset.cite = " in (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")

@@ -37,6 +37,8 @@
       const opening = plainText(text.slice(lead));
       return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, 279)}…` : opening };
     }
+    //: A passage that opens with the title line starts under it (L-ui-modernisation-3106): the card has said the title.
+    if (start < lead && end > lead) start = lead;
     const from = Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT);
     const to = Math.min(text.length, end + CITATION_PEEK_CONTEXT);
     //: `plainText` trims, so the spacing at each join is put back from the
