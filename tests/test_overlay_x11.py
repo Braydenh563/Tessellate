@@ -1,4 +1,7 @@
-"""The Linux overlay (INBOX 1670, row D): the X11 host, the EWMH readers and the runner on a fake X
+"""Source text: one test reads which calls the runner makes on its host, because a call only one platform lacks
+shows up as a crash on that platform alone. The rest runs the code.
+
+The Linux overlay (INBOX 1670, row D): the X11 host, the EWMH readers and the runner on a fake X
 connection. The same runner and engine drive both platforms; what is checked here is the Linux
 half. A real X server (Xvfb) is used where one is installed (`test_on_a_real_server...`)."""
 

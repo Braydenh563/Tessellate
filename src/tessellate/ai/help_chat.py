@@ -1130,12 +1130,10 @@ def offline_answer(
     question, said = _read_as(question)
     if (fixed := composed_only(question) or _early_reply(question, tab) or guide_outside.summed(question)) is not None:
         return fixed
-    topics = topics_for(question, tab) if question else []
-    #: "where do they show up" names nothing: it is about the last question's topic (G5 e).
-    topics = topics or guide_lead.follow_topics(question, history, topics_for)
+    topics = guide_lead.topics_of(question, tab, history, topics_for)
     led = guide_lead.lead_for(question, tab, topics, {t["id"]: t for t in HELP_TOPICS}, topic_title) if topics else None
     if not topics or (led and led.miss):
-        return _unplaced(typed if guide_labels.find(typed) else question, tab, context, missed=bool(topics))
+        return _unplaced(guide_labels.named(typed) or question, tab, context, missed=bool(topics))
     #: **Composed by default, the help text a tap away** (INBOX 787). The
     #: composed answer is the content; `system` is the topic as written
     #: (INBOX 430's layout), which the client offers as "From the help".

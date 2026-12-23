@@ -117,9 +117,18 @@ def _boxed(page: _Page, box: dict[str, str]) -> str:
 
 
 def _label(page: _Page, words: str, button: dict[str, str], boxes: list[dict[str, str]]) -> Label:
-    place, topic, tab = _PAGES[page.stem]
     if button.get("data-section"):
         return Label(*_PAGES["settings"], "", words, "a page of its own")
+    place, topic, tab, parts = _around(page, words, boxes)
+    says = button.get("aria-description") or button.get("title", "")
+    if _key(says) == _key(words) or len(says) <= len(words):
+        says = ""
+    return Label(place, topic, tab, ", ".join(parts[:2]), _KEYS.sub("", words).rstrip("…"), says.rstrip("."))
+
+
+def _around(page: _Page, words: str, boxes: list[dict[str, str]]) -> tuple[str, str, str, list[str]]:
+    """Where a button is: its page, the page's topic and tab, and the named boxes round it, outermost first."""
+    place, topic, tab = _PAGES[page.stem]
     parts: list[str] = []
     for box in boxes:
         if (held := box.get("id", "")) in _PARTS:
@@ -130,10 +139,7 @@ def _label(page: _Page, words: str, button: dict[str, str], boxes: list[dict[str
             place, parts = f"in the window named “{name}”" if name else place, []
         elif (name := _boxed(page, box)) and name not in parts and _key(name) != _key(words):
             parts.append(name)
-    says = button.get("aria-description") or button.get("title", "")
-    if _key(says) == _key(words) or len(says) <= len(words):
-        says = ""
-    return Label(place, topic, tab, ", ".join(parts[:2]), _KEYS.sub("", words).rstrip("…"), says.rstrip("."))
+    return place, topic, tab, parts
 
 
 @functools.lru_cache(maxsize=1)
@@ -187,3 +193,8 @@ def find(question: str, tab: str | None = None) -> tuple[str, str] | None:
     rows = "\n".join(f"- {line[0].upper()}{line[1:]}" for line in map(_line, places[:MAX_PLACES]))
     lead = "in more than one place" if len(places) <= MAX_PLACES else f"in {len(places)} places, these first"
     return f"**{first.words}** is {lead}:\n\n{rows}", first.topic
+
+
+def named(question: str) -> str:
+    """The question as it was typed when it names a button, else nothing: a button's name is not a misspelling."""
+    return question if find(question) else ""

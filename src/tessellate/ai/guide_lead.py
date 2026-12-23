@@ -330,6 +330,12 @@ def follow_topics(question: str, history: list[dict] | None, topics_for) -> list
     return []
 
 
+def topics_of(question: str, tab: str | None, history: list[dict] | None, topics_for) -> list[dict]:  # noqa: ANN001
+    """The question's own topics, or the last question's for a follow-on that names nothing (G5 e)."""
+    found = topics_for(question, tab) if question else []
+    return found or follow_topics(question, history, topics_for)
+
+
 #: A full stop that ends no sentence: "(e.g. Summarise)", "etc. and", "vs.".
 _ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|etc|vs|approx|incl|cf)\.$", re.I)
 
