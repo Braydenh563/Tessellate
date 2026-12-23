@@ -21,31 +21,35 @@ def _add(client, url, **more):
     return client.post("/bookmarks", json={"url": url, "fetch": False, **more}).json()
 
 
+def _known(client, *urls):
+    return client.post("/bookmarks/known", json={"urls": list(urls)}).json()["saved"]
+
+
 def test_a_saved_address_answers_with_its_bookmark_and_another_is_absent(client):
     _add(client, "https://sqlite.org/lang.html", title="SQL as SQLite reads it", note="The one to keep")
     asked = ["https://sqlite.org/lang.html", "https://example.org/unsaved"]
-    saved = client.post("/bookmarks/known", json={"urls": asked}).json()["saved"]
+    saved = _known(client, *asked)
     assert list(saved) == asked[:1]
     assert (saved[asked[0]]["title"], saved[asked[0]]["note"]) == ("SQL as SQLite reads it", "The one to keep")
 
 
 def test_the_slash_a_browser_adds_is_the_same_page(client):
     _add(client, "https://example.org/", title="Example")
-    assert client.post("/bookmarks/known", json={"urls": ["https://example.org"]}).json()["saved"]["https://example.org"]["title"] == "Example"
+    assert _known(client, "https://example.org")["https://example.org"]["title"] == "Example"
 
 
 def test_a_binned_bookmark_is_not_shown_and_nothing_is_asked_for_nothing(client):
     gone = _add(client, "https://example.org/gone", title="Gone")
     client.delete(f"/bookmarks/{gone['id']}")
-    assert client.post("/bookmarks/known", json={"urls": ["https://example.org/gone"]}).json() == {"saved": {}}
-    assert client.post("/bookmarks/known", json={"urls": []}).json() == {"saved": {}}
+    assert _known(client, "https://example.org/gone") == {}
+    assert _known(client) == {}
 
 
 def test_looking_up_an_address_never_fetches_it(client, monkeypatch):
     from tessellate.core import webclip
 
     monkeypatch.setattr(webclip, "fetch_page", lambda url: pytest.fail(f"asked the web for {url}"))
-    assert client.post("/bookmarks/known", json={"urls": ["https://example.org/a"]}).status_code == 200
+    assert _known(client, "https://example.org/a") == {}
 
 
 @pytest.mark.parametrize(
