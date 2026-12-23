@@ -23,17 +23,17 @@ void main(){
   if (ripple.x != 0.0) { float d = texture(noise, vec2(at.x * 0.0012, at.y * 0.012 - time * ripple.z)).r - 0.5; q.x += d * ripple.x * (0.3 + abs(uv.y - ripple.y)); }
   vec4 c = texture(t, q); if (c.a < 0.004) { discard; }
   vec3 a = c.rgb / c.a; float lum = dot(a, vec3(0.3, 0.55, 0.15));
+  if (season.x + season.y + season.z > 0.0) {
   float green = clamp((a.g - max(a.r * 0.96, a.b)) * 7.0, 0.0, 1.0);
   a = mix(a, vec3(lum * 1.75, lum * 1.02, lum * 0.34) * (0.85 + 0.3 * sin(at.x * 0.021 + at.y * 0.013)), green * season.x);
   a = mix(a, vec3(lum * 1.08, lum * 1.0, lum * 0.92), green * season.y);
-  float edge = c.a - texture(t, q - vec2(0.0, px.y * 5.0)).a;
-  if (season.z > 0.0) { float s = clamp(edge * 1.6 + green * 0.9 + smoothstep(0.45, 0.85, lum) * 0.35, 0.0, 1.0) * season.z; a = mix(a, vec3(0.93, 0.95, 1.0), s); lum = mix(lum, 0.9, s); }
+  if (season.z > 0.0) { float edge = c.a - texture(t, q - vec2(0.0, px.y * 5.0)).a; float s = clamp(edge * 1.6 + green * 0.9 + smoothstep(0.45, 0.85, lum) * 0.35, 0.0, 1.0) * season.z; a = mix(a, vec3(0.93, 0.95, 1.0), s); lum = mix(lum, 0.9, s); } }
   vec3 l = amb + key * (0.3 + 0.95 * smoothstep(0.12, 0.75, lum));
   for (int i = 0; i < 4; i++) { if (i >= lamps) break; vec2 d = (at - lp[i].xy) / lp[i].z; float f = 1.0 / (1.0 + 6.0 * dot(d, d)); l += lc[i] * (lp[i].w * f * f); }
   vec3 r = a * mix(l, vec3(1.0), look.x);
   if (rim.z > 0.0) { float b = clamp(c.a - texture(t, q - rim.xy * px * 3.0).a, 0.0, 1.0); r += rimC * (b * rim.z); }
-  float f = clamp(fog.x + fog.y * pow(uv.y, fog.z), 0.0, 1.0); r = mix(r, air, f);
-  r = mix(r, vec3(dot(r, vec3(0.3, 0.55, 0.15))), look.z);
+  if (fog.x + fog.y > 0.0) r = mix(r, air, clamp(fog.x + fog.y * pow(uv.y, fog.z), 0.0, 1.0));
+  if (look.z > 0.0) r = mix(r, vec3(dot(r, vec3(0.3, 0.55, 0.15))), look.z);
   o = vec4(r, 1.0) * (c.a * look.y); }`;
 
   //: A picture as it is: one that was already lit, or the scene drawn before; `tone` darkens or colours it.
@@ -385,6 +385,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       }
       this.flush();
       if (this.at) return void this.copy(own, [0, 0, ...this.view], { flip: 1 });
+      gl.clear(gl.COLOR_BUFFER_BIT); // a browser clears a shown frame at the first thing drawn after it, and a copy is not one
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, own.frame);
       gl.blitFramebuffer(0, 0, own.width, own.height, 0, 0, own.width, own.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);

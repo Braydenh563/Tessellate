@@ -5,11 +5,12 @@
   const P = screensaverPaint;
   const { BG_ART_BUILDERS, bgArtFrameRate } = window.BgArtKit;
 
-  //: A background's builder at work: a unit of its own is a unit of the scene, `fine` how many pixels one gets.
-  screensaverPaint.art = function (kit, name, { hue, dark = true, density = 0.8, fine }) {
+  //: A background's builder at work: a unit of its own is a unit of the scene, `fine` how many pixels one gets, `wide` how
+  //: far it goes when that is not the view (a thing with a place of its own in the scene).
+  screensaverPaint.art = function (kit, name, { hue, dark = true, density = 0.8, fine, wide = 0 }) {
     const at = { shown: null };
     const open = () => {
-      const p = { width: kit.size[0], height: 1000, frameCount: 0 };
+      const p = { width: wide || kit.size[0], height: 1000, frameCount: 0 };
       const style = BG_ART_BUILDERS[name](p, { dark, baseHue: hue, density, seedText: "", still: kit.run.quiet });
       const share = Math.min(fine || style.pixelDensity, Math.max(0.2, kit.unit * 1.5));
       p.canvas = P.cloth(1, 1).canvas;
