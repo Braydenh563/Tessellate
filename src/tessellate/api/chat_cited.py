@@ -96,7 +96,11 @@ def _linked_notes(session: Session, result: dict) -> list[dict]:
     """The notes linked to the ones an answer cited, not cited themselves (INBOX
     1466), each with why it is there (L-chat-494): the related row under a
     composed answer, which a model's answer has no use for."""
-    cited = {nid for kind, nid in _cited_ids(result) if kind == "entry"}
+    return linked_to(session, {nid for kind, nid in _cited_ids(result) if kind == "entry"})
+
+
+def linked_to(session: Session, cited: set[int]) -> list[dict]:
+    """The same row for a set of notes, asked by the panel beside a chat (`GET /chat/related`)."""
     name = lambda nid: _closing_name(visible_notes.content_of(session, nid) or "") or "Untitled note"  # noqa: E731
     return chat_related.items(session, cited, name, _RELATED_LIMIT) if cited else []
 

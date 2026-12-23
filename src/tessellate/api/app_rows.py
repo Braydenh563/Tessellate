@@ -157,6 +157,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     # `routes_reminders.act_from_notification` and tests/test_every_route_is_locked.py.
     Row("routes_reminders", "open_router", OPEN, "/reminders"),
     Row("routes_bookmarks", "router", LOCKED, "/bookmarks"),
+    Row("routes_bookmarks", "media_router", MEDIA, "/media"),  # a saved link's icon and picture
     Row("routes_goals", "router", LOCKED, "/goals"),
     Row("routes_contacts", "router", LOCKED, "/contacts"),
     Row("routes_voice", "router", LOCKED, "/voice"),

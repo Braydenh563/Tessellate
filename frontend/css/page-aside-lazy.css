@@ -1,0 +1,68 @@
+/* The side panel beside a page on a wide window (page-aside.js, L-general-5701): the third column of the page's grid,
+   sized by `grid-auto-columns` as the Notes column is (04-chat-dock-appearance.css), whose head and body classes it wears.
+   No width query: page-aside.js shows it from 1600px, and a hidden panel makes no track. */
+.has-aside,
+#tab-notes .has-aside {
+  grid-auto-columns: clamp(20rem, 22vw, 30rem);
+}
+.page-aside {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.page-aside[hidden] {
+  display: none;
+}
+.page-aside > h3.notes-rail-head {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+/* In the Timeline's card it is a part of that card: a line, not a second box. */
+#timeline-aside {
+  padding-inline: var(--space-5) var(--ring-room);
+  border-inline-start: 1px solid var(--divider);
+}
+.timeline-body.has-aside {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+}
+/* The panel scrolls, so the cards in it do not; its head says what the fold's summary says. */
+.page-aside .chat-sources > summary {
+  display: none;
+}
+.page-aside .chat-sources-grid {
+  max-height: none;
+  overflow: visible;
+}
+.page-aside .answer-related {
+  margin-top: var(--space-5);
+}
+.page-aside-item + .page-aside-item {
+  border-top: 1px solid var(--divider);
+}
+.page-aside-item > summary {
+  padding-block: var(--space-2);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* The Notes list's open note, whole, over what it is joined to. */
+.notes-rail-text[hidden] {
+  display: none;
+}
+.notes-rail-text {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+/* Their arrival fades belong to a fold opened by hand: here they ran again at every return to the page. */
+.page-aside .chat-sources[open] > .chat-sources-body,
+#timeline-aside.page-aside .page-aside-item > .timeline-row-detail {
+  animation: none;
+}

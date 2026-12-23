@@ -73,7 +73,7 @@
 
   function renderRelatedElsewhere(target, items) {
     if (!target || !items || !items.length) return;
-    const row = Object.assign(document.createElement("div"), { className: "answer-related" });
+    const row = Object.assign(document.createElement("div"), { className: "answer-related", items });
     row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
     const groups = new Map(); //: L-chat-1656: notes sharing a reason sit under it, said once.
     for (const item of items) groups.set(item.reason || "", [...(groups.get(item.reason || "") || []), item]);

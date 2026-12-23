@@ -9,7 +9,7 @@
 
   //: How a page was left, by the key it is kept under. Listed by name: a key that is not here (the look, the shortcuts,
   //: an alarm, a draft, the sign-in) is never touched.
-  const PLACES = ["activeTab", "notesSection", "notesRailWidth", "notes-rail", "libraryView", "library-sort", "library-media-view", "library-media-sort",
+  const PLACES = ["activeTab", "notesSection", "notesRailWidth", "notes-rail", "chat-aside", "chat-aside-width", "timeline-aside", "timeline-aside-width", "libraryView", "library-sort", "library-media-view", "library-media-sort",
     "library-docs-sort", "library-docs-open", "library-skills-sort", "library-links-view", "library-boards-filter", "settingsFolds", "doc-view-mode",
     "doc-view-by-doc", "doc-positions", "docSidebarSection", "timeline-view", "timeline-group", "timeline-cal-span", "graph-minimap-size",
     "graph-minimap-collapsed", "graph-minimap-corner", "tessellate.ocr.view", "tessellate.ocr.places", "wb-sidebar", "wb-expanded-nodes", "wbLastBoardKind"];

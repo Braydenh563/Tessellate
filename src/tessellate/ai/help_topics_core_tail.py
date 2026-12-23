@@ -1774,6 +1774,7 @@ TAIL_TOPICS.extend(
                 "- Text over 20,000 characters stays in the box.\n"
                 "## Messages and header\n- Each message's menu can copy it, edit your question, regenerate from here, save as note or read aloud.\n"
                 "- The header names the model (press to switch) and shows how full its context is.\n"
+                "- On a wide window an answer's sources stand beside it. Hidden, Sources beside the chat in the more menu brings them back.\n"
                 "- Its ⋯ menu forks the chat, compresses earlier messages or exports Markdown.\n"
                 "## Check an answer\n- The numbered marks in an answer are its sources. Hover or focus one to preview its note.\n"
                 "- A press keeps the preview open, and Open note goes there.\n"
@@ -1898,6 +1899,7 @@ TAIL_TOPICS.extend(
                 "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much was written when: click or drag it.\n"
+                "- On a wide window the day in view is beside the feed. Hidden, The day beside the feed in Options shows it.\n"
                 "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page. It runs on while something is ahead.\n"
                 "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),

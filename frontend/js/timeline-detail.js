@@ -4,7 +4,8 @@
 // timeline.js the first time a row opens, so the boot carries none of it.
 
 (() => {
-  async function timelineRowDetail(detail, row) {
+  //: `beside`: in the panel beside the feed (timeline-aside.js), where a day read past is not a note opened.
+  async function timelineRowDetail(detail, row, beside = false) {
     const actions = document.createElement("div");
     actions.className = "row timeline-row-actions";
 
@@ -103,7 +104,7 @@
       })
     );
 
-    const entry = await apiJson(`/entries/${row.id}?open=1`).catch(() => null);
+    const entry = await apiJson(`/entries/${row.id}${beside ? "" : "?open=1"}`).catch(() => null);
     // The row may have been closed, or the feed repainted, while this was in
     // flight; writing into a detached node would be invisible and confusing.
     if (!detail.isConnected) return;
@@ -138,7 +139,7 @@
     //: again (it reads the saved note), or drawn again when it stayed open.
     body.imageEditAfter = (content) => {
       const el = document.querySelector(`.timeline-row[data-key="${CSS.escape(row.key)}"]`);
-      if (el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
+      if (!beside && el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
       else redraw(content);
     };
     renderTimelineRowMedia(entry, media);

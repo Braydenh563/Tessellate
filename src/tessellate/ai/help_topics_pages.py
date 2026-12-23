@@ -75,6 +75,7 @@ PAGE_TOPICS: list[dict] = [
             "- It lists notes it links to, and notes linking to it with the sentence that says so.\n"
             "- \"Mentioned, not linked\" shows notes and documents naming it, with a Link button.\n"
             "- Link is greyed out when the name has a square bracket, which a [[link]] cannot hold.\n"
+            "- On a wide window a note the list cuts short stands whole at the top.\n"
             "- Documents, boards and maps it is used in, and files it shows, are listed too.\n"
             "## Numbers and counts\n- Numbers you keep lists numbers you write again and again. Press one for every reading.\n"
             "- Outlined counts at the top tally each kind.\n"

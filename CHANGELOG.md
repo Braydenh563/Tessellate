@@ -90,6 +90,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Quick capture: the shortcut, and New note in the tray menu, open a small window over any app. Enter saves, Escape puts it away and keeps your words, and a note is held on this device while the app is not answering.
 - Documents are searched by meaning too, a section at a time, on this computer: Find anything, Ask and the agent find the part that answers, and a result or a source opens the document there. Private documents and code files are left out. (L-chat-837)
 - A long note saved twice in a row is found by its new paragraphs at once, where the old ones could answer until the next start.
+- On a wide window the empty side of Chat, the Timeline and Notes is put to use: an answer's sources and the notes linked to them beside the chat, the whole day beside the Timeline, and the open note over its connections beside the list. Close it and it stays closed; each page's menu brings it back, and its edge drags. (L-general-5701)
+- A web link's card has Get preview beside it: one press reads the page once and keeps its title and picture here, shown without the web from then on. A link in private words asks you first, and Remove preview is in the card's menu. (L-general-5702)
+- A saved link's icon and picture show on a notebook with a password, where they never had. Redo after saving a link from its card works too.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

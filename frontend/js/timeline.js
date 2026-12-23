@@ -1034,6 +1034,7 @@ function paintTimeline() {
     $("timeline-table-body").replaceChildren();
     paintTimelineFeed(rows);
   }
+  pageAside.timeline.sync(rows);
 }
 
 function paintTimelineFeed(rows, picked = null) {
@@ -1733,6 +1734,7 @@ function toggleTimelineRow(el, row) {
   }
   timelineOpenKey = row.key;
   timelineSetRowOpen(el, true);
+  if (pageAside.timeline.open(row)) return; // beside the feed on a wide window (timeline-aside.js)
   // A table row cannot hold a block: its detail is a row of its own with one
   // cell across every column (`openTimelineTableDetail`). Everything inside
   // that cell is what the feed builds, from the same function.
@@ -1759,9 +1761,9 @@ function closeTimelineRow(el) {
 
 //: A row's detail is a lazy file (timeline-detail.js): most reads of the
 //: feed open no row, and the boot scripts are at their budget.
-function openTimelineRowDetail(detail, row) {
+function openTimelineRowDetail(detail, row, beside = false) {
   //: Named in full: the frozen build's smoke reads the literal paths.
-  return Promise.all([lazyScript("/js/notes-list-late.js"), lazyScript("/js/timeline-detail.js")]).then((ok) => ok.every(Boolean) && timelineRowDetail(detail, row));
+  return Promise.all([lazyScript("/js/notes-list-late.js"), lazyScript("/js/timeline-detail.js")]).then((ok) => ok.every(Boolean) && timelineRowDetail(detail, row, beside));
 }
 
 

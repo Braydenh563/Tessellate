@@ -41,7 +41,7 @@ ALLOWED: dict[str, str] = {
     "/mcp-oauth/requests/{request_id}/deny": "settings-controls.js builds it as `${verb}`",
     "/mcp-clients/{client_id}/restore": "settings-controls.js `mcpLinkSet`, `${path}/restore`",
     "/auth/lan-networks/{key}/untrust": "settings-controls.js `path(network, \"untrust\")`",
-    "/bookmarks/{bookmark_id}/icon": "the URL in a bookmark's `favicon` field (routes_bookmarks.py)",
+    "/media/bookmark/{bookmark_id}/icon": "the URL in a bookmark's `favicon` field (routes_bookmarks.py)",
     "/conversations/{conversation_id}/truncate/restore": "chat-undo.js, `${id}/truncate/restore`",
     "/documents/pyodide/{name}": "the run sandbox page's Pyodide base URL (run_sandbox.py PYODIDE_PATH)",
     "/export/csv": "settings-panes.js `downloadExport`, `/export/${kind}`",

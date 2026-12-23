@@ -169,6 +169,8 @@ CSS_FILES = [
     #: Moved out of the boot sheets for the gzip budget (2026-10-12), each
     #: loaded with its bundle in lazy-entries.js or app.js's LAZY_MODULES.
     CSS_DIR / "improve-lazy.css",
+    #: The side panel beside a page on a wide window (page-aside.js loads it, L-general-5701).
+    CSS_DIR / "page-aside-lazy.css",
     CSS_DIR / "dash-orphans-lazy.css",
     #: The dashboard's constellation and its hero's menu and look (`LAZY_MODULES.dashArt`, `LAZY_MODULES.dashHero`).
     CSS_DIR / "dash-art-lazy.css",

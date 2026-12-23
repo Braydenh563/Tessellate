@@ -997,6 +997,7 @@ function linkMenuItems(el) {
   //: more than this adds.
   if (!/^(https?:|mailto:)/i.test(href) && !appAddressHash(href)) return null;
   return [
+    ...(el.dataset.url && linkCard.menu ? linkCard.menu(el) : []),
     {
       label: "ph:link Copy link address",
       title: "Copy this address to the clipboard",

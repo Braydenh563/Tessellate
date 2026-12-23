@@ -25,10 +25,10 @@ because the helpers it calls do, and `ai/` never imports `api/`).
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from tessellate.api import chat_command, chat_form, chat_slots, once_routes
+from tessellate.api import chat_cited, chat_command, chat_form, chat_slots, once_routes
 from tessellate.core.deps import get_session
 from tessellate.api.chat_request import ChatRequest, ChatResponse
 
@@ -40,6 +40,13 @@ router.include_router(chat_form.router)
 def run_command(body: chat_command.CommandRunBody, session: Session = Depends(get_session)) -> dict:
     """What an act's card showed, after Confirm or Undo (`chat_command.run`)."""
     return chat_command.run(body, session)
+
+
+@router.get("/related")
+def related_to_sources(ids: list[int] = Query(default=[], max_length=20), session: Session = Depends(get_session)) -> dict:
+    """The notes linked to an answer's sources, each with why, for the panel beside the chat (L-general-5701):
+    a live answer brings its own; one opened again, or written by a model, asks here."""
+    return {"items": chat_cited.linked_to(session, set(ids))}
 
 
 @router.post("", response_model=ChatResponse)

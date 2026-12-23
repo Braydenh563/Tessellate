@@ -75,5 +75,6 @@ def test_a_page_says_what_it_is_from_its_address(url, word):
 
 
 def test_the_card_asks_only_this_notebook():
+    #: `/bookmarks/preview` is the one that goes online, from the Get preview press alone (test_link_preview_6350.py).
     asked = re.findall(r'(?:api|apiJson|fetch)\("([^"]+)"', CARDS)
-    assert set(asked) == {"/bookmarks/known", "/bookmarks"}
+    assert set(asked) == {"/bookmarks/known", "/bookmarks", "/bookmarks/preview"}

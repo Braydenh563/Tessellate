@@ -24,6 +24,9 @@ from tessellate.entry import by_address, kept_bin
 from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named
 
 router = APIRouter(prefix="/bookmarks", tags=["bookmarks"])
+#: What an `<img>` loads: under `/media`, whose gate takes the cookie such a load carries. As `/bookmarks/{id}/picture` each was a
+#: silent 401 on a notebook with a password, so no saved picture or icon was ever seen there.
+media_router = APIRouter(prefix="/media/bookmark", tags=["bookmarks"])
 
 
 class BookmarkCreate(BaseModel):
@@ -70,8 +73,8 @@ def _to_out(bookmark, duplicate_of: int | None = None) -> dict:
         "icon": bookmark.icon or "",
         "color": bookmark.color or "",
         #: An address, not the bytes (PR 226 review): the list stays light and the icon is cached apart.
-        "favicon": f"/bookmarks/{bookmark.id}/icon" if bookmark.has_icon else "",
-        "picture": f"/bookmarks/{bookmark.id}/picture" if bookmark.has_picture else "",
+        "favicon": f"/media/bookmark/{bookmark.id}/icon" if bookmark.has_icon else "",
+        "picture": f"/media/bookmark/{bookmark.id}/picture" if bookmark.has_picture else "",
         "excerpt": bookmark.excerpt or "",
         "has_text": bool(bookmark.has_text),
         "opened_at": bookmark.opened_at.isoformat() if bookmark.opened_at else None,
@@ -259,6 +262,75 @@ MOVED = "The link's address changed while its page was being fetched, so nothing
 WEB_OFF = "Fetching a page needs the web, and the web is turned off. Allow it in Settings, Web search."
 
 
+def _may_fetch(url: str) -> None:
+    if not _web_on():
+        raise HTTPException(status_code=403, detail=WEB_OFF)
+    if urlparse(url).scheme not in ("http", "https"):
+        raise HTTPException(status_code=400, detail="Only a web page can be fetched.")
+
+
+class PreviewAsked(BaseModel):
+    url: str = Field(min_length=1, max_length=2000)
+    #: The words the note linked with: the name of a link saved by this press.
+    title: str = Field(default="", max_length=200)
+
+
+@router.post("/preview")
+def preview_link(body: PreviewAsked, session: Session = Depends(get_session)) -> dict:
+    """"Get preview" on a link card (L-general-5702): read the page once and keep its title and picture on its bookmark.
+
+    The one shelf for what a page said, so a link already saved is filled in and another is saved by the press (`made`, for
+    the caller's Undo). The page is read before anything is written: a refusal leaves the notebook as it was."""
+    url = bookmarks.normalise_url(body.url)
+    _may_fetch(url)
+    session.commit()  # nothing pending: no read is held open for the seconds a page takes
+    try:
+        found = _fetch(url)
+    except webclip.ClipRefused as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    #: A page that names itself nothing comes back named by its site, which the card says already.
+    named = found["title"] not in ("", urlparse(url).hostname)
+    if not (named or found["picture"] or found["excerpt"]):
+        raise HTTPException(status_code=422, detail="That page offers no title, words or picture, so there is no preview to keep.")
+    bookmark = bookmarks.by_urls(session, [url]).get(url)
+    made = bookmark is None
+    if made:
+        bookmark, _twin = bookmarks.create(session, url=url, title=body.title)
+    bookmarks.apply_fetch(bookmark, **found)
+    session.commit()
+    return {"bookmark": _to_out(bookmark), "made": made}
+
+
+@router.delete("/{bookmark_id}/preview")
+def forget_preview(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
+    """What the page gave goes (icon, picture, excerpt, text); the link and its name stay. `kept` is what went, for the Undo."""
+    bookmark = bookmarks.get(session, bookmark_id)
+    kept = {"favicon": bookmark.favicon or "", "picture": bookmark.picture or "", "excerpt": bookmark.excerpt or "", "text": bookmark.page_text or ""}
+    bookmarks.forget_fetch(bookmark)
+    session.commit()
+    return {"bookmark": _to_out(bookmark), "kept": kept}
+
+
+#: An image as `_fetch` keeps one, and nothing else: no address, no page.
+_KEPT_IMAGE = r"^(?:data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+)?$"
+
+
+class PreviewKept(BaseModel):
+    favicon: str = Field(default="", max_length=bookmarks.MAX_FAVICON, pattern=_KEPT_IMAGE)
+    picture: str = Field(default="", max_length=webimage.COVER_MAX_CHARS, pattern=_KEPT_IMAGE)
+    excerpt: str = Field(default="", max_length=bookmarks.MAX_EXCERPT)
+    text: str = Field(default="", max_length=bookmarks.MAX_PAGE_TEXT)
+
+
+@router.put("/{bookmark_id}/preview")
+def put_preview_back(bookmark_id: int, body: PreviewKept, session: Session = Depends(get_session)) -> dict:
+    """The Undo of Remove preview: what `forget_preview` handed out, put back. The web is not asked again."""
+    bookmark = bookmarks.get(session, bookmark_id)
+    bookmarks.apply_fetch(bookmark, title="", **body.model_dump())
+    session.commit()
+    return _to_out(bookmark)
+
+
 @router.post("/{bookmark_id}/refresh")
 def refresh_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
     """Fetch the page again and keep its icon, a short excerpt and its text (the link card, L3).
@@ -268,10 +340,7 @@ def refresh_bookmark(bookmark_id: int, session: Session = Depends(get_session)) 
     A page that will not answer leaves the link as it was and says why.
     """
     bookmark = bookmarks.get(session, bookmark_id)
-    if not _web_on():
-        raise HTTPException(status_code=403, detail=WEB_OFF)
-    if urlparse(bookmark.url).scheme not in ("http", "https"):
-        raise HTTPException(status_code=400, detail="Only a web page can be fetched.")
+    _may_fetch(bookmark.url)
     try:
         kept = _fetch_for(session, bookmark)
     except webclip.ClipRefused as exc:
@@ -281,7 +350,7 @@ def refresh_bookmark(bookmark_id: int, session: Session = Depends(get_session)) 
     return _to_out(bookmark)
 
 
-@router.get("/{bookmark_id}/icon")
+@media_router.get("/{bookmark_id}/icon")
 def bookmark_icon(
     bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
 ) -> Response:
@@ -289,7 +358,7 @@ def bookmark_icon(
     return _kept_image(bookmarks.get(session, bookmark_id).favicon, if_none_match)
 
 
-@router.get("/{bookmark_id}/picture")
+@media_router.get("/{bookmark_id}/picture")
 def bookmark_picture(
     bookmark_id: int, if_none_match: str | None = Header(default=None), session: Session = Depends(get_session)
 ) -> Response:

@@ -74,6 +74,7 @@ function toggleWebPanel(force) {
   panel.classList.toggle("hidden", !show);
   //: A class the narrow layout's CSS reads, not a `:has()` on the column (AI9).
   panel.closest(".tab-main")?.classList.toggle("web-open", show);
+  window.pageAside?.chat?.sync(); // one side panel at a time
   //: Escape and the X hand the focus back to Web, or on a phone (Web is in the shut sheet) to the gear that holds it.
   if (held) [$("web-search-toggle"), $("chat-dock-more-btn")].find((el) => el.checkVisibility())?.focus();
   if (show) {

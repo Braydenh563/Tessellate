@@ -94,6 +94,7 @@
   function notesRailMark(entry) {
     if (notesRail.handle) notesRail.handle.hidden = !entry; // the drag handle follows the rail
     if (entry && notesRail.restore) notesRail.restore();
+    notesRailText(entry);
     const list = $("entry-list");
     if (!list) return;
     const id = entry ? String(entry.id) : "";
@@ -108,6 +109,44 @@
       body.classList.add("is-switching");
       setTimeout(() => body.classList.remove("is-switching"), NOTES_SPY_SETTLE_MS);
     }
+  }
+
+  // **The open note, whole, over its connections on a wide window** (L-general-5701), only where the list shows it cut:
+  // a note the list shows in full is not said twice. A row that holds only a preview is read once the subject has rested,
+  // and without `?open=1`: scrolled past is not opened.
+  let railTextTimer = 0;
+  function notesRailText(entry) {
+    clearTimeout(railTextTimer);
+    $("notes-rail").parentElement.classList.toggle("has-aside", pageAside.wide.matches); // the wider column of the three pages
+    //: After the frame that measures the list's clamps (`noteClampFit`): what they cut is known, and the reads are free.
+    railTextTimer = setTimeout(() => afterFrames(() => drawRailText(entry), 1));
+  }
+  //: `whole`: the note as read just now; whether the list shows it cut is asked again then, since Show more may have been pressed.
+  function drawRailText(entry, whole = null) {
+    if (entry && entry.id !== notesRailId) return;
+    const shown = noteRowFor(entry?.id)?.querySelector(".entry-content");
+    const cut = Boolean(entry) && !entry.is_private && pageAside.wide.matches && !(shown?.offsetParent && !shown.classList.contains("entry-clamped"));
+    let box = document.getElementById("notes-rail-text");
+    const said = cut && `${entry.id} ${entry.updated_at}`;
+    const drawn = cut && box?.dataset.said === said;
+    if (box) box.hidden = !drawn;
+    if (!cut || drawn) return;
+    if (!whole && entry.content_truncated) {
+      railTextTimer = setTimeout(async () => {
+        const note = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
+        if (note && notesSpyActive()) drawRailText(entry, note);
+      }, NOTES_SPY_SETTLE_MS);
+      return;
+    }
+    if (!box) {
+      box = Object.assign(document.createElement("div"), { id: "notes-rail-text", className: "notes-rail-text" });
+      $("notes-rail-body").before(box);
+    }
+    const note = whole || entry;
+    box.dataset.said = said;
+    renderNoteInline.files = note.attachments;
+    renderNoteText(box, note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
+    box.hidden = !box.childNodes.length;
   }
 
   (function wireNotesRailSpy() {
@@ -157,88 +196,16 @@
       if (!li || li.parentElement !== list || event.target.closest?.(".menu-wrap, .action-menu")) return;
       notesSpyPin = { id: li.dataset.id };
     });
+    //: Show more and Show less change whether the list says it whole; the panel appears and goes at 1600px.
+    const again = () => notesRailText((allEntries || []).find((note) => note.id === notesRailId));
+    list.addEventListener("click", (event) => event.target.closest?.(".entry-more") && setTimeout(again));
+    pageAside.wide.addEventListener("change", again);
     observeAll();
     notesSpyPick();
   })();
 
-  // --- the column's width (INBOX 1443, the owner: "the connections sidebar also
-  // cant be resized") ------------------------------------------------------------
-  // The width is the layout's `grid-auto-columns` (the rail is its implicit third
-  // track, 04-chat-dock-appearance.css); removed, the stylesheet's clamp() is back. The handle is a sibling of
-  // the rail on its left edge (not inside it, which scrolls), shown only on a
-  // fine pointer at 600px or wider. Arrows move 16px (WCAG 2.5.7), Home resets.
-  const NOTES_RAIL_W_MIN = 240;
-  const NOTES_RAIL_W_MAX = 560;
-  const NOTES_RAIL_STEP = 16;
-  const NOTES_RAIL_W_KEY = "notesRailWidth";
-  //: The drag handle, and `restore`, which puts the kept width back once, when
-  //: the rail is first drawn, against the room there is then.
-  const notesRail = { handle: null, restore: null };
-
-  //: `room` is the widest the list beside it allows (it keeps its reading width).
-  function notesRailClamp(width, room) {
-    const max = Math.max(NOTES_RAIL_W_MIN, Math.min(NOTES_RAIL_W_MAX, room));
-    return Math.min(Math.max(Math.round(width), NOTES_RAIL_W_MIN), max);
-  }
-
-  //: The next width for a key, null to reset, undefined for a key that is not ours.
-  function notesRailKeyWidth(key, width) {
-    if (key === "ArrowLeft") return width + NOTES_RAIL_STEP;
-    if (key === "ArrowRight") return width - NOTES_RAIL_STEP;
-    return key === "Home" ? null : undefined;
-  }
-
-  (function wireNotesRailResize() {
-    const rail = $("notes-rail");
-    if (!rail || !window.matchMedia("(pointer: fine) and (min-width: 600px)").matches) return;
-    const layout = rail.parentElement;
-    const handle = document.createElement("div");
-    handle.className = "sidebar-resize notes-rail-resize";
-    handle.setAttribute("role", "separator");
-    handle.setAttribute("aria-orientation", "vertical");
-    handle.setAttribute("tabindex", "0");
-    handle.setAttribute("aria-label", "Resize the connections column: arrow keys, or drag");
-    handle.title = "Drag to resize; double-click to reset";
-    //: `.sidebar-resize` gives the look; here it sits in column 3 as a grid item, on the rail's left edge.
-    Object.assign(handle.style, { position: "static", gridArea: "1 / 3", justifySelf: "start", translate: "-50% 0" });
-    handle.hidden = true; // shown by notesRailMark with the rail
-    notesRail.handle = handle;
-    rail.after(handle);
-    const room = () => Math.floor(rail.getBoundingClientRect().width + ($("entry-list")?.getBoundingClientRect().width || 0)) - NOTES_RAIL_MIN_READING - 2;
-    //: The one separator recipe: min, max and the width as the rail resizes.
-    trackSeparatorValue(handle, rail, NOTES_RAIL_W_MIN, NOTES_RAIL_W_MAX);
-    //: null puts the stylesheet's own width back.
-    const apply = (width) => {
-      if (width == null) {
-        layout.style.removeProperty("grid-auto-columns");
-        try { prefs.remove(NOTES_RAIL_W_KEY); } catch { /* blocked storage */ }
-        return;
-      }
-      const px = notesRailClamp(width, room());
-      layout.style.gridAutoColumns = `${px}px`;
-      try { prefs.set(NOTES_RAIL_W_KEY, String(px)); } catch { /* this session only */ }
-    };
-    let saved = null;
-    try { saved = Number(prefs.get(NOTES_RAIL_W_KEY, "")) || null; } catch { /* blocked */ }
-    if (saved) {
-      notesRail.restore = () => {
-        notesRail.restore = null;
-        layout.style.gridAutoColumns = `${notesRailClamp(saved, room())}px`;
-      };
-    }
-    handle.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      const startX = event.clientX;
-      const startW = rail.getBoundingClientRect().width;
-      trackSeparatorValue.drag((e) => apply(startW + (startX - e.clientX)), null, event);
-    });
-    handle.addEventListener("keydown", (event) => {
-      const next = notesRailKeyWidth(event.key, rail.getBoundingClientRect().width);
-      if (next === undefined) return;
-      event.preventDefault();
-      apply(next);
-    });
-    handle.addEventListener("dblclick", () => apply(null));
-  })();
-  Object.assign(window, { notesRail, notesRailMark });
+  // The column's width and its grip are the side panel's (page-aside.js `resize`; INBOX 1443): the list keeps its reading width.
+  const notesRail = pageAside.resize($("notes-rail"), { key: "notesRailWidth", page: () => $("entry-list"), reading: NOTES_RAIL_MIN_READING, name: "the connections column" });
+  Object.assign(window, { notesRailMark });
+  renderNotesRail.handle = notesRail.handle; // a cramped rail hides its grip too (notes-list-load.js)
 })();
