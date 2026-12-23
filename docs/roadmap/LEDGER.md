@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 58 | 0 | 0 | 10 | 58 |
+| ui-modernisation | 0 | 57 | 0 | 0 | 10 | 57 |
 | timeline | 0 | 11 | 0 | 1 | 1 | 11 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 293 | 7 | 8 | 66 | 300 |
+| all | 0 | 292 | 7 | 8 | 66 | 299 |
 
 ## Dispatch
 
@@ -414,7 +414,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-3253** `ui-modernisation` open, S: Library All: Tags and Activity offer only the sorts that change them. From Library design audit 2026-12-23. Evidence: 1440: Newest, Oldest and Biggest first draw the Tags chip in one order (by note count); on Activity, Biggest first is newest first
 - [ ] **L-ui-modernisation-3254** `ui-modernisation` open, M: Library Activity: pressing a row opens the thing it is about, not a dialog with only Close. From Library design audit 2026-12-23. Evidence: library-cards.js opens a dialog with the title and Close for a record with no entry_id
 - [ ] **L-ui-modernisation-3255** `ui-modernisation` open, S: Library Files: Read this stands once and has one name in the row, the pane and the menu. From Library design audit 2026-12-23. Evidence: 1440 Files: the button on the hovered row and in the side pane both show; the row menu says Open reader
-- [ ] **L-ui-modernisation-3247** `ui-modernisation` open, S: Library selection: an unticked box is empty. From Library design audit 2026-12-23. Evidence: library-lazy.css .library-card-tick:not(:checked)::after draws a tick at opacity .55 on every card while choosing
 - [ ] **L-ui-modernisation-3248** `ui-modernisation` open, S: Library: a search with no match reads the same on every list. From Library design audit 2026-12-23. Evidence: Documents says No documents, others 0 of N; All shows a books icon and no hint where nounCount.noMatch has both
 - [ ] **L-ui-modernisation-3249** `ui-modernisation` open, M: Library Bookmarks: tap opens the bookmark's page, one filled button, labelled add form, no host banner. From Library design audit 2026-12-23. Evidence: 390: a tap on a.bookmark-title opens the site, details only in the row menu; two filled buttons beside each other at 1440 (Add bookmark, Open); add form's five fields named by placeholder only; host banner 812x52 repeats the address
 - [ ] **L-ui-modernisation-3256** `ui-modernisation` open, S: Library redesign of 2026-12-23: a tester who has not seen it tries it cold. From Library design audit 2026-12-23. Evidence: the audit agent ran; the fresh tester did not (usage limit)

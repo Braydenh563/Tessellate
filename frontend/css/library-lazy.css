@@ -11020,6 +11020,11 @@ button.ghost.doc-template-choice.wb-template-choice {
     border-color: var(--accent);
     opacity: 1;
   }
+
+  /* While choosing, every box shows, so a faint check in each read as all ticked (L-ui-modernisation-3247). */
+  .is-choosing .library-card-tick:not(:checked, :hover, :focus-visible)::after {
+    content: none;
+  }
 }
 
 /* --- Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot
