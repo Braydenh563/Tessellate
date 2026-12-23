@@ -465,9 +465,8 @@ def put_back(session: Session, contact: Contact) -> Contact:
     return contact
 
 
-def update(session: Session, contact: Contact, changes: dict) -> Contact:
-    """Change the fields sent (name, description, details, fields, birthday, entity_id); others stay."""
-    _refuse_locked(contact)
+def _write_sent(contact: Contact, changes: dict) -> None:
+    """The contact's own words and birthday, each only when it was sent."""
     if "name" in changes:
         contact.name = _clean_name(changes["name"])
     if "description" in changes:
@@ -478,6 +477,12 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
         contact.fields = json.dumps(clean_fields(changes["fields"]))
     if "birthday" in changes:
         contact.birthday = _birthday(changes["birthday"])
+
+
+def update(session: Session, contact: Contact, changes: dict) -> Contact:
+    """Change the fields sent (name, description, details, fields, birthday, entity_id); others stay."""
+    _refuse_locked(contact)
+    _write_sent(contact, changes)
     if "entity_id" in changes:
         _relink(session, contact, changes["entity_id"])
     contact.updated_at = _now()
@@ -534,7 +539,8 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
 def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
     """To the recycle bin with its log and its links. `unmade` (the Undo of making one) leaves nothing, in the bin either."""
     if unmade:
-        return remove(session, contact, unmade=True)
+        remove(session, contact, unmade=True)
+        return
     contact.deleted_at = _now()
     _log(session, "deleted", contact)
     session.flush()

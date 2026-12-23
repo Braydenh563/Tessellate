@@ -30,7 +30,7 @@ import re
 
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
@@ -411,6 +411,24 @@ def iso_figures(text: str) -> list[str]:
     return [part for found in _ISO_STAMP.finditer(text) for part in found.groups() if part]
 
 
+#: A day in the year 0, 1 or 9999, as exports write "no date" ("0000-00-00", "31 December 9999"): the sums on a day fall
+#: off the calendar there, and nobody means one.
+_NO_DATE = lazy_compile(
+    r"(?<![\w/=.-])(?:0000|0001|9999)-\d\d-\d\d(?:[t ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:z|[+-]\d\d:?\d\d)?)?(?!\d)"
+    r"|(?<![\d/])\d{1,2}/\d{1,2}/(?:0000|0001|9999)(?!\d)"
+    rf"|\b(?:\d{{1,2}}(?:st|nd|rd|th)?\s(?:of\s)?)?(?:{MONTH_ALT_LOWER}|q[1-4]|since|year)\s(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s)?"
+    r"(?:0000|0001|9999)\b|\bin\s(?:0000|0001|9999)\b(?!\s(?:sec|min|hour|day|week|fortnight|month|year)s?\b)",
+    re.I,
+)
+
+
+def _without_no_date(text: str) -> str:
+    """`text` with each such day blanked to a word of the same length, so every offset stays."""
+    if not ("9999" in text or "000" in text):
+        return text
+    return _NO_DATE.sub(lambda m: "x" * len(m[0]), text)
+
+
 def _iso(text: str, now: datetime) -> datetime | None:
     if ISO_DATE.fullmatch(text):
         return None  # a date alone is a day, read by `_day` with its 9:00
@@ -421,7 +439,10 @@ def _iso(text: str, now: datetime) -> datetime | None:
     if parsed.tzinfo is None:
         return parsed.replace(tzinfo=now.tzinfo)
     #: A stamp that names its own zone is the same moment on the person's clock, with a zone only when `now` has one.
-    here = parsed.astimezone(on_users_zone(now).tzinfo)
+    try:
+        here = parsed.astimezone(on_users_zone(now).tzinfo)
+    except OverflowError:  # the first or last hours there are, "9999-12-31T23:59:59Z": the clock as written
+        here = parsed.replace(tzinfo=now.tzinfo)
     return here if now.tzinfo else here.replace(tzinfo=None)
 
 
@@ -689,7 +710,7 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
 def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
     """The instant `phrase` means, on `now`'s clock, or None. `locale` orders
     a numeric date ("2/11"): day first unless it is a month-first locale."""
-    text = dotted_clocks(" ".join(str(phrase or "").lower().replace(",", " ").split()).strip(" ."))
+    text = dotted_clocks(" ".join(_without_no_date(str(phrase or "")).lower().replace(",", " ").split()).strip(" ."))
     if not text:
         return None
     shortcut = _resolve_shortcut(text, now)
@@ -716,6 +737,11 @@ def _with_clock(target: datetime, said: str, text: str, now: datetime, day_sized
     return resolve(f"{target.date().isoformat()} {rest}", now) or target
 
 
+def _next_day(day: date) -> date:
+    """The day after, or the last one there is itself: a pasted "9999-12-31" means "no end", never a crash."""
+    return day if day == date.max else day + timedelta(days=1)
+
+
 def _midnight(day: date, text: str, now: datetime) -> datetime:
     """The midnight a phrase means. Midnight belongs to the night of the day it
     is said with, so alone it is tonight's (the next one) and "midnight on 5
@@ -724,7 +750,7 @@ def _midnight(day: date, text: str, now: datetime) -> datetime:
     and follow the rule) is the midnight that opens the year, so "remind me at
     midnight to see the new year" is 00:00 on 1 January, not a night later."""
     opens = re.search(r"\bnew year(?!'?s? (?:eve|day)\b)", text)
-    return datetime.combine(day + timedelta(days=0 if opens else 1), time(0), now.tzinfo)
+    return datetime.combine(day if opens else _next_day(day), time(0), now.tzinfo)
 
 
 def _part_alone(text: str) -> str | None:
@@ -1213,7 +1239,7 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
     if at is None:
         return (start, end, "date", day, said, rank)
     if at.hour == 0 and "midnight" in low[start:end]:
-        return (start, end, "datetime", datetime.combine(day + timedelta(days=1), at, now.tzinfo), said, rank)
+        return (start, end, "datetime", datetime.combine(_next_day(day), at, now.tzinfo), said, rank)
     return (start, end, "datetime", small_hours(datetime.combine(day, at, now.tzinfo), part, low[start:end], day, now), said, rank)
 
 
@@ -1702,8 +1728,11 @@ def recognise(
     """Every span `text` reads as, left to right (`_recognise`). `locale`
     orders a numeric date, picks the temperature scale and the hemisphere a
     season is read in; none means day first, Celsius and the reported locale."""
+    said = str(text or "")
+    read = _without_no_date(said)
     with _in_locale(locale):
-        return _recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=bare_hours, counts=counts)
+        spans = _recognise(read, now=now, locale=locale, tense=tense, known=known, bare_hours=bare_hours, counts=counts)
+    return spans if read == said else [replace(s, text=said[s.start:s.end]) for s in spans]
 
 
 def _settle_overlaps(cands: list[tuple]) -> tuple[list[tuple], list[tuple]]:

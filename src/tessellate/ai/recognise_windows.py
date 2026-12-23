@@ -424,7 +424,7 @@ def _named_year(said: str | None, anchor: date) -> int | None:
     if not said:
         return None
     if said[0].isdigit():
-        return int(said)
+        return int(said) or None
     return anchor.year + {"last": -1, "this": 0, "next": 1}[said.split()[-2]]
 
 
