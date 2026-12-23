@@ -317,3 +317,13 @@ def test_the_summary_says_what_files_a_backup_brings(client):
     made["upload"].unlink()
     old = client.get("/backups/summary", params={"name": name}).json()
     assert old["files"] == {"held": None, "lost": 1}
+
+
+def test_a_damaged_backup_is_said_to_hold_nothing_rather_than_failing(client):
+    """The restore confirm asks for this: it named a sentence where an error type belongs, so a damaged file was a crash."""
+    name = _back_up(client)["name"]
+    kept = _data() / "backups" / name
+    kept.write_bytes(kept.read_bytes()[:200])
+    said = client.get("/backups/summary", params={"name": name})
+    assert said.status_code == 200, said.text
+    assert said.json()["backup"] is None and said.json()["files"] == {"held": None, "lost": 0}

@@ -102,5 +102,5 @@ def forget(data_dir: Path, board_ids: list[int]) -> None:
                 path.unlink(missing_ok=True)
         except OSError as exc:
             logging.getLogger("tessellate.whiteboard").warning(
-                "couldn't remove the thumbnail for board %s (%s)", board_id, type(exc).__name__
+                "couldn't remove the thumbnail for board %d (%s)", int(board_id), type(exc).__name__
             )

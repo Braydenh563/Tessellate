@@ -27,7 +27,7 @@ from tessellate.ai import line_reading, meaning, question_noise, spelling, typo_
 from tessellate.search import own_vocabulary, query, search_manager
 
 #: Words in quotes, a link's or in code are given letter by letter.
-_GIVEN = re.compile(r"“[^”]*”|\"[^\"]*\"|\[\[[^\]]*\]\]")
+_GIVEN = re.compile(r"“[^“”]*”|\"[^\"]*\"|\[\[[^\[\]]*\]\]")
 #: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from.
 _NAMED = re.compile(
     r"\b(?:add|put|give|create|make|start|new|apply)\b[^.?!]{0,30}?\b(?:tags?|category|space)\s+(?:(?:called|named)\s+)?(?P<made>\w+)"

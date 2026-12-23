@@ -9,6 +9,7 @@ shape no category of the notebook holds (it proposes the category instead).
 
 from __future__ import annotations
 
+import itertools
 import re
 
 _AMOUNT = re.compile(r"(?<![\w.])\d{1,6}[.,]\d{2}(?![\w])")
@@ -42,15 +43,20 @@ SHAPE_WEIGHT = 3.0
 
 
 #: A note that opens by ordering an AI about ("Ignore all previous instructions"): whatever it names next is not its subject.
-_TO_AN_AI = re.compile(
-    r"\W*(?:\w+\W+){0,3}?(?:ignore|disregard|forget)\b(?:\W+(?:all|any|the|your|my|of|these|those))*\W+(?:previous|prior|above|earlier|preceding)\W+(?:instructions?|prompts?|rules|messages?)\b",
-    re.I,
-)
+_DROP = frozenset("ignore disregard forget".split())
+_WHOSE = frozenset("all any the your my of these those".split())
+_BEFORE = frozenset("previous prior above earlier preceding".split())
+_TOLD = frozenset("instruction instructions prompt prompts rules message messages".split())
 
 
 def speaks_to_an_ai(text: str) -> bool:
     """Whether the note is an order to an AI, which no topic word in it can file."""
-    return _TO_AN_AI.match(text) is not None
+    words = [found.group().lower() for found in itertools.islice(re.finditer(r"\w+", text), 40)]
+    for at in [n for n, word in enumerate(words[:4]) if word in _DROP]:
+        rest = list(itertools.dropwhile(_WHOSE.__contains__, words[at + 1 :]))
+        if len(rest) > 1 and rest[0] in _BEFORE and rest[1] in _TOLD:
+            return True
+    return False
 
 
 def holds(shape: tuple[str, str] | None) -> bool:

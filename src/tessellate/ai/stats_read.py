@@ -329,7 +329,7 @@ class _Reader:
             if span.kind == "range":
                 first, last, grain = span.value
             else:
-                first = last = span.value.date() if isinstance(span.value, datetime) else span.value
+                first = span.value.date() if isinstance(span.value, datetime) else span.value
                 grain = "day"
                 part = w.PART.search(span.text)
                 if part:
@@ -408,7 +408,7 @@ class _Reader:
 
     def _quoted(self) -> None:
         """A word in quotes is one the notes say, unless it names a tag or a category."""
-        for said in re.findall(r"[\"\u201c]([^\"\u201d]+)[\"\u201d]", self.typed):
+        for said in re.findall(r"[\"\u201c]([^\"\u201c\u201d]+)[\"\u201d]", self.typed):
             at = re.escape(" ".join(said.lower().split()))
             if not re.search(rf"\b(?:tag|tagged|category|folder|called|named)(?: as| with)? {at}(?!\w)", self.text):
                 found = self.take(re.compile(rf"\b(?:(?:that |which )?(?:with|have|has|had|say|says|mention|mentions|contain|contains|containing|mentioning|about) )?(?:the words? )?{at}(?!\w)"))

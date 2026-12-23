@@ -62,7 +62,7 @@ def folder_trouble(data_dir: Path) -> str:
         try:
             os.unlink(path)
         except OSError:
-            pass
+            pass  # never made, or already gone: what was asked is answered above
     return ""
 
 

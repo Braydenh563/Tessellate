@@ -135,3 +135,9 @@ def test_copies_only_in_the_second_folder_are_offered_and_deleted(client, tmp_pa
     done = client.post("/backups/replace", json={"names": offered}).json()
     assert not (aside / stale).exists() and done["deleted"] >= 1, done
     assert (aside / "holiday.db.gz").exists()
+
+
+def test_a_name_asked_for_twice_is_deleted_and_counted_once(client):
+    old = client.post("/backups").json()["name"]
+    done = client.post("/backups/replace", json={"names": [old, old, "tessellate-20200101-000000.db.gz"]}).json()
+    assert done["deleted"] == 1, done

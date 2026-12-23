@@ -257,7 +257,7 @@ def opened(session: Session, bookmark_id: int) -> Bookmark:
 
 def excerpt_of(text: str) -> str:
     """The first words of a page's text, markdown marks dropped, for the card's two lines."""
-    plain = re.sub(r"[#>*_`\[\]]|\(https?://[^)]*\)", " ", text or "")
+    plain = re.sub(r"[#>*_`\[\]]|\(https?://[^\s)]*(?: \"[^\"\n]*\")?\)?", " ", text or "")
     return " ".join(plain.split())[:MAX_EXCERPT]
 
 

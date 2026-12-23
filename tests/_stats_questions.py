@@ -60,7 +60,6 @@ def _top(key, rows=None) -> str:  # noqa: ANN001
     return best
 
 
-_live_reminders = nb.REMINDERS
 _done = [r for r in nb.REMINDERS if r.done]
 YEAR = ("2026-01-01", "2026-10-14")
 JUNE, JULY, MAY, SEPT = (("2026-06-01", "2026-06-30"), ("2026-07-01", "2026-07-31"), ("2026-05-01", "2026-05-31"), ("2026-09-01", "2026-09-30"))

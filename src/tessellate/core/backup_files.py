@@ -31,7 +31,7 @@ from contextlib import closing
 from pathlib import Path
 
 from tessellate.core import clock, paths
-from tessellate.core.backup_read import _DAMAGED_READ, open_file, readable
+from tessellate.core.backup_read import open_file, readable
 from tessellate.core.backup_records import make_private
 
 logger = logging.getLogger(__name__)
@@ -103,7 +103,7 @@ def _list_or_none(backup: Path) -> Files | None:
     try:
         return read_list(backup)
     except (OSError, ValueError):
-        logger.warning("the list of files beside %s could not be read", backup.name)
+        logger.warning("the list of files beside %s could not be read", backup.name.replace("\r", " ").replace("\n", " "))
         return None
 
 
@@ -370,7 +370,7 @@ def brings(backup: Path, data_dir: Path) -> dict[str, int | None]:
     try:
         with readable(backup) as plain:
             _found, lost = sources(backup, plain, data_dir)
-    except _DAMAGED_READ:
+    except (OSError, sqlite3.DatabaseError):
         return {"held": None, "lost": 0}  # the counts beside this say the file cannot be read
     return {"held": None if own is None else len(own), "lost": len(lost)}
 

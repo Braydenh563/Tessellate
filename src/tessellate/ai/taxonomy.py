@@ -691,7 +691,7 @@ def _fold_plurals(text: str) -> str:
     return _PLURAL.sub(fold, text)
 
 
-_NAME_SPLIT = re.compile(r"\s*(?:&|\+|/|,|\band\b)\s*", re.I)
+_NAME_SPLIT = re.compile(r"[&+/,]|\band\b", re.I)
 
 
 def name_topics(name: str) -> dict[str, float]:

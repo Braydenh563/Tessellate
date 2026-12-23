@@ -200,7 +200,16 @@ _MARKS = lazy_compile(r"[*_`]")
 
 
 #: `chat_attach._attached_boards`: the counts line under a board's name, and an empty board's note.
-_FOR_A_MODEL = re.compile(r"\s*\((?:\d+ (?:node|item)s?\b|empty:)[^\n]*\)")
+_FOR_A_MODEL = re.compile(r"\((?:\d{1,9} (?:node|item)s?\b|empty:)")
+
+
+def _past_model_line(content: str, at: int) -> int:
+    """Where a board's text starts after the "(4 nodes, ...)" line a model is told, or -1 when there is none."""
+    while at < len(content) and content[at].isspace():
+        at += 1
+    end = content.find("\n", at)
+    close = content.rfind(")", at, end if end >= 0 else len(content))
+    return close + 1 if close >= 0 and _FOR_A_MODEL.match(content, at) else -1
 
 
 def _written(note: dict) -> date | None:
@@ -668,8 +677,8 @@ def _named_view(note: dict, rank: int, content: str) -> tuple[NoteView, int, int
         #: its first line is its name, never a sentence of it.
         view.titled = True
         body_start = front + len(content[front:].split("\n", 1)[0])
-    if view.kind in ("map", "board") and (head := _FOR_A_MODEL.match(content, body_start)):
-        body_start = head.end()  # the attached board's "(4 nodes, ...)" line is told to a model, never quoted (L-general-3090)
+    if view.kind in ("map", "board") and (past := _past_model_line(content, body_start)) >= 0:
+        body_start = past  # the attached board's "(4 nodes, ...)" line is told to a model, never quoted (L-general-3090)
     return view, front, body_start
 
 

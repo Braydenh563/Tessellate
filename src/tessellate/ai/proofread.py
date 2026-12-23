@@ -23,7 +23,6 @@ from tessellate.core.listing import listed
 from tessellate.core.sentence_end import SENTENCE_END
 
 
-_SENTENCE_START = re.compile(r"(^|[.!?]\s+|\n\s*)([a-z])")
 _LONE_I = re.compile(r"(?<![\w'])i(?=(?:'m|'ve|'ll|'d)?(?![\w']))")
 _SPACES = re.compile(r"[ \t]{2,}")
 _TIGHT = re.compile(r"(?<=[a-z])([,.])(?=[A-Za-z]{2,})")
@@ -160,6 +159,16 @@ def proofread(text: str, known=frozenset()) -> tuple[str, list[tuple[str, str]]]
     return improved + rest, changes
 
 
+def _raise_sentences(text: str) -> str:
+    """Each sentence and line's first letter as a capital: `text` opens one, as does what follows a stop or a new line."""
+    words = re.split(r"(\s+)", text)
+    for n in range(0, len(words), 2):
+        opens = n == 0 or "\n" in words[n - 1] or words[n - 2][-1:] in (".", "!", "?")
+        if opens and "a" <= words[n][:1] <= "z":
+            words[n] = words[n][0].upper() + words[n][1:]
+    return "".join(words)
+
+
 def _proofread_head(text: str, known) -> tuple[str, list[tuple[str, str]]]:  # noqa: ANN001
     changes: list[tuple[str, str]] = []
     pieces = _UNTOUCHED.split(text)
@@ -167,7 +176,7 @@ def _proofread_head(text: str, known) -> tuple[str, list[tuple[str, str]]]:  # n
     for n, piece in enumerate(pieces):
         out.append(piece if n % 2 else _proofread_plain(piece, known, changes))
     said = "".join(out)
-    raised = around(_UNTOUCHED, said, lambda held: _SENTENCE_START.sub(lambda m: m.group(1) + m.group(2).upper(), held))
+    raised = around(_UNTOUCHED, said, _raise_sentences)
     if raised != said:
         changes.append(("sentence starts", "capitals"))
     return raised, changes

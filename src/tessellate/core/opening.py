@@ -134,7 +134,7 @@ def remember(data_dir: str | Path, ui_state: dict | None) -> None:
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
             atomic_write_text(path, text)
     except OSError:
-        pass
+        pass  # the splash then opens in the colours it has
 
 
 def system_is_dark() -> bool:

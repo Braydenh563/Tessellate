@@ -260,7 +260,7 @@ def _formal_line(line: str) -> str:
     said = re.sub(r"\?{2,}", "?", re.sub(r"!{2,}", "!", said))
     said = re.sub(r" ([,.;:!?])", r"\1", said)
     #: A filler that ended a clause leaves its comma before the full stop ("the 3rd year, you know." -> "year,."): the comma goes (L-chat-1103).
-    said = re.sub(r",+(?=[.;:!?]|$)", "", said)
+    said = re.sub(r"(?<!,),+(?=[.;:!?]|$)", "", said)
     lead = re.match(r"\s*", line).group(0)
     marker = _BULLET.match(said)
     if marker:

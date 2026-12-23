@@ -105,8 +105,6 @@ def _settle_version_rows(script, db_path: Path, current: tuple[str, ...]) -> tup
     knows it (some migrations are not idempotent, so it must never run twice); a
     row that is an ancestor of another row is dropped (already applied). With no
     known row at all, nothing changes: a newer build owns this notebook."""
-    import sqlite3
-
     conn = sqlite3.connect(str(db_path))
     try:
         has_aside = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (_SET_ASIDE,)).fetchone()

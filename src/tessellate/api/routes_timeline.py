@@ -535,6 +535,7 @@ def timeline(
 
     found = _source_pages(session, kinds, query, in_range, marks, limit)
     goals_found: list = []
+    goal_days: list = []
     if "goal" in kinds:
         goal_days = _goal_days_in(session, since, until, on, today_here)
         goals_found = _goal_page(goal_days, marks, limit)

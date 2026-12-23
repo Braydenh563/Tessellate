@@ -74,7 +74,7 @@ _LIKE = frozenset(
 
 def _clean(text: str) -> str:
     text = text.replace(_EM_DASH, ", ").replace("!", ".")
-    return re.sub(r"\s+([,.;])", r"\1", re.sub(r"\s+", " ", text)).strip(" \t\"'`*#")
+    return re.sub(r" ([,.;])", r"\1", " ".join(text.split())).strip(" \t\"'`*#")
 
 
 def traits(words: str) -> list[str]:

@@ -482,7 +482,6 @@ def _push_status_to_window(window, text: str) -> None:
     unexpected pywebview version is a reason to skip a cosmetic update, not
     to crash the launcher before it gets to actually starting the app.
     """
-    import json
 
     pct = _STARTUP_PHASE_PERCENT.get(text, _STARTUP_PHASE_PERCENT["Starting the server…"])
     try:
@@ -527,7 +526,6 @@ def _port_holder(port: int) -> str:
         return "free"
     except OSError:
         pass
-    import json
 
     from tessellate.core.netbind import loopback_opener
 

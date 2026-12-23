@@ -174,6 +174,11 @@ def _ours(name: str) -> bool:
     return name.startswith(("tessellate-", "memorymap-")) and name.endswith((".db", ".db.gz"))  # brand: keep
 
 
+def _kept_in(folder: Path) -> dict[str, Path]:
+    """The backups a folder holds, by name: a name asked for is looked up here, never joined to a path."""
+    return {path.name: path for path in folder.iterdir() if _ours(path.name) and path.is_file() and not path.is_symlink()}
+
+
 def delete_named(data_dir: Path, names: list[str], fresh: str) -> tuple[int, str]:
     """Delete these backups, and their copies in the person's second folder only when the
     `fresh` one is there and reads back: otherwise those are the only copies on that drive.
@@ -181,33 +186,43 @@ def delete_named(data_dir: Path, names: list[str], fresh: str) -> tuple[int, str
     folder = backup.backups_dir(data_dir)
     aside = backup.copy_dir(data_dir)
     trouble = _not_copied(folder / fresh, aside) if aside is not None else ""
+    #: Each folder's own list: the new backup's prune may have taken one from either already.
+    here = _kept_in(folder)
+    there: dict[str, Path] = {}
+    if aside is not None and not trouble:
+        try:
+            there = _kept_in(aside)
+        except OSError as exc:
+            trouble = _undeleted(aside, exc)
     deleted = 0
-    for name in names:
-        #: By name in each folder: the new backup's own prune may have taken it from one already.
-        if name == fresh or backup.backup_path(name, data_dir) is None or Path(name).name != name:
+    for name in dict.fromkeys(names):
+        if name == fresh or not (name in here or name in there):
             continue
-        if not _ours(name):
-            continue
-        here = folder / name
-        gone = here.is_file()
+        gone = name in here
         if gone:
-            backup.delete_backup(here)
-        if aside is not None and not trouble:
+            backup.delete_backup(here[name])
+        if name in there and not trouble:
             try:
-                gone = gone or (aside / name).is_file()
-                backup.delete_backup(aside / name)
+                backup.delete_backup(there[name])
+                gone = True
             except OSError as exc:
-                trouble = f"Copies in {aside} could not be deleted: {exc.strerror or exc}."
+                trouble = _undeleted(aside, exc)
         deleted += gone
     return deleted, trouble
 
 
+def _undeleted(aside: Path | None, exc: OSError) -> str:
+    return f"Copies in {aside} could not be deleted: {exc.strerror or 'the disk refused it'}."
+
+
 def _not_copied(made: Path, aside: Path) -> str:
     """Why the fresh backup is not safely in `aside`, or nothing when it is."""
+    why = ""
     try:
-        if not (aside / made.name).is_file():
-            raise OSError(backup_records.read_record(made).get("copy_error") or f"{aside} does not have it")
-        backup.verify_copy(aside / made.name)
+        if (aside / made.name).is_file():
+            backup.verify_copy(aside / made.name)
+        else:
+            why = str(backup_records.read_record(made).get("copy_error") or f"{aside} does not have it")
     except OSError as exc:
-        return f"The copies in {aside} are still kept, because the fresh backup did not reach it: {exc}"
-    return ""
+        why = exc.strerror or "it could not be read"
+    return f"The copies in {aside} are still kept, because the fresh backup did not reach it: {why}" if why else ""

@@ -19,6 +19,7 @@ never in that table (`repo/other_names.py`), so nothing here can say one."""
 from __future__ import annotations
 
 import re
+import string
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
@@ -49,18 +50,20 @@ _VERBS_ON = (
     r"meet|meeting|thanked|thank|visited|visit|invited|invite|hugged|owe|owes|dear|hi|hey|hello|chase|remind|see"
 )
 #: A verb done to a person, right before one.
-_BEFORE_SURE = re.compile(rf"\b(?:{_VERBS_ON})\s+$", re.IGNORECASE)
+_BEFORE_SURE = re.compile(rf"\b(?:{_VERBS_ON})$", re.IGNORECASE)
 #: What stands right after one: something only a person does.
 _AFTER = re.compile(
-    r"\s*(?:['’]s\b|,|:|\s(?:said|says|say|called|calls|came|comes|asked|asks|wants|wanted|needs|needed|told|texted|rang|sent|"
+    r"(?: ?(?:['’]s\b|,|:)| (?:said|says|say|called|calls|came|comes|asked|asks|wants|wanted|needs|needed|told|texted|rang|sent|"
     r"paid|owes|owed|promised|agreed|thinks|thought|loves|loved|likes|liked|hates|gave|brought|took|got|went|left|made|"
-    r"turned|met|and\s+(?:I|me|we)\b|(?:is|was|will\s+be)\s+(?:coming|here|back|visiting|away|ill|sick|home|late|staying|"
-    r"bringing|going|[a-z]+ing)|has\s+[a-z]+ed|hasn['’]t|didn['’]t|doesn['’]t|won['’]t|will|never|still|just|also|over)\b)"
+    r"turned|met|and (?:I|me|we)\b|(?:is|was|will be) (?:coming|here|back|visiting|away|ill|sick|home|late|staying|"
+    r"bringing|going|[a-z]+ing)|has [a-z]+ed|hasn['’]t|didn['’]t|doesn['’]t|won['’]t|will|never|still|just|also|over)\b)"
 )
 _AFTER_SURE = re.compile(r"\s(?:said|says|called|came|asked|wants|told|texted|rang|sent|promised|and\s+I)\b")
 _SOMEONES = re.compile(r"(?:\b(?:a|an|the|his|her|their|your|whose|each|every|any|no)|['’]s|s['’])\s+$", re.IGNORECASE)
-_OPENS = re.compile(r"(?:^|[.!?:;][\"'”’)]*\s+|[\"“(]|\n)[\s#>*+\-\d.)\[\]xX]*$")
-_ENDS_THING = re.compile(r"\s*(?:$|[.,;:!?)\n]|\s(?:to|about|for|back|and|today|yesterday|tomorrow|tonight|on|if|that|again)\b)")
+_MARKS = frozenset(".,;:!?)")
+#: What a line can begin with before its words: a bullet, a box, a number, a heading's marks.
+_LEAD_MARKS = string.whitespace + string.digits + "#>*+-.)[]xX"
+_ENDS_THING = re.compile(r"$|[.,;:!?)]| (?:to|about|for|back|and|today|yesterday|tomorrow|tonight|on|if|that|again)\b")
 _NEAR = 40
 
 
@@ -97,15 +100,40 @@ def is_ordinary(name: str) -> bool:
     return kind_of(name) != "plain"
 
 
+def _after_verb(before: str) -> bool:
+    """Whether a verb done to a person stands right before."""
+    return before[-1:].isspace() and _BEFORE_SURE.search(before.rstrip()) is not None
+
+
+def _one_spaced(after: str) -> str:
+    return (" " if after[:1].isspace() else "") + " ".join(after.split())
+
+
+def _opens(before: str) -> bool:
+    """Whether a sentence, a line, a quote or a bracket begins here, past a line's own marks."""
+    held = before.rstrip(_LEAD_MARKS)
+    marks = before[len(held):]
+    if not held or "\n" in marks or held[-1] in "\"“(" or re.search(r"\.\)*\s", marks):
+        return True
+    closed = held.rstrip("\"'”’)")
+    return bool(closed) and closed[-1] in ".!?:;" and marks.lstrip(")")[:1].isspace()
+
+
+def _ends_thing(after: str) -> bool:
+    """Whether a verb's object ends here: a mark, the end of the line, or a word that goes on to something else."""
+    rest = _one_spaced(after)
+    return "\n" in after[:len(after) - len(after.lstrip())] or _ENDS_THING.match(rest) is not None or rest[:1] == " " and rest[1:2] in _MARKS
+
+
 def _word_counts(text: str, start: int, end: int, said: str) -> bool:
     before, after = text[max(0, start - _NEAR):start], text[end:end + _NEAR]
     if not said[0].isupper():
-        return bool(_BEFORE_SURE.search(before)) and _ENDS_THING.match(after) is not None
+        return _after_verb(before) and _ends_thing(after)
     line = text[text.rfind("\n", 0, start) + 1:(text.find("\n", end) + 1 or len(text) + 1) - 1]
     if line.strip("#>*-+ \t.!") == said:
         return True  # the line is the name
-    if _OPENS.search(before) or line.lstrip().startswith("#"):
-        return _AFTER.match(after) is not None or bool(_BEFORE_SURE.search(before))
+    if _opens(before) or line.lstrip().startswith("#"):
+        return _AFTER.match(_one_spaced(after)) is not None or _after_verb(before)
     return True
 
 

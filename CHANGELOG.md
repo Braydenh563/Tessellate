@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A damaged backup no longer breaks the restore window: it says the file cannot be read. Long runs of spaces, brackets
+  or digits in a note, a page or a search no longer hold the app up (up to a second before).
 - **Notes sidebar:** notes that could not be read are no longer counted as "All 0".
 - **Plainer names:** the graph's Force layout is now Web, Entities is People and places, Similarity is Similar notes, and Triage beside Overdue is Sort out.
 - Undo on a goal brought back from a backup gives it the words and steps it had before.

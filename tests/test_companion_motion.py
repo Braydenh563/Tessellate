@@ -809,7 +809,7 @@ def test_it_leans_its_body_a_little_while_still_facing_you() -> None:
     # about its feet, eased; used glancing at a close pointer (measured 0.4,
     # 1.2 and 2 degrees at 20, 60 and 150px, companiongaze.js), before
     # setting off, and now and then at rest.
-    figure = re.search(r"(?:(?<=[{}])|\A)\s*(?:/\*(?:(?!\*/).)*\*/\s*)*#nm-buddy \.nm-buddy-char \{([^}]*)\}", CSS08, re.S).group(1)
+    figure = re.search(r"(?:[{}]|\A)\s*#nm-buddy \.nm-buddy-char \{([^}]*)\}", re.sub(r"/\*.*?\*/", "", CSS08, flags=re.S)).group(1)
     assert "rotate: calc(var(--nmb-tilt) * 4deg);" in figure
     # Coming up from behind the bar was a 38px jump in one frame (companioncollapse.js: 4px now).
     assert "transition: translate var(--motion-slow)" in figure

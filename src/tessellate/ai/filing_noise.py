@@ -125,6 +125,7 @@ def fold(word: str) -> str:
 #: Two notes are worth linking when they share at least this many telling words: one uncommon word in two
 #: short notes ("fridge" in a wifi password and a bin day) says nothing about both (audit 2026-12-22, b1).
 PAIR_WORDS = 2
+_ENDS_A_SENTENCE = frozenset(".!?:\n")
 #: How much of something, never what: "square metre beds" and "two squares of chocolate" share no subject.
 _MEASURE = frozenset("square metre meter gram kilo litre liter cup spoon inch foot feet mile pound dozen".split())
 
@@ -141,6 +142,8 @@ def said_as(word: str, text: str) -> str:
     for found in re.finditer(r"[^\W\d_]+", text):
         form = found.group()
         if word in (form.lower(), fold(form.lower())):
-            opens = re.search(r"(?:^|[.!?:\n])[\W_]*$", text[max(0, found.start() - 8) : found.start()])
+            before = text[max(0, found.start() - 8) : found.start()]
+            gap = re.split(r"[^\W_]", before)[-1]  # the marks and spaces right before it
+            opens = gap == before or not _ENDS_A_SENTENCE.isdisjoint(gap)
             forms[form.lower() if opens and form[1:].islower() else form] += 1
     return max(forms, key=lambda form: (forms[form], form != form.lower()), default=word)

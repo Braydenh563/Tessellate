@@ -251,8 +251,8 @@ def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
 
 #: What people write between the digits of a phone number, on one line.
 _DIGIT_GAPS = re.compile(r"(?<=\d)[ ().\-]+(?=\d)")
-#: A search that is a number and nothing else, long enough to be part of one.
-_NUMBER = re.compile(r"\+?[\d ().\-]*\d[\d ().\-]*")
+#: A search that is a number and nothing else (`_holds` asks for three digits of it).
+_NUMBER = re.compile(r"\+?[\d ().\-]+")
 
 
 def _holds(needle: str) -> Callable[[str], bool]:

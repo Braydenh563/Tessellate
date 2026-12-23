@@ -72,7 +72,7 @@ WAYS = {
     "tools stream": lambda c, m: list(c.chat_tools_stream(m, SAID, [])),
     "embed": lambda c, m: c.embed(m, "a private thought"),
 }
-CLIENTS = {"ollama": lambda: OllamaClient(), "openai": lambda: OpenAICompatClient(base_url="http://localhost:11434/v1")}
+CLIENTS = {"ollama": OllamaClient, "openai": lambda: OpenAICompatClient(base_url="http://localhost:11434/v1")}
 
 
 @pytest.mark.parametrize("client", CLIENTS)
