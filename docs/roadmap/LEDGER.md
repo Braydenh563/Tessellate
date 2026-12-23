@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 62 | 0 | 0 | 10 | 62 |
-| timeline | 0 | 9 | 0 | 1 | 1 | 9 |
+| timeline | 0 | 7 | 0 | 1 | 1 | 7 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 121 | 1 | 5 | 17 | 122 |
-| all | 0 | 295 | 7 | 8 | 66 | 302 |
+| all | 0 | 293 | 7 | 8 | 66 | 300 |
 
 ## Dispatch
 
@@ -322,8 +322,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-timeline-27** `timeline` blocked-hardware, S: Time the Timeline tab to first rows under 300 ms on the owner's idle hardware. From BACKLOG audit 2026-12-19, BL-timeline-parked--4, area timeline, impact 2. Evidence: Sandbox timing is not the owner's machine; L912 Checked 2026-12-21 (w-hw-rest): not doable here; it is a timing on the owner's own idle desktop against a gate; this container's CPU and software raster differ, so only the owner's hardware can pass or fail it.
 - [ ] **L-timeline-28** `timeline` open, S: Check how Windows and macOS draw the reminder notification and its Done and Snooze buttons. From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: Stubbed Notification only; needs both OSes; L913 Checked 2026-12-21 (w-hw-rest): not doable here; it needs real macOS, Firefox or Safari (only Chromium is in /opt/pw-browsers). Can be done on GitHub runner (windows-desktop): Fire a reminder and screenshot the notification with its buttons on both (trial; toasts on runners unproven).
 - [ ] **L-timeline-29** `timeline` open, S: Check Firefox and Safari notification permission help and the desktop webview denied state. From BACKLOG audit 2026-12-19, BL-timeline-parked--6, area timeline, impact 1. Evidence: Chromium measured; needs those browsers and the webview; L914 Checked 2026-12-21 (w-hw-rest): not doable here; it needs real macOS, Firefox or Safari (only Chromium is in /opt/pw-browsers). Can be done on GitHub runner (apple simulator): Read the permission help and denied state in Firefox, Safari and the webview.
-- [ ] **L-timeline-3163** `timeline` open, S: New reminder: the When field says today in 2 minutes while the chip says the day read from the words. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: 'Dentist tomorrow at 9' then More options; 09:00 is what is saved
-- [ ] **L-timeline-3164** `timeline` open, S: New reminder: More options pressed straight after a paste may empty the box. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: a scripted insert, then More options at once; typing at normal speed kept it
 - [ ] **L-timeline-3165** `timeline` open, S: Reminders on a phone: a press on a row's title does nothing. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: the alert chip's tap area covers the title
 - [ ] **L-timeline-3166** `timeline` open, S: Dashboard: an all-day event reads Today, 12:00 AM. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23, 1440
 - [ ] **L-timeline-3167** `timeline` open, S: Ctrl+K's Start a timer hint says to press Ctrl+K to do it without the palette. From w-dsgn-time-1222. Evidence: blind tester, 2026-12-23: Ctrl+K, timer
