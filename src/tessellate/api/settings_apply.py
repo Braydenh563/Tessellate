@@ -93,6 +93,7 @@ _HERO_LOOK = {
     "place": ("left", "below"),
     "date": ("long", "short", "numeric", "none"),
     "seconds": ("on",),
+    "next": ("none",),
 }
 
 

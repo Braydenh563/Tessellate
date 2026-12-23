@@ -1473,7 +1473,7 @@ MORE_TOPICS.append({
         "- Press the pattern on the dashboard's line to see the notes behind it. Notes, Tidy lists every one.\n"
         "## Answer one\n- Is this right? beside the line has Confirm, which says it as a fact from then on.\n"
         "- Not right never shows it, or anything like it, again. More of this or Less of this steers the rest.\n"
-        "- In Tidy, a pattern you answered keeps an Undo on its row.\n"
+        "- Your answer is said on the line with an Undo beside it, on the dashboard and in Tidy.\n"
         "- A plan still open also has Done, which removes your Confirm and never shows that plan again.\n"
         "- A later note sharing the plan's words does the same on its own.\n"
         "## Once confirmed\n- The button then reads Change. It has Edit, Not right and Remove, each with an Undo, and a plan's Done.\n"

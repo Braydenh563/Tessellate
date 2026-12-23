@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Dashboard: what is next today (a reminder, a meeting or a goal's day) stands beside the clock, with how long until it; nothing is there on a day with nothing left. Clock and text look can hide it. (L-general-4815)
+- Dashboard: "Is this right?" stands clear of the pattern it asks about, lines up with it on a phone, and says your answer there with an Undo instead of asking about another at once. (L-general-4814)
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.

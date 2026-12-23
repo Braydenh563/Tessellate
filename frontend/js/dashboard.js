@@ -410,6 +410,7 @@ function paintDashClock() {
     timeEl.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
     dateEl.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   }
+  refreshAiGreeting.paintNext?.();
   //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
   if (dashLine.bucket && dashLineDraw() !== dashLine.bucket && Date.now() - dashLine.at > 60000) renderDashSubmessage().catch(() => {});
 }
@@ -765,6 +766,8 @@ async function renderDashGlance() {
   ]);
   if (serial !== host.dataset.glanceDraw || !host.isConnected) return;
   const facts = dashGlanceFacts({ reminders, goals, stats, entries });
+  renderDashGlance.data = { reminders, goals, entries };
+  refreshAiGreeting.paintNext?.();
   const press = {
     reminders: () => switchTab("reminders"),
     meetings: () => showNotesFilter("tag:meeting"),
