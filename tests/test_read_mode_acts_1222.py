@@ -224,3 +224,20 @@ def test_a_python_block_with_no_runner_offers_the_runner():
     """L-documents-3286: the line that says so carries the same button the code panel's does."""
     acts = _js("read-acts.js")
     assert "docRunOfferPython(out)" in acts and "needs the Python runner, in Settings" not in acts
+
+
+def test_a_date_written_in_words_is_a_date_too():
+    """L-documents-3287: day and month, either way round; with no year, the nearest one to the fixed day."""
+    acts = _js("read-acts.js")
+    block = acts[acts.index("  const MONTH ="):acts.index("  const dayOf =")]
+    out = _node(
+        block + """
+        const now = new Date(2026, 11, 23);
+        const said = "30 December, 5 January, 1st of June, Dec 24, March 3, 2025, 2026-12-30, 31 April, December 2026, may 3";
+        console.log(JSON.stringify([...said.matchAll(DATE)].map((found) => [found[0], dayKey(found, now)])));
+        """
+    )
+    assert out == [
+        ["30 December", "2026-12-30"], ["5 January", "2027-01-05"], ["1st of June", "2027-06-01"], ["Dec 24", "2026-12-24"],
+        ["March 3, 2025", "2025-03-03"], ["2026-12-30", "2026-12-30"], ["31 April", ""],
+    ]

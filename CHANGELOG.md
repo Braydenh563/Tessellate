@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- - Read view: a date written in words, such as 30 December, opens its day or sets a reminder.
 - - Read view: running a Python block without the Python runner offers to get it.
 - Live view draws a tick box in a table cell, and a checklist in a quote or callout sits inside its bar.
 - Read view runs blocks that draw a page (HTML, CSS, SVG) and answers input() in the output.

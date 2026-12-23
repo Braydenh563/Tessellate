@@ -109,7 +109,21 @@
   }
 
   // --- press a date ------------------------------------------------------------
-  const DATE = /\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b/g;
+  const MONTH = "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+  const ORDINAL = "(\\d{1,2})(?:st|nd|rd|th)?";
+  //: In figures year first, or in words with a capital month ("30 December", "Dec 24, 2026"); 4/5 is two days, so no.
+  const DATE = new RegExp(`\\b(?:(\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]))|(?:${ORDINAL}(?: of)? ${MONTH}|${MONTH} ${ORDINAL})\\b(?:,? (\\d{4})\\b)?)\\b`, "g");
+  //: A match as YYYY-MM-DD; with no year, the one nearest today; "" for a day that month has not got.
+  function dayKey([, iso, day, month, first, second, year], now = new Date()) {
+    if (iso) return iso;
+    const at = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf((month || first).slice(0, 3).toLowerCase()) / 3;
+    const date = Number(day || second);
+    const days = (year ? [Number(year)] : [-1, 0, 1].map((step) => now.getFullYear() + step))
+      .map((y) => new Date(y, at, date))
+      .filter((d) => d.getDate() === date);
+    const near = days.sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
+    return near ? `${near.getFullYear()}-${String(at + 1).padStart(2, "0")}-${String(date).padStart(2, "0")}` : "";
+  }
   const dayOf = (key) => new Date(`${key}T09:00:00`);
   async function remindOn(key, said) {
     const answer = await promptDialog(`Remind me on ${dayOf(key).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
@@ -125,14 +139,16 @@
     while (walker.nextNode()) if (walker.currentNode.data.search(DATE) >= 0 && !walker.currentNode.parentElement.closest(`${NOT_WORDS}, code, pre`)) texts.push(walker.currentNode);
     for (const node of texts) {
       for (const found of [...node.data.matchAll(DATE)].reverse()) {
-        const [key] = found;
+        const [written] = found;
+        const key = dayKey(found);
+        if (!key) continue;
         const tail = node.splitText(found.index);
-        tail.splitText(key.length);
-        const button = Object.assign(document.createElement("button"), { type: "button", className: "read-date", textContent: key, title: "Open this day, or set a reminder" });
+        tail.splitText(written.length);
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "read-date", textContent: written, title: "Open this day, or set a reminder" });
         button.setAttribute("aria-haspopup", "menu");
         button.addEventListener("click", () => {
           const box = button.getBoundingClientRect();
-          const said = (button.closest("li, p, td, h3, h4, h5, h6")?.textContent || "").replace(key, "").replace(/\s+/g, " ").trim();
+          const said = (button.closest("li, p, td, h3, h4, h5, h6")?.textContent || "").replace(written, "").replace(/\s+/g, " ").trim();
           const items = [{ label: "ph:calendar-dot Open this day's page", run: () => openDayPage(key) }];
           if (dayOf(key) > new Date()) items.push({ label: "ph:bell Remind me that day", run: () => remindOn(key, said) });
           openMenuAtPoint(items, key, box.left, box.bottom + 4, button);
