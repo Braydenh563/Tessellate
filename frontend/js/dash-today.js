@@ -21,7 +21,8 @@
   function reminderRow(reminder, now) {
     const at = parseServerTime(reminder.due_at);
     const here = at.toDateString() === now.toDateString();
-    return { reminder, title: reminder.text, at, late: at < now, meta: here ? time(at) : dashDueWords(reminder.due_at, now), hint: "Open this reminder", open: () => flashReminder(reminder.id) };
+    const whole = reminder.end_at && reminderDueText.whole(at, parseServerTime(reminder.end_at));
+    return { reminder, title: reminder.text, at, late: parseServerTime(reminder.end_at || reminder.due_at) < now, meta: here ? (whole ? "All day" : time(at)) : dashDueWords(reminder.due_at, now, reminder.end_at), hint: "Open this reminder", open: () => flashReminder(reminder.id) };
   }
 
   //: Overdue first, then the day's own order: a thing with no time stands before the first that has one.

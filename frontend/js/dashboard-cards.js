@@ -550,7 +550,7 @@ async function renderRemindersWidget(body) {
   for (const b of born) dashActionRow(ul, { title: birthdays.who(b), meta: birthdays.when(b.day), hint: "Open this contact", onOpen: () => openContact(b.contact_id) });
   for (const reminder of reminders) {
     //: The widgets' own row: the thing to do, then when, as a person would say it.
-    dashActionRow(ul, { title: reminder.text, meta: dashDueWords(reminder.due_at), hint: "Open this reminder", onOpen: () => flashReminder(reminder.id) });
+    dashActionRow(ul, { title: reminder.text, meta: dashDueWords(reminder.due_at, undefined, reminder.end_at), hint: "Open this reminder", onOpen: () => flashReminder(reminder.id) });
     //: Its words as inline Markdown (L-world-class-178: a reminder made from a note showed "**Sam**" raw).
     renderInlineMarkdown(ul.lastElementChild.querySelector(".dash-list-title"), reminder.text, [], true);
     ul.lastElementChild.classList.toggle("overdue", parseServerTime(reminder.due_at) < new Date());

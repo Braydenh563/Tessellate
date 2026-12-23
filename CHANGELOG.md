@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- An all-day event on the dashboard says "all day", not 12:00 AM, and is not marked late while its day lasts.
+- Ctrl+K no longer says to press Ctrl+K to start a timer without it.
 - New reminder: When in More options shows the day and time read from the words, not two minutes from now.
 - A one-off alarm can be set for a date, so tomorrow no longer needs a weekday, which repeats every week.
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
