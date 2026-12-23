@@ -134,8 +134,11 @@ const BUSY = Number(process.env.BUSY || 12);
   }
   await mark('smooth');
   current = 'flick';
-  for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, 40); await page.waitForTimeout(16); }
-  for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, -40); await page.waitForTimeout(16); }
+  //: Three flicks: one is twelve ticks, which a busy screencast painted as two moved frames, under the three this asks for.
+  for (let rep = 0; rep < 3; rep += 1) {
+    for (const dy of [40, -40]) for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, dy); await page.waitForTimeout(16); }
+    await page.waitForTimeout(150);
+  }
   await page.waitForTimeout(400);
   await cdp.send('Page.stopScreencast');
   await mark('flick');
