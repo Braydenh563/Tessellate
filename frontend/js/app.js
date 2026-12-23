@@ -1021,7 +1021,7 @@ const LAZY_MODULES = {
   libraryList: ["/css/library-lazy.css", "/js/picture-name.js", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-add-files.js", "/js/library-selectbars.js"],
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
-  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
+  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],

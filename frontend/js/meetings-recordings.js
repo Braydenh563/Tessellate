@@ -28,8 +28,10 @@
     const selector = `#recordings-list [data-recording-id="${Number(id)}"]`;
     for (let i = 0; i < 30 && !document.querySelector(selector); i++) await new Promise((r) => setTimeout(r, 100));
     const row = document.querySelector(selector);
-    row?.scrollIntoView({ block: "center" });
-    row?.classList.add("flash");
+    if (!row) return;
+    row.scrollIntoView({ block: "center" });
+    row.classList.add("flash");
+    kit.recordingOpen(row);
   }
 
   let recordingsAsk = 0;
@@ -56,6 +58,7 @@
       list.replaceChildren(failed);
       failed.className = "empty-state recordings-empty";
       surfaceFailed(failed, "your recordings", renderRecordings);
+      kit.recordingsDrawn([]);
       return;
     }
     noteRecoveredRecordings(body.recovered);
@@ -69,7 +72,12 @@
     const was = document.activeElement;
     const refocus = recordingsFocus && (was === document.body || list.contains(was) || was?.closest(".toast")); // a toast's Undo goes with its toast
     clearSkeletons(list);
-    list.replaceChildren(...rows.map(recordingRow));
+    const before = new Map([...list.querySelectorAll(".recording-row")].map((row) => [row.dataset.recordingId, row]));
+    list.replaceChildren(...rows.map((rec) => recordingRowAgain(rec, before)));
+    //: What left the list has no button to stop it by.
+    for (const [id, row] of before) if (!rows.some((rec) => String(rec.id) === id)) row.recording.audio.pause();
+    list.closest(".beside").classList.toggle("is-bare", !recordingsTotal);
+    kit.recordingsDrawn([...list.querySelectorAll(".recording-row")]);
     resizeNextFrame(recordingsPaintJob);
     if (!rows.length) list.appendChild(recordingsEmpty(q));
     if (refocus) {
@@ -185,10 +193,10 @@
     return li;
   }
 
-  //: Written `into` the row: the facts, then the note that holds it as a way there. A private note is said, never named.
+  //: Written `into` the row, and the page's head: the facts, then the note that holds it as a way there. A private note is said, never named.
   function recordingFacts(rec, into) {
     const when = parseServerTime(rec.created_at) || new Date(rec.created_at);
-    const facts = [when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), meetingClockText(rec.duration_ms), recordingTranscriptState(rec)];
+    const facts = [when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), meetingClockText(rec.duration_ms), recordingTranscriptState(rec)].filter(Boolean);
     if (rec.derived === "enhanced") facts.push("enhanced");
     else if (rec.derived === "overview" || rec.derived === "brief") facts.push(rec.derived);
     else if (rec.source_id) facts.push("trimmed");
@@ -213,23 +221,12 @@
     if (run?.state === "running") return run.progress == null ? "transcribing" : `transcribing ${Math.round(run.progress * 100)}%`;
     if (rec.transcribed) return "transcribed";
     if (run?.state === "failed") return "transcription failed";
-    return "not transcribed";
+    return "";
   }
 
-  //: **One recording, one row** (Brief 96, INBOX 859: "its hard to see the
-  //: audio progress ... no vertical line ... or a time stamp"): play, the name
-  //: over its facts, the waveform with a playhead and the marks as ticks,
-  //: "1:12 / 4:30", the speed and the pin, the ⋯. Under the waveform, what
-  //: belongs to a moment in it: the marks, the line a search found, the words.
-  function recordingRow(rec) {
-    const li = document.createElement("li");
-    li.className = "recording-row";
-    li.dataset.recordingId = String(rec.id);
-    const audio = document.createElement("audio");
-    audio.preload = "none";
-    audio.src = `/media/recordings/${rec.id}`;
-    const label = rec.title || "this recording";
-    const play = smallButton("ph:play", `Play ${label}`, async () => {
+  //: Play and pause, wherever it is drawn: the row's and the page's are the same press on the same sound.
+  function recordingPlayButton(audio, label) {
+    const play = smallButton(audio.paused ? "ph:play" : "ph:pause", `Play ${label}`, async () => {
       if (!audio.paused) return audio.pause();
       await recordingReady(audio);
       recordingReady.play(audio);
@@ -237,35 +234,42 @@
     play.className = "recording-play";
     audio.addEventListener("play", () => setLabel(play, "ph:pause"));
     audio.addEventListener("pause", () => setLabel(play, "ph:play"));
-    const name = document.createElement("span");
+    return play;
+  }
+
+  //: One recording is heard at a time.
+  document.addEventListener("play", (event) => {
+    if (!event.target.closest?.(".recording-row")) return;
+    for (const { recording } of document.querySelectorAll("#recordings-list .recording-row")) if (recording.audio !== event.target) recording.audio.pause();
+  }, true);
+
+  //: **One recording, one short row**: play, its name over its facts, the ⋯. What is heard and read of it (the waveform,
+  //: the marks, the words) is its page (`kit.recordingPage`, meetings-recordings-page.js): beside the list in a wide window,
+  //: opened under the row in a narrow one.
+  function recordingRow(rec, was) {
+    const li = document.createElement("li");
+    li.className = "recording-row";
+    li.dataset.recordingId = String(rec.id);
+    const audio = was?.audio || document.createElement("audio"); // a list drawn again does not cut off what is playing
+    if (!was) {
+      audio.preload = "none";
+      audio.src = `/media/recordings/${rec.id}`;
+    }
+    const label = rec.title || "this recording";
+    const play = recordingPlayButton(audio, label);
+    const name = document.createElement("button");
+    name.type = "button";
     name.className = "recording-title";
     name.textContent = rec.title || "Recording";
     name.title = `${rec.title || "Recording"} (${meetingContainerName(rec.mime)})`;
+    name.addEventListener("click", (event) => kit.recordingOpen(li, { byKey: !event.detail, toggle: true }));
     const facts = document.createElement("span");
     facts.className = "muted recording-facts";
     recordingFacts(rec, facts);
-    const speed = recordingSpeed(audio);
-    const act = document.createElement("div");
-    act.className = "recording-act";
-    const time = document.createElement("span");
-    time.className = "muted recording-time";
-    const wave = recordingWave(rec, audio, time);
-    const mark = smallButton("ph:push-pin", `Mark this moment in ${label} (M)`, () => addRecordingMark(li));
-    mark.classList.add("recording-mark-add");
-    act.append(time, speed, mark);
     const more = kebabMenu(kit.recordingMenu(rec), `More actions for ${label}`);
     more.classList.add("recording-more");
-    const marks = document.createElement("ol");
-    marks.className = "recording-marks";
-    marks.setAttribute("aria-label", "Marks");
-    //: The marks are behind their count: a recording is one row, not one row and a list.
-    const folds = document.createElement("div");
-    folds.className = "recording-folds";
-    const showMarks = smallButton("ph:caret-down Marks", "Show the marks; one plays from its moment", () => openRecordingMarks(li, marks.classList.contains("hidden")));
-    showMarks.classList.add("recording-fold");
-    folds.append(showMarks);
-    li.recording = { rec, audio, wave, marks, facts, showMarks };
-    li.append(play, name, facts, wave, act, more, folds, marks);
+    li.recording = { rec, audio, facts, from: JSON.stringify(rec) };
+    li.append(play, name, facts, more);
     //: A search that found its words in the talk shows the line and when it was
     //: said; pressing it plays from there.
     if (rec.match) {
@@ -278,32 +282,35 @@
       at.textContent = meetingClockText(rec.match.start);
       found.append(at, ` ${rec.match.text}`);
       found.addEventListener("click", () => playRecordingFrom(li, rec.match.start));
-      li.insertBefore(found, folds);
-    }
-    if (rec.transcribed) {
-      const [toggle, transcript] = kit.recordingTranscript(rec, audio);
-      folds.append(toggle);
-      li.append(transcript);
+      li.append(found);
     }
     li.append(audio);
-    openRecordingMarks(li, false);
-    recordingMarksFill(li);
-    kit.recordingRunLine(li);
+    audio.addEventListener("play", () => li.isConnected && kit.recordingOpen(li));
     if (rec.transcription?.state === "running" && !kit.recordingWatches.has(rec.id)) kit.watchRecordingTranscription(rec, {});
-    //: M on the card marks the playhead, as M marks the moment while
-    //: recording; stopped here because M also opens the app's chords.
-    li.addEventListener("keydown", (event) => {
+    recordingMarkKey(li, li);
+    return li;
+  }
+
+  //: The row drawn before for this recording, when nothing the server says of it changed; else a new one, with its sound.
+  function recordingRowAgain(rec, before) {
+    const was = before.get(String(rec.id));
+    if (was && was.recording.from === JSON.stringify(rec)) return was;
+    const li = recordingRow(rec, was?.recording);
+    li.classList.toggle("is-open", Boolean(was?.classList.contains("is-open")));
+    return li;
+  }
+
+  //: M on the row or its page marks the playhead, as M marks the moment while
+  //: recording; stopped here because M also opens the app's chords.
+  function recordingMarkKey(node, li) {
+    node.addEventListener("keydown", (event) => {
       if (event.key.toLowerCase() !== "m" || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.closest("input, textarea, select, [contenteditable]")) return;
       event.preventDefault();
       event.stopPropagation();
       addRecordingMark(li);
     });
-    //: After it has a parent: the restyled opener goes beside it.
-    enhanceSelect(speed);
-    return li;
   }
-
 
   //: **Seekable before the first seek.** A MediaRecorder file carries no
   //: length and no index, so Chromium reads its duration as Infinity and seeks
@@ -351,7 +358,7 @@
     select.setAttribute("aria-label", "Playback speed");
     select.title = "Playback speed";
     for (const speed of RECORDING_SPEEDS) {
-      const option = new Option(`${speed}x`, String(speed), speed === 1, speed === 1);
+      const option = new Option(`${speed}x`, String(speed), speed === 1, speed === audio.playbackRate);
       select.appendChild(option);
     }
     select.addEventListener("change", () => {
@@ -438,7 +445,7 @@
   //: one pass and then painted (prefs.js resize phase), after a redraw, a window resize or a theme change; a wave
   //: repainted by its own audio keeps that box.
   const recordingsPaintJob = {
-    read: () => [...document.querySelectorAll("#recordings-list .recording-wave")].map((canvas) => [canvas, recordingMeasure(canvas)]),
+    read: () => [...document.querySelectorAll("#library-view-recordings .recording-wave")].map((canvas) => [canvas, recordingMeasure(canvas)]),
     write: (waves) => waves.forEach(([canvas, box]) => canvas.recordingDraw(box)),
   };
   onViewportResize(recordingsPaintJob);
@@ -506,20 +513,10 @@
     paint.fillRect(x - ratio, 0, 2 * ratio, canvas.height);
   }
 
-  function openRecordingMarks(li, open) {
-    const { marks, showMarks } = li.recording;
-    marks.classList.toggle("hidden", !open);
-    showMarks.setAttribute("aria-expanded", String(open));
-  }
-
-  //: The marks under the player: each its time and its comment, pressing it
+  //: The marks of its page: each its time and its comment, pressing it
   //: plays from there and lights the transcript line said at that moment.
   function recordingMarksFill(li) {
-    const { rec, audio, marks, showMarks } = li.recording;
-    const count = (rec.marks || []).length;
-    setLabel(showMarks, `ph:caret-down ${nounCount(count, "mark")}`);
-    showMarks.classList.toggle("hidden", !count);
-    if (!count) openRecordingMarks(li, false);
+    const { rec, marks } = li.recording;
     marks.replaceChildren(...(rec.marks || []).map((mark, i) => {
       const item = document.createElement("li");
       item.className = "recording-mark";
@@ -551,13 +548,12 @@
     recordingShowLine(li, ms);
   }
 
-  //: A mark links into the transcript: the fold opens on the line being said
-  //: at that moment.
+  //: A mark links into the transcript: the line being said at that moment is lit.
   async function recordingShowLine(li, ms) {
-    const toggle = li.querySelector(".recording-transcript-toggle");
-    const list = li.querySelector(".recording-transcript");
-    if (!toggle || !list) return;
-    if (toggle.getAttribute("aria-expanded") !== "true") await toggle.recordingOpen();
+    kit.recordingOpen(li);
+    const list = li.recording.words;
+    if (!list) return;
+    await list.recordingRead;
     const lines = [...list.querySelectorAll(".recording-line")];
     const line = lines.findLast((button) => Number(button.dataset.start) <= ms) || lines[0];
     if (!line) return;
@@ -573,9 +569,9 @@
       body: JSON.stringify({ markers: marks.map((m) => (m.note ? { at: m.at, note: m.note } : m.at)) }),
     });
     Object.assign(rec, { markers: body.markers, marks: body.marks });
+    kit.recordingPage(li); // M works on a row whose page was never opened
     recordingMarksFill(li);
     li.recording.wave.recordingDraw();
-    recordingFacts(rec, li.recording.facts);
   }
 
   //: M or the pin: a mark at the playhead, with a comment if one is typed.
@@ -588,7 +584,7 @@
     const after = [...before.filter((m) => m.at !== at), { at, note: note.trim() }];
     try {
       await saveRecordingMarks(li, after);
-      openRecordingMarks(li, true);
+      kit.recordingOpen(li);
     } catch (error) {
       return toast(error.message || voiceLine("failed", "add that mark"), true);
     }
@@ -622,7 +618,7 @@
     renderRecordings();
   });
 
-  Object.assign(kit, { openRecordings, recordingFacts, recordingReady, renderRecordings });
+  Object.assign(kit, { addRecordingMark, openRecordings, recordingFacts, recordingMarkKey, recordingMarksFill, recordingPlayButton, recordingReady, recordingSpeed, recordingWave, recordingsPaintJob, renderRecordings });
   renderRecordings.importAudio = importAudioFiles; //: For the Library's drop (library-add-files.js); no name of its own in the shared scope.
   Object.assign(window, { openRecordings, renderRecordings });
 })();

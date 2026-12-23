@@ -2687,7 +2687,7 @@
   </div>
 
   <div id="library-view-recordings" class="library-view-section hidden">
-    <section class="card glass">
+    <section class="card glass beside">
       <div class="dock" data-dock-name="library-recordings" role="toolbar" aria-label="Recording controls">
         <div class="dock-identity">
           <h2>Recordings</h2>
@@ -2719,7 +2719,7 @@
             <p>Your meetings, lectures and voice notes, kept on this computer.</p>
             <ul>
               <li><b>Find a moment</b> Search for what was said, then press the sentence to hear it.</li>
-              <li><b>Get the words</b> Press Transcribe in a recording's ... menu.</li>
+              <li><b>Get the words</b> Press a recording, then Transcribe.</li>
               <li><b>Mark a moment</b> Press the pin button, or the M key, while it plays.</li>
               <li><b>Your own audio</b> Press Import audio in the ... menu.</li>
             </ul>
@@ -2735,7 +2735,8 @@
         </div>
       </div>
       <div id="xn-speakers"></div>
-      <ul id="recordings-list" class="recordings-list" aria-label="Recordings"></ul>
+      <!-- The list, and beside it the chosen recording's page (meetings-recordings-page.js), as on Bookmarks. -->
+      <div class="beside-list"><ul id="recordings-list" class="recordings-list" aria-label="Recordings"></ul></div>
     </section>
   </div>
 

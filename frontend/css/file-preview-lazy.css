@@ -212,6 +212,7 @@
 /* The row the pane is showing. */
 .library-file-rows > .library-image-tile.is-shown,
 .bookmark-row.is-shown,
+.recording-row.is-shown,
 .contacts-row.is-shown > .contacts-row-open {
   border-radius: var(--radius-md);
   background: var(--accent-soft);

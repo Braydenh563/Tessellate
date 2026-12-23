@@ -26,10 +26,10 @@ def test_three_pages_share_one_pane():
 
 def test_the_room_is_there_from_the_first_paint():
     """The column is the page's own markup and the list's stylesheet, so nothing moves when the pane arrives."""
-    for ident in ("bookmark-list", "contacts-list"):
+    for ident in ("bookmark-list", "contacts-list", "recordings-list"):
         before = HTML[: HTML.index(f'id="{ident}"')]
         assert "beside-list" in before[-60:], ident
-    assert HTML.count('class="card glass beside"') == 2
+    assert HTML.count('class="card glass beside"') == 3
     assert "@media (min-width: 820px) {\n  .beside:not(.is-bare) {" in CSS
 
 

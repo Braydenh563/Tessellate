@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library, Recordings: press a recording for its page: waveform, marks and transcript, beside the list or under its name on a phone. Each one was a tall row with everything in it. (L-ui-modernisation-2950)
+- Recordings: a transcript's lines start at the left in plain weight; they were centred and bold.
+- Recordings: sorting, searching or renaming while one plays no longer leaves it playing with no way to stop it, and only one plays at a time.
 - Library: All, Documents, Images and Files have one Filter button, with its count when on and Clear inside; Files showed four separate controls for it. Reload the list, and Files' preview or icon, are in each list's ⋯.
 - Library, Images: a filter that matches nothing says so and offers Clear; it said "No images yet" and hid Upload.
 - A list's Filter button shows when it is on, in the Library and in Notes; its colour never appeared.

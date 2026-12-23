@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 2 | 3 |
 | documents | 0 | 20 | 0 | 0 | 2 | 20 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
+| ui-modernisation | 0 | 54 | 0 | 0 | 10 | 54 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 186 | 1 | 7 | 17 | 187 |
-| all | 0 | 366 | 7 | 10 | 66 | 373 |
+| all | 0 | 365 | 7 | 10 | 66 | 372 |
 
 ## Dispatch
 
@@ -116,7 +116,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3063** `ui-modernisation` open, S: Bring the last odd radii, gaps and heights onto the scale, page by page. From design system pass 2026-12-22. Evidence: computed on seven tabs at 1440 light: 12 radii (five in use on more than 20 elements), 20 gaps, 12 control heights (52.9, 61.3 and 70.9 px are card rows)
 - [ ] **L-ui-modernisation-3064** `ui-modernisation` open, S: Map node icons and the active board tool's caret and focus ring reach 3:1. From design system pass 2026-12-22. Evidence: contrastui.js: 26 map node icons at 1.63 to 2.35:1, the active board tool's caret at 2.89:1, its focus ring 1.00:1 on the accent
 - [ ] **L-ui-modernisation-2933** `ui-modernisation` open, S: Menus with one choice of several say which is chosen: menuitemradio in the shared kebab recipe. From ux audit 2026-12-22 (L-ui-modernisation-2868). Evidence: settings-controls-lan.js memory row menu: Always in the prompt, Recalled when it applies, Keep never send are plain menuitems with a tick
-- [ ] **L-ui-modernisation-2950** `ui-modernisation` open, S: Library Recordings and Contacts with one to three things leave most of a wide window bare: a preview pane as Files has, once the owner has used that one. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050 with 1 and 3 items: Recordings 82 and 71%, Contacts 81 and 70%, Images 87 and 83%, Boards 83 and 85%
 - [ ] **L-ui-modernisation-2951** `ui-modernisation` open, M: Chat, a short Timeline and short Notes keep a reading measure in a wide window; what their sides could hold is the owner's choice. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050: Chat 72 to 75%, Timeline 81, 72, 59, 45% and Notes 77, 68, 57, 43% with 0, 1, 3, 30 items; a Library tab with nothing in it 83 to 89%
 - [ ] **L-ui-modernisation-2952** `ui-modernisation` open, S: Contents with one long group is still one wide column: its rows need to run down in columns without a scroll back up. From empty-space sweep, 2026-12-22. Evidence: frontend/css/library-lazy.css, .contents-outline:has(...): 30 notes in one category and 30 documents make two columns, a single group makes one 1,770px wide
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.

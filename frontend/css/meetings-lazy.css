@@ -14,9 +14,8 @@
   display: none;
 }
 
-/* A recording is one row (DESIGN.md "A row in a Library list"): play, its name over its facts, the waveform, the time
-   with the speed and the pin, the ⋯. What belongs to a moment in it (the marks, a found line, the words) hangs under
-   the waveform's own column. Nothing is drawn round it: a hairline parts it from the next. */
+/* A recording is one short row (DESIGN.md "A row in a Library list"): play, its name over its facts, the ⋯. Its page (the
+   waveform, the marks, the words) is beside the list in a wide window and under the row, across it, in a narrow one. */
 .recordings-list {
   margin: var(--space-3) 0 0;
   padding: 0;
@@ -25,16 +24,15 @@
 
 .recording-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 5fr) minmax(0, 9fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0 var(--space-4);
-  padding: var(--space-4) var(--space-3);
+  gap: 0 var(--space-3);
+  padding: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--divider);
 }
 
-.recording-row > button.recording-play {
-  grid-column: 1;
-  grid-row: 1 / 3;
+button.recording-play {
+  flex: none;
   inline-size: max(var(--control-h-touch), var(--target-min));
   block-size: max(var(--control-h-touch), var(--target-min));
   padding: 0;
@@ -44,51 +42,73 @@
   color: var(--accent-text);
 }
 
-.recording-row > button.recording-play:is(:hover, :focus-visible) {
+button.recording-play:is(:hover, :focus-visible) {
   --button-ground: var(--accent-surface);
   color: var(--on-accent);
 }
 
-.recording-title {
+.recording-row > .recording-play {
+  grid-row: 1 / 3;
+}
+
+/* The name opens the page; it is text, so it has no face of its own. */
+.recording-row > button.recording-title {
   grid-column: 2;
   grid-row: 1;
-  align-self: end;
-  min-width: 0;
+  justify-self: start;
+  max-inline-size: 100%;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-  font-size: var(--text-lg);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-md);
   font-weight: 600;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 /* Wraps rather than being cut off: the note it is in is part of the line, and a way there. */
 .recording-facts {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: start;
+  margin: 0;
   min-width: 0;
   font-size: var(--text-sm);
 }
-
-.recording-act {
-  grid-column: 4;
-  grid-row: 1 / 3;
+.recording-row > .recording-facts {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 .recording-more {
-  grid-column: 5;
+  grid-column: 3;
   grid-row: 1 / 3;
 }
 
-.recording-row > .recording-marks,
-.recording-row > .recording-match,
-.recording-row > .recording-run,
-.recording-row > .recording-transcript,
-.recording-row > .recording-transcript-tools,
-.recording-row > .recording-folds {
-  grid-column: 3 / -1;
-  min-width: 0;
-  margin-block-start: var(--space-2);
+.recording-row > .recording-match {
+  grid-column: 2 / -1;
+  margin-block-start: var(--space-1);
+}
+.recording-row > .recording-page {
+  grid-column: 1 / -1;
+  margin-block: var(--space-3) var(--space-2);
+}
+/* Opened under its row it has the row's play above it. */
+.recording-row .recording-page .recording-play {
+  display: none;
+}
+
+.recording-page > section {
+  grid-template-columns: minmax(0, 1fr);
+}
+.recording-page > section > ol {
+  justify-self: stretch;
+}
+.recording-marks:not(:empty) + .recording-none {
+  display: none;
 }
 
 /* The line a library search found, under the head: its time, then its words. */
@@ -110,12 +130,10 @@
    (`.meeting-wave`, `--radius-md`) and the track tint (`--chip-bg`, DESIGN.md
    "A field and a track"); `recordingPaint` keeps the bars inside the corners. */
 .recording-wave {
-  grid-column: 3;
-  grid-row: 1 / 3;
   display: block;
   width: 100%;
-  /* A seek control that is also the picture of the take: 1.2 touch targets, the height of the name and its facts. */
-  height: calc(var(--control-h-touch) * 1.2);
+  /* A seek control that is also the picture of the take. */
+  height: calc(var(--control-h-touch) * 1.5);
   border-radius: var(--radius-md);
   background: var(--chip-bg);
   cursor: pointer;
@@ -123,6 +141,7 @@
 }
 
 .recording-time {
+  margin-inline-end: auto;
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -134,16 +153,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.recording-folds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.recording-folds:not(:has(> :not(.hidden))) {
-  display: none;
 }
 
 .recording-mark {
@@ -197,28 +206,26 @@
 
 /* The transcript (28.5 row 7): a line per segment, each a button that
    plays from its moment; the line being spoken is marked. */
-.recording-fold .ph-caret-down {
-  transition: transform var(--ui-base) var(--ease-out);
-}
-
-.recording-fold[aria-expanded="true"] .ph-caret-down {
-  transform: rotate(180deg);
-}
-
 .recording-transcript {
   display: grid;
   gap: var(--space-1);
-  /* About seven lines, then it scrolls inside the row. */
-  max-height: calc(var(--control-h-touch) * 7);
-  margin: 0;
+  /* Its lines' words start on the page's own edge. */
+  margin: 0 calc(-1 * var(--space-2));
   padding: 0;
-  overflow-y: auto;
   list-style: none;
+}
+/* Under a row, about seven lines, then it scrolls inside it; beside the list the page itself scrolls. */
+.recording-row .recording-transcript {
+  max-height: calc(var(--control-h-touch) * 7);
+  overflow-y: auto;
 }
 
 .recording-line {
   display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
   gap: var(--space-2);
+  font-weight: 400;
   width: 100%;
   min-height: var(--target-min);
   padding: var(--space-1) var(--space-2);
@@ -331,39 +338,6 @@
   min-width: 4ch;
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-/* Below a table's width the waveform takes its own line under the name, the time and its two controls under that. */
-@media (max-width: 819.98px) {
-  .recording-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--space-3);
-    padding-inline: var(--space-1);
-  }
-
-  .recording-more {
-    grid-column: 3;
-  }
-
-  .recording-wave,
-  .recording-act,
-  .recording-row > .recording-marks,
-  .recording-row > .recording-match,
-  .recording-row > .recording-run,
-  .recording-row > .recording-transcript,
-  .recording-row > .recording-transcript-tools,
-  .recording-row > .recording-folds {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-
-  .recording-wave {
-    margin-block-start: var(--space-3);
-  }
-
-  .recording-time {
-    margin-inline-end: auto;
-  }
 }
 
 /* A recording outlives its dialog (UI_MODERNISATION V1): the captions dock's
