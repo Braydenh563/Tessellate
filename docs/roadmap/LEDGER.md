@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 57 | 0 | 0 | 10 | 57 |
+| ui-modernisation | 0 | 56 | 0 | 0 | 10 | 56 |
 | timeline | 0 | 4 | 0 | 1 | 1 | 4 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 117 | 1 | 5 | 17 | 118 |
-| all | 0 | 281 | 7 | 8 | 66 | 288 |
+| all | 0 | 280 | 7 | 8 | 66 | 287 |
 
 ## Dispatch
 
@@ -103,7 +103,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3102** `ui-modernisation` open, S: Chat's offline notice on a phone: its action starts on the sentence's line. From spacing pass 2026-12-22. Evidence: chat at 390: the notice's sentence starts at x 49, its action at x 62
 - [ ] **L-ui-modernisation-3065** `ui-modernisation` open, M: Titles that hold their own quote marks are quoted twice in chat answers and act lines. From dashboard pass 2026-12-22. Evidence: ai/ask_focus.py _cited, ask_claim.py:266, ask_field.py:152, ask_slot.py:166, composer_slots.py:341, board_acts.py: raw names inside a pair; quote_marks.inner_quotes is the one fix, best in a single quoted() they all call
 - [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
-- [ ] **L-ui-modernisation-3000** `ui-modernisation` open, S: Tour: at 900x420 the card covers part of a tall control it points at. From w-opening-1222 2026-12-22. Evidence: ux-auditor: 4883 square px of a tall control hidden; the placer already takes the least overlap
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced. 2026-12-23: 20 SIGTERM stops during note writes, edits and deletes, then 12 stops and kills during startup and writes (to 1,896 notes, SQLite 3.55, secure-delete on): quick_check ok every time. Next: the seeding script of that report, or the file itself
 - [ ] **L-ui-modernisation-3121** `ui-modernisation` open, S: Settings: Account, Import and export, Models and About offer Try again when they could not be read. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: every read forced to 500 at 1440: Account, Import and export, Models and About have no Try again; About says Not available right now five times; Memory, Packages, Privacy and Skills have it
 - [ ] **L-ui-modernisation-3122** `ui-modernisation` open, S: Settings page list is one Tab stop. From w-dsgn-settings-1222-testers-2026-12-22. Evidence: 1440, keyboard: 21 Tab stops between the search box and the first control; the arrows already walk the list (settings.js settings-nav keydown)

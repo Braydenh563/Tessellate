@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tour: on a short window the step card is narrow and no longer covers the control it points at.
+
 - Ask and Chat no longer offer a note that only shares a name as the nearest one ("Jo's passport" is not Jo's swimming lessons).
 
 - A web search with a year or time you typed no longer asks first because a note's timestamp holds those digits.
