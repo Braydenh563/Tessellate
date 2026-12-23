@@ -2,7 +2,8 @@
 // view, drawn by the answer's own `chatSourcesPanel`, and the notes linked to them (`renderRelatedElsewhere`). While it is
 // open the Sources chip under an answer picks that answer here instead of unfolding the same cards in the bubble.
 
-(() => {
+//: Waits for its page: the bundle it comes with can load before the page is built.
+onSurface("chat", () => {
   const CHAT_ASIDE_KEY = "chat-aside";
   const PARTS = ".chat-sources, .answer-related";
   const pane = document.getElementById("chat-messages");
@@ -108,13 +109,13 @@
   }
 
   pane.addEventListener("scroll", () => aside.on && pickSoon(), { passive: true });
-  const chat = (pageAside.chat = {
+  const chat = (ensureModule.chatAside = {
     sync,
     holds: (scope) => aside.on && pane.contains(scope),
     shows: (scope) => aside.on && state.scope === scope,
     //: A press on an answer's Sources chip: that answer here, and a second press goes to its cards.
     take(scope) {
-      if (!chat.holds(scope)) return false;
+      if (!chat.holds(scope) || !scope.querySelector(".chat-sources")) return false;
       if (state.scope === scope) aside.body.querySelector("button, a, [tabindex='0']")?.focus();
       state.pinned = true;
       draw(scope);
@@ -122,4 +123,4 @@
     },
   });
   sync();
-})();
+});

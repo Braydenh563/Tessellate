@@ -1,7 +1,8 @@
 // timeline-aside.js: the day beside the Timeline's feed on a wide window (L-general-5701): every item of the day in view,
 // read in full by the feed's own `timelineRowDetail`. While it is open a row pressed in the feed opens here, not under itself.
 
-(() => {
+//: Waits for its page: the bundle it comes with can load before the page is built.
+onSurface("timeline", () => {
   const TIMELINE_ASIDE_KEY = "timeline-aside";
   //: Read at once; past these an item waits for its press, so a busy day is not thirty requests.
   const DAY_ITEMS_OPEN = 4;
@@ -109,4 +110,4 @@
       return true;
     },
   };
-})();
+});

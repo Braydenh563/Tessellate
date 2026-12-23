@@ -92,7 +92,7 @@
       return shut !== scope && scope.contains(shut);
     };
     //: On a wide window the chat's side panel shows the sources and the notes linked to them (chat-aside.js): not twice.
-    const beside = window.pageAside?.chat;
+    const beside = ensureModule.chatAside;
     const held = Boolean(beside?.holds(scope));
     const found = [];
     for (const spec of ANSWER_FOOT_PARTS) {
@@ -150,8 +150,8 @@
       //: The parts' own heads, hidden while the chip stands for one part,
       //: are the title: their words and the search mode the chip leaves out.
       button.title = items.map(({ parts }) => (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim()).join(" · ");
-      const there = held && key === "sources";
-      const on = there ? beside.shows(scope) : open === key;
+      const there = held && key === "sources" && Boolean(scope.querySelector(".chat-sources"));
+      const on = !there && open === key;
       button.setAttribute("aria-expanded", String(on));
       const ids = [];
       for (const { spec, parts } of items) {
@@ -165,13 +165,14 @@
           if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
           if (part.classList.contains("answer-foot-many") !== many) part.classList.toggle("answer-foot-many", many);
           if (spec.press) return;
-          part.hidden = there || !on;
+          part.hidden = !on;
           //: Alone, the part is the chip's whole content; among several it
           //: keeps its own head and its own open or shut.
-          if (on && !there && !many && part.tagName === "DETAILS") part.open = true;
+          if (on && !many && part.tagName === "DETAILS") part.open = true;
         });
       }
-      button.setAttribute("aria-controls", there ? "chat-aside" : ids.join(" "));
+      button.setAttribute("aria-controls", ids.join(" "));
+      if (there) for (const [name, value] of [["expanded", beside.shows(scope)], ["controls", "chat-aside"]]) button.setAttribute(`aria-${name}`, String(value));
       return button;
     });
     const kept = stats || bar.querySelector(":scope > .msg-meta");
@@ -186,7 +187,7 @@
 
   //: One part open at a time; the chip that is open shuts it.
   function answerFootToggle(scope, key) {
-    if (key === "sources" && window.pageAside?.chat?.take(scope)) return;
+    if (key === "sources" && ensureModule.chatAside?.take(scope)) return;
     const was = scope.dataset.footOpen || "";
     if (was === key) delete scope.dataset.footOpen;
     else scope.dataset.footOpen = key;
@@ -223,7 +224,7 @@
         else if (node.closest(scopes)) dirty.add(node.closest(scopes));
       }
       dirty.forEach(answerFootGather);
-      if (root.id === "chat-messages") window.pageAside?.chat?.sync();
+      if (root.id === "chat-messages") ensureModule.chatAside?.sync();
     }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-expanded"] });
   }
 

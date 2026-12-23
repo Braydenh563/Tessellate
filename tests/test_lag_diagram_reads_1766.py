@@ -168,7 +168,7 @@ def test_a_grip_drag_cannot_stay_live() -> None:
     # No grip keeps a drag loop of its own: the class is set in one place.
     owners = [f.name for f in JS.glob("*.js") if 'classList.add("resizing-sidebar")' in f.read_text(encoding="utf-8")]
     assert owners == ["sidebar-resize.js"], owners
-    for name in ("documents-findings.js", "documents-ide.js", "diagram-split.js", "notes-rail-spy.js"):
+    for name in ("documents-findings.js", "documents-ide.js", "diagram-split.js", "page-aside.js"):
         text = (JS / name).read_text(encoding="utf-8")
         call = text[text.index("trackSeparatorValue.drag("):]
         assert "event)" in call[: call.index(";")], f"{name} passes its pointerdown, so the grip captures the pointer"

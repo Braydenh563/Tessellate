@@ -11,7 +11,7 @@ CSS = Path("frontend/css")
 
 #: Layers that stand over a page, and surfaces that fill their own pane: nothing behind them should move.
 CONTAINS = {
-    ".modal-card", ".modal-content", ".graph-overlay .graph-options", "#notes-rail", ".graph-popup", ".note-picker-list",
+    ".modal-card", ".modal-content", ".graph-overlay .graph-options", "#notes-rail", ".page-aside", ".graph-popup", ".note-picker-list",
     ".media-pick-grid", ".manage-cat-scroll", ".rich-picker-list", ".doc-dictionary-dialog > .doc-dictionary-body",
     "#wb-boards-landing", ".select-menu", ".wb-help-sections", ".action-menu, .doc-dock-menu-list, .wb-board-menu, .ocr-region-popover, .help-popover",
     ".wb-side-section", ".wb-sidebar .wb-sidebar-panel", ".wb-pages-list", '.wb-side-section[data-side-panel="map"]',
