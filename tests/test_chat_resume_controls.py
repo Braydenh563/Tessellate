@@ -49,7 +49,7 @@ def test_the_status_bar_names_the_scope_not_the_persona() -> None:
     """The dock button beside "Ask" read "Atlas", so the bar offered two
     buttons that both mean "talk to the AI". The word is the scope now and the
     name is in the tooltip, which also survives renaming the persona."""
-    assert 'word.textContent = "Guide";' in _app()
+    assert '"ph-compass", "Guide", shortcutTitle(`Ask ${guideName}' in _app()
     #: L-ui-modernisation-2032 shortened the tooltip; the intent (the persona's name is on hover, not on the button) is unchanged.
     assert "Ask ${guideName} about this app" in _app()
 

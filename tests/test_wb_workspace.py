@@ -148,7 +148,7 @@ def test_the_save_prompt_name_is_trimmed_and_an_empty_one_saves_nothing():
 def test_the_menu_rows_switch_save_and_delete():
     store = {"wb-workspaces": json.dumps([{"name": "Draw", "panels": {}}])}
     got = _run("console.log(JSON.stringify(wbFmtState.workspaces.rows().map((r) => [r.label, r.group || '', Boolean(r.danger)])));", store=store)
-    assert got == [["ph:layout Draw", "", False], ["ph:floppy-disk Save the open panels as a workspace…", "manage", False], ["ph:trash Delete Draw", "manage", True]]
+    assert got == [["ph:layout Draw", "", False], ["ph:floppy-disk Save the open panels as a layout…", "manage", False], ["ph:trash Delete Draw", "manage", True]]
 
 
 def test_the_wiring_is_in_the_source():

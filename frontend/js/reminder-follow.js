@@ -1,4 +1,4 @@
-// Lazy: loaded by the first card or notice that names a reminder (answer-cite.js, ask-compose.js, shell-reminders.js).
+// Lazy: loaded by the first card or notice that names a reminder, or a note an act changed (answer-cite.js, ask-compose.js, shell-reminders.js).
 // **Where a reminder stands is asked in one place** (owner, 2026-12-22): one marked done in Ask was still offered in the
 // bell, and one undone with Ctrl+Z was still "Done" on both. Each kept its own copy; now each follows the reminder.
 // The reminders slice is set after every act, undo and poll, so a set of it is the moment to ask the server again.
@@ -92,6 +92,55 @@
     }).catch(() => {});
   }
 
+  // --- the same for a note a card pinned, archived or tagged (L-general-4505) ------------------------------------------
+
+  const acts = new Set(); // { inverse, el, tell, met }
+  let soonNotes = 0;
+
+  //: Whether the notes already stand as this step of an Undo would leave them. A note the server says nothing of (locked,
+  //: or gone) is no answer.
+  function standsAs({ name, arguments: said }, states) {
+    return (said.note_ids || [said.note_id]).every((id) => {
+      const now = states.get(id);
+      if (!now || now.gone) return false;
+      if (name === "pin_note") return now.pinned === said.pinned;
+      if (name === "archive_note") return now.archived === said.archived;
+      return name === "edit_note" && !("content" in said) && String([...now.tags].sort()) === String([...said.tags].sort());
+    });
+  }
+
+  //: A card in Ask (`renderActCard`) that ran `steps`. `inverse` is its Undo's own steps, and `tell()` runs once the act
+  //: has been taken back somewhere else.
+  followReminder.card = function followCard(steps, el, inverse, tell) {
+    const act = steps?.length === 1 && steps[0].name === "complete_reminder" ? steps[0].arguments : null;
+    if (act?.reminder_id) return void followReminder(act.reminder_id, el, (now) => { if (!now.gone && now.done !== (act.done !== false)) tell(); });
+    if (!inverse.length || !steps?.length || !steps.every(({ name }) => ["pin_note", "archive_note", "tag_note"].includes(name))) return;
+    for (const one of acts) if (one.el === el) acts.delete(one);
+    acts.add({ inverse, el, tell, met: el.isConnected });
+    clearTimeout(soonNotes);
+    soonNotes = setTimeout(lookAtNotes, 0);
+  };
+
+  let askedNotes = 0;
+  async function lookAtNotes() {
+    for (const one of acts) {
+      if (one.el.isConnected) one.met = true;
+      else if (one.met) acts.delete(one);
+    }
+    const ids = [...new Set([...acts].flatMap((one) => one.inverse.flatMap((step) => step.arguments.note_ids || [step.arguments.note_id])))];
+    if (!ids.length) return;
+    const turn = ++askedNotes;
+    const rows = await apiJson(`/entries/now?ids=${ids.join(",")}`, { silent: true }).catch(() => null);
+    if (!rows || turn !== askedNotes) return;
+    const states = new Map(rows.map((row) => [row.id, row]));
+    for (const one of [...acts]) {
+      if (!one.inverse.every((step) => standsAs(step, states))) continue;
+      acts.delete(one);
+      one.tell();
+    }
+  }
+
+  appState.subscribe("notes", lookAtNotes);
   appState.subscribe("reminders", () => followReminder.look());
   window.followReminder = followReminder;
 })();

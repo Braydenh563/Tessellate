@@ -964,7 +964,8 @@
    19): the legend said "Bigger dot, more links" and the zoom strip floated
    over "Nothing to map yet". `gcShowEmpty` sets the class for that case only;
    a map the filters emptied keeps both, because they are how it comes back. */
-.graph-bare .dock[data-dock-name="graph"] > :is(.dock-find, .dock-arrange),
+.graph-bare .dock[data-dock-name="graph"] > .dock-find,
+.graph-bare .dock[data-dock-name="graph"] > .dock-arrange,
 .graph-bare #graph-options-toggle,
 .graph-bare .graph-legend-row,
 .graph-bare .graph-zoom {

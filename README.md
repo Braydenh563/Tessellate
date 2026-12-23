@@ -112,7 +112,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by Today and Upcoming" width="850">
+  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by day" width="850">
   <br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
 </p>
 
@@ -359,7 +359,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 36,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 37,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

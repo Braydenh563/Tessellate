@@ -18,8 +18,8 @@ INDEX = index_html_text()
 
 
 def _settings_nav() -> dict[str, str]:
-    nav = INDEX[INDEX.index('id="settings-search"') :]
-    nav = nav[: nav.index('data-section="about"') + 200]
+    nav = INDEX[INDEX.index('id="settings-nav" ') :]
+    nav = nav[: nav.index("</nav>")]
     return {
         section: html.unescape(label).strip()
         for section, label in re.findall(r'<button[^>]*? data-section="([a-z]+)"[^>]*>([^<]+)</button>', nav)

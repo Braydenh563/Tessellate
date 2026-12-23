@@ -48,8 +48,7 @@ from tessellate.core import events, sealed_tags
 from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
 from tessellate.core.read_scope import scope
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import link_facts, link_wording, manager, move_lessons
-from tessellate.entry import manager_categories, manager_links
+from tessellate.entry import link_facts, link_wording, manager, manager_categories, manager_links, move_lessons, saved_words
 from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
 
@@ -844,15 +843,16 @@ def _apply_merge_tags(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa:
     groups = {f"tags:{lookalike_key(g[0])}": g for g in lookalike_groups(counts)}
     before: dict[int, list[str]] = {}
     library: dict[str, dict[int, list[str]]] = {}
-    merged = 0
+    queries, merged = [], 0
     for group in filter(None, (groups.get(row["id"]) for row in chosen)):
         for kind, rows in library_meta.retag_everywhere(session, group[1:], group[0]).items():
             library[kind] = {**rows, **library.get(kind, {})}
         for entry_id, tags in tags_repo.rename(session, group[1:], group[0]).items():
             before.setdefault(entry_id, tags)
         session.commit()
+        queries.append(saved_words.follow(session, "tag", group[1:], group[0]))
         merged += 1
-    return merged, {"tags": {str(k): v for k, v in before.items()}, "library_tags": library}
+    return merged, {"tags": {str(k): v for k, v in before.items()}, "library_tags": library, "queries": [q for q in queries if q]}
 
 
 def _apply_move(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN001
@@ -923,7 +923,7 @@ def _apply_merge_categories(session, chosen: list[dict]) -> tuple[int, dict]:  #
     from tessellate.ai import learning, taxonomy
     from tessellate.core.database import Category
 
-    moved, aliases = [], []
+    moved, aliases, queries = [], [], []
     merged = 0
     for row in chosen:
         _kind, fold_ids, keep_id = row["id"].split(":")
@@ -939,9 +939,9 @@ def _apply_merge_categories(session, chosen: list[dict]) -> tuple[int, dict]:  #
             for topic in taxonomy.name_topics(fold.name):
                 correction = learning.record(session, kind="alias", subject={"topic": topic}, from_value=fold.name, to_value=keep.name)
                 aliases.append(correction.id)
-            manager_categories.rename_category(session, fold.id, keep.name)
+            queries.append(manager_categories.rename_category(session, fold.id, keep.name).get("queries"))
         merged += 1
-    return merged, {"moved": moved, "aliases": aliases}
+    return merged, {"moved": moved, "aliases": aliases, "queries": [q for q in queries if q]}
 
 
 def _apply_rename_categories(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN001
@@ -1174,7 +1174,7 @@ def _undo_done(session, undo: dict) -> int:  # noqa: ANN001
 #: The parts of a tidy run's undo record, put back in this order.
 _UNDO_STEPS = (
     _undo_links, _undo_unlinked, _undo_tags, _undo_moved, _undo_merged,
-    _undo_binned, _undo_renamed, _undo_aliases, _undo_done,
+    _undo_binned, _undo_renamed, _undo_aliases, _undo_done, saved_words.undo_of,
 )
 
 

@@ -166,12 +166,18 @@
   }
 
   async function libraryMetaProperty(write) {
-    const typed = await promptDialog("name: value (no value removes it)", "", { confirmLabel: "Set" });
-    if (!typed) return;
-    const [name, value] = String(typed).split(/:(.*)/s).map((s) => (s || "").trim());
-    if (!typed.includes(":") || !name) return toast("Write it as name: value.", "info");
-    await write({ property_name: name, property_value: value }, `${value ? "Set" : "Cleared"} ${name}`);
+    //: Asked again, with the words still there, until it saves or is left (L-general-3230).
+    for (let typed = ""; ;) {
+      typed = await promptDialog("name: value (no value removes it)", typed, {
+        confirmLabel: "Set",
+        check: (text) => (!text || /^\s*[^:\s][^:]*:/.test(text) ? "" : "Write it as name: value."),
+      });
+      if (!typed) return;
+      const [name, value] = String(typed).split(/:(.*)/s).map((s) => (s || "").trim());
+      if (await write({ property_name: name, property_value: value }, `${value ? "Set" : "Cleared"} ${name}`)) return;
+    }
   }
+
 
   //: The ⋯ menu of a Documents or Media selection bar, built once, before Delete.
   function libraryMetaMenu(bar, kind, ids, after) {

@@ -57,12 +57,11 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"(?:relabel|rename|retitle)\s+(?!(?:the |my |a |this |that )?(?:note|entry)\s)(?P<x>.+?\b(?:note|entry))\s+(?:as\s+)?(?P<t>(?!to\b)\S.*)", "rename {x} to {t}"),
     (r"(?:rename|relabel)\s+(?:the |my )?(?!categor|folder|(?:the|my|a|this|that|tag)\b)(?P<x>\S+(?: \S+){0,3}?)\s+(?:category|folder)\s+(?:to|as)\s+(?P<t>.+)", "rename category {x} to {t}"),
     (r"(?P<x>.+?\b(?:note|entry))\s+should\s+be\s+(?:called|named|titled)\s+(?P<t>.+)", "rename {x} to {t}"),
-    # the plain ways of the 2026-12-22 audits: a contact, an event at a time, a figure on a goal, a note read out
+    # the plain ways of the 2026-12-22 audits: a contact, an event at a time, a note read out
     (rf"(?:add|save|put|make)\s+(?P<x>\S+(?: \S+){{0,3}}?)\s+(?:as|to be)\s+a\s+(?:new\s+)?contact[,;]?\s+(?:with|whose|on|at)?\s*(?:the |an? )?{_DETAIL}\s+(?:is\s+)?(?P<v>\S.*)", "new contact {x}, {k} {v}"),
     (r"(?:add|save|put|make)\s+(?P<x>\S+(?: \S+){0,3}?)\s+(?:as\s+a\s+(?:new\s+)?contact|to\s+(?:my\s+)?contacts)", "new contact {x}"),
     (r"(?:add|create|make|put)\s+(?:an?\s+|in an\s+)?(?:new\s+)?(?:calendar\s+)?event\s*[:,-]\s*(?P<x>.+)", "add an event {x}"),
     (rf"(?:schedule|book(?! (?:club|group|fair|launch|signing|shop|talk|swap)s?\b)|book in|pencil in|arrange|set up)\s+(?!{_OWN_KIND}\b)(?:an?\s+|the\s+|my\s+)?(?P<x>.*?\S\s+(?:{_AT_A_TIME}|{_WITH_SOMEONE}))", "add an event {x}"),
-    (r"(?:log|record|track)\s+(?P<n>\d+(?:[.,]\d+)?)\s+(?P<u>[a-z]+)\s+(?:on|to|for|towards|against)\s+(?:the |my )?(?P<x>.+?)\s+goal", "log {n} {x} {u}"),
     (r"read\s+(?:me\s+|out\s+|me out\s+)?(?P<x>(?:the|my)\s+.+?\bnote)(?:\s+(?:to me|out|aloud))?", "open {x}"),
 )
 _COMPILED = tuple((re.compile(rf"^{pattern}$", re.I), said) for pattern, said in _RULES)

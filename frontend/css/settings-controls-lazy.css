@@ -215,6 +215,29 @@
   }
 }
 
+/* A phone keeps no row for Expand all alone (L-ui-modernisation-3120): 52px above the section tabs for one button.
+   It sits at the end of that row, as its arrows; the words stay its name. */
+@media (max-width: 599.98px) {
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions > .settings-fold-all:only-child):has(+ .pane-tabs-bar) {
+    height: 0;
+    & > .dock-actions {
+      position: absolute;
+      padding-block: 0;
+      z-index: calc(var(--layer-stuck) + 1);
+    }
+    & + .pane-tabs-bar {
+      margin-top: var(--ring-room);
+      padding-inline-end: var(--target-min);
+    }
+    & .settings-fold-all {
+      min-width: var(--target-min);
+      padding-inline: 0;
+      font-size: 0;
+      & > .ph { font-size: var(--text-lg); margin: 0; }
+    }
+  }
+}
+
 /* Hover tints the chip's border, not a second box (K28); lazy with Settings for the boot CSS cap. */
 .shortcut-list button.shortcut-key:is(:hover, :focus-visible) {
   background: transparent;
@@ -259,6 +282,11 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-block: var(--space-1);
+}
+/* One line a row: the row draws it (03-dashboard-widgets.css), the list item none (the owner, 2026-12-23: "a lot of
+   divider lines above and below all tool items"). */
+#settings-modal #tool-list > li[data-tool] {
+  border-bottom: 0;
 }
 #settings-modal #tool-list .tool-group-head > .setting-subhead {
   margin: 0;
@@ -729,6 +757,33 @@
 }
 /* A row a stated reason holds down: its controls dim, its words do not (453).
    Lazy with the settings code that sets it (settings-appearance.js, -learned.js). */
+/* The four kinds of glass as the pane each one makes (settings-appearance.js gives its numbers): a disc of the accent,
+   sharp where it is bare and softened by the blur behind the pane, which covers it as much as its opacity says. Two
+   gradients, no `backdrop-filter`: the preview costs nothing on a machine that has the glass off. */
+#glass-looks {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  width: 100%;
+  margin: 0;
+}
+.glass-preview {
+  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)),
+    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+}
+.glass-preview::before {
+  display: none;
+}
+.glass-preview::after {
+  inset: 0 40% 0 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-radius: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane) * 0.8), transparent)),
+    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur) / 2), transparent calc(1rem + var(--look-blur) / 2)),
+    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+}
 .disabled-row {
   pointer-events: none;
   color: var(--muted);
@@ -755,14 +810,48 @@
   padding-inline: calc(var(--space-3) + 1px);
 }
 
-/* Glass on: Settings and the Appearance panel follow the Glass opacity slider to a 30% floor under a
-   fixed 12px blur (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
+/* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
+   make it"), down to a 15% ground under at least 10px of blur: the app's own words behind a floating panel have to stay a
+   smear (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  --glass-filter-clear: blur(12px);
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 100%), transparent);
+  --glass-filter-clear: blur(max(var(--glass-blur), 10px));
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.15) * 100%), transparent);
   backdrop-filter: var(--glass-filter-clear);
+}
+
+/* The Glass section's sample: the app's real card over a small picture in the theme's own colours, with fine lines so
+   the blur can be judged and a strength that follows Background intensity. */
+.glass-sample {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-block-size: 8.5rem;
+  margin-block: var(--space-2) var(--space-4);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+}
+.glass-sample::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--bg-art-opacity);
+  background:
+    repeating-linear-gradient(115deg, color-mix(in srgb, var(--ink) 45%, transparent) 0 1px, transparent 1px 14px),
+    radial-gradient(9rem 7rem at 22% 30%, var(--accent), transparent 70%),
+    radial-gradient(10rem 8rem at 80% 75%, var(--ok), transparent 70%);
+}
+.glass-sample > .card.glass-sample-card {
+  display: grid;
+  gap: var(--space-1);
+  inline-size: min(18rem, 80%);
+  margin: 0;
+  padding: var(--space-4);
 }
 
 /* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
@@ -956,7 +1045,9 @@
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
 }
-#settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
+#settings-modal .settings-section .settings-group,
+#settings-modal .settings-section .fold-help-wrap,
+#settings-modal .settings-section [id] {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
 }
 
@@ -1094,7 +1185,20 @@
 #settings-modal .settings-group > .help-head {
   margin: var(--space-6) 0 var(--space-3);
 }
-#settings-modal .settings-group > .help-head:first-child {
+/* A subhead stands apart by its room, not by lines: with one under it and the last row's above, "Import from another
+   app" read as one more row (the owner, 2026-12-23). Twice as far from what it ends as any row is, close to what it starts. */
+#settings-modal .settings-group > .setting-subhead:not(.flush),
+#settings-modal .settings-group > .help-head:has(> .setting-subhead) {
+  margin: var(--space-9) 0 var(--space-1);
+}
+#settings-modal .settings-group > .help-head > .setting-subhead {
+  margin: 0;
+}
+#settings-modal .settings-group > .help-head > .setting-subhead + .icon-only {
+  margin-block: calc(-1 * var(--space-2));
+}
+#settings-modal .settings-group > .help-head:first-child,
+#settings-modal .settings-group > .setting-subhead:first-child {
   margin-top: 0;
 }
 /* Same proximity rule the bare-heading case already has: the one short line
@@ -1270,8 +1374,7 @@
 #settings-modal .settings-group > :is(h3, h4, .help-head) + .setting-check {
   background-image: none;
 }
-#settings-modal .settings-group > .setting-check ~ .setting-row,
-#settings-modal .settings-group > .setting-row ~ .row.help-head {
+#settings-modal .settings-group > .setting-check ~ .setting-row {
   border-top: 1px solid var(--divider);
 }
 #settings-modal .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
@@ -1454,4 +1557,35 @@
     justify-content: flex-start;
     text-align: start;
   }
+}
+
+/* The background styles in their three groups, and the ones it changes between (settings-appearance.js). */
+.bg-style-kinds,
+.bg-style-kind {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bg-style-kinds { gap: var(--space-5); }
+
+.bg-style-kind > p { margin: 0; }
+
+/* The whole of the picture: a theme card's strip is a third of one. */
+.bg-style-card > .bg-style-preview { height: auto; }
+
+.bg-mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.bg-mix.hidden { display: none; }
+
+.bg-mix label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }

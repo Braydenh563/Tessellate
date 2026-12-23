@@ -7,7 +7,7 @@
 // vault's (`GET /kept-words/file-key`), held in memory and dropped at a lock. No key, no copy: the file stays in the
 // tab and the person is told. With sign-in off nothing in the notebook is sealed, and neither is this.
 //
-// A **slot** is one box's files: `capture`, `card` (the capture card), `quick`, `chat`, and `uploads` (files on their
+// A **slot** is one box's files: `capture`, `card` (the capture card), `quick`, `chat`, `agent` (the command palette), and `uploads` (files on their
 // way to a box that uploads at once: a document, a board, a reminder). Lazy (`LAZY_MODULES.heldFiles`); fetched soon
 // after boot, and at once when `heldFilesWaiting` says there is something to put back.
 
@@ -19,13 +19,19 @@
   const mine = new Map(); // slot -> Set of the keys this window put in or took back: only those are ever removed
   const by = `w-${Math.random().toString(36).slice(2, 10)}`; // this window, for `uploads` still on their way
   let ring = null; // the server's last answer about keys
+  let stale = false; // the space changed since: asked again, and the old answer serves only while the server is gone
   let chain = Promise.resolve();
   let order = 0;
   const stranded = new Map(); // "slot:key" -> [slot, key, file]: in this tab only, written once a key is to be had
 
   navigator.locks?.request?.(`held-files-${by}`, () => new Promise(() => {})).catch(() => {});
 
-  const locked = () => !document.getElementById("lock-overlay")?.classList.contains("hidden");
+  //: The notebook's own lock. The same card asking one thing (`lock-prompt`: a private space's password) locks nothing.
+  //: The desk's window has no such card: it says so on its body (desk-companion.js `probe`).
+  function locked() {
+    const card = document.getElementById("lock-overlay")?.classList;
+    return card ? !card.contains("hidden") && !card.contains("lock-prompt") : document.body.dataset.locked === "1";
+  }
   const inTurn = (job) => (chain = chain.then(job, job).catch(() => null));
 
   function run(mode, act) {
@@ -53,16 +59,28 @@
       if (!(error instanceof TypeError)) ring = null; // answered, and no: locked
       return ring;
     }
+    stale = false;
     const open = async (text) => {
       if (!text || !crypto.subtle) return null;
       return crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["encrypt", "decrypt"]);
     };
-    ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space) };
+    ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
+    //: From before the vault was given a new key: they open what was sealed with them, and seal nothing.
+    for (const one of told.older || []) ring.older.push({ vault: await open(one.vault), space: await open(one.space) });
     return ring;
   }
 
   //: To seal with: the ones in memory while they serve, so a file is written before a slow or absent server answers.
-  const sealing = () => (ring?.needed && ring[ring.use] ? ring : keys());
+  const sealing = () => (ring?.needed && !stale && ring[ring.use] ? ring : keys());
+
+  //: Opened with whichever of `held`'s keys for that lock fits, or null.
+  async function decrypted(held, scope, { iv, box }) {
+    for (const key of [held?.[scope], ...(held?.older || []).map((one) => one[scope])]) {
+      const plain = key && (await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, box).catch(() => null));
+      if (plain) return plain;
+    }
+    return null; // shut, or another notebook's
+  }
 
   //: One file as it is stored. Null when it has to be sealed and cannot be.
   async function pack(file, held) {
@@ -81,15 +99,40 @@
   //: The file back, or null while its key is not to be had.
   async function unpack(row, held) {
     if (!row.scope) return new File([row.data], row.about.name, { type: row.about.type, lastModified: row.about.at });
-    const key = held?.[row.scope];
+    const [about, data] = [await decrypted(held, row.scope, row.about), await decrypted(held, row.scope, row.data)];
+    if (!about || !data) return null;
+    const { name, type, at } = JSON.parse(new TextDecoder().decode(about));
+    return new File([data], name, { type, lastModified: at });
+  }
+
+  const toText = (bytes) => {
+    let out = "";
+    for (let at = 0; at < bytes.length; at += 32768) out += String.fromCharCode(...bytes.subarray(at, at + 32768));
+    return btoa(out);
+  };
+  const toBytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+
+  //: Words sealed the same way (kept-words.js, the outbox): `{ scope, iv, box }`, or null when they have to be sealed
+  //: and cannot be. With sign-in off nothing is: `{ scope: "", text }`. `scope`: the lock of the space they were typed
+  //: in, which the person may have left since.
+  async function sealWords(text, scope = null) {
+    const held = scope && ring?.[scope] ? ring : await sealing();
+    if (!held) return null;
+    if (!held.needed) return { scope: "", text };
+    const use = scope || held.use, key = held[use];
     if (!key) return null;
-    try {
-      const open = ({ iv, box }) => crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, box);
-      const about = JSON.parse(new TextDecoder().decode(await open(row.about)));
-      return new File([await open(row.data)], about.name, { type: about.type, lastModified: about.at });
-    } catch {
-      return null; // another notebook's key
-    }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
+    return { scope: use, iv: toText(iv), box: toText(new Uint8Array(box)) };
+  }
+
+  //: The words again, or null while their key is not to be had.
+  async function unsealWords(sealed) {
+    if (!sealed.scope) return sealed.text;
+    const shut = { iv: toBytes(sealed.iv), box: toBytes(sealed.box) };
+    //: The keys in memory first; then the server's, which may have a newer one.
+    const plain = (ring && (await decrypted(ring, sealed.scope, shut))) || (await decrypted(await keys(), sealed.scope, shut));
+    return plain && new TextDecoder().decode(plain);
   }
 
   // --- a box's files -------------------------------------------------------------
@@ -280,7 +323,7 @@
   let restoring = null;
   //: Everything the last page held, back where it was; again after an unlock. Safe to call twice.
   function heldFilesRestore() {
-    if (locked()) return Promise.resolve();
+    if (locked() || typeof captureStagedImages === "undefined") return Promise.resolve(); // the desk's window has none of these boxes
     if (restoring) return restoring.then(heldFilesRestore); // the words came back while the files did: settled after both
     return (restoring = (async () => {
       if (prefs.has(WAITING)) {
@@ -299,7 +342,8 @@
   async function sweep() {
     const rows = (await inTurn(() => run("readonly", (store) => store.getAll()))) || [];
     if (!rows.length) return prefs.remove(WAITING);
-    const box = document.getElementById("entry-content")?.value || prefs.get("captureDraft", "");
+    if (window.keepWords?.waiting?.("captureDraft")) return;
+    const box = [document.getElementById("entry-content")?.value, window.keepWords?.read?.("captureDraft"), prefs.get("captureDraft", "")].join(" ");
     for (const row of rows) {
       if (row.slot !== "capture" || !row.key.startsWith("img-") || Date.now() - row.when < DAY_MS || box.includes(row.key)) continue;
       had("capture").delete(row.key);
@@ -333,8 +377,17 @@
   //: The lock screen came or went (phone-shell.js watches it): the key leaves memory, or the files come back.
   document.addEventListener("lockscreen", () => (locked() ? (ring = null) : heldFilesRestore()));
 
+  //: Another space, or the private ones shut: the key to seal with is asked for again (a file put into a private space
+  //: was sealed with the vault's key, the one the last space used).
+  document.addEventListener("spacechange", () => { stale = true; inTurn(keys); });
+  document.addEventListener("private-spaces-closed", () => {
+    if (ring) ring.space = null;
+    stale = true;
+    inTurn(keys);
+  });
+
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
-  Object.assign(heldFilesKeep, { back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack });
+  Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

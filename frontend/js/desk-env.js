@@ -82,3 +82,22 @@ window.appearancePref = (key, fallback) => prefs.get(key, null) ?? fallback;
 //: The notebook's own settings the faces read (`display_name`, `avatar_style`),
 //: filled in by desk-companion.js once the notebook is open.
 window.prefsCache = {};
+
+//: The open space and the spaces' list, as the card and its private drafts ask for them (kept-words.js). The app's window
+//: writes the space into the storage both share: another one there is another one here.
+window.spacesCache = [];
+window.activeSpaceId = () => prefs.get("spaceId", "") || "all";
+window.addEventListener("storage", ({ key, newValue: id, oldValue: from }) => {
+  if (key === "spaceId") document.dispatchEvent(new CustomEvent("spacechange", { detail: { id, from } }));
+});
+window.onSurface = () => {}; // no tab of the app's is on this page
+
+//: Whether the card's note will be a private one (settings-wiring.js has the app's, with the button this window lacks).
+//: Not known while the spaces are not: then its draft is sealed.
+window.noteBoxPrivate = Object.assign(
+  (_, kept) => {
+    if (!spacesCache.length || spacesCache.find((space) => space.id === activeSpaceId())?.is_private) return true;
+    return prefs.has(kept) ? prefs.get(kept) === "true" : Boolean(prefsCache.new_notes_private);
+  },
+  { draft: [], keep() {} } // the app's Capture box, not on this page
+);

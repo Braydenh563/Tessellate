@@ -898,6 +898,17 @@ inside a 4,000px section.
 - **Kept for a reason:** six groups and the tab row in each page; both are how a page is found, and the presses below
   did not improve by removing them.
 
+### What appears over every page, 2026-12-23 (w-dsgn-overlays-1222)
+
+Notices, before: one place (bottom right, a phone's foot), up to three cards stacked, over whatever was there; a press
+within 400px made it step aside, its own Undo with it; no key reached it; a new thing offered Undo alone.
+After: one card at rest, the rest counted on it; it is placed clear of the open menu, the dialog's controls and the
+focus, and stays pressable; Alt+T goes to its first button and back; a new thing offers Open it or Show it.
+Sheets, before: every sheet rose from the bottom edge at every width. After: under 600px the bottom edge, from 600px
+the middle of the window with the dialog's radius and room; only a panel read beside the page (`panel`) stays low.
+Menus of one choice, before: a tint, a drawn tick or a dot, per file. After: `radio` and `current`, one look, said aloud.
+`⋯` in a bar and `⋮` at a row's end stay two glyphs: the owner's rule (INBOX 706), pinned by its test.
+
 ## Placed from INBOX, 2026-11-11 (tray at its cap)
 
 - compalive-1109: built but for three desk acts, now L-ui-modernisation-287; text moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").
@@ -1271,3 +1282,24 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 - Capture: Enter in the title goes on to the note; the voice package is offered when Dictate is pressed, there.
 - The sidebar has one hairline, between the ways of looking (All to Groups) and the notebook's own categories.
 - The note's ⋯ on a phone starts with Edit (three presses, now two); Properties is under Manage, beside History, since it is about the note and adds nothing to it.
+
+### Decided, 2026-12-23: the Library's lists share one arrangement (do not remake)
+
+- Before: each tab arranged itself. Files had 10 controls in its dock (Read or not, tag, rating, sort, two view buttons, Reload, Upload, search, help), Images 9 with "Kinds: all", All 9 with "Filter", Documents 10 with a property list. Reload stood in sight on four tabs. A filter with no match said "No images yet".
+- After, on All, Documents, Images and Files alike: name and help; search, then one **Filter** button (its count when on, Clear inside); sort and rows or cards; ⋯ for what is set once (page size, preview or icon, Reload, import); one filled button. Six to nine in sight.
+- Recordings is a list with the chosen recording beside it, as Files, Bookmarks and Contacts are: play, its words, marks and actions are the pane's; the row is a name and its facts.
+- Selection's actions stay on the bar that a tick brings; a row's own on hover, focus and in its ⋯; the pane's are its first line.
+- Activity is a log: one line each under a day's heading, repeats of one act in a row told once with a count.
+- The bin says what it holds and for how long once, under its chip; empty, it says so once, in the bin's own glyph.
+- The reader is called by the file it holds; "OCR workspace" stays the name Ctrl+K, its key and Atlas find it by.
+
+### Decided, 2026-12-23: the phone on its side is a phone (do not remake)
+
+- Before: 844x390 got the desktop's layout by its width. The bar held the logo and eight squares, so Timeline and Reminders were off its end; the page began at x 6, under the notch; the status bar was a 6px strip under the home indicator; a sheet had two thirds of 390px; a board had two rows of tools.
+- After: one test, `PHONE_SIDE`, sets `data-phone-side` and loads `phone-side-lazy.css`. One 48px bar has all seven tabs, Back, Undo, the AI dot and ⋯ (the logo, theme, Settings, lock and the rest are in ⋯, as upright). The page stands 47px clear of the notch. The status bar shows only while it has something to say.
+- Sheets and dialogs take the height between the insets and scroll as one. A board has the upright phone's one row of tools and More; its Library opens from the bar.
+- The keyboard, both ways up: a dock is lifted only by the part of the keyboard that covers it; a dialog ends above the keys.
+- A document with the keyboard up: before, the formatting strip over the text grew from 59 to 335px and pushed the text behind the keys. After, the page's foot gives way, not the strip; while you type on a phone the strip and the counts step aside for the bar on the keys (144px of text at 390x844). On its side the text has 137px, where it had 35, and 120 with the keyboard, where it had none.
+- The emoji panel is a sheet at the foot on a phone, with 44px tiles and tones, and opens on the emoji, not in its search.
+- A dashboard reminder is one 44px row, its tick beside its words, at every width.
+- The sweep is `scratchpad/ui-sweeps/iphone1011.js` (four sizes, side insets, the keyboard).

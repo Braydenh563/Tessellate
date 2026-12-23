@@ -135,6 +135,23 @@
   align-items: center;
   margin-bottom: var(--space-3);
 }
+.inbox-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.inbox-line > .inbox-desc {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.inbox-line > .inbox-tools {
+  margin: 0 0 0 auto;
+}
+.inbox-status:empty {
+  display: none;
+}
 .inbox-status {
   flex: 1 1 12rem;
   min-width: 0;
@@ -166,6 +183,12 @@
 }
 .entity-section .inbox-row-title {
   align-self: flex-start;
+  min-block-size: var(--target-min);
+
+  & > i {
+    margin-inline-end: var(--space-1);
+  }
+
   text-align: start;
 }
 .entity-related {

@@ -43,7 +43,7 @@ def test_debug_and_tests_are_reached_at_every_width():
 
 def test_a_code_file_hides_the_prose_menu_rows():
     kind = _read("documents-file-kind.js")
-    assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row"]' in kind
+    assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-goal-row"]' in kind
     assert 'toggle("hidden", code || type.ext === "mmd")' in kind
 
 

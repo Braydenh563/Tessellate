@@ -465,7 +465,7 @@
   }
 
   //: The foot: the LaTeX toggle on the left, Cancel and Done on the right.
-  function mathFieldFoot(toggle, cancel, done) {
+  function mathFieldFoot(toggle, cancel, done, more = []) {
     const foot = document.createElement("div");
     foot.className = "math-field-foot";
     const actions = document.createElement("div");
@@ -473,7 +473,10 @@
     const ok = smallButton("Done", "Write the equation into the text (Enter)", done, false);
     ok.classList.add("primary");
     actions.append(smallButton("Cancel", "Leave the equation as it was (Escape)", cancel), ok);
-    foot.append(toggle, actions);
+    const tools = document.createElement("div");
+    tools.className = "row";
+    tools.append(toggle, ...more);
+    foot.append(tools, actions);
     return foot;
   }
 
@@ -481,8 +484,9 @@
   //: is the CodeMirror view, `host` the rendered widget it replaces, `delim` the
   //: `$` or `$$` around it. Opens over the widget; Enter, Done or a click outside
   //: writes the TeX back to that exact range in one transaction (one undo step),
-  //: Escape and Cancel leave the text byte for byte as it was.
-  function openMathInPlace({ view, host, from, to, delim, tex }) {
+  //: Escape and Cancel leave the text byte for byte as it was. `fresh`: the box was put there by the "/" menu a moment ago, so
+  //: leaving it empty takes it away again.
+  function openMathInPlace({ view, host, from, to, delim, tex, fresh = false }) {
     closeMathInPlace(false);
     if (!mathFieldConfigure()) return null;
     const span = { from, to, delim };
@@ -505,6 +509,9 @@
       if (write) {
         const change = mathFieldChange(view.state.doc.toString(), span, next);
         if (change) view.dispatch({ changes: change, userEvent: "input.math", scrollIntoView: false });
+      } else if (fresh) {
+        const change = mathFieldChange(view.state.doc.toString(), span, "");
+        if (change) view.dispatch({ changes: change, userEvent: "input.math", scrollIntoView: false });
       }
       if (back) view.focus();
     };
@@ -517,7 +524,18 @@
       if (pop.contains(event.target) || mathFieldOwns(event.target)) return;
       finish(true, false);
     };
-    pop.append(pane.el, mathFieldFoot(pane.toggle, () => finish(false), () => finish(true)));
+    //: The whole palette (the Calculator's Equation tab) on this equation, and the equation taken out, both from here.
+    const palette = smallButton("ph:math-operations", "All symbols and structures", () => {
+      finish(true, false);
+      view.dispatch({ selection: { anchor: from + delim.length } });
+      openMathEditor({ target: window.cmSurface(view) });
+    });
+    const remove = smallButton("ph:trash", "Remove the equation", () => {
+      pane.set("");
+      finish(true);
+    });
+    for (const button of [palette, remove]) button.classList.add("icon-only");
+    pop.append(pane.el, mathFieldFoot(pane.toggle, () => finish(false), () => finish(true), [palette, remove]));
     document.body.appendChild(pop);
     place();
     document.addEventListener("pointerdown", outside, true);
@@ -527,6 +545,19 @@
     mathFieldState.open = { pop, close: (back = true) => finish(false, back) };
     return mathFieldState.open;
   }
+
+  //: **"/", Maths block**: an empty equation on a line of its own with the field already open on it, so what is worked on is the
+  //: equation and never its dollars (the owner, 2026-12-23: "like a physical ui card I can interact with").
+  openMathInPlace.block = (surface) => {
+    const { view } = surface;
+    const picked = mathFieldStored(String(surface.value).slice(surface.selectionStart, surface.selectionEnd));
+    window.editorBlock(surface, "$$", picked || "{}", "$$");
+    const from = surface.selectionStart - 2;
+    const to = surface.selectionEnd + 2;
+    const past = Math.min(to + 1, view.state.doc.length);
+    view.dispatch({ selection: { anchor: past } });
+    return openMathInPlace({ view, host: null, from, to, delim: "$$", tex: picked, fresh: !picked });
+  };
 
   //: Enter writes it, Escape drops it; both are taken before the field sees
   //: them (MathLive's own Escape is its LaTeX-entry switch, left alone while the

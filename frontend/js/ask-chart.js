@@ -488,9 +488,11 @@
     if (chart.total != null) total.textContent = `${chart.total.toLocaleString()} in all, ${source}`;
     else total.textContent = source[0].toUpperCase() + source.slice(1);
     const svg = chart.kind === "table" ? null : askChartSvg(chart);
-    const save = smallButton("ph:download-simple Save as PNG", "Save this chart as a picture", () =>
-      askChartPng(host.querySelector(".ask-chart-svg"), chart.title).catch((error) => toast(error.message, true))
-    );
+    const asPicture = () => askChartPng(host.querySelector(".ask-chart-svg"), chart.title).catch((error) => toast(error.message, true));
+    //: One save is a button; a chart block's three are one menu, so its head stays one line (the owner, 2026-12-23).
+    const save = chart.saves
+      ? labelledMenu("ph:download-simple Save as", [...(svg ? [{ label: "ph:image PNG picture", run: asPicture }] : []), ...chart.saves(Boolean(svg))], "Save this chart as a file")
+      : smallButton("ph:download-simple Save as PNG", "Save this chart as a picture", asPicture);
     save.classList.add("quiet");
     //: A chart of the notebook's own counts opens the page that holds them all (the owner, 2026-12-13:
     //: "can I see more statistics? can there be a button for it?"); never on Statistics itself.
@@ -651,29 +653,21 @@
       const chart = chartMaker.parse(text);
       if (!chart.rows.length) return false;
       host.className = "ask-chart chart-block";
-      drawAskChart(host, { ...chart, source: "from a chart block", unit: ["", ""] });
-      const head = host.querySelector(".ask-chart-head");
       const name = chart.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "chart";
-      const svgButton = smallButton("ph:download-simple Save as SVG", "Save this chart as an SVG file", async () => {
-        const svg = host.querySelector(".ask-chart-svg");
-        if (!svg) return;
-        await saveFile(`${name}.svg`, new Blob([askChartSvgText(svg)], { type: "image/svg+xml" })).catch((error) => toast(error.message, true));
-      });
-      const csvButton = smallButton("ph:download-simple Save as CSV", "Save these numbers as a CSV file", () =>
-        saveFile(`${name}.csv`, new Blob([chartMaker.csv(chart)], { type: "text/csv" })).catch((error) => toast(error.message, true))
-      );
-      svgButton.classList.add("quiet");
-      csvButton.classList.add("quiet");
-      head?.append(...(host.querySelector(".ask-chart-svg") ? [svgButton] : []), csvButton);
+      const keep = (kind, words, type) => saveFile(`${name}.${kind}`, new Blob([words], { type })).catch((error) => toast(error.message, true));
+      const asDrawing = { label: "ph:file-svg SVG drawing", run: () => keep("svg", askChartSvgText(host.querySelector(".ask-chart-svg")), "image/svg+xml") };
+      const asNumbers = { label: "ph:table CSV numbers", run: () => keep("csv", chartMaker.csv(chart), "text/csv") };
+      drawAskChart(host, { ...chart, source: "from a chart block", unit: ["", ""], saves: (drawn) => [...(drawn ? [asDrawing] : []), asNumbers] });
       return true;
     },
-    //: The maker: a sheet with the paste box, Bar or Line, the live chart, and Add to note
-    //: (`onInsert(block)`) when it was opened from a note's editor.
+    //: The maker: a sheet with the values, the kinds, the live chart, and Add to note (`onInsert(block)`) when it was
+    //: opened from a note's editor. Wide, the values stand beside the chart; the act stays in view under both.
     open({ onInsert = null, text = "" } = {}) {
       openSheet({
         label: "Chart maker",
         name: "chart-maker",
         build: (card, close) => {
+          card.classList.add("chart-maker-card");
           const help = document.createElement("p");
           help.className = "muted text-sm";
           help.textContent = "Paste values, one label and number a line, or CSV.";
@@ -683,10 +677,10 @@
           box.value = text || "title: My chart\nMon, 3\nTue, 5\nWed, 4";
           box.setAttribute("aria-label", "Chart values");
           const kinds = document.createElement("div");
-          kinds.className = "tabs-line popup-kinds chart-maker-kinds";
+          kinds.className = "tabs-line popup-kinds chart-maker-kinds edge-fade scroll-row";
           kinds.setAttribute("role", "tablist");
           kinds.setAttribute("aria-label", "Chart kind");
-          let kind = "bar";
+          let kind = text ? chartMaker.parse(text).kind || "bar" : "bar";
           const preview = document.createElement("div");
           const draw = () => {
             const source = /^kind\s*:/im.test(box.value) ? box.value.replace(/^kind\s*:.*$/im, `kind: ${kind}`) : `kind: ${kind}\n${box.value}`;
@@ -716,10 +710,29 @@
             button.choose = choose;
             kinds.appendChild(button);
           }
+          //: The arrows walk the kinds, as in every row of tabs.
+          kinds.addEventListener("keydown", (event) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            const at = [...kinds.children].indexOf(event.target);
+            if (!step || at < 0) return;
+            event.preventDefault();
+            const next = kinds.children[(at + step + kinds.children.length) % kinds.children.length];
+            next.click();
+            next.focus();
+          });
           box.addEventListener("input", draw);
+          const strip = document.createElement("div");
+          strip.className = "scroll-row-host";
+          strip.append(kinds);
+          const side = document.createElement("div");
+          side.className = "stack chart-maker-side";
+          side.append(strip, preview);
+          const body = document.createElement("div");
+          body.className = "chart-maker-body";
+          body.append(box, side);
           const actions = document.createElement("div");
           actions.className = "row right space-dialog-actions";
-          const add = smallButton(onInsert ? "ph:plus Add to note" : "ph:copy Copy chart block", onInsert ? "Put this chart in the note" : "Copy the chart block to paste into a note", async () => {
+          const add = smallButton(onInsert ? (text ? "ph:check Save chart" : "ph:plus Add to note") : "ph:copy Copy chart block", onInsert ? "Put this chart in the note" : "Copy the chart block to paste into a note", async () => {
             const chart = draw();
             if (!chart.rows.length) return toast("Add at least one label and number first.", "info");
             if (onInsert) onInsert(chartMaker.fence(chart));
@@ -727,7 +740,8 @@
             close();
           }, false);
           actions.appendChild(add);
-          card.append(help, box, kinds, preview, actions);
+          card.append(help, body, actions);
+          edgeFadeWire(kinds);
           draw();
           box.focus();
         },

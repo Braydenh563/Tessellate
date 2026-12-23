@@ -411,6 +411,7 @@ function paintDashClock() {
     timeEl.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
     dateEl.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   }
+  refreshAiGreeting.paintNext?.();
   //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
   if (dashLine.bucket && dashLineDraw() !== dashLine.bucket && Date.now() - dashLine.at > 60000) renderDashSubmessage().catch(() => {});
 }
@@ -766,6 +767,8 @@ async function renderDashGlance() {
   ]);
   if (serial !== host.dataset.glanceDraw || !host.isConnected) return;
   const facts = dashGlanceFacts({ reminders, goals, stats, entries });
+  renderDashGlance.data = { reminders, goals, entries };
+  refreshAiGreeting.paintNext?.();
   const press = {
     reminders: () => switchTab("reminders"),
     meetings: () => showNotesFilter("tag:meeting"),
@@ -1018,7 +1021,7 @@ const QUICK_START = [
     hint: "Answered from your notes",
     run: () => openAskFromDashboard(),
   },
-  { id: "sketch", icon: "ph:palette", label: "Sketch", hint: "Draw, then keep it as a note", run: () => openSketch() },
+  { id: "sketch", icon: thingIcon("sketch"), label: "Sketch", hint: "Draw, then keep it as a note", run: () => openSketch() },
   {
     id: "remind-me",
     icon: "ph:alarm",
@@ -1323,7 +1326,9 @@ const DASH_MARK_CHOICES = [
 function dashMarkMenu(x, y) {
   const now = appearancePref("dash-mark", "logo");
   const items = DASH_MARK_CHOICES.map(([value, label]) => ({
-    label: `${now === value ? "ph:check" : "ph:dot-outline"} ${label}`,
+    label,
+    radio: true,
+    current: now === value,
     title: `Show ${label.toLowerCase()} here`,
     run: () => {
       try {
@@ -1574,7 +1579,9 @@ function dashCustomiseItems() {
     items.push({
       label: "ph:layout View",
       items: DASH_DENSITIES.map((value) => ({
-        label: `${current === value ? "ph:check" : "ph:dot-outline"} ${DASH_VIEW_LABELS[value]}`,
+        label: DASH_VIEW_LABELS[value],
+        radio: true,
+        current: current === value,
         title: `Show the dashboard ${DASH_VIEW_LABELS[value].toLowerCase()}`,
         run: () => {
           applyDashDensity(value);

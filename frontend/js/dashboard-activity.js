@@ -69,11 +69,10 @@ const NIGHT_PAGE = 5;
 // the handful of new rows rather than the log again. No timer: the widget is
 // redrawn when the dashboard is, and an idle tab polling a log for a strip
 // nobody is looking at is the cost INBOX 266 (7) took out of this app.
-const DASH_ACTIVITY_KINDS = "entry,document,board,reminder";
+const DASH_ACTIVITY_KINDS = "entry,document,board,reminder,goal,bookmark,contact,recording";
 const DASH_ACTIVITY_ROWS = 8;
 let dashActivity = { items: [], cursor: null };
 
-const DASH_ACTIVITY_NOUNS = { entry: "Note", document: "Document", board: "Board", reminder: "Reminder" };
 
 async function dashActivityItems() {
   const first = dashActivity.cursor === null;
@@ -119,20 +118,22 @@ async function renderActivityWidget(body) {
   ul.className = "dash-list";
   for (const item of dashActivityFold(items)) {
     const entry = item.entity_type === "entry" ? byId.get(item.entity_id) : null;
-    const noun = DASH_ACTIVITY_NOUNS[item.entity_type] || "Item";
-    //: The feed names a document, a board and a reminder; a note is named by the notes list.
+    const noun = thingKind(item.entity_type).one;
+    //: The feed names everything else it lists; a note is named by the notes list.
     const name = entry ? noteNamePlain(entry.content, 60) : item.name;
-    const verb = HISTORY_ACTION_WORDS[item.action] || item.action.replace(/_/g, " ");
+    //: Words are written; a reminder, a goal, a saved link, a contact and a recording are added.
+    const added = item.action === "created" && !["entry", "document"].includes(item.entity_type);
+    const said = item.action.replace(/_/g, " ");
+    const verb = added ? "Added" : item.action === "binned" ? HISTORY_ACTION_WORDS.deleted : HISTORY_ACTION_WORDS[item.action] || said[0].toUpperCase() + said.slice(1);
     //: Said once, with how many times (`dashActivityFold`; a compacted run counts as its `snapshot`).
     const run = item.times > 1 ? `, ${item.times} times` : "";
     const meta = [`${verb}${run}`, historyActorLabel(item.actor), relativeTime(item.created_at)].filter(Boolean).join(" · ");
-    const gone = item.action === "deleted" || item.action === "purged";
-    const opens = { document: openDocument, board: openWhiteboardBoard, reminder: flashReminder };
+    const gone = ["deleted", "binned", "purged"].includes(item.action);
     const open = entry && !entry.is_deleted ? () => flashEntry(entry.id)
-      : item.name && !gone ? () => opens[item.entity_type](item.entity_id) : null;
-    const title = name || (item.entity_type === "entry" ? "A note that is gone" : `Untitled ${noun.toLowerCase()}`);
+      : item.name && !gone ? () => openThing(item.entity_type, item.entity_id) : null;
+    const title = name || (item.entity_type === "entry" ? "A note that is gone" : `Untitled ${noun}`);
     if (open) {
-      dashActionRow(ul, { title, meta, hint: `Open this ${noun.toLowerCase()}`, onOpen: open });
+      dashActionRow(ul, { title, meta, hint: `Open this ${noun}`, onOpen: open });
       continue;
     }
     //: Something that is gone (a note deleted for good, a reminder) has
@@ -177,75 +178,6 @@ function activityActorName(actor) {
   if (actor === "system:librarian") return "Atlas's background pass";
   if (actor.startsWith("ai:")) return `Atlas (${actor.slice(3).split("@")[0].replace(/_/g, " ")})`;
   return historyActorLabel(actor) || actor;
-}
-
-function activityPlanText(plan, byId, name) {
-  const undo = plan.items.filter((item) => item.status === "undo");
-  const titled = undo.slice(0, 3).map((item) => {
-    const entry = byId.get(item.entity_id);
-    const first = entry ? noteNamePlain(entry.content, 40) : "";
-    return first ? `“${first}”` : `note ${item.entity_id}`;
-  });
-  const more = undo.length > titled.length ? ` and ${undo.length - titled.length} more` : "";
-  const lines = [
-    `${undo.length} note${undo.length === 1 ? " goes" : "s go"} back to how ${undo.length === 1 ? "it was" : "they were"} before ${name} changed ${undo.length === 1 ? "it" : "them"}: ${titled.join(", ")}${more}.`,
-  ];
-  const since = plan.items.filter((item) => item.status === "changed since").length;
-  if (since) lines.push(`${since} you changed since stay${since === 1 ? "s" : ""} as ${since === 1 ? "it is" : "they are"}.`);
-  const cannot = plan.items.filter((item) => ["too old", "not undoable", "gone"].includes(item.status)).length;
-  if (cannot) lines.push(`${cannot} can't be undone (a board item, or a change too old to have kept its values).`);
-  return lines.join(" ");
-}
-
-async function undoActorFrom(actor, since, byId, rerender) {
-  const name = activityActorName(actor);
-  let plan;
-  try {
-    plan = await apiJson("/events/undo", { method: "POST", body: JSON.stringify({ actor, since }) });
-  } catch (error) {
-    toast(error.message || voiceLine("failed", "read what would be undone"), true);
-    return;
-  }
-  const undoable = plan.items.filter((item) => item.status === "undo").length;
-  if (!undoable) {
-    const already = plan.items.every((item) => item.status === "already undone");
-    toast(already ? `Already undone: nothing ${name} changed is left to put back.` : `Nothing ${name} changed can be put back from here.`);
-    return;
-  }
-  const ok = await confirmDialog(
-    `Undo what ${name} changed?\n\n${activityPlanText(plan, byId, name)}`,
-    { confirmLabel: "Undo", danger: false }
-  );
-  if (!ok) return;
-  try {
-    const body = JSON.stringify({ actor, since, dry_run: false });
-    const done = await apiJson("/events/undo", { method: "POST", body });
-    //: The server's redo (L805): Redo re-applies the reversed events, and the
-    //: next Undo reverses them again, so this joins the normal stack.
-    //: Only the notes the undo touched are re-read (test_refresh_entries).
-    const ids = (done.items || []).filter((item) => item.entity_type === "entry").map((item) => item.entity_id);
-    const settle = async () => {
-      await refreshEntries(ids).catch(() => {});
-      rerender();
-    };
-    if (done.restored?.length) {
-      pushUndo(
-        `Undid what ${name} changed`,
-        async () => {
-          await apiJson("/events/redo", { method: "POST", body: JSON.stringify({ restored: done.restored }) });
-          await settle();
-        },
-        async () => {
-          done.restored = (await apiJson("/events/undo", { method: "POST", body })).restored;
-          await settle();
-        }
-      );
-    }
-    toast(`Put back ${nounCount(done.undone, "note")}.`);
-    await settle();
-  } catch (error) {
-    toast(error.message || voiceLine("failed", `undo what ${name} changed`), true);
-  }
 }
 
 //: Per actor that is not the person, the oldest shown entry event that no
@@ -341,7 +273,7 @@ async function renderDocumentsWidget(body) {
 async function renderBookmarksWidget(body) {
   const bookmarks = await apiJson("/bookmarks", { cacheMs: 4000, silent: true }).catch(() => null);
   if (!bookmarks || !bookmarks.length) {
-    dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:link-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
+    dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:bookmark-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
     return;
   }
   const ul = document.createElement("ul");

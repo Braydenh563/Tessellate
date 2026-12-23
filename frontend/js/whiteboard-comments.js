@@ -61,16 +61,6 @@
     return typeof link === "string" && (/^https?:\/\//i.test(link) || routeEntry(link) || wbFmtState.drawMore?.frameOf(link)) ? link : "";
   }
 
-  //: What a typed or pasted address becomes: an app link's hash, a web
-  //: address (https:// added to a bare one), or "" for anything else.
-  function wbLinkFromText(text) {
-    const value = String(text || "").trim();
-    const hash = appAddressHash(value) || (routeEntry(value) ? value : "");
-    if (hash) return hash;
-    if (/^https?:\/\/[^\s]+$/i.test(value)) return value;
-    return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(value) ? "https://" + value : "";
-  }
-
   async function wbSetItemLink(kind, item, link) {
     wbPushUndo({ action: "move", kind, id: item.id, before: WB_KIND_INFO[kind].payload(item) });
     if (kind === "sketch") {
@@ -95,35 +85,25 @@
 
   wbItemLink.open = wbOpenItemLink;
 
-  //: Link…: a note from the notebook's own picker, or an address typed or
-  //: pasted; with a link already set, open it or take it off. A map's topic (`wbMapEditLink`) gets the same choices.
+  //: Link…: anything the app keeps, from its one picker, or an address typed or
+  //: pasted there; with a link already set, open it or take it off. A map's topic (`wbMapEditLink`) gets the same choices.
   function wbEditItemLink(topic = null) {
     const kind = topic ? "object" : wbSelectedItem?.kind, item = topic || (kind ? wbFindItem(kind, wbSelectedItem.id) : null);
     if (!topic && !wbTakesLink(kind, item)) return;
     const now = topic ? topic.data?.link || "" : wbItemLink(kind, item);
     const set = (link) => (topic ? wbMapSetNodeStyle(topic, { link: link || null }) : wbSetItemLink(kind, item, link));
     const items = [
-      makeMenuItem("ph:note A note…", "Link this to one of your notes", async () => {
-        const entry = await pickEntryDialog("Link to a note");
-        if (entry) await set(routeHashFor("note", entry.id));
-      }),
-      makeMenuItem("ph:file-text A document or file…", "Link this to a document, or to a file in your library", async () => {
-        const chosen = await pickLibraryItemDialog("Link to a document or file", { sources: ["document", "file"] });
-        if (chosen) await set(wbFmtState.pdf.linkFor(chosen));
+      makeMenuItem("ph:link One of your things, or a web page…", "Link this to a note, a document, a goal or anything else here, or to an address you type or paste", async () => {
+        await ensureModule("libraryPick");
+        const chosen = await pickLibraryItemDialog.link("Link to…", { query: /^https?:/i.test(now) ? now : "" });
+        if (!chosen) return;
+        const link = pickLibraryItemDialog.address(chosen);
+        if (/^mailto:/i.test(link) && !topic) return toast("A shape links to a web page or to something in the app. A topic on a map can hold a mail address.", "info");
+        await set(link);
       }),
       makeMenuItem("ph:image A picture…", "Link this to a picture in your library", async () => {
         const chosen = await pickMediaDialog();
         if (chosen) await set(routeHashFor("image", chosen.id));
-      }),
-      makeMenuItem("ph:globe A web page or app link…", "Type or paste a web address, or an app link from Copy app link", async () => {
-        const typed = await promptDialog("Link to a web page or app link", now.startsWith("#/") ? "" : now);
-        if (!typed?.trim()) return; // `promptDialog` answers "" for Escape and Cancel too
-        const link = wbLinkFromText(typed) || (topic && /^mailto:\S+$/i.test(typed.trim()) ? typed.trim() : "");
-        if (!link) {
-          toast("That is not a web address or an app link.");
-          return;
-        }
-        await set(link);
       }),
     ];
     const at = (topic ? wbInstances.query(`.wb-object[data-id="${topic.id}"]`) : wbContextMoreWrap())?.getBoundingClientRect();
@@ -422,17 +402,17 @@
     //: written into the box as the markdown the thread draws. A saved link
     //: goes on a line of its own, which `renderMarkdown` draws as the app's
     //: link card; a note, document or board is a `[[link]]` chip.
-    const attach = smallButton("ph:paperclip Attach", "Attach a bookmark, note, document or board", async () => {
-      if (typeof pickLibraryItemDialog !== "function") return;
-      const chosen = await pickLibraryItemDialog("Attach to this comment", { sources: ["link", "note", "document", "board"] });
-      if (!chosen) return;
-      const piece = renderDocComments.attachMarkdown(chosen);
+    const attach = smallButton("ph:paperclip Attach", "Attach something you keep, or a web link", async () => {
+      await ensureModule("libraryPick");
+      const chosen = await pickLibraryItemDialog.link("Attach to this comment");
+      const piece = pickLibraryItemDialog.markdown(chosen);
       if (!piece) return;
       const at = box.selectionStart ?? box.value.length;
       const before = box.value.slice(0, at);
       const after = box.value.slice(box.selectionEnd ?? at);
-      const lead = chosen.kind === "link" && before && !before.endsWith("\n") ? "\n" : before && !/\s$/.test(before) ? " " : "";
-      const tail = chosen.kind === "link" ? "\n" : " ";
+      const card = ["link", "address"].includes(chosen.kind);
+      const lead = card && before && !before.endsWith("\n") ? "\n" : before && !/\s$/.test(before) ? " " : "";
+      const tail = card ? "\n" : " ";
       box.value = `${before}${lead}${piece}${tail}${after}`.slice(0, box.maxLength);
       const caret = Math.min(box.value.length, (before + lead + piece + tail).length);
       box.focus({ preventScroll: true });

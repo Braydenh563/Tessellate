@@ -17,8 +17,8 @@ A `heavy` kind (one with long words) lists only each row's hash; the other compu
 Where both changed a row the later one stands, and words only the other had are kept: in the log's line, or for a
 kind that has a `spare` as a row of their own, which goes back to the other computer too.
 
-A row of a kind that `withdraws` made private after it went out is named to the other computer, by its number only,
-and its copy there goes, unless it was changed there.
+A row made private after it went out is named to the other computer, by its number only, and its copy there goes,
+unless it was changed there.
 
 A row's version is its hash and the time of its last change (`_version`): by the hash alone, a change taken back looks
 like no change at all, and the two computers would stay different.
@@ -38,10 +38,10 @@ from sqlalchemy.orm.attributes import set_committed_value
 from tessellate.core import clock, sync_state
 from tessellate.core.database import Space, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import import_spaces, manager, stay_home
+from tessellate.entry import import_spaces, manager, stay_home, sync_here
 from tessellate.entry.bin import including_binned
-from tessellate.entry.sync_facts import iso, utc, when
-from tessellate.entry.sync_segments import DAMAGED, SegmentError, digest
+from tessellate.entry.sync_facts import gone_here, iso, own_id, storable, utc, when
+from tessellate.entry.sync_segments import DAMAGED, SID, SegmentError, digest, mark_sealed
 from tessellate.repo import Invalid
 
 FORMAT = 1
@@ -49,6 +49,9 @@ FORMAT = 1
 BATCH = 200
 #: Whole rows of a heavy kind per question (`sync_extras.MAX_ITEMS`).
 ASKED = 50
+#: Said once of a row changed here that is private on the other computer now: it has no seal of its own.
+KEPT_OPEN = ("Made private on the other computer; kept here because it was written or changed on this computer, "
+             "so it is still readable here.")
 
 
 class Kind:
@@ -64,8 +67,8 @@ class Kind:
     heavy = False
     #: One deleted can be put back by Undo with its own number, so its place here is not kept shut.
     returns = False
-    #: One made private after it went out is taken back from the other computer.
-    withdraws = False
+    #: Whether a row can be put on notes and documents beside its owner (`attached`).
+    attaches = False
     #: Where under the data folder its files are, for a kind whose rows have one (`filename`).
     folder = ""
     #: The parts of a line that `owners` gives.
@@ -132,8 +135,21 @@ class Kind:
         return {}
 
     def remove(self, session: Session, names: Any, row: Any, private: bool) -> bool:
-        """Delete a row the other computer deleted or, `private`, made private; False when it is still needed here."""
+        """Delete a row for good, `private` when it was made private there; False when it is still needed here."""
         raise NotImplementedError
+
+    def end(self, session: Session, names: Any, row: Any) -> bool:
+        """The other computer deleted this one for good; False when there is nothing to do."""
+        return self.remove(session, names, row, False)
+
+    def attached(self, session: Session, names: Any) -> dict[int, list[str]]:
+        """What each row is put on beside its owner (a saved link's notes and documents), as `kind|sid`. Out of the
+        record: an older version sends none, and that is not the same as nothing."""
+        return {}
+
+    def attach(self, session: Session, names: Any, row_id: int, on: str, put: bool) -> bool:
+        """Put on or taken off one of them; False when that is not here, or is private here."""
+        return False
 
 
 class _Held(NamedTuple):
@@ -186,10 +202,10 @@ class _Here:
         return self.sid.get(row_id) or f"{self.device}:{row_id}"
 
     def local(self, sid: str) -> int | None:
-        device, _, number = sid.partition(":")
-        if device == self.device:
-            return int(number) if number.isdigit() and int(number) in self.ids else None
-        return self.known.get(sid)
+        own = own_id(sid, self.device)
+        if own in self.ids and own not in self.sid:
+            return own
+        return self.known.get(sid)  # one of this computer's own too, once it came back from another
 
 
 def _space_of(row: Any) -> dict[str, str]:
@@ -231,11 +247,14 @@ def export(session: Session, data_dir: Path, names: Any, kind: Kind) -> dict[str
         rows = [_line(session, here, peers, i) for i in here.held if i not in unsure]
         if kind.heavy:
             rows = [{**{k: line[k] for k in _LISTED if k in line}, "hash": _hash(line)} for line in rows]
-        gone: list[dict[str, Any]] = [{"sid": sid, "had": had.get(sid, [])} for sid in _gone(session, data_dir, kind, here)]
-        if kind.withdraws:
-            gone += [{"sid": here.named(i), "had": had.get(here.named(i), []), "private": True}
-                     for i in sorted(here.ids - set(here.held)) if i not in here.sid]
-    return {"format": FORMAT, "rows": rows, "gone": gone, "digest": digest([rows, gone])}
+        ended = [{"sid": sid, "had": had.get(sid, [])} for sid in _gone(session, data_dir, kind, here)]
+        attached, shut = kind.attached(session, names), sorted(here.ids - set(here.held) - unsure)
+        # What an older version does not read, under a name of its own: it would trip over a reminder in `gone`.
+        more = {"purged": ended if kind.binned else [],
+                "home": [{"sid": here.named(i), "had": had.get(here.named(i), [])} for i in shut],
+                "on": {here.named(i): sorted(attached.get(i, [])) for i in here.held} if kind.attaches else {}}
+    gone = [] if kind.binned else ended
+    return {"format": FORMAT, "rows": rows, "gone": gone, "digest": digest([rows, gone]), "more": more, "more_digest": digest(more)}
 
 
 def _asked(session: Session, data_dir: Path, names: Any, kind: Kind, sids: list[str]) -> tuple[_Here, dict[str, int]]:
@@ -262,13 +281,12 @@ def leaving(session: Session, data_dir: Path, names: Any, kind: Kind, sid: str) 
 
 
 def _gone(session: Session, data_dir: Path, kind: Kind, here: _Here) -> list[str]:
-    """The rows deleted here, by sid: nothing is ever taken as deleted because it is missing."""
-    if kind.binned:
-        return []
+    """The rows deleted here for good, by sid: nothing is ever taken as deleted because it is missing. A bin says its
+    own delete, so there only what was emptied out of it counts (L-general-3383)."""
     came = {i: sid for sid, (i, _) in _landed(data_dir, kind).items()}
     ids = session.scalars(select(AuditLog.entity_id).where(
-        AuditLog.entity_type == kind.name, AuditLog.action == "deleted", AuditLog.entity_id.is_not(None)).distinct())
-    return sorted(came.get(i) or here.named(i) for i in ids if i not in here.ids)
+        AuditLog.entity_type == kind.name, AuditLog.action == ("purged" if kind.binned else "deleted"), AuditLog.entity_id.is_not(None)).distinct())
+    return sorted({came.get(i) or here.named(i) for i in ids if i not in here.ids} - set(here.known))
 
 
 def forget_lost(session: Session, data_dir: Path, names: Any, kind: Kind) -> None:
@@ -297,8 +315,39 @@ def staying(session: Session, kind: Kind) -> int:
     return len(rows) - len(leave)
 
 
-def _checked(answer: object) -> tuple[list[dict], list[dict]] | None:
-    """The other computer's rows and the ones it deleted; None from an older version, which sends none."""
+class _Told(NamedTuple):
+    """What the other computer says of one kind."""
+
+    rows: list[dict]
+    gone: list[dict]
+    #: Private there now, whatever they were before (L-general-3380).
+    home: list[dict]
+    #: What each row is put on; a row with no word of it comes from an older version.
+    on: dict[str, list[str]]
+
+
+def _more(answer: dict) -> tuple[list[dict], list[dict], dict[str, list[str]]]:
+    """(purged, home, on), all empty from a version that sends none."""
+    more = answer.get("more")
+    if more is None:
+        return [], [], {}
+    if not isinstance(more, dict) or answer.get("more_digest") != digest(more):
+        raise SegmentError(DAMAGED)
+    purged, home, on = (more.get(k) for k in ("purged", "home", "on"))
+    if not isinstance(purged, list) or not isinstance(home, list) or not isinstance(on, dict) or not all(
+            isinstance(v, list) and all(isinstance(x, str) for x in v) for v in on.values()):
+        raise SegmentError(DAMAGED)
+    return purged, home, on
+
+
+def _named(line: object) -> bool:
+    """A line naming its row, with the versions of it that computer took from another as words."""
+    return (isinstance(line, dict) and isinstance(line.get("sid"), str) and SID.fullmatch(line["sid"]) is not None
+            and isinstance(line.get("had"), list) and all(isinstance(v, str) for v in line["had"]) and isinstance(line.get("hash", ""), str))
+
+
+def _checked(answer: object) -> _Told | None:
+    """The other computer's rows and the ones it deleted or shut away; None from an older version, which sends none."""
     if answer is None:
         return None
     if not isinstance(answer, dict) or answer.get("format") != FORMAT:
@@ -306,16 +355,19 @@ def _checked(answer: object) -> tuple[list[dict], list[dict]] | None:
     rows, gone = answer.get("rows"), answer.get("gone")
     if not isinstance(rows, list) or not isinstance(gone, list) or answer.get("digest") != digest([rows, gone]):
         raise SegmentError(DAMAGED)
-    if not all(map(_is_line, [*rows, *gone])) or not all(when(x.get("at")) and when(x.get("created_at")) for x in rows):
+    purged, home, on = _more(answer)
+    gone = [*gone, *purged]
+    if not storable([rows, on]) or not all(_named(x) for x in [*rows, *gone, *home]):
         raise SegmentError(DAMAGED)
-    return rows, gone
+    if not all(when(x.get("at")) and when(x.get("created_at")) for x in rows):
+        raise SegmentError(DAMAGED)
+    return _Told(rows, gone, home, on)
 
 
-def _is_line(x: object) -> bool:
-    return (isinstance(x, dict) and isinstance(x.get("sid"), str) and bool(x["sid"].partition(":")[2])
-            and isinstance(x.get("had"), list) and isinstance(x.get("hash", ""), str))
-
-
+#: What a row this app cannot keep raises on its way in.
+_UNFIT = (ValueError, TypeError, AttributeError, KeyError, OverflowError, Invalid)
+#: The base of a row given up because it is private on the other computer: made readable there, it may come again.
+_SHUT = ["shut"]
 #: What a line says beside the row's own record. `had`: what it was when that computer last took it from another one,
 #: so a change made there is known for one here that has not read that computer yet. `as`: the version it took, for a row
 #: that came from another computer and has not changed since, though it may not be all there (`_Peers`).
@@ -333,11 +385,13 @@ def _version(record: dict, at: datetime | None) -> str:
 
 
 class _Apply:
-    def __init__(self, session: Session, names: Any, peer: str, kind: Kind, landed: dict, base: dict, link: Any = None) -> None:  # noqa: PLR0913
+    def __init__(self, session: Session, names: Any, peer: str, kind: Kind, landed: dict, base: dict, link: Any = None, again: bool = False) -> None:  # noqa: PLR0913
         self.session, self.names, self.peer, self.kind, self.base, self.link = session, names, peer, kind, base, link
         self.bodies: dict[str, dict] = {}
         self.here, self.landed = _Here(session, names, kind, landed), landed
         self.marks: list[tuple[str, str, int | None, str]] = []
+        #: This computer's own rows that a backup put back here lost, and its log does not say were deleted, may return.
+        self.ended = {f"{names.device}:{i}" for i in gone_here(session, kind.name)} if again else None
 
     def ask_for(self, lines: list[dict]) -> None:
         """The whole rows behind these listed ones, for the ones that may be written."""
@@ -350,7 +404,7 @@ class _Apply:
     def _news(self, line: dict) -> bool:
         local, was = self.here.local(line["sid"]), self.base.get(line["sid"])
         if local is None:
-            return was is None and line["sid"] not in self.landed
+            return self._may_come(line["sid"])
         held = self.here.held.get(local)
         return (held is not None and _hash(held.record) != _hash(line) and line.get("as") != _version(held.record, held.at)
                 and (was is None or was[0] != _version(line, when(line["at"]))))
@@ -360,7 +414,7 @@ class _Apply:
         sid, theirs = line["sid"], _version(line, when(line["at"]))
         local, was = self.here.local(sid), self.base.get(sid)
         if local is None:
-            if was is not None or sid in self.landed or sid.startswith(f"{self.names.device}:"):
+            if not self._may_come(sid):
                 return "same"  # removed here since: it does not come back, from this computer or another
             twin = twins.pop(_hash(line), None)
             return self._adopt(line, theirs, twin) if twin is not None else self._write(line, None)
@@ -385,30 +439,81 @@ class _Apply:
         self.base[line["sid"]] = [_version(line, when(line["at"])), _version(held.record, held.at), "ours"]
         return "conflicts"
 
+    def _may_come(self, sid: str) -> bool:
+        """Whether one that is not here is new, or was given up only for being private there."""
+        was = self.base.get(sid)
+        return was == _SHUT or not (was is not None or sid in self.landed or self._is_ended(sid))
+
+    def _is_ended(self, sid: str) -> bool:
+        return sid.startswith(f"{self.names.device}:") if self.ended is None else sid in self.ended
+
     @staticmethod
     def _only_there(was: list | None, mine: str, line: dict) -> bool:
-        """Says here what it said at the last sync (a link to a private note is not told), or theirs is made from this very one. A base with a third part is one
-        they never took, so what they have now was not made from it."""
+        """It says here what it said at the last sync (a link to a private note is not told), or theirs is made from
+        this very one. A base with a third part is one they never took, so what they have now was not made from it."""
         same = was is not None and len(was) == 2 and was[1].partition("@")[0] == mine.partition("@")[0]
         return same or mine in line["had"]
 
     def take_away(self, line: dict) -> str:
-        """One they deleted or made private: gone here too, unless it was changed here since they had it."""
-        private = line.get("private") is True
-        if private and not (self.kind.withdraws and line["sid"].startswith(f"{self.peer}:")):
-            return "same"
+        """One they deleted: gone here too, unless it was changed here since they had it."""
         local, was = self.here.local(line["sid"]), self.base.get(line["sid"])
         held = self.here.held.get(local) if local is not None else None
         if held is None:
             return "same"
-        if not self._only_there(was, _version(held.record, held.at), line):
+        mine = _version(held.record, held.at)  # by its time too: one taken out of the bin here says what it said before
+        if (was is None or was[1:] != [mine]) and mine not in line["had"]:
             return "same"
-        if not self.kind.remove(self.session, self.names, held.row, private):
+        if not self.kind.end(self.session, self.names, held.row):
             return "same"
-        if private or self.kind.returns:  # made ordinary again there, or undone, it comes again
+        if self.kind.returns:  # undone there, it comes again
             self.marks.append((self.kind.name, line["sid"], None, ""))
             self.base.pop(line["sid"], None)
         return "applied"
+
+    def shut_away(self, line: dict) -> str:
+        """One that is private on the other computer now: it goes from here, with its words in the log. One changed here
+        since they had it stays, and says so once: a reminder or a saved link has no seal of its own. So does one that is
+        still needed here (a picture a note here shows)."""
+        sid = line["sid"]
+        local, was = self.here.local(sid), self.base.get(sid)
+        held = self.here.held.get(local) if local is not None else None
+        if held is None:
+            return "same"
+        # By its time alone: its note may have gone just now, which changes the record and not the row. A base with a
+        # third part names a version of ours they never took, so they do not know it (`_only_there`).
+        known = {v.rpartition("@")[2] for v in [*(was[1:] if was and len(was) == 2 else []), *line["had"]]}
+        touched = self.kind.changed(held.row) is not None or sync_here.changed(self.session, self.kind.name, local)
+        if touched and iso(held.at) not in known:
+            said = sync_here.said_kept(self.session, self.kind.name, local)
+            if not said:
+                manager.log_action(self.session, "kept", self.kind.name, local, KEPT_OPEN)
+            return "same" if said else "conflicts"
+        about = (AuditLog.entity_type == self.kind.name, AuditLog.entity_id == local)
+        if not self.kind.remove(self.session, self.names, held.row, True):
+            return "same"
+        mark_sealed(self.session)
+        # Said as withdrawn, never as deleted: a delete would be told to the computer that still has it.
+        self.session.execute(update(AuditLog).where(*about).values(detail=None, payload=None))
+        self.session.execute(update(AuditLog).where(*about, AuditLog.action.in_(("deleted", "purged"))).values(action="withdrawn"))
+        self.marks.append((self.kind.name, sid, None, ""))
+        self.landed.pop(sid, None)
+        self.base[sid] = _SHUT
+        return "applied"
+
+    def attach(self, on: dict[str, list[str]], base: dict[str, list[str]]) -> dict[str, list[str]]:
+        """What each row is put on, three ways against what both had (`base`), so one taken off here is not put back
+        and one whose note is not here yet is tried again. The next base."""
+        have, out = self.kind.attached(self.session, self.names), {}
+        for sid, theirs in on.items():
+            local = self.here.local(sid)
+            if local is None or (local not in self.here.held and local in self.here.ids):
+                continue
+            mine, was = set(have.get(local, [])), set(base.get(sid, []))
+            put = {x for x in set(theirs) - mine - was if self.kind.attach(self.session, self.names, local, x, True)}
+            for x in (mine & was) - set(theirs):
+                self.kind.attach(self.session, self.names, local, x, False)
+            out[sid] = sorted(set(theirs) & (mine | put | was))
+        return out
 
     def _adopt(self, line: dict, theirs: str, local: int) -> str:
         """The same row made on both computers before they met: one row, under the other computer's name."""
@@ -437,19 +542,27 @@ class _Apply:
         if (values := self._values(line)) is None:
             return "same"
         before = self.kind.words(held.row) if held else ""
-        if clash and held:
-            self._keep(held, line)
-        row = self._put(line, values, held.row if held else None, bool(held))
+        try:
+            with self.session.begin_nested():
+                if clash and held:
+                    self._keep(held, line)
+                row = self._put(line, values, held.row if held else None, bool(held))
+        except _UNFIT:  # part of it is not something this app can keep: left out whole
+            return "same"
+        self._said(line, row, held, before if clash else None)
+        return "applied"
+
+    def _said(self, line: dict, row: Any, held: _Held | None, lost: str | None) -> None:
+        """The written row's name, its line in the log (`lost`: the words here that gave way), and the next base."""
         if held is None:
             self.marks.append((self.kind.name, line["sid"], row.id, iso(row.created_at)))
             self.names.landed(self.kind.name, line["sid"], row.id)
-        detail = f"the other computer's was later; here it was: {before}" if clash else self.kind.words(row)
+        detail = f"the other computer's was later; here it was: {lost}" if lost is not None else self.kind.words(row)
         manager.log_action(self.session, "edited" if held else "created", self.kind.name, row.id, detail[:300],
                            payload={"at": line["at"]})
         owned = {k: v for k, v in line.items() if k in self.kind.owns}
         now = {**self.kind.whole(self.session, self.names, row), **owned, **_space_of(row)}
         self.base[line["sid"]] = [_version(line, when(line["at"])), _version(now, when(line["at"]))]
-        return "applied"
 
     def _values(self, line: dict) -> dict[str, Any] | None:
         """The columns this line gives, or None for one that cannot land."""
@@ -459,7 +572,7 @@ class _Apply:
             return None  # its note is not here, or it would hang on something private: read again at the next sync
         try:
             return {**self.kind.values(line), **owner}
-        except (ValueError, TypeError, Invalid):  # not something this app can keep
+        except _UNFIT:  # not something this app can keep
             return None
 
     def _put(self, line: dict, values: dict[str, Any], row: Any, old: bool) -> Any:
@@ -497,9 +610,11 @@ class _Apply:
                            f"kept as it was here; the other computer changed it later: {self.kind.words(row)}"[:300])
 
 
-def _in_batches(session: Session, data_dir: Path, apply: _Apply, lines: list[dict], gone: list[dict], twins: dict[str, int]) -> Iterator[str]:  # noqa: PLR0913
+def _in_batches(session: Session, data_dir: Path, apply: _Apply, told: _Told, twins: dict[str, int]) -> Iterator[str]:
     """What became of each line, a commit for every `BATCH` of them."""
-    work = [(apply.line, (line, twins)) for line in lines] + [(apply.take_away, (line,)) for line in gone]
+    lines = told.rows
+    work = [(apply.line, (line, twins)) for line in lines] + [(apply.take_away, (line,)) for line in told.gone]
+    work += [(apply.shut_away, (line,)) for line in told.home]
     for start in range(0, len(work), BATCH):
         for at in range(start, min(start + BATCH, len(lines)), ASKED):
             apply.ask_for(lines[at:at + ASKED])
@@ -511,24 +626,34 @@ def _in_batches(session: Session, data_dir: Path, apply: _Apply, lines: list[dic
         session.commit()
 
 
+def _twins(here: _Here, listed: set[str]) -> dict[str, int]:
+    """Rows made here that the other computer has never had, by what they say."""
+    return {_hash(held.record): i for i, held in here.held.items() if i not in here.sid and here.named(i) not in listed}
+
+
+def _attached(data_dir: Path, peer: str, apply: _Apply, on: dict) -> object:
+    """The base the next sync compares what rows are attached to with; another kind's list leaves it alone."""
+    before = sync_state.peer(data_dir, peer).get("attached")
+    return apply.attach(on, before if isinstance(before, dict) else {}) if on else before
+
+
 def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object, kind: Kind, link: Any = None) -> dict[str, int]:  # noqa: PLR0913
     """The other computer's rows into this notebook; counts. In the caller's `acting_as` and every space."""
     body, report = _checked(answer), {"applied": 0, "same": 0, "conflicts": 0}
     if body is None:
         return report
-    lines, gone = body
     kept = sync_state.peer(data_dir, peer).get("rows")
     kept = kept if isinstance(kept, dict) else {}
     with including_binned(session):
-        apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}), link)
-        listed = {x["sid"] for x in lines}
-        #: Rows made here that the other computer has never had, by what they say.
-        twins = {_hash(held.record): i for i, held in apply.here.held.items()
-                 if i not in apply.here.sid and apply.here.named(i) not in listed}
-        for done in _in_batches(session, data_dir, apply, lines, gone, twins):
+        apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}), link,
+                       sync_state.behind(data_dir, peer))
+        listed = {x["sid"] for x in [*body.rows, *body.home]}
+        for done in _in_batches(session, data_dir, apply, body, _twins(apply.here, listed)):
             report[done] += 1
         kind.settled(session, names)
+        apply.here = _Here(session, names, kind, _landed(data_dir, kind))
+        on = _attached(data_dir, peer, apply, body.on)
         session.commit()
         base = {sid: was for sid, was in apply.base.items() if sid in listed or apply.here.local(sid) is not None}
-    sync_state.save_peer(data_dir, peer, rows={**kept, kind.name: base})
+    sync_state.save_peer(data_dir, peer, rows={**kept, kind.name: base}, attached=on)
     return report

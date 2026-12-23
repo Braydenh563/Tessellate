@@ -834,7 +834,7 @@ watchStatusBarIdle();
 // the space switcher, where a phone keeps its back chevron (the HIG's
 // navigation-bar order); the AI dot sits before the bell, since both say
 // what the app is doing rather than go anywhere.
-const PHONE_STATUS = "(max-width: 599.98px)";
+const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE.media}`;
 
 function dockPhoneStatus(phone) {
   const bar = $("top-bar");
@@ -1078,7 +1078,7 @@ window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDi
 function dockChatTools(phone) {
   const panel = $("chat-dock-more-panel");
   if (!panel) return;
-  const movers = [$("chat-voice-slot"), $("chat-skills"), $("web-search-toggle")?.closest(".chat-tool-group")];
+  const movers = [$("chat-voice-slot"), $("web-search-toggle")?.closest(".chat-tool-group")];
   let group = panel.querySelector(":scope > .chat-dock-more-tools");
   if (phone) {
     // A labelled row for the persona and length pill, and one wrapping row
@@ -1226,7 +1226,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   if (sub) {
     const subLine = document.createElement("p");
     subLine.className = "muted sheet-sub";
-    subLine.textContent = sub;
+    subLine.append(sub); // words, or a node holding links
     card.appendChild(subLine);
   }
 
@@ -1291,7 +1291,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: Settings included (measured at 390 on Settings, Packages: the sheet
     //: stayed up and the Settings window closed, INBOX 595's sweep).
     const menus = document.querySelectorAll(".action-menu:not(.hidden)");
-    if ([...menus].some((menu) => !card.contains(menu))) return;
+    if ([...menus].some((menu) => !card.contains(menu) || menu.closest(".menu-wrap"))) return;
     //: A math field in LaTeX mode takes its own Escape, back to the formula (maths1527: the sheet closed first).
     const field = document.activeElement?.closest?.("math-field");
     if (field && card.contains(field) && field.mode === "latex") return;
@@ -1416,13 +1416,10 @@ customElements.define("sheet-host", class extends HTMLElement {
   }
 });
 
-// --- More: the three tabs the phone's five-item bar does not show -------------
-// UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314 for which three. The
-// bar's four are Dashboard, Notes, Chat and Library, Simple mode's four, and
-// these are the rest, ordered as the tab strip orders them. The sheet itself
-// is built in phone-more.js (lazy, `LAZY_MODULES.phoneMore`): boot keeps the
-// list, which `syncPhoneMoreButton` reads on every tab change.
-const PHONE_MORE_TABS = ["graph", "timeline", "reminders"];
+// --- More: the tabs the phone's five-item bar does not show -----------------
+// UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314. The bar holds the
+// first four tabs in the person's order and More the rest (tab-order.js). The
+// sheet itself is built in phone-more.js (lazy, `LAZY_MODULES.phoneMore`).
 
 $("phone-more-btn")?.addEventListener("click", () => openPhoneMoreSheet());
 
@@ -1475,7 +1472,7 @@ function phoneMoreDueCount() {
 function syncPhoneMoreButton(activeTabName) {
   const more = $("phone-more-btn");
   if (!more) return;
-  const behindMore = PHONE_MORE_TABS.includes(activeTabName);
+  const behindMore = tabBarOrder.behind().includes(activeTabName);
   more.classList.toggle("active", behindMore);
   //: `aria-current`, not `aria-selected`: this is a button that opens a sheet,
   //: not a tab in the tablist, and the two must not be confused by anything
@@ -1507,9 +1504,8 @@ function syncPhoneMoreButton(activeTabName) {
 // keyboard, so what is tested here is that the property is written, that it
 // is 0 with no keyboard, and that the two docks read it. The behaviour with
 // a real keyboard on a real phone is reasoned, not observed.
-// `scratchpad/ui-sweeps/kbinset.js` stubs the visual viewport (height and
-// offsetTop, three pan states) and measures the composer's bottom against the
-// visible bottom.
+// `scratchpad/ui-sweeps/iphone1011.js` stubs the visual viewport's height and
+// measures the composer's bottom against the visible bottom.
 function initKeyboardInset() {
   const viewport = window.visualViewport;
   if (!viewport) return;
@@ -1599,7 +1595,7 @@ const FAB_IDS = [
   "skills-add-new",
   "bookmark-add",
   "contacts-new",
-  "timeline-jump-today",
+  "timeline-add",
   "notes-new-note",
   "reminders-new",
 ];
@@ -1709,13 +1705,6 @@ onSurface("notes", () => {
   // "too much in one place, clashing with the text beside it" this app has been
   // asked to stop doing.
   $("entry-template")?.addEventListener("click", () => openNoteTemplateDialog());
-});
-$("note-template-use")?.addEventListener("click", () => useNoteTemplate());
-//: Manage templates, from the picker (the owner at release): the list is
-//: made and edited in Settings, Templates, so the way there is here too.
-$("note-template-manage")?.addEventListener("click", () => {
-  $("note-template-dialog")?.close?.();
-  openSettingsModal("templates");
 });
 
 // Chat tab (Wave C).

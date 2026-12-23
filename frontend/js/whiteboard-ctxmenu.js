@@ -115,11 +115,11 @@
     //: short already and keeps its hairline groups.
     const WB_MAP_GROUP_LABELS = {
       Add: "ph:plus Add",
-      Content: "ph:note-pencil Topic",
+      Content: "ph:note On this topic",
       Look: "ph:paint-brush Look",
       Topics: "ph:tree-structure Topics",
       Lines: "ph:path Line",
-      Branch: "ph:tree-structure Branch",
+      Branch: "ph:git-branch Branch",
       Order: "ph:stack Order",
       Structure: "ph:tree-view Structure",
       Stamps: "ph:thumbs-up Stamps",
@@ -178,9 +178,11 @@
         sub("A child topic", "Tab", () => wbMapAddChild(mapNode.id));
         sub("A topic beside this one", "Enter", () => wbMapAddSibling(mapNode.id));
         if (!(rooted && wbMapLevels(index).get(mapNode.id) === 0)) sub("A parent topic", "Ctrl+Enter", () => wbMapInsertParent(mapNode.id));
-        sub("From the library…", "Point a new child at a note, document, file or link", () =>
+        sub("From the library…", "Point a new child at a note, a document, a goal or anything else you keep", () =>
           wbMapAddReference(mapNode.id)
         );
+        sub("Add a template branch…", "Pros and cons, SWOT, the five questions, a meeting agenda", () => wbMapLazy.pickTemplate(mapNode));
+        sub("Add a second central topic…", "Joined to this one by a link that can carry words", () => wbMapLazy.secondRoot(mapNode));
         //: FEAT-13 (decision 36): children found in the notebook, each saying
         //: which note it came from; nothing is made until they are ticked.
         sub("Branches from my notes…", "Up to five, each from one of your notes; you tick which", () =>
@@ -262,6 +264,12 @@
             );
           }
         }
+      });
+
+      //: **Its look as a thing to move about** (MINDMAP_PLAN.md decisions 41
+      //: and 42): Miro's and Photoshop's copy and paste style, and
+      //: Illustrator's Redefine, which hands this topic's look to its level.
+      subItem("Look", sub => {
         //: **A words door to the colour well** (coordinator: the owner asked
         //: for a customisable node fill colour without knowing
         //: `#wb-map-strip-color` already exists, because nothing that opens by
@@ -281,19 +289,18 @@
             const well = document.getElementById("wb-map-strip-color");
             well?.click();
           });
-      });
-
-      //: **Its look as a thing to move about** (MINDMAP_PLAN.md decisions 41
-      //: and 42): Miro's and Photoshop's copy and paste style, and
-      //: Illustrator's Redefine, which hands this topic's look to its level.
-      subItem("Look", sub => {
         sub("Copy this topic's style", "Ctrl+Alt+C", () => wbCopySelectedStyle());
         if (wbCopiedStyle?.kind === "topic") sub("Paste style onto this topic", "Ctrl+Alt+V", () => wbPasteCopiedStyle());
+        sub("Copy this topic's shape", "Its look and branch layout, to paste onto another", () => wbMapLazy.copyShape(mapNode));
+        sub("Paste the copied shape here", "One Undo step", () => wbMapLazy.pasteShape(mapNode));
         const level = wbMapLevelOf(mapNode);
         if (level !== undefined) {
           sub(`Use this look for ${WB_MAP_LEVEL_NAMES[level]}`,
             "Every topic at this level that was never given its own look follows", () => wbMapUseLookForLevel(mapNode.id));
         }
+        sub("Reset branch styling", "Drop this topic's own colour, size, weight, alignment, shape, icon, link and line", () =>
+          wbMapResetToBranch(mapNode.id)
+        );
         sub("How this map looks…", "The hierarchy and each level's look", () => wbMapThemeDialog());
       });
 
@@ -326,25 +333,11 @@
         sub("Copy this branch", "This topic and everything under it, beside itself", () =>
           wbMapCopyBranch(mapNode.id)
         );
-        sub("Copy this branch as an outline", "Markdown, to paste into a note or another app", () =>
-          wbMapCopyBranchOutline(mapNode.id)
-        );
-        sub("Export this branch…", "A picture or PDF of this topic and everything under it", () =>
-          wbMapExportBranch(mapNode.id)
-        );
-        sub("Save this branch as Markdown", "A .md file of this topic and everything under it", () => wbMapLazy.saveBranch(mapNode));
-        sub("Copy this topic's shape", "Its look and branch layout, to paste onto another", () => wbMapLazy.copyShape(mapNode));
-        sub("Paste the copied shape here", "One Undo step", () => wbMapLazy.pasteShape(mapNode));
-        sub("Add a template branch…", "Pros and cons, SWOT, the five questions, a meeting agenda", () => wbMapLazy.pickTemplate(mapNode));
-        sub("Add a second central topic…", "Joined to this one by a link that can carry words", () => wbMapLazy.secondRoot(mapNode));
         if (!(rooted && wbMapLevels(index).get(mapNode.id) === 0)) sub("Move under…", "M: pick the topic to put this branch under", () =>
           wbMapMoveUnder(mapNode.id)
         );
         if (!rooted) sub("Cut this topic free of its parent", "It becomes a trunk of its own", () =>
           wbMapSever(mapNode.id)
-        );
-        sub("Reset branch styling", "Drop this topic's own colour, size, weight, alignment, shape, icon, link and line", () =>
-          wbMapResetToBranch(mapNode.id)
         );
         //: A boundary round the branch (MINDMAP_PLAN decision 19).
         const boundary = mapNode.data?.boundary;
@@ -472,6 +465,15 @@
     //: Selection scope, or straight to the clipboard as a PNG or as SVG text.
     if (wbMultiSelection.size > 0 || wbSelectedItem) {
       subItem("Export", (sub) => {
+        if (mapNode && wbMultiSelection.size <= 1) {
+          sub("Copy this branch as an outline", "Markdown, to paste into a note or another app", () =>
+            wbMapCopyBranchOutline(mapNode.id)
+          );
+          sub("Export this branch…", "A picture or PDF of this topic and everything under it", () =>
+            wbMapExportBranch(mapNode.id)
+          );
+          sub("Save this branch as Markdown", "A .md file of this topic and everything under it", () => wbMapLazy.saveBranch(mapNode));
+        }
         sub("Export selection…", "The selection as a PNG or SVG, with its links", () => wbExportBoard());
         sub("Copy as an image", "A PNG of the selection on the clipboard", () => wbCopyAsImage());
         sub("Copy as SVG", "The selection as SVG text on the clipboard", () => wbCopyAsSvg());

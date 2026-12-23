@@ -886,6 +886,9 @@ function linkCard(url, text) {
   host.className = "link-card-host";
   setLabel(host, `ph:globe ${sourceHost(url) || url}`);
   card.append(title, host);
+  //: Its kind, and what the notebook's own bookmark of it holds (link-cards.js): the web is still not asked.
+  if (linkCard.fill) linkCard.fill(card, url, text);
+  else ensureModule("linkCards").then((ok) => ok && linkCard.fill(card, url, text));
   return card;
 }
 

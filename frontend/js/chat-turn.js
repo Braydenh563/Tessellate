@@ -19,6 +19,8 @@
 
   const CHAT_UNDO_WORDS = /^(undo|redo)( that| it| the (last |previous )?(change|delete|deletion|one))?( please| now)?[.!]*$/i;
 
+  const rerunOf = (opts, question) => ({ ...Object.fromEntries(Object.entries(opts).filter(([k]) => k.startsWith("skill"))), ...(opts.displayText && question !== opts.displayText && { modelText: question, displayText: opts.displayText, skipPlanMode: true }) });
+  const followsAPage = (opts) => !opts.modelText && chatWeb.lastUrl;
   async function chatSendTurn(preset, opts = {}) {
     const input = $("chat-input");
     const status = $("chat-status");
@@ -175,8 +177,8 @@
         : addBubble("user", opts.displayText || question, sentAttachmentCards);
       //: What asking it again carries (`questionForBubble.carried`); a reopened question has only its cards.
       if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards };
-      //: A chip's question names the one it was offered under (INBOX 490); a
-      //: regenerate keeps what the question it re-asks already had.
+      if (userBubble) userBubble.sent.rerun = rerunOf(opts, question);
+      //: A chip's question names the one it was offered under (INBOX 490); a regenerate keeps it.
       const followupOf = opts.followupOf || (opts.skipUserBubble ? [...$("chat-messages").querySelectorAll(".msg.user")].at(-1)?.dataset.followupOf : "") || null;
       markFollowup(userBubble, followupOf);
       //: **Who answers this question, captured once**, the way `effectiveUseTools`
@@ -433,7 +435,7 @@
       if (attachedWebPage) {
         if (!opts.displayText) opts = { ...opts, displayText: typed };
         question = `${question}\n\n${webPageContextBlock(attachedWebPage)}`;
-      } else if (chatWeb.lastUrl && (await ensureModule("webClip"))) {
+      } else if (followsAPage(opts) && (await ensureModule("webClip"))) {
         const page = await webFollowUp(typed, chatWeb.lastUrl);
         if (page) {
           if (!opts.displayText) opts = { ...opts, displayText: typed };
@@ -1417,7 +1419,7 @@
         },
       },
       {
-        label: "ph:note-pencil",
+        label: "ph:note",
         title: "Save this answer as a draft note",
         onClick: () => saveChatAnswerAsNote(question, fullText()),
       },

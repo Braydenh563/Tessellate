@@ -441,6 +441,9 @@ const DEVICE_ONLY_KEYS = [
 // settings that are properties of how you use the app rather than of one
 // visit.
 const MIRRORED_UI_EXTRAS = [
+  "tabOrder",
+  "bg-turn",
+  "bg-mix",
   "themePreset",
   "opening-hue",
   "motion",
@@ -698,6 +701,7 @@ function uiStateRememberSynced(state) {
 //: then the light/dark choice and the palette, neither of which re-records
 //: itself as a manual override.
 function applyRestoredLook() {
+  tabBarOrder.apply();
   applyAppearance();
   applyThemeChoice(appearancePref("theme"), false);
   applyPalette(appearancePref("palette"), false);
@@ -751,7 +755,7 @@ window.addEventListener("storage", lookFromOtherWindow);
 const OVERRIDABLE_KEYS = [
   "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
-  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "zoom",
+  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
   "read-leading", "read-measure", "note-font", "code-font",
 ];
 

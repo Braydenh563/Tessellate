@@ -24,7 +24,10 @@
     try {
       const saved = await apiJson(path, { method: "PUT", body: JSON.stringify(body(next)) });
       const name = row._isAttachment ? (saved.attachments || []).find((a) => a.id === row.id)?.filename || next : saved.original_name;
-      if (name !== was) pushRequestUndo("Renamed a file", path, "PUT", body(was), body(name), repaint);
+      if (name !== was) {
+        pushRequestUndo("Renamed a file", path, "PUT", body(was), body(name), repaint);
+        offerWikiRename(null, { renamed_from: was }, path); // `![[the old name]]` still written somewhere (L-general-3329)
+      }
       return name;
     } catch (error) {
       toast(error.message || voiceLine("failed", "rename that file"), true);
@@ -38,7 +41,7 @@
    */
   async function mediaDelete(row, repaint) {
     const shown = row.shown || pictureName(row);
-    const answer = await confirmDialog(`Delete "${shown}"?\n\n${GO_TO_BIN.promise()} Until then, any note or board still showing it has a "deleted" placeholder instead.`, {
+    const answer = await confirmDialog(`Delete “${shown}”?\n\n${GO_TO_BIN.promise()} Until then, any note or board still showing it has a "deleted" placeholder instead.`, {
       checkbox: {
         label: "Also remove it from the notes that show it",
         title: "Remove from notes that embed it",

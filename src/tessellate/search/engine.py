@@ -718,12 +718,22 @@ def _term_groups(terms: list[str], mode: str) -> list[str]:
     a duplicated constant is how they stop agreeing."""
     if mode == "prefix":
         return [
-            variants.fts_group(
-                f"{term}*" if len(term) >= search_manager.PREFIX_MIN_LEN and not search_manager.is_exact_term(term) else term
+            _or_grouped(
+                term,
+                variants.fts_group(
+                    f"{term}*" if len(term) >= search_manager.PREFIX_MIN_LEN and not search_manager.is_exact_term(term) else term
+                ),
             )
             for term in terms
         ]
-    return [variants.fts_group(term) for term in terms]
+    return [_or_grouped(term, variants.fts_group(term)) for term in terms]
+
+
+def _or_grouped(term: str, group: str) -> str:
+    """A long number also as its thousands are written: "18,500" is the two tokens "18 500" to FTS5 (L-general-3270)."""
+    if len(term) < 4 or not term.isdecimal() or term.startswith("0"):
+        return group
+    return f'({group} OR "{int(term):,}")'.replace(",", " ")
 
 
 def _title_terms(asked) -> list[str]:  # noqa: ANN001

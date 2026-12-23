@@ -130,14 +130,35 @@ def taken_from_peers(data_dir: Path) -> dict[str, list[str]]:
     return out
 
 
+#: What a peer's record says of a notebook that a backup has just replaced.
+_FROM_BEFORE = ("synced", "rows", "spaces", "attached", "held")
+
+
+def behind(data_dir: Path, name: str = "") -> bool:
+    """Whether this notebook is still an older one than the peer (or any peer) may have the later rows of."""
+    done = _read(data_dir).get("caught_up")
+    return isinstance(done, list) and (name not in done if name else not done)
+
+
+@_locked
+def caught_up(data_dir: Path, name: str) -> None:
+    """Everything a backup put back here lost has come from this peer, if it had it."""
+    if behind(data_dir, name):
+        state = _read(data_dir)
+        state["caught_up"] = [*state["caught_up"], name]
+        _write(data_dir, state)
+
+
 @_locked
 def restored(data_dir: Path) -> None:
-    """A backup was put back: what is missing from it was not deleted here, so it may come from the peers again."""
+    """A backup was put back: what is missing from it was not deleted here, so it may come from the peers again, each
+    read from the start, this computer's own notes included, till a pull from it ends well (`caught_up`)."""
     state = _read(data_dir)
     peers = state.get("peers") if isinstance(state.get("peers"), dict) else {}
-    state["peers"] = {name: {k: v for k, v in row.items() if k not in ("synced", "rows")} for name, row in peers.items()}
+    state["peers"] = {name: {k: v for k, v in row.items() if k not in _FROM_BEFORE} | {"cursor": 0} for name, row in peers.items()}
     state["restored"] = True
     state.pop("pictures_checked", None)  # an older version may have made it
+    state["caught_up"] = []  # a peer never read from has no record to say it in
     _write(data_dir, state)
 
 
@@ -161,6 +182,17 @@ def held_with_peers(data_dir: Path, kind: str) -> dict[str, list[tuple[str, str]
         for sid, was in ((rows if isinstance(rows, dict) else {}).get(kind) or {}).items():
             if len(was) == 2:
                 out.setdefault(sid, []).append((was[0], was[1]))
+    return out
+
+
+def spaces_with_peers(data_dir: Path) -> dict[str, list[str]]:
+    """{"kind|sid": where each paired computer had the item when it was last taken from there} (`entry/sync_spaces.py`)."""
+    out: dict[str, list[str]] = {}
+    for row in _peers(data_dir):
+        base = row.get("spaces")
+        for name, was in (base if isinstance(base, dict) else {}).items():
+            if len(was) == 2:
+                out.setdefault(name, []).append(was[0])
     return out
 
 

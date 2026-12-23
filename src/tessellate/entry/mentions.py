@@ -117,8 +117,11 @@ def names_label(content: str | None, label: str) -> bool:
     return len(label) >= MENTION_MIN_TITLE_CHARS and mention_pattern(label).search(content or "") is not None
 
 
-def backlink_spans(content: str, title: str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
-    """`(linked, unlinked)` spans of this title in one source's text.
+def backlink_spans(
+    content: str, title: str, by_address: list[tuple[int, int]] | None = None
+) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """`(linked, unlinked)` spans of this title in one source's text, the
+    links written with its address among them (`entry/by_address.py`).
 
     A source with a real link is never listed under unlinked mentions as
     well: the panel's second list means "not connected yet", and a note that
@@ -131,6 +134,7 @@ def backlink_spans(content: str, title: str) -> tuple[list[tuple[int, int]], lis
         wiki.append(match.span())
         if wiki_target(match.group(1)).lower() == wanted:
             linked.append(match.span())
+    linked = sorted(linked + (by_address or []))
     if linked or len(title) < MENTION_MIN_TITLE_CHARS:
         return linked, []
     # The wiki-overlap check below is what keeps it out of

@@ -108,3 +108,17 @@ function openReminders(maxAgeMs = 2000) {
   });
   return (remindersRead.inflight = read);
 }
+
+//: What `apiJson` does after an answer.
+function afterWrite(path, options, data) {
+  //: A new note is a small event worth a cheer from the companion, and a
+  //: proud look from Atlas (atlas.js).
+  if (path === "/entries" && options.method === "POST") {
+    if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("carry");
+    if (typeof atlasOn === "function") atlasOn("saved");
+  }
+  //: A reminder write ticks or unticks the task it names: that note's card is drawn again (L-general-3400).
+  const method = options.method;
+  if (method && method !== "GET" && data?.entry_id && path.startsWith("/reminders")) refreshEntries([data.entry_id]);
+  return data;
+}

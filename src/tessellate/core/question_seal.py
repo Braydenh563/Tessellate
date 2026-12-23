@@ -11,6 +11,8 @@ is kept as it always was and Ask again works (hub decision 2026-12-20).
 
 from __future__ import annotations
 
+import json
+
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
@@ -41,6 +43,11 @@ def seal(session: Session, words, hidden: str = QUESTION_HIDDEN):  # noqa: ANN00
     if LinkReason.key_source() is not None:
         return SealOrHide(words)  # a lock before the flush stores the placeholder, never refuses
     return hidden if _vault_exists(session) else words
+
+
+def seal_rows(session: Session, rows: list):  # noqa: ANN201
+    """`rows` as a `SealedJSON` column may store them now (a run's lines or steps, which quote what was looked for)."""
+    return seal(session, json.dumps(rows), "[]") if rows else rows
 
 
 def of(session: Session, action: str, detail):  # noqa: ANN001, ANN201
@@ -121,6 +128,13 @@ _PLAIN_RUNS = text(
     "SELECT run_id, title, label FROM job_run_log WHERE kind = :kind AND instr(title, ' ''') > 0"
     " AND substr(title, 1, :n) != :prefix LIMIT :batch"
 )
+#: What else quotes a question, one column at a time (L-general-3094): table, its key, the column, which rows.
+_PLAIN_COLUMNS = (
+    ("ask_turns", "id", "when_phrase", "1"), ("ask_turns", "id", "match_info", "1"),
+    ("job_run_log", "run_id", "detail", "kind = 'generation'"), ("job_run_log", "run_id", "lines", "kind = 'generation'"),
+    ("activity_runs", "run_id", "name", "kind = 'agent'"), ("activity_runs", "run_id", "detail", "kind != 'job'"),
+    ("activity_runs", "run_id", "steps", "kind != 'job'"),
+)
 _SEAL_RUN = text("UPDATE job_run_log SET title = :title, label = :label WHERE run_id = :id")
 _SEAL_AUDIT = text("UPDATE audit_log SET detail = :sealed WHERE id = :id")
 _SEAL_TURN = text("UPDATE ask_turns SET question = :sealed WHERE id = :id")
@@ -162,4 +176,17 @@ def seal_legacy(db) -> int:  # noqa: ANN001  # the notebook's Database (deps.get
             ])
             session.commit()
             sealed += len(rows)
+        for table, key_name, column, where in _PLAIN_COLUMNS:
+            find = text(
+                f"SELECT {key_name}, {column} FROM {table} WHERE {where} AND {column} NOT IN ('', '[]', '{{}}', 'null', :hidden)"  # noqa: S608
+                f" AND substr({column}, 1, :n) != :prefix LIMIT :batch"
+            )
+            write = text(f"UPDATE {table} SET {column} = :sealed WHERE {key_name} = :id")  # noqa: S608  # the names above, never input
+            while (key := vault.key()) is not None:
+                rows = session.execute(find, {"hidden": TURN_HIDDEN, "n": len(crypto.PREFIX), "prefix": crypto.PREFIX, "batch": BATCH}).all()
+                if not rows:
+                    break
+                session.execute(write, [{"id": row_id, "sealed": crypto.encrypt(key, words)} for row_id, words in rows])
+                session.commit()
+                sealed += len(rows)
     return sealed

@@ -115,7 +115,7 @@
   }
 
   // --- the controls ---------------------------------------------------------------
-  const PLAIN = ["on", "wait", "where", "lock", "time", "logo", "dim", "hour", "who", "colours", "moves", "saver", "saverScene", "shuffle"];
+  const PLAIN = ["on", "wait", "where", "lock", "time", "logo", "dim", "hour", "who", "colours", "moves", "sky", "year", "face", "size", "saver", "saverScene", "shuffle"];
   function fill(rec) {
     for (const key of PLAIN) {
       const el = control(key);
@@ -144,6 +144,8 @@
     for (const row of group.querySelectorAll("[data-own]")) row.classList.toggle("hidden", !live.some((one) => one.own.includes(row.dataset.own)));
     control("logo-row").classList.toggle("hidden", live.every((one) => one.id === "logo"));
     control("time-row").classList.toggle("hidden", live.every((one) => one.id === "clock"));
+    control("size-row").classList.toggle("hidden", !rec.time);
+    control("behind").classList.toggle("hidden", !scene.behind || (bgArtOn() && bgArtStyle() === scene.id));
     control("colours").querySelector("[value=night]").hidden = live.every((one) => !one.own.includes("hour"));
     control("mix").classList.toggle("hidden", !rec.shuffle);
     for (const tick of control("mix").querySelectorAll("input")) tick.checked = ticked.includes(tick.value);
@@ -164,7 +166,7 @@
     powered = await screensaverDo("battery");
     paint(rec, canLock, await screensaverDo("ticked", rec));
     //: What is not in the picture (the wait, the lock) leaves the preview as it is.
-    const looks = JSON.stringify([group.open, rec.scene, rec.hour, rec.who, rec.colours, rec.moves, rec.time, rec.logo]);
+    const looks = JSON.stringify([group.open, rec.scene, rec.hour, rec.who, rec.colours, rec.moves, rec.sky, rec.year, rec.face, rec.size, rec.time, rec.logo]);
     if (looks === last && drawn) return;
     last = looks; //: before the wait: a change back while the pictures are still being drawn is a change too
     await preview(rec);
@@ -199,6 +201,12 @@
   });
   grid.addEventListener("keydown", arrows);
   control("start").addEventListener("click", () => screensaverDo("start"));
+  control("behind").addEventListener("click", async () => {
+    const { scene } = await screensaverDo("read");
+    renderBgStyleGrid.choose(scene);
+    toast(`${sceneOf(scene).name} is behind the app now. More choices: Appearance, Animated background.`);
+    draw();
+  });
   control("reset").addEventListener("click", async () => {
     const was = await screensaverDo("reset");
     toast("The screensaver is back to its defaults.", false, { action: ["Undo", () => screensaverDo("set", was)] });

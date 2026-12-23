@@ -53,11 +53,9 @@ def test_a_photo_that_mentions_sketch_later_in_its_name_is_an_upload():
     assert _origin({"original_name": "my-sketchbook-cover.jpg", "_isImage": True}) == "upload"
 
 
-def test_the_filter_is_the_kinds_dock_menu_recipe():
-    start = PAGE.index('id="library-media-origin-menu"')
-    block = PAGE[PAGE.rindex("<details", 0, start) : PAGE.index("</details>", start)]
-    assert "dock-menu" in block and "doc-dock-menu-btn" in block, block[:200]
-    assert 'id="library-media-origin-label"' in block, "the closed button says what the filter is set to"
+def test_the_kinds_are_rows_of_the_filter_menu():
+    start = PAGE.index('id="library-media-filter-menu"')
+    assert 'id="library-media-origins"' in PAGE[start : PAGE.index("</details>", start)]
     body = _function("renderLibraryImageOrigins")
     assert 'type = "checkbox"' in body and "doc-dock-menu-check" in body, (
         "each kind is a checkbox row that keeps the menu open, as the Timeline's are"

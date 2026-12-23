@@ -227,10 +227,10 @@ async function regenerateFrom(bubble, opts = {}) {
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
   //: Continue asks it no more often: the stopped answer grows, and comes back if nothing more is said.
   const { continueFrom } = opts;
-  if (continueFrom) return sendChatMessage(asked.text, { ...asked.sent, skipUserBubble: true, replaceLast: !unsaved, again: true, restore: bubble, continueFrom, useTools: false });
+  if (continueFrom) return sendChatMessage(asked.sent?.rerun?.modelText || asked.text, { ...asked.sent, ...asked.sent?.rerun, skipUserBubble: true, replaceLast: !unsaved, again: true, restore: bubble, continueFrom, useTools: false });
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
-  sendChatMessage(asked.text, { ...asked.sent, restore: bubble, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
+  sendChatMessage(asked.sent?.rerun?.modelText || asked.text, { ...asked.sent, ...asked.sent?.rerun, restore: bubble, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
 }
 
 //: **An answer that changed the notebook is not re-run silently.** A composer
@@ -280,7 +280,7 @@ async function regenerateLast(from = null) {
     const asked = questionForBubble(from);
     if (!asked) return;
     if (from.dataset.unsaved) for (const node of [asked.bubble, from]) dropChatBubble(node);
-    return sendChatMessage(asked.text, { ...asked.sent, again: true });
+    return sendChatMessage(asked.sent?.rerun?.modelText || asked.text, { ...asked.sent, ...asked.sent?.rerun, again: true });
   }
   if (!lastChatQuestion) return;
   if (lastAssistant?.dataset.wrote && !(await confirmRerun(lastAssistant))) return;
@@ -297,6 +297,7 @@ async function regenerateLast(from = null) {
     again: true, // the composer's own draft files stay for the next message
     restore: lastAssistant,
     ...sent, // files and maps ride along on a retry too (INBOX 1687)
+    ...sent?.rerun,
     attempt: regenerateLastAnswer.retries,
   });
 }

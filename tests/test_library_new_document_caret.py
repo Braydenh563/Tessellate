@@ -38,7 +38,7 @@ def test_the_caret_starts_a_document_of_the_type_chosen():
     assert "split-button-caret" in body
     handler = LIBRARY[LIBRARY.index("async function libraryNewDocument(") :]
     handler = handler[: handler.index("\n}\n")]
-    assert 'startBlankDocument(fileType === "md" ? null : fileType)' in handler and 'ensureModule("library")' in handler
+    assert 'startBlankDocument(fileType === "md" ? null : fileType, named)' in handler and 'ensureModule("library")' in handler
     assert handler.index('ensureModule("library")') < handler.index("startBlankDocument(")
     assert "libraryDocsNewMount()" in LIBRARY[LIBRARY.index("async function renderLibraryDocuments(") :]
 

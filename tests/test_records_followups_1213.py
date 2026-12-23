@@ -103,9 +103,9 @@ def test_an_attachment_and_an_upload_with_one_id_have_two_addresses(kind, source
 
 def test_find_anything_and_matching_records_open_a_file_or_picture_by_its_source():
     """Source text: the suite runs no browser (the rows were driven in the real app instead)."""
-    finder, kinds, cite = frontend_text("js/search.js"), frontend_text("js/search-kinds.js"), frontend_text("js/answer-cite.js")
-    assert 'image: (hit) => finderState.kinds.openUpload(hit)' in finder and 'file: (hit) => finderState.kinds.openUpload(hit)' in finder
-    assert "routeHashFor(hit.kind, hit.id, hit.source)" in kinds and "openCitationPeek.openAddress(address)" in kinds
+    finder, opens, cite = frontend_text("js/search.js"), frontend_text("js/things-open.js"), frontend_text("js/answer-cite.js")
+    assert "openThing(hit.kind, hit.id, { ...hit," in finder and 'file: uploadAt("file")' in opens and 'image: uploadAt("image")' in opens
+    assert "routeHashFor(kind, id, item.source || item.store)" in opens and "openCitationPeek.openAddress(address)" in opens
     #: Matching records hands the row's index source to the finder's opener, and a cited item's address names it too.
     assert "source: entry.kind_source" in cite and "routeHashFor(g.kind, g.note_id, g.kind_source)" in cite
 
@@ -205,7 +205,7 @@ def test_a_listed_extra_reads_the_same_when_the_turn_is_opened_again(named_extra
 def test_matching_records_open_an_extra_by_its_own_text_id():
     """The row's `id` is a number made from the name; the opener needs the space id or the name."""
     text = frontend_text("js/answer-cite.js")
-    assert "id: entry.kind_ref ?? entry.id" in text and "snippet: entry.content" in text
+    assert "openThing(entry.kind, entry.kind_ref ?? entry.id," in text and "snippet: entry.content" in text
 
 
 # --- L-chat-666: a stored item matches by meaning when the search model is on ---------------------------

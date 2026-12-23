@@ -111,6 +111,26 @@ def test_a_mention_written_before_the_contact_counts_once_it_is_made(client):
     assert [n["id"] for n in _page(client, ada)["named_in"]] == [note]
 
 
+def test_a_full_name_in_plain_words_is_named_and_a_first_name_is_not(client):
+    """The page said "No visible note names them" over a note that opened with the name: only marked mentions were read."""
+    plain = _note(client, "Met Ada Lovelace's sister, and ada lovelace, at the harbour")
+    _note(client, "Ada rang")
+    _note(client, "Ada Lovelace-Byron is somebody else")
+    ada = _contact(client)
+    doc = client.post("/documents", json={"title": "Plan", "content": "Ada Lovelace has the keys."}).json()["id"]
+    page = _page(client, ada)
+    assert [n["id"] for n in page["named_in"]] == [plain]
+    assert [(r["kind"], r["id"]) for r in page["mentioned_in"]] == [("document", doc)]
+    client.put(f"/entries/{plain}", json={"content": "Met nobody"})
+    assert _page(client, ada)["named_in"] == [], "it leaves with the words"
+
+
+def test_a_name_two_contacts_share_is_neither_in_plain_words(client):
+    _note(client, "Ada Lovelace rang")
+    first, second = _contact(client), _contact(client)
+    assert _page(client, first)["named_in"] == _page(client, second)["named_in"] == []
+
+
 def test_the_contact_lists_documents_boards_and_reminders(client):
     ada = _contact(client)
     doc = client.post("/documents", json={"title": "Plan", "content": "Ask [[@Ada Lovelace]]"}).json()["id"]

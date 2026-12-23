@@ -60,6 +60,7 @@ const document = { activeElement: null, documentElement: { dataset: {} },
 const reducedMotionWanted = () => false;
 const prefs = { get: () => null }; // the count line reads the tab (audit 1028 S92)
 function announce() {}
+function setLabel() {}
 function nounCount(n, w) { return `${n} ${w}s`; }
 let libraryItems = [], libraryKind = "all", libraryTruncated = {};
 let librarySemanticIds = null, libraryPageSize = "all", libraryCurrentPage = 1;
@@ -82,6 +83,8 @@ function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
         + render
         + """
 // The keyed fade (L462) passes each card through; it is not what is tested.
+renderLibrary.log = (items) => items;
+renderLibrary.empty = () => {};
 renderLibrary.rows = { begin() {}, row(key, side, make) { return make(); }, end() {} };
 function libraryKeyOf(item) { return `${item.kind}:${item.id}`; }
 // The reveal's tick: a render with the fade, before the list has loaded.

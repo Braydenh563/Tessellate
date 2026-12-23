@@ -40,7 +40,9 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder, import_spaces, private_board, sync_bytes, sync_kinds, sync_links, sync_rows, sync_spaces
+from tessellate.entry import (
+    export_folder, import_spaces, private_board, private_space, sync_bytes, sync_facts, sync_kinds, sync_links, sync_rows, sync_spaces,
+)
 from tessellate.entry.bin import including_binned
 from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
@@ -67,9 +69,10 @@ WITHHELD = "withheld"
 
 
 def withheld(state: dict) -> dict[str, Any]:
-    """A document or board made private after it went out in the clear: its name and time only."""
+    """A document or board made private, or moved into a private space, after it went out in the clear: its name and
+    the times only."""
     return {"kind": state["kind"], "sid": state["sid"], "is_private": True, "withheld": True,
-            "updated_at": state["updated_at"]}
+            "updated_at": state["updated_at"], "privacy_at": state.get("privacy_at")}
 
 
 def iso(value: Any) -> str | None:
@@ -105,10 +108,8 @@ class Names:
 
     def local(self, kind: str, sid: str) -> int | None:
         """The local id of `sid`, if it is here."""
-        device, _, number = sid.partition(":")
-        if device == self.device:
-            return int(number) if number.isdigit() else None
-        return self.arrived.get(kind, {}).get(sid)
+        found = self.arrived.get(kind, {}).get(sid)  # one of this computer's own too, once it came back from another
+        return sync_facts.own_id(sid, self.device) if found is None else found
 
 
 def mark(row: Document | Attachment) -> str:
@@ -167,6 +168,10 @@ def _stamp(board: Entry, canvas: dict) -> str:
     return max(times)
 
 
+def board_time(session: Session, board: Entry) -> str:
+    return _stamp(board, _canvas(session, board))
+
+
 def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
     canvas = _canvas(session, board)
     refs = {str(n["entry_id"]): names.note(n["entry_id"]) for n in canvas["nodes"]}
@@ -180,6 +185,12 @@ def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
             "deleted_at": iso(board.deleted_at), "archived_at": iso(board.archived_at),
             "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "updated_at": _stamp(board, canvas),
             "created_at": iso(board.created_at)}
+
+
+def state_of(session: Session, row: Document | Entry, names: Names, sid: str = "") -> dict[str, Any]:
+    """The document's or board's state; `sid` for one that arrived just now, which `names` does not know yet."""
+    state = document_state(session, row, names) if isinstance(row, Document) else board_state(session, row, names)
+    return {**state, "sid": sid or state["sid"]}
 
 
 def _json(text: object) -> dict:
@@ -213,7 +224,7 @@ def _line(row: dict, places: dict) -> dict:
 
 
 #: What rides in an item's state and is no part of its sameness: its times, what this notebook calls things.
-_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named")
+_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named", "privacy_at", "opened_after")
 
 
 def _portable_board(state: dict) -> dict:
@@ -248,6 +259,28 @@ def item_hash(state: dict) -> str:
     return digest({k: v for k, v in state.items() if k not in _NOT_HASHED})
 
 
+def core(state: dict) -> list[str]:
+    """What this notebook's copy says, in short hashes, to tell whether anything was added to it: a document by its
+    words and by each note it is on, a board by its text and by each thing on it. A sealed one is told by its
+    ciphertext, which changes only when someone here writes it. `<hash>@<sid>` leaves with the note it names."""
+    own = [state.get(k) or "" for k in ("title", "content", "threads", "file_type", "board_settings", "archived_at",
+                                       "deleted_at", "parent")]
+    parts = [digest([own])[:12], *(f"{digest([[sid]])[:12]}@{sid}" for sid in state.get("notes") or [])]
+    for key, rows in (state.get("canvas") or {}).items():
+        for row in rows:
+            sid = (state.get("refs") or {}).get(str(row.get("entry_id")), "")
+            parts += [f"{digest([part])[:12]}@{sid}" if sid else digest([part])[:12] for part in _said(key, row, state)]
+    return sorted(parts)
+
+
+def _said(key: str, row: dict, state: dict) -> list[list]:
+    """A thing on a board, and its comments by themselves: those of a readable board are left out while they are
+    ciphertext, for they were sealed with the note of the card and not written here."""
+    thing, said = {k: v for k, v in row.items() if k not in ("updated_at", "comments")}, row.get("comments")
+    told = said and (state.get("is_private") or isinstance(said, list))
+    return [[key, thing], *([[key, row.get("id"), said]] if told else [])]
+
+
 def file_state(att: Attachment, names: Names, uploads: Path) -> dict[str, Any]:
     sha1 = file_hash.sha1(uploads / att.stored_name)
     name = raw(names.session, Attachment, att.id)["filename"] if note_private(names.session, att.entry_id) else att.filename
@@ -256,23 +289,30 @@ def file_state(att: Attachment, names: Names, uploads: Path) -> dict[str, Any]:
             "created_at": iso(att.created_at)}
 
 
-def _file_stays(att: Attachment, note: Entry | None, uploads: Path) -> bool:
+def _file_stays(att: Attachment, note: Entry | None, uploads: Path, private: set[str]) -> bool:
     """A file with no note, on a private space's note, or sealed with its private note (L-world-class-52)."""
-    if note is None or note.sealed_by_space:
+    if note is None or private_space.stays_home(note, private):
         return True
     return bool(note.is_private) and sealed_files.is_sealed(uploads / att.stored_name)
 
 
+def _shut_since(session: Session, row: Document | Entry) -> dict[str, Any]:
+    """When a private one was made so, for the computer whose own copy is open: whether it had seen that."""
+    kind = "document" if isinstance(row, Document) else "entry"
+    return sync_facts.switches(row, sync_facts.marks(session, [row.id], kind)[row.id]) if row.is_private else {}
+
+
 def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict | None, str, str]]:
     """(state or None when a private space keeps it home, kind, sid) for every item."""
+    private = private_space.private_space_ids(session)
     for doc in session.scalars(select(Document).order_by(Document.id)):
-        yield (None if doc.sealed_by_space else document_state(session, doc, names)), "document", names.of("document", doc.id)
+        yield (None if private_space.stays_home(doc, private) else document_state(session, doc, names) | _shut_since(session, doc)), "document", names.of("document", doc.id)
     for board in session.scalars(select(Entry).where(Entry.is_board.is_(True)).order_by(Entry.id)):
-        yield (None if board.sealed_by_space else board_state(session, board, names)), "board", note_sid(board, names.device)
+        yield (None if private_space.stays_home(board, private) else board_state(session, board, names) | _shut_since(session, board)), "board", note_sid(board, names.device)
     # One query for every file and its note; the notes land in the session, so `names.note` finds them there.
     for att, note in session.execute(select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id, isouter=True)
                                      .order_by(Attachment.id)).all():
-        yield (None if _file_stays(att, note, uploads) else file_state(att, names, uploads)), "file", names.of("file", att.id)
+        yield (None if _file_stays(att, note, uploads, private) else file_state(att, names, uploads)), "file", names.of("file", att.id)
 
 
 def names_for(session: Session, data_dir: Path, device: str) -> Names:
@@ -295,20 +335,28 @@ def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, Any]]
 
 
 def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]:
-    return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had}
+    shut = {"privacy_at": state["privacy_at"]} if state.get("is_private") and state.get("privacy_at") else {}
+    return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had, **shut}
 
 
-def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
+def _told(line: dict[str, Any]) -> dict[str, Any]:
+    """The line as the other computer gets it: a document or board in a private space is one to give up (L-general-3380)."""
+    return line if line["hash"] or line["kind"] == "file" else {**line, "hash": WITHHELD}
+
+
+def manifest(session: Session, data_dir: Path, device: str, folder: bool = False, peer: str = "") -> dict[str, Any]:  # noqa: PLR0913
     """The lines, and beside them the links between notes, the space each item is in and the kinds of row `sync_rows`
     carries (`sync_links`, `sync_spaces`; an older version reads past those)."""
-    listed, names = lines(session, data_dir, device), names_for(session, data_dir, device)
+    listed, names = [_told(x) for x in lines(session, data_dir, device)], names_for(session, data_dir, device)
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
+            #: A backup was put back here: a file missing from this list was not removed.
+            "behind": sync_state.behind(data_dir, peer),
             "links": sync_links.export(session, device, folder),
-            "spaces": sync_spaces.export(session, names, folder),
+            "spaces": sync_spaces.export(session, names, folder, sync_state.spaces_with_peers(data_dir)),
             **{kind.name: sync_rows.export(session, data_dir, names, kind) for kind in sync_kinds.KINDS}}
 
 
-def _find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
+def find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
     if kind == "board":
         from tessellate.entry.sync_segments import _find  # noqa: PLC0415  # the note lookup, one place
 
@@ -328,7 +376,7 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
         if kind in _WHOLE:
             return sync_rows.bodies(session, data_dir, names, _WHOLE[kind], sids[:MAX_ITEMS])
         for sid in sids[:MAX_ITEMS]:
-            row = _find_row(session, names, kind, sid)
+            row = find_row(session, names, kind, sid)
             state = _state(session, names, kind, row, data_dir / "uploads") if row is not None else None
             if state is not None:
                 out.append(state)
@@ -336,11 +384,14 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
 
 
 def _state(session: Session, names: Names, kind: str, row: Any, uploads: Path) -> dict | None:
+    private = private_space.private_space_ids(session)
     if kind == "file":
-        return None if _file_stays(row, session.get(Entry, row.entry_id), uploads) else file_state(row, names, uploads)
-    if row.sealed_by_space:
-        return None
-    return document_state(session, row, names) if kind == "document" else board_state(session, row, names)
+        return None if _file_stays(row, session.get(Entry, row.entry_id), uploads, private) else file_state(row, names, uploads)
+    switches = sync_facts.switches(row, sync_facts.marks(session, [row.id], "document" if kind == "document" else "entry")[row.id])
+    if private_space.stays_home(row, private):
+        sid = names.of("document", row.id) if kind == "document" else note_sid(row, names.device)
+        return withheld({"kind": kind, "sid": sid, "updated_at": iso(row.updated_at) or "", **switches})
+    return {**state_of(session, row, names), **switches}
 
 
 def file_bytes(session: Session, data_dir: Path, device: str, sid: str) -> tuple[bytes, str] | None:
@@ -351,7 +402,7 @@ def file_bytes(session: Session, data_dir: Path, device: str, sid: str) -> tuple
             found = sync_bytes.piece(session, data_dir, names, sid)
         return None if found is None else (found, "application/octet-stream")
     with impersonate_workspace(session, ""):
-        att = _find_row(session, names, "file", sid)
+        att = find_row(session, names, "file", sid)
         if att is None or _state(session, names, "file", att, data_dir / "uploads") is None:
             return None
         path = data_dir / "uploads" / att.stored_name

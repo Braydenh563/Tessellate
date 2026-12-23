@@ -165,6 +165,7 @@ def _merge_categories(session: Session, args: dict) -> dict:
         "from": source_name,
         "into": target_name,
         "notes_moved": result["moved"],
+        "queries": result.get("queries"),
         "undo": _filed_back(source_name, ids, description, library),
         "label": (
             f"ph:folder Merged “{source_name}” into “{target_name}” "

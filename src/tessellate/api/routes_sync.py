@@ -48,18 +48,21 @@ def require_unlock_or_pass(
 def sync_segment(
     since: int = Query(default=0, ge=0),
     peer: str = Query(min_length=1, max_length=40),
+    reads: int = Query(default=2, ge=0),
+    whole: bool = False,
     session: Session = Depends(get_session),
 ) -> dict:
-    """This notebook's notes changed after `since`, for the computer named `peer`."""
+    """This notebook's notes changed after `since`, for the computer named `peer`; `reads` is what its version knows
+    (`sync_facts.CARRIES`), and one that says nothing is older. `whole`: its own notes too, when it put a backup back."""
     device = sync_state.device_id(deps.get_config().data_dir)
-    return sync_segments.export_segment(session, device, since, peer)
+    return sync_segments.export_segment(session, device, since, peer, reads, whole)
 
 
 @open_router.get("/sync/manifest", dependencies=[Depends(require_unlock_or_pass)])
 def sync_manifest(peer: str = Query(min_length=1, max_length=40), session: Session = Depends(get_session)) -> dict:
     """One line per document, board and file with the hash of its state (decision 13)."""
     data_dir = deps.get_config().data_dir
-    return sync_extras.manifest(session, data_dir, sync_state.device_id(data_dir))
+    return sync_extras.manifest(session, data_dir, sync_state.device_id(data_dir), peer=peer)
 
 
 @open_router.get("/sync/items", dependencies=[Depends(require_unlock_or_pass)])

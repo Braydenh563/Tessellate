@@ -100,6 +100,9 @@ def test_deleting_the_goal_drops_its_links(session):
     goal_notes.link(session, goal.id, note.id)
     goals.delete(session, goal.id)
     session.commit()
+    assert goal_notes.count(session) == 1  # in the bin it keeps them, for Restore (L-general-3330)
+    goals.purge(session, goal)
+    session.commit()
     assert goal_notes.count(session) == 0
 
 

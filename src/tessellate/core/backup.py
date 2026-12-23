@@ -20,7 +20,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import backup_age, backup_turn, clock, filecheck
+from tessellate.core import backup_age, backup_turn, clock, database_ids, filecheck
 from tessellate.core import backup_files as kept_files
 from tessellate.core import paths
 from tessellate.core.aside import set_aside_database
@@ -38,7 +38,7 @@ from tessellate.core.backup_records import (
     record_path,
     write_record,
 )
-from tessellate.core.backup_read import _DAMAGED_READ, compress_file, readable
+from tessellate.core.backup_read import _DAMAGED_READ, compress_file, open_file, readable
 from tessellate.core.backup_read import is_compressed as is_compressed
 from tessellate.core.backup_read import notebook_counts as notebook_counts
 from tessellate.core.logbuffer import safe_value
@@ -449,7 +449,7 @@ def verify_copy(path: Path) -> None:
     cannot be read fails now rather than the day it is needed. Raises
     `OSError` (the caller already words that) when the copy is unreadable."""
     with readable(path) as plain:
-        connection = sqlite3.connect(f"file:{plain}?mode=ro", uri=True)
+        connection = open_file(plain)
         try:
             damage, _index = filecheck.check(connection)
         except sqlite3.DatabaseError as exc:
@@ -485,7 +485,7 @@ def check_at_boot(db_path: Path) -> dict:
         started = time.perf_counter()
         index: list[str] = []
         try:
-            connection = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+            connection = open_file(db_path)
             try:
                 rows, index = filecheck.check(connection)
             finally:
@@ -662,7 +662,7 @@ def _copy_source(source_path: Path, tmp_path: Path, name: str) -> None:
         #: empty database created in the backups folder (L-general-446).
         with (
             readable(source_path) as plain,
-            contextlib.closing(sqlite3.connect(f"file:{plain}?mode=ro", uri=True)) as source,
+            contextlib.closing(open_file(plain)) as source,
             contextlib.closing(sqlite3.connect(tmp_path)) as target,
         ):
             source.backup(target)
@@ -785,6 +785,7 @@ def restore_file(
         # the swap, not after it, so a crash between the two never pairs the
         # restored file with the old WAL (L-general-455). The temp file's
         # own sidecars are cleaned up the same way.
+        database_ids.keep_ahead(db_path, tmp_path)
         for stale in (db_path, tmp_path):
             Path(f"{stale}-wal").unlink(missing_ok=True)
             Path(f"{stale}-shm").unlink(missing_ok=True)

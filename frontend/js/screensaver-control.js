@@ -9,7 +9,7 @@
   const KEY = "screensaver";
   const SKY = "screensaver-sky";
   const NOW = "screensaver-now";
-  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, logo: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual", saver: true, saverScene: "clock", shuffle: false, mix: "" };
+  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, logo: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual", sky: "any", year: "now", face: "any", size: "usual", saver: true, saverScene: "clock", shuffle: false, mix: "" };
   const scenes = () => window.screensaverScenes;
   const CHOICES = {
     scene: scenes().map((scene) => scene.id),
@@ -19,6 +19,10 @@
     who: ["current", "atlas", "me", "none"],
     colours: ["look", "theme", "night"],
     moves: ["calm", "usual", "lively"],
+    sky: ["any", "clear", "grey", "wet", "mist", "windy"],
+    year: ["now", "spring", "summer", "autumn", "winter"],
+    face: ["any", "hands", "dots", "words", "leaves", "day"],
+    size: ["small", "usual", "large"],
   };
   //: Minutes: the wait before it starts (never 0), and until it dims (0 is never).
   const MINUTES = { wait: [1, 60], dim: [0, 60] };

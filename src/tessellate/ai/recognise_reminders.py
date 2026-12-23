@@ -7,7 +7,6 @@ sentence with `recognise.recognise` and resolves its day with
 
 from __future__ import annotations
 
-import calendar
 import re
 from datetime import date, datetime, time, timedelta
 
@@ -21,8 +20,9 @@ from tessellate.ai.recognise import (
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
-from tessellate.ai.recognise_repeats import limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
-from tessellate.ai.recognise_windows import HOLIDAY_NAMES, _WEEKDAY_CODES, _nth_of_month, _valid_day
+from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
+from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end  # noqa: F401
+from tessellate.ai.recognise_windows import HOLIDAY_NAMES
 from tessellate.core.calendar_words import usual_clock
 from tessellate.core.lazyre import lazy_compile
 
@@ -38,12 +38,11 @@ from tessellate.core.lazyre import lazy_compile
 _PRIORITY = lazy_compile(r"\b(high|low)\s+priority\b", re.IGNORECASE)
 _TIME_KINDS = frozenset({"date", "datetime", "time", "range", "recurrence", "alert"})
 #: The reminder repeats the app can store (`routes_reminders.Recurring`).
-_STORED_REPEATS = {"FREQ=DAILY": "daily", "FREQ=WEEKLY": "weekly", "FREQ=MONTHLY": "monthly"}
 #: A rule the store keeps as itself (TIMELINE_PLAN 11 row 8): every other
 #: week, weekdays, the last Friday of the month. The hour is the due time's.
 STORED_RULE = lazy_compile(
     r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
-    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?"
+    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?"
 )
 
 
@@ -69,57 +68,37 @@ def kept_repeat(said: str) -> str:
     return word.lower() if word.lower() in _STORED_REPEATS.values() else word if STORED_RULE.fullmatch(word) else "none"
 
 
-def _rule_parts(rule: str) -> dict:
-    """An RRULE as its parts; the three stored words as the rules they are."""
-    word = {v: k for k, v in _STORED_REPEATS.items()}.get(rule)
-    return dict(item.split("=", 1) for item in (word or rule).split(";") if "=" in item)
+def _last_day(limit: str, rule: str, first: datetime, now: datetime) -> date | None:
+    """The last day of a repeat first due at `first` that these words end, or None when they cannot be kept."""
+    if (end := end_said(limit)) is None:
+        return None
+    kind, said = end
+    if kind == "days":
+        return first.date() + timedelta(days=said - 1)
+    if kind == "months":
+        return _add_months(first, said, {}, first.day).date() - timedelta(days=1)
+    if kind == "times":
+        at = first
+        for _ in range(said - 1):
+            at = next_occurrence(rule, at, first.day)
+        return at.date()
+    day = next((s.value for s in recognise(said, now=now, tense="future") if s.kind == "date" and s.rank == 0), None)
+    if day is None:
+        return None
+    last = day - timedelta(days=1) if kind == "before" else day
+    return last if last >= first.date() else None
 
 
-def _day_fits(day: date, parts: dict) -> bool:
-    """Whether a day is one a rule's BYDAY and BYMONTHDAY allow."""
-    codes = parts.get("BYDAY", "").split(",") if parts.get("BYDAY") else []
-    if any(re.match(r"-?\d", c) for c in codes):
-        return any(_nth_of_month(day.year, day.month, c) == day for c in codes)
-    if codes and _WEEKDAY_CODES[day.weekday()] not in codes:
-        return False
-    #: The 31st of a shorter month is its last day, where `_add_months` lands too.
-    return "BYMONTHDAY" not in parts or day.day == min(int(parts["BYMONTHDAY"]), calendar.monthrange(day.year, day.month)[1])
-
-
-def _add_months(at: datetime, months: int, parts: dict, day_of_month: int | None = None) -> datetime:
-    """`at` moved on whole months, landing on the rule's day in that month.
-    `day_of_month` is the day the repeat means when `at` was clamped by a
-    shorter month (31 January -> 28 February -> 31 March)."""
-    month0 = at.month - 1 + months
-    year, month = at.year + month0 // 12, month0 % 12 + 1
-    code = parts.get("BYDAY", "")
-    if re.match(r"-?\d", code):
-        day = _nth_of_month(year, month, code)
-    else:
-        want = int(parts.get("BYMONTHDAY", day_of_month or at.day))
-        day = date(year, month, max(d for d in range(1, want + 1) if _valid_day(year, month, d)))
-    return datetime.combine(day, at.timetz())
-
-
-def next_occurrence(rule: str, after: datetime, day_of_month: int | None = None) -> datetime:
-    """The next time a stored repeat ("weekly", or a rule `stored_repeat`
-    keeps) falls after `after`, at `after`'s time of day: what completing a
-    repeating reminder rolls it on to (`routes_reminders`). `day_of_month`
-    is the anchor a monthly or yearly repeat returns to when the month
-    allows (`Reminder.repeat_day`)."""
-    parts = _rule_parts(rule)
-    interval = int(parts.get("INTERVAL", 1))
-    freq = parts.get("FREQ", "DAILY")
-    if freq == "MONTHLY":
-        return _add_months(after, interval, parts, day_of_month)
-    if freq == "YEARLY":
-        return _add_months(after, 12 * interval, parts, day_of_month)
-    if freq == "WEEKLY" and "," in parts.get("BYDAY", ""):
-        day = next(after.date() + timedelta(days=n) for n in range(1, 8) if _day_fits(after.date() + timedelta(days=n), parts))
-        if day.weekday() <= after.weekday():  # the next week named: "every other Monday and Thursday" misses one
-            day += timedelta(weeks=interval - 1)
-        return datetime.combine(day, after.timetz())
-    return after + timedelta(days=interval * (7 if freq == "WEEKLY" else 1))
+def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  # noqa: ANN003
+    """The reading of a sentence whose repeat ends ("every friday for 4 weeks"): read without those words, then kept as
+    the rule's UNTIL. None when the end cannot be kept, and it is asked."""
+    parsed = parse_reminder_text(" ".join(text.replace(limit, " ", 1).split()), now, **how)
+    if not parsed or parsed.get("ask") or parsed.get("confirm") or not (rule := parsed.get("recurring")) or "UNTIL=" in rule:
+        return None
+    if (last := _last_day(limit, rule, parsed["due_at"], now)) is None:
+        return None
+    full = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
+    return {**parsed, "recurring": f"{full};UNTIL={last:%Y%m%d}"}
 
 
 def first_of(rule: str, now: datetime) -> datetime | None:
@@ -376,6 +355,12 @@ def _asked_for_a_day(text: str, missing: tuple[int, int, str]) -> dict:
     return {"text": (rest[0].upper() + rest[1:])[:500], "due_at": None, "priority": priority, "source": "rule", "ask": ask}
 
 
+def _ended(said: str, text: str, repeat: Span | None, now: datetime, **how) -> dict | None:  # noqa: ANN003
+    """`_with_its_end` when the repeat's words say where it stops, else None."""
+    limit = limit_said(text, (repeat.start, repeat.end), repeat.value) if repeat is not None else None
+    return _with_its_end(said, limit, now, **how) if limit else None
+
+
 def parse_reminder_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
@@ -395,6 +380,8 @@ def parse_reminder_text(
     read = spans
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = _its_repeat(spans)
+    if tense == "future" and (ended := _ended(said, text, repeat, now, locale=locale, known=known)):
+        return ended
     at = _reminder_instant(due_text, now, locale, tense, spans, repeat)
     ask = (_not_understood(said, text, read, repeat, now) or _what_to_ask(text, spans, repeat, at, now)) if tense == "future" else ""
     if at is None and not ask:
@@ -541,7 +528,7 @@ def _not_understood(said: str, text: str, spans: list, repeat: Span | None, now:
     oddly, a day that could be one of two, a repeat with an end. Without it the reminder is saved for some other time."""
     timed = [s for s in spans if s.kind in _TIME_KINDS and s.kind != "alert"]
     if repeat is not None and (limit := limit_said(text, (repeat.start, repeat.end), repeat.value)):
-        return f"A reminder repeats until you turn it off, so \u201c{limit}\u201d would be lost. Say the repeat on its own, or give one day."
+        return f"\u201c{limit}\u201d would be lost: a repeat can end on a day, after a while or after a count, with no days left out. Say it that way, or give one day."
     if two := which_after_next(text.lower(), now.date()):
         return two
     left = _blanked(text.lower(), spans)

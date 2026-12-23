@@ -306,9 +306,9 @@ def test_outline_rows_read_until_asked_to_be_edited():
     assert "#wb-outline-tree .wb-outline-row.is-editing > .wb-outline-text" in css
 
 
-def test_this_map_tab_is_actions_facts_and_a_help_popover():
-    """INBOX 791: "this side tab looks a little messy". The actions are one group
-    of quiet buttons and lead; the counts are a word and its number a row (one
+def test_this_map_tab_is_facts_and_a_help_popover():
+    """INBOX 791: "this side tab looks a little messy". It says facts and repeats
+    no command (MINDMAP_PLAN 12.6); the counts are a word and its number a row (one
     builder with the stats dialog; six bordered tiles read as six buttons, 1222);
     the templates hint is the help popover recipe, in the head like every tab's."""
     js = frontend_text("whiteboard-map.js")
@@ -318,12 +318,9 @@ def test_this_map_tab_is_actions_facts_and_a_help_popover():
     html = (_REPO / "frontend" / "index.html").read_text(encoding="utf-8")
     panel = html[html.index('data-side-panel="map"') :]
     panel = panel[: panel.index("</section>")]
-    assert panel.index('class="wb-side-actions"') < panel.index('id="wb-side-map-facts"')
+    assert 'id="wb-side-map-facts"' in panel and "<button" not in panel
     head = html[html.index('id="wb-sidebar-title"') : html.index('id="wb-sidebar-close"')]
     assert 'data-side-only="map" data-help-for="wb-side-map-help"' in head
-    assert "wb-menu-item" not in panel, "the actions are buttons, not menu rows"
-    for button in ("wb-side-map-look", "wb-side-map-expand", "wb-side-map-tidy"):
-        assert f'class="ghost small" id="{button}"' in panel
     css = (_REPO / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.wb-map-stats\.is-brief dd \{[^}]*text-align: end", css)
     assert ".wb-map-stat-grid" not in css

@@ -101,6 +101,7 @@ function renderLibrary(options) {
     $("library-page-next").disabled = libraryCurrentPage >= totalPages;
   }
 
+  items = renderLibrary.log(items);
   //: **A render that was overtaken never draws** (tests/test_library_render_race.py).
   //: A cross-fade runs `updateDOM` a frame later, with the `items` it
   //: filtered now; Ctrl+K "Open the bin" ticked the bin before `/library`
@@ -117,7 +118,7 @@ function renderLibrary(options) {
     const cols = libraryColumnCount(grid);
     renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
-    grid.classList.toggle("library-list", libraryView() === "list");
+    grid.classList.toggle("library-list", libraryView() === "list" || libraryKind === "activity");
     libraryColumnsShown = cols;
     grid.classList.toggle("library-columns", cols > 1);
     const columns = [];
@@ -132,7 +133,7 @@ function renderLibrary(options) {
     //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a
     //: chunk that lands later still deals its cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
-      const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => libraryCard(item));
+      const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => (item.day ? libraryLog.heading(item) : libraryCard(item)));
       if (!columns.length) return card;
       columns[i % columns.length].appendChild(card);
       return document.createDocumentFragment();
@@ -149,56 +150,7 @@ function renderLibrary(options) {
     });
 
     renderLibrary.rows.end(grid, items.map(libraryKeyOf));
-    const empty = $("library-empty");
-    empty.classList.toggle("hidden", items.length > 0);
-    $("library-empty-clear")?.classList.toggle("hidden", !(query && !items.length));
-    //: **An empty state says the next step, and offers it** (INBOX 266 part
-    //: 1). Measured on a new notebook: the Library's first screen said
-    //: "Nothing of this kind yet." under an "Everything 0" chip, because the
-    //: test for a new notebook was `!libraryItems.length` and the log counts
-    //: as items: 35 activity rows (the unlock, the first settings) on a
-    //: notebook with nothing in it, so the one message written for a new
-    //: person never showed. Activity is a record about the notebook, not a
-    //: thing in it, so it does not count as having made anything. And the
-    //: state now carries the create action beside it, the same one the dock's
-    //: Create button runs for this kind, so the next step is one press from
-    //: the sentence that suggests it rather than a hunt for the dock.
-    const madeAnything = libraryItems.some((i) => i.kind !== "activity" && i.kind !== "highlight");
-    const createBtn = $("library-empty-create");
-    const dockCreate = $("library-new-doc");
-    //: Not on the archive either (libtl-0926): nothing is made archived, a
-    //: thing is archived from its own menu, and a Create beside "Nothing
-    //: archived" offered to make something that would not appear here.
-    const offerCreate = !query && !items.length && !["activity", "archived", "shelved", "highlight"].includes(libraryKind);
-    if (createBtn) {
-      createBtn.classList.toggle("hidden", !offerCreate || !dockCreate);
-      if (offerCreate && dockCreate) {
-        createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
-        createBtn.title = dockCreate.title;
-      }
-      //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
-      dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
-    }
-    const fresh = !items.length && !query && !madeAnything;
-    const freshText = $("library-empty-text");
-    if (freshText) {
-      freshText.textContent = fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
-      freshText.classList.toggle("hidden", !fresh);
-    }
-    if (!items.length) {
-      const kindName = LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
-      $("library-empty-title").textContent = query
-        ? `Nothing matches “${$("library-search").value.trim()}”`
-        : !madeAnything
-          ? "Nothing here yet"
-          : libraryKind === "archived"
-            ? "The bin is empty."
-            : LIBRARY_EMPTY_SAYS[libraryKind]
-              ? LIBRARY_EMPTY_SAYS[libraryKind]
-              : kindName && libraryKind !== "all"
-                ? `No ${kindName.toLowerCase()} yet.`
-                : "Nothing of this kind yet.";
-    }
+    renderLibrary.empty(items, query);
   };
 
   //: A cross-fade when somebody changed what the grid shows (a kind chip, the sort, cards and rows). **Not while
@@ -221,6 +173,58 @@ function renderLibrary(options) {
     for (const done of [fading.ready, fading.finished, fading.updateCallbackDone]) done?.catch?.(() => {});
   }
 }
+
+renderLibrary.nothing = (query, bin, madeAnything) => {
+  if (query) return `Nothing matches “${$("library-search").value.trim()}”`;
+  if (bin) return "The bin is empty";
+  if (!madeAnything) return "Nothing here yet";
+  const kindName = libraryKind === "all" ? "" : LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
+  return LIBRARY_EMPTY_SAYS[libraryKind] || (kindName ? `No ${kindName.toLowerCase()} yet.` : "Nothing of this kind yet.");
+};
+
+renderLibrary.log = (items) => (libraryKind === "activity" ? libraryLog(items) : items);
+
+//: What the page says when it has nothing to show, and the one press that starts it.
+renderLibrary.empty = (items, query) => {
+  const empty = $("library-empty");
+  empty.classList.toggle("hidden", items.length > 0);
+  $("library-empty-clear")?.classList.toggle("hidden", !(query && !items.length));
+  //: **An empty state says the next step, and offers it** (INBOX 266 part
+  //: 1). Measured on a new notebook: the Library's first screen said
+  //: "Nothing of this kind yet." under an "Everything 0" chip, because the
+  //: test for a new notebook was `!libraryItems.length` and the log counts
+  //: as items: 35 activity rows (the unlock, the first settings) on a
+  //: notebook with nothing in it, so the one message written for a new
+  //: person never showed. Activity is a record about the notebook, not a
+  //: thing in it, so it does not count as having made anything. And the
+  //: state now carries the create action beside it, the same one the dock's
+  //: Create button runs for this kind, so the next step is one press from
+  //: the sentence that suggests it rather than a hunt for the dock.
+  const madeAnything = libraryItems.some((i) => i.kind !== "activity" && i.kind !== "highlight");
+  const createBtn = $("library-empty-create");
+  const dockCreate = $("library-new-doc");
+  //: Not on the archive either (libtl-0926): nothing is made archived, a
+  //: thing is archived from its own menu, and a Create beside "Nothing
+  //: archived" offered to make something that would not appear here.
+  const offerCreate = !query && !items.length && !["activity", "archived", "shelved", "highlight"].includes(libraryKind);
+  if (createBtn) {
+    createBtn.classList.toggle("hidden", !offerCreate || !dockCreate);
+    if (offerCreate && dockCreate) {
+      createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
+      createBtn.title = dockCreate.title;
+    }
+    //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
+    dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
+  }
+  const bin = libraryKind === "archived" && !query;
+  const fresh = !items.length && !query && !madeAnything && !bin;
+  const freshText = $("library-empty-text");
+  setLabel(empty.querySelector(".empty-icon"), bin ? "ph:trash" : "ph:books");
+  freshText.textContent = bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  freshText.classList.toggle("hidden", !freshText.textContent);
+  empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
+  if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);
+};
 
 //: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
 renderLibrary.rows = windowRows.keyed(true);
@@ -358,7 +362,7 @@ function libraryActions(item) {
       makeMenuItem("ph:arrow-square-out Open in Notes", "Show this note in the list", () => flashEntry(item.id)),
       makeMenuItem("ph:graph Show in graph", "Open the graph centred on this note", () => showNoteInGraph(item.id)),
       makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this note", () =>
-        askAtlasAboutThing("note", item.title)
+        askAtlasAboutThing("note", item.title, item.id)
       ),
       //: The two rows the Notes card's menu has and this twin did not
       //: (WORLD_CLASS_PLAN 1.3, row 15). Link to is a picker here: the Notes
@@ -453,7 +457,7 @@ function libraryActions(item) {
       //: 393's vocabulary); a file's read text and caption are searchable by
       //: the agent, so the question has something to answer from.
       makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this file", () =>
-        askAtlasAboutThing("file", item.title)
+        askAtlasAboutThing("file", item.title, (door.get || "").split("?")[0])
       ),
       //: A file is not a note, so its reminder is the words alone (no jump back).
       makeMenuItem("ph:alarm Remind me", "Set a reminder about this file", () => remindAbout({ title: item.title })),
@@ -462,7 +466,7 @@ function libraryActions(item) {
       // (`library-bulk-delete` already has a `file` branch), but nothing
       // offered it from the one place someone looks first.
       makeMenuItem("ph:trash Delete", "Move this file to the bin", async () => {
-        if (!(await confirmDialog(`Delete "${item.title}"?\n\n${GO_TO_BIN.promise()}`))) return;
+        if (!(await confirmDialog(`Delete “${item.title}”?\n\n${GO_TO_BIN.promise()}`))) return;
         const gone = await apiJson(door.del, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) {
           pushTokenUndo(`Deleted “${item.title}”`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload,
@@ -529,8 +533,8 @@ libraryActions.chat = (item, reload) => {
   ];
 };
 
-//: **The bin holds seven kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with
-//: boards and maps), documents, reminders, OCR readings, recordings, pictures and files, told apart by `subtype`
+//: **The bin holds ten kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with boards and maps), documents, reminders,
+//: OCR readings, recordings, pictures, files, bookmarks, goals and contacts (L-general-3330), told apart by `subtype`
 //: (`routes_library._archive`). Restore is one route for every kind with a
 //: bin mark (`POST /bin/{kind}/{id}/restore`, audit 1031 row 2a); `bin` is
 //: the kind's own DELETE (Undo of a restore), and purge stays per kind.
@@ -552,6 +556,9 @@ function binRoutes(item) {
   if (kind === "reminder") return { ...one, noun: "reminder", bin: `/reminders/${item.id}`, purge: `/reminders/${item.id}/purge`, reload: () => loadReminders() };
   //: A deleted recording (WORLD_CLASS_PLAN 28.5 row 6), its audio kept.
   if (kind === "recording") return { ...one, noun: "recording", bin: `/recordings/${item.id}`, purge: `/recordings/${item.id}/purge` };
+  //: What a person keeps: the list it left is drawn again when it is there to draw.
+  const kept = { bookmark: () => renderBookmarks(), goal: () => document.dispatchEvent(new CustomEvent("goals:show")), contact: () => window.renderContacts?.() }[kind];
+  if (kept) return { ...one, noun: kind, bin: `/${kind}s/${item.id}`, purge: `/${kind}s/${item.id}/purge`, reload: kept, redraw: kept };
   return { ...one, noun: "note", bin: `/entries/${item.id}`, purge: `/entries/${item.id}/purge`, reload: () => refreshEntries([item.id]) };
 }
 
@@ -575,29 +582,27 @@ async function linkNoteFromLibrary(item) {
   refreshEntries([item.id, other.id]);
 }
 
+renderLibrary.binDays = () => (prefsCache ? prefsCache.recycle_bin_days : 30);
 // The two strips that only appear when they have something to say.
 function renderLibraryContextBars() {
   // The bin's own controls, where the bin now is. "Empty now" used to live in
   // a panel behind a sidebar button; a Bin filter you can look at but not
   // empty is half a move, and half a move leaves the user with two places.
   const binBar = $("library-binbar");
-  const showingBin = libraryKind === "archived";
+  const count = libraryCounts.archived || 0;
+  //: An empty bin has nothing to empty and says so once, in the empty state (`renderLibrary`).
+  const showingBin = libraryKind === "archived" && count > 0;
   binBar.classList.toggle("hidden", !showingBin);
   if (showingBin) {
-    const count = libraryCounts.archived || 0;
     // "Kept for N days" came down from the deleted #bin-panel, which is the
     // one thing it said that this bar did not. It is the difference between a
     // bin you can trust to clear itself and one you assume you have to empty.
-    const days = prefsCache ? prefsCache.recycle_bin_days : 30;
-    $("library-bin-note").textContent = count
-      ? `${nounCount(count, "item")} in the bin, kept for ${days} days ` +
-        "then cleared automatically. Open one to read it, or use its ⋯ menu."
-      : `The bin is empty. What you delete is kept here for ${nounCount(days, "day")} ` +
-        "(change that in Preferences) before they clear.";
-    $("library-bin-empty").disabled = !count;
+    $("library-bin-note").textContent =
+      `Each is kept for ${nounCount(renderLibrary.binDays(), "day")}, then cleared. Open one to read it, or restore it from its ⋯ menu.`;
   }
   // The audit trail's one action, on its own screen (BACKLOG 115 row 11).
   $("library-activitybar").classList.toggle("hidden", libraryKind !== "activity");
+  $("library-view").classList.toggle("hidden", libraryKind === "activity"); // a log is always rows
 
   const bar = $("library-selectbar");
   const chosen = [...librarySelection];

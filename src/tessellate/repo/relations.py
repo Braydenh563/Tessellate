@@ -95,6 +95,11 @@ def touching_any(session: Session, ids: set[int]) -> list[tuple[int, int]]:
     ]
 
 
+def binned_among(session: Session, ids: set[int]) -> set[int]:
+    """Which of these notes are in the bin: a link to one is not shown, so not counted."""
+    return set(session.scalars(select(Entry.id).where(Entry.id.in_(ids), Entry.is_deleted == True)))  # noqa: E712
+
+
 def reasons_touching(session: Session, ids: set[int]) -> list[tuple[int, int, str | None]]:
     """(source, target, stored reason) of every link with an end in `ids`, newest first."""
     query = select(EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.reason)

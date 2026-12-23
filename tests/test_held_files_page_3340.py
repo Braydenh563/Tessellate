@@ -208,6 +208,9 @@ say([text.includes("secret") || text.includes("the bytes"), back.images[0].file.
         ("attach-accept.js", 'heldFilesKeep("uploads", '),
         ("documents-md-actions.js", 'heldFilesKeep("uploads", '),
         ("whiteboard-instances.js", "heldFilesKeep.hold("),
+        ("palette.js", 'heldFilesKeep("agent", '),
+        #: A lazy file: the page's own hand-back can be over before it loads, so it asks as well.
+        ("palette.js", 'if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);'),
     ],
 )
 def test_every_box_that_takes_a_file_holds_it(name: str, call: str):

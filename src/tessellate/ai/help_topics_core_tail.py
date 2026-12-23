@@ -1042,7 +1042,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "Bring a map in from a file or your notes, and take it out again.\n"
                 "## Topic menu extras\n- A topic's menu has Put a picture from a link, Copy this topic's shape with Paste the copied shape here.\n"
-                "- It has Add a template branch, Add a second central topic and Save this branch as Markdown.\n"
+                "- Its Add menu has a template branch and a second central topic; its Export menu saves a branch as Markdown.\n"
                 "- The palette starts a five minute brainstorm timer.\n"
                 "## Import\n- Start from a template, or import OPML, FreeMind, XMind, Markdown, Mermaid or a text outline (it opens as a tree).\n"
                 "- Paste an indented list onto a topic to add it as that topic's branch.\n"
@@ -1051,8 +1051,8 @@ TAIL_TOPICS.extend(
                 "- On a topic that is one of your notes, Add, Expand from my notes… offers its headings and linked notes (no model needed).\n"
                 "- Suggestions appear faded: Tab takes one, Enter adds the taken ones, Escape drops them, and {keys:undo} takes them back.\n"
                 "## Export\n- Export as OPML, FreeMind, XMind, Markdown, Mermaid, text or a picture.\n"
-                "- Or write it as a document with the board menu's Write as a document: branches become headings.\n"
-                "- One branch alone: a topic's Branch menu, Copy this branch as an outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it).\n"
+                "- Or write it as a document with the Board menu's Write map as a document: branches become headings.\n"
+                "- One branch alone: a topic's Export menu, Copy this branch as an outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it).\n"
                 "- With a map open, the command palette ({keys:palette}) lists the map's commands: add, rename, fold, focus, tidy, layout, look, numbering, present and export."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1085,7 +1085,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "Keys and controls for writing in a document.\n"
                 "## Start and find commands\n- {keys:newDocument} starts a document. In one, ? shows the commands that have keys.\n"
-                "- {keys:palette} lists every document command. On selected text it makes a link.\n"
+                "- {keys:palette} lists every document command. On selected text it links to anything you keep, or an address.\n"
                 "## Format and structure\n- {keys:save} saves. Ctrl+B is bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike through.\n"
                 "- Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 make headings. Ctrl+Shift+8, Ctrl+Shift+7 and Ctrl+Shift+9 make bulleted, numbered and task lists.\n"
                 "- Ctrl+; , Ctrl+Shift+; , Ctrl+' , Alt+= and Ctrl+Shift+' open emoji, icon, symbol, equation and calculator.\n"
@@ -1149,11 +1149,12 @@ TAIL_TOPICS.extend(
                 "- A pattern that does not read says so before anything runs.\n"
                 "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
-                "- Its ... menu turns Match case, Whole word and Regular expression on and off.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
+                "- Paste several lines to find them together. In either box Ctrl+Enter starts a new line.\n"
+                "- Replace all is one undo step, and Esc closes the panel.\n"
+                "## Find options\n- The panel's ... menu turns Match case, Whole word and Regular expression on and off.\n"
                 "- While Replace is open, the same menu has Keep case (found Cat or CAT is written as Dog or DOG).\n"
                 "- In selection, in that menu, makes Replace and Replace all touch only the text selected when you pressed it.\n"
-                "- Replace all is one undo step, and Esc closes the panel.\n"
                 "- Find in all documents and Replace in all documents are there too, and open these with your words and options.\n"
                 "## Headings\n- Go to a heading ({keys:palette}) lists the headings: type a few letters, press Enter."
             ),
@@ -1292,7 +1293,7 @@ TAIL_TOPICS.extend(
                 "Turn into changes the block at the caret, or every line you have selected.\n"
                 "## Change a block\n- It makes a paragraph, heading 1 to 3, bulleted, numbered or to-do list, quote, callout or code block.\n"
                 "- The old marker comes off first.\n"
-                "- Select text and press the swap button on a document's selection bar or a note's formatting bar.\n"
+                "- Select text and press Turn into, first on a document's selection bar and a button on a note's formatting bar.\n"
                 "- Or press Turn into on a phone's formatting bar, or choose it in the palette ({keys:palette}).\n"
                 "## Undo and limits\n- One Ctrl+Z puts the block back.\n"
                 "- A caret inside a code block is left alone.\n"
@@ -1313,7 +1314,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Select text in a document or a code file and choose New note from selection, or Add to note to append it to an existing note.\n"
-                "- Both are on the selection bar (the note button) and in the right-click menu.\n"
+                "- Both are on the selection bar (the note button, beside Comment) and in the right-click menu.\n"
                 "- The text lands as a quote, or as a code block in a code file, with a From [[Title]] line under it that links back to the document.\n"
                 "- Undo on the notice, or {keys:undo}, takes it back."
             ),
@@ -1377,7 +1378,7 @@ TAIL_TOPICS.extend(
                 "- The command palette (F1) changes the selection's case, sorts its lines, drops duplicates, or numbers headings (1, 1.1).\n"
                 "- It also inserts the date or time, and copies the page or selection as formatted text for Word or email.\n"
                 "- Text size (Ctrl+wheel or +/-/0) and spacing: document menu; drag the page edge for width.\n"
-                "## The document menus\n- The menus hold History, Connections, Extract notes, AI edit, a word goal and typewriter scrolling.\n"
+                "## The document menus\n- The menus hold History, Connections, Extract notes, AI edit, a word goal (While you write) and typewriter scrolling.\n"
                 "- They also hold dim all but this paragraph, serif for reading and full width.\n"
                 "- With no model connected, AI edit says why when pressed and offers Set up a model.\n"
                 "- Footnotes show as numbered notes at the foot in Read view, print and the HTML download.\n"
@@ -1405,7 +1406,7 @@ TAIL_TOPICS.extend(
                 "- A day that reaches the goal adds to your streak; a missed day starts it again from one.\n"
                 "## Streak\n- The menu's first row says today's words and the streak.\n"
                 "- It is counted on this device only.\n"
-                "- The per-document word goal beside the counts is separate."
+                "- One document's own word goal is separate: its ⋯ menu, While you write, Word goal. Once set, it shows beside the counts."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1859,7 +1860,7 @@ TAIL_TOPICS.extend(
                 "## Tick several\n- Tick a card's box for a bar with Select all, Open, Restore (binned), Delete and Done.\n"
                 "- More (tags, category or a property for the notes ticked) is there, with one Undo.\n"
                 "- Documents and the gallery have bars of their own with the same More menu.\n"
-                "## Add things\n- Boards & maps has New (a whiteboard, a mind map, a template or a file), Map from notes and Import outline. Images takes uploads.\n"
+                "## Add things\n- New and Create use the words in the search box as the name.\n- Boards & maps has New (a whiteboard, a mind map, a template or a file), Map from notes and Import outline. Images takes uploads.\n"
                 "- Documents' more menu has Import a file and New diagram.\n"
                 "- Create's picker saves a note typed in its top field on Enter, and Undo takes it back.\n"
                 "- A picture's date taken and place show under it in the viewer, from its EXIF.\n"
@@ -1884,10 +1885,10 @@ TAIL_TOPICS.extend(
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
                 "## Views\n- Feed shows newest first, the date before each title. Table shows every column, sortable.\n"
-                "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n"
+                "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n- Add, in any view, sets a reminder or an event.\n"
                 "- A day's page is at the top of its day, and each note is a chip with its title.\n"
                 "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
-                "- Below a tablet's width the calendar is the month's rows as a list, opened at today.\n- Contacts' birthdays show each year; press one for the person.\n"
+                "- Below a tablet's width the calendar is a month with a dot under each day that holds something. Press a day for it and what follows.\n- Contacts' birthdays show each year; press one for the person.\n"
                 "- Public holidays for your browser's region are named in each day.\n"
                 "## Filter and group\n- Pick the bucket: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"

@@ -138,3 +138,9 @@ def check_image_upload(head: bytes, size: int, suffix: str = "") -> None:
     if head.lstrip()[:1] == b"<" or not _is_its_type(head, suffix):
         what = "a video" if suffix in (".mp4", ".webm") else "an image or PDF"
         raise HTTPException(status_code=415, detail=f"That file is not {what}.")
+
+
+def id_list(ids: str, cap: int) -> list[int]:
+    """The ids in "3, 4,x,5", in their order, once each, up to `cap`; an id past SQLite's range names nothing."""
+    parts = (part.strip() for part in ids.split(","))
+    return list(dict.fromkeys(int(part) for part in parts if part.isascii() and part.isdigit() and len(part) <= 18))[:cap]

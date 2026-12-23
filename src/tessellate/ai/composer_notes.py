@@ -26,11 +26,11 @@ MAX_OUTLINE = 40
 _LEAD = r"(?:(?:please|pls|can you|could you|hey|ok|okay|so|and|tell me|show me|remind me)[, ]+)*"
 _WROTE = re.compile(
     rf"^{_LEAD}(?:what|which notes?|anything|everything|all)\s+(?:(?:did|have|had|do)\s+(?:i|we)\s+)?"
-    r"(?:write|wrote|written|note|noted|jot|jotted|save|saved|capture|captured|add|added|make|made|record|recorded|put down|type|typed)"
+    r"(?:write|wrote|written|say|said|mention|mentioned|note|noted|jot|jotted|save|saved|capture|captured|add|added|make|made|record|recorded|put down|type|typed)"
     r"(?:\s+down)?\s+(?:about|on|for|regarding|around|re)\s+(?P<t>.+?)\W*$", re.I)
 _WROTE_ANY = re.compile(
     rf"^{_LEAD}(?:what|which notes?|anything)\s+(?:(?:did|have|had|do)\s+(?:i|we)\s+)?"
-    r"(?:write|wrote|written|note|noted|jot|jotted|save|saved|capture|captured|add|added|make|made|record|recorded|put down|type|typed)"
+    r"(?:write|wrote|written|say|said|mention|mentioned|note|noted|jot|jotted|save|saved|capture|captured|add|added|make|made|record|recorded|put down|type|typed)"
     r"(?:\s+down)?\s+(?P<t>(?:in|on|during|over|from|since|for|this|last)\b.*?)\W*$", re.I)
 _NOTES_ON = re.compile(
     rf"^{_LEAD}(?:show|list|find|get|give)?\s*(?:me\s+)?(?:all\s+)?(?:my\s+)?(?:the\s+)?notes?\s+(?:i\s+(?:wrote|made|saved|took|jotted)\s+)?(?:about|on|for|regarding)\s+(?P<t>.+?)\W*$", re.I)

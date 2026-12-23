@@ -11,7 +11,7 @@ rule is the private note's: a private contact is never offered, listed, or found
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Iterable, Iterator
+from collections.abc import Callable, Collection, Iterable, Iterator
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
 
@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line, vault
 from tessellate.core.database import Contact, Entry
-from tessellate.entry import private_space, wiki_names
+from tessellate.entry import by_address, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
@@ -251,8 +251,10 @@ def sync(session: Session, entry: Entry, before: str = "") -> None:
 
 
 def _patterns(person: Person) -> set[str]:
-    """LIKE patterns no text mentioning the person escapes: `@` and each name's first word."""
-    return {f"%@{references_repo.like_part(mention_key(name).split(' ', 1)[0])}%" for name in person.names if mention_key(name)}
+    """LIKE patterns no text naming the person escapes: `@` and each name's first word, and a name of two words."""
+    names = [name for name in map(mention_key, person.names) if name]
+    marked = {f"%@{references_repo.like_part(name.split(' ', 1)[0])}%" for name in names}
+    return marked | {f"%{references_repo.like_part(name)}%" for name in names if " " in name}
 
 
 def _holding(person: Person, read) -> list:  # noqa: ANN001  # read(like) -> rows with an id
@@ -263,9 +265,19 @@ def _means(directory: Directory, person: Person, text: str | None) -> bool:
     return any(p == person for _, _, p in directory.spans(text or ""))
 
 
-def _notes(session: Session, directory: Directory, person: Person) -> list[Entry]:
+def _naming(directory: Directory, person: Person) -> Callable[[str | None], bool]:
+    """Whether a text mentions them or says their full name in plain words: what their page lists and a question about
+    them reads. A name of one word ("Sam" is any Sam) and one somebody else has too count only with their `@`."""
+    others = {_fold(name) for p in directory.people if p != person for name in p.names}
+    full = [name for name in map(mention_key, person.names) if " " in name and _fold(name) not in others]
+    plain = re.compile(rf"(?<![\w@#])(?:{'|'.join(map(re.escape, full))})(?!-?\w)", re.IGNORECASE) if full else None
+    return lambda text: _means(directory, person, text) or bool(plain and plain.search(text or ""))
+
+
+def _notes(session: Session, directory: Directory, person: Person, reads: Callable | None = None) -> list[Entry]:
+    reads = reads or _naming(directory, person)
     rows = _holding(person, lambda like: references_repo.entries_holding(session, like))
-    return [row for row in rows if not row.is_board and _means(directory, person, row.content)]
+    return [row for row in rows if not row.is_board and reads(row.content)]
 
 
 def _find(directory: Directory, *, contact: int | None = None, entity: int | None = None) -> Person | None:
@@ -274,8 +286,9 @@ def _find(directory: Directory, *, contact: int | None = None, entity: int | Non
 
 def _boards(session: Session, directory: Directory, person: Person) -> list[dict]:
     found: dict[int, dict] = {}
-    for board, words in references_repo.boards_writing_at(session):
-        if board.id not in found and any(_means(directory, person, text) for text in wiki_names._strings(words)):
+    names = _naming(directory, person)
+    for board, words in references_repo.boards_writing(session, ["@", *(name for name in person.names if " " in name)]):
+        if board.id not in found and any(names(text) for text in wiki_names._strings(words)):
             found[board.id] = {"kind": "board", "id": board.id, "title": plain_label(board.content or "", 80) or "Untitled board"}
     return list(found.values())[:PAGE_ELSEWHERE]
 
@@ -284,17 +297,18 @@ def elsewhere(session: Session, person: Person | None, directory: Directory) -> 
     """The documents, boards and reminders that mention a person, newest first of each: `{kind, id, title}`."""
     if person is None:
         return []
+    names = _naming(directory, person)
     documents = _holding(person, lambda like: documents_repo.writing(session, like))
     rows = [
         {"kind": "document", "id": d.id, "title": d.title or "Untitled document"}
-        for d in sorted(documents, key=lambda d: -d.id) if _means(directory, person, d.content)
+        for d in sorted(documents, key=lambda d: -d.id) if names(d.content)
     ][:PAGE_ELSEWHERE]
     rows += _boards(session, directory, person)
     reminders = _holding(person, lambda like: references_repo.reminders_holding(session, like))
     rows += [
         {"kind": "reminder", "id": r.id, "title": strip_inline_markdown(wiki_plain(r.text)), "at": r.due_at.isoformat(), "done": bool(r.done)}
         for r in sorted(reminders, key=lambda r: r.due_at, reverse=True)
-        if _means(directory, person, r.text) or _means(directory, person, r.description)
+        if names(r.text) or names(r.description)
     ][:PAGE_ELSEWHERE]
     return rows
 
@@ -309,7 +323,11 @@ def page(session: Session, contact: Contact) -> dict:
     directory = known(session)
     person = _find(directory, contact=contact.id)
     notes = _notes(session, directory, person) if person else []
-    return {**contacts_repo.page(session, contact, [n.id for n in notes]), "mentioned_in": elsewhere(session, person, directory)}
+    record = contacts_repo.page(session, contact, [n.id for n in notes])
+    named = {n["id"] for n in record.get("named_in", [])}
+    #: A link to the contact by its address names it as an `@` does (L-general-3332).
+    places = by_address.added(session, "contact", contact.id, elsewhere(session, person, directory))
+    return {**record, "mentioned_in": [row for row in places if row["kind"] != "note" or row["id"] not in named]}
 
 
 def adopt(session: Session, contact: Contact) -> None:
@@ -318,7 +336,8 @@ def adopt(session: Session, contact: Contact) -> None:
     person = _find(directory, contact=contact.id)
     if person is None or not person.entity:
         return
-    for note in _notes(session, directory, person):
+    #: Marked mentions alone: `sync` takes only those away again when the note is edited.
+    for note in _notes(session, directory, person, lambda text: _means(directory, person, text)):
         if person.entity not in entities_repo.entity_ids_in_note(session, note.id):
             entities_repo.add_mention(session, person.entity, note.id)
     session.flush()

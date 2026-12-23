@@ -134,7 +134,7 @@
     body.append(
       chordGuideGroup(
         "Go to",
-        Object.entries(TAB_JUMP_KEYS).map(([key, tab]) => [
+        Object.entries(TAB_JUMP_KEYS).sort(([, a], [, b]) => tabBarOrder.names().indexOf(a) - tabBarOrder.names().indexOf(b)).map(([key, tab]) => [
           key,
           tab[0].toUpperCase() + tab.slice(1),
           () => switchTab(tab),

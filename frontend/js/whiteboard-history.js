@@ -522,7 +522,7 @@
     when.className = "muted";
     when.textContent = relativeTime(snap.at);
     words.append(name, when);
-    const restore = smallButton("ph:arrow-counter-clockwise Restore", `Put the board back as it was at "${snap.name}"; ${keysOr("undo", "Undo")} takes it back`, async () => {
+    const restore = smallButton("ph:arrow-counter-clockwise Restore", `Put the board back as it was at “${snap.name}”; ${keysOr("undo", "Undo")} takes it back`, async () => {
       close();
       try {
         await wbRestoreToEvent(boardId, snap.event_id);
@@ -535,7 +535,7 @@
         renderWhiteboardNow();
       }
     });
-    const remove = smallButton("ph:trash", `Delete the snapshot "${snap.name}" (the board is not changed)`, async () => {
+    const remove = smallButton("ph:trash", `Delete the snapshot “${snap.name}” (the board is not changed)`, async () => {
       await apiJson(`/whiteboard/history/snapshots/${snap.id}?board_id=${boardId}`, { method: "DELETE" }).catch((err) => toast(err.message, true));
       redraw();
     });

@@ -80,7 +80,6 @@ class Chats(Kind):
     model = Conversation
     binned = False
     returns = True
-    withdraws = True
     heavy = True
     owns = ()
 

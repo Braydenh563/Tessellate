@@ -64,12 +64,11 @@ def test_the_ledger_is_never_sent_anywhere():
 
 def test_simple_mode_hides_three_tabs_and_keeps_four():
     css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
-    rule = css.split(':root[data-simple="on"] #tab-bar button[role="tab"]', 1)[1].split("}", 1)[0]
-    hidden = set(re.findall(r'\[data-tab="(\w+)"\]', rule))
-    assert hidden == {"graph", "timeline", "reminders"}
+    assert ':root[data-simple="on"] #tab-bar button[role="tab"][data-extra]' in css
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    tabs = re.findall(r'<button role="tab" id="tab-btn-(\w+)"', html)
-    assert [t for t in tabs if t not in hidden] == ["dashboard", "notes", "chat", "library"]
+    bar = re.findall(r'<button role="tab" id="tab-btn-\w+" data-tab="(\w+)"([^>]*)', html)
+    assert {name for name, rest in bar if "data-extra" in rest} == {"graph", "timeline", "reminders"}
+    assert [name for name, rest in bar if "data-extra" not in rest] == ["dashboard", "notes", "library", "chat"]
     boot = (ROOT / "frontend" / "js" / "theme-boot.js").read_text(encoding="utf-8")
     assert 'localStorage.getItem("simpleMode") === "1"' in boot
 
@@ -135,7 +134,8 @@ def _labels(commands: list[dict]) -> list[str]:
     script = (
         "const vm = require('vm'); const fs = require('fs');"
         f"const commands = {json.dumps(commands)};"
-        "const ctx = { onSurface() {}, lazyScript: async () => {}, document: { querySelector: () => null },"
+        "const ctx = { onSurface() {}, lazyScript: async () => {},"
+        " document: { querySelector: () => null, addEventListener() {} }, tabBarOrder: { names: () => ['notes'] },"
         " paletteCommands: () => commands }; ctx.window = ctx; vm.createContext(ctx);"
         "const nav = fs.readFileSync('frontend/js/navigation-late.js', 'utf8');"
         "const from = nav.indexOf('function usageFeatureName');"

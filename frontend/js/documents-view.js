@@ -219,19 +219,31 @@ function docCmHands(CM) {
     //: writing, and a flag still armed would send the next Tab to the toolbar. Highest precedence, because
     //: a key the keymap handles ends the event before a default-precedence handler is asked, which left
     //: the flag armed after "Escape, arrow, Tab" (DX4, audit 1102). Never handles the event.
-    CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
-      keydown: (event) => {
-        if (!["Tab", "Shift", "Escape"].includes(event.key)) docTabEscapes = false;
-        //: Ctrl+Shift+V: the paste that follows is plain text (FEAT-04).
-        docPastePlain = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "v";
-        return false;
-      },
-      mousedown: () => (docTabEscapes = false),
-    })),
+    docCmHands.disarm(CM),
     //: Described (W26): Tab indents here, so the way out is said where a screen reader finds it.
     CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
   ];
 }
+
+//: Its own piece, because a note box takes it too (documents-wiring.js).
+docCmHands.disarm = (CM) =>
+  CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
+    keydown: (event) => {
+      if (!["Tab", "Shift", "Escape"].includes(event.key)) docTabEscapes = false;
+      //: Ctrl+Shift+V: the paste that follows is plain text (FEAT-04).
+      docPastePlain = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "v";
+      return false;
+    },
+    mousedown: () => (docTabEscapes = false),
+  }));
+
+//: Arms the Tab escape hatch (see `docTabEscapes`); the search panel's own keymap closes itself on
+//: Escape, so this never consumes it. Not when this Escape is about to close a menu or a tooltip: it was
+//: spent on that, and arming then threw the next Tab out of the editor minutes later (DX4, audit 1102).
+docCmKeymap.arm = () => {
+  docTabEscapes = ![...document.querySelectorAll('[role="menu"], .cm-tooltip')].some((el) => el.getClientRects().length > 0);
+  return false;
+};
 
 //: `surface` is where the keys write: a split code file's second half passes its own (documents-ide.js).
 function docCmKeymap(CM, surface = docSurface) {
@@ -248,18 +260,7 @@ function docCmKeymap(CM, surface = docSurface) {
     //: code file declines and the default line move answers.
     { key: "Alt-ArrowUp", run: (view) => docBlockMoveRun(view, -1) },
     { key: "Alt-ArrowDown", run: (view) => docBlockMoveRun(view, 1) },
-    {
-      key: "Escape",
-      run: () => {
-        //: Arms the Tab escape hatch (see `docTabEscapes`); the search panel's
-        //: own keymap closes itself on Escape, so this one never consumes it.
-        //: Not when this Escape is about to close a menu or a tooltip: it was
-        //: spent on that, and arming then threw the next Tab out of the editor
-        //: minutes later (DX4, audit 1102).
-        docTabEscapes = ![...document.querySelectorAll('[role="menu"], .cm-tooltip')].some((el) => el.getClientRects().length > 0);
-        return false;
-      },
-    },
+    { key: "Escape", run: docCmKeymap.arm },
     //: Escape inside a remark leaves it, past the closing marker (DX24).
     { key: "Escape", run: (view) => docAnnotateSelection.end(view, true) },
     //: Tab indents, in prose as well as code, with Escape-then-Tab as the way

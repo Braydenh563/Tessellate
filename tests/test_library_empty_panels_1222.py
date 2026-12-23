@@ -35,3 +35,26 @@ def test_every_library_panel_fills_the_window_and_centres_its_empty_state():
     for view in ("documents", "docs", "media", "links", "contacts", "recordings", "contents"):
         after = page.split(f'id="library-view-{view}"', 1)[1]
         assert re.search(r"<section class=\"card[^\"]*\"", after[:400]), f"{view} has no panel the rule reaches"
+
+
+def test_the_centring_rule_reaches_a_list_inside_its_pane_and_the_one_action_is_filled():
+    """The Recordings list moved into `.beside-list` and its empty state went back to the top of the panel;
+    All's Create and Open recorder were text buttons where every other tab's was filled (seen 2026-12-23)."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert "& > .beside-list > :is(.contacts-list, .recordings-list) {" in css
+    page = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    assert 'id="recordings-list"' in page.split('<div class="beside-list"><ul ')[-1][:40]
+    assert 'id="library-empty-create" class="small hidden"' in page
+    assert 'record.className = "small"' in (JS / "meetings-recordings.js").read_text(encoding="utf-8")
+
+
+def test_a_kind_row_with_nothing_to_choose_is_not_drawn():
+    body = (JS / "library-doc-types.js").read_text(encoding="utf-8").split("function renderLibraryFilters() {", 1)[1].split("\n}\n", 1)[0]
+    assert 'box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));' in body
+
+
+def test_a_folded_captions_button_says_one_name():
+    """On a phone the folded button read "Captions Live captions": the fold adds the title unless the word is marked."""
+    page = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    button = page.split('id="recordings-captions"', 1)[1].split("</button>", 1)[0]
+    assert '<span class="dock-word">Captions</span>' in button

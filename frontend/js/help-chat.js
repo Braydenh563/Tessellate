@@ -588,7 +588,7 @@ function renderHelpChatMenu() {
     kebabMenu(
       [
         {
-          label: "ph:arrow-counter-clockwise New chat",
+          label: "ph:chat-circle New chat",
           title: said
             ? "Forget this conversation and start over"
             : "Nothing asked yet",

@@ -37,7 +37,8 @@ def test_a_yielding_toast_is_gone_where_nothing_can_hover_it_back() -> None:
 
 
 def test_a_cut_menu_shades_its_foot_until_the_last_row() -> None:
-    rule = _rule(":is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden)")
+    #: The document's ⋯ menu too (blind test 2026-12-23): it ended cleanly on "Page and toolbar" with five rows below.
+    rule = _rule(":is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden)")
     assert "background-attachment: local, scroll;" in rule
 
 

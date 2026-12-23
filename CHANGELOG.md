@@ -11,6 +11,54 @@ below). Versioning is `0.x` while the app stabilises.
 - What's new: older versions load from their month as you go on.
 - Sync between computers brings the pictures too: a note no longer arrives with an empty frame, and the Library's own files come with their tags, dates and stars. Words come first, files after them in pieces, and one cut off carries on with the next sync. (L-general-4797)
 - Sync brings recordings with their transcripts and marks, contacts with their log and other names, goals and lists with their steps, and saved chats. Changed on both computers, the later stands and what only the other said is kept beside it. Private ones stay home. (L-general-3191)
+- Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
+- Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
+- A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.
+- Equations and charts are cards in the note as you write. Click an equation to change it where it stands, with every symbol and Remove under it; a chart's pencil opens the chart maker on its own values. Maths typed with spaces inside the dollar signs is drawn too.
+- Glass has a section of its own: Clear, Light, Frosted and Thick, then Opacity, Blur and Shine to make your own. At its clearest the background really shows through.
+- The Appearance panel can be resized, has the page's own row of sections with side arrows, and every section is in it. Settings no longer says a closed panel is open.
+- Find and Replace in a document take several lines: paste them, or press Ctrl+Enter for a new line.
+- Quick sketch: the tools stay on one row, the dot keeps up with the pointer, and the caption box grows into a proper note. (L-general-5512, L-general-5513)
+- Settings: one line between tools instead of two, a real heading over Import from another app, and one size for a panel's ? and close buttons.
+- The Library reads its bin with one question to the database where it asked five.
+- Board and map pictures: the whole board is in the picture, it is there when the page opens, and it is kept for light and for dark. (L-whiteboard-2503)
+- A map picked from a board's title opens in view, and a presentation ends when another board opens. (L-mindmap-2192)
+- Present: words are drawn sharp once a slide has settled. (L-whiteboard-2504)
+- View, Panel layouts is one full-width row that opens its list. (L-whiteboard-2506)
+- A Markdown file of headings makes a map with the headings as topics and the bullets under them; it made an empty map.
+- Presses are quick again while a notice is showing: each one used to measure the whole window. Resetting a Settings section is about three times faster, and the look sliders keep their thumb moving on a slow machine.
+- Chart maker: a wider panel with the values beside the chart. The values box keeps its size, the kinds scroll with arrows, and one Save as menu holds PNG, SVG and CSV. (L-general-5514)
+- A text selection let go outside a panel no longer closes it: the popup Agent, Find anything, the companion's sheet, Read text. (L-general-5516)
+- Contact and Link to a note, pressed in the "/" menu, open their list at once. (L-general-5518)
+- In the "@" and "/" lists Tab moves, Enter or Space takes, and Somebody new is a row you can press. (L-general-5519)
+- The popup Agent's choices for a command are chips in line with its box, with a tag's # and a category's mark. (L-chat-3404)
+- Library: the bin's line and the Activity record's line keep a gap to the cards. (L-general-5520)
+- A notice moves out of the way of what is under it: an open menu, the button in use, a phone's Options. Its Undo can always be pressed, also over Settings. (L-general-3360)
+- Alt+T goes to the newest notice's button from anywhere, a note's text too, and Escape or the press itself goes back to where you were. (L-general-3300)
+- Several notices take the room of one, with "+2 more" on the card.
+- A notice about something new opens it: "Open it" or "Show it", also after making a note from a selection, an attachment, a copied board, a reminder and a drawn picture.
+- A name in a notice, a question or a list no longer shows a picture's own words ("Name|360|left"), and stands in curly quotes everywhere.
+- In a phone's sheet of actions, rows that open a further list line up with the rest.
+- On a computer or a tablet a sheet opens in the middle of the window, as every other dialog does; it hung from the bottom edge.
+- A menu that picks one of several marks the choice one way and says it aloud. (L-ui-modernisation-2933)
+- After a choice in a menu's flyout the keyboard is back on the menu's button.
+- The empty graph shows its picture, as every other empty page does.
+- Suggestions: the Links menu stands on the pane's own line, not on an empty row.
+- - Notes: a nested checklist item on a note's card stands under its parent.
+- - Phone: in a document the back to top arrow stands in the foot line, no longer over the words; the foot line keeps its full height on long pages.
+- - Read view: a date written in words, such as 30 December, opens its day or sets a reminder.
+- - Read view: running a Python block without the Python runner offers to get it.
+- Live view draws a tick box in a table cell, and a checklist in a quote or callout sits inside its bar.
+- Read view runs blocks that draw a page (HTML, CSS, SVG) and answers input() in the output.
+- A section folded in a document's Read view stays folded after a reload.
+- Ctrl+Z after restoring a version, or undoing an agent's edit, still reaches the typing before it.
+- Back after binning a document or deleting a chat goes to the place before it, with no error.
+- Screensaver scenes go on and are another each time they start: the lake shore, night hill, sea floor, firefly wood, dusk road, paper book and tiled courts are made as you come to them, and are the same again on the way back. Every thing moves with the ground it stands on; kelp, the coffee table and the plants in front no longer stay in one place on the screen. (L-general-5600)
+- Companion home is four rooms: the fire burns inside its fireplace, behind the hearth, and the furniture stands on the floor. The clock's pendulum swings stiff from its top and its hands tell the time. (L-general-5601)
+- Animated backgrounds: ten more from the screensaver (Companion home, the sky, meadow, pond, and the six nearly still battery savers), in three groups, with choices for the hour, weather, season, clock face, colours and pace. Change it every hour or day from the ones you tick, draw another, use one as the screensaver, or reset it all. (L-general-5605)
+- Screensaver: choices for the weather, the season, the clock face and the size of the time, and Use as background. (L-general-5606)
+- Six more battery savers: Turning sky, Real moon, Clock faces, One leaf, City windows and Year ring. (L-general-5604)
+- Animated backgrounds are another picture each time the app opens (hills, meadow, rain, water, bubbles, waves and more were the same for ever). (L-general-5603)
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
 - Opening Settings, Appearance no longer stands still while the pictures of the scenes are drawn: the graphics card's work is waited for off to the side (Lake's longest stop 1,242 ms, now 96; Paper, Deep and Wash 294 to 426 ms, now none).
@@ -19,6 +67,156 @@ below). Versioning is `0.x` while the app stabilises.
 - No script error when the window comes back from the taskbar.
 - Models in Search and index: in a wide Settings the description stood beside the name and squeezed it; each is on its own line again.
 - On a phone the graph's two dock icons no longer touch, a long choice in Your look stays in its column, and the chat's title shows its whole focus ring.
+- Mind maps: Format, in the top bar, now holds how the map looks (hierarchy, colours, font, spacing, topics by level, lines, background). It was a window that covered the map it changed; the panel stands beside it and follows Undo.
+- Mind maps: a topic wears one thin outline. The coloured bar down its side is a choice, under Shape and in Format; a map that chose it keeps it.
+- Mind maps: the bar at the foot is shorter: the line shape moved to Format, under Lines, and the second help button went.
+- Mind maps: a topic's right-click menu is sorted by job: Add holds every way to add, Look every look, Export every way out.
+- Mind maps: the sidebar's This map tab says what the map holds in plain words and no longer repeats the View menu.
+- Mind maps: opening the sidebar slides the centre topic, or the one you chose, out from under it; on a phone a chosen topic's own buttons are no longer cut off at the edge.
+- Mind maps: naming a new map shows one bar over the topic, not two.
+- Mind maps: the colour on a centre topic's bar is the colour it is drawn in (it said black).
+- Mind maps: the thumbnail's centre topic is coloured as on the map, and a one-topic map no longer prints its name beside its box.
+- Mind maps: the messages and menus say topic everywhere, never node.
+- Mind maps: the Guide names the right places for Study the map (the arrow beside Present) and Write map as a document, which a phone's Board menu now has too.
+- Boards and maps: the keyboard focus ring on the Format panel's fields is no longer cut at the panel's edges.
+- Documents: Suggestions opens beside the text where there is room, and the same finding in many places is one row with its count that one press changes everywhere. (DOCUMENTS_PLAN 29)
+- Documents: the ⋯ menu is 10 rows for 17, in the order of the work; Find is in the header, and Sections and an unset word goal moved into the menu.
+- Documents: the selection bar starts with Turn into and has Comment; the / menu lists the lists and Quote before the three small headings.
+- Documents: Move to bin acts at once, with Undo, as it does in the list.
+- Documents: the back-to-top arrow stands beside the text; on a phone it comes as you scroll back up or reach the end. (L-documents-3288)
+- Documents: on a phone, a suggestion's buttons are 44px.
+- Documents: a pressed suggestion stays in sight with no formatting bar over it, Escape closes the list, and closing History puts the focus back on ⋯.
+- Documents: Heading, List, Quote and indent leave the caret in the words; the next key typed replaced the line.
+- Documents: on a phone, the notice after Move to bin stands above the formatting bar, so Undo can be seen and pressed.
+- Documents: the selection bar no longer covers the find panel's steps on a phone.
+- Documents: an ignored suggestion stays ignored after a reload, and an ignored spelling does not come back as grammar.
+- Documents: a private comment is not shown in a card's or an older version's opening words.
+- Documents: a new document's row in Recent, and Back, say its whole title; its word count was written twice.
+- Documents: on a phone, the ⋯ menu's foot is shaded while there are more rows below.
+- Meetings: saving the wrap-up while the note's own form is open saves and closes that form first. Its Save could erase the decisions and action items just written.
+- Reminders: Triage closes when nothing is left in it, so the Undo under it can be pressed.
+- The Clock opens at its top on a phone; it opened scrolled past the first timer.
+- Reminders: Escape on a changed edit form keeps what you typed, and Edit brings it back; it was lost. Cancel drops it.
+- Reminders: a row is two Tab stops instead of five, and its buttons and Triage's say which reminder they act on.
+- Reminders: a day with something late has a ring in the small month, not a dot in another colour, and says "overdue" to a screen reader.
+- Reminders under 1100px wide: More has Clock, for alarms and timers; the way to it was inside the New reminder sheet.
+- Calendar: names come first in a narrow week or month. At most two rows stand side by side in a week, and a time shows whole or not at all.
+- Meetings: a meeting's window has fields for its decisions, its action items and the next date, saved together in one press with one Undo. An item that says when gets a reminder, and the next meeting starts with the same people and the tasks still to do. Wrap up a meeting in the command palette opens the last one.
+- Timeline: Add stands in the bar in the feed, the table and the calendar, and floats on a phone; it was only inside the calendar. Today is a quiet button beside it.
+- Timeline on a phone: Calendar shows the month, a dot under each day that holds something, over the day you press and what follows. It opened at the month's start, as a list.
+- Timeline: the calendar's rows are ink instead of accent blue, and Feed, Table and Calendar all say their names where the bar has room.
+- The Clock's window is 30rem tall instead of 40; half of it was empty.
+- The calendar's Day view says its date once, and Start today's note no longer sits against the list's top edge.
+- The calendar's Add sheet is titled Add to the calendar; the date in its title was cut on a phone and stayed the old one when you changed the day.
+- Reminders: the list is grouped Overdue, Today, Tomorrow, Next 7 days and Later, so a row under Today or Tomorrow says only its time.
+- Reminders: Open, All and Done sit in the bar beside the search instead of on a row of their own; the first reminder starts 48px higher.
+- Reminders: the time at the top opens the Clock (timer, stopwatch, alarm).
+- Reminders: New reminder has an Alert choice under More options, as the Edit form does.
+- Reminders: a due reminder's notice has a Show button, and is no longer said over the list that already shows it.
+- Reminders: a row's buttons are grey until you point at them, and its Edit form no longer ends in an empty gap.
+- Between 600 and 1100px wide, a tab's count sits after its word instead of on top of it.
+- The main tabs start as Dashboard, Notes, Library, Reminders, Timeline, Graph, Chat, and can be put in your own order: drag a tab, or right-click or hold it for Move left, Move right and Reset the tab order. A phone's bar holds the first four.
+- Approving an outside app's sign-in asks for your password each time, and works from any signed-in device.
+- Appearance: Font and Note text gain Lexend (easy reading), Literata (a book serif) and OpenDyslexic, all offline and fetched only when chosen. Boards' pictures carry the face they are written in. (L-general-4817)
+- Notebook constellation: a new notebook's stars are named, a big category shows its older notes as dust, no star crosses a name, and Regenerate and Save PNG are in one menu beside Larger view. (L-general-4816)
+- Dashboard: what is next today (a reminder, a meeting or a goal's day) stands beside the clock, with how long until it; nothing is there on a day with nothing left. Clock and text look can hide it. (L-general-4815)
+- Dashboard: "Is this right?" stands clear of the pattern it asks about, lines up with it on a phone, and says your answer there with an Undo instead of asking about another at once. (L-general-4814)
+- Answers about an attached mind map or board no longer quote its node count line.
+- Chat's note lists and tool counts leave out archived notes, as "how many notes" does.
+- The Statistics ask box counts "how often do I write about" by title and tag, as Chat does.
+- "What did I say about X last week" with nothing that week now says so instead of quoting an older note.
+- A skill step or approved run now asks before a search or web address takes words from your notes.
+- A bare item or contact name in Chat is answered with the item, not "Not sure what you mean".
+- Asking again after a skill run, or with text selected, sends the skill and the selection, not only the words shown.
+- "Phone question" or "phone charger" in Chat is no longer taken as a call reminder.
+- "Remind me a month before", said after an answer with a date, takes that date.
+- A figure logged "on my running goal" now says goals keep steps, not numbers, before offering a counter.
+- Find anything finds "$18,500" when you type 18500, and a reminder keeps "catchup", "washup" and "standup" as one word.
+- "In twenty five minutes" is 25 minutes, not five, and "tonight at 1" is 1am, not 1pm.
+- The week's opening line names the note each part came from.
+- An empty Library: Create and Open recorder are filled like every other tab's one button, the Recordings message is centred, and a lone "Everything 0" is gone.
+- On a phone, the search box's hint in Images and Files fits, and the Recordings menu says Captions once.
+- Library, Activity: a log by day with each thing's clock time, one line each; the same act many times is one row that says how often.
+- Library, Bin: how long things stay is said once, and an empty bin has no buttons that do nothing.
+- Library, All: a saved link shows its site, one with no title its address; a picture goes by the name it has in Images.
+- Library, Documents: a card is as tall as its words, with no sheet inside it. In Files, "Read this" shows on the row you point at.
+- The file reader is named by its file, and a text file's words take the whole width; they stood twice, side by side, under "OCR workspace".
+- A contact's page lists the notes, documents and boards that write their full name in plain words; it read only @ mentions. Ask finds them too.
+- The viewer's "Filed under" says what its button adds when nothing is filed.
+- Library, Recordings: press a recording for its page: waveform, marks and transcript, beside the list or under its name on a phone. Each one was a tall row with everything in it. (L-ui-modernisation-2950)
+- Recordings: a transcript's lines start at the left in plain weight; they were centred and bold.
+- Recordings: sorting, searching or renaming while one plays no longer leaves it playing with no way to stop it, and only one plays at a time.
+- Library: All, Documents, Images and Files have one Filter button, with its count when on and Clear inside; Files showed four separate controls for it. Reload the list, and Files' preview or icon, are in each list's ⋯.
+- Library, Images: a filter that matches nothing says so and offers Clear; it said "No images yet" and hid Upload.
+- A list's Filter button shows when it is on, in the Library and in Notes; its colour never appeared.
+- Library, Bookmarks: a bookmark's page shows the picture the website offers, kept on this computer with its icon and text. Press Refresh for one saved before. (L-library-4300)
+- Focus mode on a phone keeps clear of the notch, and its last lines no longer sit behind the formatting bar.
+- Writing in a document on a phone or tablet: the text stays between the bar and the keyboard. The formatting strip grew by the keyboard's height and pushed the text behind it.
+- A phone on its side has every tab in one bar, starts clear of the notch, and gives a sheet the whole height. Timeline and Reminders were off the end of the bar.
+- On a phone, Chat's box sits on the keyboard; it floated 113px above it.
+- On an iPhone, New reminder and the naming and confirming dialogs stay above the keyboard. New reminder was behind it.
+- The emoji panel on a phone is a sheet at the foot with full-size skin tones, and opens without raising the keyboard.
+- Home: a reminder's tick is beside its words, not on a line above them.
+- A board on a phone's side has one row of tools with More. On a tablet the Shape and Connector buttons show their picture again, not a large arrow.
+- Attaching a note in Chat on a phone's side opens a sheet; it opened past the window's edge.
+- A reminder's linked note is easier to press on a phone, and Tab follows a toolbar as it is drawn there.
+- Notes' Ask on a phone no longer has New note floating over it.
+
+- Drafts: opening a locked private space no longer clears an unsaved ordinary note. Its copy on this device goes only once a private one is written and read back, and words you bring into a private space stay ordinary until you type on them.
+- Check and repair keeps what it removes for 14 days, where a restored backup finds it, and leaves files older than the notebook alone: a new notebook beside an old folder no longer loses them.
+- Desktop companion: a private Quick note's draft is encrypted on this device, as in the app, and a private draft begun in the app is saved private.
+- An edit held while the server is away goes back to the space its note is in.
+- Settings counts private drafts and the capture card's among what is unsaved in this browser.
+- "Check my private notes" reads backups in a folder whose name holds `#`, `?` or `%`.
+- Privacy: words selected in a private note, document or picture, and its name, are no longer offered to chat or put into it; a chat inside an open private space still takes them. A passage or web page attached there is dropped when you leave.
+- Privacy: a person or place read only from a note you make private, or delete for good, goes with it; one another note, a contact or your own edit uses stays. Names left by an older version go at the next start.
+- Privacy: what a question's answer was built on, and the run history of a private chat, recording, overview, document or agent task, are encrypted in the notebook file. Older entries are cleaned once at the next start.
+- Links: a note made from the link list or the finder says when private notes are locked and were not looked through.
+- Library: closing a picture opened by its own address puts the list's address back, so a reload no longer opens it again.
+- Agent: files attached to a task that is not sent yet are still there after a reload.
+- Capture and Quick note: what is typed for a private note is kept encrypted on this device, and so is a private note waiting to save. It comes back after a reload with its lock on.
+- Backups: notes an older version saved after an update are kept as a backup of their own, and a notice says where; Look inside brings them in.
+- A private space's category and group names, and what a category is for, are encrypted in the notebook file.
+- A space can be deleted into one that has a group of the same name: both groups are kept.
+- Lock everywhere ends every session on a full disk too, and a lock ends old reminder buttons there as well.
+- A power cut takes at most the last second of saves; it could take the last half minute. An attached file is on the disk before its note names it.
+- Undo of a deleted chat turn or fact survives a day the computer's clock is wrong.
+- The start clears half-saved files a stopped app left; Check and repair also removes attached files no note names.
+- Check and repair keeps the attached files, pictures and recordings of a locked private space, of a space hidden from All spaces, and of an older notebook kept beside this one.
+- Private spaces: what was typed for a note stays in its private space when you leave, and is back when you return; a note waiting for the server goes into its own space with its files and its reminder.
+- Drafts and unsent private notes on this device still open after the vault is given a new key, and typing before an old draft is back no longer replaces it.
+- A space deleted into a private one is encrypted at once, names included, and Undo makes it ordinary again.
+- Private drafts: words typed after the last save on this device, or while leaving a private space, are kept in that space; a second window no longer removes what another typed on; a picture in a draft that is not open is kept.
+- Backups and Check and repair read a notebook in a folder whose name holds `#`, `?` or `%`.
+- Clearing old copies of text from an older notebook no longer makes saves wait: the work is done on a copy, and only putting it back holds the file (0.33 s for 188 MB, was 3.0 s).
+- Privacy: a private note's old words are cleared at the next start when the app was stopped, or the disk was full, before that was done; a full disk no longer fails the switch.
+- Guide: says that older reminders on private notes are sealed at the first unlock after an update.
+- - A reminder that repeats can end: "until 1 March", "for 4 weeks", "5 times".
+- - Attach from Library offers every file, not only the first page.
+- - Setting a property on a Library selection keeps what you typed when the save is refused.
+- - A figure logged for a goal now says it is counted as a counter of its own.
+- - "Tonight at 1" and "at 1 at night" are one in the morning, not 13:00.
+- - A reminder keeps "standup", "signup", "catchup" and the like as one word.
+- - A timeline row no longer counts links to notes in the bin.
+- - Find anything finds a number typed with or without its thousands comma.
+- - Opening another note over unsaved changes now offers Save and open beside Discard.
+- Forgotten notes are one daily card: Rediscover rows now have Keep (rests the note a month), Link and Not again, and the Notes connections column no longer lists them. A note opened this month is not offered.
+- Sidebars widen with larger text: at 200% text the Notes sidebar is 346px at 1440, was 260px with category names cut.
+- Summaries with no model: each line of what a week or month held links the note it came from.
+- Reminders: ticking one that names a task on a note ticks the card on the open page at once (in-app Done, Undo or the notification's Done).
+- Chat: Done on a repeating reminder moves it to its next time, as the app's Done does, and Undo moves it back; it ended the reminder.
+- - Activity heat map: days are 20px to a finger, and a day with one note no longer looks like an empty one.
+- - Zoomed and large-text layouts: the sidebars' unsized width grows with the text, and a short window gives the chat's no-model notice back to the messages after an answer.
+- - Settings on a phone: the page picker shows long page names whole (it takes more of the row than search).
+- - Settings on a phone: Expand all sits at the end of the section tabs instead of on a row of its own.
+- On a phone the chat's no-model notice goes once an answer is on screen.
+- On a phone, Skills sits in the chat composer; it was behind the gear.
+- On a phone's Chat, Atlas with no clear place along its edge hides until there is one, rather than sit over Send or the title.
+- Contents with one long group runs its rows in columns; they were one column as wide as the window.
+- Starting the tour again goes on from the step you left it at.
+- Starting the tour again goes on from the step you left it at.
+- On a phone the floating New note button shows on your notes only; over Ask it lay on the answer.
+- A note box says how to leave it (Esc, then Tab, moves on), and the two keys work however long you take between them; they let go after two seconds.
 - Atlas eases up from behind a bar; it came up in one jump. On a phone the rows of the graph's key no longer touch.
 - Home: the search field's key hint is no longer muted ink on a chip (4.4:1 in the light theme).
 - A save made while the server is away is said once, by the notice above Capture, whose button now reads Try again (it was repeated under the box). L-general-4800.
@@ -47,6 +245,48 @@ below). Versioning is `0.x` while the app stabilises.
 - Look inside a backup lists boards that changed, links, contacts, goals, lists, reminders and lost chats too, searches every word, reads one whole, and Undo puts back what was there. (L-general-4799)
 - Answers no longer show "[[", "#" or a second date style, and call a list a list. (L-general-4735)
 - "How much flour do I need for the pizza?" gives the flour, not every ingredient. (L-general-4736)
+- Restoring a backup from a much older version no longer lets a new note take the number of one a paired computer knows.
+- Sync over the home network: moving a note, document or board into a private space takes it off the other computer; it was told nothing while the space was hidden, and kept its readable copy.
+- Sync: a note, document or board that was private before it moved into a private space sends no more of its words to the other computer.
+- Sync: a document or board that a full disk or a lock stopped on its way in comes at the next sync; it was marked as taken and never came.
+- Sync: a notebook that locks itself during a sync takes the waiting notes after the unlock; they were called damaged and passed over.
+- Sync: a note, board or document made private on each computer by itself opens on both only when it is opened by someone who had seen both closings; before that it is sealed once more, whichever computer syncs first.
+- Sync: a notebook that locks itself while a note is being made private seals it at the next sync; its copy stayed readable, or was marked private over readable words.
+- Sync: the web address and title a private note came from go to the other computer sealed, and are sealed there; both were in the clear.
+- Sync: an attached file whose removal was stopped by a lock is removed at the next sync.
+- Sync: one line not in order in the other computer's list of documents and boards no longer stops all of them.
+- Sync: a board that leaves the other computer takes its drawings, cards and text with it; they stayed on that computer's default board, readable.
+- Sync: what you drew, placed or commented on the other computer's board or document counts as changed here, so it is sealed here, not deleted, when that computer makes the item private.
+- Sync: an edit of yours that won over the other computer's is no longer deleted when that computer moves its copy into a private space; it is sealed.
+- Sync: whether an item is private goes by what each computer knew of the other's switch, no longer by their clocks, so a clock hours ahead cannot keep a private item readable.
+- Sync folder: a note, document or board made private on a computer that did not write it is sealed on the others too, and one that is locked says once that its copy is still readable until you unlock it and sync again.
+- Sync: an item from the other computer that is not in order is left out and said, and the rest of the sync goes on; it stopped every sync.
+- Sync: a board changed on both computers keeps this one's version as a copy beside it.
+- A contact left sealed by an older version, after its private space was gone, is marked private, so its next edit is not written in the clear.
+- Sync: after a backup is put back, the notes and pages it lost come again from the other computer, and new notes no longer take the place of them.
+- Sync: a note, document, board, reminder or saved link moved into a private space leaves the other computer too; a copy changed there is sealed there instead.
+- Sync: a document or board made private stays private when the other computer edits its readable copy, and its words from there go into History.
+- Sync: a reminder deleted for good goes to the bin on the other computer, and a saved link arrives on the notes and documents it is attached to.
+- Sync: a note moved back to its old space stays there when that computer's clock is behind.
+- Each kind of thing has one icon and one name everywhere (a reminder was a bell, an alarm or a check; pictures were photos or images). (L-general-3334)
+- A name on another thing opens it: a task group's note, the note a Library file is on, the people of a meeting, and every row of Recent activity, which now lists bookmarks, contacts and recordings too. (L-general-3325)
+- A due reminder in Chat's welcome, the Dashboard's day and a notification opens that reminder, not the Reminders tab. (L-general-3326)
+- Find anything opens the template you choose, on its row in Settings. (L-general-3328)
+- Link, Ctrl+K and Link card open one list of everything you keep, and take a typed web address; they pasted `[link text](https://)` to fill in. (L-general-3321)
+- The same list, with an All tab and contacts, serves a comment, a board's Link, Place on the board and a citation. (L-general-3324)
+- "/" in a note draws a Sketch into it; the Flowchart row that pasted a sample is gone, and "flowchart" finds Diagram. (L-general-3320, L-general-3322)
+- Ctrl+B, Ctrl+I and Ctrl+K work again while you type in a board's text box. (L-general-3321)
+- A box on a board, a map topic or the note card stays open while you choose something in a dialog, and what you choose goes into it. (L-general-3321)
+- New and Create name the thing with the words you searched for: in the Library, documents, boards, contacts, categories and spaces. (L-general-3327)
+- A map's "Add a child from the library" offers boards, goals, reminders, recordings and contacts too, each as a topic that opens it. (L-general-3324)
+- A card in Ask for a pin, an archive or a tag says Undone once you take it back anywhere else, as a reminder's card does. (L-general-4505)
+- Undo of a tag the assistant added puts back the tags only; it also wrote the old text over anything you had written since. (L-general-4505)
+- Rename a picture, file or recording and you are offered to update the notes and documents that show it with `![[name]]`; they showed nothing after a rename. (L-general-3329)
+- Rename a tag, category, space or group and your saved searches, saved filters and the query blocks in documents follow it, with the same Undo; they kept the old word and found nothing. (L-general-3329)
+- A goal, a reminder and a recording have Referenced by in their menu: the notes, documents, boards, maps, reminders and goals that point at them. (L-general-3332)
+- A link by address, `[the plan](#/notes/12)`, counts as a link: it is in Referenced by, a document's and a note's backlinks, and a bookmark's and a contact's page. (L-general-3332)
+- A deleted bookmark, goal, list or contact goes to the bin for thirty days, and Undo or Restore brings the same one back, with its notes, steps and log; they were deleted for good. (L-general-3330)
+- A note, document, file or bookmark deleted for good leaves its name on the mind maps that held it. The node used to stay as a link to nothing, and a private note's node showed the words it was made with.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

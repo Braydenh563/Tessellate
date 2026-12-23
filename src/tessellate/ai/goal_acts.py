@@ -85,11 +85,17 @@ def _steps(text: str) -> list[str]:
     return [p.strip(" .“”\"") for p in parts if p.strip(" .“”\"")][:20]
 
 
+#: "log 12 km on my running goal": a goal keeps no figures, so it is the counter "running km" (L-general-3070).
+_FIGURE = lazy_compile(r"(?:please\s+)?(?:log|record|track)\s+(?P<n>[1-9]\d{0,3})\s+(?P<u>[a-z]+)\s+(?:on|to|for|towards|against)\s+(?:the |my )?(?P<g>.+?)\s+goal\W*$", re.I)
+
+
 def read(text: str) -> dict | None:
     """The goal act `text` is, or None."""
     said = " ".join((text or "").split())
     if linked := _read_link(said):
         return linked
+    if found := _FIGURE.match(said):
+        return {"intent": "counter", "name": f"{found.group('g')} {found.group('u')}", "n": int(found.group("n")), "for_goal": True}
     if asked := goal_asks.read_progress(said):
         return asked
     if setting := _read_set(said):

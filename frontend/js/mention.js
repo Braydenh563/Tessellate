@@ -291,14 +291,21 @@
     return { id: "mention-new", group: "New", icon: "ph:user-plus", label: `New contact: ${make.name}`, about, run: (surface) => makeMentioned(surface, make) };
   }
 
+  /** The row under everybody when nothing is typed yet: ask for the name, then make them as a typed name would be. */
+  async function askSomebodyNew(surface) {
+    const name = mentionKey((await promptDialog("Who is it?", "", { confirmLabel: "Make a contact", required: true })) || "");
+    if (!surface.el?.isConnected) return;
+    surface.focus();
+    if (name) makeMentioned(surface, { name });
+  }
+
   //: The row under the people that is not a choice: what is happening, or what to type.
   function mentionNote(fragment, found) {
     if (book.state === "failed") return { icon: "ph:warning-circle", label: "Your contacts could not be read", about: "Write the name: it is found again later" };
     if (!known()) return { icon: "ph:hourglass", label: "Reading your contacts" };
     if (found.hidden) return { icon: "ph:lock-simple", label: `${found.hidden.name} is a private contact`, about: "A private contact is not named in other text" };
     if (fragment) return null;
-    return book.dir.people.length ? { icon: "ph:user-plus", label: "Somebody new", about: "Type their name to make a contact" }
-      : { icon: "ph:address-book", label: "No contacts yet", about: "Type a name to make the first one" };
+    return book.dir.people.length ? null : { icon: "ph:address-book", label: "No contacts yet", about: "Type a name to make the first one" };
   }
 
   /** The "@" menu's rows (`reading` is asked for a name nobody has), with `note` (a row that is not a choice) and `start` (the row Enter takes, -1 for none). */
@@ -307,6 +314,7 @@
     const found = known() ? mentionRead(fragment, book.dir, sealedNow(), question, reading) : mentionFound(fragment, book.dir, sealedNow(), question);
     const rows = [...found.contacts, ...found.people].map(personRow);
     if (found.make && known()) rows.push(makeRow(found.make));
+    else if (rows.length && !fragment && known()) rows.push({ id: "mention-ask", group: "New", icon: "ph:user-plus", label: "Somebody new", about: "Type their name, or press here", run: askSomebodyNew });
     const note = mentionNote(fragment, found);
     const people = [found.contacts.length && nounCount(found.contacts.length, "contact"), found.people.length && `${nounCount(found.people.length, "person", "people")} from your notes`].filter(Boolean).join(", ");
     announce([people || (known() && fragment ? "Nobody by that name" : ""), found.make && known() ? `new contact: ${found.make.name}` : "", note?.label].filter(Boolean).join(". "), { settle: 400, once: true });
@@ -354,31 +362,6 @@
     return { title: page.name, what: "contact", glyph: "ph-address-book", entry: { content: says.join("\n") || "No details yet." } };
   }
 
-  const ELSEWHERE = {
-    document: { icon: "ph-file-text", open: (id) => openDocument(id) },
-    board: { icon: "ph-chalkboard", open: (id) => openWhiteboardBoard(id) },
-    reminder: { icon: "ph-alarm", open: (id) => flashReminder(id) },
-  };
-
-  /** A row of the contact's or the person's page: a document, board or reminder that mentions them. */
-  function mentionedInRow({ kind, id, title, at, done }, leave) {
-    const row = document.createElement("div");
-    row.className = "inbox-row";
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "linklike inbox-row-title";
-    const icon = Object.assign(document.createElement("i"), { className: `ph ${ELSEWHERE[kind].icon} ph-lead` });
-    icon.setAttribute("aria-hidden", "true");
-    open.append(icon, title);
-    open.title = `Open this ${kind}`;
-    open.addEventListener("click", () => (leave(), ELSEWHERE[kind].open(id)));
-    const when = document.createElement("span");
-    when.className = "muted entity-row-sub";
-    when.textContent = [kind[0].toUpperCase() + kind.slice(1), at && new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), done && "done"].filter(Boolean).join(", ");
-    row.append(open, when);
-    return row;
-  }
-
   const NOT_WORDS = "a, button, code, pre, kbd, textarea, input, select, svg, math, .katex, [contenteditable]:not([contenteditable='false'])";
 
   function mentionChip(words, person) {
@@ -418,6 +401,6 @@
   //: The file's surface: the menu (editor.js), the page's chips, the peek and the contacts sheet call it.
   Object.assign(window, {
     mentionToken: (fragment) => mentionToken(fragment, book.dir),
-    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, mentionedInRow, openMention,
+    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, openMention,
   });
 })();

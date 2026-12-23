@@ -74,6 +74,7 @@ RING_ROOM: list[tuple[str, str, str]] = [
     # The 2026-11-11 zoom sweep (wrapzoom-docs.js, 768 to 2560, 100 to 200 %).
     ("the diagram list column's head", ".dgm-panehead button", "inset"),
     ("a whiteboard side panel's section, which scrolls", ".wb-side-section", "room"),
+    ("the Format panel's body, on a board and a map", ".wb-format-body", "room"),
     ("the diagram list column's rows", ".dgm-listcol :is(.dgm-join, .dgm-menu > button, .dgm-swatch)", "inset"),
     # The 2026-11-11 wrap/zoom sweep (wrapzoom-chat.js, ten viewports).
     ("the graph note panel's scrolling body", ".graph-popup-body", "room"),

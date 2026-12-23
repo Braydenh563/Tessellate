@@ -182,7 +182,56 @@ def test_a_revoked_grant_stops_and_cannot_refresh(client):
     assert fresh.status_code == 400
 
 
-def test_approval_is_on_this_computer_only_and_behind_the_lock(client):
+PASSWORD = "correct-horse-9"
+
+
+def _with_password(client):
+    made = client.post("/auth/setup", json={"password": PASSWORD})
+    assert made.status_code == 200, made.text
+    client.headers["X-Auth-Token"] = made.json()["token"]
+
+
+def _one_waiting(client):
+    client_id = _register(client).json()["client_id"]
+    _waiting_page(client, client_id)
+    (row,) = client.get("/mcp-oauth/requests").json()["requests"]
+    return f"/mcp-oauth/requests/{row['id']}"
+
+
+def test_approving_asks_for_the_password_every_time(client):
+    _with_password(client)
+    base = _one_waiting(client)
+    answer = client.post(f"{base}/approve", json={})
+    assert answer.status_code == 401
+    answer = client.post(f"{base}/approve", json={"current_password": "wrong-one-1"})
+    assert answer.status_code == 401
+    assert mcp_clients.listing() == []
+    answer = client.post(f"{base}/approve", json={"current_password": PASSWORD})
+    assert answer.status_code == 200
+    #: Each time: the right one a moment ago is not remembered.
+    answer = client.post(f"{_one_waiting(client)}/approve", json={})
+    assert answer.status_code == 401
+
+
+def test_the_app_opening_without_a_password_still_asks_to_approve(client):
+    """Sign-in off (ask on open off) follows the other password-gated acts: the password still exists, so it is asked."""
+    _with_password(client)
+    off = client.post("/auth/password-on-open", json={"enabled": False, "current_password": PASSWORD})
+    assert off.status_code == 200, off.text
+    answer = client.post(f"{_one_waiting(client)}/approve", json={})
+    assert answer.status_code == 401
+
+
+def test_wrong_passwords_at_approval_earn_the_sign_in_wait(client):
+    _with_password(client)
+    base = _one_waiting(client)
+    seen = [client.post(f"{base}/approve", json={"current_password": "wrong-one-1"}).status_code for _ in range(8)]
+    assert 429 in seen, seen
+    answer = client.post("/auth/unlock", json={"password": PASSWORD})
+    assert answer.status_code == 429, "one count, not a second place to guess"
+
+
+def test_any_signed_in_device_can_approve_with_the_password_and_no_other(client):
     from tessellate.api import app as app_module
     from tessellate.api import routes_mcp_oauth
     from tessellate.api.app import create_app
@@ -191,18 +240,32 @@ def test_approval_is_on_this_computer_only_and_behind_the_lock(client):
     rows = {id(router): gate for router, gate in app_module.ROUTERS}
     assert rows[id(routes_mcp_oauth.router)] == app_module.LOCKED
     assert rows[id(routes_mcp_oauth.open_router)] == app_module.OPEN
-    client_id = _register(client).json()["client_id"]
-    _waiting_page(client, client_id)
-    (row,) = client.get("/mcp-oauth/requests").json()["requests"]
+    _with_password(client)
+    base = _one_waiting(client)
     deps.get_config().set_preference(netbind.LAN_PREF, True)
     away = TestClient(create_app(), client=("192.168.1.40", 51000))
-    rid = row["id"]
-    approved = away.post(f"/mcp-oauth/requests/{rid}/approve", json={})
-    assert approved.status_code in (401, 403)
+    answer = away.post(f"{base}/approve", json={"current_password": PASSWORD})
+    assert answer.status_code == 401, "not signed in"
+    away.headers["X-Auth-Token"] = client.headers["X-Auth-Token"]
+    answer = away.post(f"{base}/approve", json={})
+    assert answer.status_code == 401
+    approved = away.post(f"{base}/approve", json={"current_password": PASSWORD})
+    assert approved.status_code == 200, approved.text
+    answer = away.post(f"{_one_waiting(client)}/deny")
+    assert answer.status_code == 200, "refusing asks nothing"
     deps.get_config().set_preference(netbind.LAN_PREF, False)
     meta = away.get("/.well-known/oauth-authorization-server")
     registered = away.post("/oauth/register", json={"redirect_uris": [REDIRECT]})
     assert meta.status_code == 403 and registered.status_code == 403
+
+
+def test_the_waiting_page_says_what_the_program_will_be_able_to_do(client):
+    client_id = _register(client).json()["client_id"]
+    page = client.get(_waiting_page(client, client_id)).text
+    assert "Once approved, it can read the notes you choose, and change them if you allow that" in page
+    started = _authorize(client, client_id, scope="notes:read")
+    page = client.get(started.headers["location"]).text
+    assert "Once approved, it can read the notes you choose, and change nothing" in page
 
 
 def test_the_grant_count_is_shared_with_the_tokens(client, monkeypatch):

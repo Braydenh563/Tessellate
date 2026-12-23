@@ -41,6 +41,7 @@ NO_BUTTON = {
     "screensaver": "a palette and Tools and features row that prints its chord, and the account menu's row",
     "whiteboard": "boards are a view inside the Library; no button opens the tab by itself",
     "renameRow": "acts on the list item that has focus (its Rename item); a row's menu already shows Rename",
+    "toast": "goes to the button on the notice already showing; the shortcuts list and the Guide print it",
     "selectionActions": "the selection's own menu opens on the same key; it has no fixed button",
     "inlineAi": "a row of the editor's / menu and the selection bar's Rewrite, both reading the binding",
     "editorMenu": "typing / opens the same menu; the placeholder on every editor says so",

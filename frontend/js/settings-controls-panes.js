@@ -8,11 +8,8 @@
 
   // ---- B56: Auto says what it resolved to (settings-controls.js is lazy, off the boot budget) ----
 
-  //: **Auto says what it resolved to** (INBOX 904 B56: "when settings are on auto,
-  //: I can't tell what it autoed to"). Each Appearance select that has an Auto
-  //: option names the answer in the option itself, so the closed face reads
-  //: "Auto (compact now)" and the open list shows the same. The long form of what
-  //: Auto means stays in the option's title and the row's own words.
+  //: **Auto says what it resolved to** (INBOX 904 B56): each Appearance select with an Auto option names the
+  //: answer in the option itself ("Auto (compact now)"); what Auto means stays in its title.
   function renderAutoChoices() {
     const word = (id, resolved, meaning) => {
       const option = document.getElementById(id)?.querySelector('option[value="auto"]');
@@ -109,6 +106,8 @@
     if (!nav || nav.dataset.wired) return;
     nav.dataset.wired = "1";
     ensureModule("popupAnatomy");
+    //: Where the row and the sections are now: the pane, or the Appearance panel while the page's own nodes are in it.
+    const home = () => nav.closest("#appearance-panel") || box;
     const centre = paneTabsStrip(nav);
     //: **The row is built from the folds on the page** (L-general-569, the owner 2026-12-16: "the settings quick nav bars dont
     //: always match or cover all the titles of sections"): one tab per top-level fold, in page order, worded as its
@@ -116,7 +115,7 @@
     //: this only adds a tab for a fold a script drew after the row was written and fixes a label that drifted.
     //: Reads text only: no layout is asked for.
     function syncPaneTabs() {
-      const folds = [...box.querySelectorAll("details.settings-group.settings-fold:not([data-fold-exempt])")].filter(
+      const folds = [...home().querySelectorAll("details.settings-group.settings-fold:not([data-fold-exempt])")].filter(
         (fold) => !fold.parentElement.closest("details") && !fold.classList.contains("help-group-fold"),
       );
       const tabs = [...nav.querySelectorAll("button[data-target]")];
@@ -125,7 +124,7 @@
         if (!head) return;
         head.querySelectorAll(".pop-count, button").forEach((x) => x.remove());
         const title = head.textContent.replace(/\s+/g, " ").trim();
-        let tab = tabs.find((t) => box.querySelector(t.dataset.target) === fold);
+        let tab = tabs.find((t) => home().querySelector(t.dataset.target) === fold);
         if (!tab && (fold.dataset.foldKey || fold.id)) {
           tab = document.createElement("button");
           tab.type = "button";
@@ -148,7 +147,7 @@
     nav.addEventListener("pane-tabs-sync", syncPaneTabs);
     //: Live, not a snapshot: a fold drawn later (`syncPaneTabs`) brings its tab after this runs.
     const tabs = () => [...nav.querySelectorAll("button[data-target]")];
-    const aim = (tab) => box.querySelector(tab.dataset.target);
+    const aim = (tab) => home().querySelector(tab.dataset.target);
     let marked = null;
     const mark = (on) => {
       if (on === marked) return;
@@ -170,7 +169,7 @@
       el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
       if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
     });
-    const choose = paneTabsFollow(box, { nav, tabs, aim, mark });
+    const choose = paneTabsFollow(box, { nav, home, tabs, aim, mark });
     mark(tabs()[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
@@ -207,18 +206,21 @@
   //: the last one whose head has reached the row, the last of all at the foot of the page. A tab pressed or a section opened by
   //: hand is the person's own choice and stays marked until they scroll: a short last section can never reach the row.
   //: Returns `choose(tab)`, which marks a tab that way.
-  function paneTabsFollow(box, { nav, tabs, aim, mark }) {
+  function paneTabsFollow(box, { nav, home, tabs, aim, mark }) {
     let held = false;
     let frame = 0;
     let scroller = null;
     const place = () => {
       frame = 0;
       if (held || !nav.getClientRects().length) return;
-      scroller = scroller?.contains(box) ? scroller : box.closest(".modal-content, #appearance-panel");
       const shown = tabs().filter((tab) => !tab.hidden && aim(tab));
-      if (!scroller || !shown.length) return;
+      if (!shown.length) return;
+      scroller = aim(shown[0]).closest(".modal-content, .appearance-panel-body");
+      if (!scroller) return;
       const top = scroller.scrollTop;
-      const line = scroller.getBoundingClientRect().top + (parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0) + 16;
+      //: In the panel the row stands over the scroller, not in it.
+      const stuck = scroller.contains(nav) ? parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0 : 0;
+      const line = scroller.getBoundingClientRect().top + stuck + 16;
       const foot = top > 0 && top + scroller.clientHeight >= scroller.scrollHeight - 2;
       const reached = shown.filter((tab) => aim(tab).getBoundingClientRect().top <= line);
       mark(foot ? shown.at(-1) : reached.at(-1) || shown[0]);
@@ -234,7 +236,7 @@
       later();
     });
     const own = (event) => {
-      if (!event.target.contains?.(box) && !box.contains(event.target)) return;
+      if (!event.target.contains?.(home()) && !home().contains(event.target)) return;
       if (event.type === "pointerdown" && event.target !== scroller) return;
       if (event.type === "keydown" && !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
       held = false;
@@ -242,16 +244,18 @@
     for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) document.addEventListener(type, own, { capture: true, passive: true });
     //: Captured, because the pane's scroller is the dialog's, or the pop-out panel's while Appearance is in it.
     document.addEventListener("scroll", (event) => {
-      if (event.target === document || !event.target.contains(box)) return;
-      scroller = event.target;
+      if (event.target === document || !(event.target.contains(box) || (home() !== box && event.target.matches(".appearance-panel-body")))) return;
       later();
     }, { capture: true, passive: true });
-    box.addEventListener("click", (event) => {
-      const head = event.target.closest("summary");
+    //: On the document, because the sections leave the pane for the panel and come back.
+    document.addEventListener("click", (event) => {
+      const head = home().contains(event.target) && event.target.closest("summary");
       const hit = head && !event.target.closest("button") && tabs().find((tab) => aim(tab) === head.parentElement);
       if (hit && !head.parentElement.open) choose(hit);
     });
-    box.addEventListener("toggle", later, true);
+    document.addEventListener("toggle", (event) => {
+      if (home().contains(event.target)) later();
+    }, true);
     return choose;
   }
 
@@ -705,7 +709,7 @@
     check.addEventListener("change", () => saveToolSwitch(check, tool.name));
     const text = document.createElement("span");
     const name = document.createElement("strong");
-    name.textContent = tool.name.replace(/_/g, " ");
+    name.textContent = tool.title;
     text.append(name);
     // The chips sit on their own line under the name, not after it on the
     // same one: the switch is centred on the name's line (the grid in
@@ -791,5 +795,6 @@
     return Boolean(row);
   }
 
+  ensureSettingsFoldAll.tabs = ensurePaneTabs;
   Object.assign(window, { toolGroupOpen, ensureSettingsFoldAll, renderAccount, renderAutonomousReview, renderToolSettings });
 })();

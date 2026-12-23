@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import learning
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import manager
+from tessellate.entry import manager, saved_words
 from tessellate.repo import memberships
 from tessellate.repo import notes as notes_repo
 
@@ -55,9 +55,11 @@ def create_group(body: GroupBody, session: Session = Depends(get_session)) -> di
 
 @router.patch("/groups/{group_id}")
 def rename_group(group_id: int, body: GroupBody, session: Session = Depends(get_session)) -> dict:
+    old = memberships.find_group(session, group_id).name
     group = memberships.rename_group(session, group_id, body.name)
     manager.log_action(session, "renamed", "group", group.id, group.name)
     session.commit()
+    saved_words.follow(session, "group", [old], group.name)
     return {"id": group.id, "name": group.name}
 
 
@@ -65,8 +67,8 @@ def rename_group(group_id: int, body: GroupBody, session: Session = Depends(get_
 def delete_group(group_id: int, session: Session = Depends(get_session)) -> dict:
     group = memberships.find_group(session, group_id)
     name = group.name
+    manager.log_action(session, "deleted", "group", group_id, name)  # while the row is there to say whose it is
     ids = memberships.delete_group(session, group_id)
-    manager.log_action(session, "deleted", "group", group_id, name)
     session.commit()
     #: The name and members let Undo make the group again (L-ui-modernisation-320).
     return {"deleted": True, "name": name, "ids": ids}

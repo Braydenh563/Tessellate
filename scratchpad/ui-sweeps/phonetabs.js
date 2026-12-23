@@ -186,8 +186,8 @@ const TABS = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'rem
   // is one tap on More and one on its row.
   const taps = await page.evaluate(async () => {
     const out = {};
-    //: The three behind More since INBOX 1314 (Dashboard took Graph's column).
-    for (const tab of ['graph', 'timeline', 'reminders']) {
+    //: Whatever the tab order puts behind More (tab-order.js, L-general-4506).
+    for (const tab of tabBarOrder.behind()) {
       document.getElementById('phone-more-btn').click();
       //: The sheet is a lazy file on the first press (phone-more.js).
       await new Promise((r) => setTimeout(r, 700));

@@ -320,7 +320,8 @@ def test_a_note_made_private_after_it_went_out_is_still_withdrawn_with_the_links
     assert set_private(a.session, of(a, "hall"), True)
     a.session.commit()
     run(a, folder)
-    assert run(b, folder)["conflicts"] == 1 and len(links(b)) == 1
+    # Sealed there, for this one process holds the key for both (`sync_here.close`).
+    assert run(b, folder)["applied"] == 1 and len(links(b)) == 1 and of(b, "hall").is_private
 
 
 def test_a_large_notebook_exports_its_links_in_a_few_reads(trio):

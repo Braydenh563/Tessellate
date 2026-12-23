@@ -260,7 +260,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
   //: badge or the companion's menu landed on the window's "open in its own panel" note,
   //: not on the control. The panel holds the control, so the panel is where it lands.
-  const popped = $("settings-appearance")?.classList.contains("appearance-popped-out");
+  const popped = document.body.classList.contains("appearance-open");
   if (popped && section === "appearance") {
     const found = scrollToId && $(scrollToId);
     if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
@@ -533,28 +533,6 @@ function scheduleThemeArt() {
   });
 }
 
-//: **A board's thumbnail is drawn on paper in both looks** (L-general-4755): the picture is kept and shown in
-//: whichever theme comes later, so a board last seen in dark left a black card in a light Library.
-//: The light look is put on, read and taken off in one task, so no frame shows it.
-repaintThemeAtOnce.onPaper = (build) => {
-  const root = document.documentElement;
-  //: `data-mode` is the resolved look the palettes match on; `data-theme` the choice, absent under System.
-  const { theme, mode } = root.dataset;
-  if (mode !== "dark") return build();
-  //: A transition would hand the export the colour it is leaving.
-  const settle = () => document.getAnimations().forEach((a) => a instanceof CSSTransition && a.finish());
-  try {
-    Object.assign(root.dataset, { theme: "light", mode: "light" });
-    settle();
-    return build();
-  } finally {
-    root.dataset.mode = mode;
-    if (theme === undefined) delete root.dataset.theme;
-    else root.dataset.theme = theme;
-    settle();
-  }
-};
-
 function toggleTheme() {
   const root = document.documentElement;
   // Current effective theme: explicit choice, else the OS preference.
@@ -706,7 +684,7 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
-  "note-font": "app", // app | serif | readable | mono: a note's own face (L-ui-modernisation-507)
+  "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
   "read-measure": "standard", // narrow | standard | wide: how long a line of reading text runs
@@ -798,7 +776,7 @@ const APPEARANCE_DEFAULTS = {
   // stronger visual statement than the blur/opacity dials above, worth
   // opting into rather than imposing. Turning glass on from off auto-sets
   // this to "on" (see #glass-toggle's own listener), so the full look shows
-  // up without a second trip to Settings; unchecking #glass-sheen-toggle
+  // up without a second trip to Settings; the Shine dial at 0
   // afterward turns just the sheen back off without touching glass itself.
   "glass-sheen": "off",
   // Icon buttons in the same glass (css/glass-controls-lazy.css, fetched only
@@ -810,6 +788,7 @@ const APPEARANCE_DEFAULTS = {
   // from whether it's on at all.
   "glass-sheen-strength": "100",
   zoom: "100", // §37E: interface-wide scale, percent: multiplies the root font-size
+  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any",
   "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift
   palette: "default", // which curated colour set; themes select one
   // No accent by default: the palette supplies the colour until you pick one
@@ -1256,9 +1235,17 @@ DENSITY_SHORT.addEventListener("change", () => resizeNextFrame({ write() {
 //: this file's eval (75 of its 99 ms at 4x CPU). Until the first frame has
 //: painted a call does nothing; the frame's own layout is then done, and the
 //: probe costs only itself.
-const labelOptics = { key: "", booted: false };
+const labelOptics = { key: "", booted: false, due: false };
 function measureLabelOptics() {
-  if (!labelOptics.booted) return;
+  if (!labelOptics.booted || labelOptics.due) return;
+  //: A frame on, never in the press: read at once it laid out the window the press was still changing (877 of a
+  //: 2,237 ms "Reset 13 changes" at 4x CPU; the owner's took 1,896 ms, 2026-12-23). The key too: reading the fonts settles the style.
+  labelOptics.due = true;
+  afterFrames(labelOpticsProbe, 1);
+}
+
+function labelOpticsProbe() {
+  labelOptics.due = false;
   const key = `${document.documentElement.dataset.font}${document.fonts?.size}${document.fonts?.status}`;
   if (key === labelOptics.key) return;
   labelOptics.key = key;
@@ -1314,9 +1301,10 @@ function applyAppearance() {
   root.dataset.density = effectiveDensity();
   //: A stored value the lists do not offer reads as the middle one, never as an invalid token.
   for (const [key, field, list, at = 1] of [["read-leading", "readLeading", ["tight", "normal", "roomy"]], ["read-measure", "readMeasure", ["narrow", "standard", "wide"]],
-    ["note-font", "noteFont", ["app", "serif", "readable", "mono"], 0], ["code-font", "codeFont", ["mono", "courier"], 0]]) {
+    ["note-font", "noteFont", ["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"], 0], ["code-font", "codeFont", ["mono", "courier"], 0]]) {
     root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[at];
   }
+  refreshArtForTheme.faces.chosen(root.dataset);
   //: Every code rule reads `var(--mono, <its stack>)`: Courier New is that one value, unset for the default.
   if (root.dataset.codeFont === "courier") root.style.setProperty("--mono", '"Courier New", Courier, "Liberation Mono", monospace');
   else root.style.removeProperty("--mono");
@@ -1350,6 +1338,8 @@ function applyAppearance() {
   root.style.setProperty("--radius", `${appearancePref("radius")}px`);
   root.style.setProperty("--glass-blur", `${appearancePref("glass-blur")}px`);
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
+  //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
+  root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily
@@ -1601,7 +1591,7 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "lake", "night", "deep", "tiles", "paper", "wash", "relief"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1656,7 +1646,7 @@ function startBgArt() {
     ensureModule("bgArt").then((ok) => ok && startBgArt());
     return;
   }
-  const bgStyle = bgArtStyle();
+  const bgStyle = (startBgArt.style = window.BgArtKit.turn(bgArtStyle(), BG_ART_STYLES, startBgArt));
   //: No p5: the art draws on its own canvas (bg-art.js) and mounts at once. Intensity drives how much is on screen.
   const intensity = Number(appearancePref("bg-intensity")) || 90;
   const run = {
@@ -1669,6 +1659,7 @@ function startBgArt() {
     seedText: bgArtSeedText(),
     still: reduceMotion,
     requested: bgMotion === "moving",
+    how: Object.fromEntries(["hour", "pace", "colours", "sky", "year", "face"].map((one) => [one, appearancePref(`bg-${one}`)])),
     restart: () => { if (bgArtOn()) startBgArt(); },
   };
   //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider

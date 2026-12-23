@@ -177,7 +177,7 @@ MORE_TOPICS: list[dict] = [
             "- Plain words (note: buy clay, new meeting with Sam) add a matching Do it row.\n"
             "- The Notes sidebar's \"Search everything\" field opens this box on Enter, with your words.\n"
             "## Keys and results\n- Enter opens the top result (a chat at the turn with your words), arrows move, Esc closes.\n"
-            "- The star keeps the search as a row under Saved searches in the Notes sidebar.\n"
+            "- The star keeps the search as a row under Saved searches in the Notes sidebar; rename a tag, category, space or group and it follows.\n"
             "- Sort has Best match, Group by category, Newest first and Oldest first.\n"
             "- Its '?' lists the operators.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
@@ -193,25 +193,26 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "background-art",
         "keywords": (
-            "animated background", "background animation", "moving background",
-            "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
-            "rain background", "lightest background", "background cost",
-            "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background",
+            "animated background", "background animation", "moving background", "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
+            "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background",
         ),
         "body": (
-            "Settings, Appearance, Animated background: Style is a card per art, lightest first.\n"
-            "## Choose and tune\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Places from the screensaver, such as the lake, come last: they use the most power, and stay faint enough to read over.\n"
-            "- Movement sets how much it moves and Intensity how strong it is.\n"
-            "- Page background in Colour sets the colour under it.\n"
-            "- A background that has been paused for 20 seconds (hidden window, idle, covered) becomes a picture of itself and carries on when you come back.\n"
-            "- Performance mode and Battery-efficient mode both stop it, and so does Motion off.\n"
-            "## Constellation\n- The dashboard's constellation is separate: a star is a note, sized by length, and a line is a link.\n"
-            "- A line joins two notes, and this week's notes shine.\n"
+            "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
+            "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n"
+            "- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
+            "- Change it shows another each time the app opens, each hour or each day, from the ones you tick.\n"
+            "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
+            "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
+            "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
+            "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
+            "- Performance mode, Battery-efficient mode and Motion off all stop it.\n"
+            "## Constellation\n- The dashboard's constellation is separate: a star is a note, sized by length, a line is a link, and this week's notes shine.\n"
             "- Faint threads cross categories, and a dotted figure holds a category with few links.\n"
-            "- Point at a star for its name, press to open the note, press a category to look closer.\n"
+            "- Dust in a category is its older notes, past the 24 the card draws as stars.\n"
+            "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
             "- Larger view names stars near the pointer, lists categories and has a slider for any past day.\n"
-            "- It also has Watch it grow, and Save PNG is large enough to print.\n"
+            "- It also has Watch it grow and a Save PNG large enough to print. The card's menu has Regenerate and Save PNG.\n"
             "- Arrows walk the stars, Enter opens, Space looks closer and Escape goes out.\n"
             "- It appears once three notes are written and one is filed in a category."
         ),
@@ -236,11 +237,11 @@ MORE_TOPICS: list[dict] = [
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"
-            "## Type and layout\n- The app's text size: Settings, Appearance, Text & layout, Text size. A document has its own.\n- Font (System, Serif, Mono, Arial or Readable), Note text and Code (Courier New).\n"
+            "## Type and layout\n- The app's text size: Settings, Appearance, Text & layout, Text size. A document has its own.\n- Font: System, Serif, Literata, Mono, Arial, Readable, Lexend or OpenDyslexic.\n"
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
-            "- Note text can be Serif, Readable or Mono.\n"
+            "- Note text has a face of its own, and so has Code (Courier New).\n"
             "- Text size, Density and Zoom are marked On this device. Colours and fonts follow you.\n"
-            "## Effects\n- Effects & accessibility has Performance mode, the glass's sheen, blur and opacity, and Progress indicators.\n"
+            "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass has the kinds of glass, Opacity, Blur and Shine.\n"
             "- It also has Motion (Follow the system, Always on or Off) and Interface animations with Reveal replies.\n"
             "- Interface animations are on by default, and Reveal replies covers replies no model wrote.\n"
             "- Motion off stills Atlas, the background art, the Graph and the whiteboard.\n"
@@ -281,8 +282,8 @@ MORE_TOPICS: list[dict] = [
             "phone menu", "app menu",
         ),
         "body": (
-            "On a phone the tabs are a bar along the bottom. They are Dashboard (captioned Home under 480 pixels wide), Notes, Chat, Library and, last, More.\n"
-            "## The More sheet\n- More opens a sheet with Graph, Timeline and Reminders first.\n"
+            "On a phone the tabs are a bar along the bottom: the first four in your tab order, then More. Dashboard is captioned Home under 480 pixels wide.\n"
+            "## The More sheet\n- More opens a sheet with the other tabs first.\n"
             "- Then come Ask the agent, Commands, Guide, Agent activity while the agent runs, and Settings.\n"
             "- More is lit while one of its pages is showing, and carries the count of reminders due.\n"
             "## Moving around\n- Press the tab you are on again to go back to the top of its page.\n"
@@ -455,7 +456,7 @@ MORE_TOPICS: list[dict] = [
             "where did the graph go", "where did the timeline go", "where are reminders",
         ),
         "body": (
-            "Settings, General, Simple mode: Show only Dashboard, Notes, Chat and Library.\n"
+            "Settings, General, Simple mode: Show only Dashboard, Notes, Library and Chat.\n"
             "## What it hides\n- It hides the Graph, Timeline and Reminders tab, Library's Boards & maps and advanced response settings.\n"
             "- Nothing is turned off. Hidden places still open from the command palette ({keys:palette}), and reminders still ring.\n"
             "- It is remembered on this device; turn it off in the same place to bring the tabs back."
@@ -598,7 +599,7 @@ MORE_TOPICS: list[dict] = [
             "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
             "- Turning it off asks the same.\n"
             "## Unlock and lock\n- Opening it asks for your vault password, or your PIN or Windows Hello on this computer.\n"
-            "- One password opens every private space.\n"
+            "- One password opens every private space.\n- Words you were typing for a note stay there, sealed, when you leave.\n"
             "- They lock after the idle minutes in Settings, Account & security, and always when the window closes.\n"
             "- The setting is Lock private spaces when idle, ten minutes by default.\n"
             "## While locked\n- A locked space shows only its name with a lock.\n"
@@ -630,6 +631,7 @@ MORE_TOPICS: list[dict] = [
             "## Open it\n- In the command palette ({keys:palette}), use Start a timer, Start a stopwatch or Set an alarm.\n"
             "- Or ask Chat to \"set a timer for 25 minutes\", or press the timer chip in the status bar.\n"
             "- The chip never stops the clock.\n"
+            "- On Reminders, press the time above the form, or Clock in the more menu of a narrow window.\n"
             "- The palette also takes a length, such as timer 10 minutes or 90s timer.\n"
             "## Timer and stopwatch\n- Press 5 to 45 minutes, or type a length (10, 90s, 1h30m, 1:30) and a name, then Start.\n"
             "- Each card has Pause or Resume, +1 min, Reset and a cross. Several run at once and survive a reload.\n"
@@ -773,11 +775,12 @@ MORE_TOPICS: list[dict] = [
             "- Sync through a folder when not: a USB stick, Syncthing or a cloud drive folder.\n"
             "- Type the folder and a sync passphrase (at least 8 characters, the same everywhere, never saved), then Sync now.\n"
             "- Each computer writes its own encrypted file and reads the others', so press Sync now on each.\n"
-            "## What travels\n- Notes, documents, boards, reminders, saved links, files, pictures, recordings, contacts, goals and chats travel, each in its space.\n"
+            "## What travels\n- Notes, replies, documents, boards, reminders, saved links, files, pictures, recordings, contacts, goals and chats travel, each in its space.\n"
             "- Words come first. Pictures and recordings follow, and the line under the group says how many are still to come: sync again.\n"
             "- The Ask box's history, the settings and everything private but notes and documents stay on each computer.\n"
+            "- Refresh fetches a saved link's icon, picture and text.\n"
             "- Private notes never go in. One made private later is withdrawn there, History too (kept, noted, if changed there).\n"
-            "- Changed on both, the later wins. The other words stay in History, or as a second contact, goal, chat or note.\n"
+            "- Changed on both, the later wins. The other words stay in History, or as a copy: a board, contact, goal, chat or note.\n"
             "- Bin moves and file removals carry over.\n"
             "## Problems and pairing\n- A file that cannot be opened (a different passphrase) is counted and left alone.\n"
             "- A copied notebook folder shares the sync id and is refused. Press Make a new sync id, then sync again.\n"
@@ -1145,7 +1148,7 @@ TOPIC_META: dict[str, dict] = {
     "documents-turn-into": {"title": "Turn into: change a block to a heading, list, quote or code", "path": "Library tab, Documents, select text, Turn into"},
     "mind-map-features": {"title": "Mind map features", "path": "Library tab, Boards & maps"},
     "mind-map-import-export": {"title": "Mind map templates, import and export", "path": "Library tab, Boards & maps"},
-    "mind-map-study": {"title": "Study the map", "path": "Library tab, Boards & maps, a map's board menu"},
+    "mind-map-study": {"title": "Study the map", "path": "Library tab, Boards & maps, the arrow beside Present"},
     "mind-map-look": {"title": "How a map's topics look", "path": "Library tab, Boards & maps, a map"},
     "emoji-and-icons": {"title": "Emoji, icons and symbols", "path": "A document's Insert menu, {keys:palette}, the note editor strip; the smiley on a board's or map's tool dock; a topic's Text menu"},
     "board-comments": {"title": "Comments on boards and maps", "path": "An item's right-click menu, Comment…"},
@@ -1222,7 +1225,7 @@ TOPIC_META: dict[str, dict] = {
 #: entry is in no group, or in two.
 HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Getting started", (
-        "tabs-overview", "phone-nav", "first-steps", "tour", "guide", "manual", "hidden-features", "shortcuts",
+        "tabs-overview", "tab-order", "phone-nav", "first-steps", "tour", "guide", "manual", "hidden-features", "shortcuts",
         "what-is-note", "command-palette", "find-anything", "find-a-place", "search", "addresses", "settings-overview", "settings-reset", "install-app", "running-copies", "name",
     )),
     ("Writing notes", (
@@ -1258,7 +1261,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Look and feel", (
         "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
-        "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "atlas-look", "faces",
+        "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "mcp-outside", "review-queue", "model-blind", "llama-engine", "autonomous", "websearch", "assistant-browser", "searxng",
@@ -1474,7 +1477,7 @@ MORE_TOPICS.append({
         "- Press the pattern on the dashboard's line to see the notes behind it. Notes, Tidy lists every one.\n"
         "## Answer one\n- Is this right? beside the line has Confirm, which says it as a fact from then on.\n"
         "- Not right never shows it, or anything like it, again. More of this or Less of this steers the rest.\n"
-        "- In Tidy, a pattern you answered keeps an Undo on its row.\n"
+        "- Your answer is said on the line with an Undo beside it, on the dashboard and in Tidy.\n"
         "- A plan still open also has Done, which removes your Confirm and never shows that plan again.\n"
         "- A later note sharing the plan's words does the same on its own.\n"
         "## Once confirmed\n- The button then reads Change. It has Edit, Not right and Remove, each with an Undo, and a plan's Done.\n"
@@ -1523,7 +1526,8 @@ MORE_TOPICS.append({
         "- It also puts a picture under the ink. On a narrow window colours, size and style are under one button.\n"
         "- Ctrl and the wheel, or two fingers, zoom. 0 fits the page.\n"
         "## Save and carry on\n"
-        "- Save as note keeps the sketch in a new note.\n"
+        "- Save as note keeps the sketch in a new note, with what you write in the box beside it. The box grows as you write.\n"
+        "- In a note or document, / then Sketch draws one into the text.\n"
         "- To carry on, hover its picture in the note and press the button at its corner, then Draw on this picture.\n"
         "- More actions in the viewer has it too. Any other picture goes under the ink.\n"
         "- Save to the note puts the new one in its place, and Undo brings the old one back.\n"
@@ -1719,7 +1723,7 @@ MORE_TOPICS.append({
         "## Open it\n- It is the Equation tab of Calculator and equations (see that topic).\n"
         "- Use /equation in a note, document, board text or Chat box, a document's Insert menu, or Alt+= there and in Ask.\n"
         "- {keys:palette}, Insert equation opens it over the box you were in. {keys:palette}, Calculator and equations opens the same dialog on Sum.\n"
-        "- Click a drawn equation in a note or document to edit it. Enter or a click outside keeps it as one undo step; Escape reverts.\n"
+        "- Click a drawn equation in a note or document to edit it there: Enter keeps it, Escape reverts, and its foot has every symbol and Remove.\n"
         "## Type the maths\n- Click a dotted box to fill it. Tab goes to the next and the arrows move through the equation.\n"
         "- Backspace in an empty box selects its whole structure, and a second removes it.\n"
         "- Type it plainly: a/b makes a fraction, and ^ and _ make a power or subscript.\n"

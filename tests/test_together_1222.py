@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text
+from tests._things import THINGS_JS, table_kinds
 from tests._clock import SUITE_NOW, pin_clock
 
 from tessellate.core import deps
@@ -81,7 +82,7 @@ const LISTS = {
   "/reminders?include_done=false": [{ id: 5, text: "Launch call" }, { id: 6, text: "Launch hidden", private: true }, { id: 7, text: "Launch space", notice: { text: "A private reminder" } }],
 };
 const apiPagedList = async (path) => LISTS[path];
-const apiJson = async (path) => path === "/goals" ? { goals: [{ id: 3, title: "Launch goal" }] } : { recordings: [{ id: 8, title: "Launch take" }, { id: 9, title: "Launch whisper", note: { private: true } }] };
+const apiJson = async (path) => path === "/media/upload" ? { url: "/media/9.png" } : path.startsWith("/contacts") ? { contacts: globalThis.apiJsonContacts } : path === "/goals" ? { goals: [{ id: 3, title: "Launch goal" }] } : { recordings: [{ id: 8, title: "Launch take" }, { id: 9, title: "Launch whisper", note: { private: true } }] };
 const clipText = (text) => text;
 let space = "default";
 const activeSpaceId = () => space;
@@ -100,7 +101,7 @@ const made = [];
 
 def _things(body: str):
     source = (JS / "pick-things.js").read_text(encoding="utf-8")
-    script = f"{_WORLD}\n{source}\n(async () => {{ const wait = () => new Promise((r) => setTimeout(r, 5)); const rows = pickLibraryItemDialog.linkRows; {body} }})();"
+    script = f"{THINGS_JS}{_WORLD}\n{source}\n(async () => {{ const wait = () => new Promise((r) => setTimeout(r, 5)); const rows = pickLibraryItemDialog.linkRows; {body} }})();"
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
@@ -169,7 +170,7 @@ def test_the_slash_menu_offers_the_things_the_app_keeps():
         assert f'thing("{kind}"' in editor
     for kind in ("board", "link", "file", "image", "view", "type"):
         assert f'editorInsertThing(t, "{kind}")' in editor, kind
-    assert "offerToCreateWikiTarget.make(choice, wanted)" in editor, "one way to make what a link names"
+    assert "offerToCreateWikiTarget.make(choice, wanted, true)" in editor, "one way to make what a link names"
 
 
 # --- a category or a tag changed: everything filed under it follows, not the notes alone ------------
@@ -346,16 +347,16 @@ def test_a_meeting_is_found_with_words_not_its_properties_fence(client):
     ("name", "wanted"),
     [
         ("dashboard-cards.js", "flashReminder(reminder.id)"),
-        ("chat-agent.js", "open: (item) => flashReminder(item.id)"),
+        ("answer-tools.js", 'openThing("reminder", item.id)'),
         ("dashboard-cards.js", 'flashReminder.one("goal", goal.id)'),
         ("timeline-detail.js", "flashReminder(row.id)"),
         ("timeline-detail.js", 'flashReminder.one("goal", row.id)'),
-        ("timeline-calendar.js", 'flashReminder.one("goal", row.id)'),
+        ("timeline-calendar.js", "openThing(row.kind"),
         ("notifications.js", 'action: { open: "reminder", id: reminder.id }'),
         ("status.js", 'action: { open: "reminder", id: reminder.id }'),
         ("meetings.js", "flashReminder(item.reminder_id)"),
         ("contact-page.js", "flashReminder(e.id)"),
-        ("reply-kit.js", "reminder: () => flashReminder(item.id)"),
+        ("reply-kit.js", "openThing(item.kind"),
         ("meetings-recordings.js", "flashEntry(rec.note.id)"),
         ("reminder-edit.js", 'editField("About"'),
     ],
@@ -366,7 +367,8 @@ def test_a_row_opens_the_thing_it_names(name, wanted):
 
 def test_the_palette_knows_every_kind_the_finder_does():
     finder = frontend_text("search.js").split("const FINDER_KINDS = [")[1].split("\n];")[0]
-    kinds = set(re.findall(r'key: "(\w+)"', finder)) - {"action"}
+    kinds = table_kinds(finder) - {"action"}
+    assert "goal" in kinds
     palette = (JS / "palette-objects.js").read_text(encoding="utf-8").split("const PALETTE_OPEN = {")[1].split("\n  };")[0]
     assert kinds <= set(re.findall(r"^    (\w+): \{", palette, re.M))
 
@@ -375,3 +377,19 @@ def test_nothing_matched_offers_the_words_as_a_note():
     assert "finderState.kinds.makeOffer(box, query)" in (JS / "search.js").read_text(encoding="utf-8")
     kinds = (JS / "search-kinds.js").read_text(encoding="utf-8")
     assert 'offerToCreateWikiTarget.make("note", wanted)' in kinds
+
+
+def test_what_points_at_a_thing_is_one_list_from_every_menu():
+    """L-general-3332: one sheet and one row (things-open.js), not a drawing per page."""
+    for name, ask in {
+        "goals-view.js": 'referencedBy("goal", goal.id',
+        "shell-reminders.js": 'referencedBy("reminder", reminder.id',
+        "meetings-recordings-more.js": 'referencedBy("recording", rec.id',
+    }.items():
+        text = (JS / name).read_text(encoding="utf-8")
+        row = next(line for line in text.splitlines() if ask in line)
+        assert "ph:arrow-u-up-left Referenced by" in row, name
+    for name in ("library-bookmark-page.js", "contact-page.js", "entity-page.js"):
+        assert "referencedBy.row(" in (JS / name).read_text(encoding="utf-8"), name
+    panels = (JS / "note-panels.js").read_text(encoding="utf-8")
+    assert "openThing(item.kind, item.id)" in panels and "REFERENCE_KIND_LABELS" not in panels

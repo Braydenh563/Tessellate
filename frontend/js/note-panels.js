@@ -100,17 +100,6 @@
   //: this" and "what points at this"), they open in the same place on the same
   //: card from the same menu, and a second way of drawing a row under a note
   //: would be a second thing to keep consistent for no gain.
-  //:
-  //: What each kind of reference is called on the chip, and the icon that says
-  //: it without being read. A table rather than a chain of ternaries, because
-  //: the kinds are the four the owner named and a missing one should be
-  //: obvious rather than silently falling through to "note".
-  const REFERENCE_KIND_LABELS = {
-    document: ["ph:file-text", "document"],
-    note: ["ph:note", "note"],
-    board: ["ph:squares-four", "board"],
-    map: ["ph:tree-structure", "map"],
-  };
 
   //: **The faded notes nearest this one** (INBOX 261). `GET
   //: /resurface/near/{entry_id}` shipped with the rest of resurfacing and no
@@ -244,24 +233,12 @@
         : "Nothing points at this note yet.";
     row.appendChild(label);
     for (const item of items) {
-      const [icon, word] = REFERENCE_KIND_LABELS[item.kind] || ["ph:note", item.kind];
+      const word = thingKind(item.kind).one;
       const wrap = document.createElement("span");
       wrap.className = "entry-related-row";
-      const refChip = chip("", "link", () => {
-        //: A board and a map open in the Library, a note in Notes, a document
-        //: in its editor. Each already has one way in; this is not a fifth.
-        //: Each kind already has exactly one way in, and this uses it rather
-        //: than becoming a fifth. The board's opener is a lazy entry point
-        //: (app.js stand-in), so a call before the bundle lands loads it.
-        if (item.kind === "board" || item.kind === "map") {
-          openWhiteboardBoard(item.id);
-        } else if (item.kind === "document") {
-          openDocumentFromNote(item.id);
-        } else {
-          flashEntry(item.id);
-        }
-      });
-      setLabel(refChip, `${icon} ${item.label}`);
+      //: Each kind has one way in (`openThing`); this is not a fifth.
+      const refChip = chip("", "link", () => openThing(item.kind, item.id));
+      setLabel(refChip, `${thingIcon(item.kind)} ${item.label}`);
       //: Read out loud rather than assembled: "This board on it" is what
       //: pasting the server's phrase after the kind gives you, and it is not a
       //: sentence. The phrase beside the chip stays terse because it sits in a
@@ -367,7 +344,8 @@
   async function linkToPicked(entry) {
     if (typeof pickLibraryItemDialog !== "function") return;
     const chosen = await pickLibraryItemDialog("Link to which note?", { sources: ["note"], exclude: new Set([entry.id]) });
-    const other = chosen && allEntries.find((e) => e.id === chosen.id);
+    //: The dashboard links before the Notes list was ever read.
+    const other = chosen && (allEntries.find((e) => e.id === chosen.id) || (await apiJson(`/entries/${chosen.id}`)));
     if (!other) return;
     linkSource = entry.id;
     beginOrCompleteLink(other);

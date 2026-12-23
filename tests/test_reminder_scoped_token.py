@@ -204,7 +204,7 @@ def test_the_session_token_is_no_longer_put_in_the_notification():
     assert "authToken()" not in notify, "the session token must not reach the notification's data"
     assert "/notification-token" in notify
     sw = (ROOT / "frontend" / "sw.js").read_text(encoding="utf-8")
-    assert "X-Auth-Token" not in sw[sw.index("async function actOnReminder") : sw.index("async function openReminders")]
+    assert "X-Auth-Token" not in sw[sw.index("async function actOnReminder") : sw.index("async function openReminder(")]
     assert "/notification-act" in sw
 
 

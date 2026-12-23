@@ -617,7 +617,7 @@
       });
       if (created.filing_state === "pending" && typeof watchFiling === "function") watchFiling(created);
       pushEntryCreateUndo(created, `Wrote the note “${node.preview}”`);
-      toastAction(`Wrote “${node.preview}”.`, "Open", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
+      toastAction(`Wrote “${node.preview}”.`, "Open it", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
       await renderGraph();
     } catch (error) {
       toast(error.message || voiceLine("failed", "write that note"), true);

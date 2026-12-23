@@ -110,6 +110,11 @@
 
 .screensaver-saver.is-small .screensaver-hours { font-size: clamp(var(--text-h2), 3cqw, var(--text-display)); }
 
+/* The size chosen for the time: the words alone, so the box they stand in is measured round them. */
+.screensaver[data-size="small"] :is(.screensaver-hours, .screensaver-date) { zoom: 0.75; }
+
+.screensaver[data-size="large"] :is(.screensaver-hours, .screensaver-date) { zoom: 1.5; }
+
 /* The app's mark over a scene or beside a saver's clock; on black it is kept low. */
 .screensaver-mark { justify-self: end; margin-bottom: var(--space-1); }
 

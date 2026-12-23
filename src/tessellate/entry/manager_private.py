@@ -31,7 +31,7 @@ from tessellate.core.database import (
 from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import private_board, private_files, private_log, private_tags
+from tessellate.entry import names_let_go, private_board, private_files, private_log, private_tags
 from tessellate.entry.private_files import scrub_private_leftovers  # noqa: F401  (callers read it here)
 
 
@@ -457,6 +457,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         return False
 
     if private:
+        private_files.owe_scrub(session)
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
             # Before the text is sealed: the redaction looks for its sentences.
@@ -505,7 +506,9 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         # Lee"), and the live query's `entity:` term and the graph would
         # still answer with it. Left unscanned, so a note made readable again
         # is read again by the next extraction pass.
+        said = names_let_go.named_in(session, [entry.id])
         session.execute(delete(EntityMention).where(EntityMention.entry_id == entry.id))
+        names_let_go.let_go(session, said)
         entry.entities_extracted_at = None
         _scrub_derived(session, entry.id)
         _encrypt_history(session, entry, key)

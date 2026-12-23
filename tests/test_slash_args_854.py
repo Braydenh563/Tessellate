@@ -102,7 +102,7 @@ def test_choosing_a_command_offers_its_chips_and_a_reading_line(live):
     assert live["madeYesterday"]["pressed"] == ["yesterday"]
     assert live["typedOn"] == "Notes made yesterday x."  # the line follows what is typed
     assert live["recent"]["chips"] == ["3", "5", "10", "20"] and live["due"]["chips"] == ["week"]
-    assert "golf (tag)" in live["count"]["hints"] and "Sport (category)" in live["count"]["hints"]
+    assert "#golf" in live["count"]["hints"] and "Sport" in live["count"]["hints"]
 
 
 @needs_node

@@ -91,7 +91,10 @@ def test_duplicates_ignore_scheme_www_slash_fragment_and_tracking():
 
 
 def test_a_deleted_link_comes_back_with_its_look():
-    assert 'icon: b.icon || ""' in LIB and 'color: b.color || ""' in LIB
+    """It leaves the bin as the row it was, look included, rather than being posted again (L-general-3330); the
+    server half is test_bin_kept_things_1222."""
+    assert "/bin/bookmark/${" in LIB
+    assert 'icon: b.icon || ""' not in LIB
 
 
 def test_the_guide_topic_says_what_was_built():

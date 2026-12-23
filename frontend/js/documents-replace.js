@@ -56,7 +56,7 @@
     if (!dialog) return;
     if (!dialog.open) (docReplace.opener = document.activeElement), dialog.showModal();
     const view = docCmView;
-    const picked = view && !view.state.selection.main.empty ? view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to).split("\n")[0] : "";
+    const picked = view && !view.state.selection.main.empty ? view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to).slice(0, 2000) : "";
     if (picked) $("doc-replace-find").value = picked;
     if (carry && typeof carry.find === "string" && carry.find) {
       $("doc-replace-find").value = carry.find;
@@ -65,6 +65,7 @@
       $("doc-replace-regex").checked = Boolean(carry.regexp);
       $("doc-replace-word").checked = Boolean(carry.wholeWord);
     }
+    [$("doc-replace-find"), $("doc-replace-with")].forEach(docCmSearch.rows);
     $("doc-replace-find").focus();
     $("doc-replace-find").select();
     docReplace.pool = null;
@@ -177,7 +178,8 @@
     if (!pattern || pattern.error || !chosen.length) return;
     //: A plain replace is plain: `$&` and `$1` mean something only to a pattern.
     const typed = $("doc-replace-with").value;
-    const replacement = $("doc-replace-regex").checked ? typed : typed.replace(/\$/g, "$$$$");
+    //: To a pattern `\n` and `\t` in the replacement are a line break and a tab, as in the find panel.
+    const replacement = $("doc-replace-regex").checked ? typed.replace(/\\([nrt\\])/g, (_, c) => ({ n: "\n", r: "\r", t: "\t" })[c] || "\\") : typed.replace(/\$/g, "$$$$");
     const before = chosen.map((m) => ({ id: m.id, content: m.content }));
     const after = chosen.map((m) => ({ id: m.id, content: m.content.replace(pattern, replacement) }));
     const total = chosen.reduce((sum, m) => sum + m.count, 0);
@@ -219,9 +221,15 @@
       });
     }
     $("doc-replace-run")?.addEventListener("click", runDocReplace);
-    $("doc-replace-with")?.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !$("doc-replace-run").disabled) runDocReplace();
-    });
+    //: Lines, as in the find panel: Ctrl+Enter or a paste writes one, Enter in Replace with runs it.
+    for (const box of [$("doc-replace-find"), $("doc-replace-with")]) {
+      box?.addEventListener("input", () => docCmSearch.rows(box));
+      box?.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.isComposing || docCmSearch.line(event)) return;
+        event.preventDefault();
+        if (box.id === "doc-replace-with" && !$("doc-replace-run").disabled) runDocReplace();
+      });
+    }
   });
   //: Closed, focus goes back to what opened it, else the document's text: the menu row that opened it is gone (L-documents-133: BODY).
   $("doc-replace-dialog")?.addEventListener("close", () => { docReplace.pool = null; });

@@ -23,7 +23,7 @@ def test_the_row_being_edited_is_not_rebuilt_by_the_clock():
 
 def test_an_open_form_is_given_back_until_save_or_cancel():
     body = EDIT[EDIT.index("function reminderEditForm(") :]
-    assert "if (forms.has(reminder.id)) return forms.get(reminder.id);" in body
+    assert "if (forms.has(reminder.id)) return Object.assign(forms.get(reminder.id), { leave });" in body
     assert body.count("forms.delete(reminder.id)") == 2
     #: Only once the save is kept: a refused one keeps the form.
     assert body.index("await reminderPutUndoably(") < body.index("forms.delete(reminder.id)")

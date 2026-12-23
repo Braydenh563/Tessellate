@@ -528,6 +528,19 @@ tabs when the panel reaches maps, so one place per action is kept.
 - **The empty map says how to start.** One line under the templates card, gone
   on the first topic added and never shown again.
 
+### 12.6 One place for each map control (design pass, 2026-12-23)
+
+Built on 12.5's three surfaces and the boards' pass (WHITEBOARD_PLAN, same name).
+**Before** (1440, a map of 41 topics, measured): 32 controls in sight. The map's own look was a window of 25 controls that covered and dimmed the map it changed, opened from four places, two presses down; the Format button was hidden because the panel had nothing for a map; the line style stood in the dock and again in that window; the dock was 808px wide. A topic's right-click menu mixed adding, looks and files into one "Branch" group of 14. Opening the Outline hid the centre topic, and a phone cut a centre topic's own + and link buttons off at its edge. Every topic wore a coloured stripe down one side.
+**After**, one job to one place:
+1. **Format** (top bar, same place as on a board) is the map's look, topic selected or not: saved looks, hierarchy, colours, font, spacing; how topics look, for every topic or one level; the lines; then background, grid and page. It stands beside the map and follows Undo.
+2. **The dock** is what you do to the map: Select, Hand; add a top-level topic, focus, emoji and icons; layout and tidy; connector; undo, redo; more. The line style and the help live in Format.
+3. **The strip** over a topic is how that topic looks. **Its own buttons** (add under it, point at something) stay where 12.5 measured them, and a chosen topic slides clear of the panels and the phone's edge with them.
+4. **Right-click**: Add (every way to add), On this topic (task, note, labels, picture, link, comment), Look, Connect, Branch (fold, focus, move, box, summarise), Structure, Stamps, Export, Library, Delete.
+5. **View** is what is drawn round the map, its colours by meaning, folding and reports. **Sidebar, This map** says facts in plain words and repeats no command.
+**Measured after**, same map: 29 controls in sight; dock 616px (808); the map's look one press and beside the map (two, over it); the sidebar repeats no command (four); a topic's menu 13 rows, none over seven inside; the centre stands at x 386 with the Outline's edge at 333 (it was under it); a centre topic's buttons at x 15 on a 390 phone (-17).
+Nothing was removed: a control that moved keeps its stored setting, its key and its Find anything words, old and new.
+
 ## 13. The map, read against its six complaints: measured 2026-09-21, phases built
 
 The owner, INBOX 305: "the mindmap needs A LOT of improving. Tools and

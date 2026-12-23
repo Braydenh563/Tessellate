@@ -12,7 +12,7 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from tessellate.api.downloads import sealed_aware
-from tessellate.core import deps, events, file_bin, undo_bin
+from tessellate.core import deps, events, file_bin
 from tessellate.core.deps import get_session
 
 router = APIRouter(tags=["files"])
@@ -46,7 +46,7 @@ def binned_picture(token: str, session: Session = Depends(get_session)) -> Respo
 def purge_binned_file(token: str, session: Session = Depends(get_session)) -> dict:
     """Delete one binned picture or file for good."""
     held = _held(session, token)
-    undo_bin.finish(deps.get_config().data_dir, held.token)
+    file_bin.drop(session, deps.get_config().data_dir, {held.token})
     events.record(session, "purged", "recycle_bin", None, "1 file")
     session.commit()
     return {"status": "ok"}

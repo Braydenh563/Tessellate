@@ -144,12 +144,15 @@ def test_no_network_and_no_app_imports():
     for lower in ("recognise_repeats", "recognise_days"):
         got = imported(f"src/tessellate/ai/{lower}.py")
         assert got <= {"__future__", "re", "datetime", "calendar", "typing", "tessellate.core.lazyre", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_around", "tessellate.ai.recognise_units", "tessellate.ai.recognise_holidays"}, (lower, got)
+    # tessellate.ai.recognise_rules (2026-12-23): a stored repeat's calendar arithmetic moved out of reminders under the size cap, same rule.
+    rules = imported("src/tessellate/ai/recognise_rules.py")
+    assert rules <= {"__future__", "re", "datetime", "calendar", "tessellate.ai.recognise_windows"}, rules
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
         # tessellate.core.text_memo (2026-12-22, L-general-2440 and the sealed-note caches): a cache kept by a note's text
         # must be one a seal can empty; held below to the standard library with no I/O, as lazyre is.
         memo = {"tessellate.core.text_memo"} if upper == "recognise_questions" else set()
-        assert got <= {"__future__", "re", "datetime", "calendar", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days"} | memo, (upper, got)
+        assert got <= {"__future__", "re", "datetime", "calendar", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days", "tessellate.ai.recognise_rules"} | memo, (upper, got)
     assert imported("src/tessellate/core/text_memo.py") <= {"__future__", "collections", "collections.abc", "functools", "threading", "typing"}
     windows = imported("src/tessellate/ai/recognise_windows.py")
     assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows

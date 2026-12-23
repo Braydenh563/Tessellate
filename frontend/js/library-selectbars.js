@@ -231,7 +231,7 @@ onDomReady(() => onSurface("library", () => {
       if ($("bookmark-note-input")) $("bookmark-note-input").value = "";
       urlInput.focus();
       if (!created.duplicate_of && created.id != null) {
-        LinkShelf.pushAddedUndo(created, { url, title: created.title || "", group_name: created.group_name || "", tags: created.tags || [], note: created.note || "" });
+        LinkShelf.pushAddedUndo(created);
       }
       if (created.duplicate_of) {
         toast(voiceLine("done", `Saved: you already had this bookmark (${created.title || created.url})`));
@@ -474,7 +474,7 @@ function attachBoardTick(card, board) {
   tick.type = "checkbox";
   tick.className = "library-card-tick";
   tick.checked = libraryBoardsSelection.has(board.id);
-  tick.setAttribute("aria-label", `Select "${board.title}"`);
+  tick.setAttribute("aria-label", `Select “${board.title}”`);
   tick.addEventListener("click", (event) => event.stopPropagation());
   tick.addEventListener("change", () => {
     if (tick.checked) libraryBoardsSelection.set(board.id, board);
@@ -661,15 +661,14 @@ renderBookmarks.file = {
   async load(file) {
     if (!file) return;
     const html = await file.text();
-    const run = () => apiJson("/bookmarks/import", { method: "POST", body: JSON.stringify({ html }) });
     let done;
     try {
-      done = await run();
+      done = await apiJson("/bookmarks/import", { method: "POST", body: JSON.stringify({ html }) });
     } catch (err) {
       return toast(err.message, true);
     }
     if (!done.found) return toast("No links found in that file. Choose the bookmarks file your browser exported.", "info");
-    let ids = done.ids;
+    const ids = done.ids;
     await renderBookmarks();
     if (!ids.length) return toast("Every link in that file is already saved.");
     const drop = async () => {
@@ -677,7 +676,7 @@ renderBookmarks.file = {
       await renderBookmarks();
     };
     const action = pushUndo(`Imported ${nounCount(ids.length, "bookmark")}`, drop, async () => {
-      ids = (await run()).ids;
+      for (const id of ids) await apiJson(`/bin/bookmark/${id}/restore`, { method: "POST" }).catch((e) => toast(e.message, true));
       await renderBookmarks();
     });
     const notes = [done.duplicates && `${done.duplicates} already saved`, done.skipped && `${done.skipped} not web links`].filter(Boolean);
@@ -699,45 +698,34 @@ renderBookmarks.file = {
 };
 
 async function deleteBookmarksWithUndo(links) {
-  const kept = [];
-  for (const bookmark of links) {
+  const gone = [];
+  for (const { id } of links) {
     try {
-      await apiJson(`/bookmarks/${bookmark.id}`, { method: "DELETE" });
-      const b = bookmark;
-      kept.push({
-        url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
-        pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
-      });
+      await apiJson(`/bookmarks/${id}`, { method: "DELETE" });
+      gone.push(id);
     } catch (err) {
       toast(err.message, true);
     }
   }
-  const deleted = kept.length;
   libraryLinksSelection.clear();
-  const failed = links.length - deleted;
+  const failed = links.length - gone.length;
   if (failed) toast(`${nounCount(failed, "bookmark")} couldn't be deleted.`, true, { action: ["Reload the list", renderBookmarks] });
-  if (!deleted) return renderBookmarks();
-  // Undo makes new rows, so Redo takes those by id: by address it took a second copy that was never deleted.
-  let made = [];
-  const restore = async () => {
-    made = [];
-    for (const body of kept) {
-      const back = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
-      if (back) made.push(back.id);
-    }
+  await renderBookmarks();
+  if (!gone.length) return;
+  //: Out of the bin and back into it: the same rows, still on their notes (L-general-3330).
+  const each = async (path, method) => {
+    for (const id of gone) await apiJson(path(id), { method }).catch((e) => toast(e.message, true));
     await renderBookmarks();
   };
-  const noun = deleted === 1 ? "bookmark" : "bookmarks";
-  const action = pushUndo(`Deleted ${deleted} ${noun}`, restore, async () => {
-    for (const id of made) await apiJson(`/bookmarks/${id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
-    await renderBookmarks();
-  });
-  await renderBookmarks();
-  toastAction(deleted === 1 ? "Bookmark deleted." : `${deleted} bookmarks deleted.`, "Undo", async () => {
-    settleUndoFromToast(action);
-    await restore();
-    toast(deleted === 1 ? "Bookmark restored." : `${deleted} bookmarks restored.`);
-  });
+  const one = links.find((b) => b.id === gone[0]);
+  const words = nounCount(gone.length, "bookmark");
+  offerUndo(
+    `Deleted ${words}`,
+    `Moved ${gone.length === 1 ? toastName(one.title || one.url, "the bookmark") : words} to the bin.`,
+    () => each((id) => `/bin/bookmark/${id}/restore`, "POST"),
+    () => each((id) => `/bookmarks/${id}`, "DELETE"),
+    { also: GO_TO_BIN }
+  );
 }
 
 async function bulkDeleteLibraryLinks() {
@@ -752,3 +740,44 @@ onDomReady(() => onSurface("library", () => {
   $("library-subtab-contacts")?.addEventListener("click", () => showSkeletons($("contacts-list"), 3, "li", renderContacts()));
   $("contacts-search")?.addEventListener("input", debounced(() => renderContacts()));
 }));
+
+//: **One Filter button on every Library list, in one place, saying how many of its filters are on** (a menu that hides
+//: "Include the bin" must not hide that the bin is being shown). The menu's own controls are the state: a select off its
+//: first choice, a ticked switch, or a group of kinds with one left out.
+const libraryFilter = {
+  set: (menu) => [
+    ...[...menu.querySelectorAll("select")].filter((s) => !s.closest(".dock-menu-section.hidden") && s.selectedIndex > 0),
+    ...menu.querySelectorAll(".dock-menu-check > input:checked"),
+    ...[...menu.querySelectorAll("[data-image-origin]:not(:checked)")].filter((box) => !box.closest(".hidden")).slice(0, 1),
+  ],
+  sync(menu) {
+    const on = libraryFilter.set(menu).length;
+    const summary = menu.firstElementChild;
+    summary.classList.toggle("is-on", on > 0);
+    summary.setAttribute("aria-label", on ? `Filter, ${on} on` : "Filter");
+    const count = summary.querySelector(".dock-filter-count");
+    count.textContent = on || "";
+    count.classList.toggle("hidden", !on);
+    menu.querySelector(".dock-filter-clear").classList.toggle("hidden", !on);
+    return on;
+  },
+  //: One `change` each, so every filter is undone by the code that does it. A kind's rows are redrawn by the first.
+  clear(menu) {
+    for (const control of libraryFilter.set(menu)) {
+      if (control.tagName === "SELECT") control.selectedIndex = 0;
+      else control.checked = !control.checked;
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  },
+};
+onSurface("library", () => {
+  for (const id of ["library-filter-menu", "library-docs-filter-menu", "library-media-filter-menu"]) {
+    const menu = $(id);
+    menu.addEventListener("change", () => libraryFilter.sync(menu));
+    menu.querySelector(".dock-filter-clear").addEventListener("click", () => {
+      libraryFilter.clear(menu);
+      menu.open = false;
+      menu.firstElementChild.focus();
+    });
+  }
+});

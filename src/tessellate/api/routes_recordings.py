@@ -27,7 +27,7 @@ from tessellate.ai import diarize, speakers, voice
 from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
 from tessellate.api.routes_voice import model_for
-from tessellate.core import activity, deps, jobs, recordings, sealed_files, spacelock, transcript, vault
+from tessellate.core import activity, deps, event_words, jobs, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
 from tessellate.core.database_base import SealedWriteRefused
@@ -444,8 +444,8 @@ def start_transcription(recording_id: int, request: Request, session: Session = 
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
     token = _acting_for(session, row, path)
-    name = row.title or "a recording"
-    job = activity.start("transcription", f"Transcribing “{name}”", stoppable=True)
+    name = event_words.run_name(session, "recording", row.id, row.title or "a recording")
+    job = activity.start("transcription", f"Transcribing {name}", stoppable=True)
     if not recordings.begin_transcription(row.id, job.id):
         activity.finish(job)
         raise HTTPException(status_code=409, detail="That recording is already being transcribed.")
@@ -648,8 +648,8 @@ def label_speakers_by_voice(recording_id: int, session: Session = Depends(get_se
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
     token = _acting_for(session, row, path)
-    name = row.title or "a recording"
-    job = activity.start("transcription", f"Telling the voices apart in “{name}”", stoppable=False)
+    name = event_words.run_name(session, "recording", row.id, row.title or "a recording")
+    job = activity.start("transcription", f"Telling the voices apart in {name}", stoppable=False)
     if not recordings.begin_transcription(row.id, job.id, task="voices"):
         activity.finish(job)
         raise HTTPException(status_code=409, detail="That recording is already being worked on.")

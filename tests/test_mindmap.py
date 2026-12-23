@@ -938,14 +938,15 @@ def test_k31_topic_shapes_and_pinned_line_sides_are_kept(client):
 
 
 def test_k31_the_map_line_style_picker_and_end_grips_are_wired():
-    """The picker beside the layout writes the theme's `edge_style` through
+    """The Format panel's Lines group (MINDMAP_PLAN 12.6) writes the theme's `edge_style` through
     the undoable theme setter; the elbow keeps right-angled legs; the end
     grips write `edge_from`/`edge_to` through the undoable node setter."""
     root = Path(__file__).resolve().parents[1]
-    html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
+    theme = (root / "frontend" / "js" / "whiteboard-map-theme.js").read_text(encoding="utf-8")
     js = frontend_text("whiteboard-map.js")
-    assert '<select id="wb-map-link-style"' in html
-    assert "return wbMapSetTheme({ edge_style:" in js
+    lines = theme[theme.index('label: "Lines"') :]
+    assert 'key: "edge_style"' in lines[: lines.index("\n];")]
+    assert "wbMapSetTheme({ [field.key]:" in js
     assert "await wbMapSetNodeStyle(child, { [field]: side });" in js
     assert "if (style === \"elbow\") return wbMapElbow.pathD(wbMapElbow.cornerPoints(a, w));" in js
 

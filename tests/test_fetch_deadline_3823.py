@@ -86,6 +86,7 @@ def local(monkeypatch):
     monkeypatch.setattr(websearch, "public_addresses", lambda url: here)
     monkeypatch.setattr(webclip, "CLIP_DEADLINE_SECONDS", LIMIT)
     monkeypatch.setattr(webclip, "ICON_DEADLINE_SECONDS", LIMIT)
+    monkeypatch.setattr(webimage, "COVER_DEADLINE_SECONDS", LIMIT)
     monkeypatch.setattr(websearch, "READER_DEADLINE_SECONDS", LIMIT, raising=False)
     monkeypatch.setattr(websearch, "SEARCH_DEADLINE_SECONDS", LIMIT, raising=False)
     monkeypatch.setattr(websearch, "DISCOVERY_DEADLINE_SECONDS", LIMIT, raising=False)
@@ -114,6 +115,11 @@ def test_a_picture_ends_on_time(drip, head):
 @pytest.mark.parametrize("head", [HEADERS, _body("image/png"), _body("image/png", length=False)])
 def test_an_icon_ends_on_time_and_is_no_icon(drip, head):
     assert _quick(lambda: webclip.fetch_icon(drip(head))) == ""
+
+
+@pytest.mark.parametrize("head", [HEADERS, _body("image/png"), _body("image/png", length=False)])
+def test_a_bookmarks_picture_ends_on_time_and_is_no_picture(drip, head):
+    assert _quick(lambda: webimage.fetch_cover(drip(head))) == ""
 
 
 @pytest.mark.parametrize("head", [HEADERS, _body("text/html"), _body("text/html", length=False)])

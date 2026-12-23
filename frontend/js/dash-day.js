@@ -19,7 +19,8 @@
     const list = document.createElement("ul");
     list.className = "dash-list digest-day-lines";
     const opens = {
-      due: () => switchTab("reminders"),
+      //: The reminder a line quotes, or the first of the ones a number counts (`opens`), in its list.
+      due: (line, at = 0) => openThing("reminder", line.source?.reminder_id ?? line.opens?.[at]),
       questions: async () => {
         await switchTab("notes");
         showNotesSection("questions");
@@ -130,7 +131,7 @@
     const spans = [];
     for (const phrase of line.links || []) {
       const at = text.toLowerCase().indexOf(String(phrase).toLowerCase());
-      if (at !== -1 && !spans.some((s) => at < s.end && at + phrase.length > s.at)) spans.push({ at, end: at + phrase.length });
+      if (at !== -1 && !spans.some((s) => at < s.end && at + phrase.length > s.at)) spans.push({ at, end: at + phrase.length, nth: line.links.indexOf(phrase) });
     }
     spans.sort((a, b) => a.at - b.at);
     if (!spans.length) {
@@ -138,7 +139,7 @@
       return li;
     }
     let from = 0;
-    for (const { at, end } of spans) {
+    for (const { at, end, nth } of spans) {
       li.appendChild(document.createTextNode(text.slice(from, at)));
       const link = document.createElement("a");
       link.href = "#";
@@ -146,7 +147,7 @@
       link.textContent = text.slice(at, end);
       link.addEventListener("click", (event) => {
         event.preventDefault();
-        opens[line.part](line);
+        opens[line.part](line, nth);
       });
       li.appendChild(link);
       from = end;
@@ -164,7 +165,12 @@
   //: has its Edit, Not right and Remove there instead (B9). Lazy, with the day
   //: digest, for the boot gzip budget.
   function dashPatternBit(bit, pattern) {
-    const link = bit.appendChild(document.createElement("a"));
+    //: The words are one box and the question another, so the line's gap is between them wherever it wraps
+    //: (L-general-4814: a negative margin took the gap back, and the focus ring touched the underline).
+    const words = document.createElement("span");
+    words.className = "dash-pattern-words";
+    words.append(...bit.childNodes);
+    const link = words.appendChild(document.createElement("a"));
     link.href = "#";
     link.className = "dash-pattern-open";
     link.textContent = pattern.short;
@@ -176,18 +182,18 @@
     });
     const send = (verdict) =>
       insightSend(pattern, verdict)
-        .then(() => renderDashSubmessage())
+        .then((result) => dashPatternSettled(bit, pattern, verdict, result))
         .catch((error) => toast(error.message, true));
     const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, description: item.description, run: () => send(item.verdict) }));
     const known = Boolean(pattern.confirmed_id);
-    const words = known ? "Change" : "Is this right?";
-    const ask = kebabMenu(null, words);
+    const question = known ? "Change" : "Is this right?";
+    const ask = kebabMenu(null, question);
     const opener = ask.firstElementChild;
     opener.classList.remove("icon-only", "kebab-opener");
     opener.classList.add("ghost", "dash-pattern-ask");
     opener.removeAttribute("title");
-    setLabel(opener, `ph:caret-down ${words}`);
-    bit.append(" ", ask);
+    setLabel(opener, `${question} ph:caret-down`);
+    bit.replaceChildren(words, ask);
     if (!known) {
       const pace = adaptPace.rows("insight").map((row) => ({ ...row, group: "pace" }));
       return void kebabMenu.fill(ask, [...items, ...pace], "This pattern");
@@ -199,6 +205,44 @@
       if (rows.length) kebabMenu.fill(ask, rows, "This pattern");
       else ask.remove();
     });
+  }
+
+  //: An answer is said where it was given, with its Undo, and the line stays: the next pattern used to take its place
+  //: at once, asking again with nothing said. Undo is also the app's own (Ctrl+Z), and puts the question back.
+  function dashPatternSettled(bit, pattern, verdict, result) {
+    const said = { confirm: "Confirmed.", dismiss: "Not right, so it won't be shown again.", done: "Done, so it won't be shown again." }[verdict];
+    const ids = result?.correction_ids || [];
+    const back =
+      verdict === "confirm" && result?.id != null
+        ? () => apiJson(`/insights/confirmed/${result.id}`, { method: "DELETE" })
+        : verdict === "dismiss" && ids.length
+          ? () => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" })))
+          : null;
+    const words = bit.querySelector(".dash-pattern-words");
+    const note = document.createElement("span");
+    note.className = "dash-pattern-said";
+    note.textContent = said;
+    bit.replaceChildren(words, note);
+    announce(said);
+    if (back) {
+      const undo = async () => {
+        await back();
+        if (!bit.isConnected) return void renderDashSubmessage();
+        const held = bit.contains(document.activeElement);
+        bit.replaceChildren("Pattern: ");
+        dashPatternBit(bit, pattern);
+        if (held) bit.querySelector(".dash-pattern-ask")?.focus();
+      };
+      const action = pushUndo("Answered a pattern", undo, () => insightSend(pattern, verdict).then((again) => dashPatternSettled(bit, pattern, verdict, again)));
+      const button = smallButton("ph:arrow-counter-clockwise Undo", "Take that answer back", () => {
+        settleUndoFromToast(action);
+        undo().catch((error) => toast(error.message, true));
+      });
+      button.classList.add("ghost", "dash-pattern-ask");
+      bit.append(button);
+    }
+    //: To the pattern, not to Undo: the next Space would take the answer back.
+    words.querySelector("a")?.focus({ preventScroll: true });
   }
 
   //: The composed line under the greeting (`/insights/today-line`,

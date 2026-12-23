@@ -73,18 +73,18 @@ def test_a_new_goal_dialog_closes_only_once_the_goal_is_kept():
 def test_a_removed_step_and_a_finished_goal_come_back_as_they_were():
     remove = _fn(GOALS, "async function removeItem(", "\n}\n")
     assert "offerUndo(" in remove and "id: gone.id" in remove
-    #: The goal is posted back whole, `done_at` with it; the server's restore keeps it finished (test_tasksthree_1222).
-    assert 'current = await send("", "POST", gone);' in GOALS
+    #: The goal comes out of the bin as the row it was, `done_at` with it (L-general-3330, test_bin_kept_things_1222).
+    assert "/bin/goal/${goal.id}/restore" in _fn(GOALS, "async function removeGoal(", "\n  }\n")
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
-@pytest.mark.parametrize(("name", "dims"), [("toast toast-more", False), ("toast", True)])
-def test_the_more_line_never_dims_a_new_undo_out_of_reach(name, dims):
-    """`+1 more` has no timer, so it read as a lasting question over a row's button and the new Undo took no clicks."""
+def test_a_question_with_no_timer_still_steps_aside_for_a_rows_button():
+    """The count of older notices was such a card and dimmed the new Undo; it is a button on the newest card now
+    (`tests/test_toast_reach_1222.py`), so a card with no timer is always a question."""
     body = _fn(frontend_text("status.js"), "function toastYield(", "\n}\n")
     script = """
     const rect = (l, t, w, h) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h });
-    let on = false; const name = %s;
+    let on = false; const name = "toast";
     const el = { className: name, classList: { contains: (c) => name.split(" ").includes(c) }, getBoundingClientRect: () => rect(900, 700, 200, 40) };
     const box = { children: [el], contains: () => false, classList: { remove: () => { on = false; }, toggle: (c, v) => { on = v; } } };
     const $ = (id) => (id === "toast-box" ? box : null);
@@ -94,10 +94,10 @@ def test_the_more_line_never_dims_a_new_undo_out_of_reach(name, dims):
     const target = { closest: (s) => (s.startsWith("form") ? area : null), getBoundingClientRect: () => rect(10, 10, 20, 20) };
     %s
     toastYield(target); console.log(on);
-    """ % (json.dumps(name), body)
+    """ % body
     out = subprocess.run([NODE, "-e", script], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
-    assert out.stdout.strip() == str(dims).lower()
+    assert out.stdout.strip() == "true"
 
 
 @pytest.mark.parametrize("script", ["doc-view.js", "settings-panes.js"])

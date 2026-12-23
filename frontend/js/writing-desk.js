@@ -525,7 +525,7 @@
     const slot = $("draft-save-menu-slot");
     if (!slot || slot.firstChild) return;
     const wrap = kebabMenu(
-      [{ label: "ph:note-pencil Save as draft", title: "Keep in Drafts, unfiled", description: "Keep it in Drafts to finish later, unfiled", run: () => saveDraftAsNote(true) }],
+      [{ label: "ph:note Save as draft", title: "Keep in Drafts, unfiled", description: "Keep it in Drafts to finish later, unfiled", run: () => saveDraftAsNote(true) }],
       "More ways to save: as a draft"
     );
     const opener = wrap.querySelector(":scope > button");
@@ -557,7 +557,7 @@
   //: Draft is pressed, so a chip is a starting point rather than a button that
   //: spends a minute of a local model's time on a guess.
   const DRAFT_QUICKSTARTS = [
-    { label: "Write up my notes", icon: "ph:note-pencil", kind: "note", title: "Turn the box into one note", description: "Turn what is in the box into one organised note" },
+    { label: "Write up my notes", icon: "ph:note", kind: "note", title: "Turn the box into one note", description: "Turn what is in the box into one organised note" },
     { label: "Carry on writing", icon: "ph:pencil-line", kind: "continue", only: "model", title: "Keep writing in the same voice", description: "Keep writing from where the draft stops, in the same voice" },
     { label: "Say it plainly", icon: "ph:chat-text", kind: "rewrite", tone: "plain", only: "model", title: "The same draft in plain words" },
     { label: "Tidy and spellcheck", icon: "ph:check-circle", kind: "tidy", only: "rule", title: "Fix spelling and punctuation only", description: "Fix spelling, capitals, apostrophes and full stops, nothing reworded" },

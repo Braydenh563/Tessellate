@@ -6,6 +6,7 @@
 // run's id and changed in place, so a poll never swaps the element under the pointer or closes an open row,
 // and a list the pointer or the keyboard is in takes no new rows until it is left (`held`).
 (() => {
+  const { dayWords } = window;
   const clock = (seconds) => new Date(seconds * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
   const cap = (text) => (text ? text[0].toUpperCase() + text.slice(1) : "");
   const sentence = (text) => (/[.?]$/.test(text) ? cap(text) : `${cap(text)}.`);
@@ -14,17 +15,6 @@
     if (typeof ms !== "number") return "";
     if (ms < 1000) return `${Math.max(1, Math.round(ms))} ms`;
     return ms < 10000 ? `${(ms / 1000).toFixed(1)} s` : taskElapsed(ms / 1000);
-  }
-
-  //: "Today", "Yesterday", a weekday, then the date, counted in local midnights.
-  function dayWords(seconds, now = new Date()) {
-    const at = new Date(seconds * 1000);
-    const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-    const days = Math.round((midnight(now) - midnight(at)) / 86400000);
-    if (days <= 0) return "Today";
-    if (days === 1) return "Yesterday";
-    if (days < 7) return at.toLocaleDateString(undefined, { weekday: "long" });
-    return at.toLocaleDateString(undefined, { day: "numeric", month: "long", ...(at.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
   }
 
   //: Whether somebody is on a row of this list: a pointer over one (the blank under them, or an empty tab, holds
@@ -48,21 +38,12 @@
     for (const [index, node] of nodes.entries()) if (list.children[index] !== node) list.insertBefore(node, list.children[index] || null);
   }
 
-  const ABOUT_OPENERS = {
-    note: (item) => flashEntry(item.id),
-    board: (item) => openWhiteboardBoard(item.id),
-    document: (item) => openDocumentFromNote(item.id),
-    file: (item) => focusLibraryFile(item.name, item.name),
-    chat: (item) => {
-      switchTab("chat");
-      openConversation(item.id);
-    },
-  };
-
   function openAbout(item) {
     //: A phone's panel is a sheet over the page: it steps aside for what it opened.
     if (window.matchMedia("(max-width: 599.98px)").matches) $("agent-monitor-close").click();
-    ABOUT_OPENERS[item.kind](item);
+    //: A picture's job knows its stored name, not the table its id is in.
+    if (item.kind === "file") return focusLibraryFile(item.name, item.name);
+    return openThing(item.kind, item.id);
   }
 
   //: The run's own words, and what it worked on once: a chat's title is the question the words already quote.

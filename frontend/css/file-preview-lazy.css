@@ -128,6 +128,19 @@
   border-radius: var(--radius-lg);
   background: color-mix(in oklab, var(--swatch) 14%, transparent);
 }
+/* The page's own picture is the cover's top, edge to edge; the site stays its caption. */
+.bookmark-cover:has(> .bookmark-cover-picture) {
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+.bookmark-cover-picture {
+  flex: none;
+  inline-size: calc(100% + 2 * var(--space-4));
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  aspect-ratio: 1.91;
+  max-block-size: 18rem;
+  object-fit: cover;
+}
 .bookmark-cover > .bookmark-mark {
   flex: none;
   inline-size: var(--control-h-lg);
@@ -145,16 +158,6 @@
   align-content: center;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
-}
-.bookmark-page-named {
-  max-inline-size: 100%;
-
-  & > i {
-    margin-inline-end: var(--space-1);
-  }
-
-  min-block-size: var(--target-min);
-  text-align: start;
 }
 .bookmark-page-says.is-whole > .bookmark-page-excerpt,
 .bookmark-page-says:not(.is-whole) > .bookmark-page-text {
@@ -199,6 +202,7 @@
 /* The row the pane is showing. */
 .library-file-rows > .library-image-tile.is-shown,
 .bookmark-row.is-shown,
+.recording-row.is-shown,
 .contacts-row.is-shown > .contacts-row-open {
   border-radius: var(--radius-md);
   background: var(--accent-soft);

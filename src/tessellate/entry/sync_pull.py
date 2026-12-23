@@ -36,6 +36,7 @@ logger = logging.getLogger("tessellate.sync")
 NOT_PAIRED = "No other computer is paired for sync yet; this one is unchanged."
 OFFLINE = "The other computer did not answer; nothing changed here."
 STOPPED = "Sync stopped part way; Sync now picks up where it stopped."
+LEFT_OUT = "Something from the other computer arrived damaged and was left out; the rest was synced."
 WRONG_PEER = "The answer came from a different computer than the paired one; nothing was applied."
 BUSY = "A sync is already running; this one waits for it."
 #: One sync at a time, over the home network or through a folder: both write `sync-state.json` (decision 14).
@@ -46,6 +47,8 @@ MAX_ROUNDS = 500
 
 class Transport(Protocol):
     name: str
+    #: Set by the pull: this computer's own notes are asked for too (`sync_state.restored`).
+    whole: bool
 
     def fetch(self, since: int, me: str) -> dict:
         """The segment after `since`, for the computer `me`; raises OSError when unanswered."""
@@ -94,6 +97,7 @@ def _fetch(link: Transport, since: int, me: str) -> dict:
 def _round(session: Session, data_dir: Path, link: Transport, me: str, totals: dict) -> bool:
     """One segment pulled and applied; True while the other computer has more."""
     row = sync_state.peer(data_dir, link.name)
+    link.whole = again = sync_state.behind(data_dir, link.name)
     segment = _fetch(link, row["cursor"], me)
     carries = segment.get("carries") if isinstance(segment.get("carries"), int) else 1
     if _again_from_the_start(row, segment):
@@ -102,7 +106,7 @@ def _round(session: Session, data_dir: Path, link: Transport, me: str, totals: d
         segment = _fetch(link, 0, me)
     since = row["cursor"]
     counts = apply_segment(session, me, segment, sync_keys.keys(data_dir), data_dir / "uploads",
-                           folder=bool(getattr(link, "withdraws", False)))
+                           folder=bool(getattr(link, "withdraws", False)), again=again)
     for key, count in counts.items():
         totals[key] += count
     held = row.get("held") if isinstance(row.get("held"), dict) else None
@@ -127,7 +131,7 @@ def _drain(session: Session, data_dir: Path, link: Transport, totals: dict) -> s
         # Decision 13: documents, boards and files, by state, once the notes are in.
         for key, count in pull_extras(session, data_dir, link, me, sync_keys.keys(data_dir)).items():
             totals[key] = totals.get(key, 0) + count
-        return ""
+        return LEFT_OUT if totals["damaged"] else ""
     except SegmentError:
         return last_problem()
     except OSError:
@@ -151,13 +155,16 @@ def pull_from(session: Session, data_dir: Path, link: Transport, via: str) -> di
     """Pull everything `link` holds and record how it ended under its name; the counts and the failure sentence.
 
     `via` ("network" or "folder") names the transport on the shared Settings line (decision 14)."""
-    totals = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "links": 0}
+    totals = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "links": 0, "damaged": 0}
     error = _drain(session, data_dir, link, totals)
     totals["coming"] = sync_state.files_coming(data_dir, link.name)
+    del totals["damaged"]  # said by the sentence
     done = {"error": error, "last": totals, "via": via}
     if not error:
         done["synced_at"] = time.time()
     sync_state.save_peer(data_dir, link.name, **done)
+    if not error and not totals["waiting"]:
+        sync_state.caught_up(data_dir, link.name)
     return {**totals, "error": error}
 
 

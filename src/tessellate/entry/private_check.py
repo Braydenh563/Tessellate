@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from sqlalchemy import Text, and_, case, func, or_, select, type_coerce
@@ -89,7 +90,7 @@ def _readable_backups(session: Session, data_dir: Path) -> list[str]:
     found = []
     for path in backup.backup_files(data_dir):
         try:
-            with backup_read.readable(path) as plain, sqlite3.connect(f"file:{plain}?mode=ro", uri=True) as db:
+            with backup_read.readable(path) as plain, closing(backup_read.open_file(plain)) as db:
                 if _holds_words(db, ids):
                     found.append(path.name)
         except (OSError, sqlite3.Error):

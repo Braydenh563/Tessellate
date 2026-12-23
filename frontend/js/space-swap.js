@@ -86,6 +86,8 @@
       renderDocumentAttachments();
       renderBoardAttachments();
       renderFileAttachments();
+      clearSelectionAttachment(); // a private space's passage or page is not asked about outside it
+      if (attachedWebPage) renderWebPageAttachment((attachedWebPage = null));
       captureDocumentList = [];
       captureDocumentTitles = new Map();
       captureDocuments.clear();
@@ -170,6 +172,9 @@
       wbShowBoardsLanding();
     }
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    //: What was typed for a private note is sealed under the lock of the space it was typed in.
+    document.dispatchEvent(new CustomEvent("spaceleave"));
+    await globalThis.keepWords?.settled?.();
     closeSpaceMenu();
   }
 
@@ -249,6 +254,7 @@
   }
 
   async function spaceFlip(id, from, heard, seen) {
+    document.dispatchEvent(new CustomEvent("spaceleave")); //: a key pressed since `spaceLeave` is still that space's
     //: This window's own space first, then the pref other windows and new ones read.
     api.space = id;
     if (!heard) prefs.set("spaceId", id);

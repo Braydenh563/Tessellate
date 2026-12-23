@@ -211,14 +211,9 @@
 
     const boardSelect = document.getElementById("wb-board-select");
     if (boardSelect) {
-      boardSelect.addEventListener("change", async (e) => {
-        window.currentBoardId = e.target.value || null;
-        await fetchWhiteboardState();
-        wbScheduleRender();
-        // The look is the board's, so switching boards redraws it.
-        await wbMigrateBackground();
-        wbApplyBackground();
-      });
+      //: Opened as any board is (L-mindmap-2192): the picker swapped the content and left the old board's camera on
+      //: it, so a map picked from a zoomed-out board stood off the screen.
+      boardSelect.addEventListener("change", (e) => openWhiteboardBoard(e.target.value ? Number(e.target.value) : null));
     }
     //: Not `createNewBoard` itself: passed as the listener it received the click
     //: event as `preset`, and an Event is truthy, so the dialog opened with a
@@ -243,7 +238,6 @@
       }
     });
     $("wb-map-layout")?.addEventListener("change", (e) => wbMapSetLayout(e.target.value));
-    $("wb-map-link-style")?.addEventListener("change", (e) => wbMapSetLinkStyle(e.target.value));
     for (const type of ["pointerover", "focusin"]) {
       wbInstances.on(type, (e) => {
         const node = e.target.closest?.(".wb-map-node");
@@ -396,7 +390,7 @@
     $("wb-map-tidy")?.addEventListener("click", async () => {
       const moved = await wbMapTidy({ quiet: true });
       toast(moved
-        ? `Tidied ${nounCount(moved, "node")}.`
+        ? `Tidied ${nounCount(moved, "topic")}.`
         : "Everything is already where this layout puts it.");
     });
     //: A card put away leaves its one line on the empty board (`#wb-empty-cue`, audit 1028 B34).

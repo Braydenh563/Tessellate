@@ -110,7 +110,7 @@
           // safeHref(): same scheme guard as library.js's bookmark rows
           // (INBOX 310), so an already-stored bad-scheme bookmark can't reach
           // window.open() from this chip either.
-          const bmChip = chip(`ph:link ${bookmark.title || bookmark.url}`, "link", () =>
+          const bmChip = chip(`${thingIcon("bookmark")} ${bookmark.title || bookmark.url}`, "link", () =>
             window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer")
           );
           bmChip.title = bookmark.url;
@@ -305,6 +305,7 @@
         group: option.value === "__new__" ? "new" : "pick",
         label: option.dataset.category ? option.textContent : `${option.value ? "ph:plus" : "ph:sparkle"} ${option.textContent.replace(/^\+ /, "")}`,
         lead: option.dataset.category ? () => categoryMark(option.dataset.category) : null,
+        radio: option.value !== "__new__",
         current: option.selected,
         run: async () => {
           let value = option.value;
@@ -361,7 +362,7 @@
       smallButton(
         "Save changes",
         "Save your corrections",
-        renderEditForm.once(async (known) => {
+        (renderEditForm.save = renderEditForm.once(async (known) => {
           commitTag();
           const category = await resolveCategoryChoice(categorySelect);
           if (category === undefined) return; // user cancelled the prompt
@@ -401,7 +402,7 @@
               break;
             } catch (error) {
               //: The server is gone (audit 1031 N47): the edit is kept on this device like a new note and goes in by itself.
-              if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }))) return;
+              if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private))) return;
               if (!isEditConflict(error)) throw error;
               const current = error.detail.current;
               const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });
@@ -426,7 +427,7 @@
           offerWikiRename(entry.id, answer);
           await refreshEntries([entry.id]);
           if (mine && !more) focusNoteRow(entry.id); // the Save button went with the form (audit 1031 N11)
-        }),
+        })),
         false
       )
     );
@@ -638,9 +639,9 @@ ${textarea.value}`));
   //: Hold an edit the server could not take and close the form on it. False
   //: when it cannot be held (storage full or blocked), so the form stays and
   //: says what failed.
-  async function holdNoteEdit(id, body) {
+  async function holdNoteEdit(id, body, shut) {
     await ensureModule("quickNote");
-    if (!noteEditOutboxAdd(id, body)) return false;
+    if (!(await noteEditOutboxAdd(id, body, shut))) return false;
     toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
     await closeNoteForm();
     focusNoteRow(id);

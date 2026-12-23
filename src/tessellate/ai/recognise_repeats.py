@@ -11,7 +11,7 @@ the chat's card and the Reminders list alike.
 from __future__ import annotations
 
 import re
-from datetime import time
+from datetime import date, time
 from typing import Callable
 
 from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount
@@ -115,6 +115,10 @@ def _days_words(codes: list[str], every: str) -> str:
 
 def rule_words(rule: str) -> str:
     """"every 3 weeks", "every last Friday of the month", "every Monday and Thursday": a stored repeat said back."""
+    if ";UNTIL=" in rule:
+        head, last = rule.split(";UNTIL=")
+        day = date(int(last[:4]), int(last[4:6]), int(last[6:8]))
+        return f"{rule_words(head)} until {day.day} {day:%B %Y}"
     if rule in ("daily", "weekly", "monthly"):
         return {"daily": "every day", "weekly": "every week", "monthly": "every month"}[rule]
     parts = dict(item.split("=", 1) for item in rule.split(";") if "=" in item)
@@ -196,6 +200,29 @@ def limit_said(text: str, repeat: tuple[int, int], rule: str) -> str:
             return found[0]
     many = _SO_MANY.match(low[repeat[1]:])
     return many[0].strip(" ,") if many else ""
+
+
+_ENDS_ON = lazy_compile(r"(?:up\s)?(until|till|til|through|ending|ends|stopping|before|to|-)\s(?:on\s)?(?:the\s)?(.+)")
+#: A day one can point at. A month, a season or a year alone ("until march") is two dates to two people.
+_ONE_DAY = lazy_compile(r"(?<!\d)\d{1,2}(?!\d)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow")
+
+
+def end_said(limit: str) -> tuple[str, object] | None:
+    """What a limit's words end a repeat on: ("on" or "before", the day's words), ("days" | "months" | "times", how
+    many). None for days left out, which no stored rule says, and for an end too vague to keep."""
+    low = limit.lower()
+    if found := _FOR_SO_LONG.fullmatch(low):
+        said, unit = found["n"] or "one", found["u"]
+        if said in ("a few", "several") or unit == "term" or not (n := _amount(said)):
+            return None
+        return ("months", n * (12 if unit == "year" else 1)) if unit in ("month", "year") else ("days", n * _LONG[unit])
+    if re.fullmatch(r"(?:for\s)?(?:x\s?\d{1,3}|\d{1,3}x|\w+\s(?:times|sessions|occurrences|goes))", low):
+        word = re.search(r"\d+", low)
+        n = int(word[0]) if word else _amount(low.removeprefix("for ").split()[0])
+        return ("times", n) if n else None
+    if (found := _ENDS_ON.fullmatch(low)) and _ONE_DAY.search(found[2]):
+        return ("before" if found[1] == "before" else "on", found[2])
+    return None
 
 
 def _codes_of(said: str) -> list[str]:

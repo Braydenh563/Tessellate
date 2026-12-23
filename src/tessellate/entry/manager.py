@@ -217,7 +217,7 @@ def get_or_create_category(
         exact = session.scalar(
             select(Category).where(
                 Category.name == name, Category.workspace_id == workspace_id
-            )
+            ).order_by(Category.id)
         )
         if exact is not None:
             return exact
@@ -238,6 +238,10 @@ def get_or_create_category(
             category = Category(name=name, workspace_id=workspace_id)
             session.add(category)
             session.flush()  # assigns category.id without committing yet
+            #: Two sealed names never clash in the file, so the constraint cannot say a second was made meanwhile.
+            if (first := _find()) is not None and first.id != category.id:
+                session.delete(category)
+                return first
     except IntegrityError:
         existing = _find()
         if existing is None:  # pragma: no cover - see the docstring's last line
@@ -1100,7 +1104,7 @@ def links_count_bulk(session: Session, entry_ids: list[int]) -> dict[int, int]:
         )
     ).all()
     touched = {end for pair in pairs for end in pair}
-    visible = set(session.scalars(select(Entry.id).where(Entry.id.in_(touched)))) if touched else set()
+    visible = set(session.scalars(select(Entry.id).where(Entry.id.in_(touched), Entry.is_deleted == False))) if touched else set()  # noqa: E712
     counts: dict[int, int] = {}
     for source, target in pairs:
         if source in id_set and target in visible:

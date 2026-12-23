@@ -33,7 +33,7 @@
     saveLabel: "Save as note",
     saveTitle: "Save as a new note",
     //: Null leaves the caption out, for a picture that already has one.
-    captionHint: "Caption (becomes the note text)",
+    captionHint: "Write a caption, or a whole note",
     //: (message, isError) => void. Null leaves the status line to say it.
     toast: null,
     //: (message, label, run) => void: a notice with one button. Null leaves
@@ -79,7 +79,7 @@
   const HOLD_MS = 550;
   //: Where the strip folds its colours, size and style into one panel, and where the pad is a phone's (sketch-pad.css).
   const media = (query) => (typeof window.matchMedia === "function" ? window.matchMedia(query) : null);
-  const FOLD = media("(max-width: 819.98px), (pointer: coarse) and (max-width: 1099.98px)");
+  const FOLD = media("(max-width: 979.98px), (pointer: coarse) and (max-width: 1099.98px)");
   const PHONE = media("(max-width: 599.98px)");
 
   //: One row per tool: its key, its name, its icon, its help line, and
@@ -293,7 +293,7 @@
   function buildFoot() {
     const saving = typeof S.host.save === "function";
     return h("div", { class: "sp-foot", "data-sp": "foot" },
-      saving && S.host.captionHint ? h("input", { type: "text", maxlength: "200", class: "sp-caption", "data-sp": "caption", placeholder: S.host.captionHint, "aria-label": "Caption for this sketch" }) : null,
+      saving && S.host.captionHint ? h("textarea", { rows: "1", class: "sp-caption", "data-sp": "caption", placeholder: S.host.captionHint, "aria-label": "Note for this sketch", oninput: growCaption, onkeydown: (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNote(); } } }) : null,
       h("span", { class: "status sp-message", role: "status", "data-sp": "message" }),
       h("span", { class: "sp-readout", "data-sp": "readout", "aria-hidden": "true" }),
       page.buildButton(),
@@ -303,6 +303,18 @@
         iconButton("magnifying-glass-plus", "Zoom in", () => stepZoom(1), { key: "+" })),
       wordButton("download-simple", "Download", downloadPng, { class: `${saving ? "ghost" : ""} sp-word-btn sp-download`.trim(), "data-sp": "download", title: "Download PNG", "aria-label": "Download PNG" }),
       saving ? h("button", { type: "button", class: "sp-word-btn sp-save", "data-sp": "save", "aria-disabled": "true", title: "Draw something first", onclick: saveNote }, S.host.saveLabel) : null);
+  }
+
+  //: A whole note fits under the sketch: the field takes the lines it is given, up to the height in sketch-pad.css, then
+  //: scrolls. A page that fills the window is fitted again to the room left.
+  function growCaption() {
+    const { caption } = S.el;
+    if (!caption) return;
+    const was = caption.offsetHeight;
+    caption.style.height = "";
+    caption.classList.toggle("sp-long", caption.value.includes("\n") || caption.scrollHeight > caption.clientHeight + 2);
+    if (caption.classList.contains("sp-long")) caption.style.height = `${caption.scrollHeight + 2}px`;
+    if (caption.offsetHeight !== was && S.fitted) fit();
   }
 
   let colour = null;
@@ -368,7 +380,7 @@
     (fold ? style : wells).append(swap);
     style.classList.toggle("sp-pop", fold);
     for (const [name, value] of [["role", "dialog"], ["aria-label", "Colours, size and style"]]) (fold ? style.setAttribute(name, value) : style.removeAttribute(name));
-    if (S.el.caption) S.el.caption.placeholder = phone ? "Caption" : S.host.captionHint;
+    if (S.el.caption) S.el.caption.placeholder = phone ? "Note" : S.host.captionHint;
     rail.setAttribute("aria-orientation", phone ? "horizontal" : "vertical");
     refreshRove();
   }
@@ -810,16 +822,44 @@
     }
   }
 
+  //: **A mouse carries its brush as the cursor itself** (the owner, 2026-12-23: the dot "is a little behind when I
+  //: move"): the system draws a cursor where the hand is, and a page can only draw one where it was. Up to CURSOR_MAX,
+  //: the largest picture browsers take; a wider brush and a pen, whose width follows its pressure, keep the ring.
+  const CURSOR_MAX = 120;
+  function brushCursor(d) {
+    const { stage } = S.el;
+    const key = d && d + 4 <= CURSOR_MAX ? [Math.round(d * 2) / 2, ...ringLook()].join("|") : "";
+    if (S.cursorKey === key) return Boolean(key);
+    S.cursorKey = key;
+    stage.style.cursor = key ? `${dotCursor(Math.round(d * 2) / 2)}, crosshair` : "";
+    return Boolean(key);
+  }
+
+  //: A dot of a few pixels is lost on a page, so a small one has the crosshair's arms round it.
+  function dotCursor(d) {
+    const [erase, halo] = [S.tool === "eraser", ringHalo()];
+    const arms = d < 10 ? 7 : 0;
+    const box = Math.ceil(d + 4 + arms * 2);
+    const at = box / 2;
+    const r = d / 2;
+    const arm = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([x, y]) => `M${at + x * (r + 3)} ${at + y * (r + 3)}l${x * (arms - 2)} ${y * (arms - 2)}`).join("");
+    const fill = erase ? "none" : S.ink;
+    const see = S.tool === "highlighter" ? 0.45 : 1;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box}" height="${box}"><circle cx="${at}" cy="${at}" r="${r + 0.5}" fill="${fill}" fill-opacity="${see}" stroke="${halo}"/>${arms ? `<path d="${arm}" stroke="${halo}"/>` : ""}</svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${Math.floor(at)} ${Math.floor(at)}`;
+  }
+
   //: The ring that shows a brush's width under the pointer: a positioned div,
   //: moved by a transform, so hovering paints nothing on the canvases.
   function moveRing(e, p) {
     const tool = TOOL_BY_ID.get(S.tool);
     const ring = S.el.ring;
-    if (!tool.brush || e.pointerType === "touch") {
+    const d = Math.max(4, brushWidth(e) * S.zoom);
+    const own = brushCursor(tool.brush && e.pointerType === "mouse" ? d : 0);
+    if (own || !tool.brush || e.pointerType === "touch") {
       ring.classList.add("hidden");
       return;
     }
-    const d = Math.max(4, brushWidth(e) * S.zoom);
     ring.classList.remove("hidden");
     ring.style.width = `${d}px`;
     ring.style.height = `${d}px`;
@@ -827,30 +867,40 @@
     ring.style.transform = `translate(${p.x * S.zoom - d / 2}px, ${p.y * S.zoom - d / 2}px)`;
   }
 
-  //: The ring takes the ink's colour (the eraser keeps the theme's own ink: it
-  //: lays down none). A halo in whichever of the theme's two tokens (`--ink`,
-  //: `--modal-bg-opaque`) stands further from the paper keeps it seen when the
-  //: ink is close to the paper. Redone only when colour, paper, tool or theme moves.
-  function tintRing(ring) {
+  //: What the ring and the cursor are drawn from: redone only when colour, paper, tool or theme moves.
+  function ringLook() {
     const root = document.documentElement;
-    const erase = S.tool === "eraser";
-    const key = [erase ? "" : S.ink, S.doc.paper, root.getAttribute("data-theme"), root.className].join("|");
-    if (ring.dataset.tint === key) return;
-    ring.dataset.tint = key;
+    return [S.tool, S.tool === "eraser" ? "" : S.ink, S.doc.paper, root.getAttribute("data-theme"), root.className];
+  }
+
+  //: A halo in whichever of the theme's two tokens (`--ink`, `--modal-bg-opaque`) stands further from the paper keeps
+  //: the brush seen when the ink is close to the paper.
+  function ringHalo() {
+    const { ring } = S.el;
     //: A see-through page is judged as the light squares it is shown on.
     const paper = S.doc.paper === "none" ? 0.8 : parts.tint.luma(S.doc.paper);
     //: A token can be a relative colour (a "from" colour), so it is read back
     //: resolved, as the ring's own `color`, never parsed from its declared text.
-    const gap = (token) => {
+    //: A hidden ring still answers for its colour.
+    const seen = ["--ink", "--modal-bg-opaque"].map((token) => {
       ring.style.color = `var(${token})`;
-      const luma = parts.tint.luma(getComputedStyle(ring).color);
+      const { color } = getComputedStyle(ring);
       ring.style.color = "";
-      return Math.abs(luma - paper);
-    };
+      return [Math.abs(parts.tint.luma(color) - paper), color];
+    });
+    return seen[0][0] >= seen[1][0] ? seen[0][1] : seen[1][1];
+  }
+
+  //: The ring takes the ink's colour (the eraser keeps the theme's own ink: it lays down none).
+  function tintRing(ring) {
+    const key = ringLook().join("|");
+    if (ring.dataset.tint === key) return;
+    ring.dataset.tint = key;
+    const erase = S.tool === "eraser";
     //: Inline, over sketch-pad.css's `.sp-ring` border and halo, which stay the eraser's (an open ring) and the default; a brush shows filled as it will paint (L-general-442).
     ring.style.borderColor = erase ? "" : S.ink;
     ring.style.background = erase ? "" : S.tool === "highlighter" ? `color-mix(in srgb, ${S.ink} 45%, transparent)` : S.ink;
-    ring.style.boxShadow = `0 0 0 1px var(${gap("--ink") >= gap("--modal-bg-opaque") ? "--ink" : "--modal-bg-opaque"})`;
+    ring.style.boxShadow = `0 0 0 1px ${ringHalo()}`;
   }
 
   function brushWidth(e) {
@@ -1472,6 +1522,7 @@
       await S.host.save(await keptBlob(), caption);
       setDirty(false);
       if (S.el.caption) S.el.caption.value = "";
+      growCaption();
       say("");
       finishClose();
     } catch (error) {
@@ -1510,6 +1561,7 @@
     S.open = true;
     reset();
     if (S.el.caption) S.el.caption.value = options.caption || "";
+    growCaption();
     if (options.image) openPicture(options.image);
     S.el.viewport.focus({ preventScroll: true });
   }

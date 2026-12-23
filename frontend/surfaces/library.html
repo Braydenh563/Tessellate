@@ -51,7 +51,7 @@
                   aria-label="Search the library">
               </div>
               <details class="doc-dock-menu dock-menu" id="library-filter-menu">
-                <summary class="ghost small doc-dock-menu-btn" title="Filter options" aria-description="Filter options: match by meaning, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options" aria-description="Filter options: match by meaning, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
                   <label class="dock-menu-check checkbox-label"
                     title="Match notes by meaning" aria-description="Also match notes by meaning, not just the words you typed. Documents, chats and images still match on their words.">
@@ -62,6 +62,7 @@
                     <input type="checkbox" id="library-show-binned" class="accent-check">
                     <i class="ph ph-trash ph-lead" aria-hidden="true"></i> Include the bin
                   </label>
+                  <button class="doc-dock-menu-item dock-filter-clear hidden" type="button"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
                 </div>
               </details>
             </div>
@@ -79,8 +80,6 @@
               </div>
             </div>
             <div class="dock-actions">
-              <button id="library-refresh" class="ghost small icon-only" type="button"
-                title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
               <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library" data-guide="library#Chips and search">
                 <p>Everything you have made, in one list.</p>
                 <ul>
@@ -100,6 +99,9 @@
               <option value="50">50 per page</option>
               <option value="100">100 per page</option>
             </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <button id="library-refresh" class="doc-dock-menu-item" type="button" title="Reload the list"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload the list</button>
                   </div>
                   <div id="library-overview" class="library-overview" role="group" aria-label="Your notebook at a glance"></div>
                 </div>
@@ -157,7 +159,7 @@
           <!-- The next step, beside the sentence that names it (INBOX 266
   part 1): the dock's Create for this kind, relabelled to match
   it by `renderLibrary`. -->
-          <button id="library-empty-create" class="ghost small hidden" type="button"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Create</button>
+          <button id="library-empty-create" class="small hidden" type="button"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Create</button>
         </div>
         </section>
 
@@ -197,22 +199,22 @@
               <input id="library-docs-search" data-search-scope="documents" class="search-field-input" type="search" placeholder="Search documents"
                 aria-label="Search documents by title or content">
             </div>
+            <!-- A property the documents on screen declare about themselves, as "value (count)" under its key. The whole
+  button is away until some document has one (`renderLibraryDocsPropertyFilter`). -->
+            <details class="doc-dock-menu dock-menu hidden" id="library-docs-filter-menu">
+              <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+              <div class="doc-dock-menu-list dock-menu-list">
+                <div class="dock-menu-section">
+                  <label class="muted dock-menu-label" for="library-docs-property">Property</label>
+                  <select id="library-docs-property" aria-label="Filter documents by a property" title="Filter by property" aria-description="Show only documents whose front matter carries this property">
+                    <option value="">Any property</option>
+                  </select>
+                </div>
+                <button class="doc-dock-menu-item dock-filter-clear hidden" type="button"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
+              </div>
+            </details>
           </div>
           <div class="dock-group dock-arrange">
-            <!-- **Filter by a property the document declares about itself**
-  (DOCUMENTS_PLAN Phase 3 item 4's second clause). One select,
-  not two: a key picker plus a value picker would be two
-  controls saying one thing and would take this dock to the
-  seven-control ceiling. The options are built from the list
-  that is on screen (library.js, `libraryDocsPropertyOptions`),
-  grouped by key with `<optgroup>` (INBOX 273) and each option
-  reading "value (count)", so the control can only ever offer
-  a property some document actually has. -->
-            <select id="library-docs-property"
-              aria-label="Filter documents by a property"
-              title="Filter by property" aria-description="Show only documents whose front matter carries this property">
-              <option value="">Any property</option>
-            </select>
             <!-- The fourth Library sub-tab to get the sort control they were
   reported as missing. One select, never a select and a segment
   saying the same thing. -->
@@ -231,8 +233,6 @@
             </div>
           </div>
           <div class="dock-actions">
-            <button id="library-docs-refresh" class="ghost small icon-only" type="button" data-fold-narrow
-              title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
             <div class="help-body hidden" id="library-docs-help" role="dialog" aria-label="About documents" data-guide="library-controls#Sub-tabs and sorting">
               <p>Documents are for longer writing, with an editor, an outline and history.</p>
               <ul>
@@ -271,6 +271,9 @@
                     <option value="50">50 per page</option>
                     <option value="100">100 per page</option>
                   </select>
+                </div>
+                <div class="dock-menu-section">
+                  <button id="library-docs-refresh" class="doc-dock-menu-item" type="button" title="Reload the list"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload the list</button>
                 </div>
               </div>
             </details>
@@ -585,7 +588,6 @@
       <div id="wb-map-templates" class="wb-map-templates card glass" role="group" aria-labelledby="wb-map-templates-title" hidden>
         <div class="wb-map-templates-head">
           <span class="wb-map-templates-title" id="wb-map-templates-title">Start from a template</span>
-          <span class="muted wb-map-templates-sub">or press Tab to add a topic</span>
           <button type="button" id="wb-map-templates-dismiss" class="ghost small icon-only dialog-head-btn" title="No thanks: start from the root" aria-label="Hide the template suggestions"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
         <div class="wb-map-templates-row edge-fade scroll-row" id="wb-map-template-row"></div>
@@ -593,7 +595,7 @@
   audit found nobody discovers by accident: a topic has a ring, and the same two edits are a key. Shown once per browser
   (`wbMapFirstHintDone`, written by `wbSyncMapTemplates` once a map has more than its root). Inside the offer's card, not a
   second floating note: both share one moment, and stacked notes over one canvas are the clutter this section is against. -->
-        <p class="wb-map-first-hint muted" id="wb-map-first-hint" hidden>Click a topic for its ring of actions, or press Tab to add one under it.</p>
+        <p class="wb-map-first-hint muted" id="wb-map-first-hint" hidden>Select a topic and press Tab to add one under it. Right-click it for everything else.</p>
       </div>
       <!-- **A map is never a dead end** (MINDMAP_PLAN.md §12.0). Reported:
   "if i delete all nodes in a mindmap, I cant make more nodes". It was
@@ -728,8 +730,8 @@
             <div class="wb-menu-section" role="group" aria-label="Pictures, notes and files">
               <button type="button" class="wb-menu-item" data-wb-insert="image"><i class="ph ph-image ph-lead" aria-hidden="true"></i><span>Image from a file…</span><kbd>I</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="insert-sticker"><i class="ph ph-smiley-sticker ph-lead" aria-hidden="true"></i><span>Emoji and icons…</span></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="note"><i class="ph ph-note-pencil ph-lead" aria-hidden="true"></i><span>A note from the library</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="insert-file" data-wb-surface="board"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i><span>A document or file…</span></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="note"><i class="ph ph-note ph-lead" aria-hidden="true"></i><span>A note from the library</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="insert-file" data-wb-surface="board"><i class="ph ph-stack ph-lead" aria-hidden="true"></i><span>Anything you keep…</span></button>
             </div>
             <div class="wb-menu-section" role="group" aria-label="Diagrams">
               <div class="wb-menu-section" data-wb-submenu="ph:flow-arrow Diagram" data-wb-submenu-title="Diagrams" aria-description="Build one, or bring in Mermaid, draw.io or a board SVG">
@@ -867,14 +869,14 @@
             <div class="wb-menu-section" id="wb-view-map-section" role="group" aria-label="Map" hidden>
               <div class="wb-menu-row" hidden>
                 <span><i class="ph ph-swatches ph-lead" aria-hidden="true"></i>Colour by</span>
-                <select id="wb-map-perspective" class="ghost small" aria-label="What a node's colour means" title="What a node's colour means">
+                <select id="wb-map-perspective" class="ghost small" aria-label="What a topic's colour means" title="What a topic's colour means">
                   <option value="branch">Branch</option>
                   <option value="category">Category</option>
                   <option value="age">Age</option>
                   <option value="notes">Behind a note</option>
                 </select>
               </div>
-              <button type="button" class="wb-menu-item" id="wb-map-theme-item" hidden><i class="ph ph-palette ph-lead" aria-hidden="true"></i><span>How this map looks…</span></button>
+              <button type="button" class="wb-menu-item" id="wb-map-theme-item" hidden title="Set the map's look in Format" aria-description="Colours, fonts, spacing, lines, background, grid and page"><i class="ph ph-palette ph-lead" aria-hidden="true"></i><span>How this map looks…</span></button>
               <div class="wb-menu-section" data-wb-submenu="ph:git-branch Branches and reports" data-wb-submenu-title="Map tools" aria-description="Number, dim, open, fold or filter the branches; the Gantt chart and what the map is made of">
                 <label class="wb-menu-row wb-snap-label" hidden title="Number topics" aria-description="Number every topic by its place in the outline: 1, 1.1, 1.2"><span><i class="ph ph-list-numbers ph-lead" aria-hidden="true"></i>Number the branches</span><input type="checkbox" id="wb-map-numbered"></label>
                 <label class="wb-menu-row wb-snap-label" hidden title="Dim other branches" aria-description="Dim every topic outside the selected topic's branch and the path to its trunk"><span><i class="ph ph-circle-half ph-lead" aria-hidden="true"></i>Dim all but the selected branch</span><input type="checkbox" id="wb-map-dim"></label>
@@ -887,10 +889,10 @@
             </div>
             <div class="wb-menu-section" role="group" aria-label="Layout">
               <label class="wb-menu-row wb-snap-label" title="Stand the tools at the side" aria-description="Stand the tools down the left side instead of along the bottom"><span><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i>Tools at the side</span><input type="checkbox" id="wb-dock-toggle"></label>
-              <div class="wb-menu-row" id="wb-workspaces" title="Panel layouts" aria-description="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Panel layouts</span></div>
+              <div id="wb-workspaces" role="none"></div>
               <button type="button" class="wb-menu-item" data-wb-cmd="only-board" title="Hide every bar and panel" aria-description="Hide every bar and panel; the same key, or the button that stays in the corner, brings them back"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Only the board</span><kbd>Ctrl+\</kbd></button>
             </div>
-            <div class="wb-menu-section" role="group" aria-label="Settings">
+            <div class="wb-menu-section" data-wb-surface="board" role="group" aria-label="Settings">
               <button type="button" class="wb-menu-item" data-wb-cmd="board-settings" title="This board's settings" aria-description="The Format panel with nothing selected: the background, the grid, the style and the page"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Background, grid and page…</span></button>
             </div>
           </div>
@@ -914,7 +916,7 @@
   notes". Two doorways were asked for, and this is the one
   that starts from the board: the other is the "/" menu's
   own "Board or mind map" inside a note. -->
-                <button id="wb-add-to-note" data-wb-closes type="button" class="wb-menu-item" title="Put this board in a note as an object"><i class="ph ph-note-pencil ph-lead" aria-hidden="true"></i><span>Add to a note…</span></button>
+                <button id="wb-add-to-note" data-wb-closes type="button" class="wb-menu-item" title="Put this board in a note as an object"><i class="ph ph-note ph-lead" aria-hidden="true"></i><span>Add to a note…</span></button>
                 <!-- A map's outline as a document (audit brief M5): headings by
   depth, then lists, notes as paragraphs, the map's card at
   the head. Maps only. -->
@@ -1024,30 +1026,6 @@
         <button id="wb-map-add-sticker" class="ghost icon-button" type="button" title="Emoji and icons" aria-description="Emoji and icons: drag one onto a topic to make it the topic's icon, or press one to place it" aria-label="Emoji and icons">
           <i class="ph ph-smiley-sticker" aria-hidden="true"></i>
         </button>
-        <!-- **Where everything on a map lives, in one place** (INBOX 200, the
-  owner: "what controls and tools are available and where, and how
-  the item radials are used is confusing"; the answer is
-  MINDMAP_PLAN §12.5's three surfaces with one job each). The rail is
-  the map's own surface, so the sentence that names all three belongs
-  on it, and it is the `data-help-for` recipe rather than a fourth
-  paragraph on the canvas (DESIGN.md, the recipe index). Markup only:
-  `initHelpToggles` wires every pair on the page. -->
-        <button type="button" class="icon-only ghost small graph-help-toggle"
-          data-help-for="wb-map-places-help" aria-controls="wb-map-places-help"
-          aria-expanded="false" title="Where the map's controls live"
-          aria-label="Where the map's controls live">
-          <i class="ph ph-question" aria-hidden="true"></i>
-        </button>
-        </div>
-        <div class="help-body hidden" id="wb-map-places-help" role="dialog"
-          aria-label="Where the map's controls live" data-guide="mind-map-ring">
-          <p>A mind map grows from one idea into branches.</p>
-          <ul>
-            <li><b>Add a branch</b> Select a topic and press Tab.</li>
-            <li><b>Add beside it</b> Press Enter for another at the same level.</li>
-            <li><b>Change it</b> Press a topic for the buttons round it, or right-click.</li>
-            <li><b>See it all</b> Press Ctrl and 0.</li>
-          </ul>
         </div>
       </div>
       <!-- **Layout, moved out of the top bar** (MINDMAP_PLAN §12.1 item 1, INBOX 183: "the mindmap top bar controls breach the topbar
@@ -1069,16 +1047,7 @@
           <option value="tree-table" data-icon="table">Tree table</option>
           <option value="free" data-icon="arrows-out-cardinal">Free</option>
         </select>
-        <!-- The map's own line style (K31, the owner: "I have it on free mode,
-  but these lines arent straight"): the theme's `edge_style`, beside
-  the layout because the two are read together. A topic's own line
-  Shape in the strip still beats it. -->
-        <select id="wb-map-link-style" class="ghost small" aria-label="How this map's lines are drawn" title="How this map's lines are drawn" hidden>
-          <option value="curve" data-icon="bezier-curve">Curved lines</option>
-          <option value="straight" data-icon="line-segment">Straight lines</option>
-          <option value="elbow" data-icon="steps">Elbow lines</option>
-        </select>
-        <button data-wb-quick id="wb-map-tidy" class="ghost icon-button" type="button" title="Lay every unpinned node out again" aria-label="Lay every unpinned node out again" hidden><i class="ph ph-broom" aria-hidden="true"></i></button>
+        <button data-wb-quick id="wb-map-tidy" class="ghost icon-button" type="button" title="Tidy the map" aria-label="Tidy the map: lay out every topic you have not pinned" hidden><i class="ph ph-broom" aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Add">
@@ -1318,7 +1287,7 @@
       <button type="button" id="wb-study-show" class="accent small hidden" title="Draw what is under this branch (Enter)">Show</button>
       <button type="button" id="wb-study-knew" class="ghost small hidden" title="You recalled it: on to the next branch">Knew it</button>
       <button type="button" id="wb-study-missed" class="ghost small hidden" title="Mark for next time" aria-description="Marked for next time: on to the next branch">Not yet</button>
-      <button type="button" id="wb-present-notes-btn" class="ghost small icon-only" aria-pressed="false" aria-controls="wb-present-notes" title="Speaker notes and timer (N)" aria-label="Speaker notes"><i class="ph ph-note-pencil" aria-hidden="true"></i></button>
+      <button type="button" id="wb-present-notes-btn" class="ghost small icon-only" aria-pressed="false" aria-controls="wb-present-notes" title="Speaker notes and timer (N)" aria-label="Speaker notes"><i class="ph ph-note" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-fold" class="ghost small icon-only" title="Hide the bar (H)" aria-label="Hide the bar" aria-controls="wb-present-bar" aria-expanded="true"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-end" class="ghost small" title="End the presentation (Esc)"><i class="ph ph-x ph-lead" aria-hidden="true"></i> End</button>
     </div>
@@ -1770,9 +1739,9 @@
             <div class="wb-menu-row">
               <span>Edge bar</span>
               <select id="wb-map-spine" class="ghost small" aria-label="The bar on this topic's edge" title="Edge bar" aria-description="The bar that carries the branch colour down this topic's edge">
-                <option value="" data-short="Solid">Solid bar</option>
+                <option value="" data-short="None">No bar</option>
+                <option value="solid" data-short="Solid">Solid bar</option>
                 <option value="dashed" data-short="Dashed">Dashed bar</option>
-                <option value="none" data-short="None">No bar</option>
               </select>
             </div>
             <!-- **The fill**: a tint of the topic's colour across its card,
@@ -1943,7 +1912,7 @@
     <aside id="wb-sidebar" class="wb-sidebar card glass" aria-label="Board sidebar">
       <div class="wb-sidebar-rail" role="tablist" aria-label="Sidebar" aria-orientation="vertical">
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="library" id="wb-side-tab-library" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="0" title="Library" aria-description="Library: shapes, icons, frames and what you saved" aria-label="Library"><i class="ph ph-shapes" aria-hidden="true"></i></button>
-        <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="notes" id="wb-side-tab-notes" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Notes: drag one onto the board as a card" aria-label="Notes"><i class="ph ph-note-pencil" aria-hidden="true"></i></button>
+        <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="notes" id="wb-side-tab-notes" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Notes: drag one onto the board as a card" aria-label="Notes"><i class="ph ph-note" aria-hidden="true"></i></button>
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="layers" id="wb-side-tab-layers" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Layers" aria-description="Layers: everything on the board, in order" aria-label="Layers"><i class="ph ph-stack" aria-hidden="true"></i></button>
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="pages" id="wb-side-tab-pages" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="Pages: the frames, in presentation order" aria-label="Pages"><i class="ph ph-presentation" aria-hidden="true"></i></button>
         <button type="button" role="tab" class="ghost icon-only wb-side-tab" data-side-tab="map" id="wb-side-tab-map" aria-controls="wb-sidebar-panel" aria-selected="false" tabindex="-1" title="This map" aria-description="This map: what it is made of, its look and its layout" aria-label="This map" hidden><i class="ph ph-tree-structure" aria-hidden="true"></i></button>
@@ -1955,7 +1924,7 @@
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="library" data-help-for="wb-lib-keys" aria-controls="wb-lib-keys" aria-expanded="false" title="How the library works" aria-label="How the library works"><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="layers" data-help-for="wb-layers-keys" aria-controls="wb-layers-keys" aria-expanded="false" title="How layers work" aria-label="How layers work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="pages" data-help-for="wb-pages-keys" aria-controls="wb-pages-keys" aria-expanded="false" title="How pages work" aria-label="How pages work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
-          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="map" data-help-for="wb-side-map-help" aria-controls="wb-side-map-help" aria-expanded="false" title="Where are the templates?" aria-label="Where are the templates?" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
+          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="map" data-help-for="wb-side-map-help" aria-controls="wb-side-map-help" aria-expanded="false" title="How a map works" aria-label="How a map works" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="outline" data-help-for="wb-outline-keys" aria-controls="wb-outline-keys" aria-expanded="false" title="How the outline works" aria-label="How the outline works" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" id="wb-lib-more" class="ghost small icon-only dialog-head-btn" data-side-only="library" title="New library, import, export" aria-label="Library actions" aria-haspopup="menu"><i class="ph ph-dots-three-vertical" aria-hidden="true"></i></button>
           <button type="button" id="wb-sidebar-close" class="ghost small icon-only dialog-head-btn" title="Close the sidebar" aria-label="Close the sidebar"><i class="ph ph-x" aria-hidden="true"></i></button>
@@ -2005,21 +1974,17 @@
           </div>
         </section>
         <!-- **This map** (INBOX 596): a map's own tab, in the place of the
-  board's Notes, Layers and Pages, which do not apply to a tree.
-  The facts are the stats dialog's list (`wbMapStatsList`); the
-  three rows are the Board menu's map-wide actions. -->
+  board's Notes, Layers and Pages, which do not apply to a tree. Facts
+  only (`wbMapStatsList`): the commands have their own places. -->
         <section class="wb-side-section" data-side-panel="map" aria-label="This map" hidden>
-          <div class="wb-side-actions" role="group" aria-label="Map actions">
-            <button type="button" class="ghost small" id="wb-side-map-look"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> How this map looks…</button>
-            <button type="button" class="ghost small" id="wb-side-map-expand"><i class="ph ph-arrows-out-line-vertical ph-lead" aria-hidden="true"></i> Open every folded branch</button>
-            <button type="button" class="ghost small" id="wb-side-map-fold" title="Show the trunks only (Alt+1)"><i class="ph ph-arrows-in-line-vertical ph-lead" aria-hidden="true"></i> Fold every branch</button>
-            <button type="button" class="ghost small" id="wb-side-map-tidy"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> Lay the map out again</button>
-          </div>
           <div id="wb-side-map-facts"></div>
-          <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="Where are the templates?" data-guide="board-templates#Start from one">
-            <p>Ready-made maps to start from.</p>
+          <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="How a map works" data-guide="mind-map-ring">
+            <p>A mind map grows from one idea into branches.</p>
             <ul>
-              <li><b>Where</b> In the board list, press the arrow beside New.</li>
+              <li><b>Add a topic</b> Tab adds one under it, Enter one beside it.</li>
+              <li><b>Change a topic</b> Use the bar over it, or right-click it.</li>
+              <li><b>Its look</b> Press Format in the top bar.</li>
+              <li><b>Templates</b> In the board list, press the arrow beside New.</li>
             </ul>
           </div>
         </section>
@@ -2056,12 +2021,11 @@
         <button type="button" role="tab" id="wb-format-tab-data" data-format-tab="data" aria-controls="wb-format-body" aria-selected="false" tabindex="-1">Data</button>
       </div>
       <div id="wb-format-body" class="wb-format-body" role="tabpanel" aria-labelledby="wb-format-tab-style">
-        <p id="wb-format-empty" class="muted empty-line">Select something on the board to format it.</p>
         <div class="help-body hidden" id="wb-fmt-help" role="dialog" aria-label="What these settings do" data-guide="board-format">
           <p>Change how things on the board look.</p>
           <ul>
             <li><b>Something selected</b> You see only what fits it: colour, line, text or picture.</li>
-            <li><b>Nothing selected</b> You set the whole board: colours, grid and page.</li>
+            <li><b>Nothing selected</b> You set the whole board, or a mind map's topics and lines.</li>
             <li><b>Same look again</b> Under Style, copy the look and paste it on another.</li>
             <li><b>Not right</b> Undo takes back any change <kbd data-keys="undo"></kbd></li>
           </ul>
@@ -2075,6 +2039,8 @@
             <div class="wb-fmt-row"><span class="wb-fmt-label">Shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Shadow on new shapes"><input type="checkbox" id="wb-bo-shadow" aria-label="Shadow for new shapes" aria-description="New shapes and text boxes on this board start with a shadow"><span>On new shapes</span></label></span></div>
           </div>
         </section>
+        <!-- A map's own look (MINDMAP_PLAN 12.6), drawn by `wbMapThemeDialog.sync` (whiteboard-map-dialogs.js). -->
+        <section id="wb-map-look" class="wb-fmt-section" aria-label="How this map looks" hidden></section>
         <section id="wb-board-options" class="wb-fmt-section" aria-label="Board options" hidden>
           <div class="wb-fmt-group" data-fmt-group="boardbg">
             <h4 class="wb-fmt-head"><i class="ph ph-palette" aria-hidden="true"></i><span>Background</span></h4>
@@ -2398,43 +2364,44 @@
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input id="library-images-search" data-search-scope="images" type="search" class="library-search search-field-input"
-              placeholder="Search names, descriptions and text found in files"
+              placeholder="Search images and their text"
               aria-label="Search the images">
           </div>
-          <!-- **Images only: which kind of picture** (the owner, 2026-09-23:
-  filter the Images sub-tab by sketches and uploaded images,
-  keeping the sort). The Timeline's "Kinds" dock menu, the recipe
-  DESIGN.md's index names for a set of toggles that belong to one
-  question: one button that says what it is set to, a checkbox
-  row per kind that keeps the menu open. The mirror of the read
-  filter above, which is Files only, so the dock's count of
-  controls is the same on both sub-tabs. -->
-          <details class="doc-dock-menu dock-menu" id="library-media-origin-menu">
-            <summary class="ghost small doc-dock-menu-btn" id="library-media-origin-btn"
-              title="Which kinds of picture the gallery shows"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i> <span id="library-media-origin-label">Kinds: all</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
-            <div class="doc-dock-menu-list dock-menu-list" id="library-media-origins" role="group" aria-label="Kinds of picture to show"></div>
+          <!-- One Filter button for both sub-tabs, named, placed and drawn as All's: kinds of picture are Images' own,
+  read or not is Files' (`setLibraryMediaKind`); tag, category, rating and flag are both's. -->
+          <details class="doc-dock-menu dock-menu" id="library-media-filter-menu">
+            <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list dock-menu-list">
+              <div class="dock-menu-section" id="library-media-origins" role="group" aria-label="Kinds of picture to show"></div>
+              <div class="dock-menu-section hidden" id="library-media-read-section">
+                <label class="muted dock-menu-label" for="library-media-read">Read</label>
+                <select id="library-media-read" aria-label="Filter by whether it has been read">
+                  <option value="all">Read or not</option>
+                  <option value="read">Read</option>
+                  <option value="unread">Not read yet</option>
+                </select>
+              </div>
+              <div class="dock-menu-section">
+                <label class="muted dock-menu-label" for="library-media-filed">Tag or category</label>
+                <select id="library-media-filed" aria-label="Filter by tag or category">
+                  <option value="all">Any tag or category</option>
+                </select>
+              </div>
+              <div class="dock-menu-section">
+                <label class="muted dock-menu-label" for="library-media-marks">Rating and flag</label>
+                <select id="library-media-marks" aria-label="Filter by rating and flag">
+                  <option value="all">Any rating</option>
+                  <option value="flagged">Flagged</option>
+                  <option value="rated">Rated</option>
+                  <option value="top">4 stars or more</option>
+                  <option value="unrated">Not rated</option>
+                </select>
+              </div>
+              <button class="doc-dock-menu-item dock-filter-clear hidden" type="button"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
+            </div>
           </details>
         </div>
         <div class="dock-group dock-arrange">
-          <!-- Read or not is Files only (`setLibraryMediaKind` hides it on Images). Both filters stand with Sort, as
-  Documents' property filter does, so a narrow dock folds them together and keeps search and Kinds. -->
-          <select id="library-media-read" class="hidden"
-            aria-label="Filter by whether it has been read"
-            title="Filter by whether it has been read">
-            <option value="all">Read or not</option>
-            <option value="read">Read</option>
-            <option value="unread">Not read yet</option>
-          </select>
-          <select id="library-media-filed" aria-label="Filter by tag or category" title="Filter by tag or category">
-            <option value="all">Any tag or category</option>
-          </select>
-          <select id="library-media-marks" aria-label="Filter by rating and flag" title="Filter by rating and flag">
-            <option value="all">Any rating</option>
-            <option value="flagged">Flagged</option>
-            <option value="rated">Rated</option>
-            <option value="top">4 stars or more</option>
-            <option value="unrated">Not rated</option>
-          </select>
           <!-- Reported: "the library subtabs are missing sorting and filtering
   options." Measured: none of the six sub-tabs had a sort control at
   all; only the "All" view did. -->
@@ -2448,30 +2415,25 @@
             <option value="taken">Date taken</option>
             <option value="custom">Custom order</option>
           </select>
-          <!-- Asked for directly: "make it togglable to change between filetype
-  and previews". A preview tells four similarly-named PDFs apart; a
-  type icon scans a long mixed list faster. Neither is right for
-  everyone, so it is a choice rather than a default someone has to
-  live with. The same `.seg` the notes list uses for rows-vs-cards,
-  in the same zone: a segmented control means *view*, everywhere. -->
-          <div class="seg library-media-view" role="group" aria-label="How to show files">
-            <button type="button" id="library-media-view-preview" class="active icon-only"
-              title="Show a preview of each file" aria-label="Show a preview of each file"><i class="ph ph-image" aria-hidden="true"></i></button>
-            <button type="button" id="library-media-view-type" class="icon-only"
-              title="Show each file's type icon" aria-label="Show each file's type icon"><i class="ph ph-file" aria-hidden="true"></i></button>
-          </div>
         </div>
         <div class="dock-actions">
           <input id="library-images-upload-input" aria-label="Choose files to upload" title="Choose files to upload" type="file" multiple class="hidden">
-          <button id="library-images-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-          <!-- The overflow the other Library docks already have, so
-  `foldDockArrange` (phone-shell.js) has somewhere to put sort and view
-  below 1100 (pass2.md finding 14: at 390 this dock was three
-  rows, 166px, where All and Documents are two). It holds only
-  the folded zone, so it is hidden while it is empty. -->
+          <!-- What is set once or seldom pressed. Preview or type icon is the viewer's choice: a preview tells four
+  similarly named PDFs apart, a type icon scans a long mixed list faster. Files only. -->
           <details class="doc-dock-menu dock-menu dock-more" id="library-media-more-menu">
-            <summary class="ghost small icon-only doc-dock-menu-btn" title="Sort and view" aria-label="Sort and view"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
-            <div class="doc-dock-menu-list dock-menu-list"></div>
+            <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list dock-menu-list">
+              <div class="dock-menu-section library-media-view">
+                <span class="muted dock-menu-label" id="library-media-view-label">Show each file as</span>
+                <div class="seg seg-fill" role="group" aria-labelledby="library-media-view-label">
+                  <button type="button" id="library-media-view-preview" class="active" title="Show a preview of each file"><i class="ph ph-image ph-lead" aria-hidden="true"></i> Preview</button>
+                  <button type="button" id="library-media-view-type" title="Show each file's type icon"><i class="ph ph-file ph-lead" aria-hidden="true"></i> Icon</button>
+                </div>
+              </div>
+              <div class="dock-menu-section">
+                <button id="library-images-refresh" class="doc-dock-menu-item" type="button" title="Reload the list"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload the list</button>
+              </div>
+            </div>
           </details>
           <button id="library-images-upload" class="small" type="button"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
         </div>
@@ -2610,7 +2572,7 @@
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-link ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">No bookmarks saved yet</p>
         <p>A bookmark keeps a web page's address and title, ready to open again.</p>
-        <button class="small" type="button" data-empty-action="add-link"><i class="ph ph-link-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
+        <button class="small" type="button" data-empty-action="add-link"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
       </div>
       <div id="bookmark-no-match" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i></span>
@@ -2688,7 +2650,7 @@
   </div>
 
   <div id="library-view-recordings" class="library-view-section hidden">
-    <section class="card glass">
+    <section class="card glass beside">
       <div class="dock" data-dock-name="library-recordings" role="toolbar" aria-label="Recording controls">
         <div class="dock-identity">
           <h2>Recordings</h2>
@@ -2714,13 +2676,13 @@
         <div class="dock-actions">
           <!-- Live captions' door where a person looks for audio (V6). -->
           <button id="recordings-captions" class="small ghost" type="button" data-fold-narrow title="Live captions" aria-description="Live captions: what the microphone hears, written as it is said">
-            <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> Captions</button>
+            <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> <span class="dock-word">Captions</span></button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
           <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings" data-guide="recordings-library#Find and play">
             <p>Your meetings, lectures and voice notes, kept on this computer.</p>
             <ul>
               <li><b>Find a moment</b> Search for what was said, then press the sentence to hear it.</li>
-              <li><b>Get the words</b> Press Transcribe in a recording's ... menu.</li>
+              <li><b>Get the words</b> Press a recording, then Transcribe.</li>
               <li><b>Mark a moment</b> Press the pin button, or the M key, while it plays.</li>
               <li><b>Your own audio</b> Press Import audio in the ... menu.</li>
             </ul>
@@ -2736,7 +2698,8 @@
         </div>
       </div>
       <div id="xn-speakers"></div>
-      <ul id="recordings-list" class="recordings-list" aria-label="Recordings"></ul>
+      <!-- The list, and beside it the chosen recording's page (meetings-recordings-page.js), as on Bookmarks. -->
+      <div class="beside-list"><ul id="recordings-list" class="recordings-list" aria-label="Recordings"></ul></div>
     </section>
   </div>
 

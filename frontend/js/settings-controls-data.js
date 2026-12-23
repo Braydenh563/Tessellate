@@ -496,7 +496,7 @@
     return parts.length ? `only ${parts.join(", ")}` : "all notes";
   }
 
-  //: OAuth sign-ins waiting for this computer (routes_mcp_oauth.py, L-world-class-560),
+  //: OAuth sign-ins waiting for an approval (routes_mcp_oauth.py, L-world-class-560),
   //: polled while the list is on screen: the person approves the one whose code matches.
   async function renderMcpSignIns() {
     const list = $("mcp-oauth-list");
@@ -517,21 +517,36 @@
     const facts = document.createElement("span");
     facts.className = "muted";
     facts.textContent = `${request.redirect_host}, ${request.asks_writes ? "asks to read and change notes" : "asks to read notes"}`;
-    const answer = (verb) => async () => {
+    const send = (verb, body) => apiJson(`/mcp-oauth/requests/${encodeURIComponent(request.id)}/${verb}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      ownsAuthErrors: true,
+    });
+    //: Approve asks for the password every time, from any signed-in device (owner 2026-12-23); Deny asks nothing.
+    const approve = async () => {
+      const writes = $("mcp-client-writes").checked && request.asks_writes;
+      const scope = mcpScope();
+      const done = await askPasswordPrompt({
+        title: `Approve ${request.client_name}`,
+        message: `It will be able to read ${writes ? "and change " : ""}${mcpScopeWords(scope)} until you revoke it.`,
+        submitLabel: "Approve",
+        submit: (password) => send("approve", { writes, scope, current_password: password }),
+      });
+      if (done) toast(`${request.client_name} approved. Its page moves on by itself.`);
+      renderMcpClients();
+    };
+    const deny = async () => {
       try {
-        await apiJson(`/mcp-oauth/requests/${encodeURIComponent(request.id)}/${verb}`, {
-          method: "POST",
-          body: JSON.stringify(verb === "approve" ? { writes: $("mcp-client-writes").checked, scope: mcpScope() } : {}),
-        });
-        toast(verb === "approve" ? `${request.client_name} approved. Its page moves on by itself.` : `${request.client_name} was refused.`);
+        await send("deny", {});
+        toast(`${request.client_name} was refused.`);
       } catch (error) {
         toast(error.message, true);
       }
       renderMcpClients();
     };
     const actions = rowActions([
-      { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: answer("approve") },
-      { label: "Deny", title: "Refuse this sign-in", danger: true, run: answer("deny") },
+      { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: approve },
+      { label: "Deny", title: "Refuse this sign-in", danger: true, run: deny },
     ], `${request.client_name} sign-in actions`);
     row.append(name, facts, actions);
     li.append(row);

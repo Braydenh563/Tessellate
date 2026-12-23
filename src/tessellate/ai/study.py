@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from tessellate.ai import realise
 from tessellate.core.calendar_words import MONTH_ANY
 from tessellate.core.sentence_end import SENTENCE_END
-from tessellate.entry import properties
+from tessellate.entry import manager_text, properties
 
 #: One way through a line of tabs (CodeQL 2340s): the closing "#"s come off in `_heading_text`.
 _HEADING = re.compile(r"^(#{1,6})[ \t]++(\S.*+)$")
@@ -80,7 +80,7 @@ def _heading_text(found: re.Match) -> str:
 
 def clean(text: str) -> str:
     """Plain words: links to their text, markup off, spaces folded."""
-    text = _FOOTNOTE.sub("", text or "")
+    text = _FOOTNOTE.sub("", manager_text.unpictured(text or ""))
     text = _LINK.sub(lambda m: m.group(2) or m.group(1) or m.group(3) or "", text or "")
     return " ".join(_MARKUP.sub("", text).split())
 
@@ -198,7 +198,7 @@ def title_of(content: str, *, size: int = 80) -> str:
     public door): its heading, else its first line with a list or checkbox
     marker, emphasis and links off, cut at a sentence when the line has two and
     at a word with an ellipsis past `size` (`realise.cut_title`, audit 1029 C9)."""
-    for line in properties.strip(str(content or "")).splitlines():
+    for line in manager_text.unpictured(properties.strip(str(content or ""))).splitlines():
         if not line.strip():
             continue
         heading = _HEADING.match(line)

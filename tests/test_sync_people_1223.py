@@ -144,7 +144,13 @@ def test_a_deleted_contact_goes_unless_it_was_changed_there(pair):  # noqa: F811
         contacts.delete(a.session, row)
     a.session.commit()
     pull(b)
-    assert [c.name for c in every(b, Contact)] == ["Ann Poe"]
+    assert [c.name for c in every(b, Contact) if c.deleted_at is None] == ["Ann Poe"]
+    with including_binned(a.session):
+        gone = next(c for c in every(a, Contact) if c.name == "Sam Lee")
+        contacts.purge(a.session, gone)
+    a.session.commit()
+    pull(b)  # emptied out of the bin there, so out of the one here
+    assert {(c.description, c.deleted_at is None) for c in every(b, Contact)} == {("", False), ("Moved to Leeds", True)}
 
 
 # --- goals -------------------------------------------------------------------------
@@ -230,6 +236,11 @@ def test_a_deleted_goal_goes_and_a_repeating_list_keeps_its_past(pair):  # noqa:
     pull(b)
     assert (every(b, Goal)[0].repeat, json.loads(every(b, Goal)[0].history)) == ("weekly", past)
     goals.delete(a.session, every(a, Goal)[1].id)
+    a.session.commit()
+    pull(b)
+    assert [g.title for g in every(b, Goal) if g.deleted_at is None] == ["Chores"]
+    with including_binned(a.session):
+        goals.purge(a.session, every(a, Goal)[1])
     a.session.commit()
     pull(b)
     assert [g.title for g in every(b, Goal)] == ["Chores"] and len(b.session.scalars(select(GoalItem)).all()) == 1

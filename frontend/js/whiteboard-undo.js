@@ -339,6 +339,29 @@
   }
 
 
+  //: **A dialog opened from a box being typed in does not end the edit** (L-general-3321): choosing what a link points
+  //: at, or a picture, took the focus, so the box closed, went back to its rendered view, and what was chosen was
+  //: written into a box nobody saved. The edit waits: the dialog hands the focus back and the typing goes on. Focus
+  //: that lands anywhere else first ends it, by the blur the box would have had.
+  function wbHoldEdit(el, event) {
+    if (!event.relatedTarget?.closest?.(".modal-overlay")) return false;
+    wbHoldEdit.finish?.();
+    const release = () => {
+      document.removeEventListener("focusin", landed, true);
+      wbHoldEdit.finish = null;
+    };
+    const landed = (next) => {
+      if (next.target === el) return release();
+      if (!next.target.closest?.(".modal-overlay")) wbHoldEdit.finish?.();
+    };
+    wbHoldEdit.finish = () => {
+      release();
+      el.dispatchEvent(new Event(event.type, { bubbles: event.bubbles }));
+    };
+    document.addEventListener("focusin", landed, true);
+    return true;
+  }
+
   //: The stacks and the depth as a get/set surface: the stacks are swapped by board (`wbHistoryFor`), so a caller must read them at the moment of use and never keep the array.
   window.wbStacks = {
     get undo() { return wbUndoStack; },
@@ -356,5 +379,5 @@
   //: The file's surface: what other files call (L-whiteboard-52).
   //: Sweeps read the stack depth; the stack itself stays private.
   wbPushUndo.sweep = { get undoDepth() { return wbUndoStack.length; } };
-  Object.assign(window, { wbEmbedHistoryRestore, wbHistoryFor, wbUpdateUndoRedoButtons, wbDropUndoEntry, wbDeleteFailed, wbRemapUndoIds, wbHistoryInFlight, wbBoardRows, wbBoardSettings, wbRecordGesture, wbPushUndo });
+  Object.assign(window, { wbHoldEdit, wbEmbedHistoryRestore, wbHistoryFor, wbUpdateUndoRedoButtons, wbDropUndoEntry, wbDeleteFailed, wbRemapUndoIds, wbHistoryInFlight, wbBoardRows, wbBoardSettings, wbRecordGesture, wbPushUndo });
 })();

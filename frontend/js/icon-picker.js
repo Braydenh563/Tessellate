@@ -619,10 +619,16 @@
     x.before(help);
 
     const { field, search } = iconPickerSearch(kinds);
+    //: On a phone it stands at the foot, over the keyboard (icon-picker.css). A finger opens it on the emoji: a focused
+    //: search raises the keyboard over them.
+    const phone = matchMedia(PHONE_STATUS).matches;
+    panel.classList.toggle("icon-picker-foot", phone);
+    panel.tabIndex = -1;
+    const home = matchMedia("(pointer: coarse)").matches ? panel : search;
     const tabs = iconPickerTabs(kinds, () => current, (kind, button) => {
       current = kind;
       draw();
-      (button || search).focus({ preventScroll: true });
+      (button || home).focus({ preventScroll: true });
     });
 
     const list = document.createElement("div");
@@ -888,13 +894,12 @@
     panel.style.visibility = "hidden";
     afterFrames(() => setTimeout(() => {
       if (!panel.isConnected) return;
-      const rect = anchor?.isConnected ? anchor.getBoundingClientRect() : null;
-      //: An anchor that is not on screen (inside a menu that closed as it was
-      //: pressed) has no place to hang from: the middle of the window instead.
+      const rect = !phone && anchor?.isConnected ? anchor.getBoundingClientRect() : null;
+      //: An anchor off screen (its menu closed as it was pressed) has no place to hang from: the middle instead.
       if (rect && (rect.width || rect.height)) placeHelpPopover(panel, anchor);
-      else panel.classList.add("popover-centred");
+      else if (!phone) panel.classList.add("popover-centred");
       panel.style.visibility = "";
-      search.focus({ preventScroll: true });
+      home.focus({ preventScroll: true });
     }), 1);
     //: **The focus stays put while the panel settles.** On a first use an
     //: editor behind it can mount and take the focus a frame later (measured:
@@ -908,7 +913,7 @@
         document.removeEventListener("focusin", keepFocus, true);
         return;
       }
-      if (!panel.contains(event.target)) search.focus({ preventScroll: true });
+      if (!panel.contains(event.target)) home.focus({ preventScroll: true });
     };
     document.addEventListener("focusin", keepFocus, true);
     iconPickerState.open = { panel, close };

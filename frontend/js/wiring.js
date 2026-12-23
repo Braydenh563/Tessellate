@@ -1306,32 +1306,6 @@ function openReminderCompose() {
   return Promise.all([lazyScript("/js/reminder-edit.js"), ensureModule("reminders")]).then(() => reminderComposeOpen());
 }
 
-// Nudges: adjusting an existing time is far quicker than retyping one.
-//: Each nudge fades the readout in (`.stepper-fresh`), so the change is seen
-//: where it lands. Arrow keys on a focused stepper nudge too (DESIGN.md
-//: "Stepper"): up or right later, down or left earlier, by 15 minutes, and
-//: by a day with Shift. Nudges keep a running total; Reset (shown once it is non-zero) undoes exactly that. Typing or saving restarts it.
-let dueNudgeNet = 0;
-const dueNudgeReset = document.createElement("button");
-dueNudgeReset.type = "button";
-dueNudgeReset.className = "ghost small stepper-reset hidden";
-dueNudgeReset.title = "Put the time back";
-dueNudgeReset.setAttribute("aria-description", "Put the time back to where it was before the steppers");
-setLabel(dueNudgeReset, "ph:arrow-counter-clockwise Reset");
-
-function clearDueNudges() {
-  dueNudgeNet = 0;
-  dueNudgeReset.classList.add("hidden");
-}
-function nudgeDueShown(minutes) {
-  nudgeDue(minutes);
-  dueNudgeNet += minutes;
-  dueNudgeReset.classList.toggle("hidden", dueNudgeNet === 0);
-  const readout = $("reminder-due-readout");
-  readout.classList.remove("stepper-fresh");
-  void readout.offsetWidth;
-  readout.classList.add("stepper-fresh");
-}
 onSurface("reminders", () => {
   tickClocks(); // its clock mounts between two minute ticks and stood empty until the next
   $("reminder-text")?.addEventListener("keydown", (event) => {
@@ -1396,32 +1370,10 @@ onSurface("reminders", () => {
     });
   }
   $("reminder-presets-menu").addEventListener("toggle", () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.usualTimes())); // reminder-edit.js
-  dueNudgeReset.addEventListener("click", () => {
-    if (dueNudgeNet) nudgeDue(-dueNudgeNet);
-    dueNudgeNet = 0;
-    dueNudgeReset.classList.add("hidden");
-  });
-  document.querySelector("#reminder-due-row .stepper-pair")?.after(dueNudgeReset);
-  $("reminder-due-nudge-down").addEventListener("click", () => nudgeDueShown(-15));
-  $("reminder-due-nudge-up").addEventListener("click", () => nudgeDueShown(15));
-  $("reminder-due-day-down").addEventListener("click", () => nudgeDueShown(-60 * 24));
-  $("reminder-due-day-up").addEventListener("click", () => nudgeDueShown(60 * 24));
-  for (const stepper of document.querySelectorAll("#reminder-due-row .stepper")) {
-    stepper.addEventListener("keydown", (event) => {
-      const sign = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key];
-      if (!sign || event.altKey || event.ctrlKey || event.metaKey) return;
-      event.preventDefault();
-      nudgeDueShown(sign * (event.shiftKey ? 60 * 24 : 15));
-    });
-  }
   // The two visible fields drive the hidden value.
-  $("reminder-date").addEventListener("input", () => { clearDueNudges(); syncDueFromParts(); });
-  $("reminder-time").addEventListener("input", () => { clearDueNudges(); syncDueFromParts(); });
+  $("reminder-date").addEventListener("input", syncDueFromParts); // its steppers are reminder-edit.js's
+  $("reminder-time").addEventListener("input", syncDueFromParts);
   $("reminder-is-event").addEventListener("change", () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.event.toggle())); // reminder-edit.js
-  //: Adding the reminder ends the nudging (delegated: #reminder-add has its own handler).
-  $("reminder-add").parentElement.addEventListener("click", (event) => {
-    if (event.target.closest("#reminder-add")) clearDueNudges();
-  });
 });
 // --- duplicate tidy-up -----------------------------------------------------------
 // Finding is arithmetic and always available. Merging offers the AI when it's

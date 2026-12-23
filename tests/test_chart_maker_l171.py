@@ -72,4 +72,4 @@ def test_the_note_view_draws_a_chart_fence_and_the_editor_offers_the_maker():
     editor = (ROOT / "frontend/js/editor.js").read_text()
     assert 'id: "chart"' in editor and "drawAskChart.maker.open" in editor
     chart = (ROOT / "frontend/js/ask-chart.js").read_text()
-    assert "Save as SVG" in chart and "Save as CSV" in chart and "Save as PNG" in chart
+    assert "SVG drawing" in chart and "CSV numbers" in chart and "PNG picture" in chart

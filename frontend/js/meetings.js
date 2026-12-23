@@ -237,14 +237,14 @@
           const binned = meetingBinPair("note", made.id);
           pushUndo("Started a meeting", binned.undo, binned.redo);
           //: From the "/" menu: the link is written where the person is, so they stay there.
-          if (stay && !record) return toastAction("Meeting started and linked here.", "Open", () => openMeetingSheet(made.id));
+          if (stay && !record) return toastAction("Meeting started and linked here.", "Open it", () => openMeetingSheet(made.id));
           //: Straight into the note: the meeting is where the writing happens.
           await flashEntry(made.id);
           if (record) return meetingRecordInto(made.id, true);
           await openNoteEditor(made.id);
           //: After the editor's own focus frame, which was asked for first.
           setTimeout(() => meetingCaretUnderNotes(made.id), 60);
-          toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
+          toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open it", () => openMeetingSheet(made.id));
         };
         const recordButton = document.createElement("button");
         recordButton.type = "button";
@@ -330,13 +330,13 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show", () => switchTab("reminders"));
+      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it", () => openThing("reminder", made.id));
       redraw();
     } catch (error) {
       button.disabled = false;
       //: The line says no time: ask for one, read by the same rules.
       if (error.status === 422 && !when) {
-        const asked = await promptDialog(`When should “${item.text}” remind you?`, "tomorrow at 9am", { confirmLabel: "Remind me" });
+        const asked = await promptDialog(`When should “${item.text}” remind you?`, `tomorrow at ${presetDate.says()}`, { confirmLabel: "Remind me" });
         if (asked) return meetingRemind(entryId, item, button, redraw, asked);
         return;
       }
@@ -344,8 +344,8 @@
     }
   }
 
-  //: **The meeting sheet**: when and who in its head, the action items, the
-  //: decisions, and three things to do with the meeting. Reached from the
+  //: **The meeting sheet**: when and who in its head, the decisions, the
+  //: action items and the next date, and three things to do with the meeting. Reached from the
   //: meeting chip on the note's details line, the note's ⋯ menu, and after
   //: New meeting.
   async function openMeetingSheet(entryId) {
@@ -363,11 +363,13 @@
     }
     const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
     const when = data.date ? meetingWhenText(data.date) : "No date yet";
-    const who = data.attendees.length ? data.attendees.join(", ") : "nobody named yet";
+    const sub = document.createElement("span");
+    sub.append(`${when} · `, ...(data.attendees.length ? thingKind.people(data.attendees) : ["nobody named yet"]));
     openSheet({
       label: entry?.title || "Meeting",
-      sub: `${when} · ${who}`,
+      sub,
       name: "meeting",
+      hasWork: () => kit.meetingWrapHasWork(entryId),
       build: (card, close) => {
         card.classList.add("inbox-card", "meeting-view");
         const body = document.createElement("div");
@@ -394,31 +396,21 @@
         const fill = () => {
           actionsList.replaceChildren();
           for (const item of data.actions) actionsList.appendChild(meetingActionRow(entryId, item, redraw));
-          if (!data.actions.length) {
-            const none = document.createElement("li");
-            none.className = "muted meeting-empty";
-            none.textContent = "None yet. Write them as “- [ ] Send the deck @Sam by Friday” under Action items.";
-            actionsList.appendChild(none);
-          }
           decisionsList.replaceChildren();
           for (const text of data.decisions) {
             const li = document.createElement("li");
             li.textContent = text;
             decisionsList.appendChild(li);
           }
-          if (!data.decisions.length) {
-            const none = document.createElement("li");
-            none.className = "muted meeting-empty";
-            none.textContent = "None yet. Write them under Decisions, or let Summarise find them in your notes.";
-            decisionsList.appendChild(none);
-          }
         };
         fill();
-        body.append(actionsHead, actionsList, decisionsHead, decisionsList, proposal);
-
         const status = document.createElement("p");
         status.className = "status";
         status.setAttribute("role", "status");
+        //: The wrap-up (meetings-wrap.js): each list ends in fields to type the next into, then the next date.
+        const wrap = kit.meetingWrap(entryId, data, status, close);
+        body.append(decisionsHead, decisionsList, wrap.decisions, actionsHead, actionsList, wrap.actions, wrap.remind, proposal, wrap.next);
+
         const bar = document.createElement("div");
         bar.className = "row right space-dialog-actions meeting-view-actions";
         const details = smallButton("ph:users Date and people", "Change when it was and who was there", () => {
@@ -434,7 +426,7 @@
           meetingSummarise(entryId, proposal, status, summarise, redraw)
         );
         summarise.id = "meeting-summarise";
-        bar.append(details, record, summarise);
+        bar.append(details, record, summarise, wrap.save);
         card.append(body, status, bar);
       },
     });
@@ -1209,7 +1201,7 @@
       setMeetingState("saved");
       meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes add-on, in Settings, Packages.`);
       //: Stopped from the dock: the dialog is not on screen to say so.
-      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open", () => kit.openRecordings(saved.id));
+      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open it", () => kit.openRecordings(saved.id));
       return;
     }
     return meetingTranscribeTake(saved, length);
@@ -1493,7 +1485,7 @@
   //: so the lazy bundle is fetched only then.
   function noteRecoveredRecordings(rows) {
     for (const row of rows || []) {
-      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open", () => kit.openRecordings(row.id));
+      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open it", () => kit.openRecordings(row.id));
     }
   }
 

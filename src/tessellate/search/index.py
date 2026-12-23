@@ -778,7 +778,7 @@ def _register_all() -> None:
 
 
 def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
-    if mark is None or _in_private_space(mark):
+    if mark is None or getattr(mark, "deleted_at", None) is not None or _in_private_space(mark):
         return None
     flags = ["pinned"] if getattr(mark, "pinned", False) else []
     return Row(

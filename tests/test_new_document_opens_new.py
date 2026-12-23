@@ -47,7 +47,7 @@ def test_the_library_row_waits_for_the_tab_instead_of_a_timer():
     start = source.index('label: "ph:plus New document"')
     row = source[start : source.index("\n  },", start)]
     assert "setTimeout" not in row, row
-    assert re.search(r"await switchTab\(\"documents\"\);\s*await createDocument\(\)", row), row
+    assert re.search(r"await switchTab\(\"documents\"\);\s*await createDocument\(null, named\)", row), row
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -165,14 +165,15 @@ def test_a_later_visit_opens_the_last_document_again_after_a_settled_ask():
     assert out["open"] == 3, out
 
 
-@pytest.mark.parametrize("kind, button", [("board", '$("wb-boards-new")'), ("mindmap", 'wbNewUntitledBoard("map")')])
+@pytest.mark.parametrize("kind, button", [("board", 'wbNewUntitledBoard("board", named)'), ("mindmap", 'wbNewUntitledBoard("map", named)')])
 def test_new_board_and_new_mind_map_wait_for_the_boards_code(kind, button):
     """The same shape for boards (found by tests-e2e/specs/boards.spec.js):
     Create, New board pressed `#wb-boards-new` straight after opening the
     Boards sub-tab, whose code (whiteboard.js) is fetched on that first
     visit, so the button had no listener yet and nothing happened: no
     gallery, no board. Measured: the click reached the button, and
-    `createNewBoard` was never called."""
+    `createNewBoard` was never called. New board makes it by name now, with
+    the words searched for (L-general-3327), after the same wait."""
     source = frontend_text("library.js")
     start = source.index(f"  {kind}: {{\n")
     row = source[start : source.index("\n  },", start)]

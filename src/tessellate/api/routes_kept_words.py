@@ -30,20 +30,17 @@ own, given only while the private spaces are open.
 
 from __future__ import annotations
 
-import base64
 import json
 import os
 import secrets
 import threading
 import time
 
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, spacelock, vault
+from tessellate.core import browser_keys, crypto, spacelock, vault
 from tessellate.core.atomic_io import loads_stored
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import impersonate_workspace
@@ -53,7 +50,7 @@ from tessellate.repo import content
 
 router = APIRouter(prefix="/kept-words", tags=["kept-words"])
 
-FILE = "kept-words.enc"
+FILE = browser_keys.KEPT_WORDS
 #: Field count and total text kept: a lock must never be a way to fill the disk.
 MAX_FIELDS = 80
 MAX_CHARS = 400_000
@@ -212,24 +209,25 @@ def forget(config: ConfigManager = Depends(get_config)) -> Response:
     return Response(status_code=204)
 
 
-def _file_key(dek: bytes, scope: str) -> str:
-    info = f"tessellate held files: {scope}".encode()
-    made = HKDF(algorithm=hashes.SHA256(), length=crypto.KEY_BYTES, salt=None, info=info).derive(dek)
-    return base64.b64encode(made).decode("ascii")
-
-
 @router.get("/file-key")
-def file_key(session: Session = Depends(get_session), x_auth_token: str | None = Header(default=None)) -> dict:
+def file_key(
+    session: Session = Depends(get_session),
+    config: ConfigManager = Depends(get_config),
+    x_auth_token: str | None = Header(default=None),
+) -> dict:
     """The keys the page seals waiting files with, and which one the open space `use`s. `needed` is
-    False only where there is no vault, so nothing can be private; with one shut, no key is given."""
+    False only where there is no vault, so nothing can be private; with one shut, no key is given.
+    `older`: the ones from before the vault was given a new key, to open what was sealed with them."""
     dek = vault.key()
     if dek is None:
         return {"needed": vault.exists(session), "use": None, "vault": None, "space": None}
     inside = private_space.is_private_space(session, session.info.get("workspace_id"))
     shut = not spacelock.opened(x_auth_token)
+    older = [{**one, "space": None if shut else one["space"]} for one in browser_keys.older(config.data_dir, dek)]
     return {
         "needed": True,
         "use": "space" if inside else "vault",
-        "vault": _file_key(dek, "vault"),
-        "space": None if shut else _file_key(dek, "space"),
+        "vault": browser_keys.made_from(dek, "vault"),
+        "space": None if shut else browser_keys.made_from(dek, "space"),
+        **({"older": older} if older else {}),
     }

@@ -75,7 +75,6 @@
     if (!target || !items || !items.length) return;
     const row = Object.assign(document.createElement("div"), { className: "answer-related" });
     row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
-    const icons = { document: "ph:file-text", chat: "ph:chat-circle", reminder: "ph:bell", note: "ph:note" };
     const groups = new Map(); //: L-chat-1656: notes sharing a reason sit under it, said once.
     for (const item of items) groups.set(item.reason || "", [...(groups.get(item.reason || "") || []), item]);
     for (const [reason, group] of groups) {
@@ -85,12 +84,9 @@
       const chips = Object.assign(document.createElement("div"), { className: "answer-related-chips" });
       for (const item of group) {
         const button = Object.assign(document.createElement("button"), { type: "button", className: "chip chip-interactive answer-related-chip" });
-        setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
+        setNoteLabel(button, thingKind(item.kind) ? thingIcon(item.kind) : "ph:link", item.label || item.kind, 120);
         button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
-        button.addEventListener("click", () => {
-          const go = { document: () => (switchTab("documents"), openDocument(item.id)), chat: () => (switchTab("chat"), openConversation?.(item.id)), reminder: () => flashReminder(item.id), note: () => flashEntry(item.id) };
-          go[item.kind]?.();
-        });
+        button.addEventListener("click", () => openThing(item.kind, item.id));
         chips.appendChild(button);
       }
       row.appendChild(block).appendChild(chips);
@@ -262,7 +258,7 @@
   }
 
   //: One button per thing the name matched (owner, 2026-12-05), opened by the Library's own path (`openLibraryItem`); an upload
-  //: on its Library card, a recording in Recordings (as search.js FINDER_OPEN does), a saved graph view on the Graph tab.
+  //: on its Library card, a recording in Recordings (things.js), a saved graph view on the Graph tab.
   const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map", file: "File", image: "Image", recording: "Recording", graph_view: "Graph view" };
   function replyOpenPanel(event, holder = null) {
     //: An item the answer already shows as a card is opened from that card (L-chat-677), so it gets no chip of its own.
@@ -282,10 +278,10 @@
       open.title = `Open the ${(OPEN_KIND[item.kind] || "item").toLowerCase()}`;
       setLabel(open, `ph:arrow-square-out ${item.title}`);
       open.addEventListener("click", async () => {
-        if (item.kind === "recording") return ensureModule("meetings").then(() => openRecordings(item.id));
         if (item.kind === "graph_view") return ensureModule("graph").then(() => graphSearch.openView(item.title));
+        if (thingKind(item.kind)) return openThing(item.kind, item.id, item);
         await ensureModule("libraryList").catch(() => {});
-        return item.kind === "file" || item.kind === "image" ? flashLibraryItem("file", item.id) : openLibraryItem({ kind: item.kind, id: item.id });
+        return openLibraryItem({ kind: item.kind, id: item.id });
       });
       panel.appendChild(open);
     }

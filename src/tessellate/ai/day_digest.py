@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate.ai import due_summary, kept_numbers_store, questions, realise
 from tessellate.core.database import Category, Entry, Reminder
+from tessellate.entry.manager_text import PICTURE, unpictured
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ def _first_line(text: str) -> str:
     """The first line with words in it, after any frontmatter: a rule (`---`, `***`)
     or a bare mark is not something to quote (audit 1031 Z16), and a table's row
     reads as its cells, as it does in every other list."""
-    for line in _after_frontmatter((text or "").splitlines()):
+    for line in _after_frontmatter(unpictured(text or "", PICTURE).splitlines()):
         line = _LIST_MARK.sub("", line.strip().lstrip("#").strip(), count=1)
         if line.startswith("|"):
             line = " · ".join(cell.strip() for cell in line.split("|") if cell.strip())
@@ -111,7 +112,10 @@ def _due(session: Session, now: datetime) -> list[dict]:
     if late:
         parts.append(f"{realise.count_word(late)} overdue")
     lines = [{"part": "due", "kind": "count", "text": " and ".join(parts).capitalize() + ".",
-              "counts": [n for n in (today, late) if n], "links": parts}]
+              "counts": [n for n in (today, late) if n], "links": parts,
+              #: What each counted part opens: the first of them, in its list (L-general-3326).
+              "opens": [first[0].id for first in (
+                  [r for r in rows if due_summary.day_of(r, now) == now.date()], [r for r in rows if (due_summary.day_of(r, now) or now.date()) < now.date()]) if first]}]
     lines.extend({"part": "due", "kind": "quote", "quote": _cut(row.text), "source": {"reminder_id": row.id},
                   "text": f"“{_cut(row.text)}”"} for row in rows[:QUOTES])
     return lines

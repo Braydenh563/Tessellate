@@ -43,7 +43,7 @@ from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (_put_back, _untagged, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (_put_back, _untagged, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target, _a_thing)
 from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned, set_step)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
                                           _plan_navigate)
@@ -475,7 +475,7 @@ def _bare_call(text: str, now: datetime, locale: str | None) -> dict | None:
     """"call Anna" is "remind me to call Anna": the same reminder, asking when (composer-r8)."""
     found = _BARE_CALL.match(text)
     who = found and (found.group("who") or found.group("who2"))
-    if not found or who.lower() in _NOT_A_PERSON:
+    if not found or who.lower() in _NOT_A_PERSON or (found.group("who2") and _a_thing(who.lower())):
         return None
     if found.group("who2"):  # "call anna": the name is said with its capital
         text = f"{found.group('verb2')} {who[:1].upper()}{who[1:]}"
@@ -1381,7 +1381,7 @@ def _step_undo(name: str, args: dict, result: dict):  # noqa: ANN202
         step_undo = {"tool": "delete_reminder", "arguments": {"reminder_id": result["id"]}}
     if name == "add_event" and result.get("id") is not None:
         step_undo = {"tool": "delete_reminder", "arguments": {"reminder_id": result["id"]}}
-    if name == "complete_reminder":
+    if name == "complete_reminder" and not step_undo:  # a repeating one brings its own
         step_undo = task_acts.undo_step(name, args)
     if name == "save_user_preference" and (result.get("proposal") or {}).get("id") is not None:
         step_undo = {"tool": "drop_preference", "arguments": {"id": result["proposal"]["id"]}}

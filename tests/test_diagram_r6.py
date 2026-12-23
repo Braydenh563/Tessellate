@@ -96,7 +96,7 @@ def test_r6_6_arrow_keys_walk_the_create_dialog():
 
 
 def test_r6_7_the_empty_library_text_names_diagrams():
-    line = re.search(r'freshText\.textContent = fresh \? "([^"]+)"', LIBRARY).group(1)
+    line = re.search(r'freshText\.textContent = .*fresh \? "([^"]+)"', LIBRARY).group(1)
     assert "diagram" in line and chr(0x2014) not in line and "!" not in line
 
 

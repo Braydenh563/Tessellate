@@ -31,6 +31,7 @@ const ctx = {
   wbState: { objects: [] },
 };
 ctx.wbInstances = { container: () => null, layer: () => null, query: () => null, queryAll: () => [] };
+ctx.thingIcon = Object.assign((kind) => `ph:${kind}`, { glyph: (kind) => kind }); // things.js, tested in test_together_1222.py
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), ctx, { filename: "whiteboard-map.js" });

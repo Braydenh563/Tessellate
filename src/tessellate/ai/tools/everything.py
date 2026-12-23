@@ -116,7 +116,7 @@ def _notes(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     from tessellate.entry import manager
 
     window = windows.clause(since, until, WRITTEN_OR_EDITED)
-    query = select(Entry).where(*_visible(), *([] if window is None else [window]))
+    query = select(Entry).where(*_visible(Entry.archived_at.is_(None)), *([] if window is None else [window]))
     out = []
     for entry in session.scalars(query):
         text = _readable(entry)

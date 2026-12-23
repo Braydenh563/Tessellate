@@ -735,20 +735,21 @@ select optgroup {
   /* Everything that can sit under a strip at the bottom of a card, as one
      length: the keyboard above, and the home indicator. Named because it was
      spelled out three times and the third spelling was the one that lost.
-     `.doc-toolbar.is-collapsed` (05-sidebars-themes.css) sets `padding-block`
-     at (0,2,0) and beat the `.doc-toolbar` rule in 07 that carries this sum
-     at (0,1,0): specificity beats file order, so the formatting strip read
-     the keyboard inset while it was expanded and not while it was collapsed,
-     which is its default state since D1. Measured at 820 with the strip
-     shown and the covered strip stubbed at 336px: expanded, 6.4px to
-     342.4px; collapsed, 4px to 4px. Both of those bars are strips you type
-     at, and a keyboard covers a collapsed one exactly as thoroughly.
      So each rule now states its own base term and adds this, and a fourth
      bottom dock is one `calc` rather than a fourth chance to get the sum
      wrong. `env(safe-area-inset-bottom, 0px)` keeps its fallback because it
      is the platform's property, not a token this stylesheet declares, and
      `test_style_scale.py`'s no-fallback rule is about the latter. */
-  --dock-bottom-inset: calc(var(--keyboard-inset) + env(safe-area-inset-bottom, 0px));
+  /* Less what already lies under the card: the page's own
+     foot, the status bar, the phone's tab bar and the home indicator they
+     carry. Added on top of those, a 336px keyboard pushed the chat composer
+     449px up a 390x844 window, 113 of it an empty band over the keys. */
+  --dock-bottom-inset: max(
+    0px,
+    var(--keyboard-inset) - var(--page-bottom) - var(--status-bar-h) - var(--bottom-tabs-h) - env(safe-area-inset-bottom, 0px)
+  );
+  /* The phone's tab bar, which only the phone band has (07-whiteboard-misc.css). */
+  --bottom-tabs-h: 0px;
   --radius: 14px;
   /* --- the corner scale (§35L) ---------------------------------------------
      Three tiers derived from --radius, which is the slider in Settings →
@@ -1186,13 +1187,13 @@ body {
    keeps the app's face and code each rule's own `--mono` fallback; Courier
    New is written to `--mono` by applyAppearance (settings.js), which every
    code rule already reads, so no token is added (test_style_scale's budget). */
-:root[data-note-font="serif"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+:root[data-note-font="serif"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
 }
-:root[data-note-font="readable"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+:root[data-note-font="readable"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
   font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-:root[data-note-font="mono"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+:root[data-note-font="mono"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
 }
 /* Appearance → Font. Default (system) leaves --ui-font unset → the fallback. */
@@ -3034,6 +3035,11 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
    and every such profile got the light theme's halved sheen. `data-mode` is
    the resolved value and is always present (theme-boot.js says so in its own
    comment), which is what this selector actually wants to ask. */
+/* **Words on glass this clear keep a soft edge** in the panel's own solid colour, so they stay readable on whatever the
+   picture does behind them (Opacity at 30% or less, `applyAppearance`). Inherited, and a button's own words reset it. */
+:root[data-glass-clear="on"] body {
+  text-shadow: 0 0 1px var(--modal-bg-opaque), 0 0 6px var(--modal-bg-opaque);
+}
 :root:not([data-mode="dark"])[data-glass-sheen="on"]:not([data-glass="off"]) .card {
   /* Nothing to halve any more: the catch token already carries a per-mode
      alpha (0.42 light, 0.10 dark), so both modes read the same rule. */

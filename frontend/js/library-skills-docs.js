@@ -504,17 +504,12 @@ function renderLibraryDocsPropertyFilter(docs) {
   select.replaceChildren(any, ...groups.values());
   select.value = libraryDocsProperty;
   //: Nothing to filter by is not an empty control: a select with one option
-  //: reading "Any property" is a control that looks broken. Hidden until some
-  //: document on screen has a property, which is also the state most
-  //: notebooks are in on day one.
-  //:
-  //: **The shell, not the select.** `enhanceSelect` moves the real `<select>`
-  //: inside a `.select-shell` and hides it behind an opener button, so hiding
-  //: the select alone hides the one part nobody can see: measured, the opener
-  //: went on reading "Any property" at 144x36 with the select marked hidden.
-  const shell = select.closest(".select-shell") || select;
-  shell.classList.toggle("hidden", counts.size === 0);
-  select.classList.toggle("hidden", counts.size === 0);
+  //: reading "Any property" is a control that looks broken. The Filter button
+  //: is away until some document on screen has a property, which is also the
+  //: state most notebooks are in on day one.
+  const menu = $("library-docs-filter-menu");
+  menu.classList.toggle("hidden", counts.size === 0);
+  libraryFilter.sync(menu);
 }
 
 onDomReady(() => onSurface("library", () => {
@@ -615,11 +610,12 @@ function seedLibraryDocsAll() {
 //: it and nothing made until it is written in (L-general-4604, 4605). switchTab first, or the editor stays
 //: hidden behind the Library tab.
 async function libraryNewDocument(fileType = null) {
+  const named = listFilter.words($("library-docs-search"));
   await ensureModule("library");
   switchTab("documents");
   //: Through `window`: the editors are in by now, and a bare name would ask the
   //: list bundle for a stand-in it does not need (test_library_list_bundle.py).
-  await window.startBlankDocument(fileType === "md" ? null : fileType);
+  await window.startBlankDocument(fileType === "md" ? null : fileType, named);
 }
 
 //: The caret beside New document: the Documents list's own type picker, built

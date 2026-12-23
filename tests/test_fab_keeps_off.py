@@ -18,6 +18,6 @@ def test_the_floating_button_is_put_away_while_the_appearance_panel_is_open():
 
 def test_goals_and_tasks_do_not_float_a_new_note_button():
     """They said "New note" where the thing to add is a goal or a task, which their head already offers."""
-    hidden = css_text()
-    rule = hidden[: hidden.index("#browse.selecting) > #notes-new-note.dock-fab")]
-    assert "#goals, #tasks):not(.hidden)" in rule[-120:]
+    #: Asked as "is the list hidden" since L-ui-modernisation-3003: naming the sections missed Ask.
+    rule = ":has(#browse.hidden, #empty-message:not(.hidden), #browse.selecting) > #notes-new-note.dock-fab"
+    assert rule in css_text()

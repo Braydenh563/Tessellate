@@ -188,37 +188,6 @@ function pickerNoteAbout(entry) {
   return notePickerFacts(entry.category || "Unfiled", relativeTime(entry.updated_at || entry.created_at));
 }
 
-//: A one-off "choose a note" dialog (the selection's "Add to a note…", a
-//: board's "Add to which note?"). Drafts are left out: adding to a half-typed
-//: capture is not what "an existing note" means.
-function pickEntryDialog(message, leaveOut) {
-  return new Promise((resolve) => {
-    const shell = pickerDialog({ title: message, placeholder: "Search your notes…", searchLabel: "Search your notes" });
-    const box = pickerListbox(shell, "Your notes");
-    const paint = () => {
-      const term = shell.search.value.trim();
-      const needle = term.toLowerCase();
-      //: A row holds a note's first 300 characters; the server's literal match reads the whole text (INBOX 1525 review).
-      const served = needle ? noteEngine.literal(noteEngine.pick, needle, paint) : null;
-      const items = allEntries
-        .filter((e) => !e.is_draft && !e.is_deleted && !leaveOut?.has(e.id))
-        .filter((e) => !needle || (!e.is_private && (e.content || "").toLowerCase().includes(needle)) || served?.has(e.id))
-        .slice(0, 40)
-        .map((entry) => ({
-          icon: "ph:note",
-          label: entry.is_private ? "Private note" : entry.title || clipText(notePreviewText(entry.content), 200),
-          about: pickerNoteAbout(entry), category: entry.category,
-          value: entry,
-        }));
-      box.fill(items, term, pickerEmpty("notes", term, "ph:note", NOTE_PICK_HINT));
-    };
-    shell.search.addEventListener("input", paint);
-    paint();
-    //: The list holds previews (INBOX 1525); what is chosen is read whole before any caller writes it back.
-    shell.open((row) => resolve(row ? fullEntry(row.id).catch(() => null) : row));
-  });
-}
-
 //: The note picker's empty line, the same in every list of notes to choose from (the library picker's sources are library-pick.js's).
 const NOTE_PICK_HINT = "Notes you write show up here.";
 

@@ -87,17 +87,19 @@
   // --- locked or open ----------------------------------------------------------
   //: Asks the notebook, and reads the two settings the faces use while at it.
   async function probe() {
+    const before = locked;
     try {
       const response = await call("/preferences");
       locked = !response.ok;
       if (response.ok) {
         const body = await response.json();
-        window.prefsCache = { display_name: body.display_name, avatar_style: body.avatar_style, dashboard_persona: body.dashboard_persona };
+        window.prefsCache = { display_name: body.display_name, avatar_style: body.avatar_style, dashboard_persona: body.dashboard_persona, new_notes_private: body.new_notes_private };
       }
     } catch {
       locked = true;
     }
     document.body.dataset.locked = locked ? "1" : "0";
+    if (locked !== before) document.dispatchEvent(new Event("lockscreen")); // a private draft's key goes, or its words come back (kept-words.js)
     draw();
     return !locked;
   }
@@ -329,7 +331,7 @@
       const capture = locked
         ? [note("Tessellate is locked. Open it to unlock.")]
         : [
-            item("Quick note", "note-pencil", () => openPanel("note")),
+            item("Quick note", "note", () => openPanel("note")),
             item("Quick search", "magnifying-glass", () => openPanel("search")),
             item("New reminder", "bell-ringing", () => leave(() => ask("open_app", "reminder"))),
           ];
@@ -430,6 +432,9 @@
   async function openNoteCard() {
     noteStatus("");
     document.querySelector(".desk-actions").replaceChildren();
+    //: A private draft waits sealed here as in the app (kept-words.js), and which spaces are private says which one is.
+    await Promise.all(["/js/held-files.js", "/js/kept-words.js"].map(lazyScript));
+    window.spacesCache = await deskApiJson("/spaces").catch(() => spacesCache);
     if (!(await ensureModule("captureCard"))) return noteStatus("Couldn't open the note card.", true);
     captureCard.discardOnClose = true;  // this window rests on Close: what the card held back goes with it
     openCaptureCard($("desk-capture"), "focusin");
@@ -471,7 +476,7 @@
   };
 
   //: Named on the window because the card, a file of the app's, asks for them by these names.
-  Object.assign(window, { createNoteSafely: createNote, announceSavedNote: announceSaved });
+  Object.assign(window, { createNoteSafely: createNote, announceSavedNote: announceSaved, toast: (text, bad) => noteStatus(text, bad === true) });
 
   // --- Quick search ------------------------------------------------------------
   //: This page loads no chat.js, so it spells the cap itself: chat.js's

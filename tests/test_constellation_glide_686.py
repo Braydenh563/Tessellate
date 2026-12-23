@@ -126,10 +126,10 @@ def test_regenerate_retargets_the_live_sketch_rather_than_rebuilding_it():
     body = SOURCE[SOURCE.index("async function renderArtWidget(body)") :]
     body = body[: body.index("\nfunction startArt")]
     regen = body[body.index('"ph:dice-five Regenerate"') :]
-    regen = regen[: regen.index("})\n  );")]
+    regen = regen[: regen.index("Save PNG")]
     assert "artInstance.regenerate()" in regen and "remove()" not in regen
     save = body[body.index('"ph:floppy-disk Save PNG"') :]
-    save = save[: save.index("})\n  );")]
+    save = save[: save.index("];")]
     assert "saveSettled()" in save, "Save PNG must save the settled layout, never a frame mid-glide"
     assert "saveCanvas" not in save
 

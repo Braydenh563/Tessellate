@@ -196,11 +196,10 @@ def test_an_item_with_its_own_address_opens_as_itself():
     #: A saved link's card is in the Links view, not the All grid `flashLibraryItem` reads.
     for needle in ("flashReminder(id)", "data-goal=", "#bookmark-list [data-bookmark-id=", "openContact(id)"):
         assert needle in opener_of_one, needle
-    search = (ROOT / "frontend" / "js" / "search.js").read_text(encoding="utf-8")
-    table = search[search.index("const FINDER_OPEN = {") :]
-    table = table[: table.index("\n};")]
-    for kind in ("goal", "reminder", "contact"):
-        assert f'{kind}: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("{kind}", hit.id))' in table, kind
+    things = (ROOT / "frontend" / "js" / "things-open.js").read_text(encoding="utf-8")
+    assert 'const inList = (kind) => (id) => ensureModule("captureAskMore").then(() => flashReminder.one(kind, id));' in things
+    for kind in ("goal", "reminder", "contact", "bookmark"):
+        assert f'{kind}: inList("{kind}")' in things, kind
 
 
 def test_the_copy_helper_writes_the_full_address_through_the_shared_clipboard_helper():

@@ -7,6 +7,8 @@ be stored; both used to surface as an OverflowError from the database layer.
 
 from __future__ import annotations
 
+import re
+
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, Response
@@ -76,6 +78,11 @@ _ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
 ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
 
 
+def calendar_rule(rule: str) -> str:
+    """A stored rule as a calendar takes it: its last day as a moment, the kind of value the event's start is."""
+    return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z", rule)
+
+
 def ics_text(value: str) -> str:
     return (
         value.replace("\\", "\\\\")
@@ -134,7 +141,7 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
     if rule:
         lines.append(f"RRULE:FREQ={rule}")
     elif reminder.recurring.startswith("FREQ="):
-        lines.append(f"RRULE:{reminder.recurring}")
+        lines.append(f"RRULE:{calendar_rule(reminder.recurring)}")
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [

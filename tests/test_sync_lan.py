@@ -48,7 +48,11 @@ class Server:
         self.info = lancert.ensure(self.data, ["127.0.0.1"])
         self.authority = lancert.authority_pem(self.data).decode()
         self.port = _free_port()
-        self.log = root / f"{name}.log"
+        self.log, self.root = root / f"{name}.log", root
+        self.token = ""
+        self.start()
+
+    def start(self) -> None:
         env = {
             **os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_DATA_DIR": str(self.data),
             "TESSELLATE_NO_AUTO_INSTALL": "1",
@@ -57,9 +61,8 @@ class Server:
             [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory",
              "--host", "127.0.0.1", "--port", str(self.port),
              "--ssl-certfile", str(self.info.cert_path), "--ssl-keyfile", str(self.info.key_path)],
-            cwd=str(root), env=env, stdout=self.log.open("w"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+            cwd=str(self.root), env=env, stdout=self.log.open("a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
         )
-        self.token = ""
 
     def wait(self) -> None:
         deadline = time.time() + 90

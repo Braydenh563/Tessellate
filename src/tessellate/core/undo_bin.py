@@ -87,8 +87,21 @@ def _folder(data_dir: Path, token: str) -> Path:
         raise HTTPException(status_code=404, detail="That can no longer be put back.") from None
 
 
+def _clock_believed() -> bool:
+    from tessellate.core import clock_sight, deps  # the database imports this module's callers
+
+    db = deps.peek_db()
+    if db is None:
+        return True
+    with db.session() as session:
+        return clock_sight.believable(session)
+
+
 def prune(data_dir: Path, days: int = KEEP_DAYS) -> int:
-    """Remove stashes older than `days`, the bin's files apart. Returns how many went."""
+    """Remove stashes older than `days`, the bin's files apart. Returns how many went.
+    None go while the clock may be wrong (`clock_sight`): one years ahead took every way back at the next delete."""
+    if not _clock_believed():
+        return 0
     cutoff = clock.utc() - timedelta(days=days)
     old = [s.folder for s in stashes(data_dir) if s.kind not in FILE_KINDS and s.at < cutoff]
     for folder in old:

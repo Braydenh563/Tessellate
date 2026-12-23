@@ -184,7 +184,7 @@ def test_done_on_a_notification_ticks_the_task_and_says_no_words(client, monkeyp
     note, reminder = _note_with_reminder(client)
     token = client.post(f"/reminders/{reminder['id']}/notification-token").json()["token"]
     done = client.post(f"/reminders/{reminder['id']}/notification-act", json={"token": token, "action": "done"})
-    assert done.json() == {"ok": True, "action": "done"}
+    assert done.json() == {"ok": True, "action": "done", "entry_id": note["id"]}  # the note's id, none of its words (L-general-3400)
     assert "- [x] call Sam about the roof" in client.get(f"/entries/{note['id']}").json()["content"]
 
 

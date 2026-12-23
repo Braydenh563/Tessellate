@@ -21,6 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._things import THINGS_JS
 
 import pytest
 
@@ -83,7 +84,8 @@ def _resolve(saved, catalogue_ids):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = (
-        f"const QUICK_ACCESS_MAX = {QUICK_ACCESS_MAX};\n"
+        THINGS_JS
+        + f"const QUICK_ACCESS_MAX = {QUICK_ACCESS_MAX};\n"
         + _block(DASH, "const QUICK_START = [", "\n];\n")
         + "\n"
         + _block(DASH, "function quickAccessItems(", "\n}\n")

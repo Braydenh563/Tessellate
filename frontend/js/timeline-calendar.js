@@ -14,7 +14,7 @@
 // time, the day's page as the cell's head, everything else as dots, so a month
 // stays readable at a thousand notes. A cell holds three rows and a "+n"
 // (decision 14). Month at 1024 and up, week (hour rows) at 768 and up, below
-// that the month as an agenda, which is the feed's own rows.
+// that a month of dots over the picked day and what follows, the feed's own rows (decision 34).
 
 (() => {
   lazyScript("/css/timeline-calendar-lazy.css");
@@ -52,8 +52,6 @@
     //: a removable chip and never stored.
     only: null,
     drag: null,
-    //: The day asked for by name (the title's picker, the strip above the feed): a phone's list opens there, not at today.
-    at: null,
     //: A press on a day waits this long for a second one (a double click adds).
     pickTimer: 0,
     painted: "",
@@ -84,7 +82,7 @@
   }
 
   //: The span drawn at this width (decision 14): the month needs 1024, the
-  //: hour rows 768, and below that the period reads as an agenda.
+  //: hour rows 768, and below that the month is dots over a list ("agenda").
   function timelineCalSpan() {
     if (!window.matchMedia("(min-width: 768px)").matches) return "agenda";
     if (timelineCal.span === "month" && !window.matchMedia("(min-width: 1024px)").matches) return "week";
@@ -204,7 +202,9 @@
     const box = $("timeline-calendar");
     const span = timelineCalSpan();
     const [first, last] = timelineCalRange(span === "agenda" ? "month" : span, timelineCal.focus);
-    const url = timelineCalUrl(first, last);
+    //: A phone's list runs two weeks past its month, so the 30th is not followed by nothing.
+    const until = span === "agenda" ? timelineDayShift(last, 14) : last;
+    const url = timelineCalUrl(first, until);
     const render = ++timelineCal.renders;
     const pressed = document.activeElement?.closest?.("#timeline-calendar [data-cal-act]");
     if (pressed) box.dataset.refocusAct = pressed.dataset.calAct;
@@ -222,7 +222,7 @@
       let read = null;
       try {
         const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
-        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url), marks, lazyScript("/js/timeline-cal-blocks.js")]);
+        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url), marks, lazyScript("/js/timeline-cal-blocks.js"), span === "agenda" && ensureModule("dateField")]);
       } catch {
         read = null;
       }
@@ -265,8 +265,8 @@
     //: Where the hours stood: a repaint of the same days keeps it (L-general-4717: adding threw the Day view to midnight).
     const stood = timelineCal.painted === drawn ? box.querySelector(".timeline-cal-hours")?.scrollTop : undefined;
     if (span === "agenda") {
-      timelineCalMount(box, head, window.timelineHolidays?.list());
-      timelineBlocks.agenda(rows, days, first, last, timelineCal.painted === drawn ? timelineCal.keep : undefined);
+      timelineCalMount(box, head);
+      timelineBlocks.agenda(box, all, days, timelineCal.painted === drawn);
     } else {
       feed.replaceChildren();
       const grid = span === "month" ? timelineCalMonth(first, last, days) : timelineBlocks.weekGrid(first, last, days, span);
@@ -373,11 +373,7 @@
     on.dataset.calAct = "later";
     //: Both steps before the title: after it, the later one moved with the date's length.
     head.prepend(back, on, title);
-    //: The way in without a double click (a touch screen, the agenda).
-    const add = smallButton("ph:plus Add", "Add a reminder or an event on the chosen day (or double-click a day, or press N)", () => timelineCalAdd(timelineCal.focus));
-    add.classList.add("timeline-cal-add");
-    add.dataset.calAct = "add";
-    seg ? seg.before(add) : head.appendChild(add);
+    if (seg && seg.parentNode !== head) head.appendChild(seg);
     if (timelineCal.only) {
       const only = smallButton("ph:x Show: reminders", "Show every kind again", () => {
         timelineCal.only = null;
@@ -385,9 +381,8 @@
       }, false);
       only.className = "library-chip active timeline-cal-only";
       only.dataset.calAct = "only";
-      add.before(only);
+      seg ? seg.before(only) : head.appendChild(only);
     }
-    if (seg && seg.parentNode !== head) head.appendChild(seg);
     return head;
   }
 
@@ -622,12 +617,12 @@
   function timelineCalGlyph(row) {
     if (row.span) return "ph:arrows-horizontal";
     if (row.also) return "ph:arrow-bend-down-right";
-    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:alarm";
-    if (row.kind === "goal") return "ph:target";
-    if (row.kind === "photo") return "ph:camera";
-    if (row.placedBy === "meeting") return "ph:users-three";
-    if (row.kind === "document") return "ph:file-text";
-    if (row.kind === "board") return "ph:graph";
+    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : thingIcon("reminder");
+    if (row.kind === "goal") return thingIcon("goal");
+    if (row.kind === "photo") return thingIcon("image");
+    if (row.placedBy === "meeting") return thingIcon("meeting");
+    if (row.kind === "document") return thingIcon("document");
+    if (row.kind === "board") return thingIcon("map");
     return row.placedBy === "mentioned" ? "ph:clock-countdown" : "ph:note";
   }
 
@@ -637,7 +632,8 @@
     const time = timelineCalClock(row);
     //: One line has room for when it starts and its name; the end is in the tooltip, the block and the card.
     const start = time && row.end ? TIMELINE_CAL_TIME.format(row.when) : time;
-    const item = smallButton(`${timelineCalGlyph(row)} ${start ? `${start} ` : ""}${row.title}`, row.span ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}` : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.repeat ? ", a coming time of a repeat" : row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row, item));
+    const item = smallButton(`${timelineCalGlyph(row)} ${row.title}`, row.span ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}` : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.repeat ? ", a coming time of a repeat" : row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row, item));
+    if (start) item.querySelector(".ph-text")?.prepend(Object.assign(document.createElement("span"), { className: "timeline-cal-start", textContent: `${start} ` }));
     item.classList.toggle("is-also", Boolean(row.also));
     const timed = row.kind === "reminder" || row.placedBy === "meeting";
     item.classList.add("timeline-cal-item", `is-${timed ? row.kind === "reminder" ? "reminder" : "meeting" : "note"}`);
@@ -662,13 +658,9 @@
   //: A row opens where it lives, as the feed's row actions do.
   function timelineCalOpenRow(row, item) {
     if (row.kind === "reminder") return timelineBlocks.card(row, item);
-    if (row.kind === "goal") return ensureModule("captureAskMore").then(() => flashReminder.one("goal", row.id));
     if (row.kind === "photo") return openLightbox([{ filename: row.title, url: row.url, getUrl: () => row.url, takenAt: row.whenIso, addedAt: row.writtenAt || "" }], 0);
-    if (row.kind === "document") {
-      switchTab("documents");
-      return openDocument(row.id);
-    }
-    if (row.kind === "board" && row.board) return openWhiteboardBoard(row.board.id);
+    if (["goal", "document"].includes(row.kind)) return openThing(row.kind, row.id);
+    if (row.kind === "board" && row.board) return openThing("board", row.board.id);
     switchTab("notes");
     showNotesSection("browse");
     return flashEntry(row.id);
@@ -719,11 +711,13 @@
       date.setDate(date.getDate() + delta * (unit === "week" ? 7 : 1));
     }
     timelineCal.focus = timelineBucketKey(date, "day");
+    //: A phone's month opens on today, or on its first day.
+    const today = timelineBucketKey(new Date(), "day");
+    if (timelineCalSpan() === "agenda") timelineCal.focus = timelineCal.focus.slice(0, 7) === today.slice(0, 7) ? today : `${timelineCal.focus.slice(0, 7)}-01`;
     paintTimelineCalendar();
   }
 
   function timelineCalendarToday() {
-    timelineCal.at = null;
     timelineCal.focus = timelineBucketKey(new Date(), "day");
     $("timeline-calendar").dataset.refocus = "1";
     paintTimelineCalendar();
@@ -735,7 +729,6 @@
   function timelineCalendarOn(key) {
     timelineCal.url = "";
     timelineCal.only = null;
-    timelineCal.at = key;
     timelineCal.focus = key;
     $("timeline-calendar").dataset.refocus = "1";
     prefs.set("timeline-view", "calendar");
@@ -819,9 +812,9 @@
     target.focus();
   }
 
-  //: N, a double click and the head's Add: the add sheet, its own lazy file
-  //: (timeline-cal-add.js), since most visits to the calendar add nothing.
-  function timelineCalAdd(key, hour = null) {
+  //: N, a double click and the bar's Add (the calendar's chosen day, today from the other views): the add sheet, its own
+  //: lazy file (timeline-cal-add.js), since most visits to the calendar add nothing.
+  function timelineCalAdd(key = timelineViewMode() === "calendar" ? timelineCal.focus : timelineBucketKey(new Date(), "day"), hour = null) {
     //: The sheet writes through `addReminder` (shell-reminders-late.js), shows the edit form's own fields (reminder-edit.js)
     //: and shows what it made on the calendar (timeline-cal-blocks.js), so those files come first.
     return lazyScript("/js/shell-reminders-late.js").then(() => lazyScript("/js/reminder-edit.js")).then(() => lazyScript("/js/timeline-cal-blocks.js"))
@@ -906,8 +899,8 @@
       return;
     }
     const when = `${TIMELINE_CAL_SHORT.format(after)}, ${TIMELINE_CAL_TIME.format(after)}`;
-    pushUndo(`Moved "${row.title}" to ${when}`, put(before.toISOString(), true), put(after.toISOString(), true));
-    toast(`Moved "${row.title}" to ${when}.`);
+    pushUndo(`Moved “${row.title}” to ${when}`, put(before.toISOString(), true), put(after.toISOString(), true));
+    toast(voiceLine("done", `Moved “${row.title}” to ${when}`));
   }
 
   //: A day page is a note titled with its day (`dailyNoteTitle`), so moving it

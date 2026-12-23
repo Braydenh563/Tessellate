@@ -62,6 +62,7 @@ from tessellate.core import (
     security,
     startup_status,
     stream_steps,
+    wal_flush,
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
@@ -571,9 +572,11 @@ def _purge_expired_bin_entries() -> None:
                 # The bin's documents and reminders, on the same rule.
                 from tessellate.core import file_bin
                 from tessellate.entry import bin as other_bin
+                from tessellate.entry import kept_bin
 
                 other_bin.purge_expired(session, days)
-                file_bin.purge_expired(config.data_dir, days)
+                kept_bin.purge_expired(session, days)
+                file_bin.purge_expired(session, config.data_dir, days)
             manager_purge.clear_dangling_filing_similar(session)
         finally:
             session.close()
@@ -699,6 +702,7 @@ def _startup_maintenance() -> None:
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
             ("_mend_category_names", "Mend category names saved with a broken bar"),
+            ("_keep_older_notebook", "Look for notes an older version wrote"),
             #: Before the bin is purged: a clock that jumped ahead makes the whole
             #: bin look expired, and this copy is then the way back to it.
             ("_backup_if_due", "Back up if today's is due"),
@@ -728,13 +732,18 @@ def _rewrite_old_pages() -> None:
     """A notebook from an earlier version, rewritten once (`backup_tidy.rewrite_old_pages`)."""
     from tessellate.ai import adapt_capture
     from tessellate.core import backup_tidy
-    from tessellate.entry import private_tags
+    from tessellate.entry import private_files, private_tags
 
-    if not backup_tidy.rewrite_old_pages(deps.get_db().engine):
+    engine = deps.get_db().engine
+    if backup_tidy.scrub_owed(engine):  # the app was stopped, or the disk was full, before it was done
+        with deps.get_db().session() as session:
+            private_files.scrub_private_leftovers(session)
+    if not backup_tidy.rewrite_due(engine):
         return
-    #: Once, with the rewrite: an earlier version kept a private note's tags in the capture defaults.
+    #: Once, before the rewrite marks the file: an earlier version kept a private note's tags in the capture defaults.
     with deps.get_db().session() as session:
         private_tags.forget_unshared(session, adapt_capture.stored_tags(deps.get_config().data_dir))
+    backup_tidy.rewrite_old_pages(engine)
 
 
 def _mend_category_names() -> None:
@@ -793,10 +802,11 @@ def _check_notebook_file() -> None:
 def _sweep_sealed_leftovers() -> None:
     """Plain temp copies of a private space's files and half-written
     rewrites a crash left behind (L-world-class-52, `core/sealed_files.py`)."""
-    from tessellate.core import sealed_files
+    from tessellate.core import sealed_files, selfcheck
 
     cfg = deps.get_config()
     sealed_files.sweep_leftovers(cfg.data_dir, (cfg.uploads_dir,))
+    selfcheck.sweep_scratch(cfg.data_dir)
 
 
 def _check_data_folder() -> None:
@@ -811,6 +821,13 @@ def _check_data_folder() -> None:
         selfcheck.run(deps.get_config(), session)
     finally:
         session.close()
+
+
+def _keep_older_notebook() -> None:
+    """`memorymap.db` written again after the rename (`core/older_notebook.py`)."""
+    from tessellate.core import older_notebook
+
+    older_notebook.keep(deps.get_config().data_dir)
 
 
 def _backup_if_due() -> None:
@@ -1593,6 +1610,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
 
             routes_websearch.prewarm_status()
             routes_files_ocr.READERS_ANSWER.prewarm()
+        wal_flush.start(lambda: deps.get_config().db_path)
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         afterunlock.defer("daily-backup", daily_backup.start)
         yield

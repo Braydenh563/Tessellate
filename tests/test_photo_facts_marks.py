@@ -152,7 +152,7 @@ def test_the_filter_and_sorts_are_wired_and_not_stored():
     for value in ("flagged", "rated", "top", "unrated"):
         assert f'<option value="{value}"' in _HTML
     assert '<option value="rating">Highest rated</option>' in _HTML and '<option value="taken">Date taken</option>' in _HTML
-    assert ".filter(filterLibraryImagesGallery.marked)" in _LIB and "LIBRARY_MEDIA_SORTS" in _LIB
+    assert "filterLibraryImagesGallery.marked(i)" in _LIB and "LIBRARY_MEDIA_SORTS" in _LIB
     assert "prefs.set(\"library-media-marks\"" not in _LIB and "style=" not in _HTML.split('id="library-media-marks"')[1].split("</select>")[0]
 
 

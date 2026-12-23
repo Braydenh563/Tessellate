@@ -180,7 +180,7 @@ HELP_TOPICS: list[dict] = [
         #: that rule deliberately does not guess at.
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
-            "Reminders groups items into Overdue / Today / Upcoming / Done.\n"
+            "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
             "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- A chip's pencil edits it; a dashed chip adds one. More options has each field.\n"
             "- Quick set adds your usual times.\n- An unclear or past time, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
@@ -192,8 +192,8 @@ HELP_TOPICS: list[dict] = [
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
             "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click the words to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- A reminder you snooze comes back in ten minutes, an hour, or tomorrow.\n- Set a priority, edit inline or repeat one, with an early alert like \"1 day before\".\n"
-            "- Repeats include \"every weekday\", \"every Monday and Thursday\", \"the 15th of every month\" and \"the last Friday\".\n"
+            "## Look after them\n- Double-click a row to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Snooze brings one back in ten minutes, an hour, or tomorrow at 9am.\n- Set a priority or repeat one, with an early alert like \"1 day before\".\n"
+            "- Repeats: \"every weekday\", \"every Monday and Thursday\", \"the last Friday\", \"for 4 weeks\", \"until 1 March\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
             "- If notifications are off, the list and Settings, General have Allow or the steps. Quiet hours are there too.\n"
@@ -255,7 +255,7 @@ HELP_TOPICS: list[dict] = [
             "- Each sub-tab's top bar ends with a ? that says what it holds.\n"
             "## Chips and search\n- Filter chips narrow All to one kind. Filter can also match by meaning or include the bin.\n"
             "- The Highlights chip lists every passage you marked in a note, each with its note.\n"
-            "- The Activity chip lists everything you and Atlas did. Export activity saves a spreadsheet: when, who, what, which item.\n"
+            "- The Activity chip lists everything you and Atlas did, by day. Export activity saves a spreadsheet: when, who, what, which item.\n"
             "- Events about private notes are left out of it.\n"
             "- Search reads the Graph's filters (\"connected to Harbor\", \"tagged work\", \"pinned\", \"untouched since June\"). Slips still match.\n"
             "- A chat found by words inside it opens at the message that has them.\n"
@@ -283,7 +283,7 @@ HELP_TOPICS: list[dict] = [
             "- Enter in the title moves to the body.\n"
             "- Insert opens the / menu (Image opens a file picker; it takes MP4 or WebM video as a player).\n"
             "- A mermaid code block draws as a picture in Read, Live, chat, Ask replies, prints and the HTML export.\n"
-            "- The \"/\" menu's Flowchart makes one, or write any Mermaid diagram: sequence, class, state, ER, Gantt, pie, mind map or timeline.\n"
+            "- The \"/\" menu's Diagram makes one, or write any Mermaid diagram: sequence, class, state, ER, Gantt, pie, mind map or timeline.\n"
             "- Press a diagram in Live to edit it. A block it cannot read stays as code, with the reason.\n"
             "## Find and name\n- The Library list's ... menu has Suggest a name.\n"
             "- Search documents reads a time window: \"harbor last week\".\n"
@@ -371,7 +371,7 @@ HELP_TOPICS: list[dict] = [
             "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the finest grouping that reads well.\n"
             "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has an Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
-            "- Kinds chooses notes, boards and maps, documents, reminders, goals and photos (off until you pick them).\n"
+            "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off until you pick them).\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
@@ -457,21 +457,21 @@ HELP_TOPICS: list[dict] = [
             "peek",
         ),
         "body": (
-            "Settings, Appearance controls theme (light/dark/system), accent colour, fonts, density, glass and background. Its row of section buttons (Themes, Colour, Type, Effects, Faces) opens a section and goes to it.\n"
+            "Settings, Appearance controls theme (light/dark/system), accent colour, fonts, density, glass and background. Its row of section buttons (Themes, Colour, Text, Glass and more) opens a section and goes to it.\n"
             "## Motion and comfort\n- There are High-contrast and motion options for comfort and accessibility.\n"
             "- Motion is Follow the system (the default), Always on or Off.\n"
             "- Follow the system stills Atlas, background art, the Graph and whiteboard when your browser asks for less motion.\n"
             "- Interface animations (on by default) are short menu, dialog and tab effects, and a button's press.\n"
             "- They play even with Motion off, except a menu's spring and arriving rows. Turned off, all are instant.\n"
-            "- The app's logo stops moving if either one is off.\n"
+            "- The app's logo stops if either is off.\n"
             "- Reveal replies lets a no-model reply rise a block at a time. Motion off fades it, and off shows it at once.\n"
             "## Type and density\n- Font and Density (Text & layout) are lists you pick from.\n"
-            "- Font's Readable is Atkinson Hyperlegible, which keeps l, I and 1, or O and 0, apart. It works offline.\n"
+            "- Readable (Atkinson Hyperlegible) keeps l, I and 1 apart. Lexend is wide and even, Literata a book serif, OpenDyslexic for dyslexia.\n"
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
-            "- The sliders' numbers (Zoom, Corner rounding, Glass blur) type in too.\n"
-            "## Glass and speed\n- Glass controls, beside the frosted-glass blur, puts icon buttons in the same glass while blur is on.\n"
-            "- Panel opacity runs from 100% (solid) to 5% (nearly clear), and Blur strength sets the frosting.\n"
-            "- Moving either slider turns the glass on.\n"
+            "- The sliders' numbers (Zoom, Corner rounding, Blur) type in too.\n"
+            "## Glass and speed\n- Settings, Appearance, Glass has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
+            "- Change either for a kind of your own. Lower Opacity shows more of the background.\n"
+            "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts icon buttons in the same glass.\n"
             "- Performance mode turns off blur, large animations and background, and slows graph physics.\n"
             "- Auto switches it on at 2 cores or 4 GB or fewer, and On or Off overrides that.\n"
             "## Open it beside the app\n- The Appearance panel holds the same settings: Pop out, {keys:palette}, Appearance, or right-click the theme button.\n"
@@ -529,7 +529,7 @@ HELP_TOPICS: list[dict] = [
             "- Press t then a letter to jump to a tab (m works too).\n"
             "## Make something\n- {keys:newNote} new note, {keys:quickNote} Quick note, {keys:newDocument} new document (in code, Debug), {keys:todaysNote} today's note, {keys:save} save.\n"
             "- {keys:pasteNote} paste as a note, {keys:recordMeeting} record a meeting, {keys:lanPanel} other devices.\n"
-            "- {keys:quickSketch} sketch pad, {keys:whiteboard} whiteboard.\n"
+            "- {keys:quickSketch} sketch pad, {keys:whiteboard} whiteboard, {keys:toast} the newest notice.\n"
             "## AI\n- {keys:askAgent} popup agent ({keys:editorMenu} away from writing adds the command list; its menu has Open in chat).\n"
             "- {keys:askAtlas} Ask Atlas, {keys:newChat} new chat, {keys:agentMode} Agent mode.\n"
             "- {keys:stopAI} stop the answer, {keys:attachNote} clip a note to your next question.\n"
@@ -749,7 +749,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Undo and Redo cover everything you change in your notebook.\n"
             "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
-            "- It holds reminders, pictures, files, recordings and OCR readings too. A file comes back to its note.\n"
+            "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
             "- In the Library press Filter, then Include the bin. {keys:palette} has Open the bin too.\n"
             "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
@@ -760,7 +760,7 @@ HELP_TOPICS: list[dict] = [
             "- But a board, a mind map and a document keep their last hundred steps.\n"
             "- Four things have no Undo: Delete for good, Empty bin, sending a chat message, and asking the model.\n"
             "- Sign-in, lock and background work are not undone either.\n"
-            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes."
+            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere, and back again."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -818,6 +818,8 @@ HELP_TOPICS: list[dict] = [
             "standup",
             "decisions",
             "summarise meeting",
+            "wrap up a meeting",
+            "next meeting",
         ),
         "body": (
             "New meeting asks for a title, when and who, then opens a note with Agenda, Notes, Decisions and Action items.\n"
@@ -826,12 +828,10 @@ HELP_TOPICS: list[dict] = [
             "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
             "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
             "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
+            "- Record into it transcribes on this machine, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
             "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
-            "- Record into it transcribes on this machine, and Date and people changes when and who.\n"
-            "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n"
-            "- With the AI on it rewords the same list.\n"
-            "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n"
-            "- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
+            "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
+            "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -1060,7 +1060,7 @@ HELP_TOPICS: list[dict] = [
             "- A very long document is checked near the view only (the count says \"nearby\").\n"
             "- These checks read the text, not its meaning; Check with AI reads for meaning.\n"
             "## Fix a finding\n- In Live view a flagged word is underlined. Click it for corrections, \"Add to dictionary\" or \"Ignore this for now\".\n"
-            "- The Suggestions panel lists every finding. Press one to scroll to it; the arrow keys walk the rows.\n"
+            "- The Suggestions panel lists every finding, beside the text when it fits. Press one to go there. Repeats share one row: its tick changes all, Next visits each.\n"
             "- A row's check accepts its one clear fix, and the crossed eye ignores it.\n"
             "- Fix applies every clear fix at once.\n"
             "- A sentence with no mechanical fix gets \"Ask the AI for wordings\": two or three choices, changing nothing until chosen.\n"

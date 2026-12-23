@@ -178,7 +178,7 @@
     { id: "repeat-last", group: "Edit", icon: "ph:arrow-clockwise", label: "Repeat the last move, turn or resize", menu: "Repeat last move, turn or resize", keys: "Ctrl+Alt+Y", surface: "board", needs: "selection", run: () => wbFmtState.keys.repeat() },
     { id: "enter-group", group: "Edit", icon: "ph:selection-background", label: "Edit inside the group", menu: "Edit inside the group", keys: "Ctrl+Shift+End", surface: "board", needs: "groupToEnter", run: () => wbFmtState.isolate.enterSelection() },
     { id: "leave-group", group: "Edit", icon: "ph:sign-out", label: "Leave the group", keys: "Esc", surface: "board", needs: "inGroupMode", run: () => wbFmtState.isolate.leave() },
-    { id: "save-workspace", group: "View", icon: "ph:layout", label: "Save the open panels as a workspace", menu: "Save the panels as a workspace…", keys: "", surface: "board", run: () => wbFmtState.workspaces.save() },
+    { id: "save-workspace", group: "View", icon: "ph:layout", label: "Save the open panels as a layout", menu: "Save the panels as a layout…", keys: "", surface: "board", run: () => wbFmtState.workspaces.save() },
     { id: "clear-labels", group: "Edit", icon: "ph:tag", label: "Clear the labels, keep the shapes", keys: "Shift+Del", surface: "board", needs: "selection", run: () => wbFmtState.keys.clearLabels() },
     { id: "copy-style", group: "Edit", icon: "ph:eyedropper", label: "Copy style", keys: "Ctrl+Alt+C", surface: "board", needs: "one", run: () => wbCopySelectedStyle() },
     { id: "paste-style", group: "Edit", icon: "ph:paint-bucket", label: "Paste style", keys: "Ctrl+Alt+V", surface: "board", needs: "selection", run: () => wbPasteCopiedStyle() },
@@ -341,8 +341,8 @@
     { id: "open-source", group: "Edit", icon: "ph:arrow-square-out", label: "Open what this stands for: a note, file or link", menu: "Open it", bar: "ph:arrow-square-out Open", keys: "", surface: "both", needs: "source", run: () => wbFmtState.pdf.opener().run() },
     { id: "edit-data", group: "Edit", icon: "ph:database", label: "Edit data", keys: "Ctrl+M", surface: "board", needs: "selection", run: () => wbFormatOpen("data") },
     { id: "insert-image", group: "Insert", icon: "ph:image", label: "Image from a file", keys: "I", surface: "board", run: wbClickId("wb-add-image") },
-    { id: "insert-note", group: "Insert", icon: "ph:note-pencil", label: "A note from the library", keys: "", surface: "both", run: wbClickId("wb-add-note") },
-    { id: "insert-file", group: "Insert", icon: "ph:file-text", label: "A document or file from the library", menu: "A document or file…", keys: "", surface: "board", run: () => wbFmtState.pdf.fromLibrary() },
+    { id: "insert-note", group: "Insert", icon: "ph:note", label: "A note from the library", keys: "", surface: "both", run: wbClickId("wb-add-note") },
+    { id: "insert-file", group: "Insert", icon: "ph:stack", label: "Anything you keep: a document, file, bookmark, goal and more", menu: "Anything you keep…", keys: "", surface: "board", run: () => wbFmtState.pdf.fromLibrary() },
     //: MINDMAP_PLAN decision 44: a sticker, or (dropped on a topic) its icon.
     { id: "shape-picker", group: "Insert", icon: "ph:magnifying-glass", label: "Shape picker: search the library and place a shape at the pointer", menu: "Shape picker…", keys: "", surface: "board", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.open({ mode: "place" })) },
     { id: "insert-sticker", group: "Insert", icon: "ph:smiley-sticker", label: "Emoji and icon stickers", menu: "Emoji and icons…", keys: "", surface: "both", run: () => wbOpenStickerPicker() },
@@ -409,7 +409,7 @@
     { id: "back-to-boards", group: "Board", icon: "ph:arrow-left", label: "Back to the board list", keys: "", surface: "both", run: wbClickId("wb-back-to-boards") },
     { id: "switch-board", group: "Board", icon: "ph:swap", label: "Which board or map to show", menu: "Open another board or map…", keys: "", surface: "both", run: () => document.getElementById("wb-board-select")?.closest(".select-shell")?.querySelector(".select-opener")?.click() },
     //: And the Board menu's rows that had none (row 9).
-    { id: "add-to-note", group: "Board", icon: "ph:note-pencil", label: "Put this board in a note as an object", menu: "Add to a note…", keys: "", surface: "both", run: wbClickId("wb-add-to-note") },
+    { id: "add-to-note", group: "Board", icon: "ph:note", label: "Put this board in a note as an object", menu: "Add to a note…", keys: "", surface: "both", run: wbClickId("wb-add-to-note") },
     { id: "copy-link", group: "Board", icon: "ph:link", label: "Copy this board's or mind map's address to open it in the app", menu: "Copy app link", keys: "", surface: "both", run: wbClickId("wb-copy-link") },
     { id: "delete-board", group: "Board", icon: "ph:trash", label: "Delete this board and everything on it", menu: "Delete this board", keys: "", surface: "both", run: wbClickId("wb-delete-board") },
     { id: "keys", group: "Board", icon: "ph:keyboard", label: "Every key and gesture on a board", menu: "Keys and controls", keys: "?", surface: "both", run: wbClickId("wb-help-btn") },
@@ -424,6 +424,7 @@
     { id: "duplicate-board", group: "Board", icon: "ph:copy", label: "Duplicate this board", menu: "Duplicate", keys: "", surface: "both", run: () => wbFmtState.look.duplicate() },
     { id: "suggest-name", group: "Board", icon: "ph:sparkle", label: "Suggest a name for this board from what is on it", menu: "Suggest a name", keys: "", surface: "both", run: wbClickId("wb-suggest-board-name") },
     { id: "board-to-doc", group: "Board", icon: "ph:file-text", label: "Write this board as a document: a heading for each frame", menu: "Write as a document", keys: "", surface: "board", run: wbClickId("wb-board-to-doc") },
+    { id: "map-to-doc", group: "Board", icon: "ph:file-text", label: "Write this map as a document: a heading for each branch", menu: "Write map as a document", keys: "", surface: "map", run: wbClickId("wb-map-to-doc") },
     { id: "new-board", group: "Board", icon: "ph:plus", label: "New board", keys: "", surface: "both", run: wbClickId("wb-new-board") },
     { id: "switch-kind", group: "Board", icon: "ph:tree-structure", label: "Switch between a whiteboard and a mind map", keys: "", surface: "both", run: wbClickId("wb-board-kind") },
     { id: "clear", group: "Board", icon: "ph:eraser", label: "Clear this board", menu: "Clear everything on it", keys: "", surface: "both", run: wbClickId("wb-clear-board") },
@@ -858,7 +859,7 @@
     null,
     { label: "ph:magnifying-glass Zoom", ids: WB_COMMANDS.filter((c) => /^(zoom|view-home|view-reset)/.test(c.id)).map((c) => c.id) },
     { label: "ph:eye View", groups: ["View"] },
-    { label: "ph:file Board", groups: ["Board", "This board"] },
+    { label: `${thingIcon("board")} Board`, groups: ["Board", "This board"] },
   ];
 
   function wbInitMoreMenu() {

@@ -256,7 +256,7 @@ def test_a_widget_does_not_stack_class_names_on_every_render():
 
 APPEARANCE_KEY = re.compile(r'appearancePref\(\s*"([\w-]+)"')
 DEFAULTS_BLOCK = re.compile(r"const APPEARANCE_DEFAULTS = \{(.*?)\n\};", re.S)
-DEFAULT_KEY = re.compile(r'(?m)^\s*"?([\w-]+)"?\s*:')
+DEFAULT_KEY = re.compile(r'(?m)(?:^|",)\s*"?([\w-]+)"?\s*:')
 
 
 def test_every_appearance_setting_has_a_default():

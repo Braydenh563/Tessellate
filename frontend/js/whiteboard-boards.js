@@ -410,16 +410,17 @@
   //: name). It opens with its root topic in edit, because the root is what a
   //: person names first; what they type there names the map as well, while the
   //: map still carries the number it was given.
-  function wbNewUntitledBoard(kind) {
+  //: `named`: the words searched for in the boards list, or in the Library's Create.
+  function wbNewUntitledBoard(kind, named = listFilter.words($("library-boards-search"))) {
     //: A second press while the first is still creating made a second board (audit 2026-12-21: 49 to 51).
     if (wbNewUntitledBoard.busy) return;
     wbNewUntitledBoard.busy = true;
-    return wbMakeBoard(kind).finally(() => { wbNewUntitledBoard.busy = false; });
+    return wbMakeBoard(kind, named).finally(() => { wbNewUntitledBoard.busy = false; });
   }
-  async function wbMakeBoard(kind = "board") {
+  async function wbMakeBoard(kind = "board", named = "") {
     //: The name is asked for while the canvas comes up, not before it: one
     //: round trip off the press-to-first-topic time (row 4).
-    const names = wbUntitledNames();
+    const names = named ? { [kind]: named } : wbUntitledNames();
     wbShowCanvasView();
     await new Promise((resolve) => setTimeout(resolve, 60));
     const name = (await names)[kind];
@@ -499,7 +500,7 @@
         //: A map frames itself (`wbFrameMapOnOpen`: 1:1 on its root); fitting it again here made a
         //: wide template open at 17% on a phone.
         if (board.type !== "map") wbFrameBoardOnOpen();
-        toast(`"${board.title}" started from a template.`);
+        toast(`“${board.title}” started from a template.`);
       } catch (err) {
         toast(err.message || voiceLine("failed", "create that board"), true);
       }
@@ -604,9 +605,9 @@
         //: header, and Tab there walks the header, not the map the toast says Tab grows.
         wbInstances.container()?.focus({ preventScroll: true });
         //: One line and an action (U41, the owner 2026-11-03): the typing keys are in the Guide's map keys topic.
-        toast(`Mind map "${board.title}" created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] });
+        toast(`Mind map “${board.title}” created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] });
       } else {
-        toast(`Board "${board.title}" created.`);
+        toast(`Board “${board.title}” created.`);
       }
     } catch (err) {
       toast(err.message || voiceLine("failed", "create that board"), true);

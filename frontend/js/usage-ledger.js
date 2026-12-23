@@ -14,14 +14,11 @@
 // them). Every hidden place still opens from the palette.
 
 (() => {
-  const USAGE_TABS = ["dashboard", "notes", "chat", "graph", "library", "timeline", "reminders"];
-  const SIMPLE_HIDDEN_TABS = ["graph", "timeline", "reminders"];
-
   async function usageLabels() {
     //: The palette's rows (`paletteCommands`) are in app-features.js, lazy.
     await lazyScript("/js/app-features.js");
     const labels = {};
-    for (const tab of USAGE_TABS) {
+    for (const tab of tabBarOrder.names()) {
       const button = document.querySelector(`#tab-bar button[data-tab="${tab}"]`);
       labels[`tab:${tab}`] = `${(button?.textContent || tab).trim()} tab`;
     }
@@ -79,13 +76,14 @@
   function applySimpleMode(on) {
     if (on) document.documentElement.dataset.simple = "on";
     else delete document.documentElement.dataset.simple;
+    syncPhoneMoreButton(document.querySelector("#tab-bar .active")?.dataset.tab); //: More's lit state
     try {
       prefs.set("simpleMode", on ? "1" : "0");
     } catch {
       // A private window can refuse storage; the mode still applies for now.
     }
     //: The tab in front would vanish under the person: go to the dashboard.
-    if (on && SIMPLE_HIDDEN_TABS.includes(prefs.get("activeTab", null))) switchTab("dashboard");
+    if (on && document.querySelector("#tab-bar button.active[data-extra]")) switchTab("dashboard");
   }
 
   function renderSimpleMode() {

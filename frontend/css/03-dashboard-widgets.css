@@ -204,7 +204,7 @@
   padding: var(--space-1) 0;
 }
 
-.meeting-decisions > li:not(.meeting-empty)::before {
+.meeting-decisions > li::before {
   content: "\2022";
   margin-inline-end: var(--space-2);
   color: var(--muted);
@@ -1885,22 +1885,29 @@ header#top-bar select,
 
 .heat-1 {
   background: var(--accent);
-  opacity: 0.30;
+  opacity: 0.45;
 }
 
 .heat-2 {
   background: var(--accent);
-  opacity: 0.52;
+  opacity: 0.62;
 }
 
 .heat-3 {
   background: var(--accent);
-  opacity: 0.76;
+  opacity: 0.8;
 }
 
 .heat-4 {
   background: var(--accent);
   opacity: 1;
+}
+
+/* A finger aims at a 20px day, not a 12px one; the year scrolls either way (L-general-4802). */
+@media (pointer: coarse) {
+  .heatmap {
+    --heat-cell-max: 1.25rem;
+  }
 }
 
 .heat-legend {
@@ -2175,7 +2182,8 @@ header#top-bar select,
   text-align: start;
 }
 
-#entry-list .cm-md-figure > :is(.thumb-wrap, .md-picture) {
+#entry-list .cm-md-figure > .thumb-wrap,
+#entry-list .cm-md-figure > .md-picture {
   margin-inline: 0;
 }
 
@@ -3269,7 +3277,8 @@ button.answer-figure-open {
   box-shadow: none;
 }
 
-.msg.assistant :is(.bubble-answer, .step-answer) {
+.msg.assistant .bubble-answer,
+.msg.assistant .step-answer {
   padding-inline: 0;
 }
 
@@ -3285,7 +3294,8 @@ button.answer-figure-open {
   border-bottom-color: transparent;
 }
 
-:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table :is(th, td) {
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table th,
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table td {
   border-inline: 0;
   border-top: 0;
 }

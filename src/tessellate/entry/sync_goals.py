@@ -27,8 +27,8 @@ class Goals(Kind):
     name = "goal"
     said = "goal"
     model = Goal
+    #: One in the bin travels as binned; the log tells of one deleted for good.
     binned = False
-    returns = True
     owns = ()
 
     def changed(self, row: Goal) -> Any:
@@ -36,7 +36,8 @@ class Goals(Kind):
 
     def record(self, row: Goal) -> dict[str, Any]:
         return {"title": row.title, "kind": row.kind or "goal", "target_date": row.target_date or "", "done_at": iso(row.done_at),
-                "term": row.term or "", "repeat": row.repeat or "", "period_start": row.period_start or "", "history": goal_repeat.history_of(row)}
+                "term": row.term or "", "repeat": row.repeat or "", "period_start": row.period_start or "", "history": goal_repeat.history_of(row),
+                "deleted_at": iso(row.deleted_at)}
 
     def whole(self, session: Session, names: Any, row: Goal) -> dict[str, Any]:
         links = goal_notes.links_of(session, row.id)
@@ -54,7 +55,8 @@ class Goals(Kind):
         goal_repeat.restore(past, str(line.get("period_start") or ""), line["history"] if isinstance(line.get("history"), list) else None)
         return {"title": goals._title(line.get("title")), "kind": kind, "target_date": goals._target(line.get("target_date")),
                 "done_at": clock.naive_utc(when(line.get("done_at"))), "term": goal_repeat.check_term(line.get("term")),
-                "repeat": past.repeat, "period_start": past.period_start, "history": past.history}
+                "repeat": past.repeat, "period_start": past.period_start, "history": past.history,
+                "deleted_at": clock.naive_utc(when(line.get("deleted_at")))}
 
     def arrive(self, session: Session, names: Any, row: Goal, line: dict) -> None:
         """Its steps in their order, each with what it says; the links the other computer was never told of stay."""
@@ -91,5 +93,15 @@ class Goals(Kind):
         return row.title[:80]
 
     def remove(self, session: Session, names: Any, row: Goal, private: bool) -> bool:
-        goals.delete(session, row.id)
+        if row.deleted_at is None:
+            goals.delete(session, row.id)
+        goals.purge(session, row)
+        return True
+
+    def end(self, session: Session, names: Any, row: Goal) -> bool:
+        """To the bin here; one already there goes for good, as it did on the other computer."""
+        if row.deleted_at is None:
+            goals.delete(session, row.id)
+        else:
+            goals.purge(session, row)
         return True

@@ -761,6 +761,7 @@
       }
       timelineFocusFirstIn(timelineScrollToToday());
     });
+    $("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"));
     $("timeline-search").addEventListener("input", debounced(paintTimeline));
     $("timeline-clear-search")?.addEventListener("click", () => {
       $("timeline-search").value = "";

@@ -6,6 +6,7 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
+from tessellate.ai.common_words import WORDS
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -338,3 +339,13 @@ def _untagged(tags: list[str], target: str) -> dict | None:
         return None
     found = _target(target) or (None if re.search(r"\bnotes?$", tags[0], re.I) else _bare_target(target))
     return {"intent": "untag", **found, "tags": tags} if found else None
+
+
+#: Everyday words that are still someone to phone ("call landlord", "ring jack"); any other is a topic
+#: ("Phone question", "phone charger") unless capitalised as a name (L-chat-3241).
+_CALLABLE = frozenset("boss landlord landlady dentist doctor plumber electrician vet bank school work accountant lawyer solicitor neighbour neighbor manager mechanic builder gp surgery office garage council pharmacy chemist jack mark frank rose".split())
+
+
+def _a_thing(word: str) -> bool:
+    """An everyday word ("question", "charger") that is nobody to phone."""
+    return word not in _CALLABLE and any(w in WORDS for w in (word, word.removesuffix("s"), word.removesuffix("ing"), word.removesuffix("r") if word.endswith("er") else word))

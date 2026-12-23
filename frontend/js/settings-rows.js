@@ -146,10 +146,10 @@
     { key: "show-thinking-words", id: "pref-show-thinking-words", on: "on", off: "off" },
     { key: "perf", id: "perf-mode" },
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
-    { key: "glass-sheen", id: "glass-sheen-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },
-    { key: "glass-sheen-strength", id: "glass-sheen-strength" },
+    //: One dial over two keys: 0 is the sheen off, which is how it starts.
+    { key: "glass-sheen-strength", id: "glass-sheen-strength", ui: "0", by: "glass-sheen" },
     { key: "glass-blur", id: "glass-blur" },
     { key: "glass-opacity", id: "glass-opacity" },
     { key: "radius", id: "radius-slider" },
@@ -159,6 +159,14 @@
     { key: "bg-style", id: "bg-art-style", seg: "bgStyle" },
     { key: "bg-motion", id: "bg-motion" },
     { key: "bg-intensity", id: "bg-intensity" },
+    { key: "bg-intensity", id: "glass-bg" },
+    { key: "bg-turn", id: "bg-turn" },
+    { key: "bg-hour", id: "bg-hour" },
+    { key: "bg-pace", id: "bg-pace" },
+    { key: "bg-colours", id: "bg-colours" },
+    { key: "bg-sky", id: "bg-sky" },
+    { key: "bg-year", id: "bg-year" },
+    { key: "bg-face", id: "bg-face" },
     { key: "avatar-motion", id: "avatar-motion" },
     { key: "avatar-follow", id: "avatar-follow", on: "on", off: "off" },
     { key: "avatar-buddy", id: "avatar-buddy" },
@@ -282,6 +290,7 @@
     }
     if (row.look) {
       //: A look setting with nothing stored is the theme's or the default.
+      if (row.by) return appearancePref(row.by) === "on";
       const stored = prefs.get(row.key, null);
       if (stored == null) return false;
       return row.ui !== undefined || !sameSettingValue(String(stored), String(lookBase(row)));
@@ -676,7 +685,7 @@
     if (!s.synced_at) return s.paired ? "Not synced yet." : "Not synced yet: pair over the home network, or sync through a folder.";
     const when = relativeTime(new Date(s.synced_at * 1000).toISOString());
     const way = s.via === "folder" ? "through a folder" : "over the home network";
-    const both = s.conflicts ? ` ${nounCount(s.conflicts, "change")} made on both computers; the other words are in History.` : "";
+    const both = s.conflicts ? ` ${nounCount(s.conflicts, "change")} made on both computers; the other words are in History, a board's in a copy beside it.` : "";
     const links = s.links ? ` and ${nounCount(s.links, "link")}` : "";
     //: `left` is the server's sentence: what waits for an unlock, and what a sync does not carry.
     return `Last synced ${when} ${way}, ${nounCount(s.applied, "change")}${links} brought in.${both}${s.left ? ` ${s.left}` : ""}`;

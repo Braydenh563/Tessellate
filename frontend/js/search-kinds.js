@@ -90,15 +90,6 @@
     return kind && hit.id != null ? `${kind}:${hit.id}` : null;
   }
 
-  //: **A file or a picture opens its own item** (L-general-551): an attachment and an upload can both be id 1, so the
-  //: hit's index source picks the table (router.js `routeHashFor`), read as a reply's link is (citation-peek.js
-  //: `kindLibraryItem`). An id that is not one keeps the card flash.
-  function openUpload(hit) {
-    const address = routeHashFor(hit.kind, hit.id, hit.source);
-    if (!address) return flashLibraryItem(hit.kind, hit.id);
-    return ensureModule("replyKit").then(() => openCitationPeek.openAddress(address));
-  }
-
   //: The row's two-line preview, or null when it has nothing beyond the title. Opens without the row's own title,
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
@@ -137,7 +128,7 @@
     box.append(make);
   }
 
-  finderState.kinds = { snippetLine, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload, makeOffer };
+  finderState.kinds = { snippetLine, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, makeOffer };
 })();
 
 (() => {
@@ -285,6 +276,7 @@
         //: Kinds with nothing found sit after the others, set off by a hairline, and are muted (`run` still answers "No x hold ...").
         group: none ? "none" : "found",
         disabled: none,
+        radio: true,
         current: finderKind === key,
         index,
       };

@@ -108,21 +108,21 @@
           if (LOOK_HEX.test(v)) return v.toLowerCase();
           return LOOK_GRADIENT.test(v) && !/\b(url|var|attr|env|image)\s*\(/i.test(v) ? v : null;
         },
-        font: oneOf(["system", "serif", "mono", "arial", "readable"]),
+        font: oneOf(["system", "serif", "literata", "mono", "arial", "readable", "lexend", "opendyslexic"]),
         glass: onOff,
-        "glass-blur": whole(2, 30),
-        "glass-opacity": whole(5, 100),
+        "glass-blur": whole(0, 30),
+        "glass-opacity": whole(0, 100),
         "glass-sheen": onOff,
         "glass-controls": onOff,
         "page-wash": onOff,
         "glass-sheen-strength": whole(0, 100),
         "bg-style": oneOf(BG_ART_STYLES),
         "bg-motion": oneOf(["auto", "moving", "still"]),
-        "bg-intensity": whole(20, 100),
+        "bg-intensity": whole(20, 100), "bg-hour": oneOf(["look", "now", "passing", "dawn", "day", "dusk", "night"]), "bg-pace": oneOf(["calm", "usual", "lively"]), "bg-colours": oneOf(["look", "theme"]), "bg-sky": oneOf(["any", "clear", "grey", "wet", "mist", "windy"]), "bg-year": oneOf(["now", "spring", "summer", "autumn", "winter"]), "bg-face": oneOf(["any", "hands", "dots", "words", "leaves", "day"]),
         radius: whole(0, 22),
         bgArt: onOff,
         "read-leading": oneOf(["tight", "normal", "roomy"]), "read-measure": oneOf(["narrow", "standard", "wide"]),
-        "note-font": oneOf(["app", "serif", "readable", "mono"]), "code-font": oneOf(["mono", "courier"]),
+        "note-font": oneOf(["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"]), "code-font": oneOf(["mono", "courier"]),
       };
     }
 

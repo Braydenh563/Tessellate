@@ -17,7 +17,7 @@ def test_details_and_fields_can_be_added_from_the_sheet():
 def test_the_editor_keeps_a_birthday_as_a_date():
     assert 'input.type = "date"' in frontend_text("birthdays.js")
     assert "birthday: born.read()" in JS
-    assert "birthday: page.birthday" in JS  # Undo of a delete makes it again with the day
+    assert "`/bin/contact/${page.id}/restore`" in JS  # Undo of a delete takes the row out of the bin, day and all
 
 
 def test_a_save_can_be_undone():

@@ -257,6 +257,7 @@
   //: A place that has none of its own: it follows the companion a little late, and drifts by itself without one.
   function camera(kit, dt) {
     const { cam, guest, place, size, wide } = kit;
+    if (place.endless || place.strolls) return screensaverPaint.onward(kit, dt);
     const room = Math.max(0, wide - size[0]);
     const drift = Math.sin(kit.t * 0.021 + kit.seed % 7) * 0.5 + 0.5;
     const goal = guest ? guest.x + guest.facing * size[0] * 0.05 - size[0] * (place.keep || 0.5) + Math.sin(kit.t * 0.05) * Math.min(40, size[0] * 0.03) : room * drift;
@@ -340,6 +341,7 @@
   function screensaverScene(layer, rec, how = {}) {
     const run = running(how);
     layer.dataset.kind = rec.scene;
+    if (rec.size) layer.dataset.size = rec.size;
     const view = piece("div", "view");
     view.setAttribute("aria-hidden", "true");
     layer.prepend(view);

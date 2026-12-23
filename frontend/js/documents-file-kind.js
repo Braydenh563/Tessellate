@@ -375,7 +375,7 @@
     //: switches, Read aloud and Extract notes mean nothing for a picture (OPEN W18, Q26: hide the file chrome).
     for (const el of [...(syncDocFileType.groups || []), $("doc-read-aloud"), $("doc-extract")]) el?.classList.toggle("hidden", type.ext === "mmd");
     //: Rows that read or reshape prose mean nothing in a code file (L-documents-211); `hidden`, since the group flyout leaves `#tab-documents`.
-    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
+    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-goal-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
 
     //: **The prose check depends on the type, so a type change has to re-run
     //: it.** `openDocument` gets this through `renderDocTools`; changing the
@@ -435,9 +435,13 @@
   //: Delete and Print settle after their dialogs, so they say when with `doc-menu-done`.
   const docMenuDone = () => {
     const at = document.activeElement;
-    if (!at || at === document.body || !at.checkVisibility()) document.querySelector("#doc-dock-menu > summary")?.focus();
+    if (!at || at === document.body || !at.checkVisibility() || at.closest("#doc-history-dialog")) document.querySelector("#doc-dock-menu > summary")?.focus();
   };
   document.addEventListener("doc-menu-done", docMenuDone);
+  //: A dialog a row opened gives the focus back to the menu's button: its own row is hidden again.
+  //: Heard on the way down (`close` does not bubble), while the history sheet still
+  //: holds the focus it is about to drop.
+  document.addEventListener("close", (event) => ["doc-history-dialog", "doc-word-goal-dialog"].includes(event.target.id) && docMenuDone(), true);
   document.getElementById("doc-dock-menu")?.addEventListener("click", (event) => {
     //: Except the switches. Every other row here does one thing and is finished,
     //: so closing is right; a switch has a state, and a menu that shuts on the
@@ -691,16 +695,26 @@
     "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
-  syncDocFileType.groups = [foldDocMenuGroup("ph:layout Editor and layout", [
-    "doc-format-toggle", "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-toolbar-mode", "doc-code-wrap-row", "doc-whitespace-row",
-    "doc-minimap-row",
+  //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).
+  const docGoalRow = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title: "Set a word goal for this document" });
+  docGoalRow.id = "doc-goal-row";
+  docGoalRow.dataset.clickProxy = "doc-word-goal";
+  setLabel(docGoalRow, "ph:flag Word goal");
+  document.getElementById("doc-delete").before(docGoalRow);
+  syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [
+    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-minimap-row", "doc-format-toggle", "doc-toolbar-mode",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
-    "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
+    docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
+    "doc-vim-row", "doc-paste-special",
   ])];
-  //: **The open page's own copy of the document's one list** (`documents-actions.js`, L-general-4608); Download, the copy
-  //: link, the tags and the bin keep the rows the dock already has.
+  //: What is made from, or done across, the words themselves. The model row is last: it is Atlas's, for all of these.
+  const docTextGroup = foldDocMenuGroup("ph:text-t Text tools", ["doc-extract", "doc-map-headings", "doc-read-aloud", "doc-replace-everywhere", "doc-ai-model"]);
+  //: **The open page's own copy of the document's one list** (`documents-actions.js`, L-general-4608); Download, the app
+  //: link, the tags and the bin keep the rows the dock already has. By the words of the row: the list said "Copy app
+  //: link" and this looked for "Copy link", so the menu had it twice.
   const docObjectRows = libraryNewDocument.actions({ id: 0, title: "" })
-    .filter((item) => !/Download|Copy link|Move to bin|Tags, category/.test(item.label))
+    .filter((item) => !/Download|Copy app link|Move to bin|Tags, category/.test(item.label))
     .map(({ label, title }) => {
       const row = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title });
       setLabel(row, label);
@@ -711,23 +725,23 @@
       document.getElementById("doc-delete").before(row);
       return row;
     });
-  const docObjectGroup = foldDocMenuGroup("ph:file-text This document", docObjectRows);
+  const docObjectGroup = foldDocMenuGroup("ph:folder-open Organise", ["doc-filed-menu", "doc-connections", ...docObjectRows]);
   //: How to edit, where the dock has no chevron for it: a phone, and a file with one view.
   const docViewsGroup = foldDocMenuGroup("ph:eye Editing view", ["live", "source", "split", "plain"].map((view) => `#doc-view-menu [data-doc-view=${view}]`));
   docViewsGroup?.classList.add("doc-edit-views");
 
-  //: **Four groups with a hairline between, not one list of twenty** (the design pass,
-  //: 2026-12-22): the tools a phone's dock leaves out (first, the ones used while working), the file, what is done to the
-  //: text, how it is edited; Delete is on its own. The rows are moved, never rebuilt.
+  //: **Ten rows on a desktop, from seventeen that scrolled at 1024x720** (DOCUMENTS_PLAN 29): the tools a phone's bar
+  //: leaves out and the versions, the file itself, how it is worked on (three flyouts), and the bin on its own. The rows
+  //: are moved, never rebuilt.
   (() => {
     const list = docDownloadGroup?.parentElement;
     if (!list) return;
     const [layout, writing] = syncDocFileType.groups;
     const groups = [
-      ["doc-ai", "doc-find-toggle", "doc-code-format", "doc-code-assist-open", "doc-code-snippets-open", ...docCodeRows, "doc-csv-grid", "doc-focus-toggle"],
-      ["doc-filed-menu", docDownloadGroup, docObjectGroup, "doc-copy-link", "doc-history", "doc-connections"],
-      ["doc-extract", "doc-map-headings", "doc-replace-everywhere", "doc-read-aloud"],
-      [docViewsGroup, layout, writing, "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all", "doc-vim-row", "doc-ai-model", "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],
+      ["doc-ai", "doc-find-toggle", "doc-code-format", "doc-code-assist-open", ...docCodeRows, "doc-csv-grid", "doc-focus-toggle"],
+      ["doc-code-snippets-open", "doc-history", "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all"],
+      [docDownloadGroup, "doc-copy-link", docObjectGroup],
+      [docViewsGroup, layout, writing, docTextGroup, "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],
       ["doc-delete"],
     ];
     groups.forEach((keys, index) => {

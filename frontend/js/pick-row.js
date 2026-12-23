@@ -3,6 +3,7 @@
 // budget): only the Attach panel's list (attach-to.js) and the whiteboard's
 // own pickers draw them, so `LAZY_MODULES.attachTo` and the `library` bundle
 // both name this file ahead of their callers; `ensureModule` fetches it once.
+// Its last piece is the note picker's button beside a property's field, for the `inbox` bundle's properties too.
 
 (() => {
   function notePickerRow(shape, row) {
@@ -25,7 +26,7 @@
       } else {
         shape.remove(row);
       }
-      updateNotePickerCount();
+      notePickerRow.count();
     });
     const name = document.createElement("span");
     name.className = "note-picker-text";
@@ -77,7 +78,7 @@
     return thumb;
   }
 
-  function updateNotePickerCount() {
+  notePickerRow.count = () => {
     // Every store, not just notes: a count that only ever mentioned notes would
     // say "Nothing attached yet" with three files ticked in front of you.
     const counts = {
@@ -114,26 +115,32 @@
       badge.textContent = String(n);
       button.setAttribute("aria-label", `${button.firstChild.textContent.trim()}, ${n} attached`);
     }
-  }
-
-  // A board's stored thumbnail as an <img> (INBOX 1317), asked for by name from
-  // `mapPreview` (note-cards.js, boot), which draws its SVG when this has not
-  // loaded. The server sets `thumb_v` only while the file is current for the
-  // board, and the URL carries it, so the browser caches each version for good.
-  window.mapRaster = (board, size) =>
-    Object.assign(new Image(), {
-      className: `board-minimap board-minimap-${size}`,
-      alt: "",
-      loading: "lazy",
-      decoding: "async",
-      src: `/media/board-thumb/${board.id ?? 0}?v=${board.thumb_v}`,
-    });
+  };
 
   //: Asked by `pageArrives` (navigation-tabs.js): a picture in view that is still on its way comes with
   //: its page while the hold lasts, never past it.
   pageArrives.pictures = ({ to, until }) => performance.now() < until && [...to.querySelectorAll("img")].some((img) =>
     !img.complete && img.checkVisibility() && img.getBoundingClientRect().top < innerHeight);
 
+  //: **A note field's picker** (GRAPH_PLAN KG4): a note-kind property was a text
+  //: box with the first 300 titles as suggestions, so a note past the 300th
+  //: could only be typed from memory. This puts the notebook's own search beside
+  //: the box: the button opens `pickEntryDialog`, and the chosen note's name goes
+  //: into the box (the caller writes it as `[[name]]`), then `after` runs, so a
+  //: field that saves on change saves.
+  function noteFieldPickButton(input, after) {
+    const button = smallButton("ph:magnifying-glass", "Choose a note", async () => {
+      const entry = await pickEntryDialog("Choose a note");
+      if (!entry) return;
+      input.value = noteNamePlain(entry.title || entry.content).slice(0, 80);
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      if (after) after(entry);
+    });
+    button.classList.add("icon-only", "prop-note-pick");
+    button.setAttribute("aria-label", "Choose a note");
+    return button;
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { notePickerRow, updateNotePickerCount });
+  Object.assign(window, { notePickerRow, noteFieldPickButton });
 })();

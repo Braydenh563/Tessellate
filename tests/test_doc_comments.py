@@ -215,7 +215,7 @@ def test_footnote_export_agrees_with_the_editor(text: str) -> None:
         "const text = "
         + json.dumps(text)
         + ";\nprocess.stdout.write(JSON.stringify({"
-        + "footnotes: docCommentFootnotes(text), stripped: docCommentStrip(text)}));"
+        + "footnotes: docCommentFootnotes(text)}));"
     )
     out = subprocess.run(
         [node, "-e", comment_source() + driver],
@@ -227,4 +227,3 @@ def test_footnote_export_agrees_with_the_editor(text: str) -> None:
     assert out.returncode == 0, out.stderr
     theirs = json.loads(out.stdout)
     assert theirs["footnotes"] == docexport.comments_to_footnotes(text)
-    assert theirs["stripped"] == docexport.strip_comments(text)

@@ -49,7 +49,9 @@ globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t
 globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false }); globalThis.getComputedStyle = () => ({ fontFamily: "x" });
 Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", currentAccentHex: () => "#336699",
   categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")), observeSize: Object.assign((el, job) => { Promise.resolve().then(() => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]))); }, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
-  smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }) });
+  smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }),
+  //: The rows of the ⋯ are found by their labels, as a button is.
+  kebabMenu: (rows) => { const menu = node("span"); menu.append(...rows.map((row) => Object.assign(wired(node("button")), row))); return menu; } });
 let sky = [{ id: 1, category: "Work", title: "a", length: 40, created_at: "2026-12-01" }, { id: 2, category: "Work", title: "b", length: 90, created_at: "2026-12-01" }, { id: 3, category: "Home", title: "c", length: 60, created_at: "2026-12-01" }];
 let fetchDashStats = async () => ({ total_entries: 3, categories: [{ name: "Work", count: 2 }, { name: "Home", count: 1 }] });
 const apiJson = async () => { if (!sky) throw new Error("refused"); return sky; };
@@ -120,8 +122,8 @@ filling = false; out.glimpse = moves(500); run(2500); out.rests = !moves();
 
 def test_a_name_is_outlined_once_not_every_frame():
     out = _run("await renderArtWidget(body); run(1400); out.outlined = outlined; art().focus('Work'); run(900); out.after = outlined;")
-    assert out["outlined"] == 2, "once for each of the two categories"
-    assert out["after"] == 2
+    assert out["outlined"] == 5, "once for each of the two categories and, in a sky this new, its three notes"
+    assert out["after"] == 5, "a category looked at draws the same pictures again"
 
 
 def test_names_that_did_not_come_offer_retry_and_private_notes_are_not_a_failure():

@@ -38,7 +38,7 @@ def _run(script: str) -> object:
 
 @node
 def test_a_block_end_is_found_for_a_fence_and_a_table_only() -> None:
-    source = "\n".join(_decl("notes-list-late.js" if n == "mdBlockEnd" else "markdown.js", n) for n in ("isTableSeparator", "splitTableRow", "mdBlockEnd"))
+    source = "\n".join(_decl(f, n) for f, n in (("markdown.js", "isTableSeparator"), ("markdown.js", "splitTableRow"), ("notes-list-late.js", "mdBlockEnd")))
     cases = {
         "fence": ["a", "```js", "x = 1", "```", "b"],
         "open_fence": ["```", "x", "y"],

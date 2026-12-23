@@ -179,9 +179,9 @@ def test_the_strip_offers_a_preview_and_a_way_back():
     assert "focusLibraryFile(" in strip, "the card must offer a way back to the Library"
     #: A document card is drawn by `notebookCard` from `NOTEBOOK_KINDS`, which
     #: stayed in chat-agent.js when the strip moved to the lazy chat-turn.js.
-    kinds = source.split("const NOTEBOOK_KINDS = {")[1].split("\n};")[0]
+    kinds = source.split("const NOTEBOOK_KINDS = {")[1].split("\n}\n")[0]
     assert "notebookCard(" in strip
-    assert 'switchTab("documents")' in kinds and "openDocument(" in kinds
+    assert '"document"' in kinds and "openThing(kind, i.id)" in kinds
 
 
 def test_the_ids_are_persisted_by_the_send_path():

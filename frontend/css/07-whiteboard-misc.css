@@ -700,7 +700,7 @@ textarea.drag-over {
   /* Five kinds in a phone's width: they share it, so the last is never past the edge. */
   .command-palette-examples > .starter-kinds > button {
     flex: 1 1 auto;
-    min-width: 0;
+    min-width: var(--target-min);
     padding-inline: var(--space-1);
   }
 }
@@ -2408,6 +2408,20 @@ dialog[data-panel-moved]::backdrop {
 .note-composer-foot > .char-count:last-child {
   margin-inline-start: auto;
 }
+/* Tab indents in the box, so the way out is said while the caret is in it; not on touch, which has no Tab. */
+.note-composer-foot > .capture-tab-hint {
+  display: none;
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+}
+@media (pointer: fine) {
+  .note-composer:has(.note-surface :focus) .capture-tab-hint {
+    display: inline;
+  }
+  .note-composer:has(.note-surface :focus) .note-composer-foot > .char-count:last-child {
+    margin-inline-start: 0;
+  }
+}
 
 .field-clear:hover,
 .field-clear:focus-visible {
@@ -2861,6 +2875,12 @@ button.graph-help-toggle,
 button.setting-hint-toggle {
   width: var(--control-h-lg);
   height: var(--control-h-lg);
+}
+/* A panel head's own buttons are the "?"'s size in every head, not only inside `.dialog-head` (the owner, 2026-12-23, the
+   board's Pages panel: "the x close and ? ... are different sizes", 32 beside 28). */
+button.dialog-head-btn.icon-only {
+  width: var(--dialog-head-btn-size);
+  height: var(--dialog-head-btn-size);
 }
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
@@ -4149,6 +4169,10 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .board-minimap-paper-empty {
   fill: none;
   stroke-dasharray: 3 3;
+  /* Inside the box: the svg cut the half of the line that stands outside it, so the frame had no foot. */
+  transform: scale(0.98);
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .board-minimap-ghost {
   fill: var(--border);
@@ -4172,17 +4196,15 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   aspect-ratio: 1 / 1;
   margin: 0;
 }
-/* The stored raster thumbnail (INBOX 1317) in the same box the SVG fills.
-   `cover` fills the box edge to edge: `contain` left grey bands above and
-   below any board that is not the box's 100:56 shape (INBOX 1331), and the
-   board's own ground is in the picture, so it needs no paper of its own. */
+/* The stored raster thumbnail (INBOX 1317) in the same box the SVG fills, the
+   whole board in it as the SVG has it: `cover` cut the first topic off a tall
+   map and the sides off a wide board (L-whiteboard-2503). No ground of its
+   own, which was the grey band above and below (INBOX 1331). */
 img.board-minimap {
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--chip-bg);
+  object-fit: contain;
 }
 /* `rect.`: a stored thumbnail is an <img> carrying the size class
-   `board-minimap-card` (pick-row.js `mapRaster`), and this rule faded the
+   `board-minimap-card` (board-picture.js), and this rule faded the
    whole picture to 0.55, grey on the light theme (the owner, 2026-10-27). */
 /* White paper with an edge, as the board draws them. In the accent they were blue boxes nobody had made. */
 rect.board-minimap-card,
@@ -4191,6 +4213,10 @@ rect.board-minimap-card,
   stroke: var(--border);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
+}
+/* A map's centre, in the accent as the canvas draws it. */
+.board-minimap-root {
+  fill: var(--accent);
 }
 /* A map node in its branch colour (`_map_branch_colors`, server-side). The
    fill arrives as a `fill` *attribute* per node, so this rule deliberately
@@ -5023,7 +5049,7 @@ rect.board-minimap-card,
   gap: var(--space-1);
   padding: var(--space-1);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--modal-bg);
   box-shadow: var(--shadow-lg);
   /* Backdrop blur, because `--modal-bg` is deliberately 4% see-through (see
@@ -5038,17 +5064,7 @@ rect.board-minimap-card,
   flex-wrap: wrap;
   justify-content: center;
 }
-/* Two rows of round buttons do not fit a pill's ends, so a wrapped bar takes
-   the card's corner (editor.js sets the class, from the buttons' own rows). */
-.selection-bar.is-wrapped {
-  border-radius: var(--radius-lg);
-}
-.selection-bar button {
-  /* Round, so the row reads as one connected control rather than eight
-     rectangles: and matching the pill the bar itself is. */
-  border-radius: var(--radius-pill);
-}
-/* The hairline between the eight formatting buttons and "ask about this".
+/* The hairline between formatting, what you say about the words, and Atlas.
    It is not a ninth way to change the text, and a gap alone did not say so, 
    the bar's own `gap: var(--space-1)` is the same distance between every
    pair, so an extra one reads as a slightly wider gap rather than as a
@@ -5059,6 +5075,13 @@ rect.board-minimap-card,
   align-self: stretch;
   margin-inline: var(--space-1);
   background: var(--border);
+}
+/* The bar's one control in words, as quiet as the icons beside it. */
+.selection-bar > [data-turn]:not(:hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
 }
 /* A note that is a favourite. The star is the same glyph in both states, 
    see `favouriteButton` in note-cards.js for why the "off" version used to be a
@@ -5310,7 +5333,7 @@ rect.board-minimap-card,
    over a panel that reaches the bottom of the window, cutting its last row;
    the panel is for finding a document, not for writing, so the bar waits. */
 
-@media (max-width: 599.98px) {
+@media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
   #tab-documents:has(#doc-panes.reading) .doc-phone-bar {
     display: none;
   }
@@ -6515,9 +6538,10 @@ header#top-bar > #tab-bar {
   overscroll-behavior: contain;
 }
 /* More below the cut: a shade at the foot, covered by the panel's own ground at the end of its scroll. */
-:where(.action-menu):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
-:where(.help-body.help-popover):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
-:where(.dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
+:where(.action-menu):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.help-body.help-popover):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden),
+:where(.doc-dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list, .doc-dock-menu-list):not(.hidden) {
   background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
   background-size: 100% 2rem, 100% 0.75rem;
   background-position: bottom;
@@ -7286,7 +7310,8 @@ input[type="file"] {
    inside one modal whose `h2` is the modal's own title, so their heads are
    `h3` (the Logs dock is the first of those). The rule is about the element
    being the dock's title, not about the level. */
-.dock-identity :is(h2, h3) {
+.dock-identity h2,
+.dock-identity h3 {
   margin: 0;
   white-space: nowrap;
 }
@@ -7745,8 +7770,9 @@ summary > .ph-lead,
   max-width: none;
 }
 /* The Filter button says a filter is on the way an on-toggle does elsewhere
-   in the app: accent text and a tint, not a badge. */
-.dock-menu > summary.is-on {
+   in the app: accent text and a tint, not a badge. As strong as the dock's
+   quiet rule for a worded opener, which had taken both away. */
+.dock > * > .dock-menu > summary.is-on:not(.icon-only):not(.icon-button) {
   color: var(--accent-surface);
   background: var(--accent-soft);
 }
@@ -7914,7 +7940,9 @@ summary > .ph-lead,
   }
 }
 
-#settings-modal .modal-content .row > :is(input, select, textarea) {
+#settings-modal .modal-content .row > input,
+#settings-modal .modal-content .row > select,
+#settings-modal .modal-content .row > textarea {
   max-width: 100%;
   min-width: 0;
 }
@@ -8120,19 +8148,6 @@ header#top-bar {
      bottom padding in the chat dock"). */
   padding-bottom: calc(var(--space-3) + var(--dock-bottom-inset));
 }
-/* The formatting bar carries `padding: 0.4rem 0.4rem` of its own, so its
-   base term is stated here rather than dropped, a longhand in a later file
-   replaces the shorthand's bottom side outright, and `calc(0px + 0px)` would
-   have quietly taken 6.4px off the strip at every width.
-   **This one only reaches the strip while it is expanded.** Collapsed, which
-   is its default, `.doc-toolbar.is-collapsed` in 05-sidebars-themes.css is
-   (0,2,0) against this rule's (0,1,0) and wins whatever the file order says,
-   so that rule carries `--dock-bottom-inset` itself. Measured at 820 with the
-   covered strip stubbed at 336px: expanded 6.4px to 342.4px, collapsed 4px to
-   4px, before the fix. */
-.doc-toolbar {
-  padding-bottom: calc(var(--space-2) + var(--dock-bottom-inset));
-}
 /* --- band 2: 820-1100, iPad landscape and small laptops -------------------
    The layout above, with two things given room they do not have at this
    width.
@@ -8214,7 +8229,8 @@ header#top-bar {
 .dock-menu-list .timeline-view-seg > button::after {
   content: attr(data-word);
 }
-/* Calendar says its name in the switch too: it is where a calendar is found (L-general-4683). */
+/* Calendar says its name in the switch too: it is where a calendar is found (L-general-4683). Where the bar has the room
+   all three do (TIMELINE_PLAN 13: two pictures and a word read as two kinds of button). */
 .timeline-view-seg > #timeline-view-calendar {
   width: auto;
   aspect-ratio: auto;
@@ -8223,6 +8239,17 @@ header#top-bar {
 }
 .timeline-view-seg > #timeline-view-calendar::after {
   content: attr(data-word);
+}
+@media (min-width: 1100px) {
+  .timeline-view-seg > button.icon-only {
+    width: auto;
+    aspect-ratio: auto;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+  .timeline-view-seg > button::after {
+    content: attr(data-word);
+  }
 }
 .dock-arrange-label {
   display: block;
@@ -9386,12 +9413,15 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
      what the strip's removal just bought back. */
   .settings-jump {
     display: block;
-    flex: 1 1 9rem;
+    /* The page's name is the longer of the two: it takes most of the room (L-ui-modernisation-3242, "Background tas…"). */
+    flex: 30 1 9rem;
     min-width: 0;
     min-height: var(--target-min);
+    padding-inline: var(--space-1) calc(var(--space-6) + var(--space-2));
   }
   .modal-nav .search-field {
-    flex: 1 1 8rem;
+    /* 7rem: Chromium keeps room for the clear cross, and "Search" was cut under it. */
+    flex: 1 1 7rem;
     min-width: 0;
   }
   .modal-nav > div[role="group"] {
@@ -9711,7 +9741,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar :is(.icon-button, .wb-panel-primary) {
+  #wb-topbar .icon-button,
+  #wb-topbar .wb-panel-primary {
     min-width: var(--target-min);
   }
 }
@@ -10033,12 +10064,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   color: var(--ink);
 }
 @media (max-width: 599.98px) {
-  /* The Notes + opens Capture, so while Capture is the section showing it
-     would float over the box it opens and offer what is already there. In the
-     Writing room it lay on Draft and Refine; in an empty notebook the page
-     has its own, and while picking notes nothing is being written. Goals and
-     Tasks add their own thing from their head (audit 1222 a3). */
-  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message, #goals, #tasks):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
+  /* The Notes + is the list's own: any other section (Capture, the Writing
+     room, Ask, Questions, Goals, Tasks, Promises) has its own add or is being
+     written in, and over Ask it lay on the answer. Asked as "is the list
+     shown", not by naming the others, so a new section cannot be missed. Not
+     in an empty notebook (the page has its own) or while picking notes. */
+  .tab-page:where(#tab-notes):has(#browse.hidden, #empty-message:not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
     display: none;
   }
 }
@@ -11217,6 +11248,10 @@ summary,
 .finder-card .select-shell {
   font-size: var(--text-sm);
 }
+/* A map's facts are a few rows: the panel is as tall as they are, not the canvas. */
+.wb-sidebar.is-open:has([data-side-panel="map"]:not([hidden])) {
+  bottom: auto;
+}
 .wb-sidebar-panel {
   width: 17.5rem;
   min-width: 0;
@@ -12212,6 +12247,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 @media (max-width: 599.98px) {
+  /* The bar's actions stand beside its title and the search below both, so Tab follows what is drawn: it went
+     from the title down to the search, then back up to Reload. */
+  .dock {
+    reading-flow: flex-visual;
+  }
   .dock .dock-find {
     flex: 1 1 100%;
     min-width: 0;
@@ -12854,9 +12894,8 @@ body.settings-open .sheet-overlay.sheet-modeless {
    keeps the scrim, the z-index tier (1010, above the agent monitor and below
    the toasts) and the backdrop press identical, and leaves the sheet classes
    saying only where it sits and how wide it is.
-   Bottom edge at every width rather than below 600 only: a sheet is a thing
-   with a direction, and a panel that arrives from the bottom on a phone and
-   from the middle on a tablet is two components sharing a name. */
+   The bottom edge is the phone's: from 600 up a sheet is centred like every
+   other dialog (09-editor.css). */
 .sheet-overlay {
   align-items: flex-end;
   padding: 0;
@@ -14314,7 +14353,11 @@ input[type="file"]:active::file-selector-button {
 }
 
 /* The dashboard's real head stands over its outline (page-outline.js, `live`); what is still coming inside it comes with the page. */
-.tab-loading > .tab-live :is(.dash-submessage, .dash-glance, .dash-hero-new, .dash-hero-menu, .dock-actions) {
+.tab-loading > .tab-live .dash-submessage,
+.tab-loading > .tab-live .dash-glance,
+.tab-loading > .tab-live .dash-hero-new,
+.tab-loading > .tab-live .dash-hero-menu,
+.tab-loading > .tab-live .dock-actions {
   opacity: 0;
 }
 
@@ -14440,9 +14483,11 @@ input[type="file"]:active::file-selector-button {
       translate: 0 var(--space-2);
       scale: 0.985;
     }
-    & > .sheet-card {
-      translate: 0 var(--space-6);
-      scale: 1;
+    @media (max-width: 599.98px) {
+      & > .sheet-card {
+        translate: 0 var(--space-6);
+        scale: 1;
+      }
     }
   }
 }
@@ -14665,6 +14710,12 @@ input[type="file"]:active::file-selector-button {
 :where(.doc-list):is(.doc-list, .doc-sidebar .doc-outline-wrap),
 :where(.wb-side-section):is(.wb-side-section, .doc-sidebar .doc-outline-wrap) {
   padding-inline: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
+
+/* The Format panel's body, on a board and a map: its fields fill it to both edges, and its last one its foot. */
+.wb-format-body {
+  padding: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
 }
 
@@ -15083,14 +15134,8 @@ input[type="file"]:active::file-selector-button {
    its chips (17px measured to the card's edge), so the row is given that:
    `--space-6` visible, less the 4px of ring room the padding already
    supplies. */
-#reminder-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
 #timeline-recall, /* 0px above the table's sort heads at 390 (gaps.js on CI): a class rule lost the same way */
-#library-boards-filter,
-#reminder-filter {
+#library-boards-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
 
@@ -15431,7 +15476,8 @@ input[type="file"]:active::file-selector-button {
 
 @media (hover: hover) {
   #conversation-list li:is(:hover, :focus-within) .conv-title,
-  .doc-item:is(:hover, :focus-within) :is(.doc-item-title, .doc-item-meta) {
+  .doc-item:is(:hover, :focus-within) .doc-item-title,
+  .doc-item:is(:hover, :focus-within) .doc-item-meta {
     -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
     mask-image: linear-gradient(to right, black calc(100% - var(--target-min) - var(--space-2)), transparent calc(100% - var(--space-5)));
   }
@@ -15454,7 +15500,10 @@ input[type="file"]:active::file-selector-button {
 /* DESIGN.md, "A control that acts on the computer Tessellate runs on": on
    another device (skills.js `markOtherDevice`), dimmed like `button:disabled`
    beside its one note line, or gone where it is `="hide"`. Help toggles stay. */
-html[data-other-device] [data-this-computer] :is(button, input, select, textarea):not([data-help-for]),
+html[data-other-device] [data-this-computer] button:not([data-help-for]),
+html[data-other-device] [data-this-computer] input:not([data-help-for]),
+html[data-other-device] [data-this-computer] select:not([data-help-for]),
+html[data-other-device] [data-this-computer] textarea:not([data-help-for]),
 html[data-other-device] button[data-this-computer] {
   opacity: 0.5;
   cursor: default;

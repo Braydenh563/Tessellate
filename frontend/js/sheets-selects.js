@@ -446,7 +446,7 @@ function enhanceDateField(input) {
   input.setAttribute("aria-hidden", "true");
   const paint = () => {
     const value = input.value;
-    face.textContent = value ? dateFieldFace(value, isTime) : input.type === "date" && input.labels[0] ? "Pick a date" : label;
+    face.textContent = value ? dateFieldFace(value, isTime) : !isTime && input.labels[0] ? "Pick a date" : label;
     opener.setAttribute("aria-label", `${label}: ${value ? face.textContent : "not set"}`);
   };
   const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
@@ -639,6 +639,15 @@ function listFilter(list, { label, threshold = 12, rows = ":scope > li", inside 
   refresh();
   return list._listFilter;
 }
+//: The words in a search box on screen: the name of what New makes beside it (L-general-3327). A filter (`tag:rent`) is no name.
+listFilter.words = (box) => (box?.offsetParent && !/\w:\S/.test(box.value) ? box.value.trim().slice(0, 100) : "");
+//: And into a writing box, if it is empty: what is already there is somebody's draft.
+listFilter.start = (id, words) => {
+  const box = $(id);
+  if (!words || !box || box.value.trim()) return;
+  box.value = words;
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+};
 
 //: **A menu row's words end inside its padding** (the owner 2026-10-11, in
 //: the mono font: "there's some overflowing text in some places on

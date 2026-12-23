@@ -2,12 +2,9 @@
 // refinement row in agent-remaining/OPEN.md: "the map's View menu is 714px
 // tall"). This opens View on a map and on a board and asserts the height fits
 // the window with room to spare, no row that is only a second copy of a
-// control already on screen, and the groups as 20e497b148 drew them (design
-// pass 2026-12-22, DESIGN.md "A menu behind a button"): View alone of the
-// board menus is columns side by side, so each group carries its own name,
-// the columns start on one line, and a group under another is parted from it
-// by a hairline. The names cost no height there, which is why the recipe's
-// "not printed" rule (for a one-column list) does not reach it.
+// control already on screen, and the groups as f60a3aa4 drew them (boards
+// pass 2026-12-22): one column of switches, each group named for a screen
+// reader and parted from the one above by a hairline, no printed names.
 //
 //   BASE=http://127.0.0.1:8795 SCRATCH=/tmp/mm-agentM \
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapviewmenu.js
@@ -20,7 +17,8 @@ function check(label, ok, detail) {
 }
 //: Half the 900px window: a menu taller than that covers most of the canvas
 //: it is a view of, which is the complaint.
-const CEILING = 450;
+//: One column of switches since the boards pass (WHITEBOARD_PLAN, "One place for each board control"): 11 rows at most.
+const CEILING = 480;
 
 (async () => {
   //: W=390 checks the phone: one column, inside the window (it may scroll).
@@ -54,7 +52,7 @@ const CEILING = 450;
       const lined = (el) => el && parseFloat(getComputedStyle(el).borderTopWidth) > 0;
       const hairlines = ruled.filter((s) => lined(s)).length;
       const expected = ruled.length;
-      const named = sections.filter((s) => [...s.querySelectorAll(":scope > .wb-panel-group-label")].filter(shown).length === 1).length;
+      const named = sections.filter((s) => s.getAttribute("aria-label")).length;
       // The top of each column's first name: one value when the columns line up.
       const cols = [menu];
       const colTops = cols.map((c) => Math.round([...c.querySelectorAll(".wb-panel-group-label")].filter(shown)[0]?.getBoundingClientRect().top ?? -1));
@@ -110,10 +108,9 @@ const CEILING = 450;
   console.log("    " + JSON.stringify(map));
   if (W >= 600) check(`the map's View menu is under ${CEILING}px`, map.height > 0 && map.height <= CEILING && !map.scroll, `${map.height}px, ${map.rows} rows`);
   else check("the map's View menu is inside the window", map.height > 0 && map.inView, `${map.height}px, ${map.rows} rows`);
-  const grouped = (m) => m.named === m.sections && m.headings === m.sections && m.hairlines === m.expected
-    && (W < 820 || (m.colTops.length === 3 && Math.max(...m.colTops) - Math.min(...m.colTops) <= 1));
-  const groups = (m) => `${m.named} of ${m.sections} groups named, ${m.hairlines} of ${m.expected} hairlines, column tops ${m.colTops.join(" ")}`;
-  check("its groups are named, ruled and in aligned columns", grouped(map), groups(map));
+  const grouped = (m) => m.named === m.sections && m.headings === 0 && m.hairlines === m.expected && m.expected === m.sections - 1;
+  const groups = (m) => `${m.named} of ${m.sections} groups named, ${m.hairlines} of ${m.expected} hairlines`;
+  check("its groups are named for a screen reader and ruled, in one column", grouped(map), groups(map));
   check("no zoom row that the zoom bar already shows", !map.texts.some((t) => /^Zoom in|^Zoom out/.test(t)), map.texts.filter((t) => /Zoom/.test(t)).join(" | "));
 
   await page.evaluate(async () => {
@@ -149,7 +146,7 @@ const CEILING = 450;
   console.log("    " + JSON.stringify(board));
   if (W >= 600) check(`a board's View menu is under ${CEILING}px too`, board.height > 0 && board.height <= CEILING && !board.scroll, `${board.height}px, ${board.rows} rows`);
   else check("a board's View menu is inside the window too", board.height > 0 && board.inView, `${board.height}px, ${board.rows} rows`);
-  check("a board's groups are named, ruled and in aligned columns too", grouped(board), groups(board));
+  check("a board's groups are named and ruled in one column too", grouped(board), groups(board));
 
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);

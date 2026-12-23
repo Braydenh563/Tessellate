@@ -13,8 +13,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, stamp, utcnow
+from tessellate.entry import manager_purge
 from tessellate.entry.manager import log_action
-from tessellate.repo import Invalid, NotFound
+from tessellate.repo import Conflict, Invalid, NotFound, content, map_refs
 
 MISSING = "That bookmark could not be found."
 
@@ -129,13 +130,15 @@ def clean_fields(fields: dict) -> dict:
 
 
 def find(session: Session, bookmark_id: int) -> Bookmark | None:
-    return session.get(Bookmark, bookmark_id)
+    row = session.get(Bookmark, bookmark_id)
+    #: One already read in this session is answered from memory, past the bin's filter.
+    return row if row is not None and row.deleted_at is None else None
 
 
 def get(session: Session, bookmark_id: int) -> Bookmark:
     bookmark = find(session, bookmark_id)
     if bookmark is None:
-        raise NotFound(MISSING)
+        raise NotFound(content.said_gone(session, "bookmark", bookmark_id, MISSING))
     return bookmark
 
 
@@ -173,6 +176,19 @@ def create(session: Session, **fields) -> tuple[Bookmark, int | None]:
     session.flush()
     log_action(session, "created", "bookmark", bookmark.id, bookmark.title or bookmark.url)
     return bookmark, twin
+
+
+def by_urls(session: Session, urls: list[str]) -> dict[str, Bookmark]:
+    """The saved link behind each address, for the addresses that have one (a note's link cards ask).
+
+    An address is matched with and without the slash a browser adds to its end. Of twins, the one that
+    kept the most (a picture, then an excerpt) answers."""
+    forms = {url: {url, url.rstrip("/"), f"{url.rstrip('/')}/"} for url in urls}
+    wanted = set().union(*forms.values()) if forms else set()
+    rows = session.scalars(select(Bookmark).where(Bookmark.url.in_(wanted)).order_by(Bookmark.id)).all()
+    rows = sorted(rows, key=lambda b: (bool(b.has_picture), bool(b.excerpt)))
+    found = {b.url: b for b in rows}
+    return {url: found[form] for url, spelled in forms.items() for form in spelled if form in found}
 
 
 def everything(session: Session) -> list[Bookmark]:
@@ -225,7 +241,7 @@ def update(session: Session, bookmark_id: int, **fields) -> Bookmark:
             if name == "url" and value != bookmark.url:
                 # What was fetched belongs to the old address: a kept icon here was the "saved a website but the
                 # icon didn't change" bug. The next fetch (at save, or Refresh) fills it from the new page.
-                bookmark.favicon = bookmark.excerpt = bookmark.page_text = ""
+                bookmark.favicon = bookmark.excerpt = bookmark.page_text = bookmark.picture = ""
             setattr(bookmark, name, value)
     if edited:
         log_action(session, "edited", "bookmark", bookmark.id, (bookmark.title or bookmark.url)[:200])
@@ -245,18 +261,36 @@ def excerpt_of(text: str) -> str:
     return " ".join(plain.split())[:MAX_EXCERPT]
 
 
-def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str) -> None:
+def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str, picture: str = "") -> None:
     """Keep what a fetch found. The title is only filled in when the link has none (a name the person
-    typed is theirs); the icon, excerpt and text always replace the old ones, so a changed site shows."""
+    typed is theirs); the icon, picture, excerpt and text always replace the old ones, so a changed site shows."""
     if title and not bookmark.title:
         bookmark.title = title.strip()[:200]
     bookmark.excerpt = " ".join(excerpt.split())[:MAX_EXCERPT]
     bookmark.page_text = text.strip()[:MAX_PAGE_TEXT]
     bookmark.favicon = favicon if len(favicon) <= MAX_FAVICON else ""
+    bookmark.picture = picture
 
 
 def delete(session: Session, bookmark_id: int) -> None:
-    """Delete a saved link, and the two join tables that attach it.
+    """To the recycle bin, still attached to its notes and documents: restored, it is back on them."""
+    bookmark = get(session, bookmark_id)
+    bookmark.deleted_at = utcnow()
+    log_action(session, "deleted", "bookmark", bookmark.id)
+    session.flush()
+
+
+def restore(session: Session, bookmark: Bookmark) -> None:
+    bookmark.deleted_at = None
+    log_action(session, "restored", "bookmark", bookmark.id)
+    session.flush()
+
+
+content.BOOKMARKS.own_restore = restore
+
+
+def purge(session: Session, bookmark: Bookmark) -> None:
+    """A binned saved link for good, and the two join tables that attach it.
 
     `EntryBookmark` and `DocumentBookmark` hold real foreign keys with no
     cascade, and `PRAGMA foreign_keys=ON` is set, so a bookmark attached to a
@@ -265,8 +299,11 @@ def delete(session: Session, bookmark_id: int) -> None:
     list. The join row goes, not the thing at the other end of it: a note does
     not disappear because a link saved on it did.
     """
-    bookmark = get(session, bookmark_id)
-    log_action(session, "deleted", "bookmark", bookmark.id)
+    if bookmark.deleted_at is None:
+        raise Conflict("Only a bookmark in the bin can be deleted for good.")
+    log_action(session, "purged", "bookmark", bookmark.id)
+    manager_purge.empty_events(session, ("bookmark",), [bookmark.id])
+    map_refs.let_go(session, "link", {bookmark.id: bookmark.title or bookmark.url})
     session.execute(sa_delete(EntryBookmark).where(EntryBookmark.bookmark_id == bookmark.id))
     session.execute(sa_delete(DocumentBookmark).where(DocumentBookmark.bookmark_id == bookmark.id))
     session.delete(bookmark)

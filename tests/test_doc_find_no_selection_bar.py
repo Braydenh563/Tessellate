@@ -9,8 +9,10 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor-selection
 
 def test_the_bar_stands_down_while_the_selection_is_the_current_find_match():
     text = JS.read_text(encoding="utf-8")
+    asked = text[text.index("function selectionIsShown") : text.index("function selectionBarRoles")]
+    assert "#doc-editor .cm-searchMatch-selected" in asked
     show = text[text.index("function selectionBarShow") :]
-    guard = show.index("#doc-editor .cm-searchMatch-selected")
+    guard = show.index("selectionIsShown(textarea)")
     assert guard < show.index("selectionBarElement()")
     assert "selectionBarHide();\n    return false;" in show[guard : guard + 120]
 

@@ -18,7 +18,7 @@ from sqlalchemy import select
 from tessellate.core import crypto, vault
 from tessellate.core.database import Attachment, Document, Entry, EntryRevision
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import folder_sync, manager, sync_pull, sync_segments
+from tessellate.entry import folder_sync, manager, sync_here, sync_pull, sync_segments
 from tessellate.entry.manager_private import set_private
 from tests.test_sync_segments import Link, Notebook
 
@@ -182,6 +182,7 @@ def _made_private(book: Notebook, entry: Entry, minute: int) -> None:
     vault.create(book.session, "a-vault-passphrase")
     assert set_private(book.session, entry, True)
     book.stamp(entry, minute)
+    vault.close()  # one process, two computers: the other one does not hold this key, and is locked
 
 
 def _said(book: Notebook) -> str:
@@ -221,10 +222,10 @@ def test_a_withdrawn_note_edited_on_the_other_computer_is_kept_there_and_says_so
     sync(a, folder)
     got = sync(b, folder)
     assert texts(b) == ["Meet at the north door, bring the key"]
-    assert got["conflicts"] == 1
-    assert sync_segments.WITHHELD_KEPT in _said(b)
+    assert got["waiting"] == 1
+    assert sync_here.WITHHELD_KEPT in _said(b)
     again = sync(b, folder)  # said once, not at every sync
-    assert again["conflicts"] == 0 and _said(b).count(sync_segments.WITHHELD_KEPT) == 1
+    assert again["waiting"] == 1 and _said(b).count(sync_here.WITHHELD_KEPT) == 1
 
 
 def test_a_note_private_before_it_was_ever_shared_sends_no_marker(two):
@@ -373,18 +374,17 @@ def test_a_peer_file_whose_device_names_another_folder_is_unreadable(two):
 
 
 def test_a_manifest_sid_with_a_separator_is_refused_before_anything_is_fetched():
-    """A sid becomes a file name in a sync folder (folder_sync._blob_name): only `<letters/digits>:<id>` passes."""
+    """A sid becomes a file name in a sync folder (folder_sync._blob_name): only `<letters/digits>:<id>` passes.
+    The line is left out and not the list (2026-12-23): refused whole, it stopped every document at every sync."""
     from tessellate.entry import sync_extras, sync_extras_apply
-    from tessellate.entry.sync_segments import SegmentError
 
     def answer(sid: str) -> dict:
-        lines = [{"kind": "file", "sid": sid, "hash": "h"}]
+        lines = [{"kind": "file", "sid": x, "hash": "h"} for x in ("abcdefabcdef:7", sid)]
         return {"format": sync_extras.FORMAT, "device": "abcdefabcdef", "items": lines, "digest": sync_extras.digest(lines)}
 
-    assert sync_extras_apply.checked(answer("abcdefabcdef:12"), "abcdefabcdef")
+    assert len(sync_extras_apply.checked(answer("abcdefabcdef:12"), "abcdefabcdef")) == 2
     for bad in ("x:/../../../tmp/y", "../x:1", "x:a/b", "x:..\\y", "nocolon"):
-        with pytest.raises(SegmentError):
-            sync_extras_apply.checked(answer(bad), "abcdefabcdef")
+        assert [x["sid"] for x in sync_extras_apply.checked(answer(bad), "abcdefabcdef")] == ["abcdefabcdef:7"]
 
 
 def test_a_blob_name_outside_the_files_folder_is_neither_read_nor_written(tmp_path):
@@ -470,6 +470,7 @@ def _make_private(book: Notebook, doc: Document, board: Entry, minute: int) -> N
     assert set_private(book.session, board, True)
     book.stamp(board, minute)
     book.session.commit()
+    vault.close()  # as `_made_private`
 
 
 def test_a_document_and_a_board_made_private_after_sharing_are_withdrawn_from_the_other_computer(two):
@@ -503,10 +504,10 @@ def test_a_withdrawn_document_changed_on_the_other_computer_is_kept_there_and_sa
     sync(a, folder)
     got = sync(b, folder)
     assert _documents(b) == ["Boiler"] and _boards(b) == []
-    assert got["conflicts"] == 1
-    assert _said(b).count(sync_segments.WITHHELD_KEPT) == 1
+    assert got["waiting"] == 1
+    assert _said(b).count(sync_here.WITHHELD_KEPT) == 1
     again = sync(b, folder)
-    assert again["conflicts"] == 0 and _said(b).count(sync_segments.WITHHELD_KEPT) == 1
+    assert again["waiting"] == 1 and _said(b).count(sync_here.WITHHELD_KEPT) == 1
 
 
 def test_a_document_private_before_it_was_ever_shared_sends_no_marker(two):
@@ -584,8 +585,9 @@ def test_a_file_from_before_tokens_existed_is_ours_and_is_rewritten(two):
 # --- the independent review of the folder sync fixes -----------------------------------------------------------
 
 
-def test_only_the_author_of_a_note_can_withdraw_it(two, tmp_path):
-    """Three computers on one folder: C relays A's note and then makes its copy private; B must keep A's note."""
+def test_only_the_author_of_a_note_can_take_it_away(two, tmp_path):
+    """Three computers on one folder: C relays A's note and then makes its copy private. A's and B's stay, and are
+    sealed there once each is unlocked: they used to stay readable with nothing said (review, 2026-12-22)."""
     a, b, folder = two
     c = Notebook(tmp_path, "c")
     note(a, "Written on A, relayed by C", 1)
@@ -593,8 +595,17 @@ def test_only_the_author_of_a_note_can_withdraw_it(two, tmp_path):
         sync(book, folder)
     _made_private(c, find(c, "Written on A, relayed by C"), 3)
     sync(c, folder)
-    got = sync(b, folder)
-    assert texts(b) == ["Written on A, relayed by C"] and got["applied"] == 0
+    # B first: once A has sealed its own, its marker is the author's, and takes B's away. A then hears it of both.
+    for book, told in ((b, 1), (a, 2)):
+        got = sync(book, folder)
+        assert texts(book) == ["Written on A, relayed by C"] and (got["applied"], got["waiting"]) == (0, told)
+        assert _said(book).count(sync_here.WITHHELD_KEPT) == 1
+        vault.create(book.session, "another-passphrase")
+        got = sync(book, folder)
+        [copy] = book.notes()
+        assert copy.is_private and (got["applied"], got["waiting"]) == (1, 0)
+        assert "relayed" not in _said(book)
+        vault.close()
     c.session.close()
 
 
@@ -672,8 +683,8 @@ def test_a_withdrawn_note_a_local_note_links_to_is_kept_and_says_so(two):
     _made_private(a, secret, 4)
     sync(a, folder)
     got = sync(b, folder)
-    assert "Linked from a local note" in texts(b) and got["conflicts"] == 1
-    assert _said(b).count(sync_segments.WITHHELD_KEPT) == 1
+    assert "Linked from a local note" in texts(b) and got["waiting"] == 1
+    assert _said(b).count(sync_here.WITHHELD_KEPT) == 1
 
 
 def test_a_withdrawn_note_placed_on_a_local_board_is_kept(two):
@@ -703,5 +714,5 @@ def test_a_withdrawn_note_with_a_file_attached_here_is_kept_and_says_so(two):
     _made_private(a, secret, 4)
     sync(a, folder)
     got = sync(b, folder)
-    assert "A file was added to this here" in texts(b) and got["conflicts"] == 1
-    assert _said(b).count(sync_segments.WITHHELD_KEPT) == 1
+    assert "A file was added to this here" in texts(b) and got["waiting"] == 1
+    assert _said(b).count(sync_here.WITHHELD_KEPT) == 1

@@ -381,19 +381,6 @@
   //: One line and Enter to post, Escape to cancel: a reply is a sentence. The
   //: field is the app's plain text input, not a second editor.
   //: With an `index` it rewords that reply instead of adding one.
-  //: What the picker handed back, as the markdown a reply draws: a link as `[label](url)`, a note
-  //: or document as `[[title]]`, a board as `[[board:id|title]]` (the board's own shapes).
-  function docReplyAttachMarkdown(chosen) {
-    const row = chosen.row || {};
-    const label = String(chosen.label || row.title || "").replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-    if (chosen.kind === "link") {
-      const url = String(row.url || "").replace(/ /g, "%20").replace(/\)/g, "%29");
-      return url ? `[${label || url}](${url})` : "";
-    }
-    if (chosen.kind === "board") return `[[${row.type === "board" ? "board" : "map"}:${chosen.id ?? row.id}|${label || "Board"}]]`;
-    return label ? `[[${label}]]` : "";
-  }
-
   function docCommentReplyForm(thread, index = -1) {
     const editing = index >= 0;
     const form = document.createElement("form");
@@ -415,10 +402,10 @@
     });
     const post = smallButton(editing ? "Save" : "Post", editing ? "Save the reply" : "Post the reply", () => {}, false);
     post.type = "submit";
-    //: Attach, as on the board's comments: the app's one-thing picker, written into the field as markdown.
-    const attach = smallButton("ph:paperclip", "Attach a bookmark, note, document or board", async () => {
-      const chosen = await pickLibraryItemDialog("Attach to this reply", { sources: ["link", "note", "document", "board"] });
-      const piece = chosen ? docReplyAttachMarkdown(chosen) : "";
+    //: Attach, as on the board's comments: the app's one-thing picker over every kind, written into the field as markdown.
+    const attach = smallButton("ph:paperclip", "Attach something you keep, or a web link", async () => {
+      await ensureModule("libraryPick");
+      const piece = pickLibraryItemDialog.markdown(await pickLibraryItemDialog.link("Attach to this reply"));
       if (!piece) return;
       const at = input.selectionStart ?? input.value.length;
       const before = input.value.slice(0, at);
@@ -781,8 +768,6 @@
   });
 
   //: The file's whole surface: what documents.js, documents-cm.js and documents-prose.js call.
-  //: The markdown an attached thing is written as, shared with the board's comments (whiteboard-comments.js).
-  renderDocComments.attachMarkdown = docReplyAttachMarkdown;
   Object.assign(window, { docCommentStrip, docCommentFootnotes, renderDocComments, docShowComment, docAnnotateSelection });
   docCommentStrip.skipMask = docCommentSkipMask; //: documents-threads.js reopens a resolved remark with it
   //: What a save sends beside the text; a property of the panel's own entry point so it takes no name in the shared scope (tests/test_global_scope_ratchet.py).

@@ -94,7 +94,7 @@ function renderStatusBar() {
   // load it says nothing rather than "0 notes", which would be a lie for the
   // second it is up.
   paintStatusItem("status-notes", {
-    icon: "ph:note-pencil",
+    icon: "ph:note",
     //: Drafts left out, as the Notes list and its sidebar count leave them
     //: out: three places saying three numbers was the owner's "do I have
     //: 29, 30, or 31 notes?".
@@ -113,7 +113,7 @@ function renderStatusBar() {
     label: due ? "due" : "open",
     title: due
       ? `${nounCount(due, "reminder")} due now`
-      : `${open} open reminder${open === 1 ? "" : "s"}`,
+      : nounCount(open, "open reminder"),
     tone: due ? "due" : "",
   });
   //: None open and none due is not a state (L-ui-modernisation-295): the Reminders tab is the way in.
@@ -145,81 +145,34 @@ function renderStatusBar() {
   // have was anywhere on screen saying so. A shortcut nobody can see is a
   // shortcut only the person who wrote it uses.
   const command = $("status-command");
-  command.replaceChildren();
   const key = document.createElement("span");
   key.className = "status-key";
   key.textContent = shortcutHint("palette");
   key.hidden = !key.textContent;
   const word = document.createElement("span");
   word.textContent = "Commands";
-  command.append(key, word);
+  command.replaceChildren(key, word);
   command.title = shortcutTitle("Search everything and jump anywhere", "palette");
 
-  // Same reasoning one control along: the popup agent works from every tab
-  // and had nothing on screen saying it exists. Reported as exactly that, 
-  // it needed to be reachable from the tools popup, the palette, Settings
-  // "and maybe even the bottom status bar".
-  const agent = $("status-agent");
-  if (agent) {
-    agent.replaceChildren();
+  // The popup agent, Find and the Guide work from every tab and had nothing on
+  // screen saying so. Icon-only at every width (INBOX 618): the word is clipped
+  // by CSS, and names the button so a screen reader and voice control keep it.
+  // The word is the scope (UX-07: "Ask" is Notes' and Chat's); who answers is in
+  // the tooltip, because the Guide can be renamed in Settings.
+  const door = (button, icon, name, title) => {
     const glyph = document.createElement("i");
-    glyph.className = "ph ph-strategy";
+    glyph.className = `ph ${icon}`;
     glyph.setAttribute("aria-hidden", "true");
     const word = document.createElement("span");
-    //: UX-07: the name of the dialog it opens; "Ask" is Notes' and Chat's.
-    word.textContent = "Agent";
-    agent.append(glyph, word);
-    //: Icon-only at every width (INBOX 618): the word is clipped by CSS, and
-    //: names the button here so a screen reader and voice control keep it.
-    agent.setAttribute("aria-label", "Agent");
-    agent.title = shortcutTitle("Ask the agent anything, from any tab", "askAgent");
-  }
-
-  //: The Guide, built the same way one control along (INBOX 207): it left the
-  //: header cluster with the agent's button, and the pair belongs together, one does
-  //: things to your notes and the other explains the app. A compass rather
-  //: than the header's '?', because a '?' beside a labelled word reads as
-  //: help about the word.
-  //: Find anything, one along again. A magnifying glass rather than a word
-  //: alone, because the bar's other two are glyph-plus-word and a lone word
-  //: here would read as a label for the Guide beside it.
-  const find = $("status-find");
-  if (find) {
-    find.replaceChildren();
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-magnifying-glass";
-    glyph.setAttribute("aria-hidden", "true");
-    const word = document.createElement("span");
-    word.textContent = "Find";
-    find.append(glyph, word);
-    //: Icon-only at every width (INBOX 618): the word is clipped by CSS, and
-    //: names the button here so a screen reader and voice control keep it.
-    find.setAttribute("aria-label", "Find");
-    //: Built the same way the agent's hint two controls up is.
-    find.title = shortcutTitle("Search your notes and the app", "findAnything");
-  }
-
-  const guide = $("status-guide");
-  if (guide) {
-    guide.replaceChildren();
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-compass";
-    glyph.setAttribute("aria-hidden", "true");
-    const word = document.createElement("span");
-    //: **The dock says the scope, the tooltip says who answers.** This read
-    //: `GUIDE_NAME` ("Atlas") and sat next to "Ask", so the bar offered two
-    //: buttons that both mean "talk to the AI" and neither said which one
-    //: knows about your notes and which one knows about the app. A name is
-    //: also the one label here that a setting can invalidate: the persona is
-    //: renameable, so a button spelling it either goes stale or stops reading
-    //: as help. The word is the scope; the name is on hover, where the panel
-    //: it opens introduces Atlas anyway.
-    word.textContent = "Guide";
-    const guideName = typeof GUIDE_NAME === "string" ? GUIDE_NAME : "Atlas";
-    guide.append(glyph, word);
-    guide.setAttribute("aria-label", "Guide");
-    guide.title = shortcutTitle(`Ask ${guideName} about this app`, "askAtlas");
-  }
+    word.textContent = name;
+    button.replaceChildren(glyph, word);
+    button.setAttribute("aria-label", name);
+    button.title = title;
+  };
+  door($("status-agent"), "ph-strategy", "Agent", shortcutTitle("Ask the agent anything, from any tab", "askAgent"));
+  door($("status-find"), "ph-magnifying-glass", "Find", shortcutTitle("Search your notes and the app", "findAnything"));
+  const guideName = typeof GUIDE_NAME === "string" ? GUIDE_NAME : "Atlas";
+  door($("status-guide"), "ph-compass", "Guide", shortcutTitle(`Ask ${guideName} about this app`, "askAtlas"));
 }
 
 // Hover is handled in CSS. This is the click half, needed for touch, where
@@ -288,7 +241,7 @@ function renderChatModeSeg() {
   for (const button of document.querySelectorAll("#chat-mode-seg button")) {
     const active = button.dataset.chatMode === (agent ? "agent" : "chat");
     button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", active ? "true" : "false");
+    button.setAttribute("aria-pressed", active);
   }
   const seg = document.getElementById("chat-mode-seg");
   if (seg) seg.dataset.lineMode = agent ? (modelStatus?.model_ready === true ? "agent" : "appTools") : "chat";
@@ -758,14 +711,17 @@ let reminderCounts = { open: 0, due: 0 };
 //: (under 650px tall from 600px wide) and, whatever the size, when Settings asks for it (`status-autohide`).
 const statusHideShort = window.matchMedia("(min-width: 600px) and (max-height: 649.98px)");
 const statusHideWide = window.matchMedia("(min-width: 600px)");
+//: A phone on its side keeps the phone's shell (phone-side-lazy.css).
+const PHONE_SIDE = window.matchMedia("(min-width: 600px) and (max-height: 520px) and (pointer: coarse)");
 function syncStatusHide() {
-  const on = statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on");
+  const side = document.documentElement.toggleAttribute("data-phone-side", PHONE_SIDE.matches);
+  if (side) lazyScript("/css/phone-side-lazy.css");
+  const on = !side && (statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on"));
   if (on) lazyScript("/css/status-hide.css");
   document.documentElement.dataset.statusHide = on ? "on" : "off";
   //: A tap on the sliver has to open the bar: a finger sets no hover, so the bar itself takes the focus.
-  $("status-bar")?.toggleAttribute("tabindex", on);
   if (on) $("status-bar").tabIndex = -1;
+  else $("status-bar")?.removeAttribute("tabindex");
 }
-statusHideShort.addEventListener("change", syncStatusHide);
-statusHideWide.addEventListener("change", syncStatusHide);
+for (const query of [statusHideShort, statusHideWide, PHONE_SIDE]) query.addEventListener("change", syncStatusHide);
 syncStatusHide();

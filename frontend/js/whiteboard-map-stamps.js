@@ -293,7 +293,7 @@
           text.textContent = item.text;
           const backed = document.createElement("span");
           backed.className = "wb-affinity-backed";
-          backed.textContent = item.notes.length ? `Backed by ${item.notes.map((n) => `"${n.title}"`).join(", ")}` : "No note backs this";
+          backed.textContent = item.notes.length ? `Backed by ${item.notes.map((n) => `“${n.title}”`).join(", ")}` : "No note backs this";
           li.append(text, backed);
           items.append(li);
         }
@@ -596,7 +596,7 @@
     const { source, target, index } = info;
     const descendants = new Set(wbMapSubtree(index, target.id).map((o) => o.id));
     if (descendants.has(source.id)) {
-      toast(`"${wbMapLabel(source)}" is already under "${wbMapLabel(target)}": turn the cross-link around first.`, "info");
+      toast(`“${wbMapLabel(source)}” is already under “${wbMapLabel(target)}”: turn the cross-link around first.`, "info");
       return;
     }
     if (!(await wbMapTransplant(target, source.id, false, { via: "link" }))) return;

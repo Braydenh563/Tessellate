@@ -39,7 +39,7 @@ libraryDocsScroll.item = function (doc) {
     const top = mk("div", "doc-list-top");
     const tick = Object.assign(mk("input", "doc-list-tick"), { type: "checkbox" });
     tick.checked = libraryDocsSelection.has(doc.id);
-    tick.setAttribute("aria-label", `Select "${doc.title || "Untitled"}"`);
+    tick.setAttribute("aria-label", `Select “${doc.title || "Untitled"}”`);
     tick.addEventListener("click", (event) => event.stopPropagation());
     tick.addEventListener("change", () => {
       libraryDocsSelection[tick.checked ? "add" : "delete"](doc.id);
@@ -490,7 +490,7 @@ const LIBRARY_MEDIA_COPY = {
     icon: "ph ph-images-square ph-lead",
     emptyTitle: "No images yet",
     emptyBody: "Paste, drop, or attach one to a note and it shows up here.",
-    search: "Search names, descriptions and text found in images…",
+    search: "Search images and their text",
     searchName: "Search the images",
   },
   files: {
@@ -500,7 +500,7 @@ const LIBRARY_MEDIA_COPY = {
     emptyTitle: "No files yet",
     emptyBody:
       "Drop a PDF or a document into a note, or upload one here, and it shows up.",
-    search: "Search filenames and text found in files…",
+    search: "Search files and their text",
     searchName: "Search the files",
   },
 };
@@ -535,16 +535,11 @@ function setLibraryMediaKind(kind) {
   //: them would be a control that answers a question nobody asked.
   const readFilter = $("library-media-read");
   if (readFilter) {
-    readFilter.classList.toggle("hidden", libraryMediaKind !== "files");
+    $("library-media-read-section").classList.toggle("hidden", libraryMediaKind !== "files");
     if (libraryMediaKind !== "files") readFilter.value = "all";
   }
   //: And the kind-of-picture filter is an Images idea: a PDF is neither a
   //: sketch nor an uploaded image in the sense that menu means.
-  const originMenu = $("library-media-origin-menu");
-  if (originMenu) {
-    originMenu.classList.toggle("hidden", libraryMediaKind === "files");
-    if (libraryMediaKind === "files") originMenu.open = false;
-  }
   const input = $("library-images-upload-input");
   if (input) {
     input.accept =

@@ -79,7 +79,7 @@ MID_TOPICS: list[dict] = [
             "- Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
             "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
             "## Private notes\n- To make a note private, open its ... menu and press Make private; Make readable undoes it.\n"
-            "- Private notes are never sent to the AI, so their menu has no Tag and file or Improve writing.\n"
+            "- Private notes are never sent to the AI, so their menu has no Tag and file, Improve writing or Ask Atlas.\n"
             "- Private documents too; a chat inside an open private space reads it.\n"
             "## Forgot the password\n- Press Forgot your password? on the lock screen, on this computer.\n"
             "- With a recovery key you set a new one and keep private notes.\n"
@@ -161,7 +161,7 @@ MID_TOPICS: list[dict] = [
             "- The link shows on both notes, with a menu to add a reason, open or remove it.\n"
             "- Atlas suggests links as you write. A note's menu has Link to, like its popup on the Graph.\n"
             "- Its menu has Copy wiki link (a [[link]] for another note) and Copy app link (opens the note).\n"
-            "- Delete the [[name]] and its link goes with it; rename a note and a toast offers to update links (not in code).\n"
+            "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a toast offers to update links (not in code).\n"
             "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
             "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
             "- Link N above 70% links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
@@ -272,8 +272,8 @@ MID_TOPICS: list[dict] = [
             "The guided tour walks through the whole app a section at a time, pointing at the real controls.\n"
             "- Start it from Settings, Help and guide, with Start the tour for all of it.\n"
             "- Or press a part's row to start there and carry on to the next.\n"
-            "- Back and Next move through it, and Finish ends it whenever you like.\n"
-            "- The search box under Welcome and tours keeps only the Settings, Help topics with every word you type, marked. Esc clears it."
+            "- Back, Next and Finish move through it; left part way, it starts there again.\n"
+            "- Search under Welcome and tours narrows the help topics to your words. Esc clears it."
         ),
         "badge": {"label": "Help", "section": "help"},
     },
@@ -639,7 +639,7 @@ MID_TOPICS: list[dict] = [
             "- Drag a topic onto another to move its branch, or onto Drop here to delete at the foot.\n"
             "- Let go between two of its siblings, at the line that shows, and it takes that place.\n"
             "- Right-click a topic for its menu (hold it, on touch, for the ring). Cross-link joins any two topics.\n"
-            "## Look, attach and templates\n- View, How this map looks sets branch colours (eight palettes, classic first), font and spacing (Compact, Normal or Roomy).\n"
+            "## Look, attach and templates\n- Format, in the top bar, sets branch colours (eight palettes, classic first), font and spacing (Compact, Normal or Roomy).\n"
             "- It also sets the look every topic follows unless given its own. A topic's pickers can pull it back to default.\n"
             "- A topic's Add, From the library… points a new topic at a note, document, file or bookmark.\n"
             "- Each has a tab with its count, typing narrows the list, and Down and Enter choose.\n"

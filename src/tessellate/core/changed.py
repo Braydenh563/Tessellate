@@ -25,9 +25,9 @@ WATCHED: dict[type, tuple[str, ...]] = {
     MediaUpload: ("original_name", "board_only", "date_taken", "gps_lat", "gps_lon", "rating", "flagged", "caption",
                   "caption_edited", "in_private_note", *_FILED),
     Recording: ("title", "markers", "segments", "entry_id", "source_id", "derived", "state", "deleted_at", *_FILED),
-    Contact: ("name", "description", "details", "fields", "birthday", "is_private", "workspace_id"),
+    Contact: ("name", "description", "details", "fields", "birthday", "is_private", "workspace_id", "deleted_at"),
 }
-_GOAL = ("title", "kind", "target_date", "done_at", "term", "repeat", "period_start", "history")
+_GOAL = ("title", "kind", "target_date", "done_at", "term", "repeat", "period_start", "history", "deleted_at")
 
 
 def _changed(mapper: Any, connection: Any, row: Any) -> None:
@@ -72,5 +72,4 @@ def listen(goal: type, step: type, note: type) -> None:
     for when in ("after_insert", "after_delete"):
         event.listen(ContactNote, when, _joined)
     #: Deleted for good with nothing in the log about it.
-    for model, kind in ((MediaUpload, "media"), (goal, "goal")):
-        event.listen(model, "after_delete", _deleted(kind))
+    event.listen(MediaUpload, "after_delete", _deleted("media"))

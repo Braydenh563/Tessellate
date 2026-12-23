@@ -31,6 +31,7 @@ from tessellate.entry import manager_purge
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import diagnostics as diagnostics_repo
+from tessellate.entry import kept_bin
 from tessellate.repo import relations
 from tessellate.search import searxng_manager
 
@@ -249,7 +250,7 @@ def redo_undo(body: RedoBody, session: Session = Depends(get_session)) -> dict:
 def event_feed(
     since: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=500),
-    entity_type: str = Query(default="", max_length=40),
+    entity_type: str = Query(default="", max_length=200),
     include_quiet: bool = Query(default=False),
     tail: int = Query(default=0, ge=0, le=100),
     session: Session = Depends(get_session),
@@ -323,7 +324,7 @@ def empty_recycle_bin(session: Session = Depends(get_session)) -> dict:
         session, uploads_dir=deps.get_config().uploads_dir
     )
     #: The bin's documents and reminders go with its notes (5 item 10).
-    removed += other_bin.empty(session)
+    removed += other_bin.empty(session) + kept_bin.empty(session)
     removed += file_bin.empty(session, deps.get_config().data_dir)
     return {"removed": removed}
 

@@ -24,7 +24,8 @@ from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import people, people_names
+from tessellate.entry import names_let_go, people, people_names
+from tessellate.entry.manager import log_action
 from tessellate.entry.manager_text import plain_label
 from tessellate.entry.mentions import sentence_around
 from tessellate.repo import contacts as contacts_repo
@@ -354,6 +355,8 @@ def patch_entity(entity_id: int, body: EntityPatch, session: Session = Depends(g
         entity.kind = kind
     if "aliases" in sent:
         other_names.replace(session, entity, body.aliases or [])
+    if sent & {"name", "kind"}:
+        log_action(session, names_let_go.EDITED, "entity", entity.id)  # their work: it outlives the notes that said it
     session.commit()
     return _row(entity, 0)
 

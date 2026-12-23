@@ -119,7 +119,7 @@ def test_an_opener_resolves_its_target_by_id_when_pressed():
 
 
 def test_already_recorded_notices_do_not_record_twice():
-    assert 'toastAction(message, "Open", onOpen, { record: false })' in _body(STATUS, "function agentActivityNotice(")
+    assert 'toastAction(message, "Open it", onOpen, { record: false })' in _body(STATUS, "function agentActivityNotice(")
     assert '"Fix it", () => openSettingsModal("searchindex", "embedding-model-select"), { record: false })' in STATUS
     skills = _read("skills.js")
     assert '"Open folder", async () => {' in skills
@@ -141,7 +141,8 @@ OPENERS = {
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],
     "capture-save.js": ['go: { open: "entry", id: entry.id }', 'go: { open: "entry", id: status.similar.id }'],
     #: With the reminder from a chat answer, moved here from chat.js (boot budget).
-    "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }', 'go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
+    "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }'],
+    "chat-keep.js": ['go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
     #: Moved to the lazy selection-popup.js (boot bytes, 21977ca8); intent unchanged.
     "selection-popup.js": ['go: { open: "entry", id: created.id }', 'go: { open: "entry", id: entry.id }'],
     "graph-canvas-card.js": ['go: { open: "entry", id: created.id }'],

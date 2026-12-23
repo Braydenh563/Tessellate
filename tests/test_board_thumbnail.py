@@ -170,3 +170,44 @@ def test_no_async_route_seals_or_rewrites_a_file_on_the_event_loop():
                 if isinstance(f, ast.Attribute) and f.attr in blocking and getattr(f.value, "id", "") == "sealed_files":
                     found.append(f"{path}:{node.lineno}")
     assert found == []
+
+
+def test_a_picture_is_kept_in_each_look(client):
+    """L-whiteboard-2503: one picture served both looks, so a dark Library showed white cards."""
+    bid = _board(client)
+
+    def row():
+        return next(b for b in client.get("/whiteboard/boards").json() if b["id"] == bid)
+
+    def put(look, data):
+        fp = _state(client, bid)["fp"]
+        return client.put(f"/whiteboard/boards/{bid}/thumbnail?fp={fp}&look={look}", content=data)
+
+    assert put("dark", WEBP).status_code == 200
+    assert row()["thumb_looks"] == ["dark"] and row()["thumb_v"]
+    assert client.get(f"/media/board-thumb/{bid}?look=light").status_code == 404
+    assert client.get(f"/whiteboard/boards/{bid}/thumbnail/state?look=light").json()["stored"] is None
+    assert put("light", JPEG).status_code == 200
+    assert row()["thumb_looks"] == ["light", "dark"]
+    dark = client.get(f"/media/board-thumb/{bid}?look=dark")
+    assert dark.content == WEBP and client.get(f"/media/board-thumb/{bid}?look=light").content == JPEG
+    assert client.get(f"/media/board-thumb/{bid}?look=light", headers={"If-None-Match": dark.headers["etag"]}).status_code == 200
+    assert put("sepia", WEBP).status_code == 422
+    #: The board moved on: a picture of its new state retires both looks of the old one.
+    client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": None, "text": "x"})
+    assert row()["thumb_v"] is None and row()["thumb_looks"] == []
+    assert put("dark", WEBP).status_code == 200
+    assert row()["thumb_looks"] == ["dark"]
+    assert client.get(f"/media/board-thumb/{bid}?look=light").status_code == 404
+
+
+def test_a_picture_from_before_the_looks_is_cleared_by_the_next_one(tmp_path):
+    from tessellate.core import board_thumbs
+
+    folder = board_thumbs.thumb_dir(tmp_path)
+    folder.mkdir()
+    old = folder / f"7-{'a' * 16}.webp"
+    old.write_bytes(WEBP)
+    assert board_thumbs.find(tmp_path, 7) is None
+    board_thumbs.save(tmp_path, 7, "a" * 16, "image/webp", WEBP, "dark")
+    assert not old.exists() and [p.name for p in folder.iterdir()] == [f"7-dark-{'a' * 16}.webp"]

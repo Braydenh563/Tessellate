@@ -34,9 +34,8 @@ class Contacts(Kind):
     name = "contact"
     said = "contact"
     model = Contact
+    #: One in the bin travels as binned; the log tells of one deleted for good.
     binned = False
-    returns = True
-    withdraws = True
     owns = ()
 
     def changed(self, row: Contact) -> Any:
@@ -47,7 +46,8 @@ class Contacts(Kind):
 
     def record(self, row: Contact) -> dict[str, Any]:
         return {"name": row.name, "description": row.description or "", "details": other_names.plain_details(row),
-                "fields": _items(row.fields), "birthday": row.birthday or ""}
+                "fields": _items(row.fields), "birthday": row.birthday or "",
+                "deleted_at": iso(row.deleted_at)}
 
     def _log(self, session: Session, contact_id: int) -> tuple[list[ContactInteraction], dict[int, list[int]]]:
         """(its log, the notes on each line)."""
@@ -67,7 +67,7 @@ class Contacts(Kind):
     def values(self, line: dict) -> dict[str, Any]:
         return {"name": contacts._clean_name(line.get("name")), "description": str(line.get("description") or "").strip()[:20_000],
                 "details": json.dumps(contacts.clean_details(line.get("details"))), "fields": json.dumps(contacts.clean_fields(line.get("fields"))),
-                "birthday": contacts._birthday(line.get("birthday"))}
+                "birthday": contacts._birthday(line.get("birthday")), "deleted_at": clock.naive_utc(when(line.get("deleted_at")))}
 
     def arrive(self, session: Session, names: Any, row: Contact, line: dict) -> None:
         if names.local(self.name, str(line.get("sid") or "")) is None:  # new here: its person is found or made, as for a new contact
@@ -107,5 +107,13 @@ class Contacts(Kind):
         return ""  # the log names a contact by its number alone: it may be made private later
 
     def remove(self, session: Session, names: Any, row: Contact, private: bool) -> bool:
-        contacts.delete(session, row, unmade=True)
+        contacts.remove(session, row, unmade=True)
+        return True
+
+    def end(self, session: Session, names: Any, row: Contact) -> bool:
+        """To the bin here; one already there goes for good, as it did on the other computer."""
+        if row.deleted_at is None:
+            contacts.delete(session, row)
+        else:
+            contacts.purge(session, row)
         return True

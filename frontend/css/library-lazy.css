@@ -583,9 +583,8 @@ body.scroll-top-visible .library-view-section {
   }
 
   /* These two draw theirs as the list's one row. */
-  & > .recordings-list,
-  & > .beside-list:has(> .contacts-list),
-  & > .beside-list > .contacts-list {
+  & > .beside-list:has(> :is(.contacts-list, .recordings-list)),
+  & > .beside-list > :is(.contacts-list, .recordings-list) {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -876,14 +875,6 @@ body.scroll-top-visible #library-view-skills {
   line-clamp: 4;
 }
 
-/* 16. The Files and Images dock at a phone's width (finding 14): three rows,
-       166px, where every other Library dock is two. It has an overflow menu
-       now, for `foldDockArrange` to move sort and view into, and that menu
-       holds nothing else, so it is not drawn while it is empty. */
-#library-media-more-menu:not(:has(.dock-menu-list > *)) {
-  display: none;
-}
-
 @media (max-width: 599.98px) {
 #library-boards-filter {
     gap: var(--space-1);
@@ -967,6 +958,12 @@ body.scroll-top-visible #library-view-skills {
   /* Pinned to the bottom of the card, so the metadata line agrees across a row
      whose previews are different lengths. */
   margin-top: auto;
+}
+
+/* A time is never broken over two lines: what is beside it gives way. */
+.library-card-meta > .library-card-when {
+  flex: none;
+  white-space: nowrap;
 }
 
 .library-card-meta:where(:not(:is(.persona-row, .skill-row))) {
@@ -1672,21 +1669,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   margin-bottom: 0;
 }
 
-/* The first head sits under the lead line rather than against it; every
-   later one opens a group, so it gets the space above that says so. */
-.wb-map-theme .setting-subhead:where(:not(.activity-running .pop-card-body > *, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
-  margin-top: var(--space-3);
-  margin-bottom: var(--space-1);
-}
-
-.wb-map-theme .setting-subhead:where(:not(.lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
-  margin-right: 0;
-}
-
-.wb-map-theme .setting-subhead:where(:not(.dialog-head > .graph-help-toggle, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
-  margin-left: 0;
-}
-
 /* The map proposal dialog (`wbReviewMapProposal`, whiteboard.js: "make a map
    of these notes"). `.confirm-card`'s min(30rem, 92vw) is sized for a question
    and two buttons; what this holds is a twenty-line outline, and at that width
@@ -1737,9 +1719,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   box-shadow: none;
 }
 
-/* A map that grows downward reads top-to-bottom, so the spine belongs on the
-   top edge: a left bar on a node whose parent is directly above it points at
-   nothing. */
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* **A core idea, told apart three ways at once** (INBOX 201: "I want more and
@@ -1770,18 +1749,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   background: var(--wb-branch);
   color: var(--wb-core-ink);
   border-width: 2px;
-  border-left-width: 6px;
   box-shadow: var(--glass-shadow), 0 0 0 1px color-mix(in srgb, var(--wb-branch-edge) 45%, transparent);
-}
-
-.wb-map-down .wb-map-node {
-  border-left-width: 1.5px;
-  border-top: 4px solid var(--wb-branch);
-}
-
-.wb-map-node.wb-map-node-mirrored {
-  border-left-width: 1.5px;
-  border-right: 4px solid var(--wb-branch);
 }
 
 .wb-map-text .wb-map-inline-link {
@@ -4070,15 +4038,11 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
      at full glass this is the same 0.55 pane it always was, and at zero it
      becomes the solid surface instead of disappearing. */
   background: color-mix(in srgb, var(--card) calc(var(--glass-opacity) * 100%), var(--modal-bg-opaque));
-  border: 1.5px solid color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
-  /* The branch's colour as a spine down the leading edge. A whole node filled
-     with the branch colour makes the text fight its own background at every
-     palette entry; a bar states the same grouping and leaves the label alone.
-     The spine is the node's real boundary against the canvas, the 1.5px
-     border above is a soft edge at 55% alpha and cannot carry that on its own
-     - so it takes the readable form of the branch colour (see
-     `--wb-branch-edge`) rather than the raw palette entry. */
-  border-left: 4px solid var(--wb-branch-edge);
+  /* **The branch's colour is the whole outline** (MINDMAP_PLAN 12.6; it was a
+     bar down one side, on every topic). In its readable form (see
+     `--wb-branch-edge`), since this line is the topic's real boundary against
+     the canvas. A bar is still there to choose: `[data-spine]` below. */
+  border: 1.5px solid var(--wb-branch-edge);
 }
 
 .wb-map-node:where(:not(.wb-map-resize-grip, :is(.doc-sidebar-section, .library-view-section, .doc-list))) {
@@ -4246,18 +4210,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 @media (min-width: 600px) and (height > 520px) {
 .help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
-}
-}
-
-@media (width <= 1399.98px) {
-.wb-map-theme .setting-subhead:first-of-type:where(:not([data-dock-name="notes"] .ph-lead:has(~ .dock-word))) {
-  margin-top: 0;
-}
-}
-
-@media (width > 1399.98px) {
-.wb-map-theme .setting-subhead:first-of-type {
-  margin-top: 0;
 }
 }
 
@@ -4533,6 +4485,14 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   font-size: var(--text-sm);
 }
 
+/* How many places one finding stands for, at the end of its row; under the words where the row stacks. */
+.doc-prose-times {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 /* A narrow panel (the right dock, focus mode, a phone) stacks the row the
    same way, the words over the reason, rather than ellipsising both. Here and
    not in the boot sheet: `.doc-finding-line` below is this strong and loads
@@ -4547,7 +4507,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   .doc-finding-line-row > .doc-finding-dot {
     grid-row: 1;
   }
-  .doc-finding-line-row > .doc-finding-why {
+  .doc-finding-line-row > .doc-finding-why,
+  .doc-finding-line-row > .doc-prose-times {
     grid-column: 2;
   }
   /* The stacked line takes the button's width (a flex item with min-width 0 shrank
@@ -5895,28 +5856,21 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   color: inherit;
 }
 
-/* A map that grows downward carries the spine on the top edge (see below), so
-   a core node thickens that one instead. */
-.wb-map-down .wb-map-node.wb-map-core {
-  border-left-width: 2px;
-  border-top-width: 6px;
+/* **The edge bar, where a map, a level or a topic asks for one** (item 177):
+   on the edge the parent is on, so the top of a map that grows down and the
+   right of a topic whose parent is to its right (`wb-map-node-mirrored`).
+   `:not([data-shape="none"])` because a plain topic has no box at all, and
+   the width would move its label. */
+.wb-map-node:is([data-spine="solid"], [data-spine="dashed"]):not([data-shape="none"]) {
+  border-left-width: 4px;
 }
-
-/* **The bar itself, per topic** (MINDMAP_PLAN.md item 177, "per-node left
-   edge: solid, dashed or none"). The spine is the strongest thing a node
-   wears, and on a dense map of one colour it is also the loudest: a person
-   who wants the boxes to recede needs to be able to quiet it on the topic
-   rather than only on the whole board.
-   Placed after the core and the downward rules on purpose. All three write
-   the same edge at the same specificity, so source order decides, and the
-   explicit choice must win over the weight a mark gave it: a core node whose
-   bar is set to none is still core, in its type, its outline and its ring.
-   `:not([data-shape="none"])` because a plain topic has no box at all
-   (`border-color: transparent` above): a colour written here would paint an
-   edge back on the one shape whose whole point is not having one, and the
-   width would move its label by the 2.5px that rule keeps still. */
-.wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
-  border-left-style: dashed;
+.wb-map-down .wb-map-node:is([data-spine="solid"], [data-spine="dashed"]):not([data-shape="none"]) {
+  border-left-width: 1.5px;
+  border-top-width: 4px;
+}
+.wb-map-node-mirrored.wb-map-node:is([data-spine="solid"], [data-spine="dashed"]):not([data-shape="none"]) {
+  border-left-width: 1.5px;
+  border-right-width: 4px;
 }
 
 /* **A dash's gaps show what is behind the topic, not the topic's ground**
@@ -5924,49 +5878,21 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    mind map nodes"). A border's gaps show the element's own background, which
    runs under the border by default; a core topic's ground is its branch
    colour (`.wb-map-core`), the bar's colour, so its dashed bar was a solid
-   one: measured, 0% of the lines across the bar were gaps on a core ellipse
-   or pill, Dashed or Solid. Clipped to the padding box, the gaps show the
-   board. A filled topic's tint is the same colour weaker, and is covered by
-   the same rule. Every side of the box, since the bar moves to the top on a
-   downward map and to the right on a mirrored topic. */
+   one. Clipped to the padding box, the gaps show the board. */
 .wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
   background-clip: padding-box;
 }
 
-.wb-map-node[data-spine="none"]:not([data-shape="none"]) {
-  /* Not `border-left: none`: the node's own comment says the layout, the edge
-     anchors and the ring's centring all measure this box, so the bar becomes
-     the same hairline the other three sides are rather than disappearing. */
-  border-left-width: 1.5px;
-  border-left-color: color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
+.wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
+  border-left-style: dashed;
 }
-
-/* Downward, where the bar is the top edge (see above), the choice has to move
-   with it: the left edge goes back to the hairline it is in that layout and
-   the top carries the dash or the quiet. */
 .wb-map-down .wb-map-node[data-spine="dashed"]:not([data-shape="none"]) {
   border-left-style: solid;
   border-top-style: dashed;
 }
-
-.wb-map-down .wb-map-node[data-spine="none"]:not([data-shape="none"]) {
-  border-top-width: 1.5px;
-  border-top-color: color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
-}
-
-.wb-map-node.wb-map-core.wb-map-node-mirrored {
-  border-left-width: 2px;
-  border-right-width: 6px;
-}
-
 .wb-map-node-mirrored[data-spine="dashed"]:not([data-shape="none"]) {
   border-left-style: solid;
   border-right-style: dashed;
-}
-
-.wb-map-node-mirrored[data-spine="none"]:not([data-shape="none"]) {
-  border-right-width: 1.5px;
-  border-right-color: color-mix(in srgb, var(--wb-branch-edge) 55%, transparent);
 }
 
 .wb-map-node[data-body="picture"] .wb-map-node-body {
@@ -6123,15 +6049,17 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 /* **The pin dashes the box, never the bar** (INBOX 569, the owner: "it says
-   the edge bar is solid even though it is dashed"). The rule above, one class
-   and later in the file, beat the bar's own `border-left: 4px solid`, so a
-   dragged topic's Solid bar was drawn dashed while the Shape menu said Solid
-   (measured: 44% of the bar's pixels were gaps). The bar's side keeps what
-   the Edge bar chooses; the hairline sides carry the pin's dash, including
-   the left edge on a downward map and on a mirrored topic, which the bar's
-   own rules set solid. `mmdoc1005-spinebar.js` checks every combination. */
-.wb-map-node.wb-map-pinned:not([data-spine]):not(.wb-map-node-mirrored) {
+   the edge bar is solid even though it is dashed"). The rule above is later in
+   the file than the bar's; the bar's side keeps what the Edge bar chooses, and
+   the other sides carry the pin's dash. */
+.wb-map-node.wb-map-pinned[data-spine="solid"]:not(.wb-map-node-mirrored) {
   border-left-style: solid;
+}
+.wb-map-node.wb-map-pinned.wb-map-node-mirrored[data-spine="solid"] {
+  border-right-style: solid;
+}
+.wb-map-down .wb-map-node.wb-map-pinned[data-spine="solid"] {
+  border-top-style: solid;
 }
 
 .wb-map-down .wb-map-node.wb-map-pinned:not([data-shape="none"]),
@@ -6352,7 +6280,15 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 button.outline-twist {
+  position: relative;
   cursor: pointer;
+}
+
+/* The arrow keeps its 16px in the row; the press is the full target. */
+button.outline-twist::before {
+  content: "";
+  position: absolute;
+  inset: calc((1rem - var(--target-min)) / 2);
 }
 
 /* **Docked on the right** (INBOX 410, `applyDocProseDock`): the panel is a
@@ -6391,6 +6327,10 @@ button.outline-twist {
    *inside* the button as a background layer rather than as a child element, so
    the control stays one box with one hit area, a meter beside a button is two
    things to aim at for one idea. */
+/* A goal is set once for a document, from More; the strip shows it only while there is one to follow. */
+#doc-word-goal[aria-pressed="false"] {
+  display: none;
+}
 #doc-word-goal.has-goal {
   --doc-goal-pct: 0%;
   background-image: linear-gradient(
@@ -7064,19 +7004,9 @@ input.doc-title-input::placeholder {
     flex-shrink: 1;
   }
   /* A phone drops facts rather than cutting every item short: the words
-     alone, and an unset goal as its flag (its title names it). At 390 the
-     strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
-  #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
-    display: none;
-  }
-  /* The words left are short, so they keep them; the flag alone is still a
-     whole target (it measured 29px wide). */
+     alone. At 390 the strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
   #doc-counts {
     flex-shrink: 0;
-  }
-  #doc-word-goal[aria-pressed="false"] {
-    min-width: var(--target-min);
-    justify-content: center;
   }
   /* The runner notice is the thing to act on: the line count gave way to it
      (at 360 it was cut to 73 of its 92px), and the indent does, which cut it and the problem count at 390. */
@@ -7454,6 +7384,15 @@ input.doc-title-input::placeholder {
   }
 #tab-documents .doc-statusbar {
     overflow: hidden;
+    /* A long page squeezed this line to half its buttons (measured: 24px of 49). */
+    flex-shrink: 0;
+  }
+#tab-documents .doc-statusbar > .scroll-top {
+    position: static;
+    flex: none;
+    height: var(--target-min);
+    box-shadow: none;
+    transform: none;
   }
   /* A phone's formatting is the bar at the thumb (below), always there in
      Edit, so the dock's way back to the desktop strip (INBOX 574) would be a
@@ -7912,23 +7851,6 @@ Every other embed in this editor draws an *object* through the renderer
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .bookmark-mark {
   background: transparent;
   color: var(--muted);
-}
-
-@media (min-width: 600px) {
-.library-grid .library-card.library-activity > .library-card-meta {
-    order: -1;
-    flex: 0 0 7rem;
-    margin-left: 0;
-    justify-content: flex-start;
-  }
-
-/* No room kept for a tick: a record of the past has none to offer. */
-  .library-grid .library-card.library-activity > .library-card-top {
-    flex: 0 0 16rem;
-    min-width: 0;
-    padding-right: 0;
-  }
-
 }
 
 /* The wrapper says which engine is in charge, so the fallback textarea can be
@@ -8430,7 +8352,8 @@ Every other embed in this editor draws an *object* through the renderer
     -webkit-line-clamp: 3;
     line-clamp: 3;
   }
-
+}
+@media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
 /* The sheet gives the sections room to be a palette rather than a strip:
      they stack, and each section's row wraps instead of running off the
      side. The 42-control inventory this rail started as is exactly what a
@@ -9228,102 +9151,11 @@ Every other embed in this editor draws an *object* through the renderer
   margin: 0;
 }
 
-/* How this map draws topics (MINDMAP_PLAN.md §13e), inside the app's own
-   `.card.modal-card`: a column of the recipe index's two rows, a plain
-   `<select>` for a dropdown of values and a `label.setting-check` for an
-   on/off, under `h4.setting-subhead` group heads. Nothing here sets a look
-   of its own; it is spacing, because the controls are the app's. */
-.wb-map-theme {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: min(22rem, 78vw);
-}
-
-.wb-map-theme-lead {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-sm);
-}
-
-.wb-map-theme-check {
-  min-height: var(--control-h-lg);
-}
-
-/* The rows the scope select swaps in are their own column: without its own
-   gap they sat flush, select on select (the owner, 2026-10-26: "there's no
-   spacing or gaps between any of these rows"). One width for every select,
-   so the column of values ends on one edge, and the switches' words at the
-   rows' size rather than a size larger than the labels beside them. */
-.wb-map-theme-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-/* The whole map's four groups, each a block (L-ui-modernisation-61): two columns
-   once the window is wide, so the dialog fits a 900px window unscrolled. */
-.wb-map-theme-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-/* Each head is its block's first, so the space above a later group is here. */
-.wb-map-theme-group + .wb-map-theme-group {
-  margin-top: var(--space-3);
-}
-@media (min-width: 1100px) {
-  .wb-map-theme-group + .wb-map-theme-group {
-    margin-top: 0;
-  }
-  .wb-info-card:has(> .wb-map-theme .wb-map-theme-group) {
-    width: min(52rem, calc(100vw - var(--space-8) * 2));
-  }
-  .wb-map-theme-rows:has(> .wb-map-theme-group) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3) var(--space-6);
-    align-items: start;
-  }
-}
-.wb-map-theme-row > select {
-  width: min(11rem, 45vw);
-}
-
-/* L-general-82: thirteen selects and five switches ran 1002px in one column
-   and scrolled inside the card at a 900px window. Wide enough, the group rows
-   flow in two balanced columns; a head stays with the row under it. */
-@media (min-width: 820px) {
-  .wb-info-card:has(.wb-map-theme) {
-    width: min(44rem, calc(100vw - var(--space-8) * 2));
-  }
-  .wb-map-theme-rows {
-    display: block;
-    column-count: 2;
-    column-gap: var(--space-6);
-  }
-  .wb-map-theme-rows > * {
-    break-inside: avoid;
-    margin-bottom: var(--space-2);
-  }
-  .wb-map-theme-rows > .setting-subhead {
-    break-after: avoid;
-  }
-}
-.wb-map-theme-looks {
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.wb-map-theme-check > span {
-  font-size: var(--text-sm);
-}
-
-/* The bulk action, on its own line under a hairline: it is about every topic
-   on the map rather than about the field above it, and a button that reaches
-   two hundred topics does not sit in the run of controls that reach one. */
-.wb-map-theme-foot {
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--divider);
-  justify-content: flex-start;
+/* The bulk action reaches every topic, so it stands under the rows that reach
+   the map's own look, on the control track's full width. */
+.wb-map-look-reset {
+  align-self: flex-start;
+  margin-top: var(--space-1);
 }
 
 /* The outline itself. Monospace because indentation *is* the structure here:
@@ -10639,98 +10471,6 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-map-markers-hint {
   margin: 0;
   font-size: var(--text-sm);
-}
-
-/* --- the Library's Activity rows (library.js, `library-${item.kind}`) ------
-   Here rather than at boot: only the Library draws them, and that bundle
-   (`libraryList` as well as `library`) brings this file. */
-
-/* --- activity, as a timeline rather than as cards -----------------------------
-   Reported: *"the activity should be visualised better and it cuts off half of
-   the majority of the logs."* Both halves had the same cause, a log line was
-   being rendered as a **card**, so it got a card's width (a quarter of the
-   grid) and a card's three-line clamp, and a log line's detail is the whole of
-   what it says.
-
-   A log is a sequence, not a collection. So an activity row spans the grid,
-   keeps its detail on one unclamped line, and reads left to right as
-   *when · what · about what*, the shape every log you have ever read uses,
-   and the reason you can scan one at all. It is flat and not pressable,
-   because a record of something that already happened is not a thing you open. */
-.library-activity {
-  grid-column: 1 / -1;
-  column-span: all;
-  flex-direction: row;
-  align-items: baseline;
-  gap: var(--space-5);
-  padding: var(--space-2) var(--space-5);
-  background: none;
-  box-shadow: inset 4px 0 0 var(--border);
-  cursor: default;
-  font-size: var(--text-md);
-}
-
-.library-activity:hover,
-.library-activity:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--chip-bg);
-  border-color: var(--glass-border);
-}
-
-/* Time first and in a fixed column, so the eye reads down a straight edge
-   instead of hunting for it at the end of a sentence of variable length. */
-.library-activity .library-card-meta {
-  order: -1;
-  flex: 0 0 7rem;
-  justify-content: flex-start;
-  margin-top: 0;
-  padding-top: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The "a note" / "your settings" half is already in the title, so the meta
-   line would say it twice. */
-.library-activity .library-card-meta span:first-child {
-  display: none;
-}
-
-.library-activity .library-card-top {
-  flex: 0 0 auto;
-  padding-right: 0;
-}
-
-.library-activity .library-card-title {
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* The detail is the record. It takes the rest of the row and is never clamped;
-   a long one wraps rather than disappearing. */
-.library-activity .library-card-preview {
-  flex: 1 1 auto;
-  display: block;
-  -webkit-line-clamp: none;
-  line-clamp: none;
-  overflow: visible;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 599.98px) {
-
-  /* Stacked on a phone: three columns in 390px would leave the detail four
-     characters wide, which is the clipping this rule set out to fix. */
-  .library-activity {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-1);
-  }
-
-  .library-activity .library-card-meta {
-    flex: 0 0 auto;
-  }
-
-  .library-activity .library-card-title {
-    white-space: normal;
-  }
 }
 
 /* --- the documents editor ------------------------------------------------ */
@@ -12297,19 +12037,6 @@ sheet-host.doc-history-dialog {
   font-variant-numeric: tabular-nums;
 }
 
-.wb-side-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.wb-side-actions > button {
-  justify-content: flex-start;
-  width: 100%;
-  padding-inline: var(--space-3);
-  color: var(--ink);
-}
-
 /* **Each line end drawn in its own row** (INBOX 792, the owner: "improve these
    arrow options and also show examples in the options"). The Start and End
    lists group the plain ends and the entity-relationship ends, and every row
@@ -12774,14 +12501,18 @@ sheet-host.doc-history-dialog {
 
 /* On a phone the panel is moved into a sheet, outside `#tab-documents`, so
    its own Assistant tab follows the panel's class (`docKitSyncLabels`). */
-/* A code file's snippets are a tab of the panel Assistant opens, and a row of More: one door in the bar, not two. */
-#tab-documents.doc-is-code #doc-code-snippets-open {
+/* Snippets (a code file's) and Sections (prose's) are a row of More, not a button of the bar: put in now and then,
+   and beside the slash menu's own blocks. The button stays as what the row, the palette and the panel's state press. */
+#tab-documents #doc-code-snippets-open {
   display: none;
 }
-#tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
+#tab-documents .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
   display: flex;
 }
-/* The bar of a code file has no Find (prose has one in its strip), so More has it at every width. */
+/* The bar of a code file is full (Format, Run, Assistant), so its Find is More's row at every width. */
+#tab-documents.doc-is-code .doc-actions > #doc-find-toggle {
+  display: none;
+}
 #tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-find-toggle"] {
   display: flex;
 }
@@ -14247,6 +13978,11 @@ input[type="color"].wb-mixed {
    56px band under it (owner, 22-10, "the bottom has become a blank bar";
    measured 566x758: bar 647 to 700, page to 758). */
 @media (max-width: 599.98px) {
+  /* The bar stands on the home indicator, so the text ends that much higher:
+     its last 34px lay behind the bar. */
+  #tab-documents.doc-focus:not(.doc-focus-sidebar) {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
   #tab-documents.doc-focus .doc-phone-bar {
     bottom: max(env(safe-area-inset-bottom, 0px), env(keyboard-inset-height, 0px), var(--keyboard-inset));
   }
@@ -14876,7 +14612,13 @@ input[type="color"].wb-mixed {
   to { mask-size: 100% 100%, 28px 100%; }
 }
 
-@media (max-width: 599.98px) {
+@media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
+  /* The counts and the strip, whose place the bar on the keys has taken, step
+     aside while you type: at 360 they left the text 24px. */
+  html.keyboard-open #tab-documents:has(.cm-focused) #doc-toolbar,
+  html.keyboard-open #tab-documents:has(.cm-focused) .doc-statusbar {
+    display: none;
+  }
   /* A code file's bar: the markdown buttons give way to Tab, undo and the
      brackets (documents-code.js, `docCodeKeyPress`), and the row scrolls
      sideways because seventeen 44px keys are wider than the phone. */
@@ -14977,7 +14719,7 @@ input[type="color"].wb-mixed {
   display: none;
 }
 
-:is(.doc-editor, .note-surface) .cm-search input[name="replace"] {
+:is(.doc-editor, .note-surface) .cm-search [name="replace"] {
   grid-column: 2;
 }
 
@@ -15010,6 +14752,18 @@ input[type="color"].wb-mixed {
   min-inline-size: 0;
   /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
   min-block-size: var(--target-min);
+}
+
+/* A field of lines (docFindRows): as tall as its lines, scrolled sideways as a one-line field is, no handle and no bar. */
+textarea.field-lines,
+:is(.doc-editor, .note-surface) .cm-search textarea.cm-textfield {
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding-block: calc((var(--target-min) - 1lh) / 2 - 1px);
+  line-height: 1.4;
+  resize: none;
+  white-space: pre;
+  scrollbar-width: none;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-textfield:focus-visible {
@@ -15542,6 +15296,12 @@ input[type="color"].wb-mixed {
 .wb-fmt-buttons:has(> .wb-snap-label, > input[type="color"], > select) {
   gap: var(--space-2);
 }
+.wb-fmt-buttons:has(> .wb-snap-label) {
+  flex-wrap: wrap;
+}
+.wb-fmt-buttons > button {
+  white-space: nowrap;
+}
 /* An end's mark takes the room, its size what "Medium" needs. */
 .wb-fmt-caps {
   display: grid;
@@ -15776,7 +15536,7 @@ input[type="color"].wb-mixed {
    dock's own width decides, not the window's. A code document's tools were 476px of
    44px targets in 544px; the extras are the kebab's rows and the row stays one line. */
 @container docdock (max-width: 599.98px) {
-  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-focus-toggle, .graph-help-toggle),
+  #tab-documents .doc-actions > :is(#doc-ai, #doc-find-toggle, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-focus-toggle, .graph-help-toggle),
   #tab-documents .doc-view-menu {
     display: none;
   }
@@ -15814,7 +15574,7 @@ input[type="color"].wb-mixed {
     flex: 0 0 auto;
     flex-wrap: nowrap;
   }
-  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-csv-grid, #doc-focus-toggle, .graph-help-toggle),
+  #tab-documents .doc-actions > :is(#doc-ai, #doc-find-toggle, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-csv-grid, #doc-focus-toggle, .graph-help-toggle),
   #tab-documents .doc-view-menu,
   #tab-documents #doc-crumbs {
     display: none;
@@ -16152,7 +15912,11 @@ input[type="color"].wb-mixed {
 }
 
 /* A diagram's page is its own (INBOX 1679): the prose editor's Format, Assistant, Snippets, How to edit and Focus mode, and the phone menu's rows that press them, are not there. */
-#tab-documents.doc-is-diagram .doc-actions > :is(#doc-code-format, #doc-code-assist-open, #doc-code-snippets-open, #doc-focus-toggle),
+#tab-documents.doc-is-diagram .doc-actions > #doc-find-toggle,
+#tab-documents.doc-is-diagram .doc-actions > #doc-code-format,
+#tab-documents.doc-is-diagram .doc-actions > #doc-code-assist-open,
+#tab-documents.doc-is-diagram .doc-actions > #doc-code-snippets-open,
+#tab-documents.doc-is-diagram .doc-actions > #doc-focus-toggle,
 #tab-documents.doc-is-diagram .doc-view-cluster > .doc-view-menu,
 #tab-documents.doc-is-diagram .doc-dock-menu-item:is([data-click-proxy="doc-code-format"], [data-click-proxy="doc-code-assist-open"], [data-click-proxy="doc-code-snippets-open"], [data-click-proxy="doc-focus-toggle"], [data-click-proxy^="#doc-view-menu"]),
 #tab-documents.doc-is-diagram .doc-edit-views {
@@ -16867,6 +16631,17 @@ input[type="color"].wb-mixed {
   .doc-prose-panel:not(.doc-prose-right),
   .doc-prose-panel:not(.doc-prose-right):has(.doc-prose-row[aria-current]) {
     max-height: min(30vh, 15rem);
+  }
+  .doc-prose-rowhead .doc-prose-act.ghost.small {
+    width: var(--target-min);
+    height: var(--target-min);
+  }
+  .doc-prose-answers button {
+    min-height: var(--target-min);
+  }
+  /* Room under the last line for the back-to-top arrow, which comes at the end. */
+  #doc-preview {
+    padding-bottom: var(--scroll-top-clearance);
   }
 }
 
@@ -17845,6 +17620,17 @@ input[type="color"].wb-mixed {
   opacity: 1;
 }
 
+/* The Activity log: rows under the day they happened. */
+.library-log-day {
+  margin: var(--space-5) var(--space-3) var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.library-log-day:first-child {
+  margin-top: var(--space-2);
+}
+
 /* A log line is the whole record: it wraps in its column instead of ending in dots. */
 .library-list .library-activity .library-card-preview {
   white-space: normal;
@@ -17948,23 +17734,20 @@ input[type="color"].wb-mixed {
   font-size: var(--text-sm);
 }
 
-/* The page (INBOX 1325, L-documents-54): the document's opening lines on a sheet the height of a board's map, or its first
-   picture (L-documents-80). Built from the summary the list already has; decoration, so the row's words say it too. */
+/* The page (INBOX 1325, L-documents-54): the document's opening lines at reading size, on the card itself and in no box of
+   their own, or its first picture (L-documents-80). Built from the summary the list already has; decoration, so the row's words say it too. */
 .doc-list-page {
   grid-column: 1 / -1;
   position: relative;
-  block-size: 9rem;
+  block-size: 8rem;
   overflow: hidden;
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--page);
   pointer-events: none;
 }
 
 .doc-list-page-leaf {
   display: block;
   block-size: 100%;
-  padding: var(--space-5) var(--space-6);
 }
 
 .doc-list-page-lines {
@@ -18057,6 +17840,16 @@ input[type="color"].wb-mixed {
     grid-column: 4;
     grid-row: 1 / 4;
     align-self: center;
+  }
+}
+
+/* A record has no tick, so its words start at the edge. */
+@media (max-width: 819.98px) {
+  .library-list .library-activity {
+    grid-template-columns: 0 auto minmax(0, 1fr) auto;
+  }
+  .library-log-day {
+    margin-inline: var(--space-3);
   }
 }
 
@@ -18539,14 +18332,19 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin-inline-end: var(--space-2);
 }
 
-/* The kinds shown can run to five names: cut on a phone, where the whole line sent the menu to a row of its own. */
-@media (max-width: 599.98px) {
-  #library-media-origin-label {
-    max-inline-size: 6rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+/* The kinds are rows of the menu itself, so a section's own inset is not added to theirs. */
+#library-media-origins {
+  padding-inline: 0;
+}
+#library-media-origins.hidden + .dock-menu-section {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+/* How many filters are on, in the Filter button's own ink. */
+.dock-filter-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 /* An empty list takes no room, so the empty state sits where every other tab's does. */
@@ -18639,7 +18437,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-block-start: var(--space-3);
+  margin-block: var(--space-3);
   font-size: var(--text-sm);
 }
 
@@ -18780,6 +18578,13 @@ button.library-image-text:is(:hover, :focus-visible) {
   gap: var(--space-2);
   min-width: 0;
 }
+/* One long group alone: its rows run across in columns and then down, read without going back up to the top. */
+.contents-column:only-child > .contents-section:only-child > .contents-list:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  column-gap: var(--space-5);
+  align-items: start;
+}
 .contents-section {
   scroll-margin-top: calc(var(--space-9) + var(--space-6));
 }
@@ -18892,4 +18697,17 @@ button.library-image-text:is(:hover, :focus-visible) {
   grid-column: 1 / -1;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
+}
+
+/* "Read this" on a file nobody has read is an offer, not a fact about it: fourteen of them down the list were the loudest
+   thing on the page. It arrives with the pointer or the keyboard, as the row's menu does; a finger always has it. */
+@media (hover: hover) {
+  .library-read-open.is-offer {
+    opacity: 0;
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
+
+  :is(.library-image-tile, .is-shown):is(:hover, :focus-within) > .library-read-open.is-offer {
+    opacity: 1;
+  }
 }

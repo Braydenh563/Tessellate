@@ -305,7 +305,7 @@
   //: from `wbUpdateSelectionBar`, which runs on every pan and zoom frame. A
   //: `MediaQueryList` keeps itself current across a resize, so there is nothing
   //: to invalidate.
-  const WB_PHONE = window.matchMedia("(max-width: 599.98px)");
+  const WB_PHONE = window.matchMedia(PHONE_STATUS);
 
   //: **The strip's three doors, opened and closed from here** (MINDMAP_PLAN
   //: §13b). Text, Shape and Branch line are `.wb-board-menu-wrap`s like the top

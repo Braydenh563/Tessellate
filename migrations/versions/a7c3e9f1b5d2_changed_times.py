@@ -4,7 +4,7 @@ Additive only. `updated_at` is empty for every row until it is next changed;
 a sync then goes by the time the row was made.
 
 Revision ID: a7c3e9f1b5d2
-Revises: d4a8f2c6e1b9
+Revises: e7a2c4f9b1d6
 Create Date: 2026-12-23
 
 """
@@ -17,7 +17,7 @@ import sqlalchemy as sa
 # revision identifiers, used by Alembic (read by attribute name; see the baseline migration).
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "a7c3e9f1b5d2"
-down_revision: Union[str, Sequence[str], None] = "d4a8f2c6e1b9"
+down_revision: Union[str, Sequence[str], None] = "e7a2c4f9b1d6"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

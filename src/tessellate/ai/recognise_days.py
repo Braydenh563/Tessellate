@@ -380,9 +380,27 @@ def in_part(at: time, part: str | None, words: str) -> time:
     """A bare hour said with its part of the day: "at 5 this morning" is five, never seventeen."""
     if part == "morning" and 12 < at.hour < 19 and "pm" not in words and "p.m" not in words and not re.search(r"\b1[3-8]\b", words):
         return at.replace(hour=at.hour - 12)
+    #: An hour before five said with the night is after midnight, not the afternoon (L-general-3271).
+    if part in ("night", "tonight") and 0 < at.hour % 12 < 5 and not re.search(r"p\.?m\b|\b1[3-6]\b", words):
+        return at.replace(hour=at.hour % 12)
     if part in ("afternoon", "evening", "night", "tonight") and at.hour < 12 and "am" not in words and "a.m" not in words:
         return at if at.hour == 0 else at.replace(hour=at.hour + 12)
     return at
+
+
+_CLOCK_FIGURE = lazy_compile(r"(?<!\d)(?:0?[1-4]|12)(?!\d)|\b(?:one|two|three|four|twelve)\b")
+_LATE_SAID = lazy_compile(r"(?<![\d:.])1[3-6](?!\d)|\bp\.?m\b|\d\s?pm\b")
+
+
+def small_hours(at: datetime, part: str | None, words: str, day: date | None, now: datetime) -> datetime:
+    """"Tonight at 1" is 1am after this evening, "Friday night at 12" the
+    midnight that ends Friday, never one o'clock or noon gone by (L-general-3271)."""
+    if part not in ("night", "tonight") or at.hour not in (0, 1, 2, 3, 4, 12, 13, 14, 15, 16) or _LATE_SAID.search(words):
+        return at
+    if not _CLOCK_FIGURE.search(words):
+        return at
+    early = datetime.combine(day or now.date(), time(at.hour % 12, at.minute), at.tzinfo)
+    return early + timedelta(days=1) if early <= now or (day is not None and day != now.date()) else early
 
 
 _PART_ALONE = lazy_compile(r"\b(?:in the (morning|afternoon|evening)|at (night))\b")

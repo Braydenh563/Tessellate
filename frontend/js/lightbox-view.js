@@ -42,7 +42,7 @@
   //: viewer over the last, the scrim darker with each, and the X closed only the top one). A newer
   //: press is the one meant, so it replaces the open viewer. Kept out of openLightbox (its size seed).
   LightboxParts.claim = (lb) => {
-    if (LightboxParts.open?.overlay?.isConnected) LightboxParts.open.close?.();
+    if (LightboxParts.open?.overlay?.isConnected) LightboxParts.open.close?.(true);
     return (LightboxParts.open = lb);
   };
 

@@ -10,11 +10,12 @@ import re
 
 from tessellate.api import chat_items
 from tests._app_js import frontend_text
+from tests._things import table_kinds
 
 
 def test_every_kind_an_answer_can_list_is_counted_by_name():
     """The table is a literal in the page's script; running the panel needs a DOM."""
     boot = frontend_text("chat-agent.js").split("const CHAT_SOURCE_GROUPS = [")[1].split("\n];")[0]
     more = frontend_text("answer-kit.js").split("const groups = [...CHAT_SOURCE_GROUPS")[1].split("];")[0]
-    known = set(re.findall(r'\{ key: "(\w+)"', boot)) | set(re.findall(r'\["(\w+)", "[\w-]+", "', more))
+    known = table_kinds(boot) | set(re.findall(r'\["(\w+)", "[\w-]+", "', more))
     assert set(chat_items.LABELS) <= known, set(chat_items.LABELS) - known

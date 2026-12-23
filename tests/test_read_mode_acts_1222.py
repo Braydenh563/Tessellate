@@ -181,7 +181,7 @@ def test_the_kept_reading_place_holds_no_words():
     kept = acts[acts.index("  function remember()") : acts.index("  function hush(")]
     assert "kept.read = renderDocCrumbs.read.line();" in kept and "textContent" not in kept
     surface = _js("documents-surface.js")
-    assert "{ head, top, read, hushed, at: Date.now() }" in surface, (
+    assert "{ head, top, read, hushed, folds, at: Date.now() }" in surface, (
         "a keystroke in the editor drops Read's place"
     )
 
@@ -204,3 +204,40 @@ def test_a_run_is_over_after_its_last_timer_has_run_not_before():
         process.on("exit", () => console.log(JSON.stringify(heard)));"""
     )
     assert out == ["done", "first", "second", "idle"]
+
+
+def test_a_folded_section_is_kept_with_the_place_past_a_reload():
+    """L-documents-3281: in the stored map, as numbers, and the editor's own write keeps them."""
+    acts = _js("read-acts.js")
+    assert "const folded = new Map()" not in acts and "kept.folds = set.size" in acts
+    assert "head, top, read, hushed, folds, at" in _js("documents-surface.js")
+
+
+def test_a_block_that_draws_or_asks_runs_in_read_too():
+    """L-documents-3282: a page stands under its block; input() gets a line in the output."""
+    acts = _js("read-acts.js")
+    assert 'new Set(["js", "ts", "sql", "py", "html", "css", "svg"])' in acts
+    assert 'type: "reply", mmRun: 1, value: { line }' in acts and "Run it as a code document" not in acts
+
+
+def test_a_python_block_with_no_runner_offers_the_runner():
+    """L-documents-3286: the line that says so carries the same button the code panel's does."""
+    acts = _js("read-acts.js")
+    assert "docRunOfferPython(out)" in acts and "needs the Python runner, in Settings" not in acts
+
+
+def test_a_date_written_in_words_is_a_date_too():
+    """L-documents-3287: day and month, either way round; with no year, the nearest one to the fixed day."""
+    acts = _js("read-acts.js")
+    block = acts[acts.index("  const MONTH ="):acts.index("  const dayOf =")]
+    out = _node(
+        block + """
+        const now = new Date(2026, 11, 23);
+        const said = "30 December, 5 January, 1st of June, Dec 24, March 3, 2025, 2026-12-30, 31 April, December 2026, may 3";
+        console.log(JSON.stringify([...said.matchAll(DATE)].map((found) => [found[0], dayKey(found, now)])));
+        """
+    )
+    assert out == [
+        ["30 December", "2026-12-30"], ["5 January", "2027-01-05"], ["1st of June", "2027-06-01"], ["Dec 24", "2026-12-24"],
+        ["March 3, 2025", "2025-03-03"], ["2026-12-30", "2026-12-30"], ["31 April", ""],
+    ]

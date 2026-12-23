@@ -67,7 +67,6 @@ class Media(Kind):
     model = MediaUpload
     binned = False
     heavy = True
-    withdraws = True
     returns = True
     folder = "media"
 
@@ -152,7 +151,6 @@ class Recordings(Kind):
     said = "recording"
     model = Recording
     heavy = True
-    withdraws = True
     folder = "recordings"
     owns = ("note",)
 

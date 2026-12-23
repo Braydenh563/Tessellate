@@ -8,10 +8,19 @@
   const isHeading = (el) => levelOf(el) > 0 && !el.classList.contains("doc-preview-title");
 
   // --- fold a section --------------------------------------------------------
-  //: Kept by the heading's level and words, as the outline's folds are, for as long as the app is open.
-  const folded = new Map();
-  const foldsOf = () => folded.get(currentDoc?.id) || folded.set(currentDoc?.id, new Set()).get(currentDoc?.id);
-  const foldKey = (heading) => `${levelOf(heading)} ${heading.textContent.trim()}`;
+  //: Kept with the document's place, past a reload, as numbers of the heading's level and words: never the words.
+  const folded = () => new Set(docRememberPosition.store.read()[currentDoc?.id]?.folds);
+  const foldKey = (heading) => [...`${levelOf(heading)} ${heading.textContent.trim()}`].reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)) | 0, 0);
+
+  function fold(keys, shut) {
+    const map = docRememberPosition.store.read();
+    const kept = (map[currentDoc.id] ||= {});
+    const set = new Set(kept.folds);
+    for (const key of keys) set[shut ? "add" : "delete"](key);
+    kept.folds = set.size ? [...set] : undefined;
+    kept.at = Date.now();
+    docRememberPosition.store.write(map);
+  }
 
   function sectionOf(heading) {
     const out = [];
@@ -20,7 +29,7 @@
   }
 
   function paintFolds(preview) {
-    const shut = foldsOf();
+    const shut = folded();
     for (const el of preview.querySelectorAll(":scope > .read-away")) el.classList.remove("read-away");
     for (const button of preview.querySelectorAll(":scope > * > .read-fold")) {
       const heading = button.parentElement;
@@ -37,7 +46,7 @@
       const name = heading.textContent.trim();
       const button = smallButton("ph:caret-down", "Fold or open this section", () => {
         const key = foldKey(heading);
-        if (!foldsOf().delete(key)) foldsOf().add(key);
+        fold([key], !folded().has(key));
         paintFolds(preview);
       });
       button.classList.add("read-fold");
@@ -50,7 +59,8 @@
   //: A place asked for by name (the outline, a search hit, "Continue at") opens the folds it is under.
   function show(block) {
     const preview = $("doc-preview");
-    for (const heading of preview.querySelectorAll(":scope > .read-shut")) if (sectionOf(heading).includes(block)) foldsOf().delete(foldKey(heading));
+    const over = [...preview.querySelectorAll(":scope > .read-shut")].filter((heading) => sectionOf(heading).includes(block));
+    if (over.length) fold(over.map(foldKey), false);
     paintFolds(preview);
   }
 
@@ -99,7 +109,21 @@
   }
 
   // --- press a date ------------------------------------------------------------
-  const DATE = /\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b/g;
+  const MONTH = "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+  const ORDINAL = "(\\d{1,2})(?:st|nd|rd|th)?";
+  //: In figures year first, or in words with a capital month ("30 December", "Dec 24, 2026"); 4/5 is two days, so no.
+  const DATE = new RegExp(`\\b(?:(\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]))|(?:${ORDINAL}(?: of)? ${MONTH}|${MONTH} ${ORDINAL})\\b(?:,? (\\d{4})\\b)?)\\b`, "g");
+  //: A match as YYYY-MM-DD; with no year, the one nearest today; "" for a day that month has not got.
+  function dayKey([, iso, day, month, first, second, year], now = new Date()) {
+    if (iso) return iso;
+    const at = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf((month || first).slice(0, 3).toLowerCase()) / 3;
+    const date = Number(day || second);
+    const days = (year ? [Number(year)] : [-1, 0, 1].map((step) => now.getFullYear() + step))
+      .map((y) => new Date(y, at, date))
+      .filter((d) => d.getDate() === date);
+    const near = days.sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
+    return near ? `${near.getFullYear()}-${String(at + 1).padStart(2, "0")}-${String(date).padStart(2, "0")}` : "";
+  }
   const dayOf = (key) => new Date(`${key}T09:00:00`);
   async function remindOn(key, said) {
     const answer = await promptDialog(`Remind me on ${dayOf(key).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
@@ -115,16 +139,18 @@
     while (walker.nextNode()) if (walker.currentNode.data.search(DATE) >= 0 && !walker.currentNode.parentElement.closest(`${NOT_WORDS}, code, pre`)) texts.push(walker.currentNode);
     for (const node of texts) {
       for (const found of [...node.data.matchAll(DATE)].reverse()) {
-        const [key] = found;
+        const [written] = found;
+        const key = dayKey(found);
+        if (!key) continue;
         const tail = node.splitText(found.index);
-        tail.splitText(key.length);
-        const button = Object.assign(document.createElement("button"), { type: "button", className: "read-date", textContent: key, title: "Open this day, or set a reminder" });
+        tail.splitText(written.length);
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "read-date", textContent: written, title: "Open this day, or set a reminder" });
         button.setAttribute("aria-haspopup", "menu");
         button.addEventListener("click", () => {
           const box = button.getBoundingClientRect();
-          const said = (button.closest("li, p, td, h3, h4, h5, h6")?.textContent || "").replace(key, "").replace(/\s+/g, " ").trim();
+          const said = (button.closest("li, p, td, h3, h4, h5, h6")?.textContent || "").replace(written, "").replace(/\s+/g, " ").trim();
           const items = [{ label: "ph:calendar-dot Open this day's page", run: () => openDayPage(key) }];
-          if (dayOf(key) > new Date()) items.push({ label: "ph:bell Remind me that day", run: () => remindOn(key, said) });
+          if (dayOf(key) > new Date()) items.push({ label: "ph:alarm Remind me that day", run: () => remindOn(key, said) });
           openMenuAtPoint(items, key, box.left, box.bottom + 4, button);
         });
         tail.replaceWith(button);
@@ -134,8 +160,9 @@
 
   // --- run a code block --------------------------------------------------------
   //: The code documents' own sandbox and languages (run-core.js, api/run_sandbox.py): another origin, no network, none of
-  //: the notebook. The kinds that print; one that draws a page is run as a code document. Ten seconds, as there.
-  const RUNS = new Set(["js", "ts", "sql", "py"]);
+  //: the notebook. A kind that draws a page shows it under the block until Stop; `input()` gets a line to type in the
+  //: output. Ten seconds of running, as there.
+  const RUNS = new Set(["js", "ts", "sql", "py", "html", "css", "svg"]);
   const ROWS = 200;
   const SECONDS = 10;
 
@@ -151,7 +178,30 @@
       if (out.childElementCount >= ROWS) return;
       out.append(Object.assign(document.createElement("div"), { className: `read-run-row is-${level}`, textContent: out.childElementCount === ROWS - 1 ? "The rest is not shown." : text }));
     };
-    const run = { frame: null, timer: 0, ended: null };
+    const run = { frame: null, timer: 0, ended: null, shows: false };
+    //: A line for `input()`, where the prompt is: Enter sends it, Escape sends none (`docRunAsk`'s answer).
+    const ask = (prompt) => {
+      clearTimeout(run.timer);
+      busy?.remove();
+      const label = Object.assign(document.createElement("label"), { className: "read-run-row read-run-ask", textContent: prompt.slice(0, 400) });
+      const field = Object.assign(document.createElement("input"), { type: "text", spellcheck: false });
+      field.setAttribute("aria-label", prompt.trim() ? `Input: ${prompt.trim().slice(0, 80)}` : "Input for input()");
+      const answer = (line) => {
+        if (!run.frame || !label.isConnected) return;
+        label.replaceChildren(`${prompt.slice(0, 400)}${line ?? ""}`);
+        run.frame.contentWindow.postMessage({ type: "reply", mmRun: 1, value: { line } }, "*");
+        arm();
+      };
+      field.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        answer(event.key === "Enter" ? field.value : null);
+      });
+      label.append(field);
+      out.append(label);
+      field.focus();
+    };
     const heard = (event) => {
       if (!run.frame || event.source !== run.frame.contentWindow) return;
       const data = event.data && typeof event.data === "object" ? event.data : {};
@@ -159,8 +209,8 @@
       else if (data.t === "started") arm();
       else if (data.t === "log") (row(/^(error|warn|info)$/.test(data.level) ? data.level : "log", String(data.text ?? "")), data.uncaught && run.stop());
       else if (data.t === "table") for (const cells of [data.columns, ...(data.rows || [])]) row("log", (cells || []).join("\t"));
-      else if (data.t === "input") (row("info", "This asks for input. Run it as a code document."), run.stop());
-      else if (data.t === "idle" || (data.t === "done" && !(data.pending > 0))) run.stop();
+      else if (data.t === "input") ask(String(data.prompt || ""));
+      else if (data.t === "idle" || (data.t === "done" && !(data.pending > 0))) run.shows ? (clearTimeout(run.timer), busy?.remove()) : run.stop();
     };
     const arm = (seconds = SECONDS) => {
       clearTimeout(run.timer);
@@ -173,7 +223,8 @@
       window.removeEventListener("message", heard);
       run.frame?.remove();
       run.frame = null;
-      if (!out.childElementCount) row("info", "Finished. Nothing was printed.");
+      for (const field of out.querySelectorAll("input")) field.remove();
+      if (!out.childElementCount && !run.shows) row("info", "Finished. Nothing was printed.");
       run.ended?.();
       run.ended = null;
     };
@@ -183,13 +234,17 @@
       try {
         if (!(await ensureModule("run"))) throw new Error("The runner did not load. Check the connection to the app and run again.");
         const ready = await runPrepare({ ext, source, lineOffset: 0, path: "", stdin: "" });
-        if (ready.shows) throw new Error("This draws a page. Run it as a code document.");
-        if (ready.page === "python" && !(await docRunPythonReady())) throw new Error("Running Python needs the Python runner, in Settings, Packages.");
+        if (ready.page === "python" && !(await docRunPythonReady())) {
+          row("info", "Running Python needs the Python runner.");
+          docRunOfferPython(out);
+          return run.stop();
+        }
         if (!run.ended) return;
         run.message = { ...ready.message, type: "run", mmRun: 1 };
-        run.frame = Object.assign(document.createElement("iframe"), { className: "read-run-frame", title: "Runs this code", tabIndex: -1 });
+        run.shows = ready.shows;
+        run.frame = Object.assign(document.createElement("iframe"), { className: `read-run-frame${run.shows ? " is-page" : ""}`, title: run.shows ? "The page this code draws" : "Runs this code" });
         run.frame.setAttribute("sandbox", "allow-scripts");
-        run.frame.setAttribute("aria-hidden", "true");
+        if (!run.shows) (run.frame.tabIndex = -1), run.frame.setAttribute("aria-hidden", "true");
         window.addEventListener("message", heard);
         run.frame.src = ready.page === "python" ? DOC_RUN_SANDBOX_PY_URL : DOC_RUN_SANDBOX_URL;
         block.append(run.frame);
@@ -209,8 +264,9 @@
       if (!RUNS.has(ext)) continue;
       let run = null;
       const say = () => {
-        setLabel(button, run ? "ph:stop Stop" : "ph:play Run");
-        button.title = run ? "Stop this code" : "Run in a sandbox, output below";
+        const shown = docRunSyncAvailability.shown[ext];
+        setLabel(button, run ? "ph:stop Stop" : `ph:play ${shown?.word || "Run"}`);
+        button.title = run ? "Stop this code" : shown?.title.replace("file", "block") || "Run in a sandbox, output below";
       };
       const button = smallButton("ph:play Run", "", () => {
         if (run) return run.stop();

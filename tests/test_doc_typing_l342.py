@@ -383,7 +383,7 @@ def _live_patch_harness(text: str, keys: list, at: int) -> dict:
     helpers = "\n".join(dx1._function(dx1.DOCS, h) for h in ("function docLiveSpanTouched(", "function docLiveRevealSame("))
     anchor = re.search(r"^docLiveSpanTouched\.anchorIn = .*$", dx1.DOCS, re.M).group(0)
     fence = "function docPairInput() {}\n" + PROSE[PROSE.index("docPairInput.fenceParts = ") :].split("\n};\n")[0] + "\n};"
-    helpers = fence + "\n" + dx1._function((JS / "markdown.js").read_text(encoding="utf-8"), "function mdMathBlockFrom(") + "\n" + helpers
+    helpers = dx1.LONE_LINK + "\n" + fence + "\n" + dx1._function((JS / "markdown.js").read_text(encoding="utf-8"), "function mdMathBlockFrom(") + "\n" + helpers
     stubs = dx1._STUBS.replace("function mdTocEntries() { return []; }", "function mdTocEntries(t) { return [...t.matchAll(/^#+ (.*)$/gm)].map((m) => ({ text: m[1], level: 1 })); }")
     return dx1._node(
         dx1._LOAD

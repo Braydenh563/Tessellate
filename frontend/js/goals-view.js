@@ -94,6 +94,7 @@
         goal.done_at
           ? { label: "ph:arrow-counter-clockwise Reopen", run: () => setDone(goal, false) }
           : { label: "ph:flag-checkered Finish", title: pct.total && pct.done < pct.total ? `${pct.total - pct.done} left` : "", run: () => setDone(goal, true) },
+        { label: "ph:arrow-u-up-left Referenced by", title: `What points at this ${goal.kind}`, run: () => referencedBy("goal", goal.id, goal.title) },
         { label: "ph:copy Use again", title: "A new copy with every step unticked", run: () => useAgain(goal) },
         { label: `ph:trash Delete ${goal.kind}`, danger: true, run: () => removeGoal(goal) },
       ],
@@ -121,16 +122,13 @@
   //: (an old day would be past). Undo deletes the copy.
   async function useAgain(goal) {
     const make = () => send("", "POST", { title: `${goal.title} (again)`.slice(0, 200), kind: goal.kind, items: (goal.items || []).map((item) => ({ text: item.text })), term: goal.term || "", repeat: goal.repeat || "" });
-    let copy = await make().catch((error) => {
+    const copy = await make().catch((error) => {
       toast(error.message || voiceLine("failed", "copy that"), true);
       return null;
     });
     if (!copy) return;
-    //: Undo deletes the copy; Redo makes it again (a new id), as Delete's Undo does.
-    offerUndo(`Copied a ${goal.kind}`, `Made “${copy.title}”, every step unticked.`, () => send(`/${copy.id}`, "DELETE").then(loadGoals), async () => {
-      copy = await make();
-      await loadGoals();
-    });
+    //: Undo deletes the copy; Redo takes it out of the bin.
+    offerUndo(`Copied a ${goal.kind}`, `Made “${copy.title}”, every step unticked.`, () => send(`/${copy.id}`, "DELETE").then(loadGoals), () => apiJson(`/bin/goal/${copy.id}/restore`, { method: "POST" }).then(loadGoals));
     showKind(goal.kind, goal.term);
     await loadGoals();
   }
@@ -151,18 +149,10 @@
       return null;
     });
     if (!gone) return;
-    //: The answer posted back is the goal as it was: its place, its steps and its note links (L-general-3253).
-    let current = null;
-    const again = async () => {
-      current = await send("", "POST", gone);
-      await loadGoals();
-      focusCard(current.id);
-    };
-    const redo = async () => {
-      if (current) await send(`/${current.id}`, "DELETE");
-      await loadGoals();
-    };
-    offerUndo(`Deleted a ${gone.kind}`, `Deleted “${gone.title}”.`, again, redo);
+    //: Out of the bin whole, in its place: its steps, its history and its notes (L-general-3330).
+    const back = () => apiJson(`/bin/goal/${goal.id}/restore`, { method: "POST" }).then(loadGoals).then(() => focusCard(goal.id));
+    const redo = () => send(`/${goal.id}`, "DELETE").then(loadGoals);
+    offerUndo(`Deleted a ${gone.kind}`, `Moved ${toastName(gone.title, `the ${gone.kind}`)} to the bin.`, back, redo, { also: GO_TO_BIN });
     await loadGoals();
   }
 
