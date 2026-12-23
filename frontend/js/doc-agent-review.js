@@ -196,15 +196,15 @@
       saved(result, ran) {
         end();
         const exec = (body) => apiJson("/chat/tools/execute", { method: "POST", body: JSON.stringify(body) });
-        const show = async () => {
-          if (currentDoc?.id === documentId) docShowSaved(await apiJson(`/documents/${documentId}`));
+        const show = async (keep = false) => {
+          if (currentDoc?.id === documentId) docShowSaved(await apiJson(`/documents/${documentId}`), keep);
         };
-        show().catch(() => {});
+        show(true).catch(() => {});
         if (!result?.undo) return;
         pushUndo(
           String(result.label || "Edited the document").replace(/^ph:[\w-]+\s*/, ""),
-          () => exec({ name: result.undo.tool, arguments: result.undo.arguments, sig: result.undo.sig }).then(show),
-          () => exec({ name: "edit_document", arguments: ran, sig: result.redo_sig }).then(show)
+          () => exec({ name: result.undo.tool, arguments: result.undo.arguments, sig: result.undo.sig }).then(() => show()),
+          () => exec({ name: "edit_document", arguments: ran, sig: result.redo_sig }).then(() => show())
         );
       },
     };

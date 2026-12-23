@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ctrl+Z after restoring a version, or undoing an agent's edit, still reaches the typing before it.
 - Back after binning a document or deleting a chat goes to the place before it, with no error.
 - The choice strips in Improve writing and the document assistant slide to the option you pick, as every other strip does.
 - The buttons of an empty page stand centred under its words (Tasks had them at the left).
