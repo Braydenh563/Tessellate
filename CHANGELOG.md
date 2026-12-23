@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Answers about an attached mind map or board no longer quote its node count line.
 - Chat's note lists and tool counts leave out archived notes, as "how many notes" does.
 - The Statistics ask box counts "how often do I write about" by title and tag, as Chat does.
 - "What did I say about X last week" with nothing that week now says so instead of quoting an older note.
