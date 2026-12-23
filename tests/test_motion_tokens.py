@@ -219,7 +219,7 @@ JS_DIR = CSS_DIR.parent / "js"
 POLISH = (
     "button", ".chip", ".seg", ".tabs-line", "#tab-bar", "#settings-nav",
     ".ui-glide", ".action-menu", ".dock-menu", ".help-popover", ".modal-overlay",
-    ".toast", ".tab-page", ".skeleton", ".ui-settle", ".scroll-top",
+    ".toast", ".tab-page", ".skeleton", ".scroll-top",
     "summary", "#sidebar", ".theme-card", ".start-step", "header#top-bar",
 )
 #: Not polish, though they sit on a polish recipe: an indicator that something

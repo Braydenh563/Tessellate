@@ -60,13 +60,15 @@ def test_a_notice_is_placed_in_the_frame_that_shows_it_once_for_a_press() -> Non
     script = f"""let reads = 0, settled = 0, frames = []; const afterFrames = (f) => frames.push(f);
 const toastAtTop = () => {{ reads += 1; return true; }}, toastLayout = () => (settled += 1), toastYield = () => {{}}, toastLift = () => {{}}, toastClear = () => {{}};
 const getComputedStyle = () => ({{ getPropertyValue: () => "", fontSize: "16px" }}), document = {{}}, uiTiming = () => ({{ duration: 0 }}), toastReduced = () => false;
+const card = (name) => ({{ name, getClientRects: () => ((reads += 1), [1]), getBoundingClientRect: () => ((reads += 1), {{ top: 5 }}) }});
 const box = {{ id: "x", children: [], prepend(t) {{ this.children = [t, ...this.children.filter((c) => c !== t)]; }} }};
 {stack}
-toastStack(box, () => box.children.push("a")); toastStack(box, () => box.children.push("b"));
-const during = [reads, settled]; frames.splice(0).forEach((f) => f());
-process.stdout.write(JSON.stringify([during, reads, settled, box.children]));"""
+toastStack(box, () => box.children.push(card("a"))); toastStack(box, () => box.children.push(card("b")));
+const during = [reads, settled]; frames.splice(0).forEach((f) => f()); const placed = [box.children[0].toastTop, settled];
+reads = 0; toastStack(box, () => box.children.push(card("c"))); const second = reads; frames.splice(0).forEach((f) => f());
+process.stdout.write(JSON.stringify([during, placed, second, box.children.map((t) => t.name)]));"""
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert json.loads(done.stdout or "null") == [[0, 0], 1, 1, ["b", "a"]], done.stderr
+    assert json.loads(done.stdout or "null") == [[0, 0], [5, 1], 0, ["c", "b", "a"]], done.stderr
 
 
 def test_opening_a_note_to_edit_does_not_ask_the_layout_where_it_is() -> None:
@@ -80,3 +82,22 @@ def test_an_opening_board_reads_its_themes_colour_after_it_is_drawn() -> None:
     apply = paint[paint.index("function wbApplyBackground(") :]
     assert re.search(r"else if \(picker\) afterFrames\(\(\) => \{[^\n]*wbThemeBoardHex\(\)", apply)
     assert apply[: apply.index("\n  }\n")].count("wbThemeBoardHex") == 1
+
+
+def test_library_contents_asks_what_moved_not_for_every_note_again() -> None:
+    """Every visit and every pause in its filter read the whole notebook, a page at a time (L-general-4806)."""
+    more = _read("library-contents-more.js")
+    notes = more[more.index("renderContents.notes = async") : more.index("renderContents.same = ")]
+    script = f"""const asked = [], renderContents = {{}}; let entriesComplete = true, tooMany = false;
+let noteChanges = {{ since: "a", busy: false }};
+const followNoteChanges = async () => {{ asked.push("moved"); if (tooMany) entriesComplete = false; }};
+const loadEntries = async () => {{ asked.push("all"); entriesComplete = true; }};
+{notes}
+(async () => {{
+  const run = async (set) => {{ asked.length = 0; set(); await renderContents.notes(); return asked.join(); }};
+  process.stdout.write(JSON.stringify([await run(() => {{}}), await run(() => (tooMany = true)), await run(() => (entriesComplete = false)),
+    await run(() => (noteChanges = {{ since: "" }})), await run(() => (noteChanges = {{ since: "a", busy: true }}))]));
+}})();"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert json.loads(done.stdout or "null") == ["moved", "moved,all", "all", "all", "all"], done.stderr
+    assert "    renderContents.notes(),\n" in more

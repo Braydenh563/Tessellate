@@ -882,7 +882,8 @@ function toastStack(box, change) {
   if (box.toastSettling) return change();
   box.toastSettling = true;
   const shown = (t) => t.getClientRects().length;
-  const was = new Map([...box.children].filter(shown).map((t) => [t, t.getBoundingClientRect().top]));
+  //: Where each card last settled, kept on it: asked here, a second notice laid the page out too (103 of a 325ms step at 4x).
+  const was = new Map([...box.children].filter((t) => t.toastTop != null).map((t) => [t, t.toastTop]));
   const before = new Set(box.children);
   change();
   afterFrames(() => {
@@ -896,12 +897,13 @@ function toastStack(box, change) {
     if (box.id === "toast-box") toastLift();
     if (box.id === "toast-box") toastClear();
     const cs = getComputedStyle(box);
+    for (const t of box.children) t.toastTop = shown(t) ? t.getBoundingClientRect().top : null;
     const { duration: ms, easing: ease } = uiTiming("base");
     if (!ms || toastReduced()) return;
     let shift = 0;
     for (const [t, at] of was) {
-      if (!t.isConnected || !shown(t)) continue;
-      const dy = at - t.getBoundingClientRect().top;
+      if (!t.isConnected || t.toastTop === null) continue;
+      const dy = at - t.toastTop;
       if (!dy) continue;
       shift = dy;
       t.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
@@ -909,7 +911,7 @@ function toastStack(box, change) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const step = (parseFloat(cs.getPropertyValue("--space-4")) || 1) * rem * (top ? -1 : 1);
     for (const t of box.children) {
-      if (was.has(t) || !shown(t)) continue;
+      if (was.has(t) || t.toastTop === null) continue;
       t.animate([{ translate: `0 ${shift || step}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
     }
   }, 1);

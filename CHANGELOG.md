@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Duplicating or opening a note answers its press sooner: the notice that comes with it no longer lays the page out first.
+- Library, Contents opens and filters about four times faster: it asks which notes changed instead of reading every note again.
+- A list that arrives late fades in without redrawing itself when the fade ends.
 - Appearance: a look tried from another page no longer redraws the dashboard's picture behind it, and a new font restyles the window once, not twice.
 - Presses that waited on the page's layout answer sooner: the Notes page's Capture tab, folding a sidebar, a document's Outline, and opening the Guide or Settings.
 - The companion looks for a place to stand in less time, and a cloud or a gust carries it without waking every part of its drawing.

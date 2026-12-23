@@ -112,11 +112,12 @@ const window = { requestIdleCallback };
 const kid = (cls, list) => ({ className: cls, style: {}, setAttribute() {}, isConnected: true, offsetHeight: 40,
   matches: (s) => s.includes("." + el_(cls)), getBoundingClientRect: () => ({ top: 0, bottom: 40 }), remove() { list.children = list.children.filter((c) => c !== this); this.isConnected = false; } });
 const el_ = (c) => c;
-const list = { id: "x", children: [], ariaBusy: null, classList: { add() {}, remove() {} },
+const list = { id: "x", children: [], ariaBusy: null, classList: { add() {}, remove() {}, contains: () => false },
   setAttribute() { this.ariaBusy = "true"; }, removeAttribute() { this.ariaBusy = null; },
   appendChild(e) { this.children.push(e); }, querySelectorAll() { return this.children.filter((c) => c.className === "skeleton"); },
   parentElement: { querySelector: (s) => (empty && !s.includes(":scope") ? {} : null) } };
 const document = { createElement: () => kid("skeleton", list) };
+const afterFrames = () => {};
 const held = () => list.children.length;
 """
         + show
