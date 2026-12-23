@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Open beside: a note's or a document's menu reads it in a panel beside the page you are on, so two things are in view at once. (L-general-4801)
+- A source opened from an answer is shown beside it, at the words the answer used, and Back leaves you at the answer; it used to land in the notes list. (L-ui-modernisation-3104)
 - Columns from the "/" menu are written in under "Column 1" and "Column 2" headings with a menu for two, three or none, where the lines of markup used to show.
 - Sync: a saved link made private on one computer goes for good from the other, where it was left readable in the bin.
 - A web link on its own line is a proper card, while you write as well as when you read: what kind of page it is, and the title, words, icon and picture your bookmark of it kept. One press saves it to Bookmarks. Nothing is asked of the web to draw it.

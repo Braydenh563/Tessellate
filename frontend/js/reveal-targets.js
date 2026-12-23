@@ -744,19 +744,22 @@
     return range;
   }
 
-  async function markNotePassage(id, from) {
+  //: `reader`: the note is read in the panel beside the page (beside.js), not in the list; the words are brought into view there.
+  async function markNotePassage(id, from, reader = null) {
     const passage = await notePassageFor(id, from);
     if (!passage || !window.Highlight) return false;
-    const body = await revealWait(() => noteRowFor(id)?.querySelector(".entry-content"), 2000);
+    const body = reader || await revealWait(() => noteRowFor(id)?.querySelector(".entry-content"), 2000);
     let range = body && passageRange(body, passage);
     //: A passage past a clipped card's first lines: open the card, which fills in the whole note, and look again.
-    const more = !range && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more:not([hidden])");
+    const more = !range && !reader && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more:not([hidden])");
     if (more) {
       more.click();
       await body.fillWhole?.();
       range = passageRange(body, passage);
     }
     if (!range) return false;
+    //: The words themselves, not the element round them: a note can be one text node 1,400 px tall.
+    if (reader) reader.scrollTop += range.getBoundingClientRect().top - reader.getBoundingClientRect().top - reader.clientHeight / 3;
     //: The tint's sheet comes with the first mark (`LAZY_MODULES.highlightTints`); the range shows as it lands.
     ensureModule("highlightTints");
     CSS.highlights.set("source-quote", new window.Highlight(range));

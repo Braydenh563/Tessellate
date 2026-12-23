@@ -513,6 +513,16 @@
     st.y = top - panel.offsetTop;
     panelApply(panel, st);
   };
+  //: `data-panel-home="right"`: a panel made to stand beside the page (beside.js) opens docked there, as wide as
+  //: leaves the page its `PANEL_PUSH_MIN`; in a window with no such room it lies over the page's side.
+  function panelGoHome(panel, st) {
+    const dock = panel.dataset.panelHome;
+    if (!dock) return;
+    const room = window.innerWidth - PANEL_PUSH_MIN - 2 * panelInset();
+    Object.assign(st, { dock, span: room < 320 ? 400 : Math.min(480, room), pre: { w: null, h: null } });
+    panelFit(panel, st);
+  }
+
   //: Adopt a panel once: restore, add the grip. Cheap to call again.
   function panelAdopt(panel) {
     if (!panel || !panelMovableOn()) return;
@@ -547,7 +557,7 @@
         panelApply(panel, st);
         if (st.dock) panelFit(panel, st);
         else panelClamp(panel, st);
-      }
+      } else panelGoHome(panel, st);
     }
     panelHeadOf(panel)?.classList.add("panel-drag-head");
     if (head0) {

@@ -103,8 +103,9 @@ def test_a_titled_document_with_no_title_text_still_gets_a_label():
 def test_the_chip_routes_on_kind_rather_than_assuming_a_note():
     """`flashEntry(id)` on a document id opens an unrelated note."""
     table = frontend_text("answer-tools.js").split("const TOUCHED_KINDS = {")[1].split("\n};")[0]
-    assert 'open: (id) => openThing("document", id)' in table
-    assert "openDocument(id)" in frontend_text("things-open.js")
+    assert 'open: (id) => openBeside("document", id)' in table
+    beside = frontend_text("beside.js")
+    assert "apiJson(`/documents/${id}`)" in beside and "openDocumentFromNote(id)" in beside
 
 
 def test_the_transcript_serialiser_matches_the_wrapped_row():

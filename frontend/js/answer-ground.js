@@ -237,7 +237,7 @@
         //: No `aria-label`: it replaced the passage and the verdict for a screen reader (audit 1222). The press is the title's.
         card.title = "Open this source";
         const board = g.kind === "board" || g.kind === "map";
-        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) : openNoteAtPassage(g.note_id, passage)));
+        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) : openBeside("note", g.note_id, passage)));
         //: I7: the card and its verdict pair side by side, never a button in a button.
         const holder = evidenceSpan("answer-evidence-item", "", "div");
         holder.append(card);

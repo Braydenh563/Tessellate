@@ -547,7 +547,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The ⋯ menu in a document's bar holds its downloads, page settings and writing switches.\n"
-            "## Document and downloads\n- Connections, History, Replace in every document, Copy app link, Paste special and Model for this feature are there.\n"
+            "## Document and downloads\n- Open beside, Connections, History, Replace in every document, Copy app link, Paste special and Model for this feature are there.\n"
             "- So are Extract notes, Map the headings and Delete document.\n"
             "- Tags, category and space files the document under tags, a category or a property, or moves it.\n"
             "- Downloads are .md, .html, slides (each heading starts one), with images, .docx and PDF.\n"

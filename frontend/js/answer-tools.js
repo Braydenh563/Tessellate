@@ -22,8 +22,8 @@
   // backend decided (`_touched_kind`) and route on it. Clicking a document
   // chip through `flashEntry` would open an unrelated note, or nothing.
   const TOUCHED_KINDS = {
-    note: { icon: thingIcon("note"), title: "Open this note", open: (id) => openThing("note", id) },
-    document: { icon: thingIcon("document"), title: "Open this document", open: (id) => openThing("document", id) },
+    note: { icon: thingIcon("note"), title: "Open this note", open: (id) => openBeside("note", id) },
+    document: { icon: thingIcon("document"), title: "Open this document", open: (id) => openBeside("document", id) },
     //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12: "the chat
     //: transcript"). Deliberately a row in *this* table rather than a new panel:
     //: the four map tools already report what they touched through the same
@@ -60,7 +60,7 @@
     note: {
       icon: thingIcon("note"),
       title: "Open this note",
-      open: (item) => openThing("note", item.id),
+      open: (item) => openBeside("note", item.id),
       actions: (item) => [
         smallButton("ph:pencil-simple Edit", "Open this note with the editor on", () => {
           //: The same two steps the note list's own Edit does, in the order that
@@ -75,7 +75,7 @@
     document: {
       icon: thingIcon("document"),
       title: "Open this document",
-      open: (item) => openThing("document", item.id),
+      open: (item) => openBeside("document", item.id),
     },
     file: {
       icon: thingIcon("file"),

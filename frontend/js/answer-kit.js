@@ -1020,7 +1020,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         //: attached files rather than only a line of its text. Reported: "the
         //: sources in the chat responses dont render inline md, images or files."
         entry,
-        open: board ? () => openWhiteboardBoard(entry.id) : (event) => openNoteAtPassage(entry.id, event?.currentTarget),
+        open: board ? () => openWhiteboardBoard(entry.id) : (event) => openBeside("note", entry.id, event?.currentTarget),
       });
     }
     //: A document the composed answer quoted is a source too (INBOX 1466): the

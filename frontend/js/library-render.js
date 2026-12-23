@@ -360,6 +360,7 @@ function libraryActions(item) {
   if (item.kind === "note") {
     return [
       makeMenuItem("ph:arrow-square-out Open in Notes", "Show this note in the list", () => flashEntry(item.id)),
+      makeMenuItem("ph:columns Open beside", "Read it beside the page you are on", () => openBeside("note", item.id)),
       makeMenuItem("ph:graph Show in graph", "Open the graph centred on this note", () => showNoteInGraph(item.id)),
       makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this note", () =>
         askAtlasAboutThing("note", item.title, item.id)

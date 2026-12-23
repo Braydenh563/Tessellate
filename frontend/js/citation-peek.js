@@ -85,7 +85,7 @@
     closeCitationPeek();
     //: A source from another table, a document cited by number (the owner, 2026-12-13: "A note", a blank
     //: body and "Open note"), is read by its address first, as a link's peek reads it; its number stays.
-    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph }, { pinned }), () => {});
+    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph, ...citedDocumentDoor(source.address) }, { pinned }), () => {});
     const entry = source.entry || allEntries.find((e) => e.id === source.noteId) || null;
     //: A clipped list row (INBOX 1525) cannot place a passage by offset: the whole note is fetched, then the peek opens.
     if (entry?.content_truncated) return void fullEntry(entry.id).then((whole) => openCitationPeek(link, { ...source, entry: whole }, { pinned }), () => {});
@@ -99,7 +99,7 @@
     const go = () => {
       closeCitationPeek();
       if (source.open) return source.open();
-      openNoteAtPassage(source.noteId, citationPeekText(source.entry?.content, source.start, source.end).passage);
+      openBeside("note", source.noteId, citationPeekText(source.entry?.content, source.start, source.end).passage);
     };
     //: The whole preview is the way in (INBOX 80: "clicking the preview panel
     //: itself goes there"), as one button: one tab stop and one target, not a
@@ -141,7 +141,7 @@
     preview.addEventListener("click", go);
     const foot = document.createElement("div");
     foot.className = "citation-peek-foot";
-    foot.append(citationPeekFacts(entry, source), smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
+    foot.append(citationPeekFacts(entry, source), smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Read this note beside the answer", go));
     panel.append(preview, foot);
     ensureModule("askCompose").then(() => {
       const verdictRow = citationVerdictRow(source, content);
@@ -343,6 +343,12 @@
     return item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => itemGone(word);
   }
 
+  //: A cited document is read beside its answer, as a cited note is; a link's own peek opens it (`kindPeekSource`).
+  function citedDocumentDoor(address) {
+    const id = Number(/^#\/docs\/(\d+)$/.exec(address)?.[1]);
+    return id ? { open: () => openBeside("document", id) } : {};
+  }
+
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
   async function kindPeekSource(href, label) {
     const [, path, word, rawId] = /^#\/(docs|library\/(board|image|file|recording))\/(\d+)$/.exec(href) || [];
@@ -437,6 +443,6 @@
     if ((await linkPeekOpen(address)) !== false) history.replaceState(history.state, "", address);
   };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
-  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK });
+  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK, prose: PROSE_TYPES });
   Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
 })();
