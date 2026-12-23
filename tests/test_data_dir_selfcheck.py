@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 import shutil
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -342,6 +342,9 @@ def test_check_and_repair_removes_an_attached_file_no_note_names(client, app_sta
     assert binned.status_code in (200, 204)
     session = deps.get_db().session()
     try:
+        #: A notebook a day older than the stray: one from before the notebook itself is only reported (tests/test_private_review_1223.py).
+        session.connection().exec_driver_sql("UPDATE users SET created_at = ?", ((FIXED - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S.%f"),))
+        session.commit()
         selfcheck.run(deps.get_config(), session)
         assert stray.exists(), "the start deletes no attached file"
     finally:

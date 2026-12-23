@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 174 | 1 | 7 | 17 | 175 |
-| all | 0 | 354 | 7 | 10 | 66 | 361 |
+| general | 0 | 173 | 1 | 7 | 17 | 174 |
+| all | 0 | 353 | 7 | 10 | 66 | 360 |
 
 ## Dispatch
 
@@ -285,7 +285,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5402** `general` open, S: UI sweeps: OVERRIDE_JS does nothing for a file that is served in a bundle. From w-calm-1222, 2026-12-22. Evidence: scratchpad/ui-sweeps/lib.js routes the file's own address, but the page asks /bundle.js?f=... and a service worker answers: the override is never served and nothing says so
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
-- [ ] **L-general-5404** `general` open, S: The desk window's Quick note keeps its draft as plain text even when new notes start private: seal it as the app does. From w-privatedisk-1222, L-general-3722. Evidence: frontend/js/capture-card.js keepCaptureDraft: noteBoxPrivate and keepWords are not on frontend/desktop-companion.html (desk-env.js ensureModule)
 - [ ] **L-general-5405** `general` open, S: Files and pictures waiting in Capture's tray stay there when a private space is left for an ordinary one: hold them back with the words. From w-privatedisk-1222, review of L-general-3722. Evidence: captureStagedFiles and captureStagedImages are not emptied on words-away (settings-wiring.js); they predate the sealed drafts
 - [ ] **L-general-5403** `general` open, M: A data folder with ? or % in its name: the notebook is opened under another name. From w-privatedisk-1222, review 2026-12-22. Evidence: DatabaseManager and _run_alembic build sqlite:///{db_path}: for a folder q?x the notebook is the file q beside it, 50%25 does not open, a%b skips migrations; sqlalchemy URL.create reads all of them, but notes already in the stray file have to be moved in first
 - [ ] **L-general-5406** `general` open, S: Half-typed chat words in an open private space are kept in plain text for the tab, and stay in the box when you leave the space. From private words in chat, 2026-12-23. Evidence: frontend/js/chat-list.js onSurface chat, pagehide: sessionStorage chat-box is skipped for a private chat only; space-swap.js chat() leaves the box as it is

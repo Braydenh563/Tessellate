@@ -47,14 +47,18 @@ def _restore_desktop_env_var():
     have caught this: it silently missed the leak in an earlier version of
     this file, and TESSELLATE_DESKTOP=1 stayed set for every test that ran
     afterwards in the same process. This restores the exact pre-test value
-    (present or absent) no matter what the launcher does to it.
+    (present or absent) no matter what the launcher does to it. The printer it
+    registers (`print_hook`) goes too: a fake window has no `native` to print on.
     """
+    from tessellate.core import print_hook
+
     original = os.environ.get("TESSELLATE_DESKTOP")
     yield
     if original is None:
         os.environ.pop("TESSELLATE_DESKTOP", None)
     else:
         os.environ["TESSELLATE_DESKTOP"] = original
+    print_hook.set_printer(None)
 
 
 class _FakeEvents:

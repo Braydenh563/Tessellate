@@ -13,7 +13,7 @@
     "library-docs-sort", "library-docs-open", "library-skills-sort", "library-links-view", "library-boards-filter", "settingsFolds", "doc-view-mode",
     "doc-view-by-doc", "doc-positions", "docSidebarSection", "timeline-view", "timeline-group", "timeline-cal-span", "graph-minimap-size",
     "graph-minimap-collapsed", "graph-minimap-corner", "tessellate.ocr.view", "tessellate.ocr.places", "wb-sidebar", "wb-expanded-nodes", "wbLastBoardKind"];
-  const DRAFTS = ["captureDraft", "quickNoteDraft", "note-edit-draft", "reminder-draft", "writingRoomDraft"];
+  const DRAFTS = ["captureDraft", "captureCardDraft", "quickNoteDraft", "note-edit-draft", "reminder-draft", "writingRoomDraft"];
 
   function openStore({ db, table }) {
     return new Promise((resolve) => {
@@ -51,7 +51,9 @@
 
   function draftsHeld() {
     const written = DRAFTS.filter((key) => String(prefs.get(key, "") || "").trim()).length;
-    return written + Object.keys(prefs.json("doc-edit-drafts", {}) || {}).length;
+    //: A private one is sealed under its box's name (kept-words.js): `captureDraft|vault`.
+    const sealed = Object.keys(prefs.json("sealedWords", {}) || {}).filter((slot) => DRAFTS.includes(slot.split("|")[0])).length;
+    return written + sealed + Object.keys(prefs.json("doc-edit-drafts", {}) || {}).length;
   }
 
   function paint(id, words, any = true) {

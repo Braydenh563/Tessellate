@@ -115,7 +115,7 @@ def test_a_held_edit_keeps_the_first_base_hash_and_the_newest_words():
             "const renderNoteOutbox = () => {}, renderPendingNoteRows = () => {}, scheduleNoteOutboxFlush = () => {};",
             "const NOTE_OUTBOX_KEY = 'noteOutbox';",
             "let n = 0; const newNoteClientKey = () => 'k' + ++n;",
-            "const outboxOpen = new Map();",
+            "const outboxOpen = new Map(), activeSpaceId = () => 'default';",
             "async " + _function("quick-note.js", "outboxRow"),
             _function("quick-note.js", "noteOutbox"),
             _function("quick-note.js", "writeNoteOutbox"),

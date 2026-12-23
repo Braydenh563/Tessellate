@@ -26,7 +26,12 @@
 
   navigator.locks?.request?.(`held-files-${by}`, () => new Promise(() => {})).catch(() => {});
 
-  const locked = () => !document.getElementById("lock-overlay")?.classList.contains("hidden");
+  //: The notebook's own lock. The same card asking one thing (`lock-prompt`: a private space's password) locks nothing.
+  //: The desk's window has no such card: it says so on its body (desk-companion.js `probe`).
+  function locked() {
+    const card = document.getElementById("lock-overlay")?.classList;
+    return card ? !card.contains("hidden") && !card.contains("lock-prompt") : document.body.dataset.locked === "1";
+  }
   const inTurn = (job) => (chain = chain.then(job, job).catch(() => null));
 
   function run(mode, act) {
@@ -318,7 +323,7 @@
   let restoring = null;
   //: Everything the last page held, back where it was; again after an unlock. Safe to call twice.
   function heldFilesRestore() {
-    if (locked()) return Promise.resolve();
+    if (locked() || typeof captureStagedImages === "undefined") return Promise.resolve(); // the desk's window has none of these boxes
     if (restoring) return restoring.then(heldFilesRestore); // the words came back while the files did: settled after both
     return (restoring = (async () => {
       if (prefs.has(WAITING)) {
@@ -382,7 +387,7 @@
   });
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
-  Object.assign(heldFilesKeep, { back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
+  Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

@@ -20,9 +20,13 @@ Each kind of path has one answer, and only the last deletes anything:
 - report: a note whose attached file is gone is listed (`missing_files`);
 - remove: on Check and repair only, a recording's audio or a note's attached
   file that no row names (`stray_files`: a kill between the file and its row,
-  a space purge before L-world-class-938) is deleted: nobody can open or
-  remove it in the app, and it may be private. A picture is left: a note can
-  still show one by its address alone.
+  a space purge before L-world-class-938) goes: nobody can open or remove it
+  in the app, and it may be private. Into the undo bin first, where a backup
+  restored within its days finds it: after a restore the files of everything
+  newer are named by no row either. One older than the notebook itself is
+  only reported: a new database beside an old folder names none of them, and
+  they may be all that is left. A picture is left: a note can still show one
+  by its address alone.
 
 Everything derived (the search index and the vectors live in the database;
 board thumbnails, the compressed page cache and the window's profile are
@@ -205,9 +209,10 @@ def missing_files(session, data_dir: Path) -> dict:  # noqa: ANN001  # an SQLAlc
 STRAY_AGE_S = 3600
 
 
-def stray_files(session, data_dir: Path) -> dict[str, int]:  # noqa: ANN001  # an SQLAlchemy session
-    """Delete the files under `recordings/` and `uploads/` that no row names
-    (binned rows included), older than `STRAY_AGE_S`; answers how many of each."""
+def stray_files(session, data_dir: Path, stash) -> dict[str, int]:  # noqa: ANN001  # an SQLAlchemy session, `undo_bin.stash`
+    """Bin the files under `recordings/` and `uploads/` that no row names
+    (binned rows included), older than `STRAY_AGE_S`; answers how many of each,
+    and how many were `left` as older than this notebook."""
     from tessellate.core.database import Attachment, Recording
 
     data_dir = Path(data_dir)
@@ -215,10 +220,39 @@ def stray_files(session, data_dir: Path) -> dict[str, int]:  # noqa: ANN001  # a
     aside = _named_by_notebooks_aside(data_dir / Path(session.get_bind().url.database or "").name)
     if aside is None:
         return {}
-    return {
+    strays = {
         "recording": _strays(session, data_dir / "recordings", Recording.filename, aside),
         "attached": _strays(session, data_dir / "uploads", Attachment.stored_name, aside),
     }
+    begun = _begun(session)
+    counts = {"left": sum(at < begun for found in strays.values() for at in found.values())}
+    for kind, found in strays.items():
+        counts[kind] = sum(_bin(data_dir, path, stash) for path, at in found.items() if at >= begun)
+    return counts
+
+
+def _begun(session) -> float:  # noqa: ANN001
+    """When this notebook was made: its account, or with none its first note or recording; later than any file with none of them."""
+    from sqlalchemy import func, select
+
+    from tessellate.core.database import Entry, Recording, User
+
+    for table in (User, Entry, Recording):
+        column = table.__table__.c.created_at
+        made = session.connection().execute(select(func.min(column))).scalar()
+        if made is not None:
+            return clock.aware_utc(made).timestamp()
+    return float("inf")
+
+
+def _bin(data_dir: Path, path: Path, stash) -> bool:  # noqa: ANN001
+    """`path` out of its folder and into the undo bin, whose days it is kept; `backup_files` looks there on a restore."""
+    try:
+        stash(data_dir, "stray", {"path": f"{path.parent.name}/{path.name}"}, {path.name: path})
+        path.unlink()
+    except OSError:
+        return False  # a stuck file is reported again next time
+    return True
 
 
 def _named_by_notebooks_aside(notebook: Path) -> set[str] | None:
@@ -236,29 +270,41 @@ def _named_by_notebooks_aside(notebook: Path) -> set[str] | None:
     return named
 
 
-def _strays(session, folder: Path, column, aside: set[str]) -> int:  # noqa: ANN001
+def _strays(session, folder: Path, column, aside: set[str]) -> dict[Path, float]:  # noqa: ANN001
+    """The old files of `folder` that nothing names, and when each was written."""
     from sqlalchemy import select
 
     found = _names(folder)
     if not found:
-        return 0
+        return {}
     # On the connection, not the session: a session's reads leave out the bin, a locked private
     # space and a space hidden from All spaces, and every file of those looked like nobody's.
     table = column.property.columns[0]
     named = {Path(name).name for (name,) in session.connection().execute(select(table)) if name}
     named |= {Path(name).name for name in aside if name.startswith(f"{folder.name}/")}
-    return _remove_old([folder / name for name in found - named])
+    return _old([folder / name for name in found - named])
+
+
+def _old(paths) -> dict[Path, float]:  # noqa: ANN001
+    """The files among `paths` older than `STRAY_AGE_S`, and when each was written."""
+    cutoff = _now().timestamp() - STRAY_AGE_S
+    old: dict[Path, float] = {}
+    for path in paths:
+        try:
+            if path.is_file() and not path.is_symlink() and (at := path.stat().st_mtime) < cutoff:
+                old[path] = at
+        except OSError:
+            continue
+    return old
 
 
 def _remove_old(paths) -> int:  # noqa: ANN001
     """The files among `paths` older than `STRAY_AGE_S`, deleted; how many went."""
-    cutoff = _now().timestamp() - STRAY_AGE_S
     removed = 0
-    for path in paths:
+    for path in _old(paths):
         try:
-            if path.is_file() and not path.is_symlink() and path.stat().st_mtime < cutoff:
-                path.unlink()
-                removed += 1
+            path.unlink()
+            removed += 1
         except OSError:
             continue  # a stuck file is reported again next time
     return removed
@@ -283,9 +329,9 @@ def sweep_scratch(data_dir: Path) -> int:
     return _remove_old(left)
 
 
-def run(config, session, sweep: bool = False) -> dict:  # noqa: ANN001  # ConfigManager, SQLAlchemy session
+def run(config, session, sweep=None) -> dict:  # noqa: ANN001  # ConfigManager, SQLAlchemy session
     """The check, once at start and again from Settings, About, Health. Only
-    the person's own press (`sweep`) removes stray files: the start
+    the person's own press removes stray files (`sweep`: `undo_bin.stash`, which this module cannot import): the start
     stays one listing per file folder and deletes nothing."""
     started = time.perf_counter()
     data_dir = Path(config.data_dir)
@@ -304,10 +350,12 @@ def run(config, session, sweep: bool = False) -> dict:  # noqa: ANN001  # Config
     if missing["count"]:
         logger.warning("%d attached file(s) are missing from the data folder", missing["count"])
     try:
-        strays = stray_files(session, data_dir) if sweep else {}
+        strays = stray_files(session, data_dir, sweep) if sweep else {}
     except Exception:  # noqa: BLE001  # the check reports; it never stops the start
         logger.warning("the files no row names could not be checked", exc_info=True)
         strays = {}
+    if left := strays.pop("left", 0):
+        repaired.append(f"Left {left} {'file' if left == 1 else 'files'} from before this notebook was made where {'it is' if left == 1 else 'they are'}.")
     for kind, count in strays.items():
         if count:
             owner = "recording" if kind == "recording" else "note"

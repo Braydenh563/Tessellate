@@ -60,7 +60,11 @@
   //: Built with the extras (`mountCaptureExtras`), into the foot before Close.
   //: The two calls are quick-note.js's `createNoteSafely.lock` (`mountLock` loads that file; the desk shell has no toggle).
   captureCard.lockSync = (on) => captureCardField("private") && createNoteSafely.lock.sync(captureCardField("private"), on);
-  captureCard.lockAsk = () => (captureCardField("private") ? createNoteSafely.lock.ask(captureCardField("private")) : {});
+  //: With no toggle the draft's own choice, made in the app's window, still goes with it.
+  captureCard.lockAsk = () => {
+    if (captureCardField("private")) return createNoteSafely.lock.ask(captureCardField("private"));
+    return prefs.has("captureCardPrivate") ? { private: prefs.get("captureCardPrivate") === "true" } : {};
+  };
 
   captureCard.mountLock = async () => {
     if (captureCardField("private")) return;

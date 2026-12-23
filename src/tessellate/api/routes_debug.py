@@ -31,7 +31,7 @@ from tessellate.core import clock
 from tessellate import __version__
 from tessellate.api import routes_activity, routes_tasks
 from tessellate.api.this_computer import without_folders
-from tessellate.core import deps, filecheck, jobs, logbuffer, selfcheck, taskhistory
+from tessellate.core import deps, filecheck, jobs, logbuffer, selfcheck, taskhistory, undo_bin
 from tessellate.repo import diagnostics as diagnostics_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
@@ -256,9 +256,9 @@ def _trust(config, error_lines: list[dict]) -> dict:  # noqa: ANN001
 def self_check(session: Session = Depends(get_session)) -> dict:
     """Settings, About, Health's "Check and repair": the start's data folder
     check run again now (`core/selfcheck.py`). It makes missing folders and
-    lists missing files; it restores nothing, and deletes only recording
+    lists missing files; it restores nothing, and bins only recording
     audio and attached files that no row names (L-world-class-938)."""
-    return selfcheck.run(deps.get_config(), session, sweep=True)
+    return selfcheck.run(deps.get_config(), session, sweep=undo_bin.stash)
 
 
 @router.post("/health/integrity")

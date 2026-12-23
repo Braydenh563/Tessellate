@@ -21,7 +21,7 @@
   const told = new Set();
   let turn = Promise.resolve();
 
-  const locked = () => !document.getElementById("lock-overlay")?.classList.contains("hidden");
+  const locked = () => heldFilesKeep.locked();
   const isPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
   //: The lock of the space open now; null while the spaces are not known yet, and the server's answer says.
   const scopeHere = () => (spacesCache.length ? (isPrivate(activeSpaceId()) ? "space" : "vault") : null);
@@ -47,7 +47,10 @@
       return turn;
     }
     if (live.get(key)?.sealed && live.get(key).text === text) return turn;
-    const words = { text, scope: scopeHere() };
+    //: `plain`: the readable copy from when the words were an ordinary note's. It goes once these are sealed (`write`);
+    //: brought into a private space and not typed on, it stays as it is, that other space's.
+    const words = { text, scope: scopeHere(), plain: prefs.get(key, null) };
+    if (words.scope === "space" && words.plain === text) return turn;
     live.set(key, words);
     const go = () => write(key, words);
     return (turn = turn.then(go, go));
@@ -69,7 +72,8 @@
       if (all[slot]) all[beside(all, slot)] = all[slot];
       all[slot] = sealed;
     });
-    if (kept) {
+    if (kept && JSON.stringify(stored()[slot]) === JSON.stringify(sealed)) {
+      if (words.plain !== null && prefs.get(key, null) === words.plain) prefs.remove(key); // not one typed since, in the next space
       words.scope = sealed.scope;
       words.sealed = true;
       if (!away.delete(key)) own.set(key, JSON.stringify(sealed));
@@ -97,7 +101,7 @@
     const use = await heldFilesKeep.scope();
     if (use === "space" && scopeHere() !== "vault") { // left again while the answer was on its way
       for (const [key, words] of away) {
-        if (live.has(key) || prefs.has(key) || !offered(key, words.text, "space")) continue;
+        if (live.has(key) || (prefs.has(key) && prefs.get(key) !== words.plain) || !offered(key, words.text, "space")) continue;
         away.delete(key);
         if (words.mine) own.set(key, words.mine);
         keepWords(key, words.text, true);

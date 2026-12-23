@@ -320,6 +320,9 @@ def _binned(data_dir: Path) -> dict[str, Path]:
     for record in (data_dir / "undo-bin").glob("*/stash.json"):
         try:
             data = json.loads(record.read_text(encoding="utf-8"))
+            if data["kind"] == "stray":  # one no row named (`selfcheck.stray_files`)
+                found[data["payload"]["path"]] = record.with_name("file-0")
+                continue
             row = data["payload"]["row"]
             folder, name = ("media", row["filename"]) if data["kind"] == "media" else ("uploads", row["stored_name"])
         except (OSError, ValueError, KeyError, TypeError):

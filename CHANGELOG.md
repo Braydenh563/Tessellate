@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Drafts: opening a locked private space no longer clears an unsaved ordinary note. Its copy on this device goes only once a private one is written and read back, and words you bring into a private space stay ordinary until you type on them.
+- Check and repair keeps what it removes for 14 days, where a restored backup finds it, and leaves files older than the notebook alone: a new notebook beside an old folder no longer loses them.
+- Desktop companion: a private Quick note's draft is encrypted on this device, as in the app, and a private draft begun in the app is saved private.
+- An edit held while the server is away goes back to the space its note is in.
+- Settings counts private drafts and the capture card's among what is unsaved in this browser.
+- "Check my private notes" reads backups in a folder whose name holds `#`, `?` or `%`.
 - Privacy: words selected in a private note, document or picture, and its name, are no longer offered to chat or put into it; a chat inside an open private space still takes them. A passage or web page attached there is dropped when you leave.
 - Privacy: a person or place read only from a note you make private, or delete for good, goes with it; one another note, a contact or your own edit uses stays. Names left by an older version go at the next start.
 - Privacy: what a question's answer was built on, and the run history of a private chat, recording, overview, document or agent task, are encrypted in the notebook file. Older entries are cleaned once at the next start.

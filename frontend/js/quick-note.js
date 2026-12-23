@@ -121,7 +121,8 @@
     const earlier = noteOutbox().find((item) => item.edit_id === id);
     //: The one that waits is sealed and not open here: its `base_hash` is not to be had, so the form keeps the words.
     if (earlier?.shut) return false;
-    const held = { ...body, edit_id: id, client_key: earlier?.client_key || `e-${newNoteClientKey()}`, queued_at: Date.now() };
+    //: `held_space` as a new note's: from another space the server has no such note, and the words went into Capture's box there.
+    const held = { ...body, edit_id: id, held_space: activeSpaceId(), client_key: earlier?.client_key || `e-${newNoteClientKey()}`, queued_at: Date.now() };
     if (earlier) held.base_hash = earlier.base_hash;
     const row = await outboxRow(held, shut || Boolean(earlier?.sealed));
     const written = Boolean(row) && writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== held.client_key), row]);

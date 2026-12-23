@@ -57426,6 +57426,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-5404** `general` open, S: The desk window's Quick note keeps its draft as plain text even when new notes start private: seal it as the app does. From w-privatedisk-1222, L-general-3722. Evidence: frontend/js/capture-card.js keepCaptureDraft: noteBoxPrivate and keepWords are not on frontend/desktop-companion.html (desk-env.js ensureModule) Built: 2026-12-23, tests/test_private_review_1223.py
 - [x] **L-general-3001** `general` open, S: Words selected in a private note can still be sent to chat (Ask Atlas about this). From private-leak audit 2026-12-22. Evidence: frontend/js/selection-popup.js selectionMenuItems: Ask Atlas about this Built: 2256fc49, tests/test_private_words_not_asked_3001.py
 - [x] **L-general-3000** `general` open, S: A note made private leaves the people and places read from it in entities.name. From private-leak audit 2026-12-22. Evidence: src/tessellate/entry/manager_private.py:500 deletes EntityMention only; the Entity row keeps the name in plain text Built: 8a99a0ab, tests/test_private_names_3000.py
 - [x] **L-general-3713** `general` open, S: Verify first: GET /adapt can name a locked note's tag, depending on what ran before it. From hub 13, 2026-12-22, order-dependent test. Built: false: not reproduced

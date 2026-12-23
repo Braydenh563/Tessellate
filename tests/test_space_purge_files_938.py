@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import io
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from tessellate.core import deps, selfcheck
@@ -67,6 +67,9 @@ def test_check_and_repair_removes_old_stray_recording_audio(client, monkeypatch)
     monkeypatch.setattr(selfcheck, "_now", lambda: FIXED)
     folder = Path(deps.get_config().data_dir) / "recordings"
     kept = _recording(client, {})
+    with deps.get_db().engine.begin() as db:  # a notebook older than the stray: one from before it is only reported
+        db.exec_driver_sql("UPDATE recordings SET created_at = ?", ((FIXED - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S.%f"),))
+        db.exec_driver_sql("UPDATE entries SET created_at = ?", ((FIXED - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S.%f"),))
     owned = _files(folder)
     folder.mkdir(exist_ok=True)
     old, young = folder / ("a" * 32 + ".wav"), folder / ("b" * 32 + ".wav")

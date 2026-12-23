@@ -119,8 +119,8 @@ const prefs = {
   },
   //: A note's unsaved words: as they are for an ordinary note, sealed for a private one (kept-words.js, lazy).
   words(key, text, shut) {
-    if (text.trim() && !(shut && globalThis.keepWords)) prefs.set(key, text);
-    else prefs.remove(key);
+    if (!text.trim()) prefs.remove(key);
+    else if (!shut || !globalThis.keepWords) prefs.set(key, text);
     if (shut || globalThis.keepWords?.read) globalThis.keepWords?.(key, text, shut);
   },
   remove(key) {

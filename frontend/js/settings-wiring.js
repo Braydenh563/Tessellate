@@ -1577,7 +1577,7 @@ onSurface("notes", () => { for (const [id, key] of [["entry-title", "captureDraf
   $("entry-private")?.addEventListener("lock-toggled", () => noteBoxPrivate.keep());
   //: A lock leaves none of it readable: the words go in `purgeLockedContent`, these with them.
   document.addEventListener("lockscreen", () => {
-    if (!$("lock-overlay").classList.contains("hidden")) for (const [, key] of noteBoxPrivate.draft) prefs.remove(key);
+    if ($("lock-overlay").matches(":not(.hidden, .lock-prompt)")) for (const [, key] of noteBoxPrivate.draft) prefs.remove(key);
   });
   });
 
