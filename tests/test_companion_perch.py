@@ -136,6 +136,7 @@ def _check(since_last: int):
             #: The churn hold (L-ui-modernisation-317) has its own test; here it has already held.
             "function nmbChurnGate() { return true; } function nmbChurnClear() {}",
             "function queueNameMarkBuddyCheck() {}",
+            _fn("nameMarkBuddyUnplaced"),
             _fn("nameMarkBuddyCheck"),
             "nameMarkBuddyCheck();",
             "console.log(JSON.stringify({ placed: placed.length, timers }));",

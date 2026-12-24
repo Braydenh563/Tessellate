@@ -54,6 +54,7 @@ def _look(classes: list[str], anim: str) -> dict:
             "function nameMarkBuddyBeat() {}",
             #: The churn hold (L-ui-modernisation-317) has its own test; here it has already held.
             "function nmbChurnGate() { return true; } function nmbChurnClear() {}",
+            _fn("nameMarkBuddyUnplaced"),
             _fn("nameMarkBuddyCheck"),
             "nameMarkBuddyCheck();",
             "console.log(JSON.stringify({ counted: nmb.moves - 5, moves: log.moves, timers: log.timers, why: nmb.moveWhy || '' }));",

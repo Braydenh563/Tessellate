@@ -72,6 +72,8 @@ class El {
   }
   get childNodes() { return this.children; }
   get firstChild() { return this.children[0] || null; }
+  //: The one shape asked of an element here: its first child without a class.
+  querySelector(sel) { const [, name] = /^:scope > :not\(\.([\w-]+)\)$/.exec(sel); return this.children.find((child) => !child.classList?.contains(name)) || null; }
   get nextSibling() { const p = this.parentNode; return p ? p.children[p.children.indexOf(this) + 1] || null : null; }
   get isConnected() { let at = this; while (at.parentNode) at = at.parentNode; return at === root; }
   appendChild(c) { c.remove(); c.parentNode = this; this.children.push(c); return c; }

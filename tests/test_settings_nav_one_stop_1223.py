@@ -7,7 +7,8 @@ from tests._app_js import frontend_text
 
 def test_showing_a_page_leaves_one_stop() -> None:
     text = frontend_text("settings.js")
-    assert "button.tabIndex = button.dataset.section === name ? 0 : -1;" in text
+    assert "const on = button.dataset.section === name;" in text
+    assert "button.tabIndex = on ? 0 : -1;" in text
 
 
 def test_a_filtered_list_keeps_a_stop() -> None:

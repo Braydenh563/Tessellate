@@ -52,6 +52,7 @@ def _look(*, idle: bool, age_ms: int, written: bool = False) -> int:
             "const nameMarkBuddyCrowd = () => {};",
             _fn("nameMarkBuddyAskAfresh"),
             _fn("nameMarkBuddyCoversOne"),
+            _fn("nameMarkBuddyUnplaced"),
             _fn("nameMarkBuddyCheck"),
             "nameMarkBuddyCheck();",
             "console.log(JSON.stringify(reads));",

@@ -471,7 +471,9 @@ def test_atlas_style_is_a_choice_that_every_atlas_follows() -> None:
     settings = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert '"atlas-style": "character"' in settings
-    assert "\"avatar-buddy\", \"avatar-buddy-size\", \"avatar-buddy-actions\", \"atlas-style\", \"assistant-avatar\", \"atlas-look\", \"face-look\", \"dash-mark\"" in settings, "Reset forgets the choice"
+    #: One section of Reset's own since 2026-12-24 (each can be left alone), over two lines.
+    kept = " ".join(settings.split())
+    assert '"avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style", "assistant-avatar", "atlas-look", "face-look", "dash-mark"' in kept, "Reset forgets the choice"
     assert 'id="atlas-style"' in index and '<option value="classic">Classic globe</option>' in index
     assert 'atlasStyle() === "classic") return atlasClassicMark(size, mood);' in atlas
     assert 'if (atlasStyle() === "classic") return atlasClassicFigure();' in atlas
