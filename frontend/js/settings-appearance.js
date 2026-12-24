@@ -499,9 +499,8 @@
     const say = () => {
       for (const card of $("bg-art-style")?.querySelectorAll(".bg-style-card") || []) {
         const busy = card.dataset.bgStyle === style;
-        if (busy === (card.getAttribute("aria-busy") === "true")) continue;
-        card.setAttribute("aria-busy", String(busy));
         const line = card.querySelector(".theme-note");
+        if (busy === Boolean(line.querySelector(".spinner"))) continue;
         const [name, note] = bgLabel(card.dataset.bgStyle);
         if (busy) setLabel(line, `ph:spin Loading ${name}…`);
         else line.textContent = note;

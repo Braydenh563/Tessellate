@@ -531,7 +531,7 @@
       });
     }
     if (node.type === "contact") {
-      items.push({ label: "ph:user Open contact", title: "Open this person's page", run: () => openContact(node.contact_id) });
+      items.push({ label: "ph:address-book Open contact", title: "Open this person's page", run: () => openContact(node.contact_id) });
     }
     if (!entry) {
       items.push({
