@@ -20,15 +20,16 @@ For when you have done this before and need the commands:
 ```
 # 1. Bump the version everywhere it lives (see the checklist below)
 #    src/tessellate/__init__.py, pyproject.toml, the ?v= stamps in
-#    frontend/index.html, capture.html and clip.html, and the README's
-#    "Version 0.x.y." line
+#    frontend/index.html, offline.html, capture.html, clip.html and
+#    desktop-companion.html, and the README's "Version 0.x.y." line
 
 # 2. Rename the changelog header in CHANGELOG.md:
 #    "## [Unreleased]"  ->  "## [0.4.0] - 2026-10-20"
 
 # 3. Commit
 git add src/tessellate/__init__.py pyproject.toml README.md \
-  frontend/index.html frontend/capture.html frontend/clip.html \
+  frontend/index.html frontend/offline.html frontend/capture.html \
+  frontend/clip.html frontend/desktop-companion.html \
   CHANGELOG.md
 git commit -m "Release 0.4.0" && git push
 
@@ -40,7 +41,7 @@ git push origin v0.4.0
 #    Jobs run as: resolve-version, github-release, then
 #    build-windows-installer and build-linux-package in parallel
 #    (about 10 to 15 minutes each). When all are green, the .exe, the
-#    Linux .tar.gz and the Linux .zip are attached to the release.
+#    installer's .sig, the Linux .tar.gz and the Linux .zip are attached.
 ```
 
 Cannot push a tag from where you are working (a credential without tag-ref
@@ -67,20 +68,21 @@ the workflow reads the installer's own version from this file too and passes it
 to `installer.iss` as `/DMyAppVersion` (which refuses a `TESSELLATE_VERSION` that
 says otherwise).
 
-The same number is written in four more places. Three have a lint that fails the
-build if they are missed, and one you must remember:
+The same number is written in more places. Some have a lint that fails the build
+if they are missed, and the rest you must remember:
 
 | Place | Checked by |
 | --- | --- |
 | every `?v=` stamp in `frontend/index.html` | `tests/test_asset_cache_busting.py` |
+| every `?v=` stamp in `frontend/offline.html` | `tests/test_version_agreement.py` |
 | the README's "Version 0.x.y." line | `tests/test_readme_freshness.py` |
 | `pyproject.toml`, the `version` line | `tests/test_version_agreement.py` |
-| the same `?v=` stamps in `frontend/capture.html` and `frontend/clip.html` | nothing: do it by hand |
+| the same stamps in `capture.html`, `clip.html` and `desktop-companion.html` | nothing: do it by hand |
 
 The README line is also where the test count, the tool count and the skill count
 are checked, so a release is a good moment to read the README against the app.
 
-### 2. Rename the changelog header, in both copies
+### 2. Rename the changelog header
 
 `CHANGELOG.md` keeps everything not yet released under `## [Unreleased]`. Before
 tagging, rename that header to the version and today's date:
@@ -113,8 +115,14 @@ release workflow does not run the test suite: it trusts that the tagged code
 already passed CI. For a change to the packaging itself (`tessellate.spec`,
 `installer.iss`, the workflow), check that **Package check**
 (`.github/workflows/package-check.yml`) is green too. It builds the frozen Windows
-app and the installer, installs them silently and starts the app, so a packaging
-break shows up before release day. It publishes nothing.
+app and the installer, installs them silently, starts the app, upgrades over the
+previous release and uninstalls, so a packaging break shows up before release
+day. It runs on every merge into main, weekly, and on a pull request that touches
+what the bundle is made of. It publishes nothing.
+
+The release also needs the `UPDATE_SIGNING_KEY` repository secret. The installer
+is signed with it (`packaging/sign_release.py`), the app pins the public key
+(`core/update_verify.py`), and a release without the secret stops at that step.
 
 ### 4. The week and the bad days still pass
 
@@ -177,9 +185,10 @@ after the release exists:
 - Runs Inno Setup against `packaging/windows/installer.iss` with
   `/DMyAppVersion=` the version in `src/tessellate/__init__.py`; it refuses a
   `TESSELLATE_VERSION` (the tag) that differs.
-- Uploads `Tessellate-Setup-<version>-windows-x86_64.exe` to the release. The
-  WiX `.msi` steps are present but switched off: its toolkit's licence terms
-  stopped the release build.
+- Signs the installer for the in-app updater, then uploads
+  `Tessellate-Setup-<version>-windows-x86_64.exe` and its `.sig` to the release.
+  The WiX `.msi` steps are present but run only when the repository variable
+  `TESSELLATE_MSI` is `on`: its toolkit's licence terms stopped the release build.
 
 **4. `build-linux-package`** (about 10 to 15 minutes, on `ubuntu-latest`), in
 parallel with the Windows job:
@@ -206,8 +215,8 @@ not as something you `pip install`; the reason is in the comment at the top of
    and confirm:
    - the description matches what you wrote in `CHANGELOG.md`, not GitHub's
      generic notes (a sign the header rename was missed);
-   - `Tessellate-Setup-<version>-windows-x86_64.exe`, the Linux `.tar.gz` and
-     the Linux `.zip` are all attached.
+   - `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.sig`, the Linux
+     `.tar.gz` and the Linux `.zip` are all attached.
 3. **If you can reach a Windows machine, run the installer once.** The pipeline
    proves the build starts and serves its page, and the Package check proves a
    silent install works. Neither is a person double-clicking the installer on a
