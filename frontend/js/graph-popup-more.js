@@ -190,6 +190,7 @@ function graphPopupDragEnd(ev) {
 //: A note (or a document's node) found and framed on the map: the half of
 //: `showNoteInGraph` (note-cards.js) that runs once the bundle is here.
 async function graphShowNote(id, { document: isDocument = false, maps = false } = {}) {
+  window.graphPeople?.set(false);
   if (isDocument || maps) {
     const box = isDocument ? $("graph-documents") : $("graph-maps");
     if (box && !box.checked) {

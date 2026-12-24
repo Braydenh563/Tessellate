@@ -473,6 +473,7 @@
     "library-boards": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-whiteboard"]'), el: "library-view-whiteboard", flash: false },
     "library-recordings": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-recordings"]'), el: "library-view-recordings", flash: false },
     "library-contacts": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-contacts"]'), el: "library-view-contacts", flash: false },
+    "contacts-web": { tab: "graph", open: () => ensureModule("graph").then(() => graphPeople.show()), el: "graph-of" },
     "library-skills": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-skills"]'), el: "library-view-skills", flash: false },
     "library-contents": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-contents"]'), el: "library-view-contents", flash: false },
 

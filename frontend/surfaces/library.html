@@ -2623,6 +2623,14 @@
             <option value="az">A to Z</option>
             <option value="za">Z to A</option>
             <option value="recent">Last contacted</option>
+            <option value="mentioned">Recently mentioned</option>
+            <option value="connected">Most connected</option>
+          </select>
+          <select id="contacts-group" aria-label="Group contacts" title="Group contacts">
+            <option value="">No groups</option>
+            <option value="company">By company</option>
+            <option value="tag">By tag</option>
+            <option value="initial">By first letter</option>
           </select>
         </div>
         <div class="dock-actions">
@@ -2647,10 +2655,13 @@
               <input id="contacts-import-vcf-file" type="file" accept=".vcf,text/vcard" class="hidden" aria-label="Contacts file to import">
             </div>
           </details>
+          <button id="contacts-web" class="ghost small" type="button" title="Map how your contacts are linked">
+            <i class="ph ph-graph ph-lead" aria-hidden="true"></i> See the web</button>
           <button id="contacts-new" class="small" type="button" data-empty-action="new-contact" title="Keep a new contact">
             <i class="ph ph-plus ph-lead" aria-hidden="true"></i> New contact</button>
         </div>
       </div>
+      <div id="contacts-filters" class="library-filters edge-fade scroll-row hidden" role="group" aria-label="Filter contacts by company or tag"></div>
       <div class="beside-list"><ul id="contacts-list" class="contacts-list" aria-label="Contacts" data-holds-notebook></ul></div>
     </section>
   </div>

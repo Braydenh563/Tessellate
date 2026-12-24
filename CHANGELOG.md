@@ -16,6 +16,9 @@ below). Versioning is `0.x` while the app stabilises.
 - The Dashboard's weekly digest stays for seven days, says when it was written, and no longer vanishes when you leave the tab.
 - Ask: previews are plain words, the record block says your own day, a document is called a document, a passing mention
   in a document is no longer counted, and "write" is not read as a topic.
+- Contacts web: the Graph can map people, a line for each way two are connected (company, email domain, tag, detail, note,
+  event, promise), with a key that switches kinds off, grouping and a why on each line. See the web opens it from Contacts or a
+  contact. Contacts also groups, filters and sorts by most connected or last mentioned.
 - Contacts: press a name in Promises, or mark a name, email or number anywhere and choose Contact, to make a contact or add it
   to one you have. A contact's page says who shares its company, address or work email. The @ list holds many more names and scrolls.
 - The Dashboard stays the first tab, since the app opens there; the other tabs still move.

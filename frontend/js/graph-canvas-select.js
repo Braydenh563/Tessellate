@@ -476,7 +476,9 @@
     const notes = s.nodes.filter((n) => !n.isGroup && gcIsNote(n));
     const at = { clientX: event.clientX, clientY: event.clientY };
     const items = [
-      { label: "ph:plus New note here", title: "Add a note on the map at this spot", run: () => openGraphNewNote(at) },
+      window.graphPeople?.on
+        ? { label: "ph:plus New contact", title: "Keep a new person", run: () => openContactEditor() }
+        : { label: "ph:plus New note here", title: "Add a note on the map at this spot", run: () => openGraphNewNote(at) },
       {
         label: "ph:frame-corners Fit to screen",
         title: "Frame every note on the map",
@@ -527,6 +529,9 @@
         title: `Open this ${node.type === "attachment" ? "file" : node.type}`,
         run: () => GC.gcOpenNodeTarget(node),
       });
+    }
+    if (node.type === "contact") {
+      items.push({ label: "ph:user Open contact", title: "Open this person's page", run: () => openContact(node.contact_id) });
     }
     if (!entry) {
       items.push({

@@ -374,17 +374,38 @@ def _event(r: Reminder) -> dict:
     }
 
 
+def people_events(session: Session) -> list[tuple[Reminder, set[str]]]:
+    """Reminders and events with people named on them, newest first, each with those names folded; one on a
+    private or binned note is left out, as a page leaves the note out."""
+    rows = session.scalars(select(Reminder).where(Reminder.people != "[]").order_by(Reminder.due_at.desc()).limit(EVENT_SCAN))
+    named = [(r, {said.folded(str(p)) for p in _json_list(r.people)}) for r in rows]
+    shown = _visible_notes(session, {r.entry_id for r, _ in named if r.entry_id is not None})
+    return [(r, who) for r, who in named if r.entry_id is None or r.entry_id in shown]
+
+
 def _events(session: Session, contact: Contact) -> list[dict]:
-    """Reminders and events whose people include the contact's name (TIMELINE_PLAN, L-timeline-23), newest
-    first; one on a private note is left out, as the rest of the page leaves the note out."""
+    """The events whose people include the contact's name (TIMELINE_PLAN, L-timeline-23), newest first."""
     if _sealed_unreadable(contact):
         return []
     names = _names(session, contact)
-    rows = session.scalars(select(Reminder).where(Reminder.people != "[]").order_by(Reminder.due_at.desc()).limit(EVENT_SCAN))
-    hits = [r for r in rows if {said.folded(str(p)) for p in _json_list(r.people)} & names]
-    notes = {r.entry_id for r in hits if r.entry_id is not None}
-    shown = set(_visible_notes(session, notes)) if notes else set()
-    return [_event(r) for r in hits if r.entry_id is None or r.entry_id in shown][:PAGE_EVENTS]
+    return [_event(r) for r, who in people_events(session) if who & names][:PAGE_EVENTS]
+
+
+def mentions(session: Session, found: list[tuple[Contact, Entity | None]]) -> dict[int, dict[int, datetime]]:
+    """`{contact id: {note id: when written}}`: the visible notes that name each contact's person, merges included."""
+    by_root = {entity.id: contact.id for contact, entity in found if entity is not None}
+    if not by_root:
+        return {}
+    chain = other_names.merged_into(session, list(by_root))
+    rows = session.execute(
+        select(EntityMention.entity_id, Entry.id, Entry.created_at)
+        .join(Entry, Entry.id == EntityMention.entry_id)
+        .where(EntityMention.entity_id.in_(list(chain)), Entry.is_private.is_(False), Entry.is_deleted.is_(False))
+    )
+    out: dict[int, dict[int, datetime]] = {}
+    for entity_id, entry_id, at in rows:
+        out.setdefault(by_root[chain[entity_id]], {})[entry_id] = at
+    return out
 
 
 def page(session: Session, contact: Contact, also: Iterable[int] = ()) -> dict:

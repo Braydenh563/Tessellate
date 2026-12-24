@@ -156,7 +156,8 @@ function graphSearchRefresh(query) {
 function applyGraphHighlight(cheap) {
   const query = $("graph-search").value.trim().toLowerCase();
   if (query) graphHighlightIds = null; // typing takes over the spotlight
-  graphReadPhrase(query);
+  //: The server's read of a phrase answers with note ids: people are found by name and what they share.
+  graphReadPhrase(window.graphPeople?.on ? "" : query);
   graphSearchRefresh(query);
   // Reported: no way to cancel the "≈ Similar" highlight - it only ever
   // reset as a side effect of something else (typing over it, or a full
