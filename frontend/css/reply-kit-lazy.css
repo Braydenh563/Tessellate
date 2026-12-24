@@ -1065,8 +1065,7 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   text-align: start;
 }
 
-.reply-layout .md-table .is-num,
-.reply-layout-record .is-num {
+.reply-layout .md-table .is-num {
   text-align: end;
   font-variant-numeric: tabular-nums;
 }

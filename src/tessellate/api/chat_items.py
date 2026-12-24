@@ -30,6 +30,7 @@ from tessellate.core import calendar_words, clock, config, docmeta
 from tessellate.core.database_base import utcnow
 from tessellate.core.lazyre import lazy_compile
 from tessellate.repo import contacts as contacts_repo
+from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
 from tessellate.repo import reminders as reminders_repo
 from tessellate.search import engine
@@ -99,9 +100,20 @@ def _rows(session: Session, keys: list[tuple[str, str, int]]) -> list[EntryOut]:
     return timed(session, [_row(key, found[key]) for key in dict.fromkeys(keys) if key in found])
 
 
+def _exact_writing(session: Session, rows: list[EntryOut]) -> None:
+    """The index keeps a document's UTC day, a day early on a morning east of Greenwich: its card takes the
+    moment itself, which the page says on the person's clock."""
+    ids = [row.id for row in rows if row.kind in DOCUMENT_KINDS]
+    own = {d.id: d for d in documents_repo.by_ids(session, ids)} if ids else {}
+    for row in rows:
+        if row.kind in DOCUMENT_KINDS and (doc := own.get(row.id)) is not None and doc.created_at:
+            row.created_at = clock.aware_utc(doc.created_at)
+
+
 def timed(session: Session, rows: list[EntryOut]) -> list[EntryOut]:
     """A reminder's one fact is when it is due, to the minute, and whether it is done:
     the index keeps its day only, so both are read from the reminder itself."""
+    _exact_writing(session, rows)
     ids = [row.id for row in rows if row.kind == "reminder"]
     if not ids:
         return rows
@@ -144,7 +156,7 @@ def _contacts_found(session: Session, ids: list[int] | None = None) -> dict:
     if ids is not None and not ids:
         return {}
     return {
-        ("contact", "contacts", c.id): {"title": c.name, "body": words, "written": c.created_at.date().isoformat() if c.created_at else ""}
+        ("contact", "contacts", c.id): {"title": c.name, "body": words, "written": config.loaded_users_clock(c.created_at).date().isoformat() if c.created_at else ""}
         for c, words in extras.contacts(session, ids)
     }
 

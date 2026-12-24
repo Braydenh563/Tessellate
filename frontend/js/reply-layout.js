@@ -113,7 +113,7 @@
 
   function recordBody(layout) {
     const list = el("dl", "reply-layout-record");
-    for (const field of layout.fields) list.append(el("dt", "muted", field.label), el("dd", typeof field.value === "number" ? "is-num" : "", figure(field.value)));
+    for (const field of layout.fields) list.append(el("dt", "muted", field.label), el("dd", "", figure(field.value)));
     return list;
   }
 
