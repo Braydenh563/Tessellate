@@ -25,6 +25,7 @@
     menu: (items, label) => kebabMenu(items, label),
     contextMenu: (items, label, x, y, returnFocus) => openMenuAtPoint(items, label, x, y, returnFocus),
     wireHelp: (button, panel) => wireHelpPopover(button, panel),
+    scrollRow: (row) => edgeFadeWire(row),
     singleKeys: () => singleKeysOn(),
     more: [{ label: "Open on a board", run: openOnBoard }],
     close: hideSketchOverlay,

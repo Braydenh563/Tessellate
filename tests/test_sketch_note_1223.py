@@ -42,5 +42,7 @@ def test_the_caption_is_a_note_that_grows():
 def test_the_strip_gives_way_before_it_wraps():
     """980px: the width at which every tool and the last colours still stand on one row. Kept colours scroll past it."""
     assert 'media("(max-width: 979.98px), (pointer: coarse) and (max-width: 1099.98px)")' in PAD
-    places = CSS.split(".sp-root:not(.sp-fold) .sp-places {")[1].split("}")[0]
-    assert "grid-auto-flow: column;" in places and "min-width: 0;" in places and "overflow-x: auto;" in places
+    #: 2026-12-24: the palette and the kept colours are one row, and it is that row which gives way.
+    row = CSS.split(".sp-root:not(.sp-fold) .sp-colour-row {")[1].split("}")[0]
+    assert "overflow: auto hidden;" in row
+    assert "min-width: 0;" in CSS.split("\n.sp-colour-row {")[1].split("}")[0]

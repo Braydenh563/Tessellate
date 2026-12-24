@@ -66,6 +66,8 @@
     more: [],
     //: (button, panel) => void. Null toggles the panel on a press.
     wireHelp: null,
+    //: (row) => void: the fade and end arrows of a row that scrolls sideways. Null leaves the plain scroller.
+    scrollRow: null,
     singleKeys: () => true,
     //: Called once the pad has agreed to close (nothing unsaved, or confirmed).
     close: null,
@@ -81,6 +83,8 @@
   const media = (query) => (typeof window.matchMedia === "function" ? window.matchMedia(query) : null);
   const FOLD = media("(max-width: 979.98px), (pointer: coarse) and (max-width: 1099.98px)");
   const PHONE = media("(max-width: 599.98px)");
+  //: The tools' columns, a choice kept with the pad's other ones; "auto" is two when one does not fit the height.
+  const TOOL_COLS = [["auto", "automatic"], ["1", "one"], ["2", "two"]];
 
   //: One row per tool: its key, its name, its icon, its help line, and
   //: whether a press paints from the pointer (`brush`) or draws a shape.
@@ -117,6 +121,9 @@
     fill: "#3b82f6",
     well: "ink",
     yours: [],
+    toolCols: "auto",
+    //: The pad width under which the strip folds because it does not fit; 0 while it does.
+    tight: 0,
     size: 4,
     mode: "outline",
     zoom: 1,
@@ -216,6 +223,7 @@
     const items = [
       { label: "Copy as a picture", run: copyPicture },
       ...S.host.more.map((item) => ({ ...item, run: () => item.run(sketch()) })),
+      ...TOOL_COLS.map(([id, word]) => ({ label: `Tool columns: ${word}`, group: "cols", radio: true, data: { spCols: id }, run: () => setToolCols(id) })),
     ].map((item) => ({ ...item, title: item.label }));
     const menu = S.host.menu ? S.host.menu(items, "More for this sketch") : fallbackMenu(items);
     return h("div", { class: "dock-actions sp-group sp-actions", role: "group", "aria-label": "The sketch", "data-rove": "" },
@@ -226,11 +234,66 @@
       menu);
   }
 
+  //: The menu is built once and may be moved to the body while open, so its rows are kept by reference.
+  function showToolCols() {
+    for (const row of S.colRows || []) {
+      row.setAttribute("aria-checked", String(row.dataset.spCols === S.toolCols));
+      row.hidden = S.root.classList.contains("sp-phone");
+    }
+  }
+
+  function setToolCols(id) {
+    S.toolCols = id;
+    S.host.prefs.set("tools", id);
+    showToolCols();
+    fitRail();
+  }
+
+  //: One column, unless two are asked for or one does not fit the height; a rail that still does not fit scrolls down
+  //: only, with room kept for the bar so it never scrolls sideways. A phone's tools are rows under the page.
+  function fitRail() {
+    const { rail } = S.el;
+    if (!rail) return;
+    rail.classList.remove("sp-two", "sp-rail-scroll");
+    if (S.root.classList.contains("sp-phone")) return;
+    const over = () => rail.scrollHeight > rail.clientHeight + 1;
+    if (S.toolCols === "2" || (S.toolCols === "auto" && over())) rail.classList.add("sp-two");
+    rail.classList.toggle("sp-rail-scroll", over());
+  }
+
+  //: The strip is one line at every width. The colour row gives way first; a pad too narrow for the rest (the window, or
+  //: the panel dragged in) folds colours, size and style into their panel, and a narrower one drops the wells' words.
+  function fitStrip() {
+    const width = S.root.clientWidth;
+    if (!width) return;
+    const { bar } = S.el;
+    const over = () => bar.scrollWidth > bar.clientWidth + 1;
+    //: Measured with the wells' words on: whether it folds does not depend on a fold already made.
+    bar.classList.remove("sp-bare");
+    if (S.tight && width >= S.tight) {
+      S.tight = 0;
+      arrange();
+    }
+    if (!S.root.classList.contains("sp-fold") && over()) {
+      S.tight = width + bar.scrollWidth - bar.clientWidth;
+      arrange();
+    }
+    bar.classList.toggle("sp-bare", over());
+    colour.reveal();
+  }
+
+  //: After a resize, outside the watch's own callback: both change the page's room, which it watches.
+  function fitChrome() {
+    if (!S.open) return;
+    fitStrip();
+    fitRail();
+  }
+
   //: The menu the pad draws when the page gives it none: a button, a list,
   //: Escape and an outside press close it.
   function fallbackMenu(items) {
     const list = h("div", { class: "sp-menu hidden", role: "menu" },
-      items.map((item) => h("button", { type: "button", role: "menuitem", class: `sp-menu-row${item.danger ? " danger" : ""}`, onclick: () => { list.classList.add("hidden"); item.run(); } }, item.label)));
+      items.map((item) => h("button", { type: "button", role: item.radio ? "menuitemradio" : "menuitem", class: `sp-menu-row${item.danger ? " danger" : ""}`, "data-sp-cols": item.data?.spCols, onclick: () => { list.classList.add("hidden"); item.run(); } }, item.label)));
     const opener = iconButton("dots-three", "More for this sketch", () => {
       list.classList.toggle("hidden");
       opener.setAttribute("aria-expanded", String(!list.classList.contains("hidden")));
@@ -339,6 +402,9 @@
     S.el.inkCtx = S.el.inkCanvas.getContext("2d", { willReadFrequently: true });
     S.el.previewCtx = S.el.preview.getContext("2d");
     S.el.paperCtx = S.el.paperCanvas.getContext("2d");
+    S.colRows = [...root.querySelectorAll("[data-sp-cols]")];
+    S.tight = 0;
+    S.host.scrollRow?.(S.el.colourRow);
     S.shown = { doc: null, ops: null };
     for (const [opener, panel] of [[S.el.add, S.el.picker], [S.el.page, S.el.pagePanel], [S.el.styleToggle, S.el.style]]) opener.setAttribute("aria-controls", panel.id);
     wireHelp();
@@ -363,7 +429,7 @@
   function arrange() {
     const { head, bar, body, rail, foot, viewport, zoomGroup, headActions, style, wells, swap } = S.el;
     pop.closeAll();
-    const [phone, fold] = [Boolean(PHONE?.matches), Boolean(FOLD?.matches)];
+    const [phone, fold] = [Boolean(PHONE?.matches), Boolean(FOLD?.matches) || S.tight > 0];
     S.root.classList.toggle("sp-phone", phone);
     S.root.classList.toggle("sp-fold", fold);
     if (phone) {
@@ -382,6 +448,7 @@
     for (const [name, value] of [["role", "dialog"], ["aria-label", "Colours, size and style"]]) (fold ? style.setAttribute(name, value) : style.removeAttribute(name));
     if (S.el.caption) S.el.caption.placeholder = phone ? "Note" : S.host.captionHint;
     rail.setAttribute("aria-orientation", phone ? "horizontal" : "vertical");
+    showToolCols();
     refreshRove();
   }
 
@@ -1549,6 +1616,8 @@
     S.fill = parts.tint.read(saved?.fill) || S.fill;
     S.yours = parts.tint.restored(p.get("recent", []));
     S.size = Number(p.get("size", 4)) || 4;
+    const cols = String(p.get("tools", "auto"));
+    S.toolCols = TOOL_COLS.some(([id]) => id === cols) ? cols : "auto";
   }
 
   //: Opens the pad in `root` (built on the first open, and again only if the
@@ -1570,6 +1639,7 @@
     growCaption();
     if (options.image) openPicture(options.image);
     S.el.viewport.focus({ preventScroll: true });
+    fitChrome();
   }
 
   //: A picture handed in at the start. A saved sketch opens as the page it was; any other goes under the ink on the page
@@ -1654,7 +1724,14 @@
       if (S.open && !typingIn(at) && (at === document.body || S.root.contains(at))) run(e);
     });
   }
-  for (const query of [FOLD, PHONE]) query?.addEventListener?.("change", () => S.root && arrange());
+  for (const query of [FOLD, PHONE]) {
+    query?.addEventListener?.("change", () => {
+      if (!S.root) return;
+      S.tight = 0;
+      arrange();
+      fitChrome();
+    });
+  }
   //: The viewport, not the window: the bar can rewrap after the pad opens
   //: (the icon font arriving, a phone turning), which moves the page without
   //: a window resize, and the fit and the pointer's box then went stale
@@ -1666,6 +1743,7 @@
     if (S.drag) S.refit = true;
     else if (S.open && S.fitted) fit();
     if (S.open) pop.place();
+    setTimeout(fitChrome);
   }) : null;
   window.SketchPad = {
     open,

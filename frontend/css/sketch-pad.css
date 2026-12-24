@@ -226,16 +226,58 @@
 .sp-well-fill > .sp-dot {
   border-radius: var(--radius-sm);
 }
-.sp-palette,
-.sp-places {
+.sp-palette {
   display: grid;
   grid-template-columns: repeat(12, var(--control-h));
-}
-.sp-palette {
   gap: 0;
 }
 .sp-places {
-  grid-template-columns: repeat(8, var(--control-h));
+  display: flex;
+}
+.sp-places:empty {
+  display: none;
+}
+/* The palette, yours and the round +: one group, and the one that gives way. */
+.sp-colours {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.sp-colour-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.sp-colour-row > .sp-group {
+  flex: none;
+}
+/* A thin rule between the palette and yours, only while there is one of yours. */
+.sp-yours:has(.sp-place) {
+  margin-inline-start: var(--space-1);
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--border);
+}
+.sp-root .sp-add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-h);
+  height: var(--control-h);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.sp-add:is(:hover, :focus-visible, [aria-expanded="true"]) > .sp-dot {
+  background: var(--ghost-btn-bg);
 }
 .sp-group-name,
 .sp-pop-name {
@@ -248,16 +290,6 @@
   place-items: center;
   width: var(--control-h);
   height: var(--control-h);
-}
-/* A place with nothing in it yet: a dotted ring the size of a colour, so
-   what a new one will be, and where, is seen before it is there. */
-.sp-place-empty::before {
-  content: "";
-  width: calc(var(--control-h) * 0.6875 - 4px);
-  aspect-ratio: 1;
-  border: 1px dashed var(--control-edge);
-  border-radius: var(--radius-pill);
-  opacity: 0.6;
 }
 .sp-root .sp-swatch {
   display: grid;
@@ -309,7 +341,7 @@
    long press do it. */
 /* (The dialog touch floor of 07-whiteboard-misc.css, under 820, would stretch
    the mark and the disc into ovals: held by the id.) */
-#sketch-overlay .sp-root button:is(.sp-swatch, .sp-unpick) {
+#sketch-overlay .sp-root button:is(.sp-swatch, .sp-unpick, .sp-add) {
   min-width: 0;
   min-height: 0;
 }
@@ -648,9 +680,18 @@
   flex: none;
   gap: var(--space-1);
   padding: var(--space-1);
-  overflow-y: auto;
+  overflow: hidden auto;
+  scrollbar-width: thin;
   background: var(--field-inset);
   border-radius: var(--radius-inner);
+}
+/* sketch-pad.js `fitRail`: two columns when one does not fit (or when asked),
+   and, when even that is too tall, room for the bar kept beside the tools. */
+.sp-rail.sp-rail-scroll {
+  scrollbar-gutter: stable;
+}
+.sp-rail.sp-two > .sp-rail-group {
+  grid-template-columns: repeat(2, auto);
 }
 .sp-rail-group {
   display: grid;
@@ -846,44 +887,77 @@
 
 /* --- narrow windows ------------------------------------------------------------------------- */
 /* **The strip is one line at every width** (the owner, 2026-12-23: "the top
-   row went onto two lines"). The places for kept colours give way first: the
-   empty ones stand last, so a narrower window cuts those off, and kept colours
-   past the room left scroll in their own group. Under 1200 the group's name
-   goes, the colours stand closer and Add is its plus. */
-.sp-root:not(.sp-fold) .sp-bar {
+   row went onto two lines"; 2026-12-24: "there's some clash"). Every group
+   keeps its own width but the colours: their row scrolls sideways (the
+   scroll-row recipe) with the + standing after it. A pad too narrow even so
+   folds (sketch-pad.js `fitStrip`). The groups under `.sp-style` are the
+   strip's own children only in layout (`display: contents`), so they are
+   named here and not by `.sp-bar >`, which never matched them: they shrank
+   under their own contents and drew over each other. */
+.sp-root .sp-bar {
   flex-wrap: nowrap;
 }
-.sp-root:not(.sp-fold) .sp-bar > .sp-group {
+.sp-bar > .sp-group,
+.sp-root:not(.sp-fold) .sp-style > :is(.sp-group, .sp-size) {
   flex: none;
 }
-.sp-root:not(.sp-fold) .sp-bar > .sp-yours {
-  flex: 0 1 auto;
-  min-width: 0;
+/* The row below brings the strip's own room with it. */
+.sp-root:not(.sp-fold) .sp-bar {
+  padding-block: 0;
 }
-.sp-root:not(.sp-fold) .sp-places {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--control-h);
-  justify-content: start;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+.sp-root:not(.sp-fold) .sp-colour-row {
+  overflow: auto hidden;
+  /* Room for the ring round the colour that is on, inside the scroller. */
+  padding-block: var(--space-1);
+}
+.sp-root:not(.sp-fold) .sp-colours {
+  flex: 0 1 auto;
+  /* Three colours and the +, whatever else is asked of the line. */
+  min-width: calc(var(--control-h) * 4);
+}
+.sp-root:not(.sp-fold) .sp-yours > .sp-group-name {
+  display: none;
 }
 @media (max-width: 1199.98px) {
-  .sp-root:not(.sp-fold) .sp-yours > .sp-group-name {
-    display: none;
-  }
   .sp-root:not(.sp-fold) .sp-bar {
     column-gap: var(--space-3);
   }
-  .sp-root:not(.sp-fold) .sp-palette,
-  .sp-root:not(.sp-fold) .sp-places {
-    --control-h: 1.5rem;
-  }
-  .sp-root:not(.sp-fold) .sp-add {
-    gap: 0;
-    font-size: 0;
-  }
+}
+/* Folded and still too narrow (a small phone, large text): the wells are their
+   chips, and the seven controls share the line in even parts, two of them the
+   wells' and five the sketch's. */
+.sp-root .sp-bar.sp-bare {
+  gap: 0;
+  padding-inline: var(--space-1);
+}
+.sp-root .sp-bar.sp-bare > .sp-group {
+  flex: 2 1 0;
+  flex-wrap: nowrap;
+  gap: 0;
+  min-width: 0;
+}
+.sp-root .sp-bar.sp-bare > .sp-actions {
+  flex-grow: 5;
+  margin: 0;
+}
+#sketch-overlay .sp-root .sp-bar.sp-bare :is(button, .menu-wrap, .sp-menu-wrap) {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding-inline: 0;
+  gap: 0;
+  font-size: var(--text-sm);
+}
+#sketch-overlay .sp-root .sp-bar.sp-bare :is(.menu-wrap, .sp-menu-wrap) > button {
+  width: 100%;
+}
+#sketch-overlay .sp-root .sp-bar.sp-bare .sp-well > .sp-dot {
+  flex: 0 1 auto;
+  width: min(100%, calc(var(--control-h) * 0.6875));
+  min-width: 0;
+}
+.sp-bar.sp-bare .sp-well-word {
+  display: none;
 }
 /* The app's touch floor (44 under 820 and on a finger), stated here too so
    the pad's buttons keep it on a page of its own. */
@@ -898,24 +972,29 @@
   grid-template-columns: repeat(6, var(--control-h));
 }
 .sp-fold .sp-places {
+  display: grid;
   grid-template-columns: repeat(4, var(--control-h));
 }
+.sp-fold .sp-colours,
+.sp-fold .sp-colour-row,
 .sp-fold .sp-yours {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
 }
-.sp-fold .sp-places {
-  grid-column: 1 / -1;
-  grid-row: 2;
+.sp-fold .sp-yours:has(.sp-place) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sp-fold .sp-yours:not(:has(.sp-place)) > .sp-group-name {
+  display: none;
 }
 /* The style and the swap share the panel's last row. */
 .sp-fold .sp-style.open {
   display: grid;
   grid-template-columns: 1fr auto;
 }
-.sp-fold .sp-style > .sp-palette,
-.sp-fold .sp-style > .sp-yours,
+.sp-fold .sp-style > .sp-colours,
 .sp-fold .sp-style > .sp-size {
   grid-column: 1 / -1;
 }
@@ -924,13 +1003,6 @@
 }
 .sp-fold .sp-size input[type="range"] {
   flex: 1 1 auto;
-}
-/* Fourteen tools at 44px are taller than a short window's page (Fill and the
-   dropper were cut off at 720 by 900): two even columns there. */
-@media (min-width: 600px) and (max-width: 819.98px), (min-width: 600px) and (max-height: 719.98px), (min-width: 600px) and (pointer: coarse) {
-  .sp-rail-group {
-    grid-template-columns: repeat(2, auto);
-  }
 }
 /* A phone (sketch-pad.js `arrange`): the page first, the tools in two rows of
    seven under it, then the strip, then the ways out, all where a thumb is. */
