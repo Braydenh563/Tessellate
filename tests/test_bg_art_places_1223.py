@@ -140,7 +140,9 @@ def test_the_choices_reach_the_picture(live: dict) -> None:
     assert seen["mix"][0] == seen["mix"][1] == seen["mix"][2]
     #: The shuffle: on to the next now, and on and off from Find anything (owner, 2026-12-24).
     assert seen["next"] == ["Next background", True]
-    assert seen["shuffle"] == [["hour", True], ["never", False]] and seen["quarter"] == "quarter"
+    on, off = seen["shuffle"]
+    assert on[:2] == ["hour", True] and off == ["never", True, on[2]], "off, the one showing stays"
+    assert seen["quarter"] == "quarter"
     assert set(seen["two"][0].split()) == {"moon", "year"} and seen["two"][1] in ("moon", "year")
     assert seen["kept"] == 1 and seen["marked"] == [True]
     assert seen["picked"] == [None, "moon"]  # a style picked by hand stays

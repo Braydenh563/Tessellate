@@ -1594,18 +1594,18 @@ function bgArtOn() {
 
 //: The shuffle on or off from Find anything and Tools and features; on, it turns the background on with it.
 function shuffleBackground() {
-  const [was, art] = [appearancePref("bg-turn"), prefs.get("bgArt", null)];
-  const set = (turn, shown) => {
-    prefs.set("bg-turn", turn);
-    if (shown) prefs.set("bgArt", shown);
-    else prefs.remove("bgArt");
+  const keys = ["bg-turn", "bg-style", "bgArt"];
+  const was = keys.map((key) => prefs.get(key, null));
+  const set = (values) => {
+    keys.forEach((key, i) => (values[i] === null ? prefs.remove(key) : prefs.set(key, values[i])));
     applyAppearance();
-    if (bgArtOn()) startBgArt();
-    else stopBgArt();
+    startBgArt();
   };
-  const on = was === "never" || !bgArtOn();
-  set(on ? (was === "never" ? "hour" : was) : "never", on ? "on" : art);
-  toast(on ? "Backgrounds shuffle now." : "The background stays as it is now.", false, { action: ["Undo", () => set(was, art)] });
+  const turn = appearancePref("bg-turn");
+  const on = turn === "never" || !bgArtOn();
+  //: Off, the one showing is the one kept, not the one picked before the shuffle began.
+  set(on ? [turn === "never" ? "hour" : turn, was[1], "on"] : ["never", startBgArt.style || was[1], was[2]]);
+  toast(on ? "Backgrounds shuffle now." : "The background stays as it is now.", false, { action: ["Undo", () => set(was)] });
 }
 
 function stopBgArt() {

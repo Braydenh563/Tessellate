@@ -120,7 +120,7 @@ async function choices(page) {
   out.marked = await page.evaluate(() => [...document.querySelectorAll('.bg-style-card.active')].map((one) => one.dataset.bgStyle === startBgArt.style));
   await page.evaluate(() => { prefs.remove('bg-turn'); prefs.set('bgArt', 'off'); applyAppearance(); });
   out.shuffle = [];
-  for (let i = 0; i < 2; i += 1) { await page.evaluate(() => shuffleBackground()); await wait(300); out.shuffle.push([await pref('bg-turn'), await page.evaluate(() => bgArtOn())]); }
+  for (let i = 0; i < 2; i += 1) { await page.evaluate(() => shuffleBackground()); await wait(300); out.shuffle.push([await pref('bg-turn'), await page.evaluate(() => bgArtOn()), await page.evaluate(() => startBgArt.style)]); }
   await pick('bg-turn', 'quarter'); await wait(200); out.quarter = await pref('bg-turn');
   await card('moon'); out.picked = [await pref('bg-turn'), await page.evaluate(() => startBgArt.style)];
   await press('bg-as-screensaver'); await wait(400); out.saver = await page.evaluate(async () => (await screensaverDo('read')).scene);
