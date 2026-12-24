@@ -170,12 +170,17 @@
     opening = true;
     const from = last;
     const named = CHOICES.scene.includes(scene);
+    //: The first time its files take a moment, and a press that shows nothing looks unheard (the owner, 2026-12-24).
+    let said = null;
+    const slow = byHand ? setTimeout(() => { said = toastProgress("Getting the screensaver ready…"); }, 300) : 0;
     try {
       rec.scene = named ? scene : await sceneNow(rec);
       await Promise.race([skyKeep(rec), new Promise((go) => setTimeout(go, 1500))]);
       await fetchScene(rec.scene);
     } finally {
       opening = false;
+      clearTimeout(slow);
+      said?.drop();
     }
     //: Somebody came back, or the lock went, while the scene's files were on their way.
     if ((!byHand && last !== from) || (lockMode() && !locked())) return void arm();
@@ -221,8 +226,18 @@
     shown.layer.classList.remove("is-quiet");
     shown.quiet = setTimeout(() => shown?.layer.classList.add("is-quiet"), 8000);
   }
+  //: A ring and the scene's name while it is on its way, unseen for the first half second (screensaver-lazy.css).
+  function loading(layer, id) {
+    const line = document.createElement("p");
+    line.className = "screensaver-loading";
+    setLabel(line, `ph:spin Loading ${scenes().find((one) => one.id === id).name}…`);
+    layer.append(line);
+  }
   function show(rec, named) {
-    raise("Screensaver", (layer) => screensaverScene(layer, rec));
+    raise("Screensaver", (layer) => {
+      loading(layer, rec.scene);
+      return screensaverScene(layer, rec);
+    });
     if (rec.dim) shown.dim = setTimeout(rest, rec.dim * 60000);
     if (rec.shuffle && rec.each && !named) later(rec);
   }
@@ -274,7 +289,7 @@
     layer.style.bottom = `${byId("status-bar").offsetHeight}px`; // clear of the bar, so that a press there is the bar's
     const away = [...document.querySelectorAll(BESIDES)].filter((el) => !el.inert);
     //: They are in a box of their own, or in the window that is open (`toastHost`).
-    const hold = (type) => { for (const note of document.querySelectorAll(".toast")) note.dispatchEvent(new Event(type, { bubbles: true })); };
+    const hold = (type) => { for (const note of document.querySelectorAll(".toast")) note.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch" })); }; // no hand is at a place: nothing looks under it
     //: Each at full strength, by its own element: the page's strength is what the words were read against, and stays.
     const strong = new Map();
     //: Said again when another background comes up: it rests when nobody touches the app (bg-art.js), and here somebody looks.
@@ -357,11 +372,11 @@
     //: Opacity alone, which the compositor does: `inert` or `pointer-events` would restyle every node of the scene in the press.
     Object.assign(layer.style, { animation: "none", transition: "none", opacity: "0" });
     const gone = () => {
+      scene.stop(); // first: the page is let go here, and nothing under `inert` takes the focus back
       //: A lock that came down under the scene (idle too long) has its own field.
       const before = focus?.isConnected && focus !== document.body && (!locked() || byId("lock-overlay").contains(focus)) ? focus : null;
       const back = before || (locked() ? byId("lock-password") : null);
       if (back && document.activeElement !== back) back.focus({ preventScroll: true });
-      scene.stop();
       layer.remove();
       tell(false);
     };
@@ -495,6 +510,16 @@
     battery,
     ticked,
     fetch: fetchScene,
+    //: **A place's small picture is a file, not a drawing** (the owner, 2026-12-24): drawn live, each card cost the scene's
+    //: code, its shaders and a frame, one after another. scripts/render_scene_cards.js makes them. True when it is there.
+    card: async ({ canvas, id, hour }) => {
+      const image = new Image();
+      image.src = `/img/scenes/${id}-${hour}.webp`;
+      const got = await image.decode().then(() => true, () => false);
+      if (got) canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      return got;
+    },
+    loading: ({ layer, id }) => loading(layer, id),
     //: Lock's own menu, at its button.
     menu: (at) => {
       const box = at.getBoundingClientRect();

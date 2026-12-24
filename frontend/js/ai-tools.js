@@ -559,12 +559,16 @@ function uiStateFingerprint(state) {
 // tick would be a write per pixel of a corner-radius drag.
 //: The backup copy is held for 15 s and written once, or at once when the page is hidden: a walk of the
 //: tabs wrote it 14 times in 60 s, each a round trip and a database write (L-general-164).
-function saveUiState() {
+//: A look goes sooner: the notice with its Undo is raised by this very write (settings-data.js), so a background picked
+//: in Settings was named up to 15 s after the press (owner, 2026-12-24).
+function saveUiState(key) {
+  if (LOOK_KEYS.includes(key)) saveUiState.soon = true;
   clearTimeout(uiStateSaveTimer);
-  uiStateSaveTimer = setTimeout(flushUiState, 15000);
+  uiStateSaveTimer = setTimeout(flushUiState, saveUiState.soon ? 400 : 15000);
 }
 function flushUiState() {
   uiStateSaveTimer = null;
+  saveUiState.soon = false;
   // Not before the unlock. The tab restore writes `activeTab` at module
   // level, which schedules a save that would land while the lock screen is
   // still up: a guaranteed 401 on every cold load, visible in the browser's
@@ -625,13 +629,13 @@ function watchMirroredUiKeys() {
   // untouched, so anything else reading it (including these two) is unaffected.
   store.setItem = (key, value) => {
     setItem(key, value);
-    if (mirrored.has(String(key))) saveUiState();
+    if (mirrored.has(String(key))) saveUiState(String(key));
   };
   store.removeItem = (key) => {
     removeItem(key);
     // A removal is a change too: clearing an explicit theme to fall back to
     // the system one has to survive a restart just as setting one does.
-    if (mirrored.has(String(key))) saveUiState();
+    if (mirrored.has(String(key))) saveUiState(String(key));
   };
 }
 

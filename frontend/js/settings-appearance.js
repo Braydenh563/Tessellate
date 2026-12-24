@@ -492,6 +492,24 @@
       card.setAttribute("aria-pressed", String(on));
     }
   }
+  //: **The chosen card says it is loading while its scene is on the way** (the owner, 2026-12-24), in the place of its
+  //: note; not for one that is there within a quarter of a second.
+  document.addEventListener("bg-art-loading", ({ detail: style }) => {
+    clearTimeout(markBgCards.wait);
+    const say = () => {
+      for (const card of $("bg-art-style")?.querySelectorAll(".bg-style-card") || []) {
+        const busy = card.dataset.bgStyle === style;
+        if (busy === (card.getAttribute("aria-busy") === "true")) continue;
+        card.setAttribute("aria-busy", String(busy));
+        const line = card.querySelector(".theme-note");
+        const [name, note] = bgLabel(card.dataset.bgStyle);
+        if (busy) setLabel(line, `ph:spin Loading ${name}…`);
+        else line.textContent = note;
+      }
+    };
+    if (style) markBgCards.wait = setTimeout(say, 250);
+    else say();
+  });
   async function drawBgCards() {
     const grid = $("bg-art-style");
     if (bgDrawing || !grid.closest("details")?.open) return;

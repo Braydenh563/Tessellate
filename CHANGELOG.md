@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Statistics has a new look: every day of the year as squares and the categories as a ring are always there, the parts are
+  panels that fill the page, and lines and bars are thicker. Its ask box is tidier and switches between Composer and AI; the AI
+  words your counts and never shows a number that is not in them.
+- Leaving View background or the screensaver puts the caret back where it was.
+- Settings, Appearance: the screensaver's and the places' cards show their pictures at once. A background or screensaver on
+  its way says so (a ring and its name), and the notice after changing a background, theme or colour comes within a second.
+- The Dashboard's weekly digest stays for seven days, says when it was written, and no longer vanishes when you leave the tab.
 - Contacts: press a name in Promises, or mark a name, email or number anywhere and choose Contact, to make a contact or add it
   to one you have. A contact's page says who shares its company, address or work email. The @ list holds many more names and scrolls.
 - The Dashboard stays the first tab, since the app opens there; the other tabs still move.

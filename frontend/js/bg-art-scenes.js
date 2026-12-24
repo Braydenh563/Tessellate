@@ -315,10 +315,12 @@
 
   //: The card's small picture, by the light the style itself would have.
   const preview = async (id, target, o) => {
+    const chosen = (o.how || {}).hour;
+    const hour = ["now", "passing", "look", undefined].includes(chosen) ? hourFor(o.dark, 12) : chosen;
+    if (!BgArtKit.quiet.has(id) && (await screensaverDo("card", { canvas: target, id, hour }))) return;
     await screensaverDo("fetch", id);
     if (BgArtKit.quiet.has(id)) return BgArtKit.quiet.preview(id, target, o);
-    const { hour } = o.how || {};
-    await screensaverScene.picture(target, id, { hour: ["now", "passing", "look", undefined].includes(hour) ? hourFor(o.dark, 12) : hour, sky: "fair" });
+    await screensaverScene.picture(target, id, { hour, sky: "fair" });
   };
 
   for (const { id, behind } of screensaverScenes.filter((one) => one.behind)) {

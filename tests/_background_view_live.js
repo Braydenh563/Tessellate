@@ -46,8 +46,9 @@ async function turns(out) {
 }
 
 //: What is on the screen besides the background, by hit test and by being seen.
+//: The bottom bar stays (the owner, 2026-12-23: "hide all the ui except the bottom bar"), and so does what the companion is painted from.
 const others = (page) => page.evaluate(() => {
-  const own = (el) => el.closest('.bg-art-canvas, body > .screensaver');
+  const own = (el) => el.closest('.bg-art-canvas, body > .screensaver, #status-bar, #nm-buddy, .atl-defs');
   const seen = [...document.body.querySelectorAll('*')].filter((el) => !own(el) && el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length);
   const free = [...document.body.children].filter((el) => !own(el) && !el.inert && !/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(el.tagName));
   return [seen.length, free.length];

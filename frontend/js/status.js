@@ -1348,6 +1348,8 @@ function toastProgress(message) {
     say(next) {
       setLabel(text, `ph:spin ${next}`);
     },
+    //: What it was waiting for is on the screen, and says so itself.
+    drop: () => dismissToast(note),
     //: `done` swaps the spinner for the outcome and starts the ordinary
     //: six-second life every other toast has, so a finished job does not
     //: leave a permanent line on screen.

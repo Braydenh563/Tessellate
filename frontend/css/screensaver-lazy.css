@@ -48,7 +48,7 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
 
 @keyframes screensaver-in { from { opacity: 0; } }
 
-[data-motion="reduced"] body > .screensaver { animation: none; transition: none; }
+[data-motion="reduced"] :is(body > .screensaver, .screensaver-loading) { animation: none; transition: none; }
 
 /* From one scene to the next, through dark, and slower than it first comes up. */
 .screensaver[data-turned] > .screensaver-view { transition-duration: calc(var(--ui-slow) * 3); }
@@ -287,8 +287,29 @@ div.screensaver-fades { position: absolute; inset: 0; }
   aspect-ratio: 16 / 9;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: black;
+  background: black center / cover;
 }
+
+/* The scene is on its way: a ring and its name, for whoever is still waiting after half a second. */
+.screensaver-loading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: white;
+  text-shadow: 0 0 var(--space-1) black;
+  animation: screensaver-in var(--ui-slow) var(--ease-out) 500ms backwards;
+}
+
+.screensaver-preview > .screensaver-loading { inset: auto 0 var(--space-3); }
+
+.screensaver:is([data-ready], [data-turned], .is-dim) > .screensaver-loading { display: none; }
+
+.screensaver-preview > .screensaver:not([data-ready]) { background: transparent; }
 
 .screensaver-preview > .screensaver {
   position: absolute;

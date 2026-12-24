@@ -66,28 +66,31 @@
   }
 
   // --- the pictures ---------------------------------------------------------------
-  //: One after another, once the preview is up, each at a good hour, from one start so they are the same each time. The savers'
-  //: drawings first: they cost nothing, and behind seventeen places they stayed black for a minute on a slow card. The
-  //: postcard last: it is a copy of the first place's.
-  const LOOKS = { home: { hour: "dusk" }, lake: { hour: "dawn" }, night: { sky: "clear" }, tiles: { hour: "day" }, relief: { hour: "day" } };
+  //: The places' are files (`screensaverDo("card")`), each at a good hour, and wait for nothing; the savers' are drawn
+  //: after them, one after another, and cost nothing. The postcard last: it is a copy of the first place's.
+  const HOURS = { home: "dusk", lake: "dawn", deep: "day", tiles: "day", relief: "day" };
   let drawing = false;
   async function pictures() {
     if (drawing) return;
     drawing = true;
     try {
-      const turnOf = ({ dataset }) => (dataset.scene === "still" ? 2 : sceneOf(dataset.scene).group === "saver" ? 0 : 1);
-      let card = picks().find((pick) => turnOf(pick) === 1 && pick.firstChild.dataset.done)?.firstChild || null;
+      const turnOf = ({ dataset }) => (dataset.scene === "still" ? 2 : sceneOf(dataset.scene).group === "saver" ? 1 : 0);
+      let card = picks().find((pick) => turnOf(pick) === 0 && pick.firstChild.dataset.done)?.firstChild || null;
       for (const pick of [...picks()].sort((a, b) => turnOf(a) - turnOf(b))) {
         if (!group.open || !onScreen || document.hidden) return;
         const canvas = pick.firstChild;
         if (canvas.dataset.done) continue;
         const { id, group: kind } = sceneOf(pick.dataset.scene);
-        await screensaverDo("fetch", id);
-        if (kind === "saver") screensaverPaint.savers.small[id](canvas.getContext("2d"), canvas.width, canvas.height, card);
-        else await screensaverScene.picture(canvas, id, LOOKS[id]);
+        const hour = HOURS[id] || "night";
+        const filed = kind !== "saver" && (await screensaverDo("card", { canvas, id, hour }));
+        if (!filed) {
+          await screensaverDo("fetch", id);
+          if (kind === "saver") screensaverPaint.savers.small[id](canvas.getContext("2d"), canvas.width, canvas.height, card);
+          else await screensaverScene.picture(canvas, id, { hour });
+        }
         if (kind !== "saver") card ??= canvas;
         canvas.dataset.done = "1";
-        await new Promise((go) => setTimeout(go, 60));
+        if (!filed) await new Promise((go) => setTimeout(go, 60));
       }
     } finally {
       drawing = false;
@@ -100,6 +103,8 @@
     const mine = (turn += 1);
     clear();
     if (!group.open) return;
+    if (sceneOf(rec.scene).group !== "saver") box.style.backgroundImage = `url(/img/scenes/${rec.scene}-${HOURS[rec.scene] || "night"}.webp)`;
+    screensaverDo("loading", { layer: box, id: rec.scene });
     await screensaverDo("fetch", rec.scene);
     //: The arrow keys held down: only the one they stop at is started.
     await new Promise((go) => setTimeout(go, 160));
@@ -109,13 +114,16 @@
     drawn = screensaverScene(layer, rec, { preview: true });
     if (!inView) drawn.wake(false);
     box.setAttribute("aria-label", `Preview: ${sceneOf(rec.scene).name}`);
-    await drawn.ready;
-    if (mine === turn) await pictures();
+    const { ready } = drawn;
+    pictures();
+    await ready;
+    if (mine === turn) box.querySelector(":scope > .screensaver-loading")?.remove();
   }
   function clear() {
     drawn?.stop();
     drawn = null;
     box.replaceChildren();
+    box.style.backgroundImage = "";
   }
 
   // --- the controls ---------------------------------------------------------------
@@ -210,8 +218,16 @@
   control("start").addEventListener("click", () => screensaverDo("start"));
   control("behind").addEventListener("click", async () => {
     const { scene } = await screensaverDo("read");
+    const { name } = sceneOf(scene);
+    const going = toastProgress(`Loading ${name}…`);
+    const there = ({ detail }) => {
+      if (detail === scene) return;
+      document.removeEventListener("bg-art-loading", there);
+      if (detail) going.drop(); // another was chosen meanwhile
+      else going.done(`${name} is behind the app now. More choices: Appearance, Animated background.`);
+    };
+    document.addEventListener("bg-art-loading", there);
     renderBgStyleGrid.choose(scene);
-    toast(`${sceneOf(scene).name} is behind the app now. More choices: Appearance, Animated background.`);
     draw();
   });
   control("reset").addEventListener("click", async () => {
@@ -219,11 +235,10 @@
     toast("The screensaver is back to its defaults.", false, { action: ["Undo", () => screensaverDo("set", was)] });
   });
   group.addEventListener("toggle", draw);
-  //: The pictures are drawn while any of the group is in sight: waiting on the preview left the cards black for whoever had
-  //: scrolled down to them (at 390 the grid is read with the preview off the top).
+  //: The pictures are drawn while any of the group is in sight, and never wait on the preview.
   new IntersectionObserver(([seen]) => {
     onScreen = seen.isIntersecting;
-    if (onScreen && drawn) pictures();
+    if (onScreen) pictures();
   }).observe(group);
   //: Settings closed, or the preview scrolled away: it rests.
   new IntersectionObserver(([seen]) => {

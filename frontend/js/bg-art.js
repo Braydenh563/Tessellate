@@ -1250,6 +1250,9 @@
     bgArtRestart = o.restart || null;
     const entry = BG_ART_BUILDERS[o.style] || BG_ART_BUILDERS.aurora;
     const ctx = bgArtContext(o);
+    //: A place takes a while the first time (its code, its shaders): its card says so meanwhile (settings-appearance.js).
+    const loading = (style) => document.dispatchEvent(new CustomEvent("bg-art-loading", { detail: style }));
+    loading(entry.dom ? o.style : "");
 
     if (entry.dom) {
       const layer = document.createElement("div");
@@ -1261,7 +1264,11 @@
       document.body.appendChild(layer);
       bgArtLayer = layer;
       const mounted = (bgArtMounted = entry.mount(layer, ctx, o.still));
-      mounted.ready.catch((err) => console.warn("Background failed:", err)).then(() => gen === bgArtGeneration && retire());
+      mounted.ready.catch((err) => console.warn("Background failed:", err)).then(() => {
+        if (gen !== bgArtGeneration && bgArtMounted) return;
+        if (gen === bgArtGeneration) retire();
+        loading("");
+      });
       if (!o.still) bgArtWatch();
       return;
     }

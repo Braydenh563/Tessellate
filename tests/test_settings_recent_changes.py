@@ -287,7 +287,7 @@ def test_a_look_change_reaches_the_history_and_its_undo_leaves_the_next_change_a
     `noHistory`, instead of holding `settingsHistoryBusy` for 2.5 s: that window
     swallowed whatever the person changed next."""
     tools = (JS / "ai-tools.js").read_text(encoding="utf-8")
-    mirror = _slice(tools, "function saveUiState() {", "// Mirror every write to a watched key")
+    mirror = _slice(tools, "function saveUiState(key) {", "// Mirror every write to a watched key")
     assert 'apiJson("/preferences"' in mirror and "noHistory" not in mirror
     apply_fn = _slice(DATA, "const settingItemKey", "//: A list setting says") + _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
     assert "settingsHistoryBusy = false), " not in apply_fn, "no time window: the Undo's own write is marked"
