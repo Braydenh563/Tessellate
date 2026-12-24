@@ -13,12 +13,14 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_ask, note_order, stats_say
+from tessellate.ai import activity_ask, composer_smalltalk, note_order, question_noise, stats_say
 from tessellate.ai.stats_read import Ask, Miss
 from tessellate.ai.stats_say import Counted
 
 #: Two examples, not the capability paragraph: "hello" and every unknown got the whole list (second audit, composed list).
 HELP_LINE = 'That was not understood. Statistics counts notes by day or week, streaks, tags, links and use of the app. Try "summarise my month".'
+#: What a hello or a thank you is answered with, after the reply Chat gives it.
+INVITE = "Ask me anything about your numbers."
 
 
 def _feature(name: str) -> str:
@@ -74,4 +76,12 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
     if placed or isinstance(read, Miss):
         return placed or said
     done = activity_ask.answer(asked, session, now) if asked else None
-    return Counted(done.kind, done.text, done.facts, done.offer) if done else Counted("none", HELP_LINE)
+    if done:
+        return Counted(done.kind, done.text, done.facts, done.offer)
+    return Counted("social", _spoken(asked, now)) if question_noise.social_kind(asked) else Counted("none", HELP_LINE)
+
+
+def _spoken(message: str, now: datetime) -> str:
+    """A hello, a thank you or an "ok" is answered as Chat answers it, never "that was not understood"."""
+    line = composer_smalltalk.social(message, first_turn=True, hour=now.hour)
+    return line if line.endswith("?") else f"{line} {INVITE}"

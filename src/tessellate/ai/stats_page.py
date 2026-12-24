@@ -150,10 +150,12 @@ def _over_time(sheet: Sheet, key: str, noun: str) -> dict | None:
 
 
 def _heat(sheet: Sheet) -> dict | None:
-    """Every day as a square, for a stretch longer than its bars can show; the last year of a longer one."""
-    first = max(sheet.period.first or _began(sheet.desk) or sheet.period.last, sheet.period.last - timedelta(days=HEAT_DAYS - 1))
-    if (sheet.period.last - first).days < 31:
-        return None
+    """Every day as a square. A stretch its own bars can show (31 days or fewer) is drawn in the year that ends with it,
+    so the page always has the year it sits in (owner, 2026-12-24); a longer one than a year is its last year."""
+    year = sheet.period.last - timedelta(days=HEAT_DAYS - 1)
+    first = max(sheet.period.first or _began(sheet.desk) or sheet.period.last, year)
+    short = (sheet.period.last - first).days < 31
+    first = year if short else first
     days = Period(first, sheet.period.last)
     counts = [0] * days.days
     for item in sheet.desk.items("notes", days):
@@ -161,7 +163,7 @@ def _heat(sheet: Sheet) -> dict | None:
     if sum(1 for n in counts if n) < 2:
         return None
     cut = sheet.period.first != first and (_began(sheet.desk) or first) < first
-    return {"title": "Notes on each day" + (", the last year of it" if cut else ""), "from": first.isoformat(), "counts": counts}
+    return {"title": "Notes on each day" + (", the year to then" if short else ", the last year of it" if cut else ""), "from": first.isoformat(), "counts": counts}
 
 
 def _ranking(sheet: Sheet, by: str, title: str) -> dict | None:
@@ -190,11 +192,19 @@ def _run(sheet: Sheet) -> list[dict]:
     return [{**_figure(sheet.desk, "days", label, one.days, one, Narrow(), None), "key": key} for key, label, one in named]
 
 
+def _overview(sheet: Sheet) -> Built:
+    """The page at a glance: the year's days, and the share each category has (`share`: drawn as a ring beside its bars)."""
+    shares = _ranking(sheet, "category", "Categories")
+    if shares:
+        shares |= {"share": True, "whole": sheet.n("notes")}
+    return _run(sheet), [_heat(sheet), shares], []
+
+
 def _writing(sheet: Sheet) -> Built:
-    charts = [_over_time(sheet, "notes", "Notes"), _over_time(sheet, "words", "Words written"), _heat(sheet)]
+    charts = [_over_time(sheet, "notes", "Notes"), _over_time(sheet, "words", "Words written")]
     if len(sheet.desk.items("notes", sheet.period)) >= ENOUGH:
         charts += [_chart(sheet, "notes", "weekday", "Notes by day of the week"), _chart(sheet, "notes", "hour", "Notes by time of day")]
-    figures = [sheet.figure("edited", "note edited|notes edited"), *_run(sheet)]
+    figures = [sheet.figure("edited", "note edited|notes edited")]
     longest = sorted(sheet.desk.items("notes", sheet.period), key=lambda item: (-item.weight, item.id))[:3]
     return figures, charts, [_notes_list(sheet, "Longest notes", longest, "word")]
 
@@ -213,7 +223,7 @@ def _n_of(n: int, unit: str) -> str:
 def _subjects(sheet: Sheet) -> Built:
     figures = [sheet.figure("categories", "category|categories"), sheet.figure("tags", "tag|tags"), sheet.figure("people", "person named|people named"),
                sheet.figure("places", "place named|places named"), sheet.figure("untagged", "note with no tag|notes with no tag")]
-    charts = [_ranking(sheet, by, title) for by, title in (("category", "Categories"), ("tag", "Tags"), ("person", "People"), ("place", "Places"))]
+    charts = [_ranking(sheet, by, title) for by, title in (("tag", "Tags"), ("person", "People"), ("place", "Places"))]
     return figures, charts, [_moved(sheet, 1, "Written about more"), _moved(sheet, -1, "Written about less")]
 
 
@@ -264,6 +274,7 @@ def _space(sheet: Sheet) -> Built:
 
 #: Key, title, the things it is about (none of them in the notebook: no section), and what builds it.
 _SECTIONS = (
+    ("overview", "At a glance", ("notes",), _overview),
     ("writing", "Writing", ("notes",), _writing),
     ("subjects", "What it is about", ("notes",), _subjects),
     ("links", "How it is connected", ("links",), _joined),
@@ -314,6 +325,11 @@ def _row(item: Item, title: str, key: str, period: Period, narrow: Narrow) -> di
 
 
 # --- questions to begin with -------------------------------------------------------------
+
+
+def questions(session: Session, now: datetime, first_day: int = 0) -> list[str]:
+    """`starters` for the ask box alone, after a question it could not read."""
+    return starters(Desk(stats_book.book(session, now), session, now, first_day), stats_period.named("month", now.date(), first_day))
 
 
 def starters(desk: Desk, period: Period) -> list[str]:

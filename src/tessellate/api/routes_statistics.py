@@ -9,12 +9,13 @@ is sent whole and says since when.
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import stats_ask, stats_book, stats_page, stats_period
+from tessellate.ai import stats_ask, stats_book, stats_model, stats_page, stats_period
 from tessellate.api import paging
 from tessellate.core import deps, usage
 from tessellate.core.config import user_now, week_first_day
@@ -22,13 +23,14 @@ from tessellate.core.deps import get_session
 
 router = APIRouter(tags=["statistics"])
 
+PERIODS = f"^({'|'.join(stats_period.KEYS)})$"
 #: The ledger's rows a page is sent: more features than the app has.
 USAGE_ROWS = 200
 
 
 @router.get("/statistics")
 def statistics(
-    period: str = Query("month", pattern=f"^({'|'.join(stats_period.KEYS)})$"),
+    period: str = Query("month", pattern=PERIODS),
     first: date | None = Query(None, alias="from"),
     last: date | None = Query(None, alias="to"),
     sections: bool = Query(False),
@@ -85,11 +87,30 @@ class AskBody(BaseModel):
     question: str = Field(min_length=1, max_length=300)
     #: The last answer's `asked`, which a follow-on ("and in June?") goes on from.
     before: str = Field("", max_length=600)
+    #: Who words it: the composer (counted, no model), or the model from the page's own counts (`stats_model.py`).
+    by: Literal["composer", "ai"] = "composer"
+    #: The days the page is on, which the model is told the counts of.
+    period: str = Field("month", pattern=PERIODS)
+    first: date | None = Field(None, alias="from")
+    last: date | None = Field(None, alias="to")
 
 
 @router.post("/statistics/ask")
 def ask_statistics(body: AskBody, session: Session = Depends(get_session)) -> dict:
-    """"Ask about your statistics": counted sentences, no model (ai/stats_ask.py)."""
+    """"Ask about your statistics": counted sentences with no model (ai/stats_ask.py), or the model's words on the same
+    counts (ai/stats_model.py)."""
     config = deps.get_config()
-    done = stats_ask.ask(body.question, session, user_now(config), usage.summary(config.data_dir, []), week_first_day(config), body.before)
-    return {name: getattr(done, name) for name in ("kind", "text", "facts", "value", "opens", "chart", "next", "asked")}
+    now, first_day = user_now(config), week_first_day(config)
+    done = stats_ask.ask(body.question, session, now, usage.summary(config.data_dir, []), first_day, body.before)
+    sent = {name: getattr(done, name) for name in ("kind", "text", "facts", "value", "opens", "chart", "next", "asked")}
+    if done.kind == "none" and not done.next:
+        #: Never a dead end: the questions this notebook has an answer for.
+        sent["next"] = stats_page.questions(session, now, first_day)
+    if body.by == "composer":
+        return {**sent, "by": "composer", "note": ""}
+    days = stats_period.named(body.period, now.date(), first_day, body.first, body.last)
+    page = stats_page.page(session, now, days, first_day)
+    #: The counting is over: a slow model must not hold the database open.
+    session.close()
+    said = stats_model.say(body.question, done, page, deps.get_model_manager(), deps.get_ollama())
+    return {**sent, "text": said.text, "by": said.by, "note": said.note}

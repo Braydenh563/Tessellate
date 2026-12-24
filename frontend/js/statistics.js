@@ -143,7 +143,11 @@
     button.dataset.stat = figure.key;
     button.append(el("strong", "", statsNumber(figure.value, figure.shown)), el("span", "", figure.label));
     const change = statsChange(figure);
-    if (change) button.appendChild(el("span", "muted", change));
+    if (change) {
+      const said = button.appendChild(el("span", "muted stats-change"));
+      const way = figure.value === figure.before ? "" : figure.value > figure.before ? "ph:trend-up " : "ph:trend-down ";
+      setLabel(said, `${way}${change}`);
+    }
     button.addEventListener("click", () => open(figure.opens));
     return button;
   }
@@ -155,7 +159,8 @@
   }
 
   //: Counts by name: the dashboard's category bars (`.cat-row`), each pressed for its things.
-  function statsBars(rows, open, says) {
+  //: `kind` "category": each row in its category's own colour and mark, as everywhere else.
+  function statsBars(rows, open, says, kind = "") {
     const list = el("div", "cat-bars");
     const top = Math.max(...rows.map((row) => row.value), 1);
     for (const row of rows) {
@@ -165,7 +170,12 @@
       const fill = el("span", "cat-fill");
       fill.style.width = row.value ? `${Math.max(2, (row.value / top) * 100)}%` : "0";
       track.appendChild(fill);
-      const name = el("span", "cat-name", row.label);
+      const name = el("span", "cat-name");
+      if (kind === "category") {
+        fill.style.setProperty("--cat-fill", categoryDotColour(row.label));
+        name.append(categoryMark(row.label));
+      }
+      name.append(row.label);
       name.title = row.label;
       line.append(name, track, el("span", "cat-count", says(row)));
       line.addEventListener("click", () => open(row.opens));
@@ -182,10 +192,46 @@
 
   const statsCount = (n, [one, many]) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
+  //: The categories' shares of the notes counted, as a ring in their own colours with the whole in the middle. Its key is
+  //: the bars beside it: a row under the pointer or the focus lifts its slice. What has no row is the muted rest.
+  function statsRing(chart, bars) {
+    const rest = chart.whole - chart.rows.reduce((sum, row) => sum + row.value, 0);
+    const slices = [...chart.rows, ...(rest > 0 ? [{ label: "Other", value: rest, other: true }] : [])];
+    const ring = askChartSvgEl("svg", { viewBox: "0 0 100 100", class: "stats-ring", role: "img", "aria-label": `${chart.title}: each one's share of ${statsCount(chart.whole, chart.unit)}` });
+    let from = 0;
+    for (const [i, row] of slices.entries()) {
+      const share = (row.value / chart.whole) * 100;
+      //: A hair between neighbours, and never so much that a small slice goes.
+      const drawn = slices.length > 1 ? Math.max(share - 1, share / 2) : 100;
+      const slice = askChartSvgEl("circle", { cx: 50, cy: 50, r: 41, pathLength: 100, "stroke-dasharray": `${drawn} ${100 - drawn}`, "stroke-dashoffset": 25 - from, class: "stats-slice", "data-i": i });
+      if (!row.other) slice.style.stroke = categoryDotColour(row.label);
+      const tip = askChartSvgEl("title");
+      tip.textContent = `${row.label}: ${statsCount(row.value, chart.unit)}, ${Math.round(share)}%`;
+      slice.appendChild(tip);
+      ring.appendChild(slice);
+      from += share;
+    }
+    const whole = askChartSvgEl("text", { x: 50, y: 52, class: "stats-ring-whole" });
+    whole.textContent = chart.whole.toLocaleString();
+    const unit = askChartSvgEl("text", { x: 50, y: 63, class: "stats-ring-unit" });
+    unit.textContent = chart.unit[chart.whole === 1 ? 0 : 1];
+    ring.append(whole, unit);
+    const lift = (event) => {
+      const at = ["pointerleave", "focusout"].includes(event.type) ? -1 : [...bars.children].indexOf(event.target.closest(".stats-bar"));
+      ring.classList.toggle("is-lifted", at >= 0);
+      ring.querySelectorAll(".stats-slice").forEach((slice, i) => slice.classList.toggle("is-on", i === at));
+    };
+    for (const name of ["pointerover", "pointerleave", "focusin", "focusout"]) bars.addEventListener(name, lift);
+    return ring;
+  }
+
   function statsChart(chart, open) {
     if (chart.counts) return statsHeat(chart, open);
     if (chart.kind === "bars") {
-      const block = statsBlock(chart.title, statsBars(chart.rows, open, (row) => row.value.toLocaleString()));
+      const bars = statsBars(chart.rows, open, (row) => row.value.toLocaleString(), chart.share ? "category" : "");
+      const shares = chart.share && el("div", "stats-shares");
+      if (shares) shares.append(statsRing(chart, bars), bars);
+      const block = statsBlock(chart.title, shares || bars);
       if (chart.total > chart.rows.length) block.appendChild(smallButton(`Show all ${chart.total.toLocaleString()}`, `Every one of the ${chart.title.toLowerCase()}`, () => open(chart.opens)));
       return block;
     }
@@ -266,6 +312,8 @@
   function statsSection({ key, title, figures = [], charts = [], lists = [], note = "" }, open) {
     const section = el("section", "stats-section");
     section.dataset.section = key;
+    //: Two or more charts and lists take the page's width; a smaller section shares its row (`statsPaint`).
+    section.classList.toggle("is-wide", charts.length + lists.length > 1);
     section.appendChild(el("h3", "", title));
     if (note) section.appendChild(el("p", "muted stats-note", note));
     if (figures.length) section.appendChild(statsFigures(figures, open));
@@ -275,6 +323,7 @@
       grid.append(...blocks);
       section.appendChild(grid);
     }
+    section.classList.toggle("is-empty", !figures.length && !blocks.length);
     return section;
   }
 
@@ -316,6 +365,8 @@
       grid.appendChild(statsBlock(`Not opened in ${nounCount(usage.unused_days, "day")}`, statsChips(unused, 12, (name) => smallButton(labels[name] || name, `Open ${labels[name] || name}`, () => statsOpenFeature(name)))));
     }
     section.appendChild(grid);
+    section.classList.remove("is-empty");
+    section.classList.toggle("is-wide", grid.children.length > 1);
     return grid.children.length ? section : null;
   }
 
@@ -396,8 +447,20 @@
     return sections.filter(({ key }) => !hidden.includes(key)).sort((a, b) => place(a.key) - place(b.key));
   }
 
+  //: The sections as they fill the page: the small ones two to a row, an odd one out the whole of its row, and those with
+  //: nothing for these days in one line at the foot rather than a heading over nothing each.
+  function statsLaidOut(sections, open) {
+    const made = sections.map((section) => ({ title: section.title, node: section.node || statsSection(section, open) }));
+    const drawn = made.filter(({ node }) => !node.classList.contains("is-empty")).map(({ node }) => node);
+    const small = drawn.filter((node) => !node.classList.contains("is-wide"));
+    if (small.length % 2) small.at(-1).classList.add("is-wide");
+    const none = made.filter(({ node }) => node.classList.contains("is-empty")).map(({ title }) => title);
+    return { drawn, quiet: none.length ? el("p", "muted stats-note", `Nothing for these days: ${none.join("; ")}.`) : null };
+  }
+
   //: Chosen dates that are not both there (kept half chosen by an older page) are this month.
-  const statsAddress = ({ period = "month", from = "", to = "" }) => `/statistics?${new URLSearchParams({ sections: "true", ...(period !== "range" ? { period } : from && to ? { period, from, to } : { period: "month" }) })}`;
+  const statsDays = ({ period = "month", from = "", to = "" }) => (period !== "range" ? { period } : from && to ? { period, from, to } : { period: "month" });
+  const statsAddress = (view) => `/statistics?${new URLSearchParams({ sections: "true", ...statsDays(view) })}`;
 
   async function statsPaint(page) {
     const { body } = page;
@@ -424,10 +487,11 @@
     const open = (opens) => statsShowList(page, opens);
     page.ask ||= statsCard.askBox(open);
     page.ask.starters(data.ask);
-    const drawn = statsArranged([...data.sections, ...(usage ? [{ key: "usage", node: usage }] : [])]).map((section) => section.node || statsSection(section, open));
+    const { drawn, quiet } = statsLaidOut(statsArranged([...data.sections, ...(usage ? [{ key: "usage", title: "Use of the app", node: usage }] : [])]), open);
     const none = el("p", "muted stats-note", "Save some notes and they are counted here.");
     body.replaceChildren(...(data.headline.length ? [statsFigures(data.headline, open, "stats-headline"), page.ask.node, ...drawn] : [none, ...drawn]));
-    if (page.keys.length && !drawn.length) {
+    if (quiet) body.appendChild(quiet);
+    if (page.keys.length && !drawn.length && !quiet) {
       const line = el("p", "muted stats-note", "Every section is hidden. ");
       line.appendChild(smallButton("Choose sections", "Which sections show, and their order", () => page.choose()));
       body.appendChild(line);
@@ -558,7 +622,7 @@
     const helpBody = helpCard("stats-help", "About statistics", "Your notebook in numbers, counted on this computer.", [
       ["The period", "For the whole page. Changes are against the same days before."],
       ["Look closer", "Press a figure, bar or day to see what it counts."],
-      ["Ask", "Type a question, then go on: “and in June?”"],
+      ["Ask", "Composer counts with no model, AI words the same counts."],
       ["Left out", "Private, archived, draft and binned notes."],
     ], "statistics#What it shows");
     card.append(head, helpBody, statsPeriodBar(page), page.body);
@@ -620,7 +684,7 @@
   //: with the rest, so they hang on the one object this file already shares rather than on new globals.
   Object.assign(statsCard, {
     tiles: statsTiles, chips: statsChips, openFeature: statsOpenFeature,
-    el, date: statsDate, bars: statsBars, change: statsChange, number: statsNumber, view: statsView, keepView: statsKeepView, arranged: statsArranged,
+    el, date: statsDate, bars: statsBars, change: statsChange, number: statsNumber, days: statsDays, view: statsView, keepView: statsKeepView, arranged: statsArranged,
     repaint: () => shown && statsPaint(shown),
   });
 

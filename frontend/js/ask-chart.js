@@ -253,7 +253,7 @@
     const isBar = chart.kind === "bar";
     const named = isBar && !["day", "week", "month"].includes(chart.by);
     const every = Math.max(1, Math.ceil(rows.length / Math.floor(plotW / (named ? 36 : 54))));
-    const barW = Math.max(2, Math.min(48, slot * 0.7));
+    const barW = Math.max(3, Math.min(48, slot * 0.78));
     //: A scatter puts each mark at its label's number (the x), the others in equal slots.
     //: So does a kept number's line, at its day: two readings a day apart and two a month apart are not one gap.
     const dated = Boolean(chart.floor && chart.by === "day" && rows[0].label !== rows[rows.length - 1].label);

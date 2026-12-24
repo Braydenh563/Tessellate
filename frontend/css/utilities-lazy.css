@@ -9,7 +9,7 @@
    its bar is beside the card and not beside a button, and no empty band sits
    under it. */
 .stats-card {
-  width: min(72rem, 96vw);
+  width: min(88rem, 96vw);
   height: 92dvh;
   max-height: 92dvh;
   padding: var(--space-6) var(--space-6) 0;
@@ -51,9 +51,11 @@
 }
 
 .stats-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
+  display: grid;
+  /* Two small sections to a row where both have room; the rest take the row. */
+  grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr));
+  align-content: start;
+  gap: var(--space-4);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -78,6 +80,20 @@
 /* A list opened from a number has the page to itself. */
 .stats-card.is-list > .stats-period {
   display: none;
+}
+
+.stats-body > :not(.stats-section),
+.stats-section.is-wide {
+  grid-column: 1 / -1;
+}
+
+/* A section is a panel, so the page reads as parts and not one long column of small text (owner, 2026-12-24). */
+.stats-section,
+.stats-ask {
+  min-width: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
 .stats-section,
@@ -108,13 +124,12 @@
 .stats-figures {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: var(--space-1) var(--space-2);
-  /* The words line up with the headings: the button's own inset is outside. */
-  margin-inline: calc(-1 * var(--space-2));
+  gap: var(--space-2);
 }
 
 .stats-headline {
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-3);
 }
 
 .stats-figure {
@@ -125,10 +140,11 @@
   gap: 0;
   min-width: 0;
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
-  background: none;
+  /* A tone, as every count in a card has (DESIGN.md, "A card inside a card is a tone"). */
+  background: var(--surface-2);
   box-shadow: none;
   color: var(--text);
   font-size: var(--text-sm);
@@ -141,23 +157,40 @@
   font-variant-numeric: tabular-nums;
 }
 
+.stats-headline .stats-figure {
+  padding: var(--space-3) var(--space-4);
+}
+
 .stats-headline .stats-figure > strong {
   font-size: var(--text-h2);
 }
 
+.stats-change {
+  margin-top: auto;
+  padding-top: var(--space-1);
+}
+
 .stats-figure:hover,
-.stats-figure:is(:focus-visible, :has(:focus-visible)),
+.stats-figure:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-3);
+}
+
 .stats-row:hover,
 .stats-row:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-2);
 }
 
+/* A last row of one or two shares the width: a column of nothing beside it was a third of the page. */
 .stats-blocks {
-  display: grid;
-  /* auto-fill: one list alone keeps its name beside its number, not a page's width from it. */
-  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--space-5) var(--space-6);
-  align-items: start;
+}
+
+.stats-blocks > * {
+  flex: 1 1 22rem;
+  min-width: min(22rem, 100%);
 }
 
 .stats-block {
@@ -172,8 +205,56 @@
   width: 100%;
 }
 
-.stats-block.is-wide {
-  grid-column: 1 / -1;
+/* The year's days beside the categories, or alone on the row. */
+.stats-blocks > .stats-block.is-wide {
+  flex: 3 1 36rem;
+  min-width: min(36rem, 100%);
+}
+
+/* A ring of shares, and the bars that are its key. */
+.stats-shares {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.stats-shares > .cat-bars {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.stats-ring {
+  flex: none;
+  width: 9rem;
+  height: 9rem;
+  margin-inline: auto;
+}
+
+.stats-slice {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 15;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.stats-ring.is-lifted > .stats-slice:not(.is-on) {
+  opacity: 0.35;
+}
+
+.stats-ring-whole,
+.stats-ring-unit {
+  fill: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+
+.stats-ring-unit {
+  fill: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
 }
 
 .stats-block .heat-cell[role="button"] {
@@ -183,8 +264,9 @@
 /* The dashboard's grid runs right to left and its own width; here it starts under its title. */
 .stats-block > .heatmap {
   grid-template-rows: repeat(8, auto);
-  width: fit-content;
-  max-width: 100%;
+  /* The weeks share the width; under a readable square they scroll instead. */
+  grid-auto-columns: minmax(0.7rem, 1.25rem);
+  --heat-cell-max: 1.25rem;
 }
 
 /* The month under the week it starts in: wider than its column, over the empty ones beside it. */
@@ -197,7 +279,7 @@
 
 /* One set of columns for the whole list, or two bars of one length are drawn at two. The names start under the
    title: a row's inset is outside. */
-.stats-block > .cat-bars,
+.stats-block .cat-bars,
 .stats-turn-more > .cat-bars {
   display: grid;
   grid-template-columns: minmax(6rem, 2fr) 3fr auto;
@@ -209,6 +291,15 @@
 .cat-row.stats-bar {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
+}
+
+.stats-bar > .cat-track {
+  height: 0.75rem;
+}
+
+/* A shape across a page: three units, or it is a hair on a wide screen (owner, 2026-12-24). */
+.stats-card .ask-chart-line {
+  stroke-width: 3;
 }
 
 .stats-rows {
@@ -413,6 +504,24 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   }
 }
 
+.stats-ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.stats-ask-head > h3 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.stats-ask-by {
+  margin: 0;
+}
+
 .stats-ask > .stats-ask-form {
   scroll-margin-block: var(--space-3);
   width: 100%;
@@ -440,13 +549,8 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   margin-inline-start: calc(-1 * var(--space-2));
 }
 
-.stats-turn-acts > button.quiet,
-.stats-ask > .stats-ask-clear {
+.stats-turn-acts > button.quiet {
   padding-inline: var(--space-2);
-}
-
-.stats-ask > .stats-ask-clear {
-  margin-inline-start: calc(-1 * var(--space-2));
 }
 
 .stats-ask-chips > .stats-ask-chip {
@@ -473,12 +577,37 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   display: none;
 }
 
-.stats-turn > p {
+.stats-turn {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+.stats-turn p {
   margin: 0;
 }
 
+.stats-turn-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .stats-turn-asked {
+  align-self: center;
+  color: var(--muted);
   font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.stats-turn-does {
+  display: flex;
+  flex: none;
+}
+
+.stats-turn-text {
+  max-width: 44rem;
+  font-size: var(--text-body);
 }
 
 .stats-turn-more {

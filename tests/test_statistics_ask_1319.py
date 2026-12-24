@@ -102,7 +102,7 @@ def test_the_route_answers_in_one_call(client):
     client.post("/entries", json={"content": "hello there"})
     body = client.post("/statistics/ask", json={"question": "how many notes do I have"}).json()
     #: The page draws what an answer opens, its chart, what to ask next, and hands `asked` back with a follow-on.
-    assert set(body) == {"kind", "text", "facts", "value", "opens", "chart", "next", "asked"} and "1 note" in body["text"]
+    assert set(body) == {"kind", "text", "facts", "value", "opens", "chart", "next", "asked", "by", "note"} and "1 note" in body["text"]
     blank = client.post("/statistics/ask", json={"question": ""})
     assert blank.status_code == 422
 
