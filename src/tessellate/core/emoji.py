@@ -8,7 +8,6 @@ others accept too.
 from __future__ import annotations
 
 import re
-import unicodedata
 
 #: The joiners and selectors an emoji sequence is made of beside its
 #: pictographs: the zero-width joiner, the variation selectors and the keycap.
@@ -30,7 +29,9 @@ def is_one_emoji(value: str) -> bool:
         if point in _EMOJI_JOINERS or 0x1F3FB <= point <= 0x1F3FF or 0xE0020 <= point <= 0xE007F:
             continue
         pictograph = 0x2100 <= point <= 0x2BFF or 0x1F000 <= point <= 0x1FAFF or point in (0xA9, 0xAE, 0x203C, 0x2049, 0x3030, 0x303D, 0x3297, 0x3299)
-        if not pictograph or unicodedata.category(char) in {"Cc", "Cf", "Co", "Cn"}:
+        #: No control, format or private character lives in these blocks. Python's own table is not asked: it knows
+        #: only the emoji of its year, so on 3.11 a face from the app's own picker was refused.
+        if not pictograph:
             return False
     return True
 

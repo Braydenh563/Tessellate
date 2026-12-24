@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Icons: every emoji in the picker is accepted whichever Python runs the app (on 3.11 "shaking face" was refused).
 - Chat: a hello or a "yeah" lists no sources and no evidence, and "what can you show me?" gets the tour instead of a stray note.
 - Chat: a setting you just changed is said in a sentence ("you turned on Status bar clock"), and a question's own word is never offered as a person.
 - Boards: the sidebar's title keeps to one line at every font, so its buttons stay level.

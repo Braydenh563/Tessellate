@@ -103,6 +103,7 @@ def test_one_emoji_rule():
     assert not _is_one_emoji("\U0001F525 ")
     # A keycap and the two signs Unicode counts as emoji pass; a bare digit or an unfinished keycap does not.
     assert _is_one_emoji("1\ufe0f\u20e3") and _is_one_emoji("#\ufe0f\u20e3") and _is_one_emoji("\u00a9\ufe0f")
+    assert _is_one_emoji("\U0001FAE9"), "an emoji newer than this Python's own character table"
     assert not _is_one_emoji("1") and not _is_one_emoji("1\ufe0f") and not _is_one_emoji("a\ufe0f\u20e3")
 
 
