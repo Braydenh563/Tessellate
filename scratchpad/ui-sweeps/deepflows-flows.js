@@ -52,7 +52,10 @@ async function showNotesList(env) {
 async function createNote(env, text) {
   await env.js(() => switchTab('notes'));
   await env.wait(400);
-  if (await env.page.isVisible('#notes-new-note')) await env.page.click('#notes-new-note');
+  //: On a phone the floating button goes once the page has seen its "Add a note" bar on screen (`bar-in-sight`), a moment
+  //: after a slow runner had found it visible (CI 2026-12-24): ask where the bar is, which does not wait for that.
+  const bar = env.phone && (await env.js(() => { const r = document.getElementById('capture-bar').getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; }));
+  if (!bar && (await env.page.isVisible('#notes-new-note'))) await env.page.click('#notes-new-note');
   else await env.js(() => startNewNote());
   await env.wait(900);
   env.at('click the capture box');
