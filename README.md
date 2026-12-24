@@ -73,12 +73,12 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/whiteboard.png" alt="A whiteboard with a banner, sticky notes, a flowchart and a toolbar along the bottom" width="850">
+  <img src="docs/screenshots/whiteboard.png" alt="A whiteboard in four frames: ideas on sticky notes with their votes, a picture of three sign-up screens with a hand-drawn arrow, a release flowchart and a table of who has what" width="850">
   <br><sub><b>Boards</b>: cards, shapes and labelled connectors</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/map.png" alt="A mind map of a Portugal trip laid out as a tree from its centre" width="850">
+  <img src="docs/screenshots/map.png" alt="A mind map of a Portugal trip: six coloured branches from its centre, a picture for each place, and topics with icons, dates, tick boxes and stamps" width="850">
   <br><sub><b>Mind maps</b>: numbered branches, tasks and a style per level</sub>
 </p>
 
