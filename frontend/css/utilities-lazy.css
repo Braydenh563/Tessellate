@@ -188,7 +188,8 @@
   gap: var(--space-5) var(--space-6);
 }
 
-.stats-blocks > * {
+.stats-blocks > .stats-block,
+.stats-blocks > .stats-chart {
   flex: 1 1 22rem;
   min-width: min(22rem, 100%);
 }

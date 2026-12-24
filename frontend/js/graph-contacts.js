@@ -112,7 +112,9 @@
 
   //: The hover card's words for a person or a hub.
   function card(node, facts) {
-    facts.sub = node.type === "trait" ? "Shared by these people" : node.category === "People" ? "Contact" : node.category;
+    //: What people are grouped by (a company, a tag), carried where a note carries its category.
+    const { category: groupedAs } = node;
+    facts.sub = node.type === "trait" ? "Shared by these people" : groupedAs === "People" ? "Contact" : groupedAs;
     facts.note = node.type === "trait" ? node.about : "";
     if (node.type === "contact") {
       facts.facts.push(["Connections", node._links ? String(node._links) : "None"]);

@@ -15,6 +15,7 @@ def _rule(text: str, selector: str) -> str:
 def test_the_body_scrolls_and_the_card_does_not():
     text = CSS.read_text(encoding="utf-8")
     card = _rule(text, ".stats-card")
-    assert "min(72rem, 96vw)" in card and "overflow: hidden" in card and "92dvh" in card
+    # Wider since 2026-12-24 (the owner: "why is there so much empty space"): two sections to a row.
+    assert "min(88rem, 96vw)" in card and "overflow: hidden" in card and "92dvh" in card
     body = _rule(text, ".stats-body")
     assert "overflow-y: auto" in body and "min-height: 0" in body

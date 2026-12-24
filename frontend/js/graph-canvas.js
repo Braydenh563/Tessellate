@@ -421,10 +421,8 @@
 
   //: Nodes that are not notes (GRAPH_PLAN 514 adds tags, files and unwritten
   //: [[names]]): never opened in the popup, ringed in their own dash.
-  const GC_KIND_DASH = {
-    //: The contacts web: a person, and a trait many share.
-    contact: [],
-    trait: [4, 2], entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], goal: [5, 2], reminder: [5, 2], bookmark: [1, 3], recording: [1, 3], unresolved: [2, 2], private: [1, 2] };
+  //: The contacts web adds a person (no ring) and a trait many share.
+  const GC_KIND_DASH = { contact: [], trait: [4, 2], entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], goal: [5, 2], reminder: [5, 2], bookmark: [1, 3], recording: [1, 3], unresolved: [2, 2], private: [1, 2] };
 
   function gcIsNote(node) {
     return !node.isGroup && !GC_KIND_DASH[node.type];

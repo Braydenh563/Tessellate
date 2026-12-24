@@ -1003,7 +1003,8 @@
 }
 
 /* Copying several sections copies their words, not the page's furniture. */
-:is(.ocr-page-break, .ocr-region-tools) {
+.ocr-page-break,
+.ocr-region-tools {
   user-select: none;
 }
 

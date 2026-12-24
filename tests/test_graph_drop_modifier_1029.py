@@ -48,6 +48,7 @@ def test_a_drop_target_is_looked_for_only_while_alt_is_held() -> None:
         "let hits = 0; const graphNodeUnder = () => { hits += 1; return { id: 'b' }; };\n"
         + _function(CANVAS, "gcDropTargetFor")
         + """
+        const gcIsNote = () => true;
         const full = { size: "full", dragGroup: [], dragTopic: null };
         const node = { _dragAlt: false };
         const plain = gcDropTargetFor(full, node, { x: 1, y: 2 });

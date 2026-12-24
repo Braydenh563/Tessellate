@@ -48,7 +48,8 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
 
 @keyframes screensaver-in { from { opacity: 0; } }
 
-[data-motion="reduced"] :is(body > .screensaver, .screensaver-loading) { animation: none; transition: none; }
+[data-motion="reduced"] body > .screensaver,
+[data-motion="reduced"] .screensaver-loading { animation: none; transition: none; }
 
 /* From one scene to the next, through dark, and slower than it first comes up. */
 .screensaver[data-turned] > .screensaver-view { transition-duration: calc(var(--ui-slow) * 3); }

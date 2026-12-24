@@ -147,7 +147,7 @@ def test_a_line_answers_the_pointer_and_a_click_opens_its_peek():
     the graph??". Only a `link` answered a click, with a modal editor, and
     nothing showed a line could be clicked. `graphlinkpeek.js`: 20 of 20
     sampled line middles hover (pointer cursor) and open the peek."""
-    assert 'const GC_PEEK_KINDS = new Set(["link", "thread", "similar", "map"]);' in CANVAS
+    assert 'const GC_PEEK_KINDS = new Set(["link", "thread", "similar", "map", "contact"]);' in CANVAS
     assert "if (!GC_PEEK_KINDS.has(edge.kind)) continue;" in CANVAS
     assert "openGraphLinkPeek(edge, event, s.nodes);" in CANVAS
     assert 's.canvas.classList.toggle("graph-edge-hover", Boolean(edge));' in CANVAS

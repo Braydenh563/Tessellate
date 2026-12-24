@@ -898,7 +898,8 @@
   flex-wrap: nowrap;
 }
 .sp-bar > .sp-group,
-.sp-root:not(.sp-fold) .sp-style > :is(.sp-group, .sp-size) {
+.sp-root:not(.sp-fold) .sp-style > .sp-group,
+.sp-root:not(.sp-fold) .sp-style > .sp-size {
   flex: none;
 }
 /* The row below brings the strip's own room with it. */
@@ -940,7 +941,9 @@
   flex-grow: 5;
   margin: 0;
 }
-#sketch-overlay .sp-root .sp-bar.sp-bare :is(button, .menu-wrap, .sp-menu-wrap) {
+#sketch-overlay .sp-root .sp-bar.sp-bare button,
+#sketch-overlay .sp-root .sp-bar.sp-bare .menu-wrap,
+#sketch-overlay .sp-root .sp-bar.sp-bare .sp-menu-wrap {
   flex: 1 1 0;
   width: auto;
   min-width: 0;

@@ -163,7 +163,7 @@ def _heat(sheet: Sheet) -> dict | None:
     if sum(1 for n in counts if n) < 2:
         return None
     cut = sheet.period.first != first and (_began(sheet.desk) or first) < first
-    return {"title": "Notes on each day" + (", the year to then" if short else ", the last year of it" if cut else ""), "from": first.isoformat(), "counts": counts}
+    return {"key": "notes-days", "title": "Notes on each day" + (", the year to then" if short else ", the last year of it" if cut else ""), "from": first.isoformat(), "counts": counts}
 
 
 def _ranking(sheet: Sheet, by: str, title: str) -> dict | None:
