@@ -50,7 +50,7 @@ const list = { rows: [], replaceChildren(...rows) { this.rows = rows; } };
 const $ = (id) => (id === "contacts-search" ? box : list);
 const contactPages = (q) => held(q, { contacts: [q], total: 1 });
 const contactListRow = (row) => row, contactsEmpty = (kind) => kind, contactsWebStale = () => {};
-const contactFilters = (rows) => rows, contactItems = (rows) => ({ nodes: rows, order: rows }), nounCount = () => "";
+const contactFilters = (rows) => rows, contactItems = (rows) => ({ nodes: rows, order: rows });
 const prefs = { get: (_key, fallback) => fallback };
 """
         + _function(source, "  async function renderContacts() {", "\n  }\n")
