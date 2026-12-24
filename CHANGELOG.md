@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A very long pasted question is answered about three times sooner: the reader no longer looks for a mistyped command all the way
+  through the paste.
 - Boards and maps: dragging on a large map no longer freezes for a moment while its thumbnail is redrawn; the redraw waits for the
   drag to end.
 - The companion no longer stays hidden for minutes when you change tab just after signing in.

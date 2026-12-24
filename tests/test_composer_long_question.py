@@ -43,6 +43,18 @@ def test_the_utility_reading_follows_the_web_search_setting(app_state):
     assert utilities.kind_of(question) != off
 
 
+def test_a_slipped_command_word_is_not_tried_all_the_way_down_a_paste():
+    """Each try reads the whole text again: 1,200 of them a pass were 11 of the 17 s this answer took."""
+    from tessellate.ai import question_noise
+
+    tried = []
+    question_noise.guided("pin the noe about the cat " * 60, lambda reading: tried.append(reading))
+    longer = len(tried)
+    question_noise.guided("pin the noe about the cat " * 600, lambda reading: tried.append(reading))
+    assert 0 < longer == len(tried) - longer
+    assert question_noise.guided("pin the dentist noe " + "and so on " * 200, lambda reading: "note" in reading)
+
+
 def test_a_short_question_is_planned_over_all_of_it():
     assert composer.plan("what did I write about golf") == composer.plan("what did I write about golf"[: composer_intent.PLAN_CHARS])
 

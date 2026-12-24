@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import threading
 
 from sqlalchemy import select
 
@@ -124,4 +125,7 @@ def test_the_setting_saves_validates_and_arms(client):
     client.put("/preferences", json={"briefing_frequency": "off"})
     from tessellate.core import jobs
 
+    # Asked to stop, it returns once the look at the clock it may be in the middle of is over.
+    for running in [t for t in threading.enumerate() if t.name == "briefing"]:
+        running.join(timeout=10)
     assert "briefing" not in [t["name"] for t in jobs.threads()]

@@ -967,6 +967,11 @@ _ROUTER_WORDS: list[frozenset[str]] = []
 _HOW_MANY = frozenset("all any both each every everything none some".split())
 
 
+#: How far into a text a command's own slipped word is looked for. Each word tried reads the whole text again, so a
+#: pasted page cost some 1,200 readings a pass (11 of the 17 s its answer took, 2026-12-24).
+_GUIDED_WORDS = 40
+
+
 def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=frozenset()) -> str | None:  # noqa: ANN001
     """`text` with one word read as the `vocabulary` word it is one slip from
     (`router_words` by default), when `accepts` takes that reading; None when
@@ -974,7 +979,7 @@ def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=
     (None: any), and a word of the person's own (`known`) never."""
     vocabulary = router_words() if vocabulary is None else vocabulary
     tokens = text.split()
-    for i, token in enumerate(tokens):
+    for i, token in enumerate(tokens[:_GUIDED_WORDS]):
         core = token.rstrip("?!.,:;")
         low = core.lower()
         if low in vocabulary or low in known or not _may_be_a_command(core, i):
