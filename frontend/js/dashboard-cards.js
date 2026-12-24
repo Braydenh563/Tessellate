@@ -347,48 +347,38 @@ async function renderQuestionsWidget(body) {
   body.appendChild(box);
 }
 
-// Weekly digest caching (Wave J, second pass). The AI digest is expensive,
-// so once it's generated it STAYS until you regenerate, and it resets
-// itself each day. Generation is a module-level promise, so switching
-// away from the dashboard never cancels it, whenever it finishes, the
-// result is cached and shown next time the widget is on screen.
+// The weekly digest stays (the owner, 2026-12-24: "instantly cleared when I switch tabs"). A week written with no model
+// was never kept, so leaving the tab threw it away; and a kept one went at midnight UTC, mid-morning here. Every
+// finished digest is now kept for the seven days it is about, per space, with when it was written and its source.
+// Generation is a module-level promise, so leaving the Dashboard never cancels it.
 const DIGEST_KEY = "digestCache";
+const DIGEST_KEPT_DAYS = 7;
 let digestPromise = null; // the in-flight generation, shared across renders
 
-function todayStamp() {
-  return new Date().toISOString().slice(0, 10);
-}
-
+//: The kept digest of the space in view, `{text, source, at}`, or null.
 function loadDigestCache() {
-  try {
-    const cached = prefs.json(DIGEST_KEY, null);
-    if (cached && cached.date === todayStamp()) return cached.text; // fresh today
-  } catch {
-    /* corrupt cache: ignore and regenerate */
-  }
-  return null;
+  const kept = prefs.json(DIGEST_KEY, {})[activeSpaceId()];
+  return kept?.text && Date.now() - kept.at < DIGEST_KEPT_DAYS * 86400000 ? kept : null;
 }
 
-// Kicks off (or reuses) one generation. Caches the result for today,
-// unless the server says it isn't cacheable (e.g. Ollama was offline).
-// Streams the digest, calling onDelta with each chunk so the widget can show
-// words as they arrive rather than a spinner. Resolves with the full text.
+function keepDigest(space, digest) {
+  const live = Object.entries(prefs.json(DIGEST_KEY, {})).filter(([, one]) => Date.now() - one?.at < DIGEST_KEPT_DAYS * 86400000);
+  prefs.set(DIGEST_KEY, JSON.stringify({ ...Object.fromEntries(live), [space]: digest }));
+}
+
+// Kicks off (or reuses) one generation, streaming each chunk to `onDelta`, and resolves with the digest.
+// One the model broke off (`cacheable` false with no source) is shown and not kept.
 function generateDigest(onDelta) {
-  if (!digestPromise) {
-    digestPromise = streamDigest(onDelta)
-      .then((result) => {
-        if (result.cacheable !== false) {
-          prefs.set(
-            DIGEST_KEY,
-            JSON.stringify({ text: result.text, date: todayStamp() })
-          );
-        }
-        return result.text;
-      })
-      .finally(() => {
-        digestPromise = null;
-      });
-  }
+  const space = activeSpaceId();
+  digestPromise ??= streamDigest(onDelta)
+    .then(({ text, cacheable }) => {
+      const digest = { text, source: streamDigest.source, at: Date.now() };
+      if (cacheable || digest.source) keepDigest(space, digest);
+      return digest;
+    })
+    .finally(() => {
+      digestPromise = null;
+    });
   return digestPromise;
 }
 
@@ -434,7 +424,6 @@ async function renderDigestWidget(outer) {
   //: there, under the card's fold, and its first line was the source caption at body size, so the
   //: one line in view read as the whole answer. Now "This week" labels it, the caption is a muted
   //: footnote, and a click scrolls the card to the week.
-  const weekParts = (text) => ({ words: String(text || "").trimStart(), source: streamDigest.source || "" });
   const weekHead = () => {
     const head = document.createElement("p");
     head.className = "eyebrow";
@@ -449,23 +438,21 @@ async function renderDigestWidget(outer) {
       }
     }
   };
-  const showDigest = (text, scroll = false) => {
-    const { words, source } = weekParts(text);
+  const showDigest = ({ text, source, at }, scroll = false) => {
     const head = weekHead();
     const out = document.createElement("div");
-    renderMarkdown(out, words);
+    renderMarkdown(out, text.trimStart());
+    //: When it was written and how long it stays, so a kept week never reads as this minute's.
     const note = document.createElement("small");
     note.className = "muted";
-    note.textContent = source;
+    const until = new Date(at + DIGEST_KEPT_DAYS * 86400000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    note.textContent = [source, `Written ${relativeTime(new Date(at).toISOString())}, kept until ${until}`].filter(Boolean).join(" · ");
     const controls = document.createElement("div");
     controls.className = "row";
     controls.appendChild(
-      smallButton("ph:arrows-clockwise Regenerate", "Rebuild this week's digest now", () => {
-        prefs.remove(DIGEST_KEY);
-        runGeneration();
-      })
+      smallButton("ph:arrows-clockwise Regenerate", "Rebuild this week's digest now", runGeneration)
     );
-    body.replaceChildren(...[head, out, source ? note : null, controls].filter(Boolean));
+    body.replaceChildren(head, out, note, controls);
     if (scroll) toWeek(head);
   };
 
@@ -481,29 +468,30 @@ async function renderDigestWidget(outer) {
     let started = false;
     generateDigest((soFar) => {
       if (!body.isConnected) return;
-      renderMarkdown(live, weekParts(soFar).words);
+      renderMarkdown(live, soFar.trimStart());
       if (!started) {
         started = true;
         body.replaceChildren(liveHead, live);
         toWeek(liveHead);
       }
     })
-      .then((text) => {
-        // The widget may have been left/re-rendered while we waited, 
-        // only paint if this exact body is still on screen.
-        if (body.isConnected) showDigest(text, true);
+      .then((digest) => {
+        // The widget may have been left or redrawn while we waited: only paint if this body is still on screen.
+        if (body.isConnected) showDigest(digest, true);
       })
       .catch((error) => {
         if (!body.isConnected) return;
-        const retry = smallButton("ph:sparkle Generate this week's digest", "", runGeneration);
-        body.replaceChildren(retry);
+        //: A failed Regenerate leaves the week that was there.
+        const before = loadDigestCache();
+        if (before) showDigest(before);
+        else body.replaceChildren(smallButton("ph:sparkle Generate this week's digest", "", runGeneration));
         toast(error.message, true);
       });
   };
 
   const cached = loadDigestCache();
   if (cached !== null) {
-    showDigest(cached); // today's digest, kept until you regenerate
+    showDigest(cached);
   } else if (digestPromise) {
     runGeneration(); // one is already running (from before a tab switch)
   } else {

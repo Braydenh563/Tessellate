@@ -932,6 +932,8 @@ def weekly_digest_stream(session: Session = Depends(get_session)) -> StreamingRe
             #: A server up with no model that can answer: the composed week,
             #: unless the model had already started on its own.
             said = f"\n\n{librarian.OFFLINE_MESSAGE}" if answer else composed_week(session)
+            if not answer:
+                yield event({"type": "source", "label": NO_AI_LABEL})
             yield event({"type": "answer", "delta": said})
             yield event({"type": "done", "cacheable": False})
             return
