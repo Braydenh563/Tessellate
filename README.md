@@ -63,7 +63,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories: each cluster glows in its own colour, favourites carry a star, and a line between two categories runs from one colour to the other" width="850">
+  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories: each cluster glows in its own colour, and a line between two categories runs from one colour to the other" width="850">
   <br><sub><b>Graph</b>: your notes as a map, coloured by category</sub>
 </p>
 

@@ -10397,6 +10397,18 @@ Every other embed in this editor draws an *object* through the renderer
   font-weight: 600;
 }
 
+/* A day and a name need a line each on a topic of the usual width: side by
+   side the day took its words first and the name broke at every letter
+   (2026-12-24). */
+.wb-map-node-body:has(.wb-map-mark-due) {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+.wb-map-node-body:has(.wb-map-mark-due) .wb-map-text {
+  flex-basis: 7em;
+}
+
 .wb-map-mark-due.is-past {
   color: var(--error);
 }

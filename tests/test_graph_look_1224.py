@@ -31,18 +31,18 @@ const draw = (node, layoutKind = "force") => {
 """
 
 
-def test_a_favourite_is_a_star_cut_out_of_its_dot_and_a_held_note_a_pinhole():
+def test_a_held_note_has_a_pinhole_and_a_favourite_no_mark():
+    """The owner refused the gold ring and then the star (2026-12-24)."""
     got = run(
-        _piece("graph-canvas-frame-more.js", "gcDrawInsets", "gcStarPath"),
+        _piece("graph-canvas-frame-more.js", "gcDrawInsets"),
         INSETS,
         """
-return { star: draw({ pinned: true }), held: draw({ fx: 4 }), heldInATree: draw({ fx: 4 }, "tree"),
+return { favourite: draw({ pinned: true }), held: draw({ fx: 4 }), heldInATree: draw({ fx: 4 }, "tree"),
   kind: draw({ type: "document" }), plain: draw({}), tile: draw({ pinned: true, tile: true }) };""",
     )
-    assert got["star"].count("point") == 9 and got["star"][-1] == ["fill", 0.5], "fades with its dot"
     assert got["held"] == [["arc", 3], ["fill", 0.5]]
     assert got["kind"] == [["arc", 5.2], ["fill", 0.5]]
-    assert got["heldInATree"] == got["plain"] == got["tile"] == []
+    assert got["heldInATree"] == got["plain"] == got["favourite"] == got["tile"] == []
 
 
 def test_no_gold_ring_is_drawn():

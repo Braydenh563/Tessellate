@@ -7,8 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Graph: the gold ring round a favourite is gone. A favourite has a star cut out of its dot, a note you hold in place has a
-  pinhole, and documents, boards and other kinds are open rings.
+- Graph: the gold ring round a favourite is gone. A note you hold in place has a pinhole, and documents, boards and other kinds
+  are open rings.
+- Mind map: a topic with a date keeps its name whole. The date took the room and the name broke at every letter.
 - Graph: a line between two categories runs from one's colour to the other's, the lines of Arc, Tree and Radial wear their
   category's colour, and each cluster glows round its own linked notes, which now shows on glass.
 - Graph: Tessellation and Treemap fill the map's width, their group names are no longer cut, and the Size setting now changes

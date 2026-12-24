@@ -83,7 +83,6 @@
   function gcLegendKeys(data) {
     if (window.graphPeople?.on) return;
     gcLegendEdgeKey(data);
-    GC.gcLegendRingKey(data);
     gcLegendSizeKey();
   }
 

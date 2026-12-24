@@ -224,15 +224,5 @@
     key.append(document.createTextNode(words));
   }
 
-  //: The star a favourite wears (`gcDrawInsets`), keyed while the map has one.
-  function gcLegendRingKey(data) {
-    const legend = document.getElementById("graph-legend");
-    if (!legend || !data?.nodes?.some((n) => n.pinned && !n.isGroup)) return;
-    const key = gcKeyFact();
-    const star = Object.assign(document.createElement("i"), { className: "ph ph-star" });
-    star.setAttribute("aria-hidden", "true");
-    key.append(star, document.createTextNode("Favourite"));
-  }
-
-  Object.assign(GC, { gcKeyRest, gcLegendEdgeKey, gcLegendFoldWire, gcLegendRingKey, gcLegendSizeKey });
+  Object.assign(GC, { gcKeyRest, gcLegendEdgeKey, gcLegendFoldWire, gcLegendSizeKey });
 })();

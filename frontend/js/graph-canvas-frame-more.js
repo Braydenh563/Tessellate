@@ -159,35 +159,24 @@
     }
   }
 
-  //: **What a note is, told inside its dot** (the owner, 2026-12-24, of the gold ring round each favourite: "what's
-  //: with those yellow circles?? i dont like it"). A favourite carries a star cut out of its dot, in the map's own
-  //: ground; a thing that is not a note is an open ring of its colour; a note held in place has a pinhole. All were
-  //: strokes round the dot, gold and white dashes that at 6px read as grit, and read as a selection. Held is said in
-  //: the force layout only: every other one holds each node by `fx` (2026-09-09: "they all have the dotted border").
+  //: **What a dot is, told inside it**: a thing that is not a note is an open ring of its colour, a note held in
+  //: place has a pinhole. Both were strokes round the dot that at 6px read as grit, and as a selection. Held is said
+  //: in the force layout only: every other one holds each node by `fx` (2026-09-09: "they all have the dotted border").
+  //: A favourite has no mark on the map (the owner, 2026-12-24, of its gold ring: "i dont like it", and of the star
+  //: that took its place: "i dont like the star icon"): it is named sooner, and its card says it is one.
   function gcDrawInsets(f, ringed) {
-    const { s, ctx, k, litAlpha } = f;
+    const { s, ctx, litAlpha } = f;
     ctx.fillStyle = GC.s.gcTokens.card;
     for (const item of ringed) {
       const node = item.node;
-      const star = node.pinned && !node.isGroup;
       const held = node.fx != null && s.layoutKind === "force";
-      if ((!star && !held && !GC_KIND_DASH[node.type]) || node.type === "contact" || gcTess.outline(s, node)) continue;
+      if ((!held && !GC_KIND_DASH[node.type]) || node.type === "contact" || gcTess.outline(s, node)) continue;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
       const r = gcDotR(node, s);
       ctx.beginPath();
-      if (star) gcStarPath(ctx, node.x, node.y, Math.max(r * 0.62, 3.5 / k));
-      else ctx.arc(node.x, node.y, r * (GC_KIND_DASH[node.type] ? 0.52 : 0.3), 0, Math.PI * 2);
+      ctx.arc(node.x, node.y, r * (GC_KIND_DASH[node.type] ? 0.52 : 0.3), 0, Math.PI * 2);
       ctx.fill();
     }
-  }
-
-  function gcStarPath(ctx, x, y, r) {
-    for (let i = 0; i < 10; i++) {
-      const reach = i % 2 ? r * 0.46 : r;
-      const turn = (i * Math.PI) / 5 - Math.PI / 2;
-      ctx[i ? "lineTo" : "moveTo"](x + Math.cos(turn) * reach, y + Math.sin(turn) * reach);
-    }
-    ctx.closePath();
   }
 
   function gcDrawRings(f, ringed) {

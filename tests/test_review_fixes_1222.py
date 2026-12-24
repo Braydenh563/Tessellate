@@ -93,4 +93,5 @@ def test_the_legend_keys_every_line_and_ring_the_map_draws():
     assert GRAPH_CSS.index("\n.legend-line {") < GRAPH_CSS.index("\n.legend-line-reasoned {")
     legend = _js("graph-canvas-key.js")
     assert 'if (reasoned) swatch("reasoned", "Link with a reason");' in legend
-    assert "n.pinned && !n.isGroup" in legend and "gcLegendRingKey(data);" in _js("graph-canvas-render.js")
+    #: A favourite has no mark on the map (the owner, 2026-12-24), so the key says nothing of one.
+    assert "Favourite" not in legend
