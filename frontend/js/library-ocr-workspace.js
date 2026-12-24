@@ -726,6 +726,7 @@ function ocrSyncPager(image, early = false) {
   const multi = ocrIsPdf(image) && ocrWorkspacePages > 1;
   if (pager) pager.hidden = !multi;
   if (label) label.textContent = `Page ${ocrWorkspacePage + 1} of ${ocrWorkspacePages}`;
+  ocrSyncPageFields(multi);
   const previous = $("ocr-prev-page");
   const next = $("ocr-next-page");
   if (previous) previous.disabled = ocrWorkspacePage <= 0;
@@ -735,6 +736,43 @@ function ocrSyncPager(image, early = false) {
   //: again, and the Read menu's page count follows the document.
   ocrSyncReadMenu(image);
   ocrScheduleFitDock();
+}
+
+//: **The page number, typed or picked, over the picture and over the text** (the owner, 2026-12-23: "select from a
+//: dropdown or type a number to jump to that page and its ocr contents"). One turn of the page moves both panes, so
+//: both fields ask the same thing. Built again only when the document's length changes: the list is the pages.
+let ocrPageFields = { pages: 0, all: [] };
+
+//: Every page up to fifty; past that a round step, because a list of six hundred is slower than typing the number.
+function ocrPageChoices(pages) {
+  const step = [1, 5, 10, 20, 50, 100].find((size) => pages / size <= 50) || Math.ceil(pages / 50);
+  const at = Array.from({ length: Math.floor(pages / step) }, (_, i) => (i + 1) * step);
+  return [...new Set([1, ...at, pages])].map((page) => ({ label: `Page ${page}`, value: page }));
+}
+
+function ocrSyncPageFields(multi) {
+  const overText = $("ocr-text-page-field");
+  if (!overText) return;
+  overText.hidden = !multi;
+  if (!multi) return;
+  if (ocrPageFields.pages !== ocrWorkspacePages) {
+    const pages = ocrWorkspacePages;
+    const build = (host, label) =>
+      valueField(host, {
+        value: ocrWorkspacePage + 1,
+        min: 1,
+        max: pages,
+        label,
+        parse: (text) => Number(/\d+/.exec(text)?.[0] ?? NaN),
+        format: (page) => `Page ${page} of ${pages}`,
+        presets: ocrPageChoices(pages),
+        onCommit: (page) => {
+          if (page - 1 !== ocrWorkspacePage) ocrLoadPage(ocrWorkspaceCurrent, page - 1);
+        },
+      });
+    ocrPageFields = { pages, all: [build($("ocr-page-field"), "Page of the file"), build(overText, "Page of the text")] };
+  }
+  for (const field of ocrPageFields.all) field.set(ocrWorkspacePage + 1);
 }
 
 function ocrStepPage(delta) {

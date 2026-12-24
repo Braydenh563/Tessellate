@@ -304,9 +304,103 @@
     });
   }
 
+  const HOSTS = '.ocr-region-text[contenteditable="plaintext-only"]';
+
+  //: **A selection may run over several sections** (the owner, 2026-12-23: "impossible to highlight multiple lines").
+  //: A browser never lets one leave the field it began in, and every section is a field. So while a selection runs
+  //: past its own section they are all plain text, and they are fields again once it is let go of.
+  let across = false;
+
+  function openSections() {
+    if (across) return;
+    across = true;
+    for (const el of $("ocr-region-list").querySelectorAll(HOSTS)) {
+      el.contentEditable = "false";
+      el.dataset.across = "1";
+    }
+  }
+
+  function closeSections() {
+    if (!across) return;
+    across = false;
+    for (const el of $("ocr-region-list").querySelectorAll("[data-across]")) {
+      el.contentEditable = "plaintext-only";
+      delete el.dataset.across;
+    }
+  }
+
+  function selectAllSections() {
+    openSections();
+    const texts = [...$("ocr-region-list").querySelectorAll(".ocr-region:not(.hidden) .ocr-region-text")];
+    const last = texts.at(-1);
+    window.getSelection().setBaseAndExtent(texts[0], 0, last, last.childNodes.length);
+  }
+
+  //: Whether Shift with this arrow would take the selection's moving end out of its section.
+  function leaving(event, el) {
+    const chosen = window.getSelection();
+    if (!event.shiftKey || !["ArrowDown", "ArrowUp"].includes(event.key) || !chosen.rangeCount) return false;
+    const end = document.createRange();
+    end.setStart(chosen.focusNode, chosen.focusOffset);
+    const caret = end.getClientRects()[0];
+    const box = el.getBoundingClientRect();
+    if (!caret) return false;
+    return event.key === "ArrowDown" ? caret.bottom >= box.bottom - caret.height : caret.top <= box.top + caret.height;
+  }
+
+  function wireAcross() {
+    const list = $("ocr-region-list");
+    let from = null;
+    //: A press is a new selection or a caret, so it finds fields; Shift carries the old one on, wherever it is pressed.
+    list.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch" || event.button) return;
+      const el = event.target.closest(".ocr-region-text");
+      if (event.shiftKey && el && !el.contains(window.getSelection().anchorNode)) openSections();
+      else if (!event.shiftKey) closeSections();
+      from = el;
+    });
+    document.addEventListener("pointermove", (event) => {
+      if (!from || across) return;
+      if (!(event.buttons & 1)) from = null;
+      else if (!from.contains(event.target) && list.contains(event.target)) openSections();
+    });
+    document.addEventListener("selectionchange", () => {
+      const chosen = window.getSelection();
+      if (across && (chosen.isCollapsed || !list.contains(chosen.anchorNode))) closeSections();
+    });
+    list.addEventListener("keydown", (event) => {
+      const el = event.target.closest(".ocr-region-text");
+      if (!el) return;
+      const all = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "a";
+      //: The first press takes the section, as in any field, and the next the whole text.
+      if (all && (across || !el.textContent || window.getSelection().toString().trim() === el.textContent.trim())) {
+        event.preventDefault();
+        selectAllSections();
+      } else if (across && !event.shiftKey && event.key.startsWith("Arrow")) {
+        //: An arrow lets the selection go at the end it points to; the window's own arrows would turn the page.
+        event.preventDefault();
+        event.stopPropagation();
+        const chosen = window.getSelection();
+        if (["ArrowLeft", "ArrowUp"].includes(event.key)) chosen.collapseToStart();
+        else chosen.collapseToEnd();
+        const at = [chosen.focusNode, chosen.focusOffset];
+        closeSections();
+        (at[0].nodeType === 3 ? at[0].parentElement : at[0]).closest(".ocr-region-text")?.focus({ preventScroll: true });
+        chosen.collapse(...at);
+      } else if (event.shiftKey && (across ? event.key.startsWith("Arrow") : leaving(event, el))) {
+        event.preventDefault();
+        event.stopPropagation();
+        openSections();
+        const back = ["ArrowLeft", "ArrowUp"].includes(event.key);
+        window.getSelection().modify("extend", back ? "backward" : "forward", /Left|Right/.test(event.key) ? (event.ctrlKey || event.altKey ? "word" : "character") : "line");
+      }
+    });
+  }
+
   function ocrWireLink() {
     wireHover();
     wireKeys();
+    wireAcross();
     document.addEventListener("selectionchange", () => {
       if (!$("ocr-workspace").classList.contains("hidden")) caretMoved();
     });

@@ -104,8 +104,8 @@
     return button;
   }
 
-  //: The head of one page of a document in the list: which page the words
-  //: under it came from, its description, and taking its reading away.
+  //: Where one page of a document ends and the next begins, drawn as a page's
+  //: edge: its number, a line across, and taking its reading away.
   function pageBreak(page) {
     const row = document.createElement("li");
     row.className = "ocr-page-break";

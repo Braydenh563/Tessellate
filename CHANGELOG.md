@@ -23,6 +23,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Making a note private leaves none of its words in the notebook's file on every version of SQLite: most keep an old copy of a
   row they moved, so the file is rewritten in the background after a note is sealed.
 - A background job that had read a note before it was made private can no longer put its title back in the search index.
+  The same for a chat, an Ask answer, a bookmark, a reminder or a recording moved into a private space.
+- The Ask answer has no border round its working line while it is being written.
+- The OCR workspace: a page in the text starts with its number and a line across, a page number can be typed or picked over the
+  text as well as over the picture, and a selection can run over several lines and pages. Its window no longer slides its own head away.
+- The graph's Timeline stands back from the edges of the map.
+- On a phone, "Reset 2 changes" in Settings no longer covers the section's first tabs.
 - The companion no longer steps aside from a card's title that is not under it, so it stays put and moves when a control really is.
 - Screensaver: the plain battery savers are finished pictures: the clock in the light of its hour with the day's arc under
   it, the mark in a lit tessellation, a line in three slow colours, a real moon with earthshine and stars behind it, and

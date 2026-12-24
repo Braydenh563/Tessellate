@@ -20,11 +20,19 @@
 }
 
 /* The resize corner lies over the card's own corner: in the column it was a
-   row, and left an empty band 39px deep under the three panes. */
+   row, and left an empty band 39px deep under the three panes. Placed from
+   the top and left: the margins and the bottom a grip is given (`panelGripRoom`)
+   hung it 26px under the card, which then scrolled its own head away. */
 .ocr-card.panel-movable-on > button.panel-grip {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  top: calc(100% - var(--target-min));
+  left: calc(100% - var(--target-min));
+  width: var(--target-min);
+  height: var(--target-min);
+  min-width: 0;
+  min-height: 0;
+  margin-top: 0;
+  align-self: start;
 }
 
 /* --- the file, and the tool row ------------------------------------------- */
@@ -66,12 +74,11 @@
   gap: var(--space-2);
 }
 
-.ocr-page-label {
-  min-width: 6.5rem;
+.ocr-page-field:not([hidden]) {
+  flex: none;
   color: var(--muted);
   font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
-  text-align: center;
 }
 
 /* One line at every width: what does not fit folds into the row's own menu
@@ -979,8 +986,12 @@
   padding-block: var(--space-3) var(--space-1);
 }
 
-.ocr-page-break:not(:first-child) {
+/* The rule runs from the number to the bin, on their own line. */
+.ocr-page-break::after {
+  flex: 1 1 auto;
+  order: 1;
   border-top: 1px solid var(--divider);
+  content: "";
 }
 
 .ocr-page-break > button {
@@ -988,15 +999,36 @@
 }
 
 .ocr-page-break > .ocr-region-delete {
-  margin-inline-start: auto;
+  order: 2;
 }
 
-.ocr-page-break-name {
+/* Copying several sections copies their words, not the page's furniture. */
+:is(.ocr-page-break, .ocr-region-tools) {
+  user-select: none;
+}
+
+.ocr-page-break > .ocr-page-break-name {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ocr-page-break > .ocr-page-break-name:hover {
+  color: var(--ink);
+  text-decoration: underline;
 }
 
 .ocr-page-break.is-current-page > .ocr-page-break-name {
   color: var(--accent-text);
+}
+
+.ocr-page-break.is-current-page::after {
+  border-color: var(--accent);
 }
 
 /* --- answers, other readings, the whole-page box ---------------------------- */
@@ -1173,8 +1205,9 @@
     height: 100dvh;
   }
 
-  .sheet-card-page .ocr-page-label {
-    min-width: 0;
+  /* The file's name needs the room; the same list is over the text. */
+  .ocr-pager .value-field-menu {
+    display: none;
   }
 
   /* The whole width is the words'; a section's buttons come under it when it

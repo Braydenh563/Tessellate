@@ -15,7 +15,9 @@
           <span class="row ocr-pager" id="ocr-pager" hidden>
             <button type="button" id="ocr-prev-page" class="ghost small icon-only"
               title="Previous page (Left arrow)" aria-label="Previous page" aria-keyshortcuts="ArrowLeft"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
-            <span id="ocr-page-label" class="ocr-page-label" role="status">Page 1</span>
+            <!-- The number is a field: type a page, or pick one from its list (value-field.js). -->
+            <span id="ocr-page-field" class="ocr-page-field"></span>
+            <span id="ocr-page-label" class="visually-hidden" role="status">Page 1</span>
             <button type="button" id="ocr-next-page" class="ghost small icon-only"
               title="Next page (Right arrow)" aria-label="Next page" aria-keyshortcuts="ArrowRight"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
           </span>
@@ -161,6 +163,7 @@
                 title="Stop this reading"><i class="ph ph-stop-circle ph-lead" aria-hidden="true"></i> Stop</button>
             </div>
             <div class="row ocr-find hidden" id="ocr-find-row">
+              <span id="ocr-text-page-field" class="ocr-page-field" hidden></span>
               <label class="visually-hidden" for="ocr-find">Find in what was read</label>
               <div class="search-field ocr-find-field">
                 <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>

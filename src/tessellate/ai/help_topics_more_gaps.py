@@ -33,6 +33,8 @@ GAPS_TOPICS.extend([
             "## Find your place\n- Point at or caret in a word to see it in the picture, and the other way round.\n"
             "- A dotted underline is a word the reader was unsure of: F8 goes to the next one, Shift+F8 to the one before.\n"
             "- Drag on the picture to read or describe one part.\n"
+            "- Type a page number over the text or the picture, or pick one: both go to it.\n"
+            "- Drag over the text to select across lines; select all twice takes every page.\n"
             "## Fix and keep\n- A correction saves itself, and the line under the text says so. Offline, it saves when the app is back.\n"
             "- {keys:undo} takes it back, Put back restores a section, and Undo my corrections (the ⋯) the whole page.\n"
             "- Save keeps it as a new note. The arrow beside Save keeps it as a document or adds it to a note you have.\n"
